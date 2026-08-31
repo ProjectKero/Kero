@@ -5,18 +5,17 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-s32 fn_800DAADC(s32 arg0) {
-    extern s32 autoInvalidation_8029BE4C;
+/* real name/signature confirmed via pikmin2's DVDSetAutoInvalidation
+ * (int DVDSetAutoInvalidation(int newValue)) - autoInvalidation was renamed
+ * scope:global in symbols.txt (was scope:local/_ADDRESS-suffixed) when
+ * dvd_1.c/dvd_2.c's issueCommand needed to reference it too. */
+s32 DVDSetAutoInvalidation(s32 newValue) {
+    extern s32 autoInvalidation;
 
-    s32 temp_r0;
+    s32 old = autoInvalidation;
 
+    autoInvalidation = newValue;
 
-
-    temp_r0 = autoInvalidation_8029BE4C;
-
-    autoInvalidation_8029BE4C = arg0;
-
-    return temp_r0;
-
+    return old;
 }
 

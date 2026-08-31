@@ -1,11 +1,17 @@
-/* Real Dolphin SDK function (dolphin/ai/ai.c), confirmed via __AIRegs[1]
- * (@ 0xCC006C04) bits [15:8] matching the reference decomps exactly. Its
- * own file rather than dolphin/ai/ai.c because it isn't byte-contiguous
- * with any other confirmed ai.c function yet - a single compiled object
- * can't span non-adjacent DOL addresses. */
+/* Real Dolphin SDK function (dolphin/ai/ai.c). Its own file rather than
+ * dolphin/ai/ai.c because it isn't byte-contiguous with any other confirmed
+ * ai.c function yet - a single compiled object can't span non-adjacent DOL
+ * addresses. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 
+vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
+
+#define AI_VOLUME (1)
+
+/**
+ * @note Address: 0x800F6C68 (pikmin2)
+ * @note Size: 0x10
+ */
 u8 AIGetStreamVolRight(void) {
-    return (u8) ((u32) *(u32 *)0xCC006C04 >> 8U);
+    return __AIRegs[AI_VOLUME] >> 8;
 }

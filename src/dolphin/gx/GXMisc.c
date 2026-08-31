@@ -6,6 +6,10 @@
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXInit.h>
 
+/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
+ * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
+extern int __rlwimi(int, int, int, int, int);
+
 /* __GXSetVAT: writes the 8 dirty VAT slots' A/B/C registers (real BP groups
  * 0x70-0x77/0x80-0x87/0x90-0x97), then clears the dirty mask. Verified via
  * m2c + direct disasm (store widths confirmed u8,u8,u32 per register). */
@@ -57,10 +61,14 @@ void GXSetArray(s32 attr, void* base_ptr, u8 stride) {
     }
 }
 
-/* fn_800EB818: single raw BP opcode write (0x48), no other state touched.
- * Not matched to a specific real function - too little content to identify
- * with confidence, but faithfully translated from disasm. */
-void fn_800EB818(void) {
+/* GXInvalidateVtxCache: RENAMED from fn_800EB818 while landing GXInit.c/
+ * __GXInitGX (real address 0x800EB818, size 0x10 - EXACT match to
+ * pikmin2's GXAttr.c GXInvalidateVtxCache, whose entire real body is just
+ * `GX_WRITE_U8(GX_FIFO_CMD_INVAL_VTX);` - a single raw BP opcode write,
+ * matching this function's already-landed body exactly). Called from
+ * __GXInitGX right after GXClearVtxDesc(), matching pikmin2's call order.
+ */
+void GXInvalidateVtxCache(void) {
     GXWGFifo.u8 = 0x48;
 }
 
@@ -74,8 +82,24 @@ extern void fn_800EFFD4(s32 slot);
  * a direct, verified port of m2c own reconstruction (after fixing a real
  * m2c bug - see kero_m2c_pipeline/m2c_switch_bug memory - not a hand
  * simplification), so the bit-packing formulas below are the real ones,
- * not approximated. Writes two CP registers (arg0+0x1040, arg0+0x1050,
- * the real VAT_A/VAT_B group per vertex-format slot) then updates
+ * not approximated.
+ *
+ * OPEN LEAD (found while landing GXInit.c/__GXInitGX): this function's
+ * real size (0x280) is an EXACT match to pikmin2's GXSetTexCoordGen2
+ * (also 0x280), and __GXInitGX calls this exact address 8 times with args
+ * that line up perfectly with GXSetTexCoordGen2's real 6-param signature
+ * resolved for GX_TEXCOORD0..7 (fn_800EB828(0,1,4,0x3C,0,0x7D) through
+ * fn_800EB828(7,1,0xB,0x3C,0,0x7D) - matches GX_TG_MTX3X4/GX_TG_TEX0..7/
+ * GX_IDENTITY/GX_FALSE/GX_PTIDENTITY exactly, at the exact call-site
+ * position pikmin2 has 8 literal GXSetTexCoordGen2() calls). That's
+ * a genuine tension with THIS function's already-landed "VAT slot setter"
+ * identity/body below - not re-derived or fixed this session (out of
+ * scope), but flagged here and in kero_undecompiled_leads.md for whoever
+ * picks it up: the real body may need to be GXSetTexCoordGen2's texgen
+ * bit-packing, not VAT bit-packing, despite still working correctly for
+ * both call sites' *arguments* lining up structurally. Writes two CP
+ * registers (arg0+0x1040, arg0+0x1050, the real VAT_A/VAT_B group per
+ * vertex-format slot) then updates
  * __GXData->matIdxA/matIdxB (real fields, confirmed via tww) for the
  * matching one of 8 matrix-index sub-fields selected by arg0. */
 void fn_800EB828(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32 arg5) {
@@ -199,23 +223,38 @@ void fn_800EB828(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32
     fn_800EFFD4(slot + 1);
 }
 
-/* GXSetNumTevStages: confirmed real SDK match (tww's GXTev.c - the exact
- * `dirtyState |= 4` fingerprint matches, and cross-validates the genMode/
- * dirtyState bit-position mapping used by __GXSetDirtyState). This build
- * stores the raw stage count (not count-1) into genMode's low nibble. */
-void GXSetNumTevStages(u8 count) {
-    __GXData->genMode = (__GXData->genMode & ~0xF) | (count & 0xF);
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = 0x103F;
-    GXWGFifo.u32 = count;
+/* GXSetNumTexGens: RENAMED from an earlier session's "GXSetNumTevStages" -
+ * same address (0x800EBAA8), but that name was wrong. Confirmed via direct
+ * disasm while landing GXInit.c/__GXInitGX (see tools/pikmin2_worklist.txt
+ * session notes): this function stores the raw count (not count-1) into
+ * genMode's LOW NIBBLE (rlwimi ...,0,0x1c,0x1f) and ALSO writes XF register
+ * 0x103F with the raw count - that XF write plus the "raw count, not
+ * count-1" pattern matches pikmin2's real GXSetNumTexGens (GXAttr.c, 0x3C
+ * bytes - matches this function's real size exactly) far better than
+ * pikmin2's real GXSetNumTevStages (GXTev.c, 0x28 bytes, count-1 into bits
+ * 18-21, NO xf write - that function is instead fn_800EF49C, now correctly
+ * named GXSetNumTevStages below). __GXInitGX calls this one (not the other)
+ * at the position matching pikmin2's `GXSetNumTexGens(1);`. */
+void GXSetNumTexGens(u8 count) {
+    GX_SET_REG(__GXData->genMode, count, 28, 31);
+    GX_XF_LOAD_REG(0x103F, count);
     __GXData->dirtyState |= 4;
 }
 
-/* GXSetMisc: confirmed real SDK match (ac-decomp's GXMisc.c) for tokens 0/1;
- * tokens 2/3 (inDispList/dlSaveContext writes) and the >=4 no-op default are
- * confirmed structurally via direct disasm but this build has one more real
- * case (token 2) than the ac-decomp snippet checked against, so the token
- * values are left as raw literals rather than named GX_MT_* constants. */
+/* GXSetMisc: confirmed real SDK match (ac-decomp's GXMisc.c) for tokens 0/1.
+ * Tokens 2/3 were originally mis-mapped by an earlier session (token 2 was
+ * writing a field named "inDispList", token 3 a field named
+ * "dlSaveContext"). Cross-checking ac-decomp's real GXEnum.h
+ * (GX_MT_NULL=0, GX_MT_XF_FLUSH=1, GX_MT_DL_SAVE_CONTEXT=2,
+ * GX_MT_ABORT_WAIT_COPYOUT=3) shows token 2 must write dlSaveContext and
+ * token 3 must write abtWaitPECopy - fixed here (see include/dolphin/gx/
+ * GXInit.h for the matching struct-field correction). This build has one
+ * more real case (token 3 / GX_MT_ABORT_WAIT_COPYOUT) than the ac-decomp
+ * snippet originally checked against (which falls to its default/no-op for
+ * that token), confirmed structurally via direct disasm; the >=4 default is
+ * also confirmed. Token values left as raw literals rather than named
+ * GX_MT_* constants since those enum names aren't declared anywhere in this
+ * project yet. */
 void GXSetMisc(s32 token, u32 val) {
     if (token == 0) {
         return;
@@ -230,13 +269,13 @@ void GXSetMisc(s32 token, u32 val) {
         return;
     }
     if (token == 2) {
-        __GXData->inDispList = (val > 0);
+        __GXData->dlSaveContext = (val > 0);
         return;
     }
     if (token >= 4) {
         return;
     }
-    __GXData->dlSaveContext = (val > 0);
+    __GXData->abtWaitPECopy = (val > 0);
 }
 
 /* GXFlush: confirmed real SDK match (ac-decomp's GXMisc.c) - 8x raw u32(0)
@@ -444,4 +483,62 @@ extern u16* __peReg;
 
 void GXPokeAlphaMode(s32 func, u8 threshold) {
     __peReg[3] = (u16) ((func << 8) | threshold);
+}
+
+/* GXPokeAlphaRead/GXPokeAlphaUpdate/GXPokeBlendMode/GXPokeColorUpdate/
+ * GXPokeDstAlpha/GXPokeDither/GXPokeZMode: direct ports of pikmin2's real
+ * GXMisc.c bodies (byte-identical SDK, see kero_pikmin2_sdk_match memory).
+ * All are plain PE-register pokes via the same __peReg[] array GXPokeAlphaMode
+ * already uses - real addresses 0x800EBFF8-0x800EC108, contiguous with this
+ * file's existing claim, confirmed via symbols.txt. */
+void GXPokeAlphaRead(s32 mode) {
+    u32 reg = 0;
+    GX_SET_REG(reg, mode, 30, 31);
+    GX_SET_REG(reg, 1, 29, 29);
+    __peReg[4] = (u16) reg;
+}
+
+void GXPokeAlphaUpdate(u8 doUpdate) {
+    u32 reg = __peReg[1];
+    GX_SET_REG(reg, doUpdate, 27, 27);
+    __peReg[1] = (u16) reg;
+}
+
+void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op) {
+    u32 reg = __peReg[1];
+    GX_SET_REG(reg, (mode == 1) || (mode == 3), 31, 31);
+    GX_SET_REG(reg, (mode == 3), 20, 20);
+    GX_SET_REG(reg, (mode == 2), 30, 30);
+    GX_SET_REG(reg, op, 16, 19);
+    GX_SET_REG(reg, srcFactor, 21, 23);
+    GX_SET_REG(reg, destFactor, 24, 26);
+    GX_SET_REG(reg, 0x41, 0, 7);
+    __peReg[1] = (u16) reg;
+}
+
+void GXPokeColorUpdate(u8 doUpdate) {
+    u32 reg = __peReg[1];
+    GX_SET_REG(reg, doUpdate, 28, 28);
+    __peReg[1] = (u16) reg;
+}
+
+void GXPokeDstAlpha(u8 doEnable, u8 alpha) {
+    u32 reg = 0;
+    GX_SET_REG(reg, alpha, 24, 31);
+    GX_SET_REG(reg, doEnable, 23, 23);
+    __peReg[2] = (u16) reg;
+}
+
+void GXPokeDither(u8 doDither) {
+    u32 reg = __peReg[1];
+    GX_SET_REG(reg, doDither, 29, 29);
+    __peReg[1] = (u16) reg;
+}
+
+void GXPokeZMode(u8 doCompare, s32 func, u8 doUpdate) {
+    u32 reg = 0;
+    GX_SET_REG(reg, doCompare, 31, 31);
+    GX_SET_REG(reg, func, 28, 30);
+    GX_SET_REG(reg, doUpdate, 27, 27);
+    __peReg[0] = (u16) reg;
 }

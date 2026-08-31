@@ -1,0 +1,70 @@
+#include <dolphin/types.h>
+#include <dolphin/os.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
+
+extern void TRKEXICallBack(s16 chan, void *ctx);
+
+/* real Kero disasm: unconditional call through gDBCommTable, unlike
+ * pikmin2's `if (!TRK_Use_BBA) { if (init_interrupts_func != nullptr) ...`
+ * - this retail build's stripped comm table has no BBA path/null check. */
+void EnableEXI2Interrupts(void) {
+    gDBCommTable.init_interrupts_func();
+}
+
+/* real Kero disasm: only calls initialize_func, not pikmin2's subsequent
+ * `gDBCommTable.open_func()` - a real divergence, not a bug. */
+DSError TRKInitializeIntDrivenUART(u32 unused0, u32 unused1, u32 unused2, void *r5) {
+    gDBCommTable.initialize_func(r5, TRKEXICallBack);
+    return DS_NoError;
+}
+
+extern void DBInitComm(void);
+extern void DBInitInterrupts(void);
+extern void DBQueryData(void);
+extern void DBRead(void);
+extern void DBWrite(void);
+extern void DBOpen(void);
+extern void DBClose(void);
+extern void EXI2_Init(void);
+extern void EXI2_EnableInterrupts(void);
+extern void EXI2_Poll(void);
+extern void EXI2_ReadN(void);
+extern void EXI2_WriteN(void);
+extern void EXI2_Reserve(void);
+extern void EXI2_Unreserve(void);
+extern int Hu_IsStub(void);
+extern int AMC_IsStub(void);
+
+/* real Kero disasm: only 2 branches (hwId==1 / else), not pikmin2's
+ * literal 4-way BBA/GDEV/AMC_DDH/unknown chain - this retail build has no
+ * BBA support and no "unknown hardware" fallback report; the leading
+ * `OSReport("Devkit set to : %ld\n", hwId); TRK_Use_BBA = 0;` prologue is
+ * also entirely absent. Confirmed via m2c/disasm before writing, not
+ * assumed from pikmin2's literal source. */
+int InitMetroTRKCommTable(int hwId) {
+    int result = 1;
+
+    if (hwId == 1) {
+        OSReport("MetroTRK : Set to GDEV hardware\n");
+        result = Hu_IsStub();
+        gDBCommTable.initialize_func = (void (*)(void *, void (*)(s16, void *)))DBInitComm;
+        gDBCommTable.init_interrupts_func = DBInitInterrupts;
+        gDBCommTable.poll_func = (void (*)(void))DBQueryData;
+        gDBCommTable.read_func = (void (*)(void))DBRead;
+        gDBCommTable.write_func = (void (*)(void))DBWrite;
+        gDBCommTable.post_stop_func = DBOpen;
+        gDBCommTable.pre_continue_func = DBClose;
+    } else {
+        OSReport("MetroTRK : Set to AMC DDH hardware\n");
+        result = AMC_IsStub();
+        gDBCommTable.initialize_func = (void (*)(void *, void (*)(s16, void *)))EXI2_Init;
+        gDBCommTable.init_interrupts_func = EXI2_EnableInterrupts;
+        gDBCommTable.poll_func = (void (*)(void))EXI2_Poll;
+        gDBCommTable.read_func = (void (*)(void))EXI2_ReadN;
+        gDBCommTable.write_func = (void (*)(void))EXI2_WriteN;
+        gDBCommTable.post_stop_func = EXI2_Reserve;
+        gDBCommTable.pre_continue_func = EXI2_Unreserve;
+    }
+
+    return result;
+}

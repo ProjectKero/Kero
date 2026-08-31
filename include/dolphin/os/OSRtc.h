@@ -55,6 +55,8 @@ OSSram* __OSLockSram(void);
 OSSramEx* __OSLockSramEx(void);
 BOOL __OSUnlockSram(BOOL commit);
 BOOL __OSUnlockSramEx(BOOL commit);
+u16 OSGetGbsMode(void);
+void OSSetGbsMode(u16 mode);
 BOOL __OSSyncSram(void);
 u16 OSGetGbsMode(void);
 void OSSetGbsMode(u16 mode);

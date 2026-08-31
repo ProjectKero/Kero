@@ -29,8 +29,23 @@ typedef struct OSBootInfo {
     /* 0x3C */ u32 fst_max_length;
 } OSBootInfo;
 
-#define OS_CONSOLE_ARTHUR 0x10000002
-#define OS_CONSOLE_TDEVKIT 0x20000000 /* real SDK define, verbatim (pikmin2 os.h) */
+/* real SDK defines, verbatim (pikmin2 os.h) */
+#define OS_CONSOLE_RETAIL4     0x00000004
+#define OS_CONSOLE_RETAIL3     0x00000003
+#define OS_CONSOLE_RETAIL2     0x00000002
+#define OS_CONSOLE_RETAIL1     0x00000001
+#define OS_CONSOLE_RETAIL      0x00000000
+#define OS_CONSOLE_DEVHW4      0x10000007
+#define OS_CONSOLE_DEVHW3      0x10000006
+#define OS_CONSOLE_DEVHW2      0x10000005
+#define OS_CONSOLE_DEVHW1      0x10000004
+#define OS_CONSOLE_MINNOW      0x10000003
+#define OS_CONSOLE_ARTHUR      0x10000002
+#define OS_CONSOLE_PC_EMULATOR 0x10000001
+#define OS_CONSOLE_EMULATOR    0x10000000
+#define OS_CONSOLE_DEVELOPMENT 0x10000000
+#define OS_CONSOLE_DEVKIT      0x10000000
+#define OS_CONSOLE_TDEVKIT     0x20000000
 
 u32 OSGetConsoleType(void);
 void OSRegisterVersion(const char* version);
@@ -44,6 +59,11 @@ extern vu16 __OSDeviceCode; /* AT_ADDRESS(0x800030E6) */
 extern BOOL __OSInIPL;
 u32 __OSGetDIConfig(void);
 void __OSEnableBarnacle(s32 chan, u32 dev);
+void OSSetWirelessID(s32 channel, u16 id);
+u16 OSGetWirelessID(s32 channel);
+void __OSInitAudioSystem(void);
+void __OSStopAudioSystem(void);
+BOOL __PADDisableRecalibration(BOOL disable);
 
 static inline void OSInitFastCast(void)
 {

@@ -1,0 +1,28 @@
+#ifndef _DOLPHIN_DVDLOW_H
+#define _DOLPHIN_DVDLOW_H
+
+#include <dolphin/types.h>
+#include <dolphin/os/OSInterrupt.h>
+#include <dolphin/os/OSContext.h>
+
+/* real hardware register array, verbatim (pikmin2 Dolphin/hw_regs.h) */
+extern vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
+
+typedef void (*DVDLowCallback)(u32 intType);
+
+/* real struct per the reference decomp's dvdlow.c (size 0x14, matches
+ * CommandList's real 0x3C = 3 * 0x14) */
+typedef struct DVDCommand {
+    s32 cmd;
+    void *addr;
+    u32 length;
+    u32 offset;
+    DVDLowCallback callback;
+} DVDCommand;
+
+void DVDLowReset(void);
+void __DVDInitWA(void);
+void __DVDLowSetWAType(u32 type, u32 unused);
+void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context);
+
+#endif

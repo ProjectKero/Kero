@@ -604,7 +604,7 @@ dolphin/os/OS_1.c:
 	.text       start:0x800CEF08 end:0x800CF1BC
 
 dolphin/os/OS.c:
-	.text       start:0x800CF814 end:0x800CF9B4
+	.text       start:0x800CF1BC end:0x800CF9B4
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
@@ -615,6 +615,9 @@ dolphin/os/OSAlloc.c:
 dolphin/os/OSArena.c:
 	.text       start:0x800D0364 end:0x800D03B0
 
+dolphin/os/OSAudioSystem.c:
+	.text       start:0x800D03B0 end:0x800D0644
+
 dolphin/os/OSCache.c:
 	.text       start:0x800D0644 end:0x800D09D0
 
@@ -624,37 +627,108 @@ dolphin/os/OSCacheInit.c:
 dolphin/os/OSContext.c:
 	.text       start:0x800D0CBC end:0x800D155C
 
+dolphin/os/OSReport.c:
+	.text       start:0x800D155C end:0x800D15DC
+
 dolphin/os/OSPanic.c:
 	.text       start:0x800D15DC end:0x800D1708
 
-dolphin/os/OSInterrupt.c:
-	.text       start:0x800D32E4 end:0x800D3330
+dolphin/os/OSError.c:
+	.text       start:0x800D1708 end:0x800D1C08
 
-game/sweep/sweep_800D43B4.c:
-	.text       start:0x800D43B4 end:0x800D43C0
+dolphin/os/OSInterrupt.c:
+	.text       start:0x800D32E4 end:0x800D3B50
+
+dolphin/os/OSLink.c:
+	.text       start:0x800D3B50 end:0x800D3B68
+
+dolphin/os/OSMemory.c:
+	.text       start:0x800D3D6C end:0x800D4044
+	.data       start:0x80258A10 end:0x80258A20
+
+dolphin/os/OSReboot.c:
+	.text       start:0x800D43A4 end:0x800D46F0
+	.bss        start:0x8026A200 end:0x8026A220
+	.sbss       start:0x8029C248 end:0x8029C258
+
+dolphin/os/OSReset.c:
+	.text       start:0x800D46F0 end:0x800D4BB0
+
+dolphin/os/OSResetSW.c:
+	.text       start:0x800D4BB0 end:0x800D4CA4
+	.sbss       start:0x8029C268 end:0x8029C274
 
 dolphin/os/OSRtc.c:
 	.text       start:0x800D4F3C end:0x800D563C
 	.bss        start:0x8026A220 end:0x8026A274
 
+dolphin/os/OSRtc_2.c:
+	.text       start:0x800D5A20 end:0x800D5B48
+
+dolphin/os/OSSync.c:
+	.text       start:0x800D5B68 end:0x800D5BCC
+
 game/sweep/sweep_800D5BCC.c:
 	.text       start:0x800D5BCC end:0x800D5BD0
 
 dolphin/os/OSThread.c:
-	.text       start:0x800D5D28 end:0x800D6D74
+	.text       start:0x800D5BD0 end:0x800D6E20
 	.bss        start:0x8026A278 end:0x8026AC70
+
+dolphin/os/OSTime.c:
+	.text       start:0x800D6E20 end:0x800D6EA4
 
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c:
 	.text       start:0x800D6EA4 end:0x800D6EA8
 
 dolphin/db/db.c:
-	.text       start:0x800D6FBC end:0x800D6FD8
+	.text       start:0x800D6F3C end:0x800D7028
+
+dolphin/dvd/dvdlow_1.c:
+	.text       start:0x800D7028 end:0x800D7068
+
+dolphin/dvd/dvdlow_6.c:
+	.text       start:0x800D7068 end:0x800D7348
+
+dolphin/dvd/dvdlow_5.c:
+	.text       start:0x800D73CC end:0x800D743C
+
+dolphin/dvd/dvdlow_3.c:
+	.text       start:0x800D78F8 end:0x800D7924
+
+dolphin/dvd/dvdlow_4.c:
+	.text       start:0x800D79C8 end:0x800D7A54
+
+dolphin/dvd/dvdlow.c:
+	.text       start:0x800D7D3C end:0x800D7DF8
+	.sbss       start:0x8029C2B8 end:0x8029C2C4
+
+dolphin/dvd/dvdlow_2.c:
+	.text       start:0x800D7E28 end:0x800D7E6C
+
+dolphin/dvd/dvdfs.c:
+	.text       start:0x800D7EA4 end:0x800D7EDC
 
 game/sweep/sweep_800D8828.c:
 	.text       start:0x800D8828 end:0x800D882C
 
+dolphin/dvd/dvd_4.c:
+	.text       start:0x800D882C end:0x800D88F8
+
+dolphin/dvd/dvd_3.c:
+	.text       start:0x800D8A18 end:0x800D8AF8
+
+dolphin/dvd/dvd.c:
+	.text       start:0x800D95D0 end:0x800D9614
+
+dolphin/dvd/dvd_2.c:
+	.text       start:0x800D97A8 end:0x800D9DDC
+
+dolphin/dvd/dvd_5.c:
+	.text       start:0x800DA4F0 end:0x800DA694
+
 dolphin/dvd/dvd_1.c:
-	.text       start:0x800DA9E4 end:0x800DAA30
+	.text       start:0x800DA8D0 end:0x800DAADC
 
 game/sweep/sweep_800DAADC.c:
 	.text       start:0x800DAADC end:0x800DAAEC
@@ -662,21 +736,47 @@ game/sweep/sweep_800DAADC.c:
 game/sweep/sweep_800DAE88.c:
 	.text       start:0x800DAE88 end:0x800DAE90
 
+dolphin/dvd/dvdqueue.c:
+	.text       start:0x800DB0DC end:0x800DB274
+	.bss        start:0x8026ADD8 end:0x8026ADF8
+
+dolphin/dvd/dvderror.c:
+	.text       start:0x800DB2D4 end:0x800DB46C
+	.data       start:0x80258FA8 end:0x80258FF0
+
+dolphin/dvd/fstload.c:
+	.text       start:0x800DB690 end:0x800DB8D0
+
 dolphin/vi/vi.c:
-	.text       start:0x800DB8D0 end:0x800DC2D8
+	.text       start:0x800DB8D0 end:0x800DC32C
 	.bss        start:0x8026AE68 end:0x8026AFB0
 
-dolphin/vi/vi_2.c:
-	.text       start:0x800DC2D8 end:0x800DC32C
+dolphin/vi/vi_5.c:
+	.text       start:0x800DC600 end:0x800DC7A0
 
 dolphin/vi/vi_4.c:
 	.text       start:0x800DD35C end:0x800DD48C
 
 dolphin/vi/vi_3.c:
-	.text       start:0x800DD4F8 end:0x800DD574
+	.text       start:0x800DD4F8 end:0x800DD57C
 
-dolphin/vi/vi_1.c:
-	.text       start:0x800DD574 end:0x800DD57C
+dolphin/vi/vi_6.c:
+	.text       start:0x800DD754 end:0x800DD7BC
+
+dolphin/vi/vi_7.c:
+	.text       start:0x800DD9D8 end:0x800DDA38
+
+dolphin/pad/Pad_3.c:
+	.text       start:0x800DE4F4 end:0x800DE604
+
+dolphin/pad/Pad_4.c:
+	.text       start:0x800DE718 end:0x800DE868
+
+dolphin/pad/Pad_5.c:
+	.text       start:0x800DECEC end:0x800DED4C
+
+dolphin/pad/Pad_2.c:
+	.text       start:0x800DF614 end:0x800DF690
 
 dolphin/ai/ai_800DF868.c:
 	.text       start:0x800DF868 end:0x800DF878
@@ -687,8 +787,14 @@ dolphin/ai/ai_800DF958.c:
 dolphin/ai/ai_800DFA40.c:
 	.text       start:0x800DFA40 end:0x800DFA50
 
+dolphin/ai/ai_800DFA50.c:
+	.text       start:0x800DFA50 end:0x800DFA6C
+
 dolphin/ai/ai_800DFA6C.c:
 	.text       start:0x800DFA6C end:0x800DFA7C
+
+dolphin/ai/ai_800DFA7C.c:
+	.text       start:0x800DFA7C end:0x800DFA98
 
 dolphin/ai/ai_800DFA98.c:
 	.text       start:0x800DFA98 end:0x800DFAA8
@@ -717,17 +823,45 @@ game/sweep/sweep_800E5410.c:
 game/sweep/sweep_800E7E24.c:
 	.text       start:0x800E7E24 end:0x800E7E2C
 
-game/sweep/sweep_800EA868.c:
-	.text       start:0x800EA868 end:0x800EA874
+dolphin/gx/GXInit.c:
+	.text       start:0x800E9588 end:0x800EA658
+	.data       start:0x80259CE0 end:0x80259F1C
+	.bss        start:0x8026B240 end:0x8026B870
 
-game/sweep/sweep_800EAD80.c:
-	.text       start:0x800EAD80 end:0x800EAD90
+dolphin/gx/GXFifo.c:
+	.text       start:0x800EA78C end:0x800EAD90
+	.sbss       start:0x8029C4D8 end:0x8029C4F0
+
+dolphin/gx/GXAttr.c:
+	.text       start:0x800EAFFC end:0x800EB214
+	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
-	.text       start:0x800EB6F0 end:0x800EBFF8
+	.text       start:0x800EB6F0 end:0x800EC108
 
-game/sweep/sweep_800ECFE8.c:
+dolphin/gx/GXMisc_2.c:
+	.text       start:0x800EC298 end:0x800EC30C
+
+dolphin/gx/GXGeometry_2.c:
+	.text       start:0x800EC30C end:0x800EC38C
+
+dolphin/gx/GXGeometry.c:
+	.text       start:0x800EC4E4 end:0x800EC648
+
+dolphin/gx/GXFrameBuf_4.c:
+	.text       start:0x800EC78C end:0x800EC8B8
+
+dolphin/gx/GXFrameBuf_2.c:
+	.text       start:0x800EC9E8 end:0x800ECA64
+
+dolphin/gx/GXFrameBuf_5.c:
+	.text       start:0x800ECC9C end:0x800ECDE0
+
+dolphin/gx/GXFrameBuf.c:
 	.text       start:0x800ECFE8 end:0x800ECFFC
+
+dolphin/gx/GXFrameBuf_3.c:
+	.text       start:0x800ED2F0 end:0x800ED328
 
 game/sweep/sweep_800ED328.c:
 	.text       start:0x800ED328 end:0x800ED348
@@ -738,42 +872,131 @@ game/sweep/sweep_800ED5A8.c:
 game/sweep/sweep_800ED6B8.c:
 	.text       start:0x800ED6B8 end:0x800ED6C4
 
+dolphin/gx/GXLight.c:
+	.text       start:0x800ED740 end:0x800EDA14
+
 game/sweep/sweep_800EDEA8.c:
 	.text       start:0x800EDEA8 end:0x800EDEC8
+
+dolphin/gx/GXTexture.c:
+	.text       start:0x800EE17C end:0x800EE318
+
+dolphin/gx/GXTexture_2.c:
+	.text       start:0x800EE318 end:0x800EE888
+
+dolphin/gx/GXBump_2.c:
+	.text       start:0x800EEC9C end:0x800EECC0
 
 game/sweep/sweep_800EED08.c:
 	.text       start:0x800EED08 end:0x800EED0C
 
-game/sweep/sweep_800F08A0.c:
+dolphin/gx/GXBump.c:
+	.text       start:0x800EED0C end:0x800EEDEC
+	.data       start:0x8025A2C0 end:0x8025A310
+
+dolphin/gx/GXTev_2.c:
+	.text       start:0x800EF0B0 end:0x800EF300
+
+dolphin/gx/GXTev.c:
+	.text       start:0x800EF49C end:0x800EF4C4
+
+dolphin/gx/GXPixel.c:
+	.text       start:0x800EF80C end:0x800EF8EC
+
+dolphin/gx/GXPixel_2.c:
+	.text       start:0x800EF8EC end:0x800EF920
+
+dolphin/gx/GXPixel_3.c:
+	.text       start:0x800EF920 end:0x800EFB0C
+	.data       start:0x8025A338 end:0x8025A358
+
+dolphin/gx/GXTransform.c:
+	.text       start:0x800EFEF4 end:0x800EFFD4
+
+dolphin/gx/GXPerf.c:
 	.text       start:0x800F08A0 end:0x800F08B0
 
+TRK_MINNOW_DOLPHIN/Portable/mainloop.c:
+	.text       start:0x800F08B0 end:0x800F09A8
+
 TRK_MINNOW_DOLPHIN/Portable/nubevent.c:
-	.text       start:0x800F09A8 end:0x800F0AC4
+	.text       start:0x800F09A8 end:0x800F0BD0
 	.bss        start:0x8026B870 end:0x8026B898
 
 TRK_MINNOW_DOLPHIN/Portable/nubinit.c:
-	.text       start:0x800F0BF8 end:0x800F0C1C
+	.text       start:0x800F0BD0 end:0x800F0D50
+
+TRK_MINNOW_DOLPHIN/Portable/msgbuf.c:
+	.text       start:0x800F171C end:0x800F1958
 
 TRK_MINNOW_DOLPHIN/Portable/serpoll.c:
-	.text       start:0x800F1958 end:0x800F1960
+	.text       start:0x800F1958 end:0x800F1A6C
+	.bss        start:0x8026D254 end:0x8026D268
 
 TRK_MINNOW_DOLPHIN/Portable/usr_put.c:
 	.text       start:0x800F1D24 end:0x800F1D28
 
+TRK_MINNOW_DOLPHIN/Portable/dispatch.c:
+	.text       start:0x800F1DB0 end:0x800F1E4C
+	.data       start:0x8025A448 end:0x8025A4D0
+	.bss        start:0x8026D268 end:0x8026D270
+
 TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c:
 	.text       start:0x800F4F6C end:0x800F4F84
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c:
+	.text       start:0x800F505C end:0x800F5094
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c:
+	.text       start:0x800F5150 end:0x800F5158
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_4.c:
+	.text       start:0x800F5160 end:0x800F54F4
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
+	.text       start:0x800F5728 end:0x800F5748
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
+	.text       start:0x800F5784 end:0x800F598C
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
+	.text       start:0x800F5C54 end:0x800F5E70
 
 game/sweep/sweep_800F5F74.c:
 	.text       start:0x800F5F74 end:0x800F5F98
 
+TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c:
+	.text       start:0x800F6770 end:0x800F69E0
+	.rodata     start:0x80163918 end:0x80163928
+
+TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_impl.c:
+	.text       start:0x800F6A00 end:0x800F6B20
+
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c:
 	.text       start:0x800F6B20 end:0x800F6B40
+
+TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c:
+	.text       start:0x800F6B40 end:0x800F6EB0
+	.bss        start:0x8026D320 end:0x8026D750
 
 game/sweep/sweep_800F6EB0.c:
 	.text       start:0x800F6EB0 end:0x800F6EB8
 
+TRK_MINNOW_DOLPHIN/Portable/main_TRK.c:
+	.text       start:0x800F6EB8 end:0x800F6F84
+	.bss        start:0x8026D800 end:0x8026D804
+
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_glue.c:
 	.text       start:0x800F6F84 end:0x800F6F88
+
+TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_2.c:
+	.text       start:0x800F6F88 end:0x800F700C
+
+TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c:
+	.text       start:0x800F7204 end:0x800F7370
+
+TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue.c:
+	.text       start:0x800F7370 end:0x800F73A8
 
 TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c:
 	.text       start:0x800F73A8 end:0x800F73DC
@@ -786,11 +1009,17 @@ Runtime.PPCEABI.H/global_destructor_chain.c:
 	.dtors      start:0x80143620 end:0x80143624 rename:.dtors$10
 	.sbss       start:0x8029C510 end:0x8029C514
 
+Runtime.PPCEABI.H/runtime_1.c:
+	.text       start:0x800F7704 end:0x800F7760
+
 Runtime.PPCEABI.H/eabi.s:
 	.text       start:0x800F7760 end:0x800F7890
 
 Runtime.PPCEABI.H/runtime.c:
-	.text       start:0x800F7890 end:0x800F7B98
+	.text       start:0x800F7890 end:0x800F7BE0
+
+dolphin/Runtime/GCN_mem_alloc.c:
+	.text       start:0x800F7CD4 end:0x800F7D8C
 
 MSL/abort_exit.c:
 	.text       start:0x800F7D8C end:0x800F7E58
@@ -800,6 +1029,9 @@ MSL/alloc.c:
 
 MSL/ansi_files.c:
 	.text       start:0x800F83C0 end:0x800F84C8
+
+MSL/ansi_fp.c:
+	.text       start:0x800F84C8 end:0x800F90E0
 
 MSL/buffer_io.c:
 	.text       start:0x800F90E0 end:0x800F91D8
@@ -826,7 +1058,14 @@ MSL/misc_io.c:
 	.text       start:0x800F9F80 end:0x800F9F90
 
 MSL/printf.c:
-	.text       start:0x800F9F90 end:0x800FA27C
+	.text       start:0x800F9F90 end:0x800FA9F0
+
+MSL/float2str.c:
+	.text       start:0x800FA9F0 end:0x800FB540
+
+MSL/printf_2.c:
+	.text       start:0x800FB540 end:0x800FBA3C
+	.data       start:0x8025AA00 end:0x8025AB08
 
 MSL/parse_format.c:
 	.text       start:0x800FBA3C end:0x800FBF40
@@ -841,14 +1080,60 @@ game/sweep/sweep_800FC360.c:
 MSL/wchar_io.c:
 	.text       start:0x800FC424 end:0x800FC4AC
 
+MSL/copysign.c:
+	.text       start:0x800FE3FC end:0x800FE424
+
+MSL/frexp.c:
+	.text       start:0x800FE640 end:0x800FE6CC
+
+MSL/ldexp.c:
+	.text       start:0x800FE6CC end:0x800FE890
+
+MSL/modf.c:
+	.text       start:0x800FE890 end:0x800FE98C
+
 game/sweep/sweep_800FE98C.c:
 	.text       start:0x800FE98C end:0x800FE9F0
 
 OdemuExi2/DebuggerDriver.c:
 	.text       start:0x800FE9F0 end:0x800FE9F8
 
+OdemuExi2/DebuggerDriver_9.c:
+	.text       start:0x800FE9F8 end:0x800FEC58
+
+OdemuExi2/DebuggerDriver_7.c:
+	.text       start:0x800FEC58 end:0x800FECE4
+
+OdemuExi2/DebuggerDriver_5.c:
+	.text       start:0x800FECE4 end:0x800FED80
+
+OdemuExi2/DebuggerDriver_8.c:
+	.text       start:0x800FED80 end:0x800FEDD4
+
+OdemuExi2/DebuggerDriver_2.c:
+	.text       start:0x800FEDD4 end:0x800FEE4C
+
+OdemuExi2/DebuggerDriver_3.c:
+	.text       start:0x800FEEC8 end:0x800FEF74
+
+OdemuExi2/DebuggerDriver_6.c:
+	.text       start:0x800FF050 end:0x800FF12C
+
+OdemuExi2/DebuggerDriver_4.c:
+	.text       start:0x800FF12C end:0x800FF470
+
 dolphin/exi/EXIBios.c:
 	.text       start:0x800FF470 end:0x80100E4C
+
+dolphin/exi/EXIUart.c:
+	.text       start:0x80100E4C end:0x80101194
+	.sbss       start:0x8029C560 end:0x8029C570
+
+dolphin/si/SIBios.c:
+	.text       start:0x80101420 end:0x80102B10
+
+dolphin/si/SISamplingRate.c:
+	.text       start:0x80102B10 end:0x80102C18
 
 game/sweep/sweep_801091C4.c:
 	.text       start:0x801091C4 end:0x80109248
@@ -967,6 +1252,9 @@ game/sweep/sweep_8012C780.c:
 game/sweep/sweep_8012CB54.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
 
+dolphin/mtx/mtx44.c:
+	.text       start:0x8012CD60 end:0x8012CE6C
+
 game/sweep/sweep_8012D274.c:
 	.text       start:0x8012D274 end:0x8012D284
 
@@ -1052,7 +1340,10 @@ dolphin/odenotstub/odenotstub.c:
 	.text       start:0x801435DC end:0x801435E4
 
 dolphin/os/init/__start.c:
-	.init       start:0x800032B0 end:0x80003458
+	.init       start:0x80003100 end:0x80003458
+
+TRK_MINNOW_DOLPHIN/Portable/mem_TRK.c:
+	.init       start:0x80003458 end:0x800034AC
 
 Runtime.PPCEABI.H/__mem.c:
 	.init       start:0x800054E4 end:0x8000561C

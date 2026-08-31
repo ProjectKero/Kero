@@ -6,6 +6,15 @@
 void DVDInit(void);
 long DVDGetCommandBlockStatus(const struct DVDCommandBlock* block);
 
+/* Callback function types (real SDK names/signatures, verified against
+ * projectPiki/pikmin2 include/Dolphin/dvd.h - exact SDK build match, see
+ * kero_pikmin2_sdk_match memory). */
+typedef void (*DVDLowCallback)(u32 intType);
+typedef void (*DVDCBCallback)(s32 result, struct DVDCommandBlock* block);
+typedef void (*DVDOptionalCommandChecker)(struct DVDCommandBlock* block, DVDLowCallback callback);
+
+BOOL DVDReadAbsAsyncForBS(struct DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback);
+
 typedef struct DVDDiskID {
     /* 0x00 */ char game_name[4];
     /* 0x04 */ char company[2];
@@ -27,7 +36,7 @@ typedef struct DVDCommandBlock {
     /* 0x1C */ u32 current_transfer_size;
     /* 0x20 */ u32 transferred_size;
     /* 0x24 */ DVDDiskID* disk_id;
-    /* 0x28 */ void* callback;
+    /* 0x28 */ DVDCBCallback callback;
     /* 0x2C */ void* user_data;
 } DVDCommandBlock;
 
@@ -37,6 +46,29 @@ typedef struct DVDDriveInfo {
     /* 0x04 */ u32 release_date;
     /* 0x08 */ u8 padding[24];
 } DVDDriveInfo;
+
+/* DVD boot-info instructions, block 2 (size 0x20 - real SDK layout, verified
+ * against projectPiki/pikmin2 include/Dolphin/dvd.h DVDBB2). */
+typedef struct DVDBB2 {
+    /* 0x00 */ u32 boot_file_position;
+    /* 0x04 */ u32 fst_position;
+    /* 0x08 */ u32 fst_length;
+    /* 0x0C */ u32 fst_max_length;
+    /* 0x10 */ void* fst_address;
+    /* 0x14 */ u32 user_position;
+    /* 0x18 */ u32 user_length;
+    /* 0x1C */ u32 reserved_1C;
+} DVDBB2;
+
+/* Low-level DVD command queue buffer descriptor (size 0xC - real SDK layout,
+ * used for the low-level read-ahead Prev/Curr tracking in dvdlow.c). */
+typedef struct DVDBuffer {
+    /* 0x00 */ void* addr;
+    /* 0x04 */ u32 length;
+    /* 0x08 */ u32 offset;
+} DVDBuffer;
+
+BOOL DVDReadDiskID(DVDCommandBlock* block, DVDDiskID* diskID, DVDCBCallback callback);
 
 /* DVD states, matches real SDK (verified against ac-decomp and tww) */
 #define DVD_STATE_FATAL_ERROR -1

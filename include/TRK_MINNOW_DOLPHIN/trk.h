@@ -3,13 +3,134 @@
 
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
+#include <TRK_MINNOW_DOLPHIN/nubevent.h>
+
+/* real layout only partially known - the fields below are confirmed via
+ * disasm (EnableEXI2Interrupts/TRKInitializeIntDrivenUART/ReserveEXI2Port/
+ * UnreserveEXI2Port), the rest is unconfirmed padding. Total size (0x1C)
+ * confirmed via symbols.txt - smaller than, and with a different field
+ * order than, pikmin2's 10-field/0x28 DBCommTable (this retail build
+ * strips the BBA/GDEV/AMC comm backends down to fewer, reordered slots -
+ * see dolphin_trk_glue.c's file comment in configure.py). */
+typedef struct DBCommTable {
+    void (*initialize_func)(void *r5, void (*callback)(s16 chan, void *ctx)); /* 0x0 */
+    void (*init_interrupts_func)(void);                                      /* 0x4 */
+    void (*poll_func)(void);                                                 /* 0x8 - confirmed via disasm of InitMetroTRKCommTable (DBQueryData/EXI2_Poll) */
+    void (*read_func)(void);                                                 /* 0xC - confirmed via disasm of InitMetroTRKCommTable (DBRead/EXI2_ReadN) */
+    void (*write_func)(void);                                                /* 0x10 - confirmed via disasm of InitMetroTRKCommTable (DBWrite/EXI2_WriteN) */
+    void (*post_stop_func)(void);    /* 0x14 - confirmed real backend is DBOpen/EXI2_Reserve here, despite the field's pikmin2-derived name */
+    void (*pre_continue_func)(void); /* 0x18 - confirmed real backend is DBClose/EXI2_Unreserve here, despite the field's pikmin2-derived name */
+} DBCommTable;
+
+extern DBCommTable gDBCommTable;
 
 void EnableEXI2Interrupts(void);
+DSError TRKInitializeIntDrivenUART(u32, u32, u32, void *r5);
 void TRKReleaseBuffer(int idx);
 DSError TRKTerminateSerialHandler(void);
 DSError TRKInitializeMutex(void *mutex);
 DSError TRKAcquireMutex(void *mutex);
 DSError TRKReleaseMutex(void *mutex);
 void *TRK_memcpy(void *dst, const void *src, u32 n);
+
+/* real SDK type/global, verbatim (projectPiki/pikmin2 include/PowerPC_EABI_Support/MetroTRK/trktypes.h) */
+#define TRKMSGBUF_SIZE (0x800 + 0x80)
+
+typedef struct MessageBuffer {
+    u32 _00;
+    BOOL isInUse;
+    u32 length;
+    u32 position;
+    u8 data[TRKMSGBUF_SIZE];
+} MessageBuffer;
+
+extern MessageBuffer gTRKMsgBufs[3];
+
+DSError TRKSetBufferPosition(MessageBuffer *msg, u32 pos);
+void TRKResetBuffer(MessageBuffer *msg, BOOL keepData);
+void *TRKGetBuffer(int idx);
+DSError TRKGetFreeBuffer(int *msgID, MessageBuffer **outMsg);
+DSError TRKInitializeMessageBuffers(void);
+DSError TRKInitializeDispatcher(void);
+void TRK_board_display(char *msg);
+DSError TRKTerminateNub(void);
+void TRKNubWelcome(void);
+
+/* real layout per the reference decomps' MetroTRK/trktypes.h, except
+ * receiveState - confirmed via Kero's own disasm of TRKInitializeSerialHandler
+ * (single-byte store to offset 0x8, not a 4-byte enum store) to be a u8 here,
+ * same real-vs-reference divergence pattern as TRKEvent.eventType
+ * (see nubevent.h). isEscape confirmed still a 4-byte BOOL (word store to 0xC). */
+typedef struct TRKFramingState {
+    MessageBufferID msgBufID; /* 0x0 */
+    MessageBuffer *buffer;    /* 0x4 */
+    u8 receiveState;          /* 0x8 */
+    BOOL isEscape;             /* 0xC */
+    u8 fcsType;                /* 0x10 */
+} TRKFramingState;
+
+void TRKProcessInput(int bufferIdx);
+DSError TRKInitializeSerialHandler(void);
+void TRKGetInput(void);
+
+/* real struct per the reference decomps' MetroTRK/trktypes.h (size 0xA4) -
+ * only the fields confirmed via Kero's own disasm are named; the rest is
+ * padding. */
+typedef struct TRKState {
+    u32 gpr[32]; /* 0x00 - confirmed via disasm of TRKInterruptHandlerEnableInterrupts */
+    u32 lr;      /* 0x80 */
+    u32 ctr;     /* 0x84 */
+    u32 xer;     /* 0x88 */
+    u32 msr;     /* 0x8C */
+    u32 dar;     /* 0x90 */
+    u32 dsisr;   /* 0x94 */
+    BOOL isStopped;        /* 0x98 */
+    /* real pikmin2 header declares this BOOL (4 bytes, matching a real word
+     * read confirmed via disasm of TRKPostInterruptEvent), even though the
+     * only writers (TRKSwapAndGo/TRKInterruptHandler) use single-byte `stb`
+     * stores - safe since the upper 3 bytes are never otherwise touched and
+     * gTRKState starts zeroed (.bss). */
+    BOOL inputActivated;   /* 0x9C */
+    void *inputPendingPtr; /* 0xA0 */
+} TRKState;
+
+/* left extern (not claimed via splits.txt) - claiming its .bss range
+ * created a real link-order cycle with the interleaved
+ * TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c / mpc_7xx_603e.c splits; same
+ * safe fallback as __piReg/__cpReg elsewhere. */
+extern TRKState gTRKState;
+
+BOOL TRKTargetStopped(void);
+void TRKTargetSetStopped(u32 stopped);
+void TRKTargetSetInputPendingPtr(void *ptr);
+DSError TRKTargetInterrupt(TRKEvent *event);
+DSError TRKTargetSupportRequest(void);
+DSError TRKTargetContinue(void);
+DSError TRKDispatchMessage(MessageBuffer *msg);
+void TRKNubMainLoop(void);
+
+extern void *gTRKInputPendingPtr;
+
+/* real SDK struct, verbatim (pikmin2's own targimpl.c) */
+typedef struct TRKStepStatus {
+    BOOL active;    /* 0x0 */
+    u8 type;        /* 0x4 - real storage is a single byte (confirmed via
+                     * disasm: `lbz`, not `lwz`), despite pikmin2's literal
+                     * source declaring it as the 4-byte DSStepOptions enum -
+                     * DSSTEP_* values (0/1/0x10/0x11) all fit in a byte. */
+    u8 pad5[3];     /* 0x5 */
+    u32 count;      /* 0x8 */
+    u32 rangeStart; /* 0xC */
+    u32 rangeEnd;   /* 0x10 */
+} TRKStepStatus;
+
+extern TRKStepStatus gTRKStepStatus;
+extern DSError TRKDoNotifyStopped(MessageCommandID cmd);
+
+u32 TRKTargetTranslate(u32 val);
+DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable);
+DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOptions accessOptions, BOOL read);
+void TRK_flush_cache(u32 param_1, int param_2);
+void TRK_ppc_memcpy(register void *dest, register const void *src, register int n, register u32 param_4, register u32 param_5);
 
 #endif

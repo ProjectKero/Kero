@@ -33,3 +33,16 @@ compile_commands.json
 # Miscellaneous
 /*.txt
 *.exe
+debug_source.c
+debug_compiled_object.o
+
+# Permuter scratch (keep base.c/compile.sh/settings.toml/target.s scaffolds,
+# drop per-run iteration noise)
+tools/permuter_work/*/output-*/
+tools/permuter_work/*/*.log
+tools/permuter_work/*/*.pp.c
+tools/permuter_work/*/base_test.o
+
+# Vendored external tools (separate git clones, not part of this project)
+tools/permuter/
+tools/m2c/

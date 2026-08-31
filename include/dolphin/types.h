@@ -30,6 +30,10 @@ typedef volatile f64 vf64;
 #define AT_ADDRESS(addr)
 #endif
 
+/* real SDK macro, verbatim (pikmin2 OS/OSUtil.h) */
+#define OS_BASE_CACHED 0x80000000
+#define OSPhysicalToCached(paddr) ((void*) ((u32) (paddr) + OS_BASE_CACHED))
+
 #ifndef TRUE
 #define TRUE 1
 #endif

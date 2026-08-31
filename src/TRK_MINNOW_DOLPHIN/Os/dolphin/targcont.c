@@ -1,15 +1,14 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <TRK_MINNOW_DOLPHIN/trk.h>
 
-s32 TRKTargetContinue(void) {
-    M2C_UNK ReserveEXI2Port();                          /* static */
-    M2C_UNK TRKSwapAndGo();                             /* static */
-    M2C_UNK TRKTargetSetStopped(M2C_UNK);               /* static */
-    M2C_UNK UnreserveEXI2Port();                        /* static */
+extern void ReserveEXI2Port(void);
+extern void UnreserveEXI2Port(void);
+extern void TRKSwapAndGo(void);
 
+DSError TRKTargetContinue(void) {
     TRKTargetSetStopped(0);
     UnreserveEXI2Port();
     TRKSwapAndGo();
     ReserveEXI2Port();
-    return 0;
+    return DS_NoError;
 }

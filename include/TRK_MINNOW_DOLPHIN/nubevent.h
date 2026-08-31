@@ -2,6 +2,7 @@
 #define _METROTRK_NUBEVENT_H
 
 #include <dolphin/types.h>
+#include <TRK_MINNOW_DOLPHIN/trkenum.h>
 
 /* real struct per the reference decomps' TRK_MINNOW_DOLPHIN/MetroTRK/Portable/
  * nubevent.h, except eventType - confirmed via Kero's own disasm to be
@@ -23,5 +24,11 @@ typedef struct TRKEventQueue {
     TRKEvent events[2];
     u32 eventID;
 } TRKEventQueue;
+
+DSError TRKPostEvent(TRKEvent *event);
+BOOL TRKGetNextEvent(TRKEvent *ev);
+DSError TRKInitializeEventQueue(void);
+void TRKDestructEvent(TRKEvent *arg0);
+void TRKConstructEvent(TRKEvent *arg0, s8 arg1);
 
 #endif

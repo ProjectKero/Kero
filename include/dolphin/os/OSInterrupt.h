@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/os/OSContext.h>
+#include <dolphin/os/OSError.h>
 
 typedef s16 __OSInterrupt;
 typedef void (*__OSInterruptHandler)(__OSInterrupt interrupt, OSContext* context);
@@ -15,6 +16,32 @@ __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterr
 __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt);
 OSInterruptMask __OSMaskInterrupts(OSInterruptMask mask);
 OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask mask);
+void __OSInterruptInit(void);
+void __OSDispatchInterrupt(__OSException exception, OSContext* context);
+
+/* real SDK globals, verbatim (pikmin2 OS/OSInterrupt.h) */
+extern volatile OSInterruptMask __OSPriorInterruptMask AT_ADDRESS((u32) OSPhysicalToCached(0x00C4));
+extern volatile OSInterruptMask __OSCurrentInterruptMask AT_ADDRESS((u32) OSPhysicalToCached(0x00C8));
+
+/* real SDK register array, verbatim (pikmin2 hw_regs.h) */
+extern vu32 __PIRegs[12] AT_ADDRESS(0xCC003000);
+#define PI_INTRPT_SRC (0)
+#define PI_INTRPT_MASK (1)
+#define PI_INTRPT_ERR 0x1
+#define PI_INTRPT_RSW 0x2
+#define PI_INTRPT_DVD 0x4
+#define PI_INTRPT_SI 0x8
+#define PI_INTRPT_EXI 0x10
+#define PI_INTRPT_AI 0x20
+#define PI_INTRPT_DSP 0x40
+#define PI_INTRPT_MEM 0x80
+#define PI_INTRPT_VI 0x100
+#define PI_INTRPT_PE_TOKEN 0x200
+#define PI_INTRPT_PE_FINISH 0x400
+#define PI_INTRPT_CP 0x800
+#define PI_INTRPT_DEBUG 0x1000
+#define PI_INTRPT_HSP 0x2000
+#define PI_INTRPT_RSWST 0x10000
 
 /* real SDK interrupt codes, verbatim (projectPiki/pikmin2 include/Dolphin/OS/OSInterrupt.h
  * - exact SDK build match, see kero_pikmin2_sdk_match memory). __OS_INTERRUPT_PI_VI (24)

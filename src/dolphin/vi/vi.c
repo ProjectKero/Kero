@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
-#include "m2c_macros.h"
 
 #define __VIRegs ((vu16*) 0xCC002000)
 
@@ -326,7 +325,7 @@ static int VISetRegs(void)
 
 extern BOOL getCurrentFieldEvenOdd(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
 extern void SIRefreshSamplingRate(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
-extern void __VIGetCurrentPosition(s16* x, s16* y); /* signature confirmed via tww/ac-decomp prototype; body not independently implemented by either reference, so not verified here */
+extern void __VIGetCurrentPosition(s16* x, s16* y); /* real body in vi_7.c */
 
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);
 
@@ -337,6 +336,17 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);
  * were registers incidentally still live from unrelated preceding stores, not
  * real call arguments (all three real callees are already independently
  * confirmed elsewhere in this codebase to take fewer params). */
+/* real SDK name, verbatim (ac-decomp vi.c) - merged from vi_2.c (adjacent
+ * 0x800DC2D8-0x800DC32C block, immediately following this file's own range) */
+void WaitForResetQueue(void) {
+    BOOL enabled = OSDisableInterrupts();
+    u32 reset = retraceCount;
+    do {
+        OSSleepThread(&retraceQueue);
+    } while (reset == retraceCount);
+    OSRestoreInterrupts(enabled);
+}
+
 void VIInit(void)
 {
     s16 temp_r0_2;

@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OS.h>
+#include <dolphin/os/OSReset.h>
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -14,6 +15,151 @@
 SECTION_INIT extern char _stack_addr[];
 SECTION_INIT extern char _SDA_BASE_[];
 SECTION_INIT extern char _SDA2_BASE_[];
+
+/* real SDK global, verbatim (projectPiki/pikmin2 include/Dolphin/__start.h) */
+extern u16 Pad3Button AT_ADDRESS(0x800030E4);
+static u8 Debug_BBA = 0;
+
+extern void InitMetroTRK(void);
+extern void InitMetroTRK_BBA(void);
+extern int main(int argc, char* argv[]);
+extern void exit(int code);
+extern void __init_user(void);
+extern void OSInit(void);
+extern void DBInit(void);
+SECTION_INIT ASM void __init_registers(void);
+SECTION_INIT void __init_data(void);
+SECTION_INIT ASM void __init_hardware(void);
+
+/* real SDK name/body, verbatim (pikmin2 __start.c) */
+SECTION_INIT void __check_pad3(void) {
+    if ((Pad3Button & 0x0eef) == 0x0eef) {
+        OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+    }
+    return;
+}
+
+SECTION_INIT void __set_debug_bba(void) {
+    Debug_BBA = 1;
+}
+
+SECTION_INIT u8 __get_debug_bba(void) {
+    return Debug_BBA;
+}
+
+SECTION_INIT ASM void __start(void)
+{ // clang-format off
+    nofralloc
+    bl __init_registers
+    bl __init_hardware
+    li r0, -1
+    stwu r1, -8(r1)
+    stw r0, 4(r1)
+    stw r0, 0(r1)
+    bl __init_data
+    li r0, 0
+    lis r6, 0x80000044@ha
+    addi r6, r6, 0x80000044@l
+    stw r0, 0(r6)
+    lis r6, 0x800000F4@ha
+    addi r6, r6, 0x800000F4@l
+    lwz r6, 0(r6)
+
+_check_TRK:
+    cmplwi r6, 0
+    beq _load_lomem_debug_flag
+    lwz r7, 0xC(r6)
+    b _check_debug_flag
+
+_load_lomem_debug_flag:
+    lis r5, 0x80000034@ha
+    addi r5, r5, 0x80000034@l
+    lwz r5, 0(r5)
+    cmplwi r5, 0
+    beq _goto_main
+    lis r7, 0x800030E8@ha
+    addi r7, r7, 0x800030E8@l
+    lwz r7, 0(r7)
+
+_check_debug_flag:
+    li r5, 0
+    cmplwi r7, 2
+    beq _goto_inittrk
+    cmplwi r7, 3
+    li r5, 1
+    beq _goto_inittrk
+    cmplwi r7, 4
+    bne _goto_main
+    li r5, 2
+    bl __set_debug_bba
+    b _goto_main
+
+_goto_inittrk:
+    lis r6, InitMetroTRK@ha
+    addi r6, r6, InitMetroTRK@l
+    mtlr r6
+    blrl
+
+_goto_main:
+    lis r6, 0x800000F4@ha
+    addi r6, r6, 0x800000F4@l
+    lwz r5, 0(r6)
+    cmplwi r5, 0
+    beq+ _no_args
+    lwz r6, 8(r5)
+    cmplwi r6, 0
+    beq+ _no_args
+    add r6, r5, r6
+    lwz r14, 0(r6)
+    cmplwi r14, 0
+    beq _no_args
+    addi r15, r6, 4
+    mtctr r14
+
+_loop:
+    addi r6, r6, 4
+    lwz r7, 0(r6)
+    add r7, r7, r5
+    stw r7, 0(r6)
+    bdnz _loop
+    lis r5, 0x80000034@ha
+    addi r5, r5, 0x80000034@l
+    rlwinm r7, r15, 0, 0, 0x1a
+    stw r7, 0(r5)
+    b _end_of_parseargs
+
+_no_args:
+    li r14, 0
+    li r15, 0
+
+_end_of_parseargs:
+    bl DBInit
+    bl OSInit
+    lis r4, 0x800030E6@ha
+    addi r4, r4, 0x800030E6@l
+    lhz r3, 0(r4)
+    andi. r5, r3, 0x8000
+    beq _check_pad3
+    andi. r3, r3, 0x7fff
+    cmplwi r3, 1
+    bne _skip_crc
+
+_check_pad3:
+    bl __check_pad3
+
+_skip_crc:
+    bl __get_debug_bba
+    cmplwi r3, 1
+    bne _goto_skip_init_bba
+    bl InitMetroTRK_BBA
+
+_goto_skip_init_bba:
+    bl __init_user
+    mr r3, r14
+    mr r4, r15
+    bl main
+    b exit
+}
 
 SECTION_INIT ASM void __init_registers(void)
 { // clang-format off

@@ -5,7 +5,6 @@
 #include <string.h>
 #include "game/game.h"
 #include "game/UIMessageUpdate.h"
-#include "m2c_macros.h"
 
 typedef struct MessageBoxState {
     u8 pad000[0x14E];
@@ -55,9 +54,9 @@ extern Mtx44 lbl_8025EC40;
 extern void fn_800DD48C(s32 a);
 extern void MaybeSetChannelParams();  /* K&R-style: real call sites pass varying arg counts */
 extern void MaybeSetChannelState(s32 chan, f32* colorPtr);
-extern void fn_800F08A0(void);
+extern void GXClearGPMetric(void);
 extern void fn_800ED920(s32 a);
-extern void fn_800EC808(s32 a, s32 b, u16 c, u16 d);
+extern void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height);
 extern void fn_800EC8B8(u16 a, u16 b, u8 c, s32 d);
 extern void fn_800ECA64(u16 a, u16 b);
 extern void fn_800ECC9C(void);
@@ -65,12 +64,11 @@ extern void fn_800ECD68(s32* a, s32 b);
 extern void fn_800ECFFC(s32 a, s32 b);
 extern void fn_800ED164(s32 a, s32 b);
 extern void fn_800EF8B8(s32 a, u8 b, u8 c);
+extern void GXSetColorUpdate(u8 updateEnable);
+extern void GXSetAlphaUpdate(u8 updateEnable);
+extern s32 fn_800EF9F4(u8 a);
 
 s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
-    M2C_UNK fn_800EF860(s32);                           /* extern */
-    M2C_UNK fn_800EF88C(s32);                           /* extern */
-    M2C_UNK fn_800EF9F4(u8);                            /* extern */
-
     u32 sp8;
     f32 temp_f1;
     f32 temp_f1_2;
@@ -87,43 +85,43 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
         if (arg0 < 0x3C) {
             switch (arg0) {
             case 7:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6B9) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6B9) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 1);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6B9))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6B9))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 1);
                 }
                 break;
             case 14:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BA) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6BA) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 1);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BA))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6BA))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 1);
                 }
                 break;
             case 23:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BC) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6BC) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 1);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BC))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6BC))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 1);
                 }
                 break;
             case 15:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BE) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6BE) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BE))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6BE))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                 }
                 break;
             case 24:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C2) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6C2) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C2))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6C2))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                 }
                 break;
             case 25:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C0) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6C0) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C0))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6C0))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                 }
                 break;
             case 22:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x1164) == 1) {
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x1164))) == 1) {
                     switch ((s32) arg1) {
                     case 1:
                         sp8 = 2;
@@ -133,69 +131,69 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
                         break;
                     }
                 }
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6B4) != sp8) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6B4) = (u8) sp8;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x80000);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6B4))) != sp8) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6B4))) = (u8) sp8;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x80000);
                 }
                 break;
             case 27:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C4) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6C4) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 4);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C4))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6C4))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 4);
                 }
                 break;
             case 19:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C7) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6C7) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 4);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C7))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6C7))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 4);
                 }
                 break;
             case 20:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C8) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6C8) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 4);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C8))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6C8))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 4);
                 }
                 break;
             case 26:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6E2) != arg1) {
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6E2))) != arg1) {
                     fn_800EF9F4((u8) arg1);
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6E2) = (u8) sp8;
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6E2))) = (u8) sp8;
                 }
                 break;
             case 29:
-                M2C_FIELD(&g_messageBoxState, s8 *, 0x6B7) = (s8) arg1;
+                (*(s8*)((s8*)(&g_messageBoxState) + (0x6B7))) = (s8) arg1;
                 break;
             case 48:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6CB) != sp8) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6CB) = (u8) sp8;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6CB))) != sp8) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6CB))) = (u8) sp8;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                 }
                 break;
             case 34:
-                if ((u32) M2C_FIELD(&g_messageBoxState, u32 *, 0x6DC) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u32 *, 0x6DC) = arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                if ((u32) (*(u32*)((s8*)(&g_messageBoxState) + (0x6DC))) != arg1) {
+                    (*(u32*)((s8*)(&g_messageBoxState) + (0x6DC))) = arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                 }
                 break;
             case 36:
-                temp_f1 = M2C_BITWISE(f32, sp8);
-                if (M2C_FIELD(&g_messageBoxState, f32 *, 0x6CC) != temp_f1) {
-                    M2C_FIELD(&g_messageBoxState, f32 *, 0x6CC) = temp_f1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                temp_f1 = (f32)(sp8);
+                if ((*(f32*)((s8*)(&g_messageBoxState) + (0x6CC))) != temp_f1) {
+                    (*(f32*)((s8*)(&g_messageBoxState) + (0x6CC))) = temp_f1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                 }
                 break;
             case 37:
-                temp_f1_2 = M2C_BITWISE(f32, sp8);
-                if (M2C_FIELD(&g_messageBoxState, f32 *, 0x6D0) != temp_f1_2) {
-                    M2C_FIELD(&g_messageBoxState, f32 *, 0x6D0) = temp_f1_2;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                temp_f1_2 = (f32)(sp8);
+                if ((*(f32*)((s8*)(&g_messageBoxState) + (0x6D0))) != temp_f1_2) {
+                    (*(f32*)((s8*)(&g_messageBoxState) + (0x6D0))) = temp_f1_2;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                 }
                 break;
             case 47:
-                if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BB) != arg1) {
-                    M2C_FIELD(&g_messageBoxState, u8 *, 0x6BB) = (u8) arg1;
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x1C8) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x1C8) | 4);
-                    M2C_FIELD(&g_messageBoxState, f32 *, 0xE8) = (f32) (M2C_FIELD(&g_messageBoxState, f32 *, 0x1C4) + (f32) (u8) arg1);
+                if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BB))) != arg1) {
+                    (*(u8*)((s8*)(&g_messageBoxState) + (0x6BB))) = (u8) arg1;
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x1C8))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x1C8))) | 4);
+                    (*(f32*)((s8*)(&g_messageBoxState) + (0xE8))) = (f32) ((*(f32*)((s8*)(&g_messageBoxState) + (0x1C4))) + (f32) (u8) arg1);
                 }
                 break;
             }
@@ -205,27 +203,27 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
                 case 0x98:
                     break;
                 case 0x89:
-                    if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6B6) != arg1) {
-                        M2C_FIELD(&g_messageBoxState, u8 *, 0x6B6) = (u8) arg1;
-                        M2C_FIELD(&g_messageBoxState, u8 *, 0x1D6) = (u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x1D5);
+                    if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6B6))) != arg1) {
+                        (*(u8*)((s8*)(&g_messageBoxState) + (0x6B6))) = (u8) arg1;
+                        (*(u8*)((s8*)(&g_messageBoxState) + (0x1D6))) = (u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x1D5)));
                     }
                     break;
                 case 0x8C:
                 case 35:
-                    if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6E0) != sp8) {
-                        M2C_FIELD(&g_messageBoxState, u8 *, 0x6E0) = (u8) sp8;
-                        M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                    if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6E0))) != sp8) {
+                        (*(u8*)((s8*)(&g_messageBoxState) + (0x6E0))) = (u8) sp8;
+                        (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                     }
                     break;
                 case 0x8B:
-                    if ((u32) M2C_FIELD(&g_messageBoxState, u32 *, 0x6AC) != arg1) {
-                        M2C_FIELD(&g_messageBoxState, u32 *, 0x6AC) = arg1;
+                    if ((u32) (*(u32*)((s8*)(&g_messageBoxState) + (0x6AC))) != arg1) {
+                        (*(u32*)((s8*)(&g_messageBoxState) + (0x6AC))) = arg1;
                     }
                     break;
                 case 0x88:
-                    if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6B5) != arg1) {
-                        M2C_FIELD(&g_messageBoxState, u8 *, 0x6B5) = (u8) arg1;
-                        M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x40000);
+                    if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6B5))) != arg1) {
+                        (*(u8*)((s8*)(&g_messageBoxState) + (0x6B5))) = (u8) arg1;
+                        (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x40000);
                     }
                     break;
                 }
@@ -233,32 +231,32 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
                 if (arg0 < 0x103) {
                     switch (arg0) {
                     case 0x101:
-                        if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C3) != arg1) {
-                            M2C_FIELD(&g_messageBoxState, u8 *, 0x6C3) = (u8) arg1;
-                            M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                        if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C3))) != arg1) {
+                            (*(u8*)((s8*)(&g_messageBoxState) + (0x6C3))) = (u8) arg1;
+                            (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                         }
                         break;
                     default:
-                        if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C1) != arg1) {
-                            M2C_FIELD(&g_messageBoxState, u8 *, 0x6C1) = (u8) arg1;
-                            M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                        if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C1))) != arg1) {
+                            (*(u8*)((s8*)(&g_messageBoxState) + (0x6C1))) = (u8) arg1;
+                            (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                         }
                         break;
                     case 0x100:
-                        if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BF) != arg1) {
-                            M2C_FIELD(&g_messageBoxState, u8 *, 0x6BF) = (u8) arg1;
-                            M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 2);
+                        if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BF))) != arg1) {
+                            (*(u8*)((s8*)(&g_messageBoxState) + (0x6BF))) = (u8) arg1;
+                            (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 2);
                         }
                         break;
                     case 0xAB:
-                        if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6C5) != arg1) {
+                        if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6C5))) != arg1) {
                             if ((u8) arg1 == 2) {
-                                M2C_FIELD(&g_messageBoxState, u8 *, 0x6C5) = 2U;
-                                M2C_FIELD(&g_messageBoxState, u8 *, 0x6C6) = (u8) (arg1 >> 8U);
+                                (*(u8*)((s8*)(&g_messageBoxState) + (0x6C5))) = 2U;
+                                (*(u8*)((s8*)(&g_messageBoxState) + (0x6C6))) = (u8) (arg1 >> 8U);
                             } else {
-                                M2C_FIELD(&g_messageBoxState, u8 *, 0x6C5) = (u8) arg1;
+                                (*(u8*)((s8*)(&g_messageBoxState) + (0x6C5))) = (u8) arg1;
                             }
-                            M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 4);
+                            (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 4);
                         }
                         break;
                     }
@@ -268,54 +266,54 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
                             if (arg0 < 0x108) {
                                 temp_r5 = arg0 - 0x104;
                                 temp_r3 = (temp_r5 * 4) + 0xAF4;
-                                if ((u32) M2C_FIELD(&g_messageBoxState, u32 *, temp_r3) != arg1) {
-                                    M2C_FIELD(&g_messageBoxState, u32 *, temp_r3) = arg1;
-                                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | (0x200 << temp_r5));
+                                if ((u32) (*(u32*)((s8*)(&g_messageBoxState) + (temp_r3))) != arg1) {
+                                    (*(u32*)((s8*)(&g_messageBoxState) + (temp_r3))) = arg1;
+                                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | (0x200 << temp_r5));
                                 }
                             } else {
-                                temp_f1_3 = M2C_BITWISE(f32, sp8);
-                                if (M2C_FIELD(&g_messageBoxState, f32 *, 0x6D8) != temp_f1_3) {
-                                    M2C_FIELD(&g_messageBoxState, f32 *, 0x6D8) = temp_f1_3;
-                                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                                temp_f1_3 = (f32)(sp8);
+                                if ((*(f32*)((s8*)(&g_messageBoxState) + (0x6D8))) != temp_f1_3) {
+                                    (*(f32*)((s8*)(&g_messageBoxState) + (0x6D8))) = temp_f1_3;
+                                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                                 }
                             }
                         } else {
-                            temp_f1_4 = M2C_BITWISE(f32, sp8);
-                            if (M2C_FIELD(&g_messageBoxState, f32 *, 0x6D4) != temp_f1_4) {
-                                M2C_FIELD(&g_messageBoxState, f32 *, 0x6D4) = temp_f1_4;
-                                M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x100);
+                            temp_f1_4 = (f32)(sp8);
+                            if ((*(f32*)((s8*)(&g_messageBoxState) + (0x6D4))) != temp_f1_4) {
+                                (*(f32*)((s8*)(&g_messageBoxState) + (0x6D4))) = temp_f1_4;
+                                (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x100);
                             }
                         }
                     } else if (arg0 < 0x10F) {
                         temp_r5_2 = arg0 - 0x10B;
                         temp_r3_2 = (temp_r5_2 * 4) + 0xB04;
-                        if ((u32) M2C_FIELD(&g_messageBoxState, u32 *, temp_r3_2) != arg1) {
-                            M2C_FIELD(&g_messageBoxState, u32 *, temp_r3_2) = arg1;
-                            M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | (0x2000 << temp_r5_2));
+                        if ((u32) (*(u32*)((s8*)(&g_messageBoxState) + (temp_r3_2))) != arg1) {
+                            (*(u32*)((s8*)(&g_messageBoxState) + (temp_r3_2))) = arg1;
+                            (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | (0x2000 << temp_r5_2));
                         }
                     }
-                } else if (((s16) M2C_FIELD(&g_messageBoxState, s16 *, 0x1C0) != (s16) arg1) || ((s16) M2C_FIELD(&g_messageBoxState, s16 *, 0x1C2) != (s16) ((s32) arg1 >> 0x10))) {
-                    M2C_FIELD(&g_messageBoxState, s16 *, 0x1C0) = (s16) arg1;
-                    M2C_FIELD(&g_messageBoxState, s16 *, 0x1C2) = (s16) ((s32) sp8 >> 0x10);
-                    M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x20000);
+                } else if (((s16) (*(s16*)((s8*)(&g_messageBoxState) + (0x1C0))) != (s16) arg1) || ((s16) (*(s16*)((s8*)(&g_messageBoxState) + (0x1C2))) != (s16) ((s32) arg1 >> 0x10))) {
+                    (*(s16*)((s8*)(&g_messageBoxState) + (0x1C0))) = (s16) arg1;
+                    (*(s16*)((s8*)(&g_messageBoxState) + (0x1C2))) = (s16) ((s32) sp8 >> 0x10);
+                    (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x20000);
                 }
-            } else if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6BD) != arg1) {
-                M2C_FIELD(&g_messageBoxState, u8 *, 0x6BD) = (u8) arg1;
-                M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 8);
+            } else if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6BD))) != arg1) {
+                (*(u8*)((s8*)(&g_messageBoxState) + (0x6BD))) = (u8) arg1;
+                (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 8);
             }
-        } else if ((u8) M2C_FIELD(&g_messageBoxState, u8 *, 0x6E1) != arg1) {
-            temp_r30 = M2C_FIELD(&g_messageBoxState, u8 *, 0x6E1) ^ arg1;
+        } else if ((u8) (*(u8*)((s8*)(&g_messageBoxState) + (0x6E1))) != arg1) {
+            temp_r30 = (*(u8*)((s8*)(&g_messageBoxState) + (0x6E1))) ^ arg1;
             if (temp_r30 & 7) {
-                fn_800EF860((arg1 & 7) != 0);
+                GXSetColorUpdate((arg1 & 7) != 0);
             }
             if (temp_r30 & 8) {
-                fn_800EF88C((sp8 >> 3U) & 1);
+                GXSetAlphaUpdate((sp8 >> 3U) & 1);
             }
-            M2C_FIELD(&g_messageBoxState, u8 *, 0x6E1) = (u8) sp8;
+            (*(u8*)((s8*)(&g_messageBoxState) + (0x6E1))) = (u8) sp8;
         }
-    } else if ((u32) M2C_FIELD(&g_messageBoxState, u32 *, 0xAF4) != arg1) {
-        M2C_FIELD(&g_messageBoxState, u32 *, 0xAF4) = arg1;
-        M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) = (s32) (M2C_FIELD(&g_messageBoxState, s32 *, 0x6B0) | 0x200);
+    } else if ((u32) (*(u32*)((s8*)(&g_messageBoxState) + (0xAF4))) != arg1) {
+        (*(u32*)((s8*)(&g_messageBoxState) + (0xAF4))) = arg1;
+        (*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) = (s32) ((*(s32*)((s8*)(&g_messageBoxState) + (0x6B0))) | 0x200);
     }
     return 0;
 }
@@ -335,7 +333,7 @@ void MaybeResetMessageBoxWindows(void) {
 
     if ((s8) lbl_8029C881 != 0) {
         GXSetDrawSync(0xFEEB);
-        fn_800F08A0();
+        GXClearGPMetric();
     }
     g_messageBoxState.dirtyChannelMask |= 0x20;
     g_messageBoxState.unk1D6 = 0;
@@ -475,7 +473,7 @@ void MaybeUpdateMessageBoxDisplay(void) {
 
     box = (BoxDims*) g_messageBoxState.unk198;
     if (box != NULL) {
-        fn_800EC808(0, 0, box->unk0, box->unk2);
+        GXSetTexCopySrc(0, 0, box->unk0, box->unk2);
         fn_800EC8B8(box->unk0, box->unk2, box->unk4, 0);
         fn_800ED164(box->unkC, g_messageBoxState.unk1CD != 0);
         return;

@@ -6,6 +6,11 @@
 #define OSActiveThreadQueueHead (*(OSThread**) 0x800000DC)
 #define OSActiveThreadQueueTail (*(OSThread**) 0x800000E0)
 
+/* same memory as OSActiveThreadQueueHead/Tail above, typed as the real
+ * OSThreadQueue struct (head then tail) for __OSThreadInit's
+ * OSInitThreadQueue/ENQUEUE_THREAD calls */
+extern OSThreadQueue __OSActiveThreadQueue AT_ADDRESS(0x800000DC);
+
 typedef void (*OSSwitchThreadCallback)(OSThread* from, OSThread* to);
 
 static OSThreadQueue RunQueue[32];
@@ -21,7 +26,9 @@ static void DefaultSwitchThreadCallback(OSThread* from, OSThread* to) {}
 static OSSwitchThreadCallback SwitchThreadCallback = DefaultSwitchThreadCallback;
 
 extern void __OSUnlockAllMutex(OSThread* thread); /* fn_800D4220, real body not yet ported */
-extern u8 __OSErrorTable[0x44]; /* real type/fields not yet identified - only byte offset 0x40 confirmed used here */
+/* __OSErrorTable is really OSErrorHandler[16] (see OSError.h) - byte offset
+ * 0x40 below is one past the real 16-entry array (0x40/4 == 16), reading
+ * into whatever global the real linker places directly after it */
 
 #define ENQUEUE_THREAD(thread, queue, link)                                   \
     do {                                                                     \
@@ -74,6 +81,64 @@ extern u8 __OSErrorTable[0x44]; /* real type/fields not yet identified - only by
             __prev->link.next = __next;                                     \
         }                                                                    \
     } while (0)
+
+/* real SDK stack bounds, verbatim (pikmin2 os.h/__ppc_eabi_linker.h) - real
+ * linker-provided symbols, not constants */
+extern u8 _stack_addr[];
+extern u8 _stack_end[];
+
+#define OS_THREAD_ATTR_DETACH 0x1
+#define OS_PRIORITY_MIN 0
+#define OS_PRIORITY_MAX 31
+
+/* pikmin2-decomp-authored inline helper (their own comment: "Fabricated
+ * helper inlines"), not confirmed-verbatim real SDK source - represents a
+ * commonly-inlined pattern rather than a real named function */
+static void InitMutexQueue(OSMutexQueue* queue) {
+    queue->head = queue->tail = NULL;
+}
+
+static void SetCurrentThread(OSThread* thread) {
+    SwitchThreadCallback(OSCurrentThread, thread);
+    OSCurrentThread = thread;
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/os/OSThread.c) */
+void __OSThreadInit(void) {
+    OSThread* thread = &DefaultThread;
+    int prio;
+
+    thread->state = OS_THREAD_STATE_RUNNING;
+    thread->attr = OS_THREAD_ATTR_DETACH;
+    thread->priority = thread->base = 16;
+    thread->suspend = 0;
+    thread->val = (void*) -1;
+    thread->mutex = NULL;
+    OSInitThreadQueue(&thread->queueJoin);
+    InitMutexQueue(&thread->queueMutex);
+
+    OS_CURRENT_FPU_CONTEXT = &thread->context;
+
+    OSClearContext(&thread->context);
+    OSSetCurrentContext(&thread->context);
+    thread->stackBase = (void*) _stack_addr;
+    thread->stackEnd = (void*) _stack_end;
+    *(thread->stackEnd) = 0xDEADBABE;
+
+    SetCurrentThread(thread);
+    OSClearStack(0);
+
+    RunQueueBits = 0;
+    RunQueueHint = FALSE;
+    for (prio = OS_PRIORITY_MIN; prio <= OS_PRIORITY_MAX; ++prio) {
+        OSInitThreadQueue(&RunQueue[prio]);
+    }
+
+    OSInitThreadQueue(&__OSActiveThreadQueue);
+    ENQUEUE_THREAD(thread, (&__OSActiveThreadQueue), linkActive);
+    OSClearContext(&IdleContext);
+    Reschedule = 0;
+}
 
 OSThread* OSGetCurrentThread(void) {
     return OSCurrentThread;
@@ -272,7 +337,7 @@ BOOL OSCreateThread(OSThread* thread, void* func, void* param, void* stackBase, 
     thread->data[1] = NULL;
 
     enabled = OSDisableInterrupts();
-    if (*(u32*) (__OSErrorTable + 0x40) != 0) {
+    if (*(u32*) ((u8*) __OSErrorTable + 0x40) != 0) {
         /* real per-Kero debug-context poisoning, confirmed via disasm:
          * fills every fpr[]/ps[] double (all 32 of each) with -1, gated by
          * a debug/JTAG-style flag at __OSErrorTable+0x40 - likely never
@@ -483,4 +548,17 @@ void OSWakeupThread(OSThreadQueue* queue) {
         SelectThread(0);
     }
     OSRestoreInterrupts(enabled);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/os/OSThread.c) */
+void OSClearStack(u8 val) {
+    register u32 sp;
+    register u32* p;
+    register u32 pattern;
+
+    pattern = ((u32) val << 24) | ((u32) val << 16) | ((u32) val << 8) | (u32) val;
+    sp = (u32) OSGetStackPointer();
+    for (p = OSCurrentThread->stackEnd + 1; p < (u32*) sp; ++p) {
+        *p = pattern;
+    }
 }

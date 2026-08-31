@@ -1,17 +1,18 @@
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include <string.h>
-#include "m2c_macros.h"
+#include <dolphin/os/OSCache.h>
 
-void fn_80115588(void) {
-    extern void *lbl_8029C6A8;
+/* MaybeClearScratchBuffer: real name/subsystem unconfirmed - zeroes a
+ * 0x100-byte buffer through a pointer global (MaybeScratchBufferPtr) and
+ * flushes it from cache, the standard GC pattern for a DMA-safe buffer
+ * about to be handed to hardware (GX FIFO/DSP/EXI). No other landed code
+ * references this pointer yet, so its real owning subsystem isn't known -
+ * whatever assigns it a real buffer address is still undecompiled. */
+void MaybeClearScratchBuffer(void) {
+    extern void *MaybeScratchBufferPtr;
 
-    memset(lbl_8029C6A8, 0, 0x100);
+    memset(MaybeScratchBufferPtr, 0, 0x100);
 
-    DCFlushRangeNoSync(lbl_8029C6A8, 0x100U);
-
+    DCFlushRangeNoSync(MaybeScratchBufferPtr, 0x100U);
 }
 

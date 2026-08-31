@@ -1,3 +1,5 @@
+#include <dolphin/types.h>
+
 #if defined(__MWERKS__)
 #define ASM asm
 #else
@@ -261,6 +263,36 @@ lab8:
     mr       r3,r7
     blr
 lab9:
+    blr
+#endif // clang-format on
+}
+
+ASM void __shl2i(void) {
+#ifdef __MWERKS__ // clang-format off
+    nofralloc
+    subfic  r8, r5, 0x20
+    addic   r9, r5, -0x20
+    slw     r3, r3, r5
+    srw     r10, r4, r8
+    or      r3, r3, r10
+    slw     r10, r4, r9
+    or      r3, r3, r10
+    slw     r4, r4, r5
+    blr
+#endif // clang-format on
+}
+
+ASM void __shr2u(void) {
+#ifdef __MWERKS__ // clang-format off
+    nofralloc
+    subfic  r8, r5, 0x20
+    addic   r9, r5, -0x20
+    srw     r4, r4, r5
+    slw     r10, r3, r8
+    or      r4, r4, r10
+    srw     r10, r3, r9
+    or      r4, r4, r10
+    srw     r3, r3, r5
     blr
 #endif // clang-format on
 }

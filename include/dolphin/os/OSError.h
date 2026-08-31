@@ -24,14 +24,37 @@ typedef u8 __OSException;
 #define OS_ERROR_THERMAL_INTERRUPT 14
 #define OS_ERROR_MEMORY_PROTECTION 15
 #define OS_ERROR_FLOATING_POINT_EXCEPTION 16
+#define OS_ERROR_MAX 16 /* real SDK name for the same value, verbatim (pikmin2 OS/OSError.h: OS_ERROR_PROTECTION + 1) */
 
 typedef void (*OSErrorHandler)(OSError error, OSContext* context, ...);
 
 OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler);
+extern OSErrorHandler __OSErrorTable[16]; /* real SDK global, verbatim (pikmin2 OS/OSError.h) */
+
+/* real SDK exception codes, verbatim (pikmin2 OS/OSException.h) - numerically
+ * identical to the OS_ERROR_* codes above (same underlying PPC exception
+ * vectors), just used in the __OSException dispatch context */
+#define __OS_EXCEPTION_SYSTEM_RESET 0
+#define __OS_EXCEPTION_MACHINE_CHECK 1
+#define __OS_EXCEPTION_DSI 2
+#define __OS_EXCEPTION_ISI 3
+#define __OS_EXCEPTION_EXTERNAL_INTERRUPT 4
+#define __OS_EXCEPTION_ALIGNMENT 5
+#define __OS_EXCEPTION_PROGRAM 6
+#define __OS_EXCEPTION_FLOATING_POINT 7
+#define __OS_EXCEPTION_DECREMENTER 8
+#define __OS_EXCEPTION_SYSTEM_CALL 9
+#define __OS_EXCEPTION_TRACE 10
+#define __OS_EXCEPTION_PERFORMACE_MONITOR 11
+#define __OS_EXCEPTION_BREAKPOINT 12
+#define __OS_EXCEPTION_SYSTEM_INTERRUPT 13
+#define __OS_EXCEPTION_THERMAL_INTERRUPT 14
+#define __OS_EXCEPTION_MAX (__OS_EXCEPTION_THERMAL_INTERRUPT + 1)
 
 typedef void (*OSExceptionHandler)(__OSException exception, OSContext* context);
 
 OSExceptionHandler __OSGetExceptionHandler(__OSException exception);
 OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler);
+void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar);
 
 #endif

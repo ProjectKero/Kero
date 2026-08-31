@@ -2,12 +2,11 @@
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/nubevent.h>
-#include "m2c_macros.h"
 
 TRKEventQueue gTRKEventQueue;
 
 DSError TRKPostEvent(TRKEvent *event) {
-    u32 new_var;
+    u32 eventID;
     DSError ret = DS_NoError;
     s32 nextEventID;
 
@@ -18,11 +17,11 @@ DSError TRKPostEvent(TRKEvent *event) {
     } else {
         nextEventID = (gTRKEventQueue.next + gTRKEventQueue.count) % 2;
         TRK_memcpy(&gTRKEventQueue.events[nextEventID], event, sizeof(TRKEvent));
-        new_var = gTRKEventQueue.eventID;
-        gTRKEventQueue.events[nextEventID].eventID = new_var;
+        eventID = gTRKEventQueue.eventID;
+        gTRKEventQueue.events[nextEventID].eventID = eventID;
 
-        new_var = ++gTRKEventQueue.eventID;
-        if (new_var < 0x100) {
+        eventID = ++gTRKEventQueue.eventID;
+        if (eventID < 0x100) {
             gTRKEventQueue.eventID = 0x100;
         }
 
@@ -31,6 +30,36 @@ DSError TRKPostEvent(TRKEvent *event) {
 
     TRKReleaseMutex(&gTRKEventQueue);
     return ret;
+}
+
+BOOL TRKGetNextEvent(TRKEvent *ev) {
+    BOOL ret = FALSE;
+
+    TRKAcquireMutex(&gTRKEventQueue);
+
+    if (gTRKEventQueue.count > 0) {
+        TRK_memcpy(ev, &gTRKEventQueue.events[gTRKEventQueue.next], sizeof(TRKEvent));
+        gTRKEventQueue.count--;
+
+        if (++gTRKEventQueue.next == 2) {
+            gTRKEventQueue.next = 0;
+        }
+
+        ret = TRUE;
+    }
+
+    TRKReleaseMutex(&gTRKEventQueue);
+    return ret;
+}
+
+DSError TRKInitializeEventQueue(void) {
+    TRKInitializeMutex(&gTRKEventQueue);
+    TRKAcquireMutex(&gTRKEventQueue);
+    gTRKEventQueue.count = 0;
+    gTRKEventQueue.next = 0;
+    gTRKEventQueue.eventID = 0x100;
+    TRKReleaseMutex(&gTRKEventQueue);
+    return DS_NoError;
 }
 
 void TRKDestructEvent(TRKEvent *arg0) {

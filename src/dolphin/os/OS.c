@@ -1,6 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/base/PPCArch.h>
+#include <dolphin/os.h>
 #include <dolphin/os/OSCache.h>
+#include <dolphin/os/OSError.h>
+#include <dolphin/db.h>
+#include <string.h>
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,10 +12,272 @@
 #define ASM
 #endif
 
+typedef u8 __OSException;
+typedef struct OSContext OSContext;
+typedef void (*OSExceptionHandler)(__OSException exception, OSContext* context);
+
+extern OSExceptionHandler* OSExceptionTable;
+extern void OSDefaultExceptionHandler(__OSException exception, OSContext *context);
+extern OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler);
+
 void __OSDBINTSTART(void);
 void __OSDBINTEND(void);
 void __OSDBJUMPSTART(void);
 void __OSDBJUMPEND(void);
+void __OSEVStart(void);
+void __DBVECTOR(void);
+void __OSEVSetNumber(void);
+void __OSEVEnd(void);
+
+#define OS_BI2_DEBUG_ADDRESS 0x800000F4
+#define DEBUGFLAG_ADDR 0x800030E8
+#define OS_DEBUG_ADDRESS_2 0x800030E9
+#define OS_DBJUMPPOINT_ADDR 0x60
+#define OS_EXCEPTIONTABLE_ADDR 0x3000
+
+typedef struct BI2Debug {
+    int debugMonSize;  /* 0x00 */
+    int simMemSize;    /* 0x04 */
+    u32 argOffset;      /* 0x08 */
+    u32 debugFlag;      /* 0x0C */
+    int trackLocation;  /* 0x10 */
+    int trackSize;      /* 0x14 */
+    u32 countryCode;    /* 0x18 */
+    u8 _1C[0x8];         /* 0x1C */
+    u32 padSpec;         /* 0x24 */
+} BI2Debug;
+
+extern u32 AreWeInitialized;
+extern void *BootInfo_OS;
+extern u32 *BI2DebugFlag;
+extern u32 BI2DebugFlagHolder;
+extern u32 __OSIsGcam;
+extern u32 __PADSpec;
+extern u32 __DVDLongFileNameFlag;
+extern OSTime __OSStartTime;
+extern u8 __ArenaLo[];
+extern u8 __ArenaHi[];
+extern u8 _stack_addr[];
+extern const char *__OSVersion;
+extern DVDDriveInfo DriveInfo;
+extern DVDCommandBlock DriveBlock;
+
+void InquiryCallback(s32 result, DVDCommandBlock *block);
+extern void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context);
+volatile u16 __OSDeviceCode : 0x800030E6;
+
+void OSExceptionInit(void);
+
+void OSInit(void) {
+    BI2Debug *DebugInfo;
+    void *debugArenaLo;
+    u32 inputConsoleType;
+    u32 tdev;
+
+    if ((BOOL)AreWeInitialized == FALSE) {
+        AreWeInitialized = TRUE;
+
+        __OSStartTime = __OSGetSystemTime();
+        OSDisableInterrupts();
+
+        PPCMtmmcr0(0);
+        PPCMtmmcr1(0);
+        PPCMtpmc1(0);
+        PPCMtpmc2(0);
+        PPCMtpmc3(0);
+        PPCMtpmc4(0);
+        PPCDisableSpeculation();
+        PPCSetFpNonIEEEMode();
+
+        BI2DebugFlag = 0;
+        BootInfo_OS = (void *)OS_BASE_CACHED;
+
+        __DVDLongFileNameFlag = 0;
+
+        DebugInfo = (BI2Debug *)*((u32 *)OS_BI2_DEBUG_ADDRESS);
+
+        if (DebugInfo != NULL) {
+            BI2DebugFlag = &DebugInfo->debugFlag;
+            __PADSpec = (u32)DebugInfo->padSpec;
+            *((u8 *)DEBUGFLAG_ADDR) = (u8)*BI2DebugFlag;
+            *((u8 *)OS_DEBUG_ADDRESS_2) = (u8)__PADSpec;
+        } else if (((OSBootInfo *)BootInfo_OS)->arena_hi) {
+            BI2DebugFlagHolder = *((u8 *)DEBUGFLAG_ADDR);
+            BI2DebugFlag = &BI2DebugFlagHolder;
+            __PADSpec = *((u8 *)OS_DEBUG_ADDRESS_2);
+        }
+
+        __DVDLongFileNameFlag = 1;
+
+        OSSetArenaLo((((OSBootInfo *)BootInfo_OS)->arena_lo == NULL) ? __ArenaLo : ((OSBootInfo *)BootInfo_OS)->arena_lo);
+
+        if ((((OSBootInfo *)BootInfo_OS)->arena_lo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
+            debugArenaLo = (char *)(((u32)_stack_addr + 0x1f) & ~0x1f);
+            OSSetArenaLo(debugArenaLo);
+        }
+
+        OSSetArenaHi((((OSBootInfo *)BootInfo_OS)->arena_hi == NULL) ? __ArenaHi : ((OSBootInfo *)BootInfo_OS)->arena_hi);
+
+        OSExceptionInit();
+        __OSInitSystemCall();
+        OSInitAlarm();
+        __OSModuleInit();
+        __OSInterruptInit();
+        __OSSetInterruptHandler(__OS_INTERRUPT_PI_RSW, (void *)__OSResetSWInterruptHandler);
+        __OSContextInit();
+        __OSCacheInit();
+        EXIInit();
+        SIInit();
+        __OSInitSram();
+        __OSThreadInit();
+        __OSInitAudioSystem();
+        PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
+        if ((BOOL)__OSInIPL == FALSE) {
+            __OSInitMemoryProtection();
+        }
+
+        OSReport("\nDolphin OS\n");
+        OSReport("Kernel built : %s %s\n", "Nov 26 2003", "05:18:37");
+        OSReport("Console Type : ");
+
+        if (BootInfo_OS == NULL || (inputConsoleType = ((OSBootInfo *)BootInfo_OS)->console_type) == 0) {
+            inputConsoleType = OS_CONSOLE_ARTHUR;
+        } else {
+            inputConsoleType = ((OSBootInfo *)BootInfo_OS)->console_type;
+        }
+
+        switch (inputConsoleType & 0xF0000000) {
+        case OS_CONSOLE_RETAIL:
+            OSReport("Retail %d\n", inputConsoleType);
+            break;
+        case OS_CONSOLE_DEVELOPMENT:
+        case OS_CONSOLE_TDEVKIT:
+            switch (inputConsoleType & 0x0FFFFFFF) {
+            case OS_CONSOLE_EMULATOR:
+                OSReport("Mac Emulator\n");
+                break;
+            case OS_CONSOLE_PC_EMULATOR:
+                OSReport("PC Emulator\n");
+                break;
+            case OS_CONSOLE_ARTHUR:
+                OSReport("EPPC Arthur\n");
+                break;
+            case OS_CONSOLE_MINNOW:
+                OSReport("EPPC Minnow\n");
+                break;
+            default:
+                tdev = (u32)inputConsoleType & 0x0FFFFFFF;
+                OSReport("Development HW%d (%08x)\n", tdev - 3, inputConsoleType);
+                break;
+            }
+            break;
+        default:
+            OSReport("%08x\n", inputConsoleType);
+            break;
+        }
+
+        OSReport("Memory %d MB\n", (u32)((OSBootInfo *)BootInfo_OS)->memory_size >> 0x14U);
+        OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
+        OSRegisterVersion(__OSVersion);
+
+        if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
+            EnableMetroTRKInterrupts();
+        }
+
+        ClearArena();
+        OSEnableInterrupts();
+
+        if ((BOOL)__OSInIPL == FALSE) {
+            DVDInit();
+            if ((BOOL)__OSIsGcam) {
+                __OSDeviceCode = 0x9000;
+                return;
+            }
+            DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
+            DVDInquiryAsync(&DriveBlock, &DriveInfo, InquiryCallback);
+        }
+    }
+}
+
+static u32 __OSExceptionLocations[] = {
+    0x00000100, /* 0  System reset */
+    0x00000200, /* 1  Machine check */
+    0x00000300, /* 2  DSI */
+    0x00000400, /* 3  ISI */
+    0x00000500, /* 4  External interrupt */
+    0x00000600, /* 5  Alignment */
+    0x00000700, /* 6  Program */
+    0x00000800, /* 7  FP Unavailable */
+    0x00000900, /* 8  Decrementer */
+    0x00000C00, /* 9  System call */
+    0x00000D00, /* 10 Trace */
+    0x00000F00, /* 11 Performance monitor */
+    0x00001300, /* 12 Instruction address breakpoint */
+    0x00001400, /* 13 System management interrupt */
+    0x00001700, /* 14 Thermal interrupt */
+};
+
+#define NOP 0x60000000
+
+void OSExceptionInit(void) {
+    u8 exception;
+    void *destAddr;
+    u32 *opCodeAddr;
+    u32 oldOpCode;
+    u8 *handlerStart;
+    u32 handlerSize;
+
+    opCodeAddr = (u32 *)__OSEVSetNumber;
+    oldOpCode = *opCodeAddr;
+    handlerStart = (u8 *)__OSEVStart;
+    handlerSize = (u32)((u8 *)__OSEVEnd - (u8 *)__OSEVStart);
+
+    destAddr = (void *)OSPhysicalToCached(OS_DBJUMPPOINT_ADDR);
+    if (*(u32 *)destAddr == 0) {
+        DBPrintf("Installing OSDBIntegrator\n");
+        memcpy(destAddr, (void *)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        DCFlushRangeNoSync(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        __sync();
+        ICInvalidateRange(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+    }
+
+    for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
+        if (BI2DebugFlag && (*BI2DebugFlag >= 2) && __DBIsExceptionMarked(exception)) {
+            DBPrintf(">>> OSINIT: exception %d commandeered by TRK\n", exception);
+            continue;
+        }
+
+        *opCodeAddr = oldOpCode | exception;
+
+        if (__DBIsExceptionMarked(exception)) {
+            DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", exception);
+            memcpy((void *)__DBVECTOR, (void *)__OSDBJUMPSTART, (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
+        } else {
+            u32 *ops = (u32 *)__DBVECTOR;
+            int cb;
+
+            for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; cb += sizeof(u32)) {
+                *ops++ = NOP;
+            }
+        }
+
+        destAddr = (void *)OSPhysicalToCached(__OSExceptionLocations[(u32)exception]);
+        memcpy(destAddr, handlerStart, handlerSize);
+        DCFlushRangeNoSync(destAddr, handlerSize);
+        __sync();
+        ICInvalidateRange(destAddr, handlerSize);
+    }
+
+    OSExceptionTable = (OSExceptionHandler *)OSPhysicalToCached(OS_EXCEPTIONTABLE_ADDR);
+
+    for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
+        __OSSetExceptionHandler(exception, OSDefaultExceptionHandler);
+    }
+
+    *opCodeAddr = oldOpCode;
+
+    DBPrintf("Exceptions initialized...\n");
+}
 
 ASM void __OSDBIntegrator(void)
 {
@@ -34,7 +300,7 @@ entry __OSDBINTEND
 #endif
 }
 
-ASM void fn_800CF838(void)
+ASM void __OSDBJUMPSTART(void)
 {
 #ifdef __MWERKS__
     // clang-format off
@@ -44,12 +310,6 @@ entry __OSDBJUMPEND
     // clang-format on
 #endif
 }
-
-typedef u8 __OSException;
-typedef struct OSContext OSContext;
-typedef void (*OSExceptionHandler)(__OSException exception, OSContext* context);
-
-extern OSExceptionHandler* OSExceptionTable;
 
 OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler)
 {
@@ -70,13 +330,6 @@ OSExceptionHandler __OSGetExceptionHandler(__OSException exception)
 #define GQR5 917
 #define GQR6 918
 #define GQR7 919
-
-extern void OSDefaultExceptionHandler(void);
-extern void __OSUnhandledException(void);
-void __OSEVStart(void);
-void __DBVECTOR(void);
-void __OSEVSetNumber(void);
-void __OSEVEnd(void);
 
 ASM void OSExceptionVector(void)
 {
@@ -132,7 +385,7 @@ entry __OSEVEnd
 #endif
 }
 
-ASM void OSDefaultExceptionHandler(void)
+ASM void OSDefaultExceptionHandler(__OSException exception, OSContext *context)
 {
 #ifdef __MWERKS__
     // clang-format off

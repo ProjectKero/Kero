@@ -1,0 +1,129 @@
+#include <dolphin/types.h>
+#include <TRK_MINNOW_DOLPHIN/trkenum.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
+
+/* real SDK data, verbatim (projectPiki/pikmin2's own
+ * MetroTRK/memmap.h) - a single all-encompassing range, which is why
+ * TRKValidMemory32's real compiled size (0x124) is much smaller than
+ * pikmin2's own listed size (0x2A4): with sizeof(gTRKMemMap)/sizeof(memRange)
+ * a compile-time constant 1, -O4 fully unrolls the for loop to a single
+ * pass instead of pikmin2's build unrolling more entries. */
+const memRange gTRKMemMap[1] = { { (u8 *)0, (u8 *)-1, TRUE, TRUE } };
+
+/* real total size 0x10 confirmed via symbols.txt/disasm; only the fields
+ * this function actually touches (exceptionDetected@0xd) are named, the
+ * rest (StopInfo_PPC exceptionInfo@0x0/inTRK@0xc) is unconfirmed-shape
+ * padding here - other files use a raw u8[0x10] + hex offsets instead
+ * (see targimpl_4.c), this file needs a real struct so a plain C struct
+ * assignment reproduces the confirmed 4-word inline copy/restore. */
+typedef struct TRKExceptionStatus {
+    u8 pad0[0xd];
+    u8 exceptionDetected;
+    u8 pad0e[2];
+} TRKExceptionStatus;
+
+extern TRKExceptionStatus gTRKExceptionStatus;
+extern u8 gTRKCPUState[0x430];
+extern u32 __TRK_get_MSR(void);
+
+/**
+ * Documented partial - 288/292 real bytes now (was 684, see below).
+ * Running this through m2c (per this project's standing rule - should
+ * have been step one, not a hand-disasm-first guess) confirmed the real
+ * control flow has NO loop at all: direct gTRKMemMap[0] access. But
+ * writing it that way self-recursively inlined under -O4's default
+ * inlining heuristics (ballooning to 1176 bytes) since a small loopless
+ * self-recursive function reads as trivially inlinable; `#pragma
+ * dont_inline on` (this project's existing fix for the same class of
+ * problem elsewhere, e.g. DBGReadStatus) suppresses that - but ALSO,
+ * unexpectedly, keeping pikmin2's literal `for` loop (with dont_inline)
+ * compiles closer to real (288 vs the loop-free version's 240, which
+ * over-eagerly constant-folds away the readable/writeable checks since
+ * gTRKMemMap[0]'s fields are compile-time-known TRUE/TRUE - the loop
+ * form defeats that fold). Remaining 4-byte/cosmetic gap is
+ * relocation-half (@ha/@l) ordering and one enum-compare instruction
+ * form (byte-truncate-test vs word-compare) - not chased further.
+ */
+#pragma dont_inline on
+DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable) {
+    DSError err = DS_InvalidMemory;
+    const u8 *start;
+    const u8 *end;
+    s32 i;
+
+    start = (const u8 *)addr;
+    end = ((const u8 *)addr + (length - 1));
+
+    if (end < start)
+        return DS_InvalidMemory;
+
+    for (i = 0; (i < (s32)(sizeof(gTRKMemMap) / sizeof(memRange))); i++) {
+        if ((start <= (const u8 *)gTRKMemMap[i].end) && (end >= (const u8 *)gTRKMemMap[i].start)) {
+            if (((readWriteable == VALIDMEM_Readable) && !gTRKMemMap[i].readable)
+                || ((readWriteable == VALIDMEM_Writeable) && !gTRKMemMap[i].writeable)) {
+                err = DS_InvalidMemory;
+            } else {
+                err = DS_NoError;
+
+                if (start < (const u8 *)gTRKMemMap[i].start)
+                    err = TRKValidMemory32(start, (u32)((const u8 *)gTRKMemMap[i].start - start), readWriteable);
+
+                if ((err == DS_NoError) && (end > (const u8 *)gTRKMemMap[i].end))
+                    err = TRKValidMemory32((const u8 *)gTRKMemMap[i].end, (u32)(end - (const u8 *)gTRKMemMap[i].end), readWriteable);
+            }
+
+            break;
+        }
+    }
+
+    return err;
+}
+#pragma dont_inline reset
+
+/* Documented partial (same as TRKValidMemory32 above, which this calls -
+ * most of the gap here just cascades from that function's own real,
+ * not-closable divergence pulling register allocation/frame size along
+ * with it). tempExceptionStatus's save/restore is a genuine 4-word struct
+ * copy in the real compiled output (confirmed via disasm), reproduced
+ * here via a real struct assignment rather than this project's usual raw
+ * u8[0x10] + hex-offset convention for this global (see targimpl_4.c) - a
+ * memcpy() call risks not inlining the same way. gTRKCPUState.Extended1.MSR
+ * is at real offset 0x1f8 (confirmed via disasm, not the
+ * nested-struct-arithmetic value - see kero_pikmin2_port_worklist memory
+ * for why hand computation is off by 4 bytes for this struct). */
+DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOptions accessOptions, BOOL read) {
+    DSError error;
+    u32 uVar5;
+    void *addr;
+    u32 param4;
+    TRKExceptionStatus tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = FALSE;
+
+    addr = (void *)TRKTargetTranslate(start);
+    error = TRKValidMemory32(addr, *length, read == FALSE);
+
+    if (error != DS_NoError) {
+        *length = 0;
+    } else {
+        uVar5 = __TRK_get_MSR();
+        param4 = uVar5 | (*(u32 *)(gTRKCPUState + 0x1f8) & 0x10);
+
+        if (read) {
+            TRK_ppc_memcpy(data, addr, *length, uVar5, param4);
+        } else {
+            TRK_ppc_memcpy(addr, data, *length, param4, uVar5);
+            TRK_flush_cache((u32)addr, *length);
+            if ((void *)start != addr) {
+                TRK_flush_cache(start, *length);
+            }
+        }
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *length = 0;
+        error = DS_CWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}

@@ -24,6 +24,13 @@ typedef struct SomeVIStruct {
 
 extern SomeVIStruct HorVer;
 extern void setVerticalRegs(u16, u16, u8, u16, u16, u16, u16, u16, BOOL);
+extern u32 retraceCount;
+
+/* real SDK name, verbatim (tww/ac-decomp vi.c) - merged from vi_1.c (adjacent
+ * 0x800DD574-0x800DD57C block, immediately following this file's own range) */
+u32 VIGetRetraceCount(void) {
+    return retraceCount;
+}
 
 /* 100% byte-match, found via decomp-permuter (see tools/permuter_work/VISetBlack/output-0-1)
  * once the real GC/1.2.5n compiler was used (this file's real mw_version - see

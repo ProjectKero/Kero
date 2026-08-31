@@ -28,4 +28,62 @@ typedef enum {
     DS_Error800 = 0x800,
 } DSError;
 
+typedef int MessageBufferID;
+
+typedef enum {
+    DS_IONoError = 0,
+    DS_IOError   = 1,
+} DSIOResult;
+
+typedef enum {
+    DSRECV_Wait          = 0,
+    DSRECV_Found         = 1,
+    DSRECV_InFrame       = 2,
+    DSRECV_FrameOverflow = 3,
+} ReceiverState;
+
+/* real SDK enum, only the value(s) actually needed so far - extend as more
+ * are confirmed via disasm (pikmin2's own trkenum.h has the full set). */
+typedef enum {
+    DSMSG_WriteFile    = 0xD0,
+    DSMSG_ReadFile     = 0xD1,
+    DSMSG_OpenFile     = 0xD2,
+    DSMSG_CloseFile    = 0xD3,
+    DSMSG_PositionFile = 0xD4,
+    DSMSG_NotifyStopped = 0x90,
+} MessageCommandID;
+
+typedef enum {
+    DSSTEP_IntoCount = 0x0,
+    DSSTEP_IntoRange = 0x1,
+    DSSTEP_OverCount = 0x10,
+    DSSTEP_OverRange = 0x11,
+} DSStepOptions;
+
+typedef struct memRange {
+    u8 *start;
+    u8 *end;
+    BOOL readable;
+    BOOL writeable;
+} memRange;
+
+typedef enum {
+    VALIDMEM_Readable  = 0,
+    VALIDMEM_Writeable = 1,
+} ValidMemoryOptions;
+
+typedef enum {
+    MEMACCESS_UserMemory     = 0,
+    MEMACCESS_DebuggerMemory = 1,
+} MemoryAccessOptions;
+
+typedef enum {
+    NUBEVENT_Null       = 0,
+    NUBEVENT_Shutdown   = 1,
+    NUBEVENT_Request    = 2,
+    NUBEVENT_Breakpoint = 3,
+    NUBEVENT_Exception  = 4,
+    NUBEVENT_Support    = 5,
+} NubEventType;
+
 #endif

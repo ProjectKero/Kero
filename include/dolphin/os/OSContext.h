@@ -20,6 +20,8 @@ typedef struct OSContext {
     /* 0x1C8 */ f64 ps[32];
 } OSContext;
 
+#define OS_CONTEXT_STATE_FPSAVED 0x01 /* real SDK value, verbatim (pikmin2 OS/OSContext.h) */
+
 extern OSContext* OS_PHYSICAL_CONTEXT AT_ADDRESS(0x800000C0);
 extern OSContext* OS_CURRENT_CONTEXT AT_ADDRESS(0x800000D4);
 extern OSContext* OS_CURRENT_FPU_CONTEXT AT_ADDRESS(0x800000D8);

@@ -64,6 +64,8 @@ OSThread* OSGetCurrentThread(void);
 void OSSleepThread(OSThreadQueue* queue);
 void OSWakeupThread(OSThreadQueue* queue);
 void OSInitThreadQueue(OSThreadQueue* queue);
+void __OSThreadInit(void);
+void OSClearStack(u8 val);
 BOOL OSIsThreadTerminated(OSThread* thread);
 s32 OSDisableScheduler(void);
 s32 OSEnableScheduler(void);

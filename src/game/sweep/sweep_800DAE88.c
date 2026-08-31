@@ -1,13 +1,14 @@
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
+/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+ * objdiff against the retail DOL.
+ *
+ * real name/signature confirmed via pikmin2's DVDGetCurrentDiskID
+ * (DVDDiskID* DVDGetCurrentDiskID() { return (DVDDiskID*)OSPhysicalToCached(0); })
+ * - the constant 0x80000000 below is that macro's compile-time result.
+ * Landed as a dependency of __OSReboot. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <dolphin/dvd.h>
 
-s32 fn_800DAE88(void) {
-
-    return 0x80000000;
-
+DVDDiskID* DVDGetCurrentDiskID(void) {
+    return (DVDDiskID*)OSPhysicalToCached(0);
 }
 

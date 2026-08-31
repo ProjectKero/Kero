@@ -22,6 +22,8 @@ extern volatile s32 __OSCurrHeap;
 
 #define OSRoundUpPtr(x, align) ((void*) ((((u32) (x)) + (align) -1) & (~((align) -1))))
 #define OSRoundDownPtr(x, align) ((void*) (((u32) (x)) & (~((align) -1))))
+#define OSRoundDown32B(x) (((u32)(x)) & ~(0x1F))
+#define OSRoundUp32B(x) ((((u32)(x)) + 0x1F) & ~(0x1F))
 
 void* OSAllocFromHeap(OSHeapHandle handle, u32 size);
 void OSFreeToHeap(OSHeapHandle handle, void* ptr);

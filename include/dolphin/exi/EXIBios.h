@@ -87,7 +87,7 @@ char* EXIGetTypeString(u32 type);
 #define EXI_CPR_CS(x)  ((1u << (x)) << 7)
 #define EXI_CPR_CLK(x) ((x) << 4)
 
-extern vu32 __EXIRegs[16]; /* real SDK global, verbatim (pikmin2 hw_regs.h) - 0xCC006800 */
+extern vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800); /* real SDK global, verbatim (pikmin2 hw_regs.h) */
 extern s32 __EXIProbeStartTime[2]; /* real SDK global, verbatim (pikmin2 exi.h) - AT_ADDRESS(0x800030C0) */
 
 #endif
