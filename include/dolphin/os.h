@@ -1,0 +1,73 @@
+#ifndef _DOLPHIN_OS
+#define _DOLPHIN_OS
+
+#include <dolphin/types.h>
+#include <dolphin/base/PPCArch.h>
+#include <dolphin/dvd.h>
+#include <dolphin/os/OSAlarm.h>
+#include <dolphin/os/OSAlloc.h>
+#include <dolphin/os/OSArena.h>
+#include <dolphin/os/OSCache.h>
+#include <dolphin/os/OSContext.h>
+#include <dolphin/os/OSError.h>
+#include <dolphin/os/OSInterrupt.h>
+#include <dolphin/os/OSReset.h>
+#include <dolphin/os/OSResetSW.h>
+#include <dolphin/os/OSRtc.h>
+#include <dolphin/os/OSThread.h>
+#include <dolphin/os/OSTime.h>
+
+typedef struct OSBootInfo {
+    /* 0x00 */ DVDDiskID disk_info;
+    /* 0x20 */ u32 boot_code;
+    /* 0x24 */ u32 version;
+    /* 0x28 */ u32 memory_size;
+    /* 0x2C */ u32 console_type;
+    /* 0x30 */ void* arena_lo;
+    /* 0x34 */ void* arena_hi;
+    /* 0x38 */ void* fst_location;
+    /* 0x3C */ u32 fst_max_length;
+} OSBootInfo;
+
+#define OS_CONSOLE_ARTHUR 0x10000002
+#define OS_CONSOLE_TDEVKIT 0x20000000 /* real SDK define, verbatim (pikmin2 os.h) */
+
+u32 OSGetConsoleType(void);
+void OSRegisterVersion(const char* version);
+void OSInit(void);
+void OSPanic(char* file, int line, char* msg, ...);
+void OSReport(const char* fmt, ...);
+
+/* real SDK globals/functions, verbatim (projectPiki/pikmin2 include/Dolphin/os.h
+ * and OS/OSExpansion.h - exact SDK build match, see kero_pikmin2_sdk_match memory) */
+extern vu16 __OSDeviceCode; /* AT_ADDRESS(0x800030E6) */
+extern BOOL __OSInIPL;
+u32 __OSGetDIConfig(void);
+void __OSEnableBarnacle(s32 chan, u32 dev);
+
+static inline void OSInitFastCast(void)
+{
+    // clang-format off
+#if defined(__MWERKS__) && !defined(PERMUTER)
+    /* PERMUTER guard: decomp-permuter's pycparser-based C parser can't handle
+     * this MWCC inline asm block (see tools/permuter_work's preprocess.py
+     * patch, which defines PERMUTER=1) - skipped there, never in real builds. */
+    asm {
+        li r3, 4
+        oris r3, r3, 4
+        mtspr GQR2, r3
+        li r3, 5
+        oris r3, r3, 5
+        mtspr GQR3, r3
+        li r3, 6
+        oris r3, r3, 6
+        mtspr GQR4, r3
+        li r3, 7
+        oris r3, r3, 7
+        mtspr GQR5, r3
+    }
+#endif
+    // clang-format on
+}
+
+#endif

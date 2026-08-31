@@ -1,0 +1,17 @@
+/* Auto-integrated by tools/m2c_sweep.py: every function below is a
+ * byte-exact match confirmed by objdiff against the retail DOL. Names,
+ * types, and locals are m2c's raw guesses, not verified - treat every
+ * "fn_"/"lbl_" here as an unconfirmed placeholder. */
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+
+void fn_800BDC50(f32 *arg0, f32 farg0, f32 farg1, f32 farg2) {
+
+    arg0[0] = farg0;
+
+    arg0[1] = farg1;
+
+    arg0[2] = farg2;
+
+}
+

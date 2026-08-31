@@ -1,0 +1,32 @@
+/* Auto-integrated by tools/m2c_sweep.py: every function below is a
+ * byte-exact match confirmed by objdiff against the retail DOL. Names,
+ * types, and locals are m2c's raw guesses, not verified - treat every
+ * "fn_"/"lbl_" here as an unconfirmed placeholder. */
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+
+void fn_8002B9E0(s32 *arg0, s32 *arg1) {
+    s32 fn_8004E184(s32, s32, s32);                     /* static */
+
+    arg0[4] = fn_8004E184(arg1[-3], arg1[-2], arg1[-1]);
+
+}
+
+void fn_8002BA20(s32 *arg0, s32 *arg1) {
+    s32 fn_80135074(s32, s32);                          /* extern */
+    
+    s32 fn_80042F1C(s32, s32);                          /* static */
+
+    arg0[4] = fn_80042F1C(arg1[-2], fn_80135074(arg0[10], arg1[-1]) + 4);
+
+}
+
+void fn_8002BA74(s32 *arg0, s32 *arg1) {
+    s32 fn_80135074(s32, s32);                          /* extern */
+    
+    s32 fn_80043000(s32, s32, s32);                     /* static */
+
+    arg0[4] = fn_80043000(arg1[-3], arg1[-2], fn_80135074(arg0[10], arg1[-1]) + 4);
+
+}
+

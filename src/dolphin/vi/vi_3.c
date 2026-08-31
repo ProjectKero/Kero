@@ -1,0 +1,46 @@
+#include <dolphin/types.h>
+#include <dolphin/os.h>
+
+typedef struct VITiming {
+    u8 equ;
+    u8 pad1;
+    u16 acv;
+    u16 prbOdd;
+    u16 prbEven;
+    u16 psbOdd;
+    u16 psbEven;
+} VITiming;
+
+typedef struct SomeVIStruct {
+    u8 pad0[0xf6];
+    u16 DispSizeY;
+    u8 padf8[2];
+    u16 AdjustedDispPosY;
+    u8 padfc[0x130 - 0xfc];
+    BOOL black;
+    u8 pad134[0x144 - 0x134];
+    VITiming* timing;
+} SomeVIStruct;
+
+extern SomeVIStruct HorVer;
+extern void setVerticalRegs(u16, u16, u8, u16, u16, u16, u16, u16, BOOL);
+
+/* 100% byte-match, found via decomp-permuter (see tools/permuter_work/VISetBlack/output-0-1)
+ * once the real GC/1.2.5n compiler was used (this file's real mw_version - see
+ * kero_permuter_setup memory) - the SomeVIStruct* alias is pure register-allocation
+ * shaping, not a real semantic difference. */
+void VISetBlack(BOOL black) {
+    VITiming* tm;
+    SomeVIStruct* p;
+    BOOL wasEnabled;
+    BOOL enabled;
+    p = &HorVer;
+    wasEnabled = OSDisableInterrupts();
+    HorVer.black = black;
+    enabled = wasEnabled;
+    tm = p->timing;
+    setVerticalRegs(p->AdjustedDispPosY, p->DispSizeY,
+                tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven,
+                p->black);
+    OSRestoreInterrupts(enabled);
+}

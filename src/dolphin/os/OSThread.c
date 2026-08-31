@@ -1,0 +1,486 @@
+#include <dolphin/types.h>
+#include <dolphin/os.h>
+#include <dolphin/os/OSMutex.h>
+
+#define OSCurrentThread (*(OSThread**) 0x800000E4)
+#define OSActiveThreadQueueHead (*(OSThread**) 0x800000DC)
+#define OSActiveThreadQueueTail (*(OSThread**) 0x800000E0)
+
+typedef void (*OSSwitchThreadCallback)(OSThread* from, OSThread* to);
+
+static OSThreadQueue RunQueue[32];
+static OSThread IdleThread;
+static OSThread DefaultThread;
+static OSContext IdleContext;
+
+static vu32 RunQueueBits;
+static volatile long RunQueueHint;
+static volatile s32 Reschedule;
+
+static void DefaultSwitchThreadCallback(OSThread* from, OSThread* to) {}
+static OSSwitchThreadCallback SwitchThreadCallback = DefaultSwitchThreadCallback;
+
+extern void __OSUnlockAllMutex(OSThread* thread); /* fn_800D4220, real body not yet ported */
+extern u8 __OSErrorTable[0x44]; /* real type/fields not yet identified - only byte offset 0x40 confirmed used here */
+
+#define ENQUEUE_THREAD(thread, queue, link)                                   \
+    do {                                                                     \
+        OSThread* __prev = (queue)->tail;                                    \
+        if (__prev == NULL) {                                                \
+            (queue)->head = (thread);                                        \
+        } else {                                                             \
+            __prev->link.next = (thread);                                   \
+        }                                                                    \
+        (thread)->link.prev = __prev;                                       \
+        (thread)->link.next = 0;                                            \
+        (queue)->tail = (thread);                                           \
+    } while (0)
+
+#define ENQUEUE_THREAD_PRIO(thread, queue, link)                             \
+    do {                                                                     \
+        OSThread* __prev;                                                    \
+        OSThread* __next;                                                    \
+        for (__next = (queue)->head;                                        \
+             __next && (__next->priority <= (thread)->priority);             \
+             __next = __next->link.next)                                    \
+            ;                                                               \
+        if (__next == NULL) {                                                \
+            ENQUEUE_THREAD(thread, queue, link);                            \
+        } else {                                                             \
+            (thread)->link.next = __next;                                   \
+            __prev = __next->link.prev;                                     \
+            __next->link.prev = (thread);                                   \
+            (thread)->link.prev = __prev;                                   \
+            if (__prev == NULL) {                                            \
+                (queue)->head = (thread);                                   \
+            } else {                                                        \
+                __prev->link.next = (thread);                               \
+            }                                                                \
+        }                                                                    \
+    } while (0)
+
+#define DEQUEUE_THREAD(thread, queue, link)                                  \
+    do {                                                                     \
+        OSThread* __next = (thread)->link.next;                             \
+        OSThread* __prev = (thread)->link.prev;                             \
+        if (__next == NULL) {                                                \
+            (queue)->tail = __prev;                                         \
+        } else {                                                             \
+            __next->link.prev = __prev;                                     \
+        }                                                                    \
+        if (__prev == NULL) {                                                \
+            (queue)->head = __next;                                         \
+        } else {                                                             \
+            __prev->link.next = __next;                                     \
+        }                                                                    \
+    } while (0)
+
+OSThread* OSGetCurrentThread(void) {
+    return OSCurrentThread;
+}
+
+void OSInitThreadQueue(OSThreadQueue* queue) {
+    queue->head = NULL;
+    queue->tail = NULL;
+}
+
+/* real body confirmed via disasm to also treat state 0 ("never started") as
+ * terminated, unlike tww's simpler `state == OS_THREAD_STATE_MORIBUND` - a
+ * real Kero-specific extension, not a guess. */
+BOOL OSIsThreadTerminated(OSThread* thread) {
+    u16 state = thread->state;
+    return state == OS_THREAD_STATE_MORIBUND || state == 0;
+}
+
+s32 OSDisableScheduler(void) {
+    s32 enabled = OSDisableInterrupts();
+    s32 old = Reschedule;
+    Reschedule = old + 1;
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
+s32 OSEnableScheduler(void) {
+    s32 enabled = OSDisableInterrupts();
+    s32 old = Reschedule;
+    Reschedule = old - 1;
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
+/* removes a READY thread from its run queue, clearing the RunQueueBits bit
+ * if it was the last thread at that priority. Used whenever a READY
+ * thread's state changes and it needs to leave the run queue. */
+void UnsetRun(OSThread* thread) {
+    OSThreadQueue* queue = thread->queue;
+    DEQUEUE_THREAD(thread, queue, link);
+    if (queue->head == NULL) {
+        RunQueueBits &= ~(1 << (31 - thread->priority));
+    }
+    thread->queue = NULL;
+}
+
+s32 __OSGetEffectivePriority(OSThread* thread) {
+    s32 priority = thread->base;
+    OSMutex* mutex;
+
+    for (mutex = thread->queueMutex.head; mutex != NULL; mutex = mutex->link.next) {
+        OSThread* waiter = mutex->queue.head;
+        if (waiter != NULL && waiter->priority < priority) {
+            priority = waiter->priority;
+        }
+    }
+    return priority;
+}
+
+static OSThread* SetEffectivePriority(OSThread* thread, s32 priority) {
+    switch (thread->state) {
+    case OS_THREAD_STATE_READY:
+        UnsetRun(thread);
+        thread->priority = priority;
+        thread->queue = &RunQueue[thread->priority];
+        ENQUEUE_THREAD(thread, thread->queue, link);
+        RunQueueBits |= 1 << (31 - thread->priority);
+        RunQueueHint = 1;
+        return NULL;
+    case OS_THREAD_STATE_RUNNING:
+        RunQueueHint = 1;
+        thread->priority = priority;
+        return NULL;
+    case OS_THREAD_STATE_WAITING:
+        DEQUEUE_THREAD(thread, thread->queue, link);
+        thread->priority = priority;
+        ENQUEUE_THREAD_PRIO(thread, thread->queue, link);
+        return thread->mutex ? thread->mutex->thread : NULL;
+    default:
+        return NULL;
+    }
+}
+
+void __OSPromoteThread(OSThread* thread, s32 priority) {
+    OSThread* next = thread;
+    while (next->suspend <= 0 && next->priority > priority) {
+        next = SetEffectivePriority(next, priority);
+        if (next == NULL) {
+            break;
+        }
+    }
+}
+
+static OSThread* SelectThread(BOOL yield) {
+    OSThread* current;
+    OSThread* next;
+    OSThread* nextNext;
+    s32 priority;
+
+    if (Reschedule > 0) {
+        return NULL;
+    }
+
+    current = OSCurrentThread;
+    if (OSGetCurrentContext() != (OSContext*) current) {
+        return NULL;
+    }
+
+    if (current != NULL) {
+        if (current->state == OS_THREAD_STATE_RUNNING) {
+            if (!yield && current->priority <= __cntlzw(RunQueueBits)) {
+                return NULL;
+            }
+            current->state = OS_THREAD_STATE_READY;
+            current->queue = &RunQueue[current->priority];
+            ENQUEUE_THREAD(current, current->queue, link);
+            RunQueueBits |= 1 << (31 - current->priority);
+            RunQueueHint = 1;
+        }
+        if (!(current->state & OS_THREAD_STATE_MORIBUND) && OSSaveContext((OSContext*) current)) {
+            return NULL;
+        }
+    }
+
+    if (RunQueueBits == 0) {
+        SwitchThreadCallback(OSCurrentThread, NULL);
+        OSCurrentThread = NULL;
+        OSSetCurrentContext(&IdleContext);
+        do {
+            OSEnableInterrupts();
+            while (RunQueueBits == 0) {
+            }
+            OSDisableInterrupts();
+        } while (RunQueueBits == 0);
+        OSClearContext(&IdleContext);
+    }
+
+    RunQueueHint = 0;
+    priority = __cntlzw(RunQueueBits);
+    next = RunQueue[priority].head;
+    nextNext = next->link.next;
+    DEQUEUE_THREAD(next, &RunQueue[priority], link);
+    if (RunQueue[priority].head == NULL) {
+        RunQueueBits &= ~(1 << (31 - priority));
+    }
+    next->queue = NULL;
+    next->state = OS_THREAD_STATE_RUNNING;
+
+    SwitchThreadCallback(OSCurrentThread, next);
+    OSCurrentThread = next;
+    OSSetCurrentContext((OSContext*) next);
+    OSLoadContext((OSContext*) next);
+    return next;
+}
+
+void __OSReschedule(void) {
+    if (RunQueueHint) {
+        SelectThread(0);
+    }
+}
+
+BOOL OSCreateThread(OSThread* thread, void* func, void* param, void* stackBase, u32 stackSize, OSPriority priority,
+                     u16 attr) {
+    u32* stack;
+    s32 enabled;
+
+    if (priority < 0 || priority > 31) {
+        return FALSE;
+    }
+
+    thread->state = OS_THREAD_STATE_READY;
+    thread->attr = attr & 1;
+    thread->base = priority;
+    thread->priority = priority;
+    thread->suspend = 1;
+    thread->val = (void*) -1;
+    thread->mutex = NULL;
+    thread->linkActive.next = NULL;
+    thread->queueJoin.head = NULL;
+    thread->queueJoin.tail = NULL;
+    thread->queueMutex.head = NULL;
+    thread->queueMutex.tail = NULL;
+
+    stack = (u32*) ((u32) stackBase & ~7);
+    stack[-2] = 0;
+    stack[-1] = 0;
+
+    OSInitContext((OSContext*) thread, (u32) func, (u32) (stack - 2));
+    thread->context.gpr[3] = (u32) param;
+    thread->context.lr = (u32) OSExitThread;
+    thread->stackBase = (u8*) stackBase;
+    thread->stackEnd = (u32*) ((u32) stackBase - stackSize);
+    *thread->stackEnd = 0xDEADBABE;
+    thread->error = NULL;
+    thread->data[0] = NULL;
+    thread->data[1] = NULL;
+
+    enabled = OSDisableInterrupts();
+    if (*(u32*) (__OSErrorTable + 0x40) != 0) {
+        /* real per-Kero debug-context poisoning, confirmed via disasm:
+         * fills every fpr[]/ps[] double (all 32 of each) with -1, gated by
+         * a debug/JTAG-style flag at __OSErrorTable+0x40 - likely never
+         * true in the retail build */
+        s32 i;
+        u32* fpr = (u32*) thread->context.fpr;
+        u32* ps = (u32*) thread->context.ps;
+        for (i = 0; i < 64; i++) {
+            fpr[i] = -1;
+            ps[i] = -1;
+        }
+    }
+
+    if (OSActiveThreadQueueTail == NULL) {
+        OSActiveThreadQueueHead = thread;
+    } else {
+        OSActiveThreadQueueTail->linkActive.next = thread;
+    }
+    thread->linkActive.prev = OSActiveThreadQueueTail;
+    thread->linkActive.next = NULL;
+    OSActiveThreadQueueTail = thread;
+    OSRestoreInterrupts(enabled);
+    return TRUE;
+}
+
+void OSExitThread(void* val) {
+    OSThread* self = OSCurrentThread;
+    s32 enabled = OSDisableInterrupts();
+
+    OSClearContext((OSContext*) self);
+    if (self->attr & 1) {
+        OSThread* prev = self->linkActive.prev;
+        OSThread* next = self->linkActive.next;
+        if (prev == NULL) {
+            OSActiveThreadQueueHead = next;
+        } else {
+            prev->linkActive.next = next;
+        }
+        if (next == NULL) {
+            OSActiveThreadQueueTail = prev;
+        } else {
+            next->linkActive.prev = prev;
+        }
+        self->state = 0;
+    } else {
+        self->state = OS_THREAD_STATE_MORIBUND;
+        self->val = val;
+    }
+
+    __OSUnlockAllMutex(self);
+    OSWakeupThread(&self->queueJoin);
+    RunQueueHint = 1;
+    __OSReschedule();
+    OSRestoreInterrupts(enabled);
+}
+
+s32 OSResumeThread(OSThread* thread) {
+    s32 suspend = thread->suspend;
+    s32 enabled = OSDisableInterrupts();
+
+    thread->suspend = suspend - 1;
+    if (thread->suspend < 0) {
+        thread->suspend = 0;
+    } else if (thread->suspend == 0) {
+        switch (thread->state) {
+        case OS_THREAD_STATE_READY:
+            thread->priority = __OSGetEffectivePriority(thread);
+            thread->queue = &RunQueue[thread->priority];
+            ENQUEUE_THREAD(thread, thread->queue, link);
+            RunQueueBits |= 1 << (31 - thread->priority);
+            RunQueueHint = 1;
+            break;
+        case OS_THREAD_STATE_WAITING:
+            DEQUEUE_THREAD(thread, thread->queue, link);
+            thread->priority = __OSGetEffectivePriority(thread);
+            ENQUEUE_THREAD_PRIO(thread, thread->queue, link);
+            if (thread->mutex != NULL) {
+                __OSPromoteThread(thread->mutex->thread, thread->priority);
+            }
+            break;
+        }
+        if (RunQueueHint) {
+            SelectThread(0);
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return suspend;
+}
+
+s32 OSSuspendThread(OSThread* thread) {
+    s32 suspend = thread->suspend;
+    s32 enabled = OSDisableInterrupts();
+
+    thread->suspend = suspend + 1;
+    if (suspend == 0) {
+        switch (thread->state) {
+        case OS_THREAD_STATE_WAITING:
+            break;
+        case OS_THREAD_STATE_RUNNING:
+            RunQueueHint = 1;
+            thread->state = OS_THREAD_STATE_READY;
+            break;
+        case OS_THREAD_STATE_READY:
+            UnsetRun(thread);
+            break;
+        case OS_THREAD_STATE_MORIBUND:
+            DEQUEUE_THREAD(thread, thread->queue, link);
+            thread->priority = 32;
+            thread->queue = &RunQueue[thread->priority];
+            ENQUEUE_THREAD(thread, thread->queue, link);
+            if (thread->mutex != NULL) {
+                __OSPromoteThread(thread->mutex->thread, thread->priority);
+            }
+            break;
+        }
+        if (RunQueueHint) {
+            SelectThread(0);
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return suspend;
+}
+
+void OSCancelThread(OSThread* thread) {
+    u16 state = thread->state;
+    s32 enabled = OSDisableInterrupts();
+
+    switch (state) {
+    case OS_THREAD_STATE_READY:
+        if (thread->suspend <= 0) {
+            UnsetRun(thread);
+        }
+        break;
+    case OS_THREAD_STATE_RUNNING:
+        RunQueueHint = 1;
+        break;
+    case OS_THREAD_STATE_WAITING:
+        DEQUEUE_THREAD(thread, thread->queue, link);
+        thread->queue = NULL;
+        if (thread->suspend <= 0 && thread->mutex != NULL) {
+            __OSPromoteThread(thread->mutex->thread, __OSGetEffectivePriority(thread->mutex->thread));
+        }
+        break;
+    default:
+        OSRestoreInterrupts(enabled);
+        return;
+    }
+
+    OSClearContext((OSContext*) thread);
+    if (thread->attr & 1) {
+        OSThread* prev = thread->linkActive.prev;
+        OSThread* next = thread->linkActive.next;
+        if (prev == NULL) {
+            OSActiveThreadQueueHead = next;
+        } else {
+            prev->linkActive.next = next;
+        }
+        if (next == NULL) {
+            OSActiveThreadQueueTail = prev;
+        } else {
+            next->linkActive.prev = prev;
+        }
+        thread->state = 0;
+    } else {
+        thread->state = OS_THREAD_STATE_MORIBUND;
+    }
+
+    __OSUnlockAllMutex(thread);
+    OSWakeupThread(&thread->queueJoin);
+    if (RunQueueHint) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+void OSSleepThread(OSThreadQueue* queue) {
+    int enabled = OSDisableInterrupts();
+    OSThread* currentThread = OSGetCurrentThread();
+
+    currentThread->state = OS_THREAD_STATE_WAITING;
+    currentThread->queue = queue;
+    ENQUEUE_THREAD_PRIO(currentThread, queue, link);
+
+    RunQueueHint = 1;
+    __OSReschedule();
+
+    OSRestoreInterrupts(enabled);
+}
+
+void OSWakeupThread(OSThreadQueue* queue) {
+    s32 enabled = OSDisableInterrupts();
+    OSThread* thread;
+
+    while ((thread = queue->head) != NULL) {
+        DEQUEUE_THREAD(thread, queue, link);
+        thread->state = OS_THREAD_STATE_READY;
+        if (thread->suspend <= 0) {
+            thread->queue = &RunQueue[thread->priority];
+            ENQUEUE_THREAD(thread, thread->queue, link);
+            RunQueueBits |= 1 << (31 - thread->priority);
+            RunQueueHint = 1;
+        }
+    }
+
+    if (RunQueueHint) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(enabled);
+}
