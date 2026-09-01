@@ -44,19 +44,14 @@ extern void InitGameHeap(void);
  * circular list, splits the found block if leftover space exceeds 0x40
  * bytes, and returns the data pointer (blockPtr+0x20) or NULL if no block
  * was big enough. Referenced here by real name/address only - GameInit()
- * doesn't call it directly, InitVideo does. */
+ * doesn't call it directly, RenderEngine_init does. */
 extern void *GameHeapAlloc(u32 size);
 
-/* InitVideo: real address 0x80134584, size 0x544 - the largest of
- * GameInit's game-side calls. Structurally: an "already initialized" guard
- * (early-return if a real global flag is set), zeroes a 0x1420-byte
- * buffer, calls GameHeapAlloc (see above), then calls the real
- * GXInit() and VIGetTvFormat() (both already-confirmed real SDK functions)
- * and dispatches on the TV format (0/2/5) to select and copy one of
- * several mode-specific 0x1e0-byte render-config tables. Game code, name
- * reflects confirmed behavior (see InitGameHeap's comment on why there's
- * no "original name" to chase here). Not independently landed yet. */
-extern void InitVideo(void);
+/* RenderEngine_init: real confirmed name (was the placeholder "InitVideo") -
+ * an OSPanic call inside it embeds its own real file+function name verbatim
+ * ("render.c", "RenderEngine_init: invalid TV format\n"), landed in
+ * src/game/RenderEngine.c. */
+extern void RenderEngine_init(void);
 
 /* Real address is 0x8029FDB8 (.sdata2, real symbols.txt entry, size 0x8),
  * NOT 0x802A3DB8 - the original extern here used a wrong/guessed
@@ -79,7 +74,7 @@ void GameInit(void)
 
     InitPadSystem(4);
     InitGameHeap();
-    InitVideo();
+    RenderEngine_init();
     CARDInit();
 
     GXSetCopyClear(lbl_8029FDB8, 0xFFFFFF);

@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 
-void fn_8005F1A0(void) {
+void MaybeExitBasketballState(void) {
     
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
     

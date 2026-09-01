@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 
-void fn_800C66CC(void) {
+void MaybeExitHolePreviewState(void) {
     M2C_UNK fn_800AD6DC(s32);                           /* extern */
     
     extern s32 lbl_8029C074;

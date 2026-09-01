@@ -6,11 +6,11 @@
 #include "m2c_macros.h"
 
 void Thunk_8002F4A4(s32 arg0) {
-    M2C_UNK fn_8012CAB0(s32, s32, void *);              /* extern */
-    
+    M2C_UNK MaybeReleasePoolNode(s32, s32, void *);              /* extern */
+
     extern void *lbl_8029C074;
 
-    fn_8012CAB0(M2C_FIELD(lbl_8029C074, s32 *, 0x48), arg0, lbl_8029C074);
+    MaybeReleasePoolNode(M2C_FIELD(lbl_8029C074, s32 *, 0x48), arg0, lbl_8029C074);
 
 }
 

@@ -10,9 +10,9 @@ void Thunk_8002AD0C(s32 *arg0, s32 *arg1) {
     
     M2C_UNK Nop_80069BDC(s32, s32, s32);                 /* static */
     
-    extern s32 lbl_8029C030;
+    extern s32 g_levelData;
 
-    Nop_80069BDC(lbl_8029C030 + 0x808, fn_80135074(arg0[10], arg1[-1]) + 4, lbl_8029C030);
+    Nop_80069BDC(g_levelData + 0x808, fn_80135074(arg0[10], arg1[-1]) + 4, g_levelData);
 
 }
 

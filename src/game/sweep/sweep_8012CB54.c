@@ -5,10 +5,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8012CB54(s32 arg0) {
-    extern s32 lbl_8029C868;
+void MaybeSetPoolNodeReleaseHook(s32 arg0) {
+    extern s32 g_poolNodeReleaseHook;
 
-    lbl_8029C868 = arg0;
+    g_poolNodeReleaseHook = arg0;
 
 }
 

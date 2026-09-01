@@ -761,7 +761,7 @@ dolphin/vi/vi.c:
 	.bss        start:0x8026AE68 end:0x8026AFB0
 
 dolphin/vi/vi_5.c:
-	.text       start:0x800DC600 end:0x800DC7A0
+	.text       start:0x800DC32C end:0x800DCFC8
 
 dolphin/vi/vi_4.c:
 	.text       start:0x800DD35C end:0x800DD48C
@@ -1291,6 +1291,9 @@ game/MessageChannelParams.c:
 
 game/UIMessageUpdate.c:
 	.text       start:0x8013375C end:0x801344C0
+
+game/RenderEngine.c:
+	.text       start:0x801344C0 end:0x80134AC8
 
 game/sweep/sweep_80135218.c:
 	.text       start:0x80135218 end:0x80135220

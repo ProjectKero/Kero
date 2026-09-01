@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 
-void fn_800C6DC0(void) {
+void MaybeExitSoundTestState(void) {
     M2C_UNK fn_800AD6DC(s32);                           /* extern */
     
     M2C_UNK fn_800CBB78(M2C_UNK, M2C_UNK);              /* static */

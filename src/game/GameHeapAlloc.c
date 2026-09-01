@@ -17,7 +17,7 @@
  * frame; our compile recomputes/reloads them in a couple of places instead,
  * 0x10-byte frame) - not chased further this pass (GameHeapAlloc was never
  * a required worklist entry, discovered as a bonus while landing
- * InitGameHeap). Called from InitVideo. */
+ * InitGameHeap). Called from RenderEngine_init. */
 void *GameHeapAlloc(u32 size) {
     GameHeapBlock *cur;
     u32 alignedSize = (size + 0x1F) & ~0x1F;

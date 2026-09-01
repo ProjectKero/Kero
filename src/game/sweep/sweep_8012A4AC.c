@@ -5,10 +5,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8012A4AC(s32 arg0) {
-    extern s32 lbl_8029C860;
+void MaybeSetPoolNodeListHead(s32 arg0) {
+    extern s32 g_poolNodeListHead;
 
-    lbl_8029C860 = arg0;
+    g_poolNodeListHead = arg0;
 
 }
 

@@ -188,8 +188,12 @@ static const u16 taps[25] = {
 };
 
 /* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
- * exact SDK build match, see [[kero_pikmin2_sdk_match]] memory) */
-static VITiming* getTiming(s32 mode) {
+ * exact SDK build match, see [[kero_pikmin2_sdk_match]] memory). Real SDK
+ * declares this `static` too, but VIConfigure (src/dolphin/vi/vi_5.c, a
+ * separate TU in this project's per-function file split) is a second real
+ * caller, so it's non-static here purely as a decomp-tooling necessity -
+ * same pattern already used for other cross-file HorVer dependencies. */
+VITiming* getTiming(s32 mode) {
     switch (mode) {
     case 0: /* VI_TVMODE_NTSC_INT */
         return (VITiming*) &timing[0];

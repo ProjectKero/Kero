@@ -22,6 +22,7 @@ typedef void (*DVDOptionalCommandChecker)(struct DVDCommandBlock* block, DVDLowC
 
 BOOL DVDReadAbsAsyncForBS(struct DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback);
 BOOL DVDCancelStreamAsync(struct DVDCommandBlock* block, DVDCBCallback callback);
+BOOL DVDCancelAsync(struct DVDCommandBlock* block, DVDCBCallback callback);
 
 typedef struct DVDDiskID {
     /* 0x00 */ char game_name[4];

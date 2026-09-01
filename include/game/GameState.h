@@ -23,4 +23,19 @@ typedef struct GameStateEntry {
 
 extern GameStateEntry g_gameStates[23];
 
+/* Level/gameplay session data (state 2's own state, MaybeInitLevelState /
+ * MaybeUpdateLevelState / MaybeExitLevelState in game/LevelState.c): a
+ * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
+ * each, up to the count at g_levelData[0xC]) plus camera/render/audio
+ * scratch fields - allocated in MaybeInitLevelState, freed in
+ * MaybeExitLevelState. */
+extern void* g_levelData;
+
+/* Small persistent struct carrying stage-select input into
+ * MaybeInitLevelState (bytes 0/1) and receiving each player's final
+ * position/rotation/customization + placement once MaybeExitLevelState
+ * tears the level down - a level-transition parameter/results block shared
+ * across state transitions, not itself part of g_levelData's blob. */
+extern u8 g_levelTransitionParams[0xAC];
+
 #endif

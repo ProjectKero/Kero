@@ -45,12 +45,10 @@ extern s8 lbl_8029C07D;
 extern u8 lbl_8029C07E;
 extern f32 lbl_8029C8AC;
 
-extern GameStateEntry g_gameStates[23];
 extern s16 g_gameStateIndex;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern s16 g_prevGameStateIndex;
-extern u8 lbl_802625CC[0xAC];
 
 /* Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -91,7 +89,7 @@ void MainLoop(void) {
     lbl_8029C06C = 0;
     lbl_8029C03C = NULL;
     lbl_8029C038 = 0;
-    memset(lbl_802625CC, 0, 0xAC);
+    memset(g_levelTransitionParams, 0, 0xAC);
     fn_801375C0(0x12B9B0A1);
     MaybeInitMessageStringData();
     fn_800AE6E0();

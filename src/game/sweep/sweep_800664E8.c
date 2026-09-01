@@ -6,10 +6,10 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 
-void fn_800664E8(void) {
+void MaybeExitShopState(void) {
     M2C_UNK fn_800CBB78(M2C_UNK, M2C_UNK);              /* extern */
     
-    M2C_UNK fn_800A145C(s32, s32);                      /* static */
+    M2C_UNK MaybeReleaseObjectPoolNodes(s32, s32);                      /* static */
     
     M2C_UNK fn_800AD6DC(s32);                           /* static */
     
@@ -21,7 +21,7 @@ void fn_800664E8(void) {
 
     ClearPadSlotFlags(1U);
 
-    fn_800A145C(lbl_8029C074, (s32) ((u8*) lbl_8029C0D0 + 0x334));
+    MaybeReleaseObjectPoolNodes(lbl_8029C074, (s32) ((u8*) lbl_8029C0D0 + 0x334));
 
     fn_800AD6DC(lbl_8029C074);
 

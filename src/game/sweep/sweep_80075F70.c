@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 
-void fn_80075F70(void) {
+void MaybeExitScorecardState(void) {
     M2C_UNK fn_800CBB78(M2C_UNK, M2C_UNK);              /* extern */
     
     M2C_UNK fn_800AD6DC(s32);                           /* static */

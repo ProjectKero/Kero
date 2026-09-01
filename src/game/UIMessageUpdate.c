@@ -67,11 +67,12 @@ static f32 lbl_8029FDF4;
 static f32 g_orthoNear; /* C_MTXOrtho's near-clip value; also copied into g_renderState.orthoNear by MaybeResetMessageBoxWindows */
 static f32 g_orthoFar;
 static u8 lbl_8029C881;
-/* real setter found: InitVideo (0x80134AC8, not yet ported) sets this to 1
- * at boot alongside lbl_8029C880 (a separate byte, confirmed via disasm at
- * 0x80134aac/0x80134ab0) - can't be `static` since the real setter lives in
- * a different TU. */
-extern u8 lbl_8029C882;
+/* one-shot "screen un-black is pending" flag - real setter is
+ * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
+ * alongside g_videoInitialized (a separate, permanent init-done guard byte).
+ * Consumed (read-and-cleared) below. Can't be `static` since the real
+ * setter lives in a different TU. */
+extern u8 g_pendingUnblack;
 extern Mtx44 lbl_8025EC40;
 
 extern void MaybeSetChannelState(s32 chan, f32* colorPtr);
@@ -441,9 +442,9 @@ void MaybeSwapFrameBuffer(void) {
     s32 next;
 
     VISetNextFrameBuffer((void*) g_renderState.unk194);
-    if ((s8) lbl_8029C882 != 0) {
+    if ((s8) g_pendingUnblack != 0) {
         VISetBlack(FALSE);
-        lbl_8029C882 = 0;
+        g_pendingUnblack = 0;
     }
     VIFlush();
     VIWaitForRetrace();

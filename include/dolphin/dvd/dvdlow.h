@@ -26,5 +26,7 @@ void __DVDLowSetWAType(u32 type, u32 unused);
 void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context);
 BOOL DVDLowStopMotor(DVDLowCallback callback);
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
+BOOL DVDLowBreak(void);
+DVDLowCallback DVDLowClearCallback(void);
 
 #endif

@@ -5,16 +5,16 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8010A218(s32 arg0, s32 arg1, s32 arg2) {
-    M2C_UNK fn_801092D0(s32, s32, s32, M2C_UNK, M2C_UNK); /* static */
-    
+void MaybeStartVoiceFadeSafe(s32 arg0, s32 arg1, s32 arg2) {
+    M2C_UNK MaybeStartVoiceFade(s32, s32, s32, M2C_UNK, M2C_UNK); /* static */
+
     M2C_UNK MaybeExitSoundCriticalSection();                              /* static */
-    
+
     M2C_UNK MaybeEnterSoundCriticalSection();                              /* static */
 
     MaybeEnterSoundCriticalSection();
 
-    fn_801092D0(arg0, arg1, arg2, 0, -1);
+    MaybeStartVoiceFade(arg0, arg1, arg2, 0, -1);
 
     MaybeExitSoundCriticalSection();
 

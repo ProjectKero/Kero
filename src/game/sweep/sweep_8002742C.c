@@ -8,9 +8,9 @@
 void fn_8002742C(s32 *arg0, s32 *arg1) {
     s32 fn_80135074(s32, s32);                          /* extern */
     
-    extern void *lbl_8029C030;
+    extern void *g_levelData;
 
-    M2C_FIELD(lbl_8029C030, s32 *, 0x85F8) = (s32) (fn_80135074(arg0[10], arg1[-1]) + 4);
+    M2C_FIELD(g_levelData, s32 *, 0x85F8) = (s32) (fn_80135074(arg0[10], arg1[-1]) + 4);
 
 }
 
