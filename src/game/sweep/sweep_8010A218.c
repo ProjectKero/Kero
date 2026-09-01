@@ -8,15 +8,15 @@
 void fn_8010A218(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK fn_801092D0(s32, s32, s32, M2C_UNK, M2C_UNK); /* static */
     
-    M2C_UNK fn_8011F0E8();                              /* static */
+    M2C_UNK MaybeExitSoundCriticalSection();                              /* static */
     
-    M2C_UNK fn_8011F120();                              /* static */
+    M2C_UNK MaybeEnterSoundCriticalSection();                              /* static */
 
-    fn_8011F120();
+    MaybeEnterSoundCriticalSection();
 
     fn_801092D0(arg0, arg1, arg2, 0, -1);
 
-    fn_8011F0E8();
+    MaybeExitSoundCriticalSection();
 
 }
 
