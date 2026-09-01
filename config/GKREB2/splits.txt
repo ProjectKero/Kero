@@ -11,6 +11,9 @@ Sections:
 	.sdata2     type:rodata align:8
 	.sbss2      type:bss align:8
 
+game/DolphinRuntimeState.c:
+	.bss        start:0x802624E0 end:0x8026A200
+
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
@@ -35,6 +38,9 @@ game/sweep/sweep_80010F80.c:
 game/sweep/sweep_80022848.c:
 	.text       start:0x80022848 end:0x80022858
 
+game/ObjectTriggerCheck.c:
+	.text       start:0x80022858 end:0x80022934
+
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0
 
@@ -43,6 +49,9 @@ game/HubTransition.c:
 
 game/LanguageSelectMenuDraw.c:
 	.text       start:0x80023504 end:0x800237E8
+
+game/DrawBootSplashBackground.c:
+	.text       start:0x800237E8 end:0x800238CC
 
 game/sweep/sweep_8002391C.c:
 	.text       start:0x8002391C end:0x80023958
@@ -89,11 +98,17 @@ game/sweep/sweep_8002764C.c:
 game/sweep/sweep_8002770C.c:
 	.text       start:0x8002770C end:0x8002772C
 
+game/sweep/sweep_8002772C.c:
+	.text       start:0x8002772C end:0x80027754
+
 game/sweep/sweep_800277A0.c:
 	.text       start:0x800277A0 end:0x800277D8
 
 game/sweep/sweep_80028054.c:
 	.text       start:0x80028054 end:0x80028108
+
+game/SetSlotScaleFromIndex.c:
+	.text       start:0x80028108 end:0x80028138
 
 game/sweep/sweep_80028138.c:
 	.text       start:0x80028138 end:0x800281D8
@@ -104,11 +119,23 @@ game/sweep/sweep_800283E0.c:
 game/sweep/sweep_800285D0.c:
 	.text       start:0x800285D0 end:0x8002860C
 
+game/ActorSpawnQueue.c:
+	.text       start:0x80028BE0 end:0x80028C60
+
+game/ActorSpawnQueueB.c:
+	.text       start:0x80028C60 end:0x80028CE0
+
 game/sweep/sweep_80028E84.c:
 	.text       start:0x80028E84 end:0x80028E9C
 
+game/SpawnActorFromList.c:
+	.text       start:0x80028FBC end:0x8002900C
+
 game/sweep/sweep_800291BC.c:
 	.text       start:0x800291BC end:0x800291D0
+
+game/AllocRenderSlotEntry.c:
+	.text       start:0x80029550 end:0x800295B8
 
 game/sweep/sweep_800295B8.c:
 	.text       start:0x800295B8 end:0x800295D8
@@ -175,6 +202,9 @@ game/sweep/sweep_8002AE74.c:
 
 game/sweep/sweep_8002AFC8.c:
 	.text       start:0x8002AFC8 end:0x8002B028
+
+game/SpawnActorWithColor.c:
+	.text       start:0x8002B028 end:0x8002B084
 
 game/sweep/sweep_8002B084.c:
 	.text       start:0x8002B084 end:0x8002B0D8
@@ -266,8 +296,20 @@ game/sweep/sweep_8002D7E8.c:
 game/sweep/sweep_8002D9B4.c:
 	.text       start:0x8002D9B4 end:0x8002D9D4
 
+game/ForwardIndexToHelper.c:
+	.text       start:0x8002DA70 end:0x8002DA94
+
 game/sweep/sweep_8002DC04.c:
 	.text       start:0x8002DC04 end:0x8002DC24
+
+game/ActorEventForwarders.c:
+	.text       start:0x8002DCE4 end:0x8002DD74
+
+game/ForwardIntEvent3.c:
+	.text       start:0x8002DDBC end:0x8002DDE0
+
+game/ForwardIntEvent4.c:
+	.text       start:0x8002E030 end:0x8002E054
 
 game/sweep/sweep_8002E28C.c:
 	.text       start:0x8002E28C end:0x8002E2AC
@@ -284,6 +326,9 @@ game/sweep/sweep_8002EB40.c:
 game/sweep/sweep_8002F16C.c:
 	.text       start:0x8002F16C end:0x8002F1A0
 
+game/ActorEventForwarders2.c:
+	.text       start:0x8002F1A0 end:0x8002F1E8
+
 game/sweep/sweep_8002F250.c:
 	.text       start:0x8002F250 end:0x8002F284
 
@@ -298,6 +343,9 @@ game/sweep/sweep_80032AA4.c:
 
 game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
+
+game/SetRenderSlotFlags2.c:
+	.text       start:0x80032DB4 end:0x80032DE4
 
 game/sweep/sweep_80033378.c:
 	.text       start:0x80033378 end:0x80033380
@@ -371,6 +419,12 @@ game/sweep/sweep_80051DCC.c:
 game/sweep/sweep_80053624.c:
 	.text       start:0x80053624 end:0x80053664
 
+game/RenderSlotMotion.c:
+	.text       start:0x8005426C end:0x8005435C
+
+game/RenderSlotLink.c:
+	.text       start:0x80057150 end:0x80057210
+
 game/sweep/sweep_80058440.c:
 	.text       start:0x80058440 end:0x80058454
 
@@ -389,6 +443,9 @@ game/sweep/sweep_8005AE28.c:
 game/sweep/sweep_8005B340.c:
 	.text       start:0x8005B340 end:0x8005B354
 
+game/BasketballState_2.c:
+	.text       start:0x8005B45C end:0x8005B4A8
+
 game/BasketballState.c:
 	.text       start:0x8005F1A0 end:0x8005F200
 
@@ -404,11 +461,17 @@ game/sweep/sweep_80063114.c:
 game/ShopState.c:
 	.text       start:0x800664E8 end:0x80066540
 
+game/CreateFadeTask.c:
+	.text       start:0x800698DC end:0x80069974
+
 game/sweep/sweep_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
 game/sweep/sweep_8006F76C.c:
 	.text       start:0x8006F76C end:0x8006F794
+
+game/ConfigureSoundSource.c:
+	.text       start:0x8006FEE4 end:0x8006FF98
 
 game/sweep/sweep_80070E3C.c:
 	.text       start:0x80070E3C end:0x80070E44
@@ -443,11 +506,17 @@ game/sweep/sweep_8007A46C.c:
 game/sweep/sweep_8007A4C4.c:
 	.text       start:0x8007A4C4 end:0x8007A4F4
 
+game/TevSlotPresets.c:
+	.text       start:0x8007A8DC end:0x8007ACA0
+
 game/sweep/sweep_8007D2F4.c:
 	.text       start:0x8007D2F4 end:0x8007D300
 
 game/sweep/sweep_8007D640.c:
 	.text       start:0x8007D640 end:0x8007D644
+
+game/VsSetupState.c:
+	.text       start:0x8007D6CC end:0x8007D718
 
 game/sweep/sweep_80083198.c:
 	.text       start:0x80083198 end:0x8008319C
@@ -473,6 +542,9 @@ game/sweep/sweep_80087868.c:
 game/sweep/sweep_8008ADFC.c:
 	.text       start:0x8008ADFC end:0x8008AE7C
 
+game/BocapState_2.c:
+	.text       start:0x8008AF50 end:0x8008AF9C
+
 game/BocapState.c:
 	.text       start:0x8008C378 end:0x8008C3C0
 
@@ -491,8 +563,23 @@ game/sweep/sweep_8009916C.c:
 game/sweep/sweep_80099C44.c:
 	.text       start:0x80099C44 end:0x80099C50
 
+game/RenderSlotFlags.c:
+	.text       start:0x80099C50 end:0x80099CA0
+
+game/DrawTiledScrollBackground.c:
+	.text       start:0x80099CA0 end:0x80099D54
+
+game/DrawGradientQuad.c:
+	.text       start:0x80099D54 end:0x80099F2C
+
 game/DrawText.c:
 	.text       start:0x8009A1F4 end:0x8009A59C
+
+game/BindTextRenderState.c:
+	.text       start:0x8009A8D8 end:0x8009A9A8
+
+game/InitSoundEngineState.c:
+	.text       start:0x8009A9A8 end:0x8009AA3C
 
 game/sweep/sweep_8009AA3C.c:
 	.text       start:0x8009AA3C end:0x8009AA44
@@ -512,11 +599,17 @@ game/sweep/sweep_800A20B4.c:
 game/sweep/sweep_800A210C.c:
 	.text       start:0x800A210C end:0x800A2114
 
+game/SetTevPresetA.c:
+	.text       start:0x800A5084 end:0x800A51F0
+
 game/sweep/sweep_800A51F0.c:
 	.text       start:0x800A51F0 end:0x800A5300
 
 game/DrawQuad.c:
 	.text       start:0x800A5924 end:0x800A5B20
+
+game/ForwardSimpleEvent1.c:
+	.text       start:0x800A5F44 end:0x800A5F68
 
 game/sweep/sweep_800A636C.c:
 	.text       start:0x800A636C end:0x800A6378
@@ -537,11 +630,20 @@ main.c:
 	.text       start:0x800AE2D4 end:0x800AE4CC
 	.sbss       start:0x8029C04C end:0x8029C060
 
+game/OSInternalStateGap1a.c:
+	.sbss       start:0x8029C060 end:0x8029C200
+
 game/sweep/sweep_800AE5AC.c:
 	.text       start:0x800AE5AC end:0x800AE5B4
 
 game/DiscErrorMessage.c:
 	.text       start:0x800AE5B4 end:0x800AE6E0
+
+game/CheckRenderSlotState.c:
+	.text       start:0x800B09FC end:0x800B0A2C
+
+game/InitRenderSlotFromTemplate.c:
+	.text       start:0x800B1D88 end:0x800B1E40
 
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
@@ -558,8 +660,17 @@ game/sweep/sweep_800B9C20.c:
 game/sweep/sweep_800BA768.c:
 	.text       start:0x800BA768 end:0x800BA7E8
 
+game/sweep/sweep_800BA7E8.c:
+	.text       start:0x800BA7E8 end:0x800BA818
+
+game/HistoryRingBuffer.c:
+	.text       start:0x800BAE60 end:0x800BAF1C
+
 game/sweep/sweep_800BAF1C.c:
 	.text       start:0x800BAF1C end:0x800BAF78
+
+game/sweep/sweep_800BAF78.c:
+	.text       start:0x800BAF78 end:0x800BAFC4
 
 game/sweep/sweep_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
@@ -578,6 +689,9 @@ game/sweep/sweep_800BEB88.c:
 
 game/sweep/sweep_800BEC50.c:
 	.text       start:0x800BEC50 end:0x800BEC88
+
+game/MaybeMarkSlotType2.c:
+	.text       start:0x800BED98 end:0x800BEDD8
 
 game/HolePreviewState.c:
 	.text       start:0x800C66CC end:0x800C6708
@@ -644,12 +758,20 @@ dolphin/os/OS.c:
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
+	.sbss       start:0x8029C200 end:0x8029C208
+
+game/OSInternalStateGap1b.c:
+	.sbss       start:0x8029C208 end:0x8029C218
 
 dolphin/os/OSAlloc.c:
 	.text       start:0x800D0150 end:0x800D0364
 
 dolphin/os/OSArena.c:
 	.text       start:0x800D0364 end:0x800D03B0
+	.sbss       start:0x8029C218 end:0x8029C21C
+
+game/OSInternalStateGap1c.c:
+	.sbss       start:0x8029C21C end:0x8029C230
 
 dolphin/os/OSAudioSystem.c:
 	.text       start:0x800D03B0 end:0x800D0644
@@ -674,6 +796,10 @@ dolphin/os/OSError.c:
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800D32E4 end:0x800D3B50
+	.sbss       start:0x8029C230 end:0x8029C234
+
+game/OSInternalStateGap1d.c:
+	.sbss       start:0x8029C234 end:0x8029C248
 
 dolphin/os/OSLink.c:
 	.text       start:0x800D3B50 end:0x800D3B68
@@ -692,10 +818,14 @@ dolphin/os/OSReboot.c:
 
 dolphin/os/OSReset.c:
 	.text       start:0x800D46F0 end:0x800D4BB0
+	.sbss       start:0x8029C258 end:0x8029C264
 
 dolphin/os/OSResetSW.c:
 	.text       start:0x800D4BB0 end:0x800D4CA4
 	.sbss       start:0x8029C268 end:0x8029C274
+
+game/OSInternalStateGap3a.c:
+	.sbss       start:0x8029C274 end:0x8029C288
 
 dolphin/os/OSRtc.c:
 	.text       start:0x800D4F3C end:0x800D563C
@@ -713,6 +843,10 @@ game/sweep/sweep_800D5BCC.c:
 dolphin/os/OSThread.c:
 	.text       start:0x800D5BD0 end:0x800D6E20
 	.bss        start:0x8026A278 end:0x8026AC70
+	.sbss       start:0x8029C288 end:0x8029C294
+
+dolphin/dvd/DvdRuntimeState.c:
+	.bss        start:0x8026AC70 end:0x8026ADD8
 
 dolphin/os/OSTime.c:
 	.text       start:0x800D6E20 end:0x800D6EA4
@@ -738,9 +872,19 @@ dolphin/dvd/dvdlow_3.c:
 dolphin/dvd/dvdlow_4.c:
 	.text       start:0x800D79C8 end:0x800D7A54
 
+dolphin/os/init/__start.c:
+	.init       start:0x80003100 end:0x80003458
+	.sbss       start:0x8029C298 end:0x8029C299
+
+game/OSInternalStateGap3b.c:
+	.sbss       start:0x8029C2A0 end:0x8029C2B8
+
 dolphin/dvd/dvdlow.c:
 	.text       start:0x800D7D3C end:0x800D7DF8
 	.sbss       start:0x8029C2B8 end:0x8029C2C4
+
+game/OSInternalStateGap4a.c:
+	.sbss       start:0x8029C2C4 end:0x8029C3BC
 
 dolphin/dvd/dvdlow_2.c:
 	.text       start:0x800D7E28 end:0x800D7E6C
@@ -786,6 +930,10 @@ dolphin/dvd/fstload.c:
 dolphin/vi/vi.c:
 	.text       start:0x800DB8D0 end:0x800DC32C
 	.bss        start:0x8026AE68 end:0x8026AFB0
+	.sbss       start:0x8029C3BC end:0x8029C3C0
+
+game/OSInternalStateGap4b.c:
+	.sbss       start:0x8029C3C0 end:0x8029C4B0
 
 dolphin/vi/vi_5.c:
 	.text       start:0x800DC32C end:0x800DCFC8
@@ -859,6 +1007,9 @@ dolphin/gx/GXInit.c:
 dolphin/gx/GXFifo.c:
 	.text       start:0x800EA78C end:0x800EAD90
 	.sbss       start:0x8029C4D8 end:0x8029C4F0
+
+game/OSInternalStateGap5.c:
+	.sbss       start:0x8029C4F0 end:0x8029C510
 
 dolphin/gx/GXAttr.c:
 	.text       start:0x800EAD90 end:0x800EB470
@@ -939,6 +1090,9 @@ TRK_MINNOW_DOLPHIN/Portable/nubevent.c:
 	.text       start:0x800F09A8 end:0x800F0BD0
 	.bss        start:0x8026B870 end:0x8026B898
 
+TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c:
+	.bss        start:0x8026B898 end:0x8026D254
+
 TRK_MINNOW_DOLPHIN/Portable/nubinit.c:
 	.text       start:0x800F0BD0 end:0x800F0D50
 
@@ -978,6 +1132,9 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 	.text       start:0x800F5C54 end:0x800F5E70
 
+game/InitDefaultSaveRecord.c:
+	.text       start:0x800F5ED0 end:0x800F5F74
+
 game/sweep/sweep_800F5F74.c:
 	.text       start:0x800F5F74 end:0x800F5F98
 
@@ -1002,6 +1159,9 @@ TRK_MINNOW_DOLPHIN/Portable/main_TRK.c:
 	.text       start:0x800F6EB8 end:0x800F6F84
 	.bss        start:0x8026D800 end:0x8026D804
 
+game/PersistentGameState.c:
+	.bss        start:0x8026D804 end:0x8029BC30
+
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_2.c:
 	.text       start:0x800F6F84 end:0x800F700C
 
@@ -1018,6 +1178,9 @@ Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x800F76BC end:0x800F7704
 	.dtors      start:0x80143620 end:0x80143624 rename:.dtors$10
 	.sbss       start:0x8029C510 end:0x8029C514
+
+game/OSInternalStateGap6a.c:
+	.sbss       start:0x8029C514 end:0x8029C558
 
 Runtime.PPCEABI.H/runtime_1.c:
 	.text       start:0x800F7704 end:0x800F7760
@@ -1146,6 +1309,10 @@ OdemuExi2/DebuggerDriver_4.c:
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x800FF470 end:0x80100E4C
+	.sbss       start:0x8029C558 end:0x8029C55C
+
+game/OSInternalStateGap6b.c:
+	.sbss       start:0x8029C55C end:0x8029C560
 
 dolphin/exi/EXIUart.c:
 	.text       start:0x80100E4C end:0x80101194
@@ -1168,6 +1335,9 @@ game/sweep/sweep_8010A054.c:
 
 game/sweep/sweep_8010A218.c:
 	.text       start:0x8010A218 end:0x8010A278
+
+game/sweep/sweep_8010A278.c:
+	.text       start:0x8010A278 end:0x8010A30C
 
 game/sweep/sweep_8010A6E8.c:
 	.text       start:0x8010A6E8 end:0x8010A728
@@ -1192,6 +1362,9 @@ game/sweep/sweep_8010CE28.c:
 
 game/sweep/sweep_80112084.c:
 	.text       start:0x80112084 end:0x80112098
+
+game/ScaleU16ToInt.c:
+	.text       start:0x801135E8 end:0x80113624
 
 game/sweep/sweep_801139CC.c:
 	.text       start:0x801139CC end:0x801139F4
@@ -1232,6 +1405,9 @@ game/sweep/sweep_8011DEF0.c:
 game/sweep/sweep_8011E074.c:
 	.text       start:0x8011E074 end:0x8011E078
 
+game/ForwardSimpleEvent2.c:
+	.text       start:0x8011E0D4 end:0x8011E0F8
+
 game/sweep/sweep_8011E210.c:
 	.text       start:0x8011E210 end:0x8011E234
 
@@ -1256,6 +1432,9 @@ game/sweep/sweep_8011F158.c:
 game/sweep/sweep_8011F248.c:
 	.text       start:0x8011F248 end:0x8011F284
 
+game/ForwardSimpleEvent3.c:
+	.text       start:0x8011FA60 end:0x8011FA84
+
 game/sweep/sweep_80127D20.c:
 	.text       start:0x80127D20 end:0x80127D5C
 
@@ -1265,6 +1444,10 @@ game/GameHeapAlloc.c:
 game/GameHeap.c:
 	.text       start:0x8012822C end:0x801282E4
 	.sbss       start:0x8029C858 end:0x8029C860
+
+game/PoolNodeList.c:
+	.text       start:0x8012A378 end:0x8012A418
+	.sbss       start:0x8029C860 end:0x8029C868
 
 game/sweep/sweep_8012A4AC.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
@@ -1296,8 +1479,11 @@ game/sweep/sweep_8012D744.c:
 game/sweep/sweep_8012D7D0.c:
 	.text       start:0x8012D7D0 end:0x8012D7E0
 
-game/sweep/sweep_8012E548.c:
+game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
+
+game/sweep/sweep_8012E55C.c:
+	.text       start:0x8012E55C end:0x8012E58C
 
 game/sweep/sweep_8012E58C.c:
 	.text       start:0x8012E58C end:0x8012E5A0
@@ -1317,8 +1503,14 @@ game/GameSystem_2.c:
 game/GameInit.c:
 	.text       start:0x8012F68C end:0x8012F710
 
+game/DrawEngineFlush.c:
+	.text       start:0x8012F710 end:0x801307D0
+
 game/MessageTextureCache.c:
 	.text       start:0x801307D0 end:0x80130930
+
+game/DrawItemListSetup.c:
+	.text       start:0x80130930 end:0x80131940
 
 game/MessageChannelParams.c:
 	.text       start:0x80131940 end:0x80131B40
@@ -1359,6 +1551,9 @@ game/sweep/sweep_8013AFCC.c:
 game/sweep/sweep_8013D198.c:
 	.text       start:0x8013D198 end:0x8013D1CC
 
+game/AllocQueueNode.c:
+	.text       start:0x8013DB00 end:0x8013DB84
+
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718
 
@@ -1368,14 +1563,29 @@ game/sweep/sweep_8013FC14.c:
 game/sweep/sweep_80140098.c:
 	.text       start:0x80140098 end:0x801400A0
 
+game/MtxTranspose44.c:
+	.text       start:0x801401E0 end:0x80140244
+
+game/MtxRowConcat.c:
+	.text       start:0x801402A8 end:0x8014038C
+
 game/sweep/sweep_801405A4.c:
 	.text       start:0x801405A4 end:0x801405CC
+
+game/Vec3NormalizeH.c:
+	.text       start:0x80140E6C end:0x80140EE0
 
 game/MTRandom.c:
 	.text       start:0x8014126C end:0x80141678
 
+game/FloatSplitUtil.c:
+	.text       start:0x80141678 end:0x80141740
+
 game/sweep/sweep_80141FA0.c:
 	.text       start:0x80141FA0 end:0x801421E8
+
+game/MtxInverseAffine.c:
+	.text       start:0x8014257C end:0x80142768
 
 game/sweep/sweep_80143558.c:
 	.text       start:0x80143558 end:0x801435AC
@@ -1385,9 +1595,6 @@ amcstubs/AmcExi2Stubs.c:
 
 dolphin/odenotstub/odenotstub.c:
 	.text       start:0x801435DC end:0x801435E4
-
-dolphin/os/init/__start.c:
-	.init       start:0x80003100 end:0x80003458
 
 TRK_MINNOW_DOLPHIN/Portable/mem_TRK.c:
 	.init       start:0x80003458 end:0x800034AC

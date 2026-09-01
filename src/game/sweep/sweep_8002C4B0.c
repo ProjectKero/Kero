@@ -5,10 +5,11 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002C4B0(s32 *arg0, s32 *arg1) {
-    s32 fn_80099C50(s32, s32);                          /* static */
+extern void *MaybeConfigureRenderSlot(void *ctx, s32 value);
 
-    arg0[4] = fn_80099C50(arg1[-2], arg1[-1]);
+void fn_8002C4B0(s32 *arg0, s32 *arg1) {
+
+    arg0[4] = (s32) MaybeConfigureRenderSlot((void *) arg1[-2], arg1[-1]);
 
 }
 

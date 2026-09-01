@@ -47,6 +47,15 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     fn_800CC804();
     *(s32 *) (chanState + 4) = track[1];
 
+    /* scratch is never passed into fn_8012E70C or read again, but the free
+     * happens AFTER the call, not before it - so this isn't a preflight
+     * capacity check (that would free before calling). The 4MB stays
+     * reserved for the whole load, which means fn_8012E70C is consuming
+     * that headroom some other way than through this pointer - most likely
+     * it queries the heap's own current free space/high-water mark
+     * internally and streams into memory this reservation guarantees is
+     * available, rather than receiving an explicit buffer arg. Not
+     * confirmed - fn_8012E70C's body isn't ported yet. */
     scratch = GameHeapAlloc(0x400000);
     handle = fn_8012E70C(track + 1, &loadedSize);
     GameHeapFree(scratch);

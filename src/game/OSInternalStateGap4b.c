@@ -1,0 +1,75 @@
+#include <dolphin/types.h>
+
+/* Real backing storage for the unclaimed .sbss sub-range 0x8029C3C0-0x8029C4B0,
+ * right after dolphin/vi/vi.c's own CurrTvMode claim, ending well before
+ * dolphin/gx/GXFifo.c's start (0x8029C4D8) - see
+ * game/OSInternalStateGap1a.c's own top comment for why this SDK-rich
+ * region is split into one file per contiguous run of not-already-owned
+ * bytes. The trailing 0x8029C4B0-0x8029C4D8 span (__piReg/__cpReg/__peReg/
+ * __memReg plus a few still-unconfirmed fields) is deliberately left
+ * unclaimed as a buffer around GXInit.c's own function-local
+ * "resetFuncRegistered$70" at 0x8029C4D4 - claiming right up to it (even
+ * excluding just its own 4 bytes) broke dtk's ability to treat that
+ * address as GXInit.c's own auto-block passthrough local, since '$' isn't
+ * a legal C identifier and the exact MWCC-mangled name can't be
+ * reproduced (same already-accepted gap documented in GXInit.c's own
+ * configure.py Object() comment). */
+
+u8 NextBufAddr[0x4];  /* was lbl_8029C3C0 */
+u8 CurrBufAddr[0x4];  /* was lbl_8029C3C4 */
+u8 FBSet[0x4];  /* was lbl_8029C3C8 */
+u8 g_printedDebugPalCaution[0x4];  /* was lbl_8029C3CC */
+u8 Initialized[0x4];  /* was lbl_8029C3D0 */
+u8 EnabledBits[0x4];  /* was lbl_8029C3D4 */
+u8 ResettingBits[0x4];  /* was lbl_8029C3D8 */
+u8 RecalibrateBits[0x4];  /* was lbl_8029C3DC */
+u8 WaitingBits[0x4];  /* was lbl_8029C3E0 */
+u8 CheckingBits[0x4];  /* was lbl_8029C3E4 */
+u8 PendingBits[0x4];  /* was lbl_8029C3E8 */
+u8 BarrelBits[0x4];  /* was lbl_8029C3EC */
+u8 lbl_8029C3F0[0x4];
+u8 lbl_8029C3F4[0x4];
+u8 __PADSpec[0x4];  /* was lbl_8029C3F8 */
+static u8 gap4_2_8029C3FC_bss[0x4];
+u8 lbl_8029C400[0x4];
+u8 lbl_8029C404[0x4];
+u8 lbl_8029C408[0x4];
+u8 lbl_8029C40C[0x4];
+u8 lbl_8029C410[0x4];
+u8 lbl_8029C414[0x4];
+u8 lbl_8029C418[0x4];
+u8 lbl_8029C41C[0x4];
+u8 lbl_8029C420[0x4];
+u8 lbl_8029C424[0x4];
+u8 lbl_8029C428[0x4];
+u8 lbl_8029C42C[0x4];
+u8 lbl_8029C430[0x4];
+u8 lbl_8029C434[0x4];
+u8 lbl_8029C438[0x4];
+u8 lbl_8029C43C[0x4];
+u8 lbl_8029C440[0x4];
+u8 lbl_8029C444[0x4];
+u8 lbl_8029C448[0x4];
+u8 lbl_8029C44C[0x4];
+u8 lbl_8029C450[0x4];
+u8 lbl_8029C454[0x4];
+u8 lbl_8029C458[0x4];
+u8 lbl_8029C45C[0x4];
+u8 lbl_8029C460[0x4];
+u8 lbl_8029C464[0x4];
+u8 lbl_8029C468[0x4];
+u8 lbl_8029C46C[0x4];
+u8 lbl_8029C470[0x4];
+u8 lbl_8029C474[0x4];
+u8 lbl_8029C478[0x4];
+u8 lbl_8029C47C[0x4];
+u8 lbl_8029C480[0x4];
+u8 lbl_8029C484[0x4];
+u8 lbl_8029C488[0x8];
+u8 lbl_8029C490[0x4];
+u8 lbl_8029C494[0x4];
+u8 lbl_8029C498[0x4];
+u8 lbl_8029C49C[0x4];
+u8 lbl_8029C4A0[0x4];
+u8 lbl_8029C4A4[0x4];
+u8 lbl_8029C4A8[0x8];

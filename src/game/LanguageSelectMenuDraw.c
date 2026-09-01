@@ -32,8 +32,14 @@ extern f32 g_menuCursorScaleMax;
  * fn_8013069C. */
 extern u8 lbl_8029A810[0x1420];
 extern void fn_8013069C(void *a, void *b); /* real arity unconfirmed - m2c showed one call site with only 1 explicit arg (`sub` guessed as the implicit 2nd, matching the leftover-live-register pattern documented elsewhere in this project) */
-extern void fn_80099D54(s32 a, s32 b);
-extern void fn_8009A8D8(void);
+
+/* Real render-state-reset-and-draw primitive, landed in
+ * game/DrawGradientQuad.c - see that file's own comment. */
+extern void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
+
+/* Real text-specific render-state prep, landed in
+ * game/BindTextRenderState.c - see that file's own comment. */
+extern void MaybeBindTextRenderState(void);
 
 /* g_hubTransitionHandlers: already-landed 10-entry function-pointer table
  * (see game/HubTransition.c) at .data:0x80166658, but its real declared
@@ -72,15 +78,16 @@ extern f32 lbl_8029CBF8;
  * SAME 2-choice-highlight widget shared by other boot-sequence screens
  * too, not language-select-exclusive - not independently confirmed).
  *
- * NOT YET BYTE-MATCHED: several sub-calls (fn_8013069C/fn_80099D54/
- * fn_8009A8D8, and the exact g_hubTransitionHandlers/lbl_8029A810 sub-
- * layouts) are reconstructed from m2c's inference rather than independent
- * disasm confirmation - DrawColoredQuad's r/g/b/a args in particular were
- * reconstructed from a single merged m2c value (0xFF/0xFF/0xFF/computed,
- * matching an "opaque white box, animated alpha" reading of the visual
- * behavior) since m2c collapsed the 4 separate byte-arg registers into one
- * expression, a known m2c call-arg-merging artifact this project has hit
- * before.
+ * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_hubTransitionHandlers/
+ * lbl_8029A810 sub-layouts are reconstructed from m2c's inference rather
+ * than independent disasm confirmation - DrawColoredQuad's r/g/b/a args in
+ * particular were reconstructed from a single merged m2c value (0xFF/0xFF/
+ * 0xFF/computed, matching an "opaque white box, animated alpha" reading of
+ * the visual behavior) since m2c collapsed the 4 separate byte-arg
+ * registers into one expression, a known m2c call-arg-merging artifact
+ * this project has hit before. MaybeDrawFullscreenGradientQuad and
+ * MaybeBindTextRenderState (both called below) ARE independently disasm-
+ * confirmed - see their own files.
  */
 void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) {
     s8 cursor = (s8) menuState->cursor;
@@ -90,7 +97,7 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     TexturedRect *choiceRects;
     s32 i;
 
-    fn_80099D54(0xFF, 0xFF);
+    MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
 
     blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0);
@@ -136,7 +143,7 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
 
     if (cursor != -1) {
         SetTextBuffer(0);
-        fn_8009A8D8();
+        MaybeBindTextRenderState();
         DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
     }
 }

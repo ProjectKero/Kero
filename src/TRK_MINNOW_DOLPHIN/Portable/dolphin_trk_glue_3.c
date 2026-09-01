@@ -63,9 +63,16 @@ int InitMetroTRKCommTable(int hwId) {
     return result;
 }
 
-/* True 100%, appended (contiguous with InitMetroTRKCommTable above) - was
- * its own file (TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue.c) before this
- * contiguity was confirmed. */
+/* True 100% (TRKEXICallBack itself, confirmed via diffsym), appended
+ * (contiguous with InitMetroTRKCommTable above) - was its own file
+ * (TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue.c) before this contiguity
+ * was confirmed. InitMetroTRKCommTable above is actually 99.69% (re-
+ * verified), not the true 100% its own comment previously (wrongly)
+ * claimed - the only diff is its 2 OSReport format strings resolving to
+ * this TU's own string-pool label numbers (@28/@29) instead of retail's
+ * (@154/@155), an inherent partial-TU-reconstruction artifact (same class
+ * already documented in the kero_ansi_fp_merge memory), not a real logic
+ * bug. */
 extern void TRKLoadContext(OSContext *ctx, u32 r4);
 
 void TRKEXICallBack(s16 chan, OSContext *ctx) {

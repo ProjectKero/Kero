@@ -107,7 +107,7 @@ typedef struct VIPositionInfo {
 VIPositionInfo HorVer;
 
 extern VITiming* CurrTiming;
-extern u32 CurrTvMode;
+u32 CurrTvMode;  /* real backing storage - scope:local per symbols.txt, but dolphin/vi/vi_6.c's own extern also needs it visible; see game/OSInternalStateGap1a.c's top comment for the general "scope:local fields need a real owning-file definition" pattern this follows */
 extern u32 CurrBufAddr;
 extern u32 NextBufAddr;
 

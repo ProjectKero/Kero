@@ -18,7 +18,7 @@ extern BOOL g_resetHandled;
 /* real names/purposes unconfirmed - see this file's own investigation */
 extern void fn_80005724(void* saveBlob);
 extern void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState);
-extern void fn_800237E8(void* a);
+extern void MaybeDrawBootSplashBackground(void *renderCtx);
 extern void fn_800238CC(u8 messageId);
 extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's own copy of this comment */
 /* Real interactive language-select menu (found via user recollection that
@@ -97,7 +97,7 @@ void MaybeRunBootSequence(void) {
     void* saveBlob;
     void* scratch;
     PadSlot* pad;
-    u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for fn_800237E8/fn_80023504 */
+    u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu, both of which read a texture ID from its own +8 field */
     u8 spC[0xC];
     u16 languageCode;
     s32 tableOffset;
@@ -184,7 +184,7 @@ void MaybeRunBootSequence(void) {
                 } else {
                     fn_800238CC(*(u8*) (0x2E31F0 + (u32) scratch));
                 }
-                MaybeSetDvdReadMode(1);
+                SetDvdReadMode(1);
                 tableOffset++;
                 break;
             case 3:
@@ -226,7 +226,7 @@ void MaybeRunBootSequence(void) {
                 fn_8014003C(lbl_80262520, elapsedSeconds);
                 if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
                     done = TRUE;
-                    MaybeSetAsyncDvdRead();
+                    SetAsyncDvdRead();
                 }
                 break;
             }
@@ -236,7 +236,7 @@ void MaybeRunBootSequence(void) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             if (tableOffset == 0) {
-                fn_800237E8(spC);
+                MaybeDrawBootSplashBackground(spC);
             } else {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) ((u8*) scratch + 0xC));
             }

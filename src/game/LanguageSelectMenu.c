@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/GameSystem.h"
 #include "game/LanguageMenu.h"
 
 extern u8 lbl_8029C060[8];
@@ -95,14 +97,16 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
         }
 
         trg = pad->trg;
-        if (trg & 0x100) {
+        if (trg & PAD_BUTTON_A) {
             menuState->cursor = (u8) cursor;
             menuState->state += 1;
         } else {
-            if (trg & 0x100008) {
+            /* Either the D-pad or the stick moves the cursor - see
+             * PadSynthDirBits (game/GameSystem.h). */
+            if (trg & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
                 cursor -= 1;
             }
-            if (trg & 0x200004) {
+            if (trg & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
                 cursor += 1;
             }
             cursor &= 1;

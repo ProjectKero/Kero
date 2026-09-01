@@ -1,0 +1,64 @@
+#include <dolphin/types.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/gx/GXGeometry.h>
+#include "game/game.h"
+#include "game/Message.h"
+#include "game/MessageChannelParams.h"
+
+extern void MaybeResetTevStage(s32 a);
+extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern void MaybeFlushChannelState(void);
+extern void fn_801324AC(s32 a);
+extern void fn_8013261C(s32 a, s32 b, s32 c, s32 d);
+
+/**
+ * @note Address: 0x80099D54
+ * @note Size: 0x1D8
+ *
+ * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80099C50_text.s).
+ * A general render-state-reset-and-draw primitive, not language-select
+ * specific: unbinds the current text texture, resets a handful of render/
+ * slot/channel/Tev options, then draws a full-screen (640x480) untextured
+ * quad in immediate mode with a top-to-bottom color gradient - the top 2
+ * vertices get `colorTop`, the bottom 2 get `colorBottom` (each a packed
+ * 0xRRGGBBAA word, byte-decomposed the same way the real disasm does it -
+ * spilled to the stack then read back byte-by-byte, not shifted/masked in
+ * registers, confirmed by the stw-then-lbz pattern in the ground truth).
+ * Called from MaybeDrawLanguageSelectMenu as `(0xFF, 0xFF)` - opaque,
+ * near-black top and bottom (a flat fill via 2 equal colors, not visibly a
+ * gradient in that particular call). 97.6% (permuter-assisted: a
+ * value-preserving `(char)` round-trip cast on one already-u8 byte arg
+ * nudged codegen closer, verified as a real, safe improvement) - the
+ * residual gap is register-allocation choice in the raw GX-FIFO
+ * vertex-write block, not chased further.
+ */
+void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
+    u8 *top = (u8 *) &colorTop;
+    u8 *bottom = (u8 *) &colorBottom;
+
+    BindTextTexture(-1);
+    MaybeSetRenderOption(0x1B, 0);
+    MaybeSetRenderOption(0xF, 0);
+    MaybeSetSlotOption(0, 1, 2);
+    MaybeSetSlotOption(0, 2, 1);
+    MaybeSetSlotOption(1, 1, 1);
+    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetChannelParams(0, 9, 0, 1);
+    MaybeSetChannelParams(2, 9, 0, 1);
+    fn_801324AC(0);
+    fn_8013261C(0, 0xFF, 0xFF, 4);
+    MaybeResetTevStage(0);
+    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
+    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    MaybeFlushChannelState();
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(0, 0, 1);
+    GXColor4u8(top[0], top[1], top[2], top[3]);
+    GXPosition3s16(0x280, 0, 1);
+    GXColor4u8(top[0], top[1], top[2], (char) top[3]);
+    GXPosition3s16(0x280, 0x1E0, 1);
+    GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+    GXPosition3s16(0, 0x1E0, 1);
+    GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+}

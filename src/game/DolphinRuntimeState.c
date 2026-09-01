@@ -1,0 +1,72 @@
+#include <dolphin/types.h>
+#include <dolphin/dvd.h>
+#include "game/GameState.h"
+
+/* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
+ * 0x8026A200), previously an unclaimed auto blob despite several of its
+ * own objects already having real names/types confirmed by other files'
+ * own extern declarations (g_levelTransitionParams game/GameState.h,
+ * g_ambientSoundChannelState game/AmbientSoundChannel.c,
+ * g_maybeRegionModeState game/DiscErrorMessage.c/main.c, DriveInfo/
+ * DriveBlock src/dolphin/os/OS.c, __OSErrorTable
+ * include/dolphin/os/OSError.h, lbl_80264280 game/InitSoundEngineState.c).
+ * Claiming the range here (matching those existing declared types
+ * exactly) doesn't change any behavior, just gives dtk a real owner for
+ * the storage. Every byte here is zero-initialized (.bss has no
+ * initializer content to get wrong), so only the SIZES need to be
+ * correct, not any guessed field layout - most objects keep their raw
+ * lbl_XXXXXXXX placeholder names and plain u8[] byte-array types since
+ * their real structure isn't independently confirmed.
+ * g_maybeRegionModeState is declared here with a real bound (0x10CA
+ * elements = 0x4328 bytes, the confirmed real size) even though its own
+ * header declares it as an unbounded u32[] for consumers.
+ * __OSErrorTable's real storage here is 0x44 bytes (17 elements), 4 bytes
+ * larger than its header's declared OSErrorHandler[16] (0x40 bytes) -
+ * kept as a plain byte array here rather than changing the public
+ * 16-element type, since consumers only ever index 0-15. */
+
+u8 lbl_802624E0[0x40];
+u8 lbl_80262520[0xA0];
+u8 lbl_802625C0[0xC];
+u8 g_levelTransitionParams[0xAC];
+u8 lbl_80262678[0x40];
+u8 lbl_802626B8[0x30];
+u8 lbl_802626E8[0x30];
+u8 lbl_80262718[0x3C0];
+u8 lbl_80262AD8[0xA00];
+u8 lbl_802634D8[0x28];
+u8 lbl_80263500[0x300];
+u8 lbl_80263800[0x1C0];
+u8 lbl_802639C0[0x130];
+u8 lbl_80263AF0[0x38];
+u8 lbl_80263B28[0x3C];
+u8 lbl_80263B64[0xD4];
+u8 lbl_80263C38[0x3C];
+u8 lbl_80263C74[0xDC];
+u8 lbl_80263D50[0x40];
+u8 lbl_80263D90[0x18];
+u8 lbl_80263DA8[0x10];
+u8 lbl_80263DB8[0x10];
+u8 lbl_80263DC8[0x24];
+u8 lbl_80263DEC[0x2C];
+u8 lbl_80263E18[0x88];
+u8 lbl_80263EA0[0x28];
+u8 lbl_80263EC8[0x48];
+u8 lbl_80263F10[0x238];
+u8 lbl_80264148[0x78];
+u8 lbl_802641C0[0x18];
+u8 lbl_802641D8[0xA8];
+u8 lbl_80264280[0x418];
+u32 g_maybeRegionModeState[0x10CA];
+u8 lbl_802689C0[0x68];
+u8 lbl_80268A28[0x318];
+u8 lbl_80268D40[0xC00];
+u8 lbl_80269940[0x10];
+u8 g_ambientSoundChannelState[0x40];
+u8 lbl_80269990[0x70];
+u8 lbl_80269A00[0x480];
+DVDDriveInfo DriveInfo;
+DVDCommandBlock DriveBlock;
+u8 __OSErrorTable[0x44];
+static u8 gap_06_80269F14_bss[0x4];
+u8 lbl_80269F18[0x2E8];

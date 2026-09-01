@@ -42,28 +42,28 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     if (status->err != PAD_ERR_TRANSFER) {
         dirBits = 0;
         if (status->stickX < -0x20) {
-            dirBits |= 0x400000;
+            dirBits |= PAD_SYNTH_STICK_LEFT;
         }
         if (status->stickX > 0x20) {
-            dirBits |= 0x800000;
+            dirBits |= PAD_SYNTH_STICK_RIGHT;
         }
         if (status->stickY < -0x20) {
-            dirBits |= 0x200000;
+            dirBits |= PAD_SYNTH_STICK_DOWN;
         }
         if (status->stickY > 0x20) {
-            dirBits |= 0x100000;
+            dirBits |= PAD_SYNTH_STICK_UP;
         }
         if (status->substickX < -0x20) {
-            dirBits |= 0x40000;
+            dirBits |= PAD_SYNTH_SUBSTICK_LEFT;
         }
         if (status->substickX > 0x20) {
-            dirBits |= 0x80000;
+            dirBits |= PAD_SYNTH_SUBSTICK_RIGHT;
         }
         if (status->substickY < -0x20) {
-            dirBits |= 0x20000;
+            dirBits |= PAD_SYNTH_SUBSTICK_DOWN;
         }
         if (status->substickY > 0x20) {
-            dirBits |= 0x10000;
+            dirBits |= PAD_SYNTH_SUBSTICK_UP;
         }
 
         held = dirBits | status->button;

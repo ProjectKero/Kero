@@ -34,6 +34,22 @@ typedef struct PadSlot {
     u32 repeatActive;    /* 0x30 - bits currently latched into `trg` by the repeat timer */
 } PadSlot;
 
+/* Synthesized "stick/substick tilted past threshold" bits UpdatePadSlot
+ * OR's into PadSlot's `held`/`trg` alongside the real 16 hardware
+ * PAD_BUTTON_x/PAD_TRIGGER_x bits - confirmed via UpdatePadSlot's own
+ * `status->stickX < -0x20` etc checks (game/GameSystem_2.c). Not real SDK
+ * constants - Kero-specific. */
+typedef enum PadSynthDirBits {
+    PAD_SYNTH_SUBSTICK_UP = 0x10000,
+    PAD_SYNTH_SUBSTICK_DOWN = 0x20000,
+    PAD_SYNTH_SUBSTICK_RIGHT = 0x40000,
+    PAD_SYNTH_SUBSTICK_LEFT = 0x80000,
+    PAD_SYNTH_STICK_UP = 0x100000,
+    PAD_SYNTH_STICK_DOWN = 0x200000,
+    PAD_SYNTH_STICK_LEFT = 0x400000,
+    PAD_SYNTH_STICK_RIGHT = 0x800000
+} PadSynthDirBits;
+
 extern PadSlot PadSlotTable[4];
 
 void InitPadSystem(int unused);
