@@ -2,8 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSError.h>
 #include <dolphin/os/OSThread.h>
-
-extern BOOL __DVDTestAlarm(OSAlarm* alarm);
+#include <dolphin/dvd.h>
 
 void OSRegisterVersion(const char* version) {
     OSReport("%s\n", version);

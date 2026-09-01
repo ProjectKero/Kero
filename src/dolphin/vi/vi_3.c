@@ -11,7 +11,7 @@ typedef struct VITiming {
     u16 psbEven;
 } VITiming;
 
-typedef struct SomeVIStruct {
+typedef struct VIPositionInfo {
     u8 pad0[0xf6];
     u16 DispSizeY;
     u8 padf8[2];
@@ -20,9 +20,9 @@ typedef struct SomeVIStruct {
     BOOL black;
     u8 pad134[0x144 - 0x134];
     VITiming* timing;
-} SomeVIStruct;
+} VIPositionInfo;
 
-extern SomeVIStruct HorVer;
+extern VIPositionInfo HorVer;
 extern void setVerticalRegs(u16, u16, u8, u16, u16, u16, u16, u16, BOOL);
 extern u32 retraceCount;
 
@@ -34,11 +34,11 @@ u32 VIGetRetraceCount(void) {
 
 /* 100% byte-match, found via decomp-permuter (see tools/permuter_work/VISetBlack/output-0-1)
  * once the real GC/1.2.5n compiler was used (this file's real mw_version - see
- * kero_permuter_setup memory) - the SomeVIStruct* alias is pure register-allocation
+ * kero_permuter_setup memory) - the VIPositionInfo* alias is pure register-allocation
  * shaping, not a real semantic difference. */
 void VISetBlack(BOOL black) {
     VITiming* tm;
-    SomeVIStruct* p;
+    VIPositionInfo* p;
     BOOL wasEnabled;
     BOOL enabled;
     p = &HorVer;

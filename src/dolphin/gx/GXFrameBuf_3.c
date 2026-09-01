@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXFrameBuf.h>
 
 /**
  * @note Address: 0x800ED2F0

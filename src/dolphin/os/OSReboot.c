@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include <dolphin/ai.h>
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -35,20 +36,11 @@ extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
  * confirmed the hard way. */
 extern void fn_800DAAEC(void); /* DVDResume, 0x50 */
 extern BOOL fn_800DA414(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio); /* DVDReadAbsAsyncPrio, 0xDC */
-extern BOOL fn_800DA758(DVDCommandBlock* block, DVDCBCallback callback); /* DVDCancelStreamAsync, 0xBC */
 extern BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
 extern void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
-extern void fn_800DF790(u32 playState); /* AISetStreamPlayState, 0xD8 */
 
 /* Landed this pass as tiny dependencies (their own files, see
  * dolphin/ai/ai_800DFA50.c / ai_800DFA7C.c / game/sweep/sweep_800DAE88.c). */
-extern void AISetStreamVolLeft(u8 volume);
-extern void AISetStreamVolRight(u8 volume);
-extern DVDDiskID* DVDGetCurrentDiskID(void);
-
-/* Already-landed real SDK functions with no shared-header prototype yet
- * (each only declared locally by its own defining file so far). */
-extern s32 DVDSetAutoInvalidation(s32 newValue); /* game/sweep/sweep_800DAADC.c */
 extern BOOL __OSIsGcam; /* pikmin2's real type (include/Dolphin/OS/OSReset.h); OS.c's own local extern for this same global uses u32 instead, but that produces the wrong (signed) cmpwi here vs real's cmplwi - confirmed via rebuild+diff, not guessed */
 
 static void* SaveStart = NULL;
@@ -164,13 +156,13 @@ void __OSReboot(u32 resetCode, u32 bootDol)
         if (IsStreamEnabled()) {
             AISetStreamVolLeft(0);
             AISetStreamVolRight(0);
-            fn_800DA758(&dvdCmd, NULL);
+            DVDCancelStreamAsync(&dvdCmd, NULL);
             time1 = OSGetTime();
             while (DVDGetCommandBlockStatus(&dvdCmd)) {
                 ReadApploader(time1);
             }
 
-            fn_800DF790(0);
+            AISetStreamPlayState(0);
         }
     }
 

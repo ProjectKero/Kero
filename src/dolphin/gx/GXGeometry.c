@@ -1,10 +1,95 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXAttr.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
 extern int __rlwimi(int, int, int, int, int);
+
+/**
+ * @note Address: 0x800EC38C
+ * @note Size: 0xD0
+ *
+ * Direct port of pikmin2's real GXGeometry.c GXBegin, true 100%. Prepended
+ * here since contiguous with __GXSendFlushPrim below. Previously a
+ * game-specific hedge "MaybeReserveDrawSpace" until confirmed via disasm.
+ */
+void __GXSendFlushPrim(void);
+
+/* __GXSetDirtyState: real body duplicated here (also independently landed
+ * as its own function in GXGeometry_2.c) since retail's GXBegin inlines
+ * this whole body at its call site (-inline auto, same-TU only) rather
+ * than making a real cross-file call - matches pikmin2's own real source
+ * structure, where __GXSetDirtyState is defined in GXGeometry.c itself. */
+extern void Nop_800EED08(void);
+
+static void __GXSetDirtyState(void) {
+    u32 dirtyFlags = __GXData->dirtyState;
+
+    if (dirtyFlags & 1) {
+        __GXSetSUTexRegs();
+    }
+    if (dirtyFlags & 2) {
+        Nop_800EED08();
+    }
+    if (dirtyFlags & 4) {
+        __GXSetGenMode();
+    }
+    if (dirtyFlags & 8) {
+        __GXSetVCD();
+    }
+    if (dirtyFlags & 0x10) {
+        __GXSetVAT();
+    }
+    if (dirtyFlags & 0x18) {
+        __GXCalculateVLim();
+    }
+
+    __GXData->dirtyState = 0;
+}
+
+void GXBegin(s32 type, s32 fmt, u16 vertNum) {
+    if (__GXData->dirtyState) {
+        __GXSetDirtyState();
+    }
+
+    if (GX_CHECK_FLUSH()) {
+        __GXSendFlushPrim();
+    }
+
+    GX_WRITE_U8(fmt | type);
+    GX_WRITE_U16(vertNum);
+}
+
+/**
+ * @note Address: 0x800EC45C
+ * @note Size: 0x88
+ *
+ * Direct port of pikmin2's real GXGeometry.c __GXSendFlushPrim. Contiguous
+ * with GXBegin above. Real logic 100% correct - remaining gap is a pure
+ * register-allocation difference: retail reuses vNum's own register to
+ * compute `sz` (overwriting it), forcing a fresh reload of vNum for the
+ * GX_WRITE_U16 call below; our compile keeps vNum cached in its original
+ * register and computes `sz` into a separate one, needing no reload. Tried
+ * hoisting vNum into an explicit local first - no change - not chased
+ * further.
+ */
+void __GXSendFlushPrim(void) {
+    u32 i;
+    u32 sz = __GXData->vNum * __GXData->vLim;
+
+    GX_WRITE_U8(0x98);
+    GX_WRITE_U16(__GXData->vNum);
+
+    for (i = 0; i < sz; i += 4) {
+        GX_WRITE_U32(0);
+    }
+
+    __GXData->bpSentNot = GX_TRUE;
+}
 
 /**
  * @note Address: 0x800EC4E4

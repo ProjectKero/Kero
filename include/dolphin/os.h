@@ -10,7 +10,10 @@
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSError.h>
+#include <dolphin/os/OSFont.h>
 #include <dolphin/os/OSInterrupt.h>
+#include <dolphin/os/OSMessage.h>
+#include <dolphin/os/OSMutex.h>
 #include <dolphin/os/OSReset.h>
 #include <dolphin/os/OSResetSW.h>
 #include <dolphin/os/OSRtc.h>

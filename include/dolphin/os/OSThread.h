@@ -79,4 +79,45 @@ s32 OSResumeThread(OSThread* thread);
 s32 OSSuspendThread(OSThread* thread);
 void OSCancelThread(OSThread* thread);
 
+#define AddTailMutex(queue, mutex, link) \
+    do { \
+        OSMutex* prev; \
+        prev = (queue)->tail; \
+        if (prev == NULL) \
+            (queue)->head = (mutex); \
+        else \
+            prev->link.next = (mutex); \
+        (mutex)->link.prev = prev; \
+        (mutex)->link.next = NULL; \
+        (queue)->tail = (mutex); \
+    } while (0)
+
+#define RemoveHeadMutex(queue, mutex, link) \
+    do { \
+        OSMutex* next; \
+        (mutex) = (queue)->head; \
+        next = (mutex)->link.next; \
+        if (next == NULL) \
+            (queue)->tail = NULL; \
+        else \
+            next->link.prev = NULL; \
+        (queue)->head = next; \
+    } while (0)
+
+#define RemoveItemMutex(queue, mutex, link) \
+    do { \
+        OSMutex* next; \
+        OSMutex* prev; \
+        next = (mutex)->link.next; \
+        prev = (mutex)->link.prev; \
+        if (next == NULL) \
+            (queue)->tail = prev; \
+        else \
+            next->link.prev = prev; \
+        if (prev == NULL) \
+            (queue)->head = next; \
+        else \
+            prev->link.next = next; \
+    } while (0)
+
 #endif

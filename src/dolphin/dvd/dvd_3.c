@@ -47,9 +47,6 @@ void cbForStateError(u32 intType) {
     stateReady();
 }
 
-extern void __DVDStoreErrorCode(u32 error);
-extern void DVDReset(void);
-
 void stateTimeout(void) {
     __DVDStoreErrorCode(0x1234568);
     DVDReset();

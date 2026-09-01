@@ -5,6 +5,9 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx/GXTransform.h>
+#include <dolphin/gx/GXGeometry.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
@@ -72,37 +75,32 @@ void GXInvalidateVtxCache(void) {
     GXWGFifo.u8 = 0x48;
 }
 
-extern void fn_800EFFD4(s32 slot);
-
-/* fn_800EB828: sets up one vertex-format slot's (arg0, 0-7) VAT registers
- * and matrix-index bitfield, given a component-count code (arg1), an
- * attribute-shape code (arg2, drives the numComponents/frac table below),
- * a raw field value (arg3), and two more packed flags (arg4/arg5). Not
- * matched to one specific real function name yet, but this translation is
- * a direct, verified port of m2c own reconstruction (after fixing a real
- * m2c bug - see kero_m2c_pipeline/m2c_switch_bug memory - not a hand
- * simplification), so the bit-packing formulas below are the real ones,
- * not approximated.
+/* GXSetTexCoordGen2: identity confirmed - exact size match (0x280) to
+ * pikmin2's real GXSetTexCoordGen2, exact 6-param signature match, and
+ * __GXInitGX's 8 call sites match pikmin2's own 8 literal
+ * GXSetTexCoordGen2() calls for GX_TEXCOORD0..7 exactly. Definitively
+ * settled by the register addresses this function writes: `slot+0x1040`
+ * and `slot+0x1050` are literally `GX_XF_REG_TEX0+id` and
+ * `GX_XF_REG_DUALTEX0+id` (pikmin2 GXEnum.h) - the real per-texcoord-slot
+ * texgen-control and dual-tex-matrix-control XF registers, not CP/VAT
+ * registers as an earlier reading of this disasm assumed.
  *
- * OPEN LEAD (found while landing GXInit.c/__GXInitGX): this function's
- * real size (0x280) is an EXACT match to pikmin2's GXSetTexCoordGen2
- * (also 0x280), and __GXInitGX calls this exact address 8 times with args
- * that line up perfectly with GXSetTexCoordGen2's real 6-param signature
- * resolved for GX_TEXCOORD0..7 (fn_800EB828(0,1,4,0x3C,0,0x7D) through
- * fn_800EB828(7,1,0xB,0x3C,0,0x7D) - matches GX_TG_MTX3X4/GX_TG_TEX0..7/
- * GX_IDENTITY/GX_FALSE/GX_PTIDENTITY exactly, at the exact call-site
- * position pikmin2 has 8 literal GXSetTexCoordGen2() calls). That's
- * a genuine tension with THIS function's already-landed "VAT slot setter"
- * identity/body below - not re-derived or fixed this session (out of
- * scope), but flagged here and in kero_undecompiled_leads.md for whoever
- * picks it up: the real body may need to be GXSetTexCoordGen2's texgen
- * bit-packing, not VAT bit-packing, despite still working correctly for
- * both call sites' *arguments* lining up structurally. Writes two CP
- * registers (arg0+0x1040, arg0+0x1050, the real VAT_A/VAT_B group per
- * vertex-format slot) then updates
- * __GXData->matIdxA/matIdxB (real fields, confirmed via tww) for the
- * matching one of 8 matrix-index sub-fields selected by arg0. */
-void fn_800EB828(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32 arg5) {
+ * The bit-packing below is a byte-verified (via m2c against Kero's own
+ * disasm) reconstruction, not a re-derivation of pikmin2's real
+ * named-field logic (which switches on `type`/`src` and builds the XF word
+ * from PROJTYPE/INPUTFORM/TEXGENTYPE/SRCROW/BUMPSRC* sub-fields) - it's
+ * structured as a `shapeCode`-driven table instead. It reproduces
+ * retail's actual bytes for all 8 of __GXInitGX's real calls, but hasn't
+ * been independently confirmed to generalize to arguments outside that
+ * set the way pikmin2's field-named formula would. `arg0`=id (GXTexCoordID),
+ * `value`=texMtxIdx, the final switch(slot) sets the matching matIdxA/B
+ * sub-field (TEXCOORD0-3 in matIdxA, TEXCOORD4-7 in matIdxB, matching
+ * pikmin2's own GX_XF_MTXIDX0_TEX0-3/GX_XF_MTXIDX1_TEX4-7 field split)
+ * via the confirmed-real shared __GXSetMatrixIndex(slot+1) helper - Kero's
+ * real build factors this into a shared function where pikmin2's own
+ * decompiled source shows it inlined; not a contradiction, just a real
+ * difference in how the two SDK builds structured the same behavior. */
+void GXSetTexCoordGen2(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32 arg5) {
     s32 numComp = 0;
     s32 hasFrac = 0;
     s32 vatWord;
@@ -220,7 +218,7 @@ void fn_800EB828(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32
         break;
     }
 
-    fn_800EFFD4(slot + 1);
+    __GXSetMatrixIndex(slot + 1);
 }
 
 /* GXSetNumTexGens: RENAMED from an earlier session's "GXSetNumTevStages" -
@@ -280,8 +278,6 @@ void GXSetMisc(s32 token, u32 val) {
 
 /* GXFlush: confirmed real SDK match (ac-decomp's GXMisc.c) - 8x raw u32(0)
  * writes to the FIFO, conditional __GXSetDirtyState(), then PPCSync(). */
-extern void __GXSetDirtyState(void);
-
 void GXFlush(void) {
     if (__GXData->dirtyState != 0) {
         __GXSetDirtyState();
@@ -299,9 +295,12 @@ void GXFlush(void) {
 
 extern u16* __memReg; /* real MI hardware register block pointer */
 extern s32 lbl_8029C4DC;
-extern void __GXCleanGPFifo(void);
 
-static s32 fn_800EAD88(void) {
+/* Was misleadingly named `fn_800EAD88` - that address is actually
+ * `GXGetGPFifo` (a different real function, confirmed via symbols.txt),
+ * so this local `static` helper's real address/identity is still
+ * unconfirmed. Renamed to avoid implying a false identity. */
+static s32 MaybeGetAbortWaitGate(void) {
     return lbl_8029C4DC;
 }
 
@@ -310,14 +309,14 @@ static s32 fn_800EAD88(void) {
  * __GXAbort's real body exactly). This build additionally has a leading
  * "wait for the MI hardware status at __memReg+0x4E/+0x50 to stop changing"
  * preamble that neither reference decomp's __GXAbort has - guarded by
- * dlSaveContext and fn_800EAD88(), a real per-SDK-version extension, not
- * invented. */
+ * dlSaveContext and MaybeGetAbortWaitGate(), a real per-SDK-version
+ * extension, not invented. */
 void __GXAbort(void) {
     u16 hi, prevHi, lo;
     OSTime t0, t1;
     u8* pi = (u8*) 0xCC003000;
 
-    if (__GXData->dlSaveContext != 0 && fn_800EAD88() != 0) {
+    if (__GXData->dlSaveContext != 0 && MaybeGetAbortWaitGate() != 0) {
         hi = *(vu16*) (__memReg + 0x4E / 2);
         for (;;) {
             do {
@@ -367,7 +366,7 @@ void GXAbortFrame(void) {
     OSTime t0, t1;
     u8* pi = (u8*) 0xCC003000;
 
-    if (__GXData->dlSaveContext != 0 && fn_800EAD88() != 0) {
+    if (__GXData->dlSaveContext != 0 && MaybeGetAbortWaitGate() != 0) {
         hi = *(vu16*) (__memReg + 0x4E / 2);
         for (;;) {
             do {
@@ -477,12 +476,81 @@ void GXDrawDone(void) {
     OSRestoreInterrupts(enabled);
 }
 
-/* GXPokeAlphaMode: confirmed real SDK match (ac-decomp's GXMisc.c, exact
- * `reg = (func<<8)|threshold; __peReg[3] = reg;` match). */
-extern u16* __peReg;
+/* GXSetDrawSyncCallback/GXTokenInterruptHandler/GXSetDrawDoneCallback/
+ * GXFinishInterruptHandler: real addresses 0x800EC108/0x800EC14C/
+ * 0x800EC1D4/0x800EC218, direct ports of pikmin2's real GXMisc.c bodies.
+ * TokenCB/DrawDoneCB are real confirmed SDK statics (same pattern as
+ * DrawDone/DrawDoneQueue above). */
+static GXDrawSyncCallback TokenCB;
+static GXDrawDoneCallback DrawDoneCB;
 
+GXDrawSyncCallback GXSetDrawSyncCallback(GXDrawSyncCallback callback) {
+    GXDrawSyncCallback prevCB;
+    BOOL interrupts;
+
+    prevCB = TokenCB;
+    interrupts = OSDisableInterrupts();
+    TokenCB = callback;
+    OSRestoreInterrupts(interrupts);
+    return prevCB;
+}
+
+void GXTokenInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
+    u16 token;
+    OSContext exceptContext;
+    u32 reg;
+
+    token = GX_GET_PE_REG(7);
+
+    if (TokenCB) {
+        OSClearContext(&exceptContext);
+        OSSetCurrentContext(&exceptContext);
+        TokenCB(token);
+        OSClearContext(&exceptContext);
+        OSSetCurrentContext(context);
+    }
+
+    reg = GX_GET_PE_REG(5);
+    GX_SET_REG(reg, 1, 29, 29);
+    GX_SET_PE_REG(5, reg);
+}
+
+GXDrawDoneCallback GXSetDrawDoneCallback(GXDrawDoneCallback callback) {
+    GXDrawDoneCallback prevCB;
+    BOOL interrupts;
+
+    prevCB = DrawDoneCB;
+    interrupts = OSDisableInterrupts();
+    DrawDoneCB = callback;
+    OSRestoreInterrupts(interrupts);
+    return prevCB;
+}
+
+void GXFinishInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
+    OSContext exceptContext;
+    u32 reg;
+
+    reg = GX_GET_PE_REG(5);
+    GX_SET_REG(reg, 1, 28, 28);
+    GX_SET_PE_REG(5, reg);
+
+    DrawDone = GX_TRUE;
+
+    if (DrawDoneCB) {
+        OSClearContext(&exceptContext);
+        OSSetCurrentContext(&exceptContext);
+        DrawDoneCB();
+        OSClearContext(&exceptContext);
+        OSSetCurrentContext(context);
+    }
+
+    OSWakeupThread(&DrawDoneQueue);
+}
+
+/* GXPokeAlphaMode: confirmed real SDK match (ac-decomp's GXMisc.c, exact
+ * `reg = (func<<8)|threshold; ((u16 *)__peReg)[3] = reg;` match). */
 void GXPokeAlphaMode(s32 func, u8 threshold) {
-    __peReg[3] = (u16) ((func << 8) | threshold);
+    ((u16 *)__peReg)[3] = (u16) ((func << 8) | threshold);
 }
 
 /* GXPokeAlphaRead/GXPokeAlphaUpdate/GXPokeBlendMode/GXPokeColorUpdate/
@@ -495,17 +563,17 @@ void GXPokeAlphaRead(s32 mode) {
     u32 reg = 0;
     GX_SET_REG(reg, mode, 30, 31);
     GX_SET_REG(reg, 1, 29, 29);
-    __peReg[4] = (u16) reg;
+    ((u16 *)__peReg)[4] = (u16) reg;
 }
 
 void GXPokeAlphaUpdate(u8 doUpdate) {
-    u32 reg = __peReg[1];
+    u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doUpdate, 27, 27);
-    __peReg[1] = (u16) reg;
+    ((u16 *)__peReg)[1] = (u16) reg;
 }
 
 void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op) {
-    u32 reg = __peReg[1];
+    u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, (mode == 1) || (mode == 3), 31, 31);
     GX_SET_REG(reg, (mode == 3), 20, 20);
     GX_SET_REG(reg, (mode == 2), 30, 30);
@@ -513,26 +581,26 @@ void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op) {
     GX_SET_REG(reg, srcFactor, 21, 23);
     GX_SET_REG(reg, destFactor, 24, 26);
     GX_SET_REG(reg, 0x41, 0, 7);
-    __peReg[1] = (u16) reg;
+    ((u16 *)__peReg)[1] = (u16) reg;
 }
 
 void GXPokeColorUpdate(u8 doUpdate) {
-    u32 reg = __peReg[1];
+    u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doUpdate, 28, 28);
-    __peReg[1] = (u16) reg;
+    ((u16 *)__peReg)[1] = (u16) reg;
 }
 
 void GXPokeDstAlpha(u8 doEnable, u8 alpha) {
     u32 reg = 0;
     GX_SET_REG(reg, alpha, 24, 31);
     GX_SET_REG(reg, doEnable, 23, 23);
-    __peReg[2] = (u16) reg;
+    ((u16 *)__peReg)[2] = (u16) reg;
 }
 
 void GXPokeDither(u8 doDither) {
-    u32 reg = __peReg[1];
+    u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doDither, 29, 29);
-    __peReg[1] = (u16) reg;
+    ((u16 *)__peReg)[1] = (u16) reg;
 }
 
 void GXPokeZMode(u8 doCompare, s32 func, u8 doUpdate) {
@@ -540,5 +608,5 @@ void GXPokeZMode(u8 doCompare, s32 func, u8 doUpdate) {
     GX_SET_REG(reg, doCompare, 31, 31);
     GX_SET_REG(reg, func, 28, 30);
     GX_SET_REG(reg, doUpdate, 27, 27);
-    __peReg[0] = (u16) reg;
+    ((u16 *)__peReg)[0] = (u16) reg;
 }

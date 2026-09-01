@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXBump.h>
 
 #define GX_BP_INDIMASK_ST 24
 #define GX_BP_INDIMASK_END 31

@@ -2,8 +2,7 @@
 #include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXInit.h>
-
-extern void __GXFlushTextureState(void);
+#include <dolphin/gx/GXBump.h>
 
 void GXInitTlutRegion(GXTlutRegion *region, u32 memAddr, GXTlutSize tlutSize) {
     GXTlutRegionPriv *internal = (GXTlutRegionPriv *)region;

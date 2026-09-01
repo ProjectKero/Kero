@@ -12,13 +12,13 @@ s32 fn_8002391C(s32) {
 }
 
 void fn_80023928(void) {
-    M2C_UNK fn_800CE0F0(M2C_UNK);                       /* extern */
-    
+    extern void MaybeSetLanguageStringTables(s32);
+
     extern M2C_UNK lbl_8029C060;
 
     M2C_FIELD(&lbl_8029C060, s8 *, 5) = 1;
 
-    fn_800CE0F0(1);
+    MaybeSetLanguageStringTables(1);
 
 }
 

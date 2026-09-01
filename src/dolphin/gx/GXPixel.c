@@ -69,12 +69,26 @@ void GXSetAlphaUpdate(u8 updateEnable) {
  * Direct port of pikmin2's real GXPixel.c GXSetZMode. Contiguous with
  * GXSetAlphaUpdate above.
  */
-void GXSetZMode(u8 compareEnable, s32 func, u8 updateEnable) {
+void GXSetZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
     u32 zModeReg = __GXData->zmode;
     GX_SET_REG(zModeReg, compareEnable, 31, 31);
     GX_SET_REG(zModeReg, func, 28, 30);
     GX_SET_REG(zModeReg, updateEnable, 27, 27);
     GX_BP_LOAD_REG(zModeReg);
     __GXData->zmode = zModeReg;
+    __GXData->bpSentNot = 0;
+}
+
+/**
+ * @note Address: 0x800EF8EC
+ * @note Size: 0x34
+ *
+ * True 100% - matches pikmin2's real GXPixel.c GXSetZCompLoc exactly.
+ * Appended here (contiguous with GXSetZMode above) - previously its own
+ * file (GXPixel_2.c) before this contiguity was confirmed.
+ */
+void GXSetZCompLoc(u8 beforeTex) {
+    GX_SET_REG(__GXData->peCtrl, beforeTex, 25, 25);
+    GX_BP_LOAD_REG(__GXData->peCtrl);
     __GXData->bpSentNot = 0;
 }

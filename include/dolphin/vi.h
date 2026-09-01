@@ -22,13 +22,23 @@ typedef enum VIXFBMode {
 #define VI_EURGB60 5
 #define VI_GCA 6
 
+/* real SDK interlace-type codes (low 2 bits of a VITVMode value), verbatim
+ * (pikmin2 vi.h `VI_TVMODE(FMT,INT)` construction) */
+#define VI_INTERLACE 0
+#define VI_NON_INTERLACE 1
+#define VI_PROGRESSIVE 2
+#define VI_3D 3
+
 void VIInit(void);
 u32 VIGetRetraceCount(void);
-void WaitForResetQueue(void);
+void VIWaitForRetrace(void);
 void VIFlush(void);
 void VISetBlack(BOOL black);
 u32 VIGetNextField(void);
 u32 VIGetCurrentLine(void);
 u32 VIGetTvFormat(void);
+void VISetNextFrameBuffer(void* fb);
+void __VIGetCurrentPosition(s16* x, s16* y);
+void __VIDisplayPositionToXY(u32 hcount, u32 vcount, s16* x, s16* y);
 
 #endif

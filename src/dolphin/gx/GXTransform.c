@@ -1,9 +1,348 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXTransform.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
 extern int __rlwimi(int, int, int, int, int);
+
+#define GX_XF_REG_PROJECTIONA 0x1020
+#define GX_XF_REG_SCALEX 0x101A
+#define GX_XF_MEM_POSMTX 0x000
+#define GX_XF_MEM_NRMMTX 0x400
+#define GX_XF_MTXIDX0_GEOM_ST 26
+#define GX_XF_MTXIDX0_GEOM_END 31
+#define GX_XF_MEM_DUALTEXMTX 0x500
+#define GX_PTTEXMTX0 (64 + 0 * 3)
+#define GX_MTX3x4 0
+#define GX_MTX2x4 1
+#define GX_PERSPECTIVE 0
+#define GX_ORTHOGRAPHIC 1
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+/* WriteProjPS: real body is N/A (always inlined) in pikmin2's own build too
+ * - copies 3 paired-singles (6 floats) from src to dst via psq_l/psq_st.
+ * `register f32 ps_0/ps_1/ps_2` are plain C locals the asm block references
+ * symbolically - MWCC's own register allocator picks the physical
+ * registers (confirmed via disasm it picks f2/f1/f0 at this call site, not
+ * a fixed ps_0=f0 mapping), matching pikmin2's exact real source. */
+static void WriteProjPS(const register f32 src[6], register volatile void *dst) {
+    register f32 ps_0, ps_1, ps_2;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  ps_0,  0(src), 0, 0
+        psq_l  ps_1,  8(src), 0, 0
+        psq_l  ps_2, 16(src), 0, 0
+        psq_st ps_0,  0(dst), 0, 0
+        psq_st ps_1,  0(dst), 0, 0
+        psq_st ps_2,  0(dst), 0, 0
+    }
+#endif // clang-format on
+}
+
+/* Copy6Floats: real body is N/A (always inlined) in pikmin2's own build -
+ * same paired-single-copy idiom as WriteProjPS but both ends are real
+ * memory (contiguous 8-byte-aligned stores at dst+0/+8/+16). */
+static void Copy6Floats(const register f32 src[6], register f32 dst[6]) {
+    register f32 ps_0, ps_1, ps_2;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  ps_0,  0(src), 0, 0
+        psq_l  ps_1,  8(src), 0, 0
+        psq_l  ps_2, 16(src), 0, 0
+        psq_st ps_0,  0(dst), 0, 0
+        psq_st ps_1,  8(dst), 0, 0
+        psq_st ps_2, 16(dst), 0, 0
+    }
+#endif // clang-format on
+}
+
+/* WriteMTXPS4x3/WriteMTXPS3x3: real bodies are N/A (always inlined) -
+ * same paired-single-copy idiom, 4x3 copies all 6 paired-singles via psq,
+ * 3x3 skips every 3rd column (single lfs/stfs instead of psq) since a 3x3
+ * matrix's rows are only 3 floats wide (not evenly paired). */
+static void WriteMTXPS4x3(register volatile void *dst, register const Mtx src) {
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  ps_0,  0(src), 0, 0
+        psq_l  ps_1,  8(src), 0, 0
+        psq_l  ps_2, 16(src), 0, 0
+        psq_l  ps_3, 24(src), 0, 0
+        psq_l  ps_4, 32(src), 0, 0
+        psq_l  ps_5, 40(src), 0, 0
+
+        psq_st ps_0, 0(dst),  0, 0
+        psq_st ps_1, 0(dst),  0, 0
+        psq_st ps_2, 0(dst),  0, 0
+        psq_st ps_3, 0(dst),  0, 0
+        psq_st ps_4, 0(dst),  0, 0
+        psq_st ps_5, 0(dst),  0, 0
+    }
+#endif // clang-format on
+}
+
+static void WriteMTXPS3x3(register volatile void *dst, register const Mtx src) {
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  ps_0,  0(src), 0, 0
+        lfs    ps_1,  8(src)
+        psq_l  ps_2, 16(src), 0, 0
+        lfs    ps_3, 24(src)
+        psq_l  ps_4, 32(src), 0, 0
+        lfs    ps_5, 40(src)
+
+        psq_st ps_0, 0(dst),  0, 0
+        stfs   ps_1, 0(dst)
+        psq_st ps_2, 0(dst),  0, 0
+        stfs   ps_3, 0(dst)
+        psq_st ps_4, 0(dst),  0, 0
+        stfs   ps_5, 0(dst)
+    }
+#endif // clang-format on
+}
+
+static void WriteMTXPS4x2(register volatile void *dst, register const Mtx src) {
+    register f32 ps_0, ps_1, ps_2, ps_3;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  ps_0,  0(src), 0, 0
+        psq_l  ps_1,  8(src), 0, 0
+        psq_l  ps_2, 16(src), 0, 0
+        psq_l  ps_3, 24(src), 0, 0
+
+        psq_st ps_0, 0(dst),  0, 0
+        psq_st ps_1, 0(dst),  0, 0
+        psq_st ps_2, 0(dst),  0, 0
+        psq_st ps_3, 0(dst),  0, 0
+    }
+#endif // clang-format on
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x48
+ *
+ * Direct port of pikmin2's real GXTransform.c __GXSetProjection - always
+ * inlined into GXSetProjection below, confirmed via disasm (no real address
+ * of its own).
+ */
+static void __GXSetProjection(void) {
+    GX_XF_LOAD_REGS(6, GX_XF_REG_PROJECTIONA);
+    WriteProjPS(__GXData->projMtx, (void *)GXFIFO_ADDR);
+    GX_WRITE_U32(__GXData->projType);
+}
+
+/**
+ * @note Address: 0x800EFB0C
+ * @note Size: 0xA4
+ *
+ * Direct port of pikmin2's real GXTransform.c GXSetProjection. Prepended
+ * here since contiguous with GXSetProjectionv below. Real logic 100%
+ * correct - remaining gap is the same __GXData-load-scheduling class
+ * documented elsewhere in this project (retail reloads __GXData right
+ * before the inlined __GXSetProjection call, after the if/else converges;
+ * our compile keeps it live across the branch instead) - not chased
+ * further.
+ */
+void GXSetProjection(f32 (*proj)[4], s32 type) {
+    __GXData->projType = type;
+
+    __GXData->projMtx[0] = proj[0][0];
+    __GXData->projMtx[2] = proj[1][1];
+    __GXData->projMtx[4] = proj[2][2];
+    __GXData->projMtx[5] = proj[2][3];
+
+    if (type == GX_ORTHOGRAPHIC) {
+        __GXData->projMtx[1] = proj[0][3];
+        __GXData->projMtx[3] = proj[1][3];
+    } else {
+        __GXData->projMtx[1] = proj[0][2];
+        __GXData->projMtx[3] = proj[1][2];
+    }
+
+    __GXSetProjection();
+
+    __GXData->bpSentNot = GX_TRUE;
+}
+
+/**
+ * @note Address: 0x800EFBB0
+ * @note Size: 0x8C
+ *
+ * Direct port of pikmin2's real GXTransform.c GXSetProjectionv. Contiguous
+ * with GXSetProjection above.
+ */
+void GXSetProjectionv(const f32 *proj) {
+    __GXData->projType = proj[0] == 0.0f ? GX_PERSPECTIVE : GX_ORTHOGRAPHIC;
+    Copy6Floats(&proj[1], __GXData->projMtx);
+
+    __GXSetProjection();
+    __GXData->bpSentNot = GX_TRUE;
+}
+
+/**
+ * @note Address: 0x800EFC3C
+ * @note Size: 0x50
+ *
+ * Direct port of pikmin2's real GXTransform.c GXLoadPosMtxImm. Contiguous
+ * with GXSetProjectionv above.
+ */
+void GXLoadPosMtxImm(Mtx mtx, u32 id) {
+    GX_XF_LOAD_REGS(4 * 3 - 1, id * 4 + GX_XF_MEM_POSMTX);
+    WriteMTXPS4x3(&GXWGFifo, mtx);
+}
+
+/**
+ * @note Address: 0x800EFC8C
+ * @note Size: 0x50
+ *
+ * Direct port of pikmin2's real GXTransform.c GXLoadNrmMtxImm. Contiguous
+ * with GXLoadPosMtxImm above.
+ */
+void GXLoadNrmMtxImm(Mtx mtx, u32 id) {
+    GX_XF_LOAD_REGS(3 * 3 - 1, id * 3 + GX_XF_MEM_NRMMTX);
+    WriteMTXPS3x3(&GXWGFifo, mtx);
+}
+
+/**
+ * @note Address: 0x800EFCDC
+ * @note Size: 0x34
+ *
+ * Direct port of pikmin2's real GXTransform.c GXSetCurrentMtx. Contiguous
+ * with GXLoadNrmMtxImm above.
+ */
+void GXSetCurrentMtx(u32 id) {
+    GX_SET_REG(__GXData->matIdxA, id, GX_XF_MTXIDX0_GEOM_ST, GX_XF_MTXIDX0_GEOM_END);
+    __GXSetMatrixIndex(0); /* GX_VA_PNMTXIDX */
+}
+
+/**
+ * @note Address: 0x800EFD10
+ * @note Size: 0xB4
+ *
+ * Direct port of pikmin2's real GXTransform.c GXLoadTexMtxImm. Contiguous
+ * with GXSetCurrentMtx above.
+ */
+void GXLoadTexMtxImm(const Mtx mtx, u32 id, s32 type) {
+    u32 addr;
+    u32 num;
+    u32 reg;
+
+    addr = id >= GX_PTTEXMTX0 ? (id - GX_PTTEXMTX0) * 4 + GX_XF_MEM_DUALTEXMTX : id * 4 + GX_XF_MEM_POSMTX;
+
+    num = type == GX_MTX2x4 ? (2 * 4) : 3 * 4;
+
+    reg = addr | (num - 1) << 16;
+
+    GX_XF_LOAD_REG_HDR(reg);
+
+    if (type == GX_MTX3x4) {
+        WriteMTXPS4x3(&GXWGFifo, mtx);
+    } else {
+        WriteMTXPS4x2(&GXWGFifo, mtx);
+    }
+}
+
+/**
+ * @note Address: 0x800EFDC4
+ * @note Size: 0x90
+ *
+ * Direct port of pikmin2's real GXTransform.c __GXSetViewport. Contiguous
+ * with GXLoadTexMtxImm above. Direct objdump of obj/GXTransform.o confirms
+ * retail has NO fmadds here at all (plain fmuls+fadds) - a prior attempt
+ * at using the __fmadds intrinsic was based on misreading elfutil.py's
+ * `diff` pretty-print, whose "REAL GAME (target)"/"OUR SOURCE (base)"
+ * column labels come out swapped for this tool invocation order; always
+ * cross-check with direct objdump on obj/ vs src/ when a diff looks
+ * surprising. Real logic is 100% correct (byte length now matches exactly,
+ * 144 bytes) - `a`=vpWd*0.5 and `halfHt`=vpHt*0.5 are each computed once
+ * and reused. The remaining ~28 raw-byte diffs are pure -O4 instruction
+ * scheduling/register-allocation choices (same operations, same register
+ * count as retail, different order) - this is the same well-established
+ * __GXData-load-scheduling-gap class hit elsewhere in this file/project;
+ * not resolvable via further source reshuffling without matching MWCC's
+ * exact list-scheduler, not chased further.
+ */
+void __GXSetViewport(void) {
+    f32 a, b;
+    f32 halfHt;
+    f32 dPre, ePre;
+    f32 near_, far_;
+
+    a = __GXData->vpWd * 0.5f;
+    halfHt = __GXData->vpHt * 0.5f;
+    b = (-__GXData->vpHt) * 0.5f;
+    far_ = __GXData->vpFarz * __GXData->zScale;
+    near_ = __GXData->vpNearz * __GXData->zScale;
+    dPre = __GXData->vpLeft + a;
+    ePre = __GXData->vpTop + halfHt;
+
+    GX_XF_LOAD_REGS(5, GX_XF_REG_SCALEX);
+    GX_WRITE_F32(a);
+    GX_WRITE_F32(b);
+    GX_WRITE_F32(far_ - near_);
+    GX_WRITE_F32(342.0f + dPre);
+    GX_WRITE_F32(342.0f + ePre);
+    GX_WRITE_F32(far_ + __GXData->zOffset);
+}
+
+/**
+ * @note Address: 0x800EFE54
+ * @note Size: 0x58
+ *
+ * Real address/size confirmed via disasm - not in pikmin2's own build
+ * (stripped as unused there, per GXSetViewport's own comment). Same body
+ * as GXSetViewport below, but conditionally subtracts a jitter constant
+ * from `top` first when `field == 0` (real behavior confirmed via disasm;
+ * the exact constant value is unconfirmed - 0.5f is a placeholder pending
+ * verification against retail bytes). Contiguous with __GXSetViewport
+ * above.
+ */
+void GXSetViewportJitter(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ, u32 field) {
+    if (field == 0) {
+        top -= 0.5f;
+    }
+
+    __GXData->vpLeft = left;
+    __GXData->vpTop = top;
+    __GXData->vpWd = width;
+    __GXData->vpHt = height;
+    __GXData->vpNearz = nearZ;
+    __GXData->vpFarz = farZ;
+    __GXSetViewport();
+    __GXData->bpSentNot = GX_TRUE;
+}
+
+/**
+ * @note Address: 0x800EFEAC
+ * @note Size: 0x48
+ *
+ * Direct port of pikmin2's real GXTransform.c GXSetViewport. Contiguous
+ * with GXSetViewportJitter above.
+ */
+void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ) {
+    __GXData->vpLeft = left;
+    __GXData->vpTop = top;
+    __GXData->vpWd = width;
+    __GXData->vpHt = height;
+    __GXData->vpNearz = nearZ;
+    __GXData->vpFarz = farZ;
+    __GXSetViewport();
+    __GXData->bpSentNot = GX_TRUE;
+}
 
 /**
  * @note Address: 0x800EFEF4

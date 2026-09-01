@@ -1,12 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
-
-typedef struct DVDQueue DVDQueue;
-
-struct DVDQueue {
-    DVDQueue *mHead;
-    DVDQueue *mTail;
-};
+#include <dolphin/dvd/dvdqueue.h>
 
 DVDQueue WaitingQueue[4];
 

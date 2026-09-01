@@ -1,9 +1,193 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXTev.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
 extern int __rlwimi(int, int, int, int, int);
+
+/**
+ * @note Address: 0x800EEDEC
+ * @note Size: 0x44
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevColorIn. Prepended here
+ * since contiguous with GXSetTevAlphaIn below.
+ */
+void GXSetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+    u32 tevReg = __GXData->tevc[stage];
+
+    GX_SET_REG(tevReg, a, 16, 19);
+    GX_SET_REG(tevReg, b, 20, 23);
+    GX_SET_REG(tevReg, c, 24, 27);
+    GX_SET_REG(tevReg, d, 28, 31);
+
+    GX_BP_LOAD_REG(tevReg);
+
+    __GXData->tevc[stage] = tevReg;
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EEE30
+ * @note Size: 0x44
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevAlphaIn. Contiguous with
+ * GXSetTevColorIn above.
+ */
+void GXSetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+    u32 tevReg = __GXData->teva[stage];
+
+    GX_SET_REG(tevReg, a, 16, 18);
+    GX_SET_REG(tevReg, b, 19, 21);
+    GX_SET_REG(tevReg, c, 22, 24);
+    GX_SET_REG(tevReg, d, 25, 27);
+
+    GX_BP_LOAD_REG(tevReg);
+
+    __GXData->teva[stage] = tevReg;
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EEE74
+ * @note Size: 0x68
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevColorOp. Contiguous with
+ * GXSetTevAlphaIn above.
+ */
+void GXSetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32 outReg) {
+    u32 tevReg = __GXData->tevc[stage];
+    GX_SET_REG(tevReg, op & 1, 13, 13);
+
+    if (op <= 1) {
+        GX_SET_REG(tevReg, scale, 10, 11);
+        GX_SET_REG(tevReg, bias, 14, 15);
+    } else {
+        GX_SET_REG(tevReg, (op >> 1) & 3, 10, 11);
+        GX_SET_REG(tevReg, 3, 14, 15);
+    }
+
+    GX_SET_REG(tevReg, doClamp, 12, 12);
+    GX_SET_REG(tevReg, outReg, 8, 9);
+
+    GX_BP_LOAD_REG(tevReg);
+
+    __GXData->tevc[stage] = tevReg;
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EEEDC
+ * @note Size: 0x68
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevAlphaOp. Contiguous with
+ * GXSetTevColorOp above.
+ */
+void GXSetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32 outReg) {
+    u32 tevReg = __GXData->teva[stage];
+    GX_SET_REG(tevReg, op & 1, 13, 13);
+
+    if (op <= 1) {
+        GX_SET_REG(tevReg, scale, 10, 11);
+        GX_SET_REG(tevReg, bias, 14, 15);
+    } else {
+        GX_SET_REG(tevReg, (op >> 1) & 3, 10, 11);
+        GX_SET_REG(tevReg, 3, 14, 15);
+    }
+
+    GX_SET_REG(tevReg, doClamp, 12, 12);
+    GX_SET_REG(tevReg, outReg, 8, 9);
+
+    GX_BP_LOAD_REG(tevReg);
+
+    __GXData->teva[stage] = tevReg;
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EEF44
+ * @note Size: 0x7C
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevColor. Contiguous with
+ * GXSetTevAlphaOp above.
+ */
+void GXSetTevColor(s32 reg, GXColor color) {
+    u32 ra = 0;
+    u32 bg = 0;
+
+    GX_SET_REG(ra, color.r, 21, 31);
+    GX_SET_REG(ra, color.a, 9, 19);
+    GX_SET_REG(bg, color.b, 21, 31);
+    GX_SET_REG(bg, color.g, 9, 19);
+
+    GX_SET_REG(ra, 0xE0 + reg * 2, 0, 7);
+    GX_SET_REG(bg, 0xE1 + reg * 2, 0, 7);
+
+    GX_BP_LOAD_REG(ra);
+    GX_BP_LOAD_REG(bg);
+    GX_BP_LOAD_REG(bg);
+    GX_BP_LOAD_REG(bg);
+
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EEFC0
+ * @note Size: 0x7C
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevColorS10. Contiguous with
+ * GXSetTevColor above.
+ */
+void GXSetTevColorS10(s32 reg, GXColorS10 color) {
+    u32 ra, bg;
+
+    ra = 0;
+    GX_SET_REG(ra, color.r & 0x7ff, 21, 31);
+    GX_SET_REG(ra, color.a & 0x7ff, 9, 19);
+    GX_SET_REG(ra, GX_BP_REG_TEVREG0LO + reg * 2, 0, 7);
+
+    bg = 0;
+    GX_SET_REG(bg, color.b & 0x7ff, 21, 31);
+    GX_SET_REG(bg, color.g & 0x7ff, 9, 19);
+    GX_SET_REG(bg, GX_BP_REG_TEVREG0HI + reg * 2, 0, 7);
+
+    GX_BP_LOAD_REG(ra);
+
+    GX_BP_LOAD_REG(bg);
+    GX_BP_LOAD_REG(bg);
+    GX_BP_LOAD_REG(bg);
+
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
+ * @note Address: 0x800EF03C
+ * @note Size: 0x74
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevKColor. Contiguous with
+ * GXSetTevColorS10 above.
+ */
+void GXSetTevKColor(s32 id, GXColor color) {
+    u32 ra;
+    u32 bg;
+
+    ra = 0;
+    GX_SET_REG(ra, color.r, 24, 31);
+    GX_SET_REG(ra, color.a, 12, 19);
+    GX_SET_REG(ra, 8, 8, 11);
+    GX_SET_REG(ra, 0xE0 + id * 2, 0, 7);
+
+    bg = 0;
+    GX_SET_REG(bg, color.b, 24, 31);
+    GX_SET_REG(bg, color.g, 12, 19);
+    GX_SET_REG(bg, 8, 8, 11);
+    GX_SET_REG(bg, 0xE1 + id * 2, 0, 7);
+
+    GX_BP_LOAD_REG(ra);
+    GX_BP_LOAD_REG(bg);
+
+    __GXData->bpSentNot = GX_FALSE;
+}
 
 /**
  * @note Address: 0x800EF0B0

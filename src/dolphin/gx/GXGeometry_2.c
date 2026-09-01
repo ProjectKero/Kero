@@ -1,13 +1,11 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
-
-extern void __GXSetSUTexRegs(void);
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXAttr.h>
+#include <dolphin/gx/GXMisc.h>
 extern void Nop_800EED08(void);
-extern void __GXSetGenMode(void);
-extern void __GXSetVCD(void);
-extern void __GXSetVAT(void);
-extern void __GXCalculateVLim(void);
 
 /* __GXUpdateBPMask (pikmin2) is a real no-op in this retail build - already
  * landed under its auto-assigned name (Nop_800EED08, confirmed via disasm:

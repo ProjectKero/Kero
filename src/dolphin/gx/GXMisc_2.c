@@ -3,18 +3,11 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
-
-/* __peReg: already-confirmed real symbol (see GXFifo.c's __piReg/__cpReg,
- * same hardware-register-pointer cluster) - PE (pixel engine) reg block. */
-extern void *__peReg;
-#define GX_GET_PE_REG(offset) (*(volatile u16 *)((volatile u16 *)(__peReg) + (offset)))
-#define GX_SET_PE_REG(offset, val) (*(volatile u16 *)((volatile u16 *)(__peReg) + (offset)) = (val))
+#include <dolphin/gx/GXMisc.h>
 
 /* real names/sizes confirmed via disasm + exact size match against the
  * reference decomp (0x800EC14C/0x88, 0x800EC218/0x80) - not ported, only
  * referenced by address for __OSSetInterruptHandler's function pointer. */
-extern void GXTokenInterruptHandler(__OSInterrupt interrupt, OSContext *context);
-extern void GXFinishInterruptHandler(__OSInterrupt interrupt, OSContext *context);
 
 /* real Kero name is DrawDoneQueue, not pikmin2's FinishQueue (confirmed via
  * diff_symbol - a genuine naming difference, not a mistake); already a

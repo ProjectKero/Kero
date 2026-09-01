@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXBump.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
@@ -107,8 +109,6 @@ void GXSetFieldMask(u8 enableEven, u8 enableOdd) {
  * True 100% - matches pikmin2's real GXPixel.c GXSetFieldMode exactly.
  * Contiguous with GXSetFieldMask above.
  */
-extern void __GXFlushTextureState(void);
-
 void GXSetFieldMode(u8 texLOD, u8 adjustAR) {
     GX_SET_REG(__GXData->lpSize, adjustAR, 9, 9);
     GX_BP_LOAD_REG(__GXData->lpSize);

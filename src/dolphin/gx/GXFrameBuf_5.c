@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXFrameBuf.h>
 
 /* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
  * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */

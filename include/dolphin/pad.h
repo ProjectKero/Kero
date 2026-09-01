@@ -39,6 +39,7 @@ typedef struct PADStatus {
 BOOL PADInit(void);
 BOOL PADReset(u32 mask);
 void PADSetSpec(u32 spec);
+void PADTypeAndStatusCallback(s32 chan, u32 type); /* real body not yet ported */
 
 extern u32 __PADFixBits;
 

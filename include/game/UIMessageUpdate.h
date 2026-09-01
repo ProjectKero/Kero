@@ -5,9 +5,9 @@
 
 void MaybeSetMessageBoxTarget(u32 a, f32 b, s32 c);
 void MaybeResetMessageBoxWindows(void);
-void MaybeDrawMessageBoxBackground(void);
-void MaybeAdvanceMessageBoxFrame(void);
-void MaybeRestoreMessageBoxRenderState(void);
+void MaybeSetMessageBoxRenderState(void);
+void MaybeSwapFrameBuffer(void);
+void MaybeRestoreRenderState(void);
 void MaybeUpdateMessageBoxDisplay(void);
 
 #endif

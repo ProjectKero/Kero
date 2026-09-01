@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80022DA0(void) {
+void MaybeExitLanguageMenuState(void) {
     extern s8 lbl_8029C090;
 
     lbl_8029C090 = 0;
@@ -25,13 +25,13 @@ s32 fn_80022DB0(void) {
 }
 
 s32 fn_80022DB8(void) {
-    M2C_UNK fn_800CE0F0(M2C_UNK);                       /* extern */
-    
+    extern void MaybeSetLanguageStringTables(s32);
+
     extern M2C_UNK lbl_8029C060;
 
     M2C_FIELD(&lbl_8029C060, s8 *, 5) = 1;
 
-    fn_800CE0F0(1);
+    MaybeSetLanguageStringTables(1);
 
     return 7;
 

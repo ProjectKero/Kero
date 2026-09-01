@@ -3,6 +3,7 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
+#include <math.h>
 #include "m2c_macros.h"
 
 void Thunk_800FE98C(void) {
@@ -17,8 +18,12 @@ void Thunk_800FE9AC(void) {
     fn_800FC7E8();
 }
 
-f32 fn_800FE9CC(void) {
-    f64 fn_800FE424();                                  /* static */
-
-    return (f32) fn_800FE424();
+/**
+ * @note Address: 0x800FE9CC
+ * @note Size: 0x24
+ *
+ * Was `fn_800FE9CC`. Thin f32-narrowing wrapper around cos().
+ */
+f32 cosf(f32 x) {
+    return (f32)cos((f64)x);
 }

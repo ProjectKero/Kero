@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXVert.h>
+#include <dolphin/gx/GXGeometry.h>
 #include "game/Message.h"
+#include "game/MessageChannelParams.h"
 
 typedef struct GlyphMetric {
     s16 unk0;
@@ -27,12 +29,9 @@ extern u8 lbl_802626E8[0x30];
 extern void* lbl_8029C1BC;
 
 extern s32 MaybeLayoutMessageText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
-extern void MaybeBindMessageTexture(s32 a);
-extern void MaybeSetChannelParams();  /* real source calls this with a varying arg count (3 here, 7 elsewhere) - K&R-style unprototyped, matches the crclr cr1eq MWCC emits at every call site */
 extern void MaybeResetTevStage(s32 a);
 extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern void MaybeFlushChannelState(void);
-extern void MaybeReserveDrawSpace(s32 a, s32 b, s32 c);
 extern void MaybeResetMessageBuffer(void* a);
 extern void fn_800B98D8(void* dst, s32 size, s32 c);
 
@@ -46,7 +45,7 @@ static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams*
     s32 i;
 
     MaybeFlushChannelState();
-    MaybeReserveDrawSpace(0x80, 0, (count * 4) & 0xFFFC);
+    GXBegin(0x80, 0, (count * 4) & 0xFFFC);
 
     color.i = colorInt;
     r = color.b[0];
@@ -147,13 +146,13 @@ typedef struct RingBuffer {
     u32 unkC;
 } RingBuffer;
 
-void fn_800CE738(void) {
+void MaybeFlushMessageRingSegment2(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
     fn_800B98D8((u8*) buf + start, buf->unkC - start, 0);
 }
 
-void fn_800CE770(void) {
+void MaybeFlushMessageRingSegment1(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
     fn_800B98D8((u8*) buf + start, buf->unk8 - start, 0);

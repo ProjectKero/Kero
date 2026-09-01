@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdqueue.h>
 
 #define DI_STATUS 0
 #define DI_COVER_STATUS 1
@@ -63,7 +64,6 @@ s32 DVDGetDriveStatus(void) {
 extern BOOL autoInvalidation;
 extern BOOL PauseFlag;
 extern void stateReady(void);
-extern BOOL __DVDPushWaitingQueue(s32 prio, DVDCommandBlock *block);
 
 /* issueCommand (pikmin2, Address: N/A) has no real address of its own -
  * retail's -O4/-inline auto fully inlines it at each call site, confirmed
@@ -81,7 +81,7 @@ static BOOL issueCommand(s32 prio, DVDCommandBlock *block) {
     level = OSDisableInterrupts();
 
     block->state = 2;
-    result = __DVDPushWaitingQueue(prio, block);
+    result = __DVDPushWaitingQueue(prio, (DVDQueue*)block);
 
     if ((executing == NULL) && (PauseFlag == FALSE)) {
         stateReady();
@@ -103,4 +103,12 @@ BOOL DVDInquiryAsync(DVDCommandBlock *block, DVDDriveInfo *info, DVDCBCallback c
 
     idle = issueCommand(2, block);
     return idle;
+}
+
+s32 DVDSetAutoInvalidation(s32 newValue) {
+    s32 old = autoInvalidation;
+
+    autoInvalidation = newValue;
+
+    return old;
 }

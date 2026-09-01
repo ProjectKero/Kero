@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <amcstubs/AmcExi2Stubs.h>
 
 void EXI2_Init(void) {
 }

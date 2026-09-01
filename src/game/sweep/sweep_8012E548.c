@@ -5,17 +5,17 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8012E548(void) {
-    extern s32 lbl_8029C054;
+void MaybeSetAsyncDvdRead(void) {
+    extern s32 g_useSyncDvdRead;
 
-    lbl_8029C054 = 0;
+    g_useSyncDvdRead = 0;
 
 }
 
-void fn_8012E554(s32 arg0) {
-    extern s32 lbl_8029C054;
+void MaybeSetDvdReadMode(s32 useSync) {
+    extern s32 g_useSyncDvdRead;
 
-    lbl_8029C054 = arg0;
+    g_useSyncDvdRead = useSync;
 
 }
 

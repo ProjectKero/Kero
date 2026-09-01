@@ -3,9 +3,6 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 
-extern void DVDReset(void);
-extern s32 DVDGetDriveStatus(void);
-
 struct bb2struct {
     u32 _00;
     u32 offset;

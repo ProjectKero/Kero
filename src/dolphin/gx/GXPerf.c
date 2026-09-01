@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXPerf.h>
 
 /**
  * @note Address: 0x800F08A0

@@ -14,6 +14,12 @@ Sections:
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
+game/GameBoot.c:
+	.text       start:0x800059C0 end:0x80005DFC
+
+game/MainLoop.c:
+	.text       start:0x80005DFC end:0x80006238
+
 game/sweep/sweep_80006238.c:
 	.text       start:0x80006238 end:0x8000623C
 
@@ -513,6 +519,9 @@ main.c:
 game/sweep/sweep_800AE5AC.c:
 	.text       start:0x800AE5AC end:0x800AE5B4
 
+game/DiscErrorMessage.c:
+	.text       start:0x800AE5B4 end:0x800AE6E0
+
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
 
@@ -604,7 +613,7 @@ dolphin/os/OS_1.c:
 	.text       start:0x800CEF08 end:0x800CF1BC
 
 dolphin/os/OS.c:
-	.text       start:0x800CF1BC end:0x800CF9B4
+	.text       start:0x800CF1BC end:0x800CF9C8
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
@@ -645,6 +654,9 @@ dolphin/os/OSLink.c:
 dolphin/os/OSMemory.c:
 	.text       start:0x800D3D6C end:0x800D4044
 	.data       start:0x80258A10 end:0x80258A20
+
+dolphin/os/OSMutex.c:
+	.text       start:0x800D4044 end:0x800D43A4
 
 dolphin/os/OSReboot.c:
 	.text       start:0x800D43A4 end:0x800D46F0
@@ -728,10 +740,7 @@ dolphin/dvd/dvd_5.c:
 	.text       start:0x800DA4F0 end:0x800DA694
 
 dolphin/dvd/dvd_1.c:
-	.text       start:0x800DA8D0 end:0x800DAADC
-
-game/sweep/sweep_800DAADC.c:
-	.text       start:0x800DAADC end:0x800DAAEC
+	.text       start:0x800DA8D0 end:0x800DAAEC
 
 game/sweep/sweep_800DAE88.c:
 	.text       start:0x800DAE88 end:0x800DAE90
@@ -784,20 +793,8 @@ dolphin/ai/ai_800DF868.c:
 dolphin/ai/ai_800DF958.c:
 	.text       start:0x800DF958 end:0x800DF96C
 
-dolphin/ai/ai_800DFA40.c:
-	.text       start:0x800DFA40 end:0x800DFA50
-
-dolphin/ai/ai_800DFA50.c:
-	.text       start:0x800DFA50 end:0x800DFA6C
-
-dolphin/ai/ai_800DFA6C.c:
-	.text       start:0x800DFA6C end:0x800DFA7C
-
-dolphin/ai/ai_800DFA7C.c:
-	.text       start:0x800DFA7C end:0x800DFA98
-
-dolphin/ai/ai_800DFA98.c:
-	.text       start:0x800DFA98 end:0x800DFAA8
+dolphin/ai/ai.c:
+	.text       start:0x800DFA40 end:0x800DFAA8
 
 game/sweep/sweep_800E0170.c:
 	.text       start:0x800E0170 end:0x800E0180
@@ -833,11 +830,11 @@ dolphin/gx/GXFifo.c:
 	.sbss       start:0x8029C4D8 end:0x8029C4F0
 
 dolphin/gx/GXAttr.c:
-	.text       start:0x800EAFFC end:0x800EB214
+	.text       start:0x800EAD90 end:0x800EB470
 	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
-	.text       start:0x800EB6F0 end:0x800EC108
+	.text       start:0x800EB6F0 end:0x800EC298
 
 dolphin/gx/GXMisc_2.c:
 	.text       start:0x800EC298 end:0x800EC30C
@@ -846,10 +843,10 @@ dolphin/gx/GXGeometry_2.c:
 	.text       start:0x800EC30C end:0x800EC38C
 
 dolphin/gx/GXGeometry.c:
-	.text       start:0x800EC4E4 end:0x800EC648
+	.text       start:0x800EC38C end:0x800EC648
 
 dolphin/gx/GXFrameBuf_4.c:
-	.text       start:0x800EC78C end:0x800EC8B8
+	.text       start:0x800EC648 end:0x800EC8B8
 
 dolphin/gx/GXFrameBuf_2.c:
 	.text       start:0x800EC9E8 end:0x800ECA64
@@ -858,25 +855,16 @@ dolphin/gx/GXFrameBuf_5.c:
 	.text       start:0x800ECC9C end:0x800ECDE0
 
 dolphin/gx/GXFrameBuf.c:
-	.text       start:0x800ECFE8 end:0x800ECFFC
+	.text       start:0x800ECFE8 end:0x800ED2F0
 
 dolphin/gx/GXFrameBuf_3.c:
 	.text       start:0x800ED2F0 end:0x800ED328
 
-game/sweep/sweep_800ED328.c:
-	.text       start:0x800ED328 end:0x800ED348
-
-game/sweep/sweep_800ED5A8.c:
-	.text       start:0x800ED5A8 end:0x800ED5D4
-
-game/sweep/sweep_800ED6B8.c:
-	.text       start:0x800ED6B8 end:0x800ED6C4
-
 dolphin/gx/GXLight.c:
-	.text       start:0x800ED740 end:0x800EDA14
+	.text       start:0x800ED328 end:0x800EDA14
 
-game/sweep/sweep_800EDEA8.c:
-	.text       start:0x800EDEA8 end:0x800EDEC8
+dolphin/gx/GXTexture_3.c:
+	.text       start:0x800EDEA8 end:0x800EE128
 
 dolphin/gx/GXTexture.c:
 	.text       start:0x800EE17C end:0x800EE318
@@ -885,7 +873,7 @@ dolphin/gx/GXTexture_2.c:
 	.text       start:0x800EE318 end:0x800EE888
 
 dolphin/gx/GXBump_2.c:
-	.text       start:0x800EEC9C end:0x800EECC0
+	.text       start:0x800EE888 end:0x800EECC0
 
 game/sweep/sweep_800EED08.c:
 	.text       start:0x800EED08 end:0x800EED0C
@@ -895,23 +883,20 @@ dolphin/gx/GXBump.c:
 	.data       start:0x8025A2C0 end:0x8025A310
 
 dolphin/gx/GXTev_2.c:
-	.text       start:0x800EF0B0 end:0x800EF300
+	.text       start:0x800EEDEC end:0x800EF300
 
 dolphin/gx/GXTev.c:
 	.text       start:0x800EF49C end:0x800EF4C4
 
 dolphin/gx/GXPixel.c:
-	.text       start:0x800EF80C end:0x800EF8EC
-
-dolphin/gx/GXPixel_2.c:
-	.text       start:0x800EF8EC end:0x800EF920
+	.text       start:0x800EF80C end:0x800EF920
 
 dolphin/gx/GXPixel_3.c:
 	.text       start:0x800EF920 end:0x800EFB0C
 	.data       start:0x8025A338 end:0x8025A358
 
 dolphin/gx/GXTransform.c:
-	.text       start:0x800EFEF4 end:0x800EFFD4
+	.text       start:0x800EFB0C end:0x800EFFD4
 
 dolphin/gx/GXPerf.c:
 	.text       start:0x800F08A0 end:0x800F08B0
@@ -986,17 +971,11 @@ TRK_MINNOW_DOLPHIN/Portable/main_TRK.c:
 	.text       start:0x800F6EB8 end:0x800F6F84
 	.bss        start:0x8026D800 end:0x8026D804
 
-TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_glue.c:
-	.text       start:0x800F6F84 end:0x800F6F88
-
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_2.c:
-	.text       start:0x800F6F88 end:0x800F700C
+	.text       start:0x800F6F84 end:0x800F700C
 
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c:
-	.text       start:0x800F7204 end:0x800F7370
-
-TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue.c:
-	.text       start:0x800F7370 end:0x800F73A8
+	.text       start:0x800F7204 end:0x800F73A8
 
 TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c:
 	.text       start:0x800F73A8 end:0x800F73DC
@@ -1058,10 +1037,7 @@ MSL/misc_io.c:
 	.text       start:0x800F9F80 end:0x800F9F90
 
 MSL/printf.c:
-	.text       start:0x800F9F90 end:0x800FA9F0
-
-MSL/float2str.c:
-	.text       start:0x800FA9F0 end:0x800FB540
+	.text       start:0x800F9F90 end:0x800FB540
 
 MSL/printf_2.c:
 	.text       start:0x800FB540 end:0x800FBA3C
@@ -1080,8 +1056,23 @@ game/sweep/sweep_800FC360.c:
 MSL/wchar_io.c:
 	.text       start:0x800FC424 end:0x800FC4AC
 
+MSL/rem_pio2.c:
+	.text       start:0x800FD074 end:0x800FD414
+
+MSL/k_cos.c:
+	.text       start:0x800FD414 end:0x800FD508
+
+MSL/k_rem_pio2.c:
+	.text       start:0x800FD508 end:0x800FE35C
+
+MSL/k_sin.c:
+	.text       start:0x800FE35C end:0x800FE3FC
+
 MSL/copysign.c:
 	.text       start:0x800FE3FC end:0x800FE424
+
+MSL/cos.c:
+	.text       start:0x800FE424 end:0x800FE4F8
 
 MSL/frexp.c:
 	.text       start:0x800FE640 end:0x800FE6CC
@@ -1237,6 +1228,13 @@ game/sweep/sweep_8011F248.c:
 game/sweep/sweep_80127D20.c:
 	.text       start:0x80127D20 end:0x80127D5C
 
+game/GameHeapAlloc.c:
+	.text       start:0x80128028 end:0x80128134
+
+game/GameHeap.c:
+	.text       start:0x8012822C end:0x801282E4
+	.sbss       start:0x8029C858 end:0x8029C860
+
 game/sweep/sweep_8012A4AC.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
 
@@ -1284,6 +1282,12 @@ game/GameSystem.c:
 
 game/GameInit.c:
 	.text       start:0x8012F68C end:0x8012F710
+
+game/MessageTextureCache.c:
+	.text       start:0x801307D0 end:0x80130930
+
+game/MessageChannelParams.c:
+	.text       start:0x80131940 end:0x80131B40
 
 game/UIMessageUpdate.c:
 	.text       start:0x8013375C end:0x801344C0

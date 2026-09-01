@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include <dolphin/os/OSContext.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
+#include <amcstubs/AmcExi2Stubs.h>
 
-extern void TRKEXICallBack(s16 chan, void *ctx);
+extern void TRKEXICallBack(s16 chan, OSContext *ctx);
 
 /* real Kero disasm: unconditional call through gDBCommTable, unlike
  * pikmin2's `if (!TRK_Use_BBA) { if (init_interrupts_func != nullptr) ...`
@@ -14,7 +16,7 @@ void EnableEXI2Interrupts(void) {
 /* real Kero disasm: only calls initialize_func, not pikmin2's subsequent
  * `gDBCommTable.open_func()` - a real divergence, not a bug. */
 DSError TRKInitializeIntDrivenUART(u32 unused0, u32 unused1, u32 unused2, void *r5) {
-    gDBCommTable.initialize_func(r5, TRKEXICallBack);
+    gDBCommTable.initialize_func(r5, (void (*)(s16, void *))TRKEXICallBack);
     return DS_NoError;
 }
 
@@ -25,15 +27,7 @@ extern void DBRead(void);
 extern void DBWrite(void);
 extern void DBOpen(void);
 extern void DBClose(void);
-extern void EXI2_Init(void);
-extern void EXI2_EnableInterrupts(void);
-extern void EXI2_Poll(void);
-extern void EXI2_ReadN(void);
-extern void EXI2_WriteN(void);
-extern void EXI2_Reserve(void);
-extern void EXI2_Unreserve(void);
 extern int Hu_IsStub(void);
-extern int AMC_IsStub(void);
 
 /* real Kero disasm: only 2 branches (hwId==1 / else), not pikmin2's
  * literal 4-way BBA/GDEV/AMC_DDH/unknown chain - this retail build has no
@@ -67,4 +61,14 @@ int InitMetroTRKCommTable(int hwId) {
     }
 
     return result;
+}
+
+/* True 100%, appended (contiguous with InitMetroTRKCommTable above) - was
+ * its own file (TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue.c) before this
+ * contiguity was confirmed. */
+extern void TRKLoadContext(OSContext *ctx, u32 r4);
+
+void TRKEXICallBack(s16 chan, OSContext *ctx) {
+    OSEnableScheduler();
+    TRKLoadContext(ctx, 0x500);
 }

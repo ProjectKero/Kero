@@ -4,21 +4,20 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/GameHeap.h"
 
 void fn_800C66CC(void) {
     M2C_UNK fn_800AD6DC(s32);                           /* extern */
     
-    M2C_UNK fn_80128134(s32);                           /* extern */
-    
     extern s32 lbl_8029C074;
     
-    extern s32 lbl_8029C1A0;
+    extern void *lbl_8029C1A0;
 
     ClearPadSlotFlags(0x1FU);
 
     fn_800AD6DC(lbl_8029C074);
 
-    fn_80128134(lbl_8029C1A0);
+    GameHeapFree(lbl_8029C1A0);
 
     lbl_8029C1A0 = 0;
 

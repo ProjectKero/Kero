@@ -46,7 +46,7 @@
 BOOL IsInitialized;
 u32 retraceCount;
 BOOL flushFlag; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush (vi_4.c) can reference it */
-OSThreadQueue retraceQueue; /* real SDK name, verbatim (ac-decomp vi.c); non-static so WaitForResetQueue (vi_2.c) can reference it */
+OSThreadQueue retraceQueue; /* real SDK name, verbatim (ac-decomp vi.c); non-static so VIWaitForRetrace (vi_2.c) can reference it */
 static VIRetraceCallback PreCB;
 static VIRetraceCallback PostCB;
 
@@ -107,7 +107,7 @@ typedef struct VITiming {
  * regs[]'s own presence confirmed by VIInit writing regs[VI_DISP_CONFIG] at
  * this struct's offset 2, matching Pikmin 2's real `regs[VI_DISP_CONFIG] =
  * dspCfg;` line exactly). */
-typedef struct SomeVIStruct {
+typedef struct VIPositionInfo {
     u16 regs[60];
     u16 shdwRegs[60];
     u16 dispPosX;
@@ -141,9 +141,9 @@ typedef struct SomeVIStruct {
     u32 rtfbb;
     u32 rbfbb;
     VITiming* timing;
-} SomeVIStruct;
+} VIPositionInfo;
 
-SomeVIStruct HorVer;
+VIPositionInfo HorVer;
 
 extern VITiming* CurrTiming;
 extern u32 CurrTvMode;
@@ -325,7 +325,6 @@ static int VISetRegs(void)
 
 extern BOOL getCurrentFieldEvenOdd(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
 extern void SIRefreshSamplingRate(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
-extern void __VIGetCurrentPosition(s16* x, s16* y); /* real body in vi_7.c */
 
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);
 
@@ -338,7 +337,7 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);
  * confirmed elsewhere in this codebase to take fewer params). */
 /* real SDK name, verbatim (ac-decomp vi.c) - merged from vi_2.c (adjacent
  * 0x800DC2D8-0x800DC32C block, immediately following this file's own range) */
-void WaitForResetQueue(void) {
+void VIWaitForRetrace(void) {
     BOOL enabled = OSDisableInterrupts();
     u32 reset = retraceCount;
     do {

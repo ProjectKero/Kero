@@ -14,7 +14,6 @@ extern DVDCommandBlock* executing;
 typedef void (*DVDStateFunc)(DVDCommandBlock* block);
 extern DVDStateFunc DVDLastState;
 
-extern void DVDReset(void);
 /* stateCoverClosed_CMD equivalent (0x800D96E0, size 0x30) - matches
  * pikmin2's stateCoverClosed_CMD(DVDCommandBlock*) in call shape exactly
  * (confirmed via m2c) but not yet independently landed/renamed in this

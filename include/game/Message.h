@@ -12,6 +12,10 @@ extern char* g_sysMessageStringTable[6][5][5];
 
 void* MaybeGetMessageBuffer(s32 a);
 void* MaybeSetMessageBuffer(s32 a);
+void MaybeBindMessageTexture(s32 texId);
+void MaybeResetMessageBuffers(void);
+void MaybeFlushMessageRingSegment1(void);
+void MaybeFlushMessageRingSegment2(void);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

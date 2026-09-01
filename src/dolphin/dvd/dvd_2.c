@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
+#include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdqueue.h>
 
 /* DI (DVD interface) hardware registers - see src/dolphin/dvd/dvdlow.c. */
 #define __DIRegs ((vu32*)0xCC006000)
@@ -54,13 +56,6 @@ void stateReady(void);
 void stateBusy(DVDCommandBlock* block);
 
 /* Private/weak/not-yet-landed functions from other dvd*.c files. */
-extern void __DVDClearWaitingQueue(void);
-extern DVDCommandBlock* __DVDPopWaitingQueue(void);
-extern BOOL __DVDCheckWaitingQueue(void* q);
-extern void __DVDStoreErrorCode(s32 errCode);
-extern void DVDReset(void);
-extern BOOL DVDLowStopMotor(DVDLowCallback callback);
-extern BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
 extern void cbForStateError(u32 p1); /* DVDLowStopMotor's callback for the ResumeFromHere==5/stateError(error) path */
 extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
 
@@ -140,7 +135,7 @@ void stateReady(void)
     DVDBB2* bb2 = &BB2;
     DVDCommandBlock* finished;
 
-    if (!__DVDCheckWaitingQueue(bb2)) {
+    if (!__DVDCheckWaitingQueue()) {
         executing = (DVDCommandBlock*)0;
         return;
     }
@@ -151,7 +146,7 @@ void stateReady(void)
         return;
     }
 
-    executing = __DVDPopWaitingQueue();
+    executing = (DVDCommandBlock*)__DVDPopWaitingQueue();
 
     if (FatalErrorFlag) {
         executing->state = -1;

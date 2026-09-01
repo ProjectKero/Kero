@@ -21,7 +21,7 @@ typedef struct StreamBuffer {
 
 extern int fn_800D84E0(DVDCommandBlock* block, void* addr, u32 length, int offset, int prio);
 extern int fn_800D85D0(DVDCommandBlock* block, void* addr, u32 length, int prio);
-extern BOOL lbl_8029C054; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed */
+extern BOOL g_useSyncDvdRead; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed */
 extern GameTickFunc g_gameTickFunc;
 
 int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
@@ -54,7 +54,7 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
 
     self->flag = 0;
 
-    if (lbl_8029C054) {
+    if (g_useSyncDvdRead) {
         status = fn_800D85D0(&self->block, dst, remaining, 2);
     } else {
         fn_800D84E0(&self->block, dst, remaining, 0, 2);

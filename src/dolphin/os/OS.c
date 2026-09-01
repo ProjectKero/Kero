@@ -3,6 +3,7 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSError.h>
+#include <dolphin/os/OSResetSW.h>
 #include <dolphin/db.h>
 #include <string.h>
 
@@ -12,13 +13,7 @@
 #define ASM
 #endif
 
-typedef u8 __OSException;
-typedef struct OSContext OSContext;
-typedef void (*OSExceptionHandler)(__OSException exception, OSContext* context);
-
 extern OSExceptionHandler* OSExceptionTable;
-extern void OSDefaultExceptionHandler(__OSException exception, OSContext *context);
-extern OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler);
 
 void __OSDBINTSTART(void);
 void __OSDBINTEND(void);
@@ -63,7 +58,6 @@ extern DVDDriveInfo DriveInfo;
 extern DVDCommandBlock DriveBlock;
 
 void InquiryCallback(s32 result, DVDCommandBlock *block);
-extern void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context);
 volatile u16 __OSDeviceCode : 0x800030E6;
 
 void OSExceptionInit(void);
@@ -448,4 +442,13 @@ ASM void __OSPSInit(void)
     blr
     // clang-format on
 #endif
+}
+
+/* __OSGetDIConfig: real address 0x800CF9B4, size 0x14, true 100%. Reads
+ * bits 0-7 of __DIRegs[9] (the DI CONFIG register). Direct port of
+ * pikmin2's real OS.c body - confirmed via disasm. */
+extern vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
+
+u32 __OSGetDIConfig(void) {
+    return __DIRegs[9] & 0xFF;
 }

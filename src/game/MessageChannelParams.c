@@ -1,0 +1,69 @@
+#include <dolphin/types.h>
+#include <stdarg.h>
+
+#define _var_arg_typeof(e) 1
+
+/* real global, size 0x1420, confirmed via disasm (lbl_8029A810) - shared by
+ * MaybeBindMessageTexture (0x801307D0) too, not yet independently landed */
+extern u8 lbl_8029A810[0x1420];
+
+void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...) {
+    u8* record = lbl_8029A810 + 0x4D8 + chan * 0xD;
+    u32 changed = 0;
+    u32 chanBit = 0x10 << chan;
+    va_list args;
+
+    va_start(args, fieldMask);
+
+    if (fieldMask & 1) {
+        u8 val = (u8) va_arg(args, s32);
+        if (val != record[0]) {
+            record[0] = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 2) {
+        u8 val = (u8) va_arg(args, s32);
+        if (val != record[1]) {
+            record[1] = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 4) {
+        u32 val = (u32) va_arg(args, s32);
+        if (val != *(u32*) (record + 5)) {
+            *(u32*) (record + 5) = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 8) {
+        u8 val = (u8) va_arg(args, s32);
+        if (val != record[2]) {
+            record[2] = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 0x10) {
+        u32 val = (u32) va_arg(args, s32);
+        if (val != *(u32*) (record + 9)) {
+            *(u32*) (record + 9) = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 0x20) {
+        u8 val = (u8) va_arg(args, s32);
+        if (val != record[3]) {
+            record[3] = val;
+            changed |= chanBit;
+        }
+    }
+    if (fieldMask & 0x40) {
+        u8 val = (u8) va_arg(args, s32);
+        if (val != record[4]) {
+            record[4] = val;
+            changed |= chanBit;
+        }
+    }
+
+    *(u32*) (lbl_8029A810 + 0x6B0) |= changed;
+}

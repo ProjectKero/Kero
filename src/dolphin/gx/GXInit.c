@@ -1,8 +1,20 @@
 #include <dolphin/types.h>
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/os.h>
+#include <dolphin/vi.h>
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXAttr.h>
+#include <dolphin/gx/GXBump.h>
+#include <dolphin/gx/GXFrameBuf.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXLight.h>
+#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXTev.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXTransform.h>
 
 #define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
 
@@ -81,32 +93,12 @@ static u32 GXTexRegionAddrTable[] = {
     0x40000, 0x90000, 0x60000, 0xB0000, 0x80000, 0x10000, 0xA0000, 0x30000, 0x80000, 0x50000, 0xA0000, 0x70000,
 };
 
-/* __GXShutdown/__GXDefaultTexRegionCallback/__GXDefaultTlutRegionCallback
- * live immediately before GXInit in pikmin2's real GXInit.c (confirmed:
- * their Kero addresses 0x800E92D8/0x800E93D4/0x800E93F8 are contiguous and
- * end exactly at GXInit's start, 0x800E9588) but sit OUTSIDE this file's
- * claimed 0x800E9588-0x800EA658 range (still an unclaimed auto blob) - so
- * they're only extern-declared here, not defined. */
-extern BOOL __GXShutdown(BOOL final);
-extern GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj* obj, s32 id);
-extern GXTlutRegion* __GXDefaultTlutRegionCallback(u32 tlut);
-
+/* __GXShutdown/__GXDefaultTexRegionCallback/__GXDefaultTlutRegionCallback:
+ * their Kero addresses (0x800E92D8/0x800E93D4/0x800E93F8, contiguous, end
+ * exactly at GXInit's start 0x800E9588) sit OUTSIDE this file's claimed
+ * 0x800E9588-0x800EA658 range (still an unclaimed auto blob) - real bodies
+ * not yet ported, see their prototypes in GXInit.h. */
 static OSResetFunctionInfo GXResetFuncInfo = { __GXShutdown, 127 };
-
-/* forward declaration - __GXInitGX is called from GXInit, defined below */
-void __GXInitGX(void);
-
-/* ---- already-landed dependencies (real names, defined elsewhere) ---- */
-extern void __GXFifoInit(void);
-extern void GXInitFifoBase(GXFifoObj* fifo, void* base, u32 size);
-extern void GXSetCPUFifo(GXFifoObj* fifo);
-extern void GXSetGPFifo(GXFifoObj* fifo);
-extern void __GXPEInit(void);
-extern void __GXSetIndirectMask(u32 mask);
-extern void __GXFlushTextureState(void);
-extern void __GXSetTmemConfig(s32 mode);
-extern void GXSetMisc(s32 token, u32 val);
-extern u32 VIGetTvFormat(void);
 
 /* ---- render-mode data objects (real names/addresses confirmed via the
  * VIGetTvFormat-return switch inside __GXInitGX matching pikmin2's
@@ -328,8 +320,8 @@ GXFifoObj* GXInit(void* base, u32 size) {
 
 /* ---- __GXInitGX's dependencies ----
  *
- * Every name below (other than fn_800EB828, see the open lead in
- * GXMisc.c) was identified THIS session via a combination of: (1) real
+ * Every name below (GXSetTexCoordGen2 included - see GXMisc.c for its own
+ * identification evidence) was identified via a combination of: (1) real
  * Kero address/size taken directly from symbols.txt's auto-detected sizes
  * (dtk reads these off the retail passthrough object, not guessed), (2)
  * cross-referenced against pikmin2's own `@note Size` doc comments across
@@ -347,78 +339,6 @@ GXFifoObj* GXInit(void* base, u32 size) {
  * VIGetTvFormat, GXSetNumTexGens, GXSetNumTevStages, GXClearVtxDesc,
  * GXInvalidateVtxCache, GXSetVtxAttrFmtv) were already real functions
  * elsewhere in this project (GXMisc.c) before this session. */
-extern void GXSetCopyClear(GXColor color, u32 clearZ);
-extern void fn_800EB828(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32 arg5);
-extern void GXSetNumTexGens(u8 count);
-extern void GXClearVtxDesc(void);
-extern void GXInvalidateVtxCache(void);
-extern void GXSetArray(s32 attr, void* base_ptr, u8 stride);
-extern void GXSetVtxAttrFmtv(s32 format, GXVtxAttrFmtList* list);
-extern void GXSetLineWidth(u8 width, s32 offsets);
-extern void GXSetPointSize(u8 size, s32 offsets);
-extern void GXEnableTexOffsets(s32 coord, u8 line, u8 point);
-extern void GXLoadPosMtxImm(Mtx mtx, u32 id);
-extern void GXLoadNrmMtxImm(Mtx mtx, u32 id);
-extern void GXSetCurrentMtx(u32 id);
-extern void GXLoadTexMtxImm(const Mtx mtx, u32 id, s32 type);
-extern void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ);
-extern void GXSetProjectionv(const f32* proj);
-extern void GXSetCoPlanar(u8 enable);
-extern void GXSetCullMode(s32 mode);
-extern void GXSetClipMode(s32 mode);
-extern void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
-extern void GXSetScissorBoxOffset(s32 x, s32 y);
-extern void GXSetNumChans(u8 count);
-extern void GXSetChanCtrl(s32 channel, u8 doEnable, s32 ambSrc, s32 matSrc, u32 mask, s32 diffFunc, s32 attnFunc);
-extern void GXSetChanAmbColor(s32 channel, GXColor color);
-extern void GXSetChanMatColor(s32 channel, GXColor color);
-extern void GXInvalidateTexAll(void);
-extern GXTexRegion* (*GXSetTexRegionCallback(GXTexRegion* (*func)(const GXTexObj*, s32)))(const GXTexObj*, s32);
-extern GXTlutRegion* (*GXSetTlutRegionCallback(GXTlutRegion* (*func)(u32)))(u32);
-extern void GXInitTexObj(GXTexObj* obj, void* imagePtr, u16 width, u16 height, s32 format, s32 sWrap, s32 tWrap, u8 useMIPmap);
-extern void GXLoadTexObj(GXTexObj* obj, s32 map);
-extern void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
-extern void GXSetNumTevStages(u8 count);
-extern void GXSetTevOp(s32 stage, s32 mode);
-extern void GXSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1);
-extern void GXSetZTexture(s32 op, s32 format, u32 bias);
-extern void GXSetTevKColorSel(s32 stage, s32 sel);
-extern void GXSetTevKAlphaSel(s32 stage, s32 sel);
-extern void GXSetTevSwapMode(s32 stage, s32 rasSel, s32 texSel);
-extern void GXSetTevSwapModeTable(s32 table, s32 red, s32 green, s32 blue, s32 alpha);
-extern void GXSetTevDirect(s32 stage);
-extern void GXSetNumIndStages(u8 num);
-extern void GXSetIndTexCoordScale(s32 stage, s32 scaleS, s32 scaleT);
-extern void GXSetFog(s32 type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color);
-extern void GXSetFogRangeAdj(u8 enable, u16 center, void* table);
-extern void GXSetBlendMode(s32 type, s32 srcFactor, s32 dstFactor, s32 op);
-extern void GXSetColorUpdate(u8 updateEnable);
-extern void GXSetAlphaUpdate(u8 updateEnable);
-extern void GXSetZMode(u8 compareEnable, s32 func, u8 updateEnable);
-extern void GXSetZCompLoc(u8 beforeTex);
-extern void GXSetPixelFmt(s32 pixelFmt, s32 zFmt);
-extern void GXSetDither(u8 dither);
-extern void GXSetDstAlpha(u8 enable, u8 alpha);
-extern void GXSetFieldMask(u8 enableEven, u8 enableOdd);
-extern void GXSetFieldMode(u8 texLOD, u8 adjustAR);
-extern void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height);
-extern void GXSetDispCopyDst(u16 width, u16 height);
-extern u32 GXSetDispCopyYScale(f32 vertScale);
-extern void GXSetCopyClamp(s32 clamp);
-extern void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
-extern void GXSetDispCopyGamma(s32 gamma);
-extern void GXSetDispCopyFrame2Field(s32 mode);
-extern void GXClearBoundingBox(void);
-extern void GXPokeColorUpdate(u8 doUpdate);
-extern void GXPokeAlphaUpdate(u8 doUpdate);
-extern void GXPokeDither(u8 doDither);
-extern void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op);
-extern void GXPokeAlphaMode(s32 func, u8 threshold);
-extern void GXPokeAlphaRead(s32 mode);
-extern void GXPokeDstAlpha(u8 doEnable, u8 alpha);
-extern void GXPokeZMode(u8 doCompare, s32 func, u8 doUpdate);
-extern void GXSetGPMetric(s32 perf0, s32 perf1);
-extern void GXClearGPMetric(void);
 
 /**
  * @note Address: 0x800E9D20
@@ -472,14 +392,14 @@ void __GXInitGX(void) {
 
     GXSetCopyClear(clearColor, 0xFFFFFF);
 
-    fn_800EB828(0, 1, 4, 0x3C, 0, 0x7D);
-    fn_800EB828(1, 1, 5, 0x3C, 0, 0x7D);
-    fn_800EB828(2, 1, 6, 0x3C, 0, 0x7D);
-    fn_800EB828(3, 1, 7, 0x3C, 0, 0x7D);
-    fn_800EB828(4, 1, 8, 0x3C, 0, 0x7D);
-    fn_800EB828(5, 1, 9, 0x3C, 0, 0x7D);
-    fn_800EB828(6, 1, 0xA, 0x3C, 0, 0x7D);
-    fn_800EB828(7, 1, 0xB, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(1, 1, 5, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(2, 1, 6, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(3, 1, 7, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(4, 1, 8, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(5, 1, 9, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(6, 1, 0xA, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen2(7, 1, 0xB, 0x3C, 0, 0x7D);
 
     GXSetNumTexGens(1);
     GXClearVtxDesc();
@@ -614,7 +534,7 @@ void __GXInitGX(void) {
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(1);
 
-    GXSetZMode(1, 3, 1); /* GX_TRUE, GX_LEQUAL, GX_TRUE */
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetZCompLoc(1);
 
     GXSetDither(1);

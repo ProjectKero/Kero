@@ -20,11 +20,84 @@ typedef struct GXColor {
     u8 r, g, b, a;
 } GXColor;
 
-/* GXTexObj: opaque (real SDK size 0x20, pikmin2 Dolphin/GX/GXTypes.h) -
- * only ever touched via GXInitTexObj/GXLoadTexObj (still fn_-prefixed). */
-typedef struct GXTexObj {
-    u8 pad[0x20];
-} GXTexObj;
+typedef struct GXColorS10 {
+    s16 r, g, b, a;
+} GXColorS10;
+
+/* GXCompare: real SDK enum (pikmin2 Dolphin/GX/GXEnum.h). */
+typedef enum GXCompare {
+    GX_NEVER = 0,
+    GX_LESS = 1,
+    GX_EQUAL = 2,
+    GX_LEQUAL = 3,
+    GX_GREATER = 4,
+    GX_NEQUAL = 5,
+    GX_GEQUAL = 6,
+    GX_ALWAYS = 7
+} GXCompare;
+
+#define GX_BP_REG_TEVREG0LO 0xE0
+#define GX_BP_REG_TEVREG0HI 0xE1
+
+/* GXLightObj: opaque (real SDK size 0x40, pikmin2 Dolphin/GX/GXTypes.h). */
+typedef struct GXLightObj {
+    u8 padding[0x40];
+} GXLightObj;
+
+/* GXLightObjPriv: real internal layout (pikmin2 Dolphin/GX/GXTypes.h
+ * __GXLightObjPriv), used by the GXInitLight/GXLoadLightObjImm cluster. */
+typedef struct GXLightObjPriv {
+    u32 reserved[3]; /* 0x00 */
+    GXColor color;   /* 0x0C */
+    f32 a[3];        /* 0x10 - angle-attenuation coefficients */
+    f32 k[3];        /* 0x1C - distance-attenuation coefficients */
+    f32 lpos[3];     /* 0x28 - diffuse: position; specular: direction */
+    f32 ldir[3];     /* 0x34 - diffuse: direction; specular: half-angle */
+} GXLightObjPriv;
+
+/* GXLightID: real SDK bitmask enum (pikmin2 Dolphin/GX/GXEnum.h). */
+typedef enum GXLightID {
+    GX_LIGHT_NULL = 0x0,
+    GX_LIGHT0 = 0x1,
+    GX_LIGHT1 = 0x2,
+    GX_LIGHT2 = 0x4,
+    GX_LIGHT3 = 0x8,
+    GX_LIGHT4 = 0x10,
+    GX_LIGHT5 = 0x20,
+    GX_LIGHT6 = 0x40,
+    GX_LIGHT7 = 0x80,
+    GX_MAX_LIGHT = 0x100
+} GXLightID;
+
+/* GXSpotFn/GXDistAttnFn: real SDK enums (pikmin2 Dolphin/GX/GXEnum.h). */
+typedef enum GXSpotFn {
+    GX_SP_OFF = 0,
+    GX_SP_FLAT = 1,
+    GX_SP_COS = 2,
+    GX_SP_COS2 = 3,
+    GX_SP_SHARP = 4,
+    GX_SP_RING1 = 5,
+    GX_SP_RING2 = 6
+} GXSpotFn;
+
+typedef enum GXDistAttnFn {
+    GX_DA_OFF = 0,
+    GX_DA_GENTLE = 1,
+    GX_DA_MEDIUM = 2,
+    GX_DA_STEEP = 3
+} GXDistAttnFn;
+
+#define GX_LARGE_NUMBER 1.0e+18f
+
+#define GX_XF_REG_AMBIENT0 0x100A
+
+/* GXTlutObjPriv: real internal layout of GXTlutObj (pikmin2 Dolphin/GX/GXTypes.h). */
+typedef struct GXTlutObjPriv {
+    u32 unk0;
+    u32 unk4;
+    u16 numEntries;
+    u8 pad[2];
+} GXTlutObjPriv;
 
 /* GXVtxAttrFmtList: real SDK struct - fields CONFIRMED via direct disasm of
  * GXSetVtxAttrFmtv (real Kero address 0x800EB470, matches pikmin2's exactly
@@ -62,7 +135,8 @@ typedef struct GXRenderModeObjKero {
     u16 viYOrigin;             /* 0x0C */
     u16 viWidth;               /* 0x0E */
     u16 viHeight;              /* 0x10 */
-    u32 xFBmode;              /* 0x14 */
+    s32 xFBmode;              /* 0x14 - confirmed signed via GXAdjustForOverscan's
+                               * `cmpwi` (not `cmplwi`) comparison against 0 */
     u8 field_rendering;       /* 0x18 */
     u8 aa;                     /* 0x19 */
     u8 sample_pattern[12][2]; /* 0x1A */
@@ -151,9 +225,10 @@ typedef struct GXData {
     u32 cpDisp;     /* 0x1EC - confirmed via GXSetDispCopyGamma (GX_SET_REG bits 23-24) */
     u32 cpTexSrc;  /* 0x1F0 - confirmed via pikmin2's byte-identical-SDK GXData.h offset match */
     u32 cpTexSize; /* 0x1F4 */
-    u8 pad1F8[0x1FC - 0x1F8]; /* pikmin2: cpTexStride - not confirmed here (only used by GXSetTexCopyDst, not yet landed) */
+    u32 cpTexStride; /* 0x1F8 - confirmed via GXCopyTex (GX_BP_LOAD_REG(gx->cpTexStride)) */
     u32 cpTex;      /* 0x1FC - confirmed via GXInit (rlwimi bits 23-24, value 0) */
-    u8 pad200[0x204 - 0x200]; /* pikmin2: cpTexZ */
+    GXBool cpTexZ;  /* 0x200 - confirmed via GXSetTexCopyDst/GXCopyTex */
+    u8 pad201[0x204 - 0x201];
     u32 genMode;    /* 0x204 */
     GXTexRegion TexRegions0[GX_MAX_TEXMAP]; /* 0x208 - confirmed via GXInit's 3 GXInitTexCacheRegion loops */
     GXTexRegion TexRegions1[GX_MAX_TEXMAP]; /* 0x288 */
@@ -164,7 +239,15 @@ typedef struct GXData {
     u32 nrmType;    /* 0x4D0 - confirmed via pikmin2's GXData.h offset match, load-bearing (see GXAttr.c) */
     u8 hasNrms;     /* 0x4D4 - load-bearing (see GXAttr.c) */
     u8 hasBiNrms;   /* 0x4D5 - load-bearing (see GXAttr.c) */
-    u8 pad4D6[0x50C - 0x4D6]; /* pikmin2: projType/projMtx/vpLeft..vpFarz - not confirmed here */
+    u8 pad4D6[0x4D8 - 0x4D6];
+    u32 projType;   /* 0x4D8 - confirmed via GXSetProjection */
+    f32 projMtx[6]; /* 0x4DC - confirmed via GXSetProjection */
+    f32 vpLeft;     /* 0x4F4 - confirmed via GXSetViewport/GXSetViewportJitter */
+    f32 vpTop;      /* 0x4F8 */
+    f32 vpWd;       /* 0x4FC */
+    f32 vpHt;       /* 0x500 */
+    f32 vpNearz;    /* 0x504 */
+    f32 vpFarz;     /* 0x508 */
     f32 zOffset;    /* 0x50C - confirmed via GXInit (float 0.0f, matches pikmin2 literally) */
     f32 zScale;     /* 0x510 - confirmed via GXInit (float 16777216.0f = 2^24, matches pikmin2 literally) */
     u32 tImage0[8]; /* 0x514 - confirmed via disasm of __SetSURegs, sizes verbatim from pikmin2's GXData.h */
@@ -183,7 +266,31 @@ typedef struct GXData {
 
 extern GXData* const __GXData;
 
+/* __peReg: already-confirmed real symbol (see GXFifo.c's __piReg/__cpReg,
+ * same hardware-register-pointer cluster) - PE (pixel engine) reg block. */
+extern void *__peReg;
+#define GX_GET_PE_REG(offset) (*(volatile u16 *)((volatile u16 *)(__peReg) + (offset)))
+#define GX_SET_PE_REG(offset, val) (*(volatile u16 *)((volatile u16 *)(__peReg) + (offset)) = (val))
+
+typedef void (*GXDrawSyncCallback)(u16 token);
+typedef void (*GXDrawDoneCallback)(void);
+
 void GXSetDrawSync(u16 token);
 void GXDrawDone(void);
+GXDrawSyncCallback GXSetDrawSyncCallback(GXDrawSyncCallback callback);
+GXDrawDoneCallback GXSetDrawDoneCallback(GXDrawDoneCallback callback);
+
+#define GX_CHECK_FLUSH() (!(*(u32 *)(&__GXData->vNumNot)))
+
+GXFifoObj *GXInit(void *base, u32 size);
+void __GXInitGX(void);
+
+/* __GXShutdown/__GXDefaultTexRegionCallback/__GXDefaultTlutRegionCallback:
+ * real names/addresses confirmed (live immediately before GXInit in
+ * pikmin2's real GXInit.c, and their Kero addresses are contiguous and end
+ * exactly at GXInit's start) - real bodies not yet ported. */
+BOOL __GXShutdown(BOOL final);
+GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *obj, s32 id);
+GXTlutRegion *__GXDefaultTlutRegionCallback(u32 tlut);
 
 #endif /* GXINIT_H */

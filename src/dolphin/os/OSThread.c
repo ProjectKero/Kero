@@ -25,7 +25,6 @@ static volatile s32 Reschedule;
 static void DefaultSwitchThreadCallback(OSThread* from, OSThread* to) {}
 static OSSwitchThreadCallback SwitchThreadCallback = DefaultSwitchThreadCallback;
 
-extern void __OSUnlockAllMutex(OSThread* thread); /* fn_800D4220, real body not yet ported */
 /* __OSErrorTable is really OSErrorHandler[16] (see OSError.h) - byte offset
  * 0x40 below is one past the real 16-entry array (0x40/4 == 16), reading
  * into whatever global the real linker places directly after it */

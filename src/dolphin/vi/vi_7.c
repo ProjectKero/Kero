@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include <dolphin/vi.h>
 
 #define __VIRegs ((vu16*) 0xCC002000)
 
@@ -9,7 +10,6 @@
 /* real name/address confirmed (0x800DD7BC, 0x21C - immediately after
  * VIGetTvFormat, see vi_6.c) via this file's own disasm, not yet
  * independently implemented */
-extern void __VIDisplayPositionToXY(u32 hcount, u32 vcount, s16* x, s16* y);
 
 /* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
  * GetCurrentDisplayPosition is confirmed inlined here (not a real call) via

@@ -14,7 +14,6 @@ extern u32 ResettingBits;
 extern u32 RecalibrateBits;
 extern s32 ResettingChan;
 extern u32 Spec;
-extern void PADTypeAndStatusCallback(s32 chan, u32 type);
 
 /* DoReset (pikmin2, Address: N/A) has no real address of its own - fully
  * inlined into PADReset here too, confirmed via m2c before writing (per

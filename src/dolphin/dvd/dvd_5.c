@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
+#include <dolphin/dvd/dvdqueue.h>
 
 /* Own file rather than combined with dvd_2.c's cbForStateMotorStopped/
  * stateReady/stateBusy - one Object() spanning both real address ranges
@@ -13,7 +14,6 @@ extern volatile BOOL PauseFlag;
 extern void stateReady(void);
 
 extern volatile BOOL autoInvalidation;
-extern BOOL __DVDPushWaitingQueue(s32 prio, DVDCommandBlock *block);
 
 /* issueCommand (pikmin2, Address: N/A) has no real address of its own -
  * retail's -O4/-inline auto fully inlines it at each call site, confirmed
@@ -31,7 +31,7 @@ static BOOL issueCommand(s32 prio, DVDCommandBlock *block) {
     level = OSDisableInterrupts();
 
     block->state = 2;
-    result = __DVDPushWaitingQueue(prio, block);
+    result = __DVDPushWaitingQueue(prio, (DVDQueue*)block);
 
     if ((executing == NULL) && (PauseFlag == FALSE)) {
         stateReady();

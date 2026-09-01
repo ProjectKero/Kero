@@ -81,6 +81,17 @@ extern void *__piReg;
         GXWGFifo.s32 = (data);     \
     } while (0)
 
+#define GX_XF_LOAD_REGS(size, addr)    \
+    {                                  \
+        u32 cmd = (size) << 16 | (addr); \
+        GX_XF_LOAD_REG_HDR(cmd);       \
+    }
+
+#define GX_WRITE_U8(val) (GXWGFifo.u8 = (val))
+#define GX_WRITE_U16(val) (GXWGFifo.u16 = (val))
+#define GX_WRITE_U32(val) (GXWGFifo.u32 = (u32)(val))
+#define GX_WRITE_F32(val) (GXWGFifo.f32 = (f32)(val))
+
 #define GX_CP_REG_VCD_LO 0x50
 #define GX_CP_REG_VCD_HI 0x60
 #define GX_XF_REG_INVERTEXSPEC 0x1008

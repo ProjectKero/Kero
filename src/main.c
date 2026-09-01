@@ -23,13 +23,15 @@ BOOL g_resetHandled;
 static u32 unk_8029C05C;
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
- * touched here (the active DVD_STATE_* code, dolphin/dvd.h) */
+ * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
+ * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
+ * local rather than moved to dvd.h. */
 extern u32 g_maybeRegionModeState[];
 
 extern s32 fn_8002391C(s32); /* ignores its argument entirely - always returns the fixed byte at lbl_8029C060+5 */
 
-extern u32 g_lastRetraceCount;
-extern u32 g_prevRetraceCount;
+extern u32 g_retraceCount;
+extern u32 g_frameStartRetraceCount;
 extern f32 lbl_8029ED30;
 
 void PollForResetOrDiscError(int param)
@@ -44,7 +46,7 @@ void PollForResetOrDiscError(int param)
             if (!g_resetHandled) {
                 MaybeStopControllerMotors(1);
                 MaybeFlushControllerFlags();
-                WaitForResetQueue();
+                VIWaitForRetrace();
                 OSResetSystem(0, 0, 0);
             }
         }
@@ -75,11 +77,11 @@ void PollForResetOrDiscError(int param)
         goto skip_update;
     }
 
-    g_prevRetraceCount = g_lastRetraceCount;
+    g_frameStartRetraceCount = g_retraceCount;
 
     MaybeSetMessageBoxTarget(3, lbl_8029ED30, 0);
     MaybeResetMessageBoxWindows();
-    MaybeDrawMessageBoxBackground();
+    MaybeSetMessageBoxRenderState();
     MaybeSetMessageBuffer(0);
 
     row = (char*) g_sysMessageStringTable + msgType * 0x14;
@@ -96,10 +98,10 @@ void PollForResetOrDiscError(int param)
         counter += 4;
     }
 
-    MaybeRestoreMessageBoxRenderState();
+    MaybeRestoreRenderState();
     MaybeUpdateMessageBoxDisplay();
-    MaybeAdvanceMessageBoxFrame();
+    MaybeSwapFrameBuffer();
 
 skip_update:
-    g_lastRetraceCount = VIGetRetraceCount();
+    g_retraceCount = VIGetRetraceCount();
 }

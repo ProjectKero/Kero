@@ -56,5 +56,6 @@ typedef void (*OSExceptionHandler)(__OSException exception, OSContext* context);
 OSExceptionHandler __OSGetExceptionHandler(__OSException exception);
 OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler);
 void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar);
+void OSDefaultExceptionHandler(__OSException exception, OSContext* context);
 
 #endif

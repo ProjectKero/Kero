@@ -1,6 +1,8 @@
 #ifndef _MATH_H_
 #define _MATH_H_
 
+#include <dolphin/types.h>
+
 // Trimmed down from pikmin2's stl/fdlibm.h + PowerPC_EABI_Support/MSL_C/MSL_Common/math_api.h.
 // Only what ansi_fp.c/printf.c actually need is declared here - GameCube/Broadway
 // is big-endian, so the fdlibm __HI/__LO macros only need the big-endian half.
@@ -38,5 +40,46 @@ double frexp(double x, int* eptr);
 double ldexp(double x, int n);
 double modf(double x, double* iptr);
 double copysign(double x, double y);
+
+#define PI 3.1415927f
+
+/* real MWCC PowerPC intrinsic (reciprocal sqrt estimate), confirmed via
+ * pikmin2's own include/stl/math.h declaration `f64 __frsqrte(f64);` */
+extern f64 __frsqrte(f64);
+
+/* dolsqrtf: real SDK inline helper (pikmin2 include/stl/math.h), a 3-round
+ * Newton-Raphson refinement of __frsqrte's estimate, returning sqrt(x) (not
+ * 1/sqrt(x) - callers needing the reciprocal divide by this result
+ * themselves, confirmed via GXInitSpecularDir's `1.0f / dolsqrtf(mag)`). */
+static inline f32 dolsqrtf(f32 x) {
+    static const f64 _half = .5;
+    static const f64 _three = 3.0;
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+double cos(double x);
+f32 cosf(f32 x);
+
+/* real MWCC PowerPC intrinsic (fabs.d), confirmed via pikmin2's own
+ * include/stl/math.h declaration `f64 __fabs(f64);`. */
+extern f64 __fabs(f64);
+#define fabs(x) __fabs(x)
+
+/* fdlibm kernel functions (Sun Microsystems fdlibm, ported from tww's
+ * MSL_Common_Embedded/Math/Double_precision), needed by cos()'s real
+ * argument-reduction chain. */
+double __kernel_cos(double x, double y);
+double __kernel_sin(double x, double y, int iy);
+int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2);
+int __ieee754_rem_pio2(double x, double *y);
 
 #endif

@@ -58,7 +58,10 @@ BOOL __OSUnlockSramEx(BOOL commit);
 u16 OSGetGbsMode(void);
 void OSSetGbsMode(u16 mode);
 BOOL __OSSyncSram(void);
-u16 OSGetGbsMode(void);
-void OSSetGbsMode(u16 mode);
+BOOL __OSReadROM(void* buffer, s32 length, s32 offset);
+OSSoundMode OSGetSoundMode(void);
+void OSSetSoundMode(OSSoundMode mode);
+u16 OSGetWirelessID(s32 channel);
+void OSSetWirelessID(s32 channel, u16 id);
 
 #endif

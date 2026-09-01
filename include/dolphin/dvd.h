@@ -5,6 +5,13 @@
 
 void DVDInit(void);
 long DVDGetCommandBlockStatus(const struct DVDCommandBlock* block);
+void DVDReset(void);
+s32 DVDGetDriveStatus(void);
+void __DVDStoreErrorCode(u32 errCode);
+void __DVDFSInit(void);
+BOOL __DVDTestAlarm(struct OSAlarm* alarm);
+struct DVDDiskID* DVDGetCurrentDiskID(void);
+s32 DVDSetAutoInvalidation(s32 newValue);
 
 /* Callback function types (real SDK names/signatures, verified against
  * projectPiki/pikmin2 include/Dolphin/dvd.h - exact SDK build match, see
@@ -14,6 +21,7 @@ typedef void (*DVDCBCallback)(s32 result, struct DVDCommandBlock* block);
 typedef void (*DVDOptionalCommandChecker)(struct DVDCommandBlock* block, DVDLowCallback callback);
 
 BOOL DVDReadAbsAsyncForBS(struct DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback);
+BOOL DVDCancelStreamAsync(struct DVDCommandBlock* block, DVDCBCallback callback);
 
 typedef struct DVDDiskID {
     /* 0x00 */ char game_name[4];
