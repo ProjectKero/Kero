@@ -11,7 +11,7 @@
  * (fn_800ECFE8, raw M2C_FIELD offset access) before being identified while
  * landing GXInit.c/__GXInitGX.
  */
-void GXSetDispCopyGamma(s32 gamma) {
+void GXSetDispCopyGamma(GXGamma gamma) {
     GX_SET_REG(__GXData->cpDisp, gamma, 23, 24);
 }
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx/mtx44.h>
+#include <dolphin/mtx.h>
 
 void C_MTXOrtho(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 tmp = 1.0f / (r - l);

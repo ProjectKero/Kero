@@ -79,10 +79,10 @@ void PollForResetOrDiscError(int param)
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    MaybeSetMessageBoxTarget(3, lbl_8029ED30, 0);
-    MaybeResetMessageBoxWindows();
-    MaybeSetMessageBoxRenderState();
-    MaybeSetMessageBuffer(0);
+    MaybeSetTextTarget(3, lbl_8029ED30, 0);
+    MaybeResetTextWindows();
+    MaybeSetTextRenderState();
+    SetTextBuffer(0);
 
     row = (char*) g_sysMessageStringTable + msgType * 0x14;
 
@@ -92,14 +92,14 @@ void PollForResetOrDiscError(int param)
         int language = fn_8002391C(counter);
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
-            DrawMessageLine(0xb0, id, 0x12, (s8*) line, -1);
+            DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);
         }
         id += 0x18;
         counter += 4;
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateMessageBoxDisplay();
+    MaybeUpdateTextDisplay();
     MaybeSwapFrameBuffer();
 
 skip_update:

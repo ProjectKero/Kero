@@ -2,6 +2,9 @@
 #define GXINIT_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXTypes.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXTexture.h>
 
@@ -12,103 +15,17 @@
  * TlutRegions[20] array strides (addi ...,0x10 per loop step) - consistent
  * with the existing declarations, no new type needed. */
 
-/* GXColor: real SDK struct (pikmin2 Dolphin/GX/GXTypes.h), 4 packed u8s -
- * used here for GXSetCopyClear/GXSetChanAmbColor/GXSetChanMatColor/GXSetFog
- * calls in __GXInitGX (all still fn_-prefixed/unconfirmed, but need this
- * type to declare their real by-value-GXColor signatures). */
-typedef struct GXColor {
-    u8 r, g, b, a;
-} GXColor;
-
-typedef struct GXColorS10 {
-    s16 r, g, b, a;
-} GXColorS10;
-
-/* GXCompare: real SDK enum (pikmin2 Dolphin/GX/GXEnum.h). */
-typedef enum GXCompare {
-    GX_NEVER = 0,
-    GX_LESS = 1,
-    GX_EQUAL = 2,
-    GX_LEQUAL = 3,
-    GX_GREATER = 4,
-    GX_NEQUAL = 5,
-    GX_GEQUAL = 6,
-    GX_ALWAYS = 7
-} GXCompare;
+/* GXColor/GXColorS10/GXLightObj/GXLightObjPriv/GXTlutObjPriv/
+ * GXVtxAttrFmtList now come from the real dolphin/gx/GXTypes.h (copied
+ * verbatim from pikmin2 - byte-identical SDK build) rather than being
+ * hand-redefined here; every field Kero had independently confirmed via
+ * disasm (GXVtxAttrFmtList's mAttr/mCount/mType/mFrac, GXLightObjPriv's
+ * layout) matched the real header exactly. */
 
 #define GX_BP_REG_TEVREG0LO 0xE0
 #define GX_BP_REG_TEVREG0HI 0xE1
 
-/* GXLightObj: opaque (real SDK size 0x40, pikmin2 Dolphin/GX/GXTypes.h). */
-typedef struct GXLightObj {
-    u8 padding[0x40];
-} GXLightObj;
-
-/* GXLightObjPriv: real internal layout (pikmin2 Dolphin/GX/GXTypes.h
- * __GXLightObjPriv), used by the GXInitLight/GXLoadLightObjImm cluster. */
-typedef struct GXLightObjPriv {
-    u32 reserved[3]; /* 0x00 */
-    GXColor color;   /* 0x0C */
-    f32 a[3];        /* 0x10 - angle-attenuation coefficients */
-    f32 k[3];        /* 0x1C - distance-attenuation coefficients */
-    f32 lpos[3];     /* 0x28 - diffuse: position; specular: direction */
-    f32 ldir[3];     /* 0x34 - diffuse: direction; specular: half-angle */
-} GXLightObjPriv;
-
-/* GXLightID: real SDK bitmask enum (pikmin2 Dolphin/GX/GXEnum.h). */
-typedef enum GXLightID {
-    GX_LIGHT_NULL = 0x0,
-    GX_LIGHT0 = 0x1,
-    GX_LIGHT1 = 0x2,
-    GX_LIGHT2 = 0x4,
-    GX_LIGHT3 = 0x8,
-    GX_LIGHT4 = 0x10,
-    GX_LIGHT5 = 0x20,
-    GX_LIGHT6 = 0x40,
-    GX_LIGHT7 = 0x80,
-    GX_MAX_LIGHT = 0x100
-} GXLightID;
-
-/* GXSpotFn/GXDistAttnFn: real SDK enums (pikmin2 Dolphin/GX/GXEnum.h). */
-typedef enum GXSpotFn {
-    GX_SP_OFF = 0,
-    GX_SP_FLAT = 1,
-    GX_SP_COS = 2,
-    GX_SP_COS2 = 3,
-    GX_SP_SHARP = 4,
-    GX_SP_RING1 = 5,
-    GX_SP_RING2 = 6
-} GXSpotFn;
-
-typedef enum GXDistAttnFn {
-    GX_DA_OFF = 0,
-    GX_DA_GENTLE = 1,
-    GX_DA_MEDIUM = 2,
-    GX_DA_STEEP = 3
-} GXDistAttnFn;
-
-#define GX_LARGE_NUMBER 1.0e+18f
-
 #define GX_XF_REG_AMBIENT0 0x100A
-
-/* GXTlutObjPriv: real internal layout of GXTlutObj (pikmin2 Dolphin/GX/GXTypes.h). */
-typedef struct GXTlutObjPriv {
-    u32 unk0;
-    u32 unk4;
-    u16 numEntries;
-    u8 pad[2];
-} GXTlutObjPriv;
-
-/* GXVtxAttrFmtList: real SDK struct - fields CONFIRMED via direct disasm of
- * GXSetVtxAttrFmtv (real Kero address 0x800EB470, matches pikmin2's exactly
- * in size 0x280) while landing GXInit.c/__GXInitGX: offsets 0x0/0x4/0x8/0xC
- * read directly (lwz/lbz) as mAttr/mCount/mType/mFrac. */
-typedef struct GXVtxAttrFmtList {
-    s32 mAttr;
-    s32 mCount;
-    s32 mType;
-    u8 mFrac;
-} GXVtxAttrFmtList;
 
 /* GXRenderModeObjKero: real SDK struct (pikmin2 Dolphin/GX/GXTypes.h
  * GXRenderModeObj), used for the 4 real render-mode data objects
@@ -143,11 +60,8 @@ typedef struct GXRenderModeObjKero {
     u8 vfilter[7];             /* 0x32 */
 } GXRenderModeObjKero;
 
-/* Mtx: real SDK typedef (pikmin2 Dolphin/mtx.h) - a plain 3x4 f32 array,
- * not confirmed field-by-field here since GXInit.c only ever builds an
- * identity matrix and passes it straight through to GXLoadPosMtxImm/
- * GXLoadNrmMtxImm/GXLoadTexMtxImm (all still fn_-prefixed/unconfirmed). */
-typedef f32 Mtx[3][4];
+/* Mtx now comes from the real dolphin/mtx.h (copied verbatim from pikmin2 -
+ * byte-identical SDK build) rather than being hand-redefined here. */
 
 /* Texture/TLUT cache region counts - offsets confirmed via GXInit's three
  * GXInitTexCacheRegion loops and two GXInitTlutRegion loops (real disasm
@@ -211,7 +125,8 @@ typedef struct GXData {
     u32 tref[8];    /* 0x100 - confirmed via disasm of __GXSetSUTexRegs / GXInit (reg ids 0x28+i/2) */
     u32 iref;       /* 0x120 - confirmed via GXInit (reg id 0x27) */
     u32 bpMask;     /* 0x124 - confirmed via disasm of __GXFlushTextureState (GX_BP_LOAD_REG(gx->bpMask) pattern) / GXInit (reg id 0x0F, value 0xFF) */
-    u8 pad128[0x130 - 0x128]; /* pikmin2: IndTexScale0/1 - not confirmed here */
+    u32 IndTexScale0; /* 0x128 - real field per pikmin2's GXData.h; not independently confirmed via Kero's own disasm */
+    u32 IndTexScale1; /* 0x12C */
     u32 tevc[16];   /* 0x130 - confirmed via GXInit loop (reg ids 0xC0+i*2) */
     u32 teva[16];   /* 0x170 - confirmed via GXInit loop (reg ids 0xC1+i*2) */
     u32 tevKsel[8]; /* 0x1B0 - confirmed via GXInit loop (reg ids 0xF6+i/2) */
@@ -234,9 +149,9 @@ typedef struct GXData {
     GXTexRegion TexRegions1[GX_MAX_TEXMAP]; /* 0x288 */
     GXTexRegion TexRegions2[GX_MAX_TEXMAP]; /* 0x308 */
     GXTlutRegion TlutRegions[GX_MAX_TLUT_ALL]; /* 0x388 - confirmed via GXInit's 2 GXInitTlutRegion loops (16 small + 4 big) */
-    GXTexRegion* (*texRegionCallback)(const GXTexObj*, s32); /* 0x4C8 - confirmed via disasm of GXSetTexRegionCallback */
-    GXTlutRegion* (*tlutRegionCallback)(u32); /* 0x4CC - confirmed via disasm of GXSetTlutRegionCallback */
-    u32 nrmType;    /* 0x4D0 - confirmed via pikmin2's GXData.h offset match, load-bearing (see GXAttr.c) */
+    GXTexRegionCallback texRegionCallback;   /* 0x4C8 - confirmed via disasm of GXSetTexRegionCallback */
+    GXTlutRegionCallback tlutRegionCallback; /* 0x4CC - confirmed via disasm of GXSetTlutRegionCallback */
+    GXAttrType nrmType; /* 0x4D0 - confirmed via pikmin2's GXData.h offset match, load-bearing (see GXAttr.c) */
     u8 hasNrms;     /* 0x4D4 - load-bearing (see GXAttr.c) */
     u8 hasBiNrms;   /* 0x4D5 - load-bearing (see GXAttr.c) */
     u8 pad4D6[0x4D8 - 0x4D6];
@@ -255,7 +170,8 @@ typedef struct GXData {
     u32 texmapId[16]; /* 0x554 - confirmed via disasm of __GXSetSUTexRegs / GXInit loop (value 0xFF = GX_TEXMAP_NULL) */
     u32 tcsManEnab;   /* 0x594 - confirmed via GXInit (value 0) */
     u32 tevTcEnab;    /* 0x598 - confirmed via GXInit (value 0) */
-    u8 pad59C[0x5A4 - 0x59C]; /* pikmin2: perf0/perf1 - not confirmed here */
+    GXPerf0 perf0;  /* 0x59C - real field per pikmin2's GXData.h; not independently confirmed via Kero's own disasm */
+    GXPerf1 perf1;  /* 0x5A0 */
     u32 perfSel;    /* 0x5A4 - confirmed via GXInit (rlwimi bits 24-27, value 0) */
     u8 inDispList;    /* 0x5A8 - confirmed via GXInit (value 0/GX_FALSE) */
     u8 dlSaveContext; /* 0x5A9 - confirmed via GXInit (value 1/GX_TRUE) + GXSetMisc token 2 (GX_MT_DL_SAVE_CONTEXT) */
@@ -290,7 +206,7 @@ void __GXInitGX(void);
  * pikmin2's real GXInit.c, and their Kero addresses are contiguous and end
  * exactly at GXInit's start) - real bodies not yet ported. */
 BOOL __GXShutdown(BOOL final);
-GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *obj, s32 id);
+GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *obj, GXTexMapID id);
 GXTlutRegion *__GXDefaultTlutRegionCallback(u32 tlut);
 
 #endif /* GXINIT_H */

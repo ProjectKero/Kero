@@ -33,10 +33,25 @@ typedef struct OSFontHeader {
 #define OS_FONT_ENCODE_ANSI (0)
 #define OS_FONT_ENCODE_SJIS (1)
 
+/* pikmin2's own OSFont.h also has an OSFontEncode enum re-declaring
+ * OS_FONT_ENCODE_ANSI/SJIS as enumerators alongside the #defines above (plus
+ * _2/UTF8/UTF16/UTF32/MAX) - a real redefinition if both are ever compiled
+ * together, so deliberately not brought in here; not otherwise needed. */
+
+#define OS_FONT_SIZE_ANSI (288 + 131072)
+#define OS_FONT_SIZE_SJIS (3840 + 1179648)
+
+#define OS_FONT_ROM_SIZE_ANSI 12288
+#define OS_FONT_ROM_SIZE_SJIS 315392
+
+#define OS_FONT_DATA_SIZE_ANSI 65824
+#define OS_FONT_DATA_SIZE_SJIS 593636
+
 u16 OSGetFontEncode(void);
 char* OSGetFontWidth(const char* string, s32* width);
 BOOL OSInitFont(OSFontHeader* fontInfo);
 char* OSGetFontTexture(const char* string, void** image, s32* x, s32* y, s32* width);
 u32 OSLoadFont(OSFontHeader* fontInfo, void* temp);
+char* OSGetFontTexel(char* string, void* image, s32 pos, s32 stride, s32* width); /* unused/inlined in P2 */
 
 #endif

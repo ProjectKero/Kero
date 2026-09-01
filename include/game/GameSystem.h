@@ -1,0 +1,44 @@
+#ifndef _GAME_GAMESYSTEM
+#define _GAME_GAMESYSTEM
+
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+
+/* Real Kero-specific combined pad state (raw PADStatus + synthesized D-pad-
+ * from-stick bits + button-repeat tracking), size 0x34 confirmed via
+ * PadSlotTable's real 0xD0-byte total (0xD0 / 4 = 0x34) and this struct's
+ * own field-write pattern in UpdatePadSlot. Field 0 is never written by
+ * UpdatePadSlot itself (set once by InitPadSystem/UpdatePadSystem) and its
+ * exact meaning is unconfirmed. */
+typedef struct PadSlot {
+    u32 unk_00;         /* 0x00 - unconfirmed, not touched by UpdatePadSlot */
+    u32 held;           /* 0x04 - this frame's combined button state (raw 16 real PAD_BUTTON_* bits OR'd with 8 synthesized "stick tilted past threshold" bits) */
+    u32 trg;             /* 0x08 - bits newly pressed this frame (held & (prevHeld ^ held)) */
+    s8 prevSubstickX;   /* 0x0C */
+    s8 prevSubstickY;   /* 0x0D */
+    s8 prevStickX;      /* 0x0E */
+    s8 prevStickY;      /* 0x0F */
+    s16 substickXDelta; /* 0x10 */
+    s16 substickYDelta; /* 0x12 */
+    s16 stickXDelta;    /* 0x14 */
+    s16 stickYDelta;    /* 0x16 */
+    u32 rawButton;      /* 0x18 - raw 32-bit read of PADStatus bytes 0-3 (button:u16, stickX:s8, stickY:s8), not sign-extension of any single field */
+    u32 rawSubstickX;   /* 0x1C - raw 32-bit read of PADStatus bytes 4-7 (substickX/Y:s8, triggerLeft/Right:u8), name kept from its first field for now */
+    s32 rawAnalogPair;  /* 0x20 - raw PADStatus.analogA/analogB (+err) region reinterpreted as s32 - exact use unconfirmed */
+    u8 repeatEnabled;   /* 0x24 - non-zero enables the button-repeat state machine below; cleared by ClearPadSlotFlags */
+    u8 unk_25[1];
+    s16 repeatDelay;    /* 0x26 - frames before the first repeat fires */
+    s16 repeatInterval; /* 0x28 - frames between subsequent repeats */
+    s16 repeatFlags;    /* 0x2A - repeat countdown timer while repeatMask is held; cleared by ClearPadSlotFlags */
+    u32 repeatMask;      /* 0x2C - which held bits participate in button-repeat */
+    u32 repeatActive;    /* 0x30 - bits currently latched into `trg` by the repeat timer */
+} PadSlot;
+
+extern PadSlot PadSlotTable[4];
+
+void InitPadSystem(int unused);
+void ClearPadSlotFlags(u32 mask);
+void UpdatePadSlot(PADStatus *status, PadSlot *slot);
+PadSlot *UpdatePadSystem(s32 port);
+
+#endif

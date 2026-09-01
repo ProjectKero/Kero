@@ -17,10 +17,10 @@ void GXInitLightDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ);
 void GXInitSpecularDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ);
 void GXInitLightColor(GXLightObj *obj, GXColor color);
 void GXLoadLightObjImm(GXLightObj *obj, GXLightID light);
-void GXSetChanAmbColor(s32 channel, GXColor color);
-void GXSetChanMatColor(s32 channel, GXColor color);
+void GXSetChanAmbColor(GXChannelID channel, GXColor color);
+void GXSetChanMatColor(GXChannelID channel, GXColor color);
 void GXSetNumChans(u8 count);
-void GXSetChanCtrl(s32 channel, u8 doEnable, s32 ambSrc, s32 matSrc, u32 mask, s32 diffFunc, s32 attnFunc);
+void GXSetChanCtrl(GXChannelID channel, GXBool doEnable, GXColorSrc ambSrc, GXColorSrc matSrc, u32 mask, GXDiffuseFn diffFunc, GXAttnFn attnFunc);
 
 #ifdef __cplusplus
 }

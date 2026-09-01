@@ -51,7 +51,7 @@ static void __GXSetDirtyState(void) {
     __GXData->dirtyState = 0;
 }
 
-void GXBegin(s32 type, s32 fmt, u16 vertNum) {
+void GXBegin(GXPrimitive type, GXVtxFmt fmt, u16 vertNum) {
     if (__GXData->dirtyState) {
         __GXSetDirtyState();
     }
@@ -98,7 +98,7 @@ void __GXSendFlushPrim(void) {
  * Direct port of pikmin2's real GXGeometry.c GXSetLineWidth. Prepended
  * here since contiguous with GXSetPointSize below.
  */
-void GXSetLineWidth(u8 width, s32 offsets) {
+void GXSetLineWidth(u8 width, GXTexOffset offsets) {
     GX_SET_REG(__GXData->lpSize, width, 24, 31);
     GX_SET_REG(__GXData->lpSize, offsets, 13, 15);
 
@@ -114,7 +114,7 @@ void GXSetLineWidth(u8 width, s32 offsets) {
  * Direct port of pikmin2's real GXGeometry.c GXSetPointSize. Contiguous
  * with GXSetLineWidth above.
  */
-void GXSetPointSize(u8 size, s32 offsets) {
+void GXSetPointSize(u8 size, GXTexOffset offsets) {
     GX_SET_REG(__GXData->lpSize, size, 16, 23);
     GX_SET_REG(__GXData->lpSize, offsets, 10, 12);
 
@@ -130,7 +130,7 @@ void GXSetPointSize(u8 size, s32 offsets) {
  * Direct port of pikmin2's real GXGeometry.c GXEnableTexOffsets.
  * Contiguous with GXSetPointSize above.
  */
-void GXEnableTexOffsets(s32 coord, u8 line, u8 point) {
+void GXEnableTexOffsets(GXTexCoordID coord, GXBool line, GXBool point) {
     GX_SET_REG(__GXData->suTs0[coord], line, 13, 13);
     GX_SET_REG(__GXData->suTs0[coord], point, 12, 12);
 
@@ -147,7 +147,7 @@ void GXEnableTexOffsets(s32 coord, u8 line, u8 point) {
  * swapped, matching pikmin2's own real body exactly). Prepended here since
  * contiguous with this file's existing __GXSetGenMode claim.
  */
-void GXSetCullMode(s32 mode) {
+void GXSetCullMode(GXCullMode mode) {
     switch (mode) {
     case 1: /* GX_CULL_FRONT */
         mode = 2; /* GX_CULL_BACK */
@@ -168,7 +168,7 @@ void GXSetCullMode(s32 mode) {
  * Direct port of pikmin2's real GXGeometry.c GXSetCoPlanar. Contiguous
  * with GXSetCullMode above.
  */
-void GXSetCoPlanar(u8 enable) {
+void GXSetCoPlanar(GXBool enable) {
     GX_SET_REG(__GXData->genMode, enable, 12, 12);
     GX_BP_LOAD_REG(0xFE080000);
     GX_BP_LOAD_REG(__GXData->genMode);

@@ -1,12 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
-
-/* DI (DVD interface) hardware registers - real SDK layout, verified against
- * projectPiki/pikmin2 include/Dolphin/hw_regs.h (exact SDK build match, see
- * kero_pikmin2_sdk_match memory). Declared locally as in src/dolphin/vi/vi.c's
- * __VIRegs, since Kero has no shared hw_regs.h yet. */
-#define __DIRegs ((vu32*)0xCC006000)
+#include <dolphin/hw_regs.h>
 
 /* Real storage for these two - this file's .sbss claim in splits.txt covers
  * their exact address range (0x8029C2B8-0x8029C2C4). dvdlow_6.c references

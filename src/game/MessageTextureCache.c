@@ -15,7 +15,7 @@ extern void* fn_8012D54C(void* texArrayBase, s32 idx);
  * cached texture object; 0xB5C bytes, not yet independently investigated */
 extern void fn_80130930(void* blob);
 
-void MaybeBindMessageTexture(s32 texId) {
+void BindTextTexture(s32 texId) {
     u8* blob = lbl_8029A810;
     u16* cachedId = (u16*) (blob + 0x1CE);
 

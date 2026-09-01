@@ -70,7 +70,7 @@ static u32 TEVAOpTableST1[] = {
  * link time), not a logic or data-content difference; not chased further.
  * Appended here since contiguous with __GXFlushTextureState above.
  */
-void GXSetTevOp(s32 stage, s32 mode) {
+void GXSetTevOp(GXTevStageID stage, GXTevMode mode) {
     u32* color;
     u32* alpha;
     u32 tevReg;

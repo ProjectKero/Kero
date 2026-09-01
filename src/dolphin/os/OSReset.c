@@ -7,9 +7,7 @@
 #define ASM
 #endif
 
-#define __VIRegs ((vu16*) 0xCC002000)
-#define VI_DISP_CONFIG (1)
-#define PI_RESETCODE (9)
+#include <dolphin/hw_regs.h>
 
 static OSResetQueue ResetFunctionQueue;
 static u32 bootThisDol;

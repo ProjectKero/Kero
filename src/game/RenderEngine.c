@@ -32,12 +32,9 @@
  *                                        applied immediately) */
 extern u8 lbl_8029A810[0x1420];
 
-/* ---- render-mode data objects, same real globals GXInit.c's __GXInitGX
- * selects between (see its own comment for how the names/addresses were
- * confirmed). ---- */
-extern GXRenderModeObjKero GXNtsc480IntDf;
-extern GXRenderModeObjKero GXPal528IntDf;
-extern GXRenderModeObjKero GXMpal480IntDf;
+/* render-mode data objects: same real globals GXInit.c's __GXInitGX selects
+ * between (see its own comment for how the names/addresses were confirmed).
+ * Declared in GXFrameBuf.h. */
 
 extern u8 g_videoInitialized;
 extern u8 g_pendingUnblack;
@@ -48,8 +45,8 @@ extern f32 lbl_8029FDC8; /* 1.0f */
 /* real SDK name, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
  * confirmed via an OSPanic call inside it embedding "vi.c"/"VIConfigure()"
  * verbatim (see src/dolphin/vi/vi_5.c). Configures the VI encoder from a
- * render-mode object, right before the viewport/scissor/copy setup below. */
-extern void VIConfigure(const GXRenderModeObjKero *obj);
+ * render-mode object, right before the viewport/scissor/copy setup below.
+ * Declared in dolphin/vi.h. */
 
 void MaybeGetViewportRect(f32 *dst) {
     u8 *base = lbl_8029A810;

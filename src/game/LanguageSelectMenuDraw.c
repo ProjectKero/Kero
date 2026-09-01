@@ -1,0 +1,142 @@
+#include <dolphin/types.h>
+#include "game/game.h"
+#include "game/Message.h"
+#include "game/MessageChannelParams.h"
+#include "game/LanguageMenu.h"
+
+/* Fundamental UI quad primitive, see game/DrawQuad.c. */
+typedef struct TexturedRect {
+    s16 x0, y0, x1, y1;
+    s16 u0, v0, u1, v1;
+} TexturedRect;
+extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u8 r, u8 g, u8 b, u8 a);
+
+extern s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y);
+extern void MaybeResetTevStage(s32 a);
+extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern void MaybeFlushChannelState(void);
+
+/* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
+ * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
+ * slots 0/1 are ever reachable from this shipped build's selector). */
+extern u8 *g_languagePreviewStrings[5];
+
+extern f32 g_menuCursorScaleMax;
+
+/* Shared message/UI GX-state blob (.bss/.data:0x8029A810, 0x1420 bytes,
+ * already used this way by MaybeSetChannelParams/RenderEngine.c - see
+ * those files' own comments). This function reaches into 2 sub-regions
+ * whose exact field layout isn't independently confirmed yet: a small
+ * struct at +0x1D0 (dereferenced twice more, ending in a single byte
+ * write) and a 10-entry array of unidentified purpose passed to
+ * fn_8013069C. */
+extern u8 lbl_8029A810[0x1420];
+extern void fn_8013069C(void *a, void *b); /* real arity unconfirmed - m2c showed one call site with only 1 explicit arg (`sub` guessed as the implicit 2nd, matching the leftover-live-register pattern documented elsewhere in this project) */
+extern void fn_80099D54(s32 a, s32 b);
+extern void fn_8009A8D8(void);
+
+/* g_hubTransitionHandlers: already-landed 10-entry function-pointer table
+ * (see game/HubTransition.c) at .data:0x80166658, but its real declared
+ * size (0x1D0, confirmed via symbols.txt) is much larger than the 0x28-byte
+ * handler array alone - this function reaches into the SAME symbol's later
+ * bytes (offsets 0x110-0x1C0) as a run of TexturedRect entries (real
+ * relocations confirmed via disasm, not m2c guessing - see this file's own
+ * investigation notes). Real sub-layout not independently named yet, so
+ * addressed here the same way the real disasm does: byte offsets from the
+ * blob's base. */
+extern u8 g_hubTransitionHandlers[0x1D0];
+
+extern f32 lbl_8029CBE8;
+extern f32 lbl_8029CBEC;
+extern f32 lbl_8029CBF0;
+extern f32 lbl_8029CBF4;
+extern f32 lbl_8029CBF8;
+
+/**
+ * @note Address: 0x80023504
+ * @note Size: 0x2E4
+ *
+ * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
+ * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which
+ * shares this same struct shape) - draws 2 background boxes with an
+ * animated highlight color driven by the menu state's per-choice scale
+ * values (offsets 4/8), a 3rd "selection indicator" quad (all-white while
+ * `cursor` is the -1 not-yet-set sentinel, otherwise white with an
+ * animated alpha on the selected side), 3 decoration quads, and - once a
+ * choice is highlighted - a live preview of that language's sample string
+ * via g_languagePreviewStrings[cursor]. Named by analogy to the
+ * immediately-preceding, similarly-shaped MaybeDrawSoundOptionsMenu (real
+ * address 0x80022DEC, ends exactly where this one starts - not yet landed
+ * itself). `menuState`'s offset-4/8/0x18/1 fields match
+ * UpdateLanguageSelectMenu's own struct exactly (this is very likely the
+ * SAME 2-choice-highlight widget shared by other boot-sequence screens
+ * too, not language-select-exclusive - not independently confirmed).
+ *
+ * NOT YET BYTE-MATCHED: several sub-calls (fn_8013069C/fn_80099D54/
+ * fn_8009A8D8, and the exact g_hubTransitionHandlers/lbl_8029A810 sub-
+ * layouts) are reconstructed from m2c's inference rather than independent
+ * disasm confirmation - DrawColoredQuad's r/g/b/a args in particular were
+ * reconstructed from a single merged m2c value (0xFF/0xFF/0xFF/computed,
+ * matching an "opaque white box, animated alpha" reading of the visual
+ * behavior) since m2c collapsed the 4 separate byte-arg registers into one
+ * expression, a known m2c call-arg-merging artifact this project has hit
+ * before.
+ */
+void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) {
+    s8 cursor = (s8) menuState->cursor;
+    u8 *blobPtr;
+    u8 *sub;
+    TexturedRect *bgRects;
+    TexturedRect *choiceRects;
+    s32 i;
+
+    fn_80099D54(0xFF, 0xFF);
+    BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
+
+    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0);
+    sub = *(u8 **) (blobPtr + 0x20);
+    sub[5] = 0;
+    fn_8013069C(NULL, sub);
+    fn_8013069C(blobPtr, sub);
+
+    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(0x13, 4);
+    MaybeSetRenderOption(0x14, 5);
+    MaybeSetChannelParams(0, 9, 0, 1);
+    MaybeSetChannelParams(2, 9, 0, 1);
+    MaybeResetTevStage(0);
+    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
+    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    MaybeFlushChannelState();
+
+    bgRects = (TexturedRect *) (g_hubTransitionHandlers + 0x110);
+    choiceRects = (TexturedRect *) (g_hubTransitionHandlers + 0x170);
+
+    for (i = 0; i < 2; i++) {
+        f32 scale = (&menuState->scale0)[i];
+
+        DrawColoredQuad(&bgRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) (lbl_8029CBE8 * scale));
+        DrawColoredQuad(&choiceRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
+
+        if (cursor == -1) {
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFF, 0xFF, 0xFF, 0xFF);
+        } else {
+            u8 alpha = 0xFF;
+            if (i == cursor) {
+                alpha = (u8) (s32) (lbl_8029CBE8 * menuState->highlightScale);
+            }
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFF, 0xFF, 0xFF, alpha);
+        }
+    }
+
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
+
+    if (cursor != -1) {
+        SetTextBuffer(0);
+        fn_8009A8D8();
+        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
+    }
+}

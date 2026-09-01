@@ -2,6 +2,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXInit.h>
+#include "game/GameSystem.h"
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
  * via disasm cross-check against pikmin2's real CARDInit (structurally
@@ -14,16 +15,13 @@
  * referenced here by real name/address only. */
 extern void CARDInit(void);
 
-/* InitPadSystem: real address 0x8012EE24, size 0x34. Calls the real
- * PADInit() then memset()s the real PadSlotTable global (.bss:0x8029A740,
- * size 0xD0, confirmed via symbols.txt) to zero. The `4` GameInit passes
- * here is DEAD - confirmed via disasm the incoming r3 is overwritten
- * immediately and never read again, an m2c-style leftover-live-register
- * artifact in the ORIGINAL extern (same class as the GXSetMisc/
- * VIGetTvFormat spurious-arg bugs documented elsewhere this project) -
- * kept as `(int)` here to match the real call site's ABI, not because the
- * value matters. */
-extern void InitPadSystem(int unused);
+/* InitPadSystem: landed true, see game/GameSystem_2.c. The `4` GameInit
+ * passes here is DEAD - confirmed via disasm the incoming r3 is
+ * overwritten immediately and never read again, an m2c-style leftover-
+ * live-register artifact in the ORIGINAL extern (same class as the
+ * GXSetMisc/VIGetTvFormat spurious-arg bugs documented elsewhere this
+ * project) - kept as `(int)` here to match the real call site's ABI, not
+ * because the value matters. */
 
 /* InitGameHeap: real address 0x8012822C, size 0xB8, now independently
  * landed (46/47 instructions true byte-identical) - see

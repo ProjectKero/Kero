@@ -10,7 +10,7 @@
  * file since it isn't address-contiguous with GXFrameBuf.c's existing
  * GXSetDispCopyGamma claim.
  */
-void GXSetDispCopyFrame2Field(s32 mode) {
+void GXSetDispCopyFrame2Field(GXCopyMode mode) {
     GX_SET_REG(__GXData->cpDisp, mode, 18, 19);
     GX_SET_REG(__GXData->cpTex, 0, 18, 19);
 }
@@ -22,7 +22,7 @@ void GXSetDispCopyFrame2Field(s32 mode) {
  * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyClamp. Contiguous
  * with GXSetDispCopyFrame2Field above.
  */
-void GXSetCopyClamp(s32 clamp) {
+void GXSetCopyClamp(GXFBClamp clamp) {
     s32 bit0 = clamp & 1;
     s32 bit1 = clamp & 2;
     s32 clamp1 = (bit0 == 1);

@@ -61,6 +61,7 @@
 
 u32 PPCMfmsr(void);
 void PPCMtmsr(register u32 newMSR);
+void PPCOrMsr(void);
 u32 PPCMfhid0(void);
 void PPCMthid0(register u32 newHID0);
 u32 PPCMfl2cr(void);
@@ -78,8 +79,11 @@ u32 PPCMffpscr(void);
 void PPCMtfpscr(register u32 newFPSCR);
 u32 PPCMfhid2(void);
 void PPCMthid2(register u32 newhid2);
+u32 PPCMfwpar(void);
 void PPCMtwpar(register u32 newwpar);
+void PPCEnableSpeculation(void);
 void PPCDisableSpeculation(void);
+void PPCSetFpIEEEMode(void);
 void PPCSetFpNonIEEEMode(void);
 
 union FpscrUnion {

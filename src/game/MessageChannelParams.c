@@ -4,7 +4,7 @@
 #define _var_arg_typeof(e) 1
 
 /* real global, size 0x1420, confirmed via disasm (lbl_8029A810) - shared by
- * MaybeBindMessageTexture (0x801307D0) too, not yet independently landed */
+ * BindTextTexture (0x801307D0) too, not yet independently landed */
 extern u8 lbl_8029A810[0x1420];
 
 void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...) {

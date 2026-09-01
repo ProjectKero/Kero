@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/si.h>
 #include <dolphin/pad.h>
+#include <string.h>
 
 extern u32 Initialized;
 extern const char *__PADVersion;
@@ -10,6 +11,20 @@ extern u32 RecalibrateBits;
 extern u32 Type[SI_MAX_CHAN];
 extern OSResetFunctionInfo ResetFunctionInfo;
 extern u16 __OSWirelessPadFixMode AT_ADDRESS(0x800030E0);
+
+extern PADStatus Origin[SI_MAX_CHAN];
+extern u32 EnabledBits;
+extern u32 WaitingBits;
+extern u32 CheckingBits;
+extern u32 PendingBits;
+extern u32 BarrelBits;
+extern u32 ResettingBits;
+extern s32 ResettingChan;
+extern void (*MakeStatus)(s32, PADStatus *, u32[2]);
+extern u32 CmdReadOrigin;
+
+extern void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context); /* real body not yet ported */
+extern void PADReceiveCheckCallback(s32 chan, u32 type); /* real body not yet ported */
 
 /* real Kero disasm: CmdProbeDevice (a separate static array in pikmin2's
  * literal source) is NOT independently relocated here - it's addressed as
@@ -46,4 +61,104 @@ BOOL PADInit(void) {
     SIRefreshSamplingRate();
     OSRegisterResetFunction(&ResetFunctionInfo);
     return PADReset(PAD_CHAN0_BIT | PAD_CHAN1_BIT | PAD_CHAN2_BIT | PAD_CHAN3_BIT);
+}
+
+/**
+ * 98.5% - direct port of the real Dolphin SDK PADRead (verbatim structural
+ * match to tww's own real src/dolphin/pad/Pad.c PADRead - confirmed via m2c
+ * before writing, not hand-disasm). PADDisable is inlined here (matches
+ * tww's own -O4 inlining of it into this one caller) rather than landed as
+ * its own function; Kero's own build additionally clears BarrelBits inside
+ * it, unlike tww's reference PADDisable (confirmed via disasm). Remaining
+ * gap is the same -O4 register-preference class documented elsewhere in
+ * this project (kero_mwcc_typedef_register_alloc memory) - not chased
+ * further.
+ */
+u32 PADRead(PADStatus *status) {
+    BOOL enabled;
+    BOOL disableEnabled;
+    s32 chan;
+    u32 data[2];
+    u32 chanBit;
+    u32 sr;
+    u32 motor;
+
+    enabled = OSDisableInterrupts();
+    motor = 0;
+
+    for (chan = 0; chan < SI_MAX_CHAN; chan++, status++) {
+        chanBit = PAD_CHAN0_BIT >> chan;
+
+        if (PendingBits & chanBit) {
+            PADReset(0);
+            status->err = PAD_ERR_NOT_READY;
+            memset(status, 0, 0xA);
+        } else if ((ResettingBits & chanBit) || ResettingChan == chan) {
+            status->err = PAD_ERR_NOT_READY;
+            memset(status, 0, 0xA);
+        } else if (!(EnabledBits & chanBit)) {
+            status->err = PAD_ERR_NO_CONTROLLER;
+            memset(status, 0, 0xA);
+        } else if (SIIsChanBusy(chan)) {
+            status->err = PAD_ERR_TRANSFER;
+            memset(status, 0, 0xA);
+        } else {
+            sr = SIGetStatus(chan);
+            if (sr & SI_ERROR_NO_RESPONSE) {
+                SIGetResponse(chan, data);
+
+                if (WaitingBits & chanBit) {
+                    status->err = PAD_ERR_NONE;
+                    memset(status, 0, 0xA);
+
+                    if (!(CheckingBits & chanBit)) {
+                        CheckingBits |= chanBit;
+                        SIGetTypeAsync(chan, PADReceiveCheckCallback);
+                    }
+                } else {
+                    /* PADDisable(chan), inlined - Kero's own real build also
+                     * clears BarrelBits here, unlike tww's reference
+                     * PADDisable (confirmed via disasm, not a guess). */
+                    disableEnabled = OSDisableInterrupts();
+                    SIDisablePolling(chanBit);
+                    EnabledBits &= ~chanBit;
+                    WaitingBits &= ~chanBit;
+                    CheckingBits &= ~chanBit;
+                    PendingBits &= ~chanBit;
+                    BarrelBits &= ~chanBit;
+                    OSSetWirelessID(chan, 0);
+                    OSRestoreInterrupts(disableEnabled);
+
+                    status->err = PAD_ERR_NO_CONTROLLER;
+                    memset(status, 0, 0xA);
+                }
+            } else {
+                if (!(SIGetType(chan) & SI_GC_NOMOTOR)) {
+                    motor |= chanBit;
+                }
+
+                if (!SIGetResponse(chan, data)) {
+                    status->err = PAD_ERR_TRANSFER;
+                    memset(status, 0, 0xA);
+                } else if (data[0] & 0x80000000) {
+                    status->err = PAD_ERR_TRANSFER;
+                    memset(status, 0, 0xA);
+                } else {
+                    MakeStatus(chan, status, data);
+
+                    if (status->button & 0x2000) {
+                        status->err = PAD_ERR_TRANSFER;
+                        memset(status, 0, 0xA);
+                        SITransfer(chan, &CmdReadOrigin, 1, &Origin[chan], 10, PADOriginUpdateCallback, 0);
+                    } else {
+                        status->err = PAD_ERR_NONE;
+                        status->button &= ~0x0080;
+                    }
+                }
+            }
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return motor;
 }

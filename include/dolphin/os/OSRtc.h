@@ -18,13 +18,15 @@ typedef u32 OSSoundMode;
 #define RTC_DEV 1
 #define RTC_FREQ 3
 
+typedef void (*SramCallback)(void);
+
 typedef struct SramControlBlock {
     u8 sram[RTC_SRAM_SIZE];
     u32 offset;
     BOOL enabled;
     BOOL locked;
     BOOL sync;
-    void (*callback)(void);
+    SramCallback callback;
 } SramControlBlock;
 
 typedef struct OSSram {

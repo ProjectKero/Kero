@@ -1,0 +1,142 @@
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+#include "game/GameState.h"
+#include "game/MTRandom.h"
+
+extern void fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 baseValue);
+extern s64 OSGetTime(void);
+
+extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
+extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
+extern void *lbl_8029C074;
+extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
+extern s16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices */
+extern f32 lbl_8029E9E8;
+
+/* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
+ * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
+ * via disasm below) is not determined. */
+extern u8 lbl_8016E850[40 * 0x2C];
+extern u8 lbl_8016E73C[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmall() % 27 - not actually day-related, see this file's own comment on the "day"-named locals below (kept for now despite the misleading name) */
+extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C's result */
+
+/* Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to
+ * -1 (idle -> about to run `StartNewGameSetup`'s per-tick sequence)
+ * and picks 4 DISTINCT random slots in [0,39] into `lbl_8029C15C`, used one
+ * per tick as the random course-table index for `StartNewGameSetup`.
+ * Called once when "Start a game" is confirmed on the real main menu (see
+ * game/HubTransition.c's own comment for the full traced chain). */
+void SeedNewGameRandomOrder(void) {
+    u16 seed;
+    s64 time;
+    u32 timeLo;
+    s32 discard;
+    u8 used[0x28];
+    s32 i;
+    s32 slot;
+
+    seed = MTRandom();
+    time = OSGetTime();
+    timeLo = (u32) time;
+    discard = (s32) ((((timeLo << 0x1B) | (timeLo >> 5)) & ~0xF8000000) | (time << 0x1B)) & 0x3F;
+    for (; discard != 0; discard--) {
+        MTRandom();
+    }
+
+    lbl_8029BD80 = -1;
+    for (i = 0; i < 0x28; i++) {
+        used[i] = 0;
+    }
+
+    for (i = 0; i < 4; i++) {
+        slot = MTRandom() & 7;
+        if (used[slot] != 0) {
+            i--;
+        } else {
+            used[slot] = 1;
+            lbl_8029C15C[i] = (s16) (((seed % 5) * 8) + slot);
+        }
+    }
+}
+
+/* Real multi-tick "start a new game" setup, ticked once per frame via
+ * `lbl_8029BD80` (see game/HubTransition.c's own comment): the FIRST tick
+ * (lbl_8029BD80 going from -1 to 0) picks the first pre-shuffled random
+ * course-table entry, fills g_levelTransitionParams (player count = 1,
+ * course index, a random "starting hole" derived from `MTRandomSmall`
+ * (this file's earlier comment calling it a "day of year" source was
+ * wrong - it's just the same shared MT19937 RNG, see game/MTRandom.c)),
+ * and transitions to state 1 (the router in
+ * game/LogoState.c) via g_nextGameStateIndex/g_gameStateFlags. The next 3
+ * ticks instead apply a picked entry's fields into g_levelData's own
+ * per-round sub-object (already-loaded level state, not a transition).
+ * Returns 0 once all 4 ticks are done (nothing left to do), 1 otherwise. */
+s32 StartNewGameSetup(void) {
+    extern s32 g_gameStateFlags;
+    extern s16 g_nextGameStateIndex;
+
+    u8 tick;
+    u8 *entry;
+    void *roundData;
+
+    if ((s8) (lbl_8029BD80 + 1) >= 4) {
+        return 0;
+    }
+    tick = lbl_8029BD80 + 1;
+    lbl_8029BD80 = tick;
+
+    if (tick == 0) {
+        u8 startHole;
+        u8 startHoleIndex;
+        s32 randomValue;
+        s32 clearIndex;
+
+        g_levelTransitionParams[0x96] = 1;
+        entry = &lbl_8016E850[lbl_8029C15C[0] * 0x2C];
+        g_levelTransitionParams[0x95] = entry[1];
+        g_levelTransitionParams[0x94] = entry[2];
+        g_levelTransitionParams[2] = 1;
+        for (clearIndex = 4; clearIndex < 0x94; clearIndex++) {
+            g_levelTransitionParams[clearIndex] = 0;
+        }
+
+        randomValue = MTRandomSmall();
+        startHoleIndex = (u8) (randomValue % 0x1B);
+        startHole = lbl_8016E73C[startHoleIndex];
+
+        g_levelTransitionParams[0xC] = -1;
+        g_levelTransitionParams[5] = 0;
+        g_levelTransitionParams[0xD] = 0;
+        g_levelTransitionParams[4] = startHole;
+        g_levelTransitionParams[6] = lbl_8016E758[startHole];
+        *(s32 *) &g_levelTransitionParams[0x10] = 0;
+        g_levelTransitionParams[0xAB] = -1;
+        g_levelTransitionParams[0xAA] = -1;
+        g_levelTransitionParams[0xA9] = -1;
+        g_levelTransitionParams[0xA8] = -1;
+        g_levelTransitionParams[0] = 6;
+        lbl_8029C070 = (s16) entry[0];
+        g_levelTransitionParams[1] = entry[0];
+        lbl_8029C090 = 1;
+        g_gameStateFlags |= 0x1000;
+        g_nextGameStateIndex = 1;
+        return 1;
+    }
+
+    entry = &lbl_8016E850[lbl_8029C15C[tick] * 0x2C];
+    roundData = M2C_FIELD(g_levelData, void **, 0x24);
+    if (roundData != NULL) {
+        f32 heightTarget;
+
+        M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
+        heightTarget = *(f32 *) &entry[8];
+        M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
+        M2C_FIELD(roundData, f32 *, 0x3C) = lbl_8029E9E8;
+        {
+            f32 adjusted;
+            fn_800CB8D8(M2C_FIELD(lbl_8029C074, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
+            M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
+        }
+    }
+    return 1;
+}

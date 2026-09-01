@@ -3,10 +3,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/dvd/dvdqueue.h>
-
-/* DI (DVD interface) hardware registers - see src/dolphin/dvd/dvdlow.c. */
-#define __DIRegs ((vu32*)0xCC006000)
-#define DI_COVER_STATUS 1
+#include <dolphin/hw_regs.h>
 
 /* idk why this file insists on doing this in the opposite order (comment
  * kept from the pikmin2 reference source, see kero_pikmin2_sdk_match memory) */
@@ -66,7 +63,7 @@ extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
  * worklist scope (see kero_pikmin2_port_worklist memory). */
 extern BOOL fn_800D7924(void* diskID, DVDLowCallback callback);  /* DVDLowReadDiskID, 0xA4 - exact size match */
 extern BOOL fn_800D75CC(void* addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead */
-extern BOOL fn_800D7864(u32 offset, DVDLowCallback callback);    /* DVDLowSeek */
+/* DVDLowSeek - real SDK name, now declared in dolphin/dvd/dvdlow.h */
 extern BOOL fn_800D7AE0(void* addr, DVDLowCallback callback);    /* DVDLowInquiry */
 extern BOOL fn_800D7B7C(s32 type, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowAudioStream */
 extern BOOL fn_800D7C14(s32 type, DVDLowCallback callback);      /* DVDLowRequestAudioStatus */
@@ -243,7 +240,7 @@ void stateBusy(DVDCommandBlock* block)
 
     case 2:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7864(block->offset, cbForStateBusy);
+        DVDLowSeek(block->offset, cbForStateBusy);
         break;
 
     case 3:

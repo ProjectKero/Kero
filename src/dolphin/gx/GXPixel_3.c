@@ -22,7 +22,7 @@ static u32 lbl_8025A338[8] = { 0, 1, 2, 3, 4, 4, 4, 5 }; /* GX_PF_RGB8_Z24, GX_P
  * Direct port of pikmin2's real GXPixel.c GXSetPixelFmt. Prepended here
  * since contiguous with GXSetDither below.
  */
-void GXSetPixelFmt(s32 pixelFmt, s32 zFmt) {
+void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
     s32 isZ16;
     u32 zControlRegOld = __GXData->peCtrl;
 
@@ -53,7 +53,7 @@ void GXSetPixelFmt(s32 pixelFmt, s32 zFmt) {
  * file since it isn't address-contiguous with GXPixel.c/GXPixel_2.c (see
  * kero_dvd_recovery memory for the same class of split).
  */
-void GXSetDither(u8 dither) {
+void GXSetDither(GXBool dither) {
     u32 blendModeReg = __GXData->cmode0;
     GX_SET_REG(blendModeReg, dither, 29, 29);
     GX_BP_LOAD_REG(blendModeReg);
@@ -68,7 +68,7 @@ void GXSetDither(u8 dither) {
  * True 100% - matches pikmin2's real GXPixel.c GXSetDstAlpha exactly.
  * Contiguous with GXSetDither above.
  */
-void GXSetDstAlpha(u8 enable, u8 alpha) {
+void GXSetDstAlpha(GXBool enable, u8 alpha) {
     u32 dstAlpha = __GXData->cmode1;
     GX_SET_REG(dstAlpha, alpha, 24, 31);
     GX_SET_REG(dstAlpha, enable, 23, 23);
@@ -90,8 +90,15 @@ void GXSetDstAlpha(u8 enable, u8 alpha) {
  * fieldMaskReg's declaration, neither changed the outcome (6 raw byte diffs
  * either way, down from 12 with no local at all - kept the local since it's
  * strictly closer).
+ *
+ * NOTE: real SDK signature is GXSetFieldMask(GXBool doOddMask, GXBool
+ * doEvenMask) - odd first, even second - but this function's own register
+ * allocation is already delicately tuned to its current param order (see
+ * above); the sole call site (GXInit.c) passes symmetric (1, 1) so this is
+ * a purely cosmetic divergence, deliberately not reordered to avoid
+ * disturbing the tuned match.
  */
-void GXSetFieldMask(u8 enableEven, u8 enableOdd) {
+void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
     u32 fieldMaskReg = 0;
     GXData* gx = __GXData;
     GX_SET_REG(fieldMaskReg, enableOdd, 31, 31);
@@ -109,7 +116,7 @@ void GXSetFieldMask(u8 enableEven, u8 enableOdd) {
  * True 100% - matches pikmin2's real GXPixel.c GXSetFieldMode exactly.
  * Contiguous with GXSetFieldMask above.
  */
-void GXSetFieldMode(u8 texLOD, u8 adjustAR) {
+void GXSetFieldMode(GXBool texLOD, GXBool adjustAR) {
     GX_SET_REG(__GXData->lpSize, adjustAR, 9, 9);
     GX_BP_LOAD_REG(__GXData->lpSize);
 

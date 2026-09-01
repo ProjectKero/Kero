@@ -5,6 +5,13 @@
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSError.h>
 
+/* Everything in this file is a verbatim real-SDK match against pikmin2
+ * (byte-identical SDK build, see kero_pikmin2_sdk_match memory) - the
+ * __PIRegs array/PI_INTRPT_* block specifically from hw_regs.h, everything
+ * else from OS/OSInterrupt.h. __OS_INTERRUPT_PI_VI (24) was independently
+ * cross-confirmed via Kero's own VIInit disasm (0x18=24) before this
+ * reference was found. */
+
 typedef s16 __OSInterrupt;
 typedef void (*__OSInterruptHandler)(__OSInterrupt interrupt, OSContext* context);
 typedef u32 OSInterruptMask;
@@ -19,11 +26,9 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask mask);
 void __OSInterruptInit(void);
 void __OSDispatchInterrupt(__OSException exception, OSContext* context);
 
-/* real SDK globals, verbatim (pikmin2 OS/OSInterrupt.h) */
 extern volatile OSInterruptMask __OSPriorInterruptMask AT_ADDRESS((u32) OSPhysicalToCached(0x00C4));
 extern volatile OSInterruptMask __OSCurrentInterruptMask AT_ADDRESS((u32) OSPhysicalToCached(0x00C8));
 
-/* real SDK register array, verbatim (pikmin2 hw_regs.h) */
 extern vu32 __PIRegs[12] AT_ADDRESS(0xCC003000);
 #define PI_INTRPT_SRC (0)
 #define PI_INTRPT_MASK (1)
@@ -43,9 +48,6 @@ extern vu32 __PIRegs[12] AT_ADDRESS(0xCC003000);
 #define PI_INTRPT_HSP 0x2000
 #define PI_INTRPT_RSWST 0x10000
 
-/* real SDK interrupt codes, verbatim (projectPiki/pikmin2 include/Dolphin/OS/OSInterrupt.h
- * - exact SDK build match, see kero_pikmin2_sdk_match memory). __OS_INTERRUPT_PI_VI (24)
- * independently cross-confirmed earlier via Kero's own VIInit disasm (0x18=24). */
 #define __OS_INTERRUPT_MEM_0        0
 #define __OS_INTERRUPT_MEM_1        1
 #define __OS_INTERRUPT_MEM_2        2

@@ -3,37 +3,9 @@
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXAttr.h>
 
-#define GX_VTXFMT0 0
-#define GX_NRM_NBT 1
-
-#define GX_NONE 0
-#define GX_DIRTY_VCD (1 << 3)
-
-#define GX_VA_PNMTXIDX 0
-#define GX_VA_TEX0MTXIDX 1
-#define GX_VA_TEX1MTXIDX 2
-#define GX_VA_TEX2MTXIDX 3
-#define GX_VA_TEX3MTXIDX 4
-#define GX_VA_TEX4MTXIDX 5
-#define GX_VA_TEX5MTXIDX 6
-#define GX_VA_TEX6MTXIDX 7
-#define GX_VA_TEX7MTXIDX 8
-#define GX_VA_POS 9
-#define GX_VA_NRM 10
-#define GX_VA_CLR0 11
-#define GX_VA_CLR1 12
-#define GX_VA_TEX0 13
-#define GX_VA_TEX1 14
-#define GX_VA_TEX2 15
-#define GX_VA_TEX3 16
-#define GX_VA_TEX4 17
-#define GX_VA_TEX5 18
-#define GX_VA_TEX6 19
-#define GX_VA_TEX7 20
-#define GX_VA_NBT 25
-
-#define GX_DIRTY_VAT (1 << 4)
-#define GX_NRM_NBT3 2
+/* GX_VTXFMT0/GX_NRM_NBT/GX_NRM_NBT3/GX_NONE/GX_DIRTY_VCD/GX_DIRTY_VAT/
+ * GX_VA_* now come from the real dolphin/gx/GXEnum.h (verified identical
+ * values for every one of these) rather than being hand-redefined here. */
 
 #define GX_CP_VAT_GRP0_POS_CNT_ST 31
 #define GX_CP_VAT_GRP0_POS_CNT_END 31
@@ -155,7 +127,7 @@
  * Direct port of pikmin2's real GXAttr.c GXSetVtxDesc. Prepended here since
  * contiguous with __GXXfVtxSpecs below.
  */
-void GXSetVtxDesc(s32 attr, s32 type) {
+void GXSetVtxDesc(GXAttr attr, GXAttrType type) {
     switch (attr) {
     case GX_VA_PNMTXIDX:
         GX_SET_REG(__GXData->vcdLo, type, GX_CP_VCD_LO_POSMTXIDX_ST, GX_CP_VCD_LO_POSMTXIDX_END);
@@ -416,7 +388,7 @@ static inline void SETVAT(u32 *vatA, u32 *vatB, u32 *vatC, s32 attr, s32 compCnt
  * Direct port of pikmin2's real GXAttr.c GXSetVtxAttrFmt. Appended here
  * since contiguous with GXClearVtxDesc above.
  */
-void GXSetVtxAttrFmt(s32 format, s32 attr, s32 count, s32 type, u8 frac) {
+void GXSetVtxAttrFmt(GXVtxFmt format, GXAttr attr, GXCompCnt count, GXCompType type, u8 frac) {
     u32 *vA = &__GXData->vatA[format];
     u32 *vB = &__GXData->vatB[format];
     u32 *vC = &__GXData->vatC[format];

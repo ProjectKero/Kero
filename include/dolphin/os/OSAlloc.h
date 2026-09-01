@@ -18,6 +18,8 @@ typedef struct OSHeapCell {
 
 typedef s32 OSHeapHandle;
 
+typedef void (*OSAllocVisitor)(void* obj, u32 size);
+
 extern volatile s32 __OSCurrHeap;
 
 #define OSRoundUpPtr(x, align) ((void*) ((((u32) (x)) + (align) -1) & (~((align) -1))))
@@ -30,5 +32,17 @@ void OSFreeToHeap(OSHeapHandle handle, void* ptr);
 s32 OSSetCurrentHeap(OSHeapHandle handle);
 void* OSInitAlloc(void* lo, void* hi, s32 maxHeaps);
 OSHeapHandle OSCreateHeap(void* start, void* end);
+
+/* unused/inlined in P2 */
+void* OSAllocFixed(void** rStart, void** rEnd);
+void OSDestroyHeap(OSHeapHandle heap);
+void OSAddToHeap(OSHeapHandle heap, void* start, void* end);
+s32 OSCheckHeap(OSHeapHandle heap);
+void OSDumpHeap(OSHeapHandle heap);
+u32 OSReferentSize(void* ptr);
+void OSVisitAllocated(OSAllocVisitor visitor);
+
+#define OSAlloc(size) OSAllocFromHeap(__OSCurrHeap, (size))
+#define OSFree(ptr) OSFreeToHeap(__OSCurrHeap, (ptr))
 
 #endif

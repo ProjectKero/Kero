@@ -6,6 +6,8 @@
 #include "game/Message.h"
 #include "game/GameHeap.h"
 #include "game/UIMessageUpdate.h"
+#include "game/LanguageMenu.h"
+#include "game/GameSystem.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -15,11 +17,39 @@ extern BOOL g_resetHandled;
 
 /* real names/purposes unconfirmed - see this file's own investigation */
 extern void fn_80005724(void* saveBlob);
-extern void fn_80023504(void* a, void* b);
+extern void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState);
 extern void fn_800237E8(void* a);
 extern void fn_800238CC(u8 messageId);
 extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's own copy of this comment */
-extern s32 fn_800243EC(void* a, f32 elapsedSeconds);
+/* Real interactive language-select menu (found via user recollection that
+ * one exists right after the boot splash, before the main menu) - a 2-way
+ * D-pad toggle between exactly 2 packed byte codes in g_languageSelectCodes
+ * (.sdata2:0x8029CBC8), with a confirm button and a smooth highlight-scale
+ * animation between the 2 choices (shared animation-target constants
+ * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
+ * highlight animation uses). Confirmed via full m2c decompile: on first
+ * call (state 0) seeds the cursor from g_languageSelectCodes[lbl_8029C060[5]]
+ * (the same byte MaybeHubTransitionFirstBoot, game/HubTransition.c, also
+ * touches - the two subsystems coordinate through it) and advances to
+ * state 1 (the interactive toggle loop); returns 0 while running, 1 once
+ * confirmed (state 2). Runs once here in the boot sequence's own case 3,
+ * and again later via g_hubTransitionHandlers' phase 8
+ * (MaybeUpdateLanguageSettingScreen) - confirmed via its own disasm to
+ * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
+ * 0/1 cursor through g_optionsLanguageCodes (a separate 2-byte table from
+ * g_languageSelectCodes) into the real active-language byte
+ * (lbl_8029C060[5], falls back to 1 if the mapped value isn't 1 or 2),
+ * applying it via the already-confirmed MaybeSetLanguageStringTables, then
+ * showing a brief "applying" transition before returning to phase 7. So
+ * the same interactive widget IS genuinely reused somewhere beyond the
+ * one-time boot prompt - but NOT confirmed to be the real Options menu:
+ * the user checked the actual retail Options screen (Sound/BGM/SE/
+ * Vibration/Controller Type) and found no path back to a language picker
+ * from it. This phase's real trigger is still unconfirmed - could be
+ * region-specific, debug-only, or reached through some other screen not
+ * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
+ * confirmed reachability claim. See game/LanguageMenu.h for
+ * UpdateLanguageSelectMenu's real declaration. */
 extern void fn_80024BA0(void);
 extern void fn_80024C5C(void);
 extern void fn_800AE764(s32 a);
@@ -28,10 +58,9 @@ extern void fn_800B9B84(void);
 extern void fn_800BB788(s32 a);
 extern void fn_800BCA38(s32 a);
 extern void fn_800CBB88(void);
-extern void fn_800CC690(s32 a, s32 b);
+extern s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex);
 extern void Thunk_800CCF74(void);
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d);
-extern void* fn_8012EE58(s32 port);
 extern s32 fn_8013FCA0(void);
 extern void fn_8013FD1C(void);
 extern void fn_8014003C(void* elapsedAccum, f32 elapsedSeconds);
@@ -54,13 +83,20 @@ extern f32 lbl_8029C8B4;
  * ~3MB scratch blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real
  * completion condition is met (a timer for stage 0, an elapsed-vs-target
- * progress compare via fn_8014003C/lbl_80262520 for stages 2 and 10, an
- * unconfirmed fn_800243EC condition for stage 3). Stage semantics beyond
- * their call shape aren't confirmed (loading screen? asset upload? save
- * data check?) - real names left as fn_/lbl_ placeholders throughout. */
+ * progress compare via fn_8014003C/lbl_80262520 for stages 2 and 10, the
+ * real interactive language-select menu - see UpdateLanguageSelectMenu's
+ * own comment - for stage 3, which only runs on the very first boot: this
+ * is the ONE-TIME, non-state-machine "language menu right after the boot
+ * splash" the user remembers, confirmed by disasm; it is NOT anywhere in
+ * the reusable g_gameStates machine, which is why earlier searches through
+ * that table (see game/LogoState.c / game/HubTransition.c's own comments)
+ * never found it). Stage semantics beyond stage 3 aren't confirmed (asset
+ * upload? save data check?) - real names left as fn_/lbl_ placeholders
+ * throughout. */
 void MaybeRunBootSequence(void) {
     void* saveBlob;
     void* scratch;
+    PadSlot* pad;
     u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for fn_800237E8/fn_80023504 */
     u8 spC[0xC];
     u16 languageCode;
@@ -80,9 +116,9 @@ void MaybeRunBootSequence(void) {
     g_frameStartRetraceCount = 0;
     g_resetHandled = 0;
 
-    MaybeResetMessageBuffers();
-    MaybeFlushMessageRingSegment1();
-    MaybeFlushMessageRingSegment2();
+    ResetTextBuffers();
+    FlushTextRingSegment1();
+    FlushTextRingSegment2();
 
     saveBlob = GameHeapAlloc(0x800000);
     scratch = GameHeapAlloc(0x2E39A0);
@@ -111,10 +147,10 @@ void MaybeRunBootSequence(void) {
         }
 
         if (lbl_8029C068 == 0) {
-            MaybeSetMessageBoxTarget(3, 0, lbl_8029C8AC);
+            MaybeSetTextTarget(3, 0, lbl_8029C8AC);
         }
 
-        fn_8012EE58(0);
+        pad = UpdatePadSystem(0);
 
         if (tableOffset <= 0xA) {
             switch (tableOffset) {
@@ -152,7 +188,9 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case 3:
-                if (fn_800243EC((u8*) scratch + 0xC, elapsedSeconds) != 0) {
+                /* real language-select menu (see this file's own extern
+                 * comment) - runs until the player confirms a choice */
+                if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) ((u8*) scratch + 0xC), elapsedSeconds) != 0) {
                     fn_800238CC(*((u8*) &languageCode + ((u8*) scratch)[0xD]));
                     fn_800B9B84();
                     fn_800BB788(4);
@@ -161,11 +199,11 @@ void MaybeRunBootSequence(void) {
                 }
                 break;
             case 4:
-                fn_800CC690(0, 0x14);
+                MaybePlayAmbientTrack(0, 0x14);
                 tableOffset++;
                 break;
             case 5:
-                fn_800CC690(1, 0);
+                MaybePlayAmbientTrack(1, 0);
                 tableOffset++;
                 break;
             case 6:
@@ -195,18 +233,18 @@ void MaybeRunBootSequence(void) {
         }
 
         if (lbl_8029C068 == 0) {
-            MaybeResetMessageBoxWindows();
-            MaybeSetMessageBoxRenderState();
+            MaybeResetTextWindows();
+            MaybeSetTextRenderState();
             if (tableOffset == 0) {
                 fn_800237E8(spC);
             } else {
-                fn_80023504(sp18, (u8*) scratch + 0xC);
+                MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) ((u8*) scratch + 0xC));
             }
             if (lbl_80262520[0] != 0) {
                 fn_8013FD1C();
             }
             MaybeRestoreRenderState();
-            MaybeUpdateMessageBoxDisplay();
+            MaybeUpdateTextDisplay();
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);

@@ -4,19 +4,6 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 
-typedef struct GlyphMetric {
-    s16 unk0;
-    s16 unk2;
-    s16 advance;
-} GlyphMetric;
-
-typedef struct DrawGlyphParams {
-    f32 unk0;
-    f32 unk4;
-    s16 unk8;
-    s16 unkA;
-} DrawGlyphParams;
-
 typedef struct MessageBuffer {
     u8 pad[0x1C];
     void* unk1C;
@@ -28,11 +15,11 @@ extern u8 lbl_802626B8[0x30];
 extern u8 lbl_802626E8[0x30];
 extern void* lbl_8029C1BC;
 
-extern s32 MaybeLayoutMessageText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
+extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
 extern void MaybeResetTevStage(s32 a);
 extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern void MaybeFlushChannelState(void);
-extern void MaybeResetMessageBuffer(void* a);
+extern void ResetTextBuffer(void* a);
 extern void fn_800B98D8(void* dst, s32 size, s32 c);
 
 static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
@@ -45,7 +32,7 @@ static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams*
     s32 i;
 
     MaybeFlushChannelState();
-    GXBegin(0x80, 0, (count * 4) & 0xFFFC);
+    GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
 
     color.i = colorInt;
     r = color.b[0];
@@ -77,14 +64,14 @@ static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams*
     }
 }
 
-void DrawMessageLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
+void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     s32 count;
 
-    count = MaybeLayoutMessageText(line, glyphs, &params);
+    count = LayoutText(line, glyphs, &params);
     if (count > 0) {
-        MaybeBindMessageTexture((s32) lbl_8029C890->unk1C);
+        BindTextTexture((s32) lbl_8029C890->unk1C);
         MaybeSetChannelParams(0, 8, 1);
         MaybeSetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
@@ -95,14 +82,14 @@ void DrawMessageLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
     }
 }
 
-void MaybeDrawMessageLineById(s32 x, s32 y, void* textId, s32 colorInt) {
+void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     s32 count;
 
-    count = MaybeLayoutMessageText(textId, glyphs, &params);
+    count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
-        MaybeBindMessageTexture((s32) lbl_8029C890->unk1C);
+        BindTextTexture((s32) lbl_8029C890->unk1C);
         MaybeSetChannelParams(0, 8, 1);
         MaybeSetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
@@ -113,7 +100,7 @@ void MaybeDrawMessageLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     }
 }
 
-void* MaybeGetMessageBuffer(s32 a) {
+void* GetTextBuffer(s32 a) {
     switch (a) {
     case 0:
         return lbl_802626E8;
@@ -124,7 +111,7 @@ void* MaybeGetMessageBuffer(s32 a) {
     }
 }
 
-void* MaybeSetMessageBuffer(s32 a) {
+void* SetTextBuffer(s32 a) {
     switch (a) {
     case 0:
         return lbl_8029C890 = (MessageBuffer*) lbl_802626E8;
@@ -134,9 +121,9 @@ void* MaybeSetMessageBuffer(s32 a) {
     return 0;
 }
 
-void MaybeResetMessageBuffers(void) {
-    MaybeResetMessageBuffer(lbl_802626E8);
-    MaybeResetMessageBuffer(lbl_802626B8);
+void ResetTextBuffers(void) {
+    ResetTextBuffer(lbl_802626E8);
+    ResetTextBuffer(lbl_802626B8);
 }
 
 typedef struct RingBuffer {
@@ -146,13 +133,13 @@ typedef struct RingBuffer {
     u32 unkC;
 } RingBuffer;
 
-void MaybeFlushMessageRingSegment2(void) {
+void FlushTextRingSegment2(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
     fn_800B98D8((u8*) buf + start, buf->unkC - start, 0);
 }
 
-void MaybeFlushMessageRingSegment1(void) {
+void FlushTextRingSegment1(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
     fn_800B98D8((u8*) buf + start, buf->unk8 - start, 0);

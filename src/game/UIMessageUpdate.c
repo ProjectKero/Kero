@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx/mtx44.h>
+#include <dolphin/mtx.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFrameBuf.h>
@@ -24,7 +24,7 @@ typedef struct RenderState {
     u8 unk1A5;
     u8 pad1A6[0x1A8 - 0x1A6];
     /* viewport rect fed to C_MTXOrtho as (top, top+height, left, left+width) -
-     * see MaybeSetMessageBoxRenderState. */
+     * see MaybeSetTextRenderState. */
     f32 viewportX;
     f32 viewportY;
     f32 viewportWidth;
@@ -39,7 +39,7 @@ typedef struct RenderState {
     u8 unk1D6;
     u8 unk1D7;
     u8 pad1D8[0x6B0 - 0x1D8];
-    /* dirty-flags word for MaybeUpdateMessageBoxDisplay's pending GX state
+    /* dirty-flags word for MaybeUpdateTextDisplay's pending GX state
      * changes - bit 0 gates the Z-mode fields below (0x6B9/0x6BA/0x6BC), set
      * by MaybeSetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
      * 0x80000/...) gate other still-raw-cast fields further into this same
@@ -51,7 +51,7 @@ typedef struct RenderState {
     u8 pad6BB[0x6BC - 0x6BB];
     u8 zCompareFunc;   /* GXCompare value, stored as a byte - MaybeSetRenderOption code 23 */
     u8 pad6BD[0x1160 - 0x6BD];
-    f32 orthoNear; /* copy of g_orthoNear, refreshed by MaybeResetMessageBoxWindows */
+    f32 orthoNear; /* copy of g_orthoNear, refreshed by MaybeResetTextWindows */
 } RenderState;
 
 typedef struct BoxDims {
@@ -64,7 +64,7 @@ typedef struct BoxDims {
 
 static RenderState g_renderState;
 static f32 lbl_8029FDF4;
-static f32 g_orthoNear; /* C_MTXOrtho's near-clip value; also copied into g_renderState.orthoNear by MaybeResetMessageBoxWindows */
+static f32 g_orthoNear; /* C_MTXOrtho's near-clip value; also copied into g_renderState.orthoNear by MaybeResetTextWindows */
 static f32 g_orthoFar;
 static u8 lbl_8029C881;
 /* one-shot "screen un-black is pending" flag - real setter is
@@ -327,7 +327,7 @@ s32 MaybeSetRenderOption(s32 arg0, u32 arg1) {
     return 0;
 }
 
-void MaybeSetMessageBoxTarget(u32 a, f32 b, s32 c) {
+void MaybeSetTextTarget(u32 a, f32 b, s32 c) {
     u32 scaled = (u32) (lbl_8029FDF4 * b);
     if (g_renderState.unk1CD != a || g_renderState.unk19C != (u32) c || g_renderState.unk1A0 != scaled) {
         g_renderState.unk1CD = (u8) (a | 0x80);
@@ -336,7 +336,7 @@ void MaybeSetMessageBoxTarget(u32 a, f32 b, s32 c) {
     }
 }
 
-void MaybeResetMessageBoxWindows(void) {
+void MaybeResetTextWindows(void) {
     u8* base = (u8*) &g_renderState;
     s32 i;
 
@@ -414,8 +414,8 @@ void MaybeResetMessageBoxWindows(void) {
  * calls (no GXBegin/End, no vertex writes). It's pure render-state setup
  * (lighting channels, blend/Z render options, and the orthographic
  * projection matrix for the message box's viewport) called right before
- * the real per-line drawing (DrawMessageLine) in main.c. */
-void MaybeSetMessageBoxRenderState(void) {
+ * the real per-line drawing (DrawTextLine) in main.c. */
+void MaybeSetTextRenderState(void) {
     Mtx44 box;
 
     MaybeSetChannelState(0, (f32*) lbl_8025EC40);
@@ -462,7 +462,7 @@ void MaybeRestoreRenderState(void) {
     MaybeSetRenderOption(0x89, 1);
 }
 
-void MaybeUpdateMessageBoxDisplay(void) {
+void MaybeUpdateTextDisplay(void) {
     s32 sp8;
     BoxDims* box;
 

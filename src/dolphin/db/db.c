@@ -8,16 +8,7 @@
 #define ASM
 #endif
 
-#define ExceptionHookDestination 0x80000048
-#define IsDebuggerPresent 0x80000040
-
-/* real SDK struct/globals, verbatim (projectPiki/pikmin2 include/Dolphin/db.h) */
-struct DBInterface {
-    u8 filler0[4];
-    u32 unk4;
-};
-
-static struct DBInterface* __DBInterface;
+static DBInterface* __DBInterface;
 static int DBVerbose;
 
 static void __DBExceptionDestinationAux(void);
@@ -53,5 +44,5 @@ s32 __DBIsExceptionMarked(u8 a) {
     return __DBInterface->unk4 & (1 << a);
 }
 
-void DBPrintf(char* format, ...) {
+void DBPrintf(const char* format, ...) {
 }

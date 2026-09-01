@@ -13,7 +13,7 @@ extern int __rlwimi(int, int, int, int, int);
  * Direct port of pikmin2's real GXTev.c GXSetTevColorIn. Prepended here
  * since contiguous with GXSetTevAlphaIn below.
  */
-void GXSetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTevColorArg c, GXTevColorArg d) {
     u32 tevReg = __GXData->tevc[stage];
 
     GX_SET_REG(tevReg, a, 16, 19);
@@ -34,7 +34,7 @@ void GXSetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * Direct port of pikmin2's real GXTev.c GXSetTevAlphaIn. Contiguous with
  * GXSetTevColorIn above.
  */
-void GXSetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTevAlphaArg c, GXTevAlphaArg d) {
     u32 tevReg = __GXData->teva[stage];
 
     GX_SET_REG(tevReg, a, 16, 18);
@@ -55,7 +55,7 @@ void GXSetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * Direct port of pikmin2's real GXTev.c GXSetTevColorOp. Contiguous with
  * GXSetTevAlphaIn above.
  */
-void GXSetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32 outReg) {
+void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool doClamp, GXTevRegID outReg) {
     u32 tevReg = __GXData->tevc[stage];
     GX_SET_REG(tevReg, op & 1, 13, 13);
 
@@ -83,7 +83,7 @@ void GXSetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32
  * Direct port of pikmin2's real GXTev.c GXSetTevAlphaOp. Contiguous with
  * GXSetTevColorOp above.
  */
-void GXSetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32 outReg) {
+void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool doClamp, GXTevRegID outReg) {
     u32 tevReg = __GXData->teva[stage];
     GX_SET_REG(tevReg, op & 1, 13, 13);
 
@@ -111,7 +111,7 @@ void GXSetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, GXBool doClamp, s32
  * Direct port of pikmin2's real GXTev.c GXSetTevColor. Contiguous with
  * GXSetTevAlphaOp above.
  */
-void GXSetTevColor(s32 reg, GXColor color) {
+void GXSetTevColor(GXTevRegID reg, GXColor color) {
     u32 ra = 0;
     u32 bg = 0;
 
@@ -138,7 +138,7 @@ void GXSetTevColor(s32 reg, GXColor color) {
  * Direct port of pikmin2's real GXTev.c GXSetTevColorS10. Contiguous with
  * GXSetTevColor above.
  */
-void GXSetTevColorS10(s32 reg, GXColorS10 color) {
+void GXSetTevColorS10(GXTevRegID reg, GXColorS10 color) {
     u32 ra, bg;
 
     ra = 0;
@@ -167,7 +167,7 @@ void GXSetTevColorS10(s32 reg, GXColorS10 color) {
  * Direct port of pikmin2's real GXTev.c GXSetTevKColor. Contiguous with
  * GXSetTevColorS10 above.
  */
-void GXSetTevKColor(s32 id, GXColor color) {
+void GXSetTevKColor(GXTevKColorID id, GXColor color) {
     u32 ra;
     u32 bg;
 
@@ -201,7 +201,7 @@ void GXSetTevKColor(s32 id, GXColor color) {
  * 12, reverted). Own file since not contiguous with GXTev.c's
  * GXSetNumTevStages claim.
  */
-void GXSetTevKColorSel(s32 stage, s32 sel) {
+void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {
     u32* reg = &__GXData->tevKsel[stage >> 1];
 
     if (stage & 1) {
@@ -223,7 +223,7 @@ void GXSetTevKColorSel(s32 stage, s32 sel) {
  * GXSetTevKAlphaSel. NOT byte-matched: same __GXData-load-scheduling gap
  * as GXSetTevKColorSel above. Contiguous with GXSetTevKColorSel above.
  */
-void GXSetTevKAlphaSel(s32 stage, s32 sel) {
+void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel) {
     u32* reg = &__GXData->tevKsel[stage >> 1];
 
     if (stage & 1) {
@@ -244,7 +244,7 @@ void GXSetTevKAlphaSel(s32 stage, s32 sel) {
  * Direct port of pikmin2's real GXTev.c GXSetTevSwapMode. Contiguous with
  * GXSetTevKAlphaSel above.
  */
-void GXSetTevSwapMode(s32 stage, s32 rasSel, s32 texSel) {
+void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasSel, GXTevSwapSel texSel) {
     u32* reg = &__GXData->teva[stage];
     GX_SET_REG(*reg, rasSel, 30, 31);
     GX_SET_REG(*reg, texSel, 28, 29);
@@ -261,7 +261,7 @@ void GXSetTevSwapMode(s32 stage, s32 rasSel, s32 texSel) {
  * Direct port of pikmin2's real GXTev.c GXSetTevSwapModeTable. Contiguous
  * with GXSetTevSwapMode above.
  */
-void GXSetTevSwapModeTable(s32 table, s32 red, s32 green, s32 blue, s32 alpha) {
+void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan red, GXTevColorChan green, GXTevColorChan blue, GXTevColorChan alpha) {
     u32* reg;
 
     reg = &__GXData->tevKsel[table << 1];
@@ -286,7 +286,7 @@ void GXSetTevSwapModeTable(s32 table, s32 red, s32 green, s32 blue, s32 alpha) {
  * Direct port of pikmin2's real GXTev.c GXSetAlphaCompare. Contiguous with
  * GXSetTevSwapModeTable above.
  */
-void GXSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1) {
+void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1, u8 ref1) {
     u32 reg = 0xF3000000;
 
     GX_SET_REG(reg, ref0, 24, 31);
@@ -307,7 +307,7 @@ void GXSetAlphaCompare(s32 comp0, u8 ref0, s32 op, s32 comp1, u8 ref1) {
  * Direct port of pikmin2's real GXTev.c GXSetZTexture. Contiguous with
  * GXSetAlphaCompare above.
  */
-void GXSetZTexture(s32 op, s32 format, u32 bias) {
+void GXSetZTexture(GXZTexOp op, GXTexFmt format, u32 bias) {
     u32 val1;
     u32 val2;
     u32 val3;

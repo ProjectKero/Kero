@@ -4,11 +4,9 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MTRandom.h"
 
 void fn_80135278(s32 *arg0) {
-    s32 fn_8014126C();                                  /* static */
-
-    arg0[4] = fn_8014126C();
-
+    arg0[4] = MTRandomSmall();
 }
 

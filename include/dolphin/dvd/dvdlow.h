@@ -28,5 +28,6 @@ BOOL DVDLowStopMotor(DVDLowCallback callback);
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
 BOOL DVDLowBreak(void);
 DVDLowCallback DVDLowClearCallback(void);
+BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
 
 #endif

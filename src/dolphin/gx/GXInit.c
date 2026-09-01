@@ -100,13 +100,10 @@ static u32 GXTexRegionAddrTable[] = {
  * not yet ported, see their prototypes in GXInit.h. */
 static OSResetFunctionInfo GXResetFuncInfo = { __GXShutdown, 127 };
 
-/* ---- render-mode data objects (real names/addresses confirmed via the
+/* render-mode data objects: real names/addresses confirmed via the
  * VIGetTvFormat-return switch inside __GXInitGX matching pikmin2's
- * VI_NTSC/VI_PAL/VI_MPAL/VI_EURGB60 case values 0/1/2/5 exactly). ---- */
-extern GXRenderModeObjKero GXNtsc480IntDf;
-extern GXRenderModeObjKero GXPal528IntDf;
-extern GXRenderModeObjKero GXMpal480IntDf;
-extern GXRenderModeObjKero GXEurgb60Hz480IntDf;
+ * VI_NTSC/VI_PAL/VI_MPAL/VI_EURGB60 case values 0/1/2/5 exactly. Declared in
+ * GXFrameBuf.h. */
 
 /**
  * @note Address: N/A

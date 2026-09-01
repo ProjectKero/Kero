@@ -6,6 +6,7 @@
 #include "game/Message.h"
 #include "game/GameState.h"
 #include "game/UIMessageUpdate.h"
+#include "game/GameSystem.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -13,17 +14,16 @@ extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 extern BOOL g_resetHandled;
 
-extern void MaybeInitMessageStringData(void);
+extern void MaybeInitTextStringData(void);
 
 /* real names/purposes unconfirmed - see MainLoop.c's own investigation */
 extern void fn_80023928(void); /* real body (game/sweep/sweep_8002391C.c) takes no args - ignores the r3/r4/r5 setup real callers leave live before this K&R-style call, same pattern as MaybeSetSlotOption/MaybeSetChannelParams elsewhere this session */
 extern void fn_800CCF94(void);
-extern void fn_801375C0(u32 seed);
+extern void MaybeSeedRandomState(u32 seed);
 extern void fn_800AE6E0(void);
 extern s32 fn_800AD8F8(void);
 extern void MaybeRunBootSequence(void);
-extern void fn_8014126C(void);
-extern void* fn_8012EE58(s32 port);
+extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
 extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
 /* Real per-language message-language-code lookup table entry, size 5,
@@ -31,7 +31,7 @@ extern void fn_800CBC44(void); /* self-contained delay/counter state machine, ne
  * override flags) - fields beyond [0] are unconfirmed/unnamed. */
 extern u8 lbl_8029C060[5];
 
-extern void* lbl_8029C02C;
+extern PadSlot* lbl_8029C02C;
 extern s32 lbl_8029C038;
 extern void* lbl_8029C03C;
 extern s32 lbl_8029C044;
@@ -69,7 +69,7 @@ void MainLoop(void) {
     u32 avgTicks;
     u32 signBit;
     u32 byteOffset;
-    void* padStatus;
+    PadSlot* padStatus;
     void* stateEntry;
 
     g_resetInProgress = 0;
@@ -90,8 +90,8 @@ void MainLoop(void) {
     lbl_8029C03C = NULL;
     lbl_8029C038 = 0;
     memset(g_levelTransitionParams, 0, 0xAC);
-    fn_801375C0(0x12B9B0A1);
-    MaybeInitMessageStringData();
+    MaybeSeedRandomState(0x12B9B0A1);
+    MaybeInitTextStringData();
     fn_800AE6E0();
     lbl_8029C074 = fn_800AD8F8();
     MaybeRunBootSequence();
@@ -121,10 +121,10 @@ void MainLoop(void) {
         }
 
         if (lbl_8029C048 == 0) {
-            MaybeSetMessageBoxTarget(3, lbl_8029C8AC, lbl_8029C044);
+            MaybeSetTextTarget(3, lbl_8029C8AC, lbl_8029C044);
         }
 
-        fn_8014126C();
+        MTRandomSmall();
 
         elapsed = g_retraceCount - g_frameStartRetraceCount;
 
@@ -155,10 +155,10 @@ void MainLoop(void) {
         }
         g_frameStartRetraceCount = g_retraceCount;
 
-        padStatus = fn_8012EE58(0);
+        padStatus = UpdatePadSystem(0);
         lbl_8029C02C = padStatus;
 
-        if ((*(s32*) ((u8*) padStatus + 4) & 0x1600) == 0x1600) {
+        if ((padStatus->held & 0x1600) == 0x1600) {
             if (g_gameStateIndex != 0 && g_gameStateIndex != 2) {
                 lbl_8029C078 += elapsed;
                 if (lbl_8029C078 >= 0x1E) {

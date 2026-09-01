@@ -1,11 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
-
-/* raw local pointer, not the EXIBios.h symbol - confirmed via disasm: retail
- * accesses this through a bare 0xCC0068xx immediate here, not a relocation
- * against a shared __EXIRegs symbol (same per-file-local-pointer pattern as
- * vi.c's own __VIRegs define) */
-#define __EXIRegs ((vu32*) 0xCC006800)
+#include <dolphin/hw_regs.h>
 
 #if defined(__MWERKS__)
 #define ASM asm

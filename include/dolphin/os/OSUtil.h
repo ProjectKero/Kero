@@ -1,0 +1,83 @@
+#ifndef _DOLPHIN_OS_OSUTIL_H
+#define _DOLPHIN_OS_OSUTIL_H
+
+#include <dolphin/types.h>
+#include <dolphin/os/OSTime.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif // ifdef __cplusplus
+
+/* AT_ADDRESS/OS_BASE_CACHED/OSPhysicalToCached now come from dolphin/types.h,
+ * and OSTime/OSTick/__OSBusClock/OS_BUS_CLOCK/OS_TIMER_CLOCK/
+ * OSTicksToMilliseconds/OSMillisecondsToTicks/OSMicrosecondsToTicks/
+ * OSSecondsToTicks/OSGetTime/__OSGetSystemTime from dolphin/os/OSTime.h,
+ * rather than being redefined here. */
+
+///// USEFUL MACROS/DEFINES //////
+#define OS_BASE_UNCACHED (0xC0000000)
+
+// Necessary for inline asm functions.
+#define OS_CACHED_REGION_PREFIX   (0x8000)
+#define OS_UNCACHED_REGION_PREFIX (0xC000)
+#define OS_PHYSICAL_MASK          (0x3FFF)
+
+//////////////////////////////////
+
+////////// CLOCK UTILS ///////////
+extern OSTime __OSStartTime;
+
+// Clock speeds.
+extern u32 __OSCoreClock AT_ADDRESS(OS_BASE_CACHED | 0x00FC);
+
+#define OS_CORE_CLOCK (__OSCoreClock)
+
+// Tick conversions.
+#define OSTicksToCycles(ticks)       (((ticks) * ((OS_CORE_CLOCK * 2) / OS_TIMER_CLOCK)) / 2)
+#define OSTicksToSeconds(ticks)      ((ticks) / OS_TIMER_CLOCK)
+#define OSTicksToMicroseconds(ticks) (((ticks) * 8) / (OS_TIMER_CLOCK / 125000))
+#define OSTicksToNanoseconds(ticks)  (((ticks) * 8000) / (OS_TIMER_CLOCK / 125000))
+#define OSNanosecondsToTicks(nsec)   (((nsec) * (OS_TIMER_CLOCK / 125000)) / 8000)
+
+#define OSDiffTick(tick1, tick0) ((s32)(tick1) - (s32)(tick0))
+
+// Time-related getters.
+OSTick OSGetTick(void);
+
+// Struct for 'calendar time'.
+typedef struct OSCalendarTime {
+    int sec;  // _00, secs after minute
+    int min;  // _04, mins after hour
+    int hour; // _08, hours since midnight
+    int mday; // _0C, day of month
+    int mon;  // _10, month since Jan
+    int year; // _14, years since 0000
+    int wday; // _18, days since Sunday
+    int yday; // _1C, days since Jan 1
+    int msec; // _20, millisecs after sec
+    int usec; // _24, microsecs after millisec
+} OSCalendarTime;
+
+// Calendar time functions.
+OSTime OSCalendarTimeToTicks(OSCalendarTime* timeDate);
+void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* timeDate);
+
+// OSRoundUp32B/OSRoundDown32B: see dolphin/os/OSAlloc.h.
+
+// Address conversions.
+#define OSPhysicalToUncached(paddr)  ((void*)((u32)(paddr) + OS_BASE_UNCACHED))
+#define OSCachedToPhysical(caddr)    ((u32)((u8*)(caddr) - OS_BASE_CACHED))
+#define OSUncachedToPhysical(ucaddr) ((u32)((u8*)(ucaddr) - OS_BASE_UNCACHED))
+#define OSCachedToUncached(caddr)    ((void*)((u8*)(caddr) + (OS_BASE_UNCACHED - OS_BASE_CACHED)))
+#define OSUncachedToCached(ucaddr)   ((void*)((u8*)(ucaddr) - (OS_BASE_UNCACHED - OS_BASE_CACHED)))
+
+// Other useful addresses.
+vu16 __OSDeviceCode AT_ADDRESS(OS_BASE_CACHED | 0x30E6);
+
+//////////////////////////////////
+
+#ifdef __cplusplus
+};
+#endif // ifdef __cplusplus
+
+#endif

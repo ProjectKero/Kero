@@ -331,9 +331,9 @@ BOOL OSCreateThread(OSThread* thread, void* func, void* param, void* stackBase, 
     thread->stackBase = (u8*) stackBase;
     thread->stackEnd = (u32*) ((u32) stackBase - stackSize);
     *thread->stackEnd = 0xDEADBABE;
-    thread->error = NULL;
-    thread->data[0] = NULL;
-    thread->data[1] = NULL;
+    thread->error = 0;
+    thread->specific[0] = NULL;
+    thread->specific[1] = NULL;
 
     enabled = OSDisableInterrupts();
     if (*(u32*) ((u8*) __OSErrorTable + 0x40) != 0) {

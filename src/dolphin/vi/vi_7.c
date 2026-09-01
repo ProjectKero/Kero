@@ -1,11 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
-
-#define __VIRegs ((vu16*) 0xCC002000)
-
-#define VI_VERT_COUNT (22)
-#define VI_HORIZ_COUNT (23)
+#include <dolphin/hw_regs.h>
 
 /* real name/address confirmed (0x800DD7BC, 0x21C - immediately after
  * VIGetTvFormat, see vi_6.c) via this file's own disasm, not yet

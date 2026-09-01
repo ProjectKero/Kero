@@ -85,14 +85,14 @@ void GXInvalidateTexAll(void) {
  * wrong). Real bodies just swap the GXData field and return the prior
  * value, matching pikmin2's GXTexture.c exactly.
  */
-GXTexRegion* (*GXSetTexRegionCallback(GXTexRegion* (*func)(const GXTexObj*, s32)))(const GXTexObj*, s32) {
-    GXTexRegion* (*oldFunc)(const GXTexObj*, s32) = __GXData->texRegionCallback;
+GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback func) {
+    GXTexRegionCallback oldFunc = __GXData->texRegionCallback;
     __GXData->texRegionCallback = func;
     return oldFunc;
 }
 
-GXTlutRegion* (*GXSetTlutRegionCallback(GXTlutRegion* (*func)(u32)))(u32) {
-    GXTlutRegion* (*oldFunc)(u32) = __GXData->tlutRegionCallback;
+GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback func) {
+    GXTlutRegionCallback oldFunc = __GXData->tlutRegionCallback;
     __GXData->tlutRegionCallback = func;
     return oldFunc;
 }

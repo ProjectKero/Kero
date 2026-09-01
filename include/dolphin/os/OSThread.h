@@ -49,8 +49,8 @@ struct OSThread {
     /* 0x2FC */ OSThreadLink linkActive;
     /* 0x304 */ u8* stackBase;
     /* 0x308 */ u32* stackEnd;
-    /* 0x30C */ u8* error;
-    /* 0x310 */ void* data[2];
+    /* 0x30C */ s32 error;
+    /* 0x310 */ void* specific[2];
 };
 
 enum OS_THREAD_STATE {
@@ -60,6 +60,13 @@ enum OS_THREAD_STATE {
     OS_THREAD_STATE_MORIBUND = 8
 };
 
+/* __OSCurrentContext/__OSFPUContext (pikmin2's real names for the same pair
+ * of globals) already exist under this project's own names,
+ * OS_CURRENT_CONTEXT/OS_CURRENT_FPU_CONTEXT - see OSContext.h.
+ * __OSActiveThreadQueue (real address 0x800000DC) isn't declared here -
+ * MWCC's AT_ADDRESS syntax doesn't support a struct-typed declarator. */
+extern OSThread* __OSCurrentThread AT_ADDRESS(0x800000E4);
+
 OSThread* OSGetCurrentThread(void);
 void OSSleepThread(OSThreadQueue* queue);
 void OSWakeupThread(OSThreadQueue* queue);
@@ -67,6 +74,7 @@ void OSInitThreadQueue(OSThreadQueue* queue);
 void __OSThreadInit(void);
 void OSClearStack(u8 val);
 BOOL OSIsThreadTerminated(OSThread* thread);
+void OSYieldThread(void); /* real body not yet ported */
 s32 OSDisableScheduler(void);
 s32 OSEnableScheduler(void);
 s32 __OSGetEffectivePriority(OSThread* thread);

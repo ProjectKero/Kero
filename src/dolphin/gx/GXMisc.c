@@ -37,7 +37,7 @@ void __GXSetVAT(void) {
 /* GXSetArray: confirmed real SDK match (tww's GXAttr.c, phyAddr masking and
  * cpAttr math match exactly). Real signature: GXSetArray(GXAttr attr, void*
  * base_ptr, u8 stride). */
-void GXSetArray(s32 attr, void* base_ptr, u8 stride) {
+void GXSetArray(GXAttr attr, void* base_ptr, u8 stride) {
     s32 cpAttr;
     u32 phyAddr;
     s32 idx;
@@ -100,7 +100,7 @@ void GXInvalidateVtxCache(void) {
  * real build factors this into a shared function where pikmin2's own
  * decompiled source shows it inlined; not a contradiction, just a real
  * difference in how the two SDK builds structured the same behavior. */
-void GXSetTexCoordGen2(u32 slot, s32 compCode, u32 shapeCode, s32 value, s32 arg4, s32 arg5) {
+void GXSetTexCoordGen2(GXTexCoordID slot, GXTexGenType compCode, GXTexGenSrc shapeCode, u32 value, GXBool arg4, u32 arg5) {
     s32 numComp = 0;
     s32 hasFrac = 0;
     s32 vatWord;
@@ -250,14 +250,12 @@ void GXSetNumTexGens(u8 count) {
  * more real case (token 3 / GX_MT_ABORT_WAIT_COPYOUT) than the ac-decomp
  * snippet originally checked against (which falls to its default/no-op for
  * that token), confirmed structurally via direct disasm; the >=4 default is
- * also confirmed. Token values left as raw literals rather than named
- * GX_MT_* constants since those enum names aren't declared anywhere in this
- * project yet. */
-void GXSetMisc(s32 token, u32 val) {
-    if (token == 0) {
+ * also confirmed. */
+void GXSetMisc(GXMiscToken token, u32 val) {
+    if (token == GX_MT_NULL) {
         return;
     }
-    if (token == 1) {
+    if (token == GX_MT_XF_FLUSH) {
         __GXData->vNum = (u16) val;
         __GXData->vNumNot = (u16) !__GXData->vNum;
         __GXData->bpSentNot = 1;
@@ -266,7 +264,7 @@ void GXSetMisc(s32 token, u32 val) {
         }
         return;
     }
-    if (token == 2) {
+    if (token == GX_MT_DL_SAVE_CONTEXT) {
         __GXData->dlSaveContext = (val > 0);
         return;
     }
@@ -549,7 +547,7 @@ void GXFinishInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
 
 /* GXPokeAlphaMode: confirmed real SDK match (ac-decomp's GXMisc.c, exact
  * `reg = (func<<8)|threshold; ((u16 *)__peReg)[3] = reg;` match). */
-void GXPokeAlphaMode(s32 func, u8 threshold) {
+void GXPokeAlphaMode(GXCompare func, u8 threshold) {
     ((u16 *)__peReg)[3] = (u16) ((func << 8) | threshold);
 }
 
@@ -559,20 +557,20 @@ void GXPokeAlphaMode(s32 func, u8 threshold) {
  * All are plain PE-register pokes via the same __peReg[] array GXPokeAlphaMode
  * already uses - real addresses 0x800EBFF8-0x800EC108, contiguous with this
  * file's existing claim, confirmed via symbols.txt. */
-void GXPokeAlphaRead(s32 mode) {
+void GXPokeAlphaRead(GXAlphaReadMode mode) {
     u32 reg = 0;
     GX_SET_REG(reg, mode, 30, 31);
     GX_SET_REG(reg, 1, 29, 29);
     ((u16 *)__peReg)[4] = (u16) reg;
 }
 
-void GXPokeAlphaUpdate(u8 doUpdate) {
+void GXPokeAlphaUpdate(GXBool doUpdate) {
     u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doUpdate, 27, 27);
     ((u16 *)__peReg)[1] = (u16) reg;
 }
 
-void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op) {
+void GXPokeBlendMode(GXBlendMode mode, GXBlendFactor srcFactor, GXBlendFactor destFactor, GXLogicOp op) {
     u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, (mode == 1) || (mode == 3), 31, 31);
     GX_SET_REG(reg, (mode == 3), 20, 20);
@@ -584,26 +582,26 @@ void GXPokeBlendMode(s32 mode, s32 srcFactor, s32 destFactor, s32 op) {
     ((u16 *)__peReg)[1] = (u16) reg;
 }
 
-void GXPokeColorUpdate(u8 doUpdate) {
+void GXPokeColorUpdate(GXBool doUpdate) {
     u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doUpdate, 28, 28);
     ((u16 *)__peReg)[1] = (u16) reg;
 }
 
-void GXPokeDstAlpha(u8 doEnable, u8 alpha) {
+void GXPokeDstAlpha(GXBool doEnable, u8 alpha) {
     u32 reg = 0;
     GX_SET_REG(reg, alpha, 24, 31);
     GX_SET_REG(reg, doEnable, 23, 23);
     ((u16 *)__peReg)[2] = (u16) reg;
 }
 
-void GXPokeDither(u8 doDither) {
+void GXPokeDither(GXBool doDither) {
     u32 reg = ((u16 *)__peReg)[1];
     GX_SET_REG(reg, doDither, 29, 29);
     ((u16 *)__peReg)[1] = (u16) reg;
 }
 
-void GXPokeZMode(u8 doCompare, s32 func, u8 doUpdate) {
+void GXPokeZMode(GXBool doCompare, GXCompare func, GXBool doUpdate) {
     u32 reg = 0;
     GX_SET_REG(reg, doCompare, 31, 31);
     GX_SET_REG(reg, func, 28, 30);

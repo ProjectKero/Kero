@@ -4,6 +4,13 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSContext.h>
 
+/* Everything in this file is a verbatim real-SDK match against pikmin2's
+ * OS/OSError.h (byte-identical SDK build, see kero_pikmin2_sdk_match
+ * memory), except the __OS_EXCEPTION_* block below which comes from
+ * OS/OSException.h instead (numerically identical to the OS_ERROR_* codes
+ * above - same underlying PPC exception vectors, just used in the
+ * __OSException dispatch context). */
+
 typedef u16 OSError;
 typedef u8 __OSException;
 
@@ -24,16 +31,13 @@ typedef u8 __OSException;
 #define OS_ERROR_THERMAL_INTERRUPT 14
 #define OS_ERROR_MEMORY_PROTECTION 15
 #define OS_ERROR_FLOATING_POINT_EXCEPTION 16
-#define OS_ERROR_MAX 16 /* real SDK name for the same value, verbatim (pikmin2 OS/OSError.h: OS_ERROR_PROTECTION + 1) */
+#define OS_ERROR_MAX 16 /* pikmin2 names this OS_ERROR_PROTECTION + 1 */
 
 typedef void (*OSErrorHandler)(OSError error, OSContext* context, ...);
 
 OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler);
-extern OSErrorHandler __OSErrorTable[16]; /* real SDK global, verbatim (pikmin2 OS/OSError.h) */
+extern OSErrorHandler __OSErrorTable[16];
 
-/* real SDK exception codes, verbatim (pikmin2 OS/OSException.h) - numerically
- * identical to the OS_ERROR_* codes above (same underlying PPC exception
- * vectors), just used in the __OSException dispatch context */
 #define __OS_EXCEPTION_SYSTEM_RESET 0
 #define __OS_EXCEPTION_MACHINE_CHECK 1
 #define __OS_EXCEPTION_DSI 2

@@ -8,10 +8,10 @@
 extern "C" {
 #endif
 
-void GXSetVtxDesc(s32 attr, s32 type);
-void GXSetVtxAttrFmtv(s32 format, GXVtxAttrFmtList *list); /* real body not yet ported */
+void GXSetVtxDesc(GXAttr attr, GXAttrType type);
+void GXSetVtxAttrFmtv(GXVtxFmt format, GXVtxAttrFmtList *list); /* real body not yet ported */
 void GXClearVtxDesc(void);
-void GXSetVtxAttrFmt(s32 format, s32 attr, s32 count, s32 type, u8 frac);
+void GXSetVtxAttrFmt(GXVtxFmt format, GXAttr attr, GXCompCnt count, GXCompType type, u8 frac);
 void __GXSetVCD(void);
 void __GXCalculateVLim(void);
 

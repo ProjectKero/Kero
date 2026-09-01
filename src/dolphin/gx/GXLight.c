@@ -304,7 +304,7 @@ extern int __rlwimi(int, int, int, int, int);
  * Direct port of pikmin2's real GXLight.c GXSetChanAmbColor. Prepended
  * here since contiguous with GXSetChanMatColor below.
  */
-void GXSetChanAmbColor(s32 channel, GXColor color) {
+void GXSetChanAmbColor(GXChannelID channel, GXColor color) {
     u32 reg;
     u32 rgb;
     u32 colorID;
@@ -354,7 +354,7 @@ void GXSetChanAmbColor(s32 channel, GXColor color) {
  * Direct port of pikmin2's real GXLight.c GXSetChanMatColor. Contiguous
  * with GXSetChanAmbColor above.
  */
-void GXSetChanMatColor(s32 channel, GXColor color) {
+void GXSetChanMatColor(GXChannelID channel, GXColor color) {
     u32 reg = 0;
     u32 rgb;
     u32 colorID;
@@ -427,7 +427,7 @@ void GXSetNumChans(u8 count) {
  * Direct port of pikmin2's real GXLight.c GXSetChanCtrl. Contiguous with
  * GXSetNumChans above.
  */
-void GXSetChanCtrl(s32 channel, u8 doEnable, s32 ambSrc, s32 matSrc, u32 mask, s32 diffFunc, s32 attnFunc) {
+void GXSetChanCtrl(GXChannelID channel, GXBool doEnable, GXColorSrc ambSrc, GXColorSrc matSrc, u32 mask, GXDiffuseFn diffFunc, GXAttnFn attnFunc) {
     u32 colorID = (u32) channel & 0x3;
     u32 reg = 0;
 

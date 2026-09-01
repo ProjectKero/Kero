@@ -6,8 +6,8 @@
 #include "m2c_macros.h"
 #include "game/Message.h"
 
-void MaybeSetMessageWindowBuffer(s32 *arg0, s32 arg1) {
-    *arg0 = (s32) MaybeSetMessageBuffer(arg1);
+void MaybeSetTextWindowBuffer(s32 *arg0, s32 arg1) {
+    *arg0 = (s32) SetTextBuffer(arg1);
 }
 
 /* real body calls GameHeapFree (0x80128134) twice with NO argument set up -

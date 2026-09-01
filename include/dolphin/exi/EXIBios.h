@@ -4,10 +4,13 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSContext.h>
 
+/* Everything in this file is a verbatim real-SDK match against pikmin2's
+ * exi.h (byte-identical SDK build, see kero_pikmin2_sdk_match memory) unless
+ * a comment says otherwise; the EXI_MEMORY_CARD_x / EXI_FREQ_x / etc device
+ * and frequency constants below come from OSExpansion.h instead. */
+
 typedef void (*EXICallback)(s32 chan, OSContext* context);
 
-/* real SDK struct, verbatim (projectPiki/pikmin2 include/Dolphin/exi.h -
- * exact SDK build match, see kero_pikmin2_sdk_match memory) */
 typedef struct EXIControl {
     EXICallback exiCallback;
     EXICallback tcCallback;
@@ -44,7 +47,6 @@ BOOL EXIProbe(s32 chan);
 s32 EXIProbeEx(s32 chan);
 char* EXIGetTypeString(u32 type);
 
-/* real SDK defines, verbatim (projectPiki/pikmin2 include/Dolphin/OS/OSExpansion.h) */
 #define EXI_MEMORY_CARD_59  0x00000004
 #define EXI_MEMORY_CARD_123 0x00000008
 #define EXI_MEMORY_CARD_251 0x00000010
@@ -87,7 +89,7 @@ char* EXIGetTypeString(u32 type);
 #define EXI_CPR_CS(x)  ((1u << (x)) << 7)
 #define EXI_CPR_CLK(x) ((x) << 4)
 
-extern vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800); /* real SDK global, verbatim (pikmin2 hw_regs.h) */
-extern s32 __EXIProbeStartTime[2]; /* real SDK global, verbatim (pikmin2 exi.h) - AT_ADDRESS(0x800030C0) */
+extern vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800);
+extern s32 __EXIProbeStartTime[2]; /* AT_ADDRESS(0x800030C0) in pikmin2's exi.h - not applied here, unconfirmed why */
 
 #endif

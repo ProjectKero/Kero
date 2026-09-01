@@ -35,7 +35,7 @@ void fn_8008AE20(s8 *arg0, s8 arg1) {
 }
 
 void fn_8008AE28(void *arg0, s32 arg1) {
-    M2C_FIELD(arg0, void **, 0x1C) = MaybeGetMessageBuffer(arg1);
+    M2C_FIELD(arg0, void **, 0x1C) = GetTextBuffer(arg1);
 
     M2C_FIELD(arg0, u8 *, 0x24) = (u8) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u16 *, 0);
 

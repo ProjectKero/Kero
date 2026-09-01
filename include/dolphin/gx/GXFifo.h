@@ -2,15 +2,14 @@
 #define _DOLPHIN_GXFIFO_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXTypes.h>
+#include <dolphin/gx/GXHardware.h>
 #include <dolphin/gx/GXVert.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-typedef u8 GXBool;
-#define GX_TRUE ((GXBool)1)
-#define GX_FALSE ((GXBool)0)
 
 /* real struct per the reference decomps' Dolphin/GX/GXFifo.h (size 0x80) */
 typedef struct _GXFifoObj {
@@ -44,57 +43,19 @@ extern void *__piReg;
 #define GX_GET_PI_REG(offset) (*(volatile u32 *)((volatile u32 *)(__piReg) + (offset)))
 #define GX_SET_PI_REG(offset, val) (*(volatile u32 *)((volatile u32 *)(__piReg) + (offset)) = (val))
 
-#define GX_BITFIELD(field, pos, size, value) (__rlwimi((field), (value), 31 - (pos) - (size) + 1, (pos), (pos) + (size) - 1))
-#define GX_BITFIELD_SET(field, pos, size, value) ((field) = GX_BITFIELD(field, pos, size, value))
-#define GX_SET_REG(reg, x, st, end) GX_BITFIELD_SET((reg), (st), ((end) - (st) + 1), (x))
-#define GX_BITFIELD_TRUNC(field, pos, size, value) (__rlwimi((field), (value), 0, (pos), (pos) + (size) - 1))
-#define GX_SET_TRUNC(reg, x, st, end) GX_BITFIELD_TRUNC((reg), (st), ((end) - (st) + 1), (x))
-#define GX_BITGET(field, pos, size) (((field) >> (31 - (pos) - (size) + 1)) & ((1 << (size)) - 1))
-#define GX_GET_REG(reg, st, end) GX_BITGET((reg), (st), ((end) - (st) + 1))
-
-#define GX_FIFO_CMD_LOAD_BP_REG 0x61
-#define GX_FIFO_CMD_LOAD_CP_REG 0x08
-#define GX_FIFO_CMD_LOAD_XF_REG 0x10
-
-#define GX_BP_LOAD_REG(data)         \
-    do {                             \
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG; \
-        GXWGFifo.s32 = (data);       \
-    } while (0)
-
-#define GX_CP_LOAD_REG(addr, data)          \
-    do {                                     \
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_CP_REG; \
-        GXWGFifo.s8 = (addr);               \
-        GXWGFifo.s32 = (data);              \
-    } while (0)
-
-#define GX_XF_LOAD_REG_HDR(addr)            \
-    do {                                     \
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_XF_REG; \
-        GXWGFifo.s32 = (addr);              \
-    } while (0)
-
-#define GX_XF_LOAD_REG(addr, data) \
-    do {                            \
-        GX_XF_LOAD_REG_HDR(addr);  \
-        GXWGFifo.s32 = (data);     \
-    } while (0)
-
-#define GX_XF_LOAD_REGS(size, addr)    \
-    {                                  \
-        u32 cmd = (size) << 16 | (addr); \
-        GX_XF_LOAD_REG_HDR(cmd);       \
-    }
+/* GX_BITFIELD/GX_BITFIELD_TRUNC/GX_BITGET now come from dolphin/gx/GXTypes.h,
+ * and GX_GET_REG/GX_SET_REG/GX_SET_TRUNC/GX_BP_LOAD_REG/GX_CP_LOAD_REG/
+ * GX_XF_LOAD_REG_HDR/GX_XF_LOAD_REG/GX_XF_LOAD_REGS from
+ * dolphin/gx/GXHardware.h (both real SDK homes, per pikmin2's
+ * byte-identical-SDK headers) rather than being re-defined here.
+ * GX_FIFO_CMD_LOAD_BP_REG/CP_REG/XF_REG and GX_CP_REG_VCD_LO/HI/
+ * GX_XF_REG_INVERTEXSPEC likewise now come from the real dolphin/gx/GXEnum.h
+ * enums instead of being re-#defined here. */
 
 #define GX_WRITE_U8(val) (GXWGFifo.u8 = (val))
 #define GX_WRITE_U16(val) (GXWGFifo.u16 = (val))
 #define GX_WRITE_U32(val) (GXWGFifo.u32 = (u32)(val))
 #define GX_WRITE_F32(val) (GXWGFifo.f32 = (f32)(val))
-
-#define GX_CP_REG_VCD_LO 0x50
-#define GX_CP_REG_VCD_HI 0x60
-#define GX_XF_REG_INVERTEXSPEC 0x1008
 
 void __GXFifoInit(void);
 void GXInitFifoBase(GXFifoObj *fifo, void *base, u32 size);

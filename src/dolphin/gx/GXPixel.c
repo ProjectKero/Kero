@@ -12,7 +12,7 @@ extern int __rlwimi(int, int, int, int, int);
  * Direct port of pikmin2's real GXPixel.c GXSetBlendMode. Prepended here
  * since contiguous with GXSetColorUpdate below.
  */
-void GXSetBlendMode(s32 type, s32 srcFactor, s32 dstFactor, s32 op) {
+void GXSetBlendMode(GXBlendMode type, GXBlendFactor srcFactor, GXBlendFactor dstFactor, GXLogicOp op) {
     u32 blendModeReg = __GXData->cmode0;
     GX_SET_REG(blendModeReg, type == 3, 20, 20); /* GX_BM_SUBTRACT */
     GX_SET_REG(blendModeReg, type, 31, 31);
@@ -38,7 +38,7 @@ void GXSetBlendMode(s32 type, s32 srcFactor, s32 dstFactor, s32 op) {
  * game/UIMessageUpdate.c's MaybeSetRenderOption (fixed to call this real
  * name).
  */
-void GXSetColorUpdate(u8 updateEnable) {
+void GXSetColorUpdate(GXBool updateEnable) {
     u32 blendModeReg = __GXData->cmode0;
     GX_SET_REG(blendModeReg, updateEnable, 28, 28);
     GX_BP_LOAD_REG(blendModeReg);
@@ -54,7 +54,7 @@ void GXSetColorUpdate(u8 updateEnable) {
  * Was referenced as fn_800EF88C in game/UIMessageUpdate.c's
  * MaybeSetRenderOption (fixed to call this real name).
  */
-void GXSetAlphaUpdate(u8 updateEnable) {
+void GXSetAlphaUpdate(GXBool updateEnable) {
     u32 blendModeReg = __GXData->cmode0;
     GX_SET_REG(blendModeReg, updateEnable, 27, 27);
     GX_BP_LOAD_REG(blendModeReg);
@@ -87,7 +87,7 @@ void GXSetZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
  * Appended here (contiguous with GXSetZMode above) - previously its own
  * file (GXPixel_2.c) before this contiguity was confirmed.
  */
-void GXSetZCompLoc(u8 beforeTex) {
+void GXSetZCompLoc(GXBool beforeTex) {
     GX_SET_REG(__GXData->peCtrl, beforeTex, 25, 25);
     GX_BP_LOAD_REG(__GXData->peCtrl);
     __GXData->bpSentNot = 0;

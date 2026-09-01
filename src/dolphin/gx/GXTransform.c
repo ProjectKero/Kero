@@ -414,3 +414,34 @@ void GXSetClipMode(s32 mode) {
     GX_XF_LOAD_REG(0x1005, mode);
     __GXData->bpSentNot = 1;
 }
+
+/**
+ * @note Address: 0x800EFFD4
+ * @note Size: 0x84
+ *
+ * ~80% - real SDK logic ported verbatim from pikmin2's byte-identical-SDK
+ * GXTransform.c. Real name/address/size already in symbols.txt (called from
+ * GXSetCurrentMtx and GXMisc.c's slot+1 helper) but never implemented until
+ * this pass - the wholesale header replacement surfaced GX_CP_REG_MTXIDXA/B
+ * and GX_XF_REG_MATRIXINDEX0/1, which is what made porting this trivial.
+ * Tex4-and-later matrix indices live in XF MatrixIndex1, everything before
+ * that in MatrixIndex0. Reading matIdxA/matIdxB into a local once (instead of
+ * accessing __GXData->matIdxA/B twice) was needed to match retail's reuse of
+ * one register load across both the CP and XF stores. Remaining gap is the
+ * same __GXData-load-scheduling class as GXSetClipMode just above (retail
+ * loads __GXData early, into a register that survives across the FIFO
+ * command-byte writes) - not chased further, see that function's comment.
+ */
+void __GXSetMatrixIndex(GXAttr index) {
+    if (index < GX_VA_TEX4MTXIDX) {
+        u32 matIdxA = __GXData->matIdxA;
+        GX_CP_LOAD_REG(GX_CP_REG_MTXIDXA, matIdxA);
+        GX_XF_LOAD_REG(GX_XF_REG_MATRIXINDEX0, matIdxA);
+    } else {
+        u32 matIdxB = __GXData->matIdxB;
+        GX_CP_LOAD_REG(GX_CP_REG_MTXIDXB, matIdxB);
+        GX_XF_LOAD_REG(GX_XF_REG_MATRIXINDEX1, matIdxB);
+    }
+
+    __GXData->bpSentNot = 1;
+}

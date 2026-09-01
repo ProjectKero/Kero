@@ -6,20 +6,19 @@
 #include "m2c_macros.h"
 
 void fn_8002A670(s32 *arg0) {
-    s32 fn_800985CC();                                  /* static */
+    extern s32 StartNewGameSetup(void);
 
-    arg0[4] = fn_800985CC();
+    arg0[4] = StartNewGameSetup();
 
 }
 
 void fn_8002A6A0(s32 *arg0) {
-    s32 fn_800985CC();                                  /* static */
-    
-    M2C_UNK fn_800987B8();                              /* static */
+    extern s32 StartNewGameSetup(void);
+    extern void SeedNewGameRandomOrder(void);
 
-    fn_800987B8();
+    SeedNewGameRandomOrder();
 
-    arg0[4] = fn_800985CC();
+    arg0[4] = StartNewGameSetup();
 
 }
 

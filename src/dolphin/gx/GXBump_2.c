@@ -77,8 +77,8 @@ extern int __rlwimi(int, int, int, int, int);
  * Direct port of pikmin2's real GXBump.c GXSetTevIndirect. Prepended here
  * since contiguous with GXSetIndTexMtx below.
  */
-void GXSetTevIndirect(s32 tevStage, s32 texStage, s32 texFmt, s32 biasSel, s32 mtxId, s32 wrapS, s32 wrapT, u8 addPrev,
-                       u8 utcLod, s32 alphaSel) {
+void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexFormat texFmt, GXIndTexBiasSel biasSel, GXIndTexMtxID mtxId, GXIndTexWrap wrapS, GXIndTexWrap wrapT, GXBool addPrev,
+                       GXBool utcLod, GXIndTexAlphaSel alphaSel) {
     u32 field = 0;
     const u32 stage = tevStage + 0x10;
 
@@ -104,7 +104,7 @@ void GXSetTevIndirect(s32 tevStage, s32 texStage, s32 texFmt, s32 biasSel, s32 m
  * Direct port of pikmin2's real GXBump.c GXSetIndTexMtx. Contiguous with
  * GXSetTevIndirect above.
  */
-void GXSetIndTexMtx(s32 id, Mtx23 mtx, s8 scaleExp) {
+void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
     u32 val;
     u32 field;
 
@@ -164,7 +164,7 @@ void GXSetIndTexMtx(s32 id, Mtx23 mtx, s8 scaleExp) {
  * Direct port of pikmin2's real GXBump.c GXSetIndTexOrder. Contiguous with
  * GXSetIndTexMtx above.
  */
-void GXSetIndTexOrder(s32 stage, s32 coord, s32 map) {
+void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map) {
     if (map == GX_TEXMAP_NULL) {
         map = GX_TEXMAP0;
     }

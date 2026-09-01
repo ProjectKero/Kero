@@ -1,24 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
+#include <dolphin/dvd/dvdlow.h>
 
-/* DI (DVD interface) hardware registers - real SDK layout, verified against
- * projectPiki/pikmin2 include/Dolphin/hw_regs.h (exact SDK build match, see
- * kero_pikmin2_sdk_match memory). Declared locally as in src/dolphin/vi/vi.c's
- * __VIRegs, since Kero has no shared hw_regs.h yet. */
-#define __DIRegs ((vu32*)0xCC006000)
-#define DI_STATUS 0
-#define DI_COVER_STATUS 1
-
-/* Low-level DVD command queue entry (size 0x14) - real SDK layout, verified
- * against pikmin2 src/Dolphin/dvd/dvdlow.c DVDCommand. */
-typedef struct DVDCommand {
-    /* 0x00 */ s32 cmd;
-    /* 0x04 */ void* addr;
-    /* 0x08 */ u32 length;
-    /* 0x0C */ u32 offset;
-    /* 0x10 */ DVDLowCallback callback;
-} DVDCommand;
+#include <dolphin/hw_regs.h>
 
 /* Own file rather than combined with dvdlow.c's DVDLowReset - claiming both
  * ranges under one Object() created a cyclic link-order dependency with the
@@ -58,7 +43,9 @@ extern BOOL lbl_8029BE38;
 /* ProcessNextCommand()'s two dispatch targets - real address confirmed
  * (Read()/DVDLowSeek() call sites), not yet independently landed/named. */
 extern void fn_800D743C(void* addr, u32 length, u32 offset, DVDLowCallback callback);
-extern void fn_800D7864(u32 offset, DVDLowCallback callback);
+/* DVDLowSeek - real SDK name, confirmed via ac-decomp's own real source
+ * (exact size 0x94 match, exact call-site pattern match: `DVDLowSeek(cmd[n]
+ * .offset, cmd[n].callback)`). Real declaration now in dolphin/dvd/dvdlow.h. */
 
 /**
  * @note Address: 0x800D7068
@@ -169,7 +156,7 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
             return;
         } else if (cmdList[n].cmd == 2) {
             NextCommandNumber++;
-            fn_800D7864(cmdList[n].offset, cmdList[n].callback);
+            DVDLowSeek(cmdList[n].offset, cmdList[n].callback);
             return;
         }
     } else {
