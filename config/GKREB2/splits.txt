@@ -41,6 +41,9 @@ game/SetSlotModeFlag.c:
 game/sweep/sweep_80010130.c:
 	.text       start:0x80010130 end:0x8001013C
 
+game/SetTargetIdAndFlag.c:
+	.text       start:0x800106E4 end:0x8001071C
+
 game/sweep/sweep_80010F80.c:
 	.text       start:0x80010F80 end:0x80010F90
 
@@ -82,6 +85,9 @@ game/sweep/sweep_80025D70.c:
 
 game/GetSoundEngineField.c:
 	.text       start:0x80025D9C end:0x80025DC0
+
+game/ApplyUnlockMask.c:
+	.text       start:0x80025DC0 end:0x80025E44
 
 game/sweep/sweep_80025E70.c:
 	.text       start:0x80025E70 end:0x80025F50
@@ -557,6 +563,9 @@ game/sweep/sweep_8004C27C.c:
 game/sweep/sweep_8004D280.c:
 	.text       start:0x8004D280 end:0x8004D2A0
 
+game/FinishHitReaction.c:
+	.text       start:0x8004D908 end:0x8004D99C
+
 game/sweep/sweep_8004D99C.c:
 	.text       start:0x8004D99C end:0x8004D9A8
 
@@ -643,6 +652,9 @@ game/AllocSpawnRangesFromTemplate.c:
 
 game/ShopState.c:
 	.text       start:0x800664E8 end:0x80066540
+
+game/CompareAndTriggerHeight.c:
+	.text       start:0x8006766C end:0x800676A8
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
@@ -766,6 +778,9 @@ game/SetSlotVec3Field.c:
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
+
+game/InitTargetLockState.c:
+	.text       start:0x8008FDF4 end:0x8008FE64
 
 game/TryClaimFlaggedSlot.c:
 	.text       start:0x800901D0 end:0x800901FC
@@ -1259,6 +1274,9 @@ game/sweep/sweep_800E1AEC.c:
 
 dolphin/dsp/dsp.c:
 	.text       start:0x800E1D88 end:0x800E1DD4
+
+game/UnlinkActiveNode.c:
+	.text       start:0x800E2748 end:0x800E27DC
 
 game/sweep/sweep_800E27DC.c:
 	.text       start:0x800E27DC end:0x800E27E0
@@ -1788,6 +1806,9 @@ game/sweep/sweep_8012D274.c:
 game/sweep/sweep_8012D48C.c:
 	.text       start:0x8012D48C end:0x8012D4A0
 
+game/InitCounterState.c:
+	.text       start:0x8012D4F8 end:0x8012D54C
+
 game/GetMessageTexCacheSlot.c:
 	.text       start:0x8012D54C end:0x8012D560
 
@@ -1931,6 +1952,9 @@ game/sweep/sweep_8013F710.c:
 
 game/sweep/sweep_8013FC14.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
+
+game/AdvanceGrowState.c:
+	.text       start:0x8014003C end:0x80140098
 
 game/sweep/sweep_80140098.c:
 	.text       start:0x80140098 end:0x801400A0

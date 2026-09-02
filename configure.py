@@ -562,6 +562,7 @@ config.libs = [
             Object(NonMatching, "game/OptionsLanguageSetting.c"),  # MaybeUpdateLanguageSettingScreen (was fn_8002420C) - phase 8 of g_hubTransitionHandlers, a "change language" screen (real trigger/reachability NOT confirmed - user checked the actual retail Options menu and found no path to a language picker from it, so this is NOT asserted to be Options-menu-reachable despite the name; could be region-specific or debug-only). Confirmed via disasm to embed another instance of the exact same UpdateLanguageSelectMenu widget the boot prompt uses (proving it's a real shared/reusable component), mapping its cursor through g_optionsLanguageCodes into the real active-language byte g_gameSettings.language with a confirmed fallback-to-1 sanity check, then applying via MaybeSetLanguageStringTables. Logic confirmed correct; not yet byte-tuned (one real signature inconsistency noted in the file's own comment on fn_801400A0's 8th argument).
             Object(Matching, "game/sweep/sweep_80025D70.c"),
             Object(Matching, "game/GetSoundEngineField.c"),  # MaybeGetSoundEngineField (was fn_80025D9C): true 100% - copies lbl_8029C038's own +0x7C field into ctx+0x10, or 0 if lbl_8029C038 is NULL. No bl callers found, likely function-pointer-table referenced.
+            Object(Matching, "game/ApplyUnlockMask.c"),  # MaybeApplyUnlockMask (was fn_80025DC0): true 100% - ORs a request-block mask into lbl_8029C038's own +0x7C field (same slot as MaybeGetSoundEngineField), triggering MaybeSetUnlockFlag(8)/(7) for specific bits.
             Object(Matching, "game/sweep/sweep_80025E70.c"),
             Object(Matching, "game/ForwardActorInitValue.c"),  # MaybeForwardActorInitValue (was fn_80026A0C): true 100% - tiny forwarding wrapper to fn_8006FC38, part of the same per-actor-type dispatch table (0x80166F3C) as MaybeForwardActorPoolValue.
             Object(Matching, "game/sweep/sweep_80026B38.c"),
@@ -660,6 +661,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80063114.c"),
             Object(Matching, "game/AllocSpawnRangesFromTemplate.c"),  # AllocSpawnRangesFromTemplate (was fn_8006394C, then briefly "AllocSpawnTransformFromTemplate" before the interleaved read pattern was recognized as 6 zipped min/max pairs, not a transform matrix): TRUE 100%, 47/47 instructions - allocates+populates a 0x38-byte per-node SpawnRanges buffer from a template via AllocExtraBuffer. Called from game/ActorSpawnQueue.c/ActorSpawnQueueB.c (both already-Matching, confirmed unregressed after fixing the 2nd arg's real pointer type).
             Object(Matching, "game/ShopState.c"),
+            Object(Matching, "game/CompareAndTriggerHeight.c"),  # MaybeCompareAndTriggerHeight (was fn_8006766C): true 100% - compares a/b's own +0x3C float fields, calls fn_80062350() (not yet identified) and returns TRUE if a's is smaller, else FALSE.
             Object(Matching, "game/sweep/sweep_800747FC.c"),
             Object(Matching, "game/ScorecardState.c"),
             Object(Matching, "game/sweep/sweep_8007860C.c"),
@@ -679,6 +681,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(Matching, "game/SetSlotVec3Field.c"),  # MaybeSetSlotVec3Field (was fn_8008DD60): true 100% - copies a Vec3 into one of 2 field slots (+0x74/+0x80) of a nested struct at ctx+0x74, depending on mode. Only 1 bl caller found (0x8002EB2C, unidentified).
             Object(Matching, "game/BindStateTexture.c"),  # MaybeBindStateTexture (was fn_8008EBAC): true 100% - binds one of 2 texture IDs from a nested struct at ctx+0x74 depending on a flag byte. No bl callers found, likely function-pointer-table referenced.
+            Object(Matching, "game/InitTargetLockState.c"),  # MaybeInitTargetLockState (was fn_8008FDF4): true 100% - clears ctx->0x74's +0x1E byte and sets its +0x1C field from fn_8005A3B0(target->0x14) if target given, else -1.
             Object(Matching, "game/TryClaimFlaggedSlot.c"),  # MaybeTryClaimFlaggedSlot (was fn_800901D0): true 100% - one-shot flag-claim helper (byte at +2), no direct bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_80094BD0.c"),
             Object(Matching, "game/TryClaimFlaggedSlot2.c"),  # MaybeTryClaimFlaggedSlot2 (was fn_80094F14): true 100% - byte-for-byte identical shape to MaybeTryClaimFlaggedSlot at a different address, no direct bl callers found, likely function-pointer-table referenced.
@@ -720,6 +723,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800CEBF4.c"),
             Object(Matching, "game/sweep/sweep_800E0170.c"),
             Object(Matching, "dolphin/dsp/dsp.c", mw_version="GC/1.2.5n"),  # DSPCheckMailToDSP/DSPCheckMailFromDSP already landed; added DSPReadMailFromDSP (was fn_800E1DA8) and DSPSendMailToDSP (was fn_800E1DC0), both TRUE 100%, direct pikmin2 ports (byte-identical-SDK match) - found while landing game/DspCommand.c's own DSPSendMailToDSP call.
+            Object(NonMatching, "game/UnlinkActiveNode.c"),  # MaybeUnlinkActiveNode (was fn_800E2748): real logic 100% correct, 2/37 instructions differ - an independent-instruction scheduling tie-break, not chased. Unlinks a node from a doubly-linked list (next+0x38/prev+0x3C) headed by lbl_8029C4A0/tailed by lbl_8029C49C. 4 bl callers, clustered at 0x800E2200-0x800E2338, none yet identified.
             Object(NonMatching, "dolphin/gx/GXFrameBuf_3.c", mw_version="GC/1.2.5n"),  # GXClearBoundingBox: real logic 100%, direct pikmin2 port. Compiler-version fix applied (was game/sweep GC/2.7) - 12 diffs remain, real residual __GXData-load-scheduling gap (same class as GXSetClipMode/GXSetFieldMask, both confirmed still real after their own version checks), not chased. Real address 0x800ED2F0. Own file since not contiguous with GXFrameBuf.c/GXFrameBuf_2.c.
             Object(NonMatching, "dolphin/gx/GXTexture_3.c"),  # GXGetTexObjFmt/GXGetTexObjMipMap: both true 100%, direct pikmin2 ports (bar GXGetTexObjMipMap's real -O4 shape, see its own comment). GXGetTexObjLODAll (no reference source, reconstructed from disasm - 59.1% fuzzy, starting point not confirmed match) and GXLoadTexObjPreLoaded (direct pikmin2 port, real logic matches, 70.4% fuzzy - real stack-frame/register-CSE scheduling gap, see its own comment) extend this file to 0x800EE128. Real addresses 0x800EDEA8/0x800EDEB0/0x800EDEC8/0x800EDFAC. Own file since not contiguous with GXTexture.c/_2.c's claims.
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/mainloop.c", mw_version="GC/2.6"),  # TRKNubMainLoop: real logic/control-flow 100% verbatim (24/62 instrs off, all one root cause). All callees (TRKGetNextEvent/TRKGetBuffer/TRKDispatchMessage/TRKTargetInterrupt/TRKTargetSupportRequest/TRKDestructEvent/TRKGetInput/TRKTargetStopped/TRKTargetContinue) already have confirmed real addresses in symbols.txt even where their own C bodies aren't independently landed yet (same as InitMetroTRK calling InitMetroTRKCommTable by name only). Gap: gTRKInputPendingPtr is real .bss (not .sbss) in symbols.txt, but our compile still auto-places it as sda21-addressable (1-instr lwz) where retail uses far 3-instr lis+addi+lwz addressing - same small-vs-far addressing threshold class of gap as TRK_mainError/lc_base elsewhere in this project, not chased.
@@ -799,6 +803,7 @@ config.libs = [
             Object(NonMatching, "game/LevelState.c"),  # MaybeInitLevelState (real address 0x8000D284, size 0x240) - game state 2 (Champion mode)'s init: generic per-level cleanup, allocates+zeroes the 0x86B0-byte g_levelData blob, copies course/player selection from g_levelTransitionParams, resolves the course via fn_800A4AD8, loads its DVD asset via fn_800A1044 (real 2-arg signature confirmed via direct disasm - the 1st arg is a genuine dead/unused parameter in retail itself, not an m2c artifact), and sets up the shared progress-bar widget (lbl_80262520, same one game/GameBoot.c uses) via fn_801400A0. raw_bytes_match 78/154 (~49%) - every call/global reference confirmed present in the correct order via the relocation list; gap is retail's dynamic-stack-alignment prologue plus 2 un-reproduced rect stack-copies, not a logic error. Several still-unnamed callees (fn_800AD6DC/fn_800B9B10/fn_80136160/fn_800A4AD8/fn_800A0C2C/fn_800A0BF0).
             Object(Matching, "game/SetSlotModeFlag.c"),  # MaybeSetSlotModeFlag (was fn_8000FF00): true 100% - sets ctx+0x1D to 1 or 2 depending on mode. 14 bl callers found, a widely used small setter.
             Object(Matching, "game/sweep/sweep_80010130.c"),
+            Object(Matching, "game/SetTargetIdAndFlag.c"),  # MaybeSetTargetIdAndFlag (was fn_800106E4): true 100% - writes an id byte into ctx->0x74's +0x7A field and ORs 0x50000000 into its first word, then calls fn_8012C2B0(ctx, 0).
             Object(Matching, "game/sweep/sweep_80010F80.c"),
             Object(Matching, "game/sweep/sweep_80024850.c"),
             Object(Matching, "game/sweep/sweep_80025B60.c"),
@@ -908,6 +913,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8004A698.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),  # MaybeCheckAndMarkSlotFlag (was fn_8004AD78): true 100% - gated flag-set-and-return-1 helper, returns 0 unless g_levelData's own sub-struct chain has a state byte of 6. 2 bl callers found, neither yet identified.
             Object(Matching, "game/sweep/sweep_8004D280.c"),
+            Object(NonMatching, "game/FinishHitReaction.c"),  # MaybeFinishHitReaction (was fn_8004D908): real logic 100% correct, 2/37 instructions differ - a register tie-break (r4 vs r0), not chased. Releases ctx->0x74's own pool-node handle if set, ORs bit 0x40 into ctx+0x10 and dispatches via fn_80134D70 if bit 0x800000 is set, resets ctx->0x74's cooldown float+state byte.
             Object(Matching, "game/sweep/sweep_8004D99C.c"),
             Object(Matching, "game/IsChainedFieldClear.c"),  # MaybeIsChainedFieldClear (was fn_80051084): true 100% - getter/setter cluster, walks ctx+8->0x68 to check its +0x38 flag word for all-clear. No bl callers found.
             Object(Matching, "game/SetChainedFieldFlag.c"),  # MaybeSetChainedFieldFlag (was fn_800510BC): true 100% - paired setter, ORs bit 0x4 into ctx+8->0x68's +0x18 u16 flags.
@@ -1108,6 +1114,7 @@ config.libs = [
             Object(NonMatching, "game/AllocCounted128ByteArray.c"),  # MaybeAllocCounted128ByteArray (was fn_8012CCFC): same size/buf register tie-break plateau as MaybeAllocCountedArray - allocates+zeroes a count*0x80+0x10-byte block, stores count at offset 4. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8012D274.c"),
             Object(Matching, "game/sweep/sweep_8012D48C.c"),
+            Object(Matching, "game/InitCounterState.c"),  # MaybeInitCounterState (was fn_8012D4F8): true 100% - memset(ctx, 0, 0x28) then sets 6 small flag/counter fields to their initial values.
             Object(Matching, "game/GetMessageTexCacheSlot.c"),  # GetMessageTexCacheSlot (was fn_8012D54C): TRUE 100%, 5/5 instructions - tiny slot-pointer helper (base + index*0x24 + 0x14). Called from BindTextRenderState.c/MessageTextureCache.c/FlushMessageTextureCacheEntry.c.
             Object(Matching, "game/sweep/sweep_8012D744.c"),
             Object(Matching, "game/sweep/sweep_8012D7D0.c"),
@@ -1133,6 +1140,7 @@ config.libs = [
             Object(Matching, "game/UpdateFadeState.c"),  # MaybeUpdateFadeState (was fn_8013F618): true 100% (raw-byte verified) - classic fade-in/fade-out state machine, advances a position accumulator and an elapsed timer toward a duration. 10 bl callers found, none yet identified.
             Object(Matching, "game/sweep/sweep_8013F710.c"),
             Object(Matching, "game/sweep/sweep_8013FC14.c"),
+            Object(Matching, "game/AdvanceGrowState.c"),  # MaybeAdvanceGrowState (was fn_8014003C): true 100% - grows ctx->0x4 toward ctx->0x8 by delta while state is 1 or 2, clamping at target and resetting the state byte to 0 once done if ctx->0x3 bit 0 is set.
             Object(Matching, "game/sweep/sweep_80140098.c"),
             Object(Matching, "game/sweep/sweep_801405A4.c"),
             Object(NonMatching, "game/FloatSplitUtil.c"),  # MaybeSplitFloatToInt/MaybeSplitFloatToFloat/MaybeFmodf (were fn_80141678/fn_801416B4/fn_80141700): ~99.7% each - a contiguous trio of float utility helpers (split into int+frac, split into float+frac, and floating-point modulo). Only diff is an accepted constant-pooling gap, see MaybeSplitFloatToInt's own comment.
