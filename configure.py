@@ -881,6 +881,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(Matching, "game/sweep/sweep_8003F12C.c"),
             Object(Matching, "game/sweep/sweep_80042700.c"),
+            Object(NonMatching, "game/AllocActorWithBytes.c"),  # MaybeAllocActorWithBytes (was fn_80042A88): 2/24 words differ (register-scheduling artifact, see file's own comment) - allocates a type-8 actor via AllocActor and writes 2 bytes into its own +0x74 sub-struct on success. 7 bl callers found, none yet identified.
             Object(Matching, "game/sweep/sweep_800432D0.c"),
             Object(Matching, "game/sweep/sweep_800451CC.c"),
             Object(Matching, "game/sweep/sweep_80047698.c"),

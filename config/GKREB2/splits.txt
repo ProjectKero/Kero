@@ -518,6 +518,9 @@ game/sweep/sweep_80042558.c:
 game/sweep/sweep_80042700.c:
 	.text       start:0x80042700 end:0x80042724
 
+game/AllocActorWithBytes.c:
+	.text       start:0x80042A88 end:0x80042AE8
+
 game/sweep/sweep_800432D0.c:
 	.text       start:0x800432D0 end:0x800432E4
 
