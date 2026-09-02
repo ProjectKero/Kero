@@ -738,6 +738,10 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg23.c"),  # MaybeReturnThirdArg23 (was fn_800B8888): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg24.c"),  # MaybeReturnThirdArg24 (was fn_800B8890): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg25.c"),  # MaybeReturnThirdArg25 (was fn_800B8898): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
+            Object(NonMatching, "game/SextupledQuadStream.c"),  # MaybeDrawSextupledQuadStream (was fn_800B88A0): new 4-field/8-byte record shape, each field written 6 times; same reproducible GXBegin prologue gap, not chased.
+            Object(NonMatching, "game/QuintupledQuadStream.c"),  # MaybeDrawQuintupledQuadStream (was fn_800B89C4): same record shape, each field written 5 times.
+            Object(NonMatching, "game/QuadrupledQuadStream.c"),  # MaybeDrawQuadrupledQuadStream (was fn_800B8AC8): same record shape, each field written 4 times.
+            Object(NonMatching, "game/TripledSmallQuadStream.c"),  # MaybeDrawTripledSmallQuadStream (was fn_800B8BAC): same record shape, each field written 3 times.
             Object(Matching, "game/ReturnThirdArg26.c"),  # MaybeReturnThirdArg26 (was fn_800B8C70): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg27.c"),  # MaybeReturnThirdArg27 (was fn_800B8C78): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg28.c"),  # MaybeReturnThirdArg28 (was fn_800B8C80): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).

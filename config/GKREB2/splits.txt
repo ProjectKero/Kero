@@ -1032,6 +1032,18 @@ game/ReturnThirdArg24.c:
 game/ReturnThirdArg25.c:
 	.text       start:0x800B8898 end:0x800B88A0
 
+game/SextupledQuadStream.c:
+	.text       start:0x800B88A0 end:0x800B89C4
+
+game/QuintupledQuadStream.c:
+	.text       start:0x800B89C4 end:0x800B8AC8
+
+game/QuadrupledQuadStream.c:
+	.text       start:0x800B8AC8 end:0x800B8BAC
+
+game/TripledSmallQuadStream.c:
+	.text       start:0x800B8BAC end:0x800B8C70
+
 game/ReturnThirdArg26.c:
 	.text       start:0x800B8C70 end:0x800B8C78
 
