@@ -1059,6 +1059,18 @@ game/ReturnThirdArg29.c:
 game/ReturnThirdArg30.c:
 	.text       start:0x800B8C90 end:0x800B8C98
 
+game/SextupledTriStream.c:
+	.text       start:0x800B8C98 end:0x800B8D8C
+
+game/QuintupledTriStream.c:
+	.text       start:0x800B8D8C end:0x800B8E68
+
+game/QuadrupledTriStream.c:
+	.text       start:0x800B8E68 end:0x800B8F2C
+
+game/DrawUnrolledTripledSmallTriStream.c:
+	.text       start:0x800B8F2C end:0x800B9088
+
 game/ReturnThirdArg31.c:
 	.text       start:0x800B9088 end:0x800B9090
 
