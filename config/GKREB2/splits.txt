@@ -1113,6 +1113,18 @@ game/ReturnThirdArg39.c:
 game/ReturnThirdArg40.c:
 	.text       start:0x800B94C0 end:0x800B94C8
 
+game/QuintupledTriStream2.c:
+	.text       start:0x800B94C8 end:0x800B95A4
+
+game/QuadrupledTriStream2.c:
+	.text       start:0x800B95A4 end:0x800B9668
+
+game/DrawUnrolledTripledSmallTriStream2.c:
+	.text       start:0x800B9668 end:0x800B97C4
+
+game/DrawUnrolledDoubledTriStream.c:
+	.text       start:0x800B97C4 end:0x800B98D8
+
 game/FlushMessageTextureCacheEntry.c:
 	.text       start:0x800B98D8 end:0x800B99C4
 

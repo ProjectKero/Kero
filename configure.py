@@ -765,6 +765,10 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg38.c"),  # MaybeReturnThirdArg38 (was fn_800B94B0): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg39.c"),  # MaybeReturnThirdArg39 (was fn_800B94B8): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg40.c"),  # MaybeReturnThirdArg40 (was fn_800B94C0): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
+            Object(Matching, "game/QuintupledTriStream2.c"),  # MaybeDrawQuintupledTriStream2 (was fn_800B94C8): byte-identical shape to MaybeDrawQuintupledTriStream at a different address.
+            Object(Matching, "game/QuadrupledTriStream2.c"),  # MaybeDrawQuadrupledTriStream2 (was fn_800B95A4): byte-identical shape to MaybeDrawQuadrupledTriStream at a different address.
+            Object(NonMatching, "game/DrawUnrolledTripledSmallTriStream2.c"),  # MaybeDrawUnrolledTripledSmallTriStream2 (was fn_800B9668): byte-identical shape to MaybeDrawUnrolledTripledSmallTriStream at a different address; same addic-vs-ctr gap, not chased.
+            Object(NonMatching, "game/DrawUnrolledDoubledTriStream.c"),  # MaybeDrawUnrolledDoubledTriStream (was fn_800B97C4): GX_TRIANGLES sibling of MaybeDrawUnrolledDoubledQuadStream - the 3-field/6-byte record's own "Doubled" pattern, manually unrolled; same addic-vs-ctr gap, not chased. This is the last function in the 0x800B7C90-0x800B98D8 per-type callback table region.
             Object(Matching, "game/sweep/sweep_800B9C20.c"),
             Object(Matching, "game/sweep/sweep_800BA768.c"),
             Object(Matching, "game/HistoryRingBuffer.c"),  # MaybeAdvanceHistoryRing (was fn_800BAE60): true 100% - "drop oldest, shift the rest down" ring-buffer advance.
