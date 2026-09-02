@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardCurrentPlayerIndex(s32 *arg0) {
-    extern void *g_levelData;
+extern void *g_levelData;
 
-    arg0[4] = (s32) M2C_FIELD(g_levelData, u8 *, 0xE);
-
+void MaybeForwardCurrentPlayerIndex(ActorEventRecord *dest) {
+    dest->result = *(u8 *) ((u8 *) g_levelData + 0xE);
 }
-

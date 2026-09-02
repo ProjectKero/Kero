@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardUnlockByte0x156(s32 *arg0) {
-    extern u8 lbl_8029C156;
+extern u8 lbl_8029C156;
 
-    arg0[4] = (s32) lbl_8029C156;
-
+void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
+    dest->result = lbl_8029C156;
 }
-

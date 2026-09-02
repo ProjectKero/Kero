@@ -3,22 +3,17 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardStartNewGameSetup(s32 *arg0) {
-    extern s32 StartNewGameSetup(void);
+extern s32 StartNewGameSetup(void);
 
-    arg0[4] = StartNewGameSetup();
-
+void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
+    dest->result = StartNewGameSetup();
 }
 
-void MaybeForwardStartNewGameSetupWithSeed(s32 *arg0) {
-    extern s32 StartNewGameSetup(void);
-    extern void SeedNewGameRandomOrder(void);
+extern void SeedNewGameRandomOrder(void);
 
+void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
     SeedNewGameRandomOrder();
-
-    arg0[4] = StartNewGameSetup();
-
+    dest->result = StartNewGameSetup();
 }
-
