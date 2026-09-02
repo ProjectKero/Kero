@@ -1821,6 +1821,9 @@ game/AllocQueueNode.c:
 game/CancelAndResetTask.c:
 	.text       start:0x8013EBD0 end:0x8013EC98
 
+game/UpdateFadeState.c:
+	.text       start:0x8013F618 end:0x8013F684
+
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718
 
