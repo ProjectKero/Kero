@@ -1593,8 +1593,11 @@ game/GetDebugStateFlagByte.c:
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
 
-game/sweep/sweep_800CEBF4.c:
-	.text       start:0x800CEBF4 end:0x800CEC48
+game/SetTextWindowBuffer.c:
+	.text       start:0x800CEBF4 end:0x800CEC28
+
+game/HeapFreeThunk.c:
+	.text       start:0x800CEC28 end:0x800CEC48
 
 dolphin/base/PPCArch.c:
 	.text       start:0x800CEDF4 end:0x800CEF08

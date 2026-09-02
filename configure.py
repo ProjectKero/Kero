@@ -870,7 +870,8 @@ config.libs = [
             Object(Matching, "game/InvokeMarkerCallbackC.c"),  # MaybeInvokeMarkerCallbackC (was fn_800CC5BC): true 100% - same shape as A/B but targets fn_800CD3C8 with flags=0x40. 2 bl callers found.
             Object(Matching, "game/sweep/sweep_800CD004.c"),
             Object(NonMatching, "game/InvokeMarker.c"),  # MaybeInvokeMarker (was fn_800CD31C): logic/relocations confirmed correct (see file's own comment for the stack-layout gap) - copies a 3-word constant and a Y-negated position onto the stack, forwards them plus flags to fn_80119B10 (itself gated behind a debug/marker-enable flag, disabled by default). 2 bl callers found (MaybeInvokeMarkerCallbackA/B).
-            Object(Matching, "game/sweep/sweep_800CEBF4.c"),
+            Object(Matching, "game/SetTextWindowBuffer.c"),
+            Object(Matching, "game/HeapFreeThunk.c"),
             Object(Matching, "game/sweep/sweep_800E0170.c"),
             Object(Matching, "dolphin/dsp/dsp.c", mw_version="GC/1.2.5n"),  # DSPCheckMailToDSP/DSPCheckMailFromDSP already landed; added DSPReadMailFromDSP (was fn_800E1DA8) and DSPSendMailToDSP (was fn_800E1DC0), both TRUE 100%, direct pikmin2 ports (byte-identical-SDK match) - found while landing game/DspCommand.c's own DSPSendMailToDSP call.
             Object(NonMatching, "game/UnlinkActiveNode.c"),  # MaybeUnlinkActiveNode (was fn_800E2748): real logic 100% correct, 2/37 instructions differ - an independent-instruction scheduling tie-break. Confirmed genuinely unfixable via source this pass (~10 manual C variants including literal hardware-register asm blocks, plus ~36000 decomp-permuter iterations, best score 75/210 - see the file's own comment for the full account); not chased further. Unlinks a node from a doubly-linked list (next+0x38/prev+0x3C) headed by lbl_8029C4A0/tailed by lbl_8029C49C. 4 bl callers, clustered at 0x800E2200-0x800E2338, none yet identified.
