@@ -28,7 +28,7 @@ extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's
  * animation between the 2 choices (shared animation-target constants
  * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
  * highlight animation uses). Confirmed via full m2c decompile: on first
- * call (state 0) seeds the cursor from g_languageSelectCodes[lbl_8029C060[5]]
+ * call (state 0) seeds the cursor from g_languageSelectCodes[g_gameSettings.language]
  * (the same byte MaybeHubTransitionFirstBoot, game/HubTransition.c, also
  * touches - the two subsystems coordinate through it) and advances to
  * state 1 (the interactive toggle loop); returns 0 while running, 1 once
@@ -38,7 +38,7 @@ extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's
  * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
  * 0/1 cursor through g_optionsLanguageCodes (a separate 2-byte table from
  * g_languageSelectCodes) into the real active-language byte
- * (lbl_8029C060[5], falls back to 1 if the mapped value isn't 1 or 2),
+ * (g_gameSettings.language, falls back to 1 if the mapped value isn't 1 or 2),
  * applying it via the already-confirmed MaybeSetLanguageStringTables, then
  * showing a brief "applying" transition before returning to phase 7. So
  * the same interactive widget IS genuinely reused somewhere beyond the

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
+#include "game/GameSettings.h"
 #include "game/GameSystem.h"
 #include "game/LanguageMenu.h"
 
-extern u8 lbl_8029C060[8];
 extern u16 g_languageSelectCodes;
 extern u8 lbl_8029CBCA; /* immediately follows g_languageSelectCodes in .sdata2 (0x8029CBC8+2) - read into a local here but never used again, confirmed via disasm (a real, if not fully understood, dead local - not a guess). Declaring it as a plain scalar local lets MWCC dead-store-eliminate it (unlike retail, which keeps the store) - tried modeling it as one struct-copy with `codes` instead, which changed codegen a different way without fully matching either; not resolved. */
 extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, also used by UpdateMainMenuState */
@@ -57,7 +57,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
     s8 cursor = (s8) menuState->cursor;
 
     if (menuState->state == 0) {
-        u8 initialCursor = ((u8 *) &codes)[lbl_8029C060[5]];
+        u8 initialCursor = ((u8 *) &codes)[g_gameSettings.language];
         menuState->cursor = initialCursor;
         cursor = (s8) initialCursor;
         menuState->highlightScale = g_menuCursorScaleMax;

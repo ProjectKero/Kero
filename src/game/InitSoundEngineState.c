@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <string.h>
+#include "game/GameSettings.h"
 
 /* Real size confirmed via symbols.txt (0x418, matching this function's own
  * memset call exactly) - a persistent sound-engine state block, real
@@ -15,11 +16,6 @@ extern u8 lbl_80264280[0x418];
 extern u8 *lbl_8029C038;
 extern s32 lbl_8029C03C;
 
-/* Settings byte array, already known elsewhere (game/LanguageSelectMenu.c
- * uses [5] for the active-language index) - bytes 0/1 read here as a
- * packed u16, bytes 2/3/4 read individually. */
-extern u8 lbl_8029C060[8];
-
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
@@ -28,12 +24,12 @@ extern u8 lbl_8029C060[8];
  * Sound-engine state init: zeroes the persistent lbl_80264280 block, resets
  * a counter, points lbl_8029C038 at a sub-struct 0x18 bytes into that
  * block, and seeds that sub-struct's flags word (+0x3E) from
- * lbl_8029C060's first 2 bytes - OR'ing in bit 0 if OSGetSoundMode()
- * reports a non-default mode. Then copies lbl_8029C060[2]/[3]/[4] into 3
- * more sub-struct fields (+0xB6/+0xB7/+0xC8) - likely per-channel mix
- * settings loaded from the same settings table LanguageSelectMenu.c reads
- * its language index from. Not independently byte-diffed against retail
- * yet.
+ * g_gameSettings.soundModeOffset - OR'ing in bit 0 if OSGetSoundMode()
+ * reports a non-default mode. Then copies g_gameSettings.bgmVolume/
+ * seVolume/controllerType into 3 more sub-struct fields
+ * (+0xB6/+0xB7/+0xC8) - see include/game/GameSettings.h for how those 3
+ * fields map to a real Options-screen screenshot. Not independently
+ * byte-diffed against retail yet.
  */
 void MaybeInitSoundEngineState(void) {
     u8 *state;
@@ -43,7 +39,7 @@ void MaybeInitSoundEngineState(void) {
 
     state = lbl_80264280 + 0x18;
     lbl_8029C038 = state;
-    *(u16 *) (state + 0x3E) = *(u16 *) lbl_8029C060;
+    *(u16 *) (state + 0x3E) = *(u16 *) &g_gameSettings.soundModeOffset;
 
     if (OSGetSoundMode() != 0) {
         state = lbl_8029C038;
@@ -51,9 +47,9 @@ void MaybeInitSoundEngineState(void) {
     }
 
     state = lbl_8029C038;
-    state[0xB6] = lbl_8029C060[2];
+    state[0xB6] = g_gameSettings.bgmVolume;
     state = lbl_8029C038;
-    state[0xB7] = lbl_8029C060[3];
+    state[0xB7] = g_gameSettings.seVolume;
     state = lbl_8029C038;
-    state[0xC8] = lbl_8029C060[4];
+    state[0xC8] = g_gameSettings.controllerType;
 }

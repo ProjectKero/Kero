@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/GetLanguage.h"
 
 void fn_8002C274(s32 *arg0, s32 *arg1) {
     s32 fn_8002F628(s32);                               /* static */
@@ -14,7 +15,7 @@ void fn_8002C274(s32 *arg0, s32 *arg1) {
 
 void fn_8002C2A8(s32 arg0) {
 
-    M2C_FIELD(arg0, s32 *, 0x10) = fn_8002391C(arg0);
+    M2C_FIELD(arg0, s32 *, 0x10) = MaybeGetLanguage(arg0);
 
 }
 

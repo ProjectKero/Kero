@@ -2,6 +2,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include "game/game.h"
+#include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/UIMessageUpdate.h"
 
@@ -10,8 +11,6 @@
  * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
-
-extern s32 fn_8002391C(s32); /* ignores its argument entirely - always returns the fixed byte at lbl_8029C060+5 */
 
 extern f32 lbl_8029ED30;
 
@@ -53,7 +52,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
     id = 0xd2;
     counter = 0;
     for (i = 0; i < 5; i++) {
-        int language = fn_8002391C(counter);
+        int language = MaybeGetLanguage(counter);
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
             DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameSettings.h"
 
 /* Real backing storage for the unclaimed .sbss sub-range 0x8029C060-0x8029C200,
  * between main.c and dolphin/os/OSAlarm.c's own AlarmQueue claim. This was
@@ -20,7 +21,7 @@
  * only sizes need to be correct. Real names are preserved in each
  * declaration's own comment for future reference. */
 
-u8 lbl_8029C060[0x8];
+GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */
 u8 lbl_8029C068[0x4];
 u8 lbl_8029C06C[0x4];
 u8 lbl_8029C070[0x2];

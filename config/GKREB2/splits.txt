@@ -56,7 +56,7 @@ game/LanguageSelectMenuDraw.c:
 game/DrawBootSplashBackground.c:
 	.text       start:0x800237E8 end:0x800238CC
 
-game/sweep/sweep_8002391C.c:
+game/GetLanguage.c:
 	.text       start:0x8002391C end:0x80023958
 
 game/OptionsLanguageSetting.c:

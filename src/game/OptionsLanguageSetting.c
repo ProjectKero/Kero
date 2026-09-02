@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
 
 extern void fn_800B9B84(void);
@@ -10,7 +11,6 @@ extern void fn_80140098(void *widget, s32 a);
 extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real 8th arg (`d`) is a pointer at this call site, but MaybeInitLoadingScreenState's own call to the same function passes a plain s32 value there instead - a real signature inconsistency not resolved */
 
 extern f32 g_menuCursorScaleMin;
-extern u8 lbl_8029C060[8];
 extern u16 g_optionsLanguageCodes;
 extern u8 lbl_80262520[0xC];
 extern u32 lbl_801436A0[4];
@@ -25,7 +25,7 @@ extern f32 lbl_8029CC04;
  * reusable component, not boot-only. On confirm, maps the widget's 0/1
  * cursor through `g_optionsLanguageCodes` (a SEPARATE 2-byte table from
  * `g_languageSelectCodes`, the boot-prompt's own) into the real active-
- * language byte `lbl_8029C060[5]` - falling back to 1 if the mapped value
+ * language byte `g_gameSettings.language` - falling back to 1 if the mapped value
  * isn't 1 or 2 (a real sanity check, not a guess: both branches confirmed
  * via disasm) - applies it via the already-confirmed
  * MaybeSetLanguageStringTables, starts a brief "applying" progress-widget
@@ -46,11 +46,11 @@ s32 MaybeUpdateLanguageSettingScreen(void *item, s32 pad, f32 elapsedSeconds) {
         if (UpdateLanguageSelectMenu((PadSlot *) pad, (LanguageMenuState *) ((u8 *) item + 0x4D8), elapsedSeconds) != 0) {
             u8 mapped = ((u8 *) &codes)[M2C_FIELD(item, s8 *, 0x4D9)];
             if (mapped == 1 || mapped == 2) {
-                lbl_8029C060[5] = mapped;
+                g_gameSettings.language = mapped;
             } else {
-                lbl_8029C060[5] = 1;
+                g_gameSettings.language = 1;
             }
-            MaybeSetLanguageStringTables(lbl_8029C060[5]);
+            MaybeSetLanguageStringTables(g_gameSettings.language);
             fn_800B9B84();
             fn_800BB788(4);
             fn_800BCA38(8);

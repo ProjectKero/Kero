@@ -3,6 +3,8 @@
 #include <dolphin/vi.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/GameSettings.h"
+#include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/GameState.h"
 #include "game/UIMessageUpdate.h"
@@ -17,7 +19,6 @@ extern BOOL g_resetHandled;
 extern void MaybeInitTextStringData(void);
 
 /* real names/purposes unconfirmed - see MainLoop.c's own investigation */
-extern void fn_80023928(void); /* real body (game/sweep/sweep_8002391C.c) takes no args - ignores the r3/r4/r5 setup real callers leave live before this K&R-style call, same pattern as MaybeSetSlotOption/MaybeSetChannelParams elsewhere this session */
 extern void fn_800CCF94(void);
 extern void MaybeSeedRandomState(u32 seed);
 extern void fn_800AE6E0(void);
@@ -25,11 +26,6 @@ extern s32 fn_800AD8F8(void);
 extern void MaybeRunBootSequence(void);
 extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
 extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
-
-/* Real per-language message-language-code lookup table entry, size 5,
- * confirmed via disasm shape (2-byte s16 duration, 3 bytes of per-language
- * override flags) - fields beyond [0] are unconfirmed/unnamed. */
-extern u8 lbl_8029C060[5];
 
 extern PadSlot* lbl_8029C02C;
 extern s32 lbl_8029C038;
@@ -77,11 +73,11 @@ void MainLoop(void) {
     g_resetHandled = 0;
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
-    lbl_8029C060[2] = 3;
-    *(s16*) lbl_8029C060 = soundModeOffset;
-    lbl_8029C060[3] = 3;
-    lbl_8029C060[4] = 0;
-    fn_80023928();
+    g_gameSettings.bgmVolume = 3;
+    *(s16*) &g_gameSettings.soundModeOffset = soundModeOffset;
+    g_gameSettings.seVolume = 3;
+    g_gameSettings.controllerType = 0;
+    MaybeResetLanguageToDefault();
 
     fn_800CCF94();
     g_useSyncDvdRead = 0;

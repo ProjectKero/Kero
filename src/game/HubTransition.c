@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
 
 /* `g_hubTransitionHandlers` (.data:0x80166658, a 10-entry function-pointer
@@ -79,9 +80,7 @@ s32 MaybeHubTransitionIdle(void) {
  * then returns to phase 7 (the same "waiting" entry state) - a one-time
  * default-language bootstrap, not a menu selection itself. */
 s32 MaybeHubTransitionFirstBoot(void) {
-    extern s8 lbl_8029C060[8];
-
-    lbl_8029C060[5] = 1;
+    g_gameSettings.language = 1;
 
     MaybeSetLanguageStringTables(1);
 
