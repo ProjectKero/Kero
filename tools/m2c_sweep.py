@@ -31,7 +31,7 @@ import multiprocessing
 from datetime import datetime, timezone
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(PROJECT_ROOT, "build"))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "tools"))
 import elfutil  # noqa: E402
 
 VERSION = "GKREB2"

@@ -21,7 +21,6 @@ import sys, os, re, glob, subprocess, tempfile
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__)) + "/.."
 os.chdir(PROJECT_ROOT)
-sys.path.insert(0, "build")
 sys.path.insert(0, "tools")
 import elfutil
 import m2c_sweep as sweep
