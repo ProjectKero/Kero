@@ -1,0 +1,23 @@
+#include <dolphin/types.h>
+
+/**
+ * @note Address: 0x8012F520
+ * @note Size: 0x28
+ *
+ * Confirmed via ground-truth disasm (matches m2c's translation exactly).
+ * Generic "indexed array" accessor: if `index` is within bounds (< the
+ * count at +8), returns `basePtr(+0x14) + stride(+0) * index`; otherwise
+ * returns NULL. An extremely widely used helper - 34 direct `bl` callers
+ * found, scattered across many unrelated address ranges - so this is a
+ * shared utility, not tied to one subsystem. Real struct/field names
+ * unconfirmed (kept as raw offsets rather than guessing a struct shape
+ * from only 3 fields).
+ */
+void *MaybeGetIndexedElementPtr(void *ctx, u32 index) {
+    u32 *fields = (u32 *) ctx;
+
+    if (fields[2] >= index) {
+        return (void *) (*(s32 *) ((u8 *) ctx + 0x14) + (s32) fields[0] * (s32) index);
+    }
+    return 0;
+}
