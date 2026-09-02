@@ -1096,6 +1096,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8012D744.c"),
             Object(Matching, "game/sweep/sweep_8012D7D0.c"),
             Object(Matching, "game/GetTexCacheEntryPtr.c"),  # GetTexCacheEntryPtr (was fn_8012DA30): TRUE 100%, 5/5 instructions - tiny slot-pointer helper (base + index*0x40 + 8). Called from game/DrawEngineFlush.c and game/DrawItemListSetup.c (both had a real missing/mistyped-argument bug fixed at their call sites).
+            Object(NonMatching, "game/AllocCounted64ByteArray.c"),  # MaybeAllocCounted64ByteArray (was fn_8012DCA8): same size/buf register tie-break plateau as MaybeAllocCountedArray - allocates+zeroes a count*0x40+8-byte block, stores count at offset 0. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8012E58C.c"),
             Object(Matching, "game/sweep/sweep_8012EAD8.c"),
             Object(Matching, "game/sweep/sweep_80135278.c"),

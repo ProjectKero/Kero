@@ -1755,6 +1755,9 @@ game/sweep/sweep_8012D7D0.c:
 game/GetTexCacheEntryPtr.c:
 	.text       start:0x8012DA30 end:0x8012DA44
 
+game/AllocCounted64ByteArray.c:
+	.text       start:0x8012DCA8 end:0x8012DD0C
+
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
 
