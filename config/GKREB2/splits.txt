@@ -260,6 +260,9 @@ game/sweep/sweep_8002A670.c:
 game/sweep/sweep_8002A6FC.c:
 	.text       start:0x8002A6FC end:0x8002A718
 
+game/RequestBocapTransition.c:
+	.text       start:0x8002A718 end:0x8002A730
+
 game/MaybeForwardActorInitValue35.c:
 	.text       start:0x8002A760 end:0x8002A784
 
@@ -269,11 +272,26 @@ game/MaybeForwardActorInitValue6.c:
 game/sweep/sweep_8002A7A8.c:
 	.text       start:0x8002A7A8 end:0x8002A7E8
 
+game/RequestVsSetupTransition.c:
+	.text       start:0x8002A7E8 end:0x8002A800
+
+game/RequestScorecardTransition.c:
+	.text       start:0x8002A838 end:0x8002A850
+
+game/SetUnlockRecordFlag3.c:
+	.text       start:0x8002A984 end:0x8002A99C
+
+game/SetUnlockRecordFlag1.c:
+	.text       start:0x8002A99C end:0x8002A9B4
+
 game/MaybeForwardActorInitValue7.c:
 	.text       start:0x8002ABA8 end:0x8002ABCC
 
 game/sweep/sweep_8002ABF4.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
+
+game/RequestGashaponTransition.c:
+	.text       start:0x8002AC50 end:0x8002AC68
 
 game/sweep/sweep_8002AC68.c:
 	.text       start:0x8002AC68 end:0x8002AC9C
@@ -287,6 +305,9 @@ game/MaybeForwardActorInitValue9.c:
 game/sweep/sweep_8002AD0C.c:
 	.text       start:0x8002AD0C end:0x8002AD44
 
+game/RequestSoundTestTransition.c:
+	.text       start:0x8002AD44 end:0x8002AD5C
+
 game/MaybeForwardActorInitValue10.c:
 	.text       start:0x8002AD5C end:0x8002AD80
 
@@ -298,6 +319,9 @@ game/MaybeForwardActorInitValue11.c:
 
 game/sweep/sweep_8002AE00.c:
 	.text       start:0x8002AE00 end:0x8002AE34
+
+game/RequestShopTransition.c:
+	.text       start:0x8002AE5C end:0x8002AE74
 
 game/sweep/sweep_8002AE74.c:
 	.text       start:0x8002AE74 end:0x8002AE94

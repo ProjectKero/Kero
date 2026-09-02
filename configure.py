@@ -629,6 +629,7 @@ config.libs = [
             Object(Matching, "game/ForwardActorInitValue5.c"),  # MaybeForwardActorInitValue5 (was fn_8002A3BC): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BD8.
             Object(Matching, "game/sweep/sweep_8002A670.c"),
             Object(Matching, "game/sweep/sweep_8002A7A8.c"),
+            Object(NonMatching, "game/RequestVsSetupTransition.c"),  # MaybeRequestVsSetupTransition (was fn_8002A7E8): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 13 (VS mode setup).
             Object(Matching, "game/sweep/sweep_8002AFC8.c"),
             Object(NonMatching, "game/SpawnActorWithColor.c"),  # MaybeSpawnActorWithColor (was fn_8002B028): 91.3% - spawns via fn_800CBF34 and links the result; sole diff is an argument-load scheduling reorder, see its own comment.
             Object(Matching, "game/sweep/sweep_8002B084.c"),
@@ -936,11 +937,18 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80029FD4.c"),
             Object(Matching, "game/sweep/sweep_8002A3E0.c"),
             Object(Matching, "game/sweep/sweep_8002A6FC.c"),
+            Object(NonMatching, "game/RequestBocapTransition.c"),  # MaybeRequestBocapTransition (was fn_8002A718): real logic 100% correct, register tie-break (r3-vs-r0 swap, same class across all 6 RequestXxxTransition siblings), not chased - requests a transition to game state 15 (bocap feature) via g_nextGameStateIndex/g_gameStateFlags.
+            Object(NonMatching, "game/RequestScorecardTransition.c"),  # MaybeRequestScorecardTransition (was fn_8002A838): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 9 (scorecard/round-summary).
+            Object(NonMatching, "game/SetUnlockRecordFlag3.c"),  # MaybeSetUnlockRecordFlag3 (was fn_8002A984): real logic 100% correct, same lwzx/stbx-vs-immediate-offset residual as MaybeGetArrayElementField0xC, not chased - dead first arg; sets *(lbl_8029C038+end[-4])'s own +9 byte to 3. Same lbl_8029C038 global as GetSoundEngineField.c/ApplyUnlockMask.c.
+            Object(NonMatching, "game/SetUnlockRecordFlag1.c"),  # MaybeSetUnlockRecordFlag1 (was fn_8002A99C): same residual class as MaybeSetUnlockRecordFlag3, not chased - same shape, writes 1 instead of 3.
             Object(Matching, "game/sweep/sweep_8002ABF4.c"),
+            Object(NonMatching, "game/RequestGashaponTransition.c"),  # MaybeRequestGashaponTransition (was fn_8002AC50): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 8 (Gashapon minigame).
             Object(Matching, "game/sweep/sweep_8002AC68.c"),
             Object(Matching, "game/sweep/sweep_8002AD0C.c"),
+            Object(NonMatching, "game/RequestSoundTestTransition.c"),  # MaybeRequestSoundTestTransition (was fn_8002AD44): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 6 (Sound Test debug menu).
             Object(Matching, "game/sweep/sweep_8002ADA8.c"),
             Object(Matching, "game/sweep/sweep_8002AE00.c"),
+            Object(NonMatching, "game/RequestShopTransition.c"),  # MaybeRequestShopTransition (was fn_8002AE5C): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 5 (item Shop).
             Object(Matching, "game/sweep/sweep_8002AE74.c"),
             Object(Matching, "game/sweep/sweep_8002BBC8.c"),
             Object(Matching, "game/sweep/sweep_8002BE8C.c"),
