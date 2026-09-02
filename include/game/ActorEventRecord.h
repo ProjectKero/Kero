@@ -1,0 +1,37 @@
+#ifndef GAME_ACTOREVENTRECORD_H
+#define GAME_ACTOREVENTRECORD_H
+
+#include <dolphin/types.h>
+
+/* Real struct confirmed via ground-truth disasm of the dispatch function
+ * fn_80134E70 (0x80134E70, not yet decompiled) that drives
+ * g_actorInitValueHandlers/the code<0x100 table at 0x8025EDD8: an array of
+ * these records lives at some owner+0x530 (count at owner+0x52E, a u16),
+ * each stride 0x42C. Per record, the dispatcher reads a pending event code
+ * from `codes[codeIndex]`, and if code>=0x100 calls
+ * g_actorInitValueHandlers[code-0x100](record, &record->argSlots[argSlotIndex])
+ * - i.e. every "(void *dest, void *list)" handler landed so far actually
+ * receives (this record, a pointer INTO this same record's own argSlots
+ * array). `list[-1]`/`list[-4]`/etc (as landed) are simply
+ * `argSlots[argSlotIndex-1]` etc - real array indexing, not raw pointer
+ * arithmetic. Field/array names below are working hypotheses, not
+ * independently confirmed beyond their offsets and access widths; only
+ * offsets 0x0/0x4/0x8/0x10/0x14/0x16/0x18/0x24/0x2C are used by the
+ * dispatcher itself, everything else is unconfirmed padding. */
+typedef struct ActorEventRecord {
+    s16 *codes;         /* +0x00: pending event/init-value code list */
+    s32 codeIndex;      /* +0x04: cursor into codes[] */
+    s32 argSlotIndex;   /* +0x08: selects the base of this call's args within argSlots[] */
+    u8 pad_0xC[4];       /* +0x0C: unconfirmed */
+    s32 result;         /* +0x10: shared scratch result slot most handlers write to */
+    u16 flags1;         /* +0x14: bitfield, several individual bits tested/cleared by the dispatcher */
+    u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
+    u8 pad_0x18[0xC];    /* +0x18: includes a counter field, rest unconfirmed */
+    void *ptr0x24;       /* +0x24: passed to 2 unidentified helper calls (fn_800bc10c/fn_800bc618) */
+    u8 pad_0x28[4];       /* +0x28: unconfirmed */
+    s32 argSlots[0x100]; /* +0x2C: argument-slot array handlers index into (backward, from a
+                           * per-call base at argSlots[argSlotIndex]); real length unconfirmed,
+                           * sized here only to fill out the record's real 0x42C stride. */
+} ActorEventRecord;
+
+#endif
