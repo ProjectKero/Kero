@@ -2,7 +2,7 @@
 #include "game/PoolNodeList.h"
 
 extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern f32 lbl_8029D548;
 
 /**
@@ -17,9 +17,9 @@ extern f32 lbl_8029D548;
  * value itself IS the real 2nd argument (`node`), confirmed via
  * MaybeReleasePoolNode's own real 2-param signature (game/ReleasePoolNode.c).
  * If ctx->0x74's +0x40 pool-node handle is set, releases it via
- * MaybeReleasePoolNode(lbl_8029C074->0x48, node) and clears it. Always
+ * MaybeReleasePoolNode(g_actorManager->0x48, node) and clears it. Always
  * ORs bit 0x40 into ctx->0x10, and if bit 0x800000 is also set,
- * dispatches via fn_80134D70(lbl_8029C074->0x44, ctx->0x18, ctx, 2)
+ * dispatches via fn_80134D70(g_actorManager->0x44, ctx->0x18, ctx, 2)
  * (same call shape as MaybeCheckObjectTrigger's own dispatch).
  * Finishes by resetting ctx->0x74's +0x28 float to lbl_8029D548 and
  * +0x26 byte to 2. Real struct/field names unconfirmed.
@@ -29,12 +29,12 @@ void MaybeFinishHitReaction(void *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode(*(s32 *) ((u8 *) lbl_8029C074 + 0x48), node);
+        MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), node);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     *(s32 *) ((u8 *) ctx + 0x10) |= 0x40;
     if (*(s32 *) ((u8 *) ctx + 0x10) & 0x800000) {
-        fn_80134D70(*(s32 *) ((u8 *) lbl_8029C074 + 0x44), *(s16 *) ((u8 *) ctx + 0x18), ctx, 2);
+        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) ((u8 *) ctx + 0x18), ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = lbl_8029D548;
     *(s8 *) ((u8 *) sub + 0x26) = 2;

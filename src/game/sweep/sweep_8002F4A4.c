@@ -11,15 +11,15 @@ void Thunk_8002F4A4(s32 arg0) {
      * param 2 is ever read. This call site's own compiled bytes set
      * up all 3 registers (verified byte-exact by objdiff at
      * integration time) with `arg0` landing in r4 - the real `node`
-     * argument - while param 1 and param 3 (lbl_8029C074 itself) are
+     * argument - while param 1 and param 3 (g_actorManager itself) are
      * as dead here as they are inside the callee. Real historical
      * prototype mismatch, not a bug - see ReleaseActorPoolNode.c for
      * the same pattern with full detail. */
     M2C_UNK MaybeReleasePoolNode(s32, s32, void *);              /* extern */
 
-    extern void *lbl_8029C074;
+    extern void *g_actorManager;
 
-    MaybeReleasePoolNode(M2C_FIELD(lbl_8029C074, s32 *, 0x48), arg0, lbl_8029C074);
+    MaybeReleasePoolNode(M2C_FIELD(g_actorManager, s32 *, 0x48), arg0, g_actorManager);
 
 }
 

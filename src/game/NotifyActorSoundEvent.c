@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern void fn_800C6F68(s32 poolCtx, void *ctx, void *extraData, f32 value);
 
 /**
@@ -27,5 +27,5 @@ void MaybeNotifyActorSoundEvent(void *ctx) {
     extraData = *(void **) ((u8 *) ctx + 0x74);
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;
-    fn_800C6F68(*(s32 *) ((u8 *) lbl_8029C074 + 0x1C), ctx, extraData, *(f32 *) ((u8 *) ctx + 0x68));
+    fn_800C6F68(*(s32 *) ((u8 *) g_actorManager + 0x1C), ctx, extraData, *(f32 *) ((u8 *) ctx + 0x68));
 }

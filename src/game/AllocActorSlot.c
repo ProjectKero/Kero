@@ -9,7 +9,7 @@ extern f32 kZero;
  * @note Size: 0xD4
  *
  * The fixed-size actor pool's own raw slot allocator - what
- * game/AllocActor.c's `AllocActor` calls (via lbl_8029C074+0x48) to get
+ * game/AllocActor.c's `AllocActor` calls (via g_actorManager+0x48) to get
  * a fresh, zeroed 0x80-byte actor slot. `pool` layout: +0x4 = capacity,
  * +0x8 = high-water mark (slots ever bump-allocated), +0xC = free-list
  * head (freed slots relink themselves via their own +0x1C field), slots

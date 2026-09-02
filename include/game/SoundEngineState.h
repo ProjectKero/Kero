@@ -11,6 +11,6 @@
  * BasketballState.c), +0x7C (game/GetSoundEngineField.c) - not enough
  * to model as a real named struct yet,
  * left as an opaque pointer with raw-offset access at each site. */
-extern void *lbl_8029C038;
+extern void *g_soundEngineState;
 
 #endif

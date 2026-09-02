@@ -8,5 +8,5 @@
 extern void fn_8011815C(SlotRecord *record);
 
 void Thunk_8011DDF4(s32 arg0) {
-    fn_8011815C(&lbl_8029C6B4[arg0]);
+    fn_8011815C(&g_slotRecords[arg0]);
 }

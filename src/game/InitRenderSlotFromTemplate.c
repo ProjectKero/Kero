@@ -5,7 +5,7 @@
 extern void fn_8012C2B0(void *ctx, s32 a);
 extern s32 fn_8012C428(void *a);
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern f32 lbl_8029ED4C;
 
 /**
@@ -14,7 +14,7 @@ extern f32 lbl_8029ED4C;
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_800AE6E0_text.s).
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
- * fn_8012A418(lbl_8029C074+0x10, ctx), then allocates a 0x180-byte object
+ * fn_8012A418(g_actorManager+0x10, ctx), then allocates a 0x180-byte object
  * via AllocExtraBuffer(ctx, 0x180, 0) and fills it in: a default scale
  * (+0x18/+0xC4 from lbl_8029ED4C), a sentinel (-1) at +0xC0, the `link`
  * argument stored at +0xD0, 2 fields copied from `link`'s own +0x58/+0x5A
@@ -32,7 +32,7 @@ void MaybeInitRenderSlotFromTemplate(void *ctx, void *link) {
 
     *(s16 *) ((u8 *) ctx + 0x14) = 0;
     *(s8 *) ((u8 *) ctx + 0x16) = 4;
-    LinkPoolNode(*(void **) ((u8 *) lbl_8029C074 + 0x10), ctx);
+    LinkPoolNode(*(void **) ((u8 *) g_actorManager + 0x10), ctx);
 
     obj = AllocExtraBuffer(ctx, 0x180, 0);
     scale = lbl_8029ED4C;

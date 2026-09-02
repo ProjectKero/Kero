@@ -7,5 +7,5 @@
 #include "game/SoundEngineState.h"
 
 void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
-    dest->result = (*((u8 *) lbl_8029C038 + 0xB6) != 0);
+    dest->result = (*((u8 *) g_soundEngineState + 0xB6) != 0);
 }

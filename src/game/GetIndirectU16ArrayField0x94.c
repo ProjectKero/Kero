@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void *lbl_8029C038;
+extern void *g_soundEngineState;
 
 /**
  * @note Address: 0x80026BD0
@@ -13,8 +13,8 @@ extern void *lbl_8029C038;
  * (index+74)*2 + 0`, remainder 0).
  */
 void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
-    if (lbl_8029C038 != NULL) {
-        u16 *arr = (u16 *) lbl_8029C038;
+    if (g_soundEngineState != NULL) {
+        u16 *arr = (u16 *) g_soundEngineState;
         dest->result = arr[list[-1] + 74];
     } else {
         dest->result = 0;

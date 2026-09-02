@@ -10,7 +10,7 @@ void MaybeExitShopState(void) {
 
     M2C_UNK fn_800AD6DC(s32);                           /* static */
 
-    extern s32 lbl_8029C074;
+    extern s32 g_actorManager;
 
     extern void *lbl_8029C0D0;
 
@@ -18,9 +18,9 @@ void MaybeExitShopState(void) {
 
     ClearPadSlotFlags(1U);
 
-    MaybeReleaseObjectPoolNodes(lbl_8029C074, (s32) ((u8*) lbl_8029C0D0 + 0x334));
+    MaybeReleaseObjectPoolNodes(g_actorManager, (s32) ((u8*) lbl_8029C0D0 + 0x334));
 
-    fn_800AD6DC(lbl_8029C074);
+    fn_800AD6DC(g_actorManager);
 
     GameHeapFree(lbl_8029C0D0);
 

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real struct type for the array pointed to by lbl_8029C6B4 (stride 0xF4,
+/* Real struct type for the array pointed to by g_slotRecords (stride 0xF4,
  * confirmed via MWCC's addressing-mode codegen - a struct-typed array
  * subscript is what makes the compiler emit retail's plain immediate-offset
  * load/store instead of an indexed one, meaning retail's own source really
@@ -24,6 +24,6 @@ typedef struct SlotRecord {
     u8 pad_0xA1[0xF4 - 0xA0 - 1];
 } SlotRecord;
 
-extern SlotRecord *lbl_8029C6B4;
+extern SlotRecord *g_slotRecords;
 
 #endif

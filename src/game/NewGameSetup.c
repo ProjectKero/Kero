@@ -8,7 +8,7 @@ extern s64 OSGetTime(void);
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 extern s16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices */
 extern f32 lbl_8029E9E8;
@@ -132,7 +132,7 @@ s32 StartNewGameSetup(void) {
         M2C_FIELD(roundData, f32 *, 0x3C) = lbl_8029E9E8;
         {
             f32 adjusted;
-            fn_800CB8D8(M2C_FIELD(lbl_8029C074, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
+            fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
             M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
         }
     }

@@ -15,9 +15,9 @@ extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 extern BOOL g_resetHandled;
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
- * call - see game/MainLoop.c's own `lbl_8029C02C = padStatus;` for the
+ * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
  * confirmed twin pattern this one follows. */
-extern PadSlot* lbl_8029C02C;
+extern PadSlot* g_padStatus;
 
 /* real names/purposes unconfirmed - see this file's own investigation */
 extern void fn_80005724(void* saveBlob);
@@ -258,7 +258,7 @@ void MaybeRunBootSequence(void) {
         }
 
         pad = UpdatePadSystem(0);
-        lbl_8029C02C = pad;
+        g_padStatus = pad;
 
         switch (tableOffset) {
             case 0:

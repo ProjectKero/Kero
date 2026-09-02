@@ -29,7 +29,7 @@ extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w,
 extern s32 lbl_80167518[7]; /* immediately after g_levelAssetTable (lbl_80167448)'s last entry - a separate 7-entry sub-table, real purpose unconfirmed */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
 extern s32 lbl_8029C044;
-extern s32 lbl_8029C074;
+extern s32 g_actorManager;
 extern s8 lbl_8029C07E;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
@@ -76,7 +76,7 @@ void MaybeInitLevelState(void) {
     s32 tableIndex;
     s32 sp10;
 
-    fn_800AD6DC(lbl_8029C074);
+    fn_800AD6DC(g_actorManager);
     fn_80136160(0, fn_800B9B10(1));
     ResetTextBuffers();
     fn_800BB260();
@@ -91,7 +91,7 @@ void MaybeInitLevelState(void) {
     ctx[0x85F1] = g_levelTransitionParams[0];
     *(s32 *) (ctx + 0x85F4) = fn_800A4AD8(ctx + 0x10000, g_levelTransitionParams);
 
-    if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) lbl_8029C038 + 0x41) == 0) {
+    if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_soundEngineState + 0x41) == 0) {
         ctx[0] = 8;
     } else {
         ctx[0] = 9;

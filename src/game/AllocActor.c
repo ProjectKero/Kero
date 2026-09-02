@@ -3,7 +3,7 @@
 #include "game/PoolNodeList.h"
 #include "game/AllocActor.h"
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern void *AllocActorSlot(void *pool);
 extern s32 fn_800CC688(void);
 extern f32 lbl_8029ED48;
@@ -13,7 +13,7 @@ extern f32 lbl_8029ED48;
  * @note Size: 0x13C
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
- * the same lbl_8029C074 "actor manager" global - this pulls from its
+ * the same g_actorManager "actor manager" global - this pulls from its
  * +0x48 pool via AllocActorSlot). `type` selects a jump table entry
  * (jumptable_8024FD40, 11 slots for type values 3-13; anything outside
  * that range returns NULL immediately) that decides a per-type "extra
@@ -73,7 +73,7 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
         break;
     }
 
-    actor = AllocActorSlot(*(void **) ((u8 *) lbl_8029C074 + 0x48));
+    actor = AllocActorSlot(*(void **) ((u8 *) g_actorManager + 0x48));
     if (actor == NULL) {
         return NULL;
     }

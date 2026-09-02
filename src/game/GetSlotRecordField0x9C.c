@@ -10,7 +10,7 @@
  * at 0x801144AC, not yet identified.
  */
 u8 MaybeGetSlotRecordField0x9C(s32 index) {
-    return lbl_8029C6B4[index].field0x9C;
+    return g_slotRecords[index].field0x9C;
 }
 
 /**
@@ -23,7 +23,7 @@ u8 MaybeGetSlotRecordField0x9C(s32 index) {
  * identified.
  */
 u8 MaybeGetSlotRecordField0x90(s32 index) {
-    return lbl_8029C6B4[index].field0x90;
+    return g_slotRecords[index].field0x90;
 }
 
 /**
@@ -35,7 +35,7 @@ u8 MaybeGetSlotRecordField0x90(s32 index) {
  * at 0x801140B8, not yet identified.
  */
 u16 MaybeGetSlotRecordField0x70(s32 index) {
-    return lbl_8029C6B4[index].field0x70;
+    return g_slotRecords[index].field0x70;
 }
 
 /**
@@ -47,5 +47,5 @@ u16 MaybeGetSlotRecordField0x70(s32 index) {
  * callers found, neither yet identified.
  */
 void MaybeSetSlotRecordField0xA0(s32 index, s8 value) {
-    lbl_8029C6B4[index].field0xA0 = value;
+    g_slotRecords[index].field0xA0 = value;
 }

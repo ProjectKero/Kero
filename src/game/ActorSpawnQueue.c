@@ -4,7 +4,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include <game/ActorEventRecord.h>
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 
 /**
  * @note Address: 0x80028BE0
@@ -17,17 +17,17 @@ extern void *lbl_8029C074;
  * offset forwarded to ResolveRelOffsetEntry(dest->ownerPtr, ...), same
  * idiom as the sweep_8002*.c cluster's own `ResolveRelOffsetEntry((s32)
  * dest->ownerPtr, ...)` calls). Pushes `list[-2]`'s node onto the front of
- * lbl_8029C074's own list at +0x24, after first unlinking it from
+ * g_actorManager's own list at +0x24, after first unlinking it from
  * wherever it currently lives. Sibling of MaybeQueueActorSpawnB just
- * below, identical but for lbl_8029C074's +0x20 list instead. True 100%.
+ * below, identical but for g_actorManager's +0x20 list instead. True 100%.
  */
 void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *list) {
     u8 *node = (u8 *) list[-2];
 
     if (node != NULL) {
         MaybeUnlinkPoolNode(node);
-        *(void **) (node + 4) = *(void **) ((u8 *) lbl_8029C074 + 0x24);
-        *(void **) ((u8 *) lbl_8029C074 + 0x24) = node;
+        *(void **) (node + 4) = *(void **) ((u8 *) g_actorManager + 0x24);
+        *(void **) ((u8 *) g_actorManager + 0x24) = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4));
     }
 }
@@ -38,15 +38,15 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *list) {
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8002860C_text.s).
  * Identical to MaybeQueueActorSpawnA immediately above but pushes onto
- * lbl_8029C074's +0x20 list instead of +0x24. True 100%.
+ * g_actorManager's +0x20 list instead of +0x24. True 100%.
  */
 void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *list) {
     u8 *node = (u8 *) list[-2];
 
     if (node != NULL) {
         MaybeUnlinkPoolNode(node);
-        *(void **) (node + 4) = *(void **) ((u8 *) lbl_8029C074 + 0x20);
-        *(void **) ((u8 *) lbl_8029C074 + 0x20) = node;
+        *(void **) (node + 4) = *(void **) ((u8 *) g_actorManager + 0x20);
+        *(void **) ((u8 *) g_actorManager + 0x20) = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4));
     }
 }

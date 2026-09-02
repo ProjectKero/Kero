@@ -24,15 +24,15 @@ extern s32 lbl_8029C03C;
  * Confirmed via ground-truth disasm of the retail passthrough object
  * (build/GKREB2/obj/game/InitSoundEngineState.o). Sound-engine state init:
  * zeroes the persistent lbl_80264280 block, resets a counter, points
- * lbl_8029C038 at a sub-struct 0x18 bytes into that block, and seeds that
+ * g_soundEngineState at a sub-struct 0x18 bytes into that block, and seeds that
  * sub-struct's flags word (+0x3E) from g_gameSettings.soundModeOffset -
  * OR'ing in bit 0 if OSGetSoundMode() reports a non-default mode. Then
  * copies g_gameSettings.bgmVolume/seVolume/controllerType into 3 more
  * sub-struct fields (+0xB6/+0xB7/+0xC8) - see include/game/GameSettings.h
  * for how those 3 fields map to a real Options-screen screenshot. The
  * final 3-field-copy block is now TRUE 100% (raw_bytes_match) using plain
- * `g_gameSettings.field` reads and direct `((u8*)lbl_8029C038)[N]` stores -
- * no local re-caching `lbl_8029C038` across statements, matching the
+ * `g_gameSettings.field` reads and direct `((u8*)g_soundEngineState)[N]` stores -
+ * no local re-caching `g_soundEngineState` across statements, matching the
  * "always re-fetch a nested pointer field" convention documented on
  * SoundEngineState.h/game/LevelState.c. Retyping
  * GameSettings.soundModeOffset from `s16` to `u16` (this function's own
@@ -55,14 +55,14 @@ void MaybeInitSoundEngineState(void) {
     memset(lbl_80264280, 0, 0x418);
     lbl_8029C03C = 0;
     state = lbl_80264280 + 0x18;
-    lbl_8029C038 = state;
+    g_soundEngineState = state;
     *(u16 *) (state + 0x3E) = g_gameSettings.soundModeOffset;
 
     if (OSGetSoundMode() != 0) {
-        *(u16 *) ((u8 *) lbl_8029C038 + 0x3E) |= 1;
+        *(u16 *) ((u8 *) g_soundEngineState + 0x3E) |= 1;
     }
 
-    ((u8 *) lbl_8029C038)[0xB6] = g_gameSettings.bgmVolume;
-    ((u8 *) lbl_8029C038)[0xB7] = g_gameSettings.seVolume;
-    ((u8 *) lbl_8029C038)[0xC8] = g_gameSettings.controllerType;
+    ((u8 *) g_soundEngineState)[0xB6] = g_gameSettings.bgmVolume;
+    ((u8 *) g_soundEngineState)[0xB7] = g_gameSettings.seVolume;
+    ((u8 *) g_soundEngineState)[0xC8] = g_gameSettings.controllerType;
 }

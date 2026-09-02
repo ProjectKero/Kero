@@ -6,14 +6,14 @@
  * @note Size: 0x24
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Copies lbl_8029C038's own +0x7C field into ctx+0x10, or 0 if
- * lbl_8029C038 is NULL (sound engine not yet initialized). No direct
+ * Copies g_soundEngineState's own +0x7C field into ctx+0x10, or 0 if
+ * g_soundEngineState is NULL (sound engine not yet initialized). No direct
  * `bl` callers found - likely referenced only through a function-
  * pointer table. Real struct/field names unconfirmed.
  */
 void MaybeGetSoundEngineField(void *ctx) {
-    if (lbl_8029C038 != NULL) {
-        *(s32 *) ((u8 *) ctx + 0x10) = *(s32 *) ((u8 *) lbl_8029C038 + 0x7C);
+    if (g_soundEngineState != NULL) {
+        *(s32 *) ((u8 *) ctx + 0x10) = *(s32 *) ((u8 *) g_soundEngineState + 0x7C);
     } else {
         *(s32 *) ((u8 *) ctx + 0x10) = 0;
     }

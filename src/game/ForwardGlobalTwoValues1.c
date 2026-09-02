@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern void fn_800ABE58(void *a, s32 b, s32 c);
 extern void fn_800ABF8C(void *pool, s32 value);
 
@@ -9,13 +9,13 @@ extern void fn_800ABF8C(void *pool, s32 value);
  * @note Address: 0x80028340
  * @note Size: 0x30
  *
- * Real logic confirmed via ground-truth disasm. Forwards lbl_8029C074
+ * Real logic confirmed via ground-truth disasm. Forwards g_actorManager
  * itself (the raw pointer, not a dereferenced field) plus 2 argSlots
  * values to a 3-arg target, no result stored. Target not independently
  * landed.
  */
 void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_800ABE58(lbl_8029C074, list[-2], list[-1]);
+    fn_800ABE58(g_actorManager, list[-2], list[-1]);
 }
 
 /**
@@ -23,7 +23,7 @@ void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x28
  *
  * A tiny forwarding wrapper: passes the global actor pool
- * (`lbl_8029C074`, same pool game/AllocActor.c/MaybeReleaseActorPoolNode
+ * (`g_actorManager`, same pool game/AllocActor.c/MaybeReleaseActorPoolNode
  * use) and `*(arg1-4)` (a field just BEFORE the incoming pointer -
  * classic "get the enclosing header from an embedded field" shape) to
  * fn_800ABF8C (still auto-blob passthrough, not independently landed).
@@ -40,5 +40,5 @@ void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * ground-truth disasm (build/GKREB2/asm/auto_01_800281D8_text.s).
  */
 void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
-    fn_800ABF8C(lbl_8029C074, *(s32 *) ((u8 *) arg1 - 4));
+    fn_800ABF8C(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
 }

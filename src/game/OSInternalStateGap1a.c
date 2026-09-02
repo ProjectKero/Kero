@@ -26,7 +26,7 @@ u8 lbl_8029C068[0x4];
 u8 lbl_8029C06C[0x4];
 u8 lbl_8029C070[0x2];
 static u8 gap1_0_8029C072_bss[0x2];
-u8 lbl_8029C074[0x4];
+u8 g_actorManager[0x4];
 u8 lbl_8029C078[0x4];
 u8 lbl_8029C07C[0x1];
 u8 lbl_8029C07D[0x1];

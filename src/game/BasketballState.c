@@ -12,17 +12,17 @@ void MaybeExitBasketballState(void) {
 
     extern s32 lbl_8029C068;
 
-    extern s32 lbl_8029C074;
+    extern s32 g_actorManager;
 
     extern void *lbl_8029C0C0;
 
-    M2C_FIELD(lbl_8029C038, s8 *, 4) = (s8) (M2C_FIELD(lbl_8029C038, u8 *, 6) - 1);
+    M2C_FIELD(g_soundEngineState, s8 *, 4) = (s8) (M2C_FIELD(g_soundEngineState, u8 *, 6) - 1);
 
     ClearPadSlotFlags(1U);
 
-    fn_800AD6DC(lbl_8029C074);
+    fn_800AD6DC(g_actorManager);
 
-    fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(lbl_8029C038, u16 *, 0x3E) >> 2U) & 1);
+    fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_soundEngineState, u16 *, 0x3E) >> 2U) & 1);
 
     GameHeapFree(lbl_8029C0C0);
 

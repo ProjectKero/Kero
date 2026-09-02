@@ -11,7 +11,7 @@ void MaybeExitSoundTestState(void) {
 
     M2C_UNK Thunk_800CC500();                              /* static */
 
-    extern s32 lbl_8029C074;
+    extern s32 g_actorManager;
 
     extern void *lbl_8029C1A8;
 
@@ -21,7 +21,7 @@ void MaybeExitSoundTestState(void) {
 
     ClearPadSlotFlags(1U);
 
-    fn_800AD6DC(lbl_8029C074);
+    fn_800AD6DC(g_actorManager);
 
     GameHeapFree(lbl_8029C1A8);
 

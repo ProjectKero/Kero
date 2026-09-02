@@ -28,13 +28,13 @@ extern void MaybeRunBootSequence(void);
 extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
 extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
-extern PadSlot* lbl_8029C02C;
+extern PadSlot* g_padStatus;
 extern void* lbl_8029C03C; /* real role unconfirmed - InitSoundEngineState.c's own comment guesses "counter/flag", but this file's later `!= NULL` check + `+0x78` dereference looks like a genuine, unrelated pointer; not reconciled */
 extern s32 lbl_8029C044;
 extern s32 lbl_8029C048;
 extern s32 g_useSyncDvdRead;
 extern s32 lbl_8029C06C;
-extern s32 lbl_8029C074;
+extern s32 g_actorManager;
 extern u32 lbl_8029C078;
 extern s8 lbl_8029C07C;
 extern s8 lbl_8029C07D;
@@ -79,12 +79,12 @@ void MainLoop(void) {
     lbl_8029C048 = 0;
     lbl_8029C06C = 0;
     lbl_8029C03C = NULL;
-    lbl_8029C038 = 0;
+    g_soundEngineState = 0;
     memset(g_levelTransitionParams, 0, 0xAC);
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();
     fn_800AE6E0();
-    lbl_8029C074 = fn_800AD8F8();
+    g_actorManager = fn_800AD8F8();
     MaybeRunBootSequence();
 
     g_retraceCount = 0;
@@ -147,7 +147,7 @@ void MainLoop(void) {
         g_frameStartRetraceCount = g_retraceCount;
 
         padStatus = UpdatePadSystem(0);
-        lbl_8029C02C = padStatus;
+        g_padStatus = padStatus;
 
         if ((padStatus->held & 0x1600) == 0x1600) {
             if (g_gameStateIndex != 0 && g_gameStateIndex != 2) {

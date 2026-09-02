@@ -43,14 +43,14 @@ extern DSError TRKReadBuffer1_ui8(MessageBuffer *msg, u8 *out);
 extern DSError fn_800F4528(MessageBuffer *msg);
 
 /* MaybeTRKDoConnect (command 1, matches pikmin2's DSMSG_Connect=0x1):
- * behaviorally confirmed this session - writes lbl_8026D270 (MaybeIsTRKConnected)
+ * behaviorally confirmed this session - writes MaybeIsTRKConnected
  * = 1, then sends a standard ACK with reply byte 0x00 (DS_NoError), exactly
  * matching pikmin2's `IsTRKConnected = TRUE; return TRKStandardACK(buffer,
  * 0x80, DSREPLY_NoError);`. Not yet independently landed. */
 extern DSError fn_800F446C(MessageBuffer *msg);
 
 /* MaybeTRKDoDisconnect (command 2, matches pikmin2's DSMSG_Disconnect=0x2):
- * behaviorally confirmed this session - writes lbl_8026D270 (MaybeIsTRKConnected)
+ * behaviorally confirmed this session - writes MaybeIsTRKConnected
  * = 0, sends a standard ACK (reply byte 0x00), then on success calls
  * fn_800F09CC(&stackEvent, 1) followed by TRKPostEvent(&stackEvent)
  * (TRKPostEvent = .text:0x800F09E4, already landed in nubevent.c) - an exact

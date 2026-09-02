@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void *lbl_8029C074;
+extern void *g_actorManager;
 extern void fn_800ABF1C(void *a, s32 b, s32 c, s32 d);
 
 /**
@@ -13,5 +13,5 @@ extern void fn_800ABF1C(void *a, s32 b, s32 c, s32 d);
  * instead. Target not independently landed.
  */
 void MaybeForwardGlobalThreeValues2(ActorEventRecord *dest, s32 *list) {
-    fn_800ABF1C(lbl_8029C074, list[-3], list[-2], list[-1]);
+    fn_800ABF1C(g_actorManager, list[-3], list[-2], list[-1]);
 }
