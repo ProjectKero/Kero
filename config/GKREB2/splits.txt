@@ -710,6 +710,9 @@ game/BasketballState.c:
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
 
+game/SetVec3State0xCC.c:
+	.text       start:0x80060B94 end:0x80060BAC
+
 game/sweep/sweep_8006279C.c:
 	.text       start:0x8006279C end:0x80062804
 
@@ -970,6 +973,9 @@ game/DrawQuad.c:
 
 game/ForwardSimpleEvent1.c:
 	.text       start:0x800A5F44 end:0x800A5F68
+
+game/CopyArrayElementField0x48.c:
+	.text       start:0x800A60A8 end:0x800A60C0
 
 game/sweep/sweep_800A636C.c:
 	.text       start:0x800A636C end:0x800A6378
@@ -1587,6 +1593,9 @@ dolphin/pad/Pad_5.c:
 dolphin/pad/Pad_2.c:
 	.text       start:0x800DF614 end:0x800DF690
 
+dolphin/ai/ai_800DF75C.c:
+	.text       start:0x800DF75C end:0x800DF790
+
 dolphin/ai/ai_800DF868.c:
 	.text       start:0x800DF868 end:0x800DF878
 
@@ -1613,6 +1622,9 @@ game/sweep/sweep_800E27DC.c:
 
 game/sweep/sweep_800E36FC.c:
 	.text       start:0x800E36FC end:0x800E3704
+
+game/GetArrayField0xB8.c:
+	.text       start:0x800E4FF4 end:0x800E500C
 
 game/sweep/sweep_800E500C.c:
 	.text       start:0x800E500C end:0x800E5014
@@ -2092,8 +2104,14 @@ game/CacheTwoWordsFromCtx.c:
 game/sweep/sweep_8011E248.c:
 	.text       start:0x8011E248 end:0x8011E254
 
+game/WaitForFlagByte0x281.c:
+	.text       start:0x8011E518 end:0x8011E530
+
 game/sweep/sweep_8011E81C.c:
 	.text       start:0x8011E81C end:0x8011E83C
+
+game/ShrinkCounter0x368.c:
+	.text       start:0x8011EBF8 end:0x8011EC10
 
 game/sweep/sweep_8011EDB4.c:
 	.text       start:0x8011EDB4 end:0x8011EDC4
@@ -2282,6 +2300,9 @@ game/sweep/sweep_80135278.c:
 
 game/sweep/sweep_8013567C.c:
 	.text       start:0x8013567C end:0x8013568C
+
+game/CopyIndexedField0x2C.c:
+	.text       start:0x80135750 end:0x80135768
 
 game/sweep/sweep_80135B1C.c:
 	.text       start:0x80135B1C end:0x80135B2C

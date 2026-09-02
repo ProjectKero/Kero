@@ -3,13 +3,11 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+
+extern void MaybeWaitForFlagByte0x281(void);
 
 void Thunk_8011E210(void) {
-    M2C_UNK fn_8011E518();                              /* static */
-
-    fn_8011E518();
-
+    MaybeWaitForFlagByte0x281();
 }
 
 void Nop_8011E230(void) {
@@ -17,4 +15,3 @@ void Nop_8011E230(void) {
 
 
 }
-

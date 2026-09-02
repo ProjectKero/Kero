@@ -3,12 +3,8 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <dolphin/ai.h>
 
 void Thunk_8011EEF0(void) {
-    M2C_UNK fn_800DF75C();                              /* extern */
-
-    fn_800DF75C();
-
+    AIStartDMA();
 }
-

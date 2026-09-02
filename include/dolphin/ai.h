@@ -9,10 +9,10 @@ typedef void (*AIDCallback)(void);
 AIDCallback AIRegisterDMACallback(AIDCallback callback); /* real body not yet ported */
 void AIInitDMA(u32 start_addr, u32 length); /* real body not yet ported */
 BOOL AIGetDMAEnableFlag(void); /* real body not yet ported */
-void AIStartDMA(void); /* real body not yet ported */
+void AIStartDMA(void);
 void AIStopDMA(void); /* real body not yet ported */
 u32 AIGetDMABytesLeft(void); /* real body not yet ported */
-u32 AIGetDMAStartAddr(void); /* real body not yet ported */
+u32 AIGetDMAStartAddr(void);
 u32 AIGetDMALength(void); /* real body not yet ported */
 u32 AIGetDSPSampleRate(void); /* real body not yet ported */
 void AISetDSPSampleRate(u32 rate); /* real body not yet ported */

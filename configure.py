@@ -670,6 +670,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80059068.c"),
             Object(Matching, "game/BasketballState.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),
+            Object(Matching, "game/SetVec3State0xCC.c"),  # MaybeSetVec3State0xCC (was fn_80060B94): true 100% - writes a 3-float vector into lbl_80263C74+0xCC (opaque runtime-state blob). Only caller (fn_8002E08C) not yet decompiled.
             Object(Matching, "game/sweep/sweep_8006279C.c"),
             Object(Matching, "game/sweep/sweep_80063114.c"),
             Object(Matching, "game/AllocSpawnRangesFromTemplate.c"),  # AllocSpawnRangesFromTemplate (was fn_8006394C, then briefly "AllocSpawnTransformFromTemplate" before the interleaved read pattern was recognized as 6 zipped min/max pairs, not a transform matrix): TRUE 100%, 47/47 instructions - allocates+populates a 0x38-byte per-node SpawnRanges buffer from a template via AllocExtraBuffer. Called from game/ActorSpawnQueue.c/ActorSpawnQueueB.c (both already-Matching, confirmed unregressed after fixing the 2nd arg's real pointer type).
@@ -1084,6 +1085,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800A210C.c"),
             Object(Matching, "game/ConditionalHeapFree2.c"),  # MaybeConditionalHeapFree2 (was fn_800A4AB0): true 100% - byte-for-byte identical shape to MaybeConditionalHeapFree at a different address. 7 bl callers found, 4 consecutive in one not-yet-landed cleanup routine.
             Object(NonMatching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44). Not yet diffed against retail.
+            Object(Matching, "game/CopyArrayElementField0x48.c"),  # MaybeCopyArrayElementField0x48 (was fn_800A60A8): true 100% - array stride 0x60, copies element field +0x48 to +0x4. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_800A636C.c"),
             Object(NonMatching, "game/AllocCountedArray.c"),  # MaybeAllocCountedArray (was fn_800A6378) - generic "counted array of 0x60-byte elements" allocator via GameHeapAlloc. Found via a fresh m2c_sweep scan. raw_bytes_match 6/25 - logic/field-offsets 100% correct, remaining gap is a pure size/buf register-choice tie-break (r30/r31 swapped), not chased further.
         ],
@@ -1133,6 +1135,7 @@ config.libs = [
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c", mw_version="GC/2.6"),
             Object(Matching, "game/sweep/sweep_800D8828.c"),
             Object(Matching, "game/sweep/sweep_800DAE88.c"),  # DVDGetCurrentDiskID, real name/signature confirmed via pikmin2 (was raw sweep-tool fn_800DAE88 placeholder) - landed as a dependency of __OSReboot
+            Object(Matching, "dolphin/ai/ai_800DF75C.c", mw_version="GC/1.2.5n"),  # AIStartDMA/AIGetDMAStartAddr: real Dolphin SDK functions ported verbatim from pikmin2's ai.c, true 100%. Sandwiched between an unclaimed gap (AIInitDMA/AISetStreamPlayState region) not yet landed.
             Object(Matching, "dolphin/ai/ai_800DF868.c", mw_version="GC/1.2.5n"),
             Object(Matching, "dolphin/ai/ai_800DF958.c", mw_version="GC/1.2.5n"),
             Object(Matching, "dolphin/ai/ai.c", mw_version="GC/1.2.5n"),  # AIGetStreamSampleRate/AISetStreamVolLeft/AIGetStreamVolLeft/AISetStreamVolRight/AIGetStreamVolRight: all true 100%, fused from 5 one-function-per-file splits (ai_800DFA40/50/6C/7C/98.c) into one file now that they're confirmed byte-contiguous (0x800DFA40-0x800DFAA8) - the last one (ai_800DFA98.c) also moved here from the game/sweep lib block it was originally landed in (real dolphin/ai SDK code, same GC/1.2.5n as the rest of this cluster). AISetStreamVolLeft/AISetStreamVolRight's earlier "addressing-strategy scheduling gap" was actually a compiler-version misplacement (was GC/2.7, the temporary linker-hang-workaround version) - fixed by using GC/1.2.5n like the rest of dolphin/ai/*.
@@ -1147,6 +1150,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800E1AEC.c"),
             Object(Matching, "game/sweep/sweep_800E27DC.c"),
             Object(Matching, "game/sweep/sweep_800E36FC.c"),
+            Object(NonMatching, "game/GetArrayField0xB8.c"),  # MaybeGetArrayField0xB8 (was fn_800E4FF4): real logic 100% correct, register-scheduling tie-break for the base+offset add (not fixable via local var/reordering/struct-array indexing, all tried), not chased. Array stride 0x110 into lbl_8026B000 (previously-unclaimed .bss gap, 2 elements), reads field +0xB8. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_800E500C.c"),
             Object(Matching, "game/sweep/sweep_800E5410.c"),
             Object(Matching, "game/sweep/sweep_800E7E24.c"),
@@ -1210,7 +1214,9 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011E074.c"),
             Object(Matching, "game/ForwardSimpleEvent2.c"),  # MaybeForwardSimpleEvent2 (was fn_8011E0D4): true 100%.
             Object(Matching, "game/sweep/sweep_8011E248.c"),
+            Object(Matching, "game/WaitForFlagByte0x281.c"),  # MaybeWaitForFlagByte0x281 (was fn_8011E518): true 100% - spin-waits on lbl_80294AF0+0x281 (opaque runtime-state blob). Struct/field name unconfirmed.
             Object(Matching, "game/sweep/sweep_8011E81C.c"),
+            Object(Matching, "game/ShrinkCounter0x368.c"),  # MaybeShrinkCounter0x368 (was fn_8011EBF8): true 100% - dead first arg (real data in r4, dispatch-wrapper pattern); shrinks lbl_8029D368 by size rounded up to 32.
             Object(Matching, "game/sweep/sweep_8011EDB4.c"),
             Object(Matching, "game/sweep/sweep_8011EEF0.c"),
             Object(Matching, "game/DspCommand.c"),  # MaybeSendDspCommand (was fn_8011EFFC): TRUE 100% match. Sends 2 sequential DSPSendMailToDSP commands with DSPCheckMailToDSP busy-wait acks; also calls not-yet-landed fn_80115EC0 and MaybeGetElapsedTimeUnits. Found via a fresh m2c_sweep scan (93.1% match out of the gate, one instruction reorder closed the rest). Sole caller fn_8011D32C not investigated.
@@ -1250,6 +1256,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8012EAD8.c"),
             Object(Matching, "game/sweep/sweep_80135278.c"),
             Object(Matching, "game/sweep/sweep_8013567C.c"),
+            Object(NonMatching, "game/CopyIndexedField0x2C.c"),  # MaybeCopyIndexedField0x2C (was fn_80135750): real logic 100% correct, same lwzx-vs-immediate-offset residual as MaybeGetArrayElementField0xC (indexed_load_store_plateau), not chased. Reads self+8 as a raw word-index into self itself, copies that element field +0x2C into self+0x10. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_80135B1C.c"),
             Object(Matching, "game/sweep/sweep_8013615C.c"),
             Object(NonMatching, "game/AllocTask.c"),  # AllocTask (was fn_80136270) - the scheduler's generic task allocator+registrar, scanning lbl_8029C888's slot array. raw_bytes_match 101/127 - logic confirmed, real unrolled-by-8 fill loop not reproduced.
