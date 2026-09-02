@@ -578,6 +578,9 @@ game/sweep/sweep_80087868.c:
 game/sweep/sweep_8008ADFC.c:
 	.text       start:0x8008ADFC end:0x8008AE7C
 
+game/ConditionalHeapFree.c:
+	.text       start:0x8008AEBC end:0x8008AEE4
+
 game/BocapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C
 
@@ -646,6 +649,9 @@ game/sweep/sweep_800A20B4.c:
 
 game/sweep/sweep_800A210C.c:
 	.text       start:0x800A210C end:0x800A2114
+
+game/ConditionalHeapFree2.c:
+	.text       start:0x800A4AB0 end:0x800A4AD8
 
 game/SetTevPresetA.c:
 	.text       start:0x800A5084 end:0x800A51F0

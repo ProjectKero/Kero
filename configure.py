@@ -626,6 +626,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80086624.c"),
             Object(Matching, "game/sweep/sweep_80087868.c"),
             Object(Matching, "game/sweep/sweep_8008ADFC.c"),
+            Object(Matching, "game/ConditionalHeapFree.c"),  # MaybeConditionalHeapFree (was fn_8008AEBC): true 100% - GameHeapFree(ptr) only if ptr is non-NULL. 2 bl callers found, neither yet identified.
             Object(Matching, "game/BocapState_2.c"),  # MaybeUpdateBocapState: true 100% - per-frame update sibling of MaybeExitBocapState, split due to non-contiguous addresses.
             Object(Matching, "game/BocapState.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
@@ -887,6 +888,7 @@ config.libs = [
             Object(NonMatching, "game/InitSoundEngineState.c"),  # MaybeInitSoundEngineState (was fn_8009A9A8) - zeroes and sets up the persistent lbl_80264280 sound-engine state block, seeds its flags/mix-setting fields from g_gameSettings and OSGetSoundMode(). Not yet diffed against retail.  # MaybeBindTextRenderState (was fn_8009A8D8): true 100% - text-specific render-state prep called right before DrawText in MaybeDrawLanguageSelectMenu: invalidates a cache slot via GetMessageTexCacheSlot, configures 3 Tev stages (matching game/Message.c's own text-setup values), re-binds the active text texture, sets channel params.
             Object(Matching, "game/sweep/sweep_8009AA3C.c"),
             Object(Matching, "game/sweep/sweep_800A210C.c"),
+            Object(Matching, "game/ConditionalHeapFree2.c"),  # MaybeConditionalHeapFree2 (was fn_800A4AB0): true 100% - byte-for-byte identical shape to MaybeConditionalHeapFree at a different address. 7 bl callers found, 4 consecutive in one not-yet-landed cleanup routine.
             Object(NonMatching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44). Not yet diffed against retail.
             Object(Matching, "game/sweep/sweep_800A636C.c"),
             Object(NonMatching, "game/AllocCountedArray.c"),  # MaybeAllocCountedArray (was fn_800A6378) - generic "counted array of 0x60-byte elements" allocator via GameHeapAlloc. Found via a fresh m2c_sweep scan. raw_bytes_match 6/25 - logic/field-offsets 100% correct, remaining gap is a pure size/buf register-choice tie-break (r30/r31 swapped), not chased further.
