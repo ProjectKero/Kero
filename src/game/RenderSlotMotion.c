@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern void fn_8003E6B8(void *ctx, s32 code);
+#include "game/RenderSlotFlags.h"
 
 /**
  * @note Address: 0x8005426C

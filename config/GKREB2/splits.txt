@@ -497,6 +497,9 @@ game/sweep/sweep_800747FC.c:
 game/sweep/sweep_8007494C.c:
 	.text       start:0x8007494C end:0x80074958
 
+game/NotifyActorSoundEvent.c:
+	.text       start:0x80074958 end:0x800749B0
+
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
 

@@ -843,6 +843,7 @@ config.libs = [
             Object(Matching, "game/ConfigureSoundSource.c"),  # MaybeConfigureSoundSource (was fn_8006FEE4): true 100% - configures a sound source handle with a cluster of still-unported setters.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
             Object(Matching, "game/sweep/sweep_8007494C.c"),
+            Object(Matching, "game/NotifyActorSoundEvent.c"),  # MaybeNotifyActorSoundEvent (was fn_80074958): TRUE 100% match. Calls the same shared fn_8003E6B8 dispatcher game/RenderSlotFlags.c/RenderSlotMotion.c already call (now shared via include/game/RenderSlotFlags.h instead of 3 scattered externs), sets 2 extra-data fields, then calls fn_800C6F68 with the actor pool's own context. Found via a fresh m2c_sweep scan (91.3% match out of the gate - m2c missed fn_8003E6B8's real first argument, confirmed via the 2 already-landed callers' own established signature).
             Object(Matching, "game/sweep/sweep_80076B48.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
         ],
