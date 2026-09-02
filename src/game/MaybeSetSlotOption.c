@@ -44,10 +44,27 @@ extern u8 lbl_8029BF98;
  * duplicates the whole remap loop 3x (once per category) rather than
  * parameterizing it, so this does too, to keep the source shape close
  * to what -O4 actually emitted. First attempt via disasm (m2c can't
- * decode the missing jump table data), not yet diffed against retail.
+ * decode the missing jump table data). raw_bytes_match length 2208 vs
+ * retail's 1900 (down from an initial naive 2288) - cases 1/4/0xB/0x1C-
+ * 0x1E now match retail instruction-for-instruction once `base` (a
+ * cached `lbl_8029A810` pointer, matching every sibling file's own
+ * convention) replaced repeated inline global-address materialization
+ * and the `rascMask` accumulation was reordered to "OR the new bit,
+ * then shift" (retail's real order - the reverse reads identically at
+ * runtime, since the mask is only ever compared to zero, but compiles
+ * completely differently). Remaining gap is entirely inside the 3
+ * duplicated colorIn-remap loops (cases 2/3/0x1A): retail keeps `stage`
+ * resident and uses pure indexed loads/stores (`lbzx/stbx r3,r10` with
+ * a small integer index recomputed per branch), while every C form
+ * tried here (a moving field pointer, plain `((u8*)stage)[6+i]`
+ * indexing, a separate `u8 *rec` local, a fresh index temp recomputed
+ * per branch) makes MWCC materialize a moving pointer instead
+ * (`add`/`lbzu` chains) - not resolved, a plausible permuter target if
+ * picked back up.
  */
 s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
-    TevStageRecord *stage = (TevStageRecord *) (lbl_8029A810 + 0x6F4) + stageIndex;
+    u8 *base = lbl_8029A810;
+    TevStageRecord *stage = (TevStageRecord *) (base + 0x6F4) + stageIndex;
     u8 chanMask = 1 << stageIndex;
     BOOL changed;
     s32 i;
@@ -58,7 +75,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
             stage->terminator = param;
             stage->dirty |= 0x13;
             MaybeApplyTevColorPreset(stage, param, stageIndex);
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
 
@@ -71,16 +88,15 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
-            u8 *field = (u8 *) stage + 6 + i;
             if ((entry[i] & ~1) == 8) {
                 u8 newVal = entry[i] + lookup - 8;
-                if (*field != newVal) {
-                    *field = newVal;
+                if (((u8 *) stage)[6 + i] != newVal) {
+                    ((u8 *) stage)[6 + i] = newVal;
                     changed = TRUE;
                 }
             }
+            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
-            if ((*field & ~1) == 0xA) rascMask |= 1;
         }
 
         if ((param & 0xF) == 4) {
@@ -92,7 +108,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -106,16 +122,15 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
-            u8 *field = (u8 *) stage + 6 + i;
             if ((entry[i] & ~1) == 0) {
                 u8 newVal = entry[i] + lookup;
-                if (*field != newVal) {
-                    *field = newVal;
+                if (((u8 *) stage)[6 + i] != newVal) {
+                    ((u8 *) stage)[6 + i] = newVal;
                     changed = TRUE;
                 }
             }
+            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
-            if ((*field & ~1) == 0xA) rascMask |= 1;
         }
 
         if ((param & 0xF) == 4) {
@@ -127,7 +142,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -137,7 +152,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
             stage->pad0A = param;
             stage->dirty |= 0xC;
             MaybeApplyTevAlphaPreset(stage, param, stageIndex);
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
 
@@ -156,7 +171,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->pad0A |= 0x80;
             stage->dirty |= 8;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -176,7 +191,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->pad0A |= 0x80;
             stage->dirty |= 8;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -185,7 +200,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (stage->texCoord != (u16) param) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
 
@@ -198,16 +213,15 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
-            u8 *field = (u8 *) stage + 6 + i;
             if ((entry[i] & ~1) == 2) {
                 u8 newVal = entry[i] + lookup - 2;
-                if (*field != newVal) {
-                    *field = newVal;
+                if (((u8 *) stage)[6 + i] != newVal) {
+                    ((u8 *) stage)[6 + i] = newVal;
                     changed = TRUE;
                 }
             }
+            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
-            if ((*field & ~1) == 0xA) rascMask |= 1;
         }
 
         if ((param & 0xF) == 4) {
@@ -219,7 +233,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -239,7 +253,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (changed) {
             stage->pad0A |= 0x80;
             stage->dirty |= 8;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
@@ -250,14 +264,14 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         stage->terminator |= 0x80;
         stage->pad0A |= 0x80;
         stage->dirty |= 5;
-        lbl_8029A810[0x6E4] |= chanMask;
+        base[0x6E4] |= chanMask;
         break;
 
     case 0x1D:
         if (stage->kColorSel != param) {
             stage->kColorSel = param;
             stage->dirty |= 0x20;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
 
@@ -265,7 +279,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, s32 param) {
         if (stage->kAlphaSel != param) {
             stage->kAlphaSel = param;
             stage->dirty |= 0x40;
-            lbl_8029A810[0x6E4] |= chanMask;
+            base[0x6E4] |= chanMask;
         }
         break;
     }
