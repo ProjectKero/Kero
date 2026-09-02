@@ -681,6 +681,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80094BD0.c"),
             Object(Matching, "game/TryClaimFlaggedSlot2.c"),  # MaybeTryClaimFlaggedSlot2 (was fn_80094F14): true 100% - byte-for-byte identical shape to MaybeTryClaimFlaggedSlot at a different address, no direct bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/NewGameSetup.c"),  # StartNewGameSetup/SeedNewGameRandomOrder (were fn_800985CC/fn_800987B8), both verbatim-confirmed via direct disasm diff against retail - true 100% (every diff is the standard SDA-relocation/unresolved-bl class, zero logic differences). The real "Start a game" confirm-action, called from ConfirmMainMenuSelection (game/HubTransition.c) once the user confirms the real main menu's first item. See HubTransition.c's own top comment for the full traced chain (main menu -> confirm delay -> this file -> state 1 router -> real gameplay). Uses MTRandom (game/MTRandom.c), the game's real Mersenne Twister PRNG.
+            Object(Matching, "game/GetLevelStateByte.c"),  # MaybeGetLevelStateByte (was fn_80098A5C): true 100% - returns lbl_8029C188's own +1 byte field if non-NULL, else 0. 1 bl caller found (0x80093E80), not yet identified.
             Object(Matching, "game/sweep/sweep_8009B50C.c"),
             Object(Matching, "game/sweep/sweep_8009DB04.c"),
             Object(Matching, "game/EndingState.c"),
