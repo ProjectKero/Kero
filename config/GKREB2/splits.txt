@@ -686,6 +686,9 @@ game/SetActorTexturedBlendState.c:
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 
+game/ResetIndexedArraySlot.c:
+	.text       start:0x800AE1B8 end:0x800AE208
+
 main.c:
 	.text       start:0x800AE2D4 end:0x800AE4CC
 	.sbss       start:0x8029C04C end:0x8029C060
@@ -1589,6 +1592,9 @@ game/GameSystem_2.c:
 
 game/GetIndexedElementPtr.c:
 	.text       start:0x8012F520 end:0x8012F548
+
+game/FreeIndexedElementArray.c:
+	.text       start:0x8012F548 end:0x8012F588
 
 game/GameInit.c:
 	.text       start:0x8012F68C end:0x8012F710
