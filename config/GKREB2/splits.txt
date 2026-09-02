@@ -530,6 +530,9 @@ game/sweep/sweep_80047698.c:
 game/sweep/sweep_8004A698.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
+game/CheckAndMarkSlotFlag.c:
+	.text       start:0x8004AD78 end:0x8004ADBC
+
 game/sweep/sweep_8004C27C.c:
 	.text       start:0x8004C27C end:0x8004C2B4
 

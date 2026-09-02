@@ -887,6 +887,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_8004A698.c"),
+            Object(Matching, "game/CheckAndMarkSlotFlag.c"),  # MaybeCheckAndMarkSlotFlag (was fn_8004AD78): true 100% - gated flag-set-and-return-1 helper, returns 0 unless g_levelData's own sub-struct chain has a state byte of 6. 2 bl callers found, neither yet identified.
             Object(Matching, "game/sweep/sweep_8004D280.c"),
             Object(Matching, "game/sweep/sweep_8004D99C.c"),
             Object(Matching, "game/sweep/sweep_80051260.c"),
