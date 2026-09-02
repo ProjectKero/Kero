@@ -149,6 +149,9 @@ game/ForwardTwoValues23.c:
 game/sweep/sweep_8002742C.c:
 	.text       start:0x8002742C end:0x80027464
 
+game/SetSlotByteField0x70.c:
+	.text       start:0x800275D0 end:0x80027620
+
 game/ForwardLevelTransitionFields0x94.c:
 	.text       start:0x80027620 end:0x8002763C
 
@@ -164,6 +167,9 @@ game/sweep/sweep_8002770C.c:
 game/sweep/sweep_8002772C.c:
 	.text       start:0x8002772C end:0x80027754
 
+game/AddStatePositionOffsetToTarget.c:
+	.text       start:0x80027754 end:0x800277A0
+
 game/sweep/sweep_800277A0.c:
 	.text       start:0x800277A0 end:0x800277D8
 
@@ -175,6 +181,9 @@ game/ForwardThreeValues1.c:
 
 game/SetChannelFloatField.c:
 	.text       start:0x8002788C end:0x80027BE4
+
+game/ClearChannelFlagAndResetFloat0x48.c:
+	.text       start:0x80027BE4 end:0x80027C9C
 
 game/SetChannelBitField0x18.c:
 	.text       start:0x80027C9C end:0x80027DFC
@@ -233,6 +242,9 @@ game/ForwardIntTwoFloats3.c:
 game/sweep/sweep_80028E84.c:
 	.text       start:0x80028E84 end:0x80028E9C
 
+game/SetActorExtraDataFloatField0xC.c:
+	.text       start:0x80028F94 end:0x80028FBC
+
 game/SpawnActorFromList.c:
 	.text       start:0x80028FBC end:0x8002900C
 
@@ -250,6 +262,9 @@ game/sweep/sweep_800291BC.c:
 
 game/SetActorExtraDataShortTriple0x10.c:
 	.text       start:0x800291D0 end:0x800291F4
+
+game/InitActorExtraDataPositionFields.c:
+	.text       start:0x80029390 end:0x80029400
 
 game/SetActorSubStateWord0x0.c:
 	.text       start:0x800294A0 end:0x800294B4
@@ -382,6 +397,9 @@ game/RequestScorecardTransition.c:
 
 game/SetUnlockRecordFlag3.c:
 	.text       start:0x8002A984 end:0x8002A9B4
+
+game/GetSlotByteField0x84.c:
+	.text       start:0x8002AB54 end:0x8002AB8C
 
 game/ForwardArraySlotField0x94.c:
 	.text       start:0x8002AB8C end:0x8002ABA8
@@ -653,6 +671,9 @@ game/sweep/sweep_8002C274.c:
 game/ForwardConditionalCall4.c:
 	.text       start:0x8002C2D8 end:0x8002C308
 
+game/ToggleGameSystemFlag0x400.c:
+	.text       start:0x8002C308 end:0x8002C33C
+
 game/ForwardTwoValues26.c:
 	.text       start:0x8002C3C4 end:0x8002C3EC
 
@@ -844,6 +865,9 @@ game/FindNthActorByTypeField.c:
 
 game/ForwardTwoValues1.c:
 	.text       start:0x8002EAD0 end:0x8002EAF8
+
+game/ForwardSlotGroundPosition.c:
+	.text       start:0x8002EAF8 end:0x8002EB40
 
 game/sweep/sweep_8002EB40.c:
 	.text       start:0x8002EB40 end:0x8002EB74
