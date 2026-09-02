@@ -875,6 +875,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800A210C.c"),
             Object(NonMatching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44). Not yet diffed against retail.
             Object(Matching, "game/sweep/sweep_800A636C.c"),
+            Object(NonMatching, "game/AllocCountedArray.c"),  # MaybeAllocCountedArray (was fn_800A6378) - generic "counted array of 0x60-byte elements" allocator via GameHeapAlloc. Found via a fresh m2c_sweep scan. raw_bytes_match 6/25 - logic/field-offsets 100% correct, remaining gap is a pure size/buf register-choice tie-break (r30/r31 swapped), not chased further.
         ],
     },
     {
