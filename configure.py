@@ -705,6 +705,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011DE48.c"),
             Object(Matching, "game/sweep/sweep_8011E210.c"),
             Object(Matching, "game/sweep/sweep_8011F158.c"),
+            Object(Matching, "game/InvokeDspTaskCallback.c"),  # MaybeInvokeDspTaskCallback (was fn_8011F1C0): TRUE 100% match. Tiny forwarding wrapper, calls the function pointer at lbl_8029C6E4+4 with its own arg0 passed straight through unchanged. Address is close to game/DspCommand.c's own cluster, likely the same audio-task subsystem. Found via a fresh m2c_sweep scan (91.67% match out of the gate - m2c mis-inferred the call argument as &lbl_8029C6E4 instead of forwarding arg0, confirmed wrong via disasm of the sole caller).
             Object(Matching, "game/sweep/sweep_8012C780.c"),
             Object(Matching, "game/DvdReadMode.c"),  # SetAsyncDvdRead/SetDvdReadMode: true 100%, each body a single trivial global store. Graduated out of game/sweep/sweep_8012E548.c.
             Object(Matching, "game/sweep/sweep_80135218.c"),

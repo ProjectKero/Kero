@@ -1456,6 +1456,9 @@ game/sweep/sweep_8011F0BC.c:
 game/sweep/sweep_8011F158.c:
 	.text       start:0x8011F158 end:0x8011F1C0
 
+game/InvokeDspTaskCallback.c:
+	.text       start:0x8011F1C0 end:0x8011F1EC
+
 game/sweep/sweep_8011F248.c:
 	.text       start:0x8011F248 end:0x8011F284
 
