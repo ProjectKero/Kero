@@ -3,11 +3,9 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardActorField0x1ABits(s32 *arg0, void *arg1) {
-
-    arg0[4] = (s32) (((u16) M2C_FIELD(M2C_FIELD(arg1, void **, -4), u16 *, 0x1A) >> 6U) & 0x3FF);
-
+void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
+    void *actor = (void *) list[-1];
+    dest->result = (*(u16 *) ((u8 *) actor + 0x1A) >> 6) & 0x3FF;
 }
-

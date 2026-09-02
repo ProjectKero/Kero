@@ -26,9 +26,13 @@ typedef struct ActorEventRecord {
     s32 result;         /* +0x10: shared scratch result slot most handlers write to */
     u16 flags1;         /* +0x14: bitfield, several individual bits tested/cleared by the dispatcher */
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
-    u8 pad_0x18[0xC];    /* +0x18: includes a counter field, rest unconfirmed */
+    s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
+                          * handlers overwrite it directly with an arbitrary argSlots value */
+    u8 pad_0x1C[8];      /* +0x1C: unconfirmed */
     void *ptr0x24;       /* +0x24: passed to 2 unidentified helper calls (fn_800bc10c/fn_800bc618) */
-    u8 pad_0x28[4];       /* +0x28: unconfirmed */
+    void *ownerPtr;      /* +0x28: back-pointer to the owning actor/template struct - used both as a
+                           * raw pointer (dereferenced for its own +0x4D4 field) and as an integer
+                           * "base" passed to ResolveRelOffsetEntry(ownerPtr, relOffset)+4 */
     s32 argSlots[0x100]; /* +0x2C: argument-slot array handlers index into (backward, from a
                            * per-call base at argSlots[argSlotIndex]); real length unconfirmed,
                            * sized here only to fill out the record's real 0x42C stride. */

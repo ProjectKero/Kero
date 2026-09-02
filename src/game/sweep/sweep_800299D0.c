@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardAllocActor(s32 *arg0, s32 *arg1) {
-    void *AllocActor(s32, s32, s32);                     /* extern */
+extern void *AllocActor(s32 type, s32 initData, s32 param2);
 
-    arg0[4] = (s32) AllocActor(arg1[-3], arg1[-2], arg1[-1]);
-
+void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *list) {
+    dest->result = (s32) AllocActor(list[-3], list[-2], list[-1]);
 }
-

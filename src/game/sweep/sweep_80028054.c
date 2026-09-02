@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
 void fn_80028054(void *arg0, void *arg1) {
 
@@ -45,9 +46,7 @@ void fn_80028054(void *arg0, void *arg1) {
 
 }
 
-void MaybeForwardFloatToIntCast(s32 *arg0, f32 *arg1) {
-
-    arg0[4] = (s32) arg1[-1];
-
+void MaybeForwardFloatToIntCast(ActorEventRecord *dest, s32 *list) {
+    dest->result = (s32) *(f32 *) &list[-1];
 }
 

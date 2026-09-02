@@ -3,10 +3,9 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 #include "game/MTRandom.h"
 
-void MaybeForwardRandomToDestField0x10(s32 *arg0) {
-    arg0[4] = MTRandomSmall();
+void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
+    dest->result = MTRandomSmall();
 }
-
