@@ -5,13 +5,11 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-void MaybeForwardResolvedOffsetCall2(s32 *arg0, s32 *arg1) {
-    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
-    
-    s32 fn_80036EC0(s32, s32, s32);                     /* static */
+extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
+extern s32 fn_80036EC0(s32 a, s32 b, s32 c);
 
-    arg0[4] = fn_80036EC0(arg1[-3], ResolveRelOffsetEntry(arg0[10], arg1[-2]) + 4, arg1[-1]);
-
+void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_80036EC0(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
 }
 
 extern s32 fn_80037138(s32 arg);

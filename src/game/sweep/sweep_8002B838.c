@@ -3,19 +3,16 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardSpawnParams3(s32 *arg0, s32 *arg1) {
-    s32 fn_800529E4(s32, s32, M2C_UNK, s32, s32, s32);  /* static */
+extern s32 fn_800529E4(s32 a, s32 b, void *c, s32 d, s32 e, s32 f);
 
-    arg0[4] = fn_800529E4(arg1[-5], arg1[-4], 0, arg1[-3], arg1[-2], arg1[-1]);
-
+void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_800529E4(list[-5], list[-4], 0, list[-3], list[-2], list[-1]);
 }
 
-void MaybeForwardSpawnParams2(s32 *arg0, void *arg1) {
-    s32 fn_8004A3CC(s32, s32, s32, void *, f32);        /* static */
+extern s32 fn_8004A3CC(s32 a, s32 b, s32 c, void *d, f32 e);
 
-    arg0[4] = fn_8004A3CC(M2C_FIELD(arg1, s32 *, -0x10), M2C_FIELD(arg1, s32 *, -0xC), M2C_FIELD(arg1, s32 *, -8), arg1, M2C_FIELD(arg1, f32 *, -4));
-
+void MaybeForwardSpawnParams2(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_8004A3CC(list[-4], list[-3], list[-2], (void *) list, *(f32 *) &list[-1]);
 }
-

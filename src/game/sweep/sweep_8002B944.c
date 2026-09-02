@@ -3,30 +3,19 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardSpawnParams1(s32 *arg0, void *arg1) {
-    s32 fn_8004C2B4(s32, s32, s32, void *, f32, f32);   /* static */
+extern s32 fn_8004C2B4(s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
 
-    arg0[4] = fn_8004C2B4(M2C_FIELD(arg1, s32 *, -0x14), M2C_FIELD(arg1, s32 *, -0x10), M2C_FIELD(arg1, s32 *, -0xC), arg1, M2C_FIELD(arg1, f32 *, -8), M2C_FIELD(arg1, f32 *, -4));
-
+void MaybeForwardSpawnParams1(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_8004C2B4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);
 }
 
 void Nop_8002B98C(void) {
-
-
-
 }
 
 void Nop_8002B990(void) {
-
-
-
 }
 
 void Nop_8002B994(void) {
-
-
-
 }
-

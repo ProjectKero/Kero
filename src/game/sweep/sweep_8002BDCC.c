@@ -3,14 +3,11 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardResolvedOffsetCall3(s32 *arg0, s32 *arg1) {
-    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
-    
-    s32 fn_80059090(s32, s32, s32);                     /* static */
+extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
+extern s32 fn_80059090(s32 a, s32 b, s32 c);
 
-    arg0[4] = fn_80059090(arg1[-3], ResolveRelOffsetEntry(arg0[10], arg1[-2]) + 4, arg1[-1]);
-
+void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_80059090(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
 }
-
