@@ -1840,7 +1840,7 @@ dolphin/dvd/dvd_5.c:
 dolphin/dvd/dvd_1.c:
 	.text       start:0x800DA8D0 end:0x800DAAEC
 
-game/sweep/sweep_800DAE88.c:
+dolphin/dvd/dvd_9.c:
 	.text       start:0x800DAE88 end:0x800DAE90
 
 dolphin/dvd/dvdqueue.c:

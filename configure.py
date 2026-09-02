@@ -1233,7 +1233,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800D5BCC.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c", mw_version="GC/2.6"),
             Object(Matching, "game/sweep/sweep_800D8828.c"),
-            Object(Matching, "game/sweep/sweep_800DAE88.c"),  # DVDGetCurrentDiskID, real name/signature confirmed via pikmin2 (was raw sweep-tool fn_800DAE88 placeholder) - landed as a dependency of __OSReboot
+            Object(Matching, "dolphin/dvd/dvd_9.c"),  # DVDGetCurrentDiskID, real name/signature confirmed via pikmin2 (was raw sweep-tool fn_800DAE88 placeholder) - landed as a dependency of __OSReboot; graduated out of game/sweep/ into its own dvd_N.c file (address range not contiguous with dvd_5.c/dvd_1.c, so kept separate rather than merged)
             Object(Matching, "dolphin/ai/ai_800DF75C.c", mw_version="GC/1.2.5n"),  # AIStartDMA/AIGetDMAStartAddr: real Dolphin SDK functions ported verbatim from pikmin2's ai.c, true 100%. Sandwiched between an unclaimed gap (AIInitDMA/AISetStreamPlayState region) not yet landed.
             Object(Matching, "dolphin/ai/ai_800DF868.c", mw_version="GC/1.2.5n"),
             Object(Matching, "dolphin/ai/ai_800DF958.c", mw_version="GC/1.2.5n"),
