@@ -719,6 +719,9 @@ game/sweep/sweep_8008C654.c:
 game/SetSlotVec3Field.c:
 	.text       start:0x8008DD60 end:0x8008DDB4
 
+game/BindStateTexture.c:
+	.text       start:0x8008EBAC end:0x8008EBF0
+
 game/TryClaimFlaggedSlot.c:
 	.text       start:0x800901D0 end:0x800901FC
 

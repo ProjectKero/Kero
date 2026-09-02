@@ -671,6 +671,7 @@ config.libs = [
             Object(Matching, "game/BocapState.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(Matching, "game/SetSlotVec3Field.c"),  # MaybeSetSlotVec3Field (was fn_8008DD60): true 100% - copies a Vec3 into one of 2 field slots (+0x74/+0x80) of a nested struct at ctx+0x74, depending on mode. Only 1 bl caller found (0x8002EB2C, unidentified).
+            Object(Matching, "game/BindStateTexture.c"),  # MaybeBindStateTexture (was fn_8008EBAC): true 100% - binds one of 2 texture IDs from a nested struct at ctx+0x74 depending on a flag byte. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/TryClaimFlaggedSlot.c"),  # MaybeTryClaimFlaggedSlot (was fn_800901D0): true 100% - one-shot flag-claim helper (byte at +2), no direct bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_80094BD0.c"),
             Object(Matching, "game/TryClaimFlaggedSlot2.c"),  # MaybeTryClaimFlaggedSlot2 (was fn_80094F14): true 100% - byte-for-byte identical shape to MaybeTryClaimFlaggedSlot at a different address, no direct bl callers found, likely function-pointer-table referenced.
