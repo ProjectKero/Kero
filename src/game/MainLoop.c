@@ -38,7 +38,7 @@ extern s32 lbl_8029C074;
 extern u32 lbl_8029C078;
 extern s8 lbl_8029C07C;
 extern s8 lbl_8029C07D;
-extern u8 lbl_8029C07E;
+extern s8 lbl_8029C07E;
 extern f32 lbl_8029C8AC;
 
 /* Real per-frame game loop, called once from main() after GameInit(). Drives
@@ -96,7 +96,7 @@ void MainLoop(void) {
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
     g_gameStateIndex = 0;
-    ((void (*)(void*, s32, s32, s32)) g_gameStates[0].init)(&g_gameStates[0], -1, 1, 0);
+    ((void (*)(void*, s32, s32, s32)) g_gameStates[g_gameStateIndex].init)(&g_gameStates[0], -1, 1, g_gameStateIndex);
     lbl_8029C078 = 0;
 
     for (;;) {
@@ -123,7 +123,7 @@ void MainLoop(void) {
             accumTicks += elapsed;
             avgTicks = (u32) accumTicks / 60;
             if (accumTicks >= 0x3C) {
-                loopCount = accumTicks / 480;
+                loopCount = avgTicks / 8;
                 remCount = avgTicks & 7;
                 accumTicks += avgTicks * -0x3C;
                 while (loopCount != 0) {
