@@ -6,15 +6,16 @@ extern u8 lbl_8026B000[0x220];
  * @note Address: 0x800E4FF4
  * @note Size: 0x18
  *
- * NonMatching: real logic 100% correct (confirmed via ground-truth
- * disasm) - a register-scheduling tie-break (retail reuses r3 for the
- * global base and folds the offset into it with `add r3,r3,r0`; this
- * compile keeps the offset in r4 and the base in r0, then
- * `add r3,r0,r4`), not fixable via a local offset variable, reordering
- * the addition, or indexing through a real struct-array type (all
- * tried, all produced identical codegen). Element stride 0x110. Reads
- * element[index]'s field at +0xB8. Struct/field name unconfirmed.
+ * true 100% - the base+offset add needed a real pointer local
+ * (`p = lbl_8026B000; p = p + index * 0x110;`) rather than a single
+ * folded expression, so MWCC computes the base into the same register
+ * it later adds the offset into (matching retail's `add r3,r3,r0`)
+ * instead of keeping base/offset in separate registers (found via
+ * decomp-permuter). Element stride 0x110. Reads element[index]'s field
+ * at +0xB8. Struct/field name unconfirmed.
  */
 u32 MaybeGetArrayField0xB8(s32 index) {
-    return *(u32 *) (lbl_8026B000 + index * 0x110 + 0xB8);
+    u8 *p = lbl_8026B000;
+    p = p + index * 0x110;
+    return *(u32 *) (p + 0xB8);
 }

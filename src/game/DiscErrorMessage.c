@@ -13,13 +13,32 @@
 extern u32 g_maybeDvdDriverState[];
 
 extern f32 lbl_8029ED30;
+extern u32 g_retraceCount;
+extern u32 g_frameStartRetraceCount;
 
 /* Real logic near-identical to PollForResetOrDiscError's own disc-error-
  * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->
  * msgType mapping, same 5-line draw loop) but a real standalone function
  * called directly from MainLoop/GameBoot's reset-in-progress path, not via
  * the SetDvdStreamStatusCallback hook - confirmed via disasm, not just
- * size/shape similarity. Real name unconfirmed. */
+ * size/shape similarity. Real name unconfirmed.
+ *
+ * Was missing the `g_frameStartRetraceCount = g_retraceCount;` line
+ * PollForResetOrDiscError's own copy of this block has (a real bug, not
+ * a scheduling tie - confirmed via retail's relocation table showing a
+ * g_frameStartRetraceCount store right after the g_retraceCount load,
+ * absent from this compile entirely); adding it dropped the gap from
+ * 119 to 91 raw_bytes_match diffs. The remaining gap is retail never
+ * loading a fresh argument into r3 before any of the 5 `bl
+ * MaybeGetLanguage` calls in the draw loop (confirmed: r3 holds
+ * unrelated leftover data at every one of those call sites in retail,
+ * yet the return value is used identically) - MaybeGetLanguage ignores
+ * its own parameter (see game/GetLanguage.c), and retail's original
+ * single-TU compilation could prove the argument dead and skip
+ * materializing it at each call site; this project's one-function-per-
+ * file split makes that specific interprocedural dead-argument
+ * elimination unreproducible without merging the two functions into one
+ * translation unit, so it's left as a genuine, understood residual. */
 void MaybeShowDiscErrorMessage(s32 code) {
     int msgType;
     int i, id, counter;
@@ -41,6 +60,8 @@ void MaybeShowDiscErrorMessage(s32 code) {
     default:
         return;
     }
+
+    g_frameStartRetraceCount = g_retraceCount;
 
     MaybeSetTextTarget(3, lbl_8029ED30, 0);
     MaybeResetTextWindows();

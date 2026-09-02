@@ -188,26 +188,31 @@ typedef struct ChanColorSource {
  * (mode=1, shape/value packed from texGenId). Called from fn_80130930
  * once per draw-item, feeding lbl_8029A810+0x6F4/+0xB14. Not yet called
  * from any landed file besides fn_80130930 (game/DrawItemListSetup.c
- * itself). raw_bytes_match ~24.5% (78/319 instructions) - real logic
- * confirmed correct (every operation matches m2c/disasm), the remaining
- * gap is a whole-function stack-frame-STRATEGY difference, not simple
- * register choice: retail's real prologue uses a DYNAMIC stack
- * realignment idiom (`clrlwi/subfic/stwux`), ours a plain static `stwu`
- * frame - meaning some real local in retail needs an alignment wider
- * than the default, which isn't reproduced here (not yet identified
- * which one). A decomp-permuter run (16 threads, ~35k iterations, ~25
- * min) found only a 2.9%-score improvement via 2 semantically-inert
- * perturbations (a partial pointer-CSE, an algebraic-identity multiply
- * rewrite) before plateauing - unlike the pure-math-block permuter wins
- * elsewhere in this file's cluster (see kero_permuter_setup memory),
- * this whole-frame-strategy class of gap does not respond to blind
- * randomization the same way; needs an actual alignment-driven fix, not
- * more permuter time. fn_801405A4's real argument register usage is
- * also still unconfirmed (called with no explicit r3/r4 setup at its
- * one real call site).
+ * itself). UPDATED: the whole-function stack-frame-STRATEGY gap
+ * previously documented here is now understood and mostly fixed - the
+ * `color[16]` local in the 0x10/0x30 texGen case needs real 16-byte
+ * alignment (`__attribute__((aligned(16)))`), which is what makes MWCC
+ * emit retail's dynamic realignment prologue (`clrlwi/subfic/stwux`)
+ * instead of a plain static `stwu` frame; the file's own `extra_cflags`
+ * also needed `-use_lmw_stmw on` to get retail's inline `stmw` register
+ * save instead of a `_savegpr_N` runtime-helper call. A separate real
+ * bug was also found and fixed: the `*(void **) (base + 0x116C)` texture-
+ * cache-pointer read used the `base` parameter, but retail's relocation
+ * at that exact instruction targets `lbl_8029A810` directly (confirmed
+ * via raw_bytes_match's relocation-target comparison) - reads
+ * `lbl_8029A810 + 0x116C` unconditionally instead (always the same
+ * address at every real call site regardless). raw_bytes_match now
+ * 244/319 instructions differ (was 258) with the prologue strategy
+ * fully matching; the remaining gap is retail preserving `itemIndex`
+ * across the `GetTexCacheEntryPtr` call via one fewer callee-saved
+ * register than this compile uses (retail's `stmw` starts at r27, ours
+ * at r26) - not yet identified how retail avoids needing a persistent
+ * register for it. fn_801405A4's real argument register usage is also
+ * still unconfirmed (called with no explicit r3/r4 setup at its one
+ * real call site).
  */
 s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = GetTexCacheEntryPtr(*(void **) (base + 0x116C), item->unk8);
+    void *texObj = GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), item->unk8);
     u8 *tex = (u8 *) texObj;
     u8 wrapS = item->wrapS;
     u8 wrapT = item->wrapT;
@@ -267,7 +272,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
     case 0x30:
     case 0x10: {
         s32 bit = 1 << itemIndex;
-        f32 color[16];
+        f32 color[16] __attribute__((aligned(16)));
         u8 *texGen = (base + ((2 * itemIndex) * 2)) + 0xB14;
         s32 texGenBase;
 
