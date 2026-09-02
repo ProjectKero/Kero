@@ -2,16 +2,13 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 #include <string.h>
 
 extern vu32 CurrCommand;
 extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
-extern DVDCommandBlock *executing;
-
-typedef void (*DVDStateFunc)(DVDCommandBlock *block);
-extern DVDStateFunc DVDLastState;
 
 extern BOOL DVDCompareDiskID(DVDDiskID *id1, DVDDiskID *id2);
 extern void stateCheckID2a(DVDCommandBlock *cmdBlock);

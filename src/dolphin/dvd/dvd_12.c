@@ -2,22 +2,12 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 
-extern DVDCommandBlock *executing;
-extern DVDCommandBlock DummyCommandBlock;
 extern DVDBB2 BB2;
 extern OSBootInfo *bootInfo;
-extern vu32 Canceling;
-extern DVDCBCallback CancelCallback;
-extern vu32 ResumeFromHere;
-extern vs32 NumInternalRetry;
-extern void cbForStateError(u32 intType);
-extern void stateReady(void);
-extern void stateBusy(DVDCommandBlock *block);
 extern void cbForStateGettingError(u32 intType);
 
-typedef void (*DVDStateFunc)(DVDCommandBlock *block);
-extern DVDStateFunc DVDLastState;
 extern void fn_800D88F8(DVDCommandBlock *cmdBlock); /* not yet independently landed - assigned to DVDLastState, same DVDStateFunc-compatible-signature convention as dvd_7.c's own stateCheckID2a/stateCheckID3 extern declarations */
 extern void fn_800D898C(u32 intType); /* not yet independently landed - fn_800D75CC's callback below */
 extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
@@ -40,13 +30,7 @@ extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callb
  * chaining to the not-yet-landed fn_800D898C).
  */
 void cbForStateCheckID2(u32 intType) {
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 1) {
         DVDLastState = fn_800D88F8;
@@ -79,13 +63,7 @@ void cbForStateCheckID3(u32 intType) {
     DVDCommandBlock *finished;
     BOOL canceled;
 
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
 
     if (!(intType & 1)) {
         DVDLowRequestError(cbForStateGettingError);
@@ -94,25 +72,7 @@ void cbForStateCheckID3(u32 intType) {
 
     NumInternalRetry = 0;
 
-    if (Canceling) {
-        ResumeFromHere = 0;
-        Canceling = FALSE;
-
-        finished = executing;
-        executing = &DummyCommandBlock;
-
-        finished->state = 10;
-        if (finished->callback) {
-            (finished->callback)(-3, finished);
-        }
-        if (CancelCallback) {
-            (CancelCallback)(0, finished);
-        }
-        stateReady();
-        canceled = TRUE;
-    } else {
-        canceled = FALSE;
-    }
+    DVD_CANCEL_RESUME_CHECK(0, canceled);
 
     if (!canceled) {
         executing->state = 1;

@@ -2,19 +2,16 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 
 extern DVDDiskID CurrDiskID;
-extern DVDCommandBlock *executing;
-extern vs32 NumInternalRetry;
 extern DVDBB2 BB2;
 extern vu32 CurrCommand;
 extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
-extern void stateReady(void); /* dvd_2.c */
 
 #define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
 #define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
 
-extern void cbForStateError(u32 intType);
 extern void stateCheckID(void);
 extern void cbForStateGettingError(u32 intType);
 
@@ -80,13 +77,7 @@ void stateCoverClosed_CMD(DVDCommandBlock *cmdBlock) {
  * 0x28-byte stateGettingError exactly) is inlined here rather than called,
  * same inlining pattern as stateTimeout above. */
 void cbForStateCoverClosed(u32 intType) {
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 1) {
         NumInternalRetry = 0;

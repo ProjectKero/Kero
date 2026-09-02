@@ -2,18 +2,10 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 
-extern DVDCommandBlock *executing;
-extern DVDCommandBlock DummyCommandBlock;
 extern DVDDiskID *IDShouldBe;
 extern DVDBB2 BB2;
-extern vu32 Canceling;
-extern DVDCBCallback CancelCallback;
-extern vu32 ResumeFromHere;
-extern vs32 NumInternalRetry;
-extern void cbForStateError(u32 intType);
-extern void stateReady(void);
-extern void stateMotorStopped(void);
 extern void cbForStateGettingError(u32 intType);
 extern void cbForStateCheckID1(u32 intType);
 extern void cbForStateCheckID2a(u32 intType);
@@ -56,13 +48,7 @@ void stateCheckID2a(void) {
  * cbForUnrecoveredError, escalating to stateCheckID2 on retry.
  */
 void cbForStateCheckID2a(u32 intType) {
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 1) {
         NumInternalRetry = 0;
@@ -102,42 +88,12 @@ void cbForStateCheckID1(u32 intType) {
     DVDCommandBlock *finished;
     BOOL canceled;
 
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
-
-    if (intType & 2) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234567);
-        DVDLowStopMotor(cbForStateError);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
+    DVD_BIT2_ERROR_CHECK(intType);
 
     NumInternalRetry = 0;
 
-    if (Canceling) {
-        ResumeFromHere = 1;
-        Canceling = FALSE;
-
-        finished = executing;
-        executing = &DummyCommandBlock;
-
-        finished->state = 10;
-        if (finished->callback) {
-            (finished->callback)(-3, finished);
-        }
-        if (CancelCallback) {
-            (CancelCallback)(0, finished);
-        }
-        stateReady();
-        canceled = TRUE;
-    } else {
-        canceled = FALSE;
-    }
+    DVD_CANCEL_RESUME_CHECK(1, canceled);
 
     if (!canceled) {
         executing->state = 6;

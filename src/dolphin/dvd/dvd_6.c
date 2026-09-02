@@ -2,24 +2,13 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 #include <dolphin/hw_regs.h>
 
-extern DVDCommandBlock *executing;
-extern DVDCommandBlock DummyCommandBlock;
-extern vu32 Canceling;
-extern DVDCBCallback CancelCallback;
-extern vu32 ResumeFromHere;
 extern vu32 LastError;
-extern vs32 NumInternalRetry;
-extern void cbForStateError(u32 intType);
-extern void stateReady(void);
 extern void stateGoToRetry(void);
 extern void cbForUnrecoveredError(u32 intType);
-extern void stateMotorStopped(void);
 extern void stateCoverClosed(void);
-
-typedef void (*DVDStateFunc)(DVDCommandBlock *block);
-extern DVDStateFunc DVDLastState;
 
 /* real pikmin2 helper (Address: N/A there - matches this project's own
  * "may or may not be independently addressed" inline-helper class). Used
@@ -84,13 +73,7 @@ void cbForStateGettingError(u32 intType) {
     u32 errorCategory;
     s32 resume;
 
-    if (intType == 0x10) {
-        executing->state = -1;
-        __DVDStoreErrorCode(0x1234568);
-        DVDReset();
-        cbForStateError(0);
-        return;
-    }
+    DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 2) {
         executing->state = -1;

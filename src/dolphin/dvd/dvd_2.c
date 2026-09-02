@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/dvd/dvdqueue.h>
+#include <dolphin/dvd/dvdstate.h>
 #include <dolphin/hw_regs.h>
 
 /* idk why this file insists on doing this in the opposite order (comment
@@ -32,28 +33,21 @@ extern DVDBB2 BB2;
  * there. */
 #define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
 #define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
-extern DVDCommandBlock DummyCommandBlock;
-extern DVDCommandBlock* executing;
 extern vu32 CurrCommand;
 extern volatile BOOL PauseFlag;
 extern volatile BOOL PausingFlag;
 extern volatile BOOL FatalErrorFlag;
-extern vu32 ResumeFromHere;
 extern vu32 CancelLastError;
 extern volatile BOOL AutoFinishing;
 extern DVDOptionalCommandChecker checkOptionalCommand;
 
-typedef void (*DVDStateFunc)(DVDCommandBlock* block);
-extern DVDStateFunc DVDLastState;
-
 /* forward declarations for local functions, as needed (matches pikmin2's own
- * dvd.c forward-declaration block). */
+ * dvd.c forward-declaration block). stateReady/stateBusy are already
+ * declared via dolphin/dvd/dvdstate.h - both are defined below, in this
+ * file. */
 static void stateCoverClosed(void);
-void stateReady(void);
-void stateBusy(DVDCommandBlock* block);
 
 /* Private/weak/not-yet-landed functions from other dvd*.c files. */
-extern void cbForStateError(u32 p1); /* DVDLowStopMotor's callback for the ResumeFromHere==5/stateError(error) path */
 extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
 
 /* Low-level DVD command dispatchers - DVDLowReadDiskID/DVDLowInquiry/
