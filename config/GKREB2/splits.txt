@@ -2389,6 +2389,15 @@ game/sweep/sweep_80115824.c:
 game/AdvanceAnimationTimer.c:
 	.text       start:0x8011586C end:0x801158E0
 
+game/QuantizeDspAccumulatorStep.c:
+	.text       start:0x801158E0 end:0x8011598C
+
+game/IntegrateDspParamDeltas.c:
+	.text       start:0x8011598C end:0x80115C68
+
+game/SortDspTasksByField1C.c:
+	.text       start:0x80115C68 end:0x80115EC0
+
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
