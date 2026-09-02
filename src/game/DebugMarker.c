@@ -1,0 +1,167 @@
+#include <dolphin/types.h>
+#include <dolphin/os.h>
+#include "game/SlotRecord.h"
+
+/* Debug-marker subsystem: a debug-only audio/sound-timeline recorder gated
+ * by g_debugMarkerEnabled. MaybeStartDebugMarker (fn_8011D480) registers
+ * MaybeRunDebugMarkerCallback (fn_8011D32C) as a periodic callback via
+ * fn_8011EE28, then kicks off an AI (Audio Interface) DMA via
+ * Thunk_8011EEF0/AIStartDMA. Neither function's own subsystem (the
+ * fn_8011EE28/fn_801151D4/fn_8011EF40 callback-registration/critical-
+ * section trio, or the fn_80105FEC/fn_801089F0/fn_8011A770/fn_8010A7E4/
+ * fn_8011446C per-slot debug-draw helpers) is independently landed -
+ * each is a large (0x210-0x9F4 byte) standalone subsystem left as an
+ * extern placeholder; only their call-site argument counts/types here
+ * are verified via disasm. */
+
+extern void Nop_8010B090(void);
+extern void Thunk_8011F158(void); /* OSDisableInterrupts wrapper, game/sweep/sweep_8011F158.c */
+extern void Thunk_8011F178(void); /* OSEnableInterrupts wrapper, game/sweep/sweep_8011F158.c */
+extern void MaybeSendDspCommand(s32 arg0); /* game/DspCommand.c */
+extern void fn_8011D538(u8 index); /* game/sweep/sweep_8011D538.c - already landed setter (that file declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
+extern void fn_8011F0BC(void); /* game/sweep/sweep_8011F0BC.c - already landed "enter critical section"-shaped setup */
+extern void MaybeExitSoundCriticalSection(void);
+extern void Thunk_8011EEF0(void); /* AIStartDMA() wrapper, game/sweep/sweep_8011EEF0.c */
+
+/* Own-body not landed (out of scope this session, sizes 0x30-0x9F4) -
+ * only the call-site argument shape is confirmed via disasm. */
+extern s32 fn_8011EF10(void); /* 0x30 bytes; its own return value flows straight into MaybeSendDspCommand's arg0 with no intervening register setup at this call site, so it must return s32 */
+extern void fn_801183B0(void); /* 0x158 bytes claimed, but disasm shows a much smaller real body at this exact address (2-instruction "*(ctx+0xef) = value" leaf) with no register setup visible at this call site either way - real argument contract not confirmed, called here with none per the call site's own evidence */
+extern s32 fn_80105FEC(s32 arg0); /* 0x9F4 bytes */
+extern s32 fn_801089F0(s32 arg0); /* 0x510 bytes */
+extern void fn_8011A770(void); /* 0x82C bytes */
+extern void fn_8010A7E4(void); /* 0x8AC bytes */
+extern void fn_8011446C(void); /* 0x210 bytes (own real body is smaller, ~0x130, but not landed) */
+extern u32 fn_8011EE28(void (*callback)(void), s32 arg1, s32 arg2); /* 0xC8 bytes claimed at this address, but disasm shows this range's true start is a distinct small table-lookup helper followed by a second function with its own prologue - real boundaries not confirmed, left unclaimed. Real return type is unsigned (retail: cmplwi, not cmpwi). */
+extern u32 fn_801151D4(u8 arg0, u8 arg1, u8 arg2); /* 0x3B4 bytes - confirmed via disasm: real call site masks arg1/arg2 to a byte (clrlwi ...,24) before the call, so this callee's own params really are u8, but its CALLER passes wider (s32) values that need narrowing at the call. Real return type is unsigned. */
+extern u32 fn_8011EF40(s32 arg0); /* 0xBC bytes claimed, but disasm shows a smaller real leaf (~0x18 bytes) at this address matching an "exit critical section"-style shape - real boundaries not confirmed. Real return type is unsigned. */
+
+extern u8 g_debugMarkerEnabled;
+extern u8 g_debugMarkerSlotResetCount; /* debug-marker slot-reset count */
+extern u8 g_debugMarkerPhase; /* debug-marker phase counter, cycles 0-2 */
+extern u8 g_debugMarkerToggle; /* debug-marker toggle flag */
+extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMarkerPhase/EF - own meaning not independently confirmed */
+
+/**
+ * @note Address: 0x8011D32C
+ * @note Size: 0x154
+ *
+ * NonMatching - real control flow/logic confirmed via m2c + disasm
+ * (build/GKREB2/asm/auto_01_8011D32C_text.s). Runs entirely under
+ * g_debugMarkerEnabled. Registered as the periodic callback by
+ * MaybeStartDebugMarker (fn_8011D480, below) via fn_8011EE28. Advances
+ * g_debugMarkerPhase through a 0-2 cycle and flips g_debugMarkerToggle's toggle bit
+ * each call, zeroes 5 words (SlotRecord.field0x24-field0x34) across the
+ * first g_debugMarkerSlotResetCount slot records, then for each of 5 slot indices calls
+ * fn_8011D538(index)/fn_80105FEC(0x100)/fn_801089F0(0x100), and finally
+ * runs one more fn_8011D538(0)/fn_8011A770()/fn_8010A7E4()/fn_8011446C()
+ * pass. Every stage is bracketed by Thunk_8011F158/Thunk_8011F178
+ * (OSDisableInterrupts/OSEnableInterrupts). fn_8011EF10's return value
+ * is passed straight through as MaybeSendDspCommand's arg0 (no visible
+ * register setup between the two calls in the real disasm - the only
+ * way MaybeSendDspCommand's confirmed `s32 arg0` parameter could be
+ * getting a value here).
+ *
+ * 15 raw byte diffs remain (raw_bytes_match), all confined to the
+ * per-slot zeroing loop and all pure register-number swaps (retail
+ * picks r9 for the loop counter/r8 for the zero store-value/r7 for the
+ * field offset; this compile picks r8/r7/r9 respectively for the same
+ * roles) - every instruction, operand shape, and byte OUTSIDE those 3
+ * registers is identical, and the function is the same length as
+ * retail. Tried and rejected: swapping local declaration order,
+ * splitting vs. combining the offset-into-field-offset computation into
+ * one vs. two locals, a for-loop vs. a while-loop with the increment
+ * pulled to the top of the body (matching m2c's own raw reconstruction
+ * order) - all four produce byte-identical output to each other, so
+ * this is a genuine -O4 register-allocation tie-break, not a source
+ * structure issue; a permuter run is the natural next step if revisited.
+ */
+void MaybeRunDebugMarkerCallback(void) {
+    u8 slotIndex;
+    u8 i;
+    s32 fieldOffset;
+    s32 recordOffset;
+
+    if (g_debugMarkerEnabled != 0) {
+        Nop_8010B090();
+        Thunk_8011F158();
+        MaybeSendDspCommand(fn_8011EF10());
+        Thunk_8011F178();
+
+        Thunk_8011F158();
+        fn_801183B0();
+        Thunk_8011F178();
+
+        Thunk_8011F158();
+        g_debugMarkerToggle ^= 1;
+        g_debugMarkerPhase = (g_debugMarkerPhase + 1) % 3;
+        for (i = 0; i < g_debugMarkerSlotResetCount; i++) {
+            fieldOffset = i * 0xF4;
+            recordOffset = fieldOffset + 0x24;
+            *(u32 *)((u8 *)g_slotRecords + recordOffset) = 0;
+            *(u32 *)((u8 *)g_slotRecords + recordOffset + 0x4) = 0;
+            *(u32 *)((u8 *)g_slotRecords + recordOffset + 0x8) = 0;
+            *(u32 *)((u8 *)g_slotRecords + recordOffset + 0xC) = 0;
+            *(u32 *)((u8 *)g_slotRecords + recordOffset + 0x10) = 0;
+        }
+        Thunk_8011F178();
+
+        slotIndex = 0;
+        while (slotIndex < 5) {
+            Thunk_8011F158();
+            fn_8011D538(slotIndex);
+            fn_80105FEC(0x100);
+            fn_801089F0(0x100);
+            Thunk_8011F178();
+            slotIndex++;
+        }
+
+        Thunk_8011F158();
+        fn_8011D538(0);
+        fn_8011A770();
+        Thunk_8011F178();
+
+        Thunk_8011F158();
+        fn_8010A7E4();
+        Thunk_8011F178();
+
+        Thunk_8011F158();
+        fn_8011446C();
+        Thunk_8011F178();
+    }
+}
+
+/**
+ * @note Address: 0x8011D480
+ * @note Size: 0xB8
+ *
+ * NonMatching - real control flow/logic confirmed via m2c + disasm
+ * (same auto_01_8011D32C_text.s extraction). Resets the debug-marker
+ * state (g_debugMarkerPhase/g_debugMarkerToggle/lbl_8029C6B8) and registers
+ * MaybeRunDebugMarkerCallback as a periodic callback via fn_8011EE28
+ * (passed arg3 and arg0), then on success chains through
+ * fn_801151D4(arg1, arg2, arg3 & 1) and fn_8011EF40(arg3) - if every
+ * stage succeeds it exits the sound critical section and starts an AI
+ * DMA (Thunk_8011EEF0 = AIStartDMA), returning 0; any failed stage
+ * returns -1 without starting the DMA. This is the real "start a debug
+ * marker" entry point - MaybeRunDebugMarkerCallback only runs the actual
+ * debug dump once THIS function has both registered it and armed
+ * g_debugMarkerEnabled (set by some other, not-yet-identified caller).
+ */
+s32 MaybeStartDebugMarker(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    fn_8011F0BC();
+
+    g_debugMarkerToggle = 0;
+    g_debugMarkerPhase = 0;
+    lbl_8029C6B8 = 0;
+
+    if (fn_8011EE28(MaybeRunDebugMarkerCallback, arg3, arg0) &&
+        fn_801151D4(arg1, arg2, (u8) (arg3 & 1)) &&
+        fn_8011EF40(arg3)) {
+        MaybeExitSoundCriticalSection();
+        Thunk_8011EEF0();
+        return 0;
+    }
+
+    return -1;
+}

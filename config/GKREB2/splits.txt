@@ -2404,6 +2404,9 @@ game/sweep/sweep_8011D180.c:
 game/sweep/sweep_8011D2CC.c:
 	.text       start:0x8011D2CC end:0x8011D32C
 
+game/DebugMarker.c:
+	.text       start:0x8011D32C end:0x8011D538
+
 game/sweep/sweep_8011D538.c:
 	.text       start:0x8011D538 end:0x8011D548
 
