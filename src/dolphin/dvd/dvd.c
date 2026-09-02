@@ -1,21 +1,550 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
+#include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
+#include <dolphin/hw_regs.h>
+#include <string.h>
 
-/* dvd.c's own state-machine globals. Only the subset touched by
- * AlarmHandler is declared here (as `extern`, not `static`) since the rest
- * of dvd.c isn't landed in this file yet. Real names/addresses/layout
- * confirmed via projectPiki/pikmin2 src/Dolphin/dvd/dvd.c (exact SDK build
- * match, see kero_pikmin2_sdk_match memory) cross-referenced field-by-field
- * against config/GKREB2/symbols.txt. */
+/* Confirmed byte-identical via raw_bytes_match across every one of its 9
+ * real call sites in this file: cbForStateGettingError, cbForStateCoverClosed,
+ * cbForUnrecoveredError/cbForUnrecoveredErrorRetry/cbForStateGoToRetry,
+ * cbForStateCheckID2a/cbForStateCheckID1, cbForStateCheckID2/
+ * cbForStateCheckID3. This is DVDLowRequestError/DVDLowStopMotor/etc.'s
+ * shared "intType==0x10" fatal-timeout path: force a disc reset and fail
+ * through cbForStateError. Moved here from include/dolphin/dvd/dvdstate.h
+ * 2026-09-02 once a file-fusion pass merged every one of its call sites
+ * into this single file - no other file uses it. */
+#define DVD_FATAL_RESET_CHECK(intType) \
+    do { \
+        if ((intType) == 0x10) { \
+            executing->state = -1; \
+            __DVDStoreErrorCode(0x1234568); \
+            DVDReset(); \
+            cbForStateError(0); \
+            return; \
+        } \
+    } while (0)
+
+/* Confirmed byte-identical via raw_bytes_match across 3 real call sites,
+ * modulo the ResumeFromHere value: cbForStateGoToRetry (resumeVal 2),
+ * cbForStateCheckID1 (resumeVal 1), cbForStateCheckID3 (resumeVal 0).
+ * Sets `canceledVar` and leaves the differing final action
+ * (stateMotorStopped() vs stateBusy(executing), each with its own
+ * `executing->state` value) to be written by hand right after the macro
+ * call, guarded by `if (!canceledVar)` - folding that differing tail into
+ * the macro too would need an awkward statement argument, and isn't
+ * worth it for 3 call sites. Requires a `DVDCommandBlock *finished;`
+ * local already in scope (same as before this macro existed). Moved here
+ * from include/dolphin/dvd/dvdstate.h 2026-09-02 - see
+ * DVD_FATAL_RESET_CHECK's own comment above for why. */
+#define DVD_CANCEL_RESUME_CHECK(resumeVal, canceledVar) \
+    do { \
+        if (Canceling) { \
+            ResumeFromHere = (resumeVal); \
+            Canceling = FALSE; \
+            finished = executing; \
+            executing = &DummyCommandBlock; \
+            finished->state = 10; \
+            if (finished->callback) { \
+                (finished->callback)(-3, finished); \
+            } \
+            if (CancelCallback) { \
+                (CancelCallback)(0, finished); \
+            } \
+            stateReady(); \
+            (canceledVar) = TRUE; \
+        } else { \
+            (canceledVar) = FALSE; \
+        } \
+    } while (0)
+
+extern vu32 LastError;
+extern void stateGoToRetry(void);
+extern void cbForUnrecoveredError(u32 intType);
+extern void stateCoverClosed(void);
+
+/* real pikmin2 helper (Address: N/A there - matches this project's own
+ * "may or may not be independently addressed" inline-helper class). Used
+ * by cbForStateGettingError at 3 call sites; whether it's a real bl or
+ * inlined per-call-site in Kero's own retail build isn't confirmed either
+ * way here (factoring it out this way vs. hand-inlining each call site
+ * made no difference to cbForStateGettingError's own raw_bytes_match
+ * result - see that function's own comment). */
+static void stateError(u32 error) {
+    __DVDStoreErrorCode(error);
+    DVDLowStopMotor(cbForStateError);
+}
+
+/* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * CategorizeError (static, address N/A in that reference - but it's a real,
+ * separately-addressed 0xB4-byte function here, address/size confirmed via
+ * disasm before landing). Classifies a just-read DI error code into a retry
+ * strategy: 1 = fatal, 0 = ignorable, 2/3 = internal-retry-then-escalate.
+ * True 100% (raw_bytes_match). */
+static u32 CategorizeError(u32 error) {
+    if (error == 0x20400) {
+        LastError = error;
+        return 1;
+    }
+
+    error &= 0xFFFFFF;
+    if (error == 0x62800 || error == 0x23A00 || error == 0xB5A01) {
+        return 0;
+    }
+
+    NumInternalRetry++;
+    if (NumInternalRetry == 2) {
+        if (error == LastError) {
+            LastError = error;
+            return 1;
+        }
+        LastError = error;
+        return 2;
+    }
+
+    LastError = error;
+    if (error == 0x31100 || executing->command == 5) {
+        return 2;
+    }
+    return 3;
+}
+
+/* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * cbForStateGettingError (0x800DD0D4, size 0x294 - exact size match).
+ * DVDLowRequestError's callback: reads the DI immediate-command error code,
+ * categorizes it via CategorizeError, and either escalates to a fatal error,
+ * hands off to a retry state, or (errorCategory 0/no-op categories) resumes
+ * whichever real state the error code's status byte selects. stateGoToRetry/
+ * cbForUnrecoveredError/stateCoverClosed/stateMotorStopped (real names,
+ * confirmed via m2c+pikmin2 cross-check, see kero_undecompiled_leads memory)
+ * aren't independently landed yet - referenced here by real name/address
+ * only (symbols.txt renamed, no C body written). */
+void cbForStateGettingError(u32 intType) {
+    DVDCommandBlock *finished;
+    u32 error;
+    u32 status;
+    u32 errorCategory;
+    s32 resume;
+
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 2) {
+        executing->state = -1;
+        stateError(0x1234567);
+        return;
+    }
+
+    error = __DIRegs[2];
+    status = error & 0xFF000000;
+    errorCategory = CategorizeError(error);
+
+    if (errorCategory == 1) {
+        executing->state = -1;
+        stateError(error);
+        return;
+    }
+
+    if (errorCategory == 2 || errorCategory == 3) {
+        resume = 0;
+    } else if (status == 0x01000000) {
+        resume = 4;
+    } else if (status == 0x02000000) {
+        resume = 6;
+    } else if (status == 0x03000000) {
+        resume = 3;
+    } else {
+        resume = 5;
+    }
+
+    if (Canceling) {
+        ResumeFromHere = resume;
+        Canceling = FALSE;
+
+        finished = executing;
+        executing = &DummyCommandBlock;
+
+        finished->state = 10;
+        if (finished->callback) {
+            (finished->callback)(-3, finished);
+        }
+        if (CancelCallback) {
+            (CancelCallback)(0, finished);
+        }
+        stateReady();
+        return;
+    }
+
+    if (errorCategory == 2) {
+        __DVDStoreErrorCode(error);
+        stateGoToRetry();
+        return;
+    }
+
+    if (errorCategory == 3) {
+        if ((error & 0xFFFFFF) == 0x31100) {
+            DVDLowSeek(executing->offset, cbForUnrecoveredError);
+        } else {
+            DVDLastState(executing);
+        }
+        return;
+    }
+
+    if (status == 0x01000000) {
+        executing->state = 5;
+        stateMotorStopped();
+    } else if (status == 0x02000000) {
+        executing->state = 3;
+        stateCoverClosed();
+    } else if (status == 0x03000000) {
+        executing->state = 4;
+        stateMotorStopped();
+    } else {
+        executing->state = -1;
+        stateError(0x1234567);
+    }
+}
+
+extern vu32 CurrCommand;
+extern u32 ResetRequired;
+extern void cbForStateGoToRetry(u32 intType);
+extern void cbForUnrecoveredErrorRetry(u32 intType);
+
+/**
+ * @note Address: 0x800D8E68
+ * @note Size: 0x68
+ *
+ * Confirmed real name/behavior via fresh disasm, cross-checked against
+ * dvd_6.c's cbForStateGettingError's own identical 3-way fatal/retry/
+ * re-request shape. DVDLowRequestError's callback for the "go to retry"
+ * path: intType==0x10 is the fatal-reset path (same body as
+ * cbForStateGettingError's own); bit 0 set escalates to stateGoToRetry();
+ * otherwise re-requests the error via DVDLowRequestError, this time with
+ * cbForUnrecoveredErrorRetry as the next callback.
+ */
+void cbForUnrecoveredError(u32 intType) {
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 1) {
+        stateGoToRetry();
+        return;
+    }
+
+    DVDLowRequestError(cbForUnrecoveredErrorRetry);
+}
+
+/**
+ * @note Address: 0x800D8ED0
+ * @note Size: 0x98
+ *
+ * DVDLowRequestError's 2nd-stage callback (chained from
+ * cbForUnrecoveredError above). Same fatal-reset path for intType==0x10;
+ * always marks executing->state=-1 before branching on bit 1 (0x2) - set
+ * uses a fixed error code (0x1234567), clear reads the DI's own hardware
+ * status register (__DIRegs[8], confirmed via disasm - a different index
+ * than cbForStateGettingError's own __DIRegs[2] read) as the real error
+ * code. Both paths funnel into the same stateError(error) shape as
+ * dvd_6.c's cbForStateGettingError.
+ */
+void cbForUnrecoveredErrorRetry(u32 intType) {
+    DVD_FATAL_RESET_CHECK(intType);
+
+    executing->state = -1;
+
+    if (intType & 2) {
+        stateError(0x1234567);
+        return;
+    }
+
+    stateError(__DIRegs[8]);
+}
+
+/**
+ * @note Address: 0x800D8F68
+ * @note Size: 0x28
+ *
+ * Trivial one-line state entry, same shape as dvd_8.c's stateCoverClosed_CMD:
+ * just stops the motor and chains to cbForStateGoToRetry as its callback.
+ */
+void stateGoToRetry(void) {
+    DVDLowStopMotor(cbForStateGoToRetry);
+}
+
+/**
+ * @note Address: 0x800D8F90
+ * @note Size: 0x158
+ *
+ * DVDLowStopMotor's callback for the retry-succeeded path. Same fatal/
+ * bit-1-error preamble as cbForUnrecoveredErrorRetry above, then: resets
+ * NumInternalRetry, flags ResetRequired for 4 specific real commands
+ * (4/5/13/15 - matches dvd_2.c's stateCoverClosed's own identical command
+ * set), and either honors a pending cancel (same Canceling/CancelCallback/
+ * ResumeFromHere=2/state=10 shape as dvd_6.c's cbForStateGettingError,
+ * confirmed field-for-field via disasm) or falls through to
+ * stateMotorStopped() with state=11 for the normal resume path. CurrCommand
+ * is genuinely re-read from memory at each of its 4 comparisons in retail
+ * (confirmed via disasm - not a single cached load) - its own `vu32`
+ * volatile type already reproduces this without any special handling.
+ */
+void cbForStateGoToRetry(u32 intType) {
+    DVDCommandBlock *finished;
+    BOOL canceled;
+
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 2) {
+        executing->state = -1;
+        stateError(0x1234567);
+        return;
+    }
+
+    NumInternalRetry = 0;
+
+    if (CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 13 || CurrCommand == 15) {
+        ResetRequired = TRUE;
+    }
+
+    DVD_CANCEL_RESUME_CHECK(2, canceled);
+
+    if (!canceled) {
+        executing->state = 11;
+        stateMotorStopped();
+    }
+}
+
+extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
-extern DVDCommandBlock* executing;
+extern DVDDiskID *IDShouldBe;
+
+extern BOOL DVDCompareDiskID(DVDDiskID *id1, DVDDiskID *id2);
+extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
+extern void stateCheckID3(DVDCommandBlock *cmdBlock);
+extern void cbForStateCheckID1(u32 intType);
+
+/* Real memcmp - unclaimed real address (0x800F9B30, immediately before
+ * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
+ * library call, matching this project's convention for a confirmed-but-
+ * not-yet-claimed real function (see kero_dvd_recovery-style OSReboot.c
+ * comment for the same pattern with DVDResume etc.). */
+extern s32 fn_800F9B30(const void *lhs, const void *rhs, u32 count);
+
+/* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * stateCheckID (0x800DD5E8, size 0xE0 - exact size match). Verifies the
+ * just-read boot-info disk ID (CurrDiskID) against what's expected -
+ * DVDCompareDiskID for a fresh ID-read command (CurrCommand==3), a plain
+ * memcmp against the previously-accepted IDShouldBe otherwise - and either
+ * advances to the next check state or aborts the current command via
+ * DVDLowStopMotor(cbForStateCheckID1). stateCheckID2a/stateCheckID3/
+ * cbForStateCheckID1 (real names, confirmed via m2c+pikmin2 cross-check,
+ * see kero_undecompiled_leads memory) aren't independently landed yet -
+ * referenced here by real name/address only (symbols.txt renamed, no C
+ * body written). */
+void stateCheckID(void) {
+    if (CurrCommand == 3) {
+        if (DVDCompareDiskID(&CurrDiskID, executing->disk_id)) {
+            memcpy(IDShouldBe, &CurrDiskID, sizeof(DVDDiskID));
+            executing->state = 1;
+            DCInvalidateRange(&BB2, sizeof(DVDBB2));
+            DVDLastState = stateCheckID2a;
+            stateCheckID2a(executing);
+        } else {
+            DVDLowStopMotor(cbForStateCheckID1);
+        }
+        return;
+    }
+
+    if (fn_800F9B30(&CurrDiskID, IDShouldBe, sizeof(DVDDiskID)) != 0) {
+        DVDLowStopMotor(cbForStateCheckID1);
+    } else {
+        DVDLastState = stateCheckID3;
+        stateCheckID3(executing);
+    }
+}
+
+extern void cbForStateGettingError(u32 intType);
+extern void cbForStateCheckID2a(u32 intType);
+extern void cbForStateCheckID2(u32 intType);
+extern void cbForStateCheckID3(u32 intType);
+extern void stateCheckID2(void);
+extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
+
+/**
+ * @note Address: 0x800D91C8
+ * @note Size: 0x34
+ *
+ * Confirmed real name/behavior via fresh disasm. Rest of the stateCheckID
+ * retry-chain cluster dvd_7.c's own stateCheckID flagged as "identified,
+ * not independently landed". Configures the audio streaming buffer based
+ * on the just-accepted disk's own is_streaming flag, chaining to
+ * cbForStateCheckID3. Takes a genuinely-dead `cmdBlock` parameter -
+ * confirmed via the file-fusion merge that surfaced this: stateCheckID
+ * above both assigns this function to DVDLastState (typed
+ * `void (*)(DVDCommandBlock*)`) and calls it directly with `executing`,
+ * so the real signature must accept the pointer even though this body
+ * never reads it (same "DVDStateFunc-compatible-signature convention"
+ * already noted on fn_800D88F8's own extern below). */
+void stateCheckID3(DVDCommandBlock *cmdBlock) {
+    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID3);
+}
+
+/**
+ * @note Address: 0x800D91FC
+ * @note Size: 0x34
+ *
+ * Same shape as stateCheckID3 above (including the same genuinely-dead
+ * `cmdBlock` parameter), chaining to cbForStateCheckID2a instead.
+ */
+void stateCheckID2a(DVDCommandBlock *cmdBlock) {
+    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID2a);
+}
+
+/**
+ * @note Address: 0x800D9230
+ * @note Size: 0x74
+ *
+ * DVDLowAudioBufferConfig's callback for the stateCheckID2a path. Same
+ * fatal(0x10)/bit0-retry/else-re-request 3-way shape as dvd_10.c's
+ * cbForUnrecoveredError, escalating to stateCheckID2 on retry.
+ */
+void cbForStateCheckID2a(u32 intType) {
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 1) {
+        NumInternalRetry = 0;
+        stateCheckID2();
+        return;
+    }
+
+    DVDLowRequestError(cbForStateGettingError);
+}
+
+/**
+ * @note Address: 0x800D92A4
+ * @note Size: 0x38
+ *
+ * Reads 0x20 bytes from disc offset 0x420 into BB2 (a small header/
+ * metadata block right after the disk ID region, matching pikmin2's own
+ * disk-verification convention), chaining to cbForStateCheckID2.
+ */
+void stateCheckID2(void) {
+    fn_800D75CC(&BB2, 0x20, 0x420, cbForStateCheckID2);
+}
+
+/**
+ * @note Address: 0x800D92DC
+ * @note Size: 0x114
+ *
+ * fn_800D75CC's callback for the stateCheckID2 read above. Same fatal
+ * (0x10)/bit1-error(fixed code 0x1234567, DVDLowStopMotor(cbForStateError))
+ * preamble as dvd_10.c's cbForUnrecoveredErrorRetry, then the same
+ * Canceling/CancelCallback/ResumeFromHere/DummyCommandBlock cancel-resume
+ * shape as that cluster (ResumeFromHere=1 here, vs 2 in
+ * cbForStateGoToRetry - the two share the exact same machinery for a
+ * different resume target), falling through to stateMotorStopped() with
+ * state=6 on the normal path.
+ */
+void cbForStateCheckID1(u32 intType) {
+    DVDCommandBlock *finished;
+    BOOL canceled;
+
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 2) {
+        executing->state = -1;
+        __DVDStoreErrorCode(0x1234567);
+        DVDLowStopMotor(cbForStateError);
+        return;
+    }
+
+    NumInternalRetry = 0;
+
+    DVD_CANCEL_RESUME_CHECK(1, canceled);
+
+    if (!canceled) {
+        executing->state = 6;
+        stateMotorStopped();
+    }
+}
+
+extern OSBootInfo *bootInfo;
+
+extern void fn_800D88F8(DVDCommandBlock *cmdBlock); /* not yet independently landed - assigned to DVDLastState, same DVDStateFunc-compatible-signature convention as dvd_7.c's own stateCheckID2a/stateCheckID3 extern declarations */
+extern void fn_800D898C(u32 intType); /* not yet independently landed - fn_800D75CC's callback below */
+
+/**
+ * @note Address: 0x800D93F0
+ * @note Size: 0xE4
+ *
+ * Real context confirmed via its own embedded OSPanic string, read
+ * directly from the retail DOL: "dvd.c" / "DVDChangeDisk(): FST in the
+ * new disc is too big.   " - this whole stateCheckID retry cluster
+ * (this file's earlier stateCheckID/stateCheckID2a/stateCheckID3
+ * functions) is the real DVDChangeDisk() disc-swap verification/retry
+ * state machine, not a generic error-retry chain. Same fatal(0x10)/
+ * bit0-retry/else-re-request shape as the rest of the cluster; on retry,
+ * sets DVDLastState to the not-yet-landed fn_800D88F8, resets
+ * NumInternalRetry, and either panics (if the new disc's FST won't fit
+ * the existing bootInfo->fst_max_length budget) or re-reads the FST from
+ * disc (fn_800D75CC/DVDLowRead, BB2.fst_position for BB2.fst_length bytes
+ * rounded up to 32, into bootInfo->fst_location, chaining to the
+ * not-yet-landed fn_800D898C).
+ */
+void cbForStateCheckID2(u32 intType) {
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 1) {
+        DVDLastState = fn_800D88F8;
+        NumInternalRetry = 0;
+
+        if (bootInfo->fst_max_length >= BB2.fst_length) {
+            fn_800D75CC(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, fn_800D898C);
+        } else {
+            OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+        }
+        return;
+    }
+
+    DVDLowRequestError(cbForStateGettingError);
+}
+
+/**
+ * @note Address: 0x800D94D4
+ * @note Size: 0xFC
+ *
+ * fn_800D75CC's (DVDLowRead's) callback for the stateCheckID2 cluster's
+ * final disc-verification read. Same fatal(0x10)/bit0-retry/else-
+ * re-request shape as the rest of this cluster; on retry, same Canceling/
+ * CancelCallback/ResumeFromHere(=0 here)/DummyCommandBlock machinery,
+ * falling through to stateBusy(executing) with state=1 on the normal
+ * (non-canceled) path - the only member of this whole cluster that
+ * resumes into stateBusy rather than stateMotorStopped/stateReady.
+ */
+void cbForStateCheckID3(u32 intType) {
+    DVDCommandBlock *finished;
+    BOOL canceled;
+
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (!(intType & 1)) {
+        DVDLowRequestError(cbForStateGettingError);
+        return;
+    }
+
+    NumInternalRetry = 0;
+
+    DVD_CANCEL_RESUME_CHECK(0, canceled);
+
+    if (!canceled) {
+        executing->state = 1;
+        stateBusy(executing);
+    }
+}
 
 typedef void (*DVDStateFunc)(DVDCommandBlock* block);
-extern DVDStateFunc DVDLastState;
 
-/* stateCoverClosed_CMD (0x800D96E0, size 0x30) - landed in dvd_8.c, real
- * name/behavior confirmed via m2c against pikmin2's real dvd.c. */
+/* stateCoverClosed_CMD (0x800D96E0, size 0x30) - landed further down in
+ * this same file, real name/behavior confirmed via m2c against pikmin2's
+ * real dvd.c. */
 extern void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock);
 
 /**
@@ -34,4 +563,80 @@ void AlarmHandler(OSAlarm* alarm, OSContext* context)
     DCInvalidateRange(&CurrDiskID, sizeof(DVDDiskID));
     DVDLastState = (DVDStateFunc)stateCoverClosed_CMD;
     stateCoverClosed_CMD(executing);
+}
+
+#define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
+#define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
+
+void cbForStateCoverClosed(u32 intType);
+
+/* Real, genuinely standalone global function (0x800D9614, size 0xCC) -
+ * confirmed via fresh disasm, NOT the same as dvd_2.c's own `static void
+ * stateCoverClosed(void)` (which independently confirmed matches retail's
+ * literal inlined body at cbForStateMotorStopped/stateReady, its own two
+ * same-TU call sites). Both coexist because MWCC -O4 inlines a small
+ * function at its own TU's call sites while still emitting a real
+ * out-of-line body for cross-TU callers - dvd_6-derived cbForStateGettingError
+ * above already declares this exact function `extern` and calls it directly
+ * (a genuine `bl`, confirmed can't be the same symbol as dvd_2.c's
+ * internal-linkage static copy). Address range is exactly contiguous with
+ * this file's existing stateCoverClosed_CMD claim (0x800D9614+0xCC ==
+ * 0x800D96E0) - extended backward rather than creating a separate file. */
+void stateCoverClosed(void) {
+    DVDBB2 *bb2 = &BB2;
+    DVDCommandBlock *cmdBlock;
+
+    switch (CurrCommand) {
+    case 4:
+    case 5:
+    case 13:
+    case 15:
+        __DVDClearWaitingQueue();
+        cmdBlock = executing;
+        executing = &TheDummyCommandBlock(bb2);
+        if (cmdBlock->callback) {
+            (cmdBlock->callback)(-4, cmdBlock);
+        }
+        stateReady();
+        break;
+    default:
+        DVDReset();
+        OSCreateAlarm(&TheResetAlarm(bb2));
+        OSSetAlarm(&TheResetAlarm(bb2), OSMillisecondsToTicks(1150), AlarmHandler);
+        break;
+    }
+}
+
+/* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * stateCoverClosed_CMD (0x800DDBE0, size 0x30 - exact size match). Already
+ * referenced (as fn_800D96E0) from AlarmHandler above, itself called both
+ * directly there and indirectly through DVDLastState. */
+void stateCoverClosed_CMD(DVDCommandBlock *cmdBlock) {
+    DVDLowReadDiskID(&CurrDiskID, cbForStateCoverClosed);
+}
+
+/* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * cbForStateCoverClosed (0x800DDC10, size 0x70 - exact size match).
+ * DVDLowReadDiskID's callback: fatal-reset on intType==0x10 (stateTimeout's
+ * body inlined here, same pattern as cbForStateGettingError/
+ * cbForUnrecoveredError/cbForUnrecoveredErrorRetry - MWCC inlines
+ * stateTimeout at some call sites and not others, not source-fixable, see
+ * dvd_3.c's own stateTimeout), otherwise resets the internal-retry counter
+ * and moves on to stateCheckID, or (intType==0, i.e. a real DI error) falls
+ * through to stateGettingError's own work via a direct
+ * DVDLowRequestError(cbForStateGettingError) call - stateGettingError
+ * itself (real name, confirmed via m2c: fn_800D8AF8, a 1-line
+ * DVDLowRequestError(cbForStateGettingError) wrapper matching pikmin2's own
+ * 0x28-byte stateGettingError exactly) is inlined here rather than called,
+ * same inlining pattern as stateTimeout above. */
+void cbForStateCoverClosed(u32 intType) {
+    DVD_FATAL_RESET_CHECK(intType);
+
+    if (intType & 1) {
+        NumInternalRetry = 0;
+        stateCheckID();
+        return;
+    }
+
+    DVDLowRequestError(cbForStateGettingError);
 }
