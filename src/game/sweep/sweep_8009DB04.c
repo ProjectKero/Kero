@@ -25,7 +25,7 @@ void fn_8009DB2C(s32 arg0) {
     
     M2C_UNK fn_8008AE28(s32, M2C_UNK);                  /* static */
     
-    M2C_UNK fn_8008AE7C(s32, f32, f32);                 /* static */
+    M2C_UNK MaybeSetSoundSourceParams(s32, f32, f32);   /* static */
     
     M2C_UNK fn_8008AE90(s32, s32);                      /* static */
     
@@ -47,7 +47,7 @@ void fn_8009DB2C(s32 arg0) {
 
     fn_8008AE90(M2C_FIELD(temp_r31, s32 *, 0x1C), arg0);
 
-    fn_8008AE7C(M2C_FIELD(temp_r31, s32 *, 0x1C), lbl_8029EB28, lbl_8029EB2C);
+    MaybeSetSoundSourceParams(M2C_FIELD(temp_r31, s32 *, 0x1C), lbl_8029EB28, lbl_8029EB2C);
 
     fn_8008AE28(M2C_FIELD(temp_r31, s32 *, 0x1C), 0);
 

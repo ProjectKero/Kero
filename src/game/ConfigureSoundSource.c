@@ -5,7 +5,7 @@ extern void fn_8008AE10(s32 a, f32 b);
 extern void fn_8008AE18(s32 a, s32 b);
 extern void fn_8008AE20(s32 a, s32 b);
 extern void fn_8008AE28(s32 a, s32 b);
-extern void fn_8008AE7C(s32 a, f32 b, f32 c);
+extern void MaybeSetSoundSourceParams(s32 a, f32 b, f32 c);
 extern void fn_8008AE90(s32 a, u32 b);
 
 extern void *lbl_8029C0D8;
@@ -31,7 +31,7 @@ void MaybeConfigureSoundSource(u32 enable) {
     u8 *state = lbl_8029C0D8;
 
     fn_8008AE90(*(s32 *) (state + 0x13CC), enable);
-    fn_8008AE7C(*(s32 *) (state + 0x13CC), lbl_8029DFD8, lbl_8029DFDC);
+    MaybeSetSoundSourceParams(*(s32 *) (state + 0x13CC), lbl_8029DFD8, lbl_8029DFDC);
     fn_8008AE28(*(s32 *) (state + 0x13CC), 0);
     fn_8008AE20(*(s32 *) (state + 0x13CC), 0x12);
     fn_8008AE18(*(s32 *) (state + 0x13CC), 0xC800);

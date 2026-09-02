@@ -567,6 +567,7 @@ config.libs = [
             Object(Matching, "game/GetLanguage.c"),  # MaybeGetLanguage (was fn_8002391C)/MaybeResetLanguageToDefault (was fn_80023928): graduated from game/sweep/sweep_8002391C.c now that both are understood - trivial g_gameSettings.language accessor/reset-to-default pair. Both TRUE 100%, unchanged from the sweep-integrated bytes.
             Object(NonMatching, "game/OptionsLanguageSetting.c"),  # MaybeUpdateLanguageSettingScreen (was fn_8002420C) - phase 8 of g_hubTransitionHandlers, a "change language" screen (real trigger/reachability NOT confirmed - user checked the actual retail Options menu and found no path to a language picker from it, so this is NOT asserted to be Options-menu-reachable despite the name; could be region-specific or debug-only). Confirmed via disasm to embed another instance of the exact same UpdateLanguageSelectMenu widget the boot prompt uses (proving it's a real shared/reusable component), mapping its cursor through g_optionsLanguageCodes into the real active-language byte g_gameSettings.language with a confirmed fallback-to-1 sanity check, then applying via MaybeSetLanguageStringTables. Logic confirmed correct; not yet byte-tuned (one real signature inconsistency noted in the file's own comment on fn_801400A0's 8th argument).
             Object(Matching, "game/sweep/sweep_80025D70.c"),
+            Object(Matching, "game/SetLevelDataFloatField0x8600.c"),  # MaybeSetLevelDataFloatField0x8600 (was fn_80025D88): true 100% - dead first arg; writes a stack-relative request block's f32 field into g_levelData's own +0x8600 field.
             Object(Matching, "game/GetSoundEngineField.c"),  # MaybeGetSoundEngineField (was fn_80025D9C): true 100% - copies lbl_8029C038's own +0x7C field into ctx+0x10, or 0 if lbl_8029C038 is NULL. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/ApplyUnlockMask.c"),  # MaybeApplyUnlockMask (was fn_80025DC0): true 100% - ORs a request-block mask into lbl_8029C038's own +0x7C field (same slot as MaybeGetSoundEngineField), triggering MaybeSetUnlockFlag(8)/(7) for specific bits.
             Object(Matching, "game/sweep/sweep_80025E70.c"),
@@ -640,6 +641,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B9E0.c"),
             Object(Matching, "game/sweep/sweep_8002BB14.c"),
             Object(Matching, "game/sweep/sweep_8002BC48.c"),
+            Object(Matching, "game/CopyActorSubStateField0x14.c"),  # MaybeCopyActorSubStateField0x14 (was fn_8002BCA0): true 100% - copies (end-4)->0x14's u16 field into (end-8)->0x14.
             Object(Matching, "game/sweep/sweep_8002BCB4.c"),
             Object(Matching, "game/sweep/sweep_8002BDCC.c"),
             Object(Matching, "game/ForwardSpawnParams.c"),  # MaybeForwardSpawnParams (was fn_8002BE4C): true 100% - forwards an id+7-float parameter block located immediately before ctx (ctx is really the 2nd param, dead first arg) to fn_800353D8. No bl callers found, likely function-pointer-table referenced.
@@ -689,6 +691,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80087868.c"),
             Object(NonMatching, "game/InterpolateEasedValue.c"),  # MaybeInterpolateEasedValue (was fn_8008A840): 5/29 words differ (2 register-scheduling gaps, see file's own comment) - interpolates ctx+0x68..+0x70 using an eased ratio via fn_80140A30. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_8008ADFC.c"),
+            Object(NonMatching, "game/SetSoundSourceParams.c"),  # MaybeSetSoundSourceParams (was fn_8008AE7C): real logic 100% correct, small instruction-scheduling tie-break (2/5 words), not chased. Sound-source param setter, called from game/ConfigureSoundSource.c; sets a sound handle's own +8 field verbatim, +0xC to param1-lbl_8029E6F4.
             Object(Matching, "game/ConditionalHeapFree.c"),  # MaybeConditionalHeapFree (was fn_8008AEBC): true 100% - GameHeapFree(ptr) only if ptr is non-NULL. 2 bl callers found, neither yet identified.
             Object(Matching, "game/BocapState_2.c"),  # MaybeUpdateBocapState: true 100% - per-frame update sibling of MaybeExitBocapState, split due to non-contiguous addresses.
             Object(Matching, "game/BocapState.c"),
@@ -904,6 +907,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002770C.c"),
             Object(Matching, "game/sweep/sweep_800277A0.c"),
             Object(Matching, "game/sweep/sweep_800283E0.c"),
+            Object(Matching, "game/SetGameContextByte0x2F0.c"),  # MaybeSetGameContextByte0x2F0 (was fn_800285BC): true 100% - dead first arg; truncates a request block's s32 field into lbl_8029C074->0xC's own +0x2F0 byte field.
             Object(Matching, "game/sweep/sweep_800285D0.c"),
             Object(Matching, "game/SetIndirectFloatField0x2C.c"),  # MaybeSetIndirectFloatField0x2C (was fn_8002864C): true 100% - dead first arg; writes a stack-relative request block's f32 field into *(void**)(end-8)'s own +0x2C field. Part of a small cluster of byte-identical shapes at different target offsets.
             Object(Matching, "game/SetIndirectFloatField0x28.c"),  # MaybeSetIndirectFloatField0x28 (was fn_8002865C): same shape, offset +0x28.
@@ -912,7 +916,10 @@ config.libs = [
             Object(Matching, "game/ActorSpawnQueueB.c"),  # MaybeQueueActorSpawnB (was fn_80028C60): true 100% - sibling of MaybeQueueActorSpawnA, +0x20 list instead.
             Object(Matching, "game/sweep/sweep_80028E84.c"),
             Object(Matching, "game/SpawnActorFromList.c"),  # MaybeSpawnActorFromList (was fn_80028FBC): true 100% - spawns via fn_800A62EC and sets flags on the render slot.
+            Object(Matching, "game/SetActorSubStateByte0x5.c"),  # MaybeSetActorSubStateByte0x5 (was fn_80029170): true 100% - writes a request block field into (end-8)->0x74's own +5 byte. Same +0x74 indirection as MaybeGetActorSubStateFlagByte.
+            Object(Matching, "game/SetActorSubStateByte0x4.c"),  # MaybeSetActorSubStateByte0x4 (was fn_80029184): true 100% - same shape, offset +4.
             Object(Matching, "game/sweep/sweep_800291BC.c"),
+            Object(Matching, "game/SetActorSubStateWord0x0.c"),  # MaybeSetActorSubStateWord0x0 (was fn_800294A0): true 100% - same +0x74 indirection, writes the full s32 at offset 0.
             Object(Matching, "game/AllocRenderSlotEntry.c"),  # MaybeAllocRenderSlotEntry (was fn_80029550): true 100% - allocates a render-slot entry and writes 2 bytes into its ctx+0x74 sub-struct.
         ],
     },
@@ -953,6 +960,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002CF84.c"),
             Object(Matching, "game/sweep/sweep_8002D420.c"),
             Object(Matching, "game/sweep/sweep_8002D464.c"),
+            Object(Matching, "game/SetGameContextByte0x38D.c"),  # MaybeSetGameContextByte0x38D (was fn_8002D474): true 100% - byte-identical shape to MaybeSetGameContextByte0x2F0, offset +0x38D.
             Object(Matching, "game/sweep/sweep_8002D5C8.c"),
             Object(Matching, "game/sweep/sweep_8002D730.c"),
             Object(Matching, "game/sweep/sweep_8002D9B4.c"),
@@ -1020,6 +1028,7 @@ config.libs = [
             Object(Matching, "game/BasketballState_2.c"),  # MaybeUpdateBasketballState: true 100% - per-frame update sibling of MaybeExitBasketballState, split due to non-contiguous addresses.
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
             Object(Matching, "game/sweep/sweep_80069BDC.c"),
+            Object(NonMatching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): real logic 100% correct, same lwzx-vs-immediate-offset optimizer-choice residual as MaybeGetArrayElementField0xC, not chased. Returns (base+index*4)'s own +0x24 field.
             Object(NonMatching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): real logic 100% correct, 2-instruction register tie-break (r0 staging vs direct r3), not chased. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/ResetConfigStateByte2.c"),  # MaybeResetConfigStateByte2 (was fn_8006E2E4): true 100% - byte-identical shape to MaybeResetConfigStateByte but targets the adjacent lbl_80263DA8 global.
             Object(Matching, "game/sweep/sweep_8006F76C.c"),
@@ -1085,6 +1094,7 @@ config.libs = [
             Object(Matching, "game/InitRenderSlotFromTemplate.c"),  # MaybeInitRenderSlotFromTemplate (was fn_800B1D88): true 100% - allocates a 0x180-byte render object and fills it from a template.
             Object(Matching, "game/sweep/sweep_800B7B3C.c"),
             Object(NonMatching, "game/FlushMessageTextureCacheEntry.c"),  # MaybeFlushMessageTextureCacheEntry (was fn_800B98D8) - resets a message texture-cache slot's fade-transition state; called from game/Message.c's FlushTextRingSegment1/2. raw_bytes_match 14/61 - real bugs found+fixed (fn_8012D7E0's true 3-arg signature); an unresolved caller/callee register-mapping oddity remains, see the function's own doc comment.
+            Object(NonMatching, "game/GetIndirectArrayField0x8.c"),  # MaybeGetIndirectArrayField0x8 (was fn_800B9A98): real logic 100% correct, same indexed-load optimizer-choice residual as MaybeGetArrayElementField0xC (see kero_indexed_load_store_plateau memory), not chased. Returns `index`'th element (stride 0xC) of the array pointed to by lbl_8029C17C, own +8 field.
             Object(Matching, "game/sweep/sweep_800B9B10.c"),
             Object(Matching, "game/sweep/sweep_800BB8B4.c"),
             Object(Matching, "game/sweep/sweep_800BDC50.c"),
@@ -1107,6 +1117,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800CD52C.c"),
             Object(Matching, "game/sweep/sweep_800CD5B4.c"),
             Object(Matching, "game/sweep/sweep_800CDA28.c"),
+            Object(Matching, "game/SetDebugFlagByte0x4.c"),  # MaybeSetDebugFlagByte0x4 (was fn_800CDA60): true 100% - no argument used, sets lbl_80269990's own +4 byte field to constant 1.
             Object(Matching, "game/GetDebugStateFlagByte.c"),  # MaybeGetDebugStateFlagByte (was fn_800CDE24): true 100% - pure getter for lbl_80269A00's own +0xC9 byte field.
             Object(Matching, "game/sweep/sweep_800D5BCC.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c", mw_version="GC/2.6"),

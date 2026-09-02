@@ -83,6 +83,9 @@ game/sweep/sweep_80025B60.c:
 game/sweep/sweep_80025D70.c:
 	.text       start:0x80025D70 end:0x80025D88
 
+game/SetLevelDataFloatField0x8600.c:
+	.text       start:0x80025D88 end:0x80025D9C
+
 game/GetSoundEngineField.c:
 	.text       start:0x80025D9C end:0x80025DC0
 
@@ -152,6 +155,9 @@ game/ForwardActorPoolValue.c:
 game/sweep/sweep_800283E0.c:
 	.text       start:0x800283E0 end:0x8002840C
 
+game/SetGameContextByte0x2F0.c:
+	.text       start:0x800285BC end:0x800285D0
+
 game/sweep/sweep_800285D0.c:
 	.text       start:0x800285D0 end:0x8002860C
 
@@ -176,8 +182,17 @@ game/sweep/sweep_80028E84.c:
 game/SpawnActorFromList.c:
 	.text       start:0x80028FBC end:0x8002900C
 
+game/SetActorSubStateByte0x5.c:
+	.text       start:0x80029170 end:0x80029184
+
+game/SetActorSubStateByte0x4.c:
+	.text       start:0x80029184 end:0x80029198
+
 game/sweep/sweep_800291BC.c:
 	.text       start:0x800291BC end:0x800291D0
+
+game/SetActorSubStateWord0x0.c:
+	.text       start:0x800294A0 end:0x800294B4
 
 game/AllocRenderSlotEntry.c:
 	.text       start:0x80029550 end:0x800295B8
@@ -362,6 +377,9 @@ game/MaybeForwardActorInitValue22.c:
 game/sweep/sweep_8002BC48.c:
 	.text       start:0x8002BC48 end:0x8002BCA0
 
+game/CopyActorSubStateField0x14.c:
+	.text       start:0x8002BCA0 end:0x8002BCB4
+
 game/sweep/sweep_8002BCB4.c:
 	.text       start:0x8002BCB4 end:0x8002BCF8
 
@@ -442,6 +460,9 @@ game/MaybeForwardActorInitValue31.c:
 
 game/sweep/sweep_8002D464.c:
 	.text       start:0x8002D464 end:0x8002D474
+
+game/SetGameContextByte0x38D.c:
+	.text       start:0x8002D474 end:0x8002D488
 
 game/MaybeForwardActorInitValue32.c:
 	.text       start:0x8002D4C4 end:0x8002D4E8
@@ -698,6 +719,9 @@ game/CreateFadeTask.c:
 game/sweep/sweep_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
+game/GetIndirectArrayField0x24.c:
+	.text       start:0x8006DC5C end:0x8006DC6C
+
 game/GetSignedByteField.c:
 	.text       start:0x8006DC6C end:0x8006DC78
 
@@ -811,6 +835,9 @@ game/InterpolateEasedValue.c:
 
 game/sweep/sweep_8008ADFC.c:
 	.text       start:0x8008ADFC end:0x8008AE7C
+
+game/SetSoundSourceParams.c:
+	.text       start:0x8008AE7C end:0x8008AE90
 
 game/ConditionalHeapFree.c:
 	.text       start:0x8008AEBC end:0x8008AEE4
@@ -1191,6 +1218,9 @@ game/DrawUnrolledDoubledTriStream.c:
 game/FlushMessageTextureCacheEntry.c:
 	.text       start:0x800B98D8 end:0x800B99C4
 
+game/GetIndirectArrayField0x8.c:
+	.text       start:0x800B9A98 end:0x800B9AAC
+
 game/sweep/sweep_800B9B10.c:
 	.text       start:0x800B9B10 end:0x800B9B20
 
@@ -1298,6 +1328,9 @@ game/sweep/sweep_800CD5B4.c:
 
 game/sweep/sweep_800CDA28.c:
 	.text       start:0x800CDA28 end:0x800CDA2C
+
+game/SetDebugFlagByte0x4.c:
+	.text       start:0x800CDA60 end:0x800CDA74
 
 game/GetDebugStateFlagByte.c:
 	.text       start:0x800CDE24 end:0x800CDE34
