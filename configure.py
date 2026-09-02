@@ -571,9 +571,11 @@ config.libs = [
             Object(Matching, "game/GetSoundEngineField.c"),  # MaybeGetSoundEngineField (was fn_80025D9C): true 100% - copies lbl_8029C038's own +0x7C field into ctx+0x10, or 0 if lbl_8029C038 is NULL. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/ApplyUnlockMask.c"),  # MaybeApplyUnlockMask (was fn_80025DC0): true 100% - ORs a request-block mask into lbl_8029C038's own +0x7C field (same slot as MaybeGetSoundEngineField), triggering MaybeSetUnlockFlag(8)/(7) for specific bits.
             Object(Matching, "game/sweep/sweep_80025E70.c"),
+            Object(Matching, "game/ForwardArraySlotField0x9C.c"),  # MaybeForwardArraySlotField0x9C (was fn_80026614): true 100% - event-forwarder into g_levelData's per-player records (stride 0xA0), sets player[index]+0x9C. Needed a struct-array-subscript cast to avoid indexed_load_store_plateau codegen. Field name unconfirmed.
             Object(Matching, "game/ForwardActorInitValue.c"),  # MaybeForwardActorInitValue (was fn_80026A0C): true 100% - tiny forwarding wrapper to fn_8006FC38, part of the same per-actor-type dispatch table (0x80166F3C) as MaybeForwardActorPoolValue.
             Object(Matching, "game/sweep/sweep_80026B38.c"),
             Object(Matching, "game/sweep/sweep_80027258.c"),
+            Object(Matching, "game/ForwardLevelTransitionFlagBits.c"),  # MaybeForwardLevelTransitionFlagBits0x96 (was fn_800272E4): true 100% - event-forwarder ORing into g_levelTransitionParams+0x96 (u16 flags field).
             Object(Matching, "game/sweep/sweep_8002764C.c"),
             Object(Matching, "game/sweep/sweep_80028054.c"),
             Object(NonMatching, "game/SetSlotScaleFromIndex.c"),  # MaybeSetSlotScaleFromIndex (was fn_80028108): 99.58% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
@@ -892,6 +894,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_80006238.c"),
+            Object(NonMatching, "game/SetCurrentSlotFlag0x92.c"),  # MaybeSetCurrentSlotFlag0x92 (was fn_800063F8): real logic 100% correct, but unusually retail ITSELF uses indexed stbx here (opposite direction of the usual indexed_load_store_plateau) - not fixable via the struct-array-subscript technique that fixed its siblings, not chased. No incoming args - reads current player index at g_levelData+0xE, sets that player record's +0x92 flag (stride 0xA0).
             Object(Matching, "game/CancelPendingLevelEventId.c"),  # MaybeCancelPendingLevelEventId (was fn_80006A7C): true 100% - clears g_levelData's pending-event-id field (+0x29C) to -1 if it matches the given id. 1 bl caller found (called with id 9), not yet identified itself.
             Object(NonMatching, "game/LevelState.c"),  # MaybeInitLevelState (real address 0x8000D284, size 0x240) - game state 2 (Champion mode)'s init: generic per-level cleanup, allocates+zeroes the 0x86B0-byte g_levelData blob, copies course/player selection from g_levelTransitionParams, resolves the course via fn_800A4AD8, loads its DVD asset via fn_800A1044 (real 2-arg signature confirmed via direct disasm - the 1st arg is a genuine dead/unused parameter in retail itself, not an m2c artifact), and sets up the shared progress-bar widget (lbl_80262520, same one game/GameBoot.c uses) via fn_801400A0. raw_bytes_match 78/154 (~49%) - every call/global reference confirmed present in the correct order via the relocation list; gap is retail's dynamic-stack-alignment prologue plus 2 un-reproduced rect stack-copies, not a logic error. Several still-unnamed callees (fn_800AD6DC/fn_800B9B10/fn_80136160/fn_800A4AD8/fn_800A0C2C/fn_800A0BF0).
             Object(Matching, "game/SetSlotModeFlag.c"),  # MaybeSetSlotModeFlag (was fn_8000FF00): true 100% - sets ctx+0x1D to 1 or 2 depending on mode. 14 bl callers found, a widely used small setter.
@@ -907,6 +910,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80027300.c"),
             Object(Matching, "game/ForwardActorInitValue3.c"),  # MaybeForwardActorInitValue3 (was fn_8002731C): true 100% - same dispatch-table wrapper shape, forwards to fn_80043D68.
             Object(Matching, "game/sweep/sweep_8002742C.c"),
+            Object(Matching, "game/ForwardLevelTransitionFields0x94.c"),  # MaybeForwardLevelTransitionFields0x94 (was fn_80027620): true 100% - event-forwarder setting g_levelTransitionParams+0x95/+0x94 (same offsets NewGameSetup.c writes directly).
             Object(Matching, "game/SetLevelDataFlagByte.c"),  # MaybeSetLevelDataFlagByte (was fn_8002763C): true 100% - byte-identical shape to MaybeSetGlobalStateFlagByte but targets g_levelData's own +2 byte field.
             Object(Matching, "game/sweep/sweep_8002770C.c"),
             Object(Matching, "game/sweep/sweep_800277A0.c"),
@@ -918,8 +922,11 @@ config.libs = [
             Object(Matching, "game/ConfigureRenderSlotFromCtx.c"),  # MaybeConfigureRenderSlotFromCtx (was fn_80028AC0): true 100% - dead first arg; configures a render slot found at ctx-0x10 via fn_8003E6B8/fn_800874A8/fn_8008748C. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/ActorSpawnQueue.c"),  # MaybeQueueActorSpawnA (was fn_80028BE0): true 100% - pushes an actor node onto lbl_8029C074's +0x24 list.
             Object(Matching, "game/ActorSpawnQueueB.c"),  # MaybeQueueActorSpawnB (was fn_80028C60): true 100% - sibling of MaybeQueueActorSpawnA, +0x20 list instead.
+            Object(Matching, "game/ForwardActorExtraDataPtrEvent.c"),  # MaybeForwardActorExtraDataPtrEvent (was fn_80028CE0): true 100% - event-forwarder installing a new extra-data buffer pointer into actor+0x74 and setting actor+0x10's top bit (AllocExtraBuffer.c's 0x80000000 flag).
             Object(Matching, "game/sweep/sweep_80028E84.c"),
             Object(Matching, "game/SpawnActorFromList.c"),  # MaybeSpawnActorFromList (was fn_80028FBC): true 100% - spawns via fn_800A62EC and sets flags on the render slot.
+            Object(Matching, "game/ForwardExtraDataClearFlags0x6.c"),  # MaybeForwardExtraDataClearFlags0x6 (was fn_80029138): true 100% - event-forwarder clearing mask bits from actor's extra-data buffer (+0x74)'s own +6 u16 field.
+            Object(Matching, "game/ForwardExtraDataSetFlags0x6.c"),  # MaybeForwardExtraDataSetFlags0x6 (was fn_80029154): true 100% - sibling of MaybeForwardExtraDataClearFlags0x6, ORs the mask instead of clearing.
             Object(Matching, "game/SetActorSubStateByte0x5.c"),  # MaybeSetActorSubStateByte0x5 (was fn_80029170): true 100% - writes a request block field into (end-8)->0x74's own +5 byte. Same +0x74 indirection as MaybeGetActorSubStateFlagByte.
             Object(Matching, "game/SetActorSubStateByte0x4.c"),  # MaybeSetActorSubStateByte0x4 (was fn_80029184): true 100% - same shape, offset +4.
             Object(Matching, "game/sweep/sweep_800291BC.c"),
@@ -942,8 +949,9 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002A6FC.c"),
             Object(NonMatching, "game/RequestBocapTransition.c"),  # MaybeRequestBocapTransition (was fn_8002A718): real logic 100% correct, register tie-break (r3-vs-r0 swap, same class across all 6 RequestXxxTransition siblings), not chased - requests a transition to game state 15 (bocap feature) via g_nextGameStateIndex/g_gameStateFlags.
             Object(NonMatching, "game/RequestScorecardTransition.c"),  # MaybeRequestScorecardTransition (was fn_8002A838): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 9 (scorecard/round-summary).
-            Object(NonMatching, "game/SetUnlockRecordFlag3.c"),  # MaybeSetUnlockRecordFlag3 (was fn_8002A984): real logic 100% correct, same lwzx/stbx-vs-immediate-offset residual as MaybeGetArrayElementField0xC, not chased - dead first arg; sets *(lbl_8029C038+end[-4])'s own +9 byte to 3. Same lbl_8029C038 global as GetSoundEngineField.c/ApplyUnlockMask.c.
-            Object(NonMatching, "game/SetUnlockRecordFlag1.c"),  # MaybeSetUnlockRecordFlag1 (was fn_8002A99C): same residual class as MaybeSetUnlockRecordFlag3, not chased - same shape, writes 1 instead of 3.
+            Object(Matching, "game/SetUnlockRecordFlag3.c"),  # MaybeSetUnlockRecordFlag3 (was fn_8002A984): true 100% - dead first arg; sets *(lbl_8029C038+end[-4])'s own +9 byte to 3 via a single combined array-subscript (fixes the indexed_load_store_plateau). Same lbl_8029C038 global as GetSoundEngineField.c/ApplyUnlockMask.c.
+            Object(Matching, "game/SetUnlockRecordFlag1.c"),  # MaybeSetUnlockRecordFlag1 (was fn_8002A99C): true 100% - same fix as MaybeSetUnlockRecordFlag3, writes 1 instead of 3.
+            Object(Matching, "game/ForwardArraySlotField0x94.c"),  # MaybeForwardArraySlotField0x94 (was fn_8002AB8C): true 100% - sibling of MaybeForwardArraySlotField0x9C, sets player[index]+0x94 (byte) instead. Same struct-array-subscript cast needed.
             Object(Matching, "game/sweep/sweep_8002ABF4.c"),
             Object(NonMatching, "game/RequestGashaponTransition.c"),  # MaybeRequestGashaponTransition (was fn_8002AC50): same register tie-break class as MaybeRequestBocapTransition, not chased - requests a transition to game state 8 (Gashapon minigame).
             Object(Matching, "game/sweep/sweep_8002AC68.c"),
@@ -1039,7 +1047,7 @@ config.libs = [
             Object(Matching, "game/BasketballState_2.c"),  # MaybeUpdateBasketballState: true 100% - per-frame update sibling of MaybeExitBasketballState, split due to non-contiguous addresses.
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
             Object(Matching, "game/sweep/sweep_80069BDC.c"),
-            Object(NonMatching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): real logic 100% correct, same lwzx-vs-immediate-offset optimizer-choice residual as MaybeGetArrayElementField0xC, not chased. Returns (base+index*4)'s own +0x24 field.
+            Object(Matching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): true 100% - re-derived as (index+9)'s own element (remainder 0) to fix the indexed_load_store_plateau. Returns (base+index*4)'s own +0x24 field.
             Object(NonMatching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): real logic 100% correct, 2-instruction register tie-break (r0 staging vs direct r3), not chased. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/ResetConfigStateByte2.c"),  # MaybeResetConfigStateByte2 (was fn_8006E2E4): true 100% - byte-identical shape to MaybeResetConfigStateByte but targets the adjacent lbl_80263DA8 global.
             Object(Matching, "game/sweep/sweep_8006F76C.c"),
@@ -1106,7 +1114,7 @@ config.libs = [
             Object(Matching, "game/InitRenderSlotFromTemplate.c"),  # MaybeInitRenderSlotFromTemplate (was fn_800B1D88): true 100% - allocates a 0x180-byte render object and fills it from a template.
             Object(Matching, "game/sweep/sweep_800B7B3C.c"),
             Object(NonMatching, "game/FlushMessageTextureCacheEntry.c"),  # MaybeFlushMessageTextureCacheEntry (was fn_800B98D8) - resets a message texture-cache slot's fade-transition state; called from game/Message.c's FlushTextRingSegment1/2. raw_bytes_match 14/61 - real bugs found+fixed (fn_8012D7E0's true 3-arg signature); an unresolved caller/callee register-mapping oddity remains, see the function's own doc comment.
-            Object(NonMatching, "game/GetIndirectArrayField0x8.c"),  # MaybeGetIndirectArrayField0x8 (was fn_800B9A98): real logic 100% correct, same indexed-load optimizer-choice residual as MaybeGetArrayElementField0xC (see kero_indexed_load_store_plateau memory), not chased. Returns `index`'th element (stride 0xC) of the array pointed to by lbl_8029C17C, own +8 field.
+            Object(Matching, "game/GetIndirectArrayField0x8.c"),  # MaybeGetIndirectArrayField0x8 (was fn_800B9A98): true 100% - stale NonMatching claim, retail itself uses lwzx here (this exact stride/offset shape was never part of the indexed_load_store_plateau; verified via raw_bytes_match with no source change needed). Returns `index`'th element (stride 0xC) of the array pointed to by lbl_8029C17C, own +8 field.
             Object(Matching, "game/sweep/sweep_800B9B10.c"),
             Object(Matching, "game/sweep/sweep_800BB8B4.c"),
             Object(Matching, "game/sweep/sweep_800BDC50.c"),
@@ -1203,11 +1211,11 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011AF9C.c"),
             Object(Matching, "game/sweep/sweep_8011D180.c"),
             Object(Matching, "game/sweep/sweep_8011D568.c"),
-            Object(NonMatching, "game/SetSlotRecordField0x1C.c"),  # MaybeSetSlotRecordField0x1C (was fn_8011D570): real logic 100% correct - retail uses a plain immediate-offset stw after computing the element address, this compile folds the field offset into an indexed stwx (same class as MaybeGetArrayElementField0xC), not chased. Setter for a 0xF4-byte-stride array element's own +0x1C field. 5 bl callers found, none yet identified.
-            Object(NonMatching, "game/GetSlotRecordField0x9C.c"),  # MaybeGetSlotRecordField0x9C (was fn_8011D954): same residual class as MaybeSetSlotRecordField0x1C, not chased. Getter, same array, offset +0x9C.
-            Object(NonMatching, "game/GetSlotRecordField0x90.c"),  # MaybeGetSlotRecordField0x90 (was fn_8011D968): same residual class, offset +0x90.
-            Object(NonMatching, "game/GetSlotRecordField0x70.c"),  # MaybeGetSlotRecordField0x70 (was fn_8011D97C): same residual class, u16 field at +0x70.
-            Object(NonMatching, "game/SetSlotRecordField0xA0.c"),  # MaybeSetSlotRecordField0xA0 (was fn_8011D990): same residual class, offset +0xA0.
+            Object(Matching, "game/SetSlotRecordField0x1C.c"),  # MaybeSetSlotRecordField0x1C (was fn_8011D570): true 100% - struct-array-subscript cast fixes the indexed_load_store_plateau. Setter for a 0xF4-byte-stride array element's own +0x1C field. 5 bl callers found, none yet identified.
+            Object(Matching, "game/GetSlotRecordField0x9C.c"),  # MaybeGetSlotRecordField0x9C (was fn_8011D954): true 100% - same struct-array-subscript fix. Getter, same array, offset +0x9C.
+            Object(Matching, "game/GetSlotRecordField0x90.c"),  # MaybeGetSlotRecordField0x90 (was fn_8011D968): true 100% - same struct-array-subscript fix, offset +0x90.
+            Object(Matching, "game/GetSlotRecordField0x70.c"),  # MaybeGetSlotRecordField0x70 (was fn_8011D97C): true 100% - same struct-array-subscript fix, u16 field at +0x70.
+            Object(Matching, "game/SetSlotRecordField0xA0.c"),  # MaybeSetSlotRecordField0xA0 (was fn_8011D990): true 100% - same struct-array-subscript fix, offset +0xA0.
             Object(Matching, "game/sweep/sweep_8011DDF4.c"),
             Object(Matching, "game/sweep/sweep_8011DEF0.c"),
             Object(Matching, "game/GetTableFieldOnly.c"),  # MaybeGetTableFieldOnly (was fn_8011E050): true 100% - transparent forwarding wrapper calling fn_8011ECD4(index, NULL), discarding its optional out-param write. 1 bl caller found, not yet identified.
@@ -1228,7 +1236,7 @@ config.libs = [
             Object(Matching, "game/AllocExtraBuffer.c"),  # AllocExtraBuffer (was fn_8012A2EC): TRUE 100% - shared "(re)allocate ctx's extra data buffer" primitive used by AllocActor.c and InitRenderSlotFromTemplate.c.
             Object(NonMatching, "game/PoolNodeList.c"),  # MaybeUnlinkPoolNode (79.5%, pre-existing unreproduced dead-branch gap) + LinkPoolNode (TRUE 100%, its real append counterpart) - intrusive-linked-list unlink/link, either via a node's owner's child list or the global g_poolNodeListHead list.
             Object(Matching, "game/sweep/sweep_8012A4AC.c"),
-            Object(NonMatching, "game/GetArrayElementField0xC.c"),  # MaybeGetArrayElementField0xC (was fn_8012A4F8): real logic 100% correct, retail computes the element address before a plain lwz #0xC while this compile folds +0xC into an indexed lwzx load - a real -O4 optimizer-choice gap, not chased. Returns (base+index*8)'s own +0xC field. 7 bl callers found, widely scattered, none yet identified.
+            Object(Matching, "game/GetArrayElementField0xC.c"),  # MaybeGetArrayElementField0xC (was fn_8012A4F8): true 100% - re-derived as (index+1)'s own +4 field to fix the indexed_load_store_plateau. Returns (base+index*8)'s own +0xC field. 7 bl callers found, widely scattered, none yet identified.
             Object(NonMatching, "game/AllocCountedWordArray.c"),  # MaybeAllocCountedWordArray (was fn_8012A5C4): 6/25 words differ (same size/buf register tie-break plateau as MaybeAllocCountedArray) - allocates+zeroes a count*8+8-byte block, stores count at offset 0. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8012B5A8.c"),
             Object(Matching, "game/GetIndirectArrayWord.c"),  # MaybeGetIndirectArrayWord (was fn_8012B5B0): true 100% - reads ctx's own +8 field as an s32 array pointer and returns element `index`.

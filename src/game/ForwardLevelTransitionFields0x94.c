@@ -1,0 +1,16 @@
+#include <dolphin/types.h>
+#include <game/GameState.h>
+
+/**
+ * @note Address: 0x80027620
+ * @note Size: 0x1C
+ *
+ * Real logic confirmed via ground-truth disasm; field names
+ * unconfirmed (same offsets NewGameSetup.c writes directly: entry[1]
+ * into +0x95, entry[2] into +0x94). Event-forwarder shape (owner,
+ * list) - list-8 into g_levelTransitionParams+0x95, list-4 into +0x94.
+ */
+void MaybeForwardLevelTransitionFields0x94(void *owner, void *list) {
+    g_levelTransitionParams[0x95] = *(s32 *) ((u8 *) list - 8);
+    g_levelTransitionParams[0x94] = *(s32 *) ((u8 *) list - 4);
+}

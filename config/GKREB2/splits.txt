@@ -26,6 +26,9 @@ game/MainLoop.c:
 game/sweep/sweep_80006238.c:
 	.text       start:0x80006238 end:0x8000623C
 
+game/SetCurrentSlotFlag0x92.c:
+	.text       start:0x800063F8 end:0x80006414
+
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
@@ -95,6 +98,9 @@ game/ApplyUnlockMask.c:
 game/sweep/sweep_80025E70.c:
 	.text       start:0x80025E70 end:0x80025F50
 
+game/ForwardArraySlotField0x9C.c:
+	.text       start:0x80026614 end:0x80026630
+
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
 
@@ -116,6 +122,9 @@ game/sweep/sweep_80026F00.c:
 game/sweep/sweep_80027258.c:
 	.text       start:0x80027258 end:0x800272C4
 
+game/ForwardLevelTransitionFlagBits.c:
+	.text       start:0x800272E4 end:0x80027300
+
 game/sweep/sweep_80027300.c:
 	.text       start:0x80027300 end:0x8002731C
 
@@ -124,6 +133,9 @@ game/ForwardActorInitValue3.c:
 
 game/sweep/sweep_8002742C.c:
 	.text       start:0x8002742C end:0x80027464
+
+game/ForwardLevelTransitionFields0x94.c:
+	.text       start:0x80027620 end:0x8002763C
 
 game/SetLevelDataFlagByte.c:
 	.text       start:0x8002763C end:0x8002764C
@@ -176,11 +188,20 @@ game/ActorSpawnQueue.c:
 game/ActorSpawnQueueB.c:
 	.text       start:0x80028C60 end:0x80028CE0
 
+game/ForwardActorExtraDataPtrEvent.c:
+	.text       start:0x80028CE0 end:0x80028CFC
+
 game/sweep/sweep_80028E84.c:
 	.text       start:0x80028E84 end:0x80028E9C
 
 game/SpawnActorFromList.c:
 	.text       start:0x80028FBC end:0x8002900C
+
+game/ForwardExtraDataClearFlags0x6.c:
+	.text       start:0x80029138 end:0x80029154
+
+game/ForwardExtraDataSetFlags0x6.c:
+	.text       start:0x80029154 end:0x80029170
 
 game/SetActorSubStateByte0x5.c:
 	.text       start:0x80029170 end:0x80029184
@@ -283,6 +304,9 @@ game/SetUnlockRecordFlag3.c:
 
 game/SetUnlockRecordFlag1.c:
 	.text       start:0x8002A99C end:0x8002A9B4
+
+game/ForwardArraySlotField0x94.c:
+	.text       start:0x8002AB8C end:0x8002ABA8
 
 game/MaybeForwardActorInitValue7.c:
 	.text       start:0x8002ABA8 end:0x8002ABCC
