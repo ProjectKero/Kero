@@ -7,7 +7,10 @@
  *
  * NonMatching: real logic/control-flow 100% correct (confirmed via
  * ground-truth disasm, including the ctr-safety guard before each
- * loop). Same shape as MaybeDrawUnrolledDescendingTriStream
+ * loop). The GXBegin prologue gap other siblings in this cluster had
+ * (see game/DrawTripledQuadStream.c) is fixed here too (dropping the
+ * redundant `& 0xFFFC` mask on `count * 4`), but this function has a
+ * SEPARATE, still-open gap: same shape as MaybeDrawUnrolledDescendingTriStream
  * (game/DrawUnrolledDescendingTriStream.c) - MWCC compiles both loops
  * with an addic./bne decrement idiom instead of retail's mtctr/bdnz,
  * not chased further. Same 4-field/8-byte record as
@@ -20,7 +23,7 @@ void *MaybeDrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     u32 half;
     s32 remainder;
 
-    GXBegin(GX_QUADS, vtxfmt, (u16) ((count * 4) & 0xFFFC));
+    GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
     if (count > 0) {
         remainder = count;
         half = (u32) count >> 1;
