@@ -1299,6 +1299,9 @@ game/HolePreviewState.c:
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6E0C
 
+game/fabsf.c:
+	.text       start:0x800CB3F4 end:0x800CB3FC
+
 game/sweep/sweep_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
@@ -1745,7 +1748,7 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c:
 	.text       start:0x800F505C end:0x800F5094
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c:
-	.text       start:0x800F5150 end:0x800F5158
+	.text       start:0x800F5150 end:0x800F5160
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_4.c:
 	.text       start:0x800F5160 end:0x800F54F4
@@ -1774,6 +1777,9 @@ game/sweep/sweep_800F5F74.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c:
 	.text       start:0x800F6770 end:0x800F69E0
 	.rodata     start:0x80163918 end:0x80163928
+
+TRK_MINNOW_DOLPHIN/Portable/targimpl_9.c:
+	.text       start:0x800F69E0 end:0x800F6A00
 
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_impl.c:
 	.text       start:0x800F6A00 end:0x800F6B20

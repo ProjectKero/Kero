@@ -13,3 +13,10 @@ ASM u32 __TRK_get_MSR(void) {
     blr
 #endif // clang-format on
 }
+
+ASM void __TRK_set_MSR(register u32 v) {
+#ifdef __MWERKS__ // clang-format off
+    mtmsr v
+    blr
+#endif // clang-format on
+}

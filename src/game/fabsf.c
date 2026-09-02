@@ -1,0 +1,15 @@
+#include <dolphin/types.h>
+
+/**
+ * @note Address: 0x800CB3F4
+ * @note Size: 0x8
+ *
+ * Standalone (non-inlined) `fabsf`. Called from a box/point distance-check
+ * routine (fn_800CAFAC, not yet decompiled) via `bl` rather than being
+ * inlined, so it exists as a real out-of-line function in this build.
+ */
+asm float fabsf(register float x) {
+    nofralloc
+    ps_abs f1, f1
+    blr
+}
