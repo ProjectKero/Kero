@@ -640,6 +640,10 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B12C.c"),
             Object(Matching, "game/sweep/sweep_8002B1C0.c"),
             Object(Matching, "game/sweep/sweep_8002B5E8.c"),
+            Object(Matching, "game/ForwardOneValue1.c"),  # MaybeForwardOneValue1 (was fn_8002B640): true 100% - forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, the previously-unidentified 0x8002B658 caller. Batch-mined from g_actorInitValueHandlers.
+            Object(Matching, "game/ForwardTwoValuesAndArrayPtr.c"),  # MaybeForwardTwoValuesAndArrayPtr (was fn_8002B66C): true 100% - forwards 2 argSlots values plus a pointer to a 3rd slot to fn_800511C8.
+            Object(Matching, "game/ForwardOneValue2.c"),  # MaybeForwardOneValue2 (was fn_8002B6C8): true 100% - byte-identical shape to MaybeForwardOneValue1, forwards to fn_800512A8 instead.
+            Object(Matching, "game/ForwardIntTwoFloats1.c"),  # MaybeForwardIntTwoFloats1 (was fn_8002B71C): true 100% - forwards 3 argSlots values (1 int/pointer, 2 float) to fn_8005128C.
             Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
             Object(Matching, "game/sweep/sweep_8002B790.c"),
             Object(Matching, "game/ForwardSpawnParams6.c"),  # MaybeForwardSpawnParams6 (was fn_8002B804): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_80052ED0. Part of the SpawnParams family.
@@ -647,6 +651,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B944.c"),
             Object(Matching, "game/sweep/sweep_8002B9E0.c"),
             Object(Matching, "game/sweep/sweep_8002BB14.c"),
+            Object(Matching, "game/ForwardIntTwoFloats2.c"),  # MaybeForwardIntTwoFloats2 (was fn_8002BB9C): true 100% - forwards 3 argSlots values (1 pointer, 2 float) directly to the already-named MaybeSetProjectileVelocity. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/sweep/sweep_8002BC48.c"),
             Object(Matching, "game/CopyActorSubStateField0x14.c"),  # MaybeCopyActorSubStateField0x14 (was fn_8002BCA0): true 100% - copies (end-4)->0x14's u16 field into (end-8)->0x14.
             Object(Matching, "game/sweep/sweep_8002BCB4.c"),
@@ -680,6 +685,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800603A8.c"),
             Object(Matching, "game/ForwardParams3_1.c"),  # MaybeForwardParams3_1 (was fn_8002E610): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to MaybeLinkRenderSlot.
             Object(Matching, "game/ForwardParams3_2.c"),  # MaybeForwardParams3_2 (was fn_8002E2D4): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80063120.
+            Object(Matching, "game/ForwardFloatTwoValues2.c"),  # MaybeForwardFloatTwoValues2 (was fn_8002E3A0): true 100% - byte-identical shape to MaybeForwardFloatTwoValues1, forwards to fn_8005ADF4 instead. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardParams3_3.c"),  # MaybeForwardParams3_3 (was fn_8002DABC): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_800798D0.
             Object(Matching, "game/ForwardParams3_4.c"),  # MaybeForwardParams3_4 (was fn_8002D570): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_8007D2A0.
             Object(Matching, "game/ForwardParams3_5.c"),  # MaybeForwardParams3_5 (was fn_8002D850): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80078618.
@@ -702,6 +708,7 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValues16.c"),  # MaybeForwardTwoValues16 (was fn_8002BCF8): true 100% - forwards 2 values from an event-list pointer to fn_800583C0. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues17.c"),  # MaybeForwardTwoValues17 (was fn_8002D750): true 100% - forwards 2 values from an event-list pointer to fn_80077EBC. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues18.c"),  # MaybeForwardTwoValues18 (was fn_8002DDFC): true 100% - forwards 2 values from an event-list pointer to fn_80067514. Part of the g_actorInitValueHandlers batch-mined cluster.
+            Object(Matching, "game/ForwardFloatTwoValues1.c"),  # MaybeForwardFloatTwoValues1 (was fn_8002DFDC): true 100% - forwards 3 argSlots values (1 float, 2 int/pointer) to fn_80060EC8. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardTwoValues19.c"),  # MaybeForwardTwoValues19 (was fn_8002AE34): true 100% - forwards 2 values from an event-list pointer to fn_80066EA8. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues20.c"),  # MaybeForwardTwoValues20 (was fn_8002AD80): true 100% - forwards 2 values from an event-list pointer to MaybeSetConfigStateWord. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues21.c"),  # MaybeForwardTwoValues21 (was fn_8002E008): true 100% - forwards 2 values from an event-list pointer to fn_80060BAC. Part of the g_actorInitValueHandlers batch-mined cluster.
@@ -802,7 +809,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg20.c"),  # MaybeReturnThirdArg20 (was fn_800B8574): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/DrawAscendingTriStream.c"),  # MaybeDrawAscendingTriStream (was fn_800B857C): GX_TRIANGLES sibling of MaybeDrawAscendingQuadStream, writes fields 2/3 alternating.
             Object(Matching, "game/DrawDoubledTriStream.c"),  # MaybeDrawDoubledTriStream (was fn_800B8658): GX_TRIANGLES sibling of MaybeDrawDoubledQuadStream, writes each field exactly 2 times.
-            Object(NonMatching, "game/DrawUnrolledDescendingTriStream.c"),  # MaybeDrawUnrolledDescendingTriStream (was fn_800B871C): real logic/control-flow 100% correct - MWCC picks an addic./bne decrement loop instead of retail's mtctr/bdnz for both unrolled loops, not chased. Same 2/1 "Descending" field pattern, manually unrolled 2 triangles at a time with a leftover-triangle tail loop for odd counts.
+            Object(Matching, "game/DrawUnrolledDescendingTriStream.c"),  # MaybeDrawUnrolledDescendingTriStream (was fn_800B871C): true 100% - not manually unrolled at the source level; a plain per-record `for` loop that MWCC's own -O4 auto-unroller doubles into retail's mtctr/bdnz main+remainder loop pair. Same 2/1 "Descending" field pattern.
             Object(Matching, "game/ReturnThirdArg21.c"),  # MaybeReturnThirdArg21 (was fn_800B8878): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg22.c"),  # MaybeReturnThirdArg22 (was fn_800B8880): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg23.c"),  # MaybeReturnThirdArg23 (was fn_800B8888): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
@@ -820,7 +827,7 @@ config.libs = [
             Object(Matching, "game/SextupledTriStream.c"),  # MaybeDrawSextupledTriStream (was fn_800B8C98): GX_TRIANGLES sibling of the block E small-record family, 3 fields/6-byte record each written 6 times.
             Object(Matching, "game/QuintupledTriStream.c"),  # MaybeDrawQuintupledTriStream (was fn_800B8D8C): same record shape, each field written 5 times.
             Object(Matching, "game/QuadrupledTriStream.c"),  # MaybeDrawQuadrupledTriStream (was fn_800B8E68): same record shape, each field written 4 times.
-            Object(NonMatching, "game/DrawUnrolledTripledSmallTriStream.c"),  # MaybeDrawUnrolledTripledSmallTriStream (was fn_800B8F2C): same record shape written 3 times, manually unrolled 2 triangles at a time with a leftover tail loop; same addic-vs-ctr gap as MaybeDrawUnrolledDescendingTriStream, not chased.
+            Object(Matching, "game/DrawUnrolledTripledSmallTriStream.c"),  # MaybeDrawUnrolledTripledSmallTriStream (was fn_800B8F2C): true 100% - same fix as MaybeDrawUnrolledDescendingTriStream: plain per-record `for` loop, MWCC's own auto-unroller produces the mtctr/bdnz pair. Same record shape written 3 times.
             Object(Matching, "game/ReturnThirdArg31.c"),  # MaybeReturnThirdArg31 (was fn_800B9088): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg32.c"),  # MaybeReturnThirdArg32 (was fn_800B9090): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg33.c"),  # MaybeReturnThirdArg33 (was fn_800B9098): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
@@ -829,7 +836,7 @@ config.libs = [
             Object(Matching, "game/QuintupledQuadStream2.c"),  # MaybeDrawQuintupledQuadStream2 (was fn_800B90B0): true 100% - byte-identical shape to MaybeDrawQuintupledQuadStream at a different address; same GXBegin mask fix.
             Object(Matching, "game/QuadrupledQuadStream2.c"),  # MaybeDrawQuadrupledQuadStream2 (was fn_800B91B4): true 100% - byte-identical shape to MaybeDrawQuadrupledQuadStream at a different address.
             Object(Matching, "game/TripledSmallQuadStream2.c"),  # MaybeDrawTripledSmallQuadStream2 (was fn_800B9298): true 100% - byte-identical shape to MaybeDrawTripledSmallQuadStream at a different address.
-            Object(NonMatching, "game/DrawUnrolledDoubledQuadStream.c"),  # MaybeDrawUnrolledDoubledQuadStream (was fn_800B935C): real logic/control-flow 100% correct; GXBegin prologue fixed via the mask-drop (see game/DrawTripledQuadStream.c) but a SEPARATE addic-vs-ctr loop-body gap remains, same as MaybeDrawUnrolledDescendingTriStream, not chased. Same 4-field/8-byte record "Doubled" pattern, manually unrolled 2 records at a time with a leftover tail loop.
+            Object(Matching, "game/DrawUnrolledDoubledQuadStream.c"),  # MaybeDrawUnrolledDoubledQuadStream (was fn_800B935C): true 100% - plain per-record `for` loop (like MaybeDrawUnrolledDescendingTriStream) plus a hoisted-address perturbation that retargets MWCC's auto-unroll-factor heuristic from 8 to 2. Same 4-field/8-byte "Doubled" record.
             Object(Matching, "game/ReturnThirdArg36.c"),  # MaybeReturnThirdArg36 (was fn_800B94A0): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg37.c"),  # MaybeReturnThirdArg37 (was fn_800B94A8): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg38.c"),  # MaybeReturnThirdArg38 (was fn_800B94B0): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
@@ -837,8 +844,8 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg40.c"),  # MaybeReturnThirdArg40 (was fn_800B94C0): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/QuintupledTriStream2.c"),  # MaybeDrawQuintupledTriStream2 (was fn_800B94C8): byte-identical shape to MaybeDrawQuintupledTriStream at a different address.
             Object(Matching, "game/QuadrupledTriStream2.c"),  # MaybeDrawQuadrupledTriStream2 (was fn_800B95A4): byte-identical shape to MaybeDrawQuadrupledTriStream at a different address.
-            Object(NonMatching, "game/DrawUnrolledTripledSmallTriStream2.c"),  # MaybeDrawUnrolledTripledSmallTriStream2 (was fn_800B9668): byte-identical shape to MaybeDrawUnrolledTripledSmallTriStream at a different address; same addic-vs-ctr gap, not chased.
-            Object(NonMatching, "game/DrawUnrolledDoubledTriStream.c"),  # MaybeDrawUnrolledDoubledTriStream (was fn_800B97C4): GX_TRIANGLES sibling of MaybeDrawUnrolledDoubledQuadStream - the 3-field/6-byte record's own "Doubled" pattern, manually unrolled; same addic-vs-ctr gap, not chased. This is the last function in the 0x800B7C90-0x800B98D8 per-type callback table region.
+            Object(Matching, "game/DrawUnrolledTripledSmallTriStream2.c"),  # MaybeDrawUnrolledTripledSmallTriStream2 (was fn_800B9668): true 100% - byte-identical shape to MaybeDrawUnrolledTripledSmallTriStream at a different address, same fix.
+            Object(Matching, "game/DrawUnrolledDoubledTriStream.c"),  # MaybeDrawUnrolledDoubledTriStream (was fn_800B97C4): true 100% - GX_TRIANGLES sibling of MaybeDrawUnrolledDoubledQuadStream, same auto-unroll-factor fix (plus an extra address-taken-loop-index perturbation this record size needed). This is the last function in the 0x800B7C90-0x800B98D8 per-type callback table region.
             Object(Matching, "game/sweep/sweep_800B9C20.c"),
             Object(Matching, "game/sweep/sweep_800BA768.c"),
             Object(Matching, "game/HistoryRingBuffer.c"),  # MaybeAdvanceHistoryRing (was fn_800BAE60): true 100% - "drop oldest, shift the rest down" ring-buffer advance.
@@ -973,6 +980,8 @@ config.libs = [
             Object(Matching, "game/ActorSpawnQueue.c"),  # MaybeQueueActorSpawnA (was fn_80028BE0): true 100% - pushes an actor node onto lbl_8029C074's +0x24 list.
             Object(Matching, "game/ActorSpawnQueueB.c"),  # MaybeQueueActorSpawnB (was fn_80028C60): true 100% - sibling of MaybeQueueActorSpawnA, +0x20 list instead.
             Object(Matching, "game/ForwardActorExtraDataPtrEvent.c"),  # MaybeForwardActorExtraDataPtrEvent (was fn_80028CE0): true 100% - event-forwarder installing a new extra-data buffer pointer into actor+0x74 and setting actor+0x10's top bit (AllocExtraBuffer.c's 0x80000000 flag).
+            Object(Matching, "game/ForwardIntTwoFloats3.c"),  # MaybeForwardIntTwoFloats3 (was fn_80028D28): true 100% - forwards 3 argSlots values (1 int/pointer, 2 float) to fn_80031980. Batch-mined from g_actorInitValueHandlers.
+            Object(Matching, "game/ForwardIntTwoFloats4.c"),  # MaybeForwardIntTwoFloats4 (was fn_80028D84): true 100% - byte-identical shape to MaybeForwardIntTwoFloats3, forwards to fn_80032148 instead.
             Object(Matching, "game/sweep/sweep_80028E84.c"),
             Object(Matching, "game/SpawnActorFromList.c"),  # MaybeSpawnActorFromList (was fn_80028FBC): true 100% - spawns via fn_800A62EC and sets flags on the render slot.
             Object(Matching, "game/ForwardExtraDataClearFlags0x6.c"),  # MaybeForwardExtraDataClearFlags0x6 (was fn_80029138): true 100% - event-forwarder clearing mask bits from actor's extra-data buffer (+0x74)'s own +6 u16 field.
@@ -1024,6 +1033,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/sweep/sweep_8002C4B0.c"),
             Object(Matching, "game/sweep/sweep_8002C560.c"),
+            Object(Matching, "game/ForwardPoolFieldToArrayCopy.c"),  # MaybeForwardPoolFieldToArrayCopy (was fn_8002C594): true 100% - reads lbl_8029C074's +0x58 field as an array base, forwards it plus 1 argSlots value to the already-named MaybeCopyArrayElementField0x48. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardSpawnParams7.c"),  # MaybeForwardSpawnParams7 (was fn_8002CCE4): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_8008F370. Part of the SpawnParams family.
             Object(Matching, "game/sweep/sweep_8002CE48.c"),
             Object(Matching, "game/sweep/sweep_8002CEE4.c"),
@@ -1041,6 +1051,7 @@ config.libs = [
             Object(Matching, "game/ForwardIntEvent3.c"),  # MaybeForwardIntEvent3 (was fn_8002DDBC): true 100% - same cluster.
             Object(Matching, "game/ForwardSetExtraDataFlagBits0x1F.c"),  # MaybeForwardSetExtraDataFlagBits0x1F (was fn_8002DDE0): true 100% - event-forwarder that only uses list-4 (actor), value is a hardcoded constant. Sets bits 1-6 of actor's extra-data buffer (+0x74)'s own +0x1F byte to 1.
             Object(Matching, "game/ForwardIntEvent4.c"),  # MaybeForwardIntEvent4 (was fn_8002E030): true 100% - same cluster.
+            Object(Matching, "game/ForwardThreeFloats1.c"),  # MaybeForwardThreeFloats1 (was fn_8002E08C): true 100% - forwards 3 argSlots values (all float) directly to the already-named MaybeSetVec3State0xCC. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/sweep/sweep_8002E28C.c"),
             Object(Matching, "game/sweep/sweep_8002E5C8.c"),
             Object(Matching, "game/sweep/sweep_8002E668.c"),
