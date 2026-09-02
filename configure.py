@@ -646,6 +646,7 @@ config.libs = [
             Object(Matching, "game/ForwardIntTwoFloats1.c"),  # MaybeForwardIntTwoFloats1 (was fn_8002B71C): true 100% - forwards 3 argSlots values (1 int/pointer, 2 float) to fn_8005128C.
             Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
             Object(Matching, "game/sweep/sweep_8002B790.c"),
+            Object(Matching, "game/ForwardPoolFieldToReleaseNodeChain.c"),  # MaybeForwardPoolFieldToReleaseNodeChain (was fn_8002B7D8): true 100% - byte-identical shape to game/ForwardPoolFieldToReleaseNode.c, forwards to the not-yet-independently-landed MaybeReleasePoolNodeChain instead.
             Object(Matching, "game/ForwardSpawnParams6.c"),  # MaybeForwardSpawnParams6 (was fn_8002B804): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_80052ED0. Part of the SpawnParams family.
             Object(Matching, "game/sweep/sweep_8002B838.c"),
             Object(Matching, "game/sweep/sweep_8002B944.c"),
@@ -934,6 +935,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011F158.c"),
             Object(Matching, "game/InvokeDspTaskCallback.c"),  # MaybeInvokeDspTaskCallback (was fn_8011F1C0): TRUE 100% match. Tiny forwarding wrapper, calls the function pointer at lbl_8029C6E4+4 with its own arg0 passed straight through unchanged. Address is close to game/DspCommand.c's own cluster, likely the same audio-task subsystem. Found via a fresh m2c_sweep scan (91.67% match out of the gate - m2c mis-inferred the call argument as &lbl_8029C6E4 instead of forwarding arg0, confirmed wrong via disasm of the sole caller).
             Object(Matching, "game/sweep/sweep_8012C780.c"),
+            Object(Matching, "game/ReleasePoolNode.c"),  # MaybeReleasePoolNode (was fn_8012CAB0, previously named-but-unimplemented): true 100% - unlinks and frees a pool node, real 2-param signature confirmed via its own callee-side codegen (a 1-param declaration compiles 8 bytes shorter than retail). See game/CheckAndMarkSlotFlag.c for the same "always-zero trailing arg" ABI pattern found this session.
             Object(Matching, "game/DvdReadMode.c"),  # SetAsyncDvdRead/SetDvdReadMode: true 100%, each body a single trivial global store. Graduated out of game/sweep/sweep_8012E548.c.
             Object(Matching, "game/sweep/sweep_80135218.c"),
             Object(Matching, "game/sweep/sweep_80141FA0.c"),
@@ -1003,6 +1005,7 @@ config.libs = [
             Object(Matching, "game/GetActorExtraDataField.c"),  # MaybeGetActorExtraDataField/MaybeGetActorExtraDataField2 (were fn_80029784/fn_800297AC): TRUE 100% match on both. Getters reading a sub-field of the actor's own extra-data buffer with a NULL fallback default. Part of the same 0x800296E8-0x800298B8 function cluster as game/ForwardActorPoolValue.c's own dispatch table. Found via a fresh m2c_sweep scan (90.0% match out of the gate each).
             Object(Matching, "game/sweep/sweep_800298B8.c"),
             Object(Matching, "game/sweep/sweep_80029950.c"),
+            Object(Matching, "game/ForwardPoolFieldToReleaseNode.c"),  # MaybeForwardPoolFieldToReleaseNode (was fn_800299A4): true 100% - forwards lbl_8029C074's +0x48 field plus 1 argSlots value to the already-named MaybeReleasePoolNode.
             Object(Matching, "game/sweep/sweep_80029FD4.c"),
             Object(Matching, "game/sweep/sweep_8002A3E0.c"),
             Object(Matching, "game/sweep/sweep_8002A6FC.c"),

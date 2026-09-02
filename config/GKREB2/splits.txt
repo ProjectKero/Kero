@@ -257,6 +257,9 @@ game/ForwardTwoValues3.c:
 game/sweep/sweep_80029950.c:
 	.text       start:0x80029950 end:0x80029964
 
+game/ForwardPoolFieldToReleaseNode.c:
+	.text       start:0x800299A4 end:0x800299D0
+
 game/sweep/sweep_800299D0.c:
 	.text       start:0x800299D0 end:0x80029A10
 
@@ -463,6 +466,9 @@ game/MaybeForwardActorInitValue14.c:
 
 game/sweep/sweep_8002B790.c:
 	.text       start:0x8002B790 end:0x8002B7D8
+
+game/ForwardPoolFieldToReleaseNodeChain.c:
+	.text       start:0x8002B7D8 end:0x8002B804
 
 game/ForwardSpawnParams6.c:
 	.text       start:0x8002B804 end:0x8002B838
@@ -2393,6 +2399,9 @@ game/sweep/sweep_8012C524.c:
 
 game/sweep/sweep_8012C780.c:
 	.text       start:0x8012C780 end:0x8012C874
+
+game/ReleasePoolNode.c:
+	.text       start:0x8012CAB0 end:0x8012CB54
 
 game/sweep/sweep_8012CB54.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
