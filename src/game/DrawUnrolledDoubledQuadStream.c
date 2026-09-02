@@ -5,63 +5,40 @@
  * @note Address: 0x800B935C
  * @note Size: 0x144
  *
- * NonMatching: real logic/control-flow 100% correct (confirmed via
- * ground-truth disasm, including the ctr-safety guard before each
- * loop). The GXBegin prologue gap other siblings in this cluster had
- * (see game/DrawTripledQuadStream.c) is fixed here too (dropping the
- * redundant `& 0xFFFC` mask on `count * 4`), but this function has a
- * SEPARATE, still-open gap: same shape as MaybeDrawUnrolledDescendingTriStream
- * (game/DrawUnrolledDescendingTriStream.c) - MWCC compiles both loops
- * with an addic./bne decrement idiom instead of retail's mtctr/bdnz,
- * not chased further. Same 4-field/8-byte record as
- * MaybeDrawQuadrupledQuadStream, each field written 2 times, but
- * manually unrolled 2 records (0x10 bytes) at a time with a leftover
- * single-record tail loop for odd counts. Real purpose and
- * struct/field names unconfirmed.
+ * true 100% - not manually unrolled at the source level despite the
+ * "Unrolled" name (see game/DrawUnrolledDescendingTriStream.c for the
+ * base mechanism): a plain per-record `for` loop, where MWCC's own
+ * -O4 auto-unroller doubles the body into the ctr-counted main+
+ * remainder loop pair retail has. This record's natural 8-write body
+ * is small enough that MWCC's auto-unroller picks a factor of 8
+ * instead of 2 unless perturbed: hoisting the last field's address
+ * into `tmp` between the two writes of the second-to-last field
+ * (found via decomp-permuter) changes the unroller's internal cost
+ * count enough to flip its choice to the correct factor of 2 - same
+ * mechanism as the GXBegin `& 0xFFFC` mask discovery in
+ * game/DrawTripledQuadStream.c, an otherwise-inert perturbation that
+ * happens to retarget an internal heuristic. The GXBegin prologue gap
+ * other siblings in this cluster had is fixed too by dropping the
+ * redundant `& 0xFFFC` mask on `count * 4`. Same 4-field/8-byte record
+ * as MaybeDrawQuadrupledQuadStream, each field written 2 times. Real
+ * purpose and struct/field names unconfirmed.
  */
 void *MaybeDrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
-    u32 half;
-    s32 remainder;
+    u8 *tmp;
+    s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
-    if (count > 0) {
-        remainder = count;
-        half = (u32) count >> 1;
-        if (half != 0) {
-            do {
-                GXWGFifo.u16 = *(u16 *) (data + 0);
-                GXWGFifo.u16 = *(u16 *) (data + 0);
-                GXWGFifo.u16 = *(u16 *) (data + 2);
-                GXWGFifo.u16 = *(u16 *) (data + 2);
-                GXWGFifo.u16 = *(u16 *) (data + 4);
-                GXWGFifo.u16 = *(u16 *) (data + 4);
-                GXWGFifo.u16 = *(u16 *) (data + 6);
-                GXWGFifo.u16 = *(u16 *) (data + 6);
-                GXWGFifo.u16 = *(u16 *) (data + 8);
-                GXWGFifo.u16 = *(u16 *) (data + 8);
-                GXWGFifo.u16 = *(u16 *) (data + 0xA);
-                GXWGFifo.u16 = *(u16 *) (data + 0xA);
-                GXWGFifo.u16 = *(u16 *) (data + 0xC);
-                GXWGFifo.u16 = *(u16 *) (data + 0xC);
-                GXWGFifo.u16 = *(u16 *) (data + 0xE);
-                GXWGFifo.u16 = *(u16 *) (data + 0xE);
-                data += 0x10;
-            } while (--half != 0);
-            remainder = count & 1;
-        }
-        if (remainder != 0) {
-            do {
-                GXWGFifo.u16 = *(u16 *) (data + 0);
-                GXWGFifo.u16 = *(u16 *) (data + 0);
-                GXWGFifo.u16 = *(u16 *) (data + 2);
-                GXWGFifo.u16 = *(u16 *) (data + 2);
-                GXWGFifo.u16 = *(u16 *) (data + 4);
-                GXWGFifo.u16 = *(u16 *) (data + 4);
-                GXWGFifo.u16 = *(u16 *) (data + 6);
-                GXWGFifo.u16 = *(u16 *) (data + 6);
-                data += 8;
-            } while (--remainder != 0);
-        }
+    for (i = 0; i < count; i++) {
+        GXWGFifo.u16 = *(u16 *) (data + 0);
+        GXWGFifo.u16 = *(u16 *) (data + 0);
+        GXWGFifo.u16 = *(u16 *) (data + 2);
+        GXWGFifo.u16 = *(u16 *) (data + 2);
+        GXWGFifo.u16 = *(u16 *) (data + 4);
+        tmp = data + 6;
+        GXWGFifo.u16 = *(u16 *) (data + 4);
+        GXWGFifo.u16 = *(u16 *) tmp;
+        GXWGFifo.u16 = *(u16 *) (data + 6);
+        data += 8;
     }
     return data;
 }
