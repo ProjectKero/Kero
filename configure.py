@@ -582,6 +582,8 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80028138.c"),
             Object(Matching, "game/ForwardActorPoolValue.c"),  # MaybeForwardActorPoolValue (was fn_80028370): TRUE 100% match. Tiny forwarding wrapper, not called via any direct bl; referenced only through a real function-pointer table at 0x80166f3c (a per-actor-type dispatch table, several neighboring entries look like the same wrapper pattern - see file comment). Found via a fresh m2c_sweep scan (90.91% match out of the gate) - real 2nd fix: the function's real 1st param is genuinely dead (K&R-style), confirmed via disasm.
             Object(Matching, "game/sweep/sweep_800295B8.c"),
+            Object(Matching, "game/ForwardConditionalCall1.c"),  # MaybeForwardConditionalCall1 (was fn_80029660): true 100% - if list[-2] non-zero, calls fn_800B0A70(list[-2], list[-1], 0).
+            Object(Matching, "game/ForwardConditionalCall2.c"),  # MaybeForwardConditionalCall2 (was fn_80029694): true 100% - same shape as ConditionalCall1, calls fn_800B0D84.
             Object(Matching, "game/sweep/sweep_800299D0.c"),
             Object(Matching, "game/SetIndirectFloatField0x40.c"),  # MaybeSetIndirectFloatField0x40 (was fn_80029A10): same shape as MaybeSetIndirectFloatField0x2C, offset +0x40.
             Object(Matching, "game/SetIndirectFloatField0x3C.c"),  # MaybeSetIndirectFloatField0x3C (was fn_80029A20): same shape, offset +0x3C.

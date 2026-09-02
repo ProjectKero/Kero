@@ -230,6 +230,12 @@ game/AllocRenderSlotEntry.c:
 game/sweep/sweep_800295B8.c:
 	.text       start:0x800295B8 end:0x800295D8
 
+game/ForwardConditionalCall1.c:
+	.text       start:0x80029660 end:0x80029694
+
+game/ForwardConditionalCall2.c:
+	.text       start:0x80029694 end:0x800296C8
+
 game/sweep/sweep_800296C8.c:
 	.text       start:0x800296C8 end:0x800296E8
 
