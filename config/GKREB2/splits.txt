@@ -1567,6 +1567,9 @@ game/sweep/sweep_8010CD9C.c:
 game/sweep/sweep_8010CE28.c:
 	.text       start:0x8010CE28 end:0x8010CE38
 
+game/AdjustClampedFieldFromEvent.c:
+	.text       start:0x8010D658 end:0x8010D730
+
 game/sweep/sweep_80112084.c:
 	.text       start:0x80112084 end:0x80112098
 

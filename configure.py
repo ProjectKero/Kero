@@ -1030,6 +1030,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8010CCD4.c"),
             Object(Matching, "game/sweep/sweep_8010CD9C.c"),
             Object(Matching, "game/sweep/sweep_8010CE28.c"),
+            Object(NonMatching, "game/AdjustClampedFieldFromEvent.c"),  # MaybeAdjustClampedFieldFromEvent (was fn_8010D658): 19/54 words differ (delta-extraction/clamp register-reuse gap, see file's own comment) - unpacks a 32-bit event word, adjusts+clamps a value to [0,0x7F], looks like an input/calibration event handler. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_80112084.c"),
             Object(NonMatching, "game/ScaleU16ToInt.c"),  # MaybeScaleU16ToInt (was fn_801135E8): 99.67% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
             Object(Matching, "game/sweep/sweep_801139CC.c"),
