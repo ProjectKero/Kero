@@ -6,11 +6,17 @@
 #include "m2c_macros.h"
 #include "game/GetLanguage.h"
 
-void fn_8002C274(s32 *arg0, s32 *arg1) {
-    s32 fn_8002F628(s32);                               /* static */
+extern s32 fn_8002F628(s32 arg);
 
-    arg0[4] = fn_8002F628(arg1[-1]);
-
+/**
+ * Part of a batch-mined cluster sharing one exact shape: call a 1-arg
+ * getter with `list-4`, store its return value into `dest+0x10` - same
+ * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c.
+ * Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table), no direct bl callers.
+ */
+void MaybeForwardValueToDestField0x10_1(void *dest, void *list) {
+    *(s32 *) ((u8 *) dest + 0x10) = fn_8002F628(*(s32 *) ((u8 *) list - 4));
 }
 
 void fn_8002C2A8(s32 arg0) {

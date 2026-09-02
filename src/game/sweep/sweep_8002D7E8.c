@@ -7,14 +7,27 @@
 
 extern s32 MaybeClassifySlotHeight(void *ctx);
 
-void fn_8002D7E8(s32 *arg0, s32 *arg1) {
-    arg0[4] = MaybeClassifySlotHeight((void *) arg1[-1]);
+/**
+ * Part of a batch-mined cluster sharing one exact shape: call a 1-arg
+ * getter with `list-4`, store its return value into `dest+0x10` - same
+ * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c.
+ * Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table), no direct bl callers.
+ */
+void MaybeForwardValueToDestField0x10_5(void *dest, void *list) {
+    *(s32 *) ((u8 *) dest + 0x10) = MaybeClassifySlotHeight(*(void **) ((u8 *) list - 4));
 }
 
-void fn_8002D81C(s32 *arg0, s32 *arg1) {
-    s32 fn_8007860C(s32);                               /* static */
+extern s32 fn_8007860C(s32 arg);
 
-    arg0[4] = fn_8007860C(arg1[-1]);
-
+/**
+ * Part of a batch-mined cluster sharing one exact shape: call a 1-arg
+ * getter with `list-4`, store its return value into `dest+0x10` - same
+ * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c.
+ * Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table), no direct bl callers.
+ */
+void MaybeForwardValueToDestField0x10_4(void *dest, void *list) {
+    *(s32 *) ((u8 *) dest + 0x10) = fn_8007860C(*(s32 *) ((u8 *) list - 4));
 }
 
