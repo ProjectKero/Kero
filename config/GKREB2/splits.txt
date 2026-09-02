@@ -569,6 +569,9 @@ game/sweep/sweep_8002C560.c:
 game/ForwardSpawnParams7.c:
 	.text       start:0x8002CCE4 end:0x8002CD18
 
+game/ForwardParams3_6.c:
+	.text       start:0x8002CDA0 end:0x8002CDD0
+
 game/sweep/sweep_8002CE48.c:
 	.text       start:0x8002CE48 end:0x8002CE7C
 
@@ -608,6 +611,9 @@ game/MaybeForwardActorInitValue34.c:
 game/sweep/sweep_8002D530.c:
 	.text       start:0x8002D530 end:0x8002D570
 
+game/ForwardParams3_4.c:
+	.text       start:0x8002D570 end:0x8002D5A0
+
 game/ForwardTwoValues30.c:
 	.text       start:0x8002D5A0 end:0x8002D5C8
 
@@ -632,6 +638,9 @@ game/ForwardTwoValues17.c:
 game/sweep/sweep_8002D7E8.c:
 	.text       start:0x8002D7E8 end:0x8002D850
 
+game/ForwardParams3_5.c:
+	.text       start:0x8002D850 end:0x8002D880
+
 game/sweep/sweep_8002D9B4.c:
 	.text       start:0x8002D9B4 end:0x8002D9D4
 
@@ -640,6 +649,9 @@ game/ForwardIndexToHelper.c:
 
 game/ForwardTwoValues14.c:
 	.text       start:0x8002DA94 end:0x8002DABC
+
+game/ForwardParams3_3.c:
+	.text       start:0x8002DABC end:0x8002DAEC
 
 game/ForwardTwoValues33.c:
 	.text       start:0x8002DB5C end:0x8002DB84
@@ -677,8 +689,14 @@ game/sweep/sweep_8002E28C.c:
 game/ForwardTwoValues25.c:
 	.text       start:0x8002E2AC end:0x8002E2D4
 
+game/ForwardParams3_2.c:
+	.text       start:0x8002E2D4 end:0x8002E304
+
 game/sweep/sweep_8002E5C8.c:
 	.text       start:0x8002E5C8 end:0x8002E5E8
+
+game/ForwardParams3_1.c:
+	.text       start:0x8002E610 end:0x8002E640
 
 game/ForwardTwoValues15.c:
 	.text       start:0x8002E640 end:0x8002E668

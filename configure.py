@@ -678,6 +678,12 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80059068.c"),
             Object(Matching, "game/BasketballState.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),
+            Object(Matching, "game/ForwardParams3_1.c"),  # MaybeForwardParams3_1 (was fn_8002E610): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to MaybeLinkRenderSlot.
+            Object(Matching, "game/ForwardParams3_2.c"),  # MaybeForwardParams3_2 (was fn_8002E2D4): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80063120.
+            Object(Matching, "game/ForwardParams3_3.c"),  # MaybeForwardParams3_3 (was fn_8002DABC): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_800798D0.
+            Object(Matching, "game/ForwardParams3_4.c"),  # MaybeForwardParams3_4 (was fn_8002D570): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_8007D2A0.
+            Object(Matching, "game/ForwardParams3_5.c"),  # MaybeForwardParams3_5 (was fn_8002D850): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80078618.
+            Object(Matching, "game/ForwardParams3_6.c"),  # MaybeForwardParams3_6 (was fn_8002CDA0): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_8008EA04.
             Object(Matching, "game/ForwardTwoValues1.c"),  # MaybeForwardTwoValues1 (was fn_8002EAD0): true 100% - forwards 2 values from an event-list pointer to fn_8008DD40. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues2.c"),  # MaybeForwardTwoValues2 (was fn_8002C1F0): true 100% - forwards 2 values from an event-list pointer to fn_8002F538. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues3.c"),  # MaybeForwardTwoValues3 (was fn_800298C8): true 100% - forwards 2 values from an event-list pointer to fn_8003E6B8. Part of the g_actorInitValueHandlers batch-mined cluster.
