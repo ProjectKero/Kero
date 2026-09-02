@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
 void Thunk_8002D68C(void) {
     M2C_UNK fn_8007D358();                              /* static */
@@ -21,8 +22,8 @@ extern s32 fn_8007D5A8(s32 arg);
  * Reached only through g_actorInitValueHandlers (the 508-entry
  * actor-init dispatch table), no direct bl callers.
  */
-void MaybeForwardValueToDestField0x10_12(void *dest, void *list) {
-    *(s32 *) ((u8 *) dest + 0x10) = fn_8007D5A8(*(s32 *) ((u8 *) list - 4));
+void MaybeForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_8007D5A8(list[-1]);
 }
 
 void Thunk_8002D6E0(void) {

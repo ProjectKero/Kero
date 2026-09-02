@@ -3,7 +3,7 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
 extern s32 fn_8004D99C(s32 arg);
 
@@ -14,7 +14,7 @@ extern s32 fn_8004D99C(s32 arg);
  * Reached only through g_actorInitValueHandlers (the 508-entry
  * actor-init dispatch table), no direct bl callers.
  */
-void MaybeForwardValueToDestField0x10_6(void *dest, void *list) {
-    *(s32 *) ((u8 *) dest + 0x10) = fn_8004D99C(*(s32 *) ((u8 *) list - 4));
+void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_8004D99C(list[-1]);
 }
 
