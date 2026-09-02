@@ -143,6 +143,9 @@ game/sweep/sweep_800283E0.c:
 game/sweep/sweep_800285D0.c:
 	.text       start:0x800285D0 end:0x8002860C
 
+game/ConfigureRenderSlotFromCtx.c:
+	.text       start:0x80028AC0 end:0x80028B24
+
 game/ActorSpawnQueue.c:
 	.text       start:0x80028BE0 end:0x80028C60
 

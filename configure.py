@@ -802,6 +802,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800277A0.c"),
             Object(Matching, "game/sweep/sweep_800283E0.c"),
             Object(Matching, "game/sweep/sweep_800285D0.c"),
+            Object(Matching, "game/ConfigureRenderSlotFromCtx.c"),  # MaybeConfigureRenderSlotFromCtx (was fn_80028AC0): true 100% - dead first arg; configures a render slot found at ctx-0x10 via fn_8003E6B8/fn_800874A8/fn_8008748C. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/ActorSpawnQueue.c"),  # MaybeQueueActorSpawnA (was fn_80028BE0): true 100% - pushes an actor node onto lbl_8029C074's +0x24 list.
             Object(Matching, "game/ActorSpawnQueueB.c"),  # MaybeQueueActorSpawnB (was fn_80028C60): true 100% - sibling of MaybeQueueActorSpawnA, +0x20 list instead.
             Object(Matching, "game/sweep/sweep_80028E84.c"),

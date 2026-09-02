@@ -1,0 +1,30 @@
+#include <dolphin/types.h>
+#include "game/RenderSlotFlags.h"
+
+extern void fn_8008748C(void *ctx, f32 a, f32 b, f32 c);
+extern void fn_800874A8(void *ctx);
+
+/**
+ * @note Address: 0x80028AC0
+ * @note Size: 0x64
+ *
+ * Confirmed via ground-truth disasm. Real signature takes 2 params -
+ * the first is genuinely dead (retail never touches r3, only reads
+ * r4), the classic K&R shape seen elsewhere in this project. If the
+ * slot pointer at ctx-0x10 is non-NULL, calls fn_8003E6B8(slot, 0x36)
+ * (game/RenderSlotFlags.h), fn_800874A8(slot) (still auto-blob
+ * passthrough, not independently landed), then fn_8008748C(slot,
+ * ctx-0xC, ctx-8, ctx-4) forwarding 3 floats located immediately
+ * before ctx. No direct `bl` callers found - likely referenced only
+ * through a function-pointer table. Real struct/field names
+ * unconfirmed.
+ */
+void MaybeConfigureRenderSlotFromCtx(s32 unused, void *ctx) {
+    void *slot = *(void **) ((u8 *) ctx - 0x10);
+
+    if (slot != NULL) {
+        fn_8003E6B8(slot, 0x36);
+        fn_800874A8(slot);
+        fn_8008748C(slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
+    }
+}
