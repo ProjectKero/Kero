@@ -9,7 +9,7 @@
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
  * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
  * local rather than moved to dvd.h. */
-extern u32 g_maybeRegionModeState[];
+extern u32 g_maybeDvdDriverState[];
 
 extern s32 fn_8002391C(s32); /* ignores its argument entirely - always returns the fixed byte at lbl_8029C060+5 */
 
@@ -19,14 +19,14 @@ extern f32 lbl_8029ED30;
  * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->
  * msgType mapping, same 5-line draw loop) but a real standalone function
  * called directly from MainLoop/GameBoot's reset-in-progress path, not via
- * the SetGameTickCallback hook - confirmed via disasm, not just size/shape
- * similarity. Real name unconfirmed. */
+ * the SetDvdStreamStatusCallback hook - confirmed via disasm, not just
+ * size/shape similarity. Real name unconfirmed. */
 void MaybeShowDiscErrorMessage(s32 code) {
     int msgType;
     int i, id, counter;
     char* row;
 
-    switch (code == -1 ? g_maybeRegionModeState[1] : code) {
+    switch (code == -1 ? g_maybeDvdDriverState[1] : code) {
     case DVD_STATE_COVER_OPEN:
         msgType = 0;
         break;

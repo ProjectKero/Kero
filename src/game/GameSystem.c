@@ -10,12 +10,12 @@ int ClearStartupFlag(int)
     return 0;
 }
 
-extern GameTickFunc g_gameTickFunc;
+extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
-GameTickFunc SetGameTickCallback(GameTickFunc newCallback)
+DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCallback)
 {
-    GameTickFunc old = g_gameTickFunc;
-    g_gameTickFunc = newCallback;
+    DvdStreamStatusCallback old = g_dvdStreamStatusCallback;
+    g_dvdStreamStatusCallback = newCallback;
     return old;
 }
 

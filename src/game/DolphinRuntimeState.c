@@ -7,7 +7,7 @@
  * own objects already having real names/types confirmed by other files'
  * own extern declarations (g_levelTransitionParams game/GameState.h,
  * g_ambientSoundChannelState game/AmbientSoundChannel.c,
- * g_maybeRegionModeState game/DiscErrorMessage.c/main.c, DriveInfo/
+ * g_maybeDvdDriverState game/DiscErrorMessage.c/main.c, DriveInfo/
  * DriveBlock src/dolphin/os/OS.c, __OSErrorTable
  * include/dolphin/os/OSError.h, lbl_80264280 game/InitSoundEngineState.c).
  * Claiming the range here (matching those existing declared types
@@ -17,7 +17,7 @@
  * correct, not any guessed field layout - most objects keep their raw
  * lbl_XXXXXXXX placeholder names and plain u8[] byte-array types since
  * their real structure isn't independently confirmed.
- * g_maybeRegionModeState is declared here with a real bound (0x10CA
+ * g_maybeDvdDriverState is declared here with a real bound (0x10CA
  * elements = 0x4328 bytes, the confirmed real size) even though its own
  * header declares it as an unbounded u32[] for consumers.
  * __OSErrorTable's real storage here is 0x44 bytes (17 elements), 4 bytes
@@ -57,7 +57,7 @@ u8 lbl_80264148[0x78];
 u8 lbl_802641C0[0x18];
 u8 lbl_802641D8[0xA8];
 u8 lbl_80264280[0x418];
-u32 g_maybeRegionModeState[0x10CA];
+u32 g_maybeDvdDriverState[0x10CA];
 u8 lbl_802689C0[0x68];
 u8 lbl_80268A28[0x318];
 u8 lbl_80268D40[0xC00];

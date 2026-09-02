@@ -11,7 +11,7 @@ void main(void)
     ClearStartupFlag(0);
     GameInit();
     SetDVDCallback(1);
-    SetGameTickCallback(PollForResetOrDiscError);
+    SetDvdStreamStatusCallback(PollForResetOrDiscError);
     MainLoop();
     OSPanic("main.c", 46, "End of KeroKeroKingDX");
 }
@@ -26,7 +26,7 @@ static u32 unk_8029C05C;
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
  * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
  * local rather than moved to dvd.h. */
-extern u32 g_maybeRegionModeState[];
+extern u32 g_maybeDvdDriverState[];
 
 extern s32 fn_8002391C(s32); /* ignores its argument entirely - always returns the fixed byte at lbl_8029C060+5 */
 
@@ -34,7 +34,7 @@ extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
 extern f32 lbl_8029ED30;
 
-void PollForResetOrDiscError(int param)
+void PollForResetOrDiscError(s32 dvdState)
 {
     int msgType;
     int i, id, counter;
@@ -56,11 +56,11 @@ void PollForResetOrDiscError(int param)
         }
     }
 
-    if (param == 1) {
+    if (dvdState == 1) {
         return;
     }
 
-    switch (param == -1 ? g_maybeRegionModeState[1] : param) {
+    switch (dvdState == -1 ? g_maybeDvdDriverState[1] : dvdState) {
     case DVD_STATE_COVER_OPEN:
         msgType = 0;
         break;

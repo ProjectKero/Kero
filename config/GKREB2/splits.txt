@@ -149,6 +149,9 @@ game/sweep/sweep_800295B8.c:
 game/sweep/sweep_800296C8.c:
 	.text       start:0x800296C8 end:0x800296E8
 
+game/GetActorExtraDataField.c:
+	.text       start:0x80029784 end:0x800297D4
+
 game/sweep/sweep_800298B8.c:
 	.text       start:0x800298B8 end:0x800298C8
 
