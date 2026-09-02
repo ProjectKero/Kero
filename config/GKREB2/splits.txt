@@ -1846,6 +1846,9 @@ dolphin/dvd/dvd_3.c:
 dolphin/dvd/dvd_6.c:
 	.text       start:0x800D8B20 end:0x800D8E68
 
+dolphin/dvd/dvd_10.c:
+	.text       start:0x800D8E68 end:0x800D90E8
+
 dolphin/dvd/dvd_7.c:
 	.text       start:0x800D90E8 end:0x800D91C8
 
