@@ -5,11 +5,11 @@
  * @note Address: 0x8002A718
  * @note Size: 0x18
  *
- * NonMatching: real logic 100% correct (confirmed via ground-truth
- * disasm) - retail and this compile swap which register holds
- * g_gameStateFlags vs the index constant (r3 vs r0), a register
- * tie-break recurring identically across all 6 RequestXxxTransition
- * siblings, not chased.
+ * true 100% - the two statements must be written in this exact order
+ * (flags OR before index store) for MWCC to keep g_gameStateFlags in
+ * r3 and the index constant in r0, matching retail's register roles;
+ * the "natural" index-then-flags order flips the two, a recurring
+ * register tie-break across all 6 RequestXxxTransition siblings.
  * Requests a transition to game state 15 ("bocap" feature, per
  * [[kero_mainloop_exoskeleton]] memory) by setting g_nextGameStateIndex
  * and MainLoop's own pending-transition bit (g_gameStateFlags |=
@@ -18,6 +18,6 @@
  * and friends).
  */
 void MaybeRequestBocapTransition(void) {
-    g_nextGameStateIndex = 0xF;
     g_gameStateFlags |= 0x1000;
+    g_nextGameStateIndex = 0xF;
 }

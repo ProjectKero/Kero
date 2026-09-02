@@ -5,16 +5,14 @@
  * @note Address: 0x8002A838
  * @note Size: 0x18
  *
- * NonMatching: real logic 100% correct (confirmed via ground-truth
- * disasm) - retail and this compile swap which register holds
- * g_gameStateFlags vs the index constant (r3 vs r0), a register
- * tie-break recurring identically across all 6 RequestXxxTransition
- * siblings, not chased.
+ * true 100% - see game/RequestBocapTransition.c for why the flags-OR
+ * must come before the index store (a register-allocation tie-break,
+ * not a logic difference).
  * Requests a transition to game state 9 (golf scorecard/round-summary,
  * per [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
  * MaybeRequestBocapTransition (game/RequestBocapTransition.c).
  */
 void MaybeRequestScorecardTransition(void) {
-    g_nextGameStateIndex = 9;
     g_gameStateFlags |= 0x1000;
+    g_nextGameStateIndex = 9;
 }
