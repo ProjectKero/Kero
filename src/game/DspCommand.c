@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/dsp.h>
+#include "game/GetElapsedTimeUnits.h"
 
 extern void PPCSync(void);
 extern void *fn_80115EC0(s32 a, s32 b);
-extern s32 fn_8011F070(void);
 extern u16 lbl_8029C69C;
 extern s32 lbl_8029C6A0;
 extern s32 lbl_8029C728;
@@ -18,7 +18,7 @@ extern s32 lbl_8029C728;
  * clears" idiom this SDK version also uses in DSPSendMailToDSP's own
  * other callers. Also calls the not-yet-independently-landed
  * fn_80115EC0 (0x21B8 bytes, arg0 passed through plus
- * fn_8011F070()'s return) and clears `lbl_8029C728` before the first
+ * MaybeGetElapsedTimeUnits()'s return) and clears `lbl_8029C728` before the first
  * send - real logic/call order confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_8011EF10_text.s). First mail value is
  * `lbl_8029C69C | 0xBABE0000`; second is whatever `lbl_8029C6A0` held
@@ -35,7 +35,7 @@ extern s32 lbl_8029C728;
 void MaybeSendDspCommand(s32 arg0) {
     s32 prevValue;
 
-    fn_80115EC0(arg0, fn_8011F070());
+    fn_80115EC0(arg0, MaybeGetElapsedTimeUnits());
     prevValue = lbl_8029C6A0;
     lbl_8029C728 = 0;
     PPCSync();

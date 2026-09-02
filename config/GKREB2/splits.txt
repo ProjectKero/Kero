@@ -1642,6 +1642,9 @@ game/sweep/sweep_8011EEF0.c:
 game/DspCommand.c:
 	.text       start:0x8011EFFC end:0x8011F070
 
+game/GetElapsedTimeUnits.c:
+	.text       start:0x8011F070 end:0x8011F0BC
+
 game/sweep/sweep_8011F0BC.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
 

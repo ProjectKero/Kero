@@ -1056,7 +1056,8 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011E81C.c"),
             Object(Matching, "game/sweep/sweep_8011EDB4.c"),
             Object(Matching, "game/sweep/sweep_8011EEF0.c"),
-            Object(Matching, "game/DspCommand.c"),  # MaybeSendDspCommand (was fn_8011EFFC): TRUE 100% match. Sends 2 sequential DSPSendMailToDSP commands with DSPCheckMailToDSP busy-wait acks; also calls not-yet-landed fn_80115EC0/fn_8011F070. Found via a fresh m2c_sweep scan (93.1% match out of the gate, one instruction reorder closed the rest). Sole caller fn_8011D32C not investigated.
+            Object(Matching, "game/DspCommand.c"),  # MaybeSendDspCommand (was fn_8011EFFC): TRUE 100% match. Sends 2 sequential DSPSendMailToDSP commands with DSPCheckMailToDSP busy-wait acks; also calls not-yet-landed fn_80115EC0 and MaybeGetElapsedTimeUnits. Found via a fresh m2c_sweep scan (93.1% match out of the gate, one instruction reorder closed the rest). Sole caller fn_8011D32C not investigated.
+            Object(Matching, "game/GetElapsedTimeUnits.c"),  # MaybeGetElapsedTimeUnits (was fn_8011F070): true 100% - literally OSTicksToMicroseconds(OSGetTick() - lbl_8029C71C), the real SDK macro, confirmed by matching its exact __OSBusClock-based divisor. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8011F0BC.c"),
             Object(Matching, "game/sweep/sweep_8011F248.c"),
             Object(Matching, "game/ForwardSimpleEvent3.c"),  # MaybeForwardSimpleEvent3 (was fn_8011FA60): true 100% - a 2-level dead-first-arg chain (confirmed via fn_8011F6AC own disasm too).
