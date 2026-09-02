@@ -628,6 +628,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002BC48.c"),
             Object(Matching, "game/sweep/sweep_8002BCB4.c"),
             Object(Matching, "game/sweep/sweep_8002BDCC.c"),
+            Object(Matching, "game/ForwardSpawnParams.c"),  # MaybeForwardSpawnParams (was fn_8002BE4C): true 100% - forwards an id+7-float parameter block located immediately before ctx (ctx is really the 2nd param, dead first arg) to fn_800353D8. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_8002BF50.c"),
             Object(Matching, "game/sweep/sweep_8002C274.c"),
             Object(Matching, "game/sweep/sweep_8002D530.c"),
