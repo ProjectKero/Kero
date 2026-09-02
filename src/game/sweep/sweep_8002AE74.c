@@ -3,6 +3,7 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
+#include <game/GameState.h>
 #include "m2c_macros.h"
 
 /* Requests a transition of the top-level game-state machine (see
@@ -10,9 +11,6 @@
  * real body (byte-exact m2c-sweep match): sets the 0x1000 "transition
  * pending" bit and the next-state index MainLoop reads. */
 void MaybeRequestBasketballTransition(void) {
-    extern s32 g_gameStateFlags;
-
-    extern s16 g_nextGameStateIndex;
 
     extern s8 lbl_8029C0C4;
 

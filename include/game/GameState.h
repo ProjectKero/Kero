@@ -23,6 +23,17 @@ typedef struct GameStateEntry {
 
 extern GameStateEntry g_gameStates[23];
 
+/* MainLoop's own state-transition bookkeeping: g_gameStateFlags' 0x1000
+ * bit means "a transition to g_nextGameStateIndex is pending" (set by every
+ * MaybeRequestXxxTransition function); MainLoop then calls the old state's
+ * `exit`, advances g_gameStateIndex to g_nextGameStateIndex (saving the old
+ * value into g_prevGameStateIndex first), and calls the new state's
+ * `init`. */
+extern s16 g_gameStateIndex;
+extern s32 g_gameStateFlags;
+extern s16 g_nextGameStateIndex;
+extern s16 g_prevGameStateIndex;
+
 /* Level/gameplay session data (state 2's own state, MaybeInitLevelState /
  * MaybeUpdateLevelState / MaybeExitLevelState in game/LevelState.c): a
  * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes

@@ -72,8 +72,6 @@ void SeedNewGameRandomOrder(void) {
  * per-round sub-object (already-loaded level state, not a transition).
  * Returns 0 once all 4 ticks are done (nothing left to do), 1 otherwise. */
 s32 StartNewGameSetup(void) {
-    extern s32 g_gameStateFlags;
-    extern s16 g_nextGameStateIndex;
 
     u8 tick;
     u8 *entry;

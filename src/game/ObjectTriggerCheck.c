@@ -5,8 +5,6 @@
 extern s32 fn_800B76C8(void *a, void *b);
 extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
 
-extern s16 g_gameStateIndex;
-
 /**
  * @note Address: 0x80022858
  * @note Size: 0xDC

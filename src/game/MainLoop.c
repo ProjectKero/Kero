@@ -41,11 +41,6 @@ extern s8 lbl_8029C07D;
 extern u8 lbl_8029C07E;
 extern f32 lbl_8029C8AC;
 
-extern s16 g_gameStateIndex;
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
-extern s16 g_prevGameStateIndex;
-
 /* Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
  * state's `update` function pointer is called once per real frame (the

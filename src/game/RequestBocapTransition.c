@@ -1,7 +1,5 @@
 #include <dolphin/types.h>
-
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
+#include <game/GameState.h>
 
 /**
  * @note Address: 0x8002A718

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <game/GameState.h>
 #include "m2c_macros.h"
 
 /* Real g_gameStates entry 1 trio (init/update/exit) - the state right after
@@ -21,8 +22,6 @@ void MaybeInitLogoState(void) {
  * consistent with a logo/splash screen shown for some duration and then
  * auto-advancing to whatever the caller queued up, not a real menu. */
 void MaybeUpdateLogoState(void) {
-    extern s32 g_gameStateFlags;
-    extern s16 g_nextGameStateIndex;
     extern u16 lbl_8029C070;
     extern u8 lbl_8029C090;
 
