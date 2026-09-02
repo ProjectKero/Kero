@@ -662,6 +662,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800798BC.c"),
             Object(Matching, "game/ReceiveQueueMessage.c"),  # MaybeReceiveQueueMessage (was fn_80079AA4): true 100% - OSReceiveMessage from the queue at ctx+0x2E4C, returning the received value on success or 0. 2 bl callers found, neither yet identified.
             Object(NonMatching, "game/SendQueueMessage.c"),  # MaybeSendQueueMessage (was fn_80079AE4): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x2E2C with flags 0; real disasm never sets up a msg value (uninitialized local reproduces it). 3 bl callers found, none yet identified.
+            Object(Matching, "game/ReceiveQueueMessage2.c"),  # MaybeReceiveQueueMessage2 (was fn_80079E10): true 100% - byte-identical shape to MaybeReceiveQueueMessage at a different queue offset (ctx+0x41C4). 4 bl callers found, none yet identified.
             Object(NonMatching, "game/SendQueueMessage2.c"),  # MaybeSendQueueMessage2 (was fn_80079E50): identical shape to MaybeSendQueueMessage at a different queue offset (ctx+0x41A4), same accepted instruction-scheduling gap. 2 bl callers found, neither yet identified.
             Object(NonMatching, "game/SendBlockingQueueMessage.c"),  # MaybeSendBlockingQueueMessage (was fn_8007A444): same shape/gap as MaybeSendQueueMessage but flags=OS_MESSAGE_BLOCK, queue at ctx+0x1A70. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_80086624.c"),
