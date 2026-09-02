@@ -1450,6 +1450,9 @@ game/sweep/sweep_80115588.c:
 game/sweep/sweep_80115824.c:
 	.text       start:0x80115824 end:0x8011586C
 
+game/AdvanceAnimationTimer.c:
+	.text       start:0x8011586C end:0x801158E0
+
 game/sweep/sweep_8011AF9C.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
 
