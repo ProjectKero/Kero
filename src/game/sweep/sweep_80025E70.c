@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80025E70(s32 *arg0, s32 *arg1) {
+void MaybeForwardLevelDataParams3(s32 *arg0, s32 *arg1) {
     s32 fn_8009888C(s32, s32, s32);                     /* static */
     
     extern s32 g_levelData;
@@ -14,7 +14,7 @@ void fn_80025E70(s32 *arg0, s32 *arg1) {
 
 }
 
-void fn_80025EB0(s32 *arg0) {
+void MaybeForwardLevelDataParams2(s32 *arg0) {
     s32 fn_800988C4(s32);                               /* static */
     
     extern s32 g_levelData;
@@ -23,7 +23,7 @@ void fn_80025EB0(s32 *arg0) {
 
 }
 
-void fn_80025EE4(s32 *arg0, void *arg1) {
+void MaybeForwardLevelDataParams1(s32 *arg0, void *arg1) {
     s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_800988F8(s32, s32, s32, f32, f32);           /* static */

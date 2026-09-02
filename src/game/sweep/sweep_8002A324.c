@@ -5,21 +5,21 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002A324(s32 *arg0) {
+void MaybeForwardCounterByte0x141(s32 *arg0) {
     extern u8 lbl_8029C141;
 
     arg0[4] = (s32) lbl_8029C141;
 
 }
 
-void fn_8002A330(void) {
+void MaybeIncrementCounterByte0x141(void) {
     extern u8 lbl_8029C141;
 
     lbl_8029C141 += 1;
 
 }
 
-void fn_8002A340(void) {
+void MaybeResetCounterByte0x141(void) {
     extern s8 lbl_8029C141;
 
     lbl_8029C141 = 0;

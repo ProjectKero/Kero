@@ -18,14 +18,14 @@ void MaybeForwardValueToDestField0x10_10(void *dest, void *list) {
     *(s32 *) ((u8 *) dest + 0x10) = fn_80070E44(*(s32 *) ((u8 *) list - 4));
 }
 
-void fn_8002728C(s32 *arg0) {
+void MaybeForwardMessageChannelByte(s32 *arg0) {
     extern u8 *lbl_8029C0A8;
 
     arg0[4] = (s32) *lbl_8029C0A8;
 
 }
 
-void fn_8002729C(void) {
+void MaybeShiftMessageChannelHistory(void) {
     extern void *lbl_8029C0A8;
 
     M2C_FIELD(lbl_8029C0A8, u8 *, 1) = (u8) M2C_FIELD(lbl_8029C0A8, u8 *, 0);

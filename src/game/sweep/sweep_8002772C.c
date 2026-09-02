@@ -4,7 +4,7 @@
  * objdiff against the retail DOL. Real name/struct layout unconfirmed -
  * treat "fn_"/arg0/arg1 as placeholders, not verified beyond the offsets
  * this function itself touches. */
-void fn_8002772C(void *arg0, void *arg1) {
+void MaybeForwardExtraDataField0x4WithFallback(void *arg0, void *arg1) {
     void *temp = *(void **) ((u8 *) (*(void **) ((u8 *) arg1 - 4)) + 0x74);
 
     if (temp != NULL) {

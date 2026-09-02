@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002742C(s32 *arg0, s32 *arg1) {
+void MaybeSetLevelDataField0x85F8(s32 *arg0, s32 *arg1) {
     s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     extern void *g_levelData;

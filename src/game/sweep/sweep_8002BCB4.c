@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002BCB4(s32 *arg0, void *arg1) {
+void MaybeForwardSpawnParams4(s32 *arg0, void *arg1) {
     s32 fn_80039F0C(s32, f32, f32, f32, f32);           /* static */
 
     arg0[4] = fn_80039F0C(M2C_FIELD(arg1, s32 *, -0x14), M2C_FIELD(arg1, f32 *, -0x10), M2C_FIELD(arg1, f32 *, -0xC), M2C_FIELD(arg1, f32 *, -8), M2C_FIELD(arg1, f32 *, -4));

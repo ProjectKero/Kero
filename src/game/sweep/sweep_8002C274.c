@@ -19,7 +19,7 @@ void MaybeForwardValueToDestField0x10_1(void *dest, void *list) {
     *(s32 *) ((u8 *) dest + 0x10) = fn_8002F628(*(s32 *) ((u8 *) list - 4));
 }
 
-void fn_8002C2A8(s32 arg0) {
+void MaybeForwardLanguageToDestField0x10(s32 arg0) {
 
     M2C_FIELD(arg0, s32 *, 0x10) = MaybeGetLanguage(arg0);
 

@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80027300(s32 *arg0) {
+void MaybeForwardMessageChannelIsNine(s32 *arg0) {
     extern u8 *lbl_8029C0A8;
 
     arg0[4] = (s32) (*lbl_8029C0A8 == 9);

@@ -18,7 +18,7 @@ void MaybeForwardValueToDestField0x10_20(void *dest, void *list) {
     *(s32 *) ((u8 *) dest + 0x10) = fn_80094AD0(*(s32 *) ((u8 *) list - 4));
 }
 
-void fn_8002A38C(s32 *arg0) {
+void MaybeForwardValueToDestField0x10_21(s32 *arg0) {
     s32 fn_80094BD0();                                  /* static */
 
     arg0[4] = fn_80094BD0();

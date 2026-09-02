@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002CF84(s32 *arg0, void *arg1) {
+void MaybeForwardExtraDataFloatField0x2C(s32 *arg0, void *arg1) {
 
     arg0[4] = (s32) M2C_FIELD(M2C_FIELD(arg1, void **, -4), f32 *, 0x2C);
 

@@ -5,14 +5,14 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002B9E0(s32 *arg0, s32 *arg1) {
+void MaybeForwardThreeValuesResult1(s32 *arg0, s32 *arg1) {
     s32 fn_8004E184(s32, s32, s32);                     /* static */
 
     arg0[4] = fn_8004E184(arg1[-3], arg1[-2], arg1[-1]);
 
 }
 
-void fn_8002BA20(s32 *arg0, s32 *arg1) {
+void MaybeForwardResolvedOffsetCall5(s32 *arg0, s32 *arg1) {
     s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80042F1C(s32, s32);                          /* static */
@@ -21,7 +21,7 @@ void fn_8002BA20(s32 *arg0, s32 *arg1) {
 
 }
 
-void fn_8002BA74(s32 *arg0, s32 *arg1) {
+void MaybeForwardResolvedOffsetCall4(s32 *arg0, s32 *arg1) {
     s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80043000(s32, s32, s32);                     /* static */

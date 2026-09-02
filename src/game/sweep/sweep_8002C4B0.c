@@ -7,7 +7,7 @@
 
 extern void *MaybeConfigureRenderSlot(void *ctx, s32 value);
 
-void fn_8002C4B0(s32 *arg0, s32 *arg1) {
+void MaybeForwardConfigureRenderSlot(s32 *arg0, s32 *arg1) {
 
     arg0[4] = (s32) MaybeConfigureRenderSlot((void *) arg1[-2], arg1[-1]);
 

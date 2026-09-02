@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80026E2C(s32 *arg0, void *arg1) {
+void MaybeForwardConditionalExtraDataField0x78(s32 *arg0, void *arg1) {
 
     void *temp_r4;
 

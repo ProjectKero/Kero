@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_800296C8(s32 *arg0, void *arg1) {
+void MaybeForwardSwapActorField0x17(s32 *arg0, void *arg1) {
 
     void *temp_r5;
 

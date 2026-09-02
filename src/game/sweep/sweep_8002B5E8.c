@@ -12,7 +12,7 @@ void Thunk_8002B5E8(void) {
 
 }
 
-void fn_8002B608(s32 *arg0, s32 *arg1) {
+void MaybeForwardTwoValuesResult2(s32 *arg0, s32 *arg1) {
     s32 fn_8005517C(s32, s32);                          /* static */
 
     arg0[4] = fn_8005517C(arg1[-2], arg1[-1]);

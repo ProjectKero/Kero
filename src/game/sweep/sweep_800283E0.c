@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_800283E0(f32 *arg0) {
+void MaybeForwardAspectRatio(f32 *arg0) {
     extern void *lbl_8029C074;
     
     extern f32 lbl_8029CFAC;

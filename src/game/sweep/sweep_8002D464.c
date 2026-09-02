@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002D464(s32 *arg0) {
+void MaybeForwardCurrentPlayerIndex(s32 *arg0) {
     extern void *g_levelData;
 
     arg0[4] = (s32) M2C_FIELD(g_levelData, u8 *, 0xE);

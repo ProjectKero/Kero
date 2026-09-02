@@ -9,7 +9,7 @@
  * include/game/GameState.h) to state 4 - confirmed by this function's own
  * real body (byte-exact m2c-sweep match): sets the 0x1000 "transition
  * pending" bit and the next-state index MainLoop reads. */
-void fn_8002AE74(void) {
+void MaybeRequestBasketballTransition(void) {
     extern s32 g_gameStateFlags;
 
     extern s16 g_nextGameStateIndex;

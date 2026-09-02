@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002A3E0(s32 *arg0) {
+void MaybeForwardUnlockByte0x156(s32 *arg0) {
     extern u8 lbl_8029C156;
 
     arg0[4] = (s32) lbl_8029C156;

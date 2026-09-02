@@ -5,49 +5,49 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80028138(f32 *arg0, f32 *arg1) {
+void MaybeForwardFloatDiv(f32 *arg0, f32 *arg1) {
 
     arg0[4] = (f32) (arg1[-2] / arg1[-1]);
 
 }
 
-void fn_8002814C(f32 *arg0, f32 *arg1) {
+void MaybeForwardFloatMul(f32 *arg0, f32 *arg1) {
 
     arg0[4] = (f32) (arg1[-2] * arg1[-1]);
 
 }
 
-void fn_80028160(s32 *arg0, s32 *arg1) {
+void MaybeForwardIntDiv(s32 *arg0, s32 *arg1) {
 
     arg0[4] = (s32) ((s32) arg1[-2] / (s32) arg1[-1]);
 
 }
 
-void fn_80028174(s32 *arg0, s32 *arg1) {
+void MaybeForwardIntMul(s32 *arg0, s32 *arg1) {
 
     arg0[4] = (s32) (arg1[-2] * arg1[-1]);
 
 }
 
-void fn_80028188(f32 *arg0, f32 *arg1) {
+void MaybeForwardFloatSub(f32 *arg0, f32 *arg1) {
 
     arg0[4] = (f32) (arg1[-2] - arg1[-1]);
 
 }
 
-void fn_8002819C(f32 *arg0, f32 *arg1) {
+void MaybeForwardFloatAdd(f32 *arg0, f32 *arg1) {
 
     arg0[4] = (f32) (arg1[-2] + arg1[-1]);
 
 }
 
-void fn_800281B0(s32 *arg0, s32 *arg1) {
+void MaybeForwardIntSub(s32 *arg0, s32 *arg1) {
 
     arg0[4] = (s32) (arg1[-2] - arg1[-1]);
 
 }
 
-void fn_800281C4(s32 *arg0, s32 *arg1) {
+void MaybeForwardIntAdd(s32 *arg0, s32 *arg1) {
 
     arg0[4] = (s32) (arg1[-2] + arg1[-1]);
 

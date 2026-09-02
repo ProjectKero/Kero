@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/SoundEngineState.h"
 
-void fn_8002A6FC(s32 *arg0) {
+void MaybeForwardUnlockRecordFlagCheck(s32 *arg0) {
     arg0[4] = (s32) (M2C_FIELD(lbl_8029C038, u8 *, 0xB6) != 0);
 
 }

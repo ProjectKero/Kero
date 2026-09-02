@@ -5,14 +5,14 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002A670(s32 *arg0) {
+void MaybeForwardStartNewGameSetup(s32 *arg0) {
     extern s32 StartNewGameSetup(void);
 
     arg0[4] = StartNewGameSetup();
 
 }
 
-void fn_8002A6A0(s32 *arg0) {
+void MaybeForwardStartNewGameSetupWithSeed(s32 *arg0) {
     extern s32 StartNewGameSetup(void);
     extern void SeedNewGameRandomOrder(void);
 

@@ -5,14 +5,14 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80025D70(s32 *arg0) {
+void MaybeForwardPrevGameStateIndex(s32 *arg0) {
     extern s16 g_prevGameStateIndex;
 
     arg0[4] = (s32) g_prevGameStateIndex;
 
 }
 
-void fn_80025D7C(s32 *arg0) {
+void MaybeForwardGameStateIndex(s32 *arg0) {
     extern s16 g_gameStateIndex;
 
     arg0[4] = (s32) g_gameStateIndex;

@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002A1C4(void *arg0, s32 *arg1) {
+void MaybeForwardSetActorFlagsAndField0x18(void *arg0, s32 *arg1) {
 
     M2C_FIELD(arg0, u16 *, 0x14) = (u16) (M2C_FIELD(arg0, u16 *, 0x14) | 0x40);
 
@@ -13,7 +13,7 @@ void fn_8002A1C4(void *arg0, s32 *arg1) {
 
 }
 
-void fn_8002A1DC(s32 *arg0) {
+void MaybeForwardEndingStateByte(s32 *arg0) {
     extern s32 MaybeGetEndingStateByte(void);
 
     arg0[4] = MaybeGetEndingStateByte();

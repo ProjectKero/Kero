@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_80029F64(void *arg0) {
+void MaybeForwardClearActorFlag0xC0Field0x16(void *arg0) {
 
     u16 temp_r4;
 
@@ -23,7 +23,7 @@ void fn_80029F64(void *arg0) {
 
 }
 
-void fn_80029F88(void *arg0) {
+void MaybeForwardSetActorFlag0x40Field0x16(void *arg0) {
 
     M2C_FIELD(arg0, u16 *, 0x16) = (u16) (M2C_FIELD(arg0, u16 *, 0x16) | 0x40);
 

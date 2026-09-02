@@ -45,7 +45,7 @@ void fn_80028054(void *arg0, void *arg1) {
 
 }
 
-void fn_800280E8(s32 *arg0, f32 *arg1) {
+void MaybeForwardFloatToIntCast(s32 *arg0, f32 *arg1) {
 
     arg0[4] = (s32) arg1[-1];
 

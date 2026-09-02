@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002B084(s32 *arg0, void *arg1) {
+void MaybeForwardSoundParams3(s32 *arg0, void *arg1) {
     M2C_UNK Nop_800CBA50(f32);                           /* extern */
     
     s32 fn_800CC190(s32, s32, f32);                     /* extern */

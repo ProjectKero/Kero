@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002BF50(s32 *arg0, s32 *arg1) {
+void MaybeForwardResolvedOffsetCall2(s32 *arg0, s32 *arg1) {
     s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80036EC0(s32, s32, s32);                     /* static */

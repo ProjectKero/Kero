@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_800277A0(s32 *arg0, s32 *arg1) {
+void MaybeForwardTwoValuesResult1(s32 *arg0, s32 *arg1) {
     s32 fn_80006888(s32, s32);                          /* static */
 
     arg0[4] = fn_80006888(arg1[-2], arg1[-1]);

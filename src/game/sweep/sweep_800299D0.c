@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_800299D0(s32 *arg0, s32 *arg1) {
+void MaybeForwardAllocActor(s32 *arg0, s32 *arg1) {
     void *AllocActor(s32, s32, s32);                     /* extern */
 
     arg0[4] = (s32) AllocActor(arg1[-3], arg1[-2], arg1[-1]);

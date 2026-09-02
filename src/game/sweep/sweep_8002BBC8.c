@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_8002BBC8(s32 *arg0, void *arg1) {
+void MaybeForwardSoundParams6(s32 *arg0, void *arg1) {
     s32 fn_80041B44(s32, f32);                          /* static */
 
     arg0[4] = fn_80041B44(M2C_FIELD(arg1, s32 *, -8), M2C_FIELD(arg1, f32 *, -4));

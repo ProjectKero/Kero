@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/MTRandom.h"
 
-void fn_80135278(s32 *arg0) {
+void MaybeForwardRandomToDestField0x10(s32 *arg0) {
     arg0[4] = MTRandomSmall();
 }
 

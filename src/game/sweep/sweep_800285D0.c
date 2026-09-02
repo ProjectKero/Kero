@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void fn_800285D0(s32 *arg0, s32 *arg1) {
+void MaybeForwardSpawnActorFromPool(s32 *arg0, s32 *arg1) {
     s32 fn_800A62EC(s32, s32, void *);                  /* static */
     
     extern void *lbl_8029C074;
