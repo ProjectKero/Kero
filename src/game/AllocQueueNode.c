@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InvokeTaskCallback.h"
 
 typedef void *(*PoolAllocFunc)(s32 ctx, s32 a, s32 size);
 
@@ -41,14 +42,14 @@ typedef s32 (*PoolQueryFunc)(s32 a, s32 b, s32 c);
  * confirmed via disasm, never cached into a local, same "always
  * re-fetch" tell as game/RenderSlotLink.c/AllocRenderSlotEntry.c. If
  * `channel`'s state (+0) is 4 or 5, releases its own +0xC item first;
- * if state is 6, calls fn_8013D198(+4, pool) first. Always then resets
+ * if state is 6, calls MaybeInvokeTaskCallback(+4, pool) first. Always then resets
  * state/+0x1C/+0x20 to 0, copies +0x28 into both +0x30 and +0x34, and -
  * if a query function pointer is present at +0x38 - calls it with
  * (0,0,0) and stores the result into both +0x3C and pool+0x30. Finally
  * releases +0x28, +0x24, and `channel` itself (in that order) through
  * the pool. Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8013DB84_text.s), not yet independently
- * byte-diffed against retail.
+ * (build/GKREB2/asm/auto_01_8013DB84_text.s). True 100% (raw-byte
+ * verified).
  */
 s32 MaybeReleaseQueueChannel(void *channel, void *pool) {
     s32 state = *(s32 *) channel;
@@ -58,7 +59,7 @@ s32 MaybeReleaseQueueChannel(void *channel, void *pool) {
         (*(PoolReleaseFunc *) ((u8 *) pool + 0x24))(*(s32 *) ((u8 *) pool + 0x28), *(void **) ((u8 *) channel + 0xC));
     }
     if (*(s32 *) channel == 6) {
-        fn_8013D198(*(s32 *) ((u8 *) channel + 4), pool);
+        MaybeInvokeTaskCallback(*(s32 *) ((u8 *) channel + 4), pool);
     }
 
     *(s32 *) channel = 0;

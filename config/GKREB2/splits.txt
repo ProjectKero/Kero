@@ -1680,7 +1680,7 @@ game/sweep/sweep_80137D7C.c:
 game/sweep/sweep_8013AFCC.c:
 	.text       start:0x8013AFCC end:0x8013AFD4
 
-game/sweep/sweep_8013D198.c:
+game/InvokeTaskCallback.c:
 	.text       start:0x8013D198 end:0x8013D1CC
 
 game/AllocQueueNode.c:

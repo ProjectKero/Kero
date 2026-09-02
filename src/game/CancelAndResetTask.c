@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern void fn_8013D198(s32 a, void *ctx1);
+#include "game/InvokeTaskCallback.h"
 
 /**
  * @note Address: 0x8013EBD0
@@ -10,7 +9,7 @@ extern void fn_8013D198(s32 a, void *ctx1);
  * Cancels ctx0's current state and resets it: if `outPrevResult` is
  * non-NULL, writes ctx0's own +0x3C into it first. If ctx0's phase
  * (+0) is 4 or 5, calls the function pointer at ctx1+0x24 with
- * (ctx1+0x28, ctx0+0xC); if phase is 6, calls fn_8013D198(ctx0+4,
+ * (ctx1+0x28, ctx0+0xC); if phase is 6, calls MaybeInvokeTaskCallback(ctx0+4,
  * ctx1) instead. Either way, zeroes ctx0's phase/+0x1C/+0x20, copies
  * ctx0's own +0x28 into both +0x34 and +0x30, and if ctx0+0x38 (another
  * function pointer) is set, calls it with (0, 0, 0) and stores the
@@ -35,7 +34,7 @@ void MaybeCancelAndResetTask(void *ctx0, void *ctx1, s32 *outPrevResult) {
         callback1(*(s32 *) ((u8 *) ctx1 + 0x28), *(s32 *) ((u8 *) ctx0 + 0xC));
     }
     if (*(s32 *) ctx0 == 6) {
-        fn_8013D198(*(s32 *) ((u8 *) ctx0 + 4), ctx1);
+        MaybeInvokeTaskCallback(*(s32 *) ((u8 *) ctx0 + 4), ctx1);
     }
 
     *(s32 *) ctx0 = 0;
