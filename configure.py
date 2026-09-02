@@ -667,6 +667,7 @@ config.libs = [
             Object(NonMatching, "game/SendBlockingQueueMessage.c"),  # MaybeSendBlockingQueueMessage (was fn_8007A444): same shape/gap as MaybeSendQueueMessage but flags=OS_MESSAGE_BLOCK, queue at ctx+0x1A70. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_80086624.c"),
             Object(Matching, "game/sweep/sweep_80087868.c"),
+            Object(NonMatching, "game/InterpolateEasedValue.c"),  # MaybeInterpolateEasedValue (was fn_8008A840): 5/29 words differ (2 register-scheduling gaps, see file's own comment) - interpolates ctx+0x68..+0x70 using an eased ratio via fn_80140A30. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_8008ADFC.c"),
             Object(Matching, "game/ConditionalHeapFree.c"),  # MaybeConditionalHeapFree (was fn_8008AEBC): true 100% - GameHeapFree(ptr) only if ptr is non-NULL. 2 bl callers found, neither yet identified.
             Object(Matching, "game/BocapState_2.c"),  # MaybeUpdateBocapState: true 100% - per-frame update sibling of MaybeExitBocapState, split due to non-contiguous addresses.
