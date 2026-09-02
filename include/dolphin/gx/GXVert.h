@@ -54,6 +54,35 @@ static inline void GXTexCoord2s16(s16 s, s16 t) {
     GXWGFifo.s16 = t;
 }
 
+/* Indexed forms - real SDK functions confirmed via tww's disassembly-
+ * matched GX.h (pikmin2's own GXFifo.h doesn't happen to declare these,
+ * but that just means pikmin2's game code never called them - they're
+ * part of the real Dolphin SDK, not a tww-specific addition). Each is a
+ * single write, byte-identical to a raw GXWGFifo store either way. */
+static inline void GXPosition1x8(u8 x) {
+    GXWGFifo.u8 = x;
+}
+
+static inline void GXPosition1x16(u16 x) {
+    GXWGFifo.u16 = x;
+}
+
+static inline void GXNormal1x8(u8 x) {
+    GXWGFifo.u8 = x;
+}
+
+static inline void GXNormal1x16(u16 x) {
+    GXWGFifo.u16 = x;
+}
+
+static inline void GXColor1x16(u16 x) {
+    GXWGFifo.u16 = x;
+}
+
+static inline void GXTexCoord1x16(u16 x) {
+    GXWGFifo.u16 = x;
+}
+
 #ifdef __cplusplus
 }
 #endif
