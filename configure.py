@@ -804,6 +804,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002F250.c"),
             Object(Matching, "game/sweep/sweep_8002F4A4.c"),
             Object(Matching, "game/sweep/sweep_8002F538.c"),
+            Object(Matching, "game/ReleaseActorPoolNode.c"),  # MaybeReleaseActorPoolNode (was fn_8002F5C0): TRUE 100% match. Per-actor pool-node teardown, calls the already-named-but-unimplemented MaybeReleasePoolNode. Found via a fresh m2c_sweep scan (92.31% match out of the gate; the actor's own type byte at +0x16 is real s8, not u8 - retail uses a signed compare).
             Object(Matching, "game/sweep/sweep_80032AA4.c"),
             Object(Matching, "game/sweep/sweep_80032C34.c"),
             Object(Matching, "game/SetRenderSlotFlags2.c"),  # MaybeSetRenderSlotFlags2 (was fn_80032DB4): true 100%.

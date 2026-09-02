@@ -341,6 +341,9 @@ game/sweep/sweep_8002F4A4.c:
 game/sweep/sweep_8002F538.c:
 	.text       start:0x8002F538 end:0x8002F544
 
+game/ReleaseActorPoolNode.c:
+	.text       start:0x8002F5C0 end:0x8002F628
+
 game/sweep/sweep_80032AA4.c:
 	.text       start:0x80032AA4 end:0x80032AC0
 
