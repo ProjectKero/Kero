@@ -686,6 +686,9 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8009DB04.c"),
             Object(Matching, "game/EndingState.c"),
             Object(Matching, "game/DrawBoundTextureQuad.c"),  # MaybeDrawBoundTextureQuad (was fn_800A029C): true 100% - binds a texture from a nested struct field, sets up 2 Tev stages, flushes channel state, draws a fixed quad. Only 1 bl caller found, reached from a per-substate draw dispatch near MaybeInitEndingState.
+            Object(Matching, "game/IsWorkerThreadRunning.c"),  # MaybeIsWorkerThreadRunning (was fn_800A0BB4): true 100% - part of a small worker-thread lifecycle cluster with MaybeResumeWorkerThread/MaybeCreateWorkerThread (all 3 contiguous, see CreateWorkerThread.c's own top comment).
+            Object(Matching, "game/ResumeWorkerThread.c"),  # MaybeResumeWorkerThread (was fn_800A0BF0): true 100% - same worker-thread cluster.
+            Object(Matching, "game/CreateWorkerThread.c"),  # MaybeCreateWorkerThread (was fn_800A0C2C): true 100% - allocates the worker thread's combined stack+OSThread block and creates it running fn_800A0CBC (thread body itself not yet ported, 0x388 bytes).
             Object(Matching, "game/sweep/sweep_800A20B4.c"),
             Object(Matching, "game/SetTevPresetA.c"),  # MaybeSetTevPresetA/MaybeSetTevPresetB (were fn_800A5084/fn_800A5148): both true 100% - Tev-preset config siblings of MaybeInitTevSlotPresets.
             Object(Matching, "game/SetTexturedBlendState.c"),  # MaybeSetTexturedBlendState (was fn_800A51F0, real address 0x800A51F0, size 0xC0) - graduated from the auto-swept placeholder, still TRUE 100%. Called from 12 real, still-unclaimed sites project-wide. Also lands Thunk_800A52B0/Thunk_800A52D8 (real, tiny wrapper duplicates, both TRUE 100%).
