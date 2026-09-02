@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardMessageChannelIsNine(s32 *arg0) {
-    extern u8 *lbl_8029C0A8;
+extern u8 *lbl_8029C0A8;
 
-    arg0[4] = (s32) (*lbl_8029C0A8 == 9);
-
+void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest) {
+    dest->result = (*lbl_8029C0A8 == 9);
 }
-

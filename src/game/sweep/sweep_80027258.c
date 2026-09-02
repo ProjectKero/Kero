@@ -3,7 +3,6 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include <game/ActorEventRecord.h>
 
 extern s32 fn_80070E44(s32 arg);
@@ -19,21 +18,14 @@ void MaybeForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80070E44(list[-1]);
 }
 
-void MaybeForwardMessageChannelByte(s32 *arg0) {
-    extern u8 *lbl_8029C0A8;
+extern u8 *lbl_8029C0A8;
 
-    arg0[4] = (s32) *lbl_8029C0A8;
-
+void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
+    dest->result = *lbl_8029C0A8;
 }
 
 void MaybeShiftMessageChannelHistory(void) {
-    extern void *lbl_8029C0A8;
-
-    M2C_FIELD(lbl_8029C0A8, u8 *, 1) = (u8) M2C_FIELD(lbl_8029C0A8, u8 *, 0);
-
-    M2C_FIELD(lbl_8029C0A8, u8 *, 0) = 1U;
-
-    M2C_FIELD(lbl_8029C0A8, s8 *, 2) = 0;
-
+    lbl_8029C0A8[1] = lbl_8029C0A8[0];
+    lbl_8029C0A8[0] = 1;
+    *(s8 *) (lbl_8029C0A8 + 2) = 0;
 }
-
