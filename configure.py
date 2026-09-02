@@ -1051,6 +1051,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/sweep/sweep_8002772C.c"),  # auto-integrated: fn_8002772C
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),  # auto-integrated: fn_800BA7E8
+            Object(Matching, "game/StoreDualSlotValue.c"),  # MaybeStoreDualSlotValue (was fn_800BA818): true 100% - "first empty of 2" pending-value store, 19 bl callers scattered across a wide address range, not tied to one subsystem.
             Object(Matching, "game/sweep/sweep_800BAF78.c"),  # auto-integrated: fn_800BAF78
             Object(Matching, "game/sweep/sweep_8010A278.c"),  # auto-integrated: fn_8010A278
             Object(Matching, "game/sweep/sweep_8012E55C.c"),  # auto-integrated: fn_8012E55C

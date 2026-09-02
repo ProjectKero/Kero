@@ -702,6 +702,9 @@ game/sweep/sweep_800BA768.c:
 game/sweep/sweep_800BA7E8.c:
 	.text       start:0x800BA7E8 end:0x800BA818
 
+game/StoreDualSlotValue.c:
+	.text       start:0x800BA818 end:0x800BA844
+
 game/HistoryRingBuffer.c:
 	.text       start:0x800BAE60 end:0x800BAF1C
 
