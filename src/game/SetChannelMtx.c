@@ -15,7 +15,8 @@ extern u8 lbl_8029A810[0x1420];
  * color; this function compares it word-by-word against the current
  * value at a per-channel slot and, only if different, copies it in
  * and marks the channel dirty. `chan` selects the destination slot:
- * 0 = the position matrix (`&lbl_8029A810+0x0`, also clears `unk1A7`
+ * 0 = the position matrix (`&lbl_8029A810+0x0`, also clears `unk1A7`,
+ * now named RenderState.mirrorReflection (include/game/UIMessageUpdate.h)
  * - the mirror-reflection flag MaybeFlushChannelState's own position-
  * matrix reload path checks), 1 = the normal matrix (+0x40), 2 = a
  * special slot (+0xC0) that ALSO caches `mtx[2][2]` into `unk1C4`

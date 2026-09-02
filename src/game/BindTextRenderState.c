@@ -7,8 +7,11 @@
 /* Shared render/message-channel state blob, see game/UIMessageUpdate.c's own
  * comment on g_renderState (the same object under a different alias) and
  * game/RenderEngine.c/game/MessageChannelParams.c for other sub-regions.
- * This function reads a still-unnamed field at +0x1168, just past this
- * project's currently-modeled RenderState struct. */
+ * This function's own +0x1168 field is now modeled as
+ * RenderState.messageTexCacheBase (include/game/UIMessageUpdate.h) - kept
+ * as a raw offset cast here (not a RenderState* cast) since this function
+ * is already a TRUE 100% match and retyping it gains no new
+ * understanding, only regression risk. */
 extern u8 lbl_8029A810[0x1420];
 
 /* Real global "active font atlas" pointer - see include/game/Message.h's

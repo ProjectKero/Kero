@@ -30,7 +30,18 @@ extern f32 g_menuCursorScaleMax;
  * write) and a 10-entry array of unidentified purpose passed to
  * fn_8013069C. */
 extern u8 lbl_8029A810[0x1420];
-extern void fn_8013069C(void *a, void *b); /* real arity unconfirmed - m2c showed one call site with only 1 explicit arg (`sub` guessed as the implicit 2nd, matching the leftover-live-register pattern documented elsewhere in this project) */
+/* real 1-arg signature CONFIRMED via ground-truth disasm of both this
+ * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
+ * body (game/DrawEngineFlush.c's landed fn_8013069C, real address
+ * 0x8013069C): the callee only ever reads r3 (`list`) - internally doing
+ * `mr r4,r3` itself for its own use - and neither real call site here
+ * loads r4 with anything meaningful before the `bl`; the first call's r4
+ * is just `sub` left over from the immediately-preceding unrelated
+ * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
+ * was previously guessed as a real 2nd argument is dead-register noise,
+ * the same K&R-dead-register shape this project has hit before (see
+ * kero_no_kr_functions memory) - not a real parameter. */
+extern void fn_8013069C(void *list);
 
 /* Real render-state-reset-and-draw primitive, landed in
  * game/DrawGradientQuad.c - see that file's own comment. Declared in
@@ -99,11 +110,11 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
 
-    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0);
+    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/UIMessageUpdate.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
     sub = *(u8 **) (blobPtr + 0x20);
     sub[5] = 0;
-    fn_8013069C(NULL, sub);
-    fn_8013069C(blobPtr, sub);
+    fn_8013069C(NULL);
+    fn_8013069C(blobPtr);
 
     MaybeSetRenderOption(0x1B, 1);
     MaybeSetRenderOption(0x13, 4);

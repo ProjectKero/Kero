@@ -14,6 +14,7 @@
 #include "game/game.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
+#include "game/UIMessageUpdate.h"
 
 /* Shared render/message-channel state blob, same object as game/
  * UIMessageUpdate.c's g_renderState (lbl_8029A810) and game/
@@ -46,10 +47,11 @@ extern void fn_801402A8(void *dst, void *base, void *src);
 extern void fn_801401E0(Mtx44 dst, void *src);
 extern void fn_8014257C(Mtx44 dst, Mtx44 src);
 /* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
- * base is always &lbl_8029A810+0x116C's own value at every real call
- * site; returns base + texCacheIndex*0x40 + 8 (real address 0x8012DA30,
- * size 0x14 - a tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's
- * own 0x24-byte-stride version but a different array). Declared in
+ * base is always RenderState.texCacheBase's own value (+0x116C, include/
+ * game/UIMessageUpdate.h) at every real call site; returns
+ * base + texCacheIndex*0x40 + 8 (real address 0x8012DA30, size 0x14 - a
+ * tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's own
+ * 0x24-byte-stride version but a different array). Declared in
  * game/GetTexCacheEntryPtr.h. */
 /* real body at 0x80130930 (game/DrawItemListSetup.c) - a per-frame
  * "configure the active draw-item list's render/channel/slot state"
@@ -202,7 +204,7 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  */
 void fn_80130614(s32 slot, s32 texCacheIndex) {
     if (texCacheIndex >= 0) {
-        u32 handle = (u32) GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), texCacheIndex);
+        u32 handle = (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, texCacheIndex);
         u8 *p = lbl_8029A810 + slot * 4;
 
         if (*(u32 *) (p + 0x1170) != handle) {
@@ -804,14 +806,22 @@ void MaybeFlushChannelState(void) {
 /**
  * @note Address: 0x8013069C
  *
- * A "draw item list changed" handler: when +0x1D0 (a pointer field -
- * confirmed via fn_80130930's own real 2nd argument, game/
- * DrawItemListSetup.c's DrawItemList*, not the plain s32 previously
- * guessed) actually changes, forces a text-window re-layout (+0x1CE =
- * 0xFFFF) and either re-runs the draw-item-list setup (fn_80130930) for
- * a non-NULL list, or resets a fixed default slot configuration (11
- * MaybeSetSlotOption calls) when cleared to NULL. Not yet called from
- * any landed file. First attempt, not yet diffed against retail.
+ * A "draw item list changed" handler: when +0x1D0 (RenderState.drawItemList,
+ * a pointer field - confirmed via fn_80130930's own real 2nd argument,
+ * game/DrawItemListSetup.c's DrawItemList*, not the plain s32 previously
+ * guessed) actually changes, invalidates the cached bound text-texture ID
+ * (RenderState.cachedTextureId, +0x1CE = 0xFFFF - see include/game/
+ * UIMessageUpdate.h and game/MessageTextureCache.c's own BindTextTexture,
+ * which owns that field) and either re-runs the draw-item-list setup
+ * (fn_80130930) for a non-NULL list, or resets a fixed default slot
+ * configuration (11 MaybeSetSlotOption calls) when cleared to NULL - the
+ * latter path's own +0x70C/+0x70D shuffle is TevStageRecord[0].indMaskA/
+ * indMaskB (0x6F4+0x18/0x19 - see game/MessageTextureCache.c's own
+ * BindTextTexture, which does the identical shuffle). Called (not yet
+ * matching) from game/LanguageSelectMenuDraw.c's
+ * MaybeDrawLanguageSelectMenu. TRUE 100% match, confirmed via
+ * raw_bytes_match (the +0x1040 write needed to be a `u8`, not `s32` -
+ * see this file's own MaybeFlushChannelState comment on that same field).
  */
 void fn_8013069C(void *list) {
     if (*(void **) (lbl_8029A810 + 0x1D0) != list) {
@@ -836,6 +846,11 @@ void fn_8013069C(void *list) {
             *(u8 *) (lbl_8029A810 + 0x70C) = *(u8 *) (lbl_8029A810 + 0x70D);
             *(u8 *) (lbl_8029A810 + 0x70D) = 0;
         }
-        *(s32 *) (lbl_8029A810 + 0x1040) = 0;
+        /* +0x1040 is the u8 indirect-stage bitmask (see this file's own
+         * MaybeFlushChannelState comment, "+0x1040/+0x1041 ->
+         * GXSetNumIndStages(popcount(+0x1040))") - confirmed real via
+         * disasm, which emits `stb` here, not the `stw` a naive s32 cast
+         * produces (this was the function's only remaining raw-byte diff). */
+        *(u8 *) (lbl_8029A810 + 0x1040) = 0;
     }
 }

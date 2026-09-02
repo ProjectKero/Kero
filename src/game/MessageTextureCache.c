@@ -3,25 +3,32 @@
 #include "game/GetMessageTexCacheSlot.h"
 
 /* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
- * game/MessageChannelParams.c's own comment. Deliberately NOT modeled as
- * one real struct: confirmed field offsets are scattered and sparse
- * relative to the blob's own size, and are independently touched by 12+
- * files (this one, game/MessageChannelParams.c, DrawEngineFlush.c,
- * DrawItemListSetup.c, FlushMessageTextureCacheEntry.c,
- * SetMessageChannelField0x1168.c/0x116C.c, LanguageSelectMenuDraw.c,
- * RenderEngine.c, UIMessageUpdate.c, InitCounterState.c,
- * BindTextRenderState.c) - a real shared struct would need a project-wide
- * multi-file retrofit (each already-landed touching file re-verified via
- * raw_bytes_match) to be safe, not a single-file change. Confirmed
- * offsets so far, for that future pass: +0x4D8+chan*0xD (13-byte
- * per-channel record, see MaybeSetChannelParams), +0x6B0 (u32 "changed"
- * flags), +0x1040 (u8 indirect-stage bitmask, also read by
- * DrawEngineFlush.c), +0x1168/+0x116C (s32 fields with their own
- * standalone setters), +0x1CE (u16 cached texture id, this function's own
- * `cachedId`), +0x1D0 (void* "active draw item list" pointer, also
- * checked by DrawEngineFlush.c/LanguageSelectMenuDraw.c), +0x70C/+0x70D
- * (a byte pair shuffled the same way here and in DrawEngineFlush.c/
- * DrawItemListSetup.c). */
+ * game/MessageChannelParams.c's own comment. This function's own 2 fields
+ * (+0x1CE/+0x1D0) are now modeled as RenderState.cachedTextureId/
+ * drawItemList (include/game/UIMessageUpdate.h) - CONFIRMED to be that
+ * same struct's fields (not a separate, unrelated pair) via game/
+ * UIMessageUpdate.c's own MaybeResetTextWindows and game/
+ * DrawEngineFlush.c's own fn_8013069C, both of which invalidate this
+ * function's `cachedId` (0xFFFF) whenever the active draw-item-list
+ * pointer changes. +0x1168 is likewise now RenderState.messageTexCacheBase.
+ * Kept as raw offset casts here (not a RenderState* cast) - this file's
+ * own BindTextTexture is already a TRUE 100% match and retyping it gains
+ * no new understanding, only regression risk (see game/LayoutTextLine.c's
+ * own comment for a real precedent of a struct retype regressing a close
+ * match). Other confirmed-but-still-raw offsets in sibling files, for a
+ * future consolidation pass: +0x4D8+chan*0xD (13-byte per-channel record,
+ * see MaybeSetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
+ * indirect-stage bitmask, also read by DrawEngineFlush.c), +0x116C
+ * (RenderState.texCacheBase, a SEPARATE pointer from messageTexCacheBase -
+ * see game/SetMessageChannelField0x116C.c), +0x70C/+0x70D (a byte pair
+ * shuffled the same way here and in DrawEngineFlush.c/
+ * DrawItemListSetup.c - NOW RESOLVED: 0x70C/0x70D are exactly
+ * 0x6F4+0x18/0x6F4+0x19, i.e. this is TevStageRecord[0].indMaskA/indMaskB
+ * (game/DrawEngineFlush.c's own TevStageRecord, already modeled in
+ * include/game/DrawEngineFlush.h) - not a separate blob region, just
+ * stage 0's indirect-mask fields addressed via a raw computed offset
+ * instead of `((TevStageRecord*)(base+0x6F4))[0].indMaskA`. Kept as a raw
+ * cast here since this function is a TRUE 100% match. */
 extern u8 lbl_8029A810[0x1420];
 
 /* real body at 0x8012D54C - see game/GetMessageTexCacheSlot.c (TRUE

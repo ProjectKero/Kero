@@ -201,7 +201,9 @@ typedef struct ChanColorSource {
  * at that exact instruction targets `lbl_8029A810` directly (confirmed
  * via raw_bytes_match's relocation-target comparison) - reads
  * `lbl_8029A810 + 0x116C` unconditionally instead (always the same
- * address at every real call site regardless). raw_bytes_match now
+ * address at every real call site regardless) - that field is now named
+ * RenderState.texCacheBase (include/game/UIMessageUpdate.h).
+ * raw_bytes_match now
  * 244/319 instructions differ (was 258) with the prologue strategy
  * fully matching; the remaining gap is retail preserving `itemIndex`
  * across the `GetTexCacheEntryPtr` call via one fewer callee-saved
@@ -212,7 +214,7 @@ typedef struct ChanColorSource {
  * real call site).
  */
 s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), item->unk8);
+    void *texObj = GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, item->unk8);
     u8 *tex = (u8 *) texObj;
     u8 wrapS = item->wrapS;
     u8 wrapT = item->wrapT;
@@ -465,7 +467,10 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
 
     var_r26 = 0;
     var_r31 = 0;
-    *(s32 *) (arg0 + 0x1040) = 0;
+    /* +0x1040 is a u8 (indirect-stage bitmask), not s32 - see
+     * game/DrawEngineFlush.c's own fn_8013069C/MaybeFlushChannelState
+     * comments; confirmed real via that file's own disasm (stb, not stw). */
+    *(u8 *) (arg0 + 0x1040) = 0;
     var_r20 = 0;
     var_r23 = 0;
     var_r24 = 0;
@@ -480,6 +485,13 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
         *(u32 *) (arg0 + 0x1170) = 0;
         MaybeSetSlotOption(0, 1, 3U);
         MaybeSetSlotOption(0, 4, 3U);
+        /* +0x70C/+0x70D/+0x709/+0x70A/+0x70B are all just stage 0's own
+         * TevStageRecord fields (0x6F4+0x18/0x19/0x15/0x16/0x17 -
+         * indMaskA/indMaskB/texCoord/texMap/channel, include/game/
+         * DrawEngineFlush.h), addressed here via raw computed offsets
+         * instead of `((TevStageRecord*)(arg0+0x6F4))[0].xxx` - see game/
+         * MessageTextureCache.c's own BindTextTexture, which does the
+         * identical +0x70C/+0x70D shuffle. */
         if (*(u8 *) (arg0 + 0x70D) != 0) {
             *(u8 *) (arg0 + 0x70C) = *(u8 *) (arg0 + 0x70D);
             *(u8 *) (arg0 + 0x70D) = 0;

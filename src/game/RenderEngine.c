@@ -7,29 +7,35 @@
 #include <dolphin/gx/GXTransform.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/UIMessageUpdate.h"
 
 /* real global, size 0x1420 - shared render/message-channel state blob (see
  * kero_message_channel_params memory: also holds MaybeSetChannelParams'
- * per-channel records far past the offsets used here). Raw-offset access
- * matches the existing convention for this same global in
- * MessageChannelParams.c/MessageTextureCache.c - not modeled as one single
- * struct since it's shared by unrelated subsystems. Layout confirmed by
+ * per-channel records far past the offsets used here). Layout confirmed by
  * this function's own disasm:
  *   0x140  void*  gpFifoBuffer          (GameHeapAlloc'd, 0x40000 bytes)
  *   0x144  s32    gxFifoObj             (GXInit's return value)
  *   0x148  GXRenderModeObjKero          (real render-mode data, adjusted
  *                                        for overscan - 0x3C bytes)
- *   0x184  void*[]                      framebuffer pointers (count below)
- *   0x194  void*  activeFramebuffer
- *   0x1A4  u8     framebufferCount
- *   0x1A5  u8     framebuffersReady
- *   0x1A6  u8     wideScreen             (checked, never set here)
- *   0x1A8-0x1BC   f32[6]                 viewport rect (see
- *                                        MaybeGetViewportRect/
- *                                        MaybeSetViewportRect)
- *   0x1C8  u32    dirtyFlags             (bit 0x20 set when a viewport
- *                                        change is deferred instead of
- *                                        applied immediately) */
+ *   0x184  onward                       RenderState (include/game/
+ *                                        UIMessageUpdate.h) - xfbList/
+ *                                        curXfb/xfbCount/xfbIndex/
+ *                                        wideScreen/viewport fields/
+ *                                        dirtyChannelMask, all confirmed
+ *                                        via this function's own disasm
+ *                                        and reconciled against that
+ *                                        struct's other confirming files
+ *                                        (game/UIMessageUpdate.c's
+ *                                        MaybeSwapFrameBuffer in
+ *                                        particular - this function's
+ *                                        own earlier-pass names
+ *                                        "activeFramebuffer"/
+ *                                        "framebuffersReady" for the
+ *                                        same 2 fields are stale, kept
+ *                                        only in history/commit logs).
+ * The 0x140-0x184 span (GP FIFO / GXInit / render-mode data) stays a raw
+ * offset cast - genuinely separate GX-init-only data, never touched by
+ * RenderState's other confirming files, so not part of that struct. */
 extern u8 lbl_8029A810[0x1420];
 
 /* render-mode data objects: same real globals GXInit.c's __GXInitGX selects
@@ -86,6 +92,14 @@ void MaybeSetViewportRect(f32 *rect, s32 apply) {
  * the first frame. */
 void RenderEngine_init(void) {
     u8 *base = lbl_8029A810;
+    /* xfbList/curXfb/xfbCount/xfbIndex/wideScreen/viewport fields
+     * below are RenderState's own confirmed fields (see this file's top
+     * comment) - accessed via a local RenderState* cast, not a global
+     * retype, matching this project's established convention for reusing
+     * RenderState from a file that doesn't declare lbl_8029A810 itself as
+     * that type (see kero_message_channel_params memory on why the GLOBAL
+     * stays u8[0x1420] everywhere). */
+    RenderState *rs = (RenderState *) base;
     GXRenderModeObjKero *srcMode;
     GXRenderModeObjKero palMode;
     GXRenderModeObjKero *rm;
@@ -119,36 +133,36 @@ void RenderEngine_init(void) {
         return;
     }
 
-    oldFbCount = *(u8 *) (base + 0x1A4);
+    oldFbCount = rs->xfbCount;
     for (i = 0; i < oldFbCount; i++) {
-        void **fb = (void **) (base + 0x184) + i;
-        if (*fb != NULL) {
-            GameHeapFree(*fb);
+        s32 *fb = &rs->xfbList[i];
+        if (*fb != 0) {
+            GameHeapFree((void *) *fb);
         }
-        *fb = NULL;
+        *fb = 0;
     }
-    *(s8 *) (base + 0x1A5) = 0;
-    *(void **) (base + 0x194) = NULL;
+    rs->xfbIndex = 0;
+    rs->curXfb = 0;
 
     rm = (GXRenderModeObjKero *) (base + 0x148);
     GXAdjustForOverscan(srcMode, rm, 0, 0);
-    *(u8 *) (base + 0x1A4) = 2;
+    rs->xfbCount = 2;
 
     fbSize = ((rm->fbWidth + 0xF) & 0xFFF0) * rm->xfbHeight * 2;
-    for (i = 0; i < *(u8 *) (base + 0x1A4); i++) {
-        ((void **) (base + 0x184))[i] = GameHeapAlloc(fbSize);
+    for (i = 0; i < rs->xfbCount; i++) {
+        rs->xfbList[i] = (s32) GameHeapAlloc(fbSize);
     }
-    *(s8 *) (base + 0x1A5) = 1;
-    *(void **) (base + 0x194) = ((void **) (base + 0x184))[1];
+    rs->xfbIndex = 1;
+    rs->curXfb = rs->xfbList[1];
 
     VIConfigure(rm);
 
-    *(f32 *) (base + 0x1A8) = lbl_8029FDC0;
-    *(f32 *) (base + 0x1AC) = lbl_8029FDC0;
-    *(f32 *) (base + 0x1B0) = (f32) rm->fbWidth;
-    *(f32 *) (base + 0x1B4) = (f32) rm->xfbHeight;
-    *(f32 *) (base + 0x1B8) = lbl_8029FDC0;
-    *(f32 *) (base + 0x1BC) = lbl_8029FDC8;
+    rs->viewportX = lbl_8029FDC0;
+    rs->viewportY = lbl_8029FDC0;
+    rs->viewportWidth = (f32) rm->fbWidth;
+    rs->viewportHeight = (f32) rm->xfbHeight;
+    rs->viewportNear = lbl_8029FDC0;
+    rs->viewportFar = lbl_8029FDC8;
     GXSetViewport(lbl_8029FDC0, lbl_8029FDC0, (f32) rm->fbWidth,
                   (f32) rm->xfbHeight, lbl_8029FDC0, lbl_8029FDC8);
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
@@ -160,13 +174,13 @@ void RenderEngine_init(void) {
     /* widescreen re-adjust - re-reads rm->fbWidth/xfbHeight fresh (rather
      * than reusing the values above) since VIConfigure may have mutated
      * them in place; matches the real disasm's redundant-looking re-read. */
-    if (*(u8 *) (base + 0x1A6)) {
-        *(f32 *) (base + 0x1A8) = lbl_8029FDC0;
-        *(f32 *) (base + 0x1AC) = lbl_8029FDC0;
-        *(f32 *) (base + 0x1B0) = (f32) rm->fbWidth;
-        *(f32 *) (base + 0x1B4) = (f32) rm->xfbHeight;
-        *(f32 *) (base + 0x1B8) = lbl_8029FDC0;
-        *(f32 *) (base + 0x1BC) = lbl_8029FDC8;
+    if (rs->wideScreen) {
+        rs->viewportX = lbl_8029FDC0;
+        rs->viewportY = lbl_8029FDC0;
+        rs->viewportWidth = (f32) rm->fbWidth;
+        rs->viewportHeight = (f32) rm->xfbHeight;
+        rs->viewportNear = lbl_8029FDC0;
+        rs->viewportFar = lbl_8029FDC8;
         GXSetViewport(lbl_8029FDC0, lbl_8029FDC0, (f32) rm->fbWidth,
                       (f32) rm->xfbHeight, lbl_8029FDC0, lbl_8029FDC8);
         GXSetDispCopyYScale(lbl_8029FDC8);
@@ -181,11 +195,11 @@ void RenderEngine_init(void) {
         GXSetPixelFmt(0, 0);
     }
 
-    GXCopyDisp(*(void **) (base + 0x194), GX_TRUE);
+    GXCopyDisp((void *) rs->curXfb, GX_TRUE);
     GXSetDispCopyGamma(0);
-    VISetNextFrameBuffer(*(void **) (base + 0x184));
-    *(s8 *) (base + 0x1A5) = 1;
-    *(void **) (base + 0x194) = ((void **) (base + 0x184))[1];
+    VISetNextFrameBuffer((void *) rs->xfbList[0]);
+    rs->xfbIndex = 1;
+    rs->curXfb = rs->xfbList[1];
     VIFlush();
     VIWaitForRetrace();
     if (rm->viTVmode & 1) {
@@ -233,11 +247,11 @@ void RenderEngine_init(void) {
      * it isn't already at that combination - GXSetCopyClear itself is
      * issued later by MaybeUpdateTextDisplay once the pending flag is
      * seen, not here. */
-    if ((*(u8 *) (base + 0x1CD) != 3) || (*(u32 *) (base + 0x19C) != 0) ||
-        (*(s32 *) (base + 0x1A0) != 0x00FEFFFF)) {
-        *(u8 *) (base + 0x1CD) = 0x83;
-        *(u32 *) (base + 0x19C) = 0;
-        *(s32 *) (base + 0x1A0) = 0xFFFFFF;
+    if ((rs->clearMode != 3) || (rs->clearColor != 0) ||
+        ((s32) rs->clearZValue != 0x00FEFFFF)) {
+        rs->clearMode = 0x83;
+        rs->clearColor = 0;
+        rs->clearZValue = 0xFFFFFF;
     }
 
     g_pendingUnblack = 1;

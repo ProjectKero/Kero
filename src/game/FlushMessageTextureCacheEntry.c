@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetMessageTexCacheSlot.h"
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
 /* real 3-arg signature confirmed via disasm - r3 (this function's own
@@ -20,8 +21,9 @@ extern f32 lbl_8029ED98;
  * without full confidence in every field's exact role, hence "Maybe".
  * `entry` is treated as a small struct: +0x0 gets `value` stored
  * directly, +0x8 is a texture-cache index passed to GetMessageTexCacheSlot
- * (the same `&lbl_8029A810+0x1168` texture-array lookup used by
- * game/MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
+ * (the same RenderState.messageTexCacheBase, +0x1168 - include/game/
+ * UIMessageUpdate.h - texture-array lookup used by game/
+ * MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
  * up front (real purpose unconfirmed - a mode/state setter of some
  * kind, not yet independently landed). If the texture-cache slot exists and
  * its own +0x20 sub-pointer is non-NULL: resets a "fade progress"
@@ -62,12 +64,22 @@ extern f32 lbl_8029ED98;
  * rather than guessing further.
  */
 void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags) {
+    RenderState *rs;
     void *slot;
 
     *(s32 *) entry = value;
     fn_8012D7E0(entry, 1, flags | 0x100);
 
-    slot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) ((u8 *) entry + 8));
+    /* rs is materialized here, AFTER the fn_8012D7E0 call above - matching
+     * retail's own real instruction order (confirmed via disasm: retail's
+     * lis/addi pair for lbl_8029A810's address sits right before this
+     * function's first real use of it, not hoisted to function entry).
+     * Declaring it up front at function scope instead made MWCC hoist the
+     * address materialization ahead of the fn_8012D7E0 call, a real
+     * regression caught via raw_bytes_match (see kero_message_channel_params
+     * memory / game/LayoutTextLine.c for the same class of gotcha). */
+    rs = (RenderState *) lbl_8029A810;
+    slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 alpha;
 
@@ -80,7 +92,7 @@ void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags) {
         *(s32 *) ((u8 *) slot + 0x4) = -1;
     }
 
-    slot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) ((u8 *) entry + 8));
+    slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL) {
         u8 *sub = *(u8 **) ((u8 *) slot + 0x20);
         sub[4] = 2;

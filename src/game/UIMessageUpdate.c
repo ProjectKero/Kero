@@ -362,7 +362,7 @@ void MaybeResetTextWindows(void) {
     *(u8*) (base + 0x6E3) = 0;
     *(u8*) (base + 0x6E6) = 0xFF;
     *(u8*) (base + 0x6E5) = 0xFF;
-    g_renderState.unk1CE = 0xFFFF;
+    g_renderState.cachedTextureId = 0xFFFF;
     g_renderState.drawItemList = 0;
     if (((RenderState*) base)->windingFlipped != 0) {
         MaybeSetRenderOption(0x16, ((RenderState*) base)->cullModeValue);

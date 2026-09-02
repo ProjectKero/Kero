@@ -40,8 +40,20 @@ typedef struct RenderState {
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeUpdateTextDisplay's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* real element count of xfbList[] above */
-    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount */
-    u8 pad1A6[0x1A8 - 0x1A6];
+    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/UIMessageUpdate.c's own MaybeSwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before MaybeSwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
+    /* CONFIRMED via game/RenderEngine.c's own RenderEngine_init disasm
+     * (`if (*(u8*)(base+0x1A6))`, gating a widescreen-specific viewport/
+     * GXSetDispCopyYScale re-adjust pass) - checked there, never set
+     * (real setter unconfirmed). */
+    u8 wideScreen;
+    /* CONFIRMED via game/SetChannelMtx.c's own SetChannelMtx/
+     * SetChannelMtxMirrored (cleared to 0 for every chan==0 position-matrix
+     * write, or set to 1 by SetChannelMtxMirrored when its own `mirrored`
+     * arg is set) cross-referenced against game/DrawEngineFlush.c's own
+     * MaybeFlushChannelState comment ("a conditional mirror-reflection
+     * variant gated by +0x1A7") - the position-matrix reload path's own
+     * mirror-image flag. */
+    u8 mirrorReflection;
     /* Real GXSetViewport argument order (xOrig, yOrig, wd, ht, nearZ, farZ) -
      * confirmed via RenderEngine_init's own real call, which passes these 6
      * fields (in this exact order) directly as GXSetViewport's 6 params.
@@ -72,7 +84,18 @@ typedef struct RenderState {
      * also passed directly as GXCopyTex's/GXCopyDisp's own "clear" GXBool
      * argument - CONFIRMED via both real call sites. */
     u8 clearMode;
-    u16 unk1CE;
+    /* "currently bound text-cache texture ID" cache, CONFIRMED via
+     * game/MessageTextureCache.c's own BindTextTexture (which owns this
+     * field under the local name `cachedId`: compares texId against it up
+     * front and returns early on a hit) cross-referenced against game/
+     * DrawEngineFlush.c's fn_8013069C, which invalidates the SAME offset
+     * to 0xFFFF (a u16 -1, matching BindTextTexture's own invalidation
+     * value exactly) whenever the active draw-item list pointer
+     * (drawItemList, below) changes - i.e. one coherent field ("what
+     * texture ID is currently bound"), not two unrelated ones; the
+     * "forces a text-window re-layout" reading in an earlier pass's
+     * comment undersold it. */
+    u16 cachedTextureId;
     s32 drawItemList; /* really a DrawItemList* (game/DrawItemListSetup.c) per fn_8013069C's own real usage (game/DrawEngineFlush.c) - kept s32 here since this file only ever clears it to 0/NULL, never dereferences it */
     /* Lighting-flush cluster (mechanism CONFIRMED via
      * MaybeFlushChannelState/game/DrawEngineFlush.c): when lightingEnabled
@@ -200,6 +223,25 @@ typedef struct RenderState {
      * word, so it's declared s32 (the wider, real access) and read as a
      * byte via a pointer cast where only the low byte matters. */
     s32 windingFlipped;
+    /* Message-texture-cache array base pointer (0x24-byte stride entries,
+     * see game/GetMessageTexCacheSlot.c's own GetMessageTexCacheSlot
+     * helper) - CONFIRMED via standalone setter
+     * MaybeSetMessageChannelField0x1168 (game/
+     * SetMessageChannelField0x1168.c) and read by game/
+     * MessageTextureCache.c's BindTextTexture, game/
+     * BindTextRenderState.c's MaybeBindTextRenderState, and game/
+     * FlushMessageTextureCacheEntry.c's MaybeFlushMessageTextureCacheEntry
+     * - all 3 pass this same field to GetMessageTexCacheSlot as `base`. */
+    void *messageTexCacheBase;
+    /* SEPARATE texture-cache array base pointer (0x40-byte stride entries,
+     * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
+     * `base + index*0x40 + 8`) - CONFIRMED via standalone setter
+     * MaybeSetMessageChannelField0x116C (game/
+     * SetMessageChannelField0x116C.c) and read by game/DrawEngineFlush.c's
+     * fn_80130614 and game/DrawItemListSetup.c's fn_8013148C, both of
+     * which pass this same field to GetTexCacheEntryPtr as `base`. Real
+     * array contents unconfirmed beyond that. */
+    void *texCacheBase;
 } RenderState;
 
 /* Field shapes CONFIRMED via MaybeUpdateTextDisplay's own real
