@@ -130,11 +130,9 @@ void ClearArena(void)
         return;
     }
 
-    start = BOOT_REGION_START;
-    end = BOOT_REGION_END;
-    __OSSavedRegionStart = start;
-    __OSSavedRegionEnd = end;
-    if ((u32) start == 0) {
+    __OSSavedRegionStart = start = BOOT_REGION_START;
+    __OSSavedRegionEnd = end = BOOT_REGION_END;
+    if (start == NULL) {
         memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
         return;
     }

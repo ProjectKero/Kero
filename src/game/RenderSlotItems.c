@@ -39,15 +39,24 @@ extern f32 kHalf;
  * above) before calling `fn_8012E018`; bit 3 -> `Nop_800AA830`; else ->
  * `fn_800AA834`. Every processed record's own min/max corners (fields
  * +0x0/+0x4/+0x8 vs +0x10/+0x14/+0x18) are folded into a running
- * axis-aligned bounding box at `arg1+0x20..+0x34`. raw_bytes_match
- * 71/148 (~52%) - real logic/call-order/field-offsets 100% confirmed via
- * m2c + direct disasm; the paired-single midpoint math matches byte-
- * identically once hand-transcribed as asm (was m2c's undecoded
- * ps_add/ps_mul). Remaining gap is a prologue/register-pressure mismatch
- * (retail's `stmw r21` vs our compile's `bl _savegpr_17`, a bigger
- * callee-saved-register set from this function's own local count) -
- * same not-trivially-closable class as other large multi-branch
- * functions in this project, not chased further this pass.
+ * axis-aligned bounding box at `arg1+0x20..+0x34`. Real logic/call-order/
+ * field-offsets 100% confirmed via m2c + direct disasm; the paired-single
+ * midpoint math matches byte-identically once hand-transcribed as asm
+ * (was m2c's undecoded ps_add/ps_mul). This file needed its own
+ * `-use_lmw_stmw on` (see its `configure.py` Object() line) to get
+ * retail's inline `stmw`/`lmw` prologue/epilogue instead of a
+ * `bl _savegpr_17`/`_restgpr_17` runtime-helper call, and `flags` must be
+ * read AFTER the `fn_8002F2F0` call (not before) to match retail's real
+ * evaluation order - reading it first forces it into a callee-saved
+ * register to survive the call, where retail's disasm shows the `lhz`
+ * coming after the `bl`, letting it live in a caller-saved one instead.
+ * Remaining gap: `ctx+0xD0` (used once before the loop and again inside
+ * it) and `ctx+0x110` (used once inside the loop) each get CSE'd/
+ * loop-invariant-hoisted into their own persistent register by our
+ * compile, while retail recomputes the same `addi` fresh at every use
+ * site instead (confirmed via disasm - two separate `addi rX,r22,0xd0`
+ * at the two use sites, not one cached value) - a real, but not
+ * source-controllable, MWCC -O4 CSE/LICM difference; not chased further.
  */
 void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, s32 arg6, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
@@ -82,8 +91,8 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
         }
 
         if (handle != -1) {
-            u16 flags = *(u16 *) (item + 0xC);
             s32 drawHandle = fn_8002F2F0(arg28, item, item2, posScale);
+            u16 flags = *(u16 *) (item + 0xC);
 
             if (flags & 4) {
                 f32 mid[3];
@@ -158,10 +167,13 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
  * is drawn using its already-current position outright. Confirms
  * `fn_8012C780`/`fn_8012C874` really are a "recompute this item's screen
  * position" step specific to the OTHER branch's use case, not a
- * universal per-item requirement. raw_bytes_match 98/129 (~24%) - the
- * ps_ midpoint math section matches byte-identically again (same asm
- * block reused verbatim); remaining gap is the same prologue register-
- * pressure class as its twin (`stmw r22` vs `_savegpr_20`).
+ * universal per-item requirement. The ps_ midpoint math section matches
+ * byte-identically again (same asm block reused verbatim). Same 2 fixes
+ * as its twin above (`-use_lmw_stmw on` in configure.py, `flags` read
+ * after the `fn_8002F2F0` call not before); remaining gap is the same
+ * CSE/LICM class - `ctx+0x110` (used once inside the loop) still gets
+ * hoisted into a persistent register by our compile where retail
+ * recomputes it fresh at the use site - not chased further.
  */
 void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
@@ -181,8 +193,8 @@ void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *ar
     SetChannelMtxMirrored(0, (f32 (*)[4]) ((u8 *) ctx + 0xD0), *(s32 *) ((u8 *) arg2 + 0x10) & 0x10000000);
 
     for (i = 0; i < *(u16 *) ((u8 *) arg3 + 0xE); i++) {
-        u16 flags = *(u16 *) (item + 0xC);
         s32 drawHandle = fn_8002F2F0(arg28, item, item2, posScale);
+        u16 flags = *(u16 *) (item + 0xC);
 
         if (flags & 4) {
             f32 mid[3];
