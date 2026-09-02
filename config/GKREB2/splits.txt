@@ -936,6 +936,9 @@ game/ReturnThirdArg4.c:
 game/ReturnThirdArg5.c:
 	.text       start:0x800B7CB0 end:0x800B7CB8
 
+game/DrawTripledQuadStream.c:
+	.text       start:0x800B7CB8 end:0x800B7DDC
+
 game/ReturnThirdArg6.c:
 	.text       start:0x800B7FC4 end:0x800B7FCC
 
