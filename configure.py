@@ -1041,6 +1041,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80135B1C.c"),
             Object(Matching, "game/sweep/sweep_8013615C.c"),
             Object(NonMatching, "game/AllocTask.c"),  # AllocTask (was fn_80136270) - the scheduler's generic task allocator+registrar, scanning lbl_8029C888's slot array. raw_bytes_match 101/127 - logic confirmed, real unrolled-by-8 fill loop not reproduced.
+            Object(Matching, "game/AllocTaskManager.c"),  # MaybeAllocTaskManager (was fn_801364B8): true 100% - one-time allocator for the task manager singleton lbl_8029C888 that AllocTask reads maxSlots/slot-array from. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_801375C0.c"),
             Object(Matching, "game/LayoutTextLine.c"),  # LayoutTextLine (was fn_80137788), true 100% (raw-byte verified: only 2 of 73 words differ, both the standard SDA-relocation-placeholder class - report.json's own 69.5% fuzzy score for this function is a false negative, same class as other instances this session) - real glyph-layout pass for DrawText's plain-string text (a simpler sibling of LayoutText/game/Message.c's richer message-ID text). Real per-glyph UV-packing formula confirmed via disasm bit-for-bit (12-bit U packed at bit4, 12-bit V packed at bit8 of a wider word, each scaled by the font atlas's cell width/height).
             Object(Matching, "game/sweep/sweep_80137D7C.c"),
