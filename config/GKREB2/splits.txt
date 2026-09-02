@@ -206,6 +206,9 @@ game/ForwardActorInitValue4.c:
 game/sweep/sweep_8002A324.c:
 	.text       start:0x8002A324 end:0x8002A34C
 
+game/StoreEventStateByte.c:
+	.text       start:0x8002A34C end:0x8002A358
+
 game/sweep/sweep_8002A358.c:
 	.text       start:0x8002A358 end:0x8002A3BC
 
@@ -661,6 +664,9 @@ game/CreateFadeTask.c:
 
 game/sweep/sweep_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
+
+game/GetSignedByteField.c:
+	.text       start:0x8006DC6C end:0x8006DC78
 
 game/sweep/sweep_8006F76C.c:
 	.text       start:0x8006F76C end:0x8006F794
@@ -1609,6 +1615,9 @@ TRK_MINNOW_DOLPHIN/Portable/dispatch.c:
 	.data       start:0x8025A448 end:0x8025A4D0
 	.bss        start:0x8026D268 end:0x8026D270
 
+game/SetTrkDispatchWord.c:
+	.text       start:0x800F4690 end:0x800F469C
+
 TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c:
 	.text       start:0x800F4F6C end:0x800F4F84
 
@@ -1671,6 +1680,9 @@ TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c:
 
 TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c:
 	.text       start:0x800F73A8 end:0x800F73DC
+
+game/SetTrkTargetByte.c:
+	.text       start:0x800F73EC end:0x800F73F8
 
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800F75F4 end:0x800F76BC
