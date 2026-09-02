@@ -574,6 +574,9 @@ config.libs = [
             Object(Matching, "game/ForwardActorPoolValue.c"),  # MaybeForwardActorPoolValue (was fn_80028370): TRUE 100% match. Tiny forwarding wrapper, not called via any direct bl; referenced only through a real function-pointer table at 0x80166f3c (a per-actor-type dispatch table, several neighboring entries look like the same wrapper pattern - see file comment). Found via a fresh m2c_sweep scan (90.91% match out of the gate) - real 2nd fix: the function's real 1st param is genuinely dead (K&R-style), confirmed via disasm.
             Object(Matching, "game/sweep/sweep_800295B8.c"),
             Object(Matching, "game/sweep/sweep_800299D0.c"),
+            Object(Matching, "game/SetIndirectFloatField0x40.c"),  # MaybeSetIndirectFloatField0x40 (was fn_80029A10): same shape as MaybeSetIndirectFloatField0x2C, offset +0x40.
+            Object(Matching, "game/SetIndirectFloatField0x3C.c"),  # MaybeSetIndirectFloatField0x3C (was fn_80029A20): same shape, offset +0x3C.
+            Object(Matching, "game/SetIndirectFloatField0x38.c"),  # MaybeSetIndirectFloatField0x38 (was fn_80029A30): same shape, offset +0x38.
             Object(Matching, "game/sweep/sweep_80029E80.c"),
             Object(Matching, "game/sweep/sweep_80029F64.c"),
             Object(Matching, "game/sweep/sweep_8002A1C4.c"),
@@ -878,15 +881,19 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80024850.c"),
             Object(Matching, "game/sweep/sweep_80025B60.c"),
             Object(Matching, "game/sweep/sweep_80026E2C.c"),
+            Object(Matching, "game/SetGlobalStateFlagByte.c"),  # MaybeSetGlobalStateFlagByte (was fn_80026ECC): true 100% - dead first arg; truncates a stack-relative request block's s32 field into lbl_8029C0D8's own +2 byte field.
             Object(Matching, "game/ForwardActorInitValue2.c"),  # MaybeForwardActorInitValue2 (was fn_80026EDC): true 100% - same dispatch-table wrapper shape, forwards to fn_8006FF98.
             Object(Matching, "game/sweep/sweep_80026F00.c"),
             Object(Matching, "game/sweep/sweep_80027300.c"),
             Object(Matching, "game/ForwardActorInitValue3.c"),  # MaybeForwardActorInitValue3 (was fn_8002731C): true 100% - same dispatch-table wrapper shape, forwards to fn_80043D68.
             Object(Matching, "game/sweep/sweep_8002742C.c"),
+            Object(Matching, "game/SetLevelDataFlagByte.c"),  # MaybeSetLevelDataFlagByte (was fn_8002763C): true 100% - byte-identical shape to MaybeSetGlobalStateFlagByte but targets g_levelData's own +2 byte field.
             Object(Matching, "game/sweep/sweep_8002770C.c"),
             Object(Matching, "game/sweep/sweep_800277A0.c"),
             Object(Matching, "game/sweep/sweep_800283E0.c"),
             Object(Matching, "game/sweep/sweep_800285D0.c"),
+            Object(Matching, "game/SetIndirectFloatField0x2C.c"),  # MaybeSetIndirectFloatField0x2C (was fn_8002864C): true 100% - dead first arg; writes a stack-relative request block's f32 field into *(void**)(end-8)'s own +0x2C field. Part of a small cluster of byte-identical shapes at different target offsets.
+            Object(Matching, "game/SetIndirectFloatField0x28.c"),  # MaybeSetIndirectFloatField0x28 (was fn_8002865C): same shape, offset +0x28.
             Object(Matching, "game/ConfigureRenderSlotFromCtx.c"),  # MaybeConfigureRenderSlotFromCtx (was fn_80028AC0): true 100% - dead first arg; configures a render slot found at ctx-0x10 via fn_8003E6B8/fn_800874A8/fn_8008748C. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/ActorSpawnQueue.c"),  # MaybeQueueActorSpawnA (was fn_80028BE0): true 100% - pushes an actor node onto lbl_8029C074's +0x24 list.
             Object(Matching, "game/ActorSpawnQueueB.c"),  # MaybeQueueActorSpawnB (was fn_80028C60): true 100% - sibling of MaybeQueueActorSpawnA, +0x20 list instead.
