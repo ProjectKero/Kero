@@ -206,8 +206,17 @@ game/sweep/sweep_8002A670.c:
 game/sweep/sweep_8002A6FC.c:
 	.text       start:0x8002A6FC end:0x8002A718
 
+game/MaybeForwardActorInitValue35.c:
+	.text       start:0x8002A760 end:0x8002A784
+
+game/MaybeForwardActorInitValue6.c:
+	.text       start:0x8002A784 end:0x8002A7A8
+
 game/sweep/sweep_8002A7A8.c:
 	.text       start:0x8002A7A8 end:0x8002A7E8
+
+game/MaybeForwardActorInitValue7.c:
+	.text       start:0x8002ABA8 end:0x8002ABCC
 
 game/sweep/sweep_8002ABF4.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
@@ -215,11 +224,23 @@ game/sweep/sweep_8002ABF4.c:
 game/sweep/sweep_8002AC68.c:
 	.text       start:0x8002AC68 end:0x8002AC9C
 
+game/MaybeForwardActorInitValue8.c:
+	.text       start:0x8002AC9C end:0x8002ACC0
+
+game/MaybeForwardActorInitValue9.c:
+	.text       start:0x8002ACE8 end:0x8002AD0C
+
 game/sweep/sweep_8002AD0C.c:
 	.text       start:0x8002AD0C end:0x8002AD44
 
+game/MaybeForwardActorInitValue10.c:
+	.text       start:0x8002AD5C end:0x8002AD80
+
 game/sweep/sweep_8002ADA8.c:
 	.text       start:0x8002ADA8 end:0x8002ADDC
+
+game/MaybeForwardActorInitValue11.c:
+	.text       start:0x8002ADDC end:0x8002AE00
 
 game/sweep/sweep_8002AE00.c:
 	.text       start:0x8002AE00 end:0x8002AE34
@@ -242,8 +263,20 @@ game/sweep/sweep_8002B12C.c:
 game/sweep/sweep_8002B1C0.c:
 	.text       start:0x8002B1C0 end:0x8002B200
 
+game/MaybeForwardActorInitValue12.c:
+	.text       start:0x8002B5A0 end:0x8002B5C4
+
+game/MaybeForwardActorInitValue36.c:
+	.text       start:0x8002B5C4 end:0x8002B5E8
+
 game/sweep/sweep_8002B5E8.c:
 	.text       start:0x8002B5E8 end:0x8002B640
+
+game/MaybeForwardActorInitValue13.c:
+	.text       start:0x8002B748 end:0x8002B76C
+
+game/MaybeForwardActorInitValue14.c:
+	.text       start:0x8002B76C end:0x8002B790
 
 game/sweep/sweep_8002B790.c:
 	.text       start:0x8002B790 end:0x8002B7D8
@@ -251,11 +284,29 @@ game/sweep/sweep_8002B790.c:
 game/sweep/sweep_8002B838.c:
 	.text       start:0x8002B838 end:0x8002B8C8
 
+game/MaybeForwardActorInitValue15.c:
+	.text       start:0x8002B8FC end:0x8002B920
+
+game/MaybeForwardActorInitValue16.c:
+	.text       start:0x8002B920 end:0x8002B944
+
 game/sweep/sweep_8002B944.c:
 	.text       start:0x8002B944 end:0x8002B998
 
+game/MaybeForwardActorInitValue17.c:
+	.text       start:0x8002B998 end:0x8002B9BC
+
+game/MaybeForwardActorInitValue18.c:
+	.text       start:0x8002B9BC end:0x8002B9E0
+
 game/sweep/sweep_8002B9E0.c:
 	.text       start:0x8002B9E0 end:0x8002BACC
+
+game/MaybeForwardActorInitValue19.c:
+	.text       start:0x8002BACC end:0x8002BAF0
+
+game/MaybeForwardActorInitValue20.c:
+	.text       start:0x8002BAF0 end:0x8002BB14
 
 game/sweep/sweep_8002BB14.c:
 	.text       start:0x8002BB14 end:0x8002BB6C
@@ -263,11 +314,23 @@ game/sweep/sweep_8002BB14.c:
 game/sweep/sweep_8002BBC8.c:
 	.text       start:0x8002BBC8 end:0x8002BC00
 
+game/MaybeForwardActorInitValue21.c:
+	.text       start:0x8002BC00 end:0x8002BC24
+
+game/MaybeForwardActorInitValue22.c:
+	.text       start:0x8002BC24 end:0x8002BC48
+
 game/sweep/sweep_8002BC48.c:
 	.text       start:0x8002BC48 end:0x8002BCA0
 
 game/sweep/sweep_8002BCB4.c:
 	.text       start:0x8002BCB4 end:0x8002BCF8
+
+game/MaybeForwardActorInitValue23.c:
+	.text       start:0x8002BD84 end:0x8002BDA8
+
+game/MaybeForwardActorInitValue24.c:
+	.text       start:0x8002BDA8 end:0x8002BDCC
 
 game/sweep/sweep_8002BDCC.c:
 	.text       start:0x8002BDCC end:0x8002BE24
@@ -275,11 +338,35 @@ game/sweep/sweep_8002BDCC.c:
 game/sweep/sweep_8002BE8C.c:
 	.text       start:0x8002BE8C end:0x8002BEC0
 
+game/MaybeForwardActorInitValue25.c:
+	.text       start:0x8002BEC0 end:0x8002BEE4
+
+game/MaybeForwardActorInitValue26.c:
+	.text       start:0x8002BEE4 end:0x8002BF08
+
+game/MaybeForwardActorInitValue27.c:
+	.text       start:0x8002BF08 end:0x8002BF2C
+
+game/MaybeForwardActorInitValue28.c:
+	.text       start:0x8002BF2C end:0x8002BF50
+
 game/sweep/sweep_8002BF50.c:
 	.text       start:0x8002BF50 end:0x8002BFDC
 
+game/MaybeForwardActorInitValue29.c:
+	.text       start:0x8002C040 end:0x8002C064
+
+game/MaybeForwardActorInitValue30.c:
+	.text       start:0x8002C064 end:0x8002C088
+
+game/MaybeForwardActorInitValue37.c:
+	.text       start:0x8002C198 end:0x8002C1BC
+
 game/sweep/sweep_8002C1BC.c:
 	.text       start:0x8002C1BC end:0x8002C1F0
+
+game/MaybeForwardActorInitValue38.c:
+	.text       start:0x8002C250 end:0x8002C274
 
 game/sweep/sweep_8002C274.c:
 	.text       start:0x8002C274 end:0x8002C2D8
@@ -302,8 +389,20 @@ game/sweep/sweep_8002CF84.c:
 game/sweep/sweep_8002D420.c:
 	.text       start:0x8002D420 end:0x8002D440
 
+game/MaybeForwardActorInitValue31.c:
+	.text       start:0x8002D440 end:0x8002D464
+
 game/sweep/sweep_8002D464.c:
 	.text       start:0x8002D464 end:0x8002D474
+
+game/MaybeForwardActorInitValue32.c:
+	.text       start:0x8002D4C4 end:0x8002D4E8
+
+game/MaybeForwardActorInitValue33.c:
+	.text       start:0x8002D4E8 end:0x8002D50C
+
+game/MaybeForwardActorInitValue34.c:
+	.text       start:0x8002D50C end:0x8002D530
 
 game/sweep/sweep_8002D530.c:
 	.text       start:0x8002D530 end:0x8002D570

@@ -575,6 +575,39 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80029F64.c"),
             Object(Matching, "game/sweep/sweep_8002A1C4.c"),
             Object(Matching, "game/ForwardActorInitValue4.c"),  # MaybeForwardActorInitValue4 (was fn_8002A300): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BF4.
+            Object(Matching, "game/MaybeForwardActorInitValue6.c"),  # MaybeForwardActorInitValue6 (was fn_8002A784): true 100% - same dispatch-table wrapper shape, forwards to fn_8008786C.
+            Object(Matching, "game/MaybeForwardActorInitValue7.c"),  # MaybeForwardActorInitValue7 (was fn_8002ABA8): true 100% - same dispatch-table wrapper shape, forwards to fn_800CC418.
+            Object(Matching, "game/MaybeForwardActorInitValue8.c"),  # MaybeForwardActorInitValue8 (was fn_8002AC9C): true 100% - same dispatch-table wrapper shape, forwards to fn_8006E2E4.
+            Object(Matching, "game/MaybeForwardActorInitValue9.c"),  # MaybeForwardActorInitValue9 (was fn_8002ACE8): true 100% - same dispatch-table wrapper shape, forwards to fn_8006E37C.
+            Object(Matching, "game/MaybeForwardActorInitValue10.c"),  # MaybeForwardActorInitValue10 (was fn_8002AD5C): true 100% - same dispatch-table wrapper shape, forwards to fn_80066E18.
+            Object(Matching, "game/MaybeForwardActorInitValue11.c"),  # MaybeForwardActorInitValue11 (was fn_8002ADDC): true 100% - same dispatch-table wrapper shape, forwards to fn_80066E54.
+            Object(Matching, "game/MaybeForwardActorInitValue12.c"),  # MaybeForwardActorInitValue12 (was fn_8002B5A0): true 100% - same dispatch-table wrapper shape, forwards to fn_800CC5E0.
+            Object(Matching, "game/MaybeForwardActorInitValue13.c"),  # MaybeForwardActorInitValue13 (was fn_8002B748): true 100% - same dispatch-table wrapper shape, forwards to fn_80051DCC.
+            Object(Matching, "game/MaybeForwardActorInitValue14.c"),  # MaybeForwardActorInitValue14 (was fn_8002B76C): true 100% - same dispatch-table wrapper shape, forwards to fn_80051DE0.
+            Object(Matching, "game/MaybeForwardActorInitValue15.c"),  # MaybeForwardActorInitValue15 (was fn_8002B8FC): true 100% - same dispatch-table wrapper shape, forwards to fn_8004C28C.
+            Object(Matching, "game/MaybeForwardActorInitValue16.c"),  # MaybeForwardActorInitValue16 (was fn_8002B920): true 100% - same dispatch-table wrapper shape, forwards to fn_8004C2A0.
+            Object(Matching, "game/MaybeForwardActorInitValue17.c"),  # MaybeForwardActorInitValue17 (was fn_8002B998): true 100% - same dispatch-table wrapper shape, forwards to fn_8004E15C.
+            Object(Matching, "game/MaybeForwardActorInitValue18.c"),  # MaybeForwardActorInitValue18 (was fn_8002B9BC): true 100% - same dispatch-table wrapper shape, forwards to fn_8004E170.
+            Object(Matching, "game/MaybeForwardActorInitValue19.c"),  # MaybeForwardActorInitValue19 (was fn_8002BACC): true 100% - same dispatch-table wrapper shape, forwards to fn_80043884.
+            Object(Matching, "game/MaybeForwardActorInitValue20.c"),  # MaybeForwardActorInitValue20 (was fn_8002BAF0): true 100% - same dispatch-table wrapper shape, forwards to fn_80043898.
+            Object(Matching, "game/MaybeForwardActorInitValue21.c"),  # MaybeForwardActorInitValue21 (was fn_8002BC00): true 100% - same dispatch-table wrapper shape, forwards to fn_80042558.
+            Object(Matching, "game/MaybeForwardActorInitValue22.c"),  # MaybeForwardActorInitValue22 (was fn_8002BC24): true 100% - same dispatch-table wrapper shape, forwards to fn_8004256C.
+            Object(Matching, "game/MaybeForwardActorInitValue23.c"),  # MaybeForwardActorInitValue23 (was fn_8002BD84): true 100% - same dispatch-table wrapper shape, forwards to fn_80059068.
+            Object(Matching, "game/MaybeForwardActorInitValue24.c"),  # MaybeForwardActorInitValue24 (was fn_8002BDA8): true 100% - same dispatch-table wrapper shape, forwards to fn_8005907C.
+            Object(Matching, "game/MaybeForwardActorInitValue25.c"),  # MaybeForwardActorInitValue25 (was fn_8002BEC0): true 100% - same dispatch-table wrapper shape, forwards to fn_80035574.
+            Object(Matching, "game/MaybeForwardActorInitValue26.c"),  # MaybeForwardActorInitValue26 (was fn_8002BEE4): true 100% - same dispatch-table wrapper shape, forwards to fn_80035498.
+            Object(Matching, "game/MaybeForwardActorInitValue27.c"),  # MaybeForwardActorInitValue27 (was fn_8002BF08): true 100% - same dispatch-table wrapper shape, forwards to fn_80036E98.
+            Object(Matching, "game/MaybeForwardActorInitValue28.c"),  # MaybeForwardActorInitValue28 (was fn_8002BF2C): true 100% - same dispatch-table wrapper shape, forwards to fn_80036EAC.
+            Object(Matching, "game/MaybeForwardActorInitValue29.c"),  # MaybeForwardActorInitValue29 (was fn_8002C040): true 100% - same dispatch-table wrapper shape, forwards to fn_80037A9C.
+            Object(Matching, "game/MaybeForwardActorInitValue30.c"),  # MaybeForwardActorInitValue30 (was fn_8002C064): true 100% - same dispatch-table wrapper shape, forwards to fn_80037AB0.
+            Object(Matching, "game/MaybeForwardActorInitValue31.c"),  # MaybeForwardActorInitValue31 (was fn_8002D440): true 100% - same dispatch-table wrapper shape, forwards to fn_8008699C.
+            Object(Matching, "game/MaybeForwardActorInitValue32.c"),  # MaybeForwardActorInitValue32 (was fn_8002D4C4): true 100% - same dispatch-table wrapper shape, forwards to fn_8007CABC.
+            Object(Matching, "game/MaybeForwardActorInitValue33.c"),  # MaybeForwardActorInitValue33 (was fn_8002D4E8): true 100% - same dispatch-table wrapper shape, forwards to fn_8007CB70.
+            Object(Matching, "game/MaybeForwardActorInitValue34.c"),  # MaybeForwardActorInitValue34 (was fn_8002D50C): true 100% - same dispatch-table wrapper shape, forwards to fn_8007CBF0.
+            Object(Matching, "game/MaybeForwardActorInitValue35.c"),  # MaybeForwardActorInitValue35 (was fn_8002A760): true 100% - same dispatch-table wrapper shape, forwards to Nop_80087868.
+            Object(Matching, "game/MaybeForwardActorInitValue36.c"),  # MaybeForwardActorInitValue36 (was fn_8002B5C4): true 100% - same dispatch-table wrapper shape, forwards to Thunk_800CBDB4.
+            Object(Matching, "game/MaybeForwardActorInitValue37.c"),  # MaybeForwardActorInitValue37 (was fn_8002C198): true 100% - same dispatch-table wrapper shape, forwards to Thunk_8002F4A4.
+            Object(Matching, "game/MaybeForwardActorInitValue38.c"),  # MaybeForwardActorInitValue38 (was fn_8002C250): true 100% - same dispatch-table wrapper shape, forwards to MaybeReleaseActorPoolNode.
             Object(Matching, "game/sweep/sweep_8002A324.c"),
             Object(Matching, "game/sweep/sweep_8002A358.c"),
             Object(Matching, "game/ForwardActorInitValue5.c"),  # MaybeForwardActorInitValue5 (was fn_8002A3BC): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BD8.
