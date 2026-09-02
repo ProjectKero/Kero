@@ -530,6 +530,9 @@ game/sweep/sweep_800798BC.c:
 game/SendQueueMessage.c:
 	.text       start:0x80079AE4 end:0x80079B0C
 
+game/SendQueueMessage2.c:
+	.text       start:0x80079E50 end:0x80079E78
+
 game/sweep/sweep_8007A46C.c:
 	.text       start:0x8007A46C end:0x8007A49C
 
