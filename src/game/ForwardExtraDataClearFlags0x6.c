@@ -18,3 +18,48 @@ void MaybeForwardExtraDataClearFlags0x6(void *owner, void *list) {
 
     *(u16 *) ((u8 *) extraData + 6) &= ~mask;
 }
+
+/**
+ * @note Address: 0x80029154
+ * @note Size: 0x1C
+ *
+ * Real logic confirmed via ground-truth disasm; field name unconfirmed.
+ * Sibling of MaybeForwardExtraDataClearFlags0x6 immediately above it in
+ * retail - same shape (list-8 actor, list-4 mask), but ORs the mask
+ * into actor's extra-data buffer (+0x74)'s own +6 u16 field instead of
+ * clearing.
+ */
+void MaybeForwardExtraDataSetFlags0x6(void *owner, void *list) {
+    void *actor = *(void **) ((u8 *) list - 8);
+    s32 mask = *(s32 *) ((u8 *) list - 4);
+    u16 *extraData = *(void **) ((u8 *) actor + 0x74);
+
+    *(u16 *) ((u8 *) extraData + 6) |= mask;
+}
+
+/**
+ * @note Address: 0x80029170
+ * @note Size: 0x14
+ *
+ * Confirmed via ground-truth disasm (matches m2c's translation exactly).
+ * Real first arg (r3) is dead. Writes the s32 at `end`-4, truncated to
+ * a byte, into `*(void**)(end-8)`'s own +0x74 field's own +5 byte.
+ * Same +0x74 indirection as game/GetActorSubStateFlagByte.c. No
+ * direct bl callers found - likely function-pointer-table referenced.
+ */
+void MaybeSetActorSubStateByte0x5(s32 unused, u8 *end) {
+    *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 5) = *(s32 *) (end - 4);
+}
+
+/**
+ * @note Address: 0x80029184
+ * @note Size: 0x14
+ *
+ * Confirmed via ground-truth disasm (matches m2c's translation exactly).
+ * Byte-identical shape to MaybeSetActorSubStateByte0x5
+ * (game/SetActorSubStateByte0x5.c), offset +4 instead (also a dead
+ * first arg).
+ */
+void MaybeSetActorSubStateByte0x4(s32 unused, u8 *end) {
+    *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 4) = *(s32 *) (end - 4);
+}
