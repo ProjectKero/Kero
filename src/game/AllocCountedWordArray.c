@@ -6,19 +6,25 @@
  * @note Address: 0x8012A5C4
  * @note Size: 0x64
  *
- * Confirmed via ground-truth disasm (matches m2c's translation once
- * the real memset(ptr, 0, size) argument order is fixed). Allocates a
- * `count*8+8`-byte buffer via GameHeapAlloc, zeroes it, and on success
- * stores `count` at offset 0 - an 8-byte-stride counted-array
- * allocator, same shape as game/AllocCountedArray.c (0x60-byte
- * stride) at a different stride - and the same known register tie-
- * break plateau: retail keeps `size` in r30/`buf` in r31, this compile
- * picks the opposite pairing. Only one direct `bl` caller found
- * (0x800AD938), not yet identified.
+ * TRUE 100% via ground-truth disasm. Allocates a `count*8+8`-byte
+ * buffer via GameHeapAlloc, zeroes it, and on success stores `count`
+ * at offset 0 - an 8-byte-stride counted-array allocator, same shape
+ * as game/AllocCountedArray.c (0x60-byte stride) at a different
+ * stride. The r30/r31 register tie-break is fixed by routing the
+ * GameHeapAlloc call through a local static-inline wrapper (found via
+ * decomp-permuter); the wrapper must return `s32 *` (matching `buf`'s
+ * own type) rather than `void *`, otherwise MWCC inserts an extra
+ * `mr` through r0 to perform the pointer-type conversion at the call
+ * site instead of inside the wrapper. Only one direct `bl` caller
+ * found (0x800AD938), not yet identified.
  */
+static inline s32 *AllocFromGameHeap(s32 size) {
+    return GameHeapAlloc(size);
+}
+
 s32 *MaybeAllocCountedWordArray(s32 count) {
     s32 size = count * 8 + 8;
-    s32 *buf = GameHeapAlloc(size);
+    s32 *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
         memset(buf, 0, size);

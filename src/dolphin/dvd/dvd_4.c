@@ -25,17 +25,20 @@ extern OSThreadQueue __DVDThreadQueue;
 
 extern void __fstLoad(void); /* unlanded, referenced by address only */
 
-#define OS_BOOTINFO_MAGIC_JTAG 0x0D15EA5E
+#define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
+#define OS_BOOTINFO_MAGIC_BOOTROM 0x0D15EA5E
 
 /**
  * @note Address: 0x800D882C
  * @note Size: 0xCC
  *
- * Real logic 100% verbatim (49/51 instructions). bootInfo->boot_code is
- * this project's already-established name for pikmin2's `magic` field (same
- * 0x20 offset in OSBootInfo). Depends on __DVDInitWA (unlanded worklist
- * item, real address only). Remaining gap is the "load fst\n" string's pool
- * position, not closable per-function.
+ * 202/204 bytes true match (raw_bytes_match). bootInfo->boot_code is this
+ * project's already-established name for pikmin2's `magic` field (same
+ * 0x20 offset in OSBootInfo); it's checked against two distinct magic
+ * values (0xE5207C22 "JTAG", 0x0D15EA5E "bootrom" - confirmed against
+ * tww's src/dolphin/dvd/dvd.c), not the same constant twice. Depends on
+ * __DVDInitWA (unlanded worklist item, real address only). Remaining gap
+ * is the "load fst\n" string's pool position, not closable per-function.
  */
 void DVDInit(void)
 {
@@ -58,7 +61,8 @@ void DVDInit(void)
     if (bootInfo->boot_code == OS_BOOTINFO_MAGIC_JTAG) {
         OSReport("load fst\n");
         __fstLoad();
-    } else if (bootInfo->boot_code != 0xD15EA5E) {
+    } else if (bootInfo->boot_code == OS_BOOTINFO_MAGIC_BOOTROM) {
+    } else {
         FirstTimeInBootrom = TRUE;
     }
 }

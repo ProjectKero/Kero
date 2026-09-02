@@ -16,6 +16,11 @@ static void DBGEXIInit(void) {
     __EXIRegs[10] = 0;
 }
 
+/* true 100% (raw_bytes_match confirmed). Needed include/dolphin/exi/EXIBios.h's
+ * `extern vu32 __EXIRegs[16]` to carry AT_ADDRESS (matching the real
+ * definition in EXIBios.c) - every other file's __EXIRegs access happened
+ * to go through EXIBios.c itself or a locally-shadowing macro, so the
+ * header's missing AT_ADDRESS was never caught before this file. */
 void DBInitComm(u8 **a, MTRCallbackType b) {
     BOOL interrupts = OSDisableInterrupts();
 

@@ -14,9 +14,16 @@ extern void fn_8004C27C(s32 a, f32 b, f32 c);
  * kDegToRad, matching include/dolphin/mtx.h's MTXDegToRad constant).
  * `kDegToRad * x` (not `x * kDegToRad`) gets the fmuls operand order
  * right, but 2 bytes still differ: the prologue's LR-save `stw` and the
- * kDegToRad constant load swap order versus retail - tried a hoisted
- * local, `register`, and reordering the other statement, none changed
- * it, not chased further. Target not independently landed.
+ * kDegToRad constant load swap order versus retail. Confirmed resistant
+ * to source-level fixes: ~20 manual rewrites (hoisted/volatile/register
+ * locals, a helper-function extraction MWCC fully inlined back to the
+ * same bytes, argument/declaration reordering, pointer-alias access,
+ * function-local extern) plus 2 decomp-permuter runs (~30k+ combined
+ * iterations, base score 60, zero improvement, no candidate ever beat
+ * baseline) all reproduce the identical 2-instruction swap - a genuine
+ * MWCC prologue-scheduling tie with no earlier statement to reorder
+ * against, not the same class of gap the permuter has closed elsewhere
+ * in this project. Target not independently landed.
  */
 void MaybeForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
     fn_8004C27C(list[-3], *(f32 *) &list[-2], kDegToRad * *(f32 *) &list[-1]);

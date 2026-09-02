@@ -13,10 +13,11 @@ vu32 ResetOccurred;
  * @note Address: 0x800D7D3C
  * @note Size: 0xBC
  *
- * Real logic verbatim matches pikmin2, confirmed via disasm before writing
- * (including the compile-time-folded OSMicrosecondsToTicks(12) constant and
- * the 64-bit OSTime subtraction codegen). __PIRegs[9]'s bits aren't named in
- * either reference decomp (pikmin2 uses the bare index too).
+ * True 100% (raw_bytes_match). Real logic verbatim matches pikmin2,
+ * confirmed via disasm before writing (including the compile-time-folded
+ * OSMicrosecondsToTicks(12) constant and the 64-bit OSTime subtraction
+ * codegen). __PIRegs[9]'s bits aren't named in either reference decomp
+ * (pikmin2 uses the bare index too).
  */
 void DVDLowReset(void) {
     u32 reg;

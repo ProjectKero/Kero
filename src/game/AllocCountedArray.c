@@ -11,20 +11,21 @@
  * looks like a generic "counted array of 0x60-byte elements, 0xC-byte
  * header" allocator (a 0x60-byte element stride shows up elsewhere in
  * this project's render-slot/actor clusters, but not independently
- * confirmed here). Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_800A6378_text.s): logic/field-offsets 100%
- * correct, raw_bytes_match 6/25 - a pure register-choice tie-break
- * (retail keeps `size` in r30/`buf` in r31, this compile picks the
- * opposite pairing; tried swapping declaration order and `register`
- * hints on both locals, neither changed MWCC's choice) - same
- * not-per-function-closable -O4 class documented elsewhere in this
- * project, not chased further. Sole caller (fn_800AD8F8, itself
- * unnamed) not investigated - real purpose/element type not
+ * confirmed here). TRUE 100% via ground-truth disasm. Calling
+ * GameHeapAlloc directly makes MWCC swap `size`/`buf` into the
+ * opposite saved registers from retail (r30/r31 tie-break); routing
+ * the call through the local AllocFromGameHeap wrapper reproduces
+ * retail's exact register assignment. Sole caller (fn_800AD8F8,
+ * itself unnamed) not investigated - real purpose/element type not
  * confirmed, hence the Maybe prefix.
  */
+static inline void *AllocFromGameHeap(s32 size) {
+    return GameHeapAlloc(size);
+}
+
 void *MaybeAllocCountedArray(s32 count) {
     s32 size = count * 0x60 + 0xC;
-    void *buf = GameHeapAlloc(size);
+    void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
         memset(buf, 0, size);

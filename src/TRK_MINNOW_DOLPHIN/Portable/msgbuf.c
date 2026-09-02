@@ -55,6 +55,15 @@ void* TRKGetBuffer(int idx) {
     return buf;
 }
 
+/* Callee-saved-register codegen gap fixed - needed -use_lmw_stmw on
+ * (file-level extra_cflags in configure.py) to get retail's inline
+ * stmw/lmw prologue/epilogue for r27-r31 instead of MWCC's default
+ * _savegpr_27/_restgpr_27 runtime-helper calls. Only remaining gap (2
+ * instructions, raw_bytes_match confirmed) is the usr_puts_serial error
+ * string's relocation target: our anonymous string-pool literal vs
+ * retail's named lbl_801638F8 - a whole-project rodata link-order effect
+ * (pikmin2's reference source uses the same bare string-literal call), not
+ * a per-function bug. */
 DSError TRKGetFreeBuffer(int* msgID, MessageBuffer** outMsg) {
     MessageBuffer* buf;
     DSError error = DS_NoMessageBufferAvailable;

@@ -46,7 +46,17 @@ BOOL TRKInitializeEndian(void) {
  * retail calls the UART-init block right after TRKInitializeDispatcher,
  * BEFORE TRKInitializeSerialHandler/TRKInitializeTarget, not after them -
  * confirmed via the relocation order in retail's own compiled object,
- * not assumed from the reference decomp's literal statement order. */
+ * not assumed from the reference decomp's literal statement order.
+ *
+ * gTRKBigEndian's small-vs-far addressing gap is fixed via this file's
+ * -sdata 0/-sdata2 0 extra_cflags (configure.py) - it's genuinely too far
+ * (~0x38 KB) from both SDA bases for sda21 addressing to be valid at all.
+ * Remaining gap is a real, isolated register-allocation/spill-scheduling
+ * tie (retail interleaves the r31 spill-save with `result`'s first write,
+ * freeing r31 a few instructions earlier than our compile does, which
+ * needs a temporary register in the interim) - every instruction past the
+ * merge point is byte-identical. Not source-fixable: tried 17 manual
+ * variants and ~11,500 permuter iterations, no valid improvement found. */
 DSError TRKInitializeNub(void) {
     DSError ret;
     DSError uartErr;

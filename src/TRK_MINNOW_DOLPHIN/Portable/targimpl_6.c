@@ -80,17 +80,17 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
 }
 #pragma dont_inline reset
 
-/* Documented partial (same as TRKValidMemory32 above, which this calls -
- * most of the gap here just cascades from that function's own real,
- * not-closable divergence pulling register allocation/frame size along
- * with it). tempExceptionStatus's save/restore is a genuine 4-word struct
- * copy in the real compiled output (confirmed via disasm), reproduced
- * here via a real struct assignment rather than this project's usual raw
- * u8[0x10] + hex-offset convention for this global (see targimpl_4.c) - a
- * memcpy() call risks not inlining the same way. gTRKCPUState.Extended1.MSR
- * is at real offset 0x1f8 (confirmed via disasm, not the
- * nested-struct-arithmetic value - see kero_pikmin2_port_worklist memory
- * for why hand computation is off by 4 bytes for this struct). */
+/* True 100% (raw_bytes_match confirmed). tempExceptionStatus's save/restore
+ * is a genuine 4-word struct copy in the real compiled output (confirmed
+ * via disasm), reproduced here via a real struct assignment rather than
+ * this project's usual raw u8[0x10] + hex-offset convention for this
+ * global (see targimpl_4.c) - a memcpy() call risks not inlining the same
+ * way. gTRKCPUState.Extended1.MSR is at real offset 0x1f8 (confirmed via
+ * disasm, not the nested-struct-arithmetic value - see
+ * kero_pikmin2_port_worklist memory for why hand computation is off by 4
+ * bytes for this struct). Needed -use_lmw_stmw on (file-level extra_cflags
+ * in configure.py) to get retail's inline stmw/lmw prologue/epilogue
+ * instead of MWCC's default _savegpr_25/_restgpr_25 runtime-helper calls. */
 DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOptions accessOptions, BOOL read) {
     DSError error;
     u32 uVar5;

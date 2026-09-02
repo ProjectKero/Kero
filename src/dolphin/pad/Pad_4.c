@@ -4,7 +4,7 @@
 #include <dolphin/pad.h>
 #include <string.h>
 
-extern u32 Initialized;
+extern BOOL Initialized;
 extern const char *__PADVersion;
 extern u32 __PADSpec;
 extern u32 RecalibrateBits;
@@ -30,11 +30,37 @@ extern void PADReceiveCheckCallback(s32 chan, u32 type); /* real body not yet po
  * literal source) is NOT independently relocated here - it's addressed as
  * Type's base + a compile-time 0x40 offset, confirmed via disasm before
  * writing (not guessed) - matches the real static layout of the
- * Type/Origin/CmdProbeDevice block pikmin2 declares consecutively. */
-#define CmdProbeDevice ((u32 *)((u8 *)Type + 0x40))
+ * Type/Origin/CmdProbeDevice block pikmin2 declares consecutively. Takes
+ * the Type-derived base as a parameter (rather than reading the `Type`
+ * global at each of the loop's 4 unrolled call sites) so the base address
+ * is computed once, into a callee-saved register, matching retail's own
+ * codegen shape for this unrolled loop. */
+#define CmdProbeDevice(typeBase, i) (*(u32 *)((u8 *)(typeBase) + 0x40 + (i) * 4))
 
+/**
+ * @note Address: 0x800DE718
+ * @note Size: 0x150
+ *
+ * True 100% except for a 3-instruction/12-byte relocation-only residual
+ * (raw_bytes_match): the wireless-fix-mode time computation's three 64-bit
+ * right shifts (`time >> 16/32/48`) call `__ashr2i` in retail but `__shr2i`
+ * in this compile - same real logic, same source expression verified
+ * verbatim identical to both tww's and pikmin2's real Pad.c, and
+ * semantically equivalent either way since the result is masked down to 16
+ * bits regardless of which helper sign-extends. Exhaustive manual testing
+ * (15+ isolated standalone recompiles of every shift-amount/expression-
+ * shape/qualifier variant tried) never produced a single `__ashr2i` call
+ * under this project's exact compiler+flags, only `__shr2i` - a real
+ * compiler/runtime-library naming difference from this exact expression,
+ * not a source-level bug. Confirmed via decomp-permuter (~6500 iterations)
+ * too: no candidate came close to matching. CmdProbeDevice's real logic and
+ * static layout are covered by this file's own macro comment above (that
+ * part is a true, exact match - the loop is `-O4`-unrolled since
+ * SI_MAX_CHAN is compile-time-constant).
+ */
 BOOL PADInit(void) {
     s32 chan;
+    u32 *type = Type;
     if (Initialized) {
         return TRUE;
     }
@@ -55,7 +81,7 @@ BOOL PADInit(void) {
     }
 
     for (chan = 0; chan < SI_MAX_CHAN; ++chan) {
-        CmdProbeDevice[chan] = (0x4D << 24) | (chan << 22) | ((__OSWirelessPadFixMode & 0x3fffu) << 8);
+        CmdProbeDevice(type, chan) = (0x4D << 24) | (chan << 22) | ((__OSWirelessPadFixMode & 0x3fffu) << 8);
     }
 
     SIRefreshSamplingRate();
