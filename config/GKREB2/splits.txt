@@ -782,6 +782,18 @@ game/ForwardIntEvent4.c:
 game/ForwardThreeFloats1.c:
 	.text       start:0x8002E08C end:0x8002E0B8
 
+game/ForwardTableLookupScaledFloat1.c:
+	.text       start:0x8002E10C end:0x8002E16C
+
+game/ForwardTableLookupScaledFloat2.c:
+	.text       start:0x8002E16C end:0x8002E1CC
+
+game/ForwardTableLookupScaledFloat3.c:
+	.text       start:0x8002E1CC end:0x8002E22C
+
+game/ForwardTableLookupScaledFloat4.c:
+	.text       start:0x8002E22C end:0x8002E28C
+
 game/sweep/sweep_8002E28C.c:
 	.text       start:0x8002E28C end:0x8002E2AC
 
@@ -796,6 +808,18 @@ game/ForwardFloatTwoValues2.c:
 
 game/ForwardThreeValuesOneFloat1.c:
 	.text       start:0x8002E3CC end:0x8002E400
+
+game/ForwardTableLookupScaledFloat5.c:
+	.text       start:0x8002E448 end:0x8002E4A8
+
+game/ForwardTableLookupScaledFloat6.c:
+	.text       start:0x8002E4A8 end:0x8002E508
+
+game/ForwardTableLookupScaledFloat7.c:
+	.text       start:0x8002E508 end:0x8002E568
+
+game/ForwardTableLookupScaledFloat8.c:
+	.text       start:0x8002E568 end:0x8002E5C8
 
 game/sweep/sweep_8002E5C8.c:
 	.text       start:0x8002E5C8 end:0x8002E5E8
@@ -826,6 +850,9 @@ game/ForwardTwoValues28.c:
 
 game/ForwardTwoValues4.c:
 	.text       start:0x8002ECE4 end:0x8002ED0C
+
+game/ForwardTableLookupScaledFloat9.c:
+	.text       start:0x8002EF24 end:0x8002EF84
 
 game/sweep/sweep_8002F16C.c:
 	.text       start:0x8002F16C end:0x8002F1A0

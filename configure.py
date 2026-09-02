@@ -700,6 +700,10 @@ config.libs = [
             Object(Matching, "game/ForwardParams3_2.c"),  # MaybeForwardParams3_2 (was fn_8002E2D4): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80063120.
             Object(Matching, "game/ForwardFloatTwoValues2.c"),  # MaybeForwardFloatTwoValues2 (was fn_8002E3A0): true 100% - byte-identical shape to MaybeForwardFloatTwoValues1, forwards to fn_8005ADF4 instead. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardThreeValuesOneFloat1.c"),  # MaybeForwardThreeValuesOneFloat1 (was fn_8002E3CC): true 100% - forwards 4 argSlots values (3 int/pointer, 1 trailing float) to fn_8005AC10. Batch-mined from g_actorInitValueHandlers.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat5.c"),  # MaybeForwardTableLookupScaledFloat5 (was fn_8002E448): byte-identical shape to MaybeForwardTableLookupScaledFloat1 (see that file), forwards to fn_8005ACE4 instead.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat6.c"),  # MaybeForwardTableLookupScaledFloat6 (was fn_8002E4A8): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_8005AD1C instead.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat7.c"),  # MaybeForwardTableLookupScaledFloat7 (was fn_8002E508): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_8005AD54 instead.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat8.c"),  # MaybeForwardTableLookupScaledFloat8 (was fn_8002E568): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_8005AD8C instead.
             Object(Matching, "game/ForwardParams3_3.c"),  # MaybeForwardParams3_3 (was fn_8002DABC): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_800798D0.
             Object(Matching, "game/ForwardParams3_4.c"),  # MaybeForwardParams3_4 (was fn_8002D570): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_8007D2A0.
             Object(Matching, "game/ForwardParams3_5.c"),  # MaybeForwardParams3_5 (was fn_8002D850): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_80078618.
@@ -709,6 +713,7 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValues2.c"),  # MaybeForwardTwoValues2 (was fn_8002C1F0): true 100% - forwards 2 values from an event-list pointer to fn_8002F538. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues3.c"),  # MaybeForwardTwoValues3 (was fn_800298C8): true 100% - forwards 2 values from an event-list pointer to fn_8003E6B8. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues4.c"),  # MaybeForwardTwoValues4 (was fn_8002ECE4): true 100% - forwards 2 values from an event-list pointer to fn_80049DA0. Part of the g_actorInitValueHandlers batch-mined cluster.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat9.c"),  # MaybeForwardTableLookupScaledFloat9 (was fn_8002EF24): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_8004D254 instead.
             Object(Matching, "game/ForwardTwoValues5.c"),  # MaybeForwardTwoValues5 (was fn_8002B578): true 100% - forwards 2 values from an event-list pointer to MaybeInvokeMarkerCallbackC. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues6.c"),  # MaybeForwardTwoValues6 (was fn_8002B550): true 100% - forwards 2 values from an event-list pointer to fn_800CC56C. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues7.c"),  # MaybeForwardTwoValues7 (was fn_8002B4F8): true 100% - forwards 2 values from an event-list pointer to Thunk_800CBA30. Part of the g_actorInitValueHandlers batch-mined cluster.
@@ -1080,6 +1085,10 @@ config.libs = [
             Object(Matching, "game/ForwardSetExtraDataFlagBits0x1F.c"),  # MaybeForwardSetExtraDataFlagBits0x1F (was fn_8002DDE0): true 100% - event-forwarder that only uses list-4 (actor), value is a hardcoded constant. Sets bits 1-6 of actor's extra-data buffer (+0x74)'s own +0x1F byte to 1.
             Object(Matching, "game/ForwardIntEvent4.c"),  # MaybeForwardIntEvent4 (was fn_8002E030): true 100% - same cluster.
             Object(Matching, "game/ForwardThreeFloats1.c"),  # MaybeForwardThreeFloats1 (was fn_8002E08C): true 100% - forwards 3 argSlots values (all float) directly to the already-named MaybeSetVec3State0xCC. Batch-mined from g_actorInitValueHandlers.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat1.c"),  # MaybeForwardTableLookupScaledFloat1 (was fn_8002E10C): real logic 100% correct - looks up lbl_80262AD8[list[-2]-1] and forwards it plus list[-1] converted to float and scaled by kOneThirtieth to fn_80060DE8. Remaining gap is a pure list-scheduling tie (array-base/scale-constant load timing), same class as the __GXData-load-scheduling gap elsewhere, not chased. Batch-mined from g_actorInitValueHandlers.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat2.c"),  # MaybeForwardTableLookupScaledFloat2 (was fn_8002E16C): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_80060E20 instead.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat3.c"),  # MaybeForwardTableLookupScaledFloat3 (was fn_8002E1CC): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_80060E58 instead.
+            Object(NonMatching, "game/ForwardTableLookupScaledFloat4.c"),  # MaybeForwardTableLookupScaledFloat4 (was fn_8002E22C): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_80060E90 instead.
             Object(Matching, "game/sweep/sweep_8002E28C.c"),
             Object(Matching, "game/sweep/sweep_8002E5C8.c"),
             Object(Matching, "game/sweep/sweep_8002E668.c"),
