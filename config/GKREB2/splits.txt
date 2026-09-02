@@ -110,6 +110,9 @@ game/ForwardActorInitValue.c:
 game/sweep/sweep_80026B38.c:
 	.text       start:0x80026B38 end:0x80026B9C
 
+game/ForwardFourValues1.c:
+	.text       start:0x80026B9C end:0x80026BD0
+
 game/sweep/sweep_80026E2C.c:
 	.text       start:0x80026E2C end:0x80026E54
 
@@ -176,6 +179,9 @@ game/ForwardActorPoolValue.c:
 game/sweep/sweep_800283E0.c:
 	.text       start:0x800283E0 end:0x8002840C
 
+game/ForwardPtrThreeFloats1.c:
+	.text       start:0x800284D8 end:0x8002850C
+
 game/SetGameContextByte0x2F0.c:
 	.text       start:0x800285BC end:0x800285D0
 
@@ -187,6 +193,9 @@ game/SetIndirectFloatField0x2C.c:
 
 game/SetIndirectFloatField0x28.c:
 	.text       start:0x8002865C end:0x8002866C
+
+game/ForwardPtrTwoValues1.c:
+	.text       start:0x80028A54 end:0x80028A88
 
 game/ConfigureRenderSlotFromCtx.c:
 	.text       start:0x80028AC0 end:0x80028B24
@@ -476,6 +485,9 @@ game/ForwardSpawnParams6.c:
 game/sweep/sweep_8002B838.c:
 	.text       start:0x8002B838 end:0x8002B8C8
 
+game/ForwardScaledAngleParams1.c:
+	.text       start:0x8002B8C8 end:0x8002B8FC
+
 game/MaybeForwardActorInitValue15.c:
 	.text       start:0x8002B8FC end:0x8002B920
 
@@ -590,11 +602,17 @@ game/ForwardTwoValues26.c:
 game/sweep/sweep_8002C4B0.c:
 	.text       start:0x8002C4B0 end:0x8002C4E8
 
+game/ForwardFourValues2.c:
+	.text       start:0x8002C52C end:0x8002C560
+
 game/sweep/sweep_8002C560.c:
 	.text       start:0x8002C560 end:0x8002C594
 
 game/ForwardPoolFieldToArrayCopy.c:
 	.text       start:0x8002C594 end:0x8002C5C0
+
+game/ForwardPtrIntFloat1.c:
+	.text       start:0x8002C5FC end:0x8002C630
 
 game/ForwardSpawnParams7.c:
 	.text       start:0x8002CCE4 end:0x8002CD18
@@ -602,8 +620,17 @@ game/ForwardSpawnParams7.c:
 game/ForwardParams3_6.c:
 	.text       start:0x8002CDA0 end:0x8002CDD0
 
+game/ForwardConditionalCall3.c:
+	.text       start:0x8002CE14 end:0x8002CE48
+
 game/sweep/sweep_8002CE48.c:
 	.text       start:0x8002CE48 end:0x8002CE7C
+
+game/ForwardGlobalThreeValues1.c:
+	.text       start:0x8002CE7C end:0x8002CEB0
+
+game/ForwardGlobalThreeValues2.c:
+	.text       start:0x8002CEB0 end:0x8002CEE4
 
 game/sweep/sweep_8002CEE4.c:
 	.text       start:0x8002CEE4 end:0x8002CF18
@@ -731,6 +758,9 @@ game/ForwardParams3_2.c:
 game/ForwardFloatTwoValues2.c:
 	.text       start:0x8002E3A0 end:0x8002E3CC
 
+game/ForwardThreeValuesOneFloat1.c:
+	.text       start:0x8002E3CC end:0x8002E400
+
 game/sweep/sweep_8002E5C8.c:
 	.text       start:0x8002E5C8 end:0x8002E5E8
 
@@ -751,6 +781,9 @@ game/sweep/sweep_8002EB40.c:
 
 game/ForwardTwoValues27.c:
 	.text       start:0x8002EB74 end:0x8002EB9C
+
+game/ForwardIntIntFloatInt1.c:
+	.text       start:0x8002EB9C end:0x8002EBD0
 
 game/ForwardTwoValues28.c:
 	.text       start:0x8002ECBC end:0x8002ECE4
