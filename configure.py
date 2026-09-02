@@ -852,6 +852,7 @@ config.libs = [
             Object(Matching, "game/NotifyActorSoundEvent.c"),  # MaybeNotifyActorSoundEvent (was fn_80074958): TRUE 100% match. Calls the same shared fn_8003E6B8 dispatcher game/RenderSlotFlags.c/RenderSlotMotion.c already call (now shared via include/game/RenderSlotFlags.h instead of 3 scattered externs), sets 2 extra-data fields, then calls fn_800C6F68 with the actor pool's own context. Found via a fresh m2c_sweep scan (91.3% match out of the gate - m2c missed fn_8003E6B8's real first argument, confirmed via the 2 already-landed callers' own established signature).
             Object(Matching, "game/sweep/sweep_80076B48.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
+            Object(Matching, "game/ClassifySlotHeight.c"),  # MaybeClassifySlotHeight (was fn_800785E4): true 100% - reaches into a nested struct at ctx+0x74 (same offset pattern as MaybeSetSlotVec3Field) and classifies its float field at +0x2C against a 9.0f threshold. 1 bl caller found, not yet identified.
         ],
     },
     {

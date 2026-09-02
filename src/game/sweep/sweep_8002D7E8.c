@@ -5,11 +5,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
+extern s32 MaybeClassifySlotHeight(void *ctx);
+
 void fn_8002D7E8(s32 *arg0, s32 *arg1) {
-    s32 fn_800785E4(s32);                               /* static */
-
-    arg0[4] = fn_800785E4(arg1[-1]);
-
+    arg0[4] = MaybeClassifySlotHeight((void *) arg1[-1]);
 }
 
 void fn_8002D81C(s32 *arg0, s32 *arg1) {
