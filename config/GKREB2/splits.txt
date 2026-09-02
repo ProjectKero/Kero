@@ -116,6 +116,9 @@ game/SetSlotScaleFromIndex.c:
 game/sweep/sweep_80028138.c:
 	.text       start:0x80028138 end:0x800281D8
 
+game/ForwardActorPoolValue.c:
+	.text       start:0x80028370 end:0x80028398
+
 game/sweep/sweep_800283E0.c:
 	.text       start:0x800283E0 end:0x8002840C
 

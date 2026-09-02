@@ -565,6 +565,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80028054.c"),
             Object(NonMatching, "game/SetSlotScaleFromIndex.c"),  # MaybeSetSlotScaleFromIndex (was fn_80028108): 99.58% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
             Object(Matching, "game/sweep/sweep_80028138.c"),
+            Object(Matching, "game/ForwardActorPoolValue.c"),  # MaybeForwardActorPoolValue (was fn_80028370): TRUE 100% match. Tiny forwarding wrapper, not called via any direct bl; referenced only through a real function-pointer table at 0x80166f3c (a per-actor-type dispatch table, several neighboring entries look like the same wrapper pattern - see file comment). Found via a fresh m2c_sweep scan (90.91% match out of the gate) - real 2nd fix: the function's real 1st param is genuinely dead (K&R-style), confirmed via disasm.
             Object(Matching, "game/sweep/sweep_800295B8.c"),
             Object(Matching, "game/sweep/sweep_800299D0.c"),
             Object(Matching, "game/sweep/sweep_80029E80.c"),

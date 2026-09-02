@@ -1,0 +1,29 @@
+#include <dolphin/types.h>
+
+extern void *lbl_8029C074;
+extern void fn_800ABF8C(void *pool, s32 value);
+
+/**
+ * @note Address: 0x80028370
+ * @note Size: 0x28
+ *
+ * A tiny forwarding wrapper: passes the global actor pool
+ * (`lbl_8029C074`, same pool game/AllocActor.c/MaybeReleaseActorPoolNode
+ * use) and `*(arg1-4)` (a field just BEFORE the incoming pointer -
+ * classic "get the enclosing header from an embedded field" shape) to
+ * fn_800ABF8C (still auto-blob passthrough, not independently landed).
+ * Real signature takes 2 params - the first (`unused`) is genuinely
+ * dead, confirmed via disasm (retail never touches r3, only reads
+ * r4 directly - the classic K&R-dead-first-argument shape this
+ * project has hit before, e.g. game/LevelState.c's own fn_800A1044).
+ * Not called via any direct `bl` in this binary - referenced only
+ * through a real function-pointer table at 0x80166f3c (a big
+ * per-actor-type dispatch table; several immediate neighbors in that
+ * same table - fn_80028398/3E0/40C/448/484/4D8/50C/85BC and
+ * fn_80028340/2F4 below it - are near-identical wrappers, likely the
+ * same pattern repeated per type). TRUE 100% match, confirmed via
+ * ground-truth disasm (build/GKREB2/asm/auto_01_800281D8_text.s).
+ */
+void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
+    fn_800ABF8C(lbl_8029C074, *(s32 *) ((u8 *) arg1 - 4));
+}
