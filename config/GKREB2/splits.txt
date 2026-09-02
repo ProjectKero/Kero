@@ -1716,6 +1716,9 @@ game/PoolNodeList.c:
 game/sweep/sweep_8012A4AC.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
 
+game/AllocCountedWordArray.c:
+	.text       start:0x8012A5C4 end:0x8012A628
+
 game/sweep/sweep_8012B5A8.c:
 	.text       start:0x8012B5A8 end:0x8012B5B0
 

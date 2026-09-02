@@ -1077,6 +1077,7 @@ config.libs = [
             Object(Matching, "game/AllocExtraBuffer.c"),  # AllocExtraBuffer (was fn_8012A2EC): TRUE 100% - shared "(re)allocate ctx's extra data buffer" primitive used by AllocActor.c and InitRenderSlotFromTemplate.c.
             Object(NonMatching, "game/PoolNodeList.c"),  # MaybeUnlinkPoolNode (79.5%, pre-existing unreproduced dead-branch gap) + LinkPoolNode (TRUE 100%, its real append counterpart) - intrusive-linked-list unlink/link, either via a node's owner's child list or the global g_poolNodeListHead list.
             Object(Matching, "game/sweep/sweep_8012A4AC.c"),
+            Object(NonMatching, "game/AllocCountedWordArray.c"),  # MaybeAllocCountedWordArray (was fn_8012A5C4): 6/25 words differ (same size/buf register tie-break plateau as MaybeAllocCountedArray) - allocates+zeroes a count*8+8-byte block, stores count at offset 0. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8012B5A8.c"),
         ],
     },
