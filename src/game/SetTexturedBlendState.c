@@ -10,16 +10,20 @@
  * retail). Called from 12 real, still-unclaimed sites project-wide - a
  * shared render-state setup helper. Confirmed behavior: turns on
  * blending (`MaybeSetRenderOption(0x1B, 1)`, RenderOptionCode 0x1B =
- * `blendEnable`), touches 2 render slots via `MaybeSetSlotOption`
- * (option codes 1/2/4/5 on slot 0, 1/4 on slot 1 - `MaybeSetSlotOption`
- * itself isn't independently decompiled yet, so their exact effect
- * isn't confirmed), then flips TEV stage 0 from disabled-texturing
- * (`SetTevOrder(0, 0xFF, 0xFF, 4)`, `0xFF`=`GX_TEXMAP_NULL`-style
- * sentinel + `SetTexCoordGenCount(0)`) to enabled-texturing
- * (`SetTevOrder(0, 0, 0, 4)` + `SetTexCoordGenCount(1)`), channel 4
- * throughout. Reads as "set up alpha-blended textured drawing" given
- * the call pattern, but the exact purpose stays a `Maybe` until
- * `MaybeSetSlotOption`'s own option codes are confirmed.
+ * `blendEnable`), then installs TEV stage presets on 2 stages via
+ * `MaybeSetSlotOption` (now independently landed, see
+ * game/MaybeSetSlotOption.c) - stage 0: color preset 2
+ * (`MaybeApplyTevColorPreset` presetId 2, code 1) then a colorIn
+ * correction-table remap (code 2, table index 0), same pair for alpha
+ * (codes 4/5, presetId 2/table index 0); stage 1: color preset 1 then
+ * its own colorIn remap (codes 1/2, table index 1), same for alpha
+ * (codes 4/5) - then flips
+ * TEV stage 0 from disabled-texturing (`SetTevOrder(0, 0xFF, 0xFF, 4)`,
+ * `0xFF`=`GX_TEXMAP_NULL`-style sentinel + `SetTexCoordGenCount(0)`) to
+ * enabled-texturing (`SetTevOrder(0, 0, 0, 4)` + `SetTexCoordGenCount(1)`),
+ * channel 4 throughout. Reads as "set up alpha-blended textured
+ * drawing" given the call pattern; the exact END USE (which real
+ * drawing path wants this specific preset combination) stays a `Maybe`.
  */
 void MaybeSetTexturedBlendState(void) {
     MaybeSetRenderOption(0x1B, 1);

@@ -632,6 +632,9 @@ game/sweep/sweep_800AAB18.c:
 game/sweep/sweep_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
+game/SetActorTexturedBlendState.c:
+	.text       start:0x800ABC10 end:0x800ABD74
+
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 

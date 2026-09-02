@@ -885,6 +885,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800AA830.c"),
             Object(Matching, "game/sweep/sweep_800AAB18.c"),
             Object(Matching, "game/sweep/sweep_800AB218.c"),
+            Object(Matching, "game/SetActorTexturedBlendState.c"),  # MaybeSetActorTexturedBlendState (was fn_800ABC10): TRUE 100% match. The per-object rendering sibling of game/SetTexturedBlendState.c's own shared UI-drawing helper (same render-option/TEV-preset shape, plus a per-object texture-id fixup that one doesn't have). Called from 7 real, still-unclaimed sites project-wide. Found via a fresh m2c_sweep scan (93.33% match out of the gate).
             Object(Matching, "game/sweep/sweep_800AE1AC.c"),
             Object(NonMatching, "game/AllocActor.c"),  # AllocActor (was fn_800B19FC) - the actor system's generic type-dispatched allocator, pulling from lbl_8029C074's pool. raw_bytes_match 61/91 - logic confirmed, switch compiles as if-chain not retail's real jump table.
             Object(Matching, "game/InitRenderSlotFromTemplate.c"),  # MaybeInitRenderSlotFromTemplate (was fn_800B1D88): true 100% - allocates a 0x180-byte render object and fills it from a template.
