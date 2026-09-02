@@ -997,7 +997,7 @@ game/sweep/sweep_800E1AEC.c:
 	.text       start:0x800E1AEC end:0x800E1AF0
 
 dolphin/dsp/dsp.c:
-	.text       start:0x800E1D88 end:0x800E1DA8
+	.text       start:0x800E1D88 end:0x800E1DD4
 
 game/sweep/sweep_800E27DC.c:
 	.text       start:0x800E27DC end:0x800E27E0
@@ -1438,6 +1438,9 @@ game/sweep/sweep_8011EDB4.c:
 game/sweep/sweep_8011EEF0.c:
 	.text       start:0x8011EEF0 end:0x8011EF10
 
+game/DspCommand.c:
+	.text       start:0x8011EFFC end:0x8011F070
+
 game/sweep/sweep_8011F0BC.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
 
@@ -1642,10 +1645,7 @@ game/sweep/sweep_80141FA0.c:
 	.text       start:0x80141FA0 end:0x801421E8
 
 game/AxisAngleToMtx44.c:
-	.text       start:0x80142474 end:0x8014257C
-
-game/MtxInverseAffine.c:
-	.text       start:0x8014257C end:0x80142768
+	.text       start:0x80142474 end:0x80142768
 
 game/sweep/sweep_80143558.c:
 	.text       start:0x80143558 end:0x801435AC
