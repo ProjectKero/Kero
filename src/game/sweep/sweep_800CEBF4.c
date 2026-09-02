@@ -21,7 +21,7 @@ void MaybeSetTextWindowBuffer(s32 *arg0, s32 arg1) {
  * game/GameBoot.c's FlushTextRingSegment1/2 elsewhere in this project.
  * Real caller not yet found (likely referenced by address via a
  * function-pointer table, no direct `bl` site in the whole DOL). */
-void Thunk_800CEC28(void *ptr) {
+void HeapFreeThunk(void *ptr) {
     GameHeapFree(ptr);
 }
 
