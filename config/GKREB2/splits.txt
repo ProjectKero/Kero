@@ -77,6 +77,9 @@ game/sweep/sweep_80025B60.c:
 game/sweep/sweep_80025D70.c:
 	.text       start:0x80025D70 end:0x80025D88
 
+game/GetSoundEngineField.c:
+	.text       start:0x80025D9C end:0x80025DC0
+
 game/sweep/sweep_80025E70.c:
 	.text       start:0x80025E70 end:0x80025F50
 
