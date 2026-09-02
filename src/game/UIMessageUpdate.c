@@ -33,7 +33,7 @@
  * to alias the real global instead of duplicating it. */
 extern u8 lbl_8029A810[0x1420];
 #define g_renderState (*(RenderState *) lbl_8029A810)
-static f32 lbl_8029FDF4;
+extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (silently 0.0f) - same class of bug as lbl_8029FDC0/lbl_8029FDF0 above */
 /* C_MTXOrtho's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
  * private `static f32` locals (silently defaulting to 0.0f/0.0f, wrong
