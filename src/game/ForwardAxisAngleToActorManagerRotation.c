@@ -19,7 +19,7 @@ extern void *g_actorManager;
 void MaybeForwardAxisAngleToActorManagerRotation(void *owner, void *list) {
     f32 *listF = (f32 *) list;
     f32 axis[3];
-    Mtx44 mtx;
+    Mtx44 mtx __attribute__((aligned(16)));
     u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
 
     axis[0] = listF[-4];
