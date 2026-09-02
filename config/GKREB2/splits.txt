@@ -1863,6 +1863,9 @@ game/sweep/sweep_80137D7C.c:
 game/sweep/sweep_8013AFCC.c:
 	.text       start:0x8013AFCC end:0x8013AFD4
 
+game/AllocCounted48ByteArray.c:
+	.text       start:0x8013BB58 end:0x8013BBBC
+
 game/InvokeTaskCallback.c:
 	.text       start:0x8013D198 end:0x8013D1CC
 
