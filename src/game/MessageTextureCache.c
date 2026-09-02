@@ -2,8 +2,26 @@
 #include "game/game.h"
 #include "game/GetMessageTexCacheSlot.h"
 
-/* same shared 0x1420-byte blob as MaybeSetChannelParams, see
- * game/MessageChannelParams.c's own comment */
+/* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
+ * game/MessageChannelParams.c's own comment. Deliberately NOT modeled as
+ * one real struct: confirmed field offsets are scattered and sparse
+ * relative to the blob's own size, and are independently touched by 12+
+ * files (this one, game/MessageChannelParams.c, DrawEngineFlush.c,
+ * DrawItemListSetup.c, FlushMessageTextureCacheEntry.c,
+ * SetMessageChannelField0x1168.c/0x116C.c, LanguageSelectMenuDraw.c,
+ * RenderEngine.c, UIMessageUpdate.c, InitCounterState.c,
+ * BindTextRenderState.c) - a real shared struct would need a project-wide
+ * multi-file retrofit (each already-landed touching file re-verified via
+ * raw_bytes_match) to be safe, not a single-file change. Confirmed
+ * offsets so far, for that future pass: +0x4D8+chan*0xD (13-byte
+ * per-channel record, see MaybeSetChannelParams), +0x6B0 (u32 "changed"
+ * flags), +0x1040 (u8 indirect-stage bitmask, also read by
+ * DrawEngineFlush.c), +0x1168/+0x116C (s32 fields with their own
+ * standalone setters), +0x1CE (u16 cached texture id, this function's own
+ * `cachedId`), +0x1D0 (void* "active draw item list" pointer, also
+ * checked by DrawEngineFlush.c/LanguageSelectMenuDraw.c), +0x70C/+0x70D
+ * (a byte pair shuffled the same way here and in DrawEngineFlush.c/
+ * DrawItemListSetup.c). */
 extern u8 lbl_8029A810[0x1420];
 
 /* real body at 0x8012D54C - see game/GetMessageTexCacheSlot.c (TRUE
