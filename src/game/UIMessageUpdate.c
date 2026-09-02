@@ -34,8 +34,21 @@
 extern u8 lbl_8029A810[0x1420];
 #define g_renderState (*(RenderState *) lbl_8029A810)
 static f32 lbl_8029FDF4;
-static f32 g_orthoNear; /* C_MTXOrtho's near-clip value; also copied into g_renderState.orthoNear by MaybeResetTextWindows */
-static f32 g_orthoFar;
+/* C_MTXOrtho's near/far-clip values (0.0f/10000.0f, confirmed via the
+ * retail DOL's own .sdata2 constant pool) - was previously modeled as
+ * private `static f32` locals (silently defaulting to 0.0f/0.0f, wrong
+ * for the far value and only "working" for near by accident), when
+ * retail actually references the same real shared 0.0f constant
+ * (lbl_8029FDC0, already used this way by DrawEngineFlush.c/
+ * DrawItemListSetup.c/RenderEngine.c) and a lbl_8029FDF0 far-clip
+ * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
+ * MaybeSetTextRenderState's own `Mtx44 box` local (matches retail's real
+ * dynamic stack-realignment prologue, same fix as fn_8013148C's/
+ * MaybeForwardAxisAngleToActorManagerRotation's `Mtx44`/`color[16]`
+ * locals elsewhere in this project), closed MaybeSetTextRenderState from
+ * 53 raw diffs to TRUE 100%. */
+extern f32 lbl_8029FDC0;
+extern f32 lbl_8029FDF0;
 static u8 lbl_8029C881;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
@@ -357,7 +370,7 @@ void MaybeResetTextWindows(void) {
     g_renderState.dirtyChannelMask |= 0x20;
     g_renderState.lightMaskDirty = 0;
     g_renderState.appliedLightMask = 0xFF;
-    g_renderState.orthoNear = g_orthoNear;
+    g_renderState.orthoNear = lbl_8029FDC0;
     *(u8*) (base + 0x6BB) = 0;
     *(u8*) (base + 0x6E3) = 0;
     *(u8*) (base + 0x6E6) = 0xFF;
@@ -426,7 +439,7 @@ void MaybeResetTextWindows(void) {
  * projection matrix for the message box's viewport) called right before
  * the real per-line drawing (DrawTextLine) in main.c. */
 void MaybeSetTextRenderState(void) {
-    Mtx44 box;
+    Mtx44 box __attribute__((aligned(16)));
 
     SetChannelMtx(0, lbl_8025EC40);
     SetChannelMtx(1, lbl_8025EC40);
@@ -435,7 +448,7 @@ void MaybeSetTextRenderState(void) {
     MaybeSetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
-               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, g_orthoNear, g_orthoFar);
+               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, lbl_8029FDF0);
     SetChannelMtx(2, box);
 }
 
