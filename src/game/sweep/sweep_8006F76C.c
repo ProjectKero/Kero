@@ -5,12 +5,12 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void Thunk_8006F76C(void) {
-    M2C_UNK fn_8008ADFC(s32);                           /* static */
-    
+s32 Thunk_8006F76C(void) {
+    s32 fn_8008ADFC(s32);                               /* static */
+
     extern void *lbl_8029C0D8;
 
-    fn_8008ADFC(M2C_FIELD(lbl_8029C0D8, s32 *, 0x13CC));
+    return fn_8008ADFC(M2C_FIELD(lbl_8029C0D8, s32 *, 0x13CC));
 
 }
 

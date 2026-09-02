@@ -122,6 +122,9 @@ game/GetIndirectU16ArrayField0x94.c:
 game/sweep/sweep_80026E2C.c:
 	.text       start:0x80026E2C end:0x80026E54
 
+game/SetActorResultFromGameStateThunk.c:
+	.text       start:0x80026E7C end:0x80026ECC
+
 game/SetGlobalStateFlagByte.c:
 	.text       start:0x80026ECC end:0x80026EDC
 
@@ -206,6 +209,9 @@ game/sweep/sweep_800283E0.c:
 game/ForwardPtrThreeFloats1.c:
 	.text       start:0x800284D8 end:0x8002850C
 
+game/ForwardAxisAngleToActorManagerRotation.c:
+	.text       start:0x8002850C end:0x800285BC
+
 game/SetGameContextByte0x2F0.c:
 	.text       start:0x800285BC end:0x800285D0
 
@@ -248,6 +254,9 @@ game/SetActorExtraDataFloatField0xC.c:
 game/SpawnActorFromList.c:
 	.text       start:0x80028FBC end:0x8002900C
 
+game/SetActorMessageTexCacheSlot.c:
+	.text       start:0x8002900C end:0x8002905C
+
 game/SetActorExtraDataFourFloatField.c:
 	.text       start:0x800290E0 end:0x80029138
 
@@ -265,6 +274,9 @@ game/SetActorExtraDataShortTriple0x10.c:
 
 game/InitActorExtraDataPositionFields.c:
 	.text       start:0x80029390 end:0x80029400
+
+game/RelinkActorPoolNode.c:
+	.text       start:0x80029400 end:0x80029454
 
 game/SetActorSubStateWord0x0.c:
 	.text       start:0x800294A0 end:0x800294B4
@@ -346,6 +358,9 @@ game/sweep/sweep_8002A1C4.c:
 
 game/ForwardZeroTwoValues1.c:
 	.text       start:0x8002A290 end:0x8002A2C0
+
+game/ForwardAmbientSoundChannelIfEnabled.c:
+	.text       start:0x8002A2C0 end:0x8002A300
 
 game/ForwardActorInitValue4.c:
 	.text       start:0x8002A300 end:0x8002A324
@@ -797,6 +812,9 @@ game/sweep/sweep_8002DC04.c:
 game/ForwardSpawnParams8.c:
 	.text       start:0x8002DC24 end:0x8002DC58
 
+game/ForwardActorSoundEventFromSlot.c:
+	.text       start:0x8002DCAC end:0x8002DCE4
+
 game/ActorEventForwarders.c:
 	.text       start:0x8002DCE4 end:0x8002DD9C
 
@@ -883,6 +901,9 @@ game/ForwardTwoValues28.c:
 
 game/ForwardTableLookupScaledFloat9.c:
 	.text       start:0x8002EF24 end:0x8002EF84
+
+game/ForwardRenderSlotMotionFromSlot.c:
+	.text       start:0x8002F114 end:0x8002F16C
 
 game/sweep/sweep_8002F16C.c:
 	.text       start:0x8002F16C end:0x8002F1A0
