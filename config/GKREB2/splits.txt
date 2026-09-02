@@ -1734,6 +1734,9 @@ game/sweep/sweep_8012CB54.c:
 game/AllocActorSlot.c:
 	.text       start:0x8012CB5C end:0x8012CC30
 
+game/AllocCounted128ByteArray.c:
+	.text       start:0x8012CCFC end:0x8012CD60
+
 dolphin/mtx/mtx44.c:
 	.text       start:0x8012CD60 end:0x8012CE6C
 
@@ -1826,6 +1829,9 @@ game/RenderEngine.c:
 
 game/ResolveRelOffsetEntry.c:
 	.text       start:0x80135074 end:0x80135088
+
+game/AllocCounted1068ByteArray.c:
+	.text       start:0x80135184 end:0x801351E8
 
 game/sweep/sweep_80135218.c:
 	.text       start:0x80135218 end:0x80135220
