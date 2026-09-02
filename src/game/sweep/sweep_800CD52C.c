@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void Thunk_800CD52C(void) {
-    M2C_UNK fn_801196F8();                              /* extern */
+    extern s32 MaybeGetMarkerStateBit();  /* old-style: real callee takes 1 arg, this call site passes 0 */
 
-    fn_801196F8();
+    MaybeGetMarkerStateBit();
 
 }
 

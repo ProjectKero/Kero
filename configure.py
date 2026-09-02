@@ -758,6 +758,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80115824.c"),
             Object(NonMatching, "game/AdvanceAnimationTimer.c"),  # MaybeAdvanceAnimationTimer (was fn_8011586C): 4/29 words differ (instruction-scheduling plateau in the "+1" carry path, see file's own comment) - advances a 16.16 fixed-point frame timer (+0xD8/+0xDC) by a per-frame delta, skipped if a "frozen" flag (+0x8C) is set. 2 bl callers found, neither yet identified.
             Object(Matching, "game/InvokeAnimCallback.c"),  # MaybeInvokeAnimCallback (was fn_80118078): true 100% - forwards (arg1, ctx+0x18) to the global callback lbl_8029C6B8, or returns 0 if unset. 11 bl callers found, none yet identified.
+            Object(Matching, "game/GetMarkerStateBit.c"),  # MaybeGetMarkerStateBit (was fn_801196F8): true 100% - returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 - same flag gating fn_80119B10/MaybeInvokeMarker. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8011D2CC.c"),
             Object(Matching, "game/sweep/sweep_8011D538.c"),
             Object(Matching, "game/sweep/sweep_8011DE48.c"),

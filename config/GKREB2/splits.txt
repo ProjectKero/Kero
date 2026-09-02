@@ -1606,6 +1606,9 @@ game/AdvanceAnimationTimer.c:
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
+game/GetMarkerStateBit.c:
+	.text       start:0x801196F8 end:0x80119718
+
 game/sweep/sweep_8011AF9C.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
 
