@@ -578,6 +578,9 @@ game/TryClaimFlaggedSlot.c:
 game/sweep/sweep_80094BD0.c:
 	.text       start:0x80094BD0 end:0x80094BFC
 
+game/TryClaimFlaggedSlot2.c:
+	.text       start:0x80094F14 end:0x80094F40
+
 game/NewGameSetup.c:
 	.text       start:0x800985CC end:0x8009888C
 
