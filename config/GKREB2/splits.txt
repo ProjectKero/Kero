@@ -179,6 +179,9 @@ game/SetSlotScaleFromIndex.c:
 game/sweep/sweep_80028138.c:
 	.text       start:0x80028138 end:0x800281D8
 
+game/ForwardGlobalTwoValues1.c:
+	.text       start:0x80028340 end:0x80028370
+
 game/ForwardActorPoolValue.c:
 	.text       start:0x80028370 end:0x80028398
 
@@ -217,6 +220,9 @@ game/ForwardActorExtraDataPtrEvent.c:
 
 game/ForwardIntTwoFloats3.c:
 	.text       start:0x80028D28 end:0x80028D54
+
+game/SetActorSubStateVec2AndClearFlags.c:
+	.text       start:0x80028D54 end:0x80028D84
 
 game/ForwardIntTwoFloats4.c:
 	.text       start:0x80028D84 end:0x80028DB0
@@ -293,11 +299,17 @@ game/sweep/sweep_80029E80.c:
 game/sweep/sweep_80029F64.c:
 	.text       start:0x80029F64 end:0x80029FA4
 
+game/ForwardOwnerFieldConditionalCall1.c:
+	.text       start:0x80029FA4 end:0x80029FD4
+
 game/sweep/sweep_80029FD4.c:
 	.text       start:0x80029FD4 end:0x80029FFC
 
 game/sweep/sweep_8002A1C4.c:
 	.text       start:0x8002A1C4 end:0x8002A20C
+
+game/ForwardZeroTwoValues1.c:
+	.text       start:0x8002A290 end:0x8002A2C0
 
 game/ForwardActorInitValue4.c:
 	.text       start:0x8002A300 end:0x8002A324
@@ -328,6 +340,9 @@ game/sweep/sweep_8002A6FC.c:
 
 game/RequestBocapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
+
+game/ForwardIntFloatWithZeros1.c:
+	.text       start:0x8002A730 end:0x8002A760
 
 game/MaybeForwardActorInitValue35.c:
 	.text       start:0x8002A760 end:0x8002A784
@@ -613,6 +628,9 @@ game/MaybeForwardActorInitValue38.c:
 
 game/sweep/sweep_8002C274.c:
 	.text       start:0x8002C274 end:0x8002C2D8
+
+game/ForwardConditionalCall4.c:
+	.text       start:0x8002C2D8 end:0x8002C308
 
 game/ForwardTwoValues26.c:
 	.text       start:0x8002C3C4 end:0x8002C3EC
@@ -2568,8 +2586,14 @@ game/ResolveRelOffsetEntry.c:
 game/AllocCounted1068ByteArray.c:
 	.text       start:0x80135184 end:0x801351E8
 
+game/ClearBitFlagInRecordArray1.c:
+	.text       start:0x801351E8 end:0x80135218
+
 game/sweep/sweep_80135218.c:
 	.text       start:0x80135218 end:0x80135220
+
+game/SetBitFlagInRecordArray1.c:
+	.text       start:0x80135220 end:0x80135250
 
 game/sweep/sweep_80135278.c:
 	.text       start:0x80135278 end:0x801352A8

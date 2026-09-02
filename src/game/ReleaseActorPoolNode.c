@@ -1,6 +1,19 @@
 #include <dolphin/types.h>
 
 extern void *lbl_8029C074;
+/* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
+ * is (s32 unused, void *node) - only the 2nd param is ever read. THIS
+ * call site's own compiled bytes (`mr r4, r3; lwz r3, lbl_8029C074+0x48;
+ * bl`) genuinely set up 3 registers, with `nodeRef` unmodified in r4 and
+ * lbl_8029C074 itself in r5 - both r3 (allocCtx) and r5 (pool) are as
+ * dead here as they are inside the callee. This is a real, verified
+ * (raw_bytes_match) consequence of separate compilation: this call
+ * site's real historical prototype had more params than the callee's
+ * actual minimal behavior needs, so it still sets all 3 up even though
+ * only param 2 (renamed `node` in the canonical definition) is ever
+ * read - not a bug, and not fixable by "correcting" this declaration
+ * to 2 params (that would change how many registers THIS call sets up,
+ * regressing the match). */
 extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
 
 /**

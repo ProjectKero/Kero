@@ -53,19 +53,18 @@ void MaybeUpdateAmbientSoundChannel(void) {
 }
 
 /* NOT a plain getter, despite the name (kept for now - only one direct
- * caller found, fn_8002A290, a 0x30-byte trampoline whose own purpose is
- * not yet identified, so the real intent is still unclear). Confirmed via
- * disasm: this tail-calls MaybeSetSoundChannelVolume with only the channel
- * argument set (r4/r5 left as whatever was already there on entry) and
- * returns whatever that call leaves in r3 - i.e. the real source called it
- * through a declaration that didn't yet know about the 2 extra parameters
- * (see the local declaration below), unlike MaybeUpdateAmbientSoundChannel's
- * own correctly-3-argument call further down in this same file. A genuine
- * mismatched-prototype quirk in retail itself, not an m2c artifact. */
-s32 MaybeGetAmbientSoundChannel(void) {
-    extern s32 MaybeSetSoundChannelVolume(s32 channel);
+ * caller found, game/ForwardZeroTwoValues1.c, a 0x30-byte trampoline
+ * whose own purpose is not yet identified). Testing whether this
+ * genuinely forwards 2 named params to MaybeSetSoundChannelVolume
+ * (portable, well-formed C) rather than relying on left-over
+ * caller-supplied r4/r5 through a narrower declaration (which would be
+ * UB and non-portable) - both produce identical PPC bytes for THIS
+ * function's own body, so only the explicit-forwarding form is used
+ * here. */
+s32 MaybeGetAmbientSoundChannel(s32 unused, s32 pan, s32 volume) {
+    extern s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
 
-    return MaybeSetSoundChannelVolume((s8) g_ambientSoundChannelState[1] - 1);
+    return MaybeSetSoundChannelVolume((s8) g_ambientSoundChannelState[1] - 1, pan, volume);
 }
 
 /* Setter: called with 0 by nearly every game state's exit handler to stop

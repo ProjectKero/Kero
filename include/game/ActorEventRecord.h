@@ -28,7 +28,9 @@ typedef struct ActorEventRecord {
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
-    u8 pad_0x1C[8];      /* +0x1C: unconfirmed */
+    u8 pad_0x1C[4];      /* +0x1C: unconfirmed */
+    void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
+                           * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */
     void *ptr0x24;       /* +0x24: passed to 2 unidentified helper calls (fn_800bc10c/fn_800bc618) */
     void *ownerPtr;      /* +0x28: back-pointer to the owning actor/template struct - used both as a
                            * raw pointer (dereferenced for its own +0x4D4 field) and as an integer
