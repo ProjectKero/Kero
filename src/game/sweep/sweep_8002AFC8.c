@@ -3,22 +3,13 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardSoundParams4(s32 *arg0, void *arg1) {
-    M2C_UNK Nop_800CBA50(f32);                           /* extern */
-    
-    s32 fn_800CC04C(s32, s32, f32, f32, f32, f32);      /* extern */
+extern void Nop_800CBA50(f32 a);
+extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
 
-    s32 temp_r31;
-
-
-
-    temp_r31 = fn_800CC04C(M2C_FIELD(arg1, s32 *, -0x1C), M2C_FIELD(arg1, s32 *, -0x18), M2C_FIELD(arg1, f32 *, -0x14), M2C_FIELD(arg1, f32 *, -0x10), M2C_FIELD(arg1, f32 *, -0xC), M2C_FIELD(arg1, f32 *, -8));
-
-    Nop_800CBA50(M2C_FIELD(arg1, f32 *, -4));
-
-    arg0[4] = temp_r31;
-
+void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *list) {
+    s32 result = fn_800CC04C(list[-7], list[-6], *(f32 *) &list[-5], *(f32 *) &list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2]);
+    Nop_800CBA50(*(f32 *) &list[-1]);
+    dest->result = result;
 }
-

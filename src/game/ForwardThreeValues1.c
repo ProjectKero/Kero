@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <game/ActorEventRecord.h>
 
 extern void fn_80055B60(s32 a, s32 b, s32 c);
 
@@ -7,9 +8,9 @@ extern void fn_80055B60(s32 a, s32 b, s32 c);
  * @note Size: 0x30
  *
  * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Event-forwarder shape (owner, list)
- * forwarding 3 values (list-0xC, list-8, list-4) to a 3-arg target.
+ * independently landed. Forwards 3 argSlots values (see
+ * game/ActorEventRecord.h) to a 3-arg target.
  */
-void MaybeForwardThreeValues1(void *owner, void *list) {
-    fn_80055B60(*(s32 *) ((u8 *) list - 0xC), *(s32 *) ((u8 *) list - 8), *(s32 *) ((u8 *) list - 4));
+void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *list) {
+    fn_80055B60(list[-3], list[-2], list[-1]);
 }

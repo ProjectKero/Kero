@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/ActorEventRecord.h>
 
-void MaybeForwardSoundParams5(s32 *arg0, void *arg1) {
-    s32 fn_8008787C(s32, f32, f32, f32);                /* static */
+extern s32 fn_8008787C(s32 a, f32 b, f32 c, f32 d);
 
-    arg0[4] = fn_8008787C(M2C_FIELD(arg1, s32 *, -0x10), M2C_FIELD(arg1, f32 *, -0xC), M2C_FIELD(arg1, f32 *, -8), M2C_FIELD(arg1, f32 *, -4));
-
+void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *list) {
+    dest->result = fn_8008787C(list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
 }
-
