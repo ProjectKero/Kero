@@ -17,7 +17,7 @@
 extern void Nop_8010B090(void);
 extern void Thunk_8011F158(void); /* OSDisableInterrupts wrapper, game/sweep/sweep_8011F158.c */
 extern void Thunk_8011F178(void); /* OSEnableInterrupts wrapper, game/sweep/sweep_8011F158.c */
-extern void MaybeSendDspCommand(s32 arg0); /* game/DspCommand.c */
+extern void MaybeSendDspCommand(s32 arg0); /* dsp/DspCommand.c */
 extern void fn_8011D538(u8 index); /* game/sweep/sweep_8011D538.c - already landed setter (that file declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
 extern void fn_8011F0BC(void); /* game/sweep/sweep_8011F0BC.c - already landed "enter critical section"-shaped setup */
 extern void MaybeExitSoundCriticalSection(void);

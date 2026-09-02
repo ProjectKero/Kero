@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/dsp.h>
-#include "game/GetElapsedTimeUnits.h"
+#include "dsp/GetElapsedTimeUnits.h"
 
 extern void PPCSync(void);
 extern void *fn_80115EC0(s32 a, s32 b);
@@ -27,10 +27,18 @@ extern s32 lbl_8029C728;
  * project's byte-identical-SDK reference) uses a plain doubly-linked
  * free-list with no magic-cookie constants at all, and a full grep of
  * its whole Dolphin SDK tree for `0xBABE` in any form finds nothing.
- * The tag's real meaning is still unidentified. Sole caller
- * (fn_8011D32C, itself unnamed) not yet
- * investigated - exact purpose of this whole cluster not confirmed,
- * hence the Maybe prefix.
+ * The tag's real meaning is still unidentified. Sole caller is
+ * `MaybeRunDebugMarkerCallback` (game/DebugMarker.c, landed 2026-09-02) -
+ * a debug/test routine, not core gameplay. This whole cluster
+ * (this file, GetElapsedTimeUnits.c, QuantizeDspAccumulatorStep.c,
+ * IntegrateDspParamDeltas.c, SortDspTasksByField1C.c, and the
+ * not-yet-landed fn_80115EC0) is grouped under src/dsp/ rather than
+ * src/game/ on the theory it's licensed/third-party DSP audio
+ * middleware (see kero_undecompiled_leads memory for the supporting
+ * evidence - a genuinely isolated -use_lmw_stmw anomaly plus a real
+ * JSystem/JAudio precedent in every other reference decomp for this
+ * console) rather than in-house game code - not proven, but a
+ * reasonable organizational split either way.
  */
 void MaybeSendDspCommand(s32 arg0) {
     s32 prevValue;

@@ -2389,13 +2389,13 @@ game/sweep/sweep_80115824.c:
 game/AdvanceAnimationTimer.c:
 	.text       start:0x8011586C end:0x801158E0
 
-game/QuantizeDspAccumulatorStep.c:
+dsp/QuantizeDspAccumulatorStep.c:
 	.text       start:0x801158E0 end:0x8011598C
 
-game/IntegrateDspParamDeltas.c:
+dsp/IntegrateDspParamDeltas.c:
 	.text       start:0x8011598C end:0x80115C68
 
-game/SortDspTasksByField1C.c:
+dsp/SortDspTasksByField1C.c:
 	.text       start:0x80115C68 end:0x80115EC0
 
 game/InvokeAnimCallback.c:
@@ -2470,10 +2470,10 @@ game/sweep/sweep_8011EDB4.c:
 game/sweep/sweep_8011EEF0.c:
 	.text       start:0x8011EEF0 end:0x8011EF10
 
-game/DspCommand.c:
+dsp/DspCommand.c:
 	.text       start:0x8011EFFC end:0x8011F070
 
-game/GetElapsedTimeUnits.c:
+dsp/GetElapsedTimeUnits.c:
 	.text       start:0x8011F070 end:0x8011F0BC
 
 game/sweep/sweep_8011F0BC.c:
