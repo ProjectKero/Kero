@@ -1665,6 +1665,9 @@ game/AllocTask.c:
 game/AllocTaskManager.c:
 	.text       start:0x801364B8 end:0x80136544
 
+game/IntegrateClampedValue.c:
+	.text       start:0x80137018 end:0x801370B8
+
 game/sweep/sweep_801375C0.c:
 	.text       start:0x801375C0 end:0x801375E4
 
