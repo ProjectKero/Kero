@@ -572,9 +572,11 @@ config.libs = [
             Object(Matching, "game/ApplyUnlockMask.c"),  # MaybeApplyUnlockMask (was fn_80025DC0): true 100% - ORs a request-block mask into lbl_8029C038's own +0x7C field (same slot as MaybeGetSoundEngineField), triggering MaybeSetUnlockFlag(8)/(7) for specific bits.
             Object(Matching, "game/sweep/sweep_80025E70.c"),
             Object(Matching, "game/ForwardArraySlotField0x9C.c"),  # MaybeForwardArraySlotField0x9C (was fn_80026614): true 100% - event-forwarder into g_levelData's per-player records (stride 0xA0), sets player[index]+0x9C. Needed a struct-array-subscript cast to avoid indexed_load_store_plateau codegen. Field name unconfirmed.
+            Object(Matching, "game/GetIndirectU16ArrayField0x46.c"),  # MaybeGetIndirectU16ArrayField0x46 (was fn_800266C8): true 100% - reads a global u16 table's element at list[-1]+35 (re-derived from +0x46, remainder 0) into dest->result, or 0 if the table pointer is NULL. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardActorInitValue.c"),  # MaybeForwardActorInitValue (was fn_80026A0C): true 100% - tiny forwarding wrapper to fn_8006FC38, part of the same per-actor-type dispatch table (0x80166F3C) as MaybeForwardActorPoolValue.
             Object(Matching, "game/sweep/sweep_80026B38.c"),
             Object(Matching, "game/ForwardFourValues1.c"),  # MaybeForwardFourValues1 (was fn_80026B9C): true 100% - forwards 4 argSlots values (all int/pointer) to fn_8006F690. Batch-mined from g_actorInitValueHandlers.
+            Object(Matching, "game/GetIndirectU16ArrayField0x94.c"),  # MaybeGetIndirectU16ArrayField0x94 (was fn_80026BD0): true 100% - byte-identical shape to MaybeGetIndirectU16ArrayField0x46, offset +0x94 (index+74) instead.
             Object(Matching, "game/sweep/sweep_80027258.c"),
             Object(Matching, "game/ForwardLevelTransitionFlagBits.c"),  # MaybeForwardLevelTransitionFlagBits0x96 (was fn_800272E4): true 100% - event-forwarder ORing into g_levelTransitionParams+0x96 (u16 flags field).
             Object(Matching, "game/sweep/sweep_8002764C.c"),
@@ -643,6 +645,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B5E8.c"),
             Object(Matching, "game/ForwardOneValue1.c"),  # MaybeForwardOneValue1 (was fn_8002B640): true 100% - forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, the previously-unidentified 0x8002B658 caller. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardTwoValuesAndArrayPtr.c"),  # MaybeForwardTwoValuesAndArrayPtr (was fn_8002B66C): true 100% - forwards 2 argSlots values plus a pointer to a 3rd slot to fn_800511C8.
+            Object(Matching, "game/ForwardIntThreeFloats1.c"),  # MaybeForwardIntThreeFloats1 (was fn_8002B698): true 100% - forwards 4 argSlots values (1 int/pointer, 3 float) to fn_8005126C. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardOneValue2.c"),  # MaybeForwardOneValue2 (was fn_8002B6C8): true 100% - byte-identical shape to MaybeForwardOneValue1, forwards to fn_800512A8 instead.
             Object(Matching, "game/ForwardIntTwoFloats1.c"),  # MaybeForwardIntTwoFloats1 (was fn_8002B71C): true 100% - forwards 3 argSlots values (1 int/pointer, 2 float) to fn_8005128C.
             Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
@@ -654,6 +657,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B944.c"),
             Object(Matching, "game/sweep/sweep_8002B9E0.c"),
             Object(Matching, "game/sweep/sweep_8002BB14.c"),
+            Object(Matching, "game/ForwardIntThreeFloats2.c"),  # MaybeForwardIntThreeFloats2 (was fn_8002BB6C): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80041B08 instead.
             Object(Matching, "game/ForwardIntTwoFloats2.c"),  # MaybeForwardIntTwoFloats2 (was fn_8002BB9C): true 100% - forwards 3 argSlots values (1 pointer, 2 float) directly to the already-named MaybeSetProjectileVelocity. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/sweep/sweep_8002BC48.c"),
             Object(Matching, "game/CopyActorSubStateField0x14.c"),  # MaybeCopyActorSubStateField0x14 (was fn_8002BCA0): true 100% - copies (end-4)->0x14's u16 field into (end-8)->0x14.
@@ -661,6 +665,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002BDCC.c"),
             Object(Matching, "game/ForwardSpawnParams.c"),  # MaybeForwardSpawnParams (was fn_8002BE4C): true 100% - forwards an id+7-float parameter block located immediately before ctx (ctx is really the 2nd param, dead first arg) to fn_800353D8. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_8002BF50.c"),
+            Object(Matching, "game/ForwardIntThreeFloats4.c"),  # MaybeForwardIntThreeFloats4 (was fn_8002BFDC): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80037164 instead.
             Object(Matching, "game/sweep/sweep_8002C274.c"),
             Object(Matching, "game/sweep/sweep_8002D530.c"),
             Object(Matching, "game/sweep/sweep_8002D68C.c"),
@@ -711,6 +716,7 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValues14.c"),  # MaybeForwardTwoValues14 (was fn_8002DA94): true 100% - forwards 2 values from an event-list pointer to fn_80078C40. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues15.c"),  # MaybeForwardTwoValues15 (was fn_8002E640): true 100% - forwards 2 values from an event-list pointer to fn_80057210. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues16.c"),  # MaybeForwardTwoValues16 (was fn_8002BCF8): true 100% - forwards 2 values from an event-list pointer to fn_800583C0. Part of the g_actorInitValueHandlers batch-mined cluster.
+            Object(Matching, "game/ForwardIntThreeFloats3.c"),  # MaybeForwardIntThreeFloats3 (was fn_8002BD20): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80058300 instead.
             Object(Matching, "game/ForwardTwoValues17.c"),  # MaybeForwardTwoValues17 (was fn_8002D750): true 100% - forwards 2 values from an event-list pointer to fn_80077EBC. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardTwoValues18.c"),  # MaybeForwardTwoValues18 (was fn_8002DDFC): true 100% - forwards 2 values from an event-list pointer to fn_80067514. Part of the g_actorInitValueHandlers batch-mined cluster.
             Object(Matching, "game/ForwardFloatTwoValues1.c"),  # MaybeForwardFloatTwoValues1 (was fn_8002DFDC): true 100% - forwards 3 argSlots values (1 float, 2 int/pointer) to fn_80060EC8. Batch-mined from g_actorInitValueHandlers.

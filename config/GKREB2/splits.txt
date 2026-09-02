@@ -104,6 +104,9 @@ game/sweep/sweep_80025E70.c:
 game/ForwardArraySlotField0x9C.c:
 	.text       start:0x80026614 end:0x80026630
 
+game/GetIndirectU16ArrayField0x46.c:
+	.text       start:0x800266C8 end:0x800266F8
+
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
 
@@ -112,6 +115,9 @@ game/sweep/sweep_80026B38.c:
 
 game/ForwardFourValues1.c:
 	.text       start:0x80026B9C end:0x80026BD0
+
+game/GetIndirectU16ArrayField0x94.c:
+	.text       start:0x80026BD0 end:0x80026C00
 
 game/sweep/sweep_80026E2C.c:
 	.text       start:0x80026E2C end:0x80026E54
@@ -461,6 +467,9 @@ game/ForwardOneValue1.c:
 game/ForwardTwoValuesAndArrayPtr.c:
 	.text       start:0x8002B66C end:0x8002B698
 
+game/ForwardIntThreeFloats1.c:
+	.text       start:0x8002B698 end:0x8002B6C8
+
 game/ForwardOneValue2.c:
 	.text       start:0x8002B6C8 end:0x8002B6F4
 
@@ -515,6 +524,9 @@ game/MaybeForwardActorInitValue20.c:
 game/sweep/sweep_8002BB14.c:
 	.text       start:0x8002BB14 end:0x8002BB6C
 
+game/ForwardIntThreeFloats2.c:
+	.text       start:0x8002BB6C end:0x8002BB9C
+
 game/ForwardIntTwoFloats2.c:
 	.text       start:0x8002BB9C end:0x8002BBC8
 
@@ -538,6 +550,9 @@ game/sweep/sweep_8002BCB4.c:
 
 game/ForwardTwoValues16.c:
 	.text       start:0x8002BCF8 end:0x8002BD20
+
+game/ForwardIntThreeFloats3.c:
+	.text       start:0x8002BD20 end:0x8002BD50
 
 game/ForwardSpawnEffectParams.c:
 	.text       start:0x8002BD50 end:0x8002BD84
@@ -571,6 +586,9 @@ game/MaybeForwardActorInitValue28.c:
 
 game/sweep/sweep_8002BF50.c:
 	.text       start:0x8002BF50 end:0x8002BFDC
+
+game/ForwardIntThreeFloats4.c:
+	.text       start:0x8002BFDC end:0x8002C00C
 
 game/ForwardSpawnEffectParams2.c:
 	.text       start:0x8002C00C end:0x8002C040
