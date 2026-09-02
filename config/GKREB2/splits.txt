@@ -1639,6 +1639,9 @@ TRK_MINNOW_DOLPHIN/Portable/dispatch.c:
 game/SetTrkDispatchWord.c:
 	.text       start:0x800F4690 end:0x800F469C
 
+game/GetTrkDispatchWord.c:
+	.text       start:0x800F469C end:0x800F46AC
+
 TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c:
 	.text       start:0x800F4F6C end:0x800F4F84
 
@@ -1701,6 +1704,9 @@ TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c:
 
 TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c:
 	.text       start:0x800F73A8 end:0x800F73DC
+
+game/GetTrkTargetByte.c:
+	.text       start:0x800F73DC end:0x800F73EC
 
 game/SetTrkTargetByte.c:
 	.text       start:0x800F73EC end:0x800F73F8
