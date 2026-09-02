@@ -1366,6 +1366,9 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 	.text       start:0x800F5C54 end:0x800F5E70
 
+TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c:
+	.text       start:0x800F5E70 end:0x800F5ED0
+
 game/InitDefaultSaveRecord.c:
 	.text       start:0x800F5ED0 end:0x800F5F74
 
