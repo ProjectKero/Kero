@@ -1603,7 +1603,7 @@ game/sweep/sweep_8013D198.c:
 	.text       start:0x8013D198 end:0x8013D1CC
 
 game/AllocQueueNode.c:
-	.text       start:0x8013DB00 end:0x8013DB84
+	.text       start:0x8013DB00 end:0x8013DC7C
 
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718

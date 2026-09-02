@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-extern f32 lbl_802A0088; /* 1.0f */
-extern f32 lbl_802A0090; /* 0.0f */
+extern f32 kMtxOne;
+extern f32 kMtxZero;
 
 /**
  * @note Address: 0x8014257C
@@ -33,8 +33,8 @@ void fn_8014257C(Mtx44 dst, Mtx44 src) {
     temp_f4 = src[2][2];
     temp_f5 = src[1][1];
     temp_f5_2 = (temp_f5 * temp_f4) - (temp_f1 * temp_f6);
-    one = lbl_802A0088;
-    zero = lbl_802A0090;
+    one = kMtxOne;
+    zero = kMtxZero;
     /* no-op, but needed to reproduce retail's exact -O4 register allocation
      * for the constants above (found via decomp-permuter, see
      * kero_ps_math_asm_blocks memory) */

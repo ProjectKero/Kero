@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 
-extern f32 lbl_8029FD78; /* 1.0f */
-extern f32 lbl_8029FD7C; /* 0.0f */
+extern f32 kOne;
+extern f32 kZero;
 
 /**
  * @note Address: 0x8012CB5C
@@ -19,9 +19,8 @@ extern f32 lbl_8029FD7C; /* 0.0f */
  * zeroes the whole slot then sets: a 0xFF sentinel byte at +0x17 (the
  * same byte `AllocActor` later clears to 0 for types 5/6/8 - types that
  * DON'T reach that code leave this raw 0xFF sentinel in place), a
- * default IDENTITY 3x3 matrix at +0x44..+0x64 (diagonal =
- * lbl_8029FD78, confirmed 1.0f by this exact pattern; off-diagonal =
- * lbl_8029FD7C, confirmed 0.0f), a default (1,1,1) scale vector at
+ * default IDENTITY 3x3 matrix at +0x44..+0x64 (diagonal = kOne,
+ * off-diagonal = kZero), a default (1,1,1) scale vector at
  * +0x68/+0x6C/+0x70, and +0xC = `pool` itself (a back-link to the
  * owning pool, distinct from the free-list use of the same offset on a
  * FREED slot - the two uses don't overlap in time). Confirmed via
@@ -50,8 +49,8 @@ void *AllocActorSlot(void *pool) {
 
         memset(s, 0, 0x80);
         s[0x17] = 0xFF;
-        one = lbl_8029FD78;
-        zero = lbl_8029FD7C;
+        one = kOne;
+        zero = kZero;
         *(f32 *) (s + 0x68) = one;
         *(f32 *) (s + 0x6C) = one;
         *(f32 *) (s + 0x70) = one;

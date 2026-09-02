@@ -2,8 +2,8 @@
 #include <dolphin/mtx.h>
 #include "game/SinCosPoly.h"
 
-extern f32 lbl_802A0088; /* 1.0f */
-extern f32 lbl_802A0090; /* 0.0f */
+extern f32 kMtxOne;
+extern f32 kMtxZero;
 
 /**
  * @note Address: 0x80142474
@@ -46,7 +46,7 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
     y = src[1];
     z = src[2];
     zSinA = z * sinA;
-    oneMinusC = lbl_802A0088 - cosA;
+    oneMinusC = kMtxOne - cosA;
     ySinA = y * sinA;
     oneMinusC_xy = oneMinusC * (x * y);
     oneMinusC_zx = oneMinusC * (z * x);
@@ -63,11 +63,11 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
     dst[2][1] = oneMinusC_yz - xSinA;
     z = src[2];
     dst[2][2] = (oneMinusC * (z * z)) + cosA;
-    dst[3][2] = lbl_802A0090;
-    dst[3][1] = lbl_802A0090;
-    dst[3][0] = lbl_802A0090;
-    dst[2][3] = lbl_802A0090;
-    dst[1][3] = lbl_802A0090;
-    dst[0][3] = lbl_802A0090;
-    dst[3][3] = lbl_802A0088;
+    dst[3][2] = kMtxZero;
+    dst[3][1] = kMtxZero;
+    dst[3][0] = kMtxZero;
+    dst[2][3] = kMtxZero;
+    dst[1][3] = kMtxZero;
+    dst[0][3] = kMtxZero;
+    dst[3][3] = kMtxOne;
 }
