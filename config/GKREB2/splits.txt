@@ -335,6 +335,9 @@ game/sweep/sweep_8002BC48.c:
 game/sweep/sweep_8002BCB4.c:
 	.text       start:0x8002BCB4 end:0x8002BCF8
 
+game/ForwardSpawnEffectParams.c:
+	.text       start:0x8002BD50 end:0x8002BD84
+
 game/MaybeForwardActorInitValue23.c:
 	.text       start:0x8002BD84 end:0x8002BDA8
 
@@ -364,6 +367,9 @@ game/MaybeForwardActorInitValue28.c:
 
 game/sweep/sweep_8002BF50.c:
 	.text       start:0x8002BF50 end:0x8002BFDC
+
+game/ForwardSpawnEffectParams2.c:
+	.text       start:0x8002C00C end:0x8002C040
 
 game/MaybeForwardActorInitValue29.c:
 	.text       start:0x8002C040 end:0x8002C064
@@ -562,6 +568,24 @@ game/sweep/sweep_8004E15C.c:
 
 game/sweep/sweep_8004EFB0.c:
 	.text       start:0x8004EFB0 end:0x8004F024
+
+game/IsChainedFieldClear.c:
+	.text       start:0x80051084 end:0x800510BC
+
+game/SetChainedFieldFlag.c:
+	.text       start:0x800510BC end:0x800510F0
+
+game/IsChainedFieldClear2.c:
+	.text       start:0x800510F0 end:0x80051128
+
+game/SetChainedFieldFlag2.c:
+	.text       start:0x80051128 end:0x8005115C
+
+game/IsChainedFieldClear3.c:
+	.text       start:0x8005115C end:0x80051194
+
+game/SetChainedFieldFlag3.c:
+	.text       start:0x80051194 end:0x800511C8
 
 game/sweep/sweep_80051260.c:
 	.text       start:0x80051260 end:0x8005126C
@@ -793,6 +817,9 @@ game/sweep/sweep_8009DB04.c:
 
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044
+
+game/GetEndingStateByte.c:
+	.text       start:0x800A0280 end:0x800A029C
 
 game/DrawBoundTextureQuad.c:
 	.text       start:0x800A029C end:0x800A0318

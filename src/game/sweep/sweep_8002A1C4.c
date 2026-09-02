@@ -14,9 +14,9 @@ void fn_8002A1C4(void *arg0, s32 *arg1) {
 }
 
 void fn_8002A1DC(s32 *arg0) {
-    s32 fn_800A0280();                                  /* static */
+    extern s32 MaybeGetEndingStateByte(void);
 
-    arg0[4] = fn_800A0280();
+    arg0[4] = MaybeGetEndingStateByte();
 
 }
 

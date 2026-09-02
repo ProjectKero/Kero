@@ -594,12 +594,14 @@ config.libs = [
             Object(Matching, "game/MaybeForwardActorInitValue20.c"),  # MaybeForwardActorInitValue20 (was fn_8002BAF0): true 100% - same dispatch-table wrapper shape, forwards to fn_80043898.
             Object(Matching, "game/MaybeForwardActorInitValue21.c"),  # MaybeForwardActorInitValue21 (was fn_8002BC00): true 100% - same dispatch-table wrapper shape, forwards to fn_80042558.
             Object(Matching, "game/MaybeForwardActorInitValue22.c"),  # MaybeForwardActorInitValue22 (was fn_8002BC24): true 100% - same dispatch-table wrapper shape, forwards to fn_8004256C.
+            Object(Matching, "game/ForwardSpawnEffectParams.c"),  # MaybeForwardSpawnEffectParams (was fn_8002BD50): true 100% - forwards 5 trailing fields of a stack-relative request block to fn_80058320, same shape as MaybeForwardSpawnParams.
             Object(Matching, "game/MaybeForwardActorInitValue23.c"),  # MaybeForwardActorInitValue23 (was fn_8002BD84): true 100% - same dispatch-table wrapper shape, forwards to fn_80059068.
             Object(Matching, "game/MaybeForwardActorInitValue24.c"),  # MaybeForwardActorInitValue24 (was fn_8002BDA8): true 100% - same dispatch-table wrapper shape, forwards to fn_8005907C.
             Object(Matching, "game/MaybeForwardActorInitValue25.c"),  # MaybeForwardActorInitValue25 (was fn_8002BEC0): true 100% - same dispatch-table wrapper shape, forwards to fn_80035574.
             Object(Matching, "game/MaybeForwardActorInitValue26.c"),  # MaybeForwardActorInitValue26 (was fn_8002BEE4): true 100% - same dispatch-table wrapper shape, forwards to fn_80035498.
             Object(Matching, "game/MaybeForwardActorInitValue27.c"),  # MaybeForwardActorInitValue27 (was fn_8002BF08): true 100% - same dispatch-table wrapper shape, forwards to fn_80036E98.
             Object(Matching, "game/MaybeForwardActorInitValue28.c"),  # MaybeForwardActorInitValue28 (was fn_8002BF2C): true 100% - same dispatch-table wrapper shape, forwards to fn_80036EAC.
+            Object(Matching, "game/ForwardSpawnEffectParams2.c"),  # MaybeForwardSpawnEffectParams2 (was fn_8002C00C): true 100% - byte-identical shape to MaybeForwardSpawnEffectParams, forwards to fn_80037184.
             Object(Matching, "game/MaybeForwardActorInitValue29.c"),  # MaybeForwardActorInitValue29 (was fn_8002C040): true 100% - same dispatch-table wrapper shape, forwards to fn_80037A9C.
             Object(Matching, "game/MaybeForwardActorInitValue30.c"),  # MaybeForwardActorInitValue30 (was fn_8002C064): true 100% - same dispatch-table wrapper shape, forwards to fn_80037AB0.
             Object(Matching, "game/MaybeForwardActorInitValue31.c"),  # MaybeForwardActorInitValue31 (was fn_8002D440): true 100% - same dispatch-table wrapper shape, forwards to fn_8008699C.
@@ -685,6 +687,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8009B50C.c"),
             Object(Matching, "game/sweep/sweep_8009DB04.c"),
             Object(Matching, "game/EndingState.c"),
+            Object(Matching, "game/GetEndingStateByte.c"),  # MaybeGetEndingStateByte (was fn_800A0280): true 100% - byte-identical shape to MaybeGetLevelStateByte at a different sbss slot. Sole caller at 0x8002A1F0.
             Object(Matching, "game/DrawBoundTextureQuad.c"),  # MaybeDrawBoundTextureQuad (was fn_800A029C): true 100% - binds a texture from a nested struct field, sets up 2 Tev stages, flushes channel state, draws a fixed quad. Only 1 bl caller found, reached from a per-substate draw dispatch near MaybeInitEndingState.
             Object(Matching, "game/IsWorkerThreadRunning.c"),  # MaybeIsWorkerThreadRunning (was fn_800A0BB4): true 100% - part of a small worker-thread lifecycle cluster with MaybeResumeWorkerThread/MaybeCreateWorkerThread (all 3 contiguous, see CreateWorkerThread.c's own top comment).
             Object(Matching, "game/ResumeWorkerThread.c"),  # MaybeResumeWorkerThread (was fn_800A0BF0): true 100% - same worker-thread cluster.
@@ -906,6 +909,12 @@ config.libs = [
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),  # MaybeCheckAndMarkSlotFlag (was fn_8004AD78): true 100% - gated flag-set-and-return-1 helper, returns 0 unless g_levelData's own sub-struct chain has a state byte of 6. 2 bl callers found, neither yet identified.
             Object(Matching, "game/sweep/sweep_8004D280.c"),
             Object(Matching, "game/sweep/sweep_8004D99C.c"),
+            Object(Matching, "game/IsChainedFieldClear.c"),  # MaybeIsChainedFieldClear (was fn_80051084): true 100% - getter/setter cluster, walks ctx+8->0x68 to check its +0x38 flag word for all-clear. No bl callers found.
+            Object(Matching, "game/SetChainedFieldFlag.c"),  # MaybeSetChainedFieldFlag (was fn_800510BC): true 100% - paired setter, ORs bit 0x4 into ctx+8->0x68's +0x18 u16 flags.
+            Object(Matching, "game/IsChainedFieldClear2.c"),  # MaybeIsChainedFieldClear2 (was fn_800510F0): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear.
+            Object(Matching, "game/SetChainedFieldFlag2.c"),  # MaybeSetChainedFieldFlag2 (was fn_80051128): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag.
+            Object(Matching, "game/IsChainedFieldClear3.c"),  # MaybeIsChainedFieldClear3 (was fn_8005115C): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear.
+            Object(Matching, "game/SetChainedFieldFlag3.c"),  # MaybeSetChainedFieldFlag3 (was fn_80051194): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag.
             Object(Matching, "game/sweep/sweep_80051260.c"),
             Object(Matching, "game/sweep/sweep_80058440.c"),
             Object(Matching, "game/sweep/sweep_80059F54.c"),
