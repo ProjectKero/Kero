@@ -56,18 +56,11 @@ void stateBusy(DVDCommandBlock* block);
 extern void cbForStateError(u32 p1); /* DVDLowStopMotor's callback for the ResumeFromHere==5/stateError(error) path */
 extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
 
-/* Low-level DVD command dispatchers (dvdlow.c, not yet landed in this
- * session) - real identities confirmed via exact size + call-shape match
- * against projectPiki/pikmin2's DVDLowXxx functions, but left unrenamed
- * per this project's convention for functions outside the current
- * worklist scope (see kero_pikmin2_port_worklist memory). */
-extern BOOL fn_800D7924(void* diskID, DVDLowCallback callback);  /* DVDLowReadDiskID, 0xA4 - exact size match */
-extern BOOL fn_800D75CC(void* addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead */
-/* DVDLowSeek - real SDK name, now declared in dolphin/dvd/dvdlow.h */
-extern BOOL fn_800D7AE0(void* addr, DVDLowCallback callback);    /* DVDLowInquiry */
-extern BOOL fn_800D7B7C(s32 type, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowAudioStream */
-extern BOOL fn_800D7C14(s32 type, DVDLowCallback callback);      /* DVDLowRequestAudioStatus */
-extern BOOL fn_800D7CA0(u32 offset, u32 length, DVDLowCallback callback); /* DVDLowAudioBufferConfig */
+/* Low-level DVD command dispatchers - DVDLowReadDiskID/DVDLowInquiry/
+ * DVDLowAudioStream/DVDLowRequestAudioStatus/DVDLowAudioBufferConfig landed
+ * in dvdlow_4.c this session (real names, true 100%, see that file's own
+ * comment); prototypes now come from dolphin/dvd/dvdlow.h. */
+extern BOOL fn_800D75CC(void* addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
 extern void cbForStateBusy(u32 p1); /* fn_800D9DDC, 0x638 - confirmed via identical call-shape at every stateBusy call site */
 
 /**
@@ -218,7 +211,7 @@ void stateBusy(DVDCommandBlock* block)
     case 5:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
         block->current_transfer_size = sizeof(DVDDiskID);
-        fn_800D7924(block->buffer, cbForStateBusy);
+        DVDLowReadDiskID(block->buffer, cbForStateBusy);
         break;
     case 1:
     case 4:
@@ -255,53 +248,53 @@ void stateBusy(DVDCommandBlock* block)
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
         if (AutoFinishing) {
             executing->current_transfer_size = 0;
-            fn_800D7C14(0, cbForStateBusy);
+            DVDLowRequestAudioStatus(0, cbForStateBusy);
         } else {
             executing->current_transfer_size = 1;
-            fn_800D7B7C(0, block->length, block->offset, cbForStateBusy);
+            DVDLowAudioStream(0, block->length, block->offset, cbForStateBusy);
         }
         break;
 
     case 7:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7B7C(0x10000, 0, 0, cbForStateBusy);
+        DVDLowAudioStream(0x10000, 0, 0, cbForStateBusy);
         break;
 
     case 8:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
         AutoFinishing = TRUE;
-        fn_800D7B7C(0, 0, 0, cbForStateBusy);
+        DVDLowAudioStream(0, 0, 0, cbForStateBusy);
         break;
 
     case 9:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7C14(0, cbForStateBusy);
+        DVDLowRequestAudioStatus(0, cbForStateBusy);
         break;
 
     case 10:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7C14(0x10000, cbForStateBusy);
+        DVDLowRequestAudioStatus(0x10000, cbForStateBusy);
         break;
 
     case 11:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7C14(0x20000, cbForStateBusy);
+        DVDLowRequestAudioStatus(0x20000, cbForStateBusy);
         break;
 
     case 12:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7C14(0x30000, cbForStateBusy);
+        DVDLowRequestAudioStatus(0x30000, cbForStateBusy);
         break;
 
     case 13:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        fn_800D7CA0(block->offset, block->length, cbForStateBusy);
+        DVDLowAudioBufferConfig(block->offset, block->length, cbForStateBusy);
         break;
 
     case 14:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
         block->current_transfer_size = sizeof(DVDDriveInfo);
-        fn_800D7AE0(block->buffer, cbForStateBusy);
+        DVDLowInquiry(block->buffer, cbForStateBusy);
         break;
 
     default:

@@ -35,8 +35,8 @@ u8 Canceling[0x4];  /* was lbl_8029C330 */
 u8 CancelCallback[0x4];  /* was lbl_8029C334 */
 u8 ResumeFromHere[0x4];  /* was lbl_8029C338 */
 u8 CancelLastError[0x4];  /* was lbl_8029C33C */
-u8 lbl_8029C340[0x4];
-u8 lbl_8029C344[0x4];
+u8 LastError[0x4];  /* was lbl_8029C340 */
+u8 NumInternalRetry[0x4];  /* was lbl_8029C344 */
 u8 ResetRequired[0x4];  /* was lbl_8029C348 */
 u8 FirstTimeInBootrom[0x4];  /* was lbl_8029C34C */
 u8 DVDInitialized[0x4];  /* was lbl_8029C350 */

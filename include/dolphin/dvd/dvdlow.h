@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/os/OSContext.h>
+#include <dolphin/dvd.h>
 
 /* real hardware register array, verbatim (pikmin2 Dolphin/hw_regs.h) */
 extern vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
@@ -29,5 +30,11 @@ BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
 BOOL DVDLowBreak(void);
 DVDLowCallback DVDLowClearCallback(void);
 BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
+BOOL DVDLowReadDiskID(DVDDiskID *diskID, DVDLowCallback callback);
+BOOL DVDLowRequestError(DVDLowCallback callback);
+BOOL DVDLowInquiry(DVDDriveInfo *info, DVDLowCallback callback);
+BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callback);
+BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
+BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 
 #endif

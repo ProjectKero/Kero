@@ -14,12 +14,9 @@ extern DVDCommandBlock* executing;
 typedef void (*DVDStateFunc)(DVDCommandBlock* block);
 extern DVDStateFunc DVDLastState;
 
-/* stateCoverClosed_CMD equivalent (0x800D96E0, size 0x30) - matches
- * pikmin2's stateCoverClosed_CMD(DVDCommandBlock*) in call shape exactly
- * (confirmed via m2c) but not yet independently landed/renamed in this
- * session, so referenced by its raw address per this project's convention
- * for functions outside the current worklist scope. */
-extern void fn_800D96E0(DVDCommandBlock* cmdBlock);
+/* stateCoverClosed_CMD (0x800D96E0, size 0x30) - landed in dvd_8.c, real
+ * name/behavior confirmed via m2c against pikmin2's real dvd.c. */
+extern void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock);
 
 /**
  * @note Address: 0x800D95D0
@@ -27,14 +24,14 @@ extern void fn_800D96E0(DVDCommandBlock* cmdBlock);
  *
  * Real body diverges from pikmin2's literal AlarmHandler (which calls
  * stateCoverClosed_CMD directly): Kero's build stores the state-function
- * pointer through DVDLastState and calls fn_800D96E0 via that pointer instead
- * of a direct call, even though the target is always the same function.
- * Structurally verbatim otherwise (confirmed via m2c).
+ * pointer through DVDLastState and calls stateCoverClosed_CMD via that
+ * pointer instead of a direct call, even though the target is always the
+ * same function. Structurally verbatim otherwise (confirmed via m2c).
  */
 void AlarmHandler(OSAlarm* alarm, OSContext* context)
 {
     DVDReset();
     DCInvalidateRange(&CurrDiskID, sizeof(DVDDiskID));
-    DVDLastState = (DVDStateFunc)fn_800D96E0;
-    fn_800D96E0(executing);
+    DVDLastState = (DVDStateFunc)stateCoverClosed_CMD;
+    stateCoverClosed_CMD(executing);
 }

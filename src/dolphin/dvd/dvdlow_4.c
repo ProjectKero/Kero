@@ -2,6 +2,7 @@
 #include <dolphin/os/OSAlarm.h>
 #include <dolphin/os/OSTime.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd.h>
 
 extern u32 StopAtNextInt;
 extern DVDLowCallback Callback;
@@ -16,10 +17,96 @@ static void SetTimeoutAlarm(OSTime timeout) {
     OSSetAlarm(&AlarmForTimeout, timeout, AlarmHandlerForTimeout);
 }
 
+/* Confirmed via m2c against pikmin2's real dvdlow.c DVDLowReadDiskID -
+ * identical DI-register writes (cmd 0xa8000040, offset 0, diskID ptr/len at
+ * DIRegs[4..6], DIRegs[7]=3) and identical size (0xA4). Address-contiguous
+ * with DVDLowStopMotor immediately below (fn_800D7924..0x800D79C8), so
+ * folded into this same file/Object() rather than a new sibling. */
+BOOL DVDLowReadDiskID(DVDDiskID *diskID, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = 0xa8000040;
+    __DIRegs[3] = 0;
+    __DIRegs[4] = sizeof(DVDDiskID);
+    __DIRegs[5] = (u32)diskID;
+    __DIRegs[6] = sizeof(DVDDiskID);
+    __DIRegs[7] = 3;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
 BOOL DVDLowStopMotor(DVDLowCallback callback) {
     StopAtNextInt = FALSE;
     Callback = callback;
     __DIRegs[2] = 0xe3000000;
+    __DIRegs[7] = 1;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
+/* Confirmed via m2c against pikmin2's real dvdlow.c DVDLowRequestError -
+ * identical DI-register write sequence (DIRegs[2]=0xe0000000, DIRegs[7]=1)
+ * and identical size (0x8C). */
+BOOL DVDLowRequestError(DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = 0xe0000000;
+    __DIRegs[7] = 1;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
+/* Confirmed via disasm against pikmin2's real dvdlow.c DVDLowInquiry -
+ * identical DI-register writes (cmd 0x12000000, info ptr/len at
+ * DIRegs[4..6], DIRegs[7]=3) and identical size (0x9C). */
+BOOL DVDLowInquiry(DVDDriveInfo *info, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = 0x12000000;
+    __DIRegs[4] = sizeof(DVDDriveInfo);
+    __DIRegs[5] = (u32)info;
+    __DIRegs[6] = sizeof(DVDDriveInfo);
+    __DIRegs[7] = 3;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
+/* Confirmed via disasm against pikmin2's real dvdlow.c DVDLowAudioStream -
+ * identical DI-register writes (subcmd|0xe1000000, offset>>2, length,
+ * DIRegs[7]=1) and identical size (0x98). */
+BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = subcmd | 0xe1000000;
+    __DIRegs[3] = offset >> 2;
+    __DIRegs[4] = length;
+    __DIRegs[7] = 1;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
+/* Confirmed via disasm against pikmin2's real dvdlow.c
+ * DVDLowRequestAudioStatus - identical DI-register writes
+ * (subcmd|0xe2000000, DIRegs[7]=1) and identical size (0x8C). */
+BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = subcmd | 0xe2000000;
+    __DIRegs[7] = 1;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
+
+/* Confirmed via disasm against pikmin2's real dvdlow.c
+ * DVDLowAudioBufferConfig - identical DI-register write
+ * (0xe4000000 | (enable ? 0x10000 : 0) | size, DIRegs[7]=1) and identical
+ * size (0x9C). Together with the other 4 functions above, this exactly
+ * fills the former 0x2E8-byte unclaimed gap between DVDLowStopMotor and
+ * dvdlow.c's DVDLowReset - a clean whole-gap match, no leftover bytes. */
+BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = 0xe4000000 | (enable != 0 ? 0x10000 : 0) | size;
     __DIRegs[7] = 1;
     SetTimeoutAlarm(OSSecondsToTicks(10));
     return TRUE;

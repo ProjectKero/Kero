@@ -1788,7 +1788,7 @@ dolphin/dvd/dvdlow_3.c:
 	.text       start:0x800D78F8 end:0x800D7924
 
 dolphin/dvd/dvdlow_4.c:
-	.text       start:0x800D79C8 end:0x800D7A54
+	.text       start:0x800D7924 end:0x800D7D3C
 
 dolphin/os/init/__start.c:
 	.init       start:0x80003100 end:0x80003458
@@ -1819,8 +1819,17 @@ dolphin/dvd/dvd_4.c:
 dolphin/dvd/dvd_3.c:
 	.text       start:0x800D8A18 end:0x800D8AF8
 
+dolphin/dvd/dvd_6.c:
+	.text       start:0x800D8B20 end:0x800D8E68
+
+dolphin/dvd/dvd_7.c:
+	.text       start:0x800D90E8 end:0x800D91C8
+
 dolphin/dvd/dvd.c:
 	.text       start:0x800D95D0 end:0x800D9614
+
+dolphin/dvd/dvd_8.c:
+	.text       start:0x800D96E0 end:0x800D9780
 
 dolphin/dvd/dvd_2.c:
 	.text       start:0x800D97A8 end:0x800D9DDC
