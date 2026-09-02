@@ -14,6 +14,10 @@ extern u32 g_frameStartRetraceCount;
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 extern BOOL g_resetHandled;
+/* real global pad-state cache, mirrored right after every UpdatePadSystem
+ * call - see game/MainLoop.c's own `lbl_8029C02C = padStatus;` for the
+ * confirmed twin pattern this one follows. */
+extern PadSlot* lbl_8029C02C;
 
 /* real names/purposes unconfirmed - see this file's own investigation */
 extern void fn_80005724(void* saveBlob);
@@ -70,6 +74,16 @@ extern void fn_8014003C(void* elapsedAccum, f32 elapsedSeconds);
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
 extern u8 lbl_80262520[0xC];
 
+/* Real "suppress in-game text/pad rendering" guard flag - same global
+ * game/MainLoop.c's own `if (lbl_8029C048 == 0)` checks (confirmed via
+ * relocation ground truth: this file's own 2 guard checks resolve to
+ * lbl_8029C048, NOT lbl_8029C068 - a real bug, conflating it with the
+ * unrelated global below, that raw_bytes_match's relocation-aware diff
+ * caught after a naive mnemonic-only diff missed it entirely). */
+extern s32 lbl_8029C048;
+/* Real per-loading-stage-machine result cache for fn_8013FCA0 - a genuinely
+ * separate global from lbl_8029C048 above, confirmed via the same
+ * relocation ground truth (only case 8's store resolves here). */
 extern s32 lbl_8029C068;
 extern u16 lbl_8029C8A0;
 extern f32 lbl_8029C8A4;
@@ -96,20 +110,88 @@ extern f32 lbl_8029C8B4;
  *
  * UPDATED: was missing -use_lmw_stmw on (fixed - now cflags_base default
  * project-wide, closes a whole-function register-cascade this caused).
- * Also found and fixed a real bug: FlushTextRingSegment1(sp18)/
- * FlushTextRingSegment2(spC) were called with zero args, but retail's
- * disasm shows both real (empty, see game/Message.c) bodies still get
- * sp18/spC passed as dead arguments at this call site - confirmed by
- * disassembling retail's exact call sequence, which now matches ours
- * byte-for-byte from the ResetTextBuffers/FlushTextRingSegment1/
- * FlushTextRingSegment2/GameHeapAlloc(0x800000)/GameHeapAlloc(0x2E39A0)
- * calls onward. Remaining gap (1092 vs retail's 1084 bytes, 206 raw
- * diffs): a separate, pre-existing 3-way register-allocation tie in the
- * earlier global-reset setup block (g_resetInProgress/g_resetButtonPressed/
- * g_retraceCount/g_frameStartRetraceCount/g_resetHandled all zeroed via
- * one shared register, tableOffset/elapsedAccum/languageCode/done cached
- * for the rest of the function) - same class as game/
- * ReleaseAllPoolNodesInArray.c's r29/r30/r31 tie, not yet chased here. */
+ * Also found and fixed several real bugs along the way:
+ * - FlushTextRingSegment1(sp18)/FlushTextRingSegment2(spC) were called with
+ *   zero args, but retail's disasm shows both real (empty, see
+ *   game/Message.c) bodies still get sp18/spC passed as dead arguments at
+ *   this call site.
+ * - MaybeSetTextTarget(3, 0, lbl_8029C8AC) had its 2nd/3rd arguments
+ *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
+ *   game/UIMessageUpdate.h) - this forced an unwanted float<->int
+ *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
+ *   MaybeSetTextTarget(3, lbl_8029C8AC, 0), matching every other call site
+ *   of this function project-wide (game/MainLoop.c, src/main.c,
+ *   game/DiscErrorMessage.c).
+ * - This file's two `if (X == 0)` render-suppression guards, and the case-2
+ *   `>=`-vs-`<` completion check's C shape (rewritten from an early
+ *   `if (<) break;` to a wrapping `if (>=) { ... }`, matching case 10's
+ *   already-correct shape and eliminating a redundant double bounds-check
+ *   the compiler otherwise emitted for the switch).
+ * - The guard checks were conflated with an unrelated global: confirmed via
+ *   relocation ground truth (raw_bytes_match, not the mnemonic-only diff
+ *   that missed this) that they resolve to lbl_8029C048 - the same global
+ *   game/MainLoop.c's own identical guard uses - not lbl_8029C068, which is
+ *   a genuinely separate fn_8013FCA0 result cache only case 8 touches.
+ * - `scratch`'s +0xD byte is a real signed (s8) sentinel reset to -1, not
+ *   an unsigned 0xFF - confirmed via retail's `li r0,-1` (0xFFFF-immediate)
+ *   vs the wrong-typed write's `li r0,0xFF` byte-for-byte difference at the
+ *   reset site, plus a matching `extsb` at the later read site.
+ * - `elapsedSeconds`'s u32-retrace-count difference needs an explicit
+ *   `(s32)` cast before the `(f32)` cast - confirmed by retail's `xoris`
+ *   sign-flip step in its u32-to-double magic-constant conversion, which a
+ *   bare unsigned conversion doesn't emit; matches the already-confirmed
+ *   `s32 elapsed` typing of the identical retrace-diff idiom in
+ *   game/MainLoop.c.
+ *
+ * These fixes took raw_bytes_match from 206 raw diffs (1092 vs retail's
+ * 1084 bytes) down to 71 raw diffs at the CORRECT 1084 byte size - stmw/lmw
+ * now save/restore the exact same r25-r31 range retail does (was r24-r31,
+ * one register too many). The remaining 71-diff gap is a genuinely chased,
+ * not-further-reducible register-allocation/scheduling residual, confirmed
+ * via 2 full decomp-permuter runs (~28k combined iterations, -j 8
+ * --stop-on-zero --best-only) that plateaued around a 595-730 permuter
+ * score (never near 0) plus ~25 manual C-shape variants, breaking down
+ * into 3 independent pieces:
+ * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
+ *    already uses the exact same r25-r31 role set as retail (jump-table
+ *    byte offset, scratch pointer, done flag, tableOffset, &lbl_80262520
+ *    cache, scratch's upper-immediate cache for the 0x2E31F0 access, and
+ *    the 0x4330 float-conversion constant) but with 4 of the 7 roles
+ *    rotated onto different specific register numbers than retail (e.g.
+ *    scratch in r27 here vs r26 in retail). Confirmed NOT sensitive to
+ *    local-declaration textual order the way game/ReleaseAllPoolNodesInArray.c's
+ *    tie was (tried moving the scratch-derived alias's declaration to every
+ *    position in the locals list, and eliminating it entirely by typing
+ *    `scratch` itself as `u8*` instead of `void*` - same rotation every
+ *    time), so this is a genuine, deeper scheduling-order tie, not a simple
+ *    declaration-order one.
+ * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`:
+ *    retail's compile stores g_resetInProgress THEN reloads g_resetHandled
+ *    (both through r0, store-then-reload); ours reloads g_resetHandled
+ *    FIRST (hoisted a load ahead of an independent store, using r0 for the
+ *    load and r3 for the store) - a pure instruction-scheduling choice
+ *    between 2 provably-independent globals, not reproducible by
+ *    reordering the (already source-correct) statements themselves.
+ * 3. One `lbzu r0,lbl_80262520@l(r3)` (update-form) vs our plain `lbz` for
+ *    `if (lbl_80262520[0] != 0)` - a single opcode-choice difference with a
+ *    no-op update (offset 0), tried several equivalent access-expression
+ *    rewrites with no effect.
+ * A 4th, SEPARATE and already-documented-elsewhere residual also touches
+ * this function: `elapsedSeconds`'s u32-to-float magic constant resolves to
+ * this TU's own anonymous pooled double instead of retail's real named
+ * global (lbl_8029C8B8, .sdata2, confirmed via symbols.txt) - the exact
+ * same class of gap as game/FloatSplitUtil.c's own documented one. Tried
+ * that file's same fix here too (a real union-based hi=0x43300000/
+ * lo=diff^0x80000000/result=u.d-lbl_8029C8B8 reconstruction of retail's
+ * confirmed real technique) - regressed badly (1072 bytes, 267 raw diffs),
+ * consistent with FloatSplitUtil.c's own note that MWCC's fp_contract
+ * fusion of the double-subtract-then-narrow is sensitive to source shape
+ * in a way not reverse-engineered there either; reverted to the plain cast.
+ * The permuter's own best candidate (595) was the `tableOffset=0`/
+ * `g_resetInProgress=0` statement swap - verified via raw_bytes_match's
+ * relocation-aware diff (not just its raw byte count, which coincidentally
+ * dropped) to be a false win that scrambles the REST of the initial
+ * zeroing block's global stores onto wrong relocation targets; rejected. */
 void MaybeRunBootSequence(void) {
     /* FlushTextRingSegment1/2's real bodies take no args (see
      * game/Message.c) - this call site's retail bytes still pass sp18/spC
@@ -120,7 +202,7 @@ void MaybeRunBootSequence(void) {
     extern void FlushTextRingSegment1(void *unused);
     extern void FlushTextRingSegment2(void *unused);
     void* saveBlob;
-    void* scratch;
+    u8* scratch;
     PadSlot* pad;
     u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu, both of which read a texture ID from its own +8 field */
     u8 spC[0xC];
@@ -150,11 +232,11 @@ void MaybeRunBootSequence(void) {
     GameHeapFree(saveBlob);
     memset(scratch, 0, 0x2E39A0);
     fn_8012ED64(1, 0xF, 0x14, 0xF);
-    ((u8*) scratch)[0xD] = 0xFF;
+    ((s8*) scratch)[0xD] = -1;
     targetSeconds = lbl_8029C8A8;
 
     while (!done) {
-        elapsedSeconds = (f32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
+        elapsedSeconds = (f32) (s32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
         g_frameStartRetraceCount = g_retraceCount;
 
         if (g_resetButtonPressed) {
@@ -171,14 +253,14 @@ void MaybeRunBootSequence(void) {
             g_resetButtonPressed = 1;
         }
 
-        if (lbl_8029C068 == 0) {
-            MaybeSetTextTarget(3, 0, lbl_8029C8AC);
+        if (lbl_8029C048 == 0) {
+            MaybeSetTextTarget(3, lbl_8029C8AC, 0);
         }
 
         pad = UpdatePadSystem(0);
+        lbl_8029C02C = pad;
 
-        if (tableOffset <= 0xA) {
-            switch (tableOffset) {
+        switch (tableOffset) {
             case 0:
                 elapsedAccum += elapsedSeconds;
                 if (elapsedAccum <= lbl_8029C8B0) {
@@ -193,30 +275,29 @@ void MaybeRunBootSequence(void) {
             case 2:
                 fn_80005724(scratch);
                 fn_8014003C(lbl_80262520, elapsedSeconds / lbl_8029C8B4);
-                if (*(f32*) (lbl_80262520 + 4) < *(f32*) (lbl_80262520 + 8)) {
-                    break;
+                if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
+                    if (scratch[2] != 0) {
+                        fn_800AF078(0);
+                        scratch[2] = 0;
+                    }
+                    if (scratch[0] != 0) {
+                        fn_800AE764(0);
+                        scratch[0] = 0;
+                    }
+                    if (scratch[3] == 0) {
+                        fn_80023928();
+                    } else {
+                        fn_800238CC(*(u8*) (0x2E31F0 + (u32) scratch));
+                    }
+                    SetDvdReadMode(1);
+                    tableOffset++;
                 }
-                if (((u8*) scratch)[2] != 0) {
-                    fn_800AF078(0);
-                    ((u8*) scratch)[2] = 0;
-                }
-                if (((u8*) scratch)[0] != 0) {
-                    fn_800AE764(0);
-                    ((u8*) scratch)[0] = 0;
-                }
-                if (((u8*) scratch)[3] == 0) {
-                    fn_80023928();
-                } else {
-                    fn_800238CC(*(u8*) (0x2E31F0 + (u32) scratch));
-                }
-                SetDvdReadMode(1);
-                tableOffset++;
                 break;
             case 3:
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
-                if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) ((u8*) scratch + 0xC), elapsedSeconds) != 0) {
-                    fn_800238CC(*((u8*) &languageCode + ((u8*) scratch)[0xD]));
+                if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
+                    fn_800238CC(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
                     fn_800B9B84();
                     fn_800BB788(4);
                     fn_800BCA38(8);
@@ -254,16 +335,15 @@ void MaybeRunBootSequence(void) {
                     SetAsyncDvdRead();
                 }
                 break;
-            }
         }
 
-        if (lbl_8029C068 == 0) {
+        if (lbl_8029C048 == 0) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             if (tableOffset == 0) {
                 MaybeDrawBootSplashBackground(spC);
             } else {
-                MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) ((u8*) scratch + 0xC));
+                MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (lbl_80262520[0] != 0) {
                 fn_8013FD1C();

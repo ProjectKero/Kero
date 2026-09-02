@@ -25,6 +25,31 @@ typedef struct DrawGlyphParams {
     s16 unkA;
 } DrawGlyphParams;
 
+/* Real font-atlas/text-context descriptor - the real type behind
+ * g_activeFontAtlas/g_textBuffer0/g_textBuffer1 (game/Message.c). Confirmed
+ * size 0x30 (matches both real g_textBuffer0/g_textBuffer1 storage globals
+ * exactly). Fields confirmed via game/LayoutTextLine.c's own disasm
+ * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
+ * atlasCellHeight) and game/Message.c's/game/BindTextRenderState.c's
+ * (textureId, read by both as `(s32)atlas->textureId` for BindTextTexture).
+ * Previously modeled as 3 separate things: a colliding same-named but
+ * unrelated `MessageBuffer` struct local to Message.c (only knew
+ * textureId), and 2 files' worth of raw offset casts into the same global
+ * under 2 different pointer types (`u8*`/`void*`) - consolidated here. */
+typedef struct FontAtlasContext {
+    u16 measureCellWidth;  /* +0x0: copied into DrawGlyphParams.unk0 as a float, LayoutTextLine's per-string measurement pass */
+    u16 measureCellHeight; /* +0x2: copied into DrawGlyphParams.unk4 as a float */
+    u8 pad4[0xC - 0x4];    /* +0x4: unconfirmed */
+    u8 *glyphTable;        /* +0xC: per-glyph {u,v,advance}-packed lookup table, indexed by (charCode-base)*4, base = 0x20 or 0x40 depending on range */
+    u8 pad10[0x1C - 0x10]; /* +0x10: unconfirmed */
+    void *textureId;       /* +0x1C: cast to s32 and passed to BindTextTexture by every real reader - real type likely s32/u32, kept void* to match this project's existing extern declarations until independently confirmed */
+    u8 pad20[0x28 - 0x20]; /* +0x20: unconfirmed */
+    s16 atlasCellWidth;    /* +0x28: also copied into DrawGlyphParams.unk8; used directly to scale each glyph's UV in LayoutTextLine */
+    s16 unk2A;             /* +0x2A: copied into DrawGlyphParams.unkA - real meaning (scale? flip?) unconfirmed */
+    s16 atlasCellHeight;   /* +0x2C: also used to scale each glyph's UV, NOT copied into DrawGlyphParams (unlike atlasCellWidth) */
+    u8 pad2E[0x30 - 0x2E]; /* +0x2E: unconfirmed, fills out the real 0x30-byte size */
+} FontAtlasContext;
+
 /* Localized disc-error message strings: [language][msgType][line], null =
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
  * message) that PollForResetOrDiscError's switch never reaches. Confirmed

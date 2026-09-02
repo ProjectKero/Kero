@@ -11,12 +11,12 @@
  * project's currently-modeled RenderState struct. */
 extern u8 lbl_8029A810[0x1420];
 
-/* Pointer-valued global (loaded directly via sda21, not address-of) -
- * likely the "current font/message context" the language-select and
- * message-box text paths share; field +0x1C is a cached texture ID, read
- * here and also by BindTextTexture's other real callers. Real type/size
- * unconfirmed beyond this one field. */
-extern u8 *lbl_8029C890;
+/* Real global "active font atlas" pointer - see include/game/Message.h's
+ * FontAtlasContext for the full field-by-field derivation (this file's
+ * own +0x1C read is the confirmed textureId field). Same global the
+ * language-select and message-box text paths (game/LayoutTextLine.c,
+ * game/Message.c) share. */
+extern FontAtlasContext *g_activeFontAtlas;
 
 /**
  * @note Address: 0x8009A8D8
@@ -35,8 +35,8 @@ extern u8 *lbl_8029C890;
  * against retail yet.
  */
 void MaybeBindTextRenderState(void) {
-    u8 *ctx = lbl_8029C890;
-    s32 *slot = (s32 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) (ctx + 0x1C));
+    FontAtlasContext *ctx = g_activeFontAtlas;
+    s32 *slot = (s32 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), (s32) ctx->textureId);
 
     *slot = -1;
 
@@ -44,7 +44,7 @@ void MaybeBindTextRenderState(void) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeSetTevStageParam(0, 0xB, 1, 0, 1, 0);
 
-    BindTextTexture(*(s32 *) (ctx + 0x1C));
+    BindTextTexture((s32) ctx->textureId);
 
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);

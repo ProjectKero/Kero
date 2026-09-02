@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
 #include "game/GameState.h"
+#include "game/Message.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -9,7 +10,8 @@
  * g_ambientSoundChannelState game/AmbientSoundChannel.c,
  * g_maybeDvdDriverState game/DiscErrorMessage.c/main.c, DriveInfo/
  * DriveBlock src/dolphin/os/OS.c, __OSErrorTable
- * include/dolphin/os/OSError.h, lbl_80264280 game/InitSoundEngineState.c).
+ * include/dolphin/os/OSError.h, lbl_80264280 game/InitSoundEngineState.c,
+ * g_textBuffer0/g_textBuffer1 game/Message.c).
  * Claiming the range here (matching those existing declared types
  * exactly) doesn't change any behavior, just gives dtk a real owner for
  * the storage. Every byte here is zero-initialized (.bss has no
@@ -30,8 +32,8 @@ u8 lbl_80262520[0xA0];
 u8 lbl_802625C0[0xC];
 u8 g_levelTransitionParams[0xAC];
 u8 lbl_80262678[0x40];
-u8 lbl_802626B8[0x30];
-u8 lbl_802626E8[0x30];
+FontAtlasContext g_textBuffer1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
+FontAtlasContext g_textBuffer0; /* was lbl_802626E8[0x30] */
 u8 lbl_80262718[0x3C0];
 u8 lbl_80262AD8[0xA00];
 u8 lbl_802634D8[0x28];

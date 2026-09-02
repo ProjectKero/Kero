@@ -5,15 +5,10 @@
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 
-typedef struct MessageBuffer {
-    u8 pad[0x1C];
-    void* unk1C;
-} MessageBuffer;
-
 extern f32 lbl_8029F3E0;
-extern MessageBuffer* lbl_8029C890;
-extern u8 lbl_802626B8[0x30];
-extern u8 lbl_802626E8[0x30];
+extern FontAtlasContext* g_activeFontAtlas;
+extern FontAtlasContext g_textBuffer1; /* real storage in game/DolphinRuntimeState.c */
+extern FontAtlasContext g_textBuffer0; /* real storage in game/DolphinRuntimeState.c */
 extern void* lbl_8029C1BC;
 
 extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
@@ -69,7 +64,7 @@ void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
 
     count = LayoutText(line, glyphs, &params);
     if (count > 0) {
-        BindTextTexture((s32) lbl_8029C890->unk1C);
+        BindTextTexture((s32) g_activeFontAtlas->textureId);
         MaybeSetChannelParams(0, 8, 1);
         MaybeSetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
@@ -87,7 +82,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 
     count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
-        BindTextTexture((s32) lbl_8029C890->unk1C);
+        BindTextTexture((s32) g_activeFontAtlas->textureId);
         MaybeSetChannelParams(0, 8, 1);
         MaybeSetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
@@ -101,9 +96,9 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 void* GetTextBuffer(s32 a) {
     switch (a) {
     case 0:
-        return lbl_802626E8;
+        return &g_textBuffer0;
     case 1:
-        return lbl_802626B8;
+        return &g_textBuffer1;
     default:
         return NULL;
     }
@@ -112,16 +107,16 @@ void* GetTextBuffer(s32 a) {
 void* SetTextBuffer(s32 a) {
     switch (a) {
     case 0:
-        return lbl_8029C890 = (MessageBuffer*) lbl_802626E8;
+        return g_activeFontAtlas = &g_textBuffer0;
     case 1:
-        return lbl_8029C890 = (MessageBuffer*) lbl_802626B8;
+        return g_activeFontAtlas = &g_textBuffer1;
     }
     return 0;
 }
 
 void ResetTextBuffers(void) {
-    ResetTextBuffer(lbl_802626E8);
-    ResetTextBuffer(lbl_802626B8);
+    ResetTextBuffer(&g_textBuffer0);
+    ResetTextBuffer(&g_textBuffer1);
 }
 
 typedef struct RingBuffer {
