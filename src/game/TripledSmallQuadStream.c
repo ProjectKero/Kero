@@ -11,24 +11,26 @@
  * u16 fields per 8-byte record (vs the 8-field/0x10-byte records seen
  * elsewhere), each written 3 times. Real purpose and struct/field
  * names unconfirmed.
+ * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
+ * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawTripledSmallQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
     for (i = 0; i < count; i++) {
-        GXWGFifo.u16 = *(u16 *) (data + 0);
-        GXWGFifo.u16 = *(u16 *) (data + 0);
-        GXWGFifo.u16 = *(u16 *) (data + 0);
-        GXWGFifo.u16 = *(u16 *) (data + 2);
-        GXWGFifo.u16 = *(u16 *) (data + 2);
-        GXWGFifo.u16 = *(u16 *) (data + 2);
-        GXWGFifo.u16 = *(u16 *) (data + 4);
-        GXWGFifo.u16 = *(u16 *) (data + 4);
-        GXWGFifo.u16 = *(u16 *) (data + 4);
-        GXWGFifo.u16 = *(u16 *) (data + 6);
-        GXWGFifo.u16 = *(u16 *) (data + 6);
-        GXWGFifo.u16 = *(u16 *) (data + 6);
+        GXPosition1x16(*(u16 *) (data + 0));
+        GXPosition1x16(*(u16 *) (data + 0));
+        GXPosition1x16(*(u16 *) (data + 0));
+        GXNormal1x16(*(u16 *) (data + 2));
+        GXNormal1x16(*(u16 *) (data + 2));
+        GXNormal1x16(*(u16 *) (data + 2));
+        GXColor1x16(*(u16 *) (data + 4));
+        GXColor1x16(*(u16 *) (data + 4));
+        GXColor1x16(*(u16 *) (data + 4));
+        GXTexCoord1x16(*(u16 *) (data + 6));
+        GXTexCoord1x16(*(u16 *) (data + 6));
+        GXTexCoord1x16(*(u16 *) (data + 6));
         data += 8;
     }
     return data;
