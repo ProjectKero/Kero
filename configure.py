@@ -695,7 +695,10 @@ config.libs = [
             Object(Matching, "game/AmbientSoundChannel.c"),  # MaybeUpdateAmbientSoundChannel/MaybeGetAmbientSoundChannel/MaybeSetAmbientSoundChannel (real fn_800CBA54/fn_800CBB44/fn_800CBB78), true 100% (raw-byte verified - this claim was previously stale/false for the first 2 functions, now fixed: MaybeGetAmbientSoundChannel wasn't a getter at all, and MaybeUpdateAmbientSoundChannel needed the array base cached into a local pointer to match retail's r31 reuse across calls): a small acquire/fade/release state machine driving one persistent ambient sound channel through the real MaybeAcquireSoundChannel/MaybeSetSoundChannelVolume/MaybeReleaseSoundChannel, confirmed via disasm. Called by nearly every game state's exit handler (MaybeSetAmbientSoundChannel(_, 0) to stop it) and once directly from MaybeInitVsSetupState; likely also driven through a not-yet-found per-frame callback table.
             Object(NonMatching, "game/AmbientSoundChannel_2.c"),  # MaybePlayAmbientTrack (was fn_800CC690): loads and starts an ambient/music track on a given channel slot - found while chasing the language-select screen's sound-effects path (called twice from GameBoot.c right after the language-select confirm). Reveals g_ambientSoundChannelState is really an 8-entry array (0x40/8), not the single-slot struct AmbientSoundChannel.c's own comment assumes - not reconciled into one shared type yet. Real logic derived via m2c, not yet independently byte-diffed; several sub-calls not landed themselves.
             Object(Matching, "game/sweep/sweep_800CBD38.c"),
+            Object(Matching, "game/InvokeMarkerCallbackA.c"),  # MaybeInvokeMarkerCallbackA (was fn_800CC28C): true 100% - transparent forwarding wrapper adding a fixed flags=0x7F 3rd arg to fn_800CD31C. 4 bl callers found.
+            Object(Matching, "game/InvokeMarkerCallbackB.c"),  # MaybeInvokeMarkerCallbackB (was fn_800CC2B0): true 100% - byte-identical to MaybeInvokeMarkerCallbackA at a different address, 130+ bl callers found across nearly the whole binary.
             Object(Matching, "game/sweep/sweep_800CC500.c"),
+            Object(Matching, "game/InvokeMarkerCallbackC.c"),  # MaybeInvokeMarkerCallbackC (was fn_800CC5BC): true 100% - same shape as A/B but targets fn_800CD3C8 with flags=0x40. 2 bl callers found.
             Object(Matching, "game/sweep/sweep_800CD004.c"),
             Object(Matching, "game/sweep/sweep_800CEBF4.c"),
             Object(Matching, "game/sweep/sweep_800E0170.c"),
@@ -1042,6 +1045,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011D568.c"),
             Object(Matching, "game/sweep/sweep_8011DDF4.c"),
             Object(Matching, "game/sweep/sweep_8011DEF0.c"),
+            Object(Matching, "game/GetTableFieldOnly.c"),  # MaybeGetTableFieldOnly (was fn_8011E050): true 100% - transparent forwarding wrapper calling fn_8011ECD4(index, NULL), discarding its optional out-param write. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8011E074.c"),
             Object(Matching, "game/ForwardSimpleEvent2.c"),  # MaybeForwardSimpleEvent2 (was fn_8011E0D4): true 100%.
             Object(Matching, "game/sweep/sweep_8011E248.c"),

@@ -900,8 +900,17 @@ game/sweep/sweep_800CBC24.c:
 game/sweep/sweep_800CBD38.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
+game/InvokeMarkerCallbackA.c:
+	.text       start:0x800CC28C end:0x800CC2B0
+
+game/InvokeMarkerCallbackB.c:
+	.text       start:0x800CC2B0 end:0x800CC2D4
+
 game/sweep/sweep_800CC500.c:
 	.text       start:0x800CC500 end:0x800CC540
+
+game/InvokeMarkerCallbackC.c:
+	.text       start:0x800CC5BC end:0x800CC5E0
 
 game/sweep/sweep_800CC608.c:
 	.text       start:0x800CC608 end:0x800CC628
@@ -1593,6 +1602,9 @@ game/sweep/sweep_8011DE48.c:
 
 game/sweep/sweep_8011DEF0.c:
 	.text       start:0x8011DEF0 end:0x8011DF1C
+
+game/GetTableFieldOnly.c:
+	.text       start:0x8011E050 end:0x8011E074
 
 game/sweep/sweep_8011E074.c:
 	.text       start:0x8011E074 end:0x8011E078
