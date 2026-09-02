@@ -48,25 +48,6 @@ extern void stateBusy(DVDCommandBlock *block);
         } \
     } while (0)
 
-/* Confirmed byte-identical via raw_bytes_match, but only at ONE real call
- * site so far: dvd_11.c's cbForStateCheckID1. A few sibling functions hit
- * the same conceptual "intType&2" fatal-error condition (dvd_6.c's
- * cbForStateGettingError, dvd_10.c's cbForUnrecoveredErrorRetry/
- * cbForStateGoToRetry) but route it through their own file-local
- * `stateError()` helper, or set `executing->state=-1` unconditionally
- * before the `if` instead of inside it - a genuinely different literal
- * shape - so they're intentionally left hand-written rather than forced
- * into this macro. */
-#define DVD_BIT2_ERROR_CHECK(intType) \
-    do { \
-        if ((intType) & 2) { \
-            executing->state = -1; \
-            __DVDStoreErrorCode(0x1234567); \
-            DVDLowStopMotor(cbForStateError); \
-            return; \
-        } \
-    } while (0)
-
 /* Confirmed byte-identical via raw_bytes_match across 3 real call sites,
  * modulo the ResumeFromHere value: dvd_10.c's cbForStateGoToRetry
  * (resumeVal 2), dvd_11.c's cbForStateCheckID1 (resumeVal 1), dvd_12.c's

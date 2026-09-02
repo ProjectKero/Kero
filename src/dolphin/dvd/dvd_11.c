@@ -89,7 +89,13 @@ void cbForStateCheckID1(u32 intType) {
     BOOL canceled;
 
     DVD_FATAL_RESET_CHECK(intType);
-    DVD_BIT2_ERROR_CHECK(intType);
+
+    if (intType & 2) {
+        executing->state = -1;
+        __DVDStoreErrorCode(0x1234567);
+        DVDLowStopMotor(cbForStateError);
+        return;
+    }
 
     NumInternalRetry = 0;
 
