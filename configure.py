@@ -638,6 +638,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B12C.c"),
             Object(Matching, "game/sweep/sweep_8002B1C0.c"),
             Object(Matching, "game/sweep/sweep_8002B5E8.c"),
+            Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
             Object(Matching, "game/sweep/sweep_8002B790.c"),
             Object(Matching, "game/sweep/sweep_8002B838.c"),
             Object(Matching, "game/sweep/sweep_8002B944.c"),
@@ -652,6 +653,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002C274.c"),
             Object(Matching, "game/sweep/sweep_8002D530.c"),
             Object(Matching, "game/sweep/sweep_8002D68C.c"),
+            Object(Matching, "game/ForwardThreeValues2.c"),  # MaybeForwardThreeValues2 (was fn_8002D700): true 100% - forwards 3 values to fn_8007D644, target not independently landed.
             Object(Matching, "game/sweep/sweep_8002D7E8.c"),
             Object(Matching, "game/sweep/sweep_80036E98.c"),
             Object(Matching, "game/sweep/sweep_80037A9C.c"),
@@ -952,6 +954,7 @@ config.libs = [
             Object(Matching, "game/SetLevelDataFlagByte.c"),  # MaybeSetLevelDataFlagByte (was fn_8002763C): true 100% - byte-identical shape to MaybeSetGlobalStateFlagByte but targets g_levelData's own +2 byte field.
             Object(Matching, "game/sweep/sweep_8002770C.c"),
             Object(Matching, "game/sweep/sweep_800277A0.c"),
+            Object(Matching, "game/ForwardThreeValues1.c"),  # MaybeForwardThreeValues1 (was fn_800277F8): true 100% - forwards 3 values to fn_80055B60, target not independently landed.
             Object(Matching, "game/sweep/sweep_800283E0.c"),
             Object(Matching, "game/SetGameContextByte0x2F0.c"),  # MaybeSetGameContextByte0x2F0 (was fn_800285BC): true 100% - dead first arg; truncates a request block's s32 field into lbl_8029C074->0xC's own +0x2F0 byte field.
             Object(Matching, "game/sweep/sweep_800285D0.c"),

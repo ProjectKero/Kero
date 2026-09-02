@@ -158,6 +158,9 @@ game/sweep/sweep_8002772C.c:
 game/sweep/sweep_800277A0.c:
 	.text       start:0x800277A0 end:0x800277D8
 
+game/ForwardThreeValues1.c:
+	.text       start:0x800277F8 end:0x80027828
+
 game/sweep/sweep_80028054.c:
 	.text       start:0x80028054 end:0x80028108
 
@@ -410,6 +413,9 @@ game/ForwardTwoValues8.c:
 game/ForwardTwoValues7.c:
 	.text       start:0x8002B4F8 end:0x8002B520
 
+game/ForwardSoundParams7.c:
+	.text       start:0x8002B520 end:0x8002B550
+
 game/ForwardTwoValues6.c:
 	.text       start:0x8002B550 end:0x8002B578
 
@@ -601,6 +607,9 @@ game/ForwardTwoValues24.c:
 
 game/sweep/sweep_8002D68C.c:
 	.text       start:0x8002D68C end:0x8002D700
+
+game/ForwardThreeValues2.c:
+	.text       start:0x8002D700 end:0x8002D730
 
 game/sweep/sweep_8002D730.c:
 	.text       start:0x8002D730 end:0x8002D750
