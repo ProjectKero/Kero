@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void Thunk_800CD004(void) {
-    M2C_UNK fn_800CDE24();                              /* static */
+    extern u8 MaybeGetDebugStateFlagByte(void);
 
-    fn_800CDE24();
+    MaybeGetDebugStateFlagByte();
 
 }
 

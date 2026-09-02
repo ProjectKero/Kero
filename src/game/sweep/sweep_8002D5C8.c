@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void fn_8002D5C8(s32 *arg0, s32 *arg1) {
-    s32 fn_8007D324(s32);                               /* static */
+    s32 MaybeGetActorSubStateFlagByte(s32);             /* static */
 
-    arg0[4] = fn_8007D324(arg1[-1]);
+    arg0[4] = MaybeGetActorSubStateFlagByte(arg1[-1]);
 
 }
 

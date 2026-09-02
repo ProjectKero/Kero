@@ -2,8 +2,8 @@
 
 extern void fn_800830A8(s32 a);
 extern void fn_800830CC(s32 a);
-extern void fn_80083178(f32 a);
-extern void fn_80083188(f32 a);
+extern void MaybeSetSharedFloatField0x8(f32 a);
+extern void MaybeSetSharedFloatField0x4(f32 a);
 
 /**
  * @note Address: 0x8002DCE4
@@ -33,19 +33,19 @@ void MaybeForwardIntEvent2(void *owner, void *list) {
  * @note Size: 0x24
  *
  * Same shape as MaybeForwardIntEvent1 above, but the forwarded field is a
- * float and the target is fn_80083178. True 100%.
+ * float and the target is MaybeSetSharedFloatField0x8. True 100%.
  */
 void MaybeForwardFloatEvent1(void *owner, void *list) {
-    fn_80083178(*(f32 *) ((u8 *) list - 4));
+    MaybeSetSharedFloatField0x8(*(f32 *) ((u8 *) list - 4));
 }
 
 /**
  * @note Address: 0x8002DD50
  * @note Size: 0x24
  *
- * Same shape as MaybeForwardFloatEvent1 above, forwarding to fn_80083188.
- * True 100%.
+ * Same shape as MaybeForwardFloatEvent1 above, forwarding to
+ * MaybeSetSharedFloatField0x4. True 100%.
  */
 void MaybeForwardFloatEvent2(void *owner, void *list) {
-    fn_80083188(*(f32 *) ((u8 *) list - 4));
+    MaybeSetSharedFloatField0x4(*(f32 *) ((u8 *) list - 4));
 }

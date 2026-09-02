@@ -770,11 +770,20 @@ game/TevSlotPresets.c:
 game/sweep/sweep_8007D2F4.c:
 	.text       start:0x8007D2F4 end:0x8007D300
 
+game/GetActorSubStateFlagByte.c:
+	.text       start:0x8007D324 end:0x8007D334
+
 game/sweep/sweep_8007D640.c:
 	.text       start:0x8007D640 end:0x8007D644
 
 game/VsSetupState.c:
 	.text       start:0x8007D6CC end:0x8007D718
+
+game/SetSharedFloatField0x8.c:
+	.text       start:0x80083178 end:0x80083188
+
+game/SetSharedFloatField0x4.c:
+	.text       start:0x80083188 end:0x80083198
 
 game/sweep/sweep_80083198.c:
 	.text       start:0x80083198 end:0x8008319C
@@ -1290,6 +1299,9 @@ game/sweep/sweep_800CD5B4.c:
 game/sweep/sweep_800CDA28.c:
 	.text       start:0x800CDA28 end:0x800CDA2C
 
+game/GetDebugStateFlagByte.c:
+	.text       start:0x800CDE24 end:0x800CDE34
+
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
 
@@ -1687,6 +1699,9 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 	.text       start:0x800F5784 end:0x800F598C
 
+game/GetTrkCpuStateField0x80.c:
+	.text       start:0x800F598C end:0x800F599C
+
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 	.text       start:0x800F5C54 end:0x800F5E70
 
@@ -2046,11 +2061,17 @@ game/PoolNodeList.c:
 game/sweep/sweep_8012A4AC.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
 
+game/GetArrayElementField0xC.c:
+	.text       start:0x8012A4F8 end:0x8012A508
+
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
 game/sweep/sweep_8012B5A8.c:
 	.text       start:0x8012B5A8 end:0x8012B5B0
+
+game/GetIndirectArrayWord.c:
+	.text       start:0x8012B5B0 end:0x8012B5C0
 
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
@@ -2138,6 +2159,12 @@ game/MessageChannelParams.c:
 
 game/SetChannelMtx.c:
 	.text       start:0x80132090 end:0x8013248C
+
+game/SetMessageChannelField0x116C.c:
+	.text       start:0x8013248C end:0x8013249C
+
+game/SetMessageChannelField0x1168.c:
+	.text       start:0x8013249C end:0x801324AC
 
 game/TevStageSetters.c:
 	.text       start:0x801324AC end:0x801328AC
