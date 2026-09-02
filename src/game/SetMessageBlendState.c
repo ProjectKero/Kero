@@ -1,0 +1,74 @@
+#include <dolphin/types.h>
+#include "game/game.h"
+#include "game/Message.h"
+#include "game/MessageChannelParams.h"
+#include "game/TevStageSetters.h"
+
+extern s32 fn_8013340C(s32 code, s32 *out);
+extern void fn_8013689C(void *ctx, u16 value);
+extern void fn_80130614(s32 a, s32 b);
+
+/**
+ * @note Address: 0x80039578
+ * @note Size: 0x20C
+ *
+ * Confirmed via ground-truth disasm (matches m2c's translation exactly
+ * once given the real MaybeSetChannelParams/MaybeSetSlotOption/
+ * MaybeSetRenderOption signatures already confirmed in
+ * MaybeSetActorTexturedBlendState, game/SetActorTexturedBlendState.c -
+ * this function shares that one's exact opening
+ * (fn_8013340C/MaybeSetRenderOption(0x89,0)) and closing
+ * (MaybeSetRenderOption 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape, but
+ * branches on ctx+0xA between 2 bodies instead of always taking the
+ * "textured" one: if ctx+0xA is 0, binds the real text texture id at
+ * ctx+8 and installs a single channel-param call; otherwise unbinds
+ * (BindTextTexture(-1)), does the same texture-id fixup + TEV/
+ * texcoordgen/8-slot-option setup as the actor version but with 2
+ * channel-param calls (channels 0 and 2) instead of 1. Only 2 direct
+ * `bl` callers found (0x80038564, 0x80039224), neither yet identified.
+ */
+s32 MaybeSetMessageBlendState(void *ctx) {
+    s32 tmp;
+
+    fn_8013340C(0x1C, &tmp);
+    if (tmp != 0) {
+        MaybeSetRenderOption(0x1C, 0);
+    }
+    MaybeSetRenderOption(0x89, 0);
+
+    if (*(u16 *) ((u8 *) ctx + 0xA) == 0) {
+        BindTextTexture(*(u16 *) ((u8 *) ctx + 8));
+        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    } else {
+        BindTextTexture(-1);
+
+        if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
+            fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
+        }
+
+        fn_80130614(0, *(s32 *) ((u8 *) ctx + 4));
+        MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
+        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+        DisableTexCoordGen(0, 0, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        MaybeSetSlotOption(0, 1, 7);
+        MaybeSetSlotOption(0, 2, 2);
+        MaybeSetSlotOption(0, 3, 0);
+        MaybeSetSlotOption(0, 4, 5);
+        MaybeSetSlotOption(0, 5, 2);
+        MaybeSetSlotOption(0, 6, 0);
+        MaybeSetSlotOption(1, 1, 1);
+        MaybeSetSlotOption(1, 4, 1);
+        MaybeSetRenderOption(0x13, 4);
+        MaybeSetRenderOption(0x14, 5);
+    }
+
+    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(0xE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
+    MaybeSetRenderOption(0xF, 1);
+    MaybeSetRenderOption(0x19, 4);
+    MaybeSetRenderOption(0x18, 1);
+
+    return tmp;
+}

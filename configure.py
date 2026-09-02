@@ -598,6 +598,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002D7E8.c"),
             Object(Matching, "game/sweep/sweep_80036E98.c"),
             Object(Matching, "game/sweep/sweep_80037A9C.c"),
+            Object(Matching, "game/SetMessageBlendState.c"),  # MaybeSetMessageBlendState (was fn_80039578): true 100% - shares MaybeSetActorTexturedBlendState's opening/closing shape but branches on ctx+0xA between a plain-text-texture bind and a full textured-blend setup (2 channel-param calls, 8 slot options). 2 bl callers found, neither yet identified.
             Object(Matching, "game/CalcProjectileRange.c"),  # CalcProjectileRange (was fn_80041998): the classic projectile range formula R = v^2*sin(2*theta)/g, confirmed via lbl_8029D2C4's real value of 9.81 (Earth gravity, m/s^2) - graduated from the auto-swept placeholder, still TRUE 100%. No direct caller found anywhere in currently-decompiled code or the retail DOL's data sections; likely invoked via a computed branch not yet traced.
             Object(Matching, "game/sweep/sweep_80042558.c"),
             Object(Matching, "game/sweep/sweep_80043884.c"),

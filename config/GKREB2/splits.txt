@@ -377,6 +377,9 @@ game/sweep/sweep_80036E98.c:
 game/sweep/sweep_80037A9C.c:
 	.text       start:0x80037A9C end:0x80037AC4
 
+game/SetMessageBlendState.c:
+	.text       start:0x80039578 end:0x80039784
+
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
 
