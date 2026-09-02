@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void fn_8002ADA8(s32 *arg0, s32 *arg1) {
-    s32 fn_80066E44(s32);                               /* static */
+    s32 MaybeGetConfigStateWord(s32);                   /* static */
 
-    arg0[4] = fn_80066E44(arg1[-1]);
+    arg0[4] = MaybeGetConfigStateWord(arg1[-1]);
 
 }
 

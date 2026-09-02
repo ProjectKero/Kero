@@ -669,6 +669,10 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80063114.c"),
             Object(Matching, "game/AllocSpawnRangesFromTemplate.c"),  # AllocSpawnRangesFromTemplate (was fn_8006394C, then briefly "AllocSpawnTransformFromTemplate" before the interleaved read pattern was recognized as 6 zipped min/max pairs, not a transform matrix): TRUE 100%, 47/47 instructions - allocates+populates a 0x38-byte per-node SpawnRanges buffer from a template via AllocExtraBuffer. Called from game/ActorSpawnQueue.c/ActorSpawnQueueB.c (both already-Matching, confirmed unregressed after fixing the 2nd arg's real pointer type).
             Object(Matching, "game/ShopState.c"),
+            Object(Matching, "game/SetConfigStateWord.c"),  # MaybeSetConfigStateWord (was fn_80066E34): true 100% - dead first arg; setter for lbl_80263D90's own +0x10 s32 field. 4 bl callers found, none yet identified.
+            Object(Matching, "game/GetConfigStateWord.c"),  # MaybeGetConfigStateWord (was fn_80066E44): true 100% - pure getter pairing with MaybeSetConfigStateWord.
+            Object(Matching, "game/ResetConfigStateByte.c"),  # MaybeResetConfigStateByte (was fn_80066E54): true 100% - resets lbl_80263D90's own byte 0 to 0.
+            Object(Matching, "game/GetConfigStateWord0x4.c"),  # MaybeGetConfigStateWord0x4 (was fn_80066E98): true 100% - pure getter for lbl_80263D90's own +4 s32 field.
             Object(Matching, "game/CompareAndTriggerHeight.c"),  # MaybeCompareAndTriggerHeight (was fn_8006766C): true 100% - compares a/b's own +0x3C float fields, calls fn_80062350() (not yet identified) and returns TRUE if a's is smaller, else FALSE.
             Object(Matching, "game/sweep/sweep_800747FC.c"),
             Object(Matching, "game/ScorecardState.c"),
@@ -1013,6 +1017,7 @@ config.libs = [
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
             Object(Matching, "game/sweep/sweep_80069BDC.c"),
             Object(NonMatching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): real logic 100% correct, 2-instruction register tie-break (r0 staging vs direct r3), not chased. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
+            Object(Matching, "game/ResetConfigStateByte2.c"),  # MaybeResetConfigStateByte2 (was fn_8006E2E4): true 100% - byte-identical shape to MaybeResetConfigStateByte but targets the adjacent lbl_80263DA8 global.
             Object(Matching, "game/sweep/sweep_8006F76C.c"),
             Object(Matching, "game/ConfigureSoundSource.c"),  # MaybeConfigureSoundSource (was fn_8006FEE4): true 100% - configures a sound source handle with a cluster of still-unported setters.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
