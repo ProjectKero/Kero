@@ -625,6 +625,7 @@ config.libs = [
             Object(Matching, "game/BocapState_2.c"),  # MaybeUpdateBocapState: true 100% - per-frame update sibling of MaybeExitBocapState, split due to non-contiguous addresses.
             Object(Matching, "game/BocapState.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
+            Object(Matching, "game/TryClaimFlaggedSlot.c"),  # MaybeTryClaimFlaggedSlot (was fn_800901D0): true 100% - one-shot flag-claim helper (byte at +2), no direct bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_80094BD0.c"),
             Object(Matching, "game/NewGameSetup.c"),  # StartNewGameSetup/SeedNewGameRandomOrder (were fn_800985CC/fn_800987B8), both verbatim-confirmed via direct disasm diff against retail - true 100% (every diff is the standard SDA-relocation/unresolved-bl class, zero logic differences). The real "Start a game" confirm-action, called from ConfirmMainMenuSelection (game/HubTransition.c) once the user confirms the real main menu's first item. See HubTransition.c's own top comment for the full traced chain (main menu -> confirm delay -> this file -> state 1 router -> real gameplay). Uses MTRandom (game/MTRandom.c), the game's real Mersenne Twister PRNG.
             Object(Matching, "game/sweep/sweep_8009B50C.c"),
