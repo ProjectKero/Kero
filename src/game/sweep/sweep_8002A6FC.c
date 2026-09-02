@@ -4,10 +4,9 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/SoundEngineState.h"
 
 void fn_8002A6FC(s32 *arg0) {
-    extern void *lbl_8029C038;
-
     arg0[4] = (s32) (M2C_FIELD(lbl_8029C038, u8 *, 0xB6) != 0);
 
 }

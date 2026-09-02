@@ -7,6 +7,7 @@
 #include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/GameState.h"
+#include "game/SoundEngineState.h"
 #include "game/UIMessageUpdate.h"
 #include "game/GameSystem.h"
 
@@ -28,8 +29,7 @@ extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.
 extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
 extern PadSlot* lbl_8029C02C;
-extern s32 lbl_8029C038;
-extern void* lbl_8029C03C;
+extern void* lbl_8029C03C; /* real role unconfirmed - InitSoundEngineState.c's own comment guesses "counter/flag", but this file's later `!= NULL` check + `+0x78` dereference looks like a genuine, unrelated pointer; not reconciled */
 extern s32 lbl_8029C044;
 extern s32 lbl_8029C048;
 extern s32 g_useSyncDvdRead;

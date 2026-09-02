@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <string.h>
 #include "game/GameSettings.h"
+#include "game/SoundEngineState.h"
 
 /* Real size confirmed via symbols.txt (0x418, matching this function's own
  * memset call exactly) - a persistent sound-engine state block, real
@@ -9,11 +10,11 @@
  * itself sets up. */
 extern u8 lbl_80264280[0x418];
 
-/* Current sound-engine sub-struct pointer (&lbl_80264280+0x18) and a
- * separate counter/flag, both set up by this function. Real field layout
- * of the pointed-to struct unconfirmed beyond offsets 0x3E/0xB6/0xB7/0xC8
- * this function itself writes. */
-extern u8 *lbl_8029C038;
+/* Only ever zeroed here - real role unconfirmed. game/MainLoop.c later
+ * treats it as a genuine pointer (`!= NULL` check + `+0x78` dereference),
+ * which doesn't fit a "counter" reading - possibly an unrelated pointer
+ * this function just happens to also reset to NULL at init, not
+ * reconciled. */
 extern s32 lbl_8029C03C;
 
 /**

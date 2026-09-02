@@ -4,6 +4,7 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/Message.h"
+#include "game/SoundEngineState.h"
 
 extern void fn_800AD6DC(s32 a);
 extern s32 fn_800B9B10(s32 a);
@@ -27,7 +28,6 @@ extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w,
 
 extern s32 lbl_80167518[7]; /* immediately after g_levelAssetTable (lbl_80167448)'s last entry - a separate 7-entry sub-table, real purpose unconfirmed */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
-extern void *lbl_8029C038;
 extern s32 lbl_8029C044;
 extern s32 lbl_8029C074;
 extern s8 lbl_8029C07E;
