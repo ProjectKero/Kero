@@ -1853,7 +1853,7 @@ dolphin/dvd/dvd.c:
 	.text       start:0x800D95D0 end:0x800D9614
 
 dolphin/dvd/dvd_8.c:
-	.text       start:0x800D96E0 end:0x800D9780
+	.text       start:0x800D9614 end:0x800D9780
 
 dolphin/dvd/dvd_2.c:
 	.text       start:0x800D97A8 end:0x800D9DDC
