@@ -2398,6 +2398,9 @@ dsp/IntegrateDspParamDeltas.c:
 dsp/SortDspTasksByField1C.c:
 	.text       start:0x80115C68 end:0x80115EC0
 
+dsp/BuildDspCommandBuffer.c:
+	.text       start:0x80115EC0 end:0x80118078
+
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
