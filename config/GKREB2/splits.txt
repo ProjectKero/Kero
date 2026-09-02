@@ -1987,6 +1987,21 @@ game/sweep/sweep_8011D538.c:
 game/sweep/sweep_8011D568.c:
 	.text       start:0x8011D568 end:0x8011D570
 
+game/SetSlotRecordField0x1C.c:
+	.text       start:0x8011D570 end:0x8011D584
+
+game/GetSlotRecordField0x9C.c:
+	.text       start:0x8011D954 end:0x8011D968
+
+game/GetSlotRecordField0x90.c:
+	.text       start:0x8011D968 end:0x8011D97C
+
+game/GetSlotRecordField0x70.c:
+	.text       start:0x8011D97C end:0x8011D990
+
+game/SetSlotRecordField0xA0.c:
+	.text       start:0x8011D990 end:0x8011D9A4
+
 game/sweep/sweep_8011DDF4.c:
 	.text       start:0x8011DDF4 end:0x8011DE20
 
@@ -2007,6 +2022,9 @@ game/ForwardSimpleEvent2.c:
 
 game/sweep/sweep_8011E210.c:
 	.text       start:0x8011E210 end:0x8011E234
+
+game/CacheTwoWordsFromCtx.c:
+	.text       start:0x8011E234 end:0x8011E248
 
 game/sweep/sweep_8011E248.c:
 	.text       start:0x8011E248 end:0x8011E254

@@ -865,6 +865,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011D538.c"),
             Object(Matching, "game/sweep/sweep_8011DE48.c"),
             Object(Matching, "game/sweep/sweep_8011E210.c"),
+            Object(NonMatching, "game/CacheTwoWordsFromCtx.c"),  # MaybeCacheTwoWordsFromCtx (was fn_8011E234): real logic 100% correct, register-scheduling tie-break, not chased. Copies ctx's own +0/+4 s32 fields into 2 separate globals. Sole bl caller at 0x800CDF34, not yet identified.
             Object(Matching, "game/sweep/sweep_8011F158.c"),
             Object(Matching, "game/InvokeDspTaskCallback.c"),  # MaybeInvokeDspTaskCallback (was fn_8011F1C0): TRUE 100% match. Tiny forwarding wrapper, calls the function pointer at lbl_8029C6E4+4 with its own arg0 passed straight through unchanged. Address is close to game/DspCommand.c's own cluster, likely the same audio-task subsystem. Found via a fresh m2c_sweep scan (91.67% match out of the gate - m2c mis-inferred the call argument as &lbl_8029C6E4 instead of forwarding arg0, confirmed wrong via disasm of the sole caller).
             Object(Matching, "game/sweep/sweep_8012C780.c"),
@@ -1177,6 +1178,11 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011AF9C.c"),
             Object(Matching, "game/sweep/sweep_8011D180.c"),
             Object(Matching, "game/sweep/sweep_8011D568.c"),
+            Object(NonMatching, "game/SetSlotRecordField0x1C.c"),  # MaybeSetSlotRecordField0x1C (was fn_8011D570): real logic 100% correct - retail uses a plain immediate-offset stw after computing the element address, this compile folds the field offset into an indexed stwx (same class as MaybeGetArrayElementField0xC), not chased. Setter for a 0xF4-byte-stride array element's own +0x1C field. 5 bl callers found, none yet identified.
+            Object(NonMatching, "game/GetSlotRecordField0x9C.c"),  # MaybeGetSlotRecordField0x9C (was fn_8011D954): same residual class as MaybeSetSlotRecordField0x1C, not chased. Getter, same array, offset +0x9C.
+            Object(NonMatching, "game/GetSlotRecordField0x90.c"),  # MaybeGetSlotRecordField0x90 (was fn_8011D968): same residual class, offset +0x90.
+            Object(NonMatching, "game/GetSlotRecordField0x70.c"),  # MaybeGetSlotRecordField0x70 (was fn_8011D97C): same residual class, u16 field at +0x70.
+            Object(NonMatching, "game/SetSlotRecordField0xA0.c"),  # MaybeSetSlotRecordField0xA0 (was fn_8011D990): same residual class, offset +0xA0.
             Object(Matching, "game/sweep/sweep_8011DDF4.c"),
             Object(Matching, "game/sweep/sweep_8011DEF0.c"),
             Object(Matching, "game/GetTableFieldOnly.c"),  # MaybeGetTableFieldOnly (was fn_8011E050): true 100% - transparent forwarding wrapper calling fn_8011ECD4(index, NULL), discarding its optional out-param write. 1 bl caller found, not yet identified.
