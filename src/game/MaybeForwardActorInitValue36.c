@@ -10,7 +10,7 @@ extern void Thunk_800CBDB4();  /* old-style: real signature (see the function's 
  *
  * Byte-for-byte identical shape to MaybeForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to Thunk_800CBDB4 instead.
- * Same per-actor-type dispatch table (0x80166F3C), no direct `bl`
+ * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
  * callers found.
  */
 void MaybeForwardActorInitValue36(s32 unused, void *ctx) {

@@ -10,7 +10,7 @@ extern void MaybeResetConfigStateByte(s32 value);
  * (game/ForwardActorInitValue.c), forwarding to MaybeResetConfigStateByte
  * instead - which takes no real argument, so this just discards its
  * own forwarded value. Same per-actor-type dispatch table
- * (0x80166F3C), no direct `bl` callers found.
+ * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl` callers found.
  */
 void MaybeForwardActorInitValue11(s32 unused, void *ctx) {
     MaybeResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));

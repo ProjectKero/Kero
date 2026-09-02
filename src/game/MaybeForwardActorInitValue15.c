@@ -8,7 +8,7 @@ extern void fn_8004C28C(s32 value);
  *
  * Byte-for-byte identical shape to MaybeForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to fn_8004C28C instead.
- * Same per-actor-type dispatch table (0x80166F3C), no direct `bl`
+ * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
  * callers found.
  */
 void MaybeForwardActorInitValue15(s32 unused, void *ctx) {
