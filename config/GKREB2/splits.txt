@@ -551,6 +551,9 @@ game/ActorEventForwarders.c:
 game/ForwardIntEvent3.c:
 	.text       start:0x8002DDBC end:0x8002DDE0
 
+game/ForwardSetExtraDataFlagBits0x1F.c:
+	.text       start:0x8002DDE0 end:0x8002DDFC
+
 game/ForwardIntEvent4.c:
 	.text       start:0x8002E030 end:0x8002E054
 
@@ -619,6 +622,9 @@ game/sweep/sweep_8003F12C.c:
 
 game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041A14
+
+game/SetProjectileVelocity.c:
+	.text       start:0x80041B28 end:0x80041B44
 
 game/sweep/sweep_80042558.c:
 	.text       start:0x80042558 end:0x80042580

@@ -3,14 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include <game/SlotRecord.h>
+
+extern void fn_8011815C(SlotRecord *record);
 
 void Thunk_8011DDF4(s32 arg0) {
-    M2C_UNK fn_8011815C(s32);                           /* static */
-    
-    extern s32 lbl_8029C6B4;
-
-    fn_8011815C(lbl_8029C6B4 + (arg0 * 0xF4));
-
+    fn_8011815C(&lbl_8029C6B4[arg0]);
 }
-

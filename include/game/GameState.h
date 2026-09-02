@@ -28,7 +28,25 @@ extern GameStateEntry g_gameStates[23];
  * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
  * each, up to the count at g_levelData[0xC]) plus camera/render/audio
  * scratch fields - allocated in MaybeInitLevelState, freed in
- * MaybeExitLevelState. */
+ * MaybeExitLevelState. Confirmed via MWCC's addressing-mode codegen (a
+ * struct-typed array subscript is what makes indexed accesses match
+ * retail's plain immediate-offset load/store - see
+ * kero_indexed_load_store_plateau memory) that the per-player array
+ * starts at g_levelData+0 (index 0's own record occupies the same bytes
+ * that also hold the header-looking count/index fields at +0xC/+0xE -
+ * exact relationship between the "header" and the array not yet
+ * resolved, only the 3 fields below are individually confirmed). Only
+ * 3 per-player fields confirmed so far. */
+typedef struct PlayerRecord {
+    u8 pad_0x00[0x92];
+    u8 field0x92;
+    u8 pad_0x93[0x94 - 0x92 - 1];
+    u8 field0x94;
+    u8 pad_0x95[0x9C - 0x94 - 1];
+    s32 field0x9C;
+    u8 pad_0xA0[0xA0 - 0x9C - 4];
+} PlayerRecord;
+
 extern void* g_levelData;
 
 /* Small persistent struct carrying stage-select input into

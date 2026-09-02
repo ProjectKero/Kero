@@ -657,6 +657,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80037A9C.c"),
             Object(Matching, "game/SetMessageBlendState.c"),  # MaybeSetMessageBlendState (was fn_80039578): true 100% - shares MaybeSetActorTexturedBlendState's opening/closing shape but branches on ctx+0xA between a plain-text-texture bind and a full textured-blend setup (2 channel-param calls, 8 slot options). 2 bl callers found, neither yet identified.
             Object(Matching, "game/CalcProjectileRange.c"),  # CalcProjectileRange (was fn_80041998): the classic projectile range formula R = v^2*sin(2*theta)/g, confirmed via lbl_8029D2C4's real value of 9.81 (Earth gravity, m/s^2) - graduated from the auto-swept placeholder, still TRUE 100%. No direct caller found anywhere in currently-decompiled code or the retail DOL's data sections; likely invoked via a computed branch not yet traced.
+            Object(Matching, "game/SetProjectileVelocity.c"),  # MaybeSetProjectileVelocity (was fn_80041B28): true 100% - hypothesis, not independently confirmed - sets actor's extra-data buffer own +0x3C/+0x40 float fields (horizontal/vertical launch velocity); +0x40 scaled by lbl_8029D2C8, adjacent to CalcProjectileRange.c's own confirmed kGravity constant.
             Object(Matching, "game/sweep/sweep_80042558.c"),
             Object(Matching, "game/sweep/sweep_80043884.c"),
             Object(Matching, "game/GetGlobalStateField.c"),  # MaybeGetGlobalStateField (was fn_80043D4C): true 100% - returns lbl_8029C0A8's own +0x1C field if non-NULL, else 0. 1 bl caller found, not yet identified.
@@ -987,6 +988,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002DC04.c"),
             Object(Matching, "game/ActorEventForwarders.c"),  # MaybeForwardIntEvent1/2, MaybeForwardFloatEvent1/2 (were fn_8002DCE4/fn_8002DD08/fn_8002DD2C/fn_8002DD50): all true 100% - part of the ~17-function m2c dead-first-register cluster confirmed via MaybeForwardIndexToHelper.
             Object(Matching, "game/ForwardIntEvent3.c"),  # MaybeForwardIntEvent3 (was fn_8002DDBC): true 100% - same cluster.
+            Object(Matching, "game/ForwardSetExtraDataFlagBits0x1F.c"),  # MaybeForwardSetExtraDataFlagBits0x1F (was fn_8002DDE0): true 100% - event-forwarder that only uses list-4 (actor), value is a hardcoded constant. Sets bits 1-6 of actor's extra-data buffer (+0x74)'s own +0x1F byte to 1.
             Object(Matching, "game/ForwardIntEvent4.c"),  # MaybeForwardIntEvent4 (was fn_8002E030): true 100% - same cluster.
             Object(Matching, "game/sweep/sweep_8002E28C.c"),
             Object(Matching, "game/sweep/sweep_8002E5C8.c"),
