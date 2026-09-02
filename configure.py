@@ -640,6 +640,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002B5E8.c"),
             Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
             Object(Matching, "game/sweep/sweep_8002B790.c"),
+            Object(Matching, "game/ForwardSpawnParams6.c"),  # MaybeForwardSpawnParams6 (was fn_8002B804): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_80052ED0. Part of the SpawnParams family.
             Object(Matching, "game/sweep/sweep_8002B838.c"),
             Object(Matching, "game/sweep/sweep_8002B944.c"),
             Object(Matching, "game/sweep/sweep_8002B9E0.c"),
@@ -1015,6 +1016,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/sweep/sweep_8002C4B0.c"),
             Object(Matching, "game/sweep/sweep_8002C560.c"),
+            Object(Matching, "game/ForwardSpawnParams7.c"),  # MaybeForwardSpawnParams7 (was fn_8002CCE4): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_8008F370. Part of the SpawnParams family.
             Object(Matching, "game/sweep/sweep_8002CE48.c"),
             Object(Matching, "game/sweep/sweep_8002CEE4.c"),
             Object(Matching, "game/sweep/sweep_8002CF84.c"),
@@ -1026,6 +1028,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002D9B4.c"),
             Object(Matching, "game/ForwardIndexToHelper.c"),  # MaybeForwardIndexToHelper (was fn_8002DA70): true 100% - confirmed the systemic m2c dead-first-register hypothesis for a cluster of ~17 identically-shaped tiny functions this sweep pass found (single-field-forward wrappers with a real but unused leading arg, matching the same convention as MaybeQueueActorSpawnA/B).
             Object(Matching, "game/sweep/sweep_8002DC04.c"),
+            Object(Matching, "game/ForwardSpawnParams8.c"),  # MaybeForwardSpawnParams8 (was fn_8002DC24): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_800748C0. Part of the SpawnParams family.
             Object(Matching, "game/ActorEventForwarders.c"),  # MaybeForwardIntEvent1/2, MaybeForwardFloatEvent1/2 (were fn_8002DCE4/fn_8002DD08/fn_8002DD2C/fn_8002DD50): all true 100% - part of the ~17-function m2c dead-first-register cluster confirmed via MaybeForwardIndexToHelper.
             Object(Matching, "game/ForwardIntEvent3.c"),  # MaybeForwardIntEvent3 (was fn_8002DDBC): true 100% - same cluster.
             Object(Matching, "game/ForwardSetExtraDataFlagBits0x1F.c"),  # MaybeForwardSetExtraDataFlagBits0x1F (was fn_8002DDE0): true 100% - event-forwarder that only uses list-4 (actor), value is a hardcoded constant. Sets bits 1-6 of actor's extra-data buffer (+0x74)'s own +0x1F byte to 1.

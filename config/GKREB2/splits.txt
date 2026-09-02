@@ -440,6 +440,9 @@ game/MaybeForwardActorInitValue14.c:
 game/sweep/sweep_8002B790.c:
 	.text       start:0x8002B790 end:0x8002B7D8
 
+game/ForwardSpawnParams6.c:
+	.text       start:0x8002B804 end:0x8002B838
+
 game/sweep/sweep_8002B838.c:
 	.text       start:0x8002B838 end:0x8002B8C8
 
@@ -557,6 +560,9 @@ game/sweep/sweep_8002C4B0.c:
 game/sweep/sweep_8002C560.c:
 	.text       start:0x8002C560 end:0x8002C594
 
+game/ForwardSpawnParams7.c:
+	.text       start:0x8002CCE4 end:0x8002CD18
+
 game/sweep/sweep_8002CE48.c:
 	.text       start:0x8002CE48 end:0x8002CE7C
 
@@ -634,6 +640,9 @@ game/ForwardTwoValues33.c:
 
 game/sweep/sweep_8002DC04.c:
 	.text       start:0x8002DC04 end:0x8002DC24
+
+game/ForwardSpawnParams8.c:
+	.text       start:0x8002DC24 end:0x8002DC58
 
 game/ActorEventForwarders.c:
 	.text       start:0x8002DCE4 end:0x8002DD74
