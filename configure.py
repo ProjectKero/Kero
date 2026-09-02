@@ -561,6 +561,7 @@ config.libs = [
             Object(NonMatching, "game/OptionsLanguageSetting.c"),  # MaybeUpdateLanguageSettingScreen (was fn_8002420C) - phase 8 of g_hubTransitionHandlers, a "change language" screen (real trigger/reachability NOT confirmed - user checked the actual retail Options menu and found no path to a language picker from it, so this is NOT asserted to be Options-menu-reachable despite the name; could be region-specific or debug-only). Confirmed via disasm to embed another instance of the exact same UpdateLanguageSelectMenu widget the boot prompt uses (proving it's a real shared/reusable component), mapping its cursor through g_optionsLanguageCodes into the real active-language byte g_gameSettings.language with a confirmed fallback-to-1 sanity check, then applying via MaybeSetLanguageStringTables. Logic confirmed correct; not yet byte-tuned (one real signature inconsistency noted in the file's own comment on fn_801400A0's 8th argument).
             Object(Matching, "game/sweep/sweep_80025D70.c"),
             Object(Matching, "game/sweep/sweep_80025E70.c"),
+            Object(Matching, "game/ForwardActorInitValue.c"),  # MaybeForwardActorInitValue (was fn_80026A0C): true 100% - tiny forwarding wrapper to fn_8006FC38, part of the same per-actor-type dispatch table (0x80166F3C) as MaybeForwardActorPoolValue.
             Object(Matching, "game/sweep/sweep_80026B38.c"),
             Object(Matching, "game/sweep/sweep_80027258.c"),
             Object(Matching, "game/sweep/sweep_8002764C.c"),
@@ -573,8 +574,10 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80029E80.c"),
             Object(Matching, "game/sweep/sweep_80029F64.c"),
             Object(Matching, "game/sweep/sweep_8002A1C4.c"),
+            Object(Matching, "game/ForwardActorInitValue4.c"),  # MaybeForwardActorInitValue4 (was fn_8002A300): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BF4.
             Object(Matching, "game/sweep/sweep_8002A324.c"),
             Object(Matching, "game/sweep/sweep_8002A358.c"),
+            Object(Matching, "game/ForwardActorInitValue5.c"),  # MaybeForwardActorInitValue5 (was fn_8002A3BC): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BD8.
             Object(Matching, "game/sweep/sweep_8002A670.c"),
             Object(Matching, "game/sweep/sweep_8002A7A8.c"),
             Object(Matching, "game/sweep/sweep_8002AFC8.c"),
@@ -743,8 +746,10 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80024850.c"),
             Object(Matching, "game/sweep/sweep_80025B60.c"),
             Object(Matching, "game/sweep/sweep_80026E2C.c"),
+            Object(Matching, "game/ForwardActorInitValue2.c"),  # MaybeForwardActorInitValue2 (was fn_80026EDC): true 100% - same dispatch-table wrapper shape, forwards to fn_8006FF98.
             Object(Matching, "game/sweep/sweep_80026F00.c"),
             Object(Matching, "game/sweep/sweep_80027300.c"),
+            Object(Matching, "game/ForwardActorInitValue3.c"),  # MaybeForwardActorInitValue3 (was fn_8002731C): true 100% - same dispatch-table wrapper shape, forwards to fn_80043D68.
             Object(Matching, "game/sweep/sweep_8002742C.c"),
             Object(Matching, "game/sweep/sweep_8002770C.c"),
             Object(Matching, "game/sweep/sweep_800277A0.c"),
