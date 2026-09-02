@@ -619,6 +619,7 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(Matching, "game/sweep/sweep_8007860C.c"),
             Object(Matching, "game/sweep/sweep_800798BC.c"),
+            Object(NonMatching, "game/SendQueueMessage.c"),  # MaybeSendQueueMessage (was fn_80079AE4): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x2E2C with flags 0; real disasm never sets up a msg value (uninitialized local reproduces it). 3 bl callers found, none yet identified.
             Object(Matching, "game/sweep/sweep_80086624.c"),
             Object(Matching, "game/sweep/sweep_80087868.c"),
             Object(Matching, "game/sweep/sweep_8008ADFC.c"),
