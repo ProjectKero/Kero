@@ -927,6 +927,9 @@ game/sweep/sweep_800CCF74.c:
 game/sweep/sweep_800CD004.c:
 	.text       start:0x800CD004 end:0x800CD028
 
+game/InvokeMarker.c:
+	.text       start:0x800CD31C end:0x800CD3A8
+
 game/sweep/sweep_800CD3A8.c:
 	.text       start:0x800CD3A8 end:0x800CD3C8
 
