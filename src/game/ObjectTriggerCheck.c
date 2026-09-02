@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/GetGlobalStateField.h"
 
-extern void *fn_80043D4C(void);
 extern s32 fn_800B76C8(void *a, void *b);
 extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
 
@@ -14,7 +14,7 @@ extern void *g_levelData;
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80022858_text.s).
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
- * g_levelData+0x294, or a special one from fn_80043D4C when
+ * g_levelData+0x294, or a special one from MaybeGetGlobalStateField when
  * g_gameStateIndex is 3 - via fn_800B76C8(trigger, target). If it
  * overlaps, and either flag bit 0x2000 (of trigger+0x10) is clear or the
  * target's own nested state (target+0x74, byte +0x7A) equals 6, dispatches
@@ -29,7 +29,7 @@ s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
 
     if (*(s16 *) ((u8 *) trigger + 0x18) >= 0) {
         if (g_gameStateIndex == 3) {
-            target = fn_80043D4C();
+            target = MaybeGetGlobalStateField();
         } else {
             target = *(void **) ((u8 *) g_levelData + 0x294);
         }

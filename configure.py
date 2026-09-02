@@ -641,6 +641,7 @@ config.libs = [
             Object(Matching, "game/CalcProjectileRange.c"),  # CalcProjectileRange (was fn_80041998): the classic projectile range formula R = v^2*sin(2*theta)/g, confirmed via lbl_8029D2C4's real value of 9.81 (Earth gravity, m/s^2) - graduated from the auto-swept placeholder, still TRUE 100%. No direct caller found anywhere in currently-decompiled code or the retail DOL's data sections; likely invoked via a computed branch not yet traced.
             Object(Matching, "game/sweep/sweep_80042558.c"),
             Object(Matching, "game/sweep/sweep_80043884.c"),
+            Object(Matching, "game/GetGlobalStateField.c"),  # MaybeGetGlobalStateField (was fn_80043D4C): true 100% - returns lbl_8029C0A8's own +0x1C field if non-NULL, else 0. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_8004C27C.c"),
             Object(Matching, "game/sweep/sweep_8004DB48.c"),
             Object(Matching, "game/sweep/sweep_8004E15C.c"),

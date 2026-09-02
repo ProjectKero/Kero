@@ -530,6 +530,9 @@ game/sweep/sweep_800432D0.c:
 game/sweep/sweep_80043884.c:
 	.text       start:0x80043884 end:0x800438AC
 
+game/GetGlobalStateField.c:
+	.text       start:0x80043D4C end:0x80043D68
+
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
 
