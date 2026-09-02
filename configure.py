@@ -1051,6 +1051,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8013AFCC.c"),
             Object(Matching, "game/sweep/sweep_8013D198.c"),
             Object(Matching, "game/AllocQueueNode.c"),  # MaybeAllocQueueNode (was fn_8013DB00): true 100% - allocates+inits a 0x1C-byte node via a pool's own allocator function pointer. MaybeReleaseQueueChannel (was fn_8013DB84, immediately contiguous): true 100% - releases a channel's own sub-items back through the same pool's release callback (pool+0x24), re-fetching the callback/context fresh before each of the 4 calls (never cached), matching game/RenderSlotLink.c/AllocRenderSlotEntry.c's own "always re-fetch" tell. Called from fn_8013C9AC (2 sites), not yet independently landed.
+            Object(Matching, "game/CancelAndResetTask.c"),  # MaybeCancelAndResetTask (was fn_8013EBD0): true 100% - cancels ctx0's current phase (calling one of 2 different callbacks depending on phase 4/5/6), then resets several fields and re-invokes a completion callback at ctx0+0x38. 2 bl callers found, neither yet identified.
             Object(Matching, "game/sweep/sweep_8013F710.c"),
             Object(Matching, "game/sweep/sweep_8013FC14.c"),
             Object(Matching, "game/sweep/sweep_80140098.c"),

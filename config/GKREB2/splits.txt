@@ -1686,6 +1686,9 @@ game/sweep/sweep_8013D198.c:
 game/AllocQueueNode.c:
 	.text       start:0x8013DB00 end:0x8013DC7C
 
+game/CancelAndResetTask.c:
+	.text       start:0x8013EBD0 end:0x8013EC98
+
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718
 
