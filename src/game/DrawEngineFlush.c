@@ -12,6 +12,8 @@
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXTypes.h>
 #include "game/game.h"
+#include "game/DrawEngineFlush.h"
+#include "game/GetTexCacheEntryPtr.h"
 
 /* Shared render/message-channel state blob, same object as game/
  * UIMessageUpdate.c's g_renderState (lbl_8029A810) and game/
@@ -43,7 +45,12 @@ extern f32 lbl_8029FDCC;
 extern void fn_801402A8(void *dst, void *base, void *src);
 extern void fn_801401E0(Mtx44 dst, void *src);
 extern void fn_8014257C(Mtx44 dst, Mtx44 src);
-extern u32 fn_8012DA30(s32 texCacheIndex);
+/* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
+ * base is always &lbl_8029A810+0x116C's own value at every real call
+ * site; returns base + texCacheIndex*0x40 + 8 (real address 0x8012DA30,
+ * size 0x14 - a tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's
+ * own 0x24-byte-stride version but a different array). Declared in
+ * game/GetTexCacheEntryPtr.h. */
 /* real body at 0x80130930 (game/DrawItemListSetup.c) - a per-frame
  * "configure the active draw-item list's render/channel/slot state"
  * pass, NOT MaybeFlushChannelState (a different, unrelated function
@@ -237,14 +244,15 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  * @note Address: 0x80130614
  *
  * Same texture-object-handle table as fn_801305D8, but resolves the
- * handle indirectly via fn_8012DA30 (a texture-cache-index lookup, still
- * unidentified) when `texCacheIndex >= 0`, or clears the slot to 0
- * otherwise. Not yet called from any landed file. First attempt, not yet
- * diffed against retail.
+ * handle indirectly via GetTexCacheEntryPtr (its real 2-arg slot-pointer
+ * signature, see this file's own extern comment) when
+ * `texCacheIndex >= 0`, or clears the slot to 0 otherwise. Not yet
+ * called from any landed file. raw_bytes_match 32/41 (real bug fixed:
+ * GetTexCacheEntryPtr's own 2nd argument was missing entirely).
  */
 void fn_80130614(s32 slot, s32 texCacheIndex) {
     if (texCacheIndex >= 0) {
-        u32 handle = fn_8012DA30(*(s32 *) (lbl_8029A810 + 0x116C));
+        u32 handle = (u32) GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), texCacheIndex);
         u8 *p = lbl_8029A810 + slot * 4;
 
         if (*(u32 *) (p + 0x1170) != handle) {
@@ -295,10 +303,11 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  *    used when matSrc==GX_SRC_REG).
  *  - +0x1042 (u16 mask) -> GXSetIndTexMtx loop over records at +0x1044
  *    stride 0x1C.
- *  - +0x1D6 (lighting flush trigger) -> GXLoadLightObjImm loop; real
- *    mechanism confirmed: applied mask (+0x1D7) = lightingEnabled ?
- *    (+0x1D4 & +0x1D5) : 0, only re-flushes if that differs from the
- *    previous +0x1D7.
+ *  - +0x1D6 (lightMaskDirty, game/UIMessageUpdate.c's own RenderState
+ *    field) -> GXLoadLightObjImm loop; real mechanism confirmed: applied
+ *    mask (appliedLightMask, +0x1D7) = lightingEnabled ?
+ *    (lightEnableMask & lightRequestMask, +0x1D4 & +0x1D5) : 0, only
+ *    re-flushes if that differs from the previous appliedLightMask.
  *  - +0x1040/+0x1041 -> GXSetNumIndStages(popcount(+0x1040)) whenever
  *    they differ.
  *  - +0x6E8 (8-bit mask) -> GXLoadTexObj loop, texture handle table at

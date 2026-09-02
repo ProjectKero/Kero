@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
-
-extern void MaybeUnlinkPoolNode(void *node);
-extern void fn_8006394C(void *node, s32 a);
-extern s32 fn_80135074(s32 a, s32 b);
+#include "game/PoolNodeList.h"
+#include "game/AllocSpawnRangesFromTemplate.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 extern void *lbl_8029C074;
 
@@ -21,6 +20,6 @@ void MaybeQueueActorSpawnB(void *owner, void *list) {
         MaybeUnlinkPoolNode(node);
         *(void **) (node + 4) = *(void **) ((u8 *) lbl_8029C074 + 0x20);
         *(void **) ((u8 *) lbl_8029C074 + 0x20) = node;
-        fn_8006394C(node, fn_80135074(*(s32 *) ((u8 *) owner + 0x28), *(s32 *) ((u8 *) list - 4)) + 4);
+        AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry(*(s32 *) ((u8 *) owner + 0x28), *(s32 *) ((u8 *) list - 4)) + 4));
     }
 }

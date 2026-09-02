@@ -3,6 +3,8 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/LanguageMenu.h"
+#include "game/DrawEngineFlush.h"
+#include "game/DrawGradientQuad.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
 typedef struct TexturedRect {
@@ -12,9 +14,6 @@ typedef struct TexturedRect {
 extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u8 r, u8 g, u8 b, u8 a);
 
 extern s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y);
-extern void MaybeResetTevStage(s32 a);
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void MaybeFlushChannelState(void);
 
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
  * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
@@ -34,8 +33,8 @@ extern u8 lbl_8029A810[0x1420];
 extern void fn_8013069C(void *a, void *b); /* real arity unconfirmed - m2c showed one call site with only 1 explicit arg (`sub` guessed as the implicit 2nd, matching the leftover-live-register pattern documented elsewhere in this project) */
 
 /* Real render-state-reset-and-draw primitive, landed in
- * game/DrawGradientQuad.c - see that file's own comment. */
-extern void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
+ * game/DrawGradientQuad.c - see that file's own comment. Declared in
+ * game/DrawGradientQuad.h. */
 
 /* Real text-specific render-state prep, landed in
  * game/BindTextRenderState.c - see that file's own comment. */

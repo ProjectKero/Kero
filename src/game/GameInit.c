@@ -3,6 +3,7 @@
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXInit.h>
 #include "game/GameSystem.h"
+#include "game/GameHeap.h"
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
  * via disasm cross-check against pikmin2's real CARDInit (structurally
@@ -31,8 +32,7 @@ extern void CARDInit(void);
  * on a shared mutex (was misidentified as game-specific "InitLockObject"
  * until its lock/unlock pair - see GameHeapAlloc below - matched pikmin2's
  * OSMutex.c byte-for-byte; OSInitMutex is now independently landed too, see
- * dolphin/os/OSMutex.c). */
-extern void InitGameHeap(void);
+ * dolphin/os/OSMutex.c). Declared in game/GameHeap.h. */
 
 /* GameHeapAlloc: real address 0x80128028, size 0x10C, now independently
  * landed (real logic/struct layout confirmed via disasm, not yet true
@@ -42,8 +42,8 @@ extern void InitGameHeap(void);
  * circular list, splits the found block if leftover space exceeds 0x40
  * bytes, and returns the data pointer (blockPtr+0x20) or NULL if no block
  * was big enough. Referenced here by real name/address only - GameInit()
- * doesn't call it directly, RenderEngine_init does. */
-extern void *GameHeapAlloc(u32 size);
+ * doesn't call it directly, RenderEngine_init does. Declared in
+ * game/GameHeap.h. */
 
 /* RenderEngine_init: real confirmed name (was the placeholder "InitVideo") -
  * an OSPanic call inside it embeds its own real file+function name verbatim

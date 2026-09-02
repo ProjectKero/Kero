@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AmbientSoundChannel.h"
 
 extern s32 MaybeAcquireSoundChannel(s32 channel);
 extern void MaybeReleaseSoundChannel(s32 channel);

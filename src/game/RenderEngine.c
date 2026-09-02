@@ -223,10 +223,16 @@ void RenderEngine_init(void) {
         rec[0x8CD] = 0;
     }
 
-    /* copy-clear-color validation - written back to defaults if any of the
-     * 3 fields don't already hold the expected combination. Real meaning
-     * of these 3 offsets not confirmed (not obviously GXSetCopyClear's own
-     * argument layout), kept as raw offsets rather than guessed further. */
+    /* RESOLVED (was "copy-clear-color validation, real meaning
+     * unconfirmed"): these 3 offsets are game/UIMessageUpdate.c's own
+     * RenderState.clearMode (+0x1CD)/clearColor (+0x19C)/clearZValue
+     * (+0x1A0) - confirmed by direct offset arithmetic against that
+     * struct (texCopyBox ends exactly at 0x19C). Resets the clear state
+     * to black/far-Z defaults (clearMode=0x83 - bit7 "needs GXSetCopyClear
+     * reapply" pending flag set, clearColor=0, clearZValue=0xFFFFFF) if
+     * it isn't already at that combination - GXSetCopyClear itself is
+     * issued later by MaybeUpdateTextDisplay once the pending flag is
+     * seen, not here. */
     if ((*(u8 *) (base + 0x1CD) != 3) || (*(u32 *) (base + 0x19C) != 0) ||
         (*(s32 *) (base + 0x1A0) != 0x00FEFFFF)) {
         *(u8 *) (base + 0x1CD) = 0x83;

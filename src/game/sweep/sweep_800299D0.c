@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void fn_800299D0(s32 *arg0, s32 *arg1) {
-    s32 fn_800B19FC(s32, s32, s32);                     /* extern */
+    void *AllocActor(s32, s32, s32);                     /* extern */
 
-    arg0[4] = fn_800B19FC(arg1[-3], arg1[-2], arg1[-1]);
+    arg0[4] = (s32) AllocActor(arg1[-3], arg1[-2], arg1[-1]);
 
 }
 

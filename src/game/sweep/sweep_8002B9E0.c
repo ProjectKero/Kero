@@ -13,20 +13,20 @@ void fn_8002B9E0(s32 *arg0, s32 *arg1) {
 }
 
 void fn_8002BA20(s32 *arg0, s32 *arg1) {
-    s32 fn_80135074(s32, s32);                          /* extern */
+    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80042F1C(s32, s32);                          /* static */
 
-    arg0[4] = fn_80042F1C(arg1[-2], fn_80135074(arg0[10], arg1[-1]) + 4);
+    arg0[4] = fn_80042F1C(arg1[-2], ResolveRelOffsetEntry(arg0[10], arg1[-1]) + 4);
 
 }
 
 void fn_8002BA74(s32 *arg0, s32 *arg1) {
-    s32 fn_80135074(s32, s32);                          /* extern */
+    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80043000(s32, s32, s32);                     /* static */
 
-    arg0[4] = fn_80043000(arg1[-3], arg1[-2], fn_80135074(arg0[10], arg1[-1]) + 4);
+    arg0[4] = fn_80043000(arg1[-3], arg1[-2], ResolveRelOffsetEntry(arg0[10], arg1[-1]) + 4);
 
 }
 

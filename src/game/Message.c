@@ -3,6 +3,7 @@
 #include <dolphin/gx/GXGeometry.h>
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
+#include "game/DrawEngineFlush.h"
 
 typedef struct MessageBuffer {
     u8 pad[0x1C];
@@ -16,11 +17,8 @@ extern u8 lbl_802626E8[0x30];
 extern void* lbl_8029C1BC;
 
 extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
-extern void MaybeResetTevStage(s32 a);
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void MaybeFlushChannelState(void);
 extern void ResetTextBuffer(void* a);
-extern void fn_800B98D8(void* dst, s32 size, s32 c);
+extern void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags);
 
 static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
     union {
@@ -136,11 +134,11 @@ typedef struct RingBuffer {
 void FlushTextRingSegment2(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
-    fn_800B98D8((u8*) buf + start, buf->unkC - start, 0);
+    MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unkC - start, 0);
 }
 
 void FlushTextRingSegment1(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
-    fn_800B98D8((u8*) buf + start, buf->unk8 - start, 0);
+    MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unk8 - start, 0);
 }

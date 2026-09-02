@@ -6,11 +6,11 @@
 #include "m2c_macros.h"
 
 void Thunk_80026B38(s32 *arg0, s32 *arg1) {
-    s32 fn_80135074(s32, s32);                          /* extern */
+    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     M2C_UNK fn_8006F550(s32, s32, s32);                 /* static */
 
-    fn_8006F550(arg1[-3], arg1[-2], fn_80135074(arg0[10], arg1[-1]));
+    fn_8006F550(arg1[-3], arg1[-2], ResolveRelOffsetEntry(arg0[10], arg1[-1]));
 
 }
 

@@ -10,6 +10,7 @@
 #include "game/game.h"
 #include "game/UIMessageUpdate.h"
 #include "game/MessageChannelParams.h"
+#include "game/SetChannelMtx.h"
 
 /* All field names/comments below that cite a MaybeSetRenderOption code are
  * confirmed via that function's own real disasm (the offset it writes for
@@ -21,15 +22,23 @@
  * GXSetColorUpdate+GXSetAlphaUpdate call in that same function). */
 typedef struct RenderState {
     u8 pad000[0x14E];
-    u16 unk14E;
-    u16 unk150;
-    u8 pad152[0x194 - 0x152];
-    s32 unk194;
-    void* unk198;
+    /* GXGetYScaleFactor(efbHeight, xfbHeight)'s own 2 params exactly -
+     * CONFIRMED via MaybeUpdateTextDisplay's own
+     * GXSetDispCopyYScale(GXGetYScaleFactor(efbHeight, xfbHeight)) call. */
+    u16 efbHeight;
+    u16 xfbHeight;
+    u8 pad152[0x184 - 0x152];
+    /* Small XFB address table (4 entries) MaybeSwapFrameBuffer cycles
+     * through via xfbIndex/xfbCount below - table living inside this
+     * struct is itself unconfirmed to be message-box-owned data vs. just
+     * reusing free space in an existing global blob. */
+    s32 xfbList[4];
+    s32 curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
+    void* texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in MaybeUpdateTextDisplay */
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeUpdateTextDisplay's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
-    u8 unk1A4;
-    u8 unk1A5;
+    u8 xfbCount; /* real element count of xfbList[] above */
+    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount */
     u8 pad1A6[0x1A8 - 0x1A6];
     /* Real GXSetViewport argument order (xOrig, yOrig, wd, ht, nearZ, farZ) -
      * confirmed via RenderEngine_init's own real call, which passes these 6
@@ -54,15 +63,30 @@ typedef struct RenderState {
     f32 unk1C4;
     s32 dirtyChannelMask;
     u8 pad1CC[0x1CD - 0x1CC];
-    u8 unk1CD;
+    /* Packed clear-mode byte set by MaybeSetTextTarget: bit7 = a one-shot
+     * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
+     * MaybeUpdateTextDisplay), bit1 = the value RenderOptionCode 0xE
+     * (zUpdateEnable) is set to, and the whole byte (masked to bit7) is
+     * also passed directly as GXCopyTex's/GXCopyDisp's own "clear" GXBool
+     * argument - CONFIRMED via both real call sites. */
+    u8 clearMode;
     u16 unk1CE;
-    s32 unk1D0; /* really a DrawItemList* (game/DrawItemListSetup.c) per fn_8013069C's own real usage (game/DrawEngineFlush.c) - kept s32 here since this file only ever clears it to 0/NULL, never dereferences it */
-    u8 unk1D4;
-    /* Read (never written) by RenderOptionCode 0x89, which copies this byte
-     * into unk1D6 whenever that code's own field (lightingEnabled) changes. */
-    u8 unk1D5;
-    u8 unk1D6;
-    u8 unk1D7;
+    s32 drawItemList; /* really a DrawItemList* (game/DrawItemListSetup.c) per fn_8013069C's own real usage (game/DrawEngineFlush.c) - kept s32 here since this file only ever clears it to 0/NULL, never dereferences it */
+    /* Lighting-flush cluster (mechanism CONFIRMED via
+     * MaybeFlushChannelState/game/DrawEngineFlush.c): when lightingEnabled
+     * is set, MaybeFlushChannelState computes
+     * `lightEnableMask & lightRequestMask` and, only if that differs from
+     * appliedLightMask, GXLoadLightObjImm-flushes each changed light bit
+     * and updates appliedLightMask. Neither lightEnableMask nor
+     * lightRequestMask is written anywhere in this file - their real
+     * writer (presumably game-object/scene logic, not a RenderOptionCode)
+     * is still unconfirmed. */
+    u8 lightEnableMask;
+    /* Read (never written here) by RenderOptionCode 0x89, which copies
+     * this byte into lightMaskDirty whenever lightingEnabled changes. */
+    u8 lightRequestMask;
+    u8 lightMaskDirty; /* nonzero = "re-check lights this flush", cleared once MaybeFlushChannelState processes it */
+    u8 appliedLightMask; /* last mask actually GXLoadLightObjImm-flushed; reset to 0xFF in MaybeResetTextWindows to force a mismatch on the next flush */
     u8 pad1D8[0x6AC - 0x1D8];
     u32 unk6AC; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
     /* dirty-flags word for MaybeUpdateTextDisplay's pending GX state
@@ -86,7 +110,8 @@ typedef struct RenderState {
     u8 clipModeValue;
     /* RenderOptionCode 0x89 - CONFIRMED via MaybeFlushChannelState: gates
      * a light-mask flush (GXLoadLightObjImm per active light) - see
-     * unk1D4/unk1D5/unk1D6/unk1D7's own comments for the full mechanism. */
+     * lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask's
+     * own comments for the full mechanism. */
     u8 lightingEnabled;
     u8 unk6B7;   /* RenderOptionCode 0x1D - the only code that always writes with no "if changed" dedup check */
     u8 pad6B8[0x6B9 - 0x6B8];
@@ -175,12 +200,15 @@ typedef struct RenderState {
     s32 windingFlipped;
 } RenderState;
 
+/* Field shapes CONFIRMED via MaybeUpdateTextDisplay's own real
+ * GXSetTexCopySrc(0, 0, width, height) / GXSetTexCopyDst(width, height,
+ * format, 0) / GXCopyTex(texturePtr, clear) calls. */
 typedef struct BoxDims {
-    u16 unk0;
-    u16 unk2;
-    u8 unk4;
+    u16 width;
+    u16 height;
+    u8 format; /* GXTexFmt */
     u8 pad5[0xC - 0x5];
-    s32 unkC;
+    s32 texturePtr;
 } BoxDims;
 
 /* g_renderState IS lbl_8029A810 - confirmed via ground-truth disasm
@@ -210,7 +238,8 @@ static u8 lbl_8029C881;
 extern u8 g_pendingUnblack;
 extern Mtx44 lbl_8025EC40;
 
-extern void MaybeSetChannelState(s32 chan, f32* colorPtr);
+/* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
+ * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 
 /* Retail dispatches every RenderOptionCode via a full cmpwi/beq/bge branch
  * chain, not a jump table - confirmed instruction-by-instruction against
@@ -364,7 +393,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
         } else if (arg0 == RENDER_OPTION_0x89) {
             if (((RenderState*)base)->lightingEnabled != (u8) arg1) {
                 ((RenderState*)base)->lightingEnabled = (u8) arg1;
-                ((RenderState*)base)->unk1D6 = ((RenderState*)base)->unk1D5;
+                ((RenderState*)base)->lightMaskDirty = ((RenderState*)base)->lightRequestMask;
             }
         } else if (arg0 >= 0x89) {
             if (arg0 >= 0x8B) {
@@ -501,10 +530,10 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
     return 0;
 }
 
-void MaybeSetTextTarget(u32 a, f32 b, s32 c) {
+void MaybeSetTextTarget(u32 clearMode, f32 b, s32 c) {
     u32 scaled = (u32) (lbl_8029FDF4 * b);
-    if (g_renderState.unk1CD != a || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
-        g_renderState.unk1CD = (u8) (a | 0x80);
+    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
+        g_renderState.clearMode = (u8) (clearMode | 0x80);
         g_renderState.clearColor = (u32) c;
         g_renderState.clearZValue = scaled;
     }
@@ -519,15 +548,15 @@ void MaybeResetTextWindows(void) {
         GXClearGPMetric();
     }
     g_renderState.dirtyChannelMask |= 0x20;
-    g_renderState.unk1D6 = 0;
-    g_renderState.unk1D7 = 0xFF;
+    g_renderState.lightMaskDirty = 0;
+    g_renderState.appliedLightMask = 0xFF;
     g_renderState.orthoNear = g_orthoNear;
     *(u8*) (base + 0x6BB) = 0;
     *(u8*) (base + 0x6E3) = 0;
     *(u8*) (base + 0x6E6) = 0xFF;
     *(u8*) (base + 0x6E5) = 0xFF;
     g_renderState.unk1CE = 0xFFFF;
-    g_renderState.unk1D0 = 0;
+    g_renderState.drawItemList = 0;
     if (((RenderState*) base)->windingFlipped != 0) {
         MaybeSetRenderOption(0x16, ((RenderState*) base)->cullModeValue);
         ((RenderState*) base)->windingFlipped = 0;
@@ -574,8 +603,8 @@ void MaybeResetTextWindows(void) {
     if (*(u8*) (base + 0x6EB) != 0) {
         for (i = 0; i < 0x10; i++) {
             if (*(u8*) (base + 0x6EB) & (1 << i)) {
-                MaybeSetChannelState(i + 6, (f32*) lbl_8025EC40);
-                MaybeSetChannelState(i + 0x10, (f32*) lbl_8025EC40);
+                SetChannelMtx(i + 6, lbl_8025EC40);
+                SetChannelMtx(i + 0x10, lbl_8025EC40);
             }
         }
         *(u8*) (base + 0x6EB) = 0;
@@ -592,30 +621,27 @@ void MaybeResetTextWindows(void) {
 void MaybeSetTextRenderState(void) {
     Mtx44 box;
 
-    MaybeSetChannelState(0, (f32*) lbl_8025EC40);
-    MaybeSetChannelState(1, (f32*) lbl_8025EC40);
+    SetChannelMtx(0, lbl_8025EC40);
+    SetChannelMtx(1, lbl_8025EC40);
     MaybeSetRenderOption(0x89, 0);
     MaybeSetRenderOption(7, 0);
     MaybeSetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, g_orthoNear, g_orthoFar);
-    MaybeSetChannelState(2, (f32*) box);
+    SetChannelMtx(2, box);
 }
 
 /* real body is a generic frame-buffer swap + vsync wait, not message-box
  * specific at all (renamed from MaybeAdvanceMessageBoxFrame) - confirmed via
  * fn_800DD48C being the real VISetNextFrameBuffer (exact 0x6C-byte size
  * match to pikmin2's own, same SDK build). Called once per real frame from
- * MainLoop/fn_800059C0, cycling a small framebuffer-address table
- * (g_renderState.unk184[], size unk1A4) - the table living inside the
- * message-box state struct is itself unconfirmed to be message-box-owned
- * data vs. just reusing free space in an existing global blob. */
+ * MainLoop/fn_800059C0, cycling xfbList[]/xfbCount/xfbIndex/curXfb (see
+ * their own struct comments). */
 void MaybeSwapFrameBuffer(void) {
-    u8* base = (u8*) &g_renderState;
     s32 next;
 
-    VISetNextFrameBuffer((void*) g_renderState.unk194);
+    VISetNextFrameBuffer((void*) g_renderState.curXfb);
     if ((s8) g_pendingUnblack != 0) {
         VISetBlack(FALSE);
         g_pendingUnblack = 0;
@@ -623,12 +649,12 @@ void MaybeSwapFrameBuffer(void) {
     VIFlush();
     VIWaitForRetrace();
 
-    next = g_renderState.unk1A5 + 1;
-    if (next >= (s32) g_renderState.unk1A4) {
+    next = g_renderState.xfbIndex + 1;
+    if (next >= (s32) g_renderState.xfbCount) {
         next = 0;
     }
-    g_renderState.unk194 = *(s32*) (base + 0x184 + next * 4);
-    g_renderState.unk1A5 = (u8) next;
+    g_renderState.curXfb = g_renderState.xfbList[next];
+    g_renderState.xfbIndex = (u8) next;
 }
 
 void MaybeRestoreRenderState(void) {
@@ -644,13 +670,13 @@ void MaybeUpdateTextDisplay(void) {
         return;
     }
 
-    if (g_renderState.unk1CD & 0x80) {
-        g_renderState.unk1CD &= 0x7F;
+    if (g_renderState.clearMode & 0x80) {
+        g_renderState.clearMode &= 0x7F;
         sp8 = g_renderState.clearColor;
         GXSetCopyClear(*(GXColor*)&sp8, g_renderState.clearZValue);
     }
     MaybeSetRenderOption(7, 1);
-    MaybeSetRenderOption(0xE, (g_renderState.unk1CD >> 1) & 1);
+    MaybeSetRenderOption(0xE, (g_renderState.clearMode >> 1) & 1);
 
     if (g_renderState.pendingRenderFlags & 1) {
         if (g_renderState.zCompareEnable == 0) {
@@ -661,15 +687,15 @@ void MaybeUpdateTextDisplay(void) {
         g_renderState.pendingRenderFlags &= ~1;
     }
 
-    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.unk14E, g_renderState.unk150));
+    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.efbHeight, g_renderState.xfbHeight));
 
-    box = (BoxDims*) g_renderState.unk198;
+    box = (BoxDims*) g_renderState.texCopyBox;
     if (box != NULL) {
-        GXSetTexCopySrc(0, 0, box->unk0, box->unk2);
-        GXSetTexCopyDst(box->unk0, box->unk2, box->unk4, 0);
-        GXCopyTex((void *)box->unkC, g_renderState.unk1CD != 0);
+        GXSetTexCopySrc(0, 0, box->width, box->height);
+        GXSetTexCopyDst(box->width, box->height, box->format, 0);
+        GXCopyTex((void *)box->texturePtr, g_renderState.clearMode != 0);
         return;
     }
-    GXCopyDisp((void *)g_renderState.unk194, g_renderState.unk1CD != 0);
+    GXCopyDisp((void *)g_renderState.curXfb, g_renderState.clearMode != 0);
     GXDrawDone();
 }

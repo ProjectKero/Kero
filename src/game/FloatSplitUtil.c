@@ -62,11 +62,12 @@ f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
  * @note Size: 0x40
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
- * Floating-point modulo (fmodf-equivalent): returns `x` reduced modulo
- * `y`, computed as `y * frac(x / y)`. Not independently byte-diffed
- * against retail yet.
+ * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
+ * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess,
+ * the algebra pins the behavior down exactly regardless of retail's own
+ * symbol name for it. Not independently byte-diffed against retail yet.
  */
-f32 MaybeFmodf(f32 x, f32 y) {
+f32 Fmodf(f32 x, f32 y) {
     f32 q = x / y;
     return y * (q - (f32) (s32) q);
 }

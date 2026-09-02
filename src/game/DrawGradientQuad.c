@@ -4,12 +4,9 @@
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
-
-extern void MaybeResetTevStage(s32 a);
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void MaybeFlushChannelState(void);
-extern void fn_801324AC(s32 a);
-extern void fn_8013261C(s32 a, s32 b, s32 c, s32 d);
+#include "game/TevStageSetters.h"
+#include "game/DrawEngineFlush.h"
+#include "game/DrawGradientQuad.h"
 
 /**
  * @note Address: 0x80099D54
@@ -45,8 +42,8 @@ void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     MaybeSetSlotOption(1, 4, 1);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
-    fn_801324AC(0);
-    fn_8013261C(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);

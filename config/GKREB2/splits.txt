@@ -29,6 +29,9 @@ game/sweep/sweep_80006238.c:
 game/sweep/sweep_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
+game/LevelState.c:
+	.text       start:0x8000D284 end:0x8000D4C4
+
 game/sweep/sweep_80010130.c:
 	.text       start:0x80010130 end:0x8001013C
 
@@ -368,7 +371,7 @@ game/sweep/sweep_80039CD0.c:
 game/sweep/sweep_8003F12C.c:
 	.text       start:0x8003F12C end:0x8003F13C
 
-game/sweep/sweep_80041998.c:
+game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041A14
 
 game/sweep/sweep_80042558.c:
@@ -425,6 +428,9 @@ game/RenderSlotMotion.c:
 game/RenderSlotLink.c:
 	.text       start:0x80057150 end:0x80057210
 
+game/RenderSlotItems.c:
+	.text       start:0x80057EF0 end:0x80058300
+
 game/sweep/sweep_80058440.c:
 	.text       start:0x80058440 end:0x80058454
 
@@ -457,6 +463,9 @@ game/sweep/sweep_8006279C.c:
 
 game/sweep/sweep_80063114.c:
 	.text       start:0x80063114 end:0x8006312C
+
+game/AllocSpawnRangesFromTemplate.c:
+	.text       start:0x8006394C end:0x80063A08
 
 game/ShopState.c:
 	.text       start:0x800664E8 end:0x80066540
@@ -602,7 +611,7 @@ game/sweep/sweep_800A210C.c:
 game/SetTevPresetA.c:
 	.text       start:0x800A5084 end:0x800A51F0
 
-game/sweep/sweep_800A51F0.c:
+game/SetTexturedBlendState.c:
 	.text       start:0x800A51F0 end:0x800A5300
 
 game/DrawQuad.c:
@@ -642,6 +651,9 @@ game/DiscErrorMessage.c:
 game/CheckRenderSlotState.c:
 	.text       start:0x800B09FC end:0x800B0A2C
 
+game/AllocActor.c:
+	.text       start:0x800B19FC end:0x800B1B38
+
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B1E40
 
@@ -650,6 +662,9 @@ game/sweep/sweep_800B7B3C.c:
 
 game/sweep/sweep_800B7C14.c:
 	.text       start:0x800B7C14 end:0x800B7C90
+
+game/FlushMessageTextureCacheEntry.c:
+	.text       start:0x800B98D8 end:0x800B99C4
 
 game/sweep/sweep_800B9B10.c:
 	.text       start:0x800B9B10 end:0x800B9B20
@@ -1445,8 +1460,11 @@ game/GameHeap.c:
 	.text       start:0x8012822C end:0x801282E4
 	.sbss       start:0x8029C858 end:0x8029C860
 
+game/AllocExtraBuffer.c:
+	.text       start:0x8012A2EC end:0x8012A378
+
 game/PoolNodeList.c:
-	.text       start:0x8012A378 end:0x8012A418
+	.text       start:0x8012A378 end:0x8012A4AC
 	.sbss       start:0x8029C860 end:0x8029C868
 
 game/sweep/sweep_8012A4AC.c:
@@ -1464,6 +1482,9 @@ game/sweep/sweep_8012C780.c:
 game/sweep/sweep_8012CB54.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
 
+game/AllocActorSlot.c:
+	.text       start:0x8012CB5C end:0x8012CC30
+
 dolphin/mtx/mtx44.c:
 	.text       start:0x8012CD60 end:0x8012CE6C
 
@@ -1473,11 +1494,17 @@ game/sweep/sweep_8012D274.c:
 game/sweep/sweep_8012D48C.c:
 	.text       start:0x8012D48C end:0x8012D4A0
 
+game/GetMessageTexCacheSlot.c:
+	.text       start:0x8012D54C end:0x8012D560
+
 game/sweep/sweep_8012D744.c:
 	.text       start:0x8012D744 end:0x8012D754
 
 game/sweep/sweep_8012D7D0.c:
 	.text       start:0x8012D7D0 end:0x8012D7E0
+
+game/GetTexCacheEntryPtr.c:
+	.text       start:0x8012DA30 end:0x8012DA44
 
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
@@ -1515,11 +1542,26 @@ game/DrawItemListSetup.c:
 game/MessageChannelParams.c:
 	.text       start:0x80131940 end:0x80131B40
 
+game/SetChannelMtx.c:
+	.text       start:0x80132090 end:0x8013248C
+
+game/TevStageSetters.c:
+	.text       start:0x801324AC end:0x801328AC
+
+game/SetTevSwapModeTable.c:
+	.text       start:0x8013331C end:0x8013338C
+
+game/SetWindingFlipped.c:
+	.text       start:0x8013338C end:0x8013340C
+
 game/UIMessageUpdate.c:
 	.text       start:0x8013375C end:0x801344C0
 
 game/RenderEngine.c:
 	.text       start:0x801344C0 end:0x80134AC8
+
+game/ResolveRelOffsetEntry.c:
+	.text       start:0x80135074 end:0x80135088
 
 game/sweep/sweep_80135218.c:
 	.text       start:0x80135218 end:0x80135220
@@ -1535,6 +1577,9 @@ game/sweep/sweep_80135B1C.c:
 
 game/sweep/sweep_8013615C.c:
 	.text       start:0x8013615C end:0x80136160
+
+game/AllocTask.c:
+	.text       start:0x80136270 end:0x80136408
 
 game/sweep/sweep_801375C0.c:
 	.text       start:0x801375C0 end:0x801375E4
@@ -1569,8 +1614,14 @@ game/MtxTranspose44.c:
 game/MtxRowConcat.c:
 	.text       start:0x801402A8 end:0x8014038C
 
+game/Mtx44Identity.c:
+	.text       start:0x80140570 end:0x801405A4
+
 game/sweep/sweep_801405A4.c:
 	.text       start:0x801405A4 end:0x801405CC
+
+game/SinCosPoly.c:
+	.text       start:0x801408F4 end:0x801409B0
 
 game/Vec3NormalizeH.c:
 	.text       start:0x80140E6C end:0x80140EE0
@@ -1583,6 +1634,9 @@ game/FloatSplitUtil.c:
 
 game/sweep/sweep_80141FA0.c:
 	.text       start:0x80141FA0 end:0x801421E8
+
+game/AxisAngleToMtx44.c:
+	.text       start:0x80142474 end:0x8014257C
 
 game/MtxInverseAffine.c:
 	.text       start:0x8014257C end:0x80142768

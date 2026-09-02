@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
-
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+#include "game/DrawEngineFlush.h"
+#include "game/GetMessageTexCacheSlot.h"
 
 /* Shared render/message-channel state blob, see game/UIMessageUpdate.c's own
  * comment on g_renderState (the same object under a different alias) and
@@ -18,15 +18,13 @@ extern u8 lbl_8029A810[0x1420];
  * unconfirmed beyond this one field. */
 extern u8 *lbl_8029C890;
 
-extern void *fn_8012D54C(s32 a, s32 b);
-
 /**
  * @note Address: 0x8009A8D8
  * @note Size: 0xD0
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8009A59C_text.s).
  * The text-specific render-state prep called right before DrawText in
- * MaybeDrawLanguageSelectMenu: looks up a cache slot via fn_8012D54C (given
+ * MaybeDrawLanguageSelectMenu: looks up a cache slot via GetMessageTexCacheSlot (given
  * the render-state's +0x1168 field and the active text context's texture
  * ID) and invalidates it (-1), then configures 3 Tev stages and re-binds
  * the active text texture. The Tev values here match game/Message.c's own
@@ -38,7 +36,7 @@ extern void *fn_8012D54C(s32 a, s32 b);
  */
 void MaybeBindTextRenderState(void) {
     u8 *ctx = lbl_8029C890;
-    s32 *slot = (s32 *) fn_8012D54C(*(s32 *) (lbl_8029A810 + 0x1168), *(s32 *) (ctx + 0x1C));
+    s32 *slot = (s32 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) (ctx + 0x1C));
 
     *slot = -1;
 

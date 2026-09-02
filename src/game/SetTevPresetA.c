@@ -1,10 +1,7 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/MessageChannelParams.h"
-
-extern void MaybeResetTevStage(s32 a);
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void MaybeFlushChannelState(void);
+#include "game/DrawEngineFlush.h"
 
 /**
  * @note Address: 0x800A5084

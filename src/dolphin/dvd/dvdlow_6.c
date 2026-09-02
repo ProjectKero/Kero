@@ -59,15 +59,24 @@ extern void fn_800D743C(void* addr, u32 length, u32 offset, DVDLowCallback callb
  * retail build (its @note Address there is N/A - always inlined into its
  * one caller, this function).
  *
- * 85% instruction match (28/187 mismatched). Logic/field-offsets/branch
- * targets/callees confirmed 100% against pikmin2's __DVDInterruptHandler via
- * m2c. Remaining gap: real binary keeps the DI_COVER_STATUS register base
- * resident (lwzu-based addressing) across both cause-branches, and computes
- * ProcessNextCommand's TRUE/FALSE result as an explicit flag checked once
- * at the join point rather than returning directly from each dispatch case
- * - both confirmed-real -O4 scheduling choices, reproducing them exactly
- * was attempted (see kero_undecompiled_leads memory) but made things worse,
- * not better, so left as direct returns instead.
+ * 89% instruction match (20/185 mismatched, up from 28/187). Logic/field-
+ * offsets/branch-targets/callees confirmed 100% against pikmin2's
+ * __DVDInterruptHandler via m2c. The DI_COVER_STATUS addressing gap is now
+ * CLOSED: writing the two branches' first `__DIRegs[DI_COVER_STATUS]` read
+ * as `*(p += DI_COVER_STATUS)` through a local `vu32 *p = __DIRegs;`
+ * makes MWCC emit the same `lwzu`-then-0-offset addressing retail uses in
+ * both branches, confirmed byte-identical in that section via
+ * raw_bytes_match. NOT a claim this is retail's literal source - the more
+ * natural `vu32 *p = &__DIRegs[DI_COVER_STATUS];` compiles to the SAME
+ * lwzu in the first branch but a real register swap (r4/r5) in the
+ * second, actually regressing to 25/185; the `+=` form is kept purely
+ * because it measures closer, same as other "matched the bytes, not the
+ * expression" gaps in this project. Remaining gap: ProcessNextCommand's
+ * TRUE/FALSE result is computed as an explicit flag checked once at the
+ * join point in retail rather than returning directly from each dispatch
+ * case - reproducing that exact shape was attempted before the addressing
+ * fix above and made things worse (see kero_undecompiled_leads memory);
+ * not re-attempted since.
  */
 void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 {
@@ -119,7 +128,8 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
     __DIRegs[DI_STATUS] = intr | mask;
 
     if (ResetOccurred && (__OSGetSystemTime() - LastResetEnd) < OSMillisecondsToTicks(200)) {
-        reg = __DIRegs[DI_COVER_STATUS];
+        vu32 *p = __DIRegs;
+        reg = *(p += DI_COVER_STATUS);
         mask = reg & 2;
         intr = (reg & 4) & (mask << 1);
         if (intr & 4) {
@@ -128,15 +138,16 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
             }
             ResetCoverCallback = NULL;
         }
-        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        *p = *p;
     } else if (WaitingCoverClose) {
-        reg = __DIRegs[DI_COVER_STATUS];
+        vu32 *p = __DIRegs;
+        reg = *(p += DI_COVER_STATUS);
         mask = reg & 2;
         intr = (reg & 4) & (mask << 1);
         if (intr & 4) {
             cause |= 4;
         }
-        __DIRegs[DI_COVER_STATUS] = intr | mask;
+        *p = intr | mask;
         WaitingCoverClose = FALSE;
     } else {
         __DIRegs[DI_COVER_STATUS] = 0;

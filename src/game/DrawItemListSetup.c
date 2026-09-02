@@ -3,6 +3,8 @@
 #include <string.h>
 #include "game/game.h"
 #include "game/UIMessageUpdate.h"
+#include "game/GetTexCacheEntryPtr.h"
+#include "game/SetChannelMtx.h"
 
 /* Shared render/message-channel state blob - see game/UIMessageUpdate.c's
  * own comment on g_renderState (the same object, lbl_8029A810). This
@@ -15,11 +17,15 @@
 extern u8 lbl_8029A810[0x1420];
 
 extern void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...);
-extern void MaybeSetChannelState(s32 chan, f32 *colorPtr);
+/* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
+ * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 extern f32 lbl_8029FDC0;
 extern Mtx44 lbl_8025EC40;
 
-extern void *fn_8012DA30(s32 texCacheIndex, s16 textureId);
+/* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
+ * returns base + texCacheIndex*0x40 + 8, a tiny slot-pointer helper
+ * (real address 0x8012DA30, size 0x14). Declared in
+ * game/GetTexCacheEntryPtr.h. */
 extern void GXInitTexObjWrapMode(void *texObj, u8 wrapS, u8 wrapT);
 extern void GXInitTexObjLOD(void *texObj, u8 minFilt, u8 magFilt, u8 minLod, u8 maxLod, u8 lodBias, f32 biasClamp, f32 edgeLod, f32 maxAniso);
 /* real 3-arg signature (dst, base, src) confirmed via disasm; now landed
@@ -33,10 +39,16 @@ extern void fn_801404E0(f32 *dst, void *src1, void *src2);
 extern void fn_80140E6C(f32 *dir);
 /* real signature confirmed via src/game/sweep/sweep_801405A4.c - true
  * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
- * its numeric placeholder name; takes no args, real return value's sink
- * here still unconfirmed (fn_80142474 may read it via f1, not verified). */
+ * its numeric placeholder name; takes no args. CONFIRMED sink: its
+ * return value (f1) passes straight through as AxisAngleToMtx44's own real
+ * 3rd argument (angle) - found while decompiling AxisAngleToMtx44 itself
+ * and seeing it forward an unread f1 straight into SinCosPoly with no
+ * intervening write; this call site was missing that argument entirely
+ * (the classic K&R dead-register trap), now fixed. */
 extern f32 fn_801405A4(void);
-extern void fn_80142474(f32 *dst, f32 *src);
+/* real body at 0x80142474 - see game/AxisAngleToMtx44.c (a Rodrigues'-
+ * formula axis+angle to rotation-matrix builder). */
+extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -74,7 +86,7 @@ static f32 ComputeReflectionGate(register f32 *dir, register f32 *mtxRow) {
 /* Real span 0x801317E0-0x80131810 (the RENDER_OPTION_..gated body,
  * entered only when ComputeReflectionGate's result compares below
  * lbl_8029FDC8). Computes a 3-float reflection-style output (out[0]
- * single, out[1..2] paired - fn_80142474's own real input shape) from
+ * single, out[1..2] paired - AxisAngleToMtx44's own real input shape) from
  * the same direction vector and matrix row as the gate check - reloads
  * mtxRow itself (f3 in the real disasm is NOT live across the real
  * function-call boundary between the gate check and this body in
@@ -118,7 +130,7 @@ typedef struct DrawItemRecord {
     u8 unk5;   /* +0x5 */
     u8 unk6;   /* +0x6 */
     u8 pad7;
-    s16 unk8;  /* +0x8 - signed, >=0 selects an active-texgen path; ALSO the real 2nd param to fn_8012DA30's texture lookup */
+    s16 unk8;  /* +0x8 - signed, >=0 selects an active-texgen path; ALSO the real 2nd param to GetTexCacheEntryPtr's texture lookup */
     u8 padA;
     u8 texGenMode; /* +0xB - hi-nibble dispatch (0x20 no-op / 0 static / 0x10,0x30 reflection), confirmed via fn_8013148C */
     u8 padC;
@@ -176,12 +188,26 @@ typedef struct ChanColorSource {
  * (mode=1, shape/value packed from texGenId). Called from fn_80130930
  * once per draw-item, feeding lbl_8029A810+0x6F4/+0xB14. Not yet called
  * from any landed file besides fn_80130930 (game/DrawItemListSetup.c
- * itself). First attempt, not yet diffed against retail - fn_801405A4's
- * real argument register usage is the one remaining unconfirmed detail
- * (called with no explicit r3/r4 setup at its one real call site).
+ * itself). raw_bytes_match ~24.5% (78/319 instructions) - real logic
+ * confirmed correct (every operation matches m2c/disasm), the remaining
+ * gap is a whole-function stack-frame-STRATEGY difference, not simple
+ * register choice: retail's real prologue uses a DYNAMIC stack
+ * realignment idiom (`clrlwi/subfic/stwux`), ours a plain static `stwu`
+ * frame - meaning some real local in retail needs an alignment wider
+ * than the default, which isn't reproduced here (not yet identified
+ * which one). A decomp-permuter run (16 threads, ~35k iterations, ~25
+ * min) found only a 2.9%-score improvement via 2 semantically-inert
+ * perturbations (a partial pointer-CSE, an algebraic-identity multiply
+ * rewrite) before plateauing - unlike the pure-math-block permuter wins
+ * elsewhere in this file's cluster (see kero_permuter_setup memory),
+ * this whole-frame-strategy class of gap does not respond to blind
+ * randomization the same way; needs an actual alignment-driven fix, not
+ * more permuter time. fn_801405A4's real argument register usage is
+ * also still unconfirmed (called with no explicit r3/r4 setup at its
+ * one real call site).
  */
 s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = fn_8012DA30(*(s32 *) (base + 0x116C), item->unk8);
+    void *texObj = GetTexCacheEntryPtr(*(void **) (base + 0x116C), item->unk8);
     u8 *tex = (u8 *) texObj;
     u8 wrapS = item->wrapS;
     u8 wrapT = item->wrapT;
@@ -197,16 +223,22 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         changed = 1;
     }
     if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodParam || tex[0x12] != item->lodBias) {
+        u8 *lodParamAddr = tex + 0x1C;
+
         tex[0x10] = item->minFilt;
         tex[0x11] = item->magFilt;
-        *(f32 *) (tex + 0x1C) = item->lodParam;
+        *(f32 *) lodParamAddr = item->lodParam;
         tex[0x12] = item->lodBias;
         GXInitTexObjLOD(tex + 0x20, item->minFilt, item->magFilt, tex[0x13], tex[7], item->lodBias, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodParam);
         changed = 1;
     }
-    if (changed != 0 || *(void **) (base + itemIndex * 4 + 0x1170) != texObj) {
-        *(u8 *) (base + 0x6E8) |= (u8) (1 << itemIndex);
-        *(void **) (base + itemIndex * 4 + 0x1170) = texObj;
+    {
+        void **texHandleSlot = (void **) (base + itemIndex * 4 + 0x1170);
+
+        if (changed != 0 || *texHandleSlot != texObj) {
+            *(u8 *) (base + 0x6E8) |= (u8) (1 << itemIndex);
+            *(void **) (base + itemIndex * 4 + 0x1170) = texObj;
+        }
     }
 
     mode = item->texGenMode;
@@ -236,7 +268,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
     case 0x10: {
         s32 bit = 1 << itemIndex;
         f32 color[16];
-        u8 *texGen = base + itemIndex * 4 + 0xB14;
+        u8 *texGen = (base + ((2 * itemIndex) * 2)) + 0xB14;
         s32 texGenBase;
 
         *(u8 *) (base + 0x6EB) |= (u8) bit;
@@ -254,15 +286,16 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
             fn_80140E6C(dir);
             if (ComputeReflectionGate(dir, lbl_8025EC40[2]) < lbl_8029FDC8) {
                 f32 reflectRaw[3];
-                f32 reflected[4];
+                Mtx44 reflected;
+                f32 angle;
 
                 ComputeReflectionVectors(dir, lbl_8025EC40[2], reflectRaw);
-                fn_801405A4();
-                fn_80142474(reflected, reflectRaw);
+                angle = fn_801405A4();
+                AxisAngleToMtx44(reflected, reflectRaw, angle);
                 fn_801402A8(color, color, reflected);
             }
         }
-        MaybeSetChannelState(itemIndex + 6, color);
+        SetChannelMtx(itemIndex + 6, (f32 (*)[4]) color);
 
         memset(color, 0, 0x40);
         color[0] = lbl_8029FDD8;
@@ -271,7 +304,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         color[13] = lbl_8029FDD8;
         color[14] = lbl_8029FDC8;
         color[15] = lbl_8029FDC8;
-        MaybeSetChannelState(itemIndex + 0x10, color);
+        SetChannelMtx(itemIndex + 0x10, (f32 (*)[4]) color);
 
         texGenBase = itemIndex * 3;
         if (*(s32 *) texGen != 0 || texGen[1] != 1 || texGen[2] != texGenBase + 0x1E || (texGen[3] & 0x7F) != texGenBase + 0x40 || ((texGen[3] >> 7) & 1) != 1) {
@@ -305,7 +338,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * update via the still-unidentified fn_8013148C (feeding
  * lbl_8029A810+0x6F4's dirty/texCoord/texMap/channel fields directly -
  * see game/DrawEngineFlush.c's TevStageRecord). Also seeds newly-lit
- * channel colors (+0x6EB mask -> MaybeSetChannelState) with a small
+ * channel colors (+0x6EB mask -> SetChannelMtx) with a small
  * default TexCoordGen entry, and applies the list's own blend-factor/
  * flag bits via MaybeSetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
  * + MaybeSetChannelParams.
@@ -647,8 +680,8 @@ handle_item:
         }
         temp_r19 = 1 << var_r21_2;
         if (var_r20_2 & temp_r19) {
-            MaybeSetChannelState(var_r21_2 + 6, (f32 *) &lbl_8025EC40);
-            MaybeSetChannelState(var_r21_2 + 0x10, (f32 *) &lbl_8025EC40);
+            SetChannelMtx(var_r21_2 + 6, lbl_8025EC40);
+            SetChannelMtx(var_r21_2 + 0x10, lbl_8025EC40);
             temp_r6_2 = var_r17_2 + 0xB14;
             if (*(u32 *) (var_r17_2 + 0xB14) != 0 || temp_r6_2[1] != 4 || temp_r6_2[2] != 0x3C || temp_r6_2[3] != 0xFF) {
                 *(u32 *) (var_r17_2 + 0xB14) = 0;

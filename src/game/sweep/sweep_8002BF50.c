@@ -6,11 +6,11 @@
 #include "m2c_macros.h"
 
 void fn_8002BF50(s32 *arg0, s32 *arg1) {
-    s32 fn_80135074(s32, s32);                          /* extern */
+    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_80036EC0(s32, s32, s32);                     /* static */
 
-    arg0[4] = fn_80036EC0(arg1[-3], fn_80135074(arg0[10], arg1[-2]) + 4, arg1[-1]);
+    arg0[4] = fn_80036EC0(arg1[-3], ResolveRelOffsetEntry(arg0[10], arg1[-2]) + 4, arg1[-1]);
 
 }
 

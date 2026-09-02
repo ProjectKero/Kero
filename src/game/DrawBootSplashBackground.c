@@ -2,17 +2,14 @@
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
+#include "game/DrawEngineFlush.h"
+#include "game/DrawQuad.h"
+#include "game/DrawGradientQuad.h"
 
 typedef struct TexturedRect {
     s16 x0, y0, x1, y1;
     s16 u0, v0, u1, v1;
 } TexturedRect;
-extern void DrawQuad(TexturedRect *rect, s16 depth);
-
-extern void MaybeResetTevStage(s32 a);
-extern void MaybeSetTevStageParam(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void MaybeFlushChannelState(void);
-extern void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
 
 /* Real size 0x3CC (symbols.txt) - much bigger than one TexturedRect (16
  * bytes), so this is only the first entry of a larger table; the rest is

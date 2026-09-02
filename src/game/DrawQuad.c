@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
+#include "game/DrawQuad.h"
 
 /* Real vertex layout, confirmed via full disasm of both functions (the
  * first draft of this file guessed a "4 independent corners" rect and was

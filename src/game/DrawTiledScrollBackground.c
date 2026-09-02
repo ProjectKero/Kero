@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/DrawQuad.h"
 
 typedef struct TexturedRect {
     s16 x0, y0, x1, y1;
     s16 u0, v0, u1, v1;
 } TexturedRect;
-extern void DrawQuad(TexturedRect *rect, s16 depth);
 
 /**
  * @note Address: 0x80099CA0

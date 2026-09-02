@@ -24,7 +24,7 @@ void fn_80025EB0(s32 *arg0) {
 }
 
 void fn_80025EE4(s32 *arg0, void *arg1) {
-    s32 fn_80135074(s32, s32);                          /* extern */
+    s32 ResolveRelOffsetEntry(s32, s32);                          /* extern */
     
     s32 fn_800988F8(s32, s32, s32, f32, f32);           /* static */
     
@@ -34,7 +34,7 @@ void fn_80025EE4(s32 *arg0, void *arg1) {
     
     extern f32 lbl_8029CFB0;
 
-    arg0[4] = fn_800988F8(g_levelData, fn_80135074(arg0[10], M2C_FIELD(arg1, s32 *, -0x10)), M2C_FIELD(arg1, s32 *, -0xC), (lbl_8029CFAC * M2C_FIELD(arg1, f32 *, -8)) / lbl_8029CFB0, M2C_FIELD(arg1, f32 *, -4));
+    arg0[4] = fn_800988F8(g_levelData, ResolveRelOffsetEntry(arg0[10], M2C_FIELD(arg1, s32 *, -0x10)), M2C_FIELD(arg1, s32 *, -0xC), (lbl_8029CFAC * M2C_FIELD(arg1, f32 *, -8)) / lbl_8029CFB0, M2C_FIELD(arg1, f32 *, -4));
 
 }
 
