@@ -960,6 +960,15 @@ game/ReturnThirdArg9.c:
 game/ReturnThirdArg10.c:
 	.text       start:0x800B7FE4 end:0x800B7FEC
 
+game/DrawTripledTriStream.c:
+	.text       start:0x800B7FEC end:0x800B80E0
+
+game/DrawAlternatingTriStream.c:
+	.text       start:0x800B80E0 end:0x800B81BC
+
+game/DrawSparseTriStream.c:
+	.text       start:0x800B81BC end:0x800B8280
+
 game/ReturnThirdArg11.c:
 	.text       start:0x800B8280 end:0x800B8288
 

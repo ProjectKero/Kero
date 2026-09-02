@@ -714,6 +714,9 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg8.c"),  # MaybeReturnThirdArg8 (was fn_800B7FD4): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg9.c"),  # MaybeReturnThirdArg9 (was fn_800B7FDC): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg10.c"),  # MaybeReturnThirdArg10 (was fn_800B7FE4): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
+            Object(Matching, "game/DrawTripledTriStream.c"),  # MaybeDrawTripledTriStream (was fn_800B7FEC): GX_TRIANGLES sibling of MaybeDrawTripledQuadStream, same per-type callback table.
+            Object(Matching, "game/DrawAlternatingTriStream.c"),  # MaybeDrawAlternatingTriStream (was fn_800B80E0): GX_TRIANGLES sibling of MaybeDrawAlternatingQuadStream.
+            Object(Matching, "game/DrawSparseTriStream.c"),  # MaybeDrawSparseTriStream (was fn_800B81BC): GX_TRIANGLES sibling of MaybeDrawSparseQuadStream.
             Object(Matching, "game/ReturnThirdArg11.c"),  # MaybeReturnThirdArg11 (was fn_800B8280): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg12.c"),  # MaybeReturnThirdArg12 (was fn_800B8288): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
             Object(Matching, "game/ReturnThirdArg13.c"),  # MaybeReturnThirdArg13 (was fn_800B8290): true 100% - trivial pass-through callback, part of the 40-instance dispatch-table-default cluster (see game/ReturnThirdArg.c).
