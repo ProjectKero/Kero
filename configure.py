@@ -691,6 +691,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800BC148.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),  # MaybeMarkSlotType2 (was fn_800BED98): true 100%.
+            Object(Matching, "game/AllocViewportState.c"),  # MaybeAllocViewportState (was fn_800BF040): true 100% - allocates+inits a 0x2C-byte block with default 640x480 dimensions and a value from fn_8007C38C(1). 5 bl callers found, none yet identified.
             Object(Matching, "game/SoundTestState.c"),
             Object(Matching, "game/sweep/sweep_800CB970.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),  # MaybeUpdateAmbientSoundChannel/MaybeGetAmbientSoundChannel/MaybeSetAmbientSoundChannel (real fn_800CBA54/fn_800CBB44/fn_800CBB78), true 100% (raw-byte verified - this claim was previously stale/false for the first 2 functions, now fixed: MaybeGetAmbientSoundChannel wasn't a getter at all, and MaybeUpdateAmbientSoundChannel needed the array base cached into a local pointer to match retail's r31 reuse across calls): a small acquire/fade/release state machine driving one persistent ambient sound channel through the real MaybeAcquireSoundChannel/MaybeSetSoundChannelVolume/MaybeReleaseSoundChannel, confirmed via disasm. Called by nearly every game state's exit handler (MaybeSetAmbientSoundChannel(_, 0) to stop it) and once directly from MaybeInitVsSetupState; likely also driven through a not-yet-found per-frame callback table.
