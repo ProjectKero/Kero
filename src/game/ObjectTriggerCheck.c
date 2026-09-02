@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include "game/GetGlobalStateField.h"
+#include <game/GameState.h>
 
 extern s32 fn_800B76C8(void *a, void *b);
 extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
 
 extern s16 g_gameStateIndex;
-extern void *g_levelData;
 
 /**
  * @note Address: 0x80022858

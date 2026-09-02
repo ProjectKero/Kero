@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern void *g_levelData;
+#include <game/GameState.h>
 
 /**
  * @note Address: 0x80057150

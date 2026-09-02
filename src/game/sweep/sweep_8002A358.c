@@ -18,10 +18,9 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80094AD0(list[-1]);
 }
 
-void MaybeForwardValueToDestField0x10_21(s32 *arg0) {
-    s32 fn_80094BD0();                                  /* static */
+extern s32 fn_80094BD0(void);
 
-    arg0[4] = fn_80094BD0();
-
+void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
+    dest->result = fn_80094BD0();
 }
 

@@ -4,8 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-
-extern void *g_levelData;
+#include <game/GameState.h>
 
 void MaybeForwardCurrentPlayerIndex(ActorEventRecord *dest) {
     dest->result = *(u8 *) ((u8 *) g_levelData + 0xE);
