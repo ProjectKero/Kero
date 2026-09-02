@@ -1548,6 +1548,9 @@ game/SetChannelMtx.c:
 game/TevStageSetters.c:
 	.text       start:0x801324AC end:0x801328AC
 
+game/MaybeSetSlotOption.c:
+	.text       start:0x801328AC end:0x80133018
+
 game/TevStagePresets.c:
 	.text       start:0x80133018 end:0x8013331C
 
