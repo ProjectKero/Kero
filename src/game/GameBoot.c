@@ -92,8 +92,33 @@ extern f32 lbl_8029C8B4;
  * that table (see game/LogoState.c / game/HubTransition.c's own comments)
  * never found it). Stage semantics beyond stage 3 aren't confirmed (asset
  * upload? save data check?) - real names left as fn_/lbl_ placeholders
- * throughout. */
+ * throughout.
+ *
+ * UPDATED: was missing -use_lmw_stmw on (fixed - now cflags_base default
+ * project-wide, closes a whole-function register-cascade this caused).
+ * Also found and fixed a real bug: FlushTextRingSegment1(sp18)/
+ * FlushTextRingSegment2(spC) were called with zero args, but retail's
+ * disasm shows both real (empty, see game/Message.c) bodies still get
+ * sp18/spC passed as dead arguments at this call site - confirmed by
+ * disassembling retail's exact call sequence, which now matches ours
+ * byte-for-byte from the ResetTextBuffers/FlushTextRingSegment1/
+ * FlushTextRingSegment2/GameHeapAlloc(0x800000)/GameHeapAlloc(0x2E39A0)
+ * calls onward. Remaining gap (1092 vs retail's 1084 bytes, 206 raw
+ * diffs): a separate, pre-existing 3-way register-allocation tie in the
+ * earlier global-reset setup block (g_resetInProgress/g_resetButtonPressed/
+ * g_retraceCount/g_frameStartRetraceCount/g_resetHandled all zeroed via
+ * one shared register, tableOffset/elapsedAccum/languageCode/done cached
+ * for the rest of the function) - same class as game/
+ * ReleaseAllPoolNodesInArray.c's r29/r30/r31 tie, not yet chased here. */
 void MaybeRunBootSequence(void) {
+    /* FlushTextRingSegment1/2's real bodies take no args (see
+     * game/Message.c) - this call site's retail bytes still pass sp18/spC
+     * as dead arguments, reproduced here to match exactly (same class as
+     * MaybeReleasePoolNode's mismatched-declaration callers elsewhere in
+     * this project). Declared function-local to shadow game/Message.h's
+     * real void(void) declaration without conflicting with it. */
+    extern void FlushTextRingSegment1(void *unused);
+    extern void FlushTextRingSegment2(void *unused);
     void* saveBlob;
     void* scratch;
     PadSlot* pad;
@@ -117,8 +142,8 @@ void MaybeRunBootSequence(void) {
     g_resetHandled = 0;
 
     ResetTextBuffers();
-    FlushTextRingSegment1();
-    FlushTextRingSegment2();
+    FlushTextRingSegment1(sp18);
+    FlushTextRingSegment2(spC);
 
     saveBlob = GameHeapAlloc(0x800000);
     scratch = GameHeapAlloc(0x2E39A0);

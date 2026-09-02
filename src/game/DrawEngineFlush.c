@@ -376,6 +376,16 @@ void MaybeFlushChannelState(void) {
             }
         }
         if (dirty & 0x20) {
+            /* +0x160 is an isInterlaced/useFieldJitter flag: GXSetViewportJitter
+             * (vs the plain GXSetViewport else-branch, same 6 viewport params
+             * either way) exists specifically to vertically offset the
+             * projection per VIGetNextField()'s odd/even field for correct
+             * interlaced-video scanline output - this branch has no other
+             * plausible purpose for a progressive/interlaced-agnostic
+             * render path. Real struct/field name still unconfirmed (base
+             * is lbl_8029A810, the shared message/UI GX-state blob - see
+             * kero_message_channel_params memory - not yet modeled as a
+             * real named struct here). */
             if (*(u8 *) (base + 0x160) != 0) {
                 u32 field = VIGetNextField();
                 GXSetViewportJitter(*(f32 *) (base + 0x1A8), *(f32 *) (base + 0x1AC), *(f32 *) (base + 0x1B0), *(f32 *) (base + 0x1B4), *(f32 *) (base + 0x1B8), *(f32 *) (base + 0x1BC), field);
