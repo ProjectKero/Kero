@@ -98,26 +98,25 @@ GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback func) {
 }
 
 void __SetSURegs(u32 texImgIndex, u32 setUpRegIndex) {
-    GXData *p = __GXData;
     u16 a1, a2;
     GXBool b, c;
 
-    a1 = GX_GET_REG(p->tImage0[texImgIndex], 22, 31);
-    a2 = (p->tImage0[texImgIndex] & (0x3ff << 10)) >> 10;
+    a1 = GX_GET_REG(__GXData->tImage0[texImgIndex], 22, 31);
+    a2 = (__GXData->tImage0[texImgIndex] & (0x3ff << 10)) >> 10;
 
-    GX_SET_REG(p->suTs0[setUpRegIndex], a1, 16, 31);
-    GX_SET_REG(p->suTs1[setUpRegIndex], a2, 16, 31);
+    GX_SET_REG(__GXData->suTs0[setUpRegIndex], a1, 16, 31);
+    GX_SET_REG(__GXData->suTs1[setUpRegIndex], a2, 16, 31);
 
-    b = GX_GET_REG(p->tMode0[texImgIndex], 30, 31) == 1;
-    c = GX_GET_REG(p->tMode0[texImgIndex], 28, 29) == 1;
+    b = GX_GET_REG(__GXData->tMode0[texImgIndex], 30, 31) == 1;
+    c = GX_GET_REG(__GXData->tMode0[texImgIndex], 28, 29) == 1;
 
-    GX_SET_REG(p->suTs0[setUpRegIndex], b, 15, 15);
-    GX_SET_REG(p->suTs1[setUpRegIndex], c, 15, 15);
+    GX_SET_REG(__GXData->suTs0[setUpRegIndex], b, 15, 15);
+    GX_SET_REG(__GXData->suTs1[setUpRegIndex], c, 15, 15);
 
-    GX_BP_LOAD_REG(p->suTs0[setUpRegIndex]);
-    GX_BP_LOAD_REG(p->suTs1[setUpRegIndex]);
+    GX_BP_LOAD_REG(__GXData->suTs0[setUpRegIndex]);
+    GX_BP_LOAD_REG(__GXData->suTs1[setUpRegIndex]);
 
-    p->bpSentNot = GX_FALSE;
+    __GXData->bpSentNot = GX_FALSE;
 }
 
 /* #pragma dont_inline on/reset is present around this in the reference
