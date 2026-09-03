@@ -1977,6 +1977,9 @@ game/AllocActor.c:
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B1E40
 
+game/fn_800B44E8.c:
+	.text       start:0x800B44E8 end:0x800B4620
+
 game/MaybeSegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
