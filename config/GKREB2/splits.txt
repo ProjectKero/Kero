@@ -1838,12 +1838,6 @@ dolphin/dvd/dvdlow_6.c:
 dolphin/dvd/dvdlow_5.c:
 	.text       start:0x800D73CC end:0x800D743C
 
-dolphin/dvd/dvdlow_3.c:
-	.text       start:0x800D78F8 end:0x800D7924
-
-dolphin/dvd/dvdlow_4.c:
-	.text       start:0x800D7924 end:0x800D7D3C
-
 dolphin/os/init/__start.c:
 	.init       start:0x80003100 end:0x80003458
 	.sbss       start:0x8029C298 end:0x8029C299
@@ -1852,7 +1846,7 @@ game/OSInternalStateGap3b.c:
 	.sbss       start:0x8029C2A0 end:0x8029C2B8
 
 dolphin/dvd/dvdlow.c:
-	.text       start:0x800D7D3C end:0x800D7DF8
+	.text       start:0x800D78F8 end:0x800D7DF8
 	.sbss       start:0x8029C2B8 end:0x8029C2C4
 
 game/OSInternalStateGap4a.c:
