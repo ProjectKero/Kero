@@ -1682,11 +1682,20 @@ game/SendBlockingQueueMessage.c:
 game/ReceiveBlockingQueueMessage.c:
 	.text       start:0x8007A46C end:0x8007A49C
 
+game/SendBlockingQueueMessage3.c:
+	.text       start:0x8007A49C end:0x8007A4C4
+
 game/ReceiveBlockingQueueMessage2.c:
 	.text       start:0x8007A4C4 end:0x8007A4F4
 
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
+
+game/SendBlockingQueueMessage0x6C0.c:
+	.text       start:0x8007BDC0 end:0x8007BDE8
+
+game/fn_8007C0A4.c:
+	.text       start:0x8007C0A4 end:0x8007C0F4
 
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2F4 end:0x8007D300
@@ -1756,6 +1765,12 @@ game/SetSlotVec3Field.c:
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
+
+game/fn_8008F994.c:
+	.text       start:0x8008F994 end:0x8008F9CC
+
+game/fn_8008F9CC.c:
+	.text       start:0x8008F9CC end:0x8008FA00
 
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64
@@ -1846,6 +1861,9 @@ game/EndingState.c:
 
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
+
+game/DestroyWorkerThread.c:
+	.text       start:0x800A0B44 end:0x800A0BB4
 
 game/IsWorkerThreadRunning.c:
 	.text       start:0x800A0BB4 end:0x800A0CBC
@@ -3102,6 +3120,9 @@ game/GetTexCacheEntryPtr.c:
 game/AllocCounted64ByteArray.c:
 	.text       start:0x8012DCA8 end:0x8012DD0C
 
+game/fn_8012DD0C.c:
+	.text       start:0x8012DD0C end:0x8012DD44
+
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
 
@@ -3122,6 +3143,9 @@ game/GameSystem.c:
 
 game/GameSystem_2.c:
 	.text       start:0x8012EE24 end:0x8012F170
+
+game/ShrinkIndexedElementArray.c:
+	.text       start:0x8012F26C end:0x8012F2F4
 
 game/GetIndexedElementPtr.c:
 	.text       start:0x8012F520 end:0x8012F588
