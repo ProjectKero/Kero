@@ -483,7 +483,6 @@ void MaybeRestoreRenderState(void) {
 }
 
 void MaybeUpdateTextDisplay(void) {
-    s32 sp8;
     BoxDims* box;
 
     if ((s8) lbl_8029C881 != 0) {
@@ -492,8 +491,7 @@ void MaybeUpdateTextDisplay(void) {
 
     if (g_renderState.clearMode & 0x80) {
         g_renderState.clearMode &= 0x7F;
-        sp8 = g_renderState.clearColor;
-        GXSetCopyClear(*(GXColor*)&sp8, g_renderState.clearZValue);
+        GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
     }
     MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
