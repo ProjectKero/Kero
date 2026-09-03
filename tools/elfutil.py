@@ -789,7 +789,7 @@ if __name__ == "__main__":
         sep = args.index("--")
         flags = args[1:sep]
         src_path, out_path = args[sep + 1 :]
-        compile_test(version, flags, src_path, out_path)
+        compile_test(flags, src_path, out_path, version)
         print(out_path)
     else:
         print(f"Unknown command: {cmd}")

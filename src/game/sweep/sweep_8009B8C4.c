@@ -1,0 +1,216 @@
+/* Landed 2026-09 (13-entry callback-table investigation, follow-up pass):
+ * NOT byte-exact - a real residual gap remains, documented below rather
+ * than chased further this pass. This is table entry index 4 (0-based)
+ * of the 13-entry function-pointer table at .data:0x8016F000-0x8016F034
+ * documented in sweep_8009AA3C.c's comment - a 4-state (case 0-3)
+ * sub-machine, structurally the closest sibling to the already-landed
+ * fn_8009BC80 (entry 5, game/sweep/sweep_8009BC80.c): case 0 does the
+ * SAME "RibbitKing" save-record linear search as fn_8009C960/fn_8009B638
+ * (confirmed via the same lbl_8014C88C string), then - if found - runs
+ * the identical fn_800BC6D0/per-language/per-slot widget-config setup
+ * fn_8009BC80's own case 0 already does (same lbl_80169B4C/lbl_80169FF8
+ * tables, same fn_800BC148/158/53C/59C/618 calls); case 1 polls
+ * fn_800E66A8 + fn_800BC10C for the widget's completion state (same
+ * shape as fn_8009BC80's case 1, including the same "page count" math -
+ * `(byteSize+0x1FFF)>>13` pages against a `4 - pages` remaining-budget
+ * check via fn_800AFC18); case 2 does a SECOND independent search loop
+ * over the same record array, registering the match's id field via
+ * fn_800AEE90 (new, still-undecompiled sibling of fn_800AED28/
+ * fn_800AEDDC from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
+ * dispatch. Confirmed by disasm that `MaybeGetConfigField0x38` (already
+ * landed, real signature `s32 MaybeGetConfigField0x38(void)`, zero args)
+ * is called with NO arguments here despite m2c's raw guess inferring a
+ * 2-argument call shape from residual live registers at the call site -
+ * a real m2c misread, not a real overload; the register-alloc registers
+ * matter here (`0x1FFF`/`>>13` page-count) were computed BEFORE the call
+ * for a comparison used only AFTER it returns.
+ *
+ * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
+ * after the search loop, retail reuses the just-dead loop cursor
+ * register for the new `u8 gameSettings[5]` field read (`lbz r28,5(r3)`);
+ * this compile picks the loop's OTHER just-dead register instead (`lbz
+ * r27,5(r3)`) - a pure register-number tie-break (both loop registers die
+ * at the same program point, so which one gets reused first is an
+ * optimizer heuristic, not something this pass found a source-level
+ * lever for). Tried: caching `&g_gameSettings` in a named local (matches
+ * fn_8009BC80's own style, shaved 4 of the resulting bytes but did not
+ * change the r27-vs-r28 choice), reordering local declarations several
+ * ways (no effect on this specific choice, unlike the unrelated
+ * search-loop cursor/index roles earlier in the same function, which DID
+ * respond to a declaration-order swap and now match retail exactly). The
+ * single swapped register then propagates through the rest of case 0's
+ * setup and every later case's branch targets. 190 of 243 words differ,
+ * essentially all downstream of this one register choice - a permuter
+ * run targeting just the ~6-instruction window right after the search
+ * loop is the natural next step, not attempted this pass. */
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+
+s32 MaybeGetConfigField0x30(void);
+s32 MaybeGetConfigField0x38(void);
+s32 MaybeGetLanguage(void);
+M2C_UNK MaybeStoreDualSlotValue(void *, s32);
+s32 fn_800AEE90(s32, s32);
+u32 fn_800AFC18(void);
+M2C_UNK fn_800BA768(void *);
+s32 fn_800BC10C(void *, s32 *);
+M2C_UNK fn_800BC148(void *, s32, s32, s32);
+M2C_UNK fn_800BC158(void *, s32, s32, s32);
+M2C_UNK fn_800BC53C(void *, s32, s32, s32);
+M2C_UNK fn_800BC59C(void *, void *, s32, s32);
+M2C_UNK fn_800BC618(void *);
+void *fn_800BC6D0(void *, u16, void *);
+s32 fn_800E66A8(s32, s32 *, s32 *);
+int strcmp(const char *s1, const char *s2);
+extern void fn_8009A02C(void);
+extern u8 g_gameSettings;
+extern char lbl_8014C88C[0xB];
+extern void *lbl_80169B4C[6];
+extern s32 lbl_80169FF8[12];
+extern f32 lbl_8029EAF0;
+
+s32 fn_8009B8C4(void *arg0) {
+    s32 sp10;
+    s32 spC;
+    s32 sp8;
+    s32 temp_r28_2;
+    s32 temp_r3_2;
+    s32 temp_r3_5;
+    s32 temp_r4_2;
+    u32 pageCount;
+    u32 pagesLeft;
+    s32 var_r27;
+    s32 var_r31;
+    s32 var_r3;
+    u16 temp_r4;
+    void *temp_r3;
+    void *temp_r3_4;
+    void *temp_r5;
+    u8 *var_r28;
+    void *gameSettings;
+    u8 temp_r28;
+
+    var_r31 = -1;
+    switch ((s32) M2C_FIELD(arg0, u8 *, 2)) {
+    case 0:
+        for (var_r28 = (u8 *) arg0, var_r27 = 0;
+             var_r27 < (s32) M2C_FIELD(arg0, u8 *, 0x6B);
+             var_r28 += 0x5B40, var_r27++) {
+            if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
+                break;
+            }
+        }
+        if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
+            return 0;
+        }
+        fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
+        MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
+                                 M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 8));
+        temp_r5 = M2C_FIELD(arg0, void **, 0x10);
+        temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = temp_r4;
+        M2C_FIELD(arg0, s8 *, 0x6D) = 0;
+        M2C_FIELD(arg0, s16 *, 0x72) = 0;
+        M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
+        gameSettings = &g_gameSettings;
+        temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
+        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+            temp_r28_2 = temp_r28 * 8;
+            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
+            fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
+            fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
+            M2C_FIELD(temp_r3, u16 *, 0x28) = M2C_FIELD(temp_r3, u16 *, 0x28) & ~0x4005;
+            fn_800BC59C(temp_r3, &fn_8009A02C, 0x10, 0);
+            M2C_FIELD(temp_r3, f32 *, 0x20) = lbl_8029EAF0;
+        }
+        M2C_FIELD(arg0, void **, 0x14) = temp_r3;
+        M2C_FIELD(arg0, u8 *, 2) = 1;
+    default:
+        return var_r31;
+    case 1:
+        temp_r3_2 = fn_800E66A8(0, &sp8, &spC);
+        switch (temp_r3_2) {
+        case -1:
+            var_r3 = 0;
+            break;
+        case -128:
+        case -3:
+            var_r3 = 3;
+            break;
+        case -2:
+            var_r3 = 2;
+            break;
+        case 0:
+            var_r3 = 1;
+            M2C_FIELD(arg0, s32 *, 0x7C) = sp8;
+            M2C_FIELD(arg0, s32 *, 0x84) = spC;
+            break;
+        default:
+            var_r3 = 0;
+            break;
+        }
+        if ((var_r3 >= 2) || (var_r3 < 0)) {
+            var_r31 = 0;
+        }
+        if ((var_r31 == -1) && (fn_800BC10C(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+            if (sp10 == 0) {
+                M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
+            } else {
+                temp_r4_2 = M2C_FIELD(arg0, s32 *, 0x78);
+                var_r31 = 7;
+                M2C_FIELD(arg0, s8 *, 0x6A) = 1;
+                pageCount = (u32) (temp_r4_2 + 0x1FFF) >> 13;
+                M2C_FIELD(arg0, s8 *, 0x70) = 0;
+                pagesLeft = 4 - pageCount;
+                if (MaybeGetConfigField0x38() >= 1) {
+                    if (fn_800AFC18() >= pagesLeft) {
+                        M2C_FIELD(arg0, s16 *, 0x72) = 0;
+                    } else {
+                        M2C_FIELD(arg0, s16 *, 0x72) = 7;
+                    }
+                } else {
+                    M2C_FIELD(arg0, s16 *, 0x72) = 6;
+                }
+            }
+        }
+        if ((var_r31 != -1) || (M2C_FIELD(arg0, u8 *, 2) != 1)) {
+            temp_r3_4 = M2C_FIELD(arg0, void **, 0x10);
+            M2C_FIELD(temp_r3_4, u16 *, 0x20) = M2C_FIELD(temp_r3_4, u16 *, 0x20) | 4;
+            fn_800BC618(M2C_FIELD(arg0, void **, 0x14));
+            M2C_FIELD(arg0, void **, 0x14) = NULL;
+        }
+        return var_r31;
+    case 2:
+        for (var_r28 = (u8 *) arg0, var_r27 = 0;
+             var_r27 < (s32) M2C_FIELD(arg0, u8 *, 0x6B);
+             var_r28 += 0x5B40, var_r27++) {
+            if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
+                break;
+            }
+        }
+        if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
+            var_r31 = 0;
+        } else {
+            fn_800AEE90(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
+            M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
+        }
+        return var_r31;
+    case 3:
+        temp_r3_5 = MaybeGetConfigField0x30();
+        switch (temp_r3_5) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(arg0, s16 *, 0x72) = 0;
+        default:
+            var_r31 = 0;
+            break;
+        case -5:
+            var_r31 = 0xA;
+            M2C_FIELD(arg0, s16 *, 0x72) = 0xD;
+            break;
+        }
+        return var_r31;
+    }
+}
