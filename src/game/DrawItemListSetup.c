@@ -37,7 +37,7 @@ extern f32 lbl_8029FDDC;
 
 extern void fn_801404E0(f32 *dst, void *src1, void *src2);
 extern void fn_80140E6C(f32 *dir);
-/* real signature confirmed via src/game/sweep/sweep_801405A4.c - true
+/* real signature confirmed via game/GetReflectionAngle.c - true
  * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
  * its numeric placeholder name; takes no args. CONFIRMED sink: its
  * return value (f1) passes straight through as AxisAngleToMtx44's own real

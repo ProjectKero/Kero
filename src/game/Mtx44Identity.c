@@ -29,7 +29,7 @@ extern f32 lbl_8029C898; /* 0.0f */
  * from disasm (build/GKREB2/asm/auto_01_8014038C_text.s). Called from
  * game/AllocTask.c to give a fresh task's transform sub-struct an
  * identity default, and from 4 functions in
- * game/sweep/sweep_80141FA0.c (each had a stale K&R `fn_80140570()`
+ * game/BuildRotationMatrices.c (each had a stale K&R `fn_80140570()`
  * 0-arg declaration - fixed to a real 1-arg call, confirmed
  * unregressed). TRUE 100% match, 13/13 instructions.
  */

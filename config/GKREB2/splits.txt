@@ -2583,7 +2583,7 @@ game/AllocCounted128ByteArray.c:
 dolphin/mtx/mtx44.c:
 	.text       start:0x8012CD60 end:0x8012CE6C
 
-game/sweep/sweep_8012D274.c:
+game/SetVec3Fields.c:
 	.text       start:0x8012D274 end:0x8012D284
 
 game/sweep/sweep_8012D48C.c:
@@ -2742,13 +2742,13 @@ game/UpdateFadeState.c:
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718
 
-game/sweep/sweep_8013FC14.c:
+game/SetIndirectWord.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
 
 game/AdvanceGrowState.c:
 	.text       start:0x8014003C end:0x80140098
 
-game/sweep/sweep_80140098.c:
+game/SetProgressBarWidgetMode.c:
 	.text       start:0x80140098 end:0x801400A0
 
 game/MtxTranspose44.c:
@@ -2760,7 +2760,7 @@ game/MtxRowConcat.c:
 game/Mtx44Identity.c:
 	.text       start:0x80140570 end:0x801405A4
 
-game/sweep/sweep_801405A4.c:
+game/GetReflectionAngle.c:
 	.text       start:0x801405A4 end:0x801405CC
 
 game/SinCosPoly.c:
@@ -2775,7 +2775,7 @@ game/MTRandom.c:
 game/FloatSplitUtil.c:
 	.text       start:0x80141678 end:0x80141740
 
-game/sweep/sweep_80141FA0.c:
+game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x801421E8
 
 game/AxisAngleToMtx44.c:

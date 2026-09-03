@@ -68,7 +68,7 @@ extern f32 g_sinCosPolyTable;
  * cos(angle)). Real Gekko paired-single SIMD + a real conditional
  * branch, m2c can't decode any of it - hand-transcribed directly from
  * disasm (build/GKREB2/asm/auto_01_801405CC_text.s), not derived.
- * Called from game/sweep/sweep_80141FA0.c and
+ * Called from game/BuildRotationMatrices.c and
  * game/sweep/sweep_80041998.c (both confirmed unregressed - still
  * byte-exact - after fixing their stale K&R `fn_801408F4(f32*, f32*,
  * f32)` declarations to the real name). raw_bytes_match: 5/49
