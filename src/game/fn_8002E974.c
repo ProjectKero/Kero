@@ -17,7 +17,13 @@ extern void fn_8004EA90(s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g);
  * -O4 scheduler groups all 5 table lookups before either float load
  * regardless of source statement order (tried explicit temps in
  * retail's own order, no change) - same register/instruction-
- * scheduling residual class as game/fn_8002D880.c.
+ * scheduling residual class as game/fn_8002D880.c. Also ran the
+ * decomp-permuter for ~3500 unattended iterations (multiple sessions,
+ * ~5+ real minutes at -j 6/8) - never beat the base score even once,
+ * a genuinely stronger negative result than a short run (see
+ * kero_permuter_short_run_false_negative memory for why a short run
+ * alone isn't sufficient evidence elsewhere in this project); this one
+ * is a confirmed real plateau, not just an under-tested one.
  */
 void fn_8002E974(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
