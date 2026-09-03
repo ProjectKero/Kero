@@ -38,6 +38,9 @@ game/fn_8000684C.c:
 game/fn_800069F4.c:
 	.text       start:0x800069F4 end:0x80006A30
 
+game/fn_80006A30.c:
+	.text       start:0x80006A30 end:0x80006A7C
+
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
