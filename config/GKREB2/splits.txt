@@ -59,6 +59,9 @@ game/SetTargetIdAndFlag.c:
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
+game/fn_8001149C.c:
+	.text       start:0x8001149C end:0x800114F4
+
 game/sweep/sweep_80022848.c:
 	.text       start:0x80022848 end:0x80022858
 
@@ -1484,6 +1487,9 @@ game/CalcProjectileRange.c:
 game/SetProjectileVelocity.c:
 	.text       start:0x80041B28 end:0x80041B44
 
+game/fn_80041C88.c:
+	.text       start:0x80041C88 end:0x80041CD4
+
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
@@ -1537,6 +1543,9 @@ game/ActorCounterByte0x1D_4.c:
 
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
+
+game/fn_8004F884.c:
+	.text       start:0x8004F884 end:0x8004F8B4
 
 game/IsChainedFieldClear.c:
 	.text       start:0x80051084 end:0x800511C8
@@ -1622,8 +1631,23 @@ game/GetIndirectArrayField0x24.c:
 game/GetSignedByteField.c:
 	.text       start:0x8006DC6C end:0x8006DC78
 
+game/fn_8006DE64.c:
+	.text       start:0x8006DE64 end:0x8006DEA4
+
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
+
+game/fn_8006E8FC.c:
+	.text       start:0x8006E8FC end:0x8006E930
+
+game/fn_8006F5A4.c:
+	.text       start:0x8006F5A4 end:0x8006F650
+
+game/fn_8006F650.c:
+	.text       start:0x8006F650 end:0x8006F690
+
+game/fn_8006F690.c:
+	.text       start:0x8006F690 end:0x8006F76C
 
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
@@ -1682,11 +1706,20 @@ game/SendBlockingQueueMessage.c:
 game/ReceiveBlockingQueueMessage.c:
 	.text       start:0x8007A46C end:0x8007A49C
 
+game/SendBlockingQueueMessage3.c:
+	.text       start:0x8007A49C end:0x8007A4C4
+
 game/ReceiveBlockingQueueMessage2.c:
 	.text       start:0x8007A4C4 end:0x8007A4F4
 
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
+
+game/SendBlockingQueueMessage0x6C0.c:
+	.text       start:0x8007BDC0 end:0x8007BDE8
+
+game/fn_8007C0A4.c:
+	.text       start:0x8007C0A4 end:0x8007C0F4
 
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2F4 end:0x8007D300
@@ -1756,6 +1789,12 @@ game/SetSlotVec3Field.c:
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
+
+game/fn_8008F994.c:
+	.text       start:0x8008F994 end:0x8008F9CC
+
+game/fn_8008F9CC.c:
+	.text       start:0x8008F9CC end:0x8008FA00
 
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64
@@ -1841,11 +1880,17 @@ game/sweep/sweep_8009CDCC.c:
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 
+game/fn_8009EE6C.c:
+	.text       start:0x8009EE6C end:0x8009EF48
+
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044
 
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
+
+game/DestroyWorkerThread.c:
+	.text       start:0x800A0B44 end:0x800A0BB4
 
 game/IsWorkerThreadRunning.c:
 	.text       start:0x800A0BB4 end:0x800A0CBC
@@ -1888,6 +1933,9 @@ game/Nop_800AB218.c:
 
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABD74
+
+game/fn_800ABD74.c:
+	.text       start:0x800ABD74 end:0x800ABDD4
 
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
@@ -2857,6 +2905,9 @@ dolphin/si/SIBios.c:
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 
+game/fn_80108F00.c:
+	.text       start:0x80108F00 end:0x80108F34
+
 game/sweep/sweep_801091C4.c:
 	.text       start:0x801091C4 end:0x80109248
 
@@ -2901,6 +2952,9 @@ game/sweep/sweep_80112084.c:
 
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
+
+game/fn_80113708.c:
+	.text       start:0x80113708 end:0x80113760
 
 dsp/PitchRampState.c:
 	.text       start:0x80113760 end:0x80113E44
@@ -3063,6 +3117,9 @@ game/sweep/sweep_8012B5A8.c:
 game/GetIndirectArrayWord.c:
 	.text       start:0x8012B5B0 end:0x8012B5C0
 
+game/fn_8012C3E0.c:
+	.text       start:0x8012C3E0 end:0x8012C428
+
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
 
@@ -3108,6 +3165,15 @@ game/GetTexCacheEntryPtr.c:
 game/AllocCounted64ByteArray.c:
 	.text       start:0x8012DCA8 end:0x8012DD0C
 
+game/fn_8012DD0C.c:
+	.text       start:0x8012DD0C end:0x8012DD44
+
+game/ClearStreamBuffer.c:
+	.text       start:0x8012E4DC end:0x8012E504
+
+game/AllocStreamBuffer.c:
+	.text       start:0x8012E504 end:0x8012E548
+
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
 
@@ -3128,6 +3194,9 @@ game/GameSystem.c:
 
 game/GameSystem_2.c:
 	.text       start:0x8012EE24 end:0x8012F170
+
+game/ShrinkIndexedElementArray.c:
+	.text       start:0x8012F26C end:0x8012F2F4
 
 game/GetIndexedElementPtr.c:
 	.text       start:0x8012F520 end:0x8012F588
