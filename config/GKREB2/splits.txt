@@ -44,6 +44,9 @@ game/fn_80006A30.c:
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
+game/fn_80007564.c:
+	.text       start:0x80007564 end:0x8000759C
+
 game/SetLevelSubState.c:
 	.text       start:0x800085AC end:0x800085E0
 
