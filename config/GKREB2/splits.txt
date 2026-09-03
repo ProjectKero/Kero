@@ -1499,6 +1499,9 @@ game/ActorCounterByte0x1D_2.c:
 game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042724
 
+game/Mtx33ToMtx44.c:
+	.text       start:0x80042724 end:0x80042794
+
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042AE8
 
@@ -1636,6 +1639,9 @@ game/CreateFadeTask.c:
 
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
+
+game/MaybeResetActorExtraDataGroup0x38.c:
+	.text       start:0x8006DC00 end:0x8006DC34
 
 game/GetIndirectArrayField0x24.c:
 	.text       start:0x8006DC5C end:0x8006DC6C

@@ -1327,6 +1327,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(Matching, "game/sweep/sweep_8003F12C.c"),
             Object(Matching, "game/ResetLevelExitGlobals.c"),  # fn_80042700: true 100% - caller game/LevelStateExit.c's MaybeExitLevelState.
+            Object(Matching, "game/Mtx33ToMtx44.c"),  # Mtx33ToMtx44 (was fn_80042724): true 100% except 2 accepted anonymous-vs-named pooled-float-constant relocation gaps (same class as game/MaybeStartHitReaction.c). Expands a Mtx33 into a Mtx44. 1 caller found (0x8004D004), still unclaimed.
             Object(Matching, "game/AllocActorWithBytes.c"),  # MaybeAllocActorWithBytes (was fn_80042A88): TRUE 100% (see file's own comment for the permuter-found u32-return-type register-perturbation fix) - allocates a type-8 actor via AllocActor and writes 2 bytes into its own +0x74 sub-struct on success. 7 bl callers found, none yet identified.
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),  # MaybeResetActorCounterByte0x1DToOne (was fn_800432D0): true 100% - graduated out of the sweep pile, sets the same actor extra-data +0x1D counter to 1 and returns it; no decompiled caller found yet.
             Object(Matching, "game/sweep/sweep_800451CC.c"),
@@ -1355,6 +1356,7 @@ config.libs = [
             Object(Matching, "game/BasketballState_2.c"),  # MaybeUpdateBasketballState: true 100% - per-frame update sibling of MaybeExitBasketballState, split due to non-contiguous addresses.
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
             Object(Matching, "game/Nop_80069BDC.c"),  # Nop_80069BDC: true 100% - real no-op stub.
+            Object(Matching, "game/MaybeResetActorExtraDataGroup0x38.c"),  # MaybeResetActorExtraDataGroup0x38 (was fn_8006DC00): true 100% except 1 accepted anonymous-vs-named pooled-float-constant relocation gap (same class as game/Mtx33ToMtx44.c). Guarded reset of actor extra-data byte+1/float+0x38/byte+2/byte+3 if byte+2 != -1. 2 callers found (0x8005A930, 0x80060710), both still unclaimed.
             Object(Matching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): true 100% - re-derived as (index+9)'s own element (remainder 0) to fix the indexed_load_store_plateau. Returns (base+index*4)'s own +0x24 field.
             Object(Matching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): TRUE 100%, 3/3 instructions byte-identical. Was a 2-instruction r0-vs-r3 register tie-break, closed via decomp-permuter - see file's own comment. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/fn_8006DE64.c"),  # fn_8006DE64: true 100% - zeroes arg0's first 4 bytes then sets its +0x1/+0x2 bytes to -1. m2c's naive 2-arg memset() prototype dropped the real 1st argument; fixed using the real 3-arg memset. Real struct/field names unconfirmed, no caller found yet.
