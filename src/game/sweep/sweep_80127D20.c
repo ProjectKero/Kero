@@ -24,10 +24,28 @@
  *    investigator - most "read a nibble" helpers don't discard a bit
  *    like this, suggesting the high nibble's true range is 0-7 (a
  *    3-bit field), not a generic 4-bit nibble.
- * Next step if revisited: decompile fn_8012782C itself (moderate size,
- * 0x464 bytes, 3 call sites to this cursor-init) to learn what kind of
- * data it's iterating over - that would very likely pin this down
- * immediately. */
+ * UPDATE (same pass): disassembled fn_8012782C's own prologue (up to and
+ * including its first call to this cursor-init) rather than the whole
+ * 0x464 bytes. Real shape found: takes (arg0=header ptr, arg1=?,
+ * arg2=?, ?, arg5), reads header->0(a size) and computes an "end
+ * pointer" = header + size + 0x50 (0x50-byte header framing a following
+ * data blob), and picks a stride of 1 or 2 ("bytes per sample"-shaped)
+ * depending on whether arg5==1 - then, only if header->0 is itself
+ * nonzero, calls this file's fn_80127D20(&localCursor, header+0x50) to
+ * start reading the nibble stream from right after that same 0x50-byte
+ * header. This is consistent with the original "compressed stream
+ * decoder" reading, now with a concrete header shape (u32 size at +0,
+ * 0x50-byte header, variable element width). Checked fn_8012782C's own 2
+ * real bl callers (0x80079B94 inside fn_80079B0C, 0x80079CB4 inside
+ * fn_80079C28, both 0x80079xxx) - that address range also holds this
+ * project's MaybeSend/ReceiveQueueMessage(2) pair (0x80079AA4-0x80079E90),
+ * which could mean this is really a queued-message payload decoder
+ * rather than audio, but address proximity to unrelated named functions
+ * has been a false lead before in this project (see sweep_800BC148.c's
+ * own writeup) - not treated as confirmation, just a lead. Both callers
+ * are themselves still undecompiled. Next step if revisited: decompile
+ * fn_80079B0C (0x11C bytes) or fn_80079C28 (0xD4 bytes) - either would
+ * show what "header" really is and settle audio-vs-message-payload. */
 void fn_80127D20(void *arg0, u8 *arg1) {
 
     M2C_FIELD(arg0, u8 **, 0) = arg1;

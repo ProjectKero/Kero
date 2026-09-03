@@ -877,7 +877,7 @@ config.libs = [
             Object(Matching, "game/NopCluster_800B9C20.c"),  # Nop_800B9C20/800B9C24/800B9C28: byte-identical no-op stub trio.
             Object(Matching, "game/sweep/sweep_800BA768.c"),
             Object(Matching, "game/HistoryRingBuffer.c"),  # MaybeAdvanceHistoryRing (was fn_800BAE60): true 100% - "drop oldest, shift the rest down" ring-buffer advance.
-            Object(Matching, "game/sweep/sweep_800BAF1C.c"),
+            Object(Matching, "game/DrawableQuadSetters.c"),  # fn_800BAF1C/fn_800BAF28/fn_800BAF34/fn_800BAF78 - graduated together, see the file's own comment (BindTextTexture/DrawQuad callback chain traced through fn_8006F690/fn_8006F5A4). Merged in the former game/sweep/sweep_800BAF78.c's sole function (fn_800BAF78) too, since both sweep files covered one contiguous 0x800BAF1C-0x800BAFC4 range.
             Object(Matching, "game/sweep/sweep_800BC148.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),  # MaybeMarkSlotType2 (was fn_800BED98): true 100%.
@@ -887,7 +887,7 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValuesHandlerCluster_800CB970.c"),  # 8 functions: Thunk_800CB970/800CB990/800CB9B0/800CB9D0/800CB9F0/800CBA10/800CBA30 (targets of the confirmed ForwardTwoValues7-13.c wrappers) + Nop_800CBA50 (confirmed no-op, called by ForwardSoundParams3/4.c and SpawnActorWithColor.c). True 100%.
             Object(Matching, "game/AmbientSoundChannel.c"),  # MaybeUpdateAmbientSoundChannel/MaybeGetAmbientSoundChannel/MaybeSetAmbientSoundChannel (real fn_800CBA54/fn_800CBB44/fn_800CBB78), true 100% (raw-byte verified - this claim was previously stale/false for the first 2 functions, now fixed: MaybeGetAmbientSoundChannel wasn't a getter at all, and MaybeUpdateAmbientSoundChannel needed the array base cached into a local pointer to match retail's r31 reuse across calls): a small acquire/fade/release state machine driving one persistent ambient sound channel through the real MaybeAcquireSoundChannel/MaybeSetSoundChannelVolume/MaybeReleaseSoundChannel, confirmed via disasm. Called by nearly every game state's exit handler (MaybeSetAmbientSoundChannel(_, 0) to stop it) and once directly from MaybeInitVsSetupState; likely also driven through a not-yet-found per-frame callback table.
             Object(NonMatching, "game/AmbientSoundChannel_2.c"),  # MaybePlayAmbientTrack (was fn_800CC690): loads and starts an ambient/music track on a given channel slot - found while chasing the language-select screen's sound-effects path (called twice from GameBoot.c right after the language-select confirm). Reveals g_ambientSoundChannelState is really an 8-entry array (0x40/8), not the single-slot struct AmbientSoundChannel.c's own comment assumes - not reconciled into one shared type yet. Real logic derived via m2c, not yet independently byte-diffed; several sub-calls not landed themselves.
-            Object(Matching, "game/sweep/sweep_800CBD38.c"),
+            Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),  # MaybeInvokeMarkerCallbackA (was fn_800CC28C): true 100% - transparent forwarding wrapper adding a fixed flags=0x7F 3rd arg to fn_800CD31C. 4 bl callers found. Merged with its address-contiguous neighbor MaybeInvokeMarkerCallbackB (was fn_800CC2B0, formerly game/InvokeMarkerCallbackB.c): true 100% - byte-identical to MaybeInvokeMarkerCallbackA at a different address, 130+ bl callers found across nearly the whole binary.
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),  # Thunk_800CC500 (caller: game/LevelStateExit.c, game/SoundTestState.c) + Thunk_800CC520: true 100%.
             Object(Matching, "game/InvokeMarkerCallbackC.c"),  # MaybeInvokeMarkerCallbackC (was fn_800CC5BC): true 100% - same shape as A/B but targets fn_800CD3C8 with flags=0x40. 2 bl callers found.
@@ -1331,8 +1331,8 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_8011AF9C.c"),
-            Object(Matching, "game/sweep/sweep_8011D180.c"),
+            Object(Matching, "game/ResetDebugMarkerEventState.c"),  # fn_8011AF9C: real caller traced (fn_8011AFD4, itself calling the landed MaybeStartDebugMarker) - see file's own comment.
+            Object(Matching, "game/SoundRandom.c"),
             Object(Matching, "game/sweep/sweep_8011D568.c"),
             Object(Matching, "game/SetSlotRecordField0x1C.c"),  # MaybeSetSlotRecordField0x1C (was fn_8011D570): true 100% - struct-array-subscript cast fixes the indexed_load_store_plateau. Setter for a 0xF4-byte-stride array element's own +0x1C field. 5 bl callers found, none yet identified.
             Object(Matching, "game/GetSlotRecordField0x9C.c"),  # MaybeGetSlotRecordField0x9C (was fn_8011D954): true 100% - same struct-array-subscript fix. Getter, same array, offset +0x9C. Merged with address-contiguous neighbors MaybeGetSlotRecordField0x90 (was fn_8011D968, formerly game/GetSlotRecordField0x90.c): true 100% - same struct-array-subscript fix, offset +0x90; MaybeGetSlotRecordField0x70 (was fn_8011D97C, formerly game/GetSlotRecordField0x70.c): true 100% - same struct-array-subscript fix, u16 field at +0x70; and MaybeSetSlotRecordField0xA0 (was fn_8011D990, formerly game/SetSlotRecordField0xA0.c): true 100% - same struct-array-subscript fix, offset +0xA0.
@@ -1417,7 +1417,6 @@ config.libs = [
             Object(Matching, "game/ForwardExtraDataField0x4WithFallback.c"),  # MaybeForwardExtraDataField0x4WithFallback (was fn_8002772C): true 100% - graduated out of the sweep pile. Forwards list[-1]'s own extra-data buffer (+0x74) +0x4 s32 field into dest->result, or 0 if NULL.
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),  # auto-integrated: fn_800BA7E8
             Object(Matching, "game/StoreDualSlotValue.c"),  # MaybeStoreDualSlotValue (was fn_800BA818): true 100% - "first empty of 2" pending-value store, 19 bl callers scattered across a wide address range, not tied to one subsystem.
-            Object(Matching, "game/sweep/sweep_800BAF78.c"),  # auto-integrated: fn_800BAF78
             Object(Matching, "game/StartDoubleVoiceFadeSafe.c"),  # MaybeStartDoubleVoiceFadeSafe (was fn_8010A278): true 100% - 6 confirmed raw-asm callers.
             Object(Matching, "game/sweep/sweep_8012E55C.c"),  # auto-integrated: fn_8012E55C
         ],

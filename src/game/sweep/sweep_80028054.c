@@ -6,6 +6,34 @@
 #include "m2c_macros.h"
 #include <game/ActorEventRecord.h>
 
+/* INVESTIGATED, not graduated (2026-09 sweep-depth pass): both of this
+ * function's 2 real bl callers (0x8002C6A0, 0x8002CC08) share an
+ * identical shape: allocate/look up an object via `bl 0x80136270`
+ * (still undecompiled), then call `fn_80135074(templateBase->0x28,
+ * someIndex)` (also still undecompiled) and pass ITS return value as
+ * this function's own `arg1` - i.e. `arg1` is a POINTER returned by
+ * another lookup, not a raw argSlots pointer as the #include<game/
+ * ActorEventRecord.h> guess might suggest (m2c's own include is
+ * unconfirmed/spurious here; kept only because removing it isn't
+ * necessary for the byte match). fn_80135074 and fn_80136270 both live
+ * in the 0x80135300-0x8013627 range, the SAME narrow address range as a
+ * ~56-entry function-pointer table found at 0x8025EDD8 while checking
+ * (and ruling out) whether this cluster was part of
+ * g_actorInitValueHandlers - it is NOT that table (that table's real
+ * entries, when read directly from the retail .data, are all addresses
+ * in 0x80135394-0x8013615C, nowhere near g_actorInitValueHandlers'
+ * documented members like Thunk_80026B38); this looks instead like a
+ * SEPARATE, not-yet-explored "per-actor-type template/constructor"
+ * dispatch table. Given that, `fn_80028054(dest, arg1)` copying 18
+ * fields from a tightly-packed, sequential 0x48-byte source block
+ * (arg1+4,+8,+0xC,...+0x48, i.e. 18 consecutive words) into a widely
+ * scattered set of destination offsets (many well past 0x100) reads as
+ * "initialize a new actor instance's fields from its per-type template
+ * resource" - a plausible, but NOT independently confirmed, role. Next
+ * step if revisited: decompile fn_80135074 (small-ish template-field
+ * accessor) or fn_80136270 (the apparent per-type allocator/lookup) to
+ * learn the real source struct's layout, which would very likely also
+ * explain the ~56-entry table at 0x8025EDD8. */
 void fn_80028054(void *arg0, void *arg1) {
 
     M2C_FIELD(arg0, s32 *, 0x34) = (s32) M2C_FIELD(arg1, s32 *, 4);

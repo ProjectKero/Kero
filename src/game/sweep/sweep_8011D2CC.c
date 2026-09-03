@@ -28,10 +28,29 @@
  * itself) and is also undecompiled, no help there either.
  * Best guess: pitch/playback-rate percentage conversion for the DSP
  * voice system (fn_8011D2DC computing "what percent of some base rate
- * is this frequency" or similar), but not confirmed. Next step if
- * revisited: decompile fn_80106BCC (small, 0x34 bytes) first - it's the
- * cheapest of the undecompiled neighbors and likely reveals what
- * "reference rate" actually means here. */
+ * is this frequency" or similar), but not confirmed.
+ *
+ * UPDATE (same pass): disassembled fn_80106BCC directly (it's tiny, 0x34
+ * bytes/13 instructions) rather than waiting for a future pass. Real
+ * behavior: `lbz r0, 0x122(r3)` (arg1's own +0x122 byte - clamped to a
+ * default of 8 if it reads 0xFF), `lbz r0, 0x123(r3)` (a 2nd byte, used
+ * unclamped), then a genuine 2D table lookup: `row = clamped_0x122_byte
+ * * 64` selects a 64-byte (16-word) row in a table based at 0x8027D970,
+ * and `col = raw_0x123_byte * 4` selects a word within that row -
+ * `return table[row + col]`. So "reference rate" is really "look up a
+ * u32 from a 2D table of rates, indexed by [bank/instrument id from
+ * +0x122 (default id 8), pitch-class/note index from +0x123]" - a real,
+ * concrete rate/frequency table, not a computed value. This strongly
+ * supports the "pitch/playback-rate" reading of the whole cluster (a
+ * per-note base frequency lookup feeding fn_8011D2DC's ratio math), but
+ * the table's own contents (16 columns x N rows of u32 at 0x8027D970,
+ * in .data) weren't decoded further - that would be the next concrete
+ * step to fully pin down the domain, though note the table itself lives
+ * in .bss (0x8027D970 falls after .data's own end at 0x802624C4, inside
+ * the .bss range) - it's zero at load and populated at runtime by some
+ * not-yet-found init/load routine, so its real values can't be read
+ * directly from the DOL; this is consistent with it being loaded from a
+ * streamed sound-bank resource rather than a compiled-in constant. */
 void fn_8011D2CC(s32 *arg0) {
 
     *arg0 <<= 8;

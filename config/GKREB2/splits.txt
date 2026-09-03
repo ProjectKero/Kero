@@ -1671,11 +1671,8 @@ game/StoreDualSlotValue.c:
 game/HistoryRingBuffer.c:
 	.text       start:0x800BAE60 end:0x800BAF1C
 
-game/sweep/sweep_800BAF1C.c:
-	.text       start:0x800BAF1C end:0x800BAF78
-
-game/sweep/sweep_800BAF78.c:
-	.text       start:0x800BAF78 end:0x800BAFC4
+game/DrawableQuadSetters.c:
+	.text       start:0x800BAF1C end:0x800BAFC4
 
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
@@ -1719,7 +1716,7 @@ game/AmbientSoundChannel.c:
 game/ForwardTwoValues35Target.c:
 	.text       start:0x800CBC24 end:0x800CBC44
 
-game/sweep/sweep_800CBD38.c:
+game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
 game/InvokeMarkerCallbackA.c:
@@ -2437,10 +2434,10 @@ game/UnlinkTaskFromChannelList.c:
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718
 
-game/sweep/sweep_8011AF9C.c:
+game/ResetDebugMarkerEventState.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
 
-game/sweep/sweep_8011D180.c:
+game/SoundRandom.c:
 	.text       start:0x8011D180 end:0x8011D19C
 
 game/sweep/sweep_8011D2CC.c:
