@@ -33,10 +33,14 @@ void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * project has hit before, e.g. game/LevelState.c's own fn_800A1044).
  * Not called via any direct `bl` in this binary - referenced only
  * through a real function-pointer table at g_actorInitValueHandlers (0x80166C58, 508 entries) (a big
- * per-actor-type dispatch table; several immediate neighbors in that
- * same table - fn_80028398/3E0/40C/448/484/4D8/50C/85BC and
- * fn_80028340/2F4 below it - are near-identical wrappers, likely the
- * same pattern repeated per type). TRUE 100% match, confirmed via
+ * per-actor-type dispatch table; immediate neighbors fn_800282F4/28398/
+ * 2840C/28448/28484 in that same table remain unclaimed and may still be
+ * near-identical wrappers, but 4 others originally lumped in with them
+ * turned out to be independently-landed, behaviorally distinct functions,
+ * not the same wrapper pattern: MaybeForwardAspectRatio (0x800283E0, an
+ * aspect-ratio division), MaybeForwardPtrThreeFloats1 (0x800284D8),
+ * MaybeForwardAxisAngleToActorManagerRotation (0x8002850C), and
+ * MaybeSetGameContextByte0x2F0 (0x800285BC)). TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800281D8_text.s).
  */
 void MaybeForwardActorPoolValue(s32 unused, void *arg1) {

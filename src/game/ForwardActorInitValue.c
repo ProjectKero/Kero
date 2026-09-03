@@ -14,9 +14,9 @@ extern void fn_8006FC38(s32 value);
  * touches r3, only reads r4). Not called via any direct `bl` in this
  * binary - referenced only through the same large per-actor-type
  * function-pointer table at g_actorInitValueHandlers (0x80166C58, 508 entries) that MaybeForwardActorPoolValue
- * documents; several immediate neighbors (fn_80026EDC/8002731C/
- * 8002A300/8002A3BC, landed alongside this one) are byte-identical in
- * shape, forwarding to different per-type target functions.
+ * documents; several immediate neighbors (MaybeForwardActorInitValue2/3/4/5,
+ * landed alongside this one) are byte-identical in shape, forwarding to
+ * different per-type target functions.
  */
 void MaybeForwardActorInitValue(s32 unused, void *ctx) {
     fn_8006FC38(*(s32 *) ((u8 *) ctx - 4));

@@ -135,9 +135,10 @@ static BOOL DBGWriteMailbox(u32 p1) {
  * Permuter ran 8000+ iterations (~5 min, --stop-on-zero): best score
  * ~14210 vs ~15135 baseline, nowhere near 0 - confirms this is structural,
  * not a small scheduling nit. Left NonMatching, on
- * tools/pikmin2_worklist.txt for a future pass (possibly once
- * fn_800FEEC8/standalone DBGReadStatus is landed and its compiled shape
- * can be inspected directly for more clues).
+ * tools/pikmin2_worklist.txt for a future pass (now that standalone
+ * _DBGReadStatus (formerly fn_800FEEC8, see OdemuExi2/DebuggerDriver_3.c)
+ * is landed, its compiled shape could be inspected directly for more
+ * clues).
  */
 BOOL DBWrite(void* src, u32 size) {
     u32 v;

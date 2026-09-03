@@ -22,8 +22,19 @@ extern void SetDvdReadMode(s32 mode);
  * passed, just never used by the callee). */
 extern void *fn_800A1044(void *unusedTableEntry, s32 *sizeInOut);
 extern void SetAsyncDvdRead(void);
-extern s32 fn_800A0C2C(void *ctx);
-extern void fn_800A0BF0(void *ctx);
+/* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/IsWorkerThreadRunning.c:
+ * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
+ * `void *MaybeCreateWorkerThread(s32 arg)` and
+ * `s32 MaybeResumeWorkerThread(void *ctx)`, not the `s32`/`void`-returning
+ * shapes below; kept as raw fn_ externs here (matching this project's
+ * convention elsewhere of not renaming a call site's own declaration when
+ * the wider file isn't being retyped) but corrected to the confirmed
+ * real parameter/return types - same bit pattern either way on this
+ * platform (pointer and s32 are both one register-width scalar), so this
+ * is a documentation-accuracy fix only, confirmed via raw_bytes_match
+ * unchanged before/after. */
+extern void *fn_800A0C2C(s32 arg);
+extern s32 fn_800A0BF0(void *ctx);
 extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w, s32 h, s32 mode, s32 *rect2, f32 a, f32 b);
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
@@ -80,8 +91,9 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * `stwu`) plus the un-reproduced rect stack-copies noted above - a
  * structural difference from this function's own local-variable shape,
  * not a logic error. Several still-unnamed callees remain
- * (`fn_800AD6DC`/`fn_800B9B10`/`fn_80136160`/`fn_800A4AD8`/`fn_800A0C2C`/
- * `fn_800A0BF0`).
+ * (`fn_800AD6DC`/`fn_800B9B10`/`fn_80136160`/`fn_800A4AD8`) - fn_800A0C2C
+ * and fn_800A0BF0 are now identified as MaybeCreateWorkerThread/
+ * MaybeResumeWorkerThread (game/IsWorkerThreadRunning.c).
  */
 void MaybeInitLevelState(void) {
     u8 *ctx;
@@ -138,7 +150,7 @@ void MaybeInitLevelState(void) {
     }
 
     SetAsyncDvdRead();
-    *(s32 *) (ctx + 0x2B8) = fn_800A0C2C(ctx);
+    *(s32 *) (ctx + 0x2B8) = (s32) fn_800A0C2C((s32) ctx);
     fn_800A0BF0(ctx);
 
     fn_801400A0(lbl_80262520, 1, lbl_80143650, lbl_80143660,

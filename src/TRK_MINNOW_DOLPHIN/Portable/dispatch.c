@@ -52,11 +52,13 @@ extern DSError fn_800F446C(MessageBuffer *msg);
 /* MaybeTRKDoDisconnect (command 2, matches pikmin2's DSMSG_Disconnect=0x2):
  * behaviorally confirmed this session - writes MaybeIsTRKConnected
  * = 0, sends a standard ACK (reply byte 0x00), then on success calls
- * fn_800F09CC(&stackEvent, 1) followed by TRKPostEvent(&stackEvent)
- * (TRKPostEvent = .text:0x800F09E4, already landed in nubevent.c) - an exact
- * match for pikmin2's `IsTRKConnected = FALSE; TRKStandardACK(...);
- * TRKConstructEvent(&event, 1); TRKPostEvent(&event);`. fn_800F09CC is
- * therefore very likely MaybeTRKConstructEvent. Not yet independently landed. */
+ * TRKConstructEvent(&stackEvent, 1) (formerly fn_800F09CC, now landed and
+ * confirmed - no Maybe prefix, see TRK_MINNOW_DOLPHIN/nubevent.h) followed
+ * by TRKPostEvent(&stackEvent) (TRKPostEvent = .text:0x800F09E4, already
+ * landed in nubevent.c) - an exact match for pikmin2's `IsTRKConnected =
+ * FALSE; TRKStandardACK(...); TRKConstructEvent(&event, 1);
+ * TRKPostEvent(&event);`. This function itself (fn_800F4388) is not yet
+ * independently landed. */
 extern DSError fn_800F4388(MessageBuffer *msg);
 
 /* MaybeTRKDoReset (command 3, matches pikmin2's DSMSG_Reset=0x3): sends a
