@@ -35,6 +35,12 @@ game/CancelPendingLevelEventId.c:
 game/sweep/sweep_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
+game/LevelStateUpdate.c:
+	.text       start:0x8000C508 end:0x8000CDA8
+
+game/LevelStateExit.c:
+	.text       start:0x8000CDA8 end:0x8000D050
+
 game/LevelState.c:
 	.text       start:0x8000D284 end:0x8000D4C4
 
