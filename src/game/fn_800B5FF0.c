@@ -1,0 +1,63 @@
+#include <dolphin/types.h>
+
+extern void fn_8012A03C(void *outMtx, void *a);
+extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+extern s32 fn_8012CE6C(void *point, s32 planeCount, void *planes);
+
+/* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
+ * fixed .data constants (+X, -Z, -X, +Z, -Y, +Y in that order), only
+ * `dist` gets patched per-call below. Shared scratch, not owned by any
+ * one file - see game/fn_80028E9C.c-style raw-cast convention for why
+ * this stays untyped-extern rather than claiming an Object() for it. */
+typedef struct {
+    f32 normal[3];
+    f32 dist;
+} CullPlane;
+
+extern CullPlane lbl_8024FDA0[6];
+
+/**
+ * @note Address: 0x800B5FF0
+ * @note Size: 0xD8
+ *
+ * `a`'s own AABB (max at +0x20/+0x24/+0x28, min at +0x2c/+0x30/+0x34 -
+ * confirmed by cross-referencing this function's 6 plane-distance
+ * patches against lbl_8024FDA0's real fixed normal directions) defines 6
+ * half-space culling planes. Builds a matrix from `a` via fn_8012A03C,
+ * transforms 8 points read from `b` through it via fn_8014038C, then
+ * tests each transformed point against all 6 planes (fn_8012CE6C) and
+ * AND-reduces the per-point "outside" bitmasks together - the classic
+ * "AABB entirely outside a single plane" frustum-cull test. Returns 1
+ * (potentially visible) if no single plane rejected every point, 0
+ * (culled) otherwise. Sibling of BuildAabbCorners/fn_800B5C60 in the
+ * same previously-unclaimed 33-function cluster - `b` is presumably an
+ * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
+ * produces. True 100%. Needed `mtx` 16-byte aligned (matching the
+ * project's existing `Mtx44 __attribute__((aligned(16)))` convention,
+ * e.g. game/fn_800295D8.c) to get retail's dynamic stack-realignment
+ * prologue - without it MWCC uses a plain static frame and the whole
+ * function diffs.
+ */
+s32 fn_800B5FF0(u8 *a, void *b) {
+    f32 mtx[16] __attribute__((aligned(16)));
+    f32 pts[8][3];
+    s32 i;
+    s32 mask;
+
+    fn_8012A03C(mtx, a);
+    fn_8014038C(mtx, pts, b, 8);
+
+    lbl_8024FDA0[0].dist = -*(f32 *) (a + 0x20);
+    lbl_8024FDA0[1].dist = *(f32 *) (a + 0x34);
+    lbl_8024FDA0[2].dist = *(f32 *) (a + 0x2c);
+    lbl_8024FDA0[3].dist = -*(f32 *) (a + 0x28);
+    lbl_8024FDA0[4].dist = *(f32 *) (a + 0x30);
+    lbl_8024FDA0[5].dist = -*(f32 *) (a + 0x24);
+
+    mask = 0x3f;
+    for (i = 0; i < 8; i++) {
+        mask &= fn_8012CE6C(pts[i], 6, lbl_8024FDA0);
+    }
+
+    return mask == 0;
+}
