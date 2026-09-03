@@ -3444,6 +3444,9 @@ game/fn_8013B410.c:
 game/fn_8013B4D0.c:
 	.text       start:0x8013B4D0 end:0x8013B5C4
 
+game/fn_8013B5C4.c:
+	.text       start:0x8013B5C4 end:0x8013B860
+
 game/fn_8013B860.c:
 	.text       start:0x8013B860 end:0x8013B968
 
