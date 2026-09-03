@@ -62,27 +62,29 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
  * way MaybeSendDspCommand's confirmed `s32 arg0` parameter could be
  * getting a value here).
  *
- * 15 raw byte diffs remain (raw_bytes_match), all confined to the
- * per-slot zeroing loop and all pure register-number swaps (retail
- * picks r9 for the loop counter/r8 for the zero store-value/r7 for the
- * field offset; this compile picks r8/r7/r9 respectively for the same
- * roles) - every instruction, operand shape, and byte OUTSIDE those 3
+ * 11 raw byte diffs remain (raw_bytes_match), down from an original 15:
+ * a permuter run (PERM_RANDOMIZE, scoped single-function base) found
+ * that scoping `i`'s declaration to the `if (g_debugMarkerEnabled)`
+ * block instead of the top of the function (matching its real live
+ * range) fixes the loop-counter register tie-break entirely. The
+ * remaining 11 diffs are a plain r7/r8 swap between recordOffset and
+ * the loop's cached zero-store-value in the zeroing loop (retail: r7 =
+ * recordOffset, r8 = zero; this compile: r8 = recordOffset, r7 = zero)
+ * - every instruction, operand shape, and byte outside those 2
  * registers is identical, and the function is the same length as
- * retail. Tried and rejected: swapping local declaration order,
- * splitting vs. combining the offset-into-field-offset computation into
- * one vs. two locals, a for-loop vs. a while-loop with the increment
- * pulled to the top of the body (matching m2c's own raw reconstruction
- * order) - all four produce byte-identical output to each other, so
- * this is a genuine -O4 register-allocation tie-break, not a source
- * structure issue; a permuter run is the natural next step if revisited.
+ * retail. Tried and rejected: swapping fieldOffset/recordOffset
+ * declaration order (no change), and a further ~1400-iteration permuter
+ * randomization pass from this improved base (found nothing below the
+ * current score) - a genuine -O4 register-allocation tie-break, not a
+ * source structure issue.
  */
 void MaybeRunDebugMarkerCallback(void) {
     u8 slotIndex;
-    u8 i;
     s32 fieldOffset;
     s32 recordOffset;
 
     if (g_debugMarkerEnabled != 0) {
+        u8 i;
         Nop_8010B090();
         Thunk_8011F158();
         MaybeSendDspCommand(fn_8011EF10());
