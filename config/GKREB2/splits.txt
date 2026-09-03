@@ -1713,11 +1713,8 @@ game/HeapFreeThunk.c:
 dolphin/base/PPCArch.c:
 	.text       start:0x800CEDF4 end:0x800CEF08
 
-dolphin/os/OS_1.c:
-	.text       start:0x800CEF08 end:0x800CF1BC
-
 dolphin/os/OS.c:
-	.text       start:0x800CF1BC end:0x800CF9C8
+	.text       start:0x800CEF08 end:0x800CF9C8
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
