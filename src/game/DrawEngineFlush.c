@@ -826,7 +826,7 @@ void MaybeFlushChannelState(void) {
 void fn_8013069C(void *list) {
     if (*(void **) (lbl_8029A810 + 0x1D0) != list) {
         *(void **) (lbl_8029A810 + 0x1D0) = list;
-        *(u16 *) (lbl_8029A810 + 0x1CE) = 0xFFFF;
+        ((RenderState *) lbl_8029A810)->cachedTextureId = 0xFFFF;
         if (list != NULL) {
             fn_80130930(lbl_8029A810, list);
             return;
