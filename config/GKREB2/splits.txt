@@ -1943,6 +1943,12 @@ game/SetActorTexturedBlendState.c:
 game/fn_800ABD74.c:
 	.text       start:0x800ABD74 end:0x800ABDD4
 
+game/fn_800ABFE0.c:
+	.text       start:0x800ABFE0 end:0x800AC024
+
+game/fn_800AC024.c:
+	.text       start:0x800AC024 end:0x800AC1A8
+
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 
@@ -3338,6 +3344,9 @@ game/AllocQueueNode.c:
 
 game/CancelAndResetTask.c:
 	.text       start:0x8013EBD0 end:0x8013EC98
+
+game/fn_8013F0A0.c:
+	.text       start:0x8013F0A0 end:0x8013F0F0
 
 game/UpdateFadeState.c:
 	.text       start:0x8013F618 end:0x8013F684
