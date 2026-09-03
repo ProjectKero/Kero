@@ -23,6 +23,7 @@ JSON line at a time as they complete, so no work is lost on interruption.
 import sys
 import os
 import json
+import re
 import time
 import struct
 import subprocess
@@ -136,6 +137,72 @@ def load_done_symbols():
     return done
 
 
+_SYMBOL_INDEX = None
+_SYM_DEF_RE = re.compile(r"^\.(?:fn|obj)\s+([A-Za-z_.$][A-Za-z0-9_.$]*)")
+_SYM_REF_RE = re.compile(r"\b([A-Za-z_.$][A-Za-z0-9_.$]*)@(?:ha|l|sda21|sda2)\b")
+
+
+def _get_symbol_index():
+    """{symbol_name: containing .s file path} for every .fn/.obj definition
+    across ALL of build/GKREB2/asm/*.s, built once per worker process and
+    cached. Needed because dtk buckets .text and .data/.rodata into
+    SEPARATE 'auto' blobs, so a function's own jump table is very often
+    defined in a different .s file than the function itself - see
+    kero_m2c_jtbl_two_bug_classes in project memory."""
+    global _SYMBOL_INDEX
+    if _SYMBOL_INDEX is not None:
+        return _SYMBOL_INDEX
+    index = {}
+    for fname in os.listdir(ASM_DIR):
+        if not fname.endswith(".s"):
+            continue
+        path = os.path.join(ASM_DIR, fname)
+        try:
+            with open(path, encoding="utf-8") as f:
+                for line in f:
+                    m = _SYM_DEF_RE.match(line)
+                    if m:
+                        index.setdefault(m.group(1), path)
+        except OSError:
+            continue
+    _SYMBOL_INDEX = index
+    return index
+
+
+def _find_extra_files(symbol, asm_path):
+    """Extra .s files to hand m2c alongside asm_path: any global symbol
+    referenced (via an @ha/@l/@sda21/@sda2 relocation) inside `symbol`'s own
+    .fn/.endfn block that is DEFINED in a different auto_*.s file - m2c
+    supports multiple positional input files and merges their data sections,
+    so this is enough to resolve a cross-object jump table without any
+    manual splicing. Returns a sorted, deduped list (possibly empty)."""
+    try:
+        with open(asm_path, encoding="utf-8") as f:
+            lines = f.readlines()
+    except OSError:
+        return []
+    start = end = None
+    fn_marker = f".fn {symbol},"
+    endfn_marker = f".endfn {symbol}"
+    for i, line in enumerate(lines):
+        if start is None and line.startswith(fn_marker):
+            start = i
+        elif start is not None and line.startswith(endfn_marker):
+            end = i
+            break
+    if start is None or end is None:
+        return []
+    body = "".join(lines[start : end + 1])
+    index = _get_symbol_index()
+    asm_abs = os.path.abspath(asm_path)
+    extra = set()
+    for ref in _SYM_REF_RE.findall(body):
+        other = index.get(ref)
+        if other and os.path.abspath(other) != asm_abs:
+            extra.add(other)
+    return sorted(extra)
+
+
 def _run(args, timeout, cwd=None):
     try:
         p = subprocess.run(args, capture_output=True, timeout=timeout, cwd=cwd or PROJECT_ROOT)
@@ -190,9 +257,12 @@ def process_one(item):
     result = {"symbol": symbol, "timestamp": datetime.now(timezone.utc).isoformat()}
     workdir = tempfile.mkdtemp(prefix=f"m2csweep_{symbol}_")
     try:
+        extra_files = _find_extra_files(symbol, asm_path)
+        if extra_files:
+            result["extra_files"] = [os.path.basename(f) for f in extra_files]
         rc, out, err, timed_out = _run(
             [sys.executable, M2C_PY, "-t", "ppc-mwcc-c", "--context", CTX_PATH,
-             "--valid-syntax", "-f", symbol, asm_path],
+             "--valid-syntax", "-f", symbol, asm_path, *extra_files],
             M2C_TIMEOUT,
         )
         if timed_out:
