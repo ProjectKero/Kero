@@ -1484,6 +1484,9 @@ game/CalcProjectileRange.c:
 game/SetProjectileVelocity.c:
 	.text       start:0x80041B28 end:0x80041B44
 
+game/fn_80041C88.c:
+	.text       start:0x80041C88 end:0x80041CD4
+
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
@@ -1537,6 +1540,9 @@ game/ActorCounterByte0x1D_4.c:
 
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
+
+game/fn_8004F884.c:
+	.text       start:0x8004F884 end:0x8004F8B4
 
 game/IsChainedFieldClear.c:
 	.text       start:0x80051084 end:0x800511C8
@@ -1627,6 +1633,9 @@ game/ResetConfigStateByte2.c:
 
 game/fn_8006E8FC.c:
 	.text       start:0x8006E8FC end:0x8006E930
+
+game/fn_8006F5A4.c:
+	.text       start:0x8006F5A4 end:0x8006F650
 
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
@@ -3083,6 +3092,9 @@ game/sweep/sweep_8012B5A8.c:
 
 game/GetIndirectArrayWord.c:
 	.text       start:0x8012B5B0 end:0x8012B5C0
+
+game/fn_8012C3E0.c:
+	.text       start:0x8012C3E0 end:0x8012C428
 
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
