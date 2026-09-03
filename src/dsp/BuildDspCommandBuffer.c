@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <string.h>
 #include "m2c_macros.h"
+#include "game/SlotRecord.h"
 
 /* --- confirmed-real siblings from this same DSP cluster --- */
 extern void MaybeIntegrateDspParamDeltas(void *task, void *voice);
@@ -11,13 +12,25 @@ extern void MaybeAdvanceAnimationTimer(void *ctx);
 extern s32 MaybeInvokeAnimCallback(void *ctx, s32 arg1);
 extern u32 MaybeGetElapsedTimeUnits(void);
 
-/* --- still-unclaimed helper callees; plausible signatures only, matched
- * against each call site's real register usage below (not independently
- * verified beyond that) --- */
+/* fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC are now IDENTIFIED
+ * (dsp/PitchRampState.c: MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/
+ * MaybeRefreshRampFadeOut/MaybeAdvanceRampStep, all taking RampState*) -
+ * their call sites below now pass `ramp` (a RampState*, see loop_227's own
+ * comment), not a raw void*. Kept declared here as raw `void *`-arg fn_
+ * externs rather than switched to their real names/RampState* signatures,
+ * matching PitchRampState.c's own documented convention of leaving this
+ * file's extern declarations alone - RampState* converts to void*
+ * implicitly so this is byte-for-byte equivalent, confirmed via
+ * raw_bytes_match (2106/2106 word-diffs unchanged before/after the `ramp`
+ * retype). */
 extern s32 fn_801139CC(void *arg0);       /* sweep_801139CC.c's own landed body ends in a tail-call to fn_80113760 and leaves its result in r3 - declaring it "void" there is TRUE 100% for ITS OWN bytes, but every caller here (including the one below) tests the returned r3 against 0, so the real effective signature returns a value */
 extern void fn_801139F4(void *arg0, s32 arg1);
 extern void fn_80113B44(void *arg0);
 extern s32 fn_80113CAC(void *arg0, u16 *arg1, u16 *arg2);
+
+/* --- still-unclaimed helper callee; plausible signature only, matched
+ * against each call site's real register usage below (not independently
+ * verified beyond that) --- */
 extern s32 fn_80115730(void *arg0, void *arg1, void *arg2, u16 arg3, s16 *arg4, s32 arg5);
 extern void fn_80115824(u16 *arg0, u16 *arg1, s16 arg2); /* real signature confirmed TRUE 100% in sweep_80115824.c */
 extern void fn_8011815C(void *arg0); /* real 1-arg signature confirmed TRUE 100% in sweep_8011DDF4.c (there typed SlotRecord*) */
@@ -111,6 +124,23 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * touches, and retyping/extending it here risked destabilizing 3 other
  * files that already reference it; left as a documented lead for a
  * future consolidation pass instead of guessed under time pressure.
+ *
+ * ONE exception, done narrowly: `temp_r29 + 0xA4` (this loop's "task"
+ * pointer's ramp sub-state, forwarded to dsp/PitchRampState.c's 5
+ * RampState* functions) is now `&((SlotRecord *) temp_r29)->ramp` via a
+ * local `ramp` alias declared where temp_r29 itself is assigned
+ * (loop_227) - safe to confirm in isolation because temp_r29 is single-
+ * assignment for the whole loop body and its +0xA4 uses are ALL fed
+ * straight to those 5 functions, unlike the general "task" pointer's
+ * other offsets. This is UNLIKE +0xC (the active-task-list `next` link),
+ * which is reused at the same byte offset by several unrelated locals in
+ * this function (an unrelated "note copy" struct, a list iterator, ...) -
+ * a prior pass correctly declined to guess which is which there, and nothing
+ * about +0xA4's own investigation changes that: +0xC stays raw. Confirmed via
+ * raw_bytes_match that this one change is byte-identical to the prior raw-
+ * offset form (2106/2106 word-diffs, unchanged) - a real, checked
+ * improvement in documentation accuracy, not a match-percentage change (this
+ * function was and remains NonMatching, 84% fuzzy, per the note below).
  *
  * m2c decoded this whole 0x21B8-byte function as one piece without
  * losing track of any branch/loop, but (matching this cluster's own
@@ -414,7 +444,23 @@ loop_265:
 
         loop_227:
             if (var_r28 > 0) {
+                RampState *ramp;
                 temp_r29 = *(u8 **) (var_r14_4 - 4);
+                /* temp_r29 is confirmed the same SlotRecord*-shaped "task"
+                 * record as everywhere else in this function - it's pulled
+                 * straight out of lbl_8028D3A0, the scratch pointer array
+                 * flattened (a few lines above) from the same +0x48/+0xC
+                 * task list this whole function walks, and offsets already
+                 * used on it below (+0x1C, +0x90, +0x9C, +0xA0, the 9-word
+                 * +4..+0x24 accumulator array) already match SlotRecord's
+                 * confirmed fields. Its +0xA4 is genuinely SlotRecord.ramp
+                 * (RampState, include/game/RampState.h): every +0xA4 use
+                 * below feeds one of dsp/PitchRampState.c's 5 RampState*
+                 * functions. This is UNLIKE the +0xC family (game/task list
+                 * "next" pointer), which is reused across several unrelated
+                 * locals at the same byte offset by coincidence in this
+                 * function and was deliberately left alone. */
+                ramp = &((SlotRecord *) temp_r29)->ramp;
                 temp_r3 = M2C_FIELD(temp_r29, u8 *, 0xEC);
                 if (temp_r3 != 0) {
                     temp_r19_2 = *(u8 **) temp_r29;
@@ -426,7 +472,7 @@ loop_265:
                     if (temp_r3 == 1) {
                         M2C_FIELD(temp_r29, s32 *, 0xE8) = -1;
                         M2C_FIELD(*(u8 **) temp_r29, s16 *, 0x66) = (s16) 0x8000;
-                        if (fn_801139CC(temp_r29 + 0xA4) != 0) {
+                        if (fn_801139CC(ramp) != 0) {
                             MaybeInvokeAnimCallback(temp_r29, 0);
                             fn_8011815C(temp_r29);
                             goto block_226;
@@ -730,7 +776,7 @@ loop_265:
                         fn_8011815C(temp_r29);
                         goto block_226;
                     }
-                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (fn_801139CC(temp_r29 + 0xA4) != 0)) {
+                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (fn_801139CC(ramp) != 0)) {
                         MaybeInvokeAnimCallback(temp_r29, 0);
                         fn_8011815C(temp_r29);
                         goto block_226;
@@ -861,7 +907,7 @@ loop_265:
                 block_163:
                     temp_r17_4 = temp_r29 + ((var_r27 * 4) & 0x3FC);
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 0x40) {
-                        fn_80113B44(temp_r29 + 0xA4);
+                        fn_80113B44(ramp);
                     }
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 8) {
                         M2C_FIELD(temp_r19_2, u16 *, 0xA6) = (u16) (M2C_FIELD(temp_r17_4, u32 *, 0x38) >> 0x10U);
@@ -870,7 +916,7 @@ loop_265:
                     }
 
                     var_r21 = M2C_FIELD(temp_r19_2, u16 *, 0x66);
-                    var_r17_3 = fn_80113CAC(temp_r29 + 0xA4, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
+                    var_r17_3 = fn_80113CAC(ramp, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
 
                     M2C_FIELD(temp_r19_2, u16 *, 0x44) = 0U;
                     M2C_FIELD(temp_r19_2, u16 *, 0x46) = 0U;
@@ -916,11 +962,11 @@ loop_265:
                             temp_r17_5 = temp_r29 + (var_r27_2 * 4);
                             temp_r3_19 = M2C_FIELD(temp_r17_5, s32 *, 0x24);
                             if (temp_r3_19 & 0x20) {
-                                fn_801139F4(temp_r29 + 0xA4, 0xA);
+                                fn_801139F4(ramp, 0xA);
                                 M2C_FIELD(temp_r29, u8 *, 0xED) = 1U;
                             } else if (M2C_FIELD(temp_r29, u8 *, 0xED) == 0) {
                                 if (temp_r3_19 & 0x40) {
-                                    fn_80113B44(temp_r29 + 0xA4);
+                                    fn_80113B44(ramp);
                                 }
                                 if (M2C_FIELD(temp_r17_5, s32 *, 0x24) & 8) {
                                     M2C_FIELD(var_r22, s16 *, 0) = 0x53;
@@ -934,7 +980,7 @@ loop_265:
                                 }
                             }
                             temp_r20_5 = M2C_FIELD(temp_r29, s32 *, 0xB4);
-                            var_r17_3 = fn_80113CAC(temp_r29 + 0xA4, &spE, &spC);
+                            var_r17_3 = fn_80113CAC(ramp, &spE, &spC);
                             if (var_r21 == spC) {
                                 if (temp_r20_5 != 0) {
                                     temp_r4_13 = temp_r30 + 0x44;
