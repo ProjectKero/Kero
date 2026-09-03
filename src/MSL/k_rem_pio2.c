@@ -2,7 +2,12 @@
 
 // Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c
 // (fdlibm, Sun Microsystems). Precise (2/pi)*x mod-8 argument reduction for
-// the large-magnitude path of __ieee754_rem_pio2.
+// the large-magnitude path of __ieee754_rem_pio2. Calls the real standalone
+// floor() (see MSL/floor.c) - this file used to fold a private `static`
+// floor duplicate in here believing the real one unreachable, until
+// raw_bytes_match on this function's own retail relocation (its `bl` to
+// floor(z*0.125)) showed the real target is 0x800FE4F8, a genuine standalone
+// MSL function landed separately.
 
 static const int init_jk[] = { 2, 3, 4, 6 };
 
@@ -21,66 +26,6 @@ static const double zero = 0.0;
 static const double one = 1.0;
 static const double two24 = 1.67772160000000000000e+07;
 static const double twon24 = 5.96046447753906250000e-08;
-
-// fdlibm s_floor.c, folded in as a static helper (only caller is this file's
-// large-argument path; real retail address for a standalone floor() is not
-// located, and that path is unreachable by any currently-landed caller).
-static const double floor_huge = 1.0e300;
-
-static double floor(double x) {
-    int i0, i1, j0;
-    unsigned i, j;
-    i0 = __HI(x);
-    i1 = __LO(x);
-    j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;
-    if (j0 < 20) {
-        if (j0 < 0) {
-            if (floor_huge + x > 0.0) {
-                if (i0 >= 0) {
-                    i0 = i1 = 0;
-                } else if (((i0 & 0x7fffffff) | i1) != 0) {
-                    i0 = 0xbff00000;
-                    i1 = 0;
-                }
-            }
-        } else {
-            i = (0x000fffff) >> j0;
-            if (((i0 & i) | i1) == 0)
-                return x;
-            if (floor_huge + x > 0.0) {
-                if (i0 < 0)
-                    i0 += (0x00100000) >> j0;
-                i0 &= (~i);
-                i1 = 0;
-            }
-        }
-    } else if (j0 > 51) {
-        if (j0 == 0x400)
-            return x + x;
-        else
-            return x;
-    } else {
-        i = ((unsigned)(0xffffffff)) >> (j0 - 20);
-        if ((i1 & i) == 0)
-            return x;
-        if (floor_huge + x > 0.0) {
-            if (i0 < 0) {
-                if (j0 == 20)
-                    i0 += 1;
-                else {
-                    j = i1 + (1 << (52 - j0));
-                    if (j < i1)
-                        i0 += 1;
-                    i1 = j;
-                }
-            }
-            i1 &= (~i);
-        }
-    }
-    __HI(x) = i0;
-    __LO(x) = i1;
-    return x;
-}
 
 /**
  * @note Address: 0x800FD508
