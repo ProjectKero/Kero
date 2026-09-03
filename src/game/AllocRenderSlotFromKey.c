@@ -5,8 +5,8 @@
 
 extern void *g_actorManager;
 extern void *AllocActorSlot(void *pool);
-extern void *fn_8013B4D0(void *mgrSub, s32 key, void *outVecA, void *outVecB); /* still undecompiled */
-extern void *fn_8013B410(void *mgrSub, s32 key, void *outRec); /* still undecompiled */
+extern void *fn_8013B4D0(void *mgrSub, s32 key, void *outVecA, void *outVecB); /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
+extern void *fn_8013B410(void *mgrSub, s32 key, void *outRec); /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
 extern void *fn_800A1044(void *a, s32 *sizeOut); /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
 extern void *fn_8013B968(void *mgrSub, s32 key, void *data, s32 dataSize, void *outVecA, void *outVecB); /* still undecompiled */
 extern void *fn_8013B860(void *mgrSub, s32 key, void *data, s32 dataSize, void *outRec); /* still undecompiled */

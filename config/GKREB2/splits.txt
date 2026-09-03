@@ -3537,6 +3537,12 @@ game/sweep/sweep_80137D7C.c:
 game/sweep/sweep_8013AFCC.c:
 	.text       start:0x8013AFCC end:0x8013AFD4
 
+game/fn_8013B410.c:
+	.text       start:0x8013B410 end:0x8013B4D0
+
+game/fn_8013B4D0.c:
+	.text       start:0x8013B4D0 end:0x8013B5C4
+
 game/AllocCounted48ByteArray.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 
