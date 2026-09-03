@@ -15,7 +15,7 @@ extern void *g_soundEngineState;
  * separate bytes (+0x3B/+0x3C/+0x3D) into one little-endian-style value
  * rather than a plain word read. Real struct/field names unconfirmed.
  */
-void fn_80026630(ActorEventRecord *record, void *list) {
+void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *snd = (u8 *) g_soundEngineState;
 

@@ -13,7 +13,7 @@ extern void *g_actorManager;
  * non-NULL, writes a Vec3 (`list[-3]`/`list[-2]`/`list[-1]`) into its own
  * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
-void fn_80025E44(ActorEventRecord *record, void *list) {
+void OpSetActorManagerVec3Field(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     u8 *obj = *(u8 **) ((u8 *) g_actorManager + 0x40);
 

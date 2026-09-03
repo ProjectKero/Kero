@@ -9,14 +9,14 @@ extern u8 lbl_8029A810[0x1420];
  *
  * Entry 449 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same walk-and-OR
- * shape as game/fn_80026784.c above (no dedicated bounds check here,
+ * shape as game/OpOrChainElementField.c above (no dedicated bounds check here,
  * only "count <= 0 -> return"): looks up `list[-3]`'s own +0x14 u16 in
  * an 8-byte-stride table reached via lbl_8029A810's own +0x1168 pointer
  * (same shared blob used elsewhere, e.g. game/DrawEngineFlush.c), then
  * walks that entry's own linked chain looking for the `list[-2]`'th
  * element and ORing `list[-1]` into its own +0xC u16 field.
  */
-void fn_800267F8(ActorEventRecord *record, void *list) {
+void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *src = (u8 *) listI[-3];
     s32 idx2 = *(u16 *) (src + 0x14);

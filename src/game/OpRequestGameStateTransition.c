@@ -17,7 +17,7 @@ extern u16 lbl_8029C070;
  * transition to game state index 1 via g_nextGameStateIndex. Real
  * table/global names unconfirmed.
  */
-void fn_80027340(ActorEventRecord *record, void *list) {
+void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     s32 idx = listI[-1];
 

@@ -20,7 +20,7 @@ extern void *fn_8012A4B4(void *base, s32 idx1, s32 idx2);
  * `oris`/`ori` separately - 0x20000000 and 0x240, not one 16-bit
  * constant).
  */
-void fn_800266F8(ActorEventRecord *record, void *list) {
+void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *arg1 = (u8 *) listI[-2];
     u8 *arg2 = (u8 *) listI[-1];

@@ -14,7 +14,7 @@ extern void *fn_8012C390(void *a, s32 index, s32 flag);
  * flag-bit toggle helper, not independently landed); return value
  * unused.
  */
-void fn_80025D38(ActorEventRecord *record, void *list) {
+void OpForwardThreeValues(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     void *a = (void *) listI[-3];
 

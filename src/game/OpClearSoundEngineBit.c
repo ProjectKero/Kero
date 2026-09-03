@@ -14,7 +14,7 @@ extern void *g_soundEngineState;
  * game/ClearBitFlagInRecordArray1.c but against g_soundEngineState's own
  * +0x32 byte array. No dest->result write.
  */
-void fn_80026C8C(ActorEventRecord *record, void *list) {
+void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
 
     if (g_soundEngineState != NULL) {

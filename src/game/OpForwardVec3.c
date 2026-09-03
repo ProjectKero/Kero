@@ -13,7 +13,7 @@ extern void fn_800065CC(void *vec);
  * `list[-3]`/`list[-2]`/`list[-1]` and forwards it to fn_800065CC (not
  * independently landed).
  */
-void fn_800265D8(ActorEventRecord *record, void *list) {
+void OpForwardVec3(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     f32 vec[3];
 

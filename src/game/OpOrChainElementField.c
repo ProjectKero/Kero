@@ -14,7 +14,7 @@
  * +0xE count, looking for the `list[-2]`'th element and ORing `list[-1]`
  * into its own +0xC u16 field. Real struct/field names unconfirmed.
  */
-void fn_80026784(ActorEventRecord *record, void *list) {
+void OpOrChainElementField(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *a = (u8 *) listI[-4];
     s32 idx = listI[-3];

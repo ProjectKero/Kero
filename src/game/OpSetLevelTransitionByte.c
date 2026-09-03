@@ -12,7 +12,7 @@
  * +0x96 u16 flags field (same field ForwardLevelTransitionFlagBits.c
  * ORs into), then writes `list[-1]` into its own +0x28 byte.
  */
-void fn_800272C4(ActorEventRecord *record, void *list) {
+void OpSetLevelTransitionByte(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
 
     *(u16 *) (g_levelTransitionParams + 0x96) |= 0x4;

@@ -18,7 +18,7 @@ extern u8 lbl_80166450[];
  * (lbl_80166450+0xC) to fn_8012CEC0 - same 4-arg call shape used in
  * game/fn_80025B9C.c's alloc path.
  */
-void fn_80028448(ActorEventRecord *record, void *list) {
+void OpForwardActorPair(ActorEventRecord *record, void *list) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
 
     fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, lbl_80166450 + 0xC);

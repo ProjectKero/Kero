@@ -15,7 +15,7 @@ extern void *g_soundEngineState;
  * `list[-2]`'s own +0x94 u16 (index `list[-2]+74`), then writes the
  * combined value to dest->result; otherwise dest->result is 0.
  */
-void fn_80026C00(ActorEventRecord *record, void *list) {
+void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
 
     if (g_soundEngineState != NULL) {

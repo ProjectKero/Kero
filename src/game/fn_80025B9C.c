@@ -46,7 +46,7 @@ extern u8 lbl_80166450[];
  * own +0x0/+0x4/+0x8 fields, adds obj1/obj2's own +0x3C difference to
  * +0x4, and finally forwards the new actor via fn_800BDC60/fn_8012CEC0
  * (same forwarding shape as game/ForwardActorPoolValue-style siblings,
- * e.g. fn_80028448 below). Field/struct names not independently
+ * e.g. OpForwardActorPair below). Field/struct names not independently
  * confirmed. NonMatching: correct control flow/calls (both branches'
  * globals/callees verified byte-exact through the null-check and most
  * of the alloc path), but a residual register-allocation gap remains

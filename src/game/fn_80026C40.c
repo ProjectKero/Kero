@@ -10,7 +10,7 @@ extern void *g_soundEngineState;
  * Entry 429 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: same bit-index shape as
- * game/fn_80026C8C.c/game/ClearBitFlagInRecordArray1.c
+ * game/OpClearSoundEngineBit.c/game/ClearBitFlagInRecordArray1.c
  * (g_soundEngineState's own +0x32 byte array, bit `list[-1] & 7` of byte
  * `list[-1] >> 3`), but a pure test - writes 1 or 0 to dest->result
  * depending on whether the bit is set, or 0 if g_soundEngineState is

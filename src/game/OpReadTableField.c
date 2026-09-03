@@ -13,7 +13,7 @@ extern u8 *lbl_8029C0D8;
  * (`list[-2]*0xC + list[-1]*4`) and copies its own +0x1C field into
  * dest->result. Real table/field layout unconfirmed.
  */
-void fn_80026E54(ActorEventRecord *record, void *list) {
+void OpReadTableField(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *elem = lbl_8029C0D8 + listI[-2] * 0xC;
 
