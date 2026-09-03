@@ -1,7 +1,21 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
+extern void fn_800CC418(s32 value);
 extern void Thunk_800CBC24(s32 a, s32 b);
+
+/**
+ * @note Address: 0x8002ABA8
+ * @note Size: 0x24
+ *
+ * Byte-for-byte identical shape to MaybeForwardActorInitValue
+ * (game/ForwardActorInitValue.c), forwarding to fn_800CC418 instead.
+ * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
+ * callers found.
+ */
+void MaybeForwardActorInitValue7(s32 unused, void *ctx) {
+    fn_800CC418(*(s32 *) ((u8 *) ctx - 4));
+}
 
 /**
  * @note Address: 0x8002ABCC

@@ -314,11 +314,8 @@ game/ActorEventHandlerCluster_8002A9B4.c:
 game/ForwardArraySlotField0x94.c:
 	.text       start:0x8002AB8C end:0x8002ABA8
 
-game/MaybeForwardActorInitValue7.c:
-	.text       start:0x8002ABA8 end:0x8002ABCC
-
-game/OpForwardTwoValues35.c:
-	.text       start:0x8002ABCC end:0x8002ABF4
+game/ActorEventHandlerCluster_8002ABA8.c:
+	.text       start:0x8002ABA8 end:0x8002ABF4
 
 game/ForwardVoidCallToThunk800CC500.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
