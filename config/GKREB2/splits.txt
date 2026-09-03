@@ -1004,7 +1004,7 @@ game/sweep/sweep_800343F0.c:
 game/sweep/sweep_800353CC.c:
 	.text       start:0x800353CC end:0x800353D8
 
-game/sweep/sweep_80036E98.c:
+game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
 
 game/sweep/sweep_80037A9C.c:
@@ -1025,7 +1025,7 @@ game/CalcProjectileRange.c:
 game/SetProjectileVelocity.c:
 	.text       start:0x80041B28 end:0x80041B44
 
-game/sweep/sweep_80042558.c:
+game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
 game/sweep/sweep_80042700.c:
@@ -1034,7 +1034,7 @@ game/sweep/sweep_80042700.c:
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042AE8
 
-game/sweep/sweep_800432D0.c:
+game/ResetActorCounterByte0x1D.c:
 	.text       start:0x800432D0 end:0x800432E4
 
 game/sweep/sweep_80043884.c:
@@ -1055,7 +1055,7 @@ game/sweep/sweep_8004A698.c:
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
-game/sweep/sweep_8004C27C.c:
+game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
 
 game/sweep/sweep_8004D280.c:
@@ -1070,7 +1070,7 @@ game/sweep/sweep_8004D99C.c:
 game/sweep/sweep_8004DB48.c:
 	.text       start:0x8004DB48 end:0x8004DB6C
 
-game/sweep/sweep_8004E15C.c:
+game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
 
 game/sweep/sweep_8004EFB0.c:
@@ -1100,7 +1100,7 @@ game/RenderSlotItems.c:
 game/sweep/sweep_80058440.c:
 	.text       start:0x80058440 end:0x80058454
 
-game/sweep/sweep_80059068.c:
+game/ActorCounterByte0x1D_5.c:
 	.text       start:0x80059068 end:0x80059090
 
 game/sweep/sweep_80059F54.c:
@@ -2682,13 +2682,13 @@ game/SetBitFlagInRecordArray1.c:
 game/ForwardRandomToDestField0x10.c:
 	.text       start:0x80135278 end:0x801352A8
 
-game/sweep/sweep_8013567C.c:
+game/SetActorEventFlag0x80.c:
 	.text       start:0x8013567C end:0x8013568C
 
 game/CopyIndexedField0x2C.c:
 	.text       start:0x80135750 end:0x80135768
 
-game/sweep/sweep_80135B1C.c:
+game/DecrementActorEventArgSlotIndex.c:
 	.text       start:0x80135B1C end:0x80135B2C
 
 game/sweep/sweep_8013615C.c:

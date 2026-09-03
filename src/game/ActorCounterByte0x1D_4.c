@@ -1,0 +1,31 @@
+#include <dolphin/types.h>
+
+/**
+ * @note Address: 0x8004E15C
+ * @note Size: 0x14
+ *
+ * Byte-for-byte identical shape to
+ * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
+ * at a different address: decrements the actor's own extra-data +0x1D
+ * byte counter by 1. Reached only through g_actorInitValueHandlers via
+ * game/MaybeForwardActorInitValue17.c. True 100%. Graduated out of the
+ * sweep pile.
+ */
+void MaybeDecrementActorCounterByte0x1D_4(void *actor) {
+    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    extraData[0x1D] -= 1;
+}
+
+/**
+ * @note Address: 0x8004E170
+ * @note Size: 0x14
+ *
+ * Sibling of MaybeDecrementActorCounterByte0x1D_4 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_actorInitValueHandlers
+ * via game/MaybeForwardActorInitValue18.c. True 100%.
+ */
+void MaybeIncrementActorCounterByte0x1D_4(void *actor) {
+    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    extraData[0x1D] += 1;
+}

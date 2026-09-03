@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 
 extern f32 kDegToRad;
-extern void fn_8004C27C(s32 a, f32 b, f32 c);
+extern void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b);
 
 /**
  * @note Address: 0x8002B8C8
@@ -23,8 +23,9 @@ extern void fn_8004C27C(s32 a, f32 b, f32 c);
  * baseline) all reproduce the identical 2-instruction swap - a genuine
  * MWCC prologue-scheduling tie with no earlier statement to reorder
  * against, not the same class of gap the permuter has closed elsewhere
- * in this project. Target not independently landed.
+ * in this project. Target now landed as game/ActorCounterByte0x1D_3.c's
+ * MaybeSetActorExtraDataFloatFields0x3CAnd0x40 (formerly fn_8004C27C).
  */
 void MaybeForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
-    fn_8004C27C(list[-3], *(f32 *) &list[-2], kDegToRad * *(f32 *) &list[-1]);
+    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((void *) list[-3], *(f32 *) &list[-2], kDegToRad * *(f32 *) &list[-1]);
 }
