@@ -2115,6 +2115,15 @@ game/fn_800B27CC.c:
 game/fn_800B2F74.c:
 	.text       start:0x800B2F74 end:0x800B30A0
 
+game/fn_800B30A0.c:
+	.text       start:0x800B30A0 end:0x800B32D0
+
+game/fn_800B3C44.c:
+	.text       start:0x800B3C44 end:0x800B3D4C
+
+game/fn_800B3D4C.c:
+	.text       start:0x800B3D4C end:0x800B3F90
+
 game/fn_800B44E8.c:
 	.text       start:0x800B44E8 end:0x800B4620
 
@@ -2369,6 +2378,9 @@ game/DrawableQuadSetters.c:
 
 game/fn_800BAFC4.c:
 	.text       start:0x800BAFC4 end:0x800BB074
+
+game/FreeRecordHeapBuffers.c:
+	.text       start:0x800BB074 end:0x800BB0F4
 
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8

@@ -7,7 +7,7 @@
 #endif
 
 extern void *g_actorManager;
-extern s32 fn_800B30A0(void *record, void *node, void *arrBase, void *entry); /* still undecompiled */
+extern s32 fn_800B30A0(void *record, void *node, void *arrBase, void *cur); /* game/fn_800B30A0.c, now decompiled */
 extern f32 lbl_8029ED5C;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
@@ -63,10 +63,10 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * record's own position copy with the running total, so later
  * iterations query against the accumulated result rather than the
  * original `c`). Returns 1 if any record matched, 0 otherwise. Real
- * struct/field names beyond the confirmed offsets, and fn_800B30A0's
- * exact role, are unconfirmed - fn_800B30A0 itself not yet decompiled
- * (see kero_fn_800b5c60_sphere_obb_analysis memory for this cluster's
- * broader context). NonMatching, 71/300 bytes: frame size, control flow,
+ * struct/field names beyond the confirmed offsets are unconfirmed.
+ * fn_800B30A0 (game/fn_800B30A0.c) is now decompiled too - a segment-
+ * vs-face-plane-band + 2D point-in-polygon test, see its own comment.
+ * NonMatching, 71/300 bytes: frame size, control flow,
  * and every field offset confirmed correct via full instruction diff -
  * remaining residual is pure prologue/load-store scheduling noise (one
  * real bug found and fixed while chasing this: `c`'s Vec3 copy uses raw
