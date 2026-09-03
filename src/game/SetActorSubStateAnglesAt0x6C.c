@@ -11,7 +11,7 @@ extern const f32 kDegToRadAngle0x6C;
  * named relocation gap. Writes ctx->0x74's own +0x6C/+0x70/+0x74:
  * pitch (degrees->radians), a value stored verbatim, and yaw
  * (degrees->radians). Called from
- * game/ForwardIntThreeFloats1.c's MaybeForwardIntThreeFloats1, one of 4
+ * game/ForwardIntThreeFloats1.c's OpForwardIntThreeFloats1, one of 4
  * byte-identical-shape target functions (see game/SetActorSubStateAnglesAt0x58.c,
  * game/SetActorSubStateAnglesAt0x44.c, game/SetActorSubStateAnglesAt0x80.c
  * for the others). Real struct/field names unconfirmed.

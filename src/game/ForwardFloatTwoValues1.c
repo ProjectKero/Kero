@@ -13,8 +13,8 @@ extern void fn_800603FC(s32 a);
  * values (1 float, 2 int/pointer) to a 3-arg target, no result stored.
  * Target not independently landed.
  */
-void MaybeForwardFloatTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_80060EC8(*(f32 *) &list[-3], list[-2], list[-1]);
+void OpForwardFloatTwoValues1(ActorEventRecord *dest, s32 *list) {
+    fn_80060EC8(ARG(f32, 3), ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -29,8 +29,8 @@ void MaybeForwardFloatTwoValues1(ActorEventRecord *dest, s32 *list) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues21(ActorEventRecord *dest, s32 *list) {
-    fn_80060BAC(list[-2], list[-1]);
+void OpForwardTwoValues21(ActorEventRecord *dest, s32 *list) {
+    fn_80060BAC(ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -41,6 +41,6 @@ void MaybeForwardTwoValues21(ActorEventRecord *dest, s32 *list) {
  * (r3) is a real argument at the call site but never read here; forwards
  * `list`'s own field -4 to fn_800603FC. True 100%.
  */
-void MaybeForwardIntEvent4(void *owner, void *list) {
-    fn_800603FC(*(s32 *) ((u8 *) list - 4));
+void OpForwardIntEvent4(void *owner, void *list) {
+    fn_800603FC(ARG(s32, 1));
 }

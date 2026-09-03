@@ -15,41 +15,41 @@ extern void MaybeSetActorExtraDataShortField0x1C(s32 a, s32 b);
  * (r3) is a real argument at the call site but never read here; forwards
  * `list`'s own field -4 to fn_800830A8. True 100%.
  */
-void MaybeForwardIntEvent1(ActorEventRecord *dest, s32 *list) {
-    fn_800830A8(list[-1]);
+void OpForwardIntEvent1(ActorEventRecord *dest, s32 *list) {
+    fn_800830A8(ARG(s32, 1));
 }
 
 /**
  * @note Address: 0x8002DD08
  * @note Size: 0x24
  *
- * Same shape as MaybeForwardIntEvent1 above, forwarding to fn_800830CC.
+ * Same shape as OpForwardIntEvent1 above, forwarding to fn_800830CC.
  * True 100%.
  */
-void MaybeForwardIntEvent2(ActorEventRecord *dest, s32 *list) {
-    fn_800830CC(list[-1]);
+void OpForwardIntEvent2(ActorEventRecord *dest, s32 *list) {
+    fn_800830CC(ARG(s32, 1));
 }
 
 /**
  * @note Address: 0x8002DD2C
  * @note Size: 0x24
  *
- * Same shape as MaybeForwardIntEvent1 above, but the forwarded field is a
+ * Same shape as OpForwardIntEvent1 above, but the forwarded field is a
  * float and the target is MaybeSetSharedFloatField0x8. True 100%.
  */
-void MaybeForwardFloatEvent1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetSharedFloatField0x8(*(f32 *) &list[-1]);
+void OpForwardFloatEvent1(ActorEventRecord *dest, s32 *list) {
+    MaybeSetSharedFloatField0x8(ARG(f32, 1));
 }
 
 /**
  * @note Address: 0x8002DD50
  * @note Size: 0x24
  *
- * Same shape as MaybeForwardFloatEvent1 above, forwarding to
+ * Same shape as OpForwardFloatEvent1 above, forwarding to
  * MaybeSetSharedFloatField0x4. True 100%.
  */
-void MaybeForwardFloatEvent2(ActorEventRecord *dest, s32 *list) {
-    MaybeSetSharedFloatField0x4(*(f32 *) &list[-1]);
+void OpForwardFloatEvent2(ActorEventRecord *dest, s32 *list) {
+    MaybeSetSharedFloatField0x4(ARG(f32, 1));
 }
 
 /**
@@ -66,6 +66,6 @@ void MaybeForwardFloatEvent2(ActorEventRecord *dest, s32 *list) {
  * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
  * MaybeSetActorExtraDataShortField0x1C (formerly fn_800627B0).
  */
-void MaybeForwardTwoValues31(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortField0x1C(list[-2], list[-1]);
+void OpForwardTwoValues31(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataShortField0x1C(ARG(s32, 2), ARG(s32, 1));
 }

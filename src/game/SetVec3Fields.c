@@ -5,7 +5,7 @@
  * @note Size: 0x18
  *
  * Stores 3 floats into `arg0[0]`/`arg0[1]`/`arg0[2]` - a plain Vec3
- * write. Confirmed caller is MaybeForwardPtrThreeFloats1
+ * write. Confirmed caller is OpForwardPtrThreeFloats1
  * (game/ForwardPtrThreeFloats1.c), which forwards g_actorManager's own
  * +0xC field as the destination pointer, reached only through
  * g_actorInitValueHandlers. True 100%. Graduated out of the sweep

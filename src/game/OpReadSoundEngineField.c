@@ -16,7 +16,6 @@ extern void *g_soundEngineState;
  * rather than a plain word read. Real struct/field names unconfirmed.
  */
 void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
     u8 *snd = (u8 *) g_soundEngineState;
 
     record->result = 0;
@@ -24,7 +23,7 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
         return;
     }
 
-    switch (listI[-1]) {
+    switch (ARG(s32, 1)) {
     case 0:
         record->result = snd[0x3A];
         break;

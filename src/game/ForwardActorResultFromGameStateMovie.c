@@ -10,7 +10,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
  * @note Address: 0x8009DB04
  * @note Size: 0x28
  *
- * Confirmed caller is MaybeSetActorResultFromGameStateThunk
+ * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
  * GAME_STATE_MOVIE. Tail-forwards MaybeTestFlagBit1's return value,
  * passing the s32 word at `lbl_8029C168+0x1C`. True 100%. Graduated
@@ -45,7 +45,7 @@ extern void SetSoundSourceEnableState(s32 a, s32 b);
  * The handle here is `base+0x1C` where `base` (= lbl_8029C168, cached
  * once into a local, matching retail) is the SAME global Thunk_8009DB04
  * above reads (also at +0x1C) to test a flag bit, and the same global
- * MaybeSetActorResultFromGameStateThunk
+ * OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c) associates with
  * GAME_STATE_MOVIE. `base+0x1C` itself is deliberately re-read fresh
  * before each of the 7 calls below (not cached), matching retail and

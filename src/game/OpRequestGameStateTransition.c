@@ -18,8 +18,7 @@ extern u16 lbl_8029C070;
  * table/global names unconfirmed.
  */
 void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    s32 idx = listI[-1];
+    s32 idx = ARG(s32, 1);
 
     if (lbl_80167448[idx] != NULL) {
         lbl_8029C070 = (u16) idx;

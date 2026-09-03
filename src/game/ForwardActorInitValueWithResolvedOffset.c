@@ -23,8 +23,8 @@ extern void fn_8006F550(s32, s32, s32); /* still undecompiled */
  * 100%. Real name unconfirmed beyond the table membership and confirmed
  * field usage above.
  */
-void Thunk_80026B38(ActorEventRecord *dest, s32 *list) {
-    fn_8006F550(list[-3], list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]));
+void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *list) {
+    fn_8006F550(ARG(s32, 3), ARG(s32, 2), ResolveRelOffsetEntry((s32) dest->ownerPtr, ARG(s32, 1)));
 }
 
 extern void fn_8006F650(void); /* still undecompiled */
@@ -34,13 +34,13 @@ extern void fn_8006F650(void); /* still undecompiled */
  * @note Size: 0x10
  *
  * Sibling table entry (index 438, code 0x1B6) right before
- * Thunk_80026B38 above in the g_actorInitValueHandlers table (0x1B7) -
+ * OpForwardActorInitValueWithResolvedOffset above in the g_actorInitValueHandlers table (0x1B7) -
  * a trivial void(void) forwarder to fn_8006F650 (still undecompiled),
  * ignoring both of the dispatcher's own (dest, list) arguments entirely
  * - same "handler doesn't need its own args" shape as this project's
  * other bare `Thunk_XXXXXXXX(void)` table-entry forwarders (e.g.
  * Thunk_8002ABF4 -> Thunk_800CC500). True 100%.
  */
-void Thunk_80026B7C(void) {
+void OpForwardActorInitValueWithResolvedOffsetAlt(void) {
     fn_8006F650();
 }

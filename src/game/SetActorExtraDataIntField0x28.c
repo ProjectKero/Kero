@@ -8,7 +8,7 @@
  * (*(void**)((u8*)actor+0x74)) at +0x28 - the setter counterpart to
  * the already-landed getter MaybeGetActorExtraDataIntField0x28
  * (game/GetActorExtraDataIntField0x28.c). Confirmed caller is
- * MaybeForwardTwoValues26 (game/ForwardTwoValues26.c), reached only
+ * OpForwardTwoValues26 (game/ForwardTwoValues26.c), reached only
  * through g_actorInitValueHandlers. True 100%. Graduated out of the
  * sweep pile.
  */

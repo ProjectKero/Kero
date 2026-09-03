@@ -16,11 +16,10 @@ extern void *g_soundEngineState;
  * combined value to dest->result; otherwise dest->result is 0.
  */
 void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
 
     if (g_soundEngineState != NULL) {
-        u8 *elemBase = (u8 *) g_soundEngineState + listI[-2] * 2;
-        s32 val = *(u16 *) (elemBase + 0x94) | listI[-1];
+        u8 *elemBase = (u8 *) g_soundEngineState + ARG(s32, 2) * 2;
+        s32 val = *(u16 *) (elemBase + 0x94) | ARG(s32, 1);
 
         *(u16 *) (elemBase + 0x94) = (u16) val;
         record->result = (u16) val;

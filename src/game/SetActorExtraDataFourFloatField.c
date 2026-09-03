@@ -14,27 +14,27 @@
  *
  * Writes to `+0x20/+0x24/+0x28/+0x2C`.
  */
-void MaybeSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-5] + 0x74);
+void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 5) + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &list[-4];
-    *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &list[-3];
-    *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &list[-2];
-    *(f32 *) ((u8 *) extraData + 0x2C) = *(f32 *) &list[-1];
+    *(f32 *) ((u8 *) extraData + 0x20) = list[-4];
+    *(f32 *) ((u8 *) extraData + 0x24) = list[-3];
+    *(f32 *) ((u8 *) extraData + 0x28) = list[-2];
+    *(f32 *) ((u8 *) extraData + 0x2C) = list[-1];
 }
 
 /**
  * @note Address: 0x8002910C
  * @note Size: 0x2C
  *
- * Sibling of MaybeSetActorExtraDataFourFloatField0x20 (same shape):
+ * Sibling of OpSetActorExtraDataFourFloatField0x20 (same shape):
  * writes to `+0x10/+0x14/+0x18/+0x1C`.
  */
-void MaybeSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-5] + 0x74);
+void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 5) + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x10) = *(f32 *) &list[-4];
-    *(f32 *) ((u8 *) extraData + 0x14) = *(f32 *) &list[-3];
-    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &list[-2];
-    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &list[-1];
+    *(f32 *) ((u8 *) extraData + 0x10) = list[-4];
+    *(f32 *) ((u8 *) extraData + 0x14) = list[-3];
+    *(f32 *) ((u8 *) extraData + 0x18) = list[-2];
+    *(f32 *) ((u8 *) extraData + 0x1C) = list[-1];
 }

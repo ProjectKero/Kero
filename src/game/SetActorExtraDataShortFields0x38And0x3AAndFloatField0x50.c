@@ -8,7 +8,7 @@
  * actor's own extra-data buffer (*(void**)((u8*)actor+0x74)). Reached
  * only through g_actorInitValueHandlers via
  * game/ForwardFloatTwoValues2.c's merged
- * MaybeForwardThreeValuesOneFloat1 half, which forwards 3 raw argSlots
+ * OpForwardThreeValuesOneFloat1 half, which forwards 3 raw argSlots
  * values plus a trailing float - real field meaning unconfirmed beyond
  * offsets/widths. True 100%. Graduated out of the sweep pile.
  */

@@ -54,15 +54,15 @@ typedef struct {
  * Writes `list[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
  */
-void MaybeSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
-    f32 value = *(f32 *) &list[-1];
+void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
+    f32 value = ARG(f32, 1);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
@@ -93,18 +93,18 @@ void MaybeSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027904
  * @note Size: 0x78
  *
- * Sibling of MaybeSetChannelFloatField0x58 (same shape): writes
+ * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `list[-1]` into each selected channel's `+0x40` field.
  */
-void MaybeSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
-    f32 value = *(f32 *) &list[-1];
+void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
+    f32 value = ARG(f32, 1);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
@@ -135,18 +135,18 @@ void MaybeSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002797C
  * @note Size: 0x78
  *
- * Sibling of MaybeSetChannelFloatField0x58 (same shape): writes
+ * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `list[-1]` into each selected channel's `+0x6C` field.
  */
-void MaybeSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
-    f32 value = *(f32 *) &list[-1];
+void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
+    f32 value = ARG(f32, 1);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
@@ -184,51 +184,51 @@ void MaybeSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
  * (each loaded once and reused); `list[-5]` is the channel-select
  * index (-1 = broadcast).
  */
-void MaybeSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-6];
-    s32 index = list[-5];
+void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 6);
+    s32 index = ARG(s32, 5);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-6] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 6) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
         }
         target = pair0->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
         }
         target = pair1->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
         }
         target = pair1->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
         target = channels[index];
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
         }
     }
 }
@@ -237,18 +237,18 @@ void MaybeSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027AF4
  * @note Size: 0x78
  *
- * Sibling of MaybeSetChannelFloatField0x58 (same shape): writes
+ * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `list[-1]` into each selected channel's `+0x60` field.
  */
-void MaybeSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
-    f32 value = *(f32 *) &list[-1];
+void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
+    f32 value = ARG(f32, 1);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
@@ -279,18 +279,18 @@ void MaybeSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027B6C
  * @note Size: 0x78
  *
- * Sibling of MaybeSetChannelFloatField0x58 (same shape): writes
+ * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `list[-1]` into each selected channel's `+0x4C` field.
  */
-void MaybeSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
-    f32 value = *(f32 *) &list[-1];
+void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
+    f32 value = ARG(f32, 1);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {

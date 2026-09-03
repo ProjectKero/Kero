@@ -15,10 +15,9 @@ extern void *fn_8012C390(void *a, s32 index, s32 flag);
  * unused.
  */
 void OpForwardThreeValues(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    void *a = (void *) listI[-3];
+    void *a = (void *) ARG(s32, 3);
 
     if (a != NULL) {
-        fn_8012C390(a, listI[-2], listI[-1]);
+        fn_8012C390(a, ARG(s32, 2), ARG(s32, 1));
     }
 }

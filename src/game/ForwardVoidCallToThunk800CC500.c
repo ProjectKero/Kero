@@ -19,7 +19,8 @@ extern void Thunk_800CC500(void);
  * uniform table: it contains multiple internally-NULL-terminated
  * sub-runs (e.g. a 7-entry group at 0x80166C58-0x80166C74 matching the
  * MaybeForwardRandomToDestField0x10/MaybeSetBitFlagInRecordArray1/
- * MaybeClearBitFlagInRecordArray1 cluster's own addresses, followed
+ * OpClearBitFlagInRecordArray1 (formerly MaybeClearBitFlagInRecordArray1)
+ * cluster's own addresses, followed
  * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -
  * so this project's real underlying dispatch mechanism for THIS
  * particular table has not been reverse engineered, only the fact that

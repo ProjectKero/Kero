@@ -12,8 +12,8 @@ extern void fn_80032148(s32 a, f32 b, f32 c);
  * shape to game/ForwardIntTwoFloats1.c/2.c, forwarding to fn_80031980
  * instead. Target not independently landed.
  */
-void MaybeForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
-    fn_80031980(list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
+    fn_80031980(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
 }
 
 /**
@@ -27,11 +27,11 @@ void MaybeForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
  * match retail's exact instruction order). Real struct/field names
  * unconfirmed.
  */
-void MaybeSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
-    u8 *sub = *(u8 **) ((u8 *) list[-3] + 0x74);
+void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
+    u8 *sub = *(u8 **) ((u8 *) ARG(s32, 3) + 0x74);
 
-    *(f32 *) (sub + 0x10) = *(f32 *) &list[-2];
-    *(f32 *) (sub + 0x14) = *(f32 *) &list[-1];
+    *(f32 *) (sub + 0x10) = list[-2];
+    *(f32 *) (sub + 0x14) = list[-1];
     *(u16 *) (sub + 0x1C) = 0;
     *(u16 *) (sub + 0x1E) = 0;
     *(u16 *) (sub + 0x18) = 0;
@@ -46,6 +46,6 @@ void MaybeSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
  * shape to game/ForwardIntTwoFloats1.c/2.c/3.c, forwarding to
  * fn_80032148 instead. Target not independently landed.
  */
-void MaybeForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
-    fn_80032148(list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
+    fn_80032148(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
 }
