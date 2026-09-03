@@ -1028,7 +1028,7 @@ game/SetProjectileVelocity.c:
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
-game/sweep/sweep_80042700.c:
+game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042724
 
 game/AllocActorWithBytes.c:
@@ -1067,7 +1067,7 @@ game/FinishHitReaction.c:
 game/GetActorExtraDataShortField0x20.c:
 	.text       start:0x8004D99C end:0x8004D9A8
 
-game/sweep/sweep_8004DB48.c:
+game/ResetLevelExitGlobalsGroupB.c:
 	.text       start:0x8004DB48 end:0x8004DB58
 
 game/ResetActorCounterByte0x1E_1.c:
@@ -1133,7 +1133,7 @@ game/SetVec3State0xCC.c:
 game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 	.text       start:0x8006279C end:0x80062804
 
-game/sweep/sweep_80063114.c:
+game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
 
 game/AllocSpawnRangesFromTemplate.c:
@@ -1166,7 +1166,7 @@ game/GetSignedByteField.c:
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
 
-game/sweep/sweep_8006F76C.c:
+game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
 game/ConfigureSoundSource.c:
@@ -1259,7 +1259,7 @@ game/sweep/sweep_800850D0.c:
 game/sweep/sweep_80086378.c:
 	.text       start:0x80086378 end:0x80086384
 
-game/sweep/sweep_80086624.c:
+game/ResetLevelExitGlobalsGroupA.c:
 	.text       start:0x80086624 end:0x80086658
 
 game/sweep/sweep_8008748C.c:
@@ -1271,8 +1271,11 @@ game/NopActorInitTargetCluster_80087868.c:
 game/InterpolateEasedValue.c:
 	.text       start:0x8008A840 end:0x8008A8B4
 
-game/sweep/sweep_8008ADFC.c:
-	.text       start:0x8008ADFC end:0x8008AE7C
+game/TestFlagBit1.c:
+	.text       start:0x8008ADFC end:0x8008AE08
+
+game/sweep/sweep_8008AE08.c:
+	.text       start:0x8008AE08 end:0x8008AE7C
 
 game/SetSoundSourceParams.c:
 	.text       start:0x8008AE7C end:0x8008AE90
@@ -1343,8 +1346,11 @@ game/sweep/sweep_8009AA3C.c:
 game/sweep/sweep_8009B50C.c:
 	.text       start:0x8009B50C end:0x8009B51C
 
-game/sweep/sweep_8009DB04.c:
-	.text       start:0x8009DB04 end:0x8009DBB0
+game/ForwardActorResultFromGameStateMovie.c:
+	.text       start:0x8009DB04 end:0x8009DB2C
+
+game/sweep/sweep_8009DB2C.c:
+	.text       start:0x8009DB2C end:0x8009DBB0
 
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044

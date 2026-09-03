@@ -6,10 +6,6 @@
 #include "m2c_macros.h"
 #include "game/Message.h"
 
-BOOL fn_8008ADFC(u32 *arg0) {
-    return ((u32) *arg0 >> 1U) & 1;
-}
-
 void fn_8008AE08(f32 *arg0, f32 farg0) {
 
     arg0[6] = farg0;
