@@ -29,8 +29,24 @@ extern s32 fn_800CD660(s32 trackId, u32 handle); /* real body not yet ported - l
  * playing the same track. Called twice from game/GameBoot.c right after
  * the language-select confirm (channel 0 <- track 0x14, channel 1 <- track
  * 0) - the boot splash's silence transitioning into the real title-screen
- * ambience. Real logic derived via m2c, not yet independently byte-
- * diffed against retail; several sub-calls (fn_8012E70C/fn_800A112C/
+ * ambience.
+ *
+ * NonMatching, 12/57 raw diffs (down from an m2c-derived, never-verified
+ * 13/57 - the dedup-check field was a real bug, not a tie-break: m2c had
+ * read `track[1]` for both the "already playing this track" compare and
+ * the cache-store, but ground-truth disasm shows retail reads/writes
+ * `track[0]` (the same trackId field `fn_800CD660(track[0], ...)` already
+ * uses at the end) - `track[1]` (byte offset 4) is a SEPARATE field, the
+ * filename-format-string pointer `fn_8012E70C` receives as `track + 1`.
+ * Fixing this closed the field-offset mismatch entirely (every remaining
+ * diff is now a plain register-tie-break/relocation-display artifact).
+ * Remaining residual: retail folds the cached-trackId read into an
+ * update-form `lwzu r0,0x4(r31)` and reuses the auto-incremented base for
+ * the later same-address store; this compile keeps the plain `lwz`/`stw`
+ * pair instead (an addressing-mode choice not directly expressible from
+ * C source) - tried caching `&chanState[1]` into its own local and
+ * swapping chanState/track declaration order, both regressed; not
+ * chased further. Several sub-calls (fn_8012E70C/fn_800A112C/
  * fn_800CD660/fn_800CC804) aren't landed themselves yet.
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
@@ -40,12 +56,12 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     u32 handle;
     s32 loadedSize;
 
-    if (track[1] == *(s32 *) (chanState + 4)) {
+    if (track[0] == *(s32 *) (chanState + 4)) {
         return -1;
     }
 
     fn_800CC804();
-    *(s32 *) (chanState + 4) = track[1];
+    *(s32 *) (chanState + 4) = track[0];
 
     /* scratch is never passed into fn_8012E70C or read again, but the free
      * happens AFTER the call, not before it - so this isn't a preflight
