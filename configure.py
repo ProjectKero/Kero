@@ -573,7 +573,7 @@ config.libs = [
             Object(Matching, "game/OpOrSoundEngineField.c"),  # Entry 430 of g_actorInitValueHandlers: ORs list[-1] into g_soundEngineState's own u16 element at list[-2] (+0x94), writes result to record->result. TRUE 100%.
             Object(NonMatching, "game/fn_80026C40.c"),  # Entry 429 of g_actorInitValueHandlers: tests bit list[-1]&7 of g_soundEngineState's own +0x32 array, writes 1/0 to record->result; NonMatching (register-alloc residual).
             Object(Matching, "game/OpClearSoundEngineBit.c"),  # Entry 428 of g_actorInitValueHandlers: clears bit list[-1]&7 of g_soundEngineState's own +0x32 byte array. TRUE 100%.
-            Object(NonMatching, "game/fn_80026CC0.c"),  # Entry 427 of g_actorInitValueHandlers: sets a g_soundEngineState bit + progressively calls MaybeSetUnlockFlag(1/4/6) at counter thresholds; NonMatching (register-alloc residual).
+            Object(Matching, "game/OpMarkSoundEventFlagAndAdvanceUnlock.c"),  # Entry 427 of g_actorInitValueHandlers: sets a g_soundEngineState bit + progressively calls MaybeSetUnlockFlag(1/4/6) at counter thresholds. TRUE 100%.
             Object(Matching, "game/OpReadTableField.c"),  # Entry 421 of g_actorInitValueHandlers: 2D-indexes lbl_8029C0D8 (list[-2]*0xC + list[-1]*4), copies its own +0x1C field to record->result. TRUE 100%.
             Object(Matching, "game/fn_80026F34.c"),  # Entry 506 of g_actorInitValueHandlers: language/game-state gated UI sound + sound-source configure via ResolveRelOffsetEntry lookups. TRUE 100%.
             Object(Matching, "game/fn_80027038.c"),  # Entry 505 of g_actorInitValueHandlers: same shape as fn_80026F34, forwards list[-6] to fn_800CC4C8 instead of MaybePlayUISound. TRUE 100%.

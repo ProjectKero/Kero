@@ -221,7 +221,7 @@ game/fn_80026C40.c:
 game/OpClearSoundEngineBit.c:
 	.text       start:0x80026C8C end:0x80026CC0
 
-game/fn_80026CC0.c:
+game/OpMarkSoundEventFlagAndAdvanceUnlock.c:
 	.text       start:0x80026CC0 end:0x80026D7C
 
 game/ForwardConditionalExtraDataField0x78.c:
