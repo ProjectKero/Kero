@@ -17,6 +17,9 @@ game/DolphinRuntimeState.c:
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
+game/MaybeFormatLangSuffixedFilename.c:
+	.text       start:0x800056C0 end:0x80005724
+
 game/GameBoot.c:
 	.text       start:0x800059C0 end:0x80005DFC
 
@@ -1586,6 +1589,9 @@ game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AE5C
 
+game/MaybeStartHitReaction.c:
+	.text       start:0x8005AE5C end:0x8005AEE8
+
 game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B354
 
@@ -3015,6 +3021,9 @@ game/RemapExtendedCharCode.c:
 
 game/SoundRandom.c:
 	.text       start:0x8011D180 end:0x8011D19C
+
+game/TableSin.c:
+	.text       start:0x8011D19C end:0x8011D228
 
 game/BinarySearch.c:
 	.text       start:0x8011D228 end:0x8011D2CC
