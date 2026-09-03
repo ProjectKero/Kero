@@ -68,6 +68,9 @@ game/LogoState.c:
 game/HubTransition.c:
 	.text       start:0x80022DB0 end:0x80022DEC
 
+game/SoundOptionsMenuDraw.c:
+	.text       start:0x80022DEC end:0x80023504
+
 game/LanguageSelectMenuDraw.c:
 	.text       start:0x80023504 end:0x800237E8
 
@@ -94,6 +97,9 @@ game/MainMenuState.c:
 
 game/HubTransitionForwardToConfirm.c:
 	.text       start:0x80024850 end:0x80024858
+
+game/HubTransitionEntry.c:
+	.text       start:0x80025874 end:0x8002599C
 
 game/sweep/sweep_80025B60.c:
 	.text       start:0x80025B60 end:0x80025B74

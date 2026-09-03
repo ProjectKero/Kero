@@ -31,7 +31,7 @@ typedef struct OptionsMenuState {
     u8 seVolume;       /* 0x27 - GameSettings.seVolume mirror: 0-3 */
     u8 toggle28;       /* 0x28 - GameSettings.soundModeOffset bit 2 mirror: 0/1, purpose unconfirmed (Vibration?) */
     u8 controllerType; /* 0x29 - GameSettings.controllerType mirror: 0-2 */
-    u8 unk2A[2];       /* 0x2A-0x2B - unconfirmed */
+    s16 scrollPhase;   /* 0x2A - CONFIRMED via game/SoundOptionsMenuDraw.c's own disasm (a single `lha`, not 2 separate bytes as previously guessed): fed straight into MaybeDrawTiledScrollBackground's `span` parameter as this menu's scrolling-background phase - presumably advanced once per frame somewhere not yet independently confirmed. */
     u8 blinkPhase;     /* 0x2C - 0-2, advances every time blinkTimer wraps */
     u8 blinkTimer;     /* 0x2D - countdown, 0x14 (20) on first arm, 0xF (15) on every wrap after */
     u8 unk2E[2];       /* 0x2E-0x2F - unconfirmed */
@@ -40,6 +40,8 @@ typedef struct OptionsMenuState {
     f32 toggle28Scale[2];   /* 0x3C/0x40 - per-choice highlight scale for row 3's own 2 buttons */
     u8 unk44[4];            /* 0x44-0x47 - real gap, same as unk38 above */
     f32 controllerTypeScale[3]; /* 0x48/0x4C/0x50 - per-choice highlight scale for the Controller Type row's own 3 buttons */
+    u8 unk54[0x44]; /* 0x54-0x97 - unconfirmed/unused by either MaybeUpdateSoundOptionsMenu or MaybeDrawSoundOptionsMenu; likely other fields of the same shared hub `item` blob (see game/HubTransitionEntry.c) unrelated to the Options screen specifically. */
+    s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" MaybeHubTransitionEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
 } OptionsMenuState;
 
 /* Real Options-menu update handler (phase 4 of g_hubTransitionHandlers,
