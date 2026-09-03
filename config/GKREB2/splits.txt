@@ -185,20 +185,8 @@ game/ForwardActorInitValue.c:
 game/ActorEventHandlerCluster_80026A30.c:
 	.text       start:0x80026A30 end:0x80026D7C
 
-game/ForwardConditionalExtraDataField0x78.c:
-	.text       start:0x80026E2C end:0x80026E54
-
-game/OpReadTableField.c:
-	.text       start:0x80026E54 end:0x80026E7C
-
-game/OpSetActorResultFromGameStateThunk.c:
-	.text       start:0x80026E7C end:0x80026ECC
-
-game/SetGlobalStateFlagByte.c:
-	.text       start:0x80026ECC end:0x80026EDC
-
-game/ForwardActorInitValue2.c:
-	.text       start:0x80026EDC end:0x80026F00
+game/ActorEventHandlerCluster_80026E2C.c:
+	.text       start:0x80026E2C end:0x80026F00
 
 game/ActorEventHandlerCluster_80026F00.c:
 	.text       start:0x80026F00 end:0x800272E4
