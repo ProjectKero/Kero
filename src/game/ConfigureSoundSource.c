@@ -6,7 +6,7 @@ extern void SetSoundSourceField0x10(s32 *a, s32 b);
 extern void SetSoundSourceField0x26(s8 *a, s8 b);
 extern void SetSoundSourceFontAtlasFields(void *a, s32 b);
 extern void MaybeSetSoundSourceParams(void *a, f32 b, f32 c);
-extern void fn_8008AE90(s32 a, u32 b);
+extern void SetSoundSourceEnableState(s32 a, u32 b);
 
 extern void *lbl_8029C0D8;
 extern f32 lbl_8029DFD8;
@@ -30,7 +30,7 @@ extern f32 lbl_8029DFE4;
 void MaybeConfigureSoundSource(u32 enable) {
     u8 *state = lbl_8029C0D8;
 
-    fn_8008AE90(*(s32 *) (state + 0x13CC), enable);
+    SetSoundSourceEnableState(*(s32 *) (state + 0x13CC), enable);
     MaybeSetSoundSourceParams(*(void **) (state + 0x13CC), lbl_8029DFD8, lbl_8029DFDC);
     SetSoundSourceFontAtlasFields(*(void **) (state + 0x13CC), 0);
     SetSoundSourceField0x26(*(s8 **) (state + 0x13CC), 0x12);

@@ -29,7 +29,7 @@ extern void SetSoundSourceField0x10(s32 *a, s32 b);
 extern void SetSoundSourceField0x26(s8 *a, s8 b);
 extern void SetSoundSourceFontAtlasFields(void *a, s32 b);
 extern void MaybeSetSoundSourceParams(void *a, f32 b, f32 c);
-extern void fn_8008AE90(s32 a, s32 b);
+extern void SetSoundSourceEnableState(s32 a, s32 b);
 
 /**
  * @note Address: 0x8009DB2C
@@ -65,7 +65,7 @@ void MaybeInitMovieSoundSource(s32 enable) {
 
     void *base = lbl_8029C168;
 
-    fn_8008AE90(*(s32 *) ((u8 *) base + 0x1C), enable);
+    SetSoundSourceEnableState(*(s32 *) ((u8 *) base + 0x1C), enable);
     MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), lbl_8029EB28, lbl_8029EB2C);
     SetSoundSourceFontAtlasFields(*(void **) ((u8 *) base + 0x1C), 0);
     SetSoundSourceField0x26(*(s8 **) ((u8 *) base + 0x1C), 0xA);
