@@ -1,0 +1,158 @@
+#include <dolphin/types.h>
+
+/* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c
+ * for the confirmed real bytes/layout, reused identically here. */
+extern u8 lbl_8029BDB8[8];
+extern f32 lbl_8029ED64; /* 0.0f */
+
+/**
+ * @note Address: 0x800B4620
+ * @note Size: 0x3E4
+ *
+ * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
+ * game/fn_800B30A0.c/game/fn_800B3D4C.c (record+0xb8/+0xc4 posA/posB,
+ * dominant-axis-drop point-in-polygon test against the face's vertex list
+ * via `header`/`arrBase`), but with real differences confirmed via full
+ * instruction cross-check against ground-truth disasm:
+ *
+ * - The plane-band "thickness" is a genuine 5th (float, passed in f1)
+ *   parameter `threshold` instead of a record field. The posA side is
+ *   tested against a fixed 0.0f (not -threshold): `dot(posA-vtx0, normal)
+ *   < 0` rejects outright. Only the posB side is tested against
+ *   `threshold`.
+ * - The point-in-polygon edge test's cross-product tolerance escape uses
+ *   `threshold` itself - an exact `cross^2 < threshold^2 * edgeLenSq`
+ *   perpendicular-distance-vs-radius test (no sqrt needed) - instead of
+ *   fn_800B3D4C's fixed tiny epsilon: a genuine swept-circle-of-radius-
+ *   `threshold` vs polygon-edge test. Retail only attempts this escape for
+ *   edges where the world-Y-ish projected axis (whichever of axisA/axisB
+ *   equals index 1) is also the edge's dominant delta component; this
+ *   falls out naturally here too since axisA/axisB can never both be 1
+ *   (they're the two axes NOT dropped, so if the dropped `axis` is 1
+ *   neither can match and the escape is correctly never taken).
+ * - On success, computes a time-of-impact fraction
+ *   `t = (dotA - threshold) / (dotA - dotB)` and only commits it if it
+ *   improves (`<`) a running best-so-far value kept in `record->0xc`
+ *   (continuous-sweep "earliest hit" accumulator, presumably initialized
+ *   by the caller before a batch of these calls) - unlike fn_800B3D4C,
+ *   which writes its output unconditionally. The output vector at
+ *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
+ *   component forced to 0.0f (same ground-plane-only convention as
+ *   fn_800B44E8.c/MaybeSegmentIntersect2D.c).
+ * - Retail computes the posB-side plane distance via a shared paired-
+ *   single macro parameterized by a per-corner offset vector read from a
+ *   small rodata table at 0x80166450 - the macro is evaluated TWICE (once
+ *   "plain", once with the corner offset added) and the result
+ *   mask-tested per corner/candidate. This call site's corner offset is
+ *   the table's {0.0f, 0.0f, 0.0f} entry (confirmed against the real
+ *   rodata bytes), so both evaluations are always numerically identical -
+ *   this rewrite computes the shared value once instead. Not a logic
+ *   change: the retail redundancy is real but always a no-op at this
+ *   call site (both mask bits always end up equal, so failing one
+ *   candidate's polygon test always means the other identical candidate
+ *   would fail too - returning 0 immediately here instead of finishing
+ *   the redundant 2nd evaluation is behaviorally identical).
+ *
+ * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * NonMatching: real logic and control flow confirmed correct via full
+ * instruction cross-check against ground-truth disasm. Written as plain
+ * scalar C rather than retail's paired-single sequence (same tradeoff as
+ * fn_800B30A0.c/fn_800B3D4C.c), so no byte-match is attempted.
+ */
+s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
+    u8 *rec = (u8 *) record;
+    u8 *arr = (u8 *) arrBase;
+    u16 *hdr = (u16 *) header;
+    u16 count = hdr[0];
+    u16 *idxArr = hdr + 1;
+    f32 *vtx0 = (f32 *) (arr + idxArr[0] * 0xc);
+    f32 *posA = (f32 *) (rec + 0xb8);
+    f32 *posB = (f32 *) (rec + 0xc4);
+    f32 dotA, dotB;
+    f32 ax, ay, az;
+    s32 axis, axisA, axisB;
+    f32 lastB, lastA;
+    u16 lastIdx;
+    f32 *lastVtx;
+    s32 i;
+    f32 t;
+
+    dotA = (posA[0] - vtx0[0]) * normal[0] + (posA[1] - vtx0[1]) * normal[1] +
+           (posA[2] - vtx0[2]) * normal[2];
+    if (dotA < lbl_8029ED64) {
+        return 0;
+    }
+
+    dotB = (posB[0] - vtx0[0]) * normal[0] + (posB[1] - vtx0[1]) * normal[1] +
+           (posB[2] - vtx0[2]) * normal[2];
+    if (dotB >= threshold) {
+        return 0;
+    }
+
+    ax = (normal[0] < 0.0f) ? -normal[0] : normal[0];
+    ay = (normal[1] < 0.0f) ? -normal[1] : normal[1];
+    az = (normal[2] < 0.0f) ? -normal[2] : normal[2];
+
+    if (ax > ay) {
+        axis = (ax > az) ? 0 : 2;
+    } else if (ay > az) {
+        axis = 1;
+    } else {
+        axis = 2;
+    }
+
+    if (normal[axis] > lbl_8029ED64) {
+        axisB = lbl_8029BDB8[axis * 2 + 0];
+        axisA = lbl_8029BDB8[axis * 2 + 1];
+    } else {
+        axisA = lbl_8029BDB8[axis * 2 + 0];
+        axisB = lbl_8029BDB8[axis * 2 + 1];
+    }
+
+    lastIdx = idxArr[count - 1];
+    lastVtx = (f32 *) (arr + lastIdx * 0xc);
+    lastB = lastVtx[axisB];
+    lastA = lastVtx[axisA];
+
+    for (i = 0; i < count; i++) {
+        f32 *vtx = (f32 *) (arr + idxArr[i] * 0xc);
+        f32 curB = vtx[axisB];
+        f32 curA = vtx[axisA];
+        f32 edgeB = curB - lastB;
+        f32 edgeA = curA - lastA;
+        f32 cross = edgeB * (posB[axisA] - lastA) - edgeA * (posB[axisB] - lastB);
+
+        if (cross > lbl_8029ED64) {
+            s32 ok = 0;
+
+            if (axisB == 1 || axisA == 1) {
+                f32 aEdgeB = (edgeB < 0.0f) ? -edgeB : edgeB;
+                f32 aEdgeA = (edgeA < 0.0f) ? -edgeA : edgeA;
+                s32 aligned = (axisB == 1) ? (aEdgeB > aEdgeA) : (aEdgeA > aEdgeB);
+
+                if (aligned) {
+                    ok = (cross * cross) < (threshold * threshold * (edgeB * edgeB + edgeA * edgeA));
+                }
+            }
+
+            if (!ok) {
+                return 0;
+            }
+        }
+
+        lastB = curB;
+        lastA = curA;
+    }
+
+    t = (dotA - threshold) / (dotA - dotB);
+    if (t < *(f32 *) (rec + 0xc)) {
+        f32 scale = threshold - dotB;
+        *(f32 *) (rec + 0xc) = t;
+        *(f32 *) (rec + 0xa0) = normal[0] * scale;
+        *(f32 *) (rec + 0xa4) = lbl_8029ED64 * scale; /* Y forced to 0 */
+        *(f32 *) (rec + 0xa8) = normal[2] * scale;
+        return 1;
+    }
+
+    return 0;
+}
