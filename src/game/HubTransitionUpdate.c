@@ -58,7 +58,13 @@ extern void fn_800BEC88(void);
 
 extern void BindTextTexture(s32 index);
 extern void DrawQuad(void *rect, s32 scale);
-extern void fn_800A5660(void *rect, s32 scale, s32 texOffsetY);
+/* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
+ * body - was previously declared as a 3rd "texOffsetY" argument, but the
+ * real function only ever adds this onto y0/y1 alongside the position
+ * writes, nowhere near the u/v writes; it's a Y POSITION offset, not a
+ * texture-coordinate one. Also the 2nd argument is a GX depth-sort value
+ * (matches every sibling call in that file), not a "scale". */
+extern void DrawQuadOffsetY(void *rect, s32 depth, s32 dy);
 extern void fn_800A5E64(void *box, f32 z);
 /* fn_80140A30 - a real, standalone (NOT force-inlined) `sin(angle)`: same
  * g_sinCosRangeReduction range-reduction + minimax-polynomial shape as the
@@ -162,12 +168,13 @@ static void DrawSharedHubBackground(MainMenuState *item) {
 }
 
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
- * itself (fn_800A5660, a raw GXBegin quad-with-UV-shorts emitter) picked
- * from a highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon
- * atlas at g_hubTransitionHandlers+0x38) based on whether `cursor==index`. */
+ * itself (DrawQuadOffsetY, see game/DrawOffsetQuad.c) picked from a
+ * highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon atlas
+ * at g_hubTransitionHandlers+0x38) based on whether `cursor==index`, then
+ * shifted down by `index*0x20` to reach that item's own row. */
 static void DrawMenuItemIcon(s32 cursor, s32 index) {
     s32 selected = (cursor == index);
-    fn_800A5660(g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10, 0x64, index * 0x20);
+    DrawQuadOffsetY(g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10, 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad

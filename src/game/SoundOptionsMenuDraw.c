@@ -74,25 +74,27 @@ extern f32 lbl_8029CBD4; /* line-1 Y position */
 extern f32 lbl_8029CBDC; /* line-2 Y position */
 extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 
-/* Real 4-argument signature per this function's own 5 call sites (dst
- * TexturedRect ptr, depth, a computed byte offset, a -1/0 selector mask) -
- * not yet independently landed/confirmed beyond this call shape. Likely a
- * sibling of MaybeFlushMessageTextureCacheEntry/DrawQuad's own "select
- * highlighted vs dim" family, given the identical `((a-b)|(b-a))>>31`
- * equality-mask idiom feeding its last argument throughout this file. */
-extern void fn_800A5660(TexturedRect *rect, s32 depth, s32 offset, s32 selectMask);
-extern void fn_800A5840(TexturedRect *rect, s32 depth, s32 offset, s32 selectMask);
+/* Real names/signatures confirmed via game/DrawOffsetQuad.c's own landed
+ * bodies - both were previously declared with a bogus, unused 4th
+ * "selectMask" argument (this file's own `((a-b)|(b-a))>>31` equality-mask
+ * idiom is still real and still feeds the 3rd "offset" argument at every
+ * call site below; it's the extra trailing arg that direct disasm shows
+ * the real functions never read). DrawQuadOffsetY offsets the rect's y0/y1
+ * only; DrawQuadOffsetX offsets x0/x1 only - both leave u/v untouched. */
+extern void DrawQuadOffsetY(TexturedRect *rect, s32 depth, s32 offset);
+extern void DrawQuadOffsetX(TexturedRect *rect, s32 depth, s32 offset);
 /* fn_800A5A48 (same address, 0x800A5A48, as the already-landed DrawQuad)
  * was m2c's initial 3-arg guess (rect/depth/selectMask) for what turned
  * out to be plain DrawQuad's confirmed 2-arg shape at every call site
  * here - a spurious trailing selection-mask register left live from the
- * preceding computation, the same dead-register class fixed below for
+ * preceding computation, the same dead-register class fixed above for
+ * DrawQuadOffsetY/DrawQuadOffsetX and below for
  * MaybeDrawFullscreenGradientQuad's calls. No standalone declaration
  * needed; game/DrawQuad.h's real prototype is used directly instead. */
-/* Copies a real u16 pair (x/y) into a TexturedRect slot - real purpose
- * unconfirmed (a small icon/portrait blit? a per-index position table
- * lookup?). */
-extern void fn_800A5564(TexturedRect *rect, s32 depth, s16 x, s16 y);
+/* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
+ * body - offsets the rect's position by (x,y), u/v untouched. Used here
+ * for the Controller Type row's 6 small per-choice decoration icons. */
+extern void DrawQuadOffsetXY(TexturedRect *rect, s32 depth, s16 x, s16 y);
 /* Real 6-argument shape per both call sites below (color, textPtr, a
  * constant 0x12 - possibly a font/style id, x, y, scale) - looks like a
  * DrawText sibling (see game/LanguageSelectMenuDraw.c's own DrawText use)
@@ -108,11 +110,12 @@ extern void fn_800BBE74(u32 color, char *text, s32 styleId, f32 x, f32 y, f32 sc
  * file's own header comment for the full reachability writeup). Confirmed
  * via a clean m2c decompile (tools/m2c) run directly against the retail
  * DOL's raw disasm - zero decompilation errors, every callee already a
- * real, previously-landed function except the 4 new ones declared above
- * (fn_800A5660/fn_800A5840/fn_800A5564/fn_800BBE74), none of which are
- * independently landed yet (the apparent 5th, fn_800A5A48, turned out to
- * be an m2c mis-guess for the already-landed DrawQuad - see that
- * declaration block's own comment above).
+ * real, previously-landed function except the 4 new ones declared above -
+ * DrawQuadOffsetY/DrawQuadOffsetX/DrawQuadOffsetXY are now independently
+ * landed (game/DrawOffsetQuad.c); fn_800BBE74 is not yet (the apparent
+ * 5th, fn_800A5A48, turned out to be an m2c mis-guess for the
+ * already-landed DrawQuad - see that declaration block's own comment
+ * above).
  *
  * Draws, in order: the shared gradient background + Options-menu texture
  * (via `item`'s own +0x98 texture-cache-index field - see
@@ -166,7 +169,7 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     for (i = 0; i < 5; i++) {
         u8 cursor = menuState->cursor;
         s32 selectMask = (s32) ~((cursor - i) | (i - cursor)) >> 0x1F;
-        fn_800A5660((TexturedRect *) (atlas + (selectMask + 0x25) * 0x10), 0x708, offset, selectMask);
+        DrawQuadOffsetY((TexturedRect *) (atlas + (selectMask + 0x25) * 0x10), 0x708, offset);
         offset += 0x30;
     }
 
@@ -180,8 +183,8 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         s32 stereoMono = menuState->stereoMono;
         s32 isSet = (s32) (-(s32) stereoMono | stereoMono) >> 0x1F;
         s32 isClear = -((menuState->stereoMono == 0) & 1);
-        fn_800A5840((TexturedRect *) (atlas + (isSet + 0x27) * 0x10), 0x708, 0, isSet);
-        fn_800A5840((TexturedRect *) (atlas + (isClear + 0x27) * 0x10), 0x708, 0x80, isClear);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isSet + 0x27) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isClear + 0x27) * 0x10), 0x708, 0x80);
         DrawQuad((TexturedRect *) (atlas + (isSet + 0xE) * 0x10), 0x640);
         DrawQuad((TexturedRect *) (atlas + (isClear + 0x10) * 0x10), 0x640);
     }
@@ -206,8 +209,8 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         u8 seVolume = menuState->seVolume;
         s32 bgmMask = (s32) ~((i - bgmVolume) | (bgmVolume - i)) >> 0x1F;
         s32 seMask = (s32) ~((i - seVolume) | (seVolume - i)) >> 0x1F;
-        fn_800A5840((TexturedRect *) (atlas + (bgmMask + 0x12) * 0x10), 0x640, offset, bgmMask);
-        fn_800A5840((TexturedRect *) (atlas + (seMask + 0x14) * 0x10), 0x640, offset, seMask);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (bgmMask + 0x12) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (seMask + 0x14) * 0x10), 0x640, offset);
         offset += 0x43;
     }
 
@@ -215,8 +218,8 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         s32 toggle28 = menuState->toggle28;
         s32 isSet = (s32) (-(s32) toggle28 | toggle28) >> 0x1F;
         s32 isClear = -((menuState->toggle28 == 0) & 1);
-        fn_800A5840((TexturedRect *) (atlas + (isSet + 0x29) * 0x10), 0x708, 0, isSet);
-        fn_800A5840((TexturedRect *) (atlas + (isClear + 0x29) * 0x10), 0x708, 0x80, isClear);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isSet + 0x29) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isClear + 0x29) * 0x10), 0x708, 0x80);
         DrawQuad((TexturedRect *) (atlas + (isSet + 0x16) * 0x10), 0x640);
         DrawQuad((TexturedRect *) (atlas + (isClear + 0x18) * 0x10), 0x640);
     }
@@ -227,9 +230,9 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         s32 isB = (s32) ~((controllerType - 1) | (1 - controllerType)) >> 0x1F;
         s32 isC = (s32) ~((controllerType - 2) | (2 - controllerType)) >> 0x1F;
 
-        fn_800A5840((TexturedRect *) (atlas + (isA + 0x2B) * 0x10), 0x708, 0, isA);
-        fn_800A5840((TexturedRect *) (atlas + (isB + 0x2B) * 0x10), 0x708, 0x56, isB);
-        fn_800A5840((TexturedRect *) (atlas + (isC + 0x2B) * 0x10), 0x708, 0xAC, isC);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isA + 0x2B) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isB + 0x2B) * 0x10), 0x708, 0x56);
+        DrawQuadOffsetX((TexturedRect *) (atlas + (isC + 0x2B) * 0x10), 0x708, 0xAC);
         DrawQuad((TexturedRect *) (atlas + (isA + 0x1A) * 0x10), 0x708);
         DrawQuad((TexturedRect *) (atlas + (isB + 0x1C) * 0x10), 0x708);
         DrawQuad((TexturedRect *) (atlas + (isC + 0x1E) * 0x10), 0x708);
@@ -251,7 +254,7 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         DrawQuad((TexturedRect *) (atlas + 0x300), 0x640);
 
         for (i = 0; i < 6; i++) {
-            fn_800A5564((TexturedRect *) (atlas + 0x4F0 + iconIndices[i] * 0x10), 0x640,
+            DrawQuadOffsetXY((TexturedRect *) (atlas + 0x4F0 + iconIndices[i] * 0x10), 0x640,
                 positions[i * 2], positions[i * 2 + 1]);
         }
         return;
