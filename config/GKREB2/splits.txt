@@ -248,29 +248,8 @@ game/ActorEventHandlerCluster_80028B24.c:
 game/ForwardExtraDataClearFlags0x6.c:
 	.text       start:0x80029138 end:0x80029198
 
-game/OpSetActorExtraDataVec3Field0x18.c:
-	.text       start:0x80029198 end:0x800291BC
-
-game/ForwardExtraDataField0x0.c:
-	.text       start:0x800291BC end:0x800291D0
-
-game/OpSetActorExtraDataShortTriple0x10.c:
-	.text       start:0x800291D0 end:0x800291F4
-
-game/fn_800291F4.c:
-	.text       start:0x800291F4 end:0x800292A8
-
-game/fn_800292A8.c:
-	.text       start:0x800292A8 end:0x80029390
-
-game/OpInitActorExtraDataPositionFields.c:
-	.text       start:0x80029390 end:0x80029400
-
-game/OpRelinkActorPoolNode.c:
-	.text       start:0x80029400 end:0x80029454
-
-game/fn_80029454.c:
-	.text       start:0x80029454 end:0x800294A0
+game/ActorEventHandlerCluster_80029198.c:
+	.text       start:0x80029198 end:0x800294A0
 
 game/SetActorSubStateWord0x0.c:
 	.text       start:0x800294A0 end:0x800294B4
