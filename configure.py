@@ -772,8 +772,8 @@ config.libs = [
             Object(Matching, "game/CompareAndTriggerHeight.c"),  # MaybeCompareAndTriggerHeight (was fn_8006766C): true 100% - compares a/b's own +0x3C float fields, calls fn_80062350() (not yet identified) and returns TRUE if a's is smaller, else FALSE.
             Object(Matching, "game/sweep/sweep_800747FC.c"),
             Object(Matching, "game/ScorecardState.c"),
-            Object(Matching, "game/sweep/sweep_8007860C.c"),
-            Object(Matching, "game/sweep/sweep_800798BC.c"),
+            Object(Matching, "game/GetActorExtraDataIntField0x28.c"),  # MaybeGetActorExtraDataIntField0x28/MaybeSetActorExtraDataFields0x34And0x38 (was fn_8007860C/fn_80078618): true 100% - actor+0x74 extraData accessors. Caller: game/ForwardValueToDestField0x10_4.c.
+            Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),  # MaybeSetActorExtraDataFlag0x2At0x21/MaybeSetActorExtraDataFields0x22And0x60 (was fn_800798BC/fn_800798D0): true 100% - callers in game/ForwardIndexToHelper.c.
             Object(Matching, "game/ReceiveQueueMessage.c"),  # MaybeReceiveQueueMessage (was fn_80079AA4): true 100% - OSReceiveMessage from the queue at ctx+0x2E4C, returning the received value on success or 0. 2 bl callers found, neither yet identified.
             Object(NonMatching, "game/SendQueueMessage.c"),  # MaybeSendQueueMessage (was fn_80079AE4): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x2E2C with flags 0; real disasm never sets up a msg value (uninitialized local reproduces it). 3 bl callers found, none yet identified.
             Object(Matching, "game/ReceiveQueueMessage2.c"),  # MaybeReceiveQueueMessage2 (was fn_80079E10): true 100% - byte-identical shape to MaybeReceiveQueueMessage at a different queue offset (ctx+0x41C4). 4 bl callers found, none yet identified.
@@ -793,7 +793,7 @@ config.libs = [
             Object(Matching, "game/BindStateTexture.c"),  # MaybeBindStateTexture (was fn_8008EBAC): true 100% - binds one of 2 texture IDs from a nested struct at ctx+0x74 depending on a flag byte. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/InitTargetLockState.c"),  # MaybeInitTargetLockState (was fn_8008FDF4): true 100% - clears ctx->0x74's +0x1E byte and sets its +0x1C field from fn_8005A3B0(target->0x14) if target given, else -1.
             Object(Matching, "game/TryClaimFlaggedSlot.c"),  # MaybeTryClaimFlaggedSlot (was fn_800901D0): true 100% - one-shot flag-claim helper (byte at +2), no direct bl callers found, likely function-pointer-table referenced.
-            Object(Matching, "game/sweep/sweep_80094BD0.c"),
+            Object(Matching, "game/StateByte8029C142Cluster.c"),  # fn_80094BD0 (caller: game/ForwardValueToDestField0x10_21.c) + fn_80094BD8/fn_80094BF4: true 100%.
             Object(Matching, "game/TryClaimFlaggedSlot2.c"),  # MaybeTryClaimFlaggedSlot2 (was fn_80094F14): true 100% - byte-for-byte identical shape to MaybeTryClaimFlaggedSlot at a different address, no direct bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/NewGameSetup.c"),  # StartNewGameSetup/SeedNewGameRandomOrder (were fn_800985CC/fn_800987B8), both verbatim-confirmed via direct disasm diff against retail - true 100% (every diff is the standard SDA-relocation/unresolved-bl class, zero logic differences). The real "Start a game" confirm-action, called from ConfirmMainMenuSelection (game/HubTransition.c) once the user confirms the real main menu's first item. See HubTransition.c's own top comment for the full traced chain (main menu -> confirm delay -> this file -> state 1 router -> real gameplay). Uses MTRandom (game/MTRandom.c), the game's real Mersenne Twister PRNG.
             Object(Matching, "game/GetLevelStateByte.c"),  # MaybeGetLevelStateByte (was fn_80098A5C): true 100% - returns lbl_8029C188's own +1 byte field if non-NULL, else 0. 1 bl caller found (0x80093E80), not yet identified.
@@ -1177,7 +1177,7 @@ config.libs = [
             Object(Matching, "game/ForwardActorResultFromGameStateResults.c"),  # Thunk_8006F76C: true 100% - caller game/SetActorResultFromGameStateThunk.c.
             Object(Matching, "game/ConfigureSoundSource.c"),  # MaybeConfigureSoundSource (was fn_8006FEE4): true 100% - configures a sound source handle with a cluster of still-unported setters.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
-            Object(Matching, "game/sweep/sweep_8007494C.c"),
+            Object(Matching, "game/SetActorExtraDataByteField0x27.c"),  # MaybeSetActorExtraDataByteField0x27 (was fn_8007494C): true 100% - actor+0x74 extraData setter. Caller: game/ForwardTwoValues33.c.
             Object(Matching, "game/NotifyActorSoundEvent.c"),  # MaybeNotifyActorSoundEvent (was fn_80074958): TRUE 100% match. Calls the same shared fn_8003E6B8 dispatcher game/RenderSlotFlags.c/RenderSlotMotion.c already call (now shared via include/game/RenderSlotFlags.h instead of 3 scattered externs), sets 2 extra-data fields, then calls fn_800C6F68 with the actor pool's own context. Found via a fresh m2c_sweep scan (91.3% match out of the gate - m2c missed fn_8003E6B8's real first argument, confirmed via the 2 already-landed callers' own established signature).
             Object(Matching, "game/sweep/sweep_80076B48.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
@@ -1190,7 +1190,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_80078C40.c"),
+            Object(Matching, "game/SetActorExtraDataIntField0x74.c"),  # MaybeSetActorExtraDataIntField0x74 (was fn_80078C40): true 100% - caller game/ForwardIndexToHelper.c.
             Object(Matching, "game/sweep/sweep_8007A46C.c"),
             Object(Matching, "game/sweep/sweep_8007A4C4.c"),
             Object(NonMatching, "game/TevSlotPresets.c"),  # MaybeInitTevSlotPresets (was fn_8007A8DC) - resets 5 render slots to specific TEV-color/blend presets via a cluster of still-unported 0x8013XXXX helpers. Not yet diffed against retail.
@@ -1203,10 +1203,10 @@ config.libs = [
             Object(Matching, "game/Nop_80083198.c"),  # Nop_80083198: true 100% - real no-op stub.
             Object(Matching, "game/Nop_80083CBC.c"),  # Nop_80083CBC: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800850D0.c"),
-            Object(Matching, "game/sweep/sweep_80086378.c"),
+            Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),  # MaybeGetActorExtraDataShortField0x2E (was fn_80086378): true 100% - caller game/ForwardValueToDestField0x10_15.c.
             Object(Matching, "game/sweep/sweep_8008748C.c"),
             Object(Matching, "game/Nop_8009916C.c"),  # Nop_8009916C: true 100% - real no-op stub.
-            Object(Matching, "game/sweep/sweep_80099C44.c"),
+            Object(Matching, "game/SetActorExtraDataIntField0x28.c"),  # MaybeSetActorExtraDataIntField0x28 (was fn_80099C44): true 100% - caller game/ForwardTwoValues26.c.
             Object(Matching, "game/RenderSlotFlags.c"),  # MaybeConfigureRenderSlot (was fn_80099C50): true 100% - reaches into a nested struct at ctx+0x74 to set 2 flag bytes after calling unported fn_8003E6B8(ctx,0x41). 2nd param is a full s32 (not u8) - confirmed by its one caller (game/sweep/sweep_8002C4B0.c), which loads and passes the full word with no masking; a u8 param would insert an extra clrlwi the real callsite doesn't have.
             Object(NonMatching, "game/DrawTiledScrollBackground.c"),  # MaybeDrawTiledScrollBackground (was fn_80099CA0) - draws a scrolling tiled grid of quads over the full 640x480 screen, phase-offset by a caller-supplied scroll value. Not yet diffed against retail.
             Object(NonMatching, "game/DrawGradientQuad.c"),  # MaybeDrawFullscreenGradientQuad (was fn_80099D54) - render-state-reset-and-draw primitive found while chasing MaybeDrawLanguageSelectMenu's own sub-calls: unbinds the text texture, resets several render/slot/channel/Tev options, then draws a full-screen 640x480 untextured quad with a top/bottom color gradient. Not yet diffed against retail.
@@ -1245,7 +1245,7 @@ config.libs = [
             Object(Matching, "game/Nop_800BE6B8.c"),  # Nop_800BE6B8: true 100% - real no-op stub.
             Object(Matching, "game/Nop_800BEB88.c"),  # Nop_800BEB88: true 100% - real no-op stub.
             Object(Matching, "game/HolePreviewState.c"),
-            Object(Matching, "game/sweep/sweep_800CBC24.c"),
+            Object(Matching, "game/ForwardTwoValues35Target.c"),  # Thunk_800CBC24: true 100% - target of game/ForwardTwoValues35.c.
             Object(Matching, "game/sweep/sweep_800CC608.c"),
             Object(Matching, "game/sweep/sweep_800CC688.c"),
             Object(Matching, "game/sweep/sweep_800CCF74.c"),

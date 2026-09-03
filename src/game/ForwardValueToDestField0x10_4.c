@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern s32 fn_8007860C(s32 arg);
+extern s32 MaybeGetActorExtraDataIntField0x28(s32 arg);
 
 /**
  * @note Address: 0x8002D81C
@@ -12,9 +12,10 @@ extern s32 fn_8007860C(s32 arg);
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorInitValueHandlers, no direct bl callers. This
- * variant's getter (fn_8007860C) is still unconfirmed. True 100%.
- * Graduated out of the sweep pile.
+ * variant's getter is now landed as game/GetActorExtraDataIntField0x28.c's
+ * MaybeGetActorExtraDataIntField0x28. True 100%. Graduated out of the
+ * sweep pile.
  */
 void MaybeForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_8007860C(list[-1]);
+    dest->result = MaybeGetActorExtraDataIntField0x28(list[-1]);
 }

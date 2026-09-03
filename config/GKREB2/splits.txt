@@ -1178,7 +1178,7 @@ game/sweep/sweep_80070E3C.c:
 game/sweep/sweep_800747FC.c:
 	.text       start:0x800747FC end:0x8007487C
 
-game/sweep/sweep_8007494C.c:
+game/SetActorExtraDataByteField0x27.c:
 	.text       start:0x8007494C end:0x80074958
 
 game/NotifyActorSoundEvent.c:
@@ -1196,13 +1196,13 @@ game/sweep/sweep_800776DC.c:
 game/ClassifySlotHeight.c:
 	.text       start:0x800785E4 end:0x8007860C
 
-game/sweep/sweep_8007860C.c:
+game/GetActorExtraDataIntField0x28.c:
 	.text       start:0x8007860C end:0x80078628
 
-game/sweep/sweep_80078C40.c:
+game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
-game/sweep/sweep_800798BC.c:
+game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
 game/ReceiveQueueMessage.c:
@@ -1256,7 +1256,7 @@ game/Nop_80083CBC.c:
 game/sweep/sweep_800850D0.c:
 	.text       start:0x800850D0 end:0x800850E0
 
-game/sweep/sweep_80086378.c:
+game/GetActorExtraDataShortField0x2E.c:
 	.text       start:0x80086378 end:0x80086384
 
 game/ResetLevelExitGlobalsGroupA.c:
@@ -1304,7 +1304,7 @@ game/InitTargetLockState.c:
 game/TryClaimFlaggedSlot.c:
 	.text       start:0x800901D0 end:0x800901FC
 
-game/sweep/sweep_80094BD0.c:
+game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
 
 game/TryClaimFlaggedSlot2.c:
@@ -1319,7 +1319,7 @@ game/GetLevelStateByte.c:
 game/Nop_8009916C.c:
 	.text       start:0x8009916C end:0x80099170
 
-game/sweep/sweep_80099C44.c:
+game/SetActorExtraDataIntField0x28.c:
 	.text       start:0x80099C44 end:0x80099C50
 
 game/RenderSlotFlags.c:
@@ -1719,7 +1719,7 @@ game/ForwardTwoValuesHandlerCluster_800CB970.c:
 game/AmbientSoundChannel.c:
 	.text       start:0x800CBA54 end:0x800CBB88
 
-game/sweep/sweep_800CBC24.c:
+game/ForwardTwoValues35Target.c:
 	.text       start:0x800CBC24 end:0x800CBC44
 
 game/sweep/sweep_800CBD38.c:
