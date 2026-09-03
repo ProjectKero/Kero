@@ -34,11 +34,25 @@ typedef struct {
  * actor's own +0x14, stride 8) into the task's own +0x8, and finally
  * sets +0xC to a fixed 0x10 constant.
  *
- * NOT byte-matched (7 words differ, same residual as
- * game/fn_8002C82C.c): retail loads the lbl_8029CFE8 constant one
- * instruction earlier than this compile (also swaps which of
- * lbl_8029CFE8/lbl_8029CFEC lands in f1 vs f2) - a pure MWCC -O4
- * load-scheduling tie-break, not a logic difference.
+ * 2026-09 follow-up: a decomp-permuter search (tools/permuter_work)
+ * found the real fix for what looked like a pure load-scheduling
+ * tie-break - hoisting `k2`'s DECLARATION (not its assignment) out one
+ * block level, to the same scope as `task`, while `k1` stays declared
+ * in its original inner scope. This closed the whole f1/f2 register
+ * swap and every downstream instruction it was shifting, taking the
+ * function from 8/90 to 2/86 raw instruction mismatches. Same fix
+ * ported to sibling game/fn_8002C82C.c.
+ *
+ * KNOWN RESIDUAL: retail materializes the `*(u16*)(task+0xC)=0x10`
+ * statement's constant (`li r0,0x10`) far ahead of its actual use (an
+ * opportunistic scheduling hoist of an independent literal with no
+ * dependency on anything nearby), interleaved between the two k1/k2
+ * sda21 loads; this compile keeps it at its natural position right
+ * before the eventual store. Tried moving the `k1`/`*(task+0x34)=...`
+ * statement order relative to each other (made it worse, +1
+ * instruction) and a fresh ~9800-iteration permuter run targeting just
+ * this window (base/floor score 60, no improvement) - genuine
+ * scheduler-heuristic plateau, not chased further this pass.
  */
 void fn_8002CA48(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -47,13 +61,14 @@ void fn_8002CA48(ActorEventRecord *record, void *list) {
     u8 *actor = (u8 *) args[-1];
 
     if (actor != NULL) {
+        f32 k2;
         u8 *task = (u8 *) AllocTask(args[-3], base + 0x38, fn_80038910, (s32) fn_80038DF8, 0x5C);
 
         *(void **) (base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
             u8 *tmpl;
-            f32 k1, k2;
+            f32 k1;
 
             *(u16 *) (task + 0x100) = 2;
 
