@@ -1183,6 +1183,7 @@ config.libs = [
             Object(Matching, "game/SetSlotModeFlag.c"),  # MaybeSetSlotModeFlag (was fn_8000FF00): true 100% - sets ctx+0x1D to 1 or 2 depending on mode. 14 bl callers found, a widely used small setter.
             Object(Matching, "game/sweep/sweep_80010130.c"),
             Object(Matching, "game/fn_800101E4.c"),  # frees obj->0x5E4/0x5E8 via GameHeapFree (each if non-NULL), clears both to NULL. TRUE 100%.
+            Object(Matching, "game/fn_80010690.c"),  # state-byte dispatch (b->0x7A) forwarding to still-undecompiled fn_80012E04/fn_8012BF64. TRUE 100%.
             Object(Matching, "game/SetTargetIdAndFlag.c"),  # MaybeSetTargetIdAndFlag (was fn_800106E4): true 100% - writes an id byte into ctx->0x74's +0x7A field and ORs 0x50000000 into its first word, then calls fn_8012C2B0(ctx, 0).
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),  # MaybeSetActorExtraDataFields0x114And0x7E (was fn_80010F80): true 100% - graduated out of the sweep pile once its actor+0x74 extra-data-buffer access matched the pattern shared by game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c. No caller found yet; real meaning of the 2 written fields (+0x114 s16, +0x7E s8) unconfirmed.
             Object(Matching, "game/fn_8001149C.c"),  # fn_8001149C: true 100% - clamps a scroll/index position against a bounded window derived from a nested struct's own 13-bit count field. Real struct/field names unconfirmed, no caller found yet.
