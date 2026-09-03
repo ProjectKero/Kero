@@ -687,7 +687,7 @@ config.libs = [
             Object(Matching, "game/OpForwardTableLookupThreeVectors.c"),  # Entry 252 of g_actorInitValueHandlers (0x8002E304). TRUE 100%.
             Object(NonMatching, "game/fn_8002E400.c"),  # Entry 249 of g_actorInitValueHandlers (0x8002E400), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E5E8.c"),  # Entry 245 of g_actorInitValueHandlers (0x8002E5E8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E66C.c"),  # Entry 203 of g_actorInitValueHandlers (0x8002E66C), not yet decompiled - scaffolding stub.
+            Object(Matching, "game/OpSpawnTaskWithResolvedOffset.c"),  # Entry 203 of g_actorInitValueHandlers: allocates a task, applies a resolved spawn-offset via fn_8002E708. TRUE 100%.
             Object(NonMatching, "game/fn_8002E934.c"),  # Entry 169 of g_actorInitValueHandlers (0x8002E934), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E974.c"),  # Entry 152 of g_actorInitValueHandlers (0x8002E974), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E9E8.c"),  # Entry 225 of g_actorInitValueHandlers (0x8002E9E8), not yet decompiled - scaffolding stub.
