@@ -581,7 +581,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80027464.c"),  # Entry 270 of g_actorInitValueHandlers: 2D table lookup driving a g_levelData mode state machine + UI sound selection; NonMatching (8-byte register-pairing residual in the tail).
             Object(NonMatching, "game/fn_80027694.c"),  # Entry 174 of g_actorInitValueHandlers: clamped tally add into a g_levelData per-index sub-struct's own +0x7C field; NonMatching (register-alloc residual).
             Object(Matching, "game/fn_80027828.c"),  # Entry 86 of g_actorInitValueHandlers: forwards list[-4]/list[-3]/list[-2] + resolved offset+4 to fn_8003B620. TRUE 100%.
-            Object(NonMatching, "game/fn_80027DFC.c"),  # Entry 202 of g_actorInitValueHandlers (0x80027DFC), not yet decompiled - scaffolding stub.
+            Object(NonMatching, "game/fn_80027DFC.c"),  # Entry 202 of g_actorInitValueHandlers: AllocTask + template copy incl. 3 GQR2-quantized psq_l/ps_mul conversions (matches fn_80027F54 shape); NonMatching (register-alloc residual, correct length/instructions).
             Object(Matching, "game/fn_80027F54.c"),  # Entry 87 of g_actorInitValueHandlers: AllocTask + inline 18-field spawn-template copy (same fields as ApplySpawnTemplateToTask) into the new task. TRUE 100%.
             Object(NonMatching, "game/fn_800281D8.c"),  # Entry 441 of g_actorInitValueHandlers: 3-Euler-angle rotation matrix via fn_801421E8, scattered into g_actorManager+0xC; NonMatching (scheduling residual).
             Object(NonMatching, "game/fn_80028290.c"),  # Entry 379 of g_actorInitValueHandlers: builds a 6-float Vec array + forwards to fn_800BCB44; NonMatching (register-alloc residual).
