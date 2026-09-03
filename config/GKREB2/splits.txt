@@ -17,6 +17,9 @@ game/DolphinRuntimeState.c:
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
+game/MaybeFormatLangSuffixedFilename.c:
+	.text       start:0x800056C0 end:0x80005724
+
 game/GameBoot.c:
 	.text       start:0x800059C0 end:0x80005DFC
 
@@ -1454,6 +1457,9 @@ game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
 
+game/MaybeResetActorSubStateAt0x10.c:
+	.text       start:0x80032D94 end:0x80032DB4
+
 game/SetRenderSlotFlags2.c:
 	.text       start:0x80032DB4 end:0x80032DE4
 
@@ -1468,6 +1474,9 @@ game/SetActorExtraDataFloatField0x78.c:
 
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
+
+game/SetActorSubStateAnglesAt0x58.c:
+	.text       start:0x80037164 end:0x80037184
 
 game/ActorCounterByte0x32.c:
 	.text       start:0x80037A9C end:0x80037AC4
@@ -1484,6 +1493,9 @@ game/sweep/sweep_8003F12C.c:
 game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041A14
 
+game/SetActorSubStateAnglesAt0x44.c:
+	.text       start:0x80041B08 end:0x80041B28
+
 game/SetProjectileVelocity.c:
 	.text       start:0x80041B28 end:0x80041B44
 
@@ -1495,6 +1507,9 @@ game/ActorCounterByte0x1D_2.c:
 
 game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042724
+
+game/Mtx33ToMtx44.c:
+	.text       start:0x80042724 end:0x80042794
 
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042AE8
@@ -1556,6 +1571,9 @@ game/IsChainedFieldClear.c:
 game/SetActorExtraDataFloatField0x68.c:
 	.text       start:0x80051260 end:0x8005126C
 
+game/SetActorSubStateAnglesAt0x6C.c:
+	.text       start:0x8005126C end:0x8005128C
+
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
 
@@ -1571,8 +1589,14 @@ game/RenderSlotLink.c:
 game/RenderSlotItems.c:
 	.text       start:0x80057EF0 end:0x80058300
 
+game/SetActorSubStateAnglesAt0x80.c:
+	.text       start:0x80058300 end:0x80058320
+
 game/ResetActorCounterByte0x1E_2.c:
 	.text       start:0x80058440 end:0x80058454
+
+game/MaybeUpdateWobbleSpring.c:
+	.text       start:0x80058BFC end:0x80058D90
 
 game/ActorCounterByte0x1D_5.c:
 	.text       start:0x80059068 end:0x80059090
@@ -1585,6 +1609,9 @@ game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AE5C
+
+game/MaybeStartHitReaction.c:
+	.text       start:0x8005AE5C end:0x8005AEE8
 
 game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B354
@@ -1630,6 +1657,9 @@ game/CreateFadeTask.c:
 
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
+
+game/MaybeResetActorExtraDataGroup0x38.c:
+	.text       start:0x8006DC00 end:0x8006DC34
 
 game/GetIndirectArrayField0x24.c:
 	.text       start:0x8006DC5C end:0x8006DC6C
@@ -1763,6 +1793,9 @@ game/ResetLevelExitGlobalsGroupA.c:
 game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
+game/MaybeInitActorSubStateType3.c:
+	.text       start:0x80087844 end:0x80087868
+
 game/NopActorInitTargetCluster_80087868.c:
 	.text       start:0x80087868 end:0x8008787C
 
@@ -1778,6 +1811,9 @@ game/SetSoundSourceFieldSetters.c:
 game/SetSoundSourceParams.c:
 	.text       start:0x8008AE7C end:0x8008AE90
 
+game/SetSoundSourceEnableState.c:
+	.text       start:0x8008AE90 end:0x8008AEBC
+
 game/ConditionalHeapFree.c:
 	.text       start:0x8008AEBC end:0x8008AEE4
 
@@ -1792,6 +1828,9 @@ game/sweep/sweep_8008C654.c:
 
 game/SetSlotVec3Field.c:
 	.text       start:0x8008DD60 end:0x8008DDB4
+
+game/MaybeSpawnLinkedChildActor.c:
+	.text       start:0x8008DDB4 end:0x8008DE7C
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
@@ -3027,6 +3066,9 @@ game/RemapExtendedCharCode.c:
 
 game/SoundRandom.c:
 	.text       start:0x8011D180 end:0x8011D19C
+
+game/TableSin.c:
+	.text       start:0x8011D19C end:0x8011D228
 
 game/BinarySearch.c:
 	.text       start:0x8011D228 end:0x8011D2CC
