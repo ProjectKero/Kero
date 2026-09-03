@@ -5,6 +5,27 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
+/* INVESTIGATED, not graduated (2026-09 sweep-depth pass): reads element
+ * field +0x88 (arg0[34]) of the SAME 2-element, 0x110-stride array the
+ * already-landed game/GetArrayField0xB8.c's MaybeGetArrayField0xB8
+ * documents (lbl_8026B000, 0x220 bytes total / 0x110 = 2 elements) -
+ * confirmed by disassembling fn_800E373C, the real "acquire" function
+ * every one of this getter's 5 callers uses to obtain `arg0`:
+ * `p = lbl_8026B000 + index*0x110` (byte-identical base-address
+ * computation to MaybeGetArrayField0xB8's own), with real validation
+ * (index must be 0/1 and element+0x10C must be 0, else return -0x80),
+ * a lock check (element[0]==0 -> error -3, element[1]==-1 -> error -1,
+ * else claim it: element[1]=-1, element[0xD0]=0), all wrapped in a
+ * critical section (fn_800D32E4/fn_800D330C). Sibling fn_800E5410
+ * (sweep_800E5410.c) reads the adjacent field +0x84 (arg0[33]) of the
+ * same element. This reads as a real 2-slot resource-acquire pool
+ * (structurally similar to this project's own MaybeAcquireSoundChannel
+ * pattern - game/AmbientSoundChannel.c) but the resource's real-world
+ * meaning (2 players? 2 DVD/worker-thread queues?) isn't confirmed - the
+ * acquire function itself (fn_800E373C) and its own 14 callers are all
+ * still undecompiled. Worth a focused future pass: landing fn_800E373C
+ * as "AcquireXxxSlot" would likely unlock naming this whole cluster,
+ * including MaybeGetArrayField0xB8 itself. */
 s32 fn_800E500C(s32 *arg0) {
 
     return arg0[34];

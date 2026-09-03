@@ -45,7 +45,21 @@
  * own writeup) - not treated as confirmation, just a lead. Both callers
  * are themselves still undecompiled. Next step if revisited: decompile
  * fn_80079B0C (0x11C bytes) or fn_80079C28 (0xD4 bytes) - either would
- * show what "header" really is and settle audio-vs-message-payload. */
+ * show what "header" really is and settle audio-vs-message-payload.
+ *
+ * UPDATE (2026-09 pass): traced fn_80079C28 in full via disasm while
+ * investigating the (now graduated) game/ReceiveBlockingQueueMessage2.c.
+ * It's a genuine worker-loop: receive a message from ctx+0x1A50, resolve
+ * an item/table entry via still-undecompiled fn_800D3C90, scan a counted
+ * list for entries with type byte==1 and call fn_8012782C on each one's
+ * computed table address, then send a blocking completion message back
+ * on ctx+0x1A70 (game/SendBlockingQueueMessage.c) before looping. This
+ * is real, concrete evidence for the "message-payload decoder" reading
+ * over "audio" - a genuine message-queue-driven worker consumes this
+ * cursor-reader's output per dispatched item. Still not fully confirmed
+ * (fn_80079C28 and fn_800D3C90 aren't independently landed, and the item
+ * table's own contents aren't decoded), but this is the strongest lead
+ * yet and should be the starting point for the next investigator. */
 void fn_80127D20(void *arg0, u8 *arg1) {
 
     M2C_FIELD(arg0, u8 **, 0) = arg1;

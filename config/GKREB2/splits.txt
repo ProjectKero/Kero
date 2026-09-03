@@ -1223,10 +1223,10 @@ game/SendQueueMessage2.c:
 game/SendBlockingQueueMessage.c:
 	.text       start:0x8007A444 end:0x8007A46C
 
-game/sweep/sweep_8007A46C.c:
+game/ReceiveBlockingQueueMessage.c:
 	.text       start:0x8007A46C end:0x8007A49C
 
-game/sweep/sweep_8007A4C4.c:
+game/ReceiveBlockingQueueMessage2.c:
 	.text       start:0x8007A4C4 end:0x8007A4F4
 
 game/TevSlotPresets.c:
@@ -1752,7 +1752,7 @@ game/InvokeMarker.c:
 game/ForwardVoidCallToFn8010A114.c:
 	.text       start:0x800CD3A8 end:0x800CD3C8
 
-game/sweep/sweep_800CD52C.c:
+game/ForwardVoidCallToGetMarkerStateBit.c:
 	.text       start:0x800CD52C end:0x800CD54C
 
 game/sweep/sweep_800CD5B4.c:
@@ -2374,19 +2374,19 @@ game/sweep/sweep_8010A6E8.c:
 game/Nop_8010B090.c:
 	.text       start:0x8010B090 end:0x8010B094
 
-game/sweep/sweep_8010CB00.c:
+game/CompareU16Field4A.c:
 	.text       start:0x8010CB00 end:0x8010CB10
 
-game/sweep/sweep_8010CB9C.c:
+game/CompareU16Field0A.c:
 	.text       start:0x8010CB9C end:0x8010CBAC
 
-game/sweep/sweep_8010CCD4.c:
+game/CompareU16Field4B.c:
 	.text       start:0x8010CCD4 end:0x8010CCE4
 
-game/sweep/sweep_8010CD9C.c:
+game/CompareU16Field4C.c:
 	.text       start:0x8010CD9C end:0x8010CDAC
 
-game/sweep/sweep_8010CE28.c:
+game/CompareU16Field0B.c:
 	.text       start:0x8010CE28 end:0x8010CE38
 
 game/AdjustClampedFieldFromEvent.c:
@@ -2442,6 +2442,9 @@ game/ResetDebugMarkerEventState.c:
 
 game/SoundRandom.c:
 	.text       start:0x8011D180 end:0x8011D19C
+
+game/BinarySearch.c:
+	.text       start:0x8011D228 end:0x8011D2CC
 
 game/sweep/sweep_8011D2CC.c:
 	.text       start:0x8011D2CC end:0x8011D32C

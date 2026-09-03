@@ -1190,8 +1190,8 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),  # MaybeSetActorExtraDataIntField0x74 (was fn_80078C40): true 100% - caller game/ForwardIndexToHelper.c.
-            Object(Matching, "game/sweep/sweep_8007A46C.c"),
-            Object(Matching, "game/sweep/sweep_8007A4C4.c"),
+            Object(Matching, "game/ReceiveBlockingQueueMessage.c"),  # MaybeReceiveBlockingQueueMessage (was fn_8007A46C): true 100% - receive counterpart of the confirmed MaybeSendBlockingQueueMessage (same ctx+0x1A70 queue). See file's own comment.
+            Object(Matching, "game/ReceiveBlockingQueueMessage2.c"),  # MaybeReceiveBlockingQueueMessage2 (was fn_8007A4C4): true 100% - sibling at ctx+0x1A50, real caller fn_80079C28 traced in full via disasm (a worker-loop feeding items into sweep_80127D20.c's fn_8012782C). See file's own comment.
             Object(NonMatching, "game/TevSlotPresets.c"),  # MaybeInitTevSlotPresets (was fn_8007A8DC) - resets 5 render slots to specific TEV-color/blend presets via a cluster of still-unported 0x8013XXXX helpers. Not yet diffed against retail.
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),  # MaybeGetActorExtraDataFloatField0x2C (was fn_8007D2F4): true 100% - actor+0x74 extraData getter, +0x2C float field. Caller: game/ForwardFloatResult1.c.
             Object(Matching, "game/GetActorSubStateFlagByte.c"),  # MaybeGetActorSubStateFlagByte (was fn_8007D324): TRUE 100%, 4/4 instructions byte-identical. Was a 2-instruction r0-vs-r3 register tie-break, closed the same way as MaybeGetSignedByteField - see file's own comment. Returns ctx->0x74's own +0x21 byte field, sign-extended.
@@ -1257,7 +1257,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ForwardVoidCallToFn8010A114.c"),  # Thunk_800CD3A8: true 100% - caller game/LevelExitDebugFlagAndSoundThunks.c. Real callee is game/SoundCriticalSectionWrapperTriple.c's MaybeSafeCallFn80109248 (formerly fn_8010A114, now graduated) - extern renamed to match, mismatched void(void) shape kept (see file's own comment).
-            Object(Matching, "game/sweep/sweep_800CD52C.c"),
+            Object(Matching, "game/ForwardVoidCallToGetMarkerStateBit.c"),  # Thunk_800CD52C: true 100% - forwards to the already-landed MaybeGetMarkerStateBit (game/GetMarkerStateBit.c), resolving that file's own "unidentified caller" note. Same arg-count-mismatch class as MaybeTestFlagBit1.
             Object(Matching, "game/sweep/sweep_800CD5B4.c"),
             Object(Matching, "game/Nop_800CDA28.c"),  # Nop_800CDA28: true 100% - real no-op stub.
             Object(Matching, "game/SetDebugFlagByte0x4.c"),  # MaybeSetDebugFlagByte0x4 (was fn_800CDA60): true 100% - no argument used, sets lbl_80269990's own +4 byte field to constant 1.
@@ -1312,11 +1312,11 @@ config.libs = [
             Object(Matching, "game/GetTrkTargetByte.c", extra_cflags=["-sdata 0", "-sdata2 0"]),  # MaybeGetTrkTargetByte (was fn_800F73DC): true 100% - trivial getter for lbl_8026FA30, sitting immediately before its own setter. No bl callers found.
             Object(Matching, "game/SetTrkTargetByte.c", extra_cflags=["-sdata 0", "-sdata2 0"]),  # MaybeSetTrkTargetByte (was fn_800F73EC): true 100% - trivial setter for lbl_8026FA30, a real .bss byte (not .sbss) - -sdata/-sdata2 forced to 0 for the same reason as game/SetTrkDispatchWord.c. Sole bl caller at 0x800F1F50, not yet identified.
             Object(Matching, "game/Nop_8010B090.c"),  # Nop_8010B090: true 100% - real no-op, called by game/DebugMarker.c.
-            Object(Matching, "game/sweep/sweep_8010CB00.c"),
-            Object(Matching, "game/sweep/sweep_8010CB9C.c"),
-            Object(Matching, "game/sweep/sweep_8010CCD4.c"),
-            Object(Matching, "game/sweep/sweep_8010CD9C.c"),
-            Object(Matching, "game/sweep/sweep_8010CE28.c"),
+            Object(Matching, "game/CompareU16Field4A.c"),  # was fn_8010CB00: true 100% - a BinarySearch (game/BinarySearch.c) comparator. See file's own comment for the full sibling cluster.
+            Object(Matching, "game/CompareU16Field0A.c"),  # was fn_8010CB9C: true 100% - sibling comparator, offset +0x0.
+            Object(Matching, "game/CompareU16Field4B.c"),  # was fn_8010CCD4: true 100% - sibling comparator, reused by 2 different wrapper/search sites.
+            Object(Matching, "game/CompareU16Field4C.c"),  # was fn_8010CD9C: true 100% - sibling comparator, offset +0x4.
+            Object(Matching, "game/CompareU16Field0B.c"),  # was fn_8010CE28: true 100% - sibling comparator, offset +0x0.
             Object(NonMatching, "game/AdjustClampedFieldFromEvent.c"),  # MaybeAdjustClampedFieldFromEvent (was fn_8010D658): 19/54 words differ (delta-extraction/clamp register-reuse gap, see file's own comment) - unpacks a 32-bit event word, adjusts+clamps a value to [0,0x7F], looks like an input/calibration event handler. 1 bl caller found, not yet identified.
             Object(Matching, "game/sweep/sweep_80112084.c"),
             Object(NonMatching, "game/ScaleU16ToInt.c"),  # MaybeScaleU16ToInt (was fn_801135E8): 99.67% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
@@ -1334,6 +1334,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/ResetDebugMarkerEventState.c"),  # fn_8011AF9C: real caller traced (fn_8011AFD4, itself calling the landed MaybeStartDebugMarker) - see file's own comment.
             Object(Matching, "game/SoundRandom.c"),
+            Object(NonMatching, "game/BinarySearch.c"),  # was fn_8011D228, unclaimed - a generic binary-search utility discovered while investigating the sweep_8010CBxx-sweep_8010CExx comparator cluster below. Real algorithm confirmed via disasm, not yet byte-diffed.
             Object(Matching, "game/sweep/sweep_8011D568.c"),
             Object(Matching, "game/SetSlotRecordField0x1C.c"),  # MaybeSetSlotRecordField0x1C (was fn_8011D570): true 100% - struct-array-subscript cast fixes the indexed_load_store_plateau. Setter for a 0xF4-byte-stride array element's own +0x1C field. 5 bl callers found, none yet identified.
             Object(Matching, "game/GetSlotRecordField0x9C.c"),  # MaybeGetSlotRecordField0x9C (was fn_8011D954): true 100% - same struct-array-subscript fix. Getter, same array, offset +0x9C. Merged with address-contiguous neighbors MaybeGetSlotRecordField0x90 (was fn_8011D968, formerly game/GetSlotRecordField0x90.c): true 100% - same struct-array-subscript fix, offset +0x90; MaybeGetSlotRecordField0x70 (was fn_8011D97C, formerly game/GetSlotRecordField0x70.c): true 100% - same struct-array-subscript fix, u16 field at +0x70; and MaybeSetSlotRecordField0xA0 (was fn_8011D990, formerly game/SetSlotRecordField0xA0.c): true 100% - same struct-array-subscript fix, offset +0xA0.
