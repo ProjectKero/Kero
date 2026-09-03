@@ -15,9 +15,8 @@
  * into its own +0xC u16 field. Real struct/field names unconfirmed.
  */
 void OpOrChainElementField(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    u8 *a = (u8 *) listI[-4];
-    s32 idx = listI[-3];
+    u8 *a = (u8 *) ARG(s32, 4);
+    s32 idx = ARG(s32, 3);
     u8 *table = *(u8 **) (a + 0x74);
     u8 *arr = *(u8 **) (table + 0xD0);
     u16 count = *(u16 *) (arr + 0x2);
@@ -30,8 +29,8 @@ void OpOrChainElementField(ActorEventRecord *record, void *list) {
         u8 *cur = elem + 0x20;
 
         for (i = 0; i < n; i++) {
-            if (i == listI[-2]) {
-                s32 val = *(u16 *) (cur + 0xC) | listI[-1];
+            if (i == ARG(s32, 2)) {
+                s32 val = *(u16 *) (cur + 0xC) | ARG(s32, 1);
                 *(u16 *) (cur + 0xC) = (u16) val;
                 return;
             }

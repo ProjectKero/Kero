@@ -13,8 +13,7 @@
  * ORs into), then writes `list[-1]` into its own +0x28 byte.
  */
 void OpSetLevelTransitionByte(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
 
     *(u16 *) (g_levelTransitionParams + 0x96) |= 0x4;
-    g_levelTransitionParams[0x28] = (u8) listI[-1];
+    g_levelTransitionParams[0x28] = (u8) ARG(s32, 1);
 }

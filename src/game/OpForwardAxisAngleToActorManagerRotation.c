@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <game/ActorEventRecord.h>
 
 extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 extern void *g_actorManager;
@@ -17,15 +18,14 @@ extern void *g_actorManager;
  * +0x24/+0x28/+0x2C - real field name/struct not yet identified.
  */
 void OpForwardAxisAngleToActorManagerRotation(void *owner, void *list) {
-    f32 *listF = (f32 *) list;
     f32 axis[3];
     Mtx44 mtx __attribute__((aligned(16)));
     u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
 
-    axis[0] = listF[-4];
-    axis[1] = listF[-3];
-    axis[2] = listF[-2];
-    AxisAngleToMtx44(mtx, axis, listF[-1]);
+    axis[0] = ARG(f32, 4);
+    axis[1] = ARG(f32, 3);
+    axis[2] = ARG(f32, 2);
+    AxisAngleToMtx44(mtx, axis, ARG(f32, 1));
 
     *(f32 *) (rot + 0xC) = mtx[0][0];
     *(f32 *) (rot + 0x10) = mtx[1][0];

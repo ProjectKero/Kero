@@ -17,8 +17,7 @@ extern u8 lbl_8029A810[0x1420];
  * element and ORing `list[-1]` into its own +0xC u16 field.
  */
 void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    u8 *src = (u8 *) listI[-3];
+    u8 *src = (u8 *) ARG(s32, 3);
     s32 idx2 = *(u16 *) (src + 0x14);
     u8 *base = *(u8 **) (lbl_8029A810 + 0x1168);
     u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
@@ -27,8 +26,8 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
     u8 *cur = elem + 0x20;
 
     for (i = 0; i < n; i++) {
-        if (i == listI[-2]) {
-            s32 val = *(u16 *) (cur + 0xC) | listI[-1];
+        if (i == ARG(s32, 2)) {
+            s32 val = *(u16 *) (cur + 0xC) | ARG(s32, 1);
             *(u16 *) (cur + 0xC) = (u16) val;
             return;
         }

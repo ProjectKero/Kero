@@ -15,11 +15,10 @@ extern void *g_soundEngineState;
  * +0x32 byte array. No dest->result write.
  */
 void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
 
     if (g_soundEngineState != NULL) {
         u8 *bits = (u8 *) g_soundEngineState;
-        s32 idx = listI[-1];
+        s32 idx = ARG(s32, 1);
 
         bits[(idx >> 3) + 0x32] &= ~(1 << (idx & 7));
     }

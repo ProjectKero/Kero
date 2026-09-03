@@ -21,9 +21,8 @@ extern void *fn_8012A4B4(void *base, s32 idx1, s32 idx2);
  * constant).
  */
 void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    u8 *arg1 = (u8 *) listI[-2];
-    u8 *arg2 = (u8 *) listI[-1];
+    u8 *arg1 = (u8 *) ARG(s32, 2);
+    u8 *arg2 = (u8 *) ARG(s32, 1);
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {

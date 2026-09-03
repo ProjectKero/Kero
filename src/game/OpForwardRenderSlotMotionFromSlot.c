@@ -21,8 +21,7 @@ extern f32 lbl_8029CFEC;
  * scaling the third one (list[-3]) by lbl_8029CFE8/lbl_8029CFEC first.
  */
 void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
-    f32 *listF = (f32 *) list;
-    f32 scaled = (lbl_8029CFE8 * listF[-3]) / lbl_8029CFEC;
+    f32 scaled = (lbl_8029CFE8 * ARG(f32, 3)) / lbl_8029CFEC;
 
-    MaybeInitRenderSlotMotion((void *) lbl_80262AD8[ARG(s32, 5) - 1], listF[-4], scaled, listF[-2], listF[-1]);
+    MaybeInitRenderSlotMotion((void *) lbl_80262AD8[ARG(s32, 5) - 1], ARG(f32, 4), scaled, ARG(f32, 2), ARG(f32, 1));
 }
