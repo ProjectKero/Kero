@@ -571,13 +571,13 @@ config.libs = [
             Object(NonMatching, "game/fn_80026CC0.c"),  # Entry 427 of g_actorInitValueHandlers: sets a g_soundEngineState bit + progressively calls MaybeSetUnlockFlag(1/4/6) at counter thresholds; NonMatching (register-alloc residual).
             Object(Matching, "game/OpReadTableField.c"),  # Entry 421 of g_actorInitValueHandlers: 2D-indexes lbl_8029C0D8 (list[-2]*0xC + list[-1]*4), copies its own +0x1C field to record->result. TRUE 100%.
             Object(Matching, "game/fn_80026F34.c"),  # Entry 506 of g_actorInitValueHandlers: language/game-state gated UI sound + sound-source configure via ResolveRelOffsetEntry lookups. TRUE 100%.
-            Object(NonMatching, "game/fn_80027038.c"),  # Entry 505 of g_actorInitValueHandlers (0x80027038), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002713C.c"),  # Entry 414 of g_actorInitValueHandlers (0x8002713C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_800271E0.c"),  # Entry 304 of g_actorInitValueHandlers (0x800271E0), not yet decompiled - scaffolding stub.
+            Object(Matching, "game/fn_80027038.c"),  # Entry 505 of g_actorInitValueHandlers: same shape as fn_80026F34, forwards list[-6] to fn_800CC4C8 instead of MaybePlayUISound. TRUE 100%.
+            Object(Matching, "game/fn_8002713C.c"),  # Entry 414 of g_actorInitValueHandlers: simplified sibling of fn_80026F34/fn_80027038 without the language-table lookup. TRUE 100%.
+            Object(NonMatching, "game/fn_800271E0.c"),  # Entry 304 of g_actorInitValueHandlers: ring-buffer slot writer into g_levelTransitionParams+0xA8..0xAB; NonMatching (register-reuse residual in the reset branch).
             Object(Matching, "game/OpSetLevelTransitionByte.c"),  # Entry 477 of g_actorInitValueHandlers: sets g_levelTransitionParams+0x96 bit 0x4, writes list[-1] into its own +0x28 byte. TRUE 100%.
             Object(Matching, "game/OpRequestGameStateTransition.c"),  # Entry 136 of g_actorInitValueHandlers: if lbl_80167448[list[-1]] non-NULL, requests a game-state transition (g_gameStateFlags 0x1000, g_nextGameStateIndex=1). TRUE 100%.
-            Object(NonMatching, "game/fn_800273A0.c"),  # Entry 332 of g_actorInitValueHandlers (0x800273A0), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_800273E4.c"),  # Entry 135 of g_actorInitValueHandlers (0x800273E4), not yet decompiled - scaffolding stub.
+            Object(Matching, "game/fn_800273A0.c"),  # Entry 332 of g_actorInitValueHandlers: state-transition writer into lbl_8029C0A8's own +0x0/+0x1/+0x2/+0x150 fields. TRUE 100%.
+            Object(Matching, "game/fn_800273E4.c"),  # Entry 135 of g_actorInitValueHandlers: same forwarding shape as fn_80025D38 via lbl_8029C0A8[list[-3]+7]. TRUE 100%.
             Object(NonMatching, "game/fn_80027464.c"),  # Entry 270 of g_actorInitValueHandlers (0x80027464), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_80027694.c"),  # Entry 174 of g_actorInitValueHandlers (0x80027694), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_80027828.c"),  # Entry 86 of g_actorInitValueHandlers (0x80027828), not yet decompiled - scaffolding stub.
