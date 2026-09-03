@@ -1115,7 +1115,7 @@ config.libs = [
             Object(NonMatching, "game/ForwardTableLookupScaledFloat4.c"),  # MaybeForwardTableLookupScaledFloat4 (was fn_8002E22C): byte-identical shape to MaybeForwardTableLookupScaledFloat1, forwards to fn_80060E90 instead.
             Object(Matching, "game/sweep/sweep_8002E28C.c"),
             Object(Matching, "game/sweep/sweep_8002E5C8.c"),
-            Object(Matching, "game/sweep/sweep_8002E668.c"),
+            Object(Matching, "game/Nop_8002E668.c"),  # Nop_8002E668: true 100% - real no-op stub.
             Object(NonMatching, "game/FindNthActorByTypeField.c"),  # MaybeFindNthActorByTypeField0x16 (was fn_8002E8B0): batch-mined from g_actorInitValueHandlers. Walks a singly-linked list looking for the list[-1]'th node whose own +0x16 byte matches list[-2], writes the match (or 0) to dest->result. Real logic confirmed, 1 instruction (4 bytes) short - see the file's own doc comment for the specific branch-merging plateau.
             Object(Matching, "game/ForwardValueToDestField0x10_3.c"),  # MaybeForwardValueToDestField0x10_3 (was fn_8002EB40): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
         ],
@@ -1130,7 +1130,7 @@ config.libs = [
             Object(Matching, "game/ForwardValueToDestField0x10_15.c"),  # MaybeForwardValueToDestField0x10_15 (was fn_8002F16C): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ActorEventForwarders2.c"),  # MaybeForwardIntEvent5/6 (were fn_8002F1A0/fn_8002F1C4): both true 100% - same m2c dead-first-register cluster.
             Object(Matching, "game/ForwardValueToDestField0x10_6.c"),  # MaybeForwardValueToDestField0x10_6 (was fn_8002F250): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
-            Object(Matching, "game/sweep/sweep_8002F4A4.c"),
+            Object(Matching, "game/ReleasePoolNodeFromActorManager.c"),  # Thunk_8002F4A4: true 100% - forwards to MaybeReleasePoolNode with g_actorManager's own context, caller game/MaybeForwardActorInitValue37.c.
             Object(Matching, "game/SetActorExtraDataShortField0x28.c"),  # MaybeSetActorExtraDataShortField0x28 (was fn_8002F538): true 100% - graduated out of the sweep pile, sets a s16 field at actor extra-data +0x28; game/ForwardTwoValues2.c's target.
             Object(Matching, "game/ReleaseActorPoolNode.c"),  # MaybeReleaseActorPoolNode (was fn_8002F5C0): TRUE 100% match. Per-actor pool-node teardown, calls the already-named-but-unimplemented MaybeReleasePoolNode. Found via a fresh m2c_sweep scan (92.31% match out of the gate; the actor's own type byte at +0x16 is real s8, not u8 - retail uses a signed compare).
             Object(Matching, "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c"),  # MaybeSetActorFlag0x20000000AndClearExtraDataByte0x12 (was fn_80032AA4): true 100% - graduated out of the sweep pile, ORs the same actor+0x10 flags-word bit game/CreateFadeTask.c clears; no decompiled caller found yet.
@@ -1145,7 +1145,7 @@ config.libs = [
             Object(NonMatching, "game/AllocActorWithBytes.c"),  # MaybeAllocActorWithBytes (was fn_80042A88): 2/24 words differ (register-scheduling artifact, see file's own comment) - allocates a type-8 actor via AllocActor and writes 2 bytes into its own +0x74 sub-struct on success. 7 bl callers found, none yet identified.
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),  # MaybeResetActorCounterByte0x1DToOne (was fn_800432D0): true 100% - graduated out of the sweep pile, sets the same actor extra-data +0x1D counter to 1 and returns it; no decompiled caller found yet.
             Object(Matching, "game/sweep/sweep_800451CC.c"),
-            Object(Matching, "game/sweep/sweep_80047698.c"),
+            Object(Matching, "game/Nop_80047698.c"),  # Nop_80047698: true 100% - real no-op stub.
         ],
     },
     {
@@ -1162,13 +1162,13 @@ config.libs = [
             Object(Matching, "game/IsChainedFieldClear.c"),  # MaybeIsChainedFieldClear (was fn_80051084): true 100% - getter/setter cluster, walks ctx+8->0x68 to check its +0x38 flag word for all-clear. No bl callers found. Merged with its 5 address-contiguous cluster siblings: MaybeSetChainedFieldFlag (was fn_800510BC, formerly game/SetChainedFieldFlag.c): true 100% - paired setter, ORs bit 0x4 into ctx+8->0x68's +0x18 u16 flags; MaybeIsChainedFieldClear2 (was fn_800510F0, formerly game/IsChainedFieldClear2.c): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear; MaybeSetChainedFieldFlag2 (was fn_80051128, formerly game/SetChainedFieldFlag2.c): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag; MaybeIsChainedFieldClear3 (was fn_8005115C, formerly game/IsChainedFieldClear3.c): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear; MaybeSetChainedFieldFlag3 (was fn_80051194, formerly game/SetChainedFieldFlag3.c): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag.
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),  # MaybeSetActorExtraDataFloatField0x68 (was fn_80051260): true 100% - graduated out of the sweep pile, single-field float setter on actor extra-data +0x68; no decompiled caller found yet.
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),  # MaybeResetActorCounterByte0x1EToOne_2 (was fn_80058440): true 100% - graduated out of the sweep pile, same set-to-1-and-return shape as ResetActorCounterByte0x1E_1.c at a different address.
-            Object(Matching, "game/sweep/sweep_80059F54.c"),
+            Object(Matching, "game/Nop_80059F54.c"),  # Nop_80059F54: true 100% - real no-op stub.
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),  # MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50 (was fn_8005AC10): true 100% - graduated out of the sweep pile, game/ForwardFloatTwoValues2.c's MaybeForwardThreeValuesOneFloat1 target.
             Object(Matching, "game/SetActorExtraDataByteAsTevColor0.c"),  # MaybeSetActorExtraDataByteAsTevColor0 (was fn_8005AE28): true 100% - graduated out of the sweep pile, sets RENDER_OPTION_TEV_COLOR0_ALIAS from actor extra-data +0x21; no decompiled caller found yet.
             Object(Matching, "game/ClearActorExtraDataFlag0x2At0x22.c"),  # MaybeClearActorExtraDataFlag0x2At0x22 (was fn_8005B340): true 100% - graduated out of the sweep pile, clears a bit in actor extra-data +0x22; no decompiled caller found yet.
             Object(Matching, "game/BasketballState_2.c"),  # MaybeUpdateBasketballState: true 100% - per-frame update sibling of MaybeExitBasketballState, split due to non-contiguous addresses.
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
-            Object(Matching, "game/sweep/sweep_80069BDC.c"),
+            Object(Matching, "game/Nop_80069BDC.c"),  # Nop_80069BDC: true 100% - real no-op stub.
             Object(Matching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): true 100% - re-derived as (index+9)'s own element (remainder 0) to fix the indexed_load_store_plateau. Returns (base+index*4)'s own +0x24 field.
             Object(Matching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): TRUE 100%, 3/3 instructions byte-identical. Was a 2-instruction r0-vs-r3 register tie-break, closed via decomp-permuter - see file's own comment. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/ResetConfigStateByte2.c"),  # MaybeResetConfigStateByte2 (was fn_8006E2E4): true 100% - byte-identical shape to MaybeResetConfigStateByte but targets the adjacent lbl_80263DA8 global.
@@ -1198,12 +1198,12 @@ config.libs = [
             Object(Matching, "game/VsSetupState.c"),  # MaybeUpdateVsSetupState: true 100% - per-frame update for a "VS setup" game state, same shape as MaybeUpdateBasketballState/MaybeUpdateBocapState.
             Object(Matching, "game/SetSharedFloatField0x8.c"),  # MaybeSetSharedFloatField0x8 (was fn_80083178): true 100% - setter for lbl_8016D8C8's own +8 f32 field.
             Object(Matching, "game/SetSharedFloatField0x4.c"),  # MaybeSetSharedFloatField0x4 (was fn_80083188): same shape, offset +4.
-            Object(Matching, "game/sweep/sweep_80083198.c"),
-            Object(Matching, "game/sweep/sweep_80083CBC.c"),
+            Object(Matching, "game/Nop_80083198.c"),  # Nop_80083198: true 100% - real no-op stub.
+            Object(Matching, "game/Nop_80083CBC.c"),  # Nop_80083CBC: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800850D0.c"),
             Object(Matching, "game/sweep/sweep_80086378.c"),
             Object(Matching, "game/sweep/sweep_8008748C.c"),
-            Object(Matching, "game/sweep/sweep_8009916C.c"),
+            Object(Matching, "game/Nop_8009916C.c"),  # Nop_8009916C: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_80099C44.c"),
             Object(Matching, "game/RenderSlotFlags.c"),  # MaybeConfigureRenderSlot (was fn_80099C50): true 100% - reaches into a nested struct at ctx+0x74 to set 2 flag bytes after calling unported fn_8003E6B8(ctx,0x41). 2nd param is a full s32 (not u8) - confirmed by its one caller (game/sweep/sweep_8002C4B0.c), which loads and passes the full word with no masking; a u8 param would insert an extra clrlwi the real callsite doesn't have.
             Object(NonMatching, "game/DrawTiledScrollBackground.c"),  # MaybeDrawTiledScrollBackground (was fn_80099CA0) - draws a scrolling tiled grid of quads over the full 640x480 screen, phase-offset by a caller-supplied scroll value. Not yet diffed against retail.
@@ -1226,9 +1226,9 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_800AA830.c"),
-            Object(Matching, "game/sweep/sweep_800AAB18.c"),
-            Object(Matching, "game/sweep/sweep_800AB218.c"),
+            Object(Matching, "game/Nop_800AA830.c"),  # Nop_800AA830: true 100% - real no-op stub.
+            Object(Matching, "game/Nop_800AAB18.c"),  # Nop_800AAB18: true 100% - real no-op stub.
+            Object(Matching, "game/Nop_800AB218.c"),  # Nop_800AB218: true 100% - real no-op stub.
             Object(Matching, "game/SetActorTexturedBlendState.c"),  # MaybeSetActorTexturedBlendState (was fn_800ABC10): TRUE 100% match. The per-object rendering sibling of game/SetTexturedBlendState.c's own shared UI-drawing helper (same render-option/TEV-preset shape, plus a per-object texture-id fixup that one doesn't have). Called from 7 real, still-unclaimed sites project-wide. Found via a fresh m2c_sweep scan (93.33% match out of the gate).
             Object(Matching, "game/sweep/sweep_800AE1AC.c"),
             Object(Matching, "game/ResetIndexedArraySlot.c"),  # MaybeResetIndexedArraySlot (was fn_800AE1B8): true 100% - frees+clears the indexed-array pointer at ctx+0x4C via MaybeFreeIndexedElementArray, then resets ctx's own +8/+0x50 fields. 1 bl caller found, not yet identified.
@@ -1238,10 +1238,10 @@ config.libs = [
             Object(NonMatching, "game/FlushMessageTextureCacheEntry.c"),  # MaybeFlushMessageTextureCacheEntry (was fn_800B98D8) - resets a message texture-cache slot's fade-transition state; called from game/Message.c's FlushTextRingSegment1/2. raw_bytes_match 14/61 - real bugs found+fixed (fn_8012D7E0's true 3-arg signature); an unresolved caller/callee register-mapping oddity remains, see the function's own doc comment. CHECKED 2026-09-02: converting to a real RenderState* local declared at function top regressed 22->28 diffs (hoisted the address materialization ahead of a call) - moving the declaration to its first real use point restored 22/61. Kept at 22.
             Object(Matching, "game/GetIndirectArrayField0x8.c"),  # MaybeGetIndirectArrayField0x8 (was fn_800B9A98): true 100% - stale NonMatching claim, retail itself uses lwzx here (this exact stride/offset shape was never part of the indexed_load_store_plateau; verified via raw_bytes_match with no source change needed). Returns `index`'th element (stride 0xC) of the array pointed to by lbl_8029C17C, own +8 field.
             Object(Matching, "game/sweep/sweep_800B9B10.c"),
-            Object(Matching, "game/sweep/sweep_800BB8B4.c"),
+            Object(Matching, "game/Nop_800BB8B4.c"),  # Nop_800BB8B4: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800BDC50.c"),
-            Object(Matching, "game/sweep/sweep_800BE6B8.c"),
-            Object(Matching, "game/sweep/sweep_800BEB88.c"),
+            Object(Matching, "game/Nop_800BE6B8.c"),  # Nop_800BE6B8: true 100% - real no-op stub.
+            Object(Matching, "game/Nop_800BEB88.c"),  # Nop_800BEB88: true 100% - real no-op stub.
             Object(Matching, "game/HolePreviewState.c"),
             Object(Matching, "game/sweep/sweep_800CBC24.c"),
             Object(Matching, "game/sweep/sweep_800CC608.c"),
@@ -1258,12 +1258,12 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800CD3A8.c"),
             Object(Matching, "game/sweep/sweep_800CD52C.c"),
             Object(Matching, "game/sweep/sweep_800CD5B4.c"),
-            Object(Matching, "game/sweep/sweep_800CDA28.c"),
+            Object(Matching, "game/Nop_800CDA28.c"),  # Nop_800CDA28: true 100% - real no-op stub.
             Object(Matching, "game/SetDebugFlagByte0x4.c"),  # MaybeSetDebugFlagByte0x4 (was fn_800CDA60): true 100% - no argument used, sets lbl_80269990's own +4 byte field to constant 1.
             Object(Matching, "game/GetDebugStateFlagByte.c"),  # MaybeGetDebugStateFlagByte (was fn_800CDE24): true 100% - pure getter for lbl_80269A00's own +0xC9 byte field.
-            Object(Matching, "game/sweep/sweep_800D5BCC.c"),
+            Object(Matching, "game/Nop_800D5BCC.c"),  # Nop_800D5BCC: true 100% - real no-op stub.
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c", mw_version="GC/2.6"),
-            Object(Matching, "game/sweep/sweep_800D8828.c"),
+            Object(Matching, "game/Nop_800D8828.c"),  # Nop_800D8828: true 100% - real no-op stub.
             Object(Matching, "dolphin/dvd/dvd_9.c"),  # DVDGetCurrentDiskID, real name/signature confirmed via pikmin2 (was raw sweep-tool fn_800DAE88 placeholder) - landed as a dependency of __OSReboot; graduated out of game/sweep/ into its own dvd_N.c file (address range not contiguous with dvd_5.c/dvd_1.c, so kept separate rather than merged)
             Object(Matching, "dolphin/ai/ai_800DF75C.c", mw_version="GC/1.2.5n"),  # AIStartDMA/AIGetDMAStartAddr: real Dolphin SDK functions ported verbatim from pikmin2's ai.c, true 100%. Sandwiched between an unclaimed gap (AIInitDMA/AISetStreamPlayState region) not yet landed.
             Object(Matching, "dolphin/ai/ai_800DF868.c", mw_version="GC/1.2.5n"),
@@ -1277,8 +1277,8 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_800E1AEC.c"),
-            Object(Matching, "game/sweep/sweep_800E27DC.c"),
+            Object(Matching, "game/Nop_800E1AEC.c"),  # Nop_800E1AEC: true 100% - real no-op stub.
+            Object(Matching, "game/Nop_800E27DC.c"),  # Nop_800E27DC: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800E36FC.c"),
             Object(Matching, "game/GetArrayField0xB8.c"),  # MaybeGetArrayField0xB8 (was fn_800E4FF4): TRUE 100%, 6/6 instructions byte-identical. Was a register-scheduling tie-break for the base+offset add, closed via decomp-permuter - see file's own comment. Array stride 0x110 into lbl_8026B000 (previously-unclaimed .bss gap, 2 elements), reads field +0xB8. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_800E500C.c"),
@@ -1289,7 +1289,7 @@ config.libs = [
             Object(NonMatching, "dolphin/gx/GXFrameBuf_4.c", mw_version="GC/1.2.5n"),  # GXSetDispCopySrc/GXSetTexCopySrc/GXSetDispCopyDst: FIXED - all true 100%. The "instruction-scheduling gap" was this file's compiler-version misplacement (GC/2.7 instead of real SDK code's GC/1.2.5n, same class as OSReboot.c/the AI functions - see kero_configure_py_lib_block_trap memory); overriding mw_version alone closed all 3 remaining diffs completely. GXSetTexCopySrc confirmed by exact-size identity match, renamed from fn_800EC808 in symbols.txt too - was referenced as fn_800EC808 in game/UIMessageUpdate.c's MaybeUpdateTextDisplay, fixed to call the real name. Real addresses 0x800EC78C/0x800EC808/0x800EC884. GXAdjustForOverscan prepended (real address 0x800EC648, was the unclaimed fn_800EC648 gap between GXGeometry.c and this file - extended this file's split start back to cover it) - identified by exact size match (0x144) to pikmin2's own empty/stripped "UNUSED FUNCTION" listing of the same name; real body ported from ac-decomp's GXFrameBuf.c with 3 corrections against Kero's own disasm (xfbHeight branch condition's exact bitmask, an extra real viHeight conditional ac-decomp lacks, and a signed-division `srawi`/`addze` idiom for one term) plus one real struct-field fix (GXRenderModeObjKero's xFBmode is `s32` not `u32`, confirmed via a `cmpwi` vs `cmplwi` compare). fuzzy_match 94.0%, 11 remaining raw diffs are pure instruction-scheduling order (a `viTVmode` load position difference, same class as the `__GXData`-load-scheduling gap elsewhere), not chased further. Own file since not contiguous with GXFrameBuf.c/_2.c/_3.c's claims.
             Object(NonMatching, "dolphin/gx/GXFrameBuf.c", mw_version="GC/1.2.5n"),  # GXSetDispCopyGamma: true 100%, real SDK match. Renamed from sweep placeholder fn_800ECFE8 while landing GXInit.c/__GXInitGX (called from __GXInitGX and MaybeResetTextWindows/fn_80134584 elsewhere) - real field cpDisp added to GXData at 0x1EC (see GXInit.h). GXCopyDisp/GXCopyTex added (real addresses 0x800ECFFC/0x800ED164, appended - contiguous with this file's existing claim, extending it up to GXFrameBuf_3.c's start). Direct ports of pikmin2's real bodies. FIXED the `newDest >> 5` bitfield-pack step: retail's actual SDK source hand-wrote `__rlwimi(reg, (u32)dest, 27, 11, 31)` directly (the `& 0x3FFFFFFF` mask pikmin2's decomp source shows is dead code once GX_SET_REG's own 21-bit window is applied, and retail folds mask+shift+insert into one instruction with a pre-rotated shift amount) rather than pikmin2's friendly `GX_SET_REG(reg, newDest >> 5, 11, 31)` macro form - confirmed via direct objdump of obj/GXFrameBuf.o (not `elfutil.py diff`'s pretty-print, whose column labels were inverted for this comparison). GXCopyDisp: 46 diffs (incl. a real 4-byte length mismatch) -> 16 diffs, fuzzy_match 89.7%. GXCopyTex: fuzzy_match 91.1%. Remaining diffs in both are the established __GXData-load-scheduling gap, not this bitfield bug - not chased further. Two more real GXData fields confirmed and named along the way: cpTexStride (0x1F8, was unconfirmed padding) and cpTexZ (0x200, was unconfirmed padding) - both per pikmin2's byte-identical-SDK GXData.h offsets, cross-checked against real field usage here. MERGED 2026-09-02 from the former GXFrameBuf_3.c (GXClearBoundingBox, real address 0x800ED2F0) once it became address-contiguous with this file - pure file-fusion, individually re-verified.
             Object(NonMatching, "dolphin/gx/GXLight.c", mw_version="GC/1.2.5n"),  # Compiler-version fix (was misplaced in game/sweep at GC/2.7) landed here, FIXING GXSetNumChans and GXSetChanCtrl completely (both true 100%). GXSetChanAmbColor/GXSetChanMatColor (real addresses 0x800ED740/0x800ED830) real logic 100%, still 26 diffs each after the version fix - not chased further, worth another look. Extended backward to 0x800ED328 to prepend the GXInitLight*/GXLoadLightObjImm cluster (9 functions, real addresses 0x800ED328-0x800ED740): GXInitLightAttnA/GXInitLightAttnK/GXInitLightPos/GXInitLightDir/GXInitLightColor/GXLoadLightObjImm all true 100%; GXInitLightDistAttn real logic 100% (dtk 100%, only pooled-constant relocation-name residual); GXInitLightSpot 97.2% and GXInitSpecularDir 79.9% both have real logic 100% but hit a genuine MWCC auto-fusion mismatch (our compile fuses `a*b+c`/`a*b-c` chains into fmadds/fnmsub that retail's real compile leaves as separate fmuls/fadds/fmul/fsub) - permuter search improved but didn't close either, not chased further. Landed as one of GXInit.c/__GXInitGX's ~65 real-named-but-unimplemented dependencies (see that Object() entry).
-            Object(Matching, "game/sweep/sweep_800EED08.c"),
+            Object(Matching, "game/Nop_800EED08.c"),  # Nop_800EED08: true 100% - real no-op stub.
             Object(Matching, "dolphin/gx/GXPerf.c", mw_version="GC/1.2.5n"),  # GXSetGPMetric+GXClearGPMetric: both true 100%, real SDK match verbatim against pikmin2's byte-identical-SDK GXPerf.c. GXSetGPMetric (0x848 bytes) was a named-but-unported extern (symbols.txt already had the real name/size); claim expanded to swallow the preceding unclaimed 0x800F0058-0x800F08A0 gap. GXClearGPMetric renamed from sweep placeholder fn_800F08A0 while landing GXInit.c/__GXInitGX.
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c", mw_version="GC/2.6"),  # Real backing storage for a 0x19BC-byte .bss region, previously an unclaimed auto blob - see this file's own top comment.
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/nubinit.c", mw_version="GC/2.6", extra_cflags=["-sdata 0", "-sdata2 0"]),  # TRKTerminateNub is truly 100%; TRKNubWelcome's only gap is a string-literal pool position/address (@62_801638D8 vs @6) - real logic is byte-identical otherwise, will resolve once more of the project's string layout is filled in. TRKInitializeNub (+ inlined TRKInitializeEndian, pikmin2 Address: N/A): real logic/call order 100% correct, INCLUDING a genuine structural divergence from pikmin2's literal source order (retail calls the UART-init block right after TRKInitializeDispatcher, before TRKInitializeSerialHandler/TRKInitializeTarget, not after - confirmed via retail's own relocation order, not assumed). Also confirmed MWTRACE/InitializeProgramEndTrap (debug-only in the reference decomp) are absent entirely, not just no-ops. FIXED the small-vs-far addressing gap: gTRKBigEndian is real .bss (~0x38 KB from both SDA bases per the link map - genuinely out of SDA21 range), but our compile was emitting invalid sda21-relative stores for it anyway; fixed with -sdata 0/-sdata2 0 (file-level extra_cflags), which also makes our compile reuse retail's single far-address-into-a-register-then-3-stores shape instead of 3 independent sda21 stores. Remaining gap after that fix (55 raw diffs, but almost all one root cause via a uniform +4-byte offset cascade): retail's prologue interleaves the r31 spill-save with `li r31,0` (freeing r31 for TRKInitializeEndian's result/the outer ret immediately), while our compile batches the r31/r30 spill-saves together and needs a temporary (r4) until the merge point - a genuine, isolated register-allocation/spill-scheduling tie, not a logic difference (every instruction past the merge point is byte-identical modulo the offset shift). Tried 17 manual C-level variants plus ~11,500 permuter iterations - no valid/portable improvement found, not chased further.
@@ -1339,7 +1339,7 @@ config.libs = [
             Object(Matching, "game/UnlinkTaskFromChannelListBySlotIndex.c"),  # Thunk_8011DDF4: true 100% - converts a slot index into a g_slotRecords[] element and forwards it to MaybeUnlinkTaskFromChannelList.
             Object(Matching, "game/InvokeSlotHandlerBySlotIndex.c"),  # Thunk_8011DEF0: true 100% - same shape as its sibling immediately above, forwards to fn_801181BC (not yet independently decompiled).
             Object(Matching, "game/GetTableFieldOnly.c"),  # MaybeGetTableFieldOnly (was fn_8011E050): true 100% - transparent forwarding wrapper calling fn_8011ECD4(index, NULL), discarding its optional out-param write. 1 bl caller found, not yet identified.
-            Object(Matching, "game/sweep/sweep_8011E074.c"),
+            Object(Matching, "game/Nop_8011E074.c"),  # Nop_8011E074: true 100% - real no-op stub.
             Object(Matching, "game/ForwardSimpleEvent2.c"),  # MaybeForwardSimpleEvent2 (was fn_8011E0D4): true 100%.
             Object(Matching, "game/sweep/sweep_8011E248.c"),
             Object(Matching, "game/WaitForFlagByte0x281.c"),  # MaybeWaitForFlagByte0x281 (was fn_8011E518): true 100% - spin-waits on lbl_80294AF0+0x281 (opaque runtime-state blob). Struct/field name unconfirmed.
@@ -1386,7 +1386,7 @@ config.libs = [
             Object(Matching, "game/SetActorEventFlag0x80.c"),  # MaybeSetActorEventFlag0x80 (was fn_8013567C): true 100% - graduated out of the sweep pile, confirmed via g_actorInitValueHandlers table entry (index 46), ORs 0x80 into dest->flags1.
             Object(NonMatching, "game/CopyIndexedField0x2C.c"),  # MaybeCopyIndexedField0x2C (was fn_80135750): real logic 100% correct, same lwzx-vs-immediate-offset residual as MaybeGetArrayElementField0xC (indexed_load_store_plateau), not chased. Reads self+8 as a raw word-index into self itself, copies that element field +0x2C into self+0x10. Struct/field names unconfirmed.
             Object(Matching, "game/DecrementActorEventArgSlotIndex.c"),  # MaybeDecrementActorEventArgSlotIndex (was fn_80135B1C): true 100% - graduated out of the sweep pile, confirmed via g_actorInitValueHandlers table entry (index 28), decrements dest->argSlotIndex.
-            Object(Matching, "game/sweep/sweep_8013615C.c"),
+            Object(Matching, "game/Nop_8013615C.c"),  # Nop_8013615C: true 100% - real no-op stub.
             Object(NonMatching, "game/AllocTask.c"),  # AllocTask (was fn_80136270) - the scheduler's generic task allocator+registrar, scanning lbl_8029C888's slot array. raw_bytes_match 101/127 - logic confirmed, real unrolled-by-8 fill loop not reproduced.
             Object(Matching, "game/AllocTaskManager.c"),  # MaybeAllocTaskManager (was fn_801364B8): true 100% - one-time allocator for the task manager singleton lbl_8029C888 that AllocTask reads maxSlots/slot-array from. 1 bl caller found, not yet identified.
             Object(Matching, "game/IntegrateClampedValue.c"),  # MaybeIntegrateClampedValue (was fn_80137018): true 100% - generic "integrate then clamp" utility (value += rate*fn_80141044(), then clamp to [min,max]), skipped if rate matches a sentinel constant. 52 bl callers found, a widely shared utility.
