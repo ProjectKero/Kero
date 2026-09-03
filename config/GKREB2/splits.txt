@@ -1604,6 +1604,9 @@ game/BasketballState.c:
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
 
+game/fn_80060B64.c:
+	.text       start:0x80060B64 end:0x80060B94
+
 game/SetVec3State0xCC.c:
 	.text       start:0x80060B94 end:0x80060BAC
 
