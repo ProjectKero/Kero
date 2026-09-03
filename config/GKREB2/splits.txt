@@ -239,29 +239,8 @@ game/SetGlobalStateFlagByte.c:
 game/ForwardActorInitValue2.c:
 	.text       start:0x80026EDC end:0x80026F00
 
-game/ForwardValueToDestField0x10_17.c:
-	.text       start:0x80026F00 end:0x80026F34
-
-game/fn_80026F34.c:
-	.text       start:0x80026F34 end:0x80027038
-
-game/fn_80027038.c:
-	.text       start:0x80027038 end:0x8002713C
-
-game/fn_8002713C.c:
-	.text       start:0x8002713C end:0x800271E0
-
-game/fn_800271E0.c:
-	.text       start:0x800271E0 end:0x80027258
-
-game/ForwardValueToDestField0x10_10.c:
-	.text       start:0x80027258 end:0x8002728C
-
-game/ForwardMessageChannelHistory.c:
-	.text       start:0x8002728C end:0x800272C4
-
-game/OpSetLevelTransitionByte.c:
-	.text       start:0x800272C4 end:0x800272E4
+game/ActorEventHandlerCluster_80026F00.c:
+	.text       start:0x80026F00 end:0x800272E4
 
 game/ForwardLevelTransitionFlagBits.c:
 	.text       start:0x800272E4 end:0x80027300
