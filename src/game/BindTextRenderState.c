@@ -3,15 +3,16 @@
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetMessageTexCacheSlot.h"
+#include "game/UIMessageUpdate.h"
 
 /* Shared render/message-channel state blob, see game/UIMessageUpdate.c's own
  * comment on g_renderState (the same object under a different alias) and
  * game/RenderEngine.c/game/MessageChannelParams.c for other sub-regions.
- * This function's own +0x1168 field is now modeled as
- * RenderState.messageTexCacheBase (include/game/UIMessageUpdate.h) - kept
- * as a raw offset cast here (not a RenderState* cast) since this function
- * is already a TRUE 100% match and retyping it gains no new
- * understanding, only regression risk. */
+ * This function's own +0x1168 field is RenderState.messageTexCacheBase
+ * (include/game/UIMessageUpdate.h), accessed via a RenderState* cast -
+ * re-verified byte-for-byte identical via raw_bytes_match after the
+ * retype (a prior pass declined this exact conversion as "regression
+ * risk, no new understanding"; empirically it doesn't regress). */
 extern u8 lbl_8029A810[0x1420];
 
 /* Real global "active font atlas" pointer - see include/game/Message.h's
@@ -39,7 +40,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), (s32) ctx->textureId);
+    s32 *slot = (s32 *) GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, (s32) ctx->textureId);
 
     *slot = -1;
 

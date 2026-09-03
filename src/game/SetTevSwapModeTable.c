@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TevStageSetters.h"
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -31,6 +32,6 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
         p[1] = (u8) green;
         p[2] = (u8) blue;
         p[3] = (u8) alpha;
-        *(u32 *) (lbl_8029A810 + 0x6B0) |= 0x4000000 << index;
+        ((RenderState *) lbl_8029A810)->pendingRenderFlags |= 0x4000000 << index;
     }
 }

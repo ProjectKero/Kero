@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetMessageTexCacheSlot.h"
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -21,6 +22,6 @@ void MaybeSetActorMessageTexCacheSlot(void *owner, void *list) {
     s32 index = *(s32 *) ((u8 *) list - 4);
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
-    *(void **) extraData = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), index);
+    *(void **) extraData = GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);
     *(u16 *) ((u8 *) extraData + 6) |= 0x200;
 }

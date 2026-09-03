@@ -24,12 +24,12 @@ void SetWindingFlipped(s32 flipped) {
     if (lbl_8029A810[0x1164] != flipped) {
         if (flipped != 1) {
             if (flipped >= 0) {
-                MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, lbl_8029A810[0x6B4]);
+                MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
                 lbl_8029A810[0x1164] = (u8) flipped;
             }
         } else {
             lbl_8029A810[0x1164] = (u8) flipped;
-            MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, lbl_8029A810[0x6B4]);
+            MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
         }
     }
 }

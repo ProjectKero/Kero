@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/SetChannelMtx.h"
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -73,15 +74,15 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
     f32 *dst = NULL;
     s32 i;
 
-    *(u8 *) (lbl_8029A810 + 0x1A7) = 0;
+    ((RenderState *) lbl_8029A810)->mirrorReflection = 0;
 
     if (chan == 2) {
-        *(f32 *) (lbl_8029A810 + 0x1C4) = mtx[2][2];
+        ((RenderState *) lbl_8029A810)->unk1C4 = mtx[2][2];
         dst = (f32 *) (lbl_8029A810 + 0xC0);
     } else if (chan < 2) {
         if (chan == 0) {
             if (mirrored != 0) {
-                *(u8 *) (lbl_8029A810 + 0x1A7) = 1;
+                ((RenderState *) lbl_8029A810)->mirrorReflection = 1;
             }
             dst = (f32 *) lbl_8029A810;
         } else if (chan >= 0) {
@@ -118,9 +119,9 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
             wordDst[13] = wordSrc[13];
             wordDst[14] = wordSrc[14];
             wordDst[15] = wordSrc[15];
-            *(u32 *) (lbl_8029A810 + 0x1C8) |= 1 << chan;
-            if (chan == 2 && *(u8 *) (lbl_8029A810 + 0x6BB) != 0) {
-                *(f32 *) (lbl_8029A810 + 0xE8) = *(f32 *) (lbl_8029A810 + 0x1C4) + *(u8 *) (lbl_8029A810 + 0x6BB);
+            ((RenderState *) lbl_8029A810)->dirtyChannelMask |= 1 << chan;
+            if (chan == 2 && ((RenderState *) lbl_8029A810)->depthBiasRaw != 0) {
+                *(f32 *) (lbl_8029A810 + 0xE8) = ((RenderState *) lbl_8029A810)->unk1C4 + ((RenderState *) lbl_8029A810)->depthBiasRaw;
             }
             return 1;
         }
@@ -133,12 +134,12 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
     s32 i;
 
     if (chan == 2) {
-        *(f32 *) (lbl_8029A810 + 0x1C4) = mtx[2][2];
+        ((RenderState *) lbl_8029A810)->unk1C4 = mtx[2][2];
         dst = (f32 *) (lbl_8029A810 + 0xC0);
     } else if (chan < 2) {
         if (chan == 0) {
             dst = (f32 *) lbl_8029A810;
-            *(u8 *) (lbl_8029A810 + 0x1A7) = 0;
+            ((RenderState *) lbl_8029A810)->mirrorReflection = 0;
         } else if (chan >= 0) {
             dst = (f32 *) (lbl_8029A810 + 0x40);
         }
@@ -173,9 +174,9 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
             wordDst[13] = wordSrc[13];
             wordDst[14] = wordSrc[14];
             wordDst[15] = wordSrc[15];
-            *(u32 *) (lbl_8029A810 + 0x1C8) |= 1 << chan;
-            if (chan == 2 && *(u8 *) (lbl_8029A810 + 0x6BB) != 0) {
-                *(f32 *) (lbl_8029A810 + 0xE8) = *(f32 *) (lbl_8029A810 + 0x1C4) + *(u8 *) (lbl_8029A810 + 0x6BB);
+            ((RenderState *) lbl_8029A810)->dirtyChannelMask |= 1 << chan;
+            if (chan == 2 && ((RenderState *) lbl_8029A810)->depthBiasRaw != 0) {
+                *(f32 *) (lbl_8029A810 + 0xE8) = ((RenderState *) lbl_8029A810)->unk1C4 + ((RenderState *) lbl_8029A810)->depthBiasRaw;
             }
             return 1;
         }

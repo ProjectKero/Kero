@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <stdarg.h>
+#include "game/UIMessageUpdate.h"
 
 #define _var_arg_typeof(e) 1
 
@@ -65,5 +66,5 @@ void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...) {
         }
     }
 
-    *(u32*) (lbl_8029A810 + 0x6B0) |= changed;
+    ((RenderState*) lbl_8029A810)->pendingRenderFlags |= changed;
 }

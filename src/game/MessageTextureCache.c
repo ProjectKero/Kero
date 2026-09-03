@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/GetMessageTexCacheSlot.h"
+#include "game/UIMessageUpdate.h"
 
 /* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
  * game/MessageChannelParams.c's own comment. This function's own 2 fields
@@ -10,12 +11,14 @@
  * UIMessageUpdate.c's own MaybeResetTextWindows and game/
  * DrawEngineFlush.c's own fn_8013069C, both of which invalidate this
  * function's `cachedId` (0xFFFF) whenever the active draw-item-list
- * pointer changes. +0x1168 is likewise now RenderState.messageTexCacheBase.
- * Kept as raw offset casts here (not a RenderState* cast) - this file's
- * own BindTextTexture is already a TRUE 100% match and retyping it gains
- * no new understanding, only regression risk (see game/LayoutTextLine.c's
- * own comment for a real precedent of a struct retype regressing a close
- * match). Other confirmed-but-still-raw offsets in sibling files, for a
+ * pointer changes. +0x1168 is likewise RenderState.messageTexCacheBase,
+ * now accessed via a RenderState* cast - re-verified byte-for-byte
+ * identical via raw_bytes_match after the retype. +0x1CE/+0x1D0 are kept
+ * as raw offset casts: this function genuinely stores/compares +0x1D0 as
+ * a pointer (drawItemList is deliberately typed s32 in the struct, same
+ * reasoning as game/DrawEngineFlush.c's fn_8013069C), and +0x1CE is
+ * accessed through a locally cached `u16*` rather than a single
+ * expression. Other confirmed-but-still-raw offsets in sibling files, for a
  * future consolidation pass: +0x4D8+chan*0xD (13-byte per-channel record,
  * see MaybeSetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
  * indirect-stage bitmask, also read by DrawEngineFlush.c), +0x116C
@@ -77,7 +80,7 @@ void BindTextTexture(s32 texId) {
         void *slot;
 
         *cachedId = (u16) texId;
-        slot = GetMessageTexCacheSlot(*(void**) (blob + 0x1168), texId);
+        slot = GetMessageTexCacheSlot(((RenderState *) blob)->messageTexCacheBase, texId);
         *(void**) (blob + 0x1D0) = slot;
         if (slot != NULL) {
             fn_80130930(blob, slot);
