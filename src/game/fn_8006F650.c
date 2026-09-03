@@ -12,11 +12,13 @@
  * variable, differently-typed comparisons, and inlining the field
  * access directly in the `if` - none changed MWCC's register choice.
  * Same plateau shared by the address-contiguous fn_8006F690 (game/
- * fn_8006F690.c)'s own opening block. If fn_800BB074() is destroying
- * the object at lbl_8029C0D8+0xC, clears that field to NULL. Real
- * struct/field names unconfirmed, no caller found yet.
+ * fn_8006F690.c)'s own opening block. If lbl_8029C0D8+0xC holds a
+ * record pointer, releases its heap-owned resources via
+ * FreeRecordHeapBuffers (game/FreeRecordHeapBuffers.c, formerly
+ * fn_800BB074, confirmed true 100% - this is its only known caller)
+ * and clears that field to NULL. Real struct/field names unconfirmed.
  */
-M2C_UNK fn_800BB074();                              /* extern */
+extern void FreeRecordHeapBuffers(void *arg0);
 extern void *lbl_8029C0D8;
 
 void fn_8006F650(void) {
@@ -24,7 +26,7 @@ void fn_8006F650(void) {
 
     temp_r31 = lbl_8029C0D8;
     if ((u32) M2C_FIELD(temp_r31, u32 *, 0xC) != 0U) {
-        fn_800BB074();
+        FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC));
         M2C_FIELD(temp_r31, s32 *, 0xC) = 0;
     }
 }

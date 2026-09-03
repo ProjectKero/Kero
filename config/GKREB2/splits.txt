@@ -2370,6 +2370,9 @@ game/DrawableQuadSetters.c:
 game/fn_800BAFC4.c:
 	.text       start:0x800BAFC4 end:0x800BB074
 
+game/FreeRecordHeapBuffers.c:
+	.text       start:0x800BB074 end:0x800BB0F4
+
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
 
