@@ -1,0 +1,118 @@
+From e3f9959446e80a45342e6460d65b94e0cc915667 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Thu, 3 Sep 2026 11:20:34 -0400
+Subject: [PATCH] Kero-local patch: handle self-relative jtbl entries
+ (function+offset)
+
+Upstream PR: matt-kempster/m2c#360 (not yet merged upstream).
+dtk's asm output sometimes emits jump-table entries as
+`functionname+offset` rather than a synthesized label, when the jump
+target lies inside the same function as the containing jtbl data
+object. This teaches m2c to recognize and resolve those self-relative
+entries instead of bailing out.
+---
+ m2c/flow_graph.py | 74 +++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 72 insertions(+), 2 deletions(-)
+
+diff --git a/m2c/flow_graph.py b/m2c/flow_graph.py
+index 01d9fef..5b3613b 100644
+--- a/m2c/flow_graph.py
++++ b/m2c/flow_graph.py
+@@ -469,6 +469,59 @@ def simplify_standard_patterns(
+     return new_function
+ 
+ 
++# Kero-local patch (matt-kempster/m2c#360): dtk's asm output doesn't always
++# synthesize a bare label for a switch-case jump target - some jump-table
++# entries are `symbol+offset` references (e.g. `fn_80025F50+0xD8`) rather
++# than a distinct label, since the target lies inside the same function as
++# the jump table's own containing object. Maps (function_name, byte_offset)
++# -> synthesized label name, populated by insert_self_relative_jtbl_labels()
++# and consumed by the jtbl-resolution loop in build_graph_from_block().
++_SELF_RELATIVE_JTBL_LABELS: Dict[Tuple[str, int], str] = {}
++
++
++def insert_self_relative_jtbl_labels(function: Function, asm_data: AsmData) -> Function:
++    """Scan every AsmDataEntry for jump-table-style entries that reference
++    this function via `functionname+offset` (a BinOp of a self-referencing
++    AsmGlobalSymbol and an AsmLiteral addend), and synthesize a real Label
++    in the function body at that byte offset so the normal
++    as_symbol_without_addend()-based jtbl parsing can find it. Must run
++    before minimize_labels() so the new label survives label-minimization
++    and before build_blocks() splits the body into Blocks so the label
++    actually creates a block boundary there."""
++    offsets_needed: Set[int] = set()
++    for value in asm_data.values.values():
++        for entry in value.data:
++            if isinstance(entry, bytes):
++                continue
++            data = entry.data
++            if (
++                isinstance(data, BinOp)
++                and data.op == "+"
++                and isinstance(data.lhs, AsmGlobalSymbol)
++                and data.lhs.symbol_name == function.name
++                and isinstance(data.rhs, AsmLiteral)
++            ):
++                offsets_needed.add(data.rhs.value)
++
++    if not offsets_needed:
++        return function
++
++    new_function = function.bodyless_copy()
++    offset = 0
++    for item in function.body:
++        if isinstance(item, Instruction) and offset in offsets_needed:
++            label_name = f".Lself_rel_{function.name}_{hex(offset)}"
++            new_function.body.append(Label.new(label_name))
++            asm_data.mentioned_labels.add(label_name)
++            _SELF_RELATIVE_JTBL_LABELS[(function.name, offset)] = label_name
++            offsets_needed.discard(offset)
++        new_function.body.append(item)
++        if isinstance(item, Instruction):
++            offset += 4
++
++    return new_function
++
++
+ def build_blocks(
+     function: Function,
+     asm_data: AsmData,
+@@ -478,6 +531,7 @@ def build_blocks(
+     debug_patterns: bool,
+ ) -> List[Block]:
+     if not fragment:
++        function = insert_self_relative_jtbl_labels(function, asm_data)
+         if arch.has_delay_slots:
+             verify_no_trailing_delay_slot(function)
+ 
+@@ -1041,8 +1095,24 @@ def build_graph_from_block(
+                     break
+                 sym = entry.as_symbol_without_addend()
+                 if sym is None:
+-                    # Also possibly padding
+-                    break
++                    # Kero-local patch (matt-kempster/m2c#360): a `symbol+offset`
++                    # jtbl entry, self-relative to the function containing this
++                    # jump table. Look up the synthetic label
++                    # insert_self_relative_jtbl_labels() planted at that offset
++                    # instead of treating this as end-of-table padding.
++                    data = entry.data
++                    if (
++                        isinstance(data, BinOp)
++                        and data.op == "+"
++                        and isinstance(data.lhs, AsmGlobalSymbol)
++                        and isinstance(data.rhs, AsmLiteral)
++                    ):
++                        sym = _SELF_RELATIVE_JTBL_LABELS.get(
++                            (data.lhs.symbol_name, data.rhs.value)
++                        )
++                    if sym is None:
++                        # Also possibly padding
++                        break
+                 case_block = find_block_by_label(sym)
+                 if case_block is None:
+                     raise DecompFailure(f"Cannot find jtbl target {sym}")
+-- 
+2.53.0.windows.1
+
