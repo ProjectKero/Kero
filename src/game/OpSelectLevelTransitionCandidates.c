@@ -31,7 +31,7 @@ extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
  * reduces them into incrementing pointers with immediate addressing) -
  * not chased further given remaining time budget.
  */
-void fn_80026864(ActorEventRecord *record, void *list) {
+void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *src = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
     u8 *base = g_levelTransitionParams;

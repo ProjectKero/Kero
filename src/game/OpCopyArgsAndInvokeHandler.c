@@ -35,7 +35,7 @@ extern void fn_800BA7E8(void *a, void *b, void *c);
  * (fn_80134B2C/ResolveRelOffsetEntry/fn_800BA7E8 calls) is otherwise
  * byte-identical once reached.
  */
-void fn_80029BA0(ActorEventRecord *record, void *list) {
+void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 n = args[0];
     s32 i;

@@ -164,7 +164,7 @@ game/OpSetActorManagerVec3Field.c:
 game/ForwardLevelDataParams.c:
 	.text       start:0x80025E70 end:0x80025F50
 
-game/fn_80025F50.c:
+game/OpDispatchLevelDataField.c:
 	.text       start:0x80025F50 end:0x80026590
 
 game/fn_80026590.c:
@@ -191,7 +191,7 @@ game/OpOrChainElementField.c:
 game/OpOrChainElementFieldAlt.c:
 	.text       start:0x800267F8 end:0x80026864
 
-game/fn_80026864.c:
+game/OpSelectLevelTransitionCandidates.c:
 	.text       start:0x80026864 end:0x80026A0C
 
 game/ForwardActorInitValue.c:
@@ -404,10 +404,10 @@ game/SetIndirectFloatField0x2C.c:
 game/SetVec3FieldViaIndirectPtr0x30.c:
 	.text       start:0x8002866C end:0x8002868C
 
-game/fn_8002868C.c:
+game/OpStoreQuantizedColorByFlag.c:
 	.text       start:0x8002868C end:0x8002881C
 
-game/fn_8002881C.c:
+game/OpBuildQuantizedColorEntry.c:
 	.text       start:0x8002881C end:0x80028A54
 
 game/OpForwardPtrTwoValues1.c:
@@ -587,7 +587,7 @@ game/fn_80029B00.c:
 game/fn_80029B54.c:
 	.text       start:0x80029B54 end:0x80029BA0
 
-game/fn_80029BA0.c:
+game/OpCopyArgsAndInvokeHandler.c:
 	.text       start:0x80029BA0 end:0x80029D6C
 
 game/fn_80029D6C.c:
@@ -2057,7 +2057,7 @@ game/fn_800ABD74.c:
 game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
 
-game/fn_800AC024.c:
+game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
 
 game/sweep/sweep_800AE1AC.c:

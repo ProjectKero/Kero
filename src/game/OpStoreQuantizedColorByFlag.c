@@ -31,7 +31,7 @@ extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c *
  * (`clrlwi`/`subfic`/`stwux`) - without it MWCC emits a plain `stwu`
  * and the whole function's stack layout shifts.
  */
-void fn_8002868C(ActorEventRecord *record, void *list) {
+void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *dst = (u8 *) args[-5];
 

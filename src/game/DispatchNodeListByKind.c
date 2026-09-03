@@ -38,7 +38,7 @@ extern void fn_80051F3C(s32 a, void *b);
  * game/RemapExtendedCharCode.c/MSL/printf_2.c). All logic/operands/
  * callees are otherwise confirmed correct via disasm cross-check.
  */
-void fn_800AC024(void *a, void *b) {
+void DispatchNodeListByKind(void *a, void *b) {
     u8 *node = (u8 *) b;
 
     do {

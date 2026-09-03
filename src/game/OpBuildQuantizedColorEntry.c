@@ -40,7 +40,7 @@ extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c *
  * reproduced by 3 independently-scoped asm islands (each reloads the
  * constant/scale fresh); not chased further given batch size.
  */
-void fn_8002881C(ActorEventRecord *record, void *list) {
+void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-1]);
     u8 *dest = (u8 *) fn_800A631C(*(s32 *) ((u8 *) g_actorManager + 0x58));

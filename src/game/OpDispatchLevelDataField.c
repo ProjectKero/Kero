@@ -92,7 +92,7 @@ static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register 
     }
 }
 
-void fn_80025F50(ActorEventRecord *record, void *list) {
+void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
     u32 code = ARG(u32, 2);
     u8 *level = (u8 *) g_levelData;
     u8 *ctx = level + 0x300;
