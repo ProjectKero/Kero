@@ -1,15 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
+extern void fn_800776DC(s32 a, f32 b);
+
 /**
  * @note Address: 0x8002D9D4
  * @note Size: 0x28
  *
- * Entry 402 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Scaffolding placeholder only: real
- * signature per ActorEventRecord.h's calling convention, empty body,
- * real logic not yet reversed.
+ * Forwards list[-2] and list[-1] reinterpreted directly as a float (no
+ * conversion, same idiom as game/ForwardFloatTwoValues1.c) to
+ * fn_800776DC. No result stored.
  */
 void fn_8002D9D4(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    fn_800776DC(args[-2], *(f32 *) &args[-1]);
 }

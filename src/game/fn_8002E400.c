@@ -1,15 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
+extern s32 lbl_80262AD8[];
+extern s32 fn_8005AC24(s32 a);
+
 /**
  * @note Address: 0x8002E400
  * @note Size: 0x48
  *
- * Entry 249 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Scaffolding placeholder only: real
- * signature per ActorEventRecord.h's calling convention, empty body,
- * real logic not yet reversed.
+ * Forwards lbl_80262AD8[list[-1]-1] to fn_8005AC24, storing its return
+ * into record->result.
  */
 void fn_8002E400(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    record->result = fn_8005AC24(lbl_80262AD8[args[-1] - 1]);
 }
