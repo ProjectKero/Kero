@@ -236,20 +236,8 @@ game/ActorEventHandlerCluster_800285D0.c:
 game/SetIndirectFloatField0x2C.c:
 	.text       start:0x8002864C end:0x8002866C
 
-game/SetVec3FieldViaIndirectPtr0x30.c:
-	.text       start:0x8002866C end:0x8002868C
-
-game/OpStoreQuantizedColorByFlag.c:
-	.text       start:0x8002868C end:0x8002881C
-
-game/OpBuildQuantizedColorEntry.c:
-	.text       start:0x8002881C end:0x80028A54
-
-game/OpForwardPtrTwoValues1.c:
-	.text       start:0x80028A54 end:0x80028A88
-
-game/fn_80028A88.c:
-	.text       start:0x80028A88 end:0x80028AC0
+game/ActorEventHandlerCluster_8002866C.c:
+	.text       start:0x8002866C end:0x80028AC0
 
 game/ConfigureRenderSlotFromCtx.c:
 	.text       start:0x80028AC0 end:0x80028B24
