@@ -20,7 +20,13 @@ typedef struct TexturedRect {
     s16 u0, v0, u1, v1;
 } TexturedRect;
 
-void DrawColoredQuad(TexturedRect *rect, s16 depth, u8 r, u8 g, u8 b, u8 a) {
+void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
+    u8 *c = (u8 *) &color;
+    u8 r = c[0];
+    u8 g = c[1];
+    u8 b = c[2];
+    u8 a = c[3];
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(rect->x0, rect->y0, depth);
     GXColor4u8(r, g, b, a);
@@ -52,6 +58,6 @@ void DrawQuad(TexturedRect *rect, s16 depth) {
     GXPosition3s16(rect->x1, rect->y1, depth);
     GXTexCoord2s16(rect->u1, rect->v1);
 
-    GXPosition3s16(rect->x0, rect->y1, depth);
+    GXPosition3s16(rect->x0, rect->y1 & 0xFFFFu, depth);
     GXTexCoord2s16(rect->u0, rect->v1);
 }

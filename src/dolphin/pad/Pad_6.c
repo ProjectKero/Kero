@@ -27,19 +27,25 @@ static const PADClampRegion ClampRegion = {
 };
 
 /**
- * 96.4% - direct port of pikmin2's real Padclamp.c ClampStick - the classic
- * elliptical dead-zone stick clamp (sign-extract, per-axis dead-zone
- * subtract, then cross-multiply scale toward the xy/max ellipse). Remaining
- * gap is the same -O4 register-preference class documented elsewhere in
- * this project (kero_mwcc_typedef_register_alloc memory) - not chased
- * further.
+ * TRUE 100% (raw_bytes_match, 0/50 diffs) - direct port of pikmin2's real
+ * Padclamp.c ClampStick, the classic elliptical dead-zone stick clamp
+ * (sign-extract, per-axis dead-zone subtract, then cross-multiply scale
+ * toward the xy/max ellipse). Was 96.4%/56 raw diffs despite being a
+ * verbatim logic port - the previous "Matching" status on this file was
+ * WRONG (raw_bytes_match had never actually been checked; see
+ * kero_agent_false_matching_claims_incident memory). Root cause: pikmin2's
+ * real source declares every local `int`, not `s32` - this project's
+ * `s32`-everywhere convention flipped MWCC's -O4 register allocation
+ * throughout the whole function (kero_mwcc_typedef_register_alloc memory
+ * class); switching x/y/signX/signY/d back to `int` to match pikmin2's
+ * literal source closed every diff.
  */
 static void ClampStick(s8 *px, s8 *py, s8 max, s8 xy, s8 min) {
-    s32 x = *px;
-    s32 y = *py;
-    s32 signX;
-    s32 signY;
-    s32 d;
+    int x = *px;
+    int y = *py;
+    int signX;
+    int signY;
+    int d;
 
     if (0 <= x) {
         signX = 1;

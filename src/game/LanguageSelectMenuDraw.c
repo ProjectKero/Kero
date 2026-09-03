@@ -11,7 +11,7 @@ typedef struct TexturedRect {
     s16 x0, y0, x1, y1;
     s16 u0, v0, u1, v1;
 } TexturedRect;
-extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u8 r, u8 g, u8 b, u8 a);
+extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);
 
 extern s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y);
 
@@ -147,23 +147,23 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     for (i = 0; i < 2; i++) {
         f32 scale = (&menuState->scale0)[i];
 
-        DrawColoredQuad(&bgRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) (lbl_8029CBE8 * scale));
-        DrawColoredQuad(&choiceRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
+        DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (lbl_8029CBE8 * scale));
+        DrawColoredQuad(&choiceRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
 
         if (cursor == -1) {
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFF, 0xFF, 0xFF, 0xFF);
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFFFFFFFFu);
         } else {
             u8 alpha = 0xFF;
             if (i == cursor) {
                 alpha = (u8) (s32) (lbl_8029CBE8 * menuState->highlightScale);
             }
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFF, 0xFF, 0xFF, alpha);
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFFFFFF00u | alpha);
         }
     }
 
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFFFFFFFFu);
 
     if (cursor != -1) {
         SetFontAtlas(0);
