@@ -54,14 +54,12 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * out (matches every early-return path here breaking straight out
  * without touching `total` further).
  *
- * TRUE 100% (elfutil.py rawdiff: IDENTICAL, verified against a real
- * retail relocatable object recovered by temporarily un-claiming this
- * range's splits.txt entry and re-splitting). Despite superficially
- * looking like it should inherit ServiceStreamBuffer's own unresolved
- * "skips r6" DVD-read-argument residual (see game/StreamBuffer.c's
- * comment) for its own 2 analogous call sites, it doesn't - whatever
- * causes that residual there isn't triggered here. No confirmed caller
- * yet.
+ * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
+ * verified FALSE (116/162 raw diffs via elfutil.py against the real
+ * retail object). Logic below is NOT confirmed correct, needs
+ * re-investigation - possibly does inherit ServiceStreamBuffer's own
+ * unresolved "skips r6" DVD-read-argument residual (see
+ * game/StreamBuffer.c's comment) after all. No confirmed caller yet.
  */
 s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
     s32 transferSize = elemSize * count;

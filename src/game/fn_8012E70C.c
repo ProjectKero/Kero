@@ -54,8 +54,10 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * allocation failed) - every known caller/extern currently mistypes this
  * as `u32`, harmless for codegen.
  *
- * TRUE 100% (elfutil.py rawdiff: IDENTICAL, same recovery method as
- * game/fn_8012E88C.c). Sole confirmed caller: game/AmbientSoundChannel_2.c
+ * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
+ * verified FALSE (72/107 raw diffs via elfutil.py against the real
+ * retail object). Logic below is NOT confirmed correct, needs
+ * re-investigation. Sole confirmed caller: game/AmbientSoundChannel_2.c
  * (as `fn_8012E70C`, not yet renamed there).
  */
 void *fn_8012E70C(void *desc, s32 *out) {

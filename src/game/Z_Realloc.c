@@ -55,10 +55,14 @@
  * the `OSReport`+return at the bottom of that failure path. This leaks
  * the mutex locked forever on that one failure path in retail itself.
  *
- * TRUE 100% (raw dolbytes cross-check vs retail: all 30 differing words
- * are exactly the expected unresolved-relocation placeholders - the 10
- * `lis`/`addi`/`bl` trios for OSLockMutex/OSUnlockMutex/OSReport plus one
- * bare `bl memcpy` - every other one of the 179 words is byte-identical).
+ * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
+ * that claim was verified FALSE (166/227 raw diffs via elfutil.py
+ * against the real retail object, independently cross-checked against
+ * raw DOL bytes directly at 0x80127D5C to rule out a stale-extraction
+ * false positive). The control flow diverges immediately after the
+ * size-rounding prologue (a `bge`/opposite-branch-target mismatch, not
+ * a register/scheduling residual) - the logic below is NOT confirmed
+ * correct and needs real re-investigation, not just a codegen fix.
  * Despite looking, on paper, more convoluted than GameHeapAlloc's own
  * simple search-loop shape (that one keeps a single cursor; this
  * function's real disasm appeared to keep a second lagging register
