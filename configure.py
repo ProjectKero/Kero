@@ -664,7 +664,7 @@ config.libs = [
             Object(Matching, "game/fn_8002CF18.c"),  # Entry 412: builds 2 Vec3s, forwards to fn_8008319C with g_actorManager+0xC. TRUE 100%.
             Object(Matching, "game/fn_8002CFA8.c"),  # Entry 410: forwards g_actorManager+0xC and 6 argSlots to fn_80083540. TRUE 100%.
             Object(Matching, "game/fn_8002CFF4.c"),  # Entry 409: forwards g_actorManager+0xC and 4 argSlots to fn_80083B50. TRUE 100%.
-            Object(NonMatching, "game/fn_8002D034.c"),  # Entry 401: builds/applies axis-angle rotation matrices to task(s) in an iterBase array, indexed or looped by selector==-1. NonMatching: prologue stack-realignment codegen difference only (740/760 bytes, body matches 1:1).
+            Object(NonMatching, "game/fn_8002D034.c"),  # Entry 401: builds/applies axis-angle rotation matrices to task(s) in an iterBase array, indexed or looped by selector==-1. Improved 748/760 -> 46/191 via aligned(16) mtx (fixes prologue stack-realignment) + indexed-load-store plateau fix on the selector lookup - see file's own comment. Remaining gap is a register-rotation residual, not chased further.
             Object(Matching, "game/fn_8002D350.c"),  # Entry 400: looks up a task via list[-3]->0x68 array, sets its +0x78/+0x14 fields. TRUE 100%.
             Object(Matching, "game/fn_8002D3EC.c"),  # Entry 397: forwards 4 argSlots to fn_80088098. TRUE 100%.
             Object(Matching, "game/fn_8002D488.c"),  # Entry 363: forwards g_actorManager+0xC and 4 argSlots to fn_80083E58. TRUE 100%.
