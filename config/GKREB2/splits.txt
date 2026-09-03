@@ -632,7 +632,7 @@ game/ForwardEndingStateByte.c:
 game/fn_8002A20C.c:
 	.text       start:0x8002A20C end:0x8002A22C
 
-game/fn_8002A22C.c:
+game/OpCheckSoundEngineKeyCache.c:
 	.text       start:0x8002A22C end:0x8002A290
 
 game/OpForwardZeroTwoValues1.c:
