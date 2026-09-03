@@ -1066,6 +1066,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800BA768.c"),
             Object(Matching, "game/HistoryRingBuffer.c"),  # MaybeAdvanceHistoryRing (was fn_800BAE60): true 100% - "drop oldest, shift the rest down" ring-buffer advance.
             Object(Matching, "game/DrawableQuadSetters.c"),  # fn_800BAF1C/fn_800BAF28/fn_800BAF34/fn_800BAF78 - graduated together, see the file's own comment (BindTextTexture/DrawQuad callback chain traced through fn_8006F690/fn_8006F5A4). Merged in the former game/sweep/sweep_800BAF78.c's sole function (fn_800BAF78) too, since both sweep files covered one contiguous 0x800BAF1C-0x800BAFC4 range.
+            Object(NonMatching, "game/fn_800BAFC4.c"),  # was unclaimed. Toggles a record's 0x20-flag-bit-0x20 state, freeing/setting +0x24/+0x60/+0x64/+0x70 fields and firing MaybePlayUISound on the "not yet set" path. raw_bytes_match 4/45 (2 relocation-order diffs, real logic 100% correct) - honest FPU-vs-GPR instruction-scheduling tie-break, see file's own comment for the fix attempts. MaybePlayUISound is a param-discarding thunk (see file's own comment) - this call site's own 2-arg extern is independent of MainMenuState.c's 1-arg one, not a real conflict.
             Object(Matching, "game/sweep/sweep_800BC148.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),  # MaybeMarkSlotType2 (was fn_800BED98): true 100%.
