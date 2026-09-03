@@ -1325,7 +1325,7 @@ game/OpForwardTwoValues25.c:
 game/ForwardParams3_2.c:
 	.text       start:0x8002E2D4 end:0x8002E304
 
-game/fn_8002E304.c:
+game/OpForwardTableLookupThreeVectors.c:
 	.text       start:0x8002E304 end:0x8002E3A0
 
 game/ForwardFloatTwoValues2.c:

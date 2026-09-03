@@ -684,7 +684,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8002DEB8.c"),  # Entry 277 of g_actorInitValueHandlers (0x8002DEB8), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E054.c"),  # Entry 272 of g_actorInitValueHandlers (0x8002E054), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E0B8.c"),  # Entry 262 of g_actorInitValueHandlers (0x8002E0B8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E304.c"),  # Entry 252 of g_actorInitValueHandlers (0x8002E304), not yet decompiled - scaffolding stub.
+            Object(Matching, "game/OpForwardTableLookupThreeVectors.c"),  # Entry 252 of g_actorInitValueHandlers (0x8002E304). TRUE 100%.
             Object(NonMatching, "game/fn_8002E400.c"),  # Entry 249 of g_actorInitValueHandlers (0x8002E400), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E5E8.c"),  # Entry 245 of g_actorInitValueHandlers (0x8002E5E8), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002E66C.c"),  # Entry 203 of g_actorInitValueHandlers (0x8002E66C), not yet decompiled - scaffolding stub.
