@@ -1508,6 +1508,9 @@ game/ActorCounterByte0x1E_1.c:
 game/GetGlobalStateField.c:
 	.text       start:0x80043D4C end:0x80043D68
 
+game/sweep/sweep_80043D68.c:
+	.text       start:0x80043D68 end:0x80043EB4
+
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
 
@@ -1597,6 +1600,9 @@ game/sweep/sweep_800603A8.c:
 
 game/SetVec3State0xCC.c:
 	.text       start:0x80060B94 end:0x80060BAC
+
+game/sweep/sweep_80060BAC.c:
+	.text       start:0x80060BAC end:0x80060BEC
 
 game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 	.text       start:0x8006279C end:0x80062804
@@ -2282,6 +2288,9 @@ game/ActorInitValueSecondHopTargets.c:
 
 game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
+
+game/sweep/sweep_800CC44C.c:
+	.text       start:0x800CC44C end:0x800CC500
 
 game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC540
@@ -3096,6 +3105,9 @@ game/DebugMarkerInterruptWrappers.c:
 
 game/InvokeDspTaskCallback.c:
 	.text       start:0x8011F1C0 end:0x8011F1EC
+
+game/sweep/sweep_8011F1EC.c:
+	.text       start:0x8011F1EC end:0x8011F248
 
 game/sweep/sweep_8011F248.c:
 	.text       start:0x8011F248 end:0x8011F284

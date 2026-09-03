@@ -1640,6 +1640,18 @@ config.libs = [
         ],
     },
     {
+        "lib": "game/sweep",
+        "mw_version": config.linker_version,
+        "cflags": cflags_base,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "game/sweep/sweep_80043D68.c"),  # auto-integrated: fn_80043D68
+            Object(Matching, "game/sweep/sweep_80060BAC.c"),  # auto-integrated: fn_80060BAC
+            Object(Matching, "game/sweep/sweep_800CC44C.c"),  # auto-integrated: fn_800CC44C, fn_800CC488, fn_800CC4C8
+            Object(Matching, "game/sweep/sweep_8011F1EC.c"),  # auto-integrated: fn_8011F1EC
+        ],
+    },
+    {
         "lib": "MSL",
         "mw_version": "GC/1.3",
         "cflags": cflags_msl,
