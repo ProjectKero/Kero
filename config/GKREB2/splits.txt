@@ -2347,13 +2347,13 @@ dolphin/si/SISamplingRate.c:
 game/sweep/sweep_801091C4.c:
 	.text       start:0x801091C4 end:0x80109248
 
-game/sweep/sweep_80109EC0.c:
+game/SoundObjectSafeWrappers.c:
 	.text       start:0x80109EC0 end:0x8010A038
 
 game/sweep/sweep_8010A054.c:
 	.text       start:0x8010A054 end:0x8010A154
 
-game/sweep/sweep_8010A218.c:
+game/StartVoiceFadeSafe.c:
 	.text       start:0x8010A218 end:0x8010A278
 
 game/sweep/sweep_8010A278.c:
