@@ -255,12 +255,12 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
     case 0x20:
         break;
     case 0: {
-        u8 pendingMask = *(u8 *) (base + 0x6EB);
+        u8 pendingMask = ((RenderState *) base)->unk6EB;
         s32 bit = 1 << itemIndex;
         u8 *texGen = base + itemIndex * 4 + 0xB14;
 
         if (pendingMask & bit) {
-            *(u8 *) (base + 0x6EB) = (u8) (pendingMask & ~bit);
+            ((RenderState *) base)->unk6EB = (u8) (pendingMask & ~bit);
         }
         if (*(s32 *) texGen != 0 || texGen[1] != loNibble + 4 || texGen[2] != 0x3C || texGen[3] != 0xFF) {
             *(s32 *) texGen = 0;
@@ -278,8 +278,8 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         u8 *texGen = (base + ((2 * itemIndex) * 2)) + 0xB14;
         s32 texGenBase;
 
-        *(u8 *) (base + 0x6EB) |= (u8) bit;
-        if (*(s32 *) (base + 0x1C8) & 3) {
+        ((RenderState *) base)->unk6EB |= (u8) bit;
+        if (((RenderState *) base)->dirtyChannelMask & 3) {
             fn_801402A8(base + 0x80, base, base + 0x40);
         }
         memcpy(color, base + 0x80, 0x40);
@@ -413,8 +413,8 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     var_r15 = 0;
     *(u8 *) (arg0 + 0x1CC) = 1;
     temp_r17 = ((arg1->unk1C & 0x800) | 0x1000) != 0;
-    if (*(u8 *) (arg0 + 0x6B6) != 0) {
-        var_r6 = *(u8 *) (arg0 + 0x1D5);
+    if (((RenderState *) arg0)->lightingEnabled != 0) {
+        var_r6 = ((RenderState *) arg0)->lightRequestMask;
     } else {
         var_r6 = 0;
     }
@@ -480,7 +480,7 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
         MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
         if (*(u8 *) (arg0 + 0x6E7) != 0) {
             *(u8 *) (arg0 + 0x6E7) = 0;
-            *(s32 *) (arg0 + 0x6B0) |= 0x100000;
+            ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
         }
         *(u32 *) (arg0 + 0x1170) = 0;
         MaybeSetSlotOption(0, 1, 3U);
@@ -568,13 +568,13 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
                 temp_r3_2 = fn_8013148C(arg0, var_r26, var_r22, (s8) var_r24, arg1);
                 temp_r5_2 = var_r27 + 0x1140;
                 if (*(u8 *) (var_r27 + 0x1140) != var_r24 || temp_r5_2[1] != var_r24) {
-                    *(s32 *) (arg0 + 0x6B0) |= (0x400000 << var_r23);
+                    ((RenderState *) arg0)->pendingRenderFlags |= (0x400000 << var_r23);
                     *(u8 *) (var_r27 + 0x1140) = (u8) var_r24;
                     temp_r5_2[1] = (u8) var_r24;
                 }
                 temp_r6 = var_r27 + 0x1140;
                 if (*(u16 *) (var_r27 + 0x1142) != 0 || temp_r6[3] != 0) {
-                    *(s32 *) (arg0 + 0x6B0) |= (0x400000 << var_r23);
+                    ((RenderState *) arg0)->pendingRenderFlags |= (0x400000 << var_r23);
                     temp_r6[2] = 0;
                     temp_r6[3] = 0;
                 }
@@ -678,7 +678,7 @@ handle_item:
         }
         if (*(u8 *) (arg0 + 0x6E7) != var_r24) {
             *(u8 *) (arg0 + 0x6E7) = (u8) var_r24;
-            *(s32 *) (arg0 + 0x6B0) |= 0x100000;
+            ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
         }
         *(s8 *) (arg0 + 0x6EA) = (s8) (var_r20 + 1);
     }
@@ -688,7 +688,7 @@ handle_item:
     }
     var_r18_2 = var_r24 * 4;
     var_r21_2 = var_r24;
-    var_r20_2 = *(u8 *) (arg0 + 0x6EB);
+    var_r20_2 = ((RenderState *) arg0)->unk6EB;
     var_r17_2 = arg0 + var_r18_2;
     while (var_r21_2 < 8) {
         if (*(u32 *) (var_r17_2 + 0x1170) == 0) {
@@ -713,7 +713,7 @@ handle_item:
         var_r18_2 += 4;
         var_r21_2 += 1;
     }
-    *(u8 *) (arg0 + 0x6EB) = var_r20_2;
+    ((RenderState *) arg0)->unk6EB = var_r20_2;
     if (var_r15_2 != 0) {
         MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
     }
