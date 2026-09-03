@@ -615,7 +615,7 @@ config.libs = [
             Object(Matching, "game/fn_80029760.c"),  # Entry 442 of g_actorInitValueHandlers: ORs bits of list[-1] into list[-2]->unk74's first word. True 100%.
             Object(NonMatching, "game/fn_80029818.c"),  # Entry 423 of g_actorInitValueHandlers: fn_8012C2B0(list[-2],list[-1]) then sets list[-2]->unk74->unkc0/unkc4/flag bit. Logic confirmed correct; NonMatching residual is a 2-instruction scheduler tie-break (2/0x50 bytes).
             Object(NonMatching, "game/fn_80029868.c"),  # Entry 188 of g_actorInitValueHandlers: same as fn_80029818.c but clears the flag bit instead of setting it. Logic confirmed correct; same 2-byte scheduler tie-break residual.
-            Object(NonMatching, "game/fn_800298F0.c"),  # Entry 97 of g_actorInitValueHandlers: fills list[-1]->unk0's unk20/24/28/2c/30/34 fields and calls fn_800B21B4 if unk16==2. Logic confirmed correct; NonMatching residual is an f0/f1 register tie-break (8/0x60 bytes).
+            Object(Matching, "game/fn_800298F0.c"),  # Entry 97 of g_actorInitValueHandlers: fills list[-1]->unk0's unk20/24/28/2c/30/34 fields and calls fn_800B21B4 if unk16==2. TRUE 100% (permuter-found register-perturbation fix).
             Object(Matching, "game/fn_80029964.c"),  # Entry 27 of g_actorInitValueHandlers: packs list[-1] into list[-2]->unk1a's top 10 bits, conditionally stores list[-2] into lbl_80262AD8[list[-1]-1]. True 100%.
             Object(Matching, "game/fn_80029ACC.c"),  # Entry 17 of g_actorInitValueHandlers: record->result = list[-1]<=0x280 ? lbl_80262AD8[list[-1]-1] : 0. True 100%.
             Object(Matching, "game/fn_80029B00.c"),  # Entry 141 of g_actorInitValueHandlers: record->result = ResolveRelOffsetEntry(record->ownerPtr,list[-2])[list[-1]+1]. True 100%.
