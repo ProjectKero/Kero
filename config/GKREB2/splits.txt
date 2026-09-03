@@ -1580,6 +1580,9 @@ game/RenderSlotItems.c:
 game/ResetActorCounterByte0x1E_2.c:
 	.text       start:0x80058440 end:0x80058454
 
+game/MaybeUpdateWobbleSpring.c:
+	.text       start:0x80058BFC end:0x80058D90
+
 game/ActorCounterByte0x1D_5.c:
 	.text       start:0x80059068 end:0x80059090
 
