@@ -1353,6 +1353,7 @@ config.libs = [
             Object(Matching, "game/ResetLevelExitGlobals.c"),  # fn_80042700: true 100% - caller game/LevelStateExit.c's MaybeExitLevelState.
             Object(Matching, "game/Mtx33ToMtx44.c"),  # Mtx33ToMtx44 (was fn_80042724): true 100% except 2 accepted anonymous-vs-named pooled-float-constant relocation gaps (same class as game/MaybeStartHitReaction.c). Expands a Mtx33 into a Mtx44. 1 caller found (0x8004D004), still unclaimed.
             Object(Matching, "game/AllocActorWithBytes.c"),  # MaybeAllocActorWithBytes (was fn_80042A88): TRUE 100% (see file's own comment for the permuter-found u32-return-type register-perturbation fix) - allocates a type-8 actor via AllocActor and writes 2 bytes into its own +0x74 sub-struct on success. 7 bl callers found, none yet identified.
+            Object(Matching, "game/fn_80042AE8.c"),  # fn_80042AE8: true 100% - returns -1 or 1 based on MTRandomSmall's low bit.
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),  # MaybeResetActorCounterByte0x1DToOne (was fn_800432D0): true 100% - graduated out of the sweep pile, sets the same actor extra-data +0x1D counter to 1 and returns it; no decompiled caller found yet.
             Object(Matching, "game/sweep/sweep_800451CC.c"),
             Object(Matching, "game/Nop_80047698.c"),  # Nop_80047698: true 100% - real no-op stub.
