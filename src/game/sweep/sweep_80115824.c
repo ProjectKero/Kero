@@ -1,15 +1,18 @@
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 
-void fn_80115824(u16 *arg0, u16 *arg1, s16 arg2) {
-
-    *arg0 = (arg2 - (s16) *arg1) / 160;
-
-    *arg1 += (s16) *arg0 * 0xA0;
-
+/**
+ * @note Address: 0x80115824
+ * @note Size: 0x48
+ *
+ * TRUE 100% (raw_bytes_match confirmed). Snaps `*current` toward `target`
+ * in one shot by 160-unit steps, no bookkeeping/changed-flag (unlike
+ * MaybeAccumulateRampFieldChangedBit's 32-unit incremental version) -
+ * called from dsp/BuildDspCommandBuffer.c only when a specific per-field
+ * "snap" bit (task+0x24, bits 1/2/4) is set, instead of the usual
+ * incremental MaybeAccumulateRampFieldChangedBit path.
+ */
+void MaybeSnapRampFieldToTarget(u16 *outStep, u16 *current, s16 target) {
+    *outStep = (target - (s16) *current) / 160;
+    *current += (s16) *outStep * 0xA0;
 }
 

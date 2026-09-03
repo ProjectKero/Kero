@@ -71,20 +71,28 @@
 /* Phases 1/4/5 identified (full session writeup - see also game/GameBoot.c's
  * own top comment for the separate title-screen conclusion below):
  *
- * TITLE SCREEN CONCLUSION: there is no title/logo screen anywhere in this
- * hub-transition machine (phases 0-9 are all either loading gates, the real
- * main menu/Options submenu, or one-time bootstrap steps - none of them
- * draw a logo, read no input for a fixed "hold" duration for that reason,
- * or gate on a timer alone). The game's real title/splash screen is
- * `MaybeDrawBootSplashBackground` (game/DrawBootSplashBackground.c,
- * .text:0x800237E8) - drawn by `MaybeRunBootSequence`
- * (game/GameBoot.c) ONLY during its own stage 0, a fixed-duration timer
- * wait (`elapsedAccum <= lbl_8029C8B0` seconds) with no pad reads besides
- * the reset button, entirely before DVD asset streaming even starts and
- * well before the boot-time language-select menu (stage 3). This is
- * "hold a static background/logo image for N seconds", the standard
- * GameCube-era publisher/title-card pattern - already landed as real C,
- * just not previously called out explicitly as THE title screen.
+ * TITLE SCREEN: NOT in this hub-transition machine (phases 0-9 are all
+ * either loading gates, the real main menu/Options submenu, or one-time
+ * bootstrap steps - phase 3/UpdateMainMenuState is the 3-ITEM list,
+ * confirmed via screenshot, not a single press-start gate). An earlier
+ * version of this comment incorrectly concluded `MaybeDrawBootSplashBackground`
+ * (game/DrawBootSplashBackground.c) was THE title screen - CORRECTED per
+ * the user's own first-hand memory of the game: the real boot flow is a
+ * "licensed by" screen -> language select (English/Espanol, confirmed -
+ * this IS UpdateLanguageSelectMenu/GameBoot.c's stage 3) -> 2 publisher
+ * logo screens (Bandai, Jamsworks) -> an INTERACTIVE title screen requiring
+ * "press START to continue" (also lets you hold X for a minimal Help
+ * overlay that disappears the instant X releases) -> the main menu.
+ * `GameBoot.c`'s own `MaybeRunBootSequence` has exactly 11 stages and only
+ * ever draws 2 things (`MaybeDrawBootSplashBackground` in stage 0,
+ * `MaybeDrawLanguageSelectMenu` in every other stage) - no publisher-logo
+ * stage and no press-start stage exist there either, so
+ * `MaybeDrawBootSplashBackground` is at most ONE of the "licensed
+ * by"/logo screens, not the interactive title screen. STILL NOT FOUND -
+ * see kero_mainloop_exoskeleton memory for the current leading hypothesis
+ * (an internal sub-phase inside `UpdateMainMenuState` itself, not yet
+ * ported to real C) and the DOL string-sweep result that ruled out a
+ * plain-text "PRESS START" (likely a texture asset instead).
  *
  * Phase 1 (`MaybeHubTransitionForwardToConfirm`,
  * game/HubTransitionForwardToConfirm.c) is a trivial unconditional

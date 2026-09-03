@@ -2365,14 +2365,17 @@ game/sweep/sweep_80112084.c:
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 
-game/sweep/sweep_801139CC.c:
-	.text       start:0x801139CC end:0x801139F4
+dsp/PitchRampState.c:
+	.text       start:0x80113760 end:0x80113E44
 
 game/sweep/sweep_8011467C.c:
 	.text       start:0x8011467C end:0x80114688
 
 game/sweep/sweep_80115588.c:
 	.text       start:0x80115588 end:0x801155C0
+
+dsp/AccumulateRampFieldChangedBit.c:
+	.text       start:0x80115730 end:0x80115824
 
 game/sweep/sweep_80115824.c:
 	.text       start:0x80115824 end:0x8011586C
@@ -2394,6 +2397,9 @@ dsp/BuildDspCommandBuffer.c:
 
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
+
+game/UnlinkTaskFromChannelList.c:
+	.text       start:0x8011815C end:0x801181BC
 
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718

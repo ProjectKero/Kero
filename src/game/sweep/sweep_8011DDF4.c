@@ -5,8 +5,8 @@
 #include <dolphin/types.h>
 #include <game/SlotRecord.h>
 
-extern void fn_8011815C(SlotRecord *record);
+extern void MaybeUnlinkTaskFromChannelList(SlotRecord *record);
 
 void Thunk_8011DDF4(s32 arg0) {
-    fn_8011815C(&g_slotRecords[arg0]);
+    MaybeUnlinkTaskFromChannelList(&g_slotRecords[arg0]);
 }
