@@ -1,0 +1,110 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/MainMenuState.h"
+#include "game/AmbientSoundChannel.h"
+
+extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/LanguageSelectMenu.c's own comment */
+
+/* Real 30-second real-time idle threshold (.sdata2:0x8029CC0C, confirmed
+ * float 30.0f) - see this function's own comment. */
+extern f32 g_titlePromptTimeoutSeconds;
+
+extern void MaybePlayUISound(s32 soundId);
+extern void SeedNewGameRandomOrder(void);
+extern s32 StartNewGameSetup(void);
+
+/**
+ * @note Address: 0x8002478C
+ * @note Size: 0xC4
+ *
+ * Phase 2 of g_hubTransitionHandlers (game/HubTransition.c) - was named
+ * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
+ * reachability from UpdateMainMenuState's PAD_BUTTON_B "quick start"
+ * shortcut had been traced). Renamed once its OTHER, primary entry point
+ * was found: MaybeRunHubTransitionLoadSequence (phase 0) itself transitions
+ * here once its own internal loading-progress-bar sequence completes (its
+ * step counter, `item`'s own byte 2, reaching 9) - i.e. THIS is the real
+ * "press START to continue" title-screen gate the user remembered seeing
+ * right after the boot/loading sequence and before the interactive 3-item
+ * main menu, resolving the long-open "where's the title screen" investigation
+ * (see kero_mainloop_exoskeleton memory for the full prior trail).
+ *
+ * Reuses the exact same shared hub `item` blob/struct as UpdateMainMenuState
+ * (`MainMenuState`, game/MainMenuState.h) - byte 2 (`initialized`) is reset
+ * to 0 by this state machine's own outer dispatcher (MaybeUpdateLoadingScreenState,
+ * .text:0x80024D28, not yet ported) every time the current phase changes,
+ * so it doubles here as "just entered this phase" exactly like it does for
+ * UpdateMainMenuState. On a fresh entry, starts ambient sound channel 0 and
+ * resets `promptScale` (offset 0x4) to `g_menuCursorScaleMin`.
+ *
+ * Every frame after that, `promptScale` grows by real elapsed time
+ * (`elapsedSeconds`) - this is the confirmed source of the continuous
+ * sinusoidal "Press Start" pulse the user remembered: this phase's own
+ * still-unported DRAW routine (case 2 of MaybeUpdateLoadingScreenState's
+ * `jumptable_80166C30` draw dispatch, .text:0x80024FD8-0x80025134) computes
+ * `0.05f * sin(2.0f * promptScale) + g_menuCursorScaleMax` every single
+ * frame (no gating condition at all, unlike the analogous one-shot
+ * computation in the main-menu's own draw case) and uses it to scale a
+ * decorative quad about its own center - the literal grow/shrink breathing
+ * effect. `MaybeUpdateLoadingScreenState`'s own outer loop separately wraps
+ * `promptScale` by 24*pi (.sdata2:0x8029CC18) whenever it grows past that,
+ * keeping the sine's argument bounded during an arbitrarily long idle title
+ * screen without ever visibly resetting the animation (24*pi is exactly 24
+ * whole periods of `sin(2x)`).
+ *
+ * PAD_BUTTON_START (checked as `pad->trg`, i.e. pressed THIS frame) plays
+ * the "confirm" SFX (0x179), clears `initialized` back to 0 (so the NEXT
+ * time this phase is entered - e.g. after backing out of the main menu with
+ * PAD_BUTTON_B - it resets `promptScale` again, restarting the pulse from
+ * its dimmest point) and returns phase 3 (`UpdateMainMenuState`, the
+ * interactive cursor menu) - `promptScale` itself is deliberately left as-is
+ * across this transition, so the main menu's own draw case's one-shot
+ * pulse-quad computation picks up and freezes the SAME box already mid-
+ * pulse rather than visibly snapping it, matching the 2 screenshots'
+ * confirmed identical background.
+ *
+ * If PAD_BUTTON_START is never pressed, `promptScale` (never reset by
+ * anything else in this branch) reaches `g_titlePromptTimeoutSeconds`
+ * (confirmed float 30.0f) after 30 real seconds of showing this screen -
+ * at which point this function auto-starts a new game itself
+ * (`SeedNewGameRandomOrder`+`StartNewGameSetup`, the exact same pair
+ * UpdateMainMenuState's own PAD_BUTTON_B shortcut eventually reaches via
+ * this same phase) and resets `promptScale` back to the minimum - a classic
+ * GameCube-era attract-mode/idle-timeout fallback, not documented anywhere
+ * before this. This single function is genuinely reused for 2 real
+ * purposes depending purely on which phase transitioned into it (a fresh
+ * boot's loading-complete hand-off, or the main menu's own "back"/quick-
+ * start shortcut) - both share the identical "show this decorative pulse,
+ * wait for START or a 30s timeout" behavior, so one function correctly
+ * covers both call sites without any special-casing.
+ *
+ * NonMatching, 5/50 instructions differ (raw_bytes_match): retail loads
+ * `g_titlePromptTimeoutSeconds` twice (once right before the
+ * `promptScale += elapsedSeconds` add, again right before the compare)
+ * where this compiles to a single load reused for both - a register/
+ * reload-scheduling difference, not a logic gap (every other instruction,
+ * including the exact PAD_BUTTON_START bit test and the auto-start
+ * timeout's operand order, matches byte-for-byte).
+ */
+s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
+    if (item->initialized == 0) {
+        MaybeSetAmbientSoundChannel(0, 1);
+        item->promptScale = g_menuCursorScaleMin;
+        item->initialized = 1;
+    }
+
+    if (pad->trg & PAD_BUTTON_START) {
+        MaybePlayUISound(0x179);
+        item->initialized = 0;
+        return 3;
+    }
+
+    item->promptScale += elapsedSeconds;
+    if (item->promptScale > g_titlePromptTimeoutSeconds) {
+        SeedNewGameRandomOrder();
+        StartNewGameSetup();
+        item->promptScale = g_menuCursorScaleMin;
+    }
+
+    return -1;
+}

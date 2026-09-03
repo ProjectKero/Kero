@@ -17,18 +17,42 @@
  * unique to a separate title screen (see this struct's own function
  * declaration below for the full title-screen investigation writeup). */
 typedef struct MainMenuState {
-    u8 unk0[2];         /* 0x00-0x01 - unconfirmed, not touched by this function */
-    u8 initialized;     /* 0x02 - 0 the first time this phase runs after entry, then 1 */
+    u8 phase;           /* 0x00 - CONFIRMED (game/HubTransitionUpdate.c):
+                          * the shared hub item's own current
+                          * g_hubTransitionHandlers phase index (0-9),
+                          * maintained by MaybeUpdateLoadingScreenState's
+                          * outer dispatcher, not by any individual phase
+                          * handler - was `unk0[0]`. */
+    u8 prevPhase;       /* 0x01 - CONFIRMED: the phase transitioned FROM,
+                          * saved by the same outer dispatcher every time
+                          * `phase` changes; MaybeHubTransitionAwaitMovieState/
+                          * phase 5's own draw routine (game/HubTransitionUpdate.c)
+                          * reads this to tell a "from the title screen" vs
+                          * "from the main menu" entry apart - was `unk0[1]`. */
+    u8 initialized;     /* 0x02 - 0 the first time this phase runs after entry, then 1.
+                          * CONFIRMED this is really the outer dispatcher's own
+                          * generic "just entered this phase" scratch byte (reset
+                          * to 0 by MaybeUpdateLoadingScreenState itself on every
+                          * phase change, see game/HubTransitionUpdate.c) - reused
+                          * differently by other phases (e.g. MaybeRunHubTransitionLoadSequence's
+                          * own 0-14 internal step counter), not a MainMenuState-only concept. */
     u8 cursor;          /* 0x03 - selected item, 0-2 (also reused verbatim by
                           * MaybeHubTransitionAwaitMovieState/phase 5 as "the
                           * hub item's own byte 3" to pick g_gameStates index
                           * 11 vs 21 on confirm) */
     f32 promptScale;    /* 0x04 - starts at g_menuCursorScaleMin, reset to
                           * g_menuCursorScaleMin every frame ANY button is
-                          * held; never grown back up by this function itself
-                          * (real purpose/owner of the growth side not
-                          * confirmed - likely animated by this phase's own
-                          * still-unported draw routine) */
+                          * held. CONFIRMED (game/TitleScreenState.c,
+                          * game/HubTransitionUpdate.c): grown by real elapsed
+                          * time every frame phase 2 (the real "press START"
+                          * title gate) is shown, feeding a continuous
+                          * `amplitude*sin(2*promptScale)+g_menuCursorScaleMax`
+                          * pulse scale on a decorative title-screen quad - the
+                          * user-remembered pulsing "Press Start" effect. Left
+                          * unchanged across the phase-2->3 transition (frozen,
+                          * not reset), and periodically wrapped by 24*pi by the
+                          * outer dispatcher to bound it during an arbitrarily
+                          * long idle main-menu session. */
     u8 unk8[8];          /* 0x08-0x0F - unconfirmed/unused by this function */
     f32 cursorScale[3]; /* 0x10/0x14/0x18 - per-item (0-2) highlight-scale
                           * animation value, same grow-toward-Max/shrink-
