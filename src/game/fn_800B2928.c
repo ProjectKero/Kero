@@ -10,9 +10,9 @@ extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
 extern void fn_8012B604(void *self, f32 *outBounds, void *table);
 /* real signature/purpose unconfirmed - not independently landed. */
 extern void fn_8012BDC0(void *b, s32 unused);
-/* game/fn_800B2AEC.c, not independently landed - tests `dir`'s sub-record
- * chain against `a`. */
-extern s32 fn_800B2AEC(void *a, u16 *cur, void *dir);
+/* game/fn_800B2AEC.c - tests `a` against the face `cur` describes, using
+ * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
+extern s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
 
 /**
  * @note Address: 0x800B2928
@@ -31,8 +31,8 @@ extern s32 fn_800B2AEC(void *a, u16 *cur, void *dir);
  * indices, u16 @4 = inner-record count, u16 @8 = dual-purpose nonzero-flag/
  * offset). If `self->8` is nonzero, fn_8012B604 resolves per-record bounds
  * into a local 6-float buffer (min/max-ish per axis) via a shared table
- * (`lbl_80268D40`) and `dir` becomes that same table's address; otherwise
- * `dir` = self+0x10 (a direct direction-vector sub-field) and the bounds
+ * (`lbl_80268D40`) and `arrBase` becomes that same table's address; otherwise
+ * `arrBase` = self+0x10 (a direct direction-vector sub-field) and the bounds
  * buffer is left holding whatever fn_8012B604 last wrote on an earlier
  * iteration (see note below).
  *
@@ -46,7 +46,7 @@ extern s32 fn_800B2AEC(void *a, u16 *cur, void *dir);
  * cascade our compile reproduces automatically - see residual note.
  *
  * On overlap, walks `self`'s inner record count calling fn_800B2AEC(a, cur,
- * dir) per sub-record (cur is a u16-length-prefixed array, same
+ * arrBase) per sub-record (cur is a u16-length-prefixed array, same
  * length-prefixed stepping idiom as fn_800B30A0.c/fn_800B3D4C.c), returning
  * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
  *
@@ -95,16 +95,16 @@ s32 fn_800B2928(void *a, void *b, void *entry) {
 
         if (*(u8 *) (record + 0xc) & 1) {
             u8 *self = record + 0x20;
-            void *dir;
+            void *arrBase;
             u16 *cur;
             s32 j;
 
             if (*(u16 *) (self + 8) != 0) {
-                dir = lbl_80268D40;
+                arrBase = lbl_80268D40;
                 fn_8012B604(self, bounds, lbl_80268D40);
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
             } else {
-                dir = self + 0x10;
+                arrBase = self + 0x10;
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 2) * 0xc + 0x10);
             }
 
@@ -119,7 +119,7 @@ s32 fn_800B2928(void *a, void *b, void *entry) {
                     (!((y - m) > bounds[4]) || !((z + m) < bounds[2])) &&
                     !((z - m) > bounds[5])) {
                     for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (fn_800B2AEC(a, cur, dir) != 0) {
+                        if (fn_800B2AEC(a, cur, arrBase) != 0) {
                             return 1;
                         }
                         cur = &cur[cur[0] + 1];
