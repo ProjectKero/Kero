@@ -22,7 +22,10 @@ extern u8 lbl_8016902C[];
  * re-read fresh). Finally, `1 << list[-1]` is tested against the
  * table row's own +0x1 byte (resets mode to 0 if set) or +0x0 byte
  * (increments mode, clamped to 3, if set). Real struct/field names
- * unconfirmed.
+ * unconfirmed. NonMatching: correct control flow/values throughout
+ * (verified byte-exact through the sound-selection state machine and
+ * the flag-check branch), but a residual register-pairing gap remains
+ * in the final result-write/mask-test tail.
  */
 void fn_80027464(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
