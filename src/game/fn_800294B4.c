@@ -1,15 +1,43 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ResolveRelOffsetEntry.h"
+
+extern void fn_80137F1C(void *a, void *b);
+extern void fn_80137FA0(void *a, void *b);
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
 
 /**
  * @note Address: 0x800294B4
  * @note Size: 0x9C
  *
  * Entry 30 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Scaffolding placeholder only: real
- * signature per ActorEventRecord.h's calling convention, empty body,
- * real logic not yet reversed.
+ * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
+ * ground-truth disasm. `inner = ((void*)list[-3])->unk74`. Same
+ * ResolveRelOffsetEntry-or-NULL forwarding shape as fn_80028E24.c,
+ * applied twice: `list[-2]` gates the arg to `fn_80137F1C(inner+0x10,
+ * arg)`, `list[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
+ * Finally zeroes `inner->unk8`. True 100%.
  */
 void fn_800294B4(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-3] + 0x74);
+    void *arg;
+
+    if (args[-2] > 0) {
+        s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-2]);
+        arg = (void *) (resolved + 4);
+    } else {
+        arg = NULL;
+    }
+    fn_80137F1C(inner + 0x10, arg);
+
+    if (args[-1] > 0) {
+        s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-1]);
+        arg = (void *) (resolved + 4);
+    } else {
+        arg = NULL;
+    }
+    fn_80137FA0(inner + 0x10, arg);
+
+    *(f32 *) (inner + 0x8) = lbl_8029CF98;
 }
