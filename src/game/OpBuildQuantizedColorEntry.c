@@ -22,7 +22,7 @@ extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c *
  * then quantizes 3 separate float triples (`res+0x8`/`res+0x14`/
  * `res+0x20`, each padded with the shared 0.0f alpha constant) to bytes
  * via `g_colorQuantizeScale255` (same Gekko paired-single pack as
- * fn_8002868C - undecodable by m2c, hand-transcribed per the
+ * OpStoreQuantizedColorByFlag - undecodable by m2c, hand-transcribed per the
  * kero_ps_math_asm_blocks pattern) into `dest->unk4/unk8/unkc`. Then
  * switches on the (freshly re-read) `res->unk4` kind selector to copy a
  * kind-specific tail of fields from `res+0x2c..` into `dest`'s upper

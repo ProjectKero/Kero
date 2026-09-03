@@ -38,10 +38,10 @@ game/SetCurrentSlotFlag0x92.c:
 game/fn_8000684C.c:
 	.text       start:0x8000684C end:0x80006888
 
-game/fn_800069F4.c:
+game/AddPlayerSlotFloatDelta.c:
 	.text       start:0x800069F4 end:0x80006A30
 
-game/fn_80006A30.c:
+game/AddPlayerSlotCounterDelta.c:
 	.text       start:0x80006A30 end:0x80006A7C
 
 game/CancelPendingLevelEventId.c:

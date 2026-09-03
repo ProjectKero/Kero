@@ -7,7 +7,7 @@
  *
  * If `index` is outside `[0, 2)`, returns without effect. Otherwise
  * finds the current player's own slot (same `g_levelData + playerIdx*
- * 0xA0 + 0x14` addressing as game/fn_80025F50.c) and adds `delta` to a
+ * 0xA0 + 0x14` addressing as game/OpDispatchLevelDataField.c) and adds `delta` to a
  * 2-element float array at slot+0x90, selected by `index`. Real field
  * name beyond the confirmed offset is unconfirmed. NonMatching, 5/60
  * bytes: control flow and the array-index addressing (fixed the
@@ -19,7 +19,7 @@
  * final `add`; tried splitting the offset calc into its own local, no
  * effect on the ordering) - pure scheduling noise.
  */
-void fn_800069F4(s32 index, f32 delta) {
+void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
     u8 *level = (u8 *) g_levelData;
     s32 off = *(u8 *) (level + 0xE) * 0xA0 + 0x14;
     u8 *slot = off + level;
