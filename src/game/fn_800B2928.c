@@ -1,0 +1,133 @@
+#include <dolphin/types.h>
+
+extern u8 lbl_80268D40[];
+
+extern void fn_8012A03C(void *outMtx, void *a);
+extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+/* args: entry->0x20-based "self" record, out 6-float bounds buffer, a shared
+ * lookup table (only ever called here with &lbl_80268D40) - real signature
+ * beyond that is unconfirmed, not independently landed. */
+extern void fn_8012B604(void *self, f32 *outBounds, void *table);
+/* real signature/purpose unconfirmed - not independently landed. */
+extern void fn_8012BDC0(void *b, s32 unused);
+/* game/fn_800B2AEC.c - tests `a` against the face `cur` describes, using
+ * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
+extern s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
+
+/**
+ * @note Address: 0x800B2928
+ * @note Size: 0x1C4
+ *
+ * Part of the same previously-unclaimed 33-function cluster (see
+ * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the
+ * fn_8012A03C/fn_8014038C call pair with game/fn_800B3C44.c/fn_800B3D4C.c
+ * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
+ * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always
+ * caller-resolved (never NULL-looked-up like fn_800B3C44.c's own `entryIn`).
+ *
+ * `entry` is a small header: u16 count @+2, array of u16-count `record`
+ * pointers @+4 (4-byte stride). For each record whose `+0xc` flag byte has
+ * bit 0 set, `self` = record+0x20 (fields: u16 @0/@2 = sub-array start/span
+ * indices, u16 @4 = inner-record count, u16 @8 = dual-purpose nonzero-flag/
+ * offset). If `self->8` is nonzero, fn_8012B604 resolves per-record bounds
+ * into a local 6-float buffer (min/max-ish per axis) via a shared table
+ * (`lbl_80268D40`) and `arrBase` becomes that same table's address; otherwise
+ * `arrBase` = self+0x10 (a direct direction-vector sub-field) and the bounds
+ * buffer is left holding whatever fn_8012B604 last wrote on an earlier
+ * iteration (see note below).
+ *
+ * The 6-float bounds buffer is then used for an unusual short-circuit
+ * overlap test against `a`'s transformed/margin-expanded position - not a
+ * clean per-axis AABB test: reject if (x+m < b0), or ((x-m > b3) AND
+ * (y+m < b1)), or ((y-m > b4) AND (z+m < b2)), or (z-m > b5). This exact
+ * branch shape (skip the next axis' lower-bound check entirely unless the
+ * previous axis' upper bound was exceeded) is confirmed via full
+ * instruction cross-check against ground-truth disasm, not a plain source
+ * cascade our compile reproduces automatically - see residual note.
+ *
+ * On overlap, walks `self`'s inner record count calling fn_800B2AEC(a, cur,
+ * arrBase) per sub-record (cur is a u16-length-prefixed array, same
+ * length-prefixed stepping idiom as fn_800B30A0.c/fn_800B3D4C.c), returning
+ * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
+ *
+ * NonMatching (raw_bytes_match: ~77 real diffs, retail 452 bytes vs our 440):
+ * fn_800B2AEC and fn_8012B604/fn_8012BDC0 are not independently landed (real
+ * logic here calls into them as opaque externs only), so no byte-match
+ * attempted. Control flow and every field offset are fully confirmed
+ * correct via full instruction cross-check against ground-truth disasm.
+ * Two real residuals even in isolation: (1) retail hoists `entry`'s count
+ * field and a raw walking pointer (`entry+4`, +=4 per iteration) once
+ * before the loop and keeps them live in r30/r31 for its whole duration,
+ * while this compile re-fetches the count from memory every iteration and
+ * still uses a `void **` index instead of a pure incrementing walk -
+ * tried an explicit `rec++` walk with no effect, a real MWCC register-
+ * pressure/loop-shape gap, not chased further given the size of the
+ * remaining unclaimed cluster. (2) `a`/`b`/`entry` land in different
+ * non-volatile registers than retail (r26/r25/r24 there vs r26/r24/r27
+ * here) - a register-numbering tie-break of the same class documented in
+ * kero_return_type_register_perturbation, not a logic gap. One real
+ * residual even in isolation: ground-truth disasm shows the 6-float bounds
+ * buffer read (in the overlap test) is NEVER written on the `self->8 == 0`
+ * path - retail relies on it still holding a prior iteration's fn_8012B604
+ * output (or, on a first iteration whose first qualifying record takes
+ * this path, genuinely uninitialized stack). Reproduced as a plain
+ * uninitialized local to match retail's real (likely latent) behavior
+ * rather than inventing a fabricated default.
+ */
+s32 fn_800B2928(void *a, void *b, void *entry) {
+    u8 *a1 = (u8 *) a;
+    u8 *e = (u8 *) entry;
+    f32 mtx[16] __attribute__((aligned(16)));
+    f32 bounds[6];
+    void **rec;
+    u16 count;
+    s32 i;
+
+    fn_8012A03C(mtx, b);
+    fn_8014038C(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    fn_8012BDC0(b, 0);
+
+    count = *(u16 *) (e + 2);
+    rec = (void **) (e + 4);
+
+    for (i = 0; i < count; i++, rec++) {
+        u8 *record = (u8 *) *rec;
+
+        if (*(u8 *) (record + 0xc) & 1) {
+            u8 *self = record + 0x20;
+            void *arrBase;
+            u16 *cur;
+            s32 j;
+
+            if (*(u16 *) (self + 8) != 0) {
+                arrBase = lbl_80268D40;
+                fn_8012B604(self, bounds, lbl_80268D40);
+                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
+            } else {
+                arrBase = self + 0x10;
+                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 2) * 0xc + 0x10);
+            }
+
+            {
+                f32 x = *(f32 *) (a1 + 0xb8);
+                f32 y = *(f32 *) (a1 + 0xbc);
+                f32 z = *(f32 *) (a1 + 0xc0);
+                f32 m = *(f32 *) (a1 + 4);
+
+                if (!((x + m) < bounds[0]) &&
+                    (!((x - m) > bounds[3]) || !((y + m) < bounds[1])) &&
+                    (!((y - m) > bounds[4]) || !((z + m) < bounds[2])) &&
+                    !((z - m) > bounds[5])) {
+                    for (j = 0; j < *(u16 *) (self + 4); j++) {
+                        if (fn_800B2AEC(a, cur, arrBase) != 0) {
+                            return 1;
+                        }
+                        cur = &cur[cur[0] + 1];
+                    }
+                }
+            }
+        }
+    }
+
+    return 0;
+}

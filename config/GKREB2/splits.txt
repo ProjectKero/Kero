@@ -2112,6 +2112,15 @@ game/fn_800B21B4.c:
 game/fn_800B27CC.c:
 	.text       start:0x800B27CC end:0x800B2928
 
+game/fn_800B2928.c:
+	.text       start:0x800B2928 end:0x800B2AEC
+
+game/fn_800B2AEC.c:
+	.text       start:0x800B2AEC end:0x800B2DB8
+
+game/fn_800B2DB8.c:
+	.text       start:0x800B2DB8 end:0x800B2F74
+
 game/fn_800B2F74.c:
 	.text       start:0x800B2F74 end:0x800B30A0
 
@@ -2127,6 +2136,9 @@ game/fn_800B3D4C.c:
 game/fn_800B44E8.c:
 	.text       start:0x800B44E8 end:0x800B4620
 
+game/fn_800B504C.c:
+	.text       start:0x800B504C end:0x800B5268
+
 game/MaybeSegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
@@ -2139,8 +2151,14 @@ game/fn_800B5FF0.c:
 game/fn_800B76C8.c:
 	.text       start:0x800B76C8 end:0x800B7810
 
+game/fn_800B7810.c:
+	.text       start:0x800B7810 end:0x800B7B3C
+
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
+
+game/fn_800B7B4C.c:
+	.text       start:0x800B7B4C end:0x800B7C14
 
 game/sweep/sweep_800B7C14.c:
 	.text       start:0x800B7C14 end:0x800B7C90
