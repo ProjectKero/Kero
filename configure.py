@@ -451,6 +451,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/si/SISamplingRate.c"),  # ported verbatim from projectPiki/pikmin2 src/Dolphin/si/SISamplingRate.c; SISetSamplingRate/SIRefreshSamplingRate sizes (0xE4/0x24) match Kero's already-named symbols exactly, contiguous 0x80102B10-0x80102C18 block right after SIBios.c. Only gap is XYNTSC/SamplingRate not pinned to their real addresses yet.
+            Object(NonMatching, "game/fn_801089C8.c"),  # fn_801089C8: forwards `a` to fn_801087D0(a, 2, 0) - correct logic/registers, but retail's 0x10-byte stack frame vs our natural 0x8-byte frame (see file's own comment).
             Object(Matching, "game/fn_80108F00.c"),  # fn_80108F00: true 100% - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. Real struct/field names unconfirmed, no caller found yet.
         ],
     },
@@ -1072,6 +1073,8 @@ config.libs = [
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),  # MaybeInvokeMarkerCallbackA (was fn_800CC28C): true 100% - transparent forwarding wrapper adding a fixed flags=0x7F 3rd arg to fn_800CD31C. 4 bl callers found. Merged with its address-contiguous neighbor MaybeInvokeMarkerCallbackB (was fn_800CC2B0, formerly game/InvokeMarkerCallbackB.c): true 100% - byte-identical to MaybeInvokeMarkerCallbackA at a different address, 130+ bl callers found across nearly the whole binary.
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),  # Thunk_800CC500 (caller: game/LevelStateExit.c, game/SoundTestState.c) + Thunk_800CC520: true 100%.
+            Object(Matching, "game/InvokeMarkerCallbackD.c"),  # fn_800CC56C: TRUE 100% - forwards (a, c) to fn_800CD3C8(a, 0x7f, c).
+            Object(Matching, "game/InvokeMarkerCallbackE.c"),  # fn_800CC594: TRUE 100% - forwards a to fn_800CD3C8(a, 0x7f, 0x40).
             Object(Matching, "game/InvokeMarkerCallbackC.c"),  # MaybeInvokeMarkerCallbackC (was fn_800CC5BC): true 100% - same shape as A/B but targets fn_800CD3C8 with flags=0x40. 2 bl callers found.
             Object(Matching, "game/ForwardVoidCallToGetDebugStateFlagByte.c"),  # Thunk_800CD004 (forwards to MaybeGetDebugStateFlagByte) + Nop_800CD024 (caller: game/LevelStateUpdate.c): true 100%.
             Object(NonMatching, "game/InvokeMarker.c"),  # MaybeInvokeMarker (was fn_800CD31C): logic/relocations confirmed correct (see file's own comment for the stack-layout gap) - copies a 3-word constant and a Y-negated position onto the stack, forwards them plus flags to fn_80119B10 (itself gated behind a debug/marker-enable flag, disabled by default). 2 bl callers found (MaybeInvokeMarkerCallbackA/B).
@@ -1353,6 +1356,7 @@ config.libs = [
             Object(Matching, "game/BasketballState_2.c"),  # MaybeUpdateBasketballState: true 100% - per-frame update sibling of MaybeExitBasketballState, split due to non-contiguous addresses.
             Object(Matching, "game/CreateFadeTask.c"),  # MaybeCreateFadeTask (was fn_800698DC): true 100% - allocates an object and registers a fade-out countdown task (fn_800690C0) on it.
             Object(Matching, "game/Nop_80069BDC.c"),  # Nop_80069BDC: true 100% - real no-op stub.
+            Object(Matching, "game/fn_8006DC34.c"),  # fn_8006DC34: TRUE 100% - forwards a config-state struct's +0x1 byte to MaybeResetConfigStateByte, which ignores its argument.
             Object(Matching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): true 100% - re-derived as (index+9)'s own element (remainder 0) to fix the indexed_load_store_plateau. Returns (base+index*4)'s own +0x24 field.
             Object(Matching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): TRUE 100%, 3/3 instructions byte-identical. Was a 2-instruction r0-vs-r3 register tie-break, closed via decomp-permuter - see file's own comment. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/fn_8006DE64.c"),  # fn_8006DE64: true 100% - zeroes arg0's first 4 bytes then sets its +0x1/+0x2 bytes to -1. m2c's naive 2-arg memset() prototype dropped the real 1st argument; fixed using the real 3-arg memset. Real struct/field names unconfirmed, no caller found yet.
@@ -1420,6 +1424,7 @@ config.libs = [
             Object(Matching, "game/CopyArrayElementField0x48.c"),  # MaybeCopyArrayElementField0x48 (was fn_800A60A8): true 100% - array stride 0x60, copies element field +0x48 to +0x4. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_800A636C.c"),
             Object(Matching, "game/AllocCountedArray.c"),  # MaybeAllocCountedArray (was fn_800A6378): true 100% - generic "counted array of 0x60-byte elements" allocator via GameHeapAlloc. r30/r31 register tie-break fixed by routing the GameHeapAlloc call through a local static-inline wrapper (found via decomp-permuter).
+            Object(NonMatching, "game/fn_800AA7CC.c"),  # fn_800AA7CC: allocates+zeroes a 0xAA0-byte object, sets its +0x20.. AABB max to FLT_MAX / +0x2c.. min to -FLT_MAX (same offsets as fn_800B5FF0.c's `a`). Correct logic/registers, but a load-scheduling residual (retail hoists both float loads together) survives every structural variant tried, incl. a bounded permuter search - see file's own comment.
         ],
     },
     {
@@ -1450,6 +1455,7 @@ config.libs = [
             Object(Matching, "game/Nop_800BEB88.c"),  # Nop_800BEB88: true 100% - real no-op stub.
             Object(Matching, "game/HolePreviewState.c"),
             Object(Matching, "game/ForwardTwoValues35Target.c"),  # Thunk_800CBC24: true 100% - target of game/ForwardTwoValues35.c.
+            Object(Matching, "game/PlayUISound.c"),  # MaybePlayUISound: TRUE 100% - forwards soundId to fn_800CD3C8(soundId, 0x7f, 0x40).
             Object(Matching, "game/StereoMonoModeThunk.c"),  # Thunk_800CC608: true 100% - caller game/OptionsMenu.c.
             Object(Matching, "game/GetActorType13ExtraDataSize.c"),  # fn_800CC688: true 100% - caller game/AllocActor.c.
             Object(Matching, "game/ForwardVoidCallToFn800CDE7C.c"),  # Thunk_800CCF74: true 100% - caller game/GameBoot.c.

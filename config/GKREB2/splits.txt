@@ -1625,6 +1625,9 @@ game/CreateFadeTask.c:
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
+game/fn_8006DC34.c:
+	.text       start:0x8006DC34 end:0x8006DC5C
+
 game/GetIndirectArrayField0x24.c:
 	.text       start:0x8006DC5C end:0x8006DC6C
 
@@ -1921,6 +1924,9 @@ game/sweep/sweep_800A636C.c:
 
 game/AllocCountedArray.c:
 	.text       start:0x800A6378 end:0x800A63DC
+
+game/fn_800AA7CC.c:
+	.text       start:0x800AA7CC end:0x800AA830
 
 game/Nop_800AA830.c:
 	.text       start:0x800AA830 end:0x800AA834
@@ -2274,8 +2280,17 @@ game/InvokeMarkerCallbackA.c:
 game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC540
 
+game/InvokeMarkerCallbackD.c:
+	.text       start:0x800CC56C end:0x800CC594
+
+game/InvokeMarkerCallbackE.c:
+	.text       start:0x800CC594 end:0x800CC5BC
+
 game/InvokeMarkerCallbackC.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
+
+game/PlayUISound.c:
+	.text       start:0x800CC5E0 end:0x800CC608
 
 game/StereoMonoModeThunk.c:
 	.text       start:0x800CC608 end:0x800CC628
@@ -2907,6 +2922,9 @@ dolphin/si/SIBios.c:
 
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
+
+game/fn_801089C8.c:
+	.text       start:0x801089C8 end:0x801089F0
 
 game/fn_80108F00.c:
 	.text       start:0x80108F00 end:0x80108F34
