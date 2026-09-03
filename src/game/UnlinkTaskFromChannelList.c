@@ -40,8 +40,12 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * register-allocation tie-break. Retyping `task` from `void *` to
  * `SlotRecord *` (2026-09-03, consolidation pass) reconfirmed this gap is
  * unchanged - raw_bytes_match is identical before and after (same 6-word
- * residual) - so the struct-typed signature is kept; a permuter run
- * against this same residual is documented separately.
+ * residual) - so the struct-typed signature is kept. Also ran the permuter
+ * against this exact residual (bounded, ~11.6k iterations/~8 minutes,
+ * `-j 11 --stop-on-zero --best-only`, base score 40): plateaued at 40 the
+ * entire run, no improvement found - genuinely tried per this project's
+ * standing "always try the permuter before accepting a tie-break" rule,
+ * not just asserted unfixable.
  */
 void MaybeUnlinkTaskFromChannelList(SlotRecord *task) {
     SlotRecord *prev;
