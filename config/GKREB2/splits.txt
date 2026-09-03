@@ -1373,6 +1373,9 @@ game/fn_8002E66C.c:
 game/FindNthActorByTypeField.c:
 	.text       start:0x8002E8B0 end:0x8002E8FC
 
+game/fn_8002E8FC.c:
+	.text       start:0x8002E8FC end:0x8002E934
+
 game/fn_8002E934.c:
 	.text       start:0x8002E934 end:0x8002E974
 
@@ -1469,6 +1472,9 @@ game/ReleasePoolNodeFromActorManager.c:
 game/SetActorExtraDataShortField0x28.c:
 	.text       start:0x8002F538 end:0x8002F544
 
+game/fn_8002F588.c:
+	.text       start:0x8002F588 end:0x8002F5C0
+
 game/ReleaseActorPoolNode.c:
 	.text       start:0x8002F5C0 end:0x8002F628
 
@@ -1477,6 +1483,9 @@ game/sweep/sweep_80032930.c:
 
 game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 	.text       start:0x80032AA4 end:0x80032AC0
+
+game/SetActorExtraDataAngle0x14FromDegrees.c:
+	.text       start:0x80032B20 end:0x80032B50
 
 game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
@@ -1496,8 +1505,14 @@ game/sweep/sweep_800343F0.c:
 game/SetActorExtraDataFloatField0x78.c:
 	.text       start:0x800353CC end:0x800353D8
 
+game/fn_80035474.c:
+	.text       start:0x80035474 end:0x80035498
+
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
+
+game/fn_80037138.c:
+	.text       start:0x80037138 end:0x80037164
 
 game/SetActorSubStateAnglesAt0x58.c:
 	.text       start:0x80037164 end:0x80037184
@@ -1510,6 +1525,9 @@ game/SetMessageBlendState.c:
 
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
+
+game/fn_8003B5FC.c:
+	.text       start:0x8003B5FC end:0x8003B620
 
 game/sweep/sweep_8003F12C.c:
 	.text       start:0x8003F12C end:0x8003F13C
@@ -1556,6 +1574,12 @@ game/sweep/sweep_800451CC.c:
 game/Nop_80047698.c:
 	.text       start:0x80047698 end:0x8004769C
 
+game/AppendActorExtraDataIntArray0x22C.c:
+	.text       start:0x80049D80 end:0x80049DA0
+
+game/SetAndAppendActorExtraDataByte0x25And0x28.c:
+	.text       start:0x80049DA0 end:0x80049DC0
+
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
@@ -1564,6 +1588,9 @@ game/CheckAndMarkSlotFlag.c:
 
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
+
+game/fn_8004D254.c:
+	.text       start:0x8004D254 end:0x8004D280
 
 game/SetActorExtraDataVec3Field0x54.c:
 	.text       start:0x8004D280 end:0x8004D2A0
@@ -1585,6 +1612,12 @@ game/ActorCounterByte0x1D_4.c:
 
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
+
+game/fn_8004F678.c:
+	.text       start:0x8004F678 end:0x8004F6A4
+
+game/fn_8004F858.c:
+	.text       start:0x8004F858 end:0x8004F884
 
 game/fn_8004F884.c:
 	.text       start:0x8004F884 end:0x8004F8B4
@@ -2060,6 +2093,9 @@ game/MaybeSegmentIntersect2D.c:
 
 game/fn_800B5B54.c:
 	.text       start:0x800B5B54 end:0x800B5C60
+
+game/fn_800B5C60.c:
+	.text       start:0x800B5C60 end:0x800B5FF0
 
 game/fn_800B5FF0.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
