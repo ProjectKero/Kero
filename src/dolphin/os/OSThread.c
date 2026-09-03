@@ -144,8 +144,8 @@ OSThread* OSGetCurrentThread(void) {
 }
 
 void OSInitThreadQueue(OSThreadQueue* queue) {
-    queue->head = NULL;
     queue->tail = NULL;
+    queue->head = NULL;
 }
 
 /* real body confirmed via disasm to also treat state 0 ("never started") as

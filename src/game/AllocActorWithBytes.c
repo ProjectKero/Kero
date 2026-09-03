@@ -12,14 +12,19 @@
  * +0x74 sub-struct's bytes 4/5. 7 direct `bl` callers found, none yet
  * identified. Real struct/field names unconfirmed.
  *
- * NonMatching: 2/24 words differ - retail reuses the same register
- * (r4) for both re-fetches of ctx+0x74, this compile picks r3 for the
- * 2nd one. Tried caching the re-fetch into a named local reassigned
- * between stores (matching the project's usual re-fetch idiom) with
- * no change, so this is a pure register-scheduling artifact, not
- * chased further.
+ * TRUE 100% (was NonMatching: 2/24 words differed - retail reused the
+ * same register (r4) for both re-fetches of ctx+0x74, this compile
+ * picked r3 for the 2nd one; caching the re-fetch into a named local
+ * had no effect). Closed via permuter (~100 iterations, score 10->0):
+ * declaring the return type as u32 instead of void - with no actual
+ * `return` statement, matching every real caller's apparent disregard
+ * for any result - perturbed register allocation enough to make both
+ * re-fetches land in r4. Sibling function MaybeAllocRenderSlotEntry
+ * (same AllocActor(8,...) shape, 2 params instead of 3) stayed void
+ * and matched fine, so this is param-count/register-pressure-specific,
+ * not evidence retail's real signature returns anything.
  */
-void MaybeAllocActorWithBytes(s32 initData, s8 a, s8 b) {
+u32 MaybeAllocActorWithBytes(s32 initData, s8 a, s8 b) {
     void *actor = AllocActor(8, initData, -1);
 
     if (actor != NULL) {
