@@ -278,38 +278,8 @@ game/ActorEventHandlerCluster_80029A40.c:
 game/sweep/sweep_80029FD4.c:
 	.text       start:0x80029FD4 end:0x80029FFC
 
-game/fn_80029FFC.c:
-	.text       start:0x80029FFC end:0x8002A078
-
-game/fn_8002A078.c:
-	.text       start:0x8002A078 end:0x8002A110
-
-game/fn_8002A110.c:
-	.text       start:0x8002A110 end:0x8002A1C4
-
-game/ForwardSetActorFlagsAndField0x18.c:
-	.text       start:0x8002A1C4 end:0x8002A1DC
-
-game/ForwardEndingStateByte.c:
-	.text       start:0x8002A1DC end:0x8002A20C
-
-game/fn_8002A20C.c:
-	.text       start:0x8002A20C end:0x8002A22C
-
-game/OpCheckSoundEngineKeyCache.c:
-	.text       start:0x8002A22C end:0x8002A290
-
-game/OpForwardZeroTwoValues1.c:
-	.text       start:0x8002A290 end:0x8002A2C0
-
-game/OpForwardAmbientSoundChannelIfEnabled.c:
-	.text       start:0x8002A2C0 end:0x8002A300
-
-game/ForwardActorInitValue4.c:
-	.text       start:0x8002A300 end:0x8002A324
-
-game/CounterByte0x141.c:
-	.text       start:0x8002A324 end:0x8002A34C
+game/ActorEventHandlerCluster_80029FFC.c:
+	.text       start:0x80029FFC end:0x8002A34C
 
 game/StoreEventStateByte.c:
 	.text       start:0x8002A34C end:0x8002A358
