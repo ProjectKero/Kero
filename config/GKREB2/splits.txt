@@ -2283,6 +2283,9 @@ game/HolePreviewState.c:
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6E0C
 
+game/fn_800CA1DC.c:
+	.text       start:0x800CA1DC end:0x800CA24C
+
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
 
@@ -3126,6 +3129,9 @@ dsp/GetElapsedTimeUnits.c:
 
 game/EnterDebugMarkerCriticalSection.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
+
+game/SoundCriticalSection.c:
+	.text       start:0x8011F0E8 end:0x8011F158
 
 game/DebugMarkerInterruptWrappers.c:
 	.text       start:0x8011F158 end:0x8011F1C0

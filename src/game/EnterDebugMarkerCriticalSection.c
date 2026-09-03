@@ -9,15 +9,19 @@ extern s16 lbl_8029C714;
  * @note Size: 0x30
  *
  * Disables interrupts (saving the prior state into lbl_8029C710) and
- * sets lbl_8029C714 to 1 - the same disable-and-flag shape as a
- * critical-section "enter" (compare game/SoundObjectSafeWrappers.c's
- * MaybeEnterSoundCriticalSection, a distinct function/pair of globals).
- * Sole confirmed caller is MaybeStartDebugMarker (game/DebugMarker.c),
- * which pairs this with a call to the (separate)
- * MaybeExitSoundCriticalSection on success - the two don't share
- * globals, so this is its own, debug-marker-specific critical section,
- * not literally the sound one. True 100%. Graduated out of the sweep
- * pile.
+ * sets lbl_8029C714 to 1. CORRECTION (2026-09-03): lbl_8029C710/
+ * lbl_8029C714 are NOT distinct from MaybeEnterSoundCriticalSection's
+ * own globals (game/SoundCriticalSection.c) - ground-truth disasm of
+ * that function's real address (0x8011F120) confirms it reads/writes
+ * these exact same two symbols, just via increment/decrement instead
+ * of this function's unconditional reset-to-1. So this genuinely IS
+ * the same shared refcounted critical section, entered here in a
+ * non-reentrant "just force it to 1" style rather than properly
+ * incrementing - a real, if slightly unusual, retail quirk, not two
+ * independent locks. Sole confirmed caller is MaybeStartDebugMarker
+ * (game/DebugMarker.c), which pairs this with a call to
+ * MaybeExitSoundCriticalSection on success. True 100%. Graduated out
+ * of the sweep pile.
  */
 void MaybeEnterDebugMarkerCriticalSection(void) {
     lbl_8029C710 = OSDisableInterrupts();
