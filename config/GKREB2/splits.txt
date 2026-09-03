@@ -2359,7 +2359,7 @@ game/sweep/sweep_801091C4.c:
 game/SoundObjectSafeWrappers.c:
 	.text       start:0x80109EC0 end:0x8010A038
 
-game/sweep/sweep_8010A054.c:
+game/SoundCriticalSectionWrapperTriple.c:
 	.text       start:0x8010A054 end:0x8010A154
 
 game/StartVoiceFadeSafe.c:
