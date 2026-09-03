@@ -456,8 +456,8 @@ void MaybeSetTextRenderState(void) {
  * specific at all (renamed from MaybeAdvanceMessageBoxFrame) - confirmed via
  * fn_800DD48C being the real VISetNextFrameBuffer (exact 0x6C-byte size
  * match to pikmin2's own, same SDK build). Called once per real frame from
- * MainLoop/fn_800059C0, cycling xfbList[]/xfbCount/xfbIndex/curXfb (see
- * their own struct comments). */
+ * MainLoop/MaybeRunBootSequence, cycling xfbList[]/xfbCount/xfbIndex/curXfb
+ * (see their own struct comments). */
 void MaybeSwapFrameBuffer(void) {
     s32 next;
 

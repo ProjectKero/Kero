@@ -231,7 +231,8 @@ void GXSetTexCoordGen2(GXTexCoordID slot, GXTexGenType compCode, GXTexGenSrc sha
  * bytes - matches this function's real size exactly) far better than
  * pikmin2's real GXSetNumTevStages (GXTev.c, 0x28 bytes, count-1 into bits
  * 18-21, NO xf write - that function is instead fn_800EF49C, now correctly
- * named GXSetNumTevStages below). __GXInitGX calls this one (not the other)
+ * named GXSetNumTevStages (dolphin/gx/GXTev.c, a separate file, not below
+ * in this one). __GXInitGX calls this one (not the other)
  * at the position matching pikmin2's `GXSetNumTexGens(1);`. */
 void GXSetNumTexGens(u8 count) {
     GX_SET_REG(__GXData->genMode, count, 28, 31);
