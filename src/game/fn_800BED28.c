@@ -14,26 +14,31 @@ extern s32 fn_8007C0A4(void *arg0);
  * clears `a->0x0`. Real struct/field names unconfirmed; no caller
  * found yet.
  *
- * NonMatching, 6/29 raw diffs, all confined to the opening 3-way guard
- * clause: real logic/callees/tail are fully confirmed correct (disasm
- * cross-check). Retail's real check order is byte==0 first, then a
- * (dead, since the byte is zero-extended) byte<0 test, then byte>=6 -
- * with NO sign-extension instruction anywhere; every source-level
- * ordering tried here (nested if, flat guard-clause gotos, byte==0
- * checked first, u8/s32/s8 field types) reproduces the right calls but
- * needs at least one `extsb`/different branch order to get there - a
- * range-check-lowering idiom difference, not a logic gap.
+ * TRUE 100%. The real check order is byte==0 first (skip straight to
+ * the fn_8007C0A4 call), THEN a dead `val < 0` test (always false,
+ * since the byte is zero-extended into a plain `s32 val` local - no
+ * sign extension anywhere), THEN `val >= 6`. The fix was reading the
+ * byte through a `u8 *` into an `s32 val` local (a genuine zero-
+ * extending widen, not a signed byte read) and writing the range check
+ * as a literal `val < 0 || val >= 6` guard-clause `goto` sharing the
+ * single `fn_8007C0A4` call site - MWCC keeps the redundant `< 0` check
+ * because it doesn't know `val`'s value originated from an unsigned
+ * byte. Previous attempts (nested if, byte==0 checked first, u8/s32/s8
+ * field types) never combined a zero-extending read with this exact
+ * `||`-range-check shape.
  */
 void fn_800BED28(void *a) {
     u8 *base = (u8 *) a;
-    s8 byte = *(s8 *) (*(u8 **) (base + 0xc) + 0x6c);
+    s32 val = *(u8 *) (*(u8 **) (base + 0xc) + 0x6c);
 
-    if (byte < 6) {
-        if (byte != 0) {
-            fn_8007B960();
+    if (val != 0) {
+        if (val < 0 || val >= 6) {
+            goto after;
         }
-        fn_8007C0A4(*(void **) (base + 0xc));
+        fn_8007B960();
     }
+    fn_8007C0A4(*(void **) (base + 0xc));
+after:
     if (*(void **) (base + 0x10) != NULL) {
         GameHeapFree(*(void **) (base + 0x10));
         *(void **) (base + 0x10) = NULL;

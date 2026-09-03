@@ -1080,7 +1080,7 @@ config.libs = [
             Object(NonMatching, "game/fn_800BAFC4.c"),  # was unclaimed. Toggles a record's 0x20-flag-bit-0x20 state, freeing/setting +0x24/+0x60/+0x64/+0x70 fields and firing MaybePlayUISound on the "not yet set" path. raw_bytes_match 4/45 (2 relocation-order diffs, real logic 100% correct) - honest FPU-vs-GPR instruction-scheduling tie-break, see file's own comment for the fix attempts. MaybePlayUISound is a param-discarding thunk (see file's own comment) - this call site's own 2-arg extern is independent of MainMenuState.c's 1-arg one, not a real conflict.
             Object(Matching, "game/sweep/sweep_800BC148.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
-            Object(NonMatching, "game/fn_800BED28.c"),  # fn_800BED28: conditional fn_8007B960/fn_8007C0A4 calls gated by a->0xc's +0x6c byte, then frees a->0x10. 6/29 raw diffs, all in the opening range-check idiom - see file's own comment.
+            Object(Matching, "game/fn_800BED28.c"),  # fn_800BED28: true 100% - conditional fn_8007B960/fn_8007C0A4 calls gated by a->0xc's +0x6c byte, then frees a->0x10. Fixed via a zero-extending s32 local + literal `val<0||val>=6` range-check guard clause, see file's own comment.
             Object(Matching, "game/MaybeMarkSlotType2.c"),  # MaybeMarkSlotType2 (was fn_800BED98): true 100%.
             Object(Matching, "game/AllocViewportState.c"),  # MaybeAllocViewportState (was fn_800BF040): true 100% - allocates+inits a 0x2C-byte block with default 640x480 dimensions and a value from fn_8007C38C(1). 5 bl callers found, none yet identified.
             Object(Matching, "game/SoundTestState.c"),
