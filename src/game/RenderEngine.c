@@ -49,30 +49,30 @@ extern f32 lbl_8029FDC0; /* 0.0f */
 extern f32 lbl_8029FDC8; /* 1.0f */
 
 void MaybeGetViewportRect(f32 *dst) {
-    u8 *base = lbl_8029A810;
+    RenderState *rs = (RenderState *) lbl_8029A810;
 
-    dst[0] = *(f32 *) (base + 0x1A8);
-    dst[1] = *(f32 *) (base + 0x1AC);
-    dst[2] = *(f32 *) (base + 0x1B0);
-    dst[3] = *(f32 *) (base + 0x1B4);
-    dst[4] = *(f32 *) (base + 0x1B8);
-    dst[5] = *(f32 *) (base + 0x1BC);
+    dst[0] = rs->viewportX;
+    dst[1] = rs->viewportY;
+    dst[2] = rs->viewportWidth;
+    dst[3] = rs->viewportHeight;
+    dst[4] = rs->viewportNear;
+    dst[5] = rs->viewportFar;
 }
 
 void MaybeSetViewportRect(f32 *rect, s32 apply) {
-    u8 *base = lbl_8029A810;
+    RenderState *rs = (RenderState *) lbl_8029A810;
 
-    *(f32 *) (base + 0x1A8) = rect[0];
-    *(f32 *) (base + 0x1AC) = rect[1];
-    *(f32 *) (base + 0x1B0) = rect[2];
-    *(f32 *) (base + 0x1B4) = rect[3];
-    *(f32 *) (base + 0x1B8) = rect[4];
-    *(f32 *) (base + 0x1BC) = rect[5];
+    rs->viewportX = rect[0];
+    rs->viewportY = rect[1];
+    rs->viewportWidth = rect[2];
+    rs->viewportHeight = rect[3];
+    rs->viewportNear = rect[4];
+    rs->viewportFar = rect[5];
 
     if (apply) {
         GXSetViewport(rect[0], rect[1], rect[2], rect[3], rect[4], rect[5]);
     } else {
-        *(u32 *) (base + 0x1C8) |= 0x20;
+        rs->dirtyChannelMask |= 0x20;
     }
 }
 
