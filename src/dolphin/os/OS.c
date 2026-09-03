@@ -218,7 +218,15 @@ extern OSTime __OSStartTime;
 extern u8 __ArenaLo[];
 extern u8 __ArenaHi[];
 extern u8 _stack_addr[];
-extern const char *__OSVersion;
+/* Real SDK version banner, same convention as __GXVersion/__VIVersion/
+ * __EXIVersion/__SIVersion in their own files. Confirmed against retail's
+ * literal at .data:0x80257520 (symbols.txt local symbol "@1", size 0x44 -
+ * exactly this string's length). Previously left as a plain `extern`
+ * declaration with no definition anywhere in the project, which silently
+ * dropped this string from OS.c's local literal pool and left every later
+ * string offset in OSExceptionInit short by 0x44 bytes (see that function's
+ * own doc comment). */
+char *__OSVersion = "<< Dolphin SDK - OS\trelease build: Nov 26 2003 05:18:37 (0x2301) >>";
 extern DVDCommandBlock DriveBlock;
 
 void OSExceptionInit(void);
@@ -374,6 +382,25 @@ static u32 __OSExceptionLocations[] = {
 
 #define NOP 0x60000000
 
+/* TRUE 100% per dtk's own report.json fuzzy_match_percent (confirmed via
+ * `python tools/elfutil.py diff --full` against the retail .o split too -
+ * every instruction, including all DBPrintf string-pool offsets, lines up
+ * exactly). The residual that got this from 99.96875% to 100%: __OSVersion
+ * (used by OSInit, not this function) was declared `extern` with no
+ * definition anywhere in the project, so its 0x44-byte string literal never
+ * got emitted into this file's local per-TU literal pool - every DBPrintf
+ * string offset used by this function's own body (all of which come later
+ * in that same pool) was short by exactly 0x44 bytes as a result. Fixed by
+ * defining __OSVersion in this file (see its own doc comment above).
+ * `elfutil.py rawdiff` still flags 2 "relocation differs" entries (the
+ * @1_80257520 -> ...data.0 lis/addi pair establishing this file's literal
+ * pool base) - this is the same documented false positive as every other
+ * confirmed-100%-but-flagged case in this project (see
+ * raw_bytes_match's own KNOWN RESIDUAL LIMITATION docstring): our
+ * compiler-anonymous local data symbol has no symbols.txt entry to resolve
+ * against retail's dtk-auto-suffixed name for the same address, so the
+ * checker's name-equality fallback can't confirm they're the same target
+ * even though they are - not a real difference. */
 void OSExceptionInit(void) {
     u8 exception;
     void *destAddr;
