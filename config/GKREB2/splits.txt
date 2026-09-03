@@ -2562,7 +2562,7 @@ game/GetIndirectArrayWord.c:
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
 
-game/sweep/sweep_8012C780.c:
+game/BuildAabbCorners.c:
 	.text       start:0x8012C780 end:0x8012C874
 
 game/ReleasePoolNode.c:
@@ -2781,7 +2781,7 @@ game/BuildRotationMatrices.c:
 game/AxisAngleToMtx44.c:
 	.text       start:0x80142474 end:0x80142768
 
-game/sweep/sweep_80143558.c:
+game/HermiteBasis.c:
 	.text       start:0x80143558 end:0x801435AC
 
 amcstubs/AmcExi2Stubs.c:

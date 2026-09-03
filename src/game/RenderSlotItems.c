@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 
 extern void SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored);
-extern void fn_8012C780(s32 a, void *b, void *c, void *d);
+extern void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx);
 extern s32 fn_8012C874(s32 a, s32 b, void *c);
 extern s32 fn_8002F2F0(s32 a, void *b, void *c, f32 d);
 extern void fn_801404E0(f32 *dst, void *src1, void *src2);
@@ -27,7 +27,7 @@ extern f32 kHalf;
  * (count read fresh each iteration from `arg3+0xE`, stride is each
  * record's own +0x20 field) alongside a parallel array at `arg4+0x20`.
  * Per record (unless `count==1`, which skips the reposition call and
- * just marks it "not culled"): repositions via `fn_8012C780`/
+ * just marks it "not culled"): repositions via `BuildAabbCorners`/
  * `fn_8012C874`, and if not culled (`!= -1`), calls `fn_8002F2F0` to get
  * a texture/draw handle, then dispatches on the record's own flag word
  * (`+0xC`): bit 2 -> computes the midpoint of the record's 2 stored
@@ -57,6 +57,16 @@ extern f32 kHalf;
  * site instead (confirmed via disasm - two separate `addi rX,r22,0xd0`
  * at the two use sites, not one cached value) - a real, but not
  * source-controllable, MWCC -O4 CSE/LICM difference; not chased further.
+ * `arg6` (still typed `s32` below, an unconfirmed placeholder guess -
+ * not retyped since it's register-width-only and retyping risks
+ * perturbing this file's own remaining gap) is really a pointer to a
+ * 0x60-byte scratch buffer: `BuildAabbCorners` (game/BuildAabbCorners.c,
+ * formerly fn_8012C780, graduated from sweep - confirmed via disasm
+ * register tracing) writes the current item's 8 AABB corners into it and
+ * forwards `ctx+0xD0` on as a 4th argument, almost certainly the same
+ * matrix `SetChannelMtxMirrored` just filled `ctx+0xD0` with above -
+ * confirming that field's reuse noted above is deliberate, not a
+ * CSE-only artifact.
  */
 void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, s32 arg6, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
@@ -86,7 +96,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
         if (*(u16 *) ((u8 *) arg3 + 0xE) == 1) {
             handle = 0;
         } else {
-            fn_8012C780(arg6, item, item + 0x10, (u8 *) ctx + 0xD0);
+            BuildAabbCorners((void *) arg6, (f32 *) item, (f32 *) (item + 0x10), (u8 *) ctx + 0xD0);
             handle = fn_8012C874(arg6, 6, (u8 *) ctx + 0x30);
         }
 
@@ -163,9 +173,9 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
  * `MaybeFlushRenderSlotItems`'s near-twin, called from the SAME
  * fn_8005731C dispatcher for its other branch: identical item-array walk,
  * bounding-box fold, and per-item flag-word draw dispatch, but WITHOUT
- * the `count==1`/`fn_8012C780`+`fn_8012C874` reposition step - every item
+ * the `count==1`/`BuildAabbCorners`+`fn_8012C874` reposition step - every item
  * is drawn using its already-current position outright. Confirms
- * `fn_8012C780`/`fn_8012C874` really are a "recompute this item's screen
+ * `BuildAabbCorners`/`fn_8012C874` really are a "recompute this item's screen
  * position" step specific to the OTHER branch's use case, not a
  * universal per-item requirement. The ps_ midpoint math section matches
  * byte-identically again (same asm block reused verbatim). Same 2 fixes
