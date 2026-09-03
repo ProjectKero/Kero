@@ -290,17 +290,8 @@ game/ActorEventHandlerCluster_8002A358.c:
 game/RequestBocapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
 
-game/OpForwardIntFloatWithZeros1.c:
-	.text       start:0x8002A730 end:0x8002A760
-
-game/MaybeForwardActorInitValue35.c:
-	.text       start:0x8002A760 end:0x8002A784
-
-game/MaybeForwardActorInitValue6.c:
-	.text       start:0x8002A784 end:0x8002A7A8
-
-game/ForwardSoundParams5.c:
-	.text       start:0x8002A7A8 end:0x8002A7E8
+game/ActorEventHandlerCluster_8002A730.c:
+	.text       start:0x8002A730 end:0x8002A7E8
 
 game/RequestVsSetupTransition.c:
 	.text       start:0x8002A7E8 end:0x8002A800
