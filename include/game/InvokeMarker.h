@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInvokeMarker(u16 flags16, void *pos, u8 flags8);
+void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8);
 
 #endif

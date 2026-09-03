@@ -15,15 +15,21 @@ extern u16 lbl_80167C78[12];
  * `g_padStatus->held` (up to 12), OR-ing in `lbl_80167C78[i]` for every
  * set bit, and stores the combined result into `record->result`.
  *
- * NonMatching, close (13/0x50 bytes) - logic/instruction sequence
- * matches exactly, just a 3-way register permutation (r4/r6/r7) versus
- * retail; not resolved by declaration-order or pointer-walk variants
- * tried, not chased further.
+ * NonMatching, improved to 11/0x50 bytes (was 13/0x50) - logic/
+ * instruction sequence matches exactly, a register-rotation residual
+ * versus retail (retail: r4=result, r5=i, r6=held, r7=table pointer;
+ * this compile lands `i` correctly in r5 with locals declared in
+ * `result, i, held` order, but result/held/table still land one
+ * register off). Ran an exhaustive decomp-permuter search over all 36
+ * combinations of {declaration order} x {loop-body statement order}
+ * (PERM_LINESWAP, --stop-on-zero) - best score matched this same
+ * source, no exact zero found. The remaining rotation isn't reachable
+ * from either axis alone; not chased further.
  */
 void fn_80029EC4(ActorEventRecord *record, void *list) {
     s32 result = 0;
-    s32 held = (s32) g_padStatus->held;
     s32 i = 0;
+    s32 held = (s32) g_padStatus->held;
 
     while (held != 0 && i < 12) {
         if (held & 1) {
