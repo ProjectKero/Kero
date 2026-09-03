@@ -78,13 +78,22 @@ extern s32 StartNewGameSetup(void);
  * wait for START or a 30s timeout" behavior, so one function correctly
  * covers both call sites without any special-casing.
  *
- * NonMatching, 5/50 instructions differ (raw_bytes_match): retail loads
- * `g_titlePromptTimeoutSeconds` twice (once right before the
- * `promptScale += elapsedSeconds` add, again right before the compare)
- * where this compiles to a single load reused for both - a register/
- * reload-scheduling difference, not a logic gap (every other instruction,
- * including the exact PAD_BUTTON_START bit test and the auto-start
- * timeout's operand order, matches byte-for-byte).
+ * NonMatching, 5/50 instructions differ (raw_bytes_match). CORRECTED
+ * 2026-09 (prior wording here had this backwards): both compiles reload
+ * `item->promptScale` fresh once after the store (that instruction is
+ * byte-identical in both, unmarked in the diff) - the real difference is
+ * WHEN `g_titlePromptTimeoutSeconds` gets loaded: retail hoists that one
+ * `lfs` to right after the first `promptScale` read (before the add),
+ * this compile defers the same single load to right before the compare
+ * (after the reload) - a pure load-scheduling tie (same class as
+ * dolphin/gx/GXAttr.c's __GXSetVCD), which also flips f0/f1's role
+ * between the two values. Tried hoisting `g_titlePromptTimeoutSeconds`
+ * into its own local ahead of the add (several declaration/statement
+ * orders) - matches retail's early-load timing exactly but the f0/f1
+ * roles come out swapped instead, net same 5-6 word gap either way; not
+ * a logic gap regardless (every other instruction, including the exact
+ * PAD_BUTTON_START bit test and the auto-start timeout's operand order,
+ * matches byte-for-byte).
  */
 s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
