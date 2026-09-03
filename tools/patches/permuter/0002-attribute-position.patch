@@ -1,0 +1,53 @@
+From 64ef1a27abf8d3f7a11611bcc96053729d0a3f76 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Thu, 3 Sep 2026 12:33:40 -0400
+Subject: [PATCH] Kero-local patch: emit __attribute__ trailing the declarator
+ in visit_Decl
+
+CGenerator.visit_Decl() re-serializes a single local declaration's
+GccAttribute list by prepending it before the type:
+
+    __attribute__((aligned(16))) f32 mtx[16];
+
+instead of leaving it trailing the declarator, as the input actually
+wrote it and as every other _generate_attrs() call site in this file
+already emits it (including the no_type branch of this very function,
+used for later declarators in a DeclList). MWCC only accepts the
+trailing form for a plain local declaration and rejects the
+leading form with a syntax error, so this reordering turns an
+already-compiling base source into one the permuter can never
+successfully re-emit - every single candidate fails on the first
+compile.
+
+Fix: always append (never prepend) the attribute list, matching the
+no_type branch and removing the inconsistency.
+---
+ perm_pycparser/c_generator.py | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/perm_pycparser/c_generator.py b/perm_pycparser/c_generator.py
+index 79d86a8..607befa 100644
+--- a/perm_pycparser/c_generator.py
++++ b/perm_pycparser/c_generator.py
+@@ -149,10 +149,14 @@ class CGenerator(object):
+         if n.asmlabel:
+             s += ' asm(' + self.visit(n.asmlabel) + ')'
+         if n.gcc_attributes:
+-            if no_type:
+-                s += self._generate_attrs(n.gcc_attributes, ' ', '')
+-            else:
+-                s = self._generate_attrs(n.gcc_attributes, '', ' ') + s
++            # Always emit __attribute__ trailing the declarator (matching
++            # the no_type branch above, and every other _generate_attrs
++            # call site in this file). Some compilers (e.g. MWCC) only
++            # accept this position for a plain local declaration and
++            # reject a leading `__attribute__((...)) type name;` form with
++            # a syntax error, so prepending here (as this branch used to)
++            # could turn a valid input into an uncompilable candidate.
++            s += self._generate_attrs(n.gcc_attributes, ' ', '')
+         if n.bitsize: s += ' : ' + self.visit(n.bitsize)
+         if n.init:
+             s += ' = ' + self._visit_expr(n.init)
+-- 
+2.53.0.windows.1
+
