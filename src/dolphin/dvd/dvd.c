@@ -26,9 +26,10 @@
         } \
     } while (0)
 
-/* Confirmed byte-identical via raw_bytes_match across 3 real call sites,
- * modulo the ResumeFromHere value: cbForStateGoToRetry (resumeVal 2),
- * cbForStateCheckID1 (resumeVal 1), cbForStateCheckID3 (resumeVal 0).
+/* Shared across 3 real call sites, modulo the ResumeFromHere value:
+ * cbForStateGoToRetry (resumeVal 2, true 100%), cbForStateCheckID1
+ * (resumeVal 1, true 100%), cbForStateCheckID3 (resumeVal 0, still a
+ * residual register-allocation gap - see that function's own comment).
  * Sets `canceledVar` and leaves the differing final action
  * (stateMotorStopped() vs stateBusy(executing), each with its own
  * `executing->state` value) to be written by hand right after the macro
@@ -37,7 +38,17 @@
  * worth it for 3 call sites. Requires a `DVDCommandBlock *finished;`
  * local already in scope (same as before this macro existed). Moved here
  * from include/dolphin/dvd/dvdstate.h 2026-09-02 - see
- * DVD_FATAL_RESET_CHECK's own comment above for why. */
+ * DVD_FATAL_RESET_CHECK's own comment above for why.
+ *
+ * `canceledVar` is initialized to FALSE up front (rather than only at the
+ * bottom of this branch) and that same variable - not a literal 0 - is
+ * passed to CancelCallback: functionally identical (canceledVar is still
+ * 0 at that point either way), but this is what makes cbForStateCheckID1
+ * true 100% (confirmed via permuter - the literal-0 version left MWCC
+ * allocating a fresh register for canceledVar's final TRUE write and
+ * inserting an extra branch to skip its FALSE initializer; giving
+ * canceledVar a live value this early lets the allocator reuse the exact
+ * register retail picked for it throughout, with no extra branch). */
 #define DVD_CANCEL_RESUME_CHECK(resumeVal, canceledVar) \
     do { \
         if (Canceling) { \
@@ -45,12 +56,13 @@
             Canceling = FALSE; \
             finished = executing; \
             executing = &DummyCommandBlock; \
+            (canceledVar) = FALSE; \
             finished->state = 10; \
             if (finished->callback) { \
                 (finished->callback)(-3, finished); \
             } \
             if (CancelCallback) { \
-                (CancelCallback)(0, finished); \
+                (CancelCallback)(canceledVar, finished); \
             } \
             stateReady(); \
             (canceledVar) = TRUE; \
@@ -365,7 +377,7 @@ extern void cbForStateGettingError(u32 intType);
 extern void cbForStateCheckID2a(u32 intType);
 extern void cbForStateCheckID2(u32 intType);
 extern void cbForStateCheckID3(u32 intType);
-extern void stateCheckID2(void);
+extern void stateCheckID2(DVDCommandBlock *cmdBlock);
 extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
 
 /**
@@ -404,14 +416,18 @@ void stateCheckID2a(DVDCommandBlock *cmdBlock) {
  *
  * DVDLowAudioBufferConfig's callback for the stateCheckID2a path. Same
  * fatal(0x10)/bit0-retry/else-re-request 3-way shape as dvd_10.c's
- * cbForUnrecoveredError, escalating to stateCheckID2 on retry.
+ * cbForUnrecoveredError, escalating to stateCheckID2 on retry. Passes
+ * `executing` to stateCheckID2 - same genuinely-dead
+ * DVDStateFunc-compatible-signature convention as stateCheckID3/
+ * stateCheckID2a above, confirmed by the retail dead load of `executing`
+ * into r3 immediately before the call.
  */
 void cbForStateCheckID2a(u32 intType) {
     DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 1) {
         NumInternalRetry = 0;
-        stateCheckID2();
+        stateCheckID2(executing);
         return;
     }
 
@@ -424,9 +440,11 @@ void cbForStateCheckID2a(u32 intType) {
  *
  * Reads 0x20 bytes from disc offset 0x420 into BB2 (a small header/
  * metadata block right after the disk ID region, matching pikmin2's own
- * disk-verification convention), chaining to cbForStateCheckID2.
+ * disk-verification convention), chaining to cbForStateCheckID2. Takes
+ * the same genuinely-dead `cmdBlock` parameter as stateCheckID3/
+ * stateCheckID2a (never read in this body either).
  */
-void stateCheckID2(void) {
+void stateCheckID2(DVDCommandBlock *cmdBlock) {
     fn_800D75CC(&BB2, 0x20, 0x420, cbForStateCheckID2);
 }
 
@@ -518,6 +536,11 @@ void cbForStateCheckID2(u32 intType) {
  * falling through to stateBusy(executing) with state=1 on the normal
  * (non-canceled) path - the only member of this whole cluster that
  * resumes into stateBusy rather than stateMotorStopped/stateReady.
+ * 87.14% fuzzy after DVD_CANCEL_RESUME_CHECK's own canceledVar-seeding
+ * fix (up from 83.73%) - a real residual register-allocation gap remains
+ * from that point on (unlike cbForStateGoToRetry/cbForStateCheckID1,
+ * which both went true 100% from the same macro change), not yet chased
+ * further.
  */
 void cbForStateCheckID3(u32 intType) {
     DVDCommandBlock *finished;
