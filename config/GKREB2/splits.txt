@@ -131,7 +131,7 @@ game/GetIndirectU16ArrayField0x46.c:
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
 
-game/sweep/sweep_80026B38.c:
+game/ForwardActorInitValueWithResolvedOffset.c:
 	.text       start:0x80026B38 end:0x80026B9C
 
 game/ForwardFourValues1.c:
