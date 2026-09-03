@@ -2327,6 +2327,9 @@ MSL/copysign.c:
 MSL/cos.c:
 	.text       start:0x800FE424 end:0x800FE4F8
 
+MSL/floor.c:
+	.text       start:0x800FE4F8 end:0x800FE640
+
 MSL/frexp.c:
 	.text       start:0x800FE640 end:0x800FE6CC
 

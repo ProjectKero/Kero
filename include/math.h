@@ -40,6 +40,7 @@ double frexp(double x, int* eptr);
 double ldexp(double x, int n);
 double modf(double x, double* iptr);
 double copysign(double x, double y);
+double floor(double x);
 
 #define PI 3.1415927f
 
