@@ -2148,8 +2148,14 @@ game/fn_800B5FF0.c:
 game/fn_800B76C8.c:
 	.text       start:0x800B76C8 end:0x800B7810
 
+game/fn_800B7810.c:
+	.text       start:0x800B7810 end:0x800B7B3C
+
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
+
+game/fn_800B7B4C.c:
+	.text       start:0x800B7B4C end:0x800B7C14
 
 game/sweep/sweep_800B7C14.c:
 	.text       start:0x800B7C14 end:0x800B7C90
