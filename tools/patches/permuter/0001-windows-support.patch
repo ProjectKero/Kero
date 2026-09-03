@@ -1,0 +1,183 @@
+From 2cec45a7755e1a08b79900efa333c6f4e3c8f0a7 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Thu, 3 Sep 2026 11:51:21 -0400
+Subject: [PATCH] Kero-local patch: Windows support (exe-bit check, bash exec,
+ MWCC preprocess)
+
+Three fixes needed to run decomp-permuter natively on Windows against this
+project's MWCC toolchain:
+
+1. src/main.py: skip the POSIX executable-bit check on Windows (os.name
+   == 'nt') - NTFS has no exec bit, compile.sh is still runnable via bash.
+2. src/compiler.py: compile.sh has a #!/bin/bash shebang, which Windows'
+   CreateProcess can't resolve on its own (fails with 'not a valid Win32
+   application'). Invoke it via bash.exe explicitly on Windows (Git for
+   Windows' bash.exe, already relied on elsewhere in this project).
+3. src/preprocess.py: the base-candidate preprocessing step hardcoded
+   invoking a standalone 'cpp' binary, which this project doesn't have -
+   only MWCC. When the target directory's compile.sh is MWCC-flavored
+   (as written by tools/permuter_new.py), reuse the same compiler + flags
+   with -EP (MWCC's preprocess-and-strip-#line-directives mode) instead.
+---
+ src/compiler.py   | 22 ++++++++++++--
+ src/main.py       |  4 +--
+ src/preprocess.py | 75 +++++++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 95 insertions(+), 6 deletions(-)
+
+diff --git a/src/compiler.py b/src/compiler.py
+index 7bb5080..44418ee 100644
+--- a/src/compiler.py
++++ b/src/compiler.py
+@@ -1,4 +1,5 @@
+-from typing import Optional
++from typing import List, Optional
++import os
+ import tempfile
+ import subprocess
+ import shutil
+@@ -14,6 +15,23 @@ class Compiler:
+         self.show_errors = show_errors
+         self.debug_mode = debug_mode
+ 
++    def _invocation(self, args: List[str]) -> List[str]:
++        # Kero-local patch: compile_cmd is a `#!/bin/bash` script
++        # (compile.sh). Unix's kernel resolves the shebang for us when we
++        # exec it directly; Windows has no such mechanism, so
++        # CreateProcess fails with "%1 is not a valid Win32 application"
++        # unless we invoke bash on it explicitly. Git for Windows' bash.exe
++        # is what this project already relies on elsewhere, so reuse it.
++        if os.name == "nt":
++            bash = shutil.which("bash")
++            if bash is None:
++                raise RuntimeError(
++                    "compile.sh is a bash script but no bash.exe was found on "
++                    "PATH (Git for Windows ships one - install it or add it to PATH)"
++                )
++            return [bash, self.compile_cmd] + args
++        return [self.compile_cmd] + args
++
+     def compile(self, source: str, *, show_errors: bool = False) -> Optional[str]:
+         """Try to compile a piece of C code. Returns the filename of the resulting .o
+         temp file if it succeeds."""
+@@ -41,7 +59,7 @@ class Compiler:
+         try:
+             stderr = 2 if show_errors else subprocess.DEVNULL
+             subprocess.check_call(
+-                [self.compile_cmd, c_name, "-o", o_name],
++                self._invocation([c_name, "-o", o_name]),
+                 stdout=stderr,
+                 stderr=stderr,
+             )
+diff --git a/src/main.py b/src/main.py
+index d2317a8..aaf9cc1 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -325,7 +325,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+             if not os.path.isfile(fname):
+                 print(f"Missing file {fname}", file=sys.stderr)
+                 sys.exit(1)
+-        if not os.stat(compile_cmd).st_mode & 0o100:
++        if os.name != "nt" and not os.stat(compile_cmd).st_mode & 0o100:
+             print(f"{compile_cmd} must be marked executable.", file=sys.stderr)
+             sys.exit(1)
+ 
+@@ -371,7 +371,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+             ign_branch_targets=options.ign_branch_targets,
+             objdump_command=objdump_command,
+         )
+-        c_source = preprocess(base_c)
++        c_source = preprocess(base_c, directory=d)
+ 
+         try:
+             permuter = Permuter(
+diff --git a/src/preprocess.py b/src/preprocess.py
+index 8447a80..18c79ba 100644
+--- a/src/preprocess.py
++++ b/src/preprocess.py
+@@ -1,10 +1,81 @@
+-from typing import List
++import os
++import re
++import shlex
+ import subprocess
++import tempfile
++from typing import List, Optional
+ 
+ 
+-def preprocess(filename: str, cpp_args: List[str] = []) -> str:
++def preprocess(filename: str, cpp_args: List[str] = [], directory: Optional[str] = None) -> str:
++    # Kero-local patch: this project only ships MWCC (mwcceppc.exe), not a
++    # standalone `cpp`/gcc-style preprocessor, so the upstream `cpp -P`
++    # invocation below never resolves on Windows. When `directory` is given
++    # and it holds an MWCC-flavored compile.sh (as written by
++    # tools/permuter_new.py), reuse that same compiler + flags with `-EP`
++    # (MWCC's "preprocess and strip #line directives" mode, the closest
++    # equivalent to cpp's `-P`) instead.
++    if directory is not None:
++        mwcc_pp = _mwcc_preprocess(filename, directory)
++        if mwcc_pp is not None:
++            return mwcc_pp
+     return subprocess.check_output(
+         ["cpp"] + cpp_args + ["-P", "-nostdinc", "-DPERMUTER", filename],
+         universal_newlines=True,
+         encoding="utf-8",
+     )
++
++
++def _mwcc_preprocess(filename: str, directory: str) -> Optional[str]:
++    compile_sh = os.path.join(directory, "compile.sh")
++    if not os.path.isfile(compile_sh):
++        return None
++    with open(compile_sh, encoding="utf-8") as f:
++        script = f.read()
++    if "mwcceppc" not in script:
++        return None
++
++    mwcc_match = re.search(r'MWCC="([^"]+)"', script)
++    if not mwcc_match:
++        return None
++    # project_root is 3 levels up from a permuter_work/<func> compile.sh
++    # (see tools/permuter_new.py's `cd "$(dirname "$0")/../../.."`), so the
++    # relative MWCC path in the script is relative to that root, not to cwd.
++    project_root = os.path.abspath(os.path.join(directory, "..", "..", ".."))
++    mwcc_exe = os.path.join(project_root, mwcc_match.group(1))
++    if not os.path.isfile(mwcc_exe):
++        return None
++
++    # The shared flag block sits between the `"$MWCC"` invocation and the
++    # trailing `-c "$IN" -o "$OUT"` - grab it verbatim so this stays in sync
++    # with whatever tools/permuter_new.py generates, rather than
++    # re-hardcoding the flag list a second time here.
++    flags_match = re.search(r'"\$MWCC"\s*(.*?)\s*-c "\$IN" -o "\$OUT"', script, re.DOTALL)
++    if not flags_match:
++        return None
++    # Line-continuation backslashes may be followed by \r\n (git autocrlf can
++    # convert compile.sh to CRLF on checkout) - strip the backslash plus
++    # whatever line ending follows it before doing a shell-aware split, so
++    # quoted multi-word args like `-pragma "cats off"` survive as one token.
++    flag_text = re.sub(r"\\\r?\n", " ", flags_match.group(1))
++    # The regex boundary above can strand a trailing continuation backslash
++    # with no newline left to match (the `\s*` just before `-c` in the outer
++    # pattern already consumed it) - drop any leftover trailing backslash.
++    flag_text = re.sub(r"\\\s*$", "", flag_text)
++    flags = shlex.split(flag_text)
++
++    with tempfile.NamedTemporaryFile(suffix=".i", delete=False) as tmp:
++        tmp_path = tmp.name
++    try:
++        subprocess.run(
++            [mwcc_exe] + flags + ["-DPERMUTER", "-EP", os.path.abspath(filename), "-o", tmp_path],
++            check=True,
++            cwd=project_root,
++            capture_output=True,
++        )
++        with open(tmp_path, encoding="utf-8") as f:
++            return f.read()
++    finally:
++        try:
++            os.remove(tmp_path)
++        except OSError:
++            pass
+-- 
+2.53.0.windows.1
+
