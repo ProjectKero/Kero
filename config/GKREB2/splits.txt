@@ -107,7 +107,7 @@ game/ForwardExtraDataStateByte0x7A.c:
 game/ForwardTwoValues36.c:
 	.text       start:0x80025B74 end:0x80025B9C
 
-game/sweep/sweep_80025D70.c:
+game/ForwardGameStateIndices.c:
 	.text       start:0x80025D70 end:0x80025D88
 
 game/SetLevelDataFloatField0x8600.c:
@@ -743,7 +743,7 @@ game/ToggleGameSystemFlag0x400.c:
 game/ForwardTwoValues26.c:
 	.text       start:0x8002C3C4 end:0x8002C3EC
 
-game/sweep/sweep_8002C4B0.c:
+game/ForwardConfigureRenderSlot.c:
 	.text       start:0x8002C4B0 end:0x8002C4E8
 
 game/ForwardFourValues2.c:
@@ -2304,7 +2304,10 @@ MSL/modf.c:
 	.text       start:0x800FE890 end:0x800FE98C
 
 game/sweep/sweep_800FE98C.c:
-	.text       start:0x800FE98C end:0x800FE9F0
+	.text       start:0x800FE98C end:0x800FE9CC
+
+MSL/cosf.c:
+	.text       start:0x800FE9CC end:0x800FE9F0
 
 OdemuExi2/DebuggerDriver.c:
 	.text       start:0x800FE9F0 end:0x800FECE4
