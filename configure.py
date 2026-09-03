@@ -680,15 +680,20 @@ config.libs = [
             Object(Matching, "game/ForwardSpawnParams4.c"),  # MaybeForwardSpawnParams4 (was fn_8002BCB4): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardResolvedOffsetCall3.c"),  # MaybeForwardResolvedOffsetCall3 (was fn_8002BDCC): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardSpawnParams.c"),  # MaybeForwardSpawnParams (was fn_8002BE4C): true 100% - forwards an id+7-float parameter block located immediately before ctx (ctx is really the 2nd param, dead first arg) to fn_800353D8. No bl callers found, likely function-pointer-table referenced.
-            Object(Matching, "game/sweep/sweep_8002BF50.c"),
+            Object(Matching, "game/ForwardResolvedOffsetCall2.c"),  # MaybeForwardResolvedOffsetCall2 (was fn_8002BF50): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardValueToDestField0x10_18.c"),  # MaybeForwardValueToDestField0x10_18 (was fn_8002BFA8): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ForwardIntThreeFloats4.c"),  # MaybeForwardIntThreeFloats4 (was fn_8002BFDC): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80037164 instead.
-            Object(Matching, "game/sweep/sweep_8002C274.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_1.c"),  # MaybeForwardValueToDestField0x10_1 (was fn_8002C274): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
+            Object(Matching, "game/ForwardLanguageToDestField0x10.c"),  # MaybeForwardLanguageToDestField0x10 (was fn_8002C2A8): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardConditionalCall4.c"),  # MaybeForwardConditionalCall4 (was fn_8002C2D8): true 100% - if list[-1] is non-zero, calls fn_80010C58(list[-1], list[-1]+0x38). Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ToggleGameSystemFlag0x400.c"),  # MaybeToggleGameSystemFlag0x400 (was fn_8002C308): TRUE 100%, confirmed via raw_bytes_match. Batch-mined from g_actorInitValueHandlers. Sets or clears bit 0x400 of g_levelData's own +4 flags word, based on whether list[-1] is non-zero.
             Object(Matching, "game/ForwardFloatResult1.c"),  # MaybeForwardFloatResult1 (was fn_8002D530): true 100% - graduated out of the sweep pile.
-            Object(Matching, "game/sweep/sweep_8002D68C.c"),
+            Object(Matching, "game/sweep/sweep_8002D68C.c"),  # Thunk_8002D68C: true 100% - trivial thunk to fn_8007D358, sandwiched sibling MaybeForwardValueToDestField0x10_12 graduated out to game/ForwardValueToDestField0x10_12.c.
+            Object(Matching, "game/ForwardValueToDestField0x10_12.c"),  # MaybeForwardValueToDestField0x10_12 (was fn_8002D6AC): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
+            Object(Matching, "game/sweep/sweep_8002D6E0.c"),  # Thunk_8002D6E0: true 100% - trivial thunk to Nop_8007D640, was the trailing sibling of sweep_8002D68C.c before that split.
             Object(Matching, "game/ForwardThreeValues2.c"),  # MaybeForwardThreeValues2 (was fn_8002D700): true 100% - forwards 3 values to fn_8007D644, target not independently landed.
-            Object(Matching, "game/sweep/sweep_8002D7E8.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_5.c"),  # MaybeForwardValueToDestField0x10_5 (was fn_8002D7E8): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
+            Object(Matching, "game/ForwardValueToDestField0x10_4.c"),  # MaybeForwardValueToDestField0x10_4 (was fn_8002D81C): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_80036E98.c"),
             Object(Matching, "game/sweep/sweep_80037A9C.c"),
             Object(Matching, "game/SetMessageBlendState.c"),  # MaybeSetMessageBlendState (was fn_80039578): true 100% - shares MaybeSetActorTexturedBlendState's opening/closing shape but branches on ctx+0xA between a plain-text-texture bind and a full textured-blend setup (2 channel-param calls, 8 slot options). 2 bl callers found, neither yet identified.
