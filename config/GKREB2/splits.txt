@@ -2136,8 +2136,20 @@ game/fn_800B3D4C.c:
 game/fn_800B44E8.c:
 	.text       start:0x800B44E8 end:0x800B4620
 
+game/fn_800B4620.c:
+	.text       start:0x800B4620 end:0x800B4A04
+
+game/fn_800B4A04.c:
+	.text       start:0x800B4A04 end:0x800B4D38
+
+game/fn_800B4D38.c:
+	.text       start:0x800B4D38 end:0x800B504C
+
 game/fn_800B504C.c:
 	.text       start:0x800B504C end:0x800B5268
+
+game/fn_800B5268.c:
+	.text       start:0x800B5268 end:0x800B5674
 
 game/MaybeSegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
