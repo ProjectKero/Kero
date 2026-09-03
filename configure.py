@@ -1399,7 +1399,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8009CDCC.c"),  # 13-entry table entry 0 (0-based): true 100% - see the file's own comment.
             Object(Matching, "game/sweep/sweep_800A210C.c"),
             Object(Matching, "game/ConditionalHeapFree2.c"),  # MaybeConditionalHeapFree2 (was fn_800A4AB0): true 100% - byte-for-byte identical shape to MaybeConditionalHeapFree at a different address. 7 bl callers found, 4 consecutive in one not-yet-landed cleanup routine.
-            Object(NonMatching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44). Not yet diffed against retail.
+            Object(Matching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44): true 100% - hand-transcribed asm function, see file header comment.
             Object(Matching, "game/CopyArrayElementField0x48.c"),  # MaybeCopyArrayElementField0x48 (was fn_800A60A8): true 100% - array stride 0x60, copies element field +0x48 to +0x4. Struct/field names unconfirmed.
             Object(Matching, "game/sweep/sweep_800A636C.c"),
             Object(Matching, "game/AllocCountedArray.c"),  # MaybeAllocCountedArray (was fn_800A6378): true 100% - generic "counted array of 0x60-byte elements" allocator via GameHeapAlloc. r30/r31 register tie-break fixed by routing the GameHeapAlloc call through a local static-inline wrapper (found via decomp-permuter).
