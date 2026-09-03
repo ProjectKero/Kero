@@ -1064,6 +1064,7 @@ config.libs = [
             Object(Matching, "game/DrawableQuadSetters.c"),  # fn_800BAF1C/fn_800BAF28/fn_800BAF34/fn_800BAF78 - graduated together, see the file's own comment (BindTextTexture/DrawQuad callback chain traced through fn_8006F690/fn_8006F5A4). Merged in the former game/sweep/sweep_800BAF78.c's sole function (fn_800BAF78) too, since both sweep files covered one contiguous 0x800BAF1C-0x800BAFC4 range.
             Object(Matching, "game/sweep/sweep_800BC148.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
+            Object(NonMatching, "game/fn_800BED28.c"),  # fn_800BED28: conditional fn_8007B960/fn_8007C0A4 calls gated by a->0xc's +0x6c byte, then frees a->0x10. 6/29 raw diffs, all in the opening range-check idiom - see file's own comment.
             Object(Matching, "game/MaybeMarkSlotType2.c"),  # MaybeMarkSlotType2 (was fn_800BED98): true 100%.
             Object(Matching, "game/AllocViewportState.c"),  # MaybeAllocViewportState (was fn_800BF040): true 100% - allocates+inits a 0x2C-byte block with default 640x480 dimensions and a value from fn_8007C38C(1). 5 bl callers found, none yet identified.
             Object(Matching, "game/SoundTestState.c"),
@@ -1354,6 +1355,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),  # MaybeSetActorExtraDataFloatField0x68 (was fn_80051260): true 100% - graduated out of the sweep pile, single-field float setter on actor extra-data +0x68; no decompiled caller found yet.
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),  # MaybeResetActorCounterByte0x1EToOne_2 (was fn_80058440): true 100% - graduated out of the sweep pile, same set-to-1-and-return shape as ResetActorCounterByte0x1E_1.c at a different address.
             Object(Matching, "game/Nop_80059F54.c"),  # Nop_80059F54: true 100% - real no-op stub.
+            Object(NonMatching, "game/fn_8005A32C.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),  # MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50 (was fn_8005AC10): true 100% - graduated out of the sweep pile, game/ForwardFloatTwoValues2.c's MaybeForwardThreeValuesOneFloat1 target.
             Object(Matching, "game/SetActorExtraDataByteAsTevColor0.c"),  # MaybeSetActorExtraDataByteAsTevColor0 (was fn_8005AE28): true 100% - graduated out of the sweep pile, sets RENDER_OPTION_TEV_COLOR0_ALIAS from actor extra-data +0x21; no decompiled caller found yet.
             Object(Matching, "game/ClearActorExtraDataFlag0x2At0x22.c"),  # MaybeClearActorExtraDataFlag0x2At0x22 (was fn_8005B340): true 100% - graduated out of the sweep pile, clears a bit in actor extra-data +0x22; no decompiled caller found yet.

@@ -1580,6 +1580,9 @@ game/ActorCounterByte0x1D_5.c:
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 
+game/fn_8005A32C.c:
+	.text       start:0x8005A32C end:0x8005A364
+
 game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
@@ -2264,6 +2267,9 @@ game/Nop_800BEB88.c:
 
 game/sweep/sweep_800BEC50.c:
 	.text       start:0x800BEC50 end:0x800BEC88
+
+game/fn_800BED28.c:
+	.text       start:0x800BED28 end:0x800BED98
 
 game/MaybeMarkSlotType2.c:
 	.text       start:0x800BED98 end:0x800BEDD8
