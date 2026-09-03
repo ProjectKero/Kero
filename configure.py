@@ -665,44 +665,44 @@ config.libs = [
             Object(NonMatching, "game/fn_8002D488.c"),  # Entry 363 of g_actorInitValueHandlers (0x8002D488), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002D624.c"),  # Entry 353 of g_actorInitValueHandlers (0x8002D624), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002D778.c"),  # Entry 78 of g_actorInitValueHandlers (0x8002D778), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002D880.c"),  # Entry 340 of g_actorInitValueHandlers (0x8002D880), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002D8DC.c"),  # Entry 338 of g_actorInitValueHandlers (0x8002D8DC), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002D948.c"),  # Entry 337 of g_actorInitValueHandlers (0x8002D948), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002D9D4.c"),  # Entry 402 of g_actorInitValueHandlers (0x8002D9D4), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002D9FC.c"),  # Entry 335 of g_actorInitValueHandlers (0x8002D9FC), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DAEC.c"),  # Entry 331 of g_actorInitValueHandlers (0x8002DAEC), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DB84.c"),  # Entry 326 of g_actorInitValueHandlers (0x8002DB84), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DBCC.c"),  # Entry 325 of g_actorInitValueHandlers (0x8002DBCC), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DC58.c"),  # Entry 323 of g_actorInitValueHandlers (0x8002DC58), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DE24.c"),  # Entry 279 of g_actorInitValueHandlers (0x8002DE24), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DE6C.c"),  # Entry 278 of g_actorInitValueHandlers (0x8002DE6C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002DEB8.c"),  # Entry 277 of g_actorInitValueHandlers (0x8002DEB8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E054.c"),  # Entry 272 of g_actorInitValueHandlers (0x8002E054), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E0B8.c"),  # Entry 262 of g_actorInitValueHandlers (0x8002E0B8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E304.c"),  # Entry 252 of g_actorInitValueHandlers (0x8002E304), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E400.c"),  # Entry 249 of g_actorInitValueHandlers (0x8002E400), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E5E8.c"),  # Entry 245 of g_actorInitValueHandlers (0x8002E5E8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E66C.c"),  # Entry 203 of g_actorInitValueHandlers (0x8002E66C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E934.c"),  # Entry 169 of g_actorInitValueHandlers (0x8002E934), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E974.c"),  # Entry 152 of g_actorInitValueHandlers (0x8002E974), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002E9E8.c"),  # Entry 225 of g_actorInitValueHandlers (0x8002E9E8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EA5C.c"),  # Entry 151 of g_actorInitValueHandlers (0x8002EA5C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EBD0.c"),  # Entry 308 of g_actorInitValueHandlers (0x8002EBD0), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EC18.c"),  # Entry 307 of g_actorInitValueHandlers (0x8002EC18), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EC60.c"),  # Entry 306 of g_actorInitValueHandlers (0x8002EC60), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002ED0C.c"),  # Entry 147 of g_actorInitValueHandlers (0x8002ED0C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002ED54.c"),  # Entry 116 of g_actorInitValueHandlers (0x8002ED54), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002ED9C.c"),  # Entry 115 of g_actorInitValueHandlers (0x8002ED9C), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EDF4.c"),  # Entry 81 of g_actorInitValueHandlers (0x8002EDF4), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EF84.c"),  # Entry 80 of g_actorInitValueHandlers (0x8002EF84), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002EFD0.c"),  # Entry 79 of g_actorInitValueHandlers (0x8002EFD0), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002F050.c"),  # Entry 82 of g_actorInitValueHandlers (0x8002F050), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002F0A4.c"),  # Entry 77 of g_actorInitValueHandlers (0x8002F0A4), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002F210.c"),  # Entry 75 of g_actorInitValueHandlers (0x8002F210), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002F284.c"),  # Entry 73 of g_actorInitValueHandlers (0x8002F284), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_8002F2C8.c"),  # Entry 123 of g_actorInitValueHandlers (0x8002F2C8), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_80135250.c"),  # Entry 2 of g_actorInitValueHandlers (0x80135250), not yet decompiled - scaffolding stub.
-            Object(NonMatching, "game/fn_801352A8.c"),  # Entry 0 of g_actorInitValueHandlers (0x801352A8), not yet decompiled - scaffolding stub.
+            Object(NonMatching, "game/fn_8002D880.c"),  # Entry 340 of g_actorInitValueHandlers. Forwards 2 lbl_80262AD8 table lookups + list[-1]-as-float to fn_80078628, stores result. NOT byte-matched: -O4 register-scheduling tie-break only.
+            Object(NonMatching, "game/fn_8002D8DC.c"),  # Entry 338 of g_actorInitValueHandlers. Forwards 2 table lookups + kOneThirtieth*list[-1] to fn_8007764C. NOT byte-matched: -O4 scheduling tie-break only.
+            Object(NonMatching, "game/fn_8002D948.c"),  # Entry 337 of g_actorInitValueHandlers. Identical shape to fn_8002D8DC.c, target fn_8007767C. NOT byte-matched: same scheduling tie-break.
+            Object(Matching, "game/fn_8002D9D4.c"),  # Entry 402 of g_actorInitValueHandlers. Forwards list[-2] and list[-1]-as-float to fn_800776DC. True 100%.
+            Object(Matching, "game/fn_8002D9FC.c"),  # Entry 335 of g_actorInitValueHandlers. Forwards 6 lbl_80262AD8 table lookups to fn_800776E8. True 100%.
+            Object(NonMatching, "game/fn_8002DAEC.c"),  # Entry 331 of g_actorInitValueHandlers. Forwards 4 table lookups to fn_800798E0, stores result. NOT byte-matched: -O4 register-scheduling tie-break only.
+            Object(Matching, "game/fn_8002DB84.c"),  # Entry 326 of g_actorInitValueHandlers. Dispatches on list[0]==1/2 to MaybeSetCurrentActorExtraDataShortField0x1C/MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26. True 100%.
+            Object(Matching, "game/fn_8002DBCC.c"),  # Entry 325 of g_actorInitValueHandlers. Forwards a table lookup to MaybeSetCurrentActorContext. True 100%.
+            Object(Matching, "game/fn_8002DC58.c"),  # Entry 323 of g_actorInitValueHandlers. Dispatches on list[-3]==0/1 to fn_80074920/fn_800748F0. True 100%.
+            Object(Matching, "game/fn_8002DE24.c"),  # Entry 279 of g_actorInitValueHandlers. Forwards a table lookup to fn_800675CC, stores result. True 100%.
+            Object(NonMatching, "game/fn_8002DE6C.c"),  # Entry 278 of g_actorInitValueHandlers. Forwards 2 scaled-ratio floats + 3 raw floats to fn_80068DA4. NOT byte-matched: -O4 constant-load scheduling only.
+            Object(NonMatching, "game/fn_8002DEB8.c"),  # Entry 277 of g_actorInitValueHandlers. Forwards 17 table lookups to fn_80068DC0. NOT byte-matched: register-allocation only, real logic/values confirmed correct.
+            Object(Matching, "game/fn_8002E054.c"),  # Entry 272 of g_actorInitValueHandlers. Forwards list[-5..-1] (3 raw + 2 float) to fn_80060B64. True 100%.
+            Object(Matching, "game/fn_8002E0B8.c"),  # Entry 262 of g_actorInitValueHandlers. Forwards 2 table lookups to fn_80060BEC, stores result. True 100%.
+            Object(NonMatching, "game/fn_8002E304.c"),  # Entry 252 of g_actorInitValueHandlers. Forwards a table lookup + 3 Vec3 groups to fn_8006312C, stores result. NOT byte-matched: local-stack-slot layout only, real logic/values confirmed correct.
+            Object(Matching, "game/fn_8002E400.c"),  # Entry 249 of g_actorInitValueHandlers. Forwards a table lookup to fn_8005AC24, stores result. True 100%.
+            Object(Matching, "game/fn_8002E5E8.c"),  # Entry 245 of g_actorInitValueHandlers. Forwards list[-2] and list[-1]-as-float to fn_8005B3BC. True 100%.
+            Object(NonMatching, "game/fn_8002E66C.c"),  # Entry 203 of g_actorInitValueHandlers. Allocates a task via AllocTask, links it into list[-4]'s table, resolves an owner-relative offset and forwards to fn_8002E708. NOT byte-matched: -O4 register-scheduling tie-break only.
+            Object(Matching, "game/fn_8002E934.c"),  # Entry 169 of g_actorInitValueHandlers. Forwards a table lookup + 2 floats to MaybeSetActorField0x17AndExtraDataShortField0x56. True 100%.
+            Object(NonMatching, "game/fn_8002E974.c"),  # Entry 152 of g_actorInitValueHandlers. Forwards 5 table lookups + 2 floats to fn_8004EA90. NOT byte-matched: -O4 scheduling tie-break only.
+            Object(NonMatching, "game/fn_8002E9E8.c"),  # Entry 225 of g_actorInitValueHandlers. Forwards a clamped table lookup + 2 more + list[-1]-as-float to fn_8004F478. NOT byte-matched: -O4 branch/register-scheduling only.
+            Object(NonMatching, "game/fn_8002EA5C.c"),  # Entry 151 of g_actorInitValueHandlers. Identical shape to fn_8002E9E8.c, same target fn_8004F478. NOT byte-matched: same scheduling residual.
+            Object(Matching, "game/fn_8002EBD0.c"),  # Entry 308 of g_actorInitValueHandlers. Forwards list[-5], a Vec3(list[-4..-2]), list[-1]-as-float to fn_80074188. True 100%.
+            Object(Matching, "game/fn_8002EC18.c"),  # Entry 307 of g_actorInitValueHandlers. Identical shape to fn_8002EBD0.c, target fn_800741E8. True 100%.
+            Object(NonMatching, "game/fn_8002EC60.c"),  # Entry 306 of g_actorInitValueHandlers. Forwards 2 table lookups (+0x38 on the 2nd) to fn_80074248, stores result. NOT byte-matched: -O4 register-scheduling tie-break only.
+            Object(Matching, "game/fn_8002ED0C.c"),  # Entry 147 of g_actorInitValueHandlers. Same shape as fn_8002EBD0.c, target fn_80049DC0. True 100%.
+            Object(Matching, "game/fn_8002ED54.c"),  # Entry 116 of g_actorInitValueHandlers. Same shape as fn_8002EBD0.c, target fn_80049E48. True 100%.
+            Object(NonMatching, "game/fn_8002ED9C.c"),  # Entry 115 of g_actorInitValueHandlers. Forwards 2 table lookups to fn_80049ED0, stores result. NOT byte-matched: -O4 register-scheduling tie-break only.
+            Object(NonMatching, "game/fn_8002EDF4.c"),  # Entry 81 of g_actorInitValueHandlers. Two independently-gated writes into the global lbl_802639C0 particle/history buffer. NOT byte-matched: retail's exact clamp/carry idiom for one index not reproduced; logic believed correct.
+            Object(Matching, "game/fn_8002EF84.c"),  # Entry 80 of g_actorInitValueHandlers. Writes 2 table-lookup kind ids into lbl_802639C0's fixed fields. True 100%.
+            Object(NonMatching, "game/fn_8002EFD0.c"),  # Entry 79 of g_actorInitValueHandlers. Writes a table-lookup kind id + scaled float into lbl_802639C0, counter-indexed. NOT byte-matched: -O4 scheduling only, real logic/values confirmed correct.
+            Object(NonMatching, "game/fn_8002F050.c"),  # Entry 82 of g_actorInitValueHandlers. Zeroes lbl_802639C0, calls fn_80140690/fn_80140A30, stores a ratio into its own +0x78. NOT byte-matched: retail keeps a float constant live across both calls, this compile reloads it per the EABI.
+            Object(Matching, "game/fn_8002F0A4.c"),  # Entry 77 of g_actorInitValueHandlers. Forwards 2 table lookups to fn_8004CF58, then that result + a Vec3 to MaybeSetActorExtraDataVec3Field0x54. True 100%.
+            Object(Matching, "game/fn_8002F210.c"),  # Entry 75 of g_actorInitValueHandlers. Forwards a table lookup + 2 floats to fn_80086658. True 100%.
+            Object(Matching, "game/fn_8002F284.c"),  # Entry 73 of g_actorInitValueHandlers. Forwards a table lookup + list[-2],list[-1] to fn_8004D9A8. True 100%.
+            Object(Matching, "game/fn_8002F2C8.c"),  # Entry 123 of g_actorInitValueHandlers. Forwards list[-2] and list[-1]-as-float to fn_80032B20. True 100%.
+            Object(Matching, "game/fn_80135250.c"),  # Entry 2 of g_actorInitValueHandlers. Tests a bit in record->bitFieldArray, stores masked byte into record->result (read-only sibling of ClearBitFlagInRecordArray1). True 100%.
+            Object(NonMatching, "game/fn_801352A8.c"),  # Entry 0 of g_actorInitValueHandlers. Lazily allocates/registers on record->ownerPtr via fn_800BB0F4, then sets flags/resolves an owner-relative offset for fn_800BA7E8. NOT byte-matched: -O4 register-allocation tie-break only, real logic/values confirmed correct.
         ],
     },
     {
