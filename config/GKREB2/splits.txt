@@ -2012,10 +2012,7 @@ dolphin/gx/GXFrameBuf_5.c:
 	.text       start:0x800ECC9C end:0x800ECDE0
 
 dolphin/gx/GXFrameBuf.c:
-	.text       start:0x800ECFE8 end:0x800ED2F0
-
-dolphin/gx/GXFrameBuf_3.c:
-	.text       start:0x800ED2F0 end:0x800ED328
+	.text       start:0x800ECFE8 end:0x800ED328
 
 dolphin/gx/GXLight.c:
 	.text       start:0x800ED328 end:0x800EDA14
