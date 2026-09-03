@@ -34,8 +34,8 @@ void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 *bottom = (u8 *) &colorBottom;
 
     BindTextTexture(-1);
-    MaybeSetRenderOption(0x1B, 0);
-    MaybeSetRenderOption(0xF, 0);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     MaybeSetSlotOption(0, 1, 2);
     MaybeSetSlotOption(0, 2, 1);
     MaybeSetSlotOption(1, 1, 1);

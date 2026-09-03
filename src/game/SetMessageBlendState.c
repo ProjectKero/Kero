@@ -32,9 +32,9 @@ s32 MaybeSetMessageBlendState(void *ctx) {
 
     fn_8013340C(0x1C, &tmp);
     if (tmp != 0) {
-        MaybeSetRenderOption(0x1C, 0);
+        MaybeSetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
-    MaybeSetRenderOption(0x89, 0);
+    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
     if (*(u16 *) ((u8 *) ctx + 0xA) == 0) {
         BindTextTexture(*(u16 *) ((u8 *) ctx + 8));
@@ -60,15 +60,15 @@ s32 MaybeSetMessageBlendState(void *ctx) {
         MaybeSetSlotOption(0, 6, 0);
         MaybeSetSlotOption(1, 1, 1);
         MaybeSetSlotOption(1, 4, 1);
-        MaybeSetRenderOption(0x13, 4);
-        MaybeSetRenderOption(0x14, 5);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     }
 
-    MaybeSetRenderOption(0x1B, 1);
-    MaybeSetRenderOption(0xE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
-    MaybeSetRenderOption(0xF, 1);
-    MaybeSetRenderOption(0x19, 4);
-    MaybeSetRenderOption(0x18, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
 }

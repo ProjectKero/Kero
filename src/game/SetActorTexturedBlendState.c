@@ -38,9 +38,9 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
 
     fn_8013340C(0x1C, &tmp);
     if (tmp != 0) {
-        MaybeSetRenderOption(0x1C, 0);
+        MaybeSetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
-    MaybeSetRenderOption(0x89, 0);
+    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
     if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
         fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
@@ -54,13 +54,13 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
     MaybeSetSlotOption(0, 4, 5);
-    MaybeSetRenderOption(0x1B, 1);
-    MaybeSetRenderOption(0x13, 4);
-    MaybeSetRenderOption(0x14, 1);
-    MaybeSetRenderOption(0xE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
-    MaybeSetRenderOption(0xF, 1);
-    MaybeSetRenderOption(0x19, 4);
-    MaybeSetRenderOption(0x18, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
 }

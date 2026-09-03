@@ -33,9 +33,9 @@ extern TexturedRect lbl_80166828;
 void MaybeDrawBootSplashBackground(void *renderCtx) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
-    MaybeSetRenderOption(0x1B, 0);
-    MaybeSetRenderOption(0x13, 4);
-    MaybeSetRenderOption(0x14, 5);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);

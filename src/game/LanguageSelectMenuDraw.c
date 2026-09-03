@@ -116,9 +116,9 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     fn_8013069C(NULL);
     fn_8013069C(blobPtr);
 
-    MaybeSetRenderOption(0x1B, 1);
-    MaybeSetRenderOption(0x13, 4);
-    MaybeSetRenderOption(0x14, 5);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);

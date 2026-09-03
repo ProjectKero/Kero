@@ -7,7 +7,7 @@
 #include "game/game.h"
 
 s32 fn_8005AE28(void *arg0) {
-    MaybeSetRenderOption(0x3C, M2C_FIELD(M2C_FIELD(arg0, void **, 0x74), u8 *, 0x21));
+    MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, M2C_FIELD(M2C_FIELD(arg0, void **, 0x74), u8 *, 0x21));
     return 1;
 }
 

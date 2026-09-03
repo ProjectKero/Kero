@@ -91,17 +91,17 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
      * here; don't assume either is sufficient on its own. */
     u8 *base = (u8 *) &g_renderState;
     /* sp8 is arg1's mutable working copy - only RENDER_OPTION_CULL_MODE
-     * (which swaps it) and RENDER_OPTION_0x10A's high-16-bits store (see
+     * (which swaps it) and RENDER_OPTION_SCISSOR_OFFSET's high-16-bits store (see
      * that case's own comment) ever read a different value from arg1
      * itself; every other case's compare/store uses whichever of the two
      * retail's own real disasm reads at that exact point (this matters
      * for byte-match, not just readability - see this function's own top
      * comment on the base/sp8 declaration shape). */
     u32 sp8;
-    f32 float0x24;         /* RENDER_OPTION_0x24's (f32) sp8 */
-    f32 float0x25;         /* RENDER_OPTION_0x25's (f32) sp8 */
-    f32 float0x109;        /* RENDER_OPTION_0x109's (f32) sp8 */
-    f32 float0x108;        /* RENDER_OPTION_0x108's (f32) sp8 */
+    f32 float0x24;         /* RENDER_OPTION_FOG_START_Z's (f32) sp8 */
+    f32 float0x25;         /* RENDER_OPTION_FOG_END_Z's (f32) sp8 */
+    f32 float0x109;        /* RENDER_OPTION_FOG_FAR_Z's (f32) sp8 */
+    f32 float0x108;        /* RENDER_OPTION_FOG_NEAR_Z's (f32) sp8 */
     s32 colorAlphaChanged; /* RENDER_OPTION_COLOR_ALPHA_UPDATE's old^new changed-bits mask */
     s32 tevColorIndex;     /* RENDER_OPTION_TEV_COLOR0..3's (arg0 - 0x104) */
     s32 tevKColorIndex;    /* RENDER_OPTION_TEV_KCOLOR0..3's (arg0 - 0x10B) */
@@ -133,13 +133,13 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                 ((RenderState*)base)->colorAlphaUpdate = (u8) sp8;
             }
         } else if (arg0 >= 0xA8) {
-            if (arg0 == RENDER_OPTION_0x103) {
+            if (arg0 == RENDER_OPTION_Z_COMP_LOC) {
                 if (((RenderState*)base)->zCompLoc != (u8) arg1) {
                     ((RenderState*)base)->zCompLoc = (u8) arg1;
                     ((RenderState*)base)->pendingRenderFlags |= 8;
                 }
             } else if (arg0 >= 0x103) {
-                if (arg0 == RENDER_OPTION_0x10A) {
+                if (arg0 == RENDER_OPTION_SCISSOR_OFFSET) {
                     if (((RenderState*)base)->scissorOffsetX != (s16) arg1 || ((RenderState*)base)->scissorOffsetY != (s16) ((s32) arg1 >> 0x10)) {
                         ((RenderState*)base)->scissorOffsetX = (s16) arg1;
                         ((RenderState*)base)->scissorOffsetY = (s16) ((s32) sp8 >> 0x10);
@@ -153,7 +153,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                             ((RenderState*)base)->pendingRenderFlags |= (0x2000 << tevKColorIndex);
                         }
                     }
-                } else if (arg0 == RENDER_OPTION_0x108) {
+                } else if (arg0 == RENDER_OPTION_FOG_NEAR_Z) {
                     float0x108 = (f32) sp8;
                     if (((RenderState*)base)->fogNearZ != float0x108) {
                         ((RenderState*)base)->fogNearZ = float0x108;
@@ -172,13 +172,13 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                         ((RenderState*)base)->pendingRenderFlags |= (0x200 << tevColorIndex);
                     }
                 }
-            } else if (arg0 == RENDER_OPTION_0x100) {
+            } else if (arg0 == RENDER_OPTION_ALPHA_COMPARE_OP) {
                 if (((RenderState*)base)->alphaCompareOp != (u8) arg1) {
                     ((RenderState*)base)->alphaCompareOp = (u8) arg1;
                     ((RenderState*)base)->pendingRenderFlags |= 2;
                 }
             } else if (arg0 >= 0x100) {
-                if (arg0 == RENDER_OPTION_0x102) {
+                if (arg0 == RENDER_OPTION_ALPHA_COMPARE_COMP1) {
                     if (((RenderState*)base)->alphaCompareComp1 != (u8) arg1) {
                         ((RenderState*)base)->alphaCompareComp1 = (u8) arg1;
                         ((RenderState*)base)->pendingRenderFlags |= 2;
@@ -187,7 +187,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                     ((RenderState*)base)->alphaCompareRef1 = (u8) arg1;
                     ((RenderState*)base)->pendingRenderFlags |= 2;
                 }
-            } else if (arg0 == RENDER_OPTION_0xAB) {
+            } else if (arg0 == RENDER_OPTION_BLEND_TYPE) {
                 if (((RenderState*)base)->blendType != (u8) arg1) {
                     if ((u8) arg1 == 2) {
                         ((RenderState*)base)->blendType = 2;
@@ -198,7 +198,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                     ((RenderState*)base)->pendingRenderFlags |= 4;
                 }
             }
-        } else if (arg0 == RENDER_OPTION_0x8C) {
+        } else if (arg0 == RENDER_OPTION_FOG_TYPE_ALIAS) {
             if (((RenderState*)base)->fogType != (u8) sp8) {
                 ((RenderState*)base)->fogType = (u8) sp8;
                 ((RenderState*)base)->pendingRenderFlags |= 0x100;
@@ -210,7 +210,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                     break;
                 }
             }
-        } else if (arg0 == RENDER_OPTION_0x89) {
+        } else if (arg0 == RENDER_OPTION_LIGHTING_ENABLED) {
             if (((RenderState*)base)->lightingEnabled != (u8) arg1) {
                 ((RenderState*)base)->lightingEnabled = (u8) arg1;
                 ((RenderState*)base)->lightMaskDirty = ((RenderState*)base)->lightRequestMask;
@@ -233,7 +233,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
             ((RenderState*)base)->ditherEnable = (u8) sp8;
         }
     } else if (arg0 >= 0x1A) {
-        if (arg0 == RENDER_OPTION_0x24) {
+        if (arg0 == RENDER_OPTION_FOG_START_Z) {
             float0x24 = (f32) sp8;
             if (((RenderState*)base)->fogStartZ != float0x24) {
                 ((RenderState*)base)->fogStartZ = float0x24;
@@ -263,13 +263,13 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
         } else if (arg0 == RENDER_OPTION_0x1D) {
             ((RenderState*)base)->unk6B7 = (s8) arg1;
         } else if (arg0 >= 0x1D) {
-            if (arg0 == RENDER_OPTION_0x22) {
+            if (arg0 == RENDER_OPTION_FOG_COLOR) {
                 if (((RenderState*)base)->fogColor != arg1) {
                     ((RenderState*)base)->fogColor = arg1;
                     ((RenderState*)base)->pendingRenderFlags |= 0x100;
                 }
             } else if (arg0 >= 0x22) {
-                if (arg0 == RENDER_OPTION_0x23) {
+                if (arg0 == RENDER_OPTION_FOG_TYPE) {
                     if (((RenderState*)base)->fogType != (u8) sp8) {
                         ((RenderState*)base)->fogType = (u8) sp8;
                         ((RenderState*)base)->pendingRenderFlags |= 0x100;
@@ -287,7 +287,7 @@ s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
                 ((RenderState*)base)->pendingRenderFlags |= 4;
             }
         }
-    } else if (arg0 == RENDER_OPTION_0x13) {
+    } else if (arg0 == RENDER_OPTION_BLEND_SRC_FACTOR) {
         if (((RenderState*)base)->blendSrcFactor != (u8) arg1) {
             ((RenderState*)base)->blendSrcFactor = (u8) arg1;
             ((RenderState*)base)->pendingRenderFlags |= 4;
@@ -378,19 +378,19 @@ void MaybeResetTextWindows(void) {
     g_renderState.cachedTextureId = 0xFFFF;
     g_renderState.drawItemList = 0;
     if (((RenderState*) base)->windingFlipped != 0) {
-        MaybeSetRenderOption(0x16, ((RenderState*) base)->cullModeValue);
+        MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState*) base)->cullModeValue);
         ((RenderState*) base)->windingFlipped = 0;
     }
-    MaybeSetRenderOption(7, 1);
-    MaybeSetRenderOption(0xE, 1);
-    MaybeSetRenderOption(0x17, 3);
-    MaybeSetRenderOption(0x16, 2);
-    MaybeSetRenderOption(0x1B, 0);
-    MaybeSetRenderOption(0xF, 0);
-    MaybeSetRenderOption(0x100, 0);
-    MaybeSetRenderOption(0x102, 7);
-    MaybeSetRenderOption(0x101, 0);
-    MaybeSetRenderOption(0x103, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
+    MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_OP, 0);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
+    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     MaybeSetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0);
@@ -443,8 +443,8 @@ void MaybeSetTextRenderState(void) {
 
     SetChannelMtx(0, lbl_8025EC40);
     SetChannelMtx(1, lbl_8025EC40);
-    MaybeSetRenderOption(0x89, 0);
-    MaybeSetRenderOption(7, 0);
+    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     MaybeSetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
@@ -478,8 +478,8 @@ void MaybeSwapFrameBuffer(void) {
 }
 
 void MaybeRestoreRenderState(void) {
-    MaybeSetRenderOption(7, 1);
-    MaybeSetRenderOption(0x89, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
 }
 
 void MaybeUpdateTextDisplay(void) {
@@ -495,8 +495,8 @@ void MaybeUpdateTextDisplay(void) {
         sp8 = g_renderState.clearColor;
         GXSetCopyClear(*(GXColor*)&sp8, g_renderState.clearZValue);
     }
-    MaybeSetRenderOption(7, 1);
-    MaybeSetRenderOption(0xE, (g_renderState.clearMode >> 1) & 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
 
     if (g_renderState.pendingRenderFlags & 1) {
         if (g_renderState.zCompareEnable == 0) {

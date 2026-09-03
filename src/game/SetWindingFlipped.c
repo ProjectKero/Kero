@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
-extern void MaybeSetRenderOption(s32 code, s32 value);
 
 /**
  * @note Address: 0x8013338C
@@ -24,12 +24,12 @@ void SetWindingFlipped(s32 flipped) {
     if (lbl_8029A810[0x1164] != flipped) {
         if (flipped != 1) {
             if (flipped >= 0) {
-                MaybeSetRenderOption(0x16, lbl_8029A810[0x6B4]);
+                MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, lbl_8029A810[0x6B4]);
                 lbl_8029A810[0x1164] = (u8) flipped;
             }
         } else {
             lbl_8029A810[0x1164] = (u8) flipped;
-            MaybeSetRenderOption(0x16, lbl_8029A810[0x6B4]);
+            MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, lbl_8029A810[0x6B4]);
         }
     }
 }

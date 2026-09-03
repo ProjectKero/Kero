@@ -476,8 +476,8 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     var_r24 = 0;
     var_r15_2 = 0;
     if (arg1->itemCount == 0) {
-        MaybeSetRenderOption(RENDER_OPTION_0xF, 0);
-        MaybeSetRenderOption(RENDER_OPTION_0x103, 1);
+        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
         if (*(u8 *) (arg0 + 0x6E7) != 0) {
             *(u8 *) (arg0 + 0x6E7) = 0;
             *(s32 *) (arg0 + 0x6B0) |= 0x100000;
@@ -718,34 +718,34 @@ handle_item:
         MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
     }
     if (arg1->unk1C & 0x10) {
-        MaybeSetRenderOption(RENDER_OPTION_0x1B, 1);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         var_r4_3 = arg1->blendFactors >> 4;
         if (var_r4_3 == 0) {
             var_r4_3 = 4;
         }
-        MaybeSetRenderOption(RENDER_OPTION_0x13, var_r4_3);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, var_r4_3);
         var_r4_4 = arg1->blendFactors & 0xF;
         if (var_r4_4 == 0) {
             var_r4_4 = 5;
         }
-        MaybeSetRenderOption(RENDER_OPTION_0x14, var_r4_4);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, var_r4_4);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_0x1B, 0);
+        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     }
     if (arg1->unk1C & 0x20) {
-        MaybeSetRenderOption(RENDER_OPTION_0xF, 1);
-        MaybeSetRenderOption(RENDER_OPTION_0x19, 4);
-        MaybeSetRenderOption(RENDER_OPTION_0x18, 1);
+        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
-        MaybeSetRenderOption(RENDER_OPTION_0x103, 0);
+        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_0xF, 0);
-        MaybeSetRenderOption(RENDER_OPTION_0x103, 1);
+        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
         MaybeSetChannelParams(0, 0x18, 0, arg1->unk18);

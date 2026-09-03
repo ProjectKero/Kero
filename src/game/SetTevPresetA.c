@@ -14,7 +14,7 @@
  * only flushing if `flush` is nonzero. True 100%.
  */
 void MaybeSetTevPresetA(s32 flush) {
-    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -34,7 +34,7 @@ void MaybeSetTevPresetA(s32 flush) {
  * channel params (0, 0) instead of (1, 1). True 100%.
  */
 void MaybeSetTevPresetB(s32 flush) {
-    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -69,7 +69,7 @@ void MaybeSetTevPresetB(s32 flush) {
  * drawing path wants this specific preset combination) stays a `Maybe`.
  */
 void MaybeSetTexturedBlendState(void) {
-    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 
     MaybeSetSlotOption(0, 1, 2);
     MaybeSetSlotOption(0, 2, 0);
@@ -93,7 +93,7 @@ void MaybeSetTexturedBlendState(void) {
  * `MaybeSetTexturedBlendState`'s other slot/TEV setup.
  */
 void Thunk_800A52B0(void) {
-    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }
 
 /**
@@ -105,5 +105,5 @@ void Thunk_800A52B0(void) {
  * not a mistake.
  */
 void Thunk_800A52D8(void) {
-    MaybeSetRenderOption(0x1B, 1);
+    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }
