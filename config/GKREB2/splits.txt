@@ -1929,6 +1929,9 @@ game/AllocActor.c:
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B1E40
 
+game/MaybeSegmentIntersect2D.c:
+	.text       start:0x800B5A94 end:0x800B5B54
+
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
 
