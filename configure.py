@@ -576,7 +576,8 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80026B38.c"),
             Object(Matching, "game/ForwardFourValues1.c"),  # MaybeForwardFourValues1 (was fn_80026B9C): true 100% - forwards 4 argSlots values (all int/pointer) to fn_8006F690. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/GetIndirectU16ArrayField0x94.c"),  # MaybeGetIndirectU16ArrayField0x94 (was fn_80026BD0): true 100% - byte-identical shape to MaybeGetIndirectU16ArrayField0x46, offset +0x94 (index+74) instead.
-            Object(Matching, "game/sweep/sweep_80027258.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_10.c"),  # MaybeForwardValueToDestField0x10_10 (was fn_80027258): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
+            Object(Matching, "game/ForwardMessageChannelHistory.c"),  # MaybeForwardMessageChannelByte/MaybeShiftMessageChannelHistory (were fn_8002728C/fn_8002729C): both true 100% - graduated out of the sweep pile as one unit, reads/shifts the same lbl_8029C0A8 message-channel history byte.
             Object(Matching, "game/ForwardLevelTransitionFlagBits.c"),  # MaybeForwardLevelTransitionFlagBits0x96 (was fn_800272E4): true 100% - event-forwarder ORing into g_levelTransitionParams+0x96 (u16 flags field).
             Object(Matching, "game/sweep/sweep_8002764C.c"),
             Object(Matching, "game/sweep/sweep_80028054.c"),
@@ -599,7 +600,8 @@ config.libs = [
             Object(Matching, "game/ForwardThreeValuesWithSelf.c"),  # MaybeForwardThreeValuesWithSelf (was fn_80029E80): true 100% - graduated out of the sweep pile. Forwards dest->ownerPtr plus 3 argSlots values to fn_80134C74.
             Object(Matching, "game/ForwardActorFlagsField0x16.c"),  # MaybeForwardClearActorFlag0xC0Field0x16/MaybeForwardSetActorFlag0x40Field0x16 (were fn_80029F64/fn_80029F88): both true 100% - graduated out of the sweep pile as one unit, a paired set/clear toggle on dest->flags2 and dest->ownerPtr's own +0x4D4 field.
             Object(Matching, "game/ForwardOwnerFieldConditionalCall1.c"),  # MaybeForwardOwnerFieldConditionalCall1 (was fn_80029FA4): true 100% - uses dest directly: if dest->ownerPtr's own +0x4D8 field is non-NULL, calls fn_800BAE60 with it. Batch-mined from g_actorInitValueHandlers.
-            Object(Matching, "game/sweep/sweep_8002A1C4.c"),
+            Object(Matching, "game/ForwardSetActorFlagsAndField0x18.c"),  # MaybeForwardSetActorFlagsAndField0x18 (was fn_8002A1C4): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardEndingStateByte.c"),  # MaybeForwardEndingStateByte (was fn_8002A1DC): true 100% - forwards the already-named MaybeGetEndingStateByte()'s return value.
             Object(Matching, "game/ForwardZeroTwoValues1.c"),  # MaybeForwardZeroTwoValues1 (was fn_8002A290): true 100% - forwards a hardcoded 0 plus 2 argSlots values to fn_800CBB44. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardAmbientSoundChannelIfEnabled.c"),  # MaybeForwardAmbientSoundChannelIfEnabled (was fn_8002A2C0): true 100% - forwards list[-1] (channel+1) to MaybeSetAmbientSoundChannel only if g_soundEngineState's own +0xB6 flags byte has bit 2 set, otherwise forwards 0 (stop). Batch-mined from g_actorInitValueHandlers (round 4).
             Object(Matching, "game/ForwardActorInitValue4.c"),  # MaybeForwardActorInitValue4 (was fn_8002A300): true 100% - same dispatch-table wrapper shape, forwards to fn_80094BF4.
@@ -646,11 +648,11 @@ config.libs = [
             Object(Matching, "game/ForwardStartNewGameSetup.c"),  # MaybeForwardStartNewGameSetup/MaybeForwardStartNewGameSetupWithSeed (were fn_8002A670/fn_8002A6A0): both true 100% - graduated out of the sweep pile as one unit. Forward the already-named StartNewGameSetup's return value into dest->result, the WithSeed variant calling SeedNewGameRandomOrder first.
             Object(Matching, "game/ForwardSoundParams5.c"),  # MaybeForwardSoundParams5 (was fn_8002A7A8): true 100% - graduated out of the sweep pile. Part of the batch-mined MaybeForwardSoundParamsN family, forwards 1 int + 3 floats to fn_8008787C.
             Object(Matching, "game/RequestVsSetupTransition.c"),  # MaybeRequestVsSetupTransition (was fn_8002A7E8): true 100% - fixed by statement-order swap (flags-OR before index store), see RequestBocapTransition.c. Requests a transition to game state 13 (VS mode setup).
-            Object(Matching, "game/sweep/sweep_8002AFC8.c"),
+            Object(Matching, "game/ForwardSoundParams4.c"),  # MaybeForwardSoundParams4 (was fn_8002AFC8): true 100% - graduated out of the sweep pile.
             Object(NonMatching, "game/SpawnActorWithColor.c"),  # MaybeSpawnActorWithColor (was fn_8002B028): 91.3% - spawns via fn_800CBF34 and links the result; sole diff is an argument-load scheduling reorder, see its own comment.
-            Object(Matching, "game/sweep/sweep_8002B084.c"),
-            Object(Matching, "game/sweep/sweep_8002B12C.c"),
-            Object(Matching, "game/sweep/sweep_8002B1C0.c"),
+            Object(Matching, "game/ForwardSoundParams3.c"),  # MaybeForwardSoundParams3 (was fn_8002B084): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardSoundParams2.c"),  # MaybeForwardSoundParams2 (was fn_8002B12C): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardSoundParams1.c"),  # MaybeForwardSoundParams1 (was fn_8002B1C0): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002B5E8.c"),
             Object(Matching, "game/ForwardOneValue1.c"),  # MaybeForwardOneValue1 (was fn_8002B640): true 100% - forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, the previously-unidentified 0x8002B658 caller. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardTwoValuesAndArrayPtr.c"),  # MaybeForwardTwoValuesAndArrayPtr (was fn_8002B66C): true 100% - forwards 2 argSlots values plus a pointer to a 3rd slot to fn_800511C8.
@@ -658,27 +660,27 @@ config.libs = [
             Object(Matching, "game/ForwardOneValue2.c"),  # MaybeForwardOneValue2 (was fn_8002B6C8): true 100% - byte-identical shape to MaybeForwardOneValue1, forwards to fn_800512A8 instead.
             Object(Matching, "game/ForwardIntTwoFloats1.c"),  # MaybeForwardIntTwoFloats1 (was fn_8002B71C): true 100% - forwards 3 argSlots values (1 int/pointer, 2 float) to fn_8005128C.
             Object(Matching, "game/ForwardSoundParams7.c"),  # MaybeForwardSoundParams7 (was fn_8002B520): true 100% - forwards 3 values to fn_800CC540 (same 0x800CCxxx region as ForwardSoundParams1-6).
-            Object(Matching, "game/sweep/sweep_8002B790.c"),
+            Object(Matching, "game/ForwardSpawnParams5.c"),  # MaybeForwardSpawnParams5 (was fn_8002B790): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardPoolFieldToReleaseNodeChain.c"),  # MaybeForwardPoolFieldToReleaseNodeChain (was fn_8002B7D8): true 100% - byte-identical shape to game/ForwardPoolFieldToReleaseNode.c, forwards to the not-yet-independently-landed MaybeReleasePoolNodeChain instead.
             Object(Matching, "game/ForwardSpawnParams6.c"),  # MaybeForwardSpawnParams6 (was fn_8002B804): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_80052ED0. Part of the SpawnParams family.
             Object(Matching, "game/sweep/sweep_8002B838.c"),
             Object(NonMatching, "game/ForwardScaledAngleParams1.c"),  # MaybeForwardScaledAngleParams1 (was fn_8002B8C8): real logic 100% correct - forwards 1 argSlots value plus 2 float argSlots values (last one degrees-to-radians converted via kDegToRad) to fn_8004C27C. 2 bytes differ: a prologue LR-save-vs-constant-load scheduling tie, confirmed resistant to ~20 manual rewrites and 2 decomp-permuter runs (~30k+ combined iterations, zero improvement over base score 60) - a genuine MWCC scheduling tie with no earlier statement to reorder against, not chased further. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/sweep/sweep_8002B944.c"),
             Object(Matching, "game/sweep/sweep_8002B9E0.c"),
-            Object(Matching, "game/sweep/sweep_8002BB14.c"),
+            Object(Matching, "game/ForwardSpawnParamsWithChannels.c"),  # MaybeForwardSpawnParamsWithChannels (was fn_8002BB14): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardIntThreeFloats2.c"),  # MaybeForwardIntThreeFloats2 (was fn_8002BB6C): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80041B08 instead.
             Object(Matching, "game/ForwardIntTwoFloats2.c"),  # MaybeForwardIntTwoFloats2 (was fn_8002BB9C): true 100% - forwards 3 argSlots values (1 pointer, 2 float) directly to the already-named MaybeSetProjectileVelocity. Batch-mined from g_actorInitValueHandlers.
-            Object(Matching, "game/sweep/sweep_8002BC48.c"),
+            Object(Matching, "game/ForwardResolvedOffsetCall1.c"),  # MaybeForwardResolvedOffsetCall1 (was fn_8002BC48): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/CopyActorSubStateField0x14.c"),  # MaybeCopyActorSubStateField0x14 (was fn_8002BCA0): true 100% - copies (end-4)->0x14's u16 field into (end-8)->0x14.
-            Object(Matching, "game/sweep/sweep_8002BCB4.c"),
-            Object(Matching, "game/sweep/sweep_8002BDCC.c"),
+            Object(Matching, "game/ForwardSpawnParams4.c"),  # MaybeForwardSpawnParams4 (was fn_8002BCB4): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardResolvedOffsetCall3.c"),  # MaybeForwardResolvedOffsetCall3 (was fn_8002BDCC): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardSpawnParams.c"),  # MaybeForwardSpawnParams (was fn_8002BE4C): true 100% - forwards an id+7-float parameter block located immediately before ctx (ctx is really the 2nd param, dead first arg) to fn_800353D8. No bl callers found, likely function-pointer-table referenced.
             Object(Matching, "game/sweep/sweep_8002BF50.c"),
             Object(Matching, "game/ForwardIntThreeFloats4.c"),  # MaybeForwardIntThreeFloats4 (was fn_8002BFDC): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80037164 instead.
             Object(Matching, "game/sweep/sweep_8002C274.c"),
             Object(Matching, "game/ForwardConditionalCall4.c"),  # MaybeForwardConditionalCall4 (was fn_8002C2D8): true 100% - if list[-1] is non-zero, calls fn_80010C58(list[-1], list[-1]+0x38). Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ToggleGameSystemFlag0x400.c"),  # MaybeToggleGameSystemFlag0x400 (was fn_8002C308): TRUE 100%, confirmed via raw_bytes_match. Batch-mined from g_actorInitValueHandlers. Sets or clears bit 0x400 of g_levelData's own +4 flags word, based on whether list[-1] is non-zero.
-            Object(Matching, "game/sweep/sweep_8002D530.c"),
+            Object(Matching, "game/ForwardFloatResult1.c"),  # MaybeForwardFloatResult1 (was fn_8002D530): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002D68C.c"),
             Object(Matching, "game/ForwardThreeValues2.c"),  # MaybeForwardThreeValues2 (was fn_8002D700): true 100% - forwards 3 values to fn_8007D644, target not independently landed.
             Object(Matching, "game/sweep/sweep_8002D7E8.c"),
@@ -983,7 +985,7 @@ config.libs = [
             Object(Matching, "game/SetGlobalStateFlagByte.c"),  # MaybeSetGlobalStateFlagByte (was fn_80026ECC): true 100% - dead first arg; truncates a stack-relative request block's s32 field into lbl_8029C0D8's own +2 byte field.
             Object(Matching, "game/ForwardActorInitValue2.c"),  # MaybeForwardActorInitValue2 (was fn_80026EDC): true 100% - same dispatch-table wrapper shape, forwards to fn_8006FF98.
             Object(Matching, "game/ForwardValueToDestField0x10_17.c"),  # MaybeForwardValueToDestField0x10_17 (was fn_80026F00): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
-            Object(Matching, "game/sweep/sweep_80027300.c"),
+            Object(Matching, "game/ForwardMessageChannelIsNine.c"),  # MaybeForwardMessageChannelIsNine (was fn_80027300): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardActorInitValue3.c"),  # MaybeForwardActorInitValue3 (was fn_8002731C): true 100% - same dispatch-table wrapper shape, forwards to fn_80043D68.
             Object(Matching, "game/SetLevelDataField0x85F8.c"),  # MaybeSetLevelDataField0x85F8 (was fn_8002742C): true 100% - graduated out of the sweep pile. Writes ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 into g_levelData's own +0x85F8 field.
             Object(Matching, "game/SetSlotByteField0x70.c"),  # MaybeSetSlotByteField0x70 (was fn_800275D0): TRUE 100%, confirmed via raw_bytes_match. Batch-mined from g_actorInitValueHandlers. Indexes g_levelData's per-player record array (its own +0xE byte selects the player, +0x14 sub-offset) and stores list[-1] into that player's own +0x70 byte - but only if g_levelData's own +0x29C-derived mode is 0xF and the existing value isn't already >= list[-1] (min-tracking behavior on that one mode).
@@ -1055,8 +1057,8 @@ config.libs = [
             Object(Matching, "game/ForwardValueToDestField0x10_8.c"),  # MaybeForwardValueToDestField0x10_8 (was fn_8002ADA8): true 100% - graduated out of the sweep pile. Part of the batch-mined MaybeForwardValueToDestField0x10_N cluster, forwards the already-named MaybeGetConfigStateWord(list[-1]) into dest->result.
             Object(Matching, "game/ForwardValueToDestField0x10_7.c"),  # MaybeForwardValueToDestField0x10_7 (was fn_8002AE00): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/RequestShopTransition.c"),  # MaybeRequestShopTransition (was fn_8002AE5C): true 100% - fixed by statement-order swap, see RequestBocapTransition.c. Requests a transition to game state 5 (item Shop).
-            Object(Matching, "game/sweep/sweep_8002AE74.c"),
-            Object(Matching, "game/sweep/sweep_8002BBC8.c"),
+            Object(Matching, "game/RequestBasketballTransition.c"),  # MaybeRequestBasketballTransition (was fn_8002AE74): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardSoundParams6.c"),  # MaybeForwardSoundParams6 (was fn_8002BBC8): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardValueToDestField0x10_13.c"),  # MaybeForwardValueToDestField0x10_13 (was fn_8002BE8C): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ForwardValueToDestField0x10_2.c"),  # MaybeForwardValueToDestField0x10_2 (was fn_8002C1BC): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
         ],
@@ -1079,10 +1081,10 @@ config.libs = [
             Object(Matching, "game/ForwardGlobalThreeValues1.c"),  # MaybeForwardGlobalThreeValues1 (was fn_8002CE7C): true 100% - forwards lbl_8029C074 itself (not a dereferenced field) plus 3 argSlots values to fn_800ABE98. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardGlobalThreeValues2.c"),  # MaybeForwardGlobalThreeValues2 (was fn_8002CEB0): true 100% - byte-identical shape to MaybeForwardGlobalThreeValues1, forwards to fn_800ABF1C instead.
             Object(Matching, "game/ForwardValueToDestField0x10_16.c"),  # MaybeForwardValueToDestField0x10_16 (was fn_8002CEE4): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
-            Object(Matching, "game/sweep/sweep_8002CF84.c"),
+            Object(Matching, "game/ForwardExtraDataFloatField0x2C.c"),  # MaybeForwardExtraDataFloatField0x2C (was fn_8002CF84): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/InstallEasedValueInterpolator.c"),  # MaybeInstallEasedValueInterpolator (was fn_8002D32C): TRUE 100%, confirmed via raw_bytes_match. Batch-mined from g_actorInitValueHandlers. Installs MaybeInterpolateEasedValue's own address (game/InterpolateEasedValue.c) into a "channels"-style indexed pointer array's +0x14 field.
             Object(Matching, "game/sweep/sweep_8002D420.c"),
-            Object(Matching, "game/sweep/sweep_8002D464.c"),
+            Object(Matching, "game/ForwardCurrentPlayerIndex.c"),  # MaybeForwardCurrentPlayerIndex (was fn_8002D464): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/SetGameContextByte0x38D.c"),  # MaybeSetGameContextByte0x38D (was fn_8002D474): true 100% - byte-identical shape to MaybeSetGameContextByte0x2F0, offset +0x38D.
             Object(Matching, "game/ForwardValueToDestField0x10_14.c"),  # MaybeForwardValueToDestField0x10_14 (was fn_8002D5C8): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002D730.c"),
@@ -1308,7 +1310,7 @@ config.libs = [
             Object(NonMatching, "dsp/PitchRampState.c"),  # A shared ramp/modulation-ramp state machine (RampState, embedded at SlotRecord+0xA4, passed as "task+0xA4" throughout dsp/BuildDspCommandBuffer.c) with 2 modes: mode 0 = classic 3-stage attack/decay/sustain-depth envelope, mode 1 = periodic/vibrato modulation driven by a phase accumulator into a shared waveform table (lbl_8025B788, 0xC2 entries) and depth-curve table (lbl_8025B90C, 0xC2 entries). 5 functions landed: MaybeAdvanceRampPhase (was fn_80113760, 0x26C, 153/171 diffs) advances to the next configured stage via a real switch-with-fallthrough in each mode, confirmed against ground-truth disasm; MaybeRestartRampAndCheckDone (was fn_801139CC, 0x28, TRUE 100%) resets phase to 0 and immediately re-advances - "does this ramp have any stages configured"; MaybeStartRampFadeOut/MaybeRefreshRampFadeOut (were fn_801139F4/fn_80113B44, 0x150/0x168, 34/56 and 38/56 diffs) both wrap a shared static SetRampFadeDuration helper (2 real signature fixes found: signed phase-accumulator shift, unsigned double-to-int conversion via __cvt_fp2unsigned/divwu) that forces an explicit stage-4 fade; MaybeAdvanceRampStep (was fn_80113CAC, 0x198, 94/121 diffs) advances one step, writing a high/low output pair and cascading into MaybeAdvanceRampPhase when its counter expires. All 4 NonMatching residuals are the same class: retail checks `mode==1` first (placing that branch out-of-line) and keeps separate literal per-case return epilogues instead of a shared tail - every source shape tried (switch/if-chain/goto/early-return) reproduces one call site's layout while regressing another's, the same "one shared body, MWCC treats each inlined copy independently" gap already documented in dsp/IntegrateDspParamDeltas.c's ClampFieldToS24. `lastFadeDuration`'s (+0x20) own write site is not yet found in this cluster. Absorbed the former game/sweep/sweep_801139CC.c (MaybeRestartRampAndCheckDone's own address) since it's part of this same state machine.
             Object(Matching, "dolphin/ax/DSPCode.c"),  # axDspSlave: real Nintendo AX DSP microcode, landed data-only. Was an anonymous unclaimed 0x19E0-byte .data blob (lbl_8025C9E0, address confirmed via direct byte extraction from orig/GKREB2/GKRE01.iso). Structurally matched (header jump-vector table shape, identical 0xBABE mailbox-handshake position, a 64-byte/16x-repeated 0xAC38/0xAD30 block at an identical offset - a 4-byte unit occurring only 16 times in the entire 1.4GB ISO, ruling out coincidence) against dolsdk2001's axDspSlave array (dolsdk2004's is a completely different, non-aligning ucode generation - ruled out). NOT byte-identical to dolsdk2001 though: retail's copy is 0x60 bytes longer from one real inserted/patched block partway through, and differs in ~19-23% of bytes elsewhere even where aligned - a genuine adjacent-but-different SDK ucode revision, not covered verbatim by either local reference decomp. Array literal uses retail's own extracted bytes directly (trivially byte-perfect for constant data) rather than either reference's literal values. See this file's own top comment for the full identification writeup. Data-only landing - no accompanying AX C logic (AXInit*/axDspSlaveLength/etc.) confirmed at a real address in this pass; every candidate .text region checked in the dsp/BuildDspCommandBuffer.c neighborhood and project-wide is Kero's own reimplementation talking to AX's wire protocol, not compiled AX library code itself (see kero_undecompiled_leads memory update).
             Object(Matching, "game/sweep/sweep_8011467C.c"),
-            Object(Matching, "game/sweep/sweep_80115588.c"),  # MaybeClearScratchBuffer (renamed from fn_80115588, real name/subsystem unconfirmed): true 100%, graduated from raw m2c_sweep output with a proper header include and descriptive Maybe-prefixed names for it + MaybeScratchBufferPtr (was lbl_8029C6A8) - see file's own comment.
+            Object(Matching, "game/ClearScratchBuffer.c"),  # MaybeClearScratchBuffer (renamed from fn_80115588, real name/subsystem unconfirmed): true 100%, graduated from raw m2c_sweep output with a proper header include and descriptive Maybe-prefixed names for it + MaybeScratchBufferPtr (was lbl_8029C6A8) - see file's own comment.
         ],
     },
     {
