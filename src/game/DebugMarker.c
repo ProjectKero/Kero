@@ -15,13 +15,13 @@
  * are verified via disasm. */
 
 extern void Nop_8010B090(void);
-extern void Thunk_8011F158(void); /* OSDisableInterrupts wrapper, game/sweep/sweep_8011F158.c */
-extern void Thunk_8011F178(void); /* OSEnableInterrupts wrapper, game/sweep/sweep_8011F158.c */
+extern void Thunk_8011F158(void); /* OSDisableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
+extern void Thunk_8011F178(void); /* OSEnableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
 extern void MaybeSendDspCommand(s32 arg0); /* dsp/DspCommand.c */
-extern void fn_8011D538(u8 index); /* game/sweep/sweep_8011D538.c - already landed setter (that file declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
-extern void fn_8011F0BC(void); /* game/sweep/sweep_8011F0BC.c - already landed "enter critical section"-shaped setup */
+extern void SetDebugMarkerActiveSlotIndex(u8 index); /* game/DebugMarkerActiveSlotIndex.c (declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
+extern void MaybeEnterDebugMarkerCriticalSection(void); /* game/EnterDebugMarkerCriticalSection.c */
 extern void MaybeExitSoundCriticalSection(void);
-extern void Thunk_8011EEF0(void); /* AIStartDMA() wrapper, game/sweep/sweep_8011EEF0.c */
+extern void Thunk_8011EEF0(void); /* AIStartDMA() wrapper, game/AIStartDmaWrapper.c */
 
 /* Own-body not landed (out of scope this session, sizes 0x30-0x9F4) -
  * only the call-site argument shape is confirmed via disasm. */
@@ -53,8 +53,8 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
  * g_debugMarkerPhase through a 0-2 cycle and flips g_debugMarkerToggle's toggle bit
  * each call, zeroes 5 words (SlotRecord.field0x24-field0x34) across the
  * first g_debugMarkerSlotResetCount slot records, then for each of 5 slot indices calls
- * fn_8011D538(index)/fn_80105FEC(0x100)/fn_801089F0(0x100), and finally
- * runs one more fn_8011D538(0)/fn_8011A770()/fn_8010A7E4()/fn_8011446C()
+ * SetDebugMarkerActiveSlotIndex(index)/fn_80105FEC(0x100)/fn_801089F0(0x100), and finally
+ * runs one more SetDebugMarkerActiveSlotIndex(0)/fn_8011A770()/fn_8010A7E4()/fn_8011446C()
  * pass. Every stage is bracketed by Thunk_8011F158/Thunk_8011F178
  * (OSDisableInterrupts/OSEnableInterrupts). fn_8011EF10's return value
  * is passed straight through as MaybeSendDspCommand's arg0 (no visible
@@ -109,7 +109,7 @@ void MaybeRunDebugMarkerCallback(void) {
         slotIndex = 0;
         while (slotIndex < 5) {
             Thunk_8011F158();
-            fn_8011D538(slotIndex);
+            SetDebugMarkerActiveSlotIndex(slotIndex);
             fn_80105FEC(0x100);
             fn_801089F0(0x100);
             Thunk_8011F178();
@@ -117,7 +117,7 @@ void MaybeRunDebugMarkerCallback(void) {
         }
 
         Thunk_8011F158();
-        fn_8011D538(0);
+        SetDebugMarkerActiveSlotIndex(0);
         fn_8011A770();
         Thunk_8011F178();
 
@@ -149,7 +149,7 @@ void MaybeRunDebugMarkerCallback(void) {
  * g_debugMarkerEnabled (set by some other, not-yet-identified caller).
  */
 s32 MaybeStartDebugMarker(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    fn_8011F0BC();
+    MaybeEnterDebugMarkerCriticalSection();
 
     g_debugMarkerToggle = 0;
     g_debugMarkerPhase = 0;

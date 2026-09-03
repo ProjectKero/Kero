@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 
-extern void Nop_80087868();  /* old-style: real signature (see the function's own
-                           file) differs, but this generic wrapper still forwards
-                           a value the same way as its unnamed-target siblings */
+extern void Nop_80087868(s32 arg);  /* real body (game/NopActorInitTargetCluster_80087868.c)
+                           takes no args and does nothing - this generic wrapper
+                           still forwards a value the same way as its
+                           unnamed-target siblings */
 
 /**
  * @note Address: 0x8002A760

@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 
-extern void MaybeReleaseActorPoolNode();  /* old-style: real signature (see the function's own
-                           file) differs, but this generic wrapper still forwards
-                           a value the same way as its unnamed-target siblings */
+extern void MaybeReleaseActorPoolNode(s32 arg);  /* real signature is
+                           MaybeReleaseActorPoolNode(void **nodeRef) (game/
+                           ReleaseActorPoolNode.c) - declared s32 here since
+                           this generic wrapper forwards a raw value the same
+                           way as its unnamed-target siblings */
 
 /**
  * @note Address: 0x8002C250

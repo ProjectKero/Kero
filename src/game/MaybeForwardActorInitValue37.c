@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 
-extern void Thunk_8002F4A4();  /* old-style: real signature (see the function's own
-                           file) differs, but this generic wrapper still forwards
-                           a value the same way as its unnamed-target siblings */
+extern void Thunk_8002F4A4(s32 arg);  /* real signature (see game/
+                           ReleasePoolNodeFromActorManager.c) differs, but this
+                           generic wrapper still forwards a value the same way
+                           as its unnamed-target siblings */
 
 /**
  * @note Address: 0x8002C198

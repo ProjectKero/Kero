@@ -23,7 +23,7 @@ game/GameBoot.c:
 game/MainLoop.c:
 	.text       start:0x80005DFC end:0x80006238
 
-game/sweep/sweep_80006238.c:
+game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
 
 game/SetCurrentSlotFlag0x92.c:
@@ -554,7 +554,7 @@ game/MaybeForwardActorInitValue12.c:
 game/MaybeForwardActorInitValue36.c:
 	.text       start:0x8002B5C4 end:0x8002B5E8
 
-game/sweep/sweep_8002B5E8.c:
+game/ForwardVoidCallToThunk800CBD38.c:
 	.text       start:0x8002B5E8 end:0x8002B608
 
 game/ForwardTwoValuesResult2.c:
@@ -830,19 +830,19 @@ game/ForwardValueToDestField0x10_14.c:
 game/ForwardTwoValues24.c:
 	.text       start:0x8002D5FC end:0x8002D624
 
-game/sweep/sweep_8002D68C.c:
+game/ForwardVoidCallToFn8007D358.c:
 	.text       start:0x8002D68C end:0x8002D6AC
 
 game/ForwardValueToDestField0x10_12.c:
 	.text       start:0x8002D6AC end:0x8002D6E0
 
-game/sweep/sweep_8002D6E0.c:
+game/ForwardVoidCallToNop8007D640.c:
 	.text       start:0x8002D6E0 end:0x8002D700
 
 game/ForwardThreeValues2.c:
 	.text       start:0x8002D700 end:0x8002D730
 
-game/sweep/sweep_8002D730.c:
+game/ForwardVoidCallToFn8007D69C.c:
 	.text       start:0x8002D730 end:0x8002D750
 
 game/ForwardTwoValues17.c:
@@ -1229,13 +1229,13 @@ game/sweep/sweep_8007A4C4.c:
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
 
-game/sweep/sweep_8007D2F4.c:
+game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2F4 end:0x8007D300
 
 game/GetActorSubStateFlagByte.c:
 	.text       start:0x8007D324 end:0x8007D334
 
-game/sweep/sweep_8007D640.c:
+game/Nop_8007D640.c:
 	.text       start:0x8007D640 end:0x8007D644
 
 game/VsSetupState.c:
@@ -1707,7 +1707,7 @@ game/SoundTestState.c:
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
 
-game/sweep/sweep_800CB970.c:
+game/ForwardTwoValuesHandlerCluster_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
 game/AmbientSoundChannel.c:
@@ -2368,7 +2368,7 @@ game/sweep/sweep_8010A278.c:
 game/sweep/sweep_8010A6E8.c:
 	.text       start:0x8010A6E8 end:0x8010A728
 
-game/sweep/sweep_8010B090.c:
+game/Nop_8010B090.c:
 	.text       start:0x8010B090 end:0x8010B094
 
 game/sweep/sweep_8010CB00.c:
@@ -2446,7 +2446,7 @@ game/sweep/sweep_8011D2CC.c:
 game/DebugMarker.c:
 	.text       start:0x8011D32C end:0x8011D538
 
-game/sweep/sweep_8011D538.c:
+game/DebugMarkerActiveSlotIndex.c:
 	.text       start:0x8011D538 end:0x8011D548
 
 game/sweep/sweep_8011D568.c:
@@ -2458,13 +2458,13 @@ game/SetSlotRecordField0x1C.c:
 game/GetSlotRecordField0x9C.c:
 	.text       start:0x8011D954 end:0x8011D9A4
 
-game/sweep/sweep_8011DDF4.c:
+game/UnlinkTaskFromChannelListBySlotIndex.c:
 	.text       start:0x8011DDF4 end:0x8011DE20
 
 game/sweep/sweep_8011DE48.c:
 	.text       start:0x8011DE48 end:0x8011DE88
 
-game/sweep/sweep_8011DEF0.c:
+game/InvokeSlotHandlerBySlotIndex.c:
 	.text       start:0x8011DEF0 end:0x8011DF1C
 
 game/GetTableFieldOnly.c:
@@ -2497,7 +2497,7 @@ game/ShrinkCounter0x368.c:
 game/sweep/sweep_8011EDB4.c:
 	.text       start:0x8011EDB4 end:0x8011EDC4
 
-game/sweep/sweep_8011EEF0.c:
+game/AIStartDmaWrapper.c:
 	.text       start:0x8011EEF0 end:0x8011EF10
 
 dsp/DspCommand.c:
@@ -2506,10 +2506,10 @@ dsp/DspCommand.c:
 dsp/GetElapsedTimeUnits.c:
 	.text       start:0x8011F070 end:0x8011F0BC
 
-game/sweep/sweep_8011F0BC.c:
+game/EnterDebugMarkerCriticalSection.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
 
-game/sweep/sweep_8011F158.c:
+game/DebugMarkerInterruptWrappers.c:
 	.text       start:0x8011F158 end:0x8011F1C0
 
 game/InvokeDspTaskCallback.c:

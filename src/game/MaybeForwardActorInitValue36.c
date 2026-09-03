@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 
-extern void Thunk_800CBDB4();  /* old-style: real signature (see the function's own
-                           file) differs, but this generic wrapper still forwards
-                           a value the same way as its unnamed-target siblings */
+extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c) takes
+                           no args - this generic wrapper still forwards a value
+                           the same way as its unnamed-target siblings */
 
 /**
  * @note Address: 0x8002B5C4
