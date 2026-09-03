@@ -1001,7 +1001,7 @@ game/sweep/sweep_80033378.c:
 game/sweep/sweep_800343F0.c:
 	.text       start:0x800343F0 end:0x800343F8
 
-game/sweep/sweep_800353CC.c:
+game/SetActorExtraDataFloatField0x78.c:
 	.text       start:0x800353CC end:0x800353D8
 
 game/ActorCounterByte0x1D_1.c:
@@ -1049,7 +1049,7 @@ game/sweep/sweep_800451CC.c:
 game/sweep/sweep_80047698.c:
 	.text       start:0x80047698 end:0x8004769C
 
-game/sweep/sweep_8004A698.c:
+game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
 game/CheckAndMarkSlotFlag.c:
@@ -1058,13 +1058,13 @@ game/CheckAndMarkSlotFlag.c:
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
 
-game/sweep/sweep_8004D280.c:
+game/SetActorExtraDataVec3Field0x54.c:
 	.text       start:0x8004D280 end:0x8004D2A0
 
 game/FinishHitReaction.c:
 	.text       start:0x8004D908 end:0x8004D99C
 
-game/sweep/sweep_8004D99C.c:
+game/GetActorExtraDataShortField0x20.c:
 	.text       start:0x8004D99C end:0x8004D9A8
 
 game/sweep/sweep_8004DB48.c:
@@ -1076,7 +1076,7 @@ game/ResetActorCounterByte0x1E.c:
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
 
-game/sweep/sweep_8004EFB0.c:
+game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
 
 game/IsChainedFieldClear.c:

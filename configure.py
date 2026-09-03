@@ -706,7 +706,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8004DB48.c"),  # trimmed - MaybeResetActorCounterByte0x1EToOne (fn_8004DB58) graduated out to game/ResetActorCounterByte0x1E.c, this file's own fn_8004DB48 (resets lbl_8029C0B0/lbl_8029C0B4 to 0) real purpose still unconfirmed.
             Object(Matching, "game/ResetActorCounterByte0x1E.c"),  # MaybeResetActorCounterByte0x1EToOne (was fn_8004DB58): true 100% - graduated out of the sweep pile (split from sweep_8004DB48.c), sets the actor extra-data +0x1E counter (same field game/ActorCounterByte0x1E.c decrements/increments) to 1 and returns it.
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),  # MaybeDecrementActorCounterByte0x1D_4/MaybeIncrementActorCounterByte0x1D_4 (were fn_8004E15C/fn_8004E170): both true 100% - graduated out of the sweep pile, same actor extra-data +0x1D counter dec/inc pair at a different address.
-            Object(Matching, "game/sweep/sweep_8004EFB0.c"),
+            Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),  # MaybeBindTextureFromNestedActorExtraDataField0x32_1/_2 (were fn_8004EFB0/fn_8004EFE8): both true 100% - graduated out of the sweep pile, both bind texture cache slot 0 via fn_80130614 (game/SetActorTexturedBlendState.c's own texture-bind helper) from a nested extraData+0x32 index; no decompiled callers found yet.
             Object(Matching, "game/sweep/sweep_80051DCC.c"),
             Object(Matching, "game/sweep/sweep_80053624.c"),
             Object(Matching, "game/RenderSlotMotion.c"),  # MaybeInitRenderSlotMotion (was fn_8005426C): true 100% - same ctx+0x74 render-slot pattern as MaybeConfigureRenderSlot; writes 4 caller floats into the slot plus a position/motion-history shift.
@@ -1138,7 +1138,7 @@ config.libs = [
             Object(Matching, "game/SetRenderSlotFlags2.c"),  # MaybeSetRenderSlotFlags2 (was fn_80032DB4): true 100%.
             Object(Matching, "game/sweep/sweep_80033378.c"),
             Object(Matching, "game/sweep/sweep_800343F0.c"),
-            Object(Matching, "game/sweep/sweep_800353CC.c"),
+            Object(Matching, "game/SetActorExtraDataFloatField0x78.c"),  # MaybeSetActorExtraDataFloatField0x78 (was fn_800353CC): true 100% - graduated out of the sweep pile, single-field float setter on actor extra-data +0x78; no decompiled caller found yet.
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(Matching, "game/sweep/sweep_8003F12C.c"),
             Object(Matching, "game/sweep/sweep_80042700.c"),
@@ -1154,11 +1154,11 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_8004A698.c"),
+            Object(Matching, "game/GetActorExtraDataIntField0x24.c"),  # MaybeGetActorExtraDataIntField0x24 (was fn_8004A698): true 100% - graduated out of the sweep pile, game/ForwardValueToDestField0x10_16.c's target getter (actor extra-data +0x24, s32).
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),  # MaybeCheckAndMarkSlotFlag (was fn_8004AD78): true 100% - gated flag-set-and-return-1 helper, returns 0 unless g_levelData's own sub-struct chain has a state byte of 6. 2 bl callers found, neither yet identified.
-            Object(Matching, "game/sweep/sweep_8004D280.c"),
+            Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),  # MaybeSetActorExtraDataVec3Field0x54 (was fn_8004D280): true 100% - graduated out of the sweep pile, Vec3 setter on actor extra-data +0x54/+0x58/+0x5C from a pointer arg; no decompiled caller found yet.
             Object(Matching, "game/FinishHitReaction.c"),  # MaybeFinishHitReaction (was fn_8004D908): true 100% - the previous "2-instruction register tie-break" diagnosis was wrong; the real bug was a missing 2nd argument to MaybeReleasePoolNode (retail's real r4 at that call still holds the earlier-loaded pool-node handle value, which IS the real `node` argument). Releases ctx->0x74's own pool-node handle if set, ORs bit 0x40 into ctx+0x10 and dispatches via fn_80134D70 if bit 0x800000 is set, resets ctx->0x74's cooldown float+state byte.
-            Object(Matching, "game/sweep/sweep_8004D99C.c"),
+            Object(Matching, "game/GetActorExtraDataShortField0x20.c"),  # MaybeGetActorExtraDataShortField0x20 (was fn_8004D99C): true 100% - graduated out of the sweep pile, game/ForwardValueToDestField0x10_6.c's target getter (actor extra-data +0x20, u16).
             Object(Matching, "game/IsChainedFieldClear.c"),  # MaybeIsChainedFieldClear (was fn_80051084): true 100% - getter/setter cluster, walks ctx+8->0x68 to check its +0x38 flag word for all-clear. No bl callers found. Merged with its 5 address-contiguous cluster siblings: MaybeSetChainedFieldFlag (was fn_800510BC, formerly game/SetChainedFieldFlag.c): true 100% - paired setter, ORs bit 0x4 into ctx+8->0x68's +0x18 u16 flags; MaybeIsChainedFieldClear2 (was fn_800510F0, formerly game/IsChainedFieldClear2.c): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear; MaybeSetChainedFieldFlag2 (was fn_80051128, formerly game/SetChainedFieldFlag2.c): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag; MaybeIsChainedFieldClear3 (was fn_8005115C, formerly game/IsChainedFieldClear3.c): true 100% - byte-identical duplicate of MaybeIsChainedFieldClear; MaybeSetChainedFieldFlag3 (was fn_80051194, formerly game/SetChainedFieldFlag3.c): true 100% - byte-identical duplicate of MaybeSetChainedFieldFlag.
             Object(Matching, "game/sweep/sweep_80051260.c"),
             Object(Matching, "game/sweep/sweep_80058440.c"),
