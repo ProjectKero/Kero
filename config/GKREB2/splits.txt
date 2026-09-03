@@ -1472,6 +1472,9 @@ game/SetActorExtraDataFloatField0x78.c:
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
 
+game/fn_80037204.c:
+	.text       start:0x80037204 end:0x80037240
+
 game/ActorCounterByte0x32.c:
 	.text       start:0x80037A9C end:0x80037AC4
 
@@ -1624,6 +1627,9 @@ game/GetConfigStateWord0x4.c:
 
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
+
+game/fn_800690C0.c:
+	.text       start:0x800690C0 end:0x800690F0
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
