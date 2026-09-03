@@ -10,13 +10,13 @@
  * unrelated `li r5,0x14` scheduled between them). Real reference site
  * 0x8003F100-0x8003F108: this function's address (r6), an array base
  * `arg28+0x98` (r3), and a count/size of 0x14 (r5) are all passed to
- * `bl fn_800FBF40` (.text:0x800FBF40, size 0x170, still undecompiled) -
- * a generic array-sort-or-search helper taking a comparator, NOT the
- * already-landed game/BinarySearch.c (a different function at
- * 0x8011D228). Same fn_800FBF40 helper also confirmed called by sibling
- * comparator fn_800850D0 (sweep_800850D0.c) - see that file's own
- * comment. Worth a focused future pass: decompiling fn_800FBF40 would
- * likely name this whole small comparator family. */
+ * `bl fn_800FBF40` - a generic array-sort helper taking a comparator,
+ * NOT the already-landed game/BinarySearch.c (a different function at
+ * 0x8011D228). fn_800FBF40 is now landed (real MSL runtime heapsort,
+ * see src/MSL/HeapSort.c) confirming this function's exact signature:
+ * `s32(*)(s32,s32)` taking two raw element addresses. Same fn_800FBF40
+ * helper also confirmed called by sibling comparator fn_800850D0
+ * (sweep_800850D0.c). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 

@@ -9,9 +9,10 @@
  * 0x80085060-0x8008506C: this function's address (r6), an array base
  * (r3 = another table's own +4 field), a per-element field byte (r4),
  * and a size of 0x24 (r5) are all passed to `bl fn_800FBF40` (same
- * still-undecompiled sort/search helper sibling comparator fn_8003F12C
- * (sweep_8003F12C.c) also feeds - see that file's own comment for the
- * full writeup and next-step suggestion). */
+ * sort helper sibling comparator fn_8003F12C (sweep_8003F12C.c) also
+ * feeds). fn_800FBF40 is now landed (real MSL runtime heapsort, see
+ * src/MSL/HeapSort.c) confirming this function's exact signature:
+ * `s32(*)(s32,s32)` taking two raw element addresses. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 

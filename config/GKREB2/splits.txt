@@ -1349,8 +1349,26 @@ game/sweep/sweep_8009AA3C.c:
 game/sweep/sweep_8009B50C.c:
 	.text       start:0x8009B50C end:0x8009B51C
 
+game/sweep/sweep_8009B51C.c:
+	.text       start:0x8009B51C end:0x8009B638
+
 game/sweep/sweep_8009B8AC.c:
 	.text       start:0x8009B8AC end:0x8009B8C4
+
+game/sweep/sweep_8009BC80.c:
+	.text       start:0x8009BC80 end:0x8009BF64
+
+game/sweep/sweep_8009BF64.c:
+	.text       start:0x8009BF64 end:0x8009C1A4
+
+game/sweep/sweep_8009C1A4.c:
+	.text       start:0x8009C1A4 end:0x8009C40C
+
+game/sweep/sweep_8009CCE8.c:
+	.text       start:0x8009CCE8 end:0x8009CDCC
+
+game/sweep/sweep_8009CDCC.c:
+	.text       start:0x8009CDCC end:0x8009CEDC
 
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
@@ -2278,6 +2296,9 @@ MSL/parse_format.c:
 
 dolphin/ax/DSPCode.c:
 	.data       start:0x8025C9E0 end:0x8025E3C0
+
+MSL/HeapSort.c:
+	.text       start:0x800FBF40 end:0x800FC0B0
 
 MSL/string.c:
 	.text       start:0x800FC0B0 end:0x800FC360

@@ -1214,6 +1214,12 @@ config.libs = [
             Object(Matching, "game/BindTextRenderState.c"),
             Object(NonMatching, "game/InitSoundEngineState.c"),  # MaybeInitSoundEngineState (was fn_8009A9A8) - zeroes and sets up the persistent lbl_80264280 sound-engine state block, seeds its flags/mix-setting fields from g_gameSettings and OSGetSoundMode(). raw_bytes_match 34/37 words (was undiffed) - fixed a real GameSettings.soundModeOffset s16-vs-u16 type bug (retail's read is a zero-extending lhz); residual 3-word diff is retail scheduling that same read after the lbl_8029C03C=0 store where our compile schedules it before, confirmed source-order-independent (4 reorderings tried, same result) - see the file's own comment.  # MaybeBindTextRenderState (was fn_8009A8D8): true 100% - text-specific render-state prep called right before DrawText in MaybeDrawLanguageSelectMenu: invalidates a cache slot via GetMessageTexCacheSlot, configures 3 Tev stages (matching game/Message.c's own text-setup values), re-binds the active text texture, sets channel params.
             Object(Matching, "game/sweep/sweep_8009AA3C.c"),
+            Object(Matching, "game/sweep/sweep_8009B51C.c"),  # 13-entry table entry 9 (0-based): true 100% - see the file's own comment.
+            Object(NonMatching, "game/sweep/sweep_8009BC80.c"),  # 13-entry table entry 5 (0-based): Memory Card Manager erase-widget setup, real residual register-tie-break gap - see the file's own comment.
+            Object(NonMatching, "game/sweep/sweep_8009BF64.c"),  # 13-entry table entry 11 (0-based): near-identical widget setup to entry 5, same residual register-tie-break gap - see the file's own comment.
+            Object(NonMatching, "game/sweep/sweep_8009C1A4.c"),  # 13-entry table entry 10 (0-based): sibling of entry 11, larger residual prologue register-allocation gap - see the file's own comment.
+            Object(Matching, "game/sweep/sweep_8009CCE8.c"),  # 13-entry table entry 1 (0-based): true 100% - see the file's own comment.
+            Object(Matching, "game/sweep/sweep_8009CDCC.c"),  # 13-entry table entry 0 (0-based): true 100% - see the file's own comment.
             Object(Matching, "game/sweep/sweep_800A210C.c"),
             Object(Matching, "game/ConditionalHeapFree2.c"),  # MaybeConditionalHeapFree2 (was fn_800A4AB0): true 100% - byte-for-byte identical shape to MaybeConditionalHeapFree at a different address. 7 bl callers found, 4 consecutive in one not-yet-landed cleanup routine.
             Object(NonMatching, "game/ForwardSimpleEvent1.c"),  # MaybeForwardSimpleEvent1 (was fn_800A5F44). Not yet diffed against retail.
@@ -1453,6 +1459,7 @@ config.libs = [
             Object(Matching, "MSL/misc_io.c"),
             Object(Matching, "MSL/modf.c"),  # fdlibm s_modf.c, ported for __num2dec_internal - byte-identical, no FP literals in its own body so no pooling caveat
             Object(Matching, "MSL/parse_format.c"),
+            Object(NonMatching, "MSL/HeapSort.c"),  # fn_800FBF40: generic qsort()-shaped heapsort helper, real MSL runtime code called only from game via 2 comparators (game/sweep/sweep_8003F12C.c/sweep_800850D0.c) - real control-flow-shape residual, see the file's own comment.
             Object(Matching, "MSL/string.c"),
             Object(NonMatching, "MSL/printf.c"),  # vprintf/printf/__StringWrite/__FileWrite/__pformatter: all true 100% (raw_bytes_match confirmed). sprintf has a real, pre-existing register-allocation/scheduling gap (unrelated to everything below, not yet investigated). float2str/round_decimal/double2hex (formerly their own file, MSL/float2str.c - now deleted) were RECOMBINED into this TU and it fixed both of their previously-documented 4-byte gaps: double2hex is now byte-identical (raw_bytes_match IDENTICAL); float2str is byte-identical except one pooled-0.0-double-constant relocation-name diff (see its own doc comment above `float2str`'s definition below) - the same accepted, not-further-closable class already documented for MSL/ansi_fp.c/frexp.c/ldexp.c. round_decimal is byte-identical.
             #
