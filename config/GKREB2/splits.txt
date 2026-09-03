@@ -182,32 +182,8 @@ game/ActorEventHandlerCluster_80026630.c:
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
 
-game/fn_80026A30.c:
-	.text       start:0x80026A30 end:0x80026A8C
-
-game/fn_80026A8C.c:
-	.text       start:0x80026A8C end:0x80026B38
-
-game/ForwardActorInitValueWithResolvedOffset.c:
-	.text       start:0x80026B38 end:0x80026B9C
-
-game/OpForwardFourValues1.c:
-	.text       start:0x80026B9C end:0x80026BD0
-
-game/GetIndirectU16ArrayField0x94.c:
-	.text       start:0x80026BD0 end:0x80026C00
-
-game/OpOrSoundEngineField.c:
-	.text       start:0x80026C00 end:0x80026C40
-
-game/fn_80026C40.c:
-	.text       start:0x80026C40 end:0x80026C8C
-
-game/OpClearSoundEngineBit.c:
-	.text       start:0x80026C8C end:0x80026CC0
-
-game/OpMarkSoundEventFlagAndAdvanceUnlock.c:
-	.text       start:0x80026CC0 end:0x80026D7C
+game/ActorEventHandlerCluster_80026A30.c:
+	.text       start:0x80026A30 end:0x80026D7C
 
 game/ForwardConditionalExtraDataField0x78.c:
 	.text       start:0x80026E2C end:0x80026E54
