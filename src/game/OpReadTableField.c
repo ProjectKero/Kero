@@ -14,9 +14,8 @@ extern u8 *lbl_8029C0D8;
  * dest->result. Real table/field layout unconfirmed.
  */
 void OpReadTableField(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
-    u8 *elem = lbl_8029C0D8 + listI[-2] * 0xC;
+    u8 *elem = lbl_8029C0D8 + ARG(s32, 2) * 0xC;
 
-    elem += listI[-1] * 4;
+    elem += ARG(s32, 1) * 4;
     record->result = *(s32 *) (elem + 0x1C);
 }

@@ -72,6 +72,21 @@
  * that script, don't hand-edit the header) for the real opcode enum;
  * table index N there is real opcode value 0x100+N. */
 #define ACTOR_EVENT_STREAM_MAGIC 0x2a /* required first code[] entry for a freshly-bound record - see above */
+
+/* Reads a handler's own Nth-from-last pushed argument (1-based, matching
+ * the `list[-N]` shape found throughout this table's real disasm - see
+ * the mechanism comment above for why the indexing runs backward).
+ * Purely a readability macro: `ARG(s32, 1)` expands to the exact same
+ * `((s32 *) list)[-1]` a handler would otherwise write by hand, so it
+ * changes nothing about codegen - safe to introduce into an
+ * already-byte-matching handler with zero risk of regressing it. We
+ * can't tell from the compiled binary whether the original retail
+ * source had an equivalent macro of its own or wrote this out longhand
+ * 508 times - compilation erases that distinction - but the convention
+ * is required to stay THIS specific `list[-N]` shape rather than any
+ * other legal way of expressing the same address, precisely so it
+ * keeps matching whatever retail actually did. */
+#define ARG(type, n) (((type *) list)[-(n)])
 typedef struct ActorEventRecord {
     s16 *codes;         /* +0x00: pending event/init-value code list */
     s32 codeIndex;      /* +0x04: cursor into codes[] */

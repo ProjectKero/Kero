@@ -14,11 +14,10 @@ extern void fn_800065CC(void *vec);
  * independently landed).
  */
 void OpForwardVec3(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
     f32 vec[3];
 
-    vec[0] = listF[-3];
-    vec[1] = listF[-2];
-    vec[2] = listF[-1];
+    vec[0] = ARG(f32, 3);
+    vec[1] = ARG(f32, 2);
+    vec[2] = ARG(f32, 1);
     fn_800065CC(vec);
 }
