@@ -302,7 +302,7 @@ game/SetLevelDataFlagByte.c:
 game/EnterLevelSubStateThunks.c:
 	.text       start:0x8002764C end:0x80027694
 
-game/fn_80027694.c:
+game/OpAddToLevelTally.c:
 	.text       start:0x80027694 end:0x8002770C
 
 game/sweep/sweep_8002770C.c:

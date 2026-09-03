@@ -584,7 +584,7 @@ config.libs = [
             Object(Matching, "game/fn_800273A0.c"),  # Entry 332 of g_actorInitValueHandlers: state-transition writer into lbl_8029C0A8's own +0x0/+0x1/+0x2/+0x150 fields. TRUE 100%.
             Object(Matching, "game/fn_800273E4.c"),  # Entry 135 of g_actorInitValueHandlers: same forwarding shape as fn_80025D38 via lbl_8029C0A8[list[-3]+7]. TRUE 100%.
             Object(Matching, "game/fn_80027464.c"),  # Entry 270 of g_actorInitValueHandlers: 2D table lookup driving a g_levelData mode state machine + UI sound selection. TRUE 100% (alternate structuring closed the earlier register-pairing residual - early-return tail instead of if/else-if).
-            Object(NonMatching, "game/fn_80027694.c"),  # Entry 174 of g_actorInitValueHandlers: clamped tally add into a g_levelData per-index sub-struct's own +0x7C field; NonMatching (register-alloc residual).
+            Object(Matching, "game/OpAddToLevelTally.c"),  # Entry 174 of g_actorInitValueHandlers: clamped tally add into a g_levelData per-index sub-struct's own +0x7C field. TRUE 100%.
             Object(Matching, "game/fn_80027828.c"),  # Entry 86 of g_actorInitValueHandlers: forwards list[-4]/list[-3]/list[-2] + resolved offset+4 to fn_8003B620. TRUE 100%.
             Object(NonMatching, "game/fn_80027DFC.c"),  # Entry 202 of g_actorInitValueHandlers: AllocTask + template copy incl. 3 GQR2-quantized psq_l/ps_mul conversions (matches fn_80027F54 shape); NonMatching (register-alloc residual, correct length/instructions).
             Object(Matching, "game/fn_80027F54.c"),  # Entry 87 of g_actorInitValueHandlers: AllocTask + inline 18-field spawn-template copy (same fields as ApplySpawnTemplateToTask) into the new task. TRUE 100%.
