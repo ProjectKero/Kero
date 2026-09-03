@@ -2040,6 +2040,9 @@ game/fn_800B5B54.c:
 game/fn_800B5FF0.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
+game/fn_800B6D94.c:
+	.text       start:0x800B6D94 end:0x800B6FE0
+
 game/fn_800B76C8.c:
 	.text       start:0x800B76C8 end:0x800B7810
 
