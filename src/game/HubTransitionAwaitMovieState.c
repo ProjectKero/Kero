@@ -5,8 +5,24 @@
 extern void fn_80140098(void *widget, s32 a);
 extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real signature confirmed via game/OptionsLanguageSetting.c's own identical call site */
 extern u8 lbl_80262520[0xC];
+/* CONFIRMED via direct DOL byte read (.rodata:0x801436A0, 4 big-endian
+ * u32 words): {0, 0, 0, 0} - an all-zero rect/threshold block. */
 extern u32 lbl_801436A0[4];
-extern u32 lbl_801436B0[8]; /* real size 0x20 (8 words) - only the first 3 are read here */
+/* CONFIRMED via direct DOL byte read (.rodata:0x801436B0, 8 big-endian
+ * u32 words): {0, 0, 0, 0x3f800000, 0x40a00000, 0x40a00000, 0x40a00000, 0}
+ * - i.e. as s32: {0, 0, 0, ...} for indices 0-2 (all zero, matching this
+ * call's own w/h/mode-like args being 0/0/0 - consistent with "kind 2"
+ * being a non-visual completion gate with no bar geometry), then as f32
+ * from index 3 on: {1.0, 5.0, 5.0, 5.0, 0.0}. This call also passes
+ * `lbl_801436B0` itself (the whole array) as fn_801400A0's own `d`
+ * pointer argument - since indices 0-2 are the only ones EITHER real
+ * caller (this file and game/OptionsLanguageSetting.c's identical call)
+ * reads directly, the trailing floats are most likely read internally by
+ * fn_801400A0 through that same `d` pointer (not yet independently
+ * landed/decompiled), not unused padding - symbols.txt's own 0x20-byte
+ * size is confirmed correct either way (the next real symbol,
+ * lbl_801436D0, starts exactly at +0x20 with no gap). */
+extern u32 lbl_801436B0[8];
 extern f32 lbl_8029CBE4;
 extern f32 lbl_8029CC04;
 

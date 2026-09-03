@@ -13,8 +13,14 @@ extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *threshold
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
 extern u8 lbl_80262520[0xC];
+/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitMovieState.c's
+ * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 extern u32 lbl_801436A0[4];
-extern u32 lbl_801436B0[8]; /* real size 0x20 (8 words) - only the first 3 are read here */
+/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitMovieState.c's
+ * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
+ * args read here, rest as f32 - likely read internally by fn_801400A0
+ * through the `d` pointer both call sites pass this same array as). */
+extern u32 lbl_801436B0[8];
 extern f32 lbl_8029CBE4;
 extern f32 lbl_8029CC04;
 

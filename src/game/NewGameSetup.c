@@ -17,7 +17,25 @@ extern f32 lbl_8029E9E8;
  * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
  * via disasm below) is not determined. */
 extern u8 lbl_8016E850[40 * 0x2C];
+/* CONFIRMED via direct DOL byte read (.data:0x8016E73C, 28 bytes): {0,0,0,
+ * 0,0,0,0,0,0,0,0, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16, 0} - i.e.
+ * indices 0-10 (11 entries) are all 0, indices 11-26 (16 entries) ramp
+ * linearly 1..16, and index 27 is 0 again but unreachable (the only
+ * reader here does `% 0x1B` = mod 27, so only indices 0-26 are ever hit).
+ * Net effect: startHole comes out 0 with 11/27 (~41%) weight and each of
+ * 1..16 with 1/27 weight - a real weighted distribution, not a uniform
+ * shuffle or a "day of year" table (matching this file's own note that
+ * the "day" name was wrong). */
 extern u8 lbl_8016E73C[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmall() % 27 - not actually day-related, see this file's own comment on the "day"-named locals below (kept for now despite the misleading name) */
+/* CONFIRMED via direct DOL byte read (.data:0x8016E758, 20 bytes): {0,1,2,
+ * 3,3,4,4,5,5,6,6,7,7,8,8,9,9,10, 0,0} - indices 0-2 map identically
+ * (0->0,1->1,2->2), then indices 3-16 pair up 2-to-1 (3,3 -> 3; 5,6 -> 4;
+ * ...; 15,16 -> 9), and indices 17-19 (0,0, only 18/19 ever unreachable
+ * since startHole tops out at 16) are unused padding. A real monotonic
+ * many-to-one mapping from startHole to a smaller 0-9 range - genuinely
+ * looks like a "starting checkpoint/section index" grouping (later holes
+ * pair up into shared sections) but the exact gameplay concept it
+ * represents isn't independently confirmed beyond this shape. */
 extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C's result */
 
 /* Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to

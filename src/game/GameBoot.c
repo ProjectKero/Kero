@@ -85,12 +85,22 @@ extern s32 lbl_8029C048;
  * separate global from lbl_8029C048 above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
 extern s32 lbl_8029C068;
-extern u16 lbl_8029C8A0;
-extern f32 lbl_8029C8A4;
-extern f32 lbl_8029C8A8;
-extern f32 lbl_8029C8AC;
-extern f32 lbl_8029C8B0;
-extern f32 lbl_8029C8B4;
+/* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
+ * a packed {1, 2} byte pair, the same "2 packed byte codes" shape as
+ * g_languageSelectCodes (see UpdateLanguageSelectMenu's own comment) but a
+ * SEPARATE compile-time copy at a different address. Read here as a whole
+ * u16 into the local `languageCode`, then re-indexed byte-wise below
+ * (`*((u8*)&languageCode + cursorOffset)`) to pick byte 0 (0x01) or byte 1
+ * (0x02) once the language-select cursor (scratch[0xD]) resolves to 0 or
+ * 1 - and that result is passed straight into fn_800238CC(u8 messageId),
+ * so this pair is genuinely a "confirm" MESSAGE ID for each language
+ * choice (message #1 vs #2), not a language code itself. */
+extern u16 g_bootLanguageConfirmMessageIds;
+extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sdata2:0x8029C8A4) - initial value for elapsedAccum, the stage-0 splash hold-timer accumulator */
+extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
+extern f32 lbl_8029C8AC;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument; that argument's own real role isn't independently confirmed beyond the value itself */
+extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
+extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding fn_8014003C/lbl_80262520's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
@@ -215,10 +225,10 @@ void MaybeRunBootSequence(void) {
 
     g_resetInProgress = 0;
     tableOffset = 0;
-    elapsedAccum = lbl_8029C8A4;
+    elapsedAccum = kBootProgressAccumInit;
     done = FALSE;
     g_resetButtonPressed = 0;
-    languageCode = lbl_8029C8A0;
+    languageCode = g_bootLanguageConfirmMessageIds;
     g_retraceCount = 0;
     g_frameStartRetraceCount = 0;
     g_resetHandled = 0;
@@ -233,7 +243,7 @@ void MaybeRunBootSequence(void) {
     memset(scratch, 0, 0x2E39A0);
     fn_8012ED64(1, 0xF, 0x14, 0xF);
     ((s8*) scratch)[0xD] = -1;
-    targetSeconds = lbl_8029C8A8;
+    targetSeconds = kVsyncTicksPerSecond;
 
     while (!done) {
         elapsedSeconds = (f32) (s32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
@@ -263,7 +273,7 @@ void MaybeRunBootSequence(void) {
         switch (tableOffset) {
             case 0:
                 elapsedAccum += elapsedSeconds;
-                if (elapsedAccum <= lbl_8029C8B0) {
+                if (elapsedAccum <= kBootSplashHoldSeconds) {
                     break;
                 }
                 tableOffset++;
@@ -274,7 +284,7 @@ void MaybeRunBootSequence(void) {
                 break;
             case 2:
                 fn_80005724(scratch);
-                fn_8014003C(lbl_80262520, elapsedSeconds / lbl_8029C8B4);
+                fn_8014003C(lbl_80262520, elapsedSeconds / kBootLoadProgressDurationSeconds);
                 if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
                     if (scratch[2] != 0) {
                         fn_800AF078(0);

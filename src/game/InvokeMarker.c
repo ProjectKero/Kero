@@ -1,6 +1,13 @@
 #include <dolphin/types.h>
 
 extern s32 fn_80119B10(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 e);
+/* CONFIRMED via direct DOL byte read (.rodata:0x8014CC08, 3 big-endian
+ * words): {0, 0, 0} - all-zero either as s32 or f32 (bit-identical in
+ * both interpretations, so this doesn't disambiguate the declared s32
+ * type against the alternative f32 reading suggested by `adjustedPos`,
+ * the sibling vector passed alongside it to fn_80119B10). Confirms this
+ * is a zero vector/color (likely a default marker position offset or
+ * black default color), not a set of small nonzero flags. */
 extern s32 lbl_8014CC08[3];
 extern u8 lbl_80269A00[0x480];
 

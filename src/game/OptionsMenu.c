@@ -7,7 +7,7 @@
 
 extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
-extern f32 lbl_8029CC00;           /* shared highlight-scale animation speed multiplier, not yet independently confirmed at a 2nd call site */
+extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed multiplier - CONFIRMED = 2.0 via direct DOL byte read at .sdata2:0x8029CC00 (struct.unpack('>f', ...) on build/orig_main.dol), and the 2nd call site (game/MainMenuState.c) uses it identically (step = elapsedSeconds * this)) */
 
 /* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c).
@@ -210,7 +210,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
         }
     }
 
-    step = elapsedSeconds * lbl_8029CC00;
+    step = elapsedSeconds * g_menuHighlightScaleSpeed;
 
     for (i = 0; i < 5; i++) {
         if (menuState->cursor == i) {

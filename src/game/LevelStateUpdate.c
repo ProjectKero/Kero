@@ -56,7 +56,16 @@ extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/Level
 extern u8 lbl_80262AD8[0xA00]; /* elsewhere used as `s32[]` of render-slot handles (see game/Forward*.c); THIS function instead reads a fixed byte offset (+0x1C) from its base as a single pointer field - the 2 usages aren't reconciled, same open question as g_ambientSoundChannelState in game/AmbientSoundChannel_2.c */
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C068;
-extern f32 lbl_8029BFF4[2]; /* paired-single scale constant multiplied into the quantized-normal/color pack below */
+/* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
+ * words): {255.0, 255.0}. This resolves the earlier "quantized-normal/
+ * color pack" ambiguity in favor of COLOR: 255.0 is the standard 0.0-1.0
+ * -> 0-255 UNORM8 scale factor for an RGBA color channel (a normal-vector
+ * quantization would typically scale by a signed range like 127 or
+ * 32767, not an unsigned 255). Matches the surrounding asm block, which
+ * multiplies all 4 components of `out4` (itself built from a uniform
+ * fade/alpha multiplier applied to a base RGBA color at ctx+0x440) by
+ * this same {255.0, 255.0} pair before the quantized byte store. */
+extern f32 g_colorQuantizeScale255[2];
 extern f32 lbl_8029C8C0;
 extern f32 lbl_8029C8C4;
 extern f32 lbl_8029C8D8; /* 0.0f */
@@ -143,7 +152,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `kero_ps_math_asm_blocks` memory): `fn_80140FC4` fills a 4-float output
  * from a constant input (`lbl_8029C8DC` x4) and `ctx+0x440`, then 2
  * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
- * `lbl_8029BFF4` and quantize-store it (GQR2, confirmed via the raw
+ * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
+ * UNORM8 color-channel scale - see this file's own extern comment) and
+ * quantize-store it (GQR2, confirmed via the raw
  * `qr2` operand - the register's own real contents aren't set anywhere
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `fn_8004E574` (else -1 is
@@ -419,13 +430,13 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         /* Real Gekko paired-single quantized-store, undecodable
                          * by m2c (see kero_ps_math_asm_blocks memory): multiply
                          * out4[0..1] and out4[2..3] elementwise by
-                         * lbl_8029BFF4[0..1], then quantize-store both pairs
+                         * g_colorQuantizeScale255[0..1], then quantize-store both pairs
                          * (GQR2, real format not modeled here) into 4
                          * consecutive bytes, read back as one packed s32. */
                         {
                             register f32 ps0, ps1, ps2;
                             register f32 *outVec = out4;
-                            register f32 *scale = lbl_8029BFF4;
+                            register f32 *scale = g_colorQuantizeScale255;
                             register u8 *dst = (u8 *) &packed;
                             asm {
                                 psq_l ps2, 0(outVec), 0, 0

@@ -57,9 +57,23 @@ extern void MaybeBindTextRenderState(void);
  * handler array alone - this function reaches into the SAME symbol's later
  * bytes (offsets 0x110-0x1C0) as a run of TexturedRect entries (real
  * relocations confirmed via disasm, not m2c guessing - see this file's own
- * investigation notes). Real sub-layout not independently named yet, so
- * addressed here the same way the real disasm does: byte offsets from the
- * blob's base. */
+ * investigation notes).
+ *
+ * CONFIRMED via direct DOL byte read (base 0x80166658, offsets 0x110-0x1C0,
+ * 11 consecutive 16-byte entries decoded as 8 big-endian s16 each): every
+ * entry decodes as sane {x0,y0,x1,y1} screen coordinates (e.g. 0x110 =
+ * {202,46,442,94}, well within a 640x480 frame) followed by {u0,v0,u1,v1}
+ * texture coords in a 0-16384 fixed-point range (16384 = 1.0, e.g. 8192 =
+ * 0.5, 4096 = 0.25) - this exactly matches the already-declared
+ * TexturedRect{s16 x0,y0,x1,y1,u0,v0,u1,v1} layout byte-for-byte, so the
+ * sub-layout guess is fully confirmed, not just plausible. The 2 bgRects
+ * entries (0x110/0x120) share the identical {202,46,442,94} position and
+ * differ only in their U half (0-7680 vs 7680-15360 of a shared atlas
+ * strip), consistent with an overlaid highlight-crossfade rather than 2
+ * side-by-side boxes. Real per-offset NAMES (which specific quad each of
+ * the 11 entries is) still aren't independently confirmed beyond what the
+ * call sites below already establish. Byte offsets from the blob's base
+ * kept as the addressing scheme, matching real disasm. */
 extern u8 g_hubTransitionHandlers[0x1D0];
 
 extern f32 lbl_8029CBE8;

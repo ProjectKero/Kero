@@ -26,7 +26,20 @@ extern s32 fn_800A0C2C(void *ctx);
 extern void fn_800A0BF0(void *ctx);
 extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w, s32 h, s32 mode, s32 *rect2, f32 a, f32 b);
 
-extern s32 lbl_80167518[7]; /* immediately after g_levelAssetTable (lbl_80167448)'s last entry - a separate 7-entry sub-table, real purpose unconfirmed */
+/* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
+ * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
+ * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
+ * 0x80143xxx code/data region as lbl_80143650/lbl_80143660's rects, plus
+ * one NULL slot (index 5). g_levelAssetTable (lbl_80167448, read the same
+ * way) is ALSO an array of pointers into that same address range - so
+ * this is structurally the SAME kind of pointer table as its immediate
+ * predecessor, just a smaller 7-entry extension covering the special-case
+ * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
+ * value table. Real per-entry MEANING (what each pointer's target struct
+ * represents) still isn't independently confirmed - fn_800A1044 itself
+ * never dereferences the pointer it's given (confirmed dead 1st arg, see
+ * this function's own comment), so behavior doesn't depend on it. */
+extern s32 lbl_80167518[7];
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
 extern s32 lbl_8029C044;
 extern s32 g_actorManager;
