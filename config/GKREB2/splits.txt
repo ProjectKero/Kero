@@ -2409,6 +2409,9 @@ game/MaybeMarkSlotType2.c:
 game/AllocViewportState.c:
 	.text       start:0x800BF040 end:0x800BF0A8
 
+game/fn_800BFC14.c:
+	.text       start:0x800BFC14 end:0x800C0294
+
 game/HolePreviewState.c:
 	.text       start:0x800C66CC end:0x800C6708
 
