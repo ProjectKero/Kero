@@ -230,14 +230,8 @@ game/ActorEventHandlerCluster_80028138.c:
 game/SetGameContextByte0x2F0.c:
 	.text       start:0x800285BC end:0x800285D0
 
-game/ForwardSpawnActorFromPool.c:
-	.text       start:0x800285D0 end:0x8002860C
-
-game/SetVec3FieldViaIndirectPtr0x1C.c:
-	.text       start:0x8002860C end:0x8002862C
-
-game/SetVec3FieldViaIndirectPtr0x10.c:
-	.text       start:0x8002862C end:0x8002864C
+game/ActorEventHandlerCluster_800285D0.c:
+	.text       start:0x800285D0 end:0x8002864C
 
 game/SetIndirectFloatField0x2C.c:
 	.text       start:0x8002864C end:0x8002866C
