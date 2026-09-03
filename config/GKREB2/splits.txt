@@ -2178,7 +2178,7 @@ TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c:
 	.text       start:0x800F6B40 end:0x800F6EB0
 	.bss        start:0x8026D320 end:0x8026D750
 
-game/sweep/sweep_800F6EB0.c:
+game/GetTrkCpuFamilyId.c:
 	.text       start:0x800F6EB0 end:0x800F6EB8
 
 TRK_MINNOW_DOLPHIN/Portable/main_TRK.c:
@@ -2368,7 +2368,7 @@ game/sweep/sweep_8010A054.c:
 game/StartVoiceFadeSafe.c:
 	.text       start:0x8010A218 end:0x8010A278
 
-game/sweep/sweep_8010A278.c:
+game/StartDoubleVoiceFadeSafe.c:
 	.text       start:0x8010A278 end:0x8010A30C
 
 game/sweep/sweep_8010A6E8.c:

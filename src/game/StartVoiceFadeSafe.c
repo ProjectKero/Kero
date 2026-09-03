@@ -11,7 +11,7 @@ extern void MaybeStartVoiceFade(s32 a, s32 b, s32 c, s32 d, s32 e);
  * Same critical-section-guarded wrapper shape as
  * game/SoundObjectSafeWrappers.c: enters the sound critical section,
  * forwards its 3 arguments to MaybeStartVoiceFade (confirmed 5-arg
- * signature via game/sweep/sweep_8010A278.c's own typed extern, with
+ * signature via game/StartDoubleVoiceFadeSafe.c's own typed extern, with
  * literal 0/-1 for the last 2), then exits. True 100%. Graduated out of
  * the sweep pile.
  */

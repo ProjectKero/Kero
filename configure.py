@@ -1308,7 +1308,7 @@ config.libs = [
             Object(Matching, "game/InitDefaultSaveRecord.c"),  # MaybeInitDefaultSaveRecord (was fn_800F5ED0): true 100% - resets a 0x20-byte record to fixed default values.
             Object(Matching, "game/sweep/sweep_800F5F74.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c", mw_version="GC/2.6"),
-            Object(Matching, "game/sweep/sweep_800F6EB0.c"),
+            Object(Matching, "game/GetTrkCpuFamilyId.c"),  # fn_800F6EB0: true 100% - caller src/TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c.
             Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c", mw_version="GC/2.6"),
             Object(Matching, "game/GetTrkTargetByte.c", extra_cflags=["-sdata 0", "-sdata2 0"]),  # MaybeGetTrkTargetByte (was fn_800F73DC): true 100% - trivial getter for lbl_8026FA30, sitting immediately before its own setter. No bl callers found.
             Object(Matching, "game/SetTrkTargetByte.c", extra_cflags=["-sdata 0", "-sdata2 0"]),  # MaybeSetTrkTargetByte (was fn_800F73EC): true 100% - trivial setter for lbl_8026FA30, a real .bss byte (not .sbss) - -sdata/-sdata2 forced to 0 for the same reason as game/SetTrkDispatchWord.c. Sole bl caller at 0x800F1F50, not yet identified.
@@ -1420,7 +1420,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),  # auto-integrated: fn_800BA7E8
             Object(Matching, "game/StoreDualSlotValue.c"),  # MaybeStoreDualSlotValue (was fn_800BA818): true 100% - "first empty of 2" pending-value store, 19 bl callers scattered across a wide address range, not tied to one subsystem.
             Object(Matching, "game/sweep/sweep_800BAF78.c"),  # auto-integrated: fn_800BAF78
-            Object(Matching, "game/sweep/sweep_8010A278.c"),  # auto-integrated: fn_8010A278
+            Object(Matching, "game/StartDoubleVoiceFadeSafe.c"),  # MaybeStartDoubleVoiceFadeSafe (was fn_8010A278): true 100% - 6 confirmed raw-asm callers.
             Object(Matching, "game/sweep/sweep_8012E55C.c"),  # auto-integrated: fn_8012E55C
         ],
     },

@@ -15,7 +15,7 @@ extern void MaybeSetSoundObjectVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * A cohesive, retail-contiguous cluster of 5 byte-identical-shape
  * critical-section-guarded forwarding wrappers around the sound engine's
  * per-object setters: each enters the sound critical section (confirmed
- * void(void) via game/sweep/sweep_8010A278.c's own typed externs),
+ * void(void) via game/StartDoubleVoiceFadeSafe.c's own typed externs),
  * forwards its arguments unchanged to the named sound-object function,
  * then exits the critical section. All 5 true 100%. Graduated out of the
  * sweep pile as one unit.
