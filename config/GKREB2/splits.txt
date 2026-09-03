@@ -542,7 +542,7 @@ game/ForwardActorField0x8.c:
 game/OpForwardTwoValues3.c:
 	.text       start:0x800298C8 end:0x800298F0
 
-game/fn_800298F0.c:
+game/OpSetActorFieldsIfType2.c:
 	.text       start:0x800298F0 end:0x80029950
 
 game/ForwardActorField0x1ABits.c:
@@ -1652,7 +1652,7 @@ game/BasketballState.c:
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
 
-game/fn_80060B64.c:
+game/SetSubFieldsAndClampGap.c:
 	.text       start:0x80060B64 end:0x80060B94
 
 game/SetVec3State0xCC.c:
