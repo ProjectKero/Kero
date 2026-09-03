@@ -5,7 +5,7 @@ extern void SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored);
 extern void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx);
 extern s32 fn_8012C874(s32 a, s32 b, void *c);
 extern s32 fn_8002F2F0(s32 a, void *b, void *c, f32 d);
-extern void fn_801404E0(f32 *dst, void *src1, void *src2);
+extern void TransformPoint(f32 *dst, void *src1, void *src2); /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern void fn_8012E018(s32 a, void *b, void *c, s32 d, f32 e);
 extern void Nop_800AA830(void *a, void *b, s32 c);
 extern void fn_800AA834(void *a, void *b, s32 c);
@@ -35,7 +35,7 @@ extern f32 kHalf;
  * `psq_l`/`ps_add`/`ps_mul`/`kHalf`(=0.5) sequence - a genuine
  * `(p1+p2)*0.5` average, hand-transcribed as asm to match retail's
  * paired-single instructions exactly) then a direction vector from that midpoint to
- * `ctx+0x110` via `fn_801404E0` (3-arg, same fix as `SetChannelMtxMirrored`
+ * `ctx+0x110` via `TransformPoint` (3-arg, same fix as `SetChannelMtxMirrored`
  * above) before calling `fn_8012E018`; bit 3 -> `Nop_800AA830`; else ->
  * `fn_800AA834`. Every processed record's own min/max corners (fields
  * +0x0/+0x4/+0x8 vs +0x10/+0x14/+0x18) are folded into a running
@@ -131,7 +131,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
                         psq_st ps2, 8(out), 1, 0
                     }
                 }
-                fn_801404E0(mid, mid, (u8 *) ctx + 0x110);
+                TransformPoint(mid, mid, (u8 *) ctx + 0x110);
                 fn_8012E018(*(s32 *) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
             } else if (flags & 8) {
                 Nop_800AA830(arg2, item, drawHandle);
@@ -228,7 +228,7 @@ void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *ar
                     psq_st ps2, 8(out), 1, 0
                 }
             }
-            fn_801404E0(mid, mid, (u8 *) ctx + 0x110);
+            TransformPoint(mid, mid, (u8 *) ctx + 0x110);
             fn_8012E018(*(s32 *) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
         } else if (flags & 8) {
             Nop_800AA830(arg2, item, drawHandle);

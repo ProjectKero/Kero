@@ -27,11 +27,11 @@
  *   dest[5] = (maxVec.x, minVec.y, maxVec.z)
  *   dest[6] = (maxVec.x, minVec.y, minVec.z)
  *   dest[7] = (minVec.x, minVec.y, minVec.z)
- * then tail-calls fn_8014038C(mtx, dest, dest, 8) - confirmed via
- * fn_8014038C's own disasm (game/fn_800B5FF0.c) to be a real 4-arg
+ * then tail-calls TransformPoints(mtx, dest, dest, 8) - see game/
+ * TransformPoints.c (now landed, TRUE 100%) for its confirmed real 4-arg
  * (mtx, dst, src, count) N-point-by-matrix transform, dst==src here
  * making it in-place. The 5th "extra" arg this file previously declared
- * was never real - fn_8014038C only ever reads r3-r6.
+ * was never real - TransformPoints only ever reads r3-r6.
  *
  * Sole confirmed caller: game/RenderSlotItems.c's MaybeFlushRenderSlotItems,
  * as `fn_8012C780(arg6, item, item + 0x10, ctx + 0xD0)` - i.e. dest=arg6
@@ -52,7 +52,7 @@
  * unconfirmed.
  */
 void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
-    extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count); /* still undecompiled */
+    extern void TransformPoints(void *mtx, void *dst, void *src, s32 count); /* was fn_8014038C, now landed - see game/TransformPoints.c */
 
     ((f32 *) dest)[0] = minVec[0];
     ((f32 *) dest)[1] = maxVec[1];
@@ -79,5 +79,5 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
     ((f32 *) dest)[22] = minVec[1];
     ((f32 *) dest)[23] = minVec[2];
 
-    fn_8014038C(mtx, dest, dest, 8);
+    TransformPoints(mtx, dest, dest, 8);
 }

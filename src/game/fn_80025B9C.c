@@ -15,7 +15,7 @@ extern void *fn_800ABF8C(void *pool, s32 index);
 extern f32 fn_80140E6C(void *dir);
 extern s32 MTRandomSmall(void);
 extern void *fn_801420F8(Mtx44 dst, f32 farg0);
-extern void fn_8014052C(void *dst, void *src, Mtx44 mtx);
+extern void RotatePoint(void *dst, void *src, Mtx44 mtx); /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern void fn_800BDC60(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
 extern void fn_8012CEC0(void *a, void *b, void *c, void *d);
 extern f32 lbl_8029CF98;
@@ -40,7 +40,7 @@ extern u8 lbl_80166450[];
  * fn_80140E6C's leftover-register magnitude result exceeds a threshold,
  * allocates actor slot 2, sets the level flag, builds a random Y-axis
  * rotation matrix (angle picked from 2 constants via MTRandomSmall's low
- * bit) and rotates the direction vector by it via fn_8014052C, then
+ * bit) and rotates the direction vector by it via RotatePoint, then
  * combines the rotated direction with obj1's own +0x38/+0x3C/+0x40
  * fields (real Gekko paired-single math, ps_madds0) into the new actor's
  * own +0x0/+0x4/+0x8 fields, adds obj1/obj2's own +0x3C difference to
@@ -91,7 +91,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
             randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
 
             fn_801420F8(mtx, randAngle);
-            fn_8014052C(dir, dir, mtx);
+            RotatePoint(dir, dir, mtx);
 
             pDst = newActor;
 #ifdef __MWERKS__ // clang-format off

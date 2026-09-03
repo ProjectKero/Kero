@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 extern void *g_actorManager;
-extern void fn_801404E0(f32 *dst, void *src1, void *src2);
+extern void TransformPoint(f32 *dst, void *src1, void *src2);
 extern f32 lbl_8029ED64;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
@@ -20,9 +20,9 @@ typedef struct {
  * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
  * fn_80028E9C.c for the same table/indexing trick) to find an actor
  * whose own `+0x1c` float scales `a->0x68` into a radius. Computes a
- * world position via `fn_801404E0(&pos, a+0x38, c)` (`c` forwarded
+ * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
- * RenderSlotItems.c's confirmed 3-arg fn_801404E0 signature), then for
+ * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
  * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
  * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
  * distance - and returns whether the accumulated squared distance is
@@ -54,7 +54,7 @@ s32 fn_800B5B54(void *a, void *b, void *c) {
     f32 sum;
     f32 d;
 
-    fn_801404E0(pos, a1 + 0x38, c);
+    TransformPoint(pos, a1 + 0x38, c);
 
     sum = lbl_8029ED64;
     d = pos[0] - box[0];

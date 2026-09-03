@@ -16,7 +16,7 @@ extern u8 g_ambientSoundChannelState[0x40];
 extern u8 lbl_801677F8[0xC0];
 
 extern void fn_800CC804(void); /* real body not yet ported */
-extern u32 fn_8012E70C(void *desc, s32 *out); /* real body not yet ported - likely a DVD/stream read, given its address sits right after game/StreamBuffer.c's ServiceStreamBuffer */
+extern u32 fn_8012E70C(void *desc, s32 *out); /* now landed - see game/fn_8012E70C.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
 extern u32 fn_800A112C(u32 handle, s32 size, s32 *out); /* real body not yet ported - likely registers loaded audio data with the sound engine */
 extern s32 fn_800CD660(s32 trackId, u32 handle); /* real body not yet ported - likely starts playback */
 
