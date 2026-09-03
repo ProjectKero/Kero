@@ -1643,6 +1643,12 @@ game/fn_8006E8FC.c:
 game/fn_8006F5A4.c:
 	.text       start:0x8006F5A4 end:0x8006F650
 
+game/fn_8006F650.c:
+	.text       start:0x8006F650 end:0x8006F690
+
+game/fn_8006F690.c:
+	.text       start:0x8006F690 end:0x8006F76C
+
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
@@ -1873,6 +1879,9 @@ game/sweep/sweep_8009CDCC.c:
 
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
+
+game/fn_8009EE6C.c:
+	.text       start:0x8009EE6C end:0x8009EF48
 
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044
