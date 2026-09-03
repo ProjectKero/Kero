@@ -32,6 +32,9 @@ game/SetCurrentSlotFlag0x92.c:
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
+game/SetLevelSubState.c:
+	.text       start:0x800085AC end:0x800085E0
+
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
@@ -185,7 +188,7 @@ game/ForwardLevelTransitionFields0x94.c:
 game/SetLevelDataFlagByte.c:
 	.text       start:0x8002763C end:0x8002764C
 
-game/sweep/sweep_8002764C.c:
+game/EnterLevelSubStateThunks.c:
 	.text       start:0x8002764C end:0x80027694
 
 game/sweep/sweep_8002770C.c:
@@ -215,7 +218,7 @@ game/ClearChannelFlagAndResetFloat0x48.c:
 game/SetChannelBitField0x18.c:
 	.text       start:0x80027C9C end:0x80027DFC
 
-game/sweep/sweep_80028054.c:
+game/ApplySpawnTemplateToTask.c:
 	.text       start:0x80028054 end:0x800280E8
 
 game/ForwardFloatToIntCast.c:
@@ -455,7 +458,7 @@ game/MaybeForwardActorInitValue7.c:
 game/ForwardTwoValues35.c:
 	.text       start:0x8002ABCC end:0x8002ABF4
 
-game/sweep/sweep_8002ABF4.c:
+game/ForwardVoidCallToThunk800CC500.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
 
 game/RequestGashaponTransition.c:
