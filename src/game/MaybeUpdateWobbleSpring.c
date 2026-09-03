@@ -5,13 +5,26 @@ extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
 extern void *g_actorManager;
 extern void *g_levelData;
+extern const f32 kWobblePhaseRateA;
+extern const f32 kWobblePhaseRateB;
+extern const f32 kWobbleResetZero;
 
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
  *
- * True 100% except 4 accepted anonymous-vs-named pooled-float-constant
- * relocation gaps (same class as game/Mtx33ToMtx44.c). Needed a
+ * True 100% except 1 accepted anonymous-vs-named pooled-float-constant
+ * relocation gap (14.0f, same class as game/MaybeStartHitReaction.c).
+ * Named the other 3 pooled float constants (kWobblePhaseRateA=11.0f,
+ * kWobblePhaseRateB=15.5f, kWobbleResetZero=0.0f) instead of bare
+ * literals, closing 3 of the original 4 anonymous-vs-named relocation
+ * gaps. The 4th (14.0f, at lbl_8029DA94) was tried too: declaring
+ * `extern const f32 kWobbleAngleScale` and referencing it directly (or
+ * via a cached local) DOES correctly link to retail's real relocation
+ * target, but flips one commutative fmuls's operand order (retail:
+ * `fmuls f1, f1, f31`; ours: `fmuls f1, f31, f1`) - a net-zero trade
+ * (1 diff for 1 diff, just a different diff class), so the literal is
+ * kept, same accepted-gap precedent as MaybeStartHitReaction.c. Needed a
  * wobbleA/wobbleB variable-name swap around the SinCosPoly call to fix a
  * register-allocation tie-break (m2c's own naming didn't match which
  * physical register MWCC picked for which loaded value - swapping the
@@ -60,8 +73,8 @@ void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
     decay = speed * oldPhase1;
     level294 = M2C_FIELD(g_levelData, void **, 0x294);
     angleMul = speed * M2C_FIELD(arg2, f32 *, 0xC0);
-    M2C_FIELD(arg2, f32 *, 0xBC) = (f32) ((11.0f * speed) + oldPhase1);
-    M2C_FIELD(arg2, f32 *, 0xC0) = (f32) ((15.5f * speed) + M2C_FIELD(arg2, f32 *, 0xC0));
+    M2C_FIELD(arg2, f32 *, 0xBC) = (f32) ((kWobblePhaseRateA * speed) + oldPhase1);
+    M2C_FIELD(arg2, f32 *, 0xC0) = (f32) ((kWobblePhaseRateB * speed) + M2C_FIELD(arg2, f32 *, 0xC0));
     oldPhase2 = M2C_FIELD(arg2, f32 *, 0xAC);
     if (oldPhase2 > decay) {
         M2C_FIELD(arg2, f32 *, 0xAC) = (f32) (oldPhase2 - decay);
@@ -76,9 +89,9 @@ void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
         M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((M2C_FIELD(arg2, f32 *, 0xB4) * (14.0f * M2C_FIELD(arg2, f32 *, 0xB0) * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
         return;
     }
-    M2C_FIELD(arg2, f32 *, 0xB8) = 0.0f;
-    M2C_FIELD(arg2, f32 *, 0xAC) = 0.0f;
-    M2C_FIELD(arg2, f32 *, 0xC8) = 0.0f;
+    M2C_FIELD(arg2, f32 *, 0xB8) = kWobbleResetZero;
+    M2C_FIELD(arg2, f32 *, 0xAC) = kWobbleResetZero;
+    M2C_FIELD(arg2, f32 *, 0xC8) = kWobbleResetZero;
     M2C_FIELD(arg2, s8 *, 0) = 2;
     M2C_FIELD(arg2, s8 *, 3) = 2;
     M2C_FIELD(arg2, s16 *, 0x7E) = 0;
