@@ -53,6 +53,9 @@ game/SetSlotModeFlag.c:
 game/sweep/sweep_80010130.c:
 	.text       start:0x80010130 end:0x8001013C
 
+game/fn_8001013C.c:
+	.text       start:0x8001013C end:0x800101E4
+
 game/SetTargetIdAndFlag.c:
 	.text       start:0x800106E4 end:0x8001071C
 
@@ -1688,6 +1691,9 @@ game/ClassifySlotHeight.c:
 game/GetActorExtraDataIntField0x28.c:
 	.text       start:0x8007860C end:0x80078628
 
+game/fn_80078834.c:
+	.text       start:0x80078834 end:0x800788B4
+
 game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
@@ -1885,6 +1891,9 @@ game/sweep/sweep_8009CDCC.c:
 
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
+
+game/fn_8009ED88.c:
+	.text       start:0x8009ED88 end:0x8009EE6C
 
 game/fn_8009EE6C.c:
 	.text       start:0x8009EE6C end:0x8009EF48
