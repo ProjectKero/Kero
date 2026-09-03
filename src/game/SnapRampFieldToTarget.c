@@ -9,10 +9,10 @@
  * MaybeAccumulateRampFieldChangedBit's 32-unit incremental version) -
  * called from dsp/BuildDspCommandBuffer.c only when a specific per-field
  * "snap" bit (task+0x24, bits 1/2/4) is set, instead of the usual
- * incremental MaybeAccumulateRampFieldChangedBit path.
+ * incremental MaybeAccumulateRampFieldChangedBit path. Graduated out of
+ * the sweep pile.
  */
 void MaybeSnapRampFieldToTarget(u16 *outStep, u16 *current, s16 target) {
     *outStep = (target - (s16) *current) / 160;
     *current += (s16) *outStep * 0xA0;
 }
-

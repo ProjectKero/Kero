@@ -2401,7 +2401,7 @@ game/ClearScratchBuffer.c:
 dsp/AccumulateRampFieldChangedBit.c:
 	.text       start:0x80115730 end:0x80115824
 
-game/sweep/sweep_80115824.c:
+game/SnapRampFieldToTarget.c:
 	.text       start:0x80115824 end:0x8011586C
 
 game/AdvanceAnimationTimer.c:
@@ -2532,7 +2532,7 @@ game/PoolNodeList.c:
 	.text       start:0x8012A378 end:0x8012A4AC
 	.sbss       start:0x8029C860 end:0x8029C868
 
-game/sweep/sweep_8012A4AC.c:
+game/SetPoolNodeListHead.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
 
 game/GetArrayElementField0xC.c:
@@ -2556,7 +2556,7 @@ game/sweep/sweep_8012C780.c:
 game/ReleasePoolNode.c:
 	.text       start:0x8012CAB0 end:0x8012CB54
 
-game/sweep/sweep_8012CB54.c:
+game/SetPoolNodeReleaseHook.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
 
 game/AllocActorSlot.c:
@@ -2676,7 +2676,7 @@ game/sweep/sweep_80135218.c:
 game/SetBitFlagInRecordArray1.c:
 	.text       start:0x80135220 end:0x80135250
 
-game/sweep/sweep_80135278.c:
+game/ForwardRandomToDestField0x10.c:
 	.text       start:0x80135278 end:0x801352A8
 
 game/sweep/sweep_8013567C.c:
@@ -2700,7 +2700,7 @@ game/AllocTaskManager.c:
 game/IntegrateClampedValue.c:
 	.text       start:0x80137018 end:0x801370B8
 
-game/sweep/sweep_801375C0.c:
+game/SeedRandomState.c:
 	.text       start:0x801375C0 end:0x801375E4
 
 game/LayoutTextLine.c:
