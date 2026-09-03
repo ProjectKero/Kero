@@ -9,7 +9,7 @@ extern void fn_8013F718(void *a, s32 b, f32 c, f32 d, f32 e, f32 f);
 extern void fn_8013F710(void *a, s32 b);
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 extern f32 lbl_8029CFD4;
 
 /**

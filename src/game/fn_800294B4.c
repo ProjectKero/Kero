@@ -4,7 +4,7 @@
 
 extern void fn_80137F1C(void *a, void *b);
 extern void fn_80137FA0(void *a, void *b);
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 /**
  * @note Address: 0x800294B4

@@ -11,7 +11,8 @@ extern void fn_800CD3C8(s32 a, u8 b, u8 c);
  * just under its own real name - MaybePlayUISound's 1-arg `s32 soundId`
  * signature is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
- * game/MaybeForwardActorInitValue12.c, game/fn_80026F34.c). fn_800CD3C8's
+ * game/MaybeForwardActorInitValue12.c, game/ActorEventHandlerCluster_80026F00.c's
+ * fn_80026F34). fn_800CD3C8's
  * own first parameter must therefore be (at least) s32-wide, not u16 as
  * game/InvokeMarkerCallbackC.c's local extern guesses - no clrlwi/extsb
  * truncation happens here at the call site, unlike what a u16 parameter

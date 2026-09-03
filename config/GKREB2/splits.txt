@@ -176,122 +176,26 @@ game/OpForwardVec3.c:
 game/ForwardArraySlotField0x9C.c:
 	.text       start:0x80026614 end:0x80026630
 
-game/OpReadSoundEngineField.c:
-	.text       start:0x80026630 end:0x800266C8
-
-game/OpGetIndirectU16ArrayField0x46.c:
-	.text       start:0x800266C8 end:0x800266F8
-
-game/OpForwardFlagsToChain.c:
-	.text       start:0x800266F8 end:0x80026784
-
-game/OpOrChainElementField.c:
-	.text       start:0x80026784 end:0x800267F8
-
-game/OpOrChainElementFieldAlt.c:
-	.text       start:0x800267F8 end:0x80026864
-
-game/OpSelectLevelTransitionCandidates.c:
-	.text       start:0x80026864 end:0x80026A0C
+game/ActorEventHandlerCluster_80026630.c:
+	.text       start:0x80026630 end:0x80026A0C
 
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
 
-game/fn_80026A30.c:
-	.text       start:0x80026A30 end:0x80026A8C
+game/ActorEventHandlerCluster_80026A30.c:
+	.text       start:0x80026A30 end:0x80026D7C
 
-game/fn_80026A8C.c:
-	.text       start:0x80026A8C end:0x80026B38
+game/ActorEventHandlerCluster_80026E2C.c:
+	.text       start:0x80026E2C end:0x80026F00
 
-game/ForwardActorInitValueWithResolvedOffset.c:
-	.text       start:0x80026B38 end:0x80026B9C
-
-game/OpForwardFourValues1.c:
-	.text       start:0x80026B9C end:0x80026BD0
-
-game/GetIndirectU16ArrayField0x94.c:
-	.text       start:0x80026BD0 end:0x80026C00
-
-game/OpOrSoundEngineField.c:
-	.text       start:0x80026C00 end:0x80026C40
-
-game/fn_80026C40.c:
-	.text       start:0x80026C40 end:0x80026C8C
-
-game/OpClearSoundEngineBit.c:
-	.text       start:0x80026C8C end:0x80026CC0
-
-game/OpMarkSoundEventFlagAndAdvanceUnlock.c:
-	.text       start:0x80026CC0 end:0x80026D7C
-
-game/ForwardConditionalExtraDataField0x78.c:
-	.text       start:0x80026E2C end:0x80026E54
-
-game/OpReadTableField.c:
-	.text       start:0x80026E54 end:0x80026E7C
-
-game/OpSetActorResultFromGameStateThunk.c:
-	.text       start:0x80026E7C end:0x80026ECC
-
-game/SetGlobalStateFlagByte.c:
-	.text       start:0x80026ECC end:0x80026EDC
-
-game/ForwardActorInitValue2.c:
-	.text       start:0x80026EDC end:0x80026F00
-
-game/ForwardValueToDestField0x10_17.c:
-	.text       start:0x80026F00 end:0x80026F34
-
-game/fn_80026F34.c:
-	.text       start:0x80026F34 end:0x80027038
-
-game/fn_80027038.c:
-	.text       start:0x80027038 end:0x8002713C
-
-game/fn_8002713C.c:
-	.text       start:0x8002713C end:0x800271E0
-
-game/fn_800271E0.c:
-	.text       start:0x800271E0 end:0x80027258
-
-game/ForwardValueToDestField0x10_10.c:
-	.text       start:0x80027258 end:0x8002728C
-
-game/ForwardMessageChannelHistory.c:
-	.text       start:0x8002728C end:0x800272C4
-
-game/OpSetLevelTransitionByte.c:
-	.text       start:0x800272C4 end:0x800272E4
+game/ActorEventHandlerCluster_80026F00.c:
+	.text       start:0x80026F00 end:0x800272E4
 
 game/ForwardLevelTransitionFlagBits.c:
 	.text       start:0x800272E4 end:0x80027300
 
-game/ForwardMessageChannelIsNine.c:
-	.text       start:0x80027300 end:0x8002731C
-
-game/ForwardActorInitValue3.c:
-	.text       start:0x8002731C end:0x80027340
-
-game/OpRequestGameStateTransition.c:
-	.text       start:0x80027340 end:0x80027378
-
-game/OpForwardTwoValues23.c:
-	.text       start:0x80027378 end:0x800273A0
-
-game/fn_800273A0.c:
-	.text       start:0x800273A0 end:0x800273E4
-
-game/fn_800273E4.c:
-	.text       start:0x800273E4 end:0x8002742C
-
-game/SetLevelDataField0x85F8.c:
-	.text       start:0x8002742C end:0x80027464
-
-game/fn_80027464.c:
-	.text       start:0x80027464 end:0x800275D0
-
-game/OpSetSlotByteField0x70.c:
-	.text       start:0x800275D0 end:0x80027620
+game/ActorEventHandlerCluster_80027300.c:
+	.text       start:0x80027300 end:0x80027620
 
 game/ForwardLevelTransitionFields0x94.c:
 	.text       start:0x80027620 end:0x8002763C
@@ -308,38 +212,8 @@ game/OpAddToLevelTally.c:
 game/sweep/sweep_8002770C.c:
 	.text       start:0x8002770C end:0x8002772C
 
-game/ForwardExtraDataField0x4WithFallback.c:
-	.text       start:0x8002772C end:0x80027754
-
-game/OpAddStatePositionOffsetToTarget.c:
-	.text       start:0x80027754 end:0x800277A0
-
-game/ForwardTwoValuesResult1.c:
-	.text       start:0x800277A0 end:0x800277D8
-
-game/OpSetIndexedChannelFloatField0x4C.c:
-	.text       start:0x800277D8 end:0x800277F8
-
-game/ForwardThreeValues1.c:
-	.text       start:0x800277F8 end:0x80027828
-
-game/fn_80027828.c:
-	.text       start:0x80027828 end:0x8002788C
-
-game/SetChannelFloatField.c:
-	.text       start:0x8002788C end:0x80027BE4
-
-game/ClearChannelFlagAndResetFloat0x48.c:
-	.text       start:0x80027BE4 end:0x80027C9C
-
-game/SetChannelBitField0x18.c:
-	.text       start:0x80027C9C end:0x80027DFC
-
-game/fn_80027DFC.c:
-	.text       start:0x80027DFC end:0x80027F54
-
-game/fn_80027F54.c:
-	.text       start:0x80027F54 end:0x80028054
+game/ActorEventHandlerCluster_8002772C.c:
+	.text       start:0x8002772C end:0x80028054
 
 game/ApplySpawnTemplateToTask.c:
 	.text       start:0x80028054 end:0x800280E8

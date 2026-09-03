@@ -3,7 +3,7 @@
 
 extern void fn_80142CB4(void *a, void *b);
 extern void fn_80143340(void *dest, f32 *src);
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 typedef struct {
     s32 a, b;

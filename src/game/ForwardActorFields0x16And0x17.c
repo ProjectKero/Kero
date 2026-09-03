@@ -24,7 +24,7 @@ void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
  * Sibling of MaybeForwardActorField0x17 above (retail-contiguous,
  * immediately following it): byte-identical shape, offset +0x16 instead
  * of +0x17 - the same actor-adjacent state byte tested by
- * game/ForwardConditionalExtraDataField0x78.c. True 100%.
+ * game/ActorEventHandlerCluster_80026E2C.c's MaybeForwardConditionalExtraDataField0x78. True 100%.
  */
 void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];

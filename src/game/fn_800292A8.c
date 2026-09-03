@@ -7,7 +7,7 @@ extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 extern void RotateVectors(Mtx44 a, void *b, void *c, s32 d); /* was fn_8014048C, now landed - see game/RotateVectors.c */
 extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern f32 lbl_8029CFB0;
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 typedef struct {
     f32 x, y, z;

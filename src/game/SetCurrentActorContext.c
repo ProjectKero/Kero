@@ -5,7 +5,7 @@ extern void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value);
 /* Both handlers below are called only from fn_8002DB84/fn_8002DBCC (still
  * undecompiled), themselves confirmed g_actorInitValueHandlers dispatch
  * table members (table indices 326/325 respectively, found via raw
- * table-bytes scan - see game/ForwardActorInitValueWithResolvedOffset.c
+ * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset
  * for the same table/technique). lbl_8029C0EC/lbl_8029C0E8 (both
  * currently just raw `u8[4]` gap fillers in
  * game/OSInternalStateGap1a.c, not independently typed) are read back by
