@@ -32,7 +32,7 @@ game/SetCurrentSlotFlag0x92.c:
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
-game/sweep/sweep_8000B678.c:
+game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
 game/LevelStateUpdate.c:
@@ -608,7 +608,7 @@ game/MaybeForwardActorInitValue16.c:
 game/ForwardSpawnParams1.c:
 	.text       start:0x8002B944 end:0x8002B98C
 
-game/sweep/sweep_8002B98C.c:
+game/NopCluster_8002B98C.c:
 	.text       start:0x8002B98C end:0x8002B998
 
 game/MaybeForwardActorInitValue17.c:
@@ -1265,7 +1265,7 @@ game/sweep/sweep_80086624.c:
 game/sweep/sweep_8008748C.c:
 	.text       start:0x8008748C end:0x800874A8
 
-game/sweep/sweep_80087868.c:
+game/NopActorInitTargetCluster_80087868.c:
 	.text       start:0x80087868 end:0x8008787C
 
 game/InterpolateEasedValue.c:
@@ -1407,7 +1407,7 @@ main.c:
 game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C200
 
-game/sweep/sweep_800AE5AC.c:
+game/NopCluster_800AE5AC.c:
 	.text       start:0x800AE5AC end:0x800AE5B4
 
 game/DiscErrorMessage.c:
@@ -1653,7 +1653,7 @@ game/GetIndirectArrayField0x8.c:
 game/sweep/sweep_800B9B10.c:
 	.text       start:0x800B9B10 end:0x800B9B20
 
-game/sweep/sweep_800B9C20.c:
+game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
 game/sweep/sweep_800BA768.c:
@@ -1740,7 +1740,7 @@ game/AmbientSoundChannel_2.c:
 game/sweep/sweep_800CCF74.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
-game/sweep/sweep_800CD004.c:
+game/ForwardVoidCallToGetDebugStateFlagByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
 game/InvokeMarker.c:
@@ -2476,7 +2476,7 @@ game/Nop_8011E074.c:
 game/ForwardSimpleEvent2.c:
 	.text       start:0x8011E0D4 end:0x8011E0F8
 
-game/sweep/sweep_8011E210.c:
+game/ForwardVoidCallToWaitForFlagByte0x281.c:
 	.text       start:0x8011E210 end:0x8011E234
 
 game/CacheTwoWordsFromCtx.c:
@@ -2676,7 +2676,7 @@ game/AllocCounted1068ByteArray.c:
 game/ClearBitFlagInRecordArray1.c:
 	.text       start:0x801351E8 end:0x80135218
 
-game/sweep/sweep_80135218.c:
+game/NopCluster_80135218.c:
 	.text       start:0x80135218 end:0x80135220
 
 game/SetBitFlagInRecordArray1.c:
