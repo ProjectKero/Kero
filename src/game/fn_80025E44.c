@@ -1,15 +1,25 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
+extern void *g_actorManager;
+
 /**
  * @note Address: 0x80025E44
  * @note Size: 0x2C
  *
  * Entry 485 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Scaffolding placeholder only: real
- * signature per ActorEventRecord.h's calling convention, empty body,
- * real logic not yet reversed.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
+ * via ground-truth disasm: if g_actorManager's own +0x40 pointer field is
+ * non-NULL, writes a Vec3 (`list[-3]`/`list[-2]`/`list[-1]`) into its own
+ * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
 void fn_80025E44(ActorEventRecord *record, void *list) {
+    f32 *listF = (f32 *) list;
+    u8 *obj = *(u8 **) ((u8 *) g_actorManager + 0x40);
+
+    if (obj != NULL) {
+        *(f32 *) (obj + 0x78) = listF[-3];
+        *(f32 *) (obj + 0x7C) = listF[-2];
+        *(f32 *) (obj + 0x80) = listF[-1];
+    }
 }
