@@ -11,6 +11,6 @@ extern void SetActorSubStateAnglesAt0x6C(void *ctx, f32 pitchDeg, f32 value, f32
  * values (1 int/pointer, 3 float) to game/SetActorSubStateAnglesAt0x6C.c,
  * no result stored.
  */
-void MaybeForwardIntThreeFloats1(ActorEventRecord *dest, s32 *list) {
-    SetActorSubStateAnglesAt0x6C((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *list) {
+    SetActorSubStateAnglesAt0x6C((void *) ARG(s32, 4), ARG(f32, 3), ARG(f32, 2), ARG(f32, 1));
 }

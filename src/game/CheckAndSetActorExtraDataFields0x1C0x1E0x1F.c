@@ -22,7 +22,7 @@ BOOL MaybeIsActorCounterByte0x1EZero(void *actor) {
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x1C.
  * Reached only through g_actorInitValueHandlers via
- * game/ActorEventForwarders.c's MaybeForwardTwoValues31. True 100%.
+ * game/ActorEventForwarders.c's OpForwardTwoValues31. True 100%.
  */
 void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -33,9 +33,9 @@ void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value) {
  * @note Address: 0x800627BC
  * @note Size: 0x48
  *
- * Reached through game/ForwardIntEvent3.c's MaybeForwardIntEvent3. If a
+ * Reached through game/ForwardIntEvent3.c's OpForwardIntEvent3. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
- * byte game/ForwardIntEvent3.c's own MaybeForwardSetExtraDataFlagBits0x1F
+ * byte game/ForwardIntEvent3.c's own OpForwardSetExtraDataFlagBits0x1F
  * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2
  * bits inside that 7-bit `field`) is not already fully set (!= 0x30):
  * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C

@@ -13,8 +13,8 @@ extern void fn_80010C58(void *a, void *b);
  * fn_80010C58(list[-1], (u8 *) list[-1] + 0x38) - the 2nd argument is
  * an address derived from the 1st, not an independent value.
  */
-void MaybeForwardConditionalCall4(ActorEventRecord *dest, s32 *list) {
-    void *ctx = (void *) list[-1];
+void OpForwardConditionalCall4(ActorEventRecord *dest, s32 *list) {
+    void *ctx = (void *) ARG(s32, 1);
 
     if (ctx != NULL) {
         fn_80010C58(ctx, (u8 *) ctx + 0x38);

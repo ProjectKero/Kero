@@ -26,10 +26,10 @@
  * remaining one-instruction gap looks like the same class of
  * MWCC -O4 branch-merging quirk documented elsewhere in this project.
  */
-void MaybeFindNthActorByTypeField0x16(ActorEventRecord *dest, s32 *list) {
-    void *container = (void *) list[-3];
-    s32 typeValue = list[-2];
-    s32 wantedIndex = list[-1];
+void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, s32 *list) {
+    void *container = (void *) ARG(s32, 3);
+    s32 typeValue = ARG(s32, 2);
+    s32 wantedIndex = ARG(s32, 1);
     void *node = *(void **) ((u8 *) container + 8);
     s32 count = 0;
 

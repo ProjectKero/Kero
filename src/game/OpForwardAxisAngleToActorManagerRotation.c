@@ -16,7 +16,7 @@ extern void *g_actorManager;
  * consecutive floats at +0xC/+0x10/+0x14, +0x18/+0x1C/+0x20,
  * +0x24/+0x28/+0x2C - real field name/struct not yet identified.
  */
-void MaybeForwardAxisAngleToActorManagerRotation(void *owner, void *list) {
+void OpForwardAxisAngleToActorManagerRotation(void *owner, void *list) {
     f32 *listF = (f32 *) list;
     f32 axis[3];
     Mtx44 mtx __attribute__((aligned(16)));

@@ -12,6 +12,6 @@ extern void fn_80074164(s32 a, s32 b, f32 c, s32 d);
  * (list[-2] read as float, list[-4]/list[-3]/list[-1] as int/pointer),
  * no result stored. Target not independently landed.
  */
-void MaybeForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *list) {
-    fn_80074164(list[-4], list[-3], *(f32 *) &list[-2], list[-1]);
+void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *list) {
+    fn_80074164(ARG(s32, 4), ARG(s32, 3), ARG(f32, 2), ARG(s32, 1));
 }

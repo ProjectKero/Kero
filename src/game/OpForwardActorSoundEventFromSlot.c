@@ -13,6 +13,6 @@ extern void MaybeNotifyActorSoundEvent(void *ctx);
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to MaybeNotifyActorSoundEvent.
  */
-void MaybeForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *list) {
-    MaybeNotifyActorSoundEvent((void *) lbl_80262AD8[list[-1] - 1]);
+void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *list) {
+    MaybeNotifyActorSoundEvent((void *) lbl_80262AD8[ARG(s32, 1) - 1]);
 }

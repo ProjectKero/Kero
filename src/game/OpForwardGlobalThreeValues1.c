@@ -13,6 +13,6 @@ extern void fn_800ABE98(void *a, s32 b, s32 c, s32 d);
  * values to a 4-arg target, no result stored. Target not independently
  * landed.
  */
-void MaybeForwardGlobalThreeValues1(ActorEventRecord *dest, s32 *list) {
-    fn_800ABE98(g_actorManager, list[-3], list[-2], list[-1]);
+void OpForwardGlobalThreeValues1(ActorEventRecord *dest, s32 *list) {
+    fn_800ABE98(g_actorManager, ARG(s32, 3), ARG(s32, 2), ARG(s32, 1));
 }

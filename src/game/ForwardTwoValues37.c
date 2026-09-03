@@ -16,8 +16,8 @@ extern void fn_80087FC0(s32 a, s32 b);
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues37(ActorEventRecord *dest, s32 *list) {
-    fn_800879C0(list[-2], list[-1]);
+void OpForwardTwoValues37(ActorEventRecord *dest, s32 *list) {
+    fn_800879C0(ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -32,6 +32,6 @@ void MaybeForwardTwoValues37(ActorEventRecord *dest, s32 *list) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues32(ActorEventRecord *dest, s32 *list) {
-    fn_80087FC0(list[-2], list[-1]);
+void OpForwardTwoValues32(ActorEventRecord *dest, s32 *list) {
+    fn_80087FC0(ARG(s32, 2), ARG(s32, 1));
 }

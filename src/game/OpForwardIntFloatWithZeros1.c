@@ -12,6 +12,6 @@ extern void MaybeInitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2
  * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments
  * (same always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
  */
-void MaybeForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *list) {
-    MaybeInitActorSubStateType3((void *) list[-2], *(f32 *) &list[-1], 0, 0);
+void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *list) {
+    MaybeInitActorSubStateType3((void *) ARG(s32, 2), ARG(f32, 1), 0, 0);
 }

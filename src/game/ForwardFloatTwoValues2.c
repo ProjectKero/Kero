@@ -12,8 +12,8 @@ extern void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(s32 a,
  * shape to game/ForwardFloatTwoValues1.c, forwarding to fn_8005ADF4
  * instead. Target not independently landed.
  */
-void MaybeForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
-    fn_8005ADF4(*(f32 *) &list[-3], list[-2], list[-1]);
+void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
+    fn_8005ADF4(ARG(f32, 3), ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -27,6 +27,6 @@ void MaybeForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
  * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50
  * (formerly fn_8005AC10).
  */
-void MaybeForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(list[-4], list[-3], list[-2], *(f32 *) &list[-1]);
+void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ARG(s32, 4), ARG(s32, 3), ARG(s32, 2), ARG(f32, 1));
 }

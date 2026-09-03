@@ -14,8 +14,8 @@ extern void fn_800ABF8C(void *pool, s32 value);
  * values to a 3-arg target, no result stored. Target not independently
  * landed.
  */
-void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_800ABE58(g_actorManager, list[-2], list[-1]);
+void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
+    fn_800ABE58(g_actorManager, ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -38,8 +38,8 @@ void MaybeForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * near-identical wrappers, but 4 others originally lumped in with them
  * turned out to be independently-landed, behaviorally distinct functions,
  * not the same wrapper pattern: MaybeForwardAspectRatio (0x800283E0, an
- * aspect-ratio division), MaybeForwardPtrThreeFloats1 (0x800284D8),
- * MaybeForwardAxisAngleToActorManagerRotation (0x8002850C), and
+ * aspect-ratio division), OpForwardPtrThreeFloats1 (0x800284D8),
+ * OpForwardAxisAngleToActorManagerRotation (0x8002850C), and
  * MaybeSetGameContextByte0x2F0 (0x800285BC)). TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800281D8_text.s).
  */

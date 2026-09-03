@@ -15,8 +15,8 @@ extern void fn_80067514(s32 a, s32 b);
  * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete (formerly
  * fn_800627BC). True 100%.
  */
-void MaybeForwardIntEvent3(void *owner, void *list) {
-    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(*(s32 *) ((u8 *) list - 4));
+void OpForwardIntEvent3(void *owner, void *list) {
+    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ARG(s32, 1));
 }
 
 /**
@@ -40,8 +40,8 @@ typedef struct {
     u8 bit0 : 1;
 } FlagByte;
 
-void MaybeForwardSetExtraDataFlagBits0x1F(void *owner, void *list) {
-    void *actor = *(void **) ((u8 *) list - 4);
+void OpForwardSetExtraDataFlagBits0x1F(void *owner, void *list) {
+    void *actor = ARG(void *, 1);
     FlagByte *extraData = *(void **) ((u8 *) actor + 0x74);
 
     extraData[0x1F].field = 1;
@@ -59,6 +59,6 @@ void MaybeForwardSetExtraDataFlagBits0x1F(void *owner, void *list) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues18(ActorEventRecord *dest, s32 *list) {
-    fn_80067514(list[-2], list[-1]);
+void OpForwardTwoValues18(ActorEventRecord *dest, s32 *list) {
+    fn_80067514(ARG(s32, 2), ARG(s32, 1));
 }

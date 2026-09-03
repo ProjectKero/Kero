@@ -13,7 +13,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
  * @note Address: 0x8006F76C
  * @note Size: 0x28
  *
- * Confirmed caller is MaybeSetActorResultFromGameStateThunk
+ * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
  * GAME_STATE_RESULTS. Tail-forwards MaybeTestFlagBit1's return value,
  * passing the s32 word at `lbl_8029C0D8+0x13CC`. True 100%. Graduated

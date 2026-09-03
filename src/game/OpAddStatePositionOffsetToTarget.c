@@ -12,8 +12,8 @@
  * into `list[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
  * `list[-4]` or g_levelData is NULL.
  */
-void MaybeAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
-    void *target = (void *) list[-4];
+void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
+    void *target = (void *) ARG(s32, 4);
     void *state;
 
     if (target == NULL) {
@@ -25,7 +25,7 @@ void MaybeAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
         return;
     }
 
-    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + *(f32 *) &list[-3];
-    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + *(f32 *) &list[-2];
-    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + *(f32 *) &list[-1];
+    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + list[-3];
+    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + list[-2];
+    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + list[-1];
 }

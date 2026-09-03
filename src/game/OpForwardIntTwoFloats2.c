@@ -12,6 +12,6 @@ extern void MaybeSetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 ver
  * MaybeSetProjectileVelocity (game/SetProjectileVelocity.c), no result
  * stored.
  */
-void MaybeForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
-    MaybeSetProjectileVelocity((void *) list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
+    MaybeSetProjectileVelocity((void *) ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
 }
