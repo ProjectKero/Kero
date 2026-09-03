@@ -3546,6 +3546,9 @@ game/fn_8013B4D0.c:
 game/fn_8013B860.c:
 	.text       start:0x8013B860 end:0x8013B968
 
+game/fn_8013B968.c:
+	.text       start:0x8013B968 end:0x8013BA7C
+
 game/AllocCounted48ByteArray.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 
