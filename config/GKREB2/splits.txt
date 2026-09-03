@@ -1961,6 +1961,9 @@ game/sweep/sweep_800A210C.c:
 game/ConditionalHeapFree2.c:
 	.text       start:0x800A4AB0 end:0x800A4AD8
 
+game/AllocScaleRecord.c:
+	.text       start:0x800A4AD8 end:0x800A4B30
+
 game/SetTevPresetA.c:
 	.text       start:0x800A5084 end:0x800A5300
 
