@@ -28,12 +28,23 @@ extern u32 g_connectedPadCount;
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
  *
- * 98.3% - combines one frame's raw PADStatus into the richer PadSlot state:
- * synthesizes 8 extra "stick tilted past threshold" bits into the same
- * bitmask as the raw 16 hardware button bits (`held`), computes newly-
- * pressed bits (`trg`) against the previous frame, tracks per-axis stick
- * deltas, and runs a button-repeat state machine gated by `repeatEnabled`/
- * `repeatMask`/`repeatDelay`/`repeatInterval`.
+ * 98.7% (7 raw diffs, up from 9) - combines one frame's raw PADStatus
+ * into the richer PadSlot state: synthesizes 8 extra "stick tilted past
+ * threshold" bits into the same bitmask as the raw 16 hardware button
+ * bits (`held`), computes newly-pressed bits (`trg`) against the
+ * previous frame, tracks per-axis stick deltas, and runs a
+ * button-repeat state machine gated by `repeatEnabled`/`repeatMask`/
+ * `repeatDelay`/`repeatInterval`. Fixed a real bug (2026-09-03):
+ * `PAD_SYNTH_SUBSTICK_LEFT`/`RIGHT` (game/GameSystem.h) had their values
+ * transcribed swapped, breaking the otherwise-consistent UP/DOWN/LEFT/
+ * RIGHT bit-ordering pattern the sibling STICK_* constants follow -
+ * confirmed via disasm (retail's substickX-branch `oris` immediates
+ * didn't match this file's own dirBits logic until fixed). Remaining 7
+ * diffs are a plain register-tie-break (`held` in r5 vs r6) plus a
+ * load/store-scheduling difference on the trailing rawButton/
+ * rawSubstickX raw-word copies (retail groups both loads before both
+ * stores; reordering the 2 source statements made it worse, not
+ * better - reverted).
  */
 void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     u32 held;
