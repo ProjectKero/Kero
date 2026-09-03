@@ -1637,6 +1637,9 @@ game/GetSignedByteField.c:
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
+game/fn_8006E288.c:
+	.text       start:0x8006E288 end:0x8006E2E4
+
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
 
@@ -3016,11 +3019,17 @@ dsp/BuildDspCommandBuffer.c:
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
+game/fn_801180BC.c:
+	.text       start:0x801180BC end:0x8011815C
+
 game/UnlinkTaskFromChannelList.c:
 	.text       start:0x8011815C end:0x801181BC
 
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718
+
+game/fn_80119BCC.c:
+	.text       start:0x80119BCC end:0x80119C74
 
 game/ResetDebugMarkerEventState.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
