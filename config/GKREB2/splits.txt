@@ -3429,6 +3429,9 @@ game/UIMessageUpdate.c:
 game/RenderEngine.c:
 	.text       start:0x801344C0 end:0x80134AC8
 
+game/UpdateActorEventRecords.c:
+	.text       start:0x80134E70 end:0x80135074
+
 game/ResolveRelOffsetEntry.c:
 	.text       start:0x80135074 end:0x80135088
 
