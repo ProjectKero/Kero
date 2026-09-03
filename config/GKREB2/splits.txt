@@ -1070,7 +1070,7 @@ game/GetActorExtraDataShortField0x20.c:
 game/sweep/sweep_8004DB48.c:
 	.text       start:0x8004DB48 end:0x8004DB58
 
-game/ResetActorCounterByte0x1E.c:
+game/ResetActorCounterByte0x1E_1.c:
 	.text       start:0x8004DB58 end:0x8004DB6C
 
 game/ActorCounterByte0x1D_4.c:
@@ -1088,7 +1088,7 @@ game/SetActorExtraDataFloatField0x68.c:
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
 
-game/sweep/sweep_80053624.c:
+game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 
 game/RenderSlotMotion.c:
@@ -1100,7 +1100,7 @@ game/RenderSlotLink.c:
 game/RenderSlotItems.c:
 	.text       start:0x80057EF0 end:0x80058300
 
-game/sweep/sweep_80058440.c:
+game/ResetActorCounterByte0x1E_2.c:
 	.text       start:0x80058440 end:0x80058454
 
 game/ActorCounterByte0x1D_5.c:
@@ -1109,10 +1109,10 @@ game/ActorCounterByte0x1D_5.c:
 game/sweep/sweep_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 
-game/sweep/sweep_8005AC10.c:
+game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
-game/sweep/sweep_8005AE28.c:
+game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AE5C
 
 game/sweep/sweep_8005B340.c:

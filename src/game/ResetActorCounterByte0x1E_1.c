@@ -13,7 +13,7 @@
  * former sweep_8004DB48.c - its unrelated sibling fn_8004DB48 stays in
  * the sweep pile, trimmed).
  */
-u8 MaybeResetActorCounterByte0x1EToOne(void *actor) {
+u8 MaybeResetActorCounterByte0x1EToOne_1(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     extraData[0x1E] = 1;
     return extraData[0x1E];
