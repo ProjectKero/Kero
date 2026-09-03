@@ -24,31 +24,59 @@
  * pass's claim: sweep_8009B50C.c's OTHER function, fn_8009B50C, is
  * NOT in this table at all - only its sibling fn_8009B514 is (entry
  * 12); fn_8009B50C is just adjacent in memory/in the same m2c-grouped
- * file, not a table member. fn_8009B8AC (entry 6) has since been
- * landed for real (game/sweep/sweep_8009B8AC.c, true 100% - needed a
- * genuine 2-argument signature fix). Raw m2c reads of several of the
- * remaining 10 undecompiled entries (fn_8009B51C, fn_8009CCE8,
- * fn_8009C1A4, fn_8009BF64) all share one shape: a one-time init
- * (guarded by a byte flag at +2) followed by a dispatch on the
- * already-landed MaybeGetConfigField0x30() (game/GetConfigField0x30.c)
- * to pick the next sub-state (written to +0x72) and a return status
- * code - i.e. this table is a per-phase STATE-MACHINE HANDLER table,
- * not a simple AI-behavior callback array. fn_8009C1A4/fn_8009BF64
- * (entries 10/11) are near-identical "language menu setup" handlers
- * that reference the SAME lbl_80169B4C per-language table and
- * MaybeGetLanguage() that include/game/MainMenuState.h's own writeup
- * ties to the 18-phase Memory Card Manager widget's "Erase Ribbit King
- * save data?" screen (that widget's phase-12 init is 0x8009B638 -
- * table entry 8 here) - strong circumstantial evidence this whole
- * 13-entry table is part of that same widget's phase-dispatch system,
- * even though the exact phase numbering doesn't cleanly line up 1:1
- * with this table's own 0-12 index (a separate, possibly larger,
- * phase array likely also exists for the widget's full 18 phases).
- * Not graduated: the table's own precise role (is this the widget's
- * real phase table, a "phase active" gate array, or something calling
- * INTO the widget's phases) still isn't nailed down - the next
- * concrete step is decompiling fn_8009B638 itself now that its
- * "Erase save" role is already known from the MainMenuState.h pass. */
+ * file, not a table member.
+ *
+ * TABLE FULLY DECOMPILED 2026-09 (this pass) - a real
+ * "MemoryCardConfigHandler(void *ctx) -> s32" phase-dispatch table for
+ * the 18-phase Memory Card Manager widget confirmed by
+ * include/game/MainMenuState.h's own writeup (state 21's "Delete a
+ * saved game" entry point). Every entry now has real C, decompiled from
+ * scratch: entries 6 (fn_8009B8AC) and 8/9/10/11 (already landed before
+ * this pass, some TRUE 100%) plus the 4 that were still raw asm coming
+ * into this pass - fn_8009C960 (entry 2, "does a RibbitKing save file
+ * already exist on this card" - CRC32-validates a 0x414-byte block via a
+ * per-instance table embedded in the shared context, then registers
+ * either a fresh or existing save-file id), fn_8009C48C (entry 3, the
+ * biggest entry - the actual "pick/create a save slot" handler: cycles
+ * a 0-3 slot cursor on d-pad input, and on confirm points the global
+ * `g_soundEngineState` (game/SoundEngineState.h) at the chosen slot's
+ * own sub-block of the shared 4-slot lbl_80264280 buffer, seeding a
+ * fresh RTC-based random state via MTRandom()/OSGetTime() the first
+ * time any slot is touched), fn_8009B8C4 (entry 4, a near-twin of
+ * fn_8009BC80/entry 5's own widget-config-plus-completion-poll shape,
+ * with an extra second "RibbitKing" search + fn_800AEE90 registration
+ * sub-state), and fn_8009B638 (entry 8, the widget's real phase-12
+ * init - the one that loads and displays the literal "Erase Ribbit King
+ * save data?" prompt, and whose own completion poll clears the chosen
+ * slot's "KD" magic bit on confirm, i.e. the actual erase action).
+ * fn_80032930 (game/sweep/sweep_80032930.c, NOT a table entry itself -
+ * a separate generic per-object event-callback registrar `bl`-called
+ * from inside two of this cluster's OWN callback targets,
+ * fn_800603A8/fn_800603DC in sweep_800603A8.c) was also decompiled
+ * during this pass, settling that registration convention
+ * (obj, slotId 1-or-2, callback-function-pointer).
+ *
+ * Every one of the 4 newly-decompiled entries above (plus fn_80032930)
+ * is real, understood C but NOT byte-exact - each has its own honest
+ * "KNOWN RESIDUAL" writeup in its own file, and every one of the
+ * residuals found this pass is the SAME class of pure MWCC -O4
+ * register-number/instruction-selection tie-break already precedented
+ * elsewhere in this project (not a logic bug - confirmed via
+ * raw_bytes_match, not a false positive). Two real, reusable fixes DID
+ * come out of this pass: (1) a genuine `for`-loop shape (not a
+ * hand-unrolled or goto-based one) is required to match retail's own
+ * loop codegen for both the "RibbitKing" search loop AND the 4-slot
+ * magic-word validity loop, confirming this project's existing
+ * "unrolled loop ctr plateau" precedent generalizes to fixed-trip-count
+ * search/scan loops too; (2) `MaybeGetConfigField0x38`/`MTRandom`/
+ * `OSGetTime`/`OSGetSoundMode` are all called with 0 real arguments
+ * despite m2c's raw guesses inferring 1-2 args from residual live
+ * registers at several call sites - a real, repeatable m2c misread
+ * class for already-landed zero-arg externs, not a signature
+ * discrepancy. include/game/GameSettings.h's real `GameSettings` struct
+ * and include/game/SoundEngineState.h's `g_soundEngineState` (both
+ * pre-existing, real headers) turned out to already cover every field
+ * this whole cluster touches. */
 s32 fn_8009AA3C(void) {
 
     return -1;

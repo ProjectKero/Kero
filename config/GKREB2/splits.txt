@@ -989,6 +989,9 @@ game/SetActorExtraDataShortField0x28.c:
 game/ReleaseActorPoolNode.c:
 	.text       start:0x8002F5C0 end:0x8002F628
 
+game/sweep/sweep_80032930.c:
+	.text       start:0x80032930 end:0x80032A60
+
 game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 	.text       start:0x80032AA4 end:0x80032AC0
 
@@ -1352,8 +1355,14 @@ game/sweep/sweep_8009B50C.c:
 game/sweep/sweep_8009B51C.c:
 	.text       start:0x8009B51C end:0x8009B638
 
+game/sweep/sweep_8009B638.c:
+	.text       start:0x8009B638 end:0x8009B8AC
+
 game/sweep/sweep_8009B8AC.c:
 	.text       start:0x8009B8AC end:0x8009B8C4
+
+game/sweep/sweep_8009B8C4.c:
+	.text       start:0x8009B8C4 end:0x8009BC80
 
 game/sweep/sweep_8009BC80.c:
 	.text       start:0x8009BC80 end:0x8009BF64
@@ -1363,6 +1372,12 @@ game/sweep/sweep_8009BF64.c:
 
 game/sweep/sweep_8009C1A4.c:
 	.text       start:0x8009C1A4 end:0x8009C40C
+
+game/sweep/sweep_8009C48C.c:
+	.text       start:0x8009C48C end:0x8009C960
+
+game/sweep/sweep_8009C960.c:
+	.text       start:0x8009C960 end:0x8009CCE8
 
 game/sweep/sweep_8009CCE8.c:
 	.text       start:0x8009CCE8 end:0x8009CDCC
