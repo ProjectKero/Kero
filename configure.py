@@ -257,6 +257,25 @@ cflags_runtime = [
     "-inline auto",
 ]
 
+# Same real SDK-runtime flag profile as cflags_runtime, adjusted for
+# GC/1.2.5n (the older compiler every dolphin/* SDK library block uses):
+# drops -gccinc (GC/1.2.5n doesn't recognize it - "Usage Error: Unknown
+# option 'gccinc'" - unlike GC/2.7, Runtime.PPCEABI.H's version, where
+# cflags_runtime as-is already works), and drops the "pool" suboption
+# from -str (confirmed via full before/after diff across every dolphin/*
+# function 2026-09-03: "-str reuse,pool,readonly" regressed ~15
+# previously-100%-match functions across os/si/dvd/gx/vi, apparently
+# over-aggressive cross-function literal pooling GC/1.2.5n doesn't
+# handle the same way retail's real build did; "-str reuse,readonly"
+# alone reproduces retail's real getTiming jump-table codegen with zero
+# regressions).
+cflags_runtime_125n = [
+    *cflags_base,
+    "-str reuse,readonly",
+    "-common off",
+    "-inline auto",
+]
+
 # MSL library flags (matches Metrowerks' own MSL build settings)
 cflags_msl = [
     *cflags_base,
@@ -395,10 +414,10 @@ config.libs = [
     {
         "lib": "dolphin/vi",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_runtime_125n,  # Promoted from cflags_base 2026-09-03: dolphin/vi/vi.c's getTiming had a switch compiling to a branch-chain instead of retail's real jump table despite byte-identical source to pikmin2 - the wrong compile flags, not source structure, caused the gap (pikmin2's own "vi" library block uses its equivalent cflags_runtime, not cflags_pikmin). Fixed getTiming (TRUE 100%) plus improved VIInit/__VIRetraceHandler with zero source changes. NOTE: this promotion was ORIGINALLY tried across ALL 11 "dolphin/*" SDK blocks at once, on the (reasonable but empirically wrong) assumption that the whole SDK subsystem shares one real build profile the way pikmin2's own Dolphin/* blocks visibly do - a full before/after diff of every dolphin/* function found ZERO improvements and 6 real regressions (SIBios.c/SISamplingRate.c/GXInit.c/OS.c) outside this one file, so the other 10 blocks were reverted back to cflags_base. dolphin/vi is the only block confirmed to actually want this profile - don't re-broaden without re-running that same full diff.
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "dolphin/vi/vi.c", extra_cflags=["-common off", "-str reuse,readonly"]),  # Matched pikmin2's own real "vi" library cflags (2026-09-03: `cflags_runtime`'s `-common off`/`-str reuse,readonly`, not this project's plain `cflags_base`) - getTiming TRUE 100% (was 96.7%: retail compiles its switch to a real jump table, `-str reuse` alone made MWCC pick a branch-chain instead; the flag difference, not source structure, was the whole gap - identical source to pikmin2 confirmed byte-for-byte). Also improved without further changes: VIInit 81.3%->86.2%, __VIRetraceHandler 80.0%->92.9% (still -O4 register-scheduling gaps, not further chased). __VIInit 99.96% unchanged (5-word stack-slot-offset residual, unrelated). getTiming/__VIInit ported verbatim from pikmin2's real source. VIInit rewritten using pikmin2's real VIPositionInfo (HorVer) field names/offsets throughout (was raw M2C_FIELD offsets) - confirmed the whole struct field-by-field, including that Kero embeds regs[60]+shdwRegs[60] inline (0xF0-byte prefix) where pikmin2 keeps them as separate statics. fn_800DBB44 still unclaimed.
+            Object(NonMatching, "dolphin/vi/vi.c"),  # Whole dolphin/vi library block promoted to cflags_runtime (2026-09-03, see the "dolphin/vi" lib entry above) after discovering getTiming's gap was a build-flag mismatch, not source structure - see that promotion's own note for the mechanism. getTiming TRUE 100%, VIInit 81.3%->86.2%, __VIRetraceHandler 80.0%->92.9%. __VIInit 99.96% unchanged (5-word stack-slot-offset residual, unrelated). getTiming/__VIInit ported verbatim from pikmin2's real source. VIInit rewritten using pikmin2's real VIPositionInfo (HorVer) field names/offsets throughout (was raw M2C_FIELD offsets) - confirmed the whole struct field-by-field, including that Kero embeds regs[60]+shdwRegs[60] inline (0xF0-byte prefix) where pikmin2 keeps them as separate statics. fn_800DBB44 still unclaimed.
             Object(NonMatching, "dolphin/vi/vi_5.c"),  # setVerticalRegs, ported verbatim from pikmin2; 82.8% fuzzy (-O4 register scheduling, same class as VIFlush below). Real live callers: VISetBlack (vi_3.c) and now VIConfigure (this file). VIConfigure (was placeholder "fn_800DC7A0"): CONFIRMED beyond doubt via an OSPanic call embedding "vi.c"/"VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n" verbatim (byte-identical to pikmin2's own OSErrorLine message). Every HorVer field/regs[] index write cross-checked field-by-field against pikmin2's real source (including __VIInit's own copy of the same adjDispPosX/Y clamp formula in vi.c) and confirmed correct via raw_bytes_match: every real symbol (OSDisableInterrupts/OSPanic/getTiming/displayOffsetH/V/encoderType/FBSet/setFbbRegs/setVerticalRegs/OSRestoreInterrupts) appears in the right relative order, all diffs are -O4 register-scheduling/string-pool-position only. Also landed setFbbRegs (was fn_800DC32C) as real C in this same file: writes the 4 real VI_TOP_FIELD_BASE_LEFT/_RIGHT and VI_BTTM_FIELD_BASE_LEFT/_RIGHT framebuffer-base registers (hw_regs.h indices 14-21), confirmed via disasm using pikmin2-relative field offsets (its `hv` arg is `(u8*)&HorVer + 0xF0`, not this file's own Kero-absolute `VIPositionInfo`) - raw_bytes_match shows only HorVer/changed relocations at shifted offsets, same accepted -O4-scheduling-only class as everything else here. FBSet (was lbl_8029C3C8, real SDK name verbatim, `static u32 FBSet;` in pikmin2) is its guard. getTiming promoted from `static` to file-scope-global in vi.c purely as a decomp-tooling necessity (real caller VIConfigure lives in a separate split file), matching the project's established pattern for this exact class of cross-file dependency.
             Object(NonMatching, "dolphin/vi/vi_4.c"),  # VIFlush, confirmed via tww+ac-decomp; 75.4% fuzzy, algorithm/names confirmed correct, -O4 register scheduling not fully reproduced yet
             Object(Matching, "dolphin/vi/vi_3.c"),

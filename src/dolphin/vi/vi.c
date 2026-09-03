@@ -154,7 +154,7 @@ static const u16 taps[25] = {
  * separate TU in this project's per-function file split) is a second real
  * caller, so it's non-static here purely as a decomp-tooling necessity -
  * same pattern already used for other cross-file HorVer dependencies. */
-VITiming* getTiming(s32 mode) {
+VITiming* getTiming(VITVMode mode) {
     switch (mode) {
     case 0: /* VI_TVMODE_NTSC_INT */
         return (VITiming*) &timing[0];
