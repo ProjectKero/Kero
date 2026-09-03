@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TevStageSetters.h"
+#include "game/UIMessageUpdate.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -19,7 +20,7 @@ extern u8 lbl_8029A810[0x1420];
 void SetTexCoordGenCount(s32 count) {
     if (*(u8 *) (lbl_8029A810 + 0x6E7) != count) {
         *(u8 *) (lbl_8029A810 + 0x6E7) = (u8) count;
-        *(u32 *) (lbl_8029A810 + 0x6B0) |= 0x100000;
+        ((RenderState *) lbl_8029A810)->pendingRenderFlags |= 0x100000;
     }
 }
 
