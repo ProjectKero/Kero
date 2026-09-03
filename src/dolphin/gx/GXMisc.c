@@ -608,3 +608,26 @@ void GXPokeZMode(GXBool doCompare, GXCompare func, GXBool doUpdate) {
     GX_SET_REG(reg, doUpdate, 27, 27);
     ((u16 *)__peReg)[0] = (u16) reg;
 }
+
+/* real Kero name is DrawDoneQueue, not pikmin2's FinishQueue (confirmed via
+ * diff_symbol - a genuine naming difference, not a mistake); already a
+ * known symbol (0x8029C504) from earlier project work, left unclaimed here
+ * so it keeps resolving via the retail passthrough blob. */
+void __GXPEInit(void) {
+    u32 reg;
+
+    __OSSetInterruptHandler(__OS_INTERRUPT_PI_PE_TOKEN, GXTokenInterruptHandler);
+    __OSSetInterruptHandler(__OS_INTERRUPT_PI_PE_FINISH, GXFinishInterruptHandler);
+
+    OSInitThreadQueue(&DrawDoneQueue);
+
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_PE_TOKEN);
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_PE_FINISH);
+
+    reg = GX_GET_PE_REG(5);
+    GX_SET_REG(reg, 1, 29, 29);
+    GX_SET_REG(reg, 1, 28, 28);
+    GX_SET_REG(reg, 1, 31, 31);
+    GX_SET_REG(reg, 1, 30, 30);
+    GX_SET_PE_REG(5, reg);
+}
