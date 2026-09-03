@@ -242,50 +242,8 @@ game/ActorEventHandlerCluster_8002866C.c:
 game/ConfigureRenderSlotFromCtx.c:
 	.text       start:0x80028AC0 end:0x80028B24
 
-game/fn_80028B24.c:
-	.text       start:0x80028B24 end:0x80028B58
-
-game/fn_80028B58.c:
-	.text       start:0x80028B58 end:0x80028BE0
-
-game/ActorSpawnQueue.c:
-	.text       start:0x80028BE0 end:0x80028CFC
-
-game/OpSetActorExtraDataNegatedXYAndWord0x10.c:
-	.text       start:0x80028CFC end:0x80028D28
-
-game/ForwardIntTwoFloats3.c:
-	.text       start:0x80028D28 end:0x80028DB0
-
-game/fn_80028DB0.c:
-	.text       start:0x80028DB0 end:0x80028E24
-
-game/fn_80028E24.c:
-	.text       start:0x80028E24 end:0x80028E84
-
-game/ForwardExtraDataField0x6Bit.c:
-	.text       start:0x80028E84 end:0x80028E9C
-
-game/fn_80028E9C.c:
-	.text       start:0x80028E9C end:0x80028EE0
-
-game/fn_80028EE0.c:
-	.text       start:0x80028EE0 end:0x80028F94
-
-game/OpSetActorExtraDataFloatField0xC.c:
-	.text       start:0x80028F94 end:0x80028FBC
-
-game/SpawnActorFromList.c:
-	.text       start:0x80028FBC end:0x8002900C
-
-game/OpSetActorMessageTexCacheSlot.c:
-	.text       start:0x8002900C end:0x8002905C
-
-game/fn_8002905C.c:
-	.text       start:0x8002905C end:0x800290E0
-
-game/SetActorExtraDataFourFloatField.c:
-	.text       start:0x800290E0 end:0x80029138
+game/ActorEventHandlerCluster_80028B24.c:
+	.text       start:0x80028B24 end:0x80029138
 
 game/ForwardExtraDataClearFlags0x6.c:
 	.text       start:0x80029138 end:0x80029198
