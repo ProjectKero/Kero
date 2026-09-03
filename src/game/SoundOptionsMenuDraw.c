@@ -37,19 +37,37 @@ extern void MaybeDrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span
  * hub-phase draw routines not yet found. */
 extern u8 g_hubTransitionHandlers[0x1D0 + 0x3CC];
 
-/* Per-language 5-row help-text table (2 raw u32 values per row - very
- * likely a 2-line text-pointer pair, not independently confirmed) -
- * g_gameSettings.language selects which of these 5 tables to read
- * (values 1-5, matching this project's confirmed EFIGS language order;
- * language 0 reads none of them, matching MaybeHubTransitionEntry's own
- * default-language bootstrap writing 1, never 0). Left lbl_-named since
- * the exact element shape (2 char* strings? 1 string + 1 flag?) isn't
- * independently confirmed yet. */
-extern u32 lbl_80169E70[5][2];
-extern u32 lbl_80169E90[5][2];
-extern u32 lbl_80169EB0[5][2];
-extern u32 lbl_80169ED0[5][2];
-extern u32 lbl_80169EF0[5][2];
+/* Per-language 4-row help-text table, CONFIRMED via a direct read of the
+ * actual retail DOL bytes (resolving each u32 as a .rodata string pointer,
+ * not guessed from code shape): each row is {messageTextPtr, sliderLabelPtr
+ * or 0}. The 4 rows are, in `menuState->cursor` order: row 0 = the
+ * Stereo/Mono toggle's help text (2nd field always 0 - no slider), row 1 =
+ * BGM-volume help text (2nd field = a shared "Low <arrows> High"-style
+ * slider-label string), row 2 = SFX-volume help text (2nd field = the SAME
+ * slider-label pointer as row 1 - confirmed byte-identical address, not
+ * just similar text), row 3 = Rumble On/Off help text (2nd field always 0).
+ * This also corrects the array's own declared size: was wrongly `[5][2]`
+ * (40 bytes) - the real retail stride between consecutive per-language
+ * tables is 0x20 (32 bytes = 4 rows), confirmed by reading all 5 language
+ * blocks back-to-back as one contiguous 0xA0-byte region with zero gaps or
+ * overlaps. `menuState->cursor` only ever reaches 0-3 in practice (4 real
+ * menu rows), so the old oversized declaration never caused a visible
+ * runtime defect, just an inaccurate documented shape.
+ * `g_gameSettings.language` selects which of these 5 tables to read
+ * (values 1-5, matching this project's confirmed EFIGS language order -
+ * English/Spanish/French/German/Italian, confirmed by reading each row 0
+ * string's actual language: "Switch between Stereo and Mono" / "Elegir
+ * entre mono y estereo" / "Controler entre stereo/mono" / "Stereo/Mono
+ * waehlen" / "Scegli stereo o mono" (accents omitted here, plain-ASCII
+ * transliteration only - the real retail strings do use accented
+ * characters); language 0 reads none of them,
+ * matching MaybeHubTransitionEntry's own default-language bootstrap
+ * writing 1, never 0). */
+extern u32 lbl_80169E70[4][2]; /* English */
+extern u32 lbl_80169E90[4][2]; /* Spanish */
+extern u32 lbl_80169EB0[4][2]; /* French */
+extern u32 lbl_80169ED0[4][2]; /* German */
+extern u32 lbl_80169EF0[4][2]; /* Italian */
 
 extern f32 lbl_8029CBD0; /* shared X position for the 2-line help text below */
 extern f32 lbl_8029CBD4; /* line-1 Y position */
