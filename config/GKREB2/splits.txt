@@ -2488,7 +2488,7 @@ game/ForwardVoidCallToWaitForFlagByte0x281.c:
 game/CacheTwoWordsFromCtx.c:
 	.text       start:0x8011E234 end:0x8011E248
 
-game/sweep/sweep_8011E248.c:
+game/ClearDspExtraOffsetModeFlag.c:
 	.text       start:0x8011E248 end:0x8011E254
 
 game/WaitForFlagByte0x281.c:

@@ -76,7 +76,7 @@ extern u8 *lbl_8029C694;   /* end-of-chunk boundary (chunk start + 0x180) */
 extern u8 *lbl_8029C698;   /* current write cursor within the chunk */
 extern u16 lbl_8029C69C;   /* pending length when there's no earlier chunk to backpatch (also read directly by MaybeSendDspCommand) */
 extern u32 lbl_8029C6A0;   /* ring buffer base address */
-extern u32 lbl_8029C6A4;   /* extra-offset-mode flag, cleared elsewhere by sweep_8011E248.c */
+extern u32 lbl_8029C6A4;   /* extra-offset-mode flag, cleared elsewhere by game/ClearDspExtraOffsetModeFlag.c */
 extern u32 lbl_8029C6AC;   /* a command-stream payload value written verbatim into 2 opcodes (0x11 and 0xE); meaning unconfirmed */
 extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
 

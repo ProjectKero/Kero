@@ -1343,7 +1343,7 @@ config.libs = [
             Object(Matching, "game/GetTableFieldOnly.c"),  # MaybeGetTableFieldOnly (was fn_8011E050): true 100% - transparent forwarding wrapper calling fn_8011ECD4(index, NULL), discarding its optional out-param write. 1 bl caller found, not yet identified.
             Object(Matching, "game/Nop_8011E074.c"),  # Nop_8011E074: true 100% - real no-op stub.
             Object(Matching, "game/ForwardSimpleEvent2.c"),  # MaybeForwardSimpleEvent2 (was fn_8011E0D4): true 100%.
-            Object(Matching, "game/sweep/sweep_8011E248.c"),
+            Object(Matching, "game/ClearDspExtraOffsetModeFlag.c"),  # fn_8011E248: true 100% - clears lbl_8029C6A4, documented in src/dsp/BuildDspCommandBuffer.c.
             Object(Matching, "game/WaitForFlagByte0x281.c"),  # MaybeWaitForFlagByte0x281 (was fn_8011E518): true 100% - spin-waits on lbl_80294AF0+0x281 (opaque runtime-state blob). Struct/field name unconfirmed.
             Object(Matching, "game/sweep/sweep_8011E81C.c"),
             Object(Matching, "game/ShrinkCounter0x368.c"),  # MaybeShrinkCounter0x368 (was fn_8011EBF8): true 100% - dead first arg (real data in r4, dispatch-wrapper pattern); shrinks lbl_8029D368 by size rounded up to 32.
