@@ -2,13 +2,15 @@
 
 extern void *AllocActor(s32 type, void *parent, s32 unused);
 extern void fn_8003E6B8(void *ctx, s32 code);
+extern const f32 kSpawnChildTimerZero;
 
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8
  *
- * True 100% except 1 accepted anonymous-vs-named pooled-float-constant
- * relocation gap (0.0f - same class as game/Mtx33ToMtx44.c). Sets bits
+ * TRUE 100% - named the pooled float constant (kSpawnChildTimerZero)
+ * instead of a bare 0.0f literal, closing the old anonymous-vs-named
+ * relocation gap. Sets bits
  * 0x08000000/0x104 in parent->0x10, allocates a type-3 actor, dispatches
  * fn_8003E6B8(child, 0x39), then copies parent->{0x38,0x3C,0x40} (likely
  * position) and parent->{0x5C,0x60,0x64} into child's own +0x74 sub-struct
@@ -41,7 +43,7 @@ void *MaybeSpawnLinkedChildActor(void *parent) {
     *(void **) ((u8 *) parentSub + 4) = child;
     *(s32 *) ((u8 *) parentSub + 0) |= 0x04000000;
     *(s32 *) ((u8 *) parent + 0x10) &= 0xFFFFFFFB;
-    *(f32 *) ((u8 *) sub + 0x4C) = 0.0f;
+    *(f32 *) ((u8 *) sub + 0x4C) = kSpawnChildTimerZero;
     *(s8 *) ((u8 *) sub + 0x20) = 9;
     return child;
 }
