@@ -13,7 +13,8 @@ extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
  * g_levelData+0x294, or a special one from MaybeGetGlobalStateField when
- * g_gameStateIndex is 3 - via fn_800B76C8(trigger, target). If it
+ * g_gameStateIndex is GAME_STATE_COURSE_SELECT (3) - via
+ * fn_800B76C8(trigger, target). If it
  * overlaps, and either flag bit 0x2000 (of trigger+0x10) is clear or the
  * target's own nested state (target+0x74, byte +0x7A) equals 6, dispatches
  * via fn_80134D70(owner+0x44, trigger's id, trigger, 0) once (guarded by

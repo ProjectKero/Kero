@@ -10,8 +10,8 @@ extern void *lbl_8029C0A8;
  * Returns lbl_8029C0A8's own +0x1C field if lbl_8029C0A8 is non-NULL,
  * else NULL. Sole caller is MaybeCheckObjectTrigger
  * (game/ObjectTriggerCheck.c), which uses the result as a target
- * object pointer when g_gameStateIndex is 3. Real struct/field names
- * unconfirmed.
+ * object pointer when g_gameStateIndex is GAME_STATE_COURSE_SELECT (3).
+ * Real struct/field names unconfirmed.
  */
 void *MaybeGetGlobalStateField(void) {
     if (lbl_8029C0A8 != NULL) {

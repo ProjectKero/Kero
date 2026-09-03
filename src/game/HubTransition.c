@@ -117,8 +117,9 @@
  * Hole Preview (state 19/0x13) - and its OWN exit logic cross-confirms
  * that 2nd path independently: pressing the confirm button always exits
  * to phase 3 (main menu), but pressing back checks
- * `g_prevGameStateIndex == 0x13` and, if true, re-requests state 19 to
- * resume the paused round instead of falling through to the main menu.
+ * `g_prevGameStateIndex == 0x13` (GAME_STATE_HOLE_PREVIEW) and, if true,
+ * re-requests state 19 to resume the paused round instead of falling
+ * through to the main menu.
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
  * Phase 5 (`MaybeHubTransitionAwaitMovieState`,

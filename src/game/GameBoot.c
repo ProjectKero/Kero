@@ -67,7 +67,7 @@ extern void Thunk_800CCF74(void);
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d);
 extern s32 fn_8013FCA0(void);
 extern void fn_8013FD1C(void);
-extern void fn_8014003C(void* elapsedAccum, f32 elapsedSeconds);
+extern void MaybeAdvanceGrowState(void* elapsedAccum, f32 elapsedSeconds); /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
  * 0/4/8 (both f32) touched here. Field 0 (u8, via fn_8013FD1C's caller
@@ -100,14 +100,14 @@ extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sda
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
 extern f32 lbl_8029C8AC;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument; that argument's own real role isn't independently confirmed beyond the value itself */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding fn_8014003C/lbl_80262520's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
+extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/lbl_80262520's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
  * ~3MB scratch blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real
  * completion condition is met (a timer for stage 0, an elapsed-vs-target
- * progress compare via fn_8014003C/lbl_80262520 for stages 2 and 10, the
+ * progress compare via MaybeAdvanceGrowState/lbl_80262520 for stages 2 and 10, the
  * real interactive language-select menu - see UpdateLanguageSelectMenu's
  * own comment - for stage 3, which only runs on the very first boot: this
  * is the ONE-TIME, non-state-machine "language menu right after the boot
@@ -284,7 +284,7 @@ void MaybeRunBootSequence(void) {
                 break;
             case 2:
                 fn_80005724(scratch);
-                fn_8014003C(lbl_80262520, elapsedSeconds / kBootLoadProgressDurationSeconds);
+                MaybeAdvanceGrowState(lbl_80262520, elapsedSeconds / kBootLoadProgressDurationSeconds);
                 if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
                     if (scratch[2] != 0) {
                         fn_800AF078(0);
@@ -339,7 +339,7 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case 10:
-                fn_8014003C(lbl_80262520, elapsedSeconds);
+                MaybeAdvanceGrowState(lbl_80262520, elapsedSeconds);
                 if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
                     done = TRUE;
                     SetAsyncDvdRead();

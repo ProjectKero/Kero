@@ -292,14 +292,20 @@ void GXFlush(void) {
 }
 
 extern u16* __memReg; /* real MI hardware register block pointer */
-extern s32 lbl_8029C4DC;
+extern GXFifoObj *GPFifo; /* dolphin/gx/GXFifo.c's own global, no shared extern in GXFifo.h */
 
 /* Was misleadingly named `fn_800EAD88` - that address is actually
  * `GXGetGPFifo` (a different real function, confirmed via symbols.txt),
  * so this local `static` helper's real address/identity is still
- * unconfirmed. Renamed to avoid implying a false identity. */
+ * unconfirmed. Renamed to avoid implying a false identity. What it reads
+ * is confirmed though: `lbl_8029C4DC` is real `GPFifo` (dolphin/gx/GXFifo.c,
+ * the same global GXGetGPFifo returns) - not just an anonymous s32, so
+ * this helper is checking "is the active GX FIFO object set", not some
+ * unrelated abort-gate flag. Kept as a `!= 0` null check rather than
+ * retyped to GXFifoObj* since that's all this call site ever does with
+ * it. */
 static s32 MaybeGetAbortWaitGate(void) {
-    return lbl_8029C4DC;
+    return (s32) GPFifo;
 }
 
 /* __GXAbort: confirmed real SDK match (tww/ac-decomp's GXMisc.c - the PI
