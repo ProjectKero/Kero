@@ -1274,7 +1274,7 @@ game/InterpolateEasedValue.c:
 game/TestFlagBit1.c:
 	.text       start:0x8008ADFC end:0x8008AE08
 
-game/sweep/sweep_8008AE08.c:
+game/SetSoundSourceFieldSetters.c:
 	.text       start:0x8008AE08 end:0x8008AE7C
 
 game/SetSoundSourceParams.c:
@@ -1347,10 +1347,7 @@ game/sweep/sweep_8009B50C.c:
 	.text       start:0x8009B50C end:0x8009B51C
 
 game/ForwardActorResultFromGameStateMovie.c:
-	.text       start:0x8009DB04 end:0x8009DB2C
-
-game/sweep/sweep_8009DB2C.c:
-	.text       start:0x8009DB2C end:0x8009DBB0
+	.text       start:0x8009DB04 end:0x8009DBB0
 
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044

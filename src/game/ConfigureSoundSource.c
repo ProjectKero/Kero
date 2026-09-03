@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 
-extern void fn_8008AE08(s32 a, f32 b);
-extern void fn_8008AE10(s32 a, f32 b);
-extern void fn_8008AE18(s32 a, s32 b);
-extern void fn_8008AE20(s32 a, s32 b);
-extern void fn_8008AE28(s32 a, s32 b);
-extern void MaybeSetSoundSourceParams(s32 a, f32 b, f32 c);
+extern void SetSoundSourceField0x18(f32 *a, f32 b);
+extern void SetSoundSourceField0x14(f32 *a, f32 b);
+extern void SetSoundSourceField0x10(s32 *a, s32 b);
+extern void SetSoundSourceField0x26(s8 *a, s8 b);
+extern void SetSoundSourceFontAtlasFields(void *a, s32 b);
+extern void MaybeSetSoundSourceParams(void *a, f32 b, f32 c);
 extern void fn_8008AE90(s32 a, u32 b);
 
 extern void *lbl_8029C0D8;
@@ -31,12 +31,12 @@ void MaybeConfigureSoundSource(u32 enable) {
     u8 *state = lbl_8029C0D8;
 
     fn_8008AE90(*(s32 *) (state + 0x13CC), enable);
-    MaybeSetSoundSourceParams(*(s32 *) (state + 0x13CC), lbl_8029DFD8, lbl_8029DFDC);
-    fn_8008AE28(*(s32 *) (state + 0x13CC), 0);
-    fn_8008AE20(*(s32 *) (state + 0x13CC), 0x12);
-    fn_8008AE18(*(s32 *) (state + 0x13CC), 0xC800);
-    fn_8008AE10(*(s32 *) (state + 0x13CC), lbl_8029DFE0);
-    fn_8008AE08(*(s32 *) (state + 0x13CC), lbl_8029DFE4);
+    MaybeSetSoundSourceParams(*(void **) (state + 0x13CC), lbl_8029DFD8, lbl_8029DFDC);
+    SetSoundSourceFontAtlasFields(*(void **) (state + 0x13CC), 0);
+    SetSoundSourceField0x26(*(s8 **) (state + 0x13CC), 0x12);
+    SetSoundSourceField0x10(*(s32 **) (state + 0x13CC), 0xC800);
+    SetSoundSourceField0x14(*(f32 **) (state + 0x13CC), lbl_8029DFE0);
+    SetSoundSourceField0x18(*(f32 **) (state + 0x13CC), lbl_8029DFE4);
 
     if (enable != 0) {
         *(s32 *) (state + 4) |= 4;
