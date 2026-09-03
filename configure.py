@@ -541,7 +541,6 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_800FC360.c"),
         ],
     },
     {
@@ -1498,6 +1497,7 @@ config.libs = [
             # table @N-counter-name gaps) - nothing regressed, in particular
             # __pformatter is still confirmed IDENTICAL.
             Object(NonMatching, "MSL/printf_2.c"),  # longlong2str/long2str: real logic 100% correct on both (raw_bytes_match confirms every mismatch besides 2 relocation-only diffs per function is a display artifact). The 2 real remaining diffs per function are each half of one `lis/addi @ha/@l` pair loading that function's compiler-emitted switch jump table (longlong2str's `@1249`/8025AA00, long2str's `jumptable_8025AA84`) - both already real, confirmed, correctly-addressed symbols in symbols.txt (flipped scope:local->scope:global, and this file's own `.data` range claimed to cover both tables), but MWCC always names a switch's jump table with its own compiler-internal anonymous `@N` counter (dependent on how many other anonymous symbols preceded it earlier in the same TU) - there's no way to force that counter to match retail's from C source, so this is an accepted, not-further-closable gap, same general class as `block$16`/the anonymous-string-pool-numbering gaps found elsewhere this session. The actual jump table BYTES at that real address are identical regardless of which symbol name points to them, so the final linked DOL is unaffected. Own file since real Kero link order puts them contiguous with parse_format.c, not with __pformatter in printf.c (float2str/round_decimal/double2hex are now landed IN printf.c's own TU, immediately before __pformatter - see printf.c's own comment - but that doesn't change the link-order split here). Needed scope:global in symbols.txt (were scope:local, matching pikmin2's `static`) for the cross-file call from __pformatter, same as float2str/double2hex/@stringBase0/@wstringBase0 (the anonymous ""/L"" string-pool labels __pformatter references - also needed scope:global to avoid the classic _ADDRESS-suffix relocation-name mismatch; unlike the "block$16"-style MWCC-identifier case elsewhere in this project, these had no special characters so the scope flip alone fixed them cleanly).
+            Object(Matching, "MSL/uart_console_io.c"),  # __write_console (was fn_800FC360): true 100%. Real MSL runtime function, not game code - identified via all 3 local reference decomps (pikmin2/tww/ac-decomp all have byte-for-byte the same body) plus confirmed via retail .data: this address is the `write` function pointer (+0x40) of the MSL __files[] table's first 3 entries (0x8025A598, 0x50-byte stride). Sandwiched directly between MSL/string.c and MSL/wchar_io.c in the address space - moved out of game/sweep/ into this MSL lib block accordingly. See file's own comment for the one confirmed real difference from every reference decomp (no OSGetConsoleType guard).
             Object(Matching, "MSL/wchar_io.c"),
         ],
     },

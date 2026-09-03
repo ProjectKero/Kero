@@ -2276,7 +2276,7 @@ dolphin/ax/DSPCode.c:
 MSL/string.c:
 	.text       start:0x800FC0B0 end:0x800FC360
 
-game/sweep/sweep_800FC360.c:
+MSL/uart_console_io.c:
 	.text       start:0x800FC360 end:0x800FC424
 
 MSL/wchar_io.c:

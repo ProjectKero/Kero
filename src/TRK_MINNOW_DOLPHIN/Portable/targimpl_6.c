@@ -176,9 +176,13 @@ ASM void MaybeTrkUnimplementedTrap2(void) {
  * @note Size: 0x8
  *
  * Byte-identical sibling of MaybeTrkUnimplementedTrap1. Called from
- * fn_800F73F8 with r3=0xd3 (a message/SPR-like code) and r4=a pointer,
- * with the return value classified into 0-3 afterward - consistent with
- * a DSError-returning TRK protocol handler that this target doesn't
+ * __close_console (formerly fn_800F73F8, identified via
+ * MSL/uart_console_io.c's own cross-reference-decomp investigation as
+ * the MSL __files[] console device's `close` handler - fittingly
+ * unimplemented, since a debug console can't really be closed) with
+ * r3=0xd3 (a message/SPR-like code) and r4=a pointer, with the return
+ * value classified into 0-3 afterward - consistent with a
+ * DSError-returning TRK protocol handler that this target doesn't
  * implement.
  */
 ASM void MaybeTrkUnimplementedTrap3(void) {

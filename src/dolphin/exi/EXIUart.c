@@ -4,9 +4,10 @@
 #define EXI_MAGIC 0xa5ff005a
 
 /* NOT static, unlike pikmin2's source - real retail link requires external
- * linkage here: a still-unported neighbor function (fn_80101204, right after
- * this file's claimed range - likely InitializeUART/WriteUARTFlush, both
- * unported per pikmin2's own EXIUart.c) references Chan by name too, so a
+ * linkage here: a still-unported neighbor function (WriteUARTN, formerly
+ * fn_80101204, right after this file's claimed range - confirmed via
+ * MSL/uart_console_io.c's own cross-reference-decomp investigation, still
+ * unported itself) references Chan by name too, so a
  * static (internal-linkage) definition here fails the link with "undefined:
  * 'Chan'" when that neighbor's retail-passthrough object tries to resolve it. */
 s32 Chan;
