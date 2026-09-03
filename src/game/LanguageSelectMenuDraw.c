@@ -152,7 +152,7 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
 
     if (cursor != -1) {
-        SetTextBuffer(0);
+        SetFontAtlas(0);
         MaybeBindTextRenderState();
         DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
     }

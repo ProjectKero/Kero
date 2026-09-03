@@ -26,8 +26,8 @@ typedef struct DrawGlyphParams {
 } DrawGlyphParams;
 
 /* Real font-atlas/text-context descriptor - the real type behind
- * g_activeFontAtlas/g_textBuffer0/g_textBuffer1 (game/Message.c). Confirmed
- * size 0x30 (matches both real g_textBuffer0/g_textBuffer1 storage globals
+ * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Message.c). Confirmed
+ * size 0x30 (matches both real g_fontAtlas0/g_fontAtlas1 storage globals
  * exactly). Fields confirmed via game/LayoutTextLine.c's own disasm
  * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
  * atlasCellHeight) and game/Message.c's/game/BindTextRenderState.c's
@@ -57,10 +57,10 @@ typedef struct FontAtlasContext {
  * Italian) extracted directly from the retail DOL - see MessageStrings.c. */
 extern char* g_sysMessageStringTable[6][5][5];
 
-void* GetTextBuffer(s32 a);
-void* SetTextBuffer(s32 a);
+void* GetFontAtlas(s32 a);
+void* SetFontAtlas(s32 a);
 void BindTextTexture(s32 texId);
-void ResetTextBuffers(void);
+void ResetFontAtlases(void);
 void FlushTextRingSegment1(void);
 void FlushTextRingSegment2(void);
 

@@ -7,12 +7,12 @@
 
 extern f32 lbl_8029F3E0;
 extern FontAtlasContext* g_activeFontAtlas;
-extern FontAtlasContext g_textBuffer1; /* real storage in game/DolphinRuntimeState.c */
-extern FontAtlasContext g_textBuffer0; /* real storage in game/DolphinRuntimeState.c */
+extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
+extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 extern void* lbl_8029C1BC;
 
 extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
-extern void ResetTextBuffer(void* a);
+extern void ResetFontAtlas(void* a);
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags);
 
 static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
@@ -93,30 +93,30 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     }
 }
 
-void* GetTextBuffer(s32 a) {
+void* GetFontAtlas(s32 a) {
     switch (a) {
     case 0:
-        return &g_textBuffer0;
+        return &g_fontAtlas0;
     case 1:
-        return &g_textBuffer1;
+        return &g_fontAtlas1;
     default:
         return NULL;
     }
 }
 
-void* SetTextBuffer(s32 a) {
+void* SetFontAtlas(s32 a) {
     switch (a) {
     case 0:
-        return g_activeFontAtlas = &g_textBuffer0;
+        return g_activeFontAtlas = &g_fontAtlas0;
     case 1:
-        return g_activeFontAtlas = &g_textBuffer1;
+        return g_activeFontAtlas = &g_fontAtlas1;
     }
     return 0;
 }
 
-void ResetTextBuffers(void) {
-    ResetTextBuffer(&g_textBuffer0);
-    ResetTextBuffer(&g_textBuffer1);
+void ResetFontAtlases(void) {
+    ResetFontAtlas(&g_fontAtlas0);
+    ResetFontAtlas(&g_fontAtlas1);
 }
 
 typedef struct RingBuffer {

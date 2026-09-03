@@ -41,7 +41,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * @note Size: 0x240
  *
  * Game state 2 (Champion mode)'s `init` - confirmed via disasm/m2c: does
- * generic per-level-entry cleanup (`ResetTextBuffers`, 2 still-unnamed
+ * generic per-level-entry cleanup (`ResetFontAtlases`, 2 still-unnamed
  * cleanup calls), allocates the 0x86B0-byte `g_levelData` blob and zeroes
  * it, copies 2 bytes out of `g_levelTransitionParams` (course/player
  * selection from the previous menu) into it, and resolves the selected
@@ -78,7 +78,7 @@ void MaybeInitLevelState(void) {
 
     fn_800AD6DC(g_actorManager);
     fn_80136160(0, fn_800B9B10(1));
-    ResetTextBuffers();
+    ResetFontAtlases();
     fn_800BB260();
     fn_800BC7EC();
 

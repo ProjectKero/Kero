@@ -66,7 +66,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
     MaybeSetTextTarget(3, lbl_8029ED30, 0);
     MaybeResetTextWindows();
     MaybeSetTextRenderState();
-    SetTextBuffer(0);
+    SetFontAtlas(0);
 
     row = (char*) g_sysMessageStringTable + msgType * 0x14;
 

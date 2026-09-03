@@ -223,7 +223,7 @@ void MaybeRunBootSequence(void) {
     g_frameStartRetraceCount = 0;
     g_resetHandled = 0;
 
-    ResetTextBuffers();
+    ResetFontAtlases();
     FlushTextRingSegment1(sp18);
     FlushTextRingSegment2(spC);
 

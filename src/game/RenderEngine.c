@@ -48,12 +48,6 @@ extern u8 g_pendingUnblack;
 extern f32 lbl_8029FDC0; /* 0.0f */
 extern f32 lbl_8029FDC8; /* 1.0f */
 
-/* real SDK name, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
- * confirmed via an OSPanic call inside it embedding "vi.c"/"VIConfigure()"
- * verbatim (see src/dolphin/vi/vi_5.c). Configures the VI encoder from a
- * render-mode object, right before the viewport/scissor/copy setup below.
- * Declared in dolphin/vi.h. */
-
 void MaybeGetViewportRect(f32 *dst) {
     u8 *base = lbl_8029A810;
 
