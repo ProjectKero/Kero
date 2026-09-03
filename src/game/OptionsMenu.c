@@ -89,8 +89,8 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
         fn_800CC658(g_gameSettings.bgmVolume);
         fn_800CC628(g_gameSettings.seVolume);
         fn_800CC5E0(0x17B);
-        if (g_prevGameStateIndex == 0x13) {
-            g_nextGameStateIndex = 0x13;
+        if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
+            g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
             g_gameStateFlags |= 0x1000;
             return -1;
         }

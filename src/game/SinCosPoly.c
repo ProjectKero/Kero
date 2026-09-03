@@ -7,18 +7,45 @@
 #define ASM
 #endif
 
-/* {2*pi-ish range unit, 1/(range unit)} - range-reduction pair, real
- * values not independently confirmed. */
-extern f32 lbl_8029FF58;
-/* Minimax polynomial coefficients (indices 0-3, paired) plus a
- * quadrant-indexed sign/swap table (indices 5-8, paired, selected by
- * `(quadrant + 5) * 8`) - real values not independently confirmed.
+/* {PI/2, 2/PI} - CONFIRMED by reading the actual bytes at this address
+ * straight out of the retail DOL (0x3fc90fdb/0x3f22f983 = 1.5707963705/
+ * 0.6366197467 exactly), not guessed: the classic Cody-Waite-style
+ * range-reduction pair (multiply by 2/PI and round to get a quadrant
+ * count, multiply the rounded count by PI/2 and subtract to reduce the
+ * angle into [-PI/4, PI/4]). Corrects an earlier wrong guess ("2*pi-ish
+ * range unit") that was never checked against the real ROM bytes. */
+extern f32 g_sinCosRangeReduction;
+/* CONFIRMED (same direct-DOL-read method as g_sinCosRangeReduction) to be
+ * 2 interleaved minimax polynomials plus a quadrant sign table, laid out
+ * as 18 f32s (indices 0-17, byte offset = index*4):
+ *   idx 0,2,4,6,8  = sin(x)/x coefficients for x^10,x^8,x^6,x^4,x^2 (Horner
+ *                    order): -2.39e-8, 2.7526e-6, -1.98409e-4, 8.33333e-3,
+ *                    -0.166667 - matches sin(x)=x*(1+c8*x^2+c6*x^4+c4*x^6+
+ *                    c2*x^8+c0*x^10) almost exactly against the textbook
+ *                    Taylor terms (-1/6, 1/120, -1/5040, 1/362880,
+ *                    -1/39916800), each nudged slightly off-Taylor - real
+ *                    minimax coefficients, not truncated Taylor.
+ *   idx 1,3,5,7,9  = cos(x) coefficients for x^10,x^8,x^6,x^4,x^2, same
+ *                    Horner order: -2.605e-7, 2.47609e-5, -1.38884e-3,
+ *                    4.16666e-2, -0.5 - matches cos(x)=1+c9*x^2+c7*x^4+
+ *                    c5*x^6+c3*x^8+c1*x^10 against (-1/2, 1/24, -1/720,
+ *                    1/40320, -1/3628800), same minimax-nudged pattern.
+ *   idx 10,11      = {1.0, 1.0} - the "+1" constant term added into the
+ *                    Horner chain (paired-single, one lane per output).
+ *   idx 12-17      = quadrant-indexed (sinSign, cosSign) pairs, selected
+ *                    by byte offset (quadrant+5)*8 i.e. float index
+ *                    (quadrant+5)*2: quadrant 0->idx10,11 (this is why the
+ *                    formula starts at +5, not +0 - it reuses the {1,1}
+ *                    slot as quadrant 0's sign pair since both are
+ *                    already positive there) = (+1,+1); quadrant
+ *                    1->idx12,13=(+1,-1); quadrant 2->idx14,15=(-1,-1);
+ *                    quadrant 3->idx16,17=(-1,+1).
  * Declared as a bare scalar (not its real 0x48-byte array size) so
  * MWCC's sda21-eligibility check (based on the DECLARED type's size in
  * this TU, not the real linked object) still picks single-instruction
  * @sda21 addressing - the established convention in this project for
  * any oversized sdata2 blob accessed via manual offsets. */
-extern f32 lbl_8029FF98;
+extern f32 g_sinCosPolyTable;
 
 /**
  * @note Address: 0x801408F4
@@ -34,7 +61,7 @@ extern f32 lbl_8029FF98;
  * bits as an int and `srawi`), evaluates a shared minimax polynomial
  * in the reduced angle for both outputs at once (paired-single
  * throughout), and finally applies a quadrant-indexed sign/swap pair
- * (looked up at `lbl_8029FF98 + (quadrant+5)*8`) to produce the final
+ * (looked up at `g_sinCosPolyTable + (quadrant+5)*8`) to produce the final
  * signed sin and cos values - written to `*outA` (confirmed sin(angle)
  * - see game/AxisAngleToMtx44.c's own Rodrigues-formula call site,
  * whose shape pins down which output is which) and `*outB` (confirmed
@@ -54,7 +81,7 @@ extern f32 lbl_8029FF98;
  */
 void SinCosPoly(register f32 *outA, register f32 *outB, register f32 angle) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-    register f32 *pRange = &lbl_8029FF58;
+    register f32 *pRange = &g_sinCosRangeReduction;
     f32 slot;
     register f32 *pSlot = &slot;
     register s32 gA, gB;
@@ -78,7 +105,7 @@ skip_reflect:
 #endif // clang-format on
 
     {
-        register f32 *pTable = &lbl_8029FF98;
+        register f32 *pTable = &g_sinCosPolyTable;
 
 #ifdef __MWERKS__ // clang-format off
         ASM {
