@@ -1,0 +1,16 @@
+#include <dolphin/types.h>
+
+extern void fn_800CD3C8(u16 a, u8 b, u8 c);
+
+/**
+ * @note Address: 0x800CC594
+ * @note Size: 0x28
+ *
+ * Confirmed via ground-truth disasm. Same fn_800CD3C8(u16, u8, u8) target
+ * as MaybeInvokeMarkerCallbackC/fn_800CC56C, but BOTH the 2nd (0x7F) and
+ * 3rd (0x40) arguments are fixed constants here - only the 1st argument
+ * is forwarded from the caller.
+ */
+void fn_800CC594(u16 a) {
+    fn_800CD3C8(a, 0x7f, 0x40);
+}

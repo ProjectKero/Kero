@@ -29,6 +29,9 @@ game/MainLoop.c:
 game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
 
+game/fn_800063B4.c:
+	.text       start:0x800063B4 end:0x800063F8
+
 game/SetCurrentSlotFlag0x92.c:
 	.text       start:0x800063F8 end:0x80006414
 
@@ -67,6 +70,9 @@ game/SetSlotModeFlag.c:
 
 game/sweep/sweep_80010130.c:
 	.text       start:0x80010130 end:0x8001013C
+
+game/fn_8001013C.c:
+	.text       start:0x8001013C end:0x800101E4
 
 game/SetTargetIdAndFlag.c:
 	.text       start:0x800106E4 end:0x8001071C
@@ -1490,6 +1496,9 @@ game/ActorCounterByte0x1D_1.c:
 game/SetActorSubStateAnglesAt0x58.c:
 	.text       start:0x80037164 end:0x80037184
 
+game/fn_80037204.c:
+	.text       start:0x80037204 end:0x80037240
+
 game/ActorCounterByte0x32.c:
 	.text       start:0x80037A9C end:0x80037AC4
 
@@ -1616,6 +1625,9 @@ game/ActorCounterByte0x1D_5.c:
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 
+game/fn_8005A32C.c:
+	.text       start:0x8005A32C end:0x8005A364
+
 game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
@@ -1636,6 +1648,9 @@ game/BasketballState.c:
 
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
+
+game/fn_80060B64.c:
+	.text       start:0x80060B64 end:0x80060B94
 
 game/SetVec3State0xCC.c:
 	.text       start:0x80060B94 end:0x80060BAC
@@ -1664,6 +1679,9 @@ game/GetConfigStateWord0x4.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
+game/fn_800690C0.c:
+	.text       start:0x800690C0 end:0x800690F0
+
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
 
@@ -1673,6 +1691,9 @@ game/Nop_80069BDC.c:
 game/MaybeResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC34
 
+game/fn_8006DC34.c:
+	.text       start:0x8006DC34 end:0x8006DC5C
+
 game/GetIndirectArrayField0x24.c:
 	.text       start:0x8006DC5C end:0x8006DC6C
 
@@ -1681,6 +1702,9 @@ game/GetSignedByteField.c:
 
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
+
+game/fn_8006E288.c:
+	.text       start:0x8006E288 end:0x8006E2E4
 
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
@@ -1730,6 +1754,9 @@ game/ClassifySlotHeight.c:
 game/GetActorExtraDataIntField0x28.c:
 	.text       start:0x8007860C end:0x80078628
 
+game/fn_80078834.c:
+	.text       start:0x80078834 end:0x800788B4
+
 game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
@@ -1762,6 +1789,9 @@ game/ReceiveBlockingQueueMessage2.c:
 
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
+
+game/fn_8007BA34.c:
+	.text       start:0x8007BA34 end:0x8007BA90
 
 game/SendBlockingQueueMessage0x6C0.c:
 	.text       start:0x8007BDC0 end:0x8007BDE8
@@ -1810,6 +1840,24 @@ game/MaybeInitActorSubStateType3.c:
 
 game/NopActorInitTargetCluster_80087868.c:
 	.text       start:0x80087868 end:0x8008787C
+
+game/fn_80088680.c:
+	.text       start:0x80088680 end:0x800886B0
+
+game/fn_800886B0.c:
+	.text       start:0x800886B0 end:0x800886E0
+
+game/fn_80088B04.c:
+	.text       start:0x80088B04 end:0x80088B34
+
+game/fn_80088B34.c:
+	.text       start:0x80088B34 end:0x80088B64
+
+game/fn_80089840.c:
+	.text       start:0x80089840 end:0x80089870
+
+game/fn_80089CF4.c:
+	.text       start:0x80089CF4 end:0x80089D24
 
 game/InterpolateEasedValue.c:
 	.text       start:0x8008A840 end:0x8008A8B4
@@ -1937,6 +1985,9 @@ game/sweep/sweep_8009CDCC.c:
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 
+game/fn_8009ED88.c:
+	.text       start:0x8009ED88 end:0x8009EE6C
+
 game/fn_8009EE6C.c:
 	.text       start:0x8009EE6C end:0x8009EF48
 
@@ -1982,6 +2033,9 @@ game/sweep/sweep_800A636C.c:
 game/AllocCountedArray.c:
 	.text       start:0x800A6378 end:0x800A63DC
 
+game/fn_800AA7CC.c:
+	.text       start:0x800AA7CC end:0x800AA830
+
 game/Nop_800AA830.c:
 	.text       start:0x800AA830 end:0x800AA834
 
@@ -1996,6 +2050,12 @@ game/SetActorTexturedBlendState.c:
 
 game/fn_800ABD74.c:
 	.text       start:0x800ABD74 end:0x800ABDD4
+
+game/fn_800ABFE0.c:
+	.text       start:0x800ABFE0 end:0x800AC024
+
+game/fn_800AC024.c:
+	.text       start:0x800AC024 end:0x800AC1A8
 
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
@@ -2316,6 +2376,9 @@ game/Nop_800BEB88.c:
 game/sweep/sweep_800BEC50.c:
 	.text       start:0x800BEC50 end:0x800BEC88
 
+game/fn_800BED28.c:
+	.text       start:0x800BED28 end:0x800BED98
+
 game/MaybeMarkSlotType2.c:
 	.text       start:0x800BED98 end:0x800BEDD8
 
@@ -2327,6 +2390,9 @@ game/HolePreviewState.c:
 
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6E0C
+
+game/fn_800CA1DC.c:
+	.text       start:0x800CA1DC end:0x800CA24C
 
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
@@ -2352,8 +2418,17 @@ game/sweep/sweep_800CC44C.c:
 game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC540
 
+game/InvokeMarkerCallbackD.c:
+	.text       start:0x800CC56C end:0x800CC594
+
+game/InvokeMarkerCallbackE.c:
+	.text       start:0x800CC594 end:0x800CC5BC
+
 game/InvokeMarkerCallbackC.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
+
+game/PlayUISound.c:
+	.text       start:0x800CC5E0 end:0x800CC608
 
 game/StereoMonoModeThunk.c:
 	.text       start:0x800CC608 end:0x800CC628
@@ -2986,6 +3061,9 @@ dolphin/si/SIBios.c:
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 
+game/fn_801089C8.c:
+	.text       start:0x801089C8 end:0x801089F0
+
 game/fn_80108F00.c:
 	.text       start:0x80108F00 end:0x80108F34
 
@@ -3070,11 +3148,17 @@ dsp/BuildDspCommandBuffer.c:
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
+game/fn_801180BC.c:
+	.text       start:0x801180BC end:0x8011815C
+
 game/UnlinkTaskFromChannelList.c:
 	.text       start:0x8011815C end:0x801181BC
 
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718
+
+game/fn_80119BCC.c:
+	.text       start:0x80119BCC end:0x80119C74
 
 game/ResetDebugMarkerEventState.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
@@ -3160,6 +3244,9 @@ dsp/GetElapsedTimeUnits.c:
 game/EnterDebugMarkerCriticalSection.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
 
+game/SoundCriticalSection.c:
+	.text       start:0x8011F0E8 end:0x8011F158
+
 game/DebugMarkerInterruptWrappers.c:
 	.text       start:0x8011F158 end:0x8011F1C0
 
@@ -3174,6 +3261,9 @@ game/sweep/sweep_8011F248.c:
 
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
+
+game/fn_80127C90.c:
+	.text       start:0x80127C90 end:0x80127D20
 
 game/sweep/sweep_80127D20.c:
 	.text       start:0x80127D20 end:0x80127D5C
@@ -3404,6 +3494,9 @@ game/AllocQueueNode.c:
 
 game/CancelAndResetTask.c:
 	.text       start:0x8013EBD0 end:0x8013EC98
+
+game/fn_8013F0A0.c:
+	.text       start:0x8013F0A0 end:0x8013F0F0
 
 game/UpdateFadeState.c:
 	.text       start:0x8013F618 end:0x8013F684
