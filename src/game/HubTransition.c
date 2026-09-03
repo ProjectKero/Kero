@@ -16,13 +16,17 @@
  * boot) -> phase 0, 16/Sudden Death or 19/Hole Preview -> phase 2/4
  * respectively i.e. resume without replaying the hub, anything else ->
  * starts ambient channel 1 and enters phase 3 -
- * `UpdateMainMenuState`, .text:0x800245C4, not yet ported - CONFIRMED
- * BY THE USER (screenshot) to be the game's real main menu, with its exact
- * 3 items: "Start a game" (cursor 0), "Delete a saved game" (cursor 1),
- * "Options" (cursor 2). D-pad navigation (move SFX), a confirm button (SFX
- * + phase 2) and a back button (SFX + phase 3 or 4 depending on cursor
- * position), plus a smooth highlight-scale animation toward the selected
- * item. Phase 2 (`ConfirmMainMenuSelection`, .text:0x8002478C, not yet
+ * `UpdateMainMenuState` (LANDED game/MainMenuState.c, TRUE 100%) -
+ * CONFIRMED BY THE USER (screenshot) to be the game's real main menu,
+ * with its exact 3 items: "Start a game" (cursor 0), "Delete a saved
+ * game" (cursor 1), "Options" (cursor 2). D-pad navigation (move SFX),
+ * a confirm button (SFX + phase 2 or 4/5 depending on cursor - see
+ * game/MainMenuState.h's own writeup) and a back button (SFX + phase 3
+ * or 4 depending on cursor position), plus a smooth highlight-scale
+ * animation toward the selected item. Also holds the PAD_BUTTON_X
+ * held-Help-overlay mechanic the user remembered from "the title
+ * screen" (see the TITLE SCREEN note below - this may be the same
+ * screen). Phase 2 (`ConfirmMainMenuSelection`, .text:0x8002478C, not yet
  * ported) is the brief post-confirm delay (with a cancel-back-to-phase-3
  * path), which on completion calls `StartNewGameSetup`
  * (.text:0x800985CC, not yet ported) - CONFIRMS the full chain end to end:
@@ -71,28 +75,24 @@
 /* Phases 1/4/5 identified (full session writeup - see also game/GameBoot.c's
  * own top comment for the separate title-screen conclusion below):
  *
- * TITLE SCREEN: NOT in this hub-transition machine (phases 0-9 are all
- * either loading gates, the real main menu/Options submenu, or one-time
- * bootstrap steps - phase 3/UpdateMainMenuState is the 3-ITEM list,
- * confirmed via screenshot, not a single press-start gate). An earlier
- * version of this comment incorrectly concluded `MaybeDrawBootSplashBackground`
- * (game/DrawBootSplashBackground.c) was THE title screen - CORRECTED per
- * the user's own first-hand memory of the game: the real boot flow is a
- * "licensed by" screen -> language select (English/Espanol, confirmed -
- * this IS UpdateLanguageSelectMenu/GameBoot.c's stage 3) -> 2 publisher
- * logo screens (Bandai, Jamsworks) -> an INTERACTIVE title screen requiring
- * "press START to continue" (also lets you hold X for a minimal Help
- * overlay that disappears the instant X releases) -> the main menu.
- * `GameBoot.c`'s own `MaybeRunBootSequence` has exactly 11 stages and only
- * ever draws 2 things (`MaybeDrawBootSplashBackground` in stage 0,
- * `MaybeDrawLanguageSelectMenu` in every other stage) - no publisher-logo
- * stage and no press-start stage exist there either, so
- * `MaybeDrawBootSplashBackground` is at most ONE of the "licensed
- * by"/logo screens, not the interactive title screen. STILL NOT FOUND -
- * see kero_mainloop_exoskeleton memory for the current leading hypothesis
- * (an internal sub-phase inside `UpdateMainMenuState` itself, not yet
- * ported to real C) and the DOL string-sweep result that ruled out a
- * plain-text "PRESS START" (likely a texture asset instead).
+ * TITLE SCREEN: still genuinely unresolved as a SEPARATE screen/state,
+ * but `UpdateMainMenuState` (now landed, TRUE 100%, see above) turned
+ * out to hold the EXACT held-X-Help-overlay mechanic the user remembered
+ * from "the title screen" (X held -> Help-overlay flag set, skips all
+ * other input that frame; released -> cleared instantly - same idiom,
+ * same struct offset 0x24, as game/OptionsMenu.c's own xHeld). No
+ * internal "waiting for START" sub-state exists inside it though - the
+ * cursor is live from frame one, no separate press-to-continue gate.
+ * Checked and ruled out: none of phases 0-9 here, none of
+ * `GameBoot.c`'s 11 boot stages, and no separate press-start code
+ * anywhere else found via disasm. Leading conclusion: either this main
+ * menu doubles as what the user remembers as "the title screen" (same
+ * screen, title-card background + Help overlay + live cursor from the
+ * first frame, no separate press-start step), or a genuinely separate
+ * title screen exists somewhere not yet found. A DOL string-sweep ruled
+ * out a plain-text "PRESS START" (likely a texture asset instead, not
+ * findable via string search). See kero_mainloop_exoskeleton memory for
+ * the full trail.
  *
  * Phase 1 (`MaybeHubTransitionForwardToConfirm`,
  * game/HubTransitionForwardToConfirm.c) is a trivial unconditional

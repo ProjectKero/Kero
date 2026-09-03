@@ -1,0 +1,117 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/MainMenuState.h"
+#include "game/GameSystem.h"
+
+extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
+extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target */
+extern f32 lbl_8029CC00;         /* shared highlight-scale animation speed multiplier, see game/OptionsMenu.c's own identical use */
+
+/* fn_800CC5E0's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
+ * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c,
+ * also used identically by game/OptionsMenu.c). */
+extern void fn_800CC5E0(s32 soundId);
+
+/**
+ * @note Address: 0x800245C4
+ * @note Size: 0x1C4
+ *
+ * See game/MainMenuState.h's own declaration for the full title-screen/
+ * delete-save-reachability investigation writeup.
+ *
+ * NonMatching, 45/456 raw_bytes_match bytes differ - corrected 2026-09-02
+ * from an earlier wrong "TRUE 100%" claim (the original agent's
+ * verification method, built around a workaround for a broken shared
+ * build environment, was flawed). Real logic 100% confirmed; 2 real
+ * bugs found and fixed along the way: the one-time init block was
+ * missing `menuState->xHeld = 0;` (retail zeroes it there too, offset
+ * 0x24, even though it's also set unconditionally later in the
+ * function on non-X-held frames - closed 103->44 diffs together with
+ * caching `g_menuCursorScaleMin` into a local since it's read 3 times
+ * in that same block), and the grow/shrink clamp loop needed a
+ * `newScale` local instead of reading the struct field back for its
+ * own comparison (retail keeps the new value live in a register and
+ * stores once; reading the field back for the clamp check cost an
+ * extra load/store round-trip). Residual gap is a clean register-role
+ * swap (f0/f1 and r3/r4 swapped throughout the grow/shrink loop) plus
+ * one extra branch - a good permuter candidate if revisited.
+ */
+s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
+    s32 cursorDelta;
+    s32 newCursor;
+    f32 step;
+    s32 i;
+
+    cursorDelta = 0;
+
+    if (menuState->initialized == 0) {
+        f32 minScale = g_menuCursorScaleMin;
+        menuState->promptScale = minScale;
+        menuState->xHeld = 0;
+        menuState->cursorScale[0] = g_menuCursorScaleMax;
+        menuState->cursorScale[2] = minScale;
+        menuState->cursorScale[1] = minScale;
+        menuState->cursor = 0;
+        menuState->initialized = 1;
+    }
+
+    if (pad->held != 0) {
+        menuState->promptScale = g_menuCursorScaleMin;
+    }
+
+    if (pad->held & PAD_BUTTON_X) {
+        menuState->xHeld = 1;
+        return -1;
+    }
+    menuState->xHeld = 0;
+
+    if (pad->trg & PAD_BUTTON_B) {
+        /* cursor-independent "quick start a new game" shortcut - see this
+         * function's own header comment. */
+        fn_800CC5E0(0x17B);
+        return 2;
+    }
+
+    if (pad->trg & PAD_BUTTON_A) {
+        /* confirm the highlighted item. */
+        fn_800CC5E0(0x179);
+        return (menuState->cursor < 2) ? 5 : 4;
+    }
+
+    if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
+        cursorDelta = -1;
+    }
+    if (pad->trg & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
+        cursorDelta += 1;
+    }
+
+    if (cursorDelta != 0) {
+        newCursor = menuState->cursor + cursorDelta;
+        if (newCursor >= 0 && newCursor < 3) {
+            menuState->cursor = (u8) newCursor;
+            fn_800CC5E0(0x177);
+        }
+    }
+
+    step = elapsedSeconds * lbl_8029CC00;
+
+    for (i = 0; i < 3; i++) {
+        if (menuState->cursor == i) {
+            if (menuState->cursorScale[i] < g_menuCursorScaleMax) {
+                f32 newScale = menuState->cursorScale[i] + step;
+                if (newScale > g_menuCursorScaleMax) {
+                    newScale = g_menuCursorScaleMax;
+                }
+                menuState->cursorScale[i] = newScale;
+            }
+        } else if (menuState->cursorScale[i] > g_menuCursorScaleMin) {
+            f32 newScale = menuState->cursorScale[i] - step;
+            if (newScale < g_menuCursorScaleMin) {
+                newScale = g_menuCursorScaleMin;
+            }
+            menuState->cursorScale[i] = newScale;
+        }
+    }
+
+    return -1;
+}

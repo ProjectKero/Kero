@@ -89,6 +89,9 @@ game/OptionsLanguageSetting.c:
 game/LanguageSelectMenu.c:
 	.text       start:0x800243EC end:0x800245C4
 
+game/MainMenuState.c:
+	.text       start:0x800245C4 end:0x8002478C
+
 game/HubTransitionForwardToConfirm.c:
 	.text       start:0x80024850 end:0x80024858
 
