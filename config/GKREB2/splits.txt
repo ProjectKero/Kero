@@ -3145,6 +3145,9 @@ game/sweep/sweep_8011F248.c:
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
 
+game/fn_80127C90.c:
+	.text       start:0x80127C90 end:0x80127D20
+
 game/sweep/sweep_80127D20.c:
 	.text       start:0x80127D20 end:0x80127D5C
 

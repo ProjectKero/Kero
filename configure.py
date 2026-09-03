@@ -1580,6 +1580,7 @@ config.libs = [
             Object(Matching, "game/SoundCriticalSection.c"),  # MaybeExitSoundCriticalSection/MaybeEnterSoundCriticalSection: TRUE 100% - refcounted critical-section pair sharing lbl_8029C710/lbl_8029C714 with EnterDebugMarkerCriticalSection.c.
             Object(Matching, "game/sweep/sweep_8011F248.c"),
             Object(Matching, "game/ForwardSimpleEvent3.c"),  # MaybeForwardSimpleEvent3 (was fn_8011FA60): true 100% - a 2-level dead-first-arg chain (confirmed via fn_8011F6AC own disasm too).
+            Object(NonMatching, "game/fn_80127C90.c"),  # fn_80127C90: nibble-stream reader from a small cursor/bit-position context. 5/37 raw diffs, a register-rotation tie-break in one branch - see file's own comment.
             Object(Matching, "game/sweep/sweep_80127D20.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),  # AllocExtraBuffer (was fn_8012A2EC): TRUE 100% - shared "(re)allocate ctx's extra data buffer" primitive used by AllocActor.c and InitRenderSlotFromTemplate.c.
             Object(NonMatching, "game/PoolNodeList.c"),  # MaybeUnlinkPoolNode (79.5%, pre-existing unreproduced dead-branch gap) + LinkPoolNode (TRUE 100%, its real append counterpart) - intrusive-linked-list unlink/link, either via a node's owner's child list or the global g_poolNodeListHead list.
