@@ -126,6 +126,13 @@ typedef struct RingBuffer {
     u32 unkC;
 } RingBuffer;
 
+/* Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
+ * tie-break (retail keeps buf/start/0-const one register higher than this
+ * compile throughout). Tried inlining the `start` local away - zero byte
+ * change. Permuter unusable here (Message.c has 5 functions; base score
+ * ~32560 for a real 6-word gap confirms the multi-function-file noise
+ * class, see kero_permuter_multifunction_file_noise memory) - not chased
+ * further. */
 void FlushTextRingSegment2(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
