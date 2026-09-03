@@ -2028,6 +2028,9 @@ game/fn_800B504C.c:
 game/fn_800B5268.c:
 	.text       start:0x800B5268 end:0x800B5674
 
+game/fn_800B5674.c:
+	.text       start:0x800B5674 end:0x800B5A94
+
 game/MaybeSegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
