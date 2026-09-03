@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void fn_8002F538(s32 a, s32 b);
+extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
 
 /**
  * @note Address: 0x8002C1F0
@@ -13,8 +13,10 @@ extern void fn_8002F538(s32 a, s32 b);
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target now landed as
+ * game/SetActorExtraDataShortField0x28.c's
+ * MaybeSetActorExtraDataShortField0x28 (formerly fn_8002F538).
  */
 void MaybeForwardTwoValues2(ActorEventRecord *dest, s32 *list) {
-    fn_8002F538(list[-2], list[-1]);
+    MaybeSetActorExtraDataShortField0x28(list[-2], list[-1]);
 }

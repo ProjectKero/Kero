@@ -980,13 +980,13 @@ game/ForwardValueToDestField0x10_6.c:
 game/sweep/sweep_8002F4A4.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
 
-game/sweep/sweep_8002F538.c:
+game/SetActorExtraDataShortField0x28.c:
 	.text       start:0x8002F538 end:0x8002F544
 
 game/ReleaseActorPoolNode.c:
 	.text       start:0x8002F5C0 end:0x8002F628
 
-game/sweep/sweep_80032AA4.c:
+game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 	.text       start:0x80032AA4 end:0x80032AC0
 
 game/sweep/sweep_80032C34.c:
@@ -1007,7 +1007,7 @@ game/sweep/sweep_800353CC.c:
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
 
-game/sweep/sweep_80037A9C.c:
+game/ActorCounterByte0x32.c:
 	.text       start:0x80037A9C end:0x80037AC4
 
 game/SetMessageBlendState.c:
@@ -1037,7 +1037,7 @@ game/AllocActorWithBytes.c:
 game/ResetActorCounterByte0x1D.c:
 	.text       start:0x800432D0 end:0x800432E4
 
-game/sweep/sweep_80043884.c:
+game/ActorCounterByte0x1E.c:
 	.text       start:0x80043884 end:0x800438AC
 
 game/GetGlobalStateField.c:
@@ -1068,7 +1068,10 @@ game/sweep/sweep_8004D99C.c:
 	.text       start:0x8004D99C end:0x8004D9A8
 
 game/sweep/sweep_8004DB48.c:
-	.text       start:0x8004DB48 end:0x8004DB6C
+	.text       start:0x8004DB48 end:0x8004DB58
+
+game/ResetActorCounterByte0x1E.c:
+	.text       start:0x8004DB58 end:0x8004DB6C
 
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
