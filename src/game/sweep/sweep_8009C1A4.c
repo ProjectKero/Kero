@@ -14,18 +14,33 @@
  * extra `arg0->+4 & 0x1F0000` flag check in the completion branch not
  * present in any other entry decompiled so far.
  *
- * KNOWN RESIDUAL: bigger than the ~8-byte window documented in
- * sweep_8009BC80.c/sweep_8009BF64.c - this compile's prologue itself
- * differs (retail allocates arg0 to r30 and pre-stores r31=-1/r29/r28
- * in one block before the first real work; this compile allocates arg0
- * to r31 and doesn't hoist the same way), 32 bytes longer overall
- * (616 vs retail's 584). Logic/control-flow is confirmed faithful to
- * the real disassembly (every case, mask, and offset traced by hand
- * against build/GKREB2/asm's copy of this function) - the gap is pure
- * MWCC register/stack-layout allocation, most likely sensitive to the
- * exact number and order of live-across-call locals the way
- * sweep_8009BC80.c's own smaller version of this same issue was. Not
- * chased further this pass; a permuter run is the natural next step. */
+ * 2026-09 follow-up: applied the same 2 real bug fixes from sibling
+ * sweep_8009BC80.c/sweep_8009BF64.c (temp_r4/temp_r28 retyped `s32`
+ * instead of `u16`/`u8`; the first `fn_800BC53C(...)` call's literal
+ * `NULL` corrected to `temp_r3`, confirmed by ground-truth disasm that
+ * r3 is left holding fn_800BC6D0's just-returned value there too).
+ * This is a genuine, ground-truth-confirmed fix and DOES clean up that
+ * ~8-instruction window exactly like its siblings (no more spurious
+ * `clrlwi`/extra `li` there) - but this function has an entirely
+ * separate, much bigger residual dominating its overall size that
+ * neither fix touches: MWCC allocates arg0 to r31 here (retail: r30)
+ * and never gives `var_r31` its own dedicated register at all (retail
+ * hoists `li r31,-1` right in the prologue; this compile only ever
+ * materializes -1/derived values through whatever register is free at
+ * each point, `r30` included at one point despite `r30` also being
+ * reused for the byte-field temp elsewhere). This is very likely
+ * downstream of the real structural difference from both siblings:
+ * this entry has a genuine 2-switch post-poll cascade (not a single
+ * comparison) plus an extra flag check, changing the whole function's
+ * live-range shape. Logic/control-flow is otherwise confirmed faithful
+ * to ground-truth disasm (every case, mask, and offset traced by hand).
+ * Net byte count is now 576 vs retail's 616 (a 40-byte gap, up from the
+ * pre-fix 32-byte gap - the two small fixes are correct and shrink the
+ * function, but the dominant structural register-allocation gap is
+ * untouched and unrelated). Not chased further this pass; a permuter
+ * run targeting the whole prologue+dispatch shape is the natural next
+ * step, distinct from the smaller single-window permuter runs that
+ * plateaued on the sibling entries. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
@@ -38,7 +53,7 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
-void *fn_800BC6D0(void *, u16, void *);
+void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 extern void fn_8009A02C(void);
 extern u8 g_gameSettings;
@@ -54,7 +69,7 @@ s32 fn_8009C1A4(void *arg0) {
     s32 temp_r3_2;
     s32 var_r31;
     s32 var_r3;
-    u16 temp_r4;
+    s32 temp_r4;
     void *temp_r3;
     s32 temp_r28;
     void *gameSettings;
@@ -68,7 +83,7 @@ s32 fn_8009C1A4(void *arg0) {
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 0x24));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = temp_r4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
@@ -76,7 +91,7 @@ s32 fn_8009C1A4(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 8, 0);
+            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 8, 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 0);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
