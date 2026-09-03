@@ -5,7 +5,7 @@
 extern void *g_actorManager;
 extern void *fn_800A631C(s32 a);
 extern f32 g_colorQuantizeScale255[2];
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 /**
  * @note Address: 0x8002881C

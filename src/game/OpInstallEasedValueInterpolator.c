@@ -9,7 +9,7 @@ extern s32 MaybeInterpolateEasedValue(void *ctx, f32 *out);
  *
  * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
  * param) is never touched. `list[-2]`'s own `+0x68` is a flat pointer
- * array (same "channels" shape as game/SetChannelFloatField.c, though
+ * array (same "channels" shape as game/ActorEventHandlerCluster_8002772C.c, though
  * this handler never broadcasts - only ever installs into a single
  * indexed slot); `list[-1]` selects which entry. Installs
  * MaybeInterpolateEasedValue's own address (game/InterpolateEasedValue.c

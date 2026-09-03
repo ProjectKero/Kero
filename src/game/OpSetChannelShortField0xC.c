@@ -5,7 +5,7 @@
  * @note Address: 0x8002C110
  * @note Size: 0x88
  *
- * Same "channels" family as game/SetChannelFloatField.c (see that
+ * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape and the documented
  * one-instruction `-1` broadcast-path plateau). Plain-store variant:
  * writes `list[-1]` (truncated to u16) into each selected channel's

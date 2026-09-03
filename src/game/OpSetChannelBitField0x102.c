@@ -5,10 +5,10 @@
  * @note Address: 0x8002C990
  * @note Size: 0xB8
  *
- * Same "channels" family as game/SetChannelFloatField.c (see that
+ * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape and the documented
  * one-instruction `-1` broadcast-path plateau) and sibling of
- * game/SetChannelBitField0x18.c's bit-set variant, at a different
+ * game/ActorEventHandlerCluster_8002772C.c's bit-set variant, at a different
  * field (`+0x102` instead of `+0x18`), plus one extra guard: returns
  * immediately if `list[-3]` itself (the channel-array's owner) is
  * NULL, checked once up front before the usual per-channel NULL

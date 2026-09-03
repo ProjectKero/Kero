@@ -212,38 +212,8 @@ game/OpAddToLevelTally.c:
 game/sweep/sweep_8002770C.c:
 	.text       start:0x8002770C end:0x8002772C
 
-game/ForwardExtraDataField0x4WithFallback.c:
-	.text       start:0x8002772C end:0x80027754
-
-game/OpAddStatePositionOffsetToTarget.c:
-	.text       start:0x80027754 end:0x800277A0
-
-game/ForwardTwoValuesResult1.c:
-	.text       start:0x800277A0 end:0x800277D8
-
-game/OpSetIndexedChannelFloatField0x4C.c:
-	.text       start:0x800277D8 end:0x800277F8
-
-game/ForwardThreeValues1.c:
-	.text       start:0x800277F8 end:0x80027828
-
-game/fn_80027828.c:
-	.text       start:0x80027828 end:0x8002788C
-
-game/SetChannelFloatField.c:
-	.text       start:0x8002788C end:0x80027BE4
-
-game/ClearChannelFlagAndResetFloat0x48.c:
-	.text       start:0x80027BE4 end:0x80027C9C
-
-game/SetChannelBitField0x18.c:
-	.text       start:0x80027C9C end:0x80027DFC
-
-game/fn_80027DFC.c:
-	.text       start:0x80027DFC end:0x80027F54
-
-game/fn_80027F54.c:
-	.text       start:0x80027F54 end:0x80028054
+game/ActorEventHandlerCluster_8002772C.c:
+	.text       start:0x8002772C end:0x80028054
 
 game/ApplySpawnTemplateToTask.c:
 	.text       start:0x80028054 end:0x800280E8

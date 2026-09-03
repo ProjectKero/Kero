@@ -5,7 +5,7 @@
  * @note Address: 0x8002C76C
  * @note Size: 0xC0
  *
- * Same "channels" family as game/SetChannelFloatField.c (see that
+ * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape and the documented
  * one-instruction `-1` broadcast-path plateau). Conditional-float
  * variant: writes `list[-1]` (as f32, loaded once and reused) into

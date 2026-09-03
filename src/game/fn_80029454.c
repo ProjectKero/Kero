@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 
 extern void *g_actorManager;
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 /**
  * @note Address: 0x80029454
