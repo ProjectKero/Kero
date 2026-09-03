@@ -668,7 +668,7 @@ config.libs = [
             Object(Matching, "game/fn_8002D350.c"),  # Entry 400: looks up a task via list[-3]->0x68 array, sets its +0x78/+0x14 fields. TRUE 100%.
             Object(Matching, "game/fn_8002D3EC.c"),  # Entry 397: forwards 4 argSlots to fn_80088098. TRUE 100%.
             Object(Matching, "game/fn_8002D488.c"),  # Entry 363: forwards g_actorManager+0xC and 4 argSlots to fn_80083E58. TRUE 100%.
-            Object(NonMatching, "game/fn_8002D624.c"),  # Entry 353: looks up a 1-indexed table, dispatches to fn_8007D4F0 or fn_8007D40C by list[0]. NonMatching: register tie-break only (8/26 words).
+            Object(Matching, "game/OpForwardTableLookupByCode.c"),  # Entry 353: looks up a 1-indexed table, dispatches to fn_8007D4F0 or fn_8007D40C by list[0]. TRUE 100%.
             Object(Matching, "game/fn_8002D778.c"),  # Entry 78: builds a Vec3, resolves a spawn template, forwards to fn_80077F6C, stores result. TRUE 100%.
             Object(NonMatching, "game/fn_8002D880.c"),  # Entry 340 of g_actorInitValueHandlers (0x8002D880), not yet decompiled - scaffolding stub.
             Object(NonMatching, "game/fn_8002D8DC.c"),  # Entry 338 of g_actorInitValueHandlers (0x8002D8DC), not yet decompiled - scaffolding stub.

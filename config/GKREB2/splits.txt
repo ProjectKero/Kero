@@ -1196,7 +1196,7 @@ game/ForwardValueToDestField0x10_14.c:
 game/OpForwardTwoValues24.c:
 	.text       start:0x8002D5FC end:0x8002D624
 
-game/fn_8002D624.c:
+game/OpForwardTableLookupByCode.c:
 	.text       start:0x8002D624 end:0x8002D68C
 
 game/ForwardVoidCallToFn8007D358.c:
