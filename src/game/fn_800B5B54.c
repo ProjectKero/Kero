@@ -1,0 +1,94 @@
+#include <dolphin/types.h>
+
+extern void *g_actorManager;
+extern void fn_801404E0(f32 *dst, void *src1, void *src2);
+extern f32 lbl_8029ED64;
+
+/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+ * index actually lands on the NEXT slot's own first field - same
+ * struct-array-subscript trick as fn_80028E9C.c/GetArrayElementField0xC.c,
+ * avoiding the indexed_load_store_plateau codegen. */
+typedef struct {
+    s32 field0;
+    u8 pad[4];
+} TableEntry8;
+
+/**
+ * @note Address: 0x800B5B54
+ * @note Size: 0x10C
+ *
+ * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
+ * fn_80028E9C.c for the same table/indexing trick) to find an actor
+ * whose own `+0x1c` float scales `a->0x68` into a radius. Computes a
+ * world position via `fn_801404E0(&pos, a+0x38, c)` (`c` forwarded
+ * straight through - dead here otherwise, per DrawItemListSetup.c/
+ * RenderSlotItems.c's confirmed 3-arg fn_801404E0 signature), then for
+ * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
+ * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
+ * distance - and returns whether the accumulated squared distance is
+ * within radius^2. Sibling of MaybeSegmentIntersect2D (same previously-
+ * unclaimed 33-function cluster, same lbl_8029ED64 constant, here reused
+ * by retail as both the axis-clamp threshold and the sum accumulator's
+ * initial value - kept as the same extern rather than a literal to stay
+ * byte-faithful regardless of its exact value). NonMatching: prologue/
+ * frame shape and overall control flow are exact (confirmed via full
+ * instruction diff), but the running-sum accumulator lands in a
+ * different register than retail chose for the axis-2/3 fmadds target,
+ * needing an extra `fmr` retail doesn't have - a register-allocation
+ * tie-break, not a logic gap. Tried a short decomp-permuter search
+ * (best score 1585 vs base 2105, ~5 min unattended); every "improved"
+ * candidate it found actually drops or duplicates a real `sum +=` update
+ * (a correctness-breaking mutation the difflib-based scorer can't see -
+ * see kero_permuter_setup memory's AcquireResourceSlot precedent for the
+ * same false-positive mechanism), so none are safe to port back. Real
+ * logic/operand roles fully confirmed via disasm cross-check.
+ */
+s32 fn_800B5B54(void *a, void *b, void *c) {
+    u8 *a1 = (u8 *) a;
+    f32 *box = (f32 *) b;
+    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    u16 idx = *(u16 *) (a1 + 0x14);
+    u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+    f32 radius = *(f32 *) (entry + 0x1c) * *(f32 *) (a1 + 0x68);
+    f32 pos[3];
+    f32 sum;
+    f32 d;
+
+    fn_801404E0(pos, a1 + 0x38, c);
+
+    sum = lbl_8029ED64;
+    d = pos[0] - box[0];
+    if (d < sum) {
+        sum = d * d + sum;
+    } else {
+        d = pos[0] - box[3];
+        if (d > sum) {
+            sum = d * d + sum;
+        }
+    }
+
+    d = pos[1] - box[1];
+    if (d < lbl_8029ED64) {
+        sum = d * d + sum;
+    } else {
+        d = pos[1] - box[4];
+        if (d > lbl_8029ED64) {
+            sum = d * d + sum;
+        }
+    }
+
+    d = pos[2] - box[2];
+    if (d < lbl_8029ED64) {
+        sum = d * d + sum;
+    } else {
+        d = pos[2] - box[5];
+        if (d > lbl_8029ED64) {
+            sum = d * d + sum;
+        }
+    }
+
+    if (sum < radius * radius) {
+        return 1;
+    }
+    return 0;
+}
