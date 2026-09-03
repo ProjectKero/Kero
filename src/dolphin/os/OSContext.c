@@ -18,8 +18,12 @@
  * of OSDisableInterrupts (offset 0, confirmed via objdiff symbolizing it as
  * plain `OSDisableInterrupts@ha`/`@l`), so it's just an alias - reference the
  * function symbol directly instead of a separate same-address object
- * (OSDisableInterrupts itself is already declared via os.h). */
-extern u32 __RAS_OSDisableInterrupts_end AT_ADDRESS(0x800D32F0);
+ * (OSDisableInterrupts itself is already declared via os.h). The "end"
+ * label (offset 0xc) works the same way - real disasm symbolizes it as
+ * `OSDisableInterrupts+0xc@ha`/`@l`, a relocation against the function
+ * symbol with an addend, not a separate AT_ADDRESS object; folding it
+ * to an absolute constant compiled to identical bytes but encoded as a
+ * bare immediate instead of a relocation (see OSLoadContext below). */
 
 ASM void __OSLoadFPUContext(s32 unused0, register OSContext* context)
 {
@@ -297,8 +301,8 @@ ASM void OSLoadContext(register OSContext* context)
     addi r5, r4, OSDisableInterrupts@l
     cmplw r6, r5
     ble srr0_not_in_disableintr
-    lis r4, __RAS_OSDisableInterrupts_end@ha
-    addi r0, r4, __RAS_OSDisableInterrupts_end@l
+    lis r4, OSDisableInterrupts+0xc@ha
+    addi r0, r4, OSDisableInterrupts+0xc@l
     cmplw r6, r0
     bge srr0_not_in_disableintr
     stw r5, OSContext.srr0(context)
