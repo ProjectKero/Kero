@@ -21,7 +21,7 @@ extern void Nop_800CD024(s32 a);
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
 extern void fn_80140098(u8 *widget, s32 mode);
 extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-extern void fn_800A20B4(s32 a, f32 dt);
+extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt); /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
 extern void fn_8013F894(s32 a, f32 dt);
 extern void fn_8013F7B8(s32 a, s32 b);
 extern void fn_800A0318(void *ctx);
@@ -331,7 +331,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         MaybeAdvanceGrowState(lbl_80262520, lbl_8029C9A0);
-        fn_800A20B4(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
+        MaybeAccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
         fn_8013F894(lbl_8029C068, lbl_8029C9A0);
     }
 

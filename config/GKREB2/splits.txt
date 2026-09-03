@@ -1262,7 +1262,7 @@ game/GetActorExtraDataShortField0x2E.c:
 game/ResetLevelExitGlobalsGroupA.c:
 	.text       start:0x80086624 end:0x80086658
 
-game/sweep/sweep_8008748C.c:
+game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
 game/NopActorInitTargetCluster_80087868.c:
@@ -1361,7 +1361,7 @@ game/GetEndingStateByte.c:
 game/IsWorkerThreadRunning.c:
 	.text       start:0x800A0BB4 end:0x800A0CBC
 
-game/sweep/sweep_800A20B4.c:
+game/AccumulateOptionalFloat.c:
 	.text       start:0x800A20B4 end:0x800A20D8
 
 game/sweep/sweep_800A210C.c:
@@ -1656,7 +1656,7 @@ game/FlushMessageTextureCacheEntry.c:
 game/GetIndirectArrayField0x8.c:
 	.text       start:0x800B9A98 end:0x800B9AAC
 
-game/sweep/sweep_800B9B10.c:
+game/GetStride0xCArrayElementAddress.c:
 	.text       start:0x800B9B10 end:0x800B9B20
 
 game/NopCluster_800B9C20.c:
@@ -1728,22 +1728,22 @@ game/sweep/sweep_800CBD38.c:
 game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
 
-game/sweep/sweep_800CC500.c:
+game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC540
 
 game/InvokeMarkerCallbackC.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
 
-game/sweep/sweep_800CC608.c:
+game/StereoMonoModeThunk.c:
 	.text       start:0x800CC608 end:0x800CC628
 
-game/sweep/sweep_800CC688.c:
+game/GetActorType13ExtraDataSize.c:
 	.text       start:0x800CC688 end:0x800CC690
 
 game/AmbientSoundChannel_2.c:
 	.text       start:0x800CC690 end:0x800CC770
 
-game/sweep/sweep_800CCF74.c:
+game/ForwardVoidCallToFn800CDE7C.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
 game/ForwardVoidCallToGetDebugStateFlagByte.c:
@@ -1752,7 +1752,7 @@ game/ForwardVoidCallToGetDebugStateFlagByte.c:
 game/InvokeMarker.c:
 	.text       start:0x800CD31C end:0x800CD3A8
 
-game/sweep/sweep_800CD3A8.c:
+game/ForwardVoidCallToFn8010A114.c:
 	.text       start:0x800CD3A8 end:0x800CD3C8
 
 game/sweep/sweep_800CD52C.c:

@@ -803,7 +803,7 @@ config.libs = [
             Object(Matching, "game/EndingState.c"),
             Object(Matching, "game/GetEndingStateByte.c"),  # MaybeGetEndingStateByte (was fn_800A0280): true 100% - byte-identical shape to MaybeGetLevelStateByte at a different sbss slot. Sole caller at 0x8002A1F0. Merged with its address-contiguous neighbor MaybeDrawBoundTextureQuad (was fn_800A029C, formerly game/DrawBoundTextureQuad.c): true 100% - binds a texture from a nested struct field, sets up 2 Tev stages, flushes channel state, draws a fixed quad. Only 1 bl caller found, reached from a per-substate draw dispatch near MaybeInitEndingState.
             Object(Matching, "game/IsWorkerThreadRunning.c"),  # MaybeIsWorkerThreadRunning (was fn_800A0BB4): true 100% - part of a small worker-thread lifecycle cluster with MaybeResumeWorkerThread/MaybeCreateWorkerThread (all 3 contiguous, now merged into this same file). Merged with address-contiguous neighbors MaybeResumeWorkerThread (was fn_800A0BF0, formerly game/ResumeWorkerThread.c): true 100% - same worker-thread cluster; and MaybeCreateWorkerThread (was fn_800A0C2C, formerly game/CreateWorkerThread.c): true 100% - allocates the worker thread's combined stack+OSThread block and creates it running fn_800A0CBC (thread body itself not yet ported, 0x388 bytes).
-            Object(Matching, "game/sweep/sweep_800A20B4.c"),
+            Object(Matching, "game/AccumulateOptionalFloat.c"),  # MaybeAccumulateOptionalFloat (was fn_800A20B4) + fn_800A20CC: true 100% - caller game/LevelStateUpdate.c (also referenced by 3 still-undecompiled raw-asm callers).
             Object(Matching, "game/SetTevPresetA.c"),  # MaybeSetTevPresetA/MaybeSetTevPresetB (were fn_800A5084/fn_800A5148): both true 100% - Tev-preset config siblings of MaybeInitTevSlotPresets. Merged with its address-contiguous neighbor MaybeSetTexturedBlendState (was fn_800A51F0, formerly game/SetTexturedBlendState.c, real address 0x800A51F0, size 0xC0) - graduated from the auto-swept placeholder, still TRUE 100%. Called from 12 real, still-unclaimed sites project-wide. Also lands Thunk_800A52B0/Thunk_800A52D8 (real, tiny wrapper duplicates, both TRUE 100%).
             Object(Matching, "game/DrawQuad.c"),  # DrawQuad/DrawColoredQuad (were fn_800A5A48/fn_800A5924), both true 100% (raw-byte verified: exactly 1 of 73/54 words differs in each, the standard unresolved-bl-to-GXBegin relocation placeholder) - the game's fundamental 2D textured-quad UI primitives (~119/~34 call sites project-wide), found tracing DrawText/LayoutTextLine's own quad-drawing technique back to its source. Real vertex layout re-derived twice: first guess (4 independent screen corners) was wrong, re-checked via full disasm - it's really a 2-corner screen rect + 2-corner UV rect, drawn TL/TR/BR/BL with POS3s16+TEXCOORD2s16 (+COLOR4u8 for the colored variant). Added GXPosition3s16 to dolphin/gx/GXVert.h (real SDK function, confirmed against ac-decomp's reference GXVert.h) and a new dolphin/gx/GXEnum.h (real GXBool/GXPrimitive/GXVtxFmt enums ported from the reference decomp, replacing a raw 0x80 literal this project had never had a proper header for) as part of this - GXBegin's signature was s32/s32 before, now uses the real GXPrimitive/GXVtxFmt types; also found and fixed a real duplicate GXBool/GX_TRUE/GX_FALSE definition already sitting in GXFifo.h (now includes GXEnum.h instead of redefining them).
             Object(Matching, "game/NopCluster_800AE5AC.c"),  # Nop_800AE5AC/800AE5B0: byte-identical no-op stub pair.
@@ -891,7 +891,7 @@ config.libs = [
             Object(NonMatching, "game/AmbientSoundChannel_2.c"),  # MaybePlayAmbientTrack (was fn_800CC690): loads and starts an ambient/music track on a given channel slot - found while chasing the language-select screen's sound-effects path (called twice from GameBoot.c right after the language-select confirm). Reveals g_ambientSoundChannelState is really an 8-entry array (0x40/8), not the single-slot struct AmbientSoundChannel.c's own comment assumes - not reconciled into one shared type yet. Real logic derived via m2c, not yet independently byte-diffed; several sub-calls not landed themselves.
             Object(Matching, "game/sweep/sweep_800CBD38.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),  # MaybeInvokeMarkerCallbackA (was fn_800CC28C): true 100% - transparent forwarding wrapper adding a fixed flags=0x7F 3rd arg to fn_800CD31C. 4 bl callers found. Merged with its address-contiguous neighbor MaybeInvokeMarkerCallbackB (was fn_800CC2B0, formerly game/InvokeMarkerCallbackB.c): true 100% - byte-identical to MaybeInvokeMarkerCallbackA at a different address, 130+ bl callers found across nearly the whole binary.
-            Object(Matching, "game/sweep/sweep_800CC500.c"),
+            Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),  # Thunk_800CC500 (caller: game/LevelStateExit.c, game/SoundTestState.c) + Thunk_800CC520: true 100%.
             Object(Matching, "game/InvokeMarkerCallbackC.c"),  # MaybeInvokeMarkerCallbackC (was fn_800CC5BC): true 100% - same shape as A/B but targets fn_800CD3C8 with flags=0x40. 2 bl callers found.
             Object(Matching, "game/ForwardVoidCallToGetDebugStateFlagByte.c"),  # Thunk_800CD004 (forwards to MaybeGetDebugStateFlagByte) + Nop_800CD024 (caller: game/LevelStateUpdate.c): true 100%.
             Object(NonMatching, "game/InvokeMarker.c"),  # MaybeInvokeMarker (was fn_800CD31C): logic/relocations confirmed correct (see file's own comment for the stack-layout gap) - copies a 3-word constant and a Y-negated position onto the stack, forwards them plus flags to fn_80119B10 (itself gated behind a debug/marker-enable flag, disabled by default). 2 bl callers found (MaybeInvokeMarkerCallbackA/B).
@@ -1204,7 +1204,7 @@ config.libs = [
             Object(Matching, "game/Nop_80083CBC.c"),  # Nop_80083CBC: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800850D0.c"),
             Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),  # MaybeGetActorExtraDataShortField0x2E (was fn_80086378): true 100% - caller game/ForwardValueToDestField0x10_15.c.
-            Object(Matching, "game/sweep/sweep_8008748C.c"),
+            Object(Matching, "game/SetActorExtraDataFloats0x1C0x200x24.c"),  # MaybeSetActorExtraDataFloats0x1C0x200x24 (was fn_8008748C): true 100% - caller game/ConfigureRenderSlotFromCtx.c.
             Object(Matching, "game/Nop_8009916C.c"),  # Nop_8009916C: true 100% - real no-op stub.
             Object(Matching, "game/SetActorExtraDataIntField0x28.c"),  # MaybeSetActorExtraDataIntField0x28 (was fn_80099C44): true 100% - caller game/ForwardTwoValues26.c.
             Object(Matching, "game/RenderSlotFlags.c"),  # MaybeConfigureRenderSlot (was fn_80099C50): true 100% - reaches into a nested struct at ctx+0x74 to set 2 flag bytes after calling unported fn_8003E6B8(ctx,0x41). 2nd param is a full s32 (not u8) - confirmed by its one caller (game/sweep/sweep_8002C4B0.c), which loads and passes the full word with no masking; a u8 param would insert an extra clrlwi the real callsite doesn't have.
@@ -1239,16 +1239,16 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800B7B3C.c"),
             Object(NonMatching, "game/FlushMessageTextureCacheEntry.c"),  # MaybeFlushMessageTextureCacheEntry (was fn_800B98D8) - resets a message texture-cache slot's fade-transition state; called from game/Message.c's FlushTextRingSegment1/2. raw_bytes_match 14/61 - real bugs found+fixed (fn_8012D7E0's true 3-arg signature); an unresolved caller/callee register-mapping oddity remains, see the function's own doc comment. CHECKED 2026-09-02: converting to a real RenderState* local declared at function top regressed 22->28 diffs (hoisted the address materialization ahead of a call) - moving the declaration to its first real use point restored 22/61. Kept at 22.
             Object(Matching, "game/GetIndirectArrayField0x8.c"),  # MaybeGetIndirectArrayField0x8 (was fn_800B9A98): true 100% - stale NonMatching claim, retail itself uses lwzx here (this exact stride/offset shape was never part of the indexed_load_store_plateau; verified via raw_bytes_match with no source change needed). Returns `index`'th element (stride 0xC) of the array pointed to by lbl_8029C17C, own +8 field.
-            Object(Matching, "game/sweep/sweep_800B9B10.c"),
+            Object(Matching, "game/GetStride0xCArrayElementAddress.c"),  # fn_800B9B10: true 100% - caller game/LevelState.c's MaybeInitLevelState.
             Object(Matching, "game/Nop_800BB8B4.c"),  # Nop_800BB8B4: true 100% - real no-op stub.
             Object(Matching, "game/sweep/sweep_800BDC50.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),  # Nop_800BE6B8: true 100% - real no-op stub.
             Object(Matching, "game/Nop_800BEB88.c"),  # Nop_800BEB88: true 100% - real no-op stub.
             Object(Matching, "game/HolePreviewState.c"),
             Object(Matching, "game/ForwardTwoValues35Target.c"),  # Thunk_800CBC24: true 100% - target of game/ForwardTwoValues35.c.
-            Object(Matching, "game/sweep/sweep_800CC608.c"),
-            Object(Matching, "game/sweep/sweep_800CC688.c"),
-            Object(Matching, "game/sweep/sweep_800CCF74.c"),
+            Object(Matching, "game/StereoMonoModeThunk.c"),  # Thunk_800CC608: true 100% - caller game/OptionsMenu.c.
+            Object(Matching, "game/GetActorType13ExtraDataSize.c"),  # fn_800CC688: true 100% - caller game/AllocActor.c.
+            Object(Matching, "game/ForwardVoidCallToFn800CDE7C.c"),  # Thunk_800CCF74: true 100% - caller game/GameBoot.c.
         ],
     },
     {
@@ -1257,7 +1257,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_800CD3A8.c"),
+            Object(Matching, "game/ForwardVoidCallToFn8010A114.c"),  # Thunk_800CD3A8: true 100% - caller game/LevelExitDebugFlagAndSoundThunks.c.
             Object(Matching, "game/sweep/sweep_800CD52C.c"),
             Object(Matching, "game/sweep/sweep_800CD5B4.c"),
             Object(Matching, "game/Nop_800CDA28.c"),  # Nop_800CDA28: true 100% - real no-op stub.

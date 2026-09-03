@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
 
-extern void fn_8008748C(void *ctx, f32 a, f32 b, f32 c);
+extern void MaybeSetActorExtraDataFloats0x1C0x200x24(void *ctx, f32 a, f32 b, f32 c);
 extern void fn_800874A8(void *ctx);
 
 /**
@@ -13,11 +13,12 @@ extern void fn_800874A8(void *ctx);
  * r4), the classic K&R shape seen elsewhere in this project. If the
  * slot pointer at ctx-0x10 is non-NULL, calls fn_8003E6B8(slot, 0x36)
  * (game/RenderSlotFlags.h), fn_800874A8(slot) (still auto-blob
- * passthrough, not independently landed), then fn_8008748C(slot,
- * ctx-0xC, ctx-8, ctx-4) forwarding 3 floats located immediately
- * before ctx. No direct `bl` callers found - likely referenced only
- * through a function-pointer table. Real struct/field names
- * unconfirmed.
+ * passthrough, not independently landed), then
+ * MaybeSetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8,
+ * ctx-4) (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3
+ * floats located immediately before ctx. No direct `bl` callers found -
+ * likely referenced only through a function-pointer table. Real
+ * struct/field names unconfirmed.
  */
 void MaybeConfigureRenderSlotFromCtx(s32 unused, void *ctx) {
     void *slot = *(void **) ((u8 *) ctx - 0x10);
@@ -25,6 +26,6 @@ void MaybeConfigureRenderSlotFromCtx(s32 unused, void *ctx) {
     if (slot != NULL) {
         fn_8003E6B8(slot, 0x36);
         fn_800874A8(slot);
-        fn_8008748C(slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
+        MaybeSetActorExtraDataFloats0x1C0x200x24(slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
 }

@@ -16,10 +16,11 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
  * stereo/mono mode setter) are not yet independently landed - declared
  * locally here with the exact 1-arg shape retail's own disasm shows at
  * every call site in this function. Thunk_800CC608 itself is already
- * confirmed (game/sweep/sweep_800CC608.c, byte-exact) to take NO real
+ * confirmed (game/StereoMonoModeThunk.c, byte-exact) to take NO real
  * argument - its callers' own r3 setup is dead, the same K&R-dead-argument
  * shape as GameBoot.c's FlushTextRingSegment1/2 calls (see that file's own
  * comment) - reproduced here as a real 1-arg call to match retail's bytes
+ * (Thunk_800CC608 itself is now landed, game/StereoMonoModeThunk.c)
  * at this call site instead of the header's real void(void) signature. */
 extern void MaybePlayUISound(s32 soundId);
 extern void MaybeSetSeVolume(s32 seVolume);
