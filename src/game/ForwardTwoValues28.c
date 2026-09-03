@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void fn_80049D80(s32 a, s32 b);
-extern void fn_80049DA0(s32 a, s32 b);
+extern void MaybeAppendActorExtraDataIntArray0x22C(void *actor, s32 value);
+extern void MaybeSetAndAppendActorExtraDataByte0x25And0x28(void *actor, s32 value);
 
 /**
  * @note Address: 0x8002ECBC
@@ -14,10 +14,11 @@ extern void fn_80049DA0(s32 a, s32 b);
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
+ * MaybeAppendActorExtraDataIntArray0x22C, now landed true 100%.
  */
 void MaybeForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
-    fn_80049D80(list[-2], list[-1]);
+    MaybeAppendActorExtraDataIntArray0x22C((void *) list[-2], list[-1]);
 }
 
 /**
@@ -30,8 +31,10 @@ void MaybeForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target is
+ * game/SetAndAppendActorExtraDataByte0x25And0x28.c's
+ * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed true 100%.
  */
 void MaybeForwardTwoValues4(ActorEventRecord *dest, s32 *list) {
-    fn_80049DA0(list[-2], list[-1]);
+    MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) list[-2], list[-1]);
 }
