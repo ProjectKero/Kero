@@ -6,8 +6,8 @@
 #include "m2c_macros.h"
 
 void fn_800747FC(void *arg0) {
-    M2C_UNK fn_800627B0(s32);                           /* static */
-    
+    M2C_UNK MaybeSetActorExtraDataShortField0x1C(s32);                           /* static */
+
     extern s32 lbl_8029C0EC;
 
     void *temp_r31;
@@ -16,18 +16,18 @@ void fn_800747FC(void *arg0) {
 
     temp_r31 = M2C_FIELD(arg0, void **, 0x74);
 
-    fn_800627B0(lbl_8029C0EC);
+    MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC);
 
     M2C_FIELD(temp_r31, u8 *, 0x26) = (u8) (M2C_FIELD(temp_r31, u8 *, 0x26) | 2);
 
 }
 
 void Thunk_80074838(s32 arg0) {
-    M2C_UNK fn_800627B0(s32, s32);                      /* static */
-    
+    M2C_UNK MaybeSetActorExtraDataShortField0x1C(s32, s32);                      /* static */
+
     extern s32 lbl_8029C0EC;
 
-    fn_800627B0(lbl_8029C0EC, arg0);
+    MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, arg0);
 
 }
 

@@ -1115,7 +1115,7 @@ game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AE5C
 
-game/sweep/sweep_8005B340.c:
+game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B354
 
 game/BasketballState_2.c:
@@ -1130,7 +1130,7 @@ game/sweep/sweep_800603A8.c:
 game/SetVec3State0xCC.c:
 	.text       start:0x80060B94 end:0x80060BAC
 
-game/sweep/sweep_8006279C.c:
+game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 	.text       start:0x8006279C end:0x80062804
 
 game/sweep/sweep_80063114.c:

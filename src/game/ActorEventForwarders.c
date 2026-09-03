@@ -5,7 +5,7 @@ extern void fn_800830A8(s32 a);
 extern void fn_800830CC(s32 a);
 extern void MaybeSetSharedFloatField0x8(f32 a);
 extern void MaybeSetSharedFloatField0x4(f32 a);
-extern void fn_800627B0(s32 a, s32 b);
+extern void MaybeSetActorExtraDataShortField0x1C(s32 a, s32 b);
 
 /**
  * @note Address: 0x8002DCE4
@@ -62,8 +62,10 @@ void MaybeForwardFloatEvent2(ActorEventRecord *dest, s32 *list) {
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target now landed as
+ * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
+ * MaybeSetActorExtraDataShortField0x1C (formerly fn_800627B0).
  */
 void MaybeForwardTwoValues31(ActorEventRecord *dest, s32 *list) {
-    fn_800627B0(list[-2], list[-1]);
+    MaybeSetActorExtraDataShortField0x1C(list[-2], list[-1]);
 }

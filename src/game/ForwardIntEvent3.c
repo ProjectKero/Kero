@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 
-extern void fn_800627BC(s32 a);
+extern void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(s32 a);
 extern void fn_80067514(s32 a, s32 b);
 
 /**
@@ -10,10 +10,13 @@ extern void fn_80067514(s32 a, s32 b);
  *
  * Same list-node-back-link convention as MaybeQueueActorSpawnA/B: `owner`
  * (r3) is a real argument at the call site but never read here; forwards
- * `list`'s own field -4 to fn_800627BC. True 100%.
+ * `list`'s own field -4 to
+ * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
+ * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete (formerly
+ * fn_800627BC). True 100%.
  */
 void MaybeForwardIntEvent3(void *owner, void *list) {
-    fn_800627BC(*(s32 *) ((u8 *) list - 4));
+    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(*(s32 *) ((u8 *) list - 4));
 }
 
 /**
