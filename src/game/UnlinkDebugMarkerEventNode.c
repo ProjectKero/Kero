@@ -27,7 +27,7 @@ extern void fn_80109248(void);
  * to 0xffff instead - only true when the original value was exactly
  * -1/0xffffffff).
  */
-s32 fn_80119BCC(void *node) {
+s32 UnlinkDebugMarkerEventNode(void *node) {
     u8 *n = (u8 *) node;
 
     if (g_debugMarkerEnabled) {

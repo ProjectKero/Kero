@@ -27,7 +27,7 @@ extern s32 fn_8007C0A4(void *arg0);
  * field types) never combined a zero-extending read with this exact
  * `||`-range-check shape.
  */
-void fn_800BED28(void *a) {
+void ReleaseGameHeapResourceEntry(void *a) {
     u8 *base = (u8 *) a;
     s32 val = *(u8 *) (*(u8 **) (base + 0xc) + 0x6c);
 

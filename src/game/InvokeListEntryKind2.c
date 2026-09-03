@@ -27,6 +27,6 @@ extern void fn_801087D0(void *a, s32 kind, s32 c);
  * combination of source-level nudges tried moved this specific
  * residual.
  */
-void fn_801089C8(void *a) {
+void InvokeListEntryKind2(void *a) {
     fn_801087D0(a, 2, 0);
 }

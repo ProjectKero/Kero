@@ -25,7 +25,7 @@
  * same accepted class of gap as game/UnlinkTaskFromChannelList.c's own
  * documented register-rotation residual.
  */
-s32 fn_80127C90(void *ctx) {
+s32 ReadSignedNibbleFromStream(void *ctx) {
     u8 *base = (u8 *) ctx;
     s32 result;
 

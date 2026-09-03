@@ -1793,7 +1793,7 @@ game/ReceiveBlockingQueueMessage2.c:
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
 
-game/fn_8007BA34.c:
+game/TryEnterState2AndResetFields.c:
 	.text       start:0x8007BA34 end:0x8007BA90
 
 game/SendBlockingQueueMessage0x6C0.c:
@@ -2430,7 +2430,7 @@ game/Nop_800BEB88.c:
 game/sweep/sweep_800BEC50.c:
 	.text       start:0x800BEC50 end:0x800BEC88
 
-game/fn_800BED28.c:
+game/ReleaseGameHeapResourceEntry.c:
 	.text       start:0x800BED28 end:0x800BED98
 
 game/MaybeMarkSlotType2.c:
@@ -3118,7 +3118,7 @@ dolphin/si/SIBios.c:
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 
-game/fn_801089C8.c:
+game/InvokeListEntryKind2.c:
 	.text       start:0x801089C8 end:0x801089F0
 
 game/fn_80108F00.c:
@@ -3214,7 +3214,7 @@ game/UnlinkTaskFromChannelList.c:
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718
 
-game/fn_80119BCC.c:
+game/UnlinkDebugMarkerEventNode.c:
 	.text       start:0x80119BCC end:0x80119C74
 
 game/ResetDebugMarkerEventState.c:
@@ -3319,7 +3319,7 @@ game/sweep/sweep_8011F248.c:
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
 
-game/fn_80127C90.c:
+game/ReadSignedNibbleFromStream.c:
 	.text       start:0x80127C90 end:0x80127D20
 
 game/sweep/sweep_80127D20.c:

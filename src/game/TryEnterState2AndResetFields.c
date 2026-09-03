@@ -8,8 +8,8 @@
  * transitions `a->0x6c` to state 2, resets `a->0x90`/`a->0x94` to -1
  * and `a->0x98`/`a->0x9c` to 0, and returns 1. Returns 0 otherwise.
  * Sibling of fn_8007B960 (same file, referenced by
- * game/fn_800BED28.c). Real struct/field names unconfirmed; no caller
- * found yet.
+ * game/ReleaseGameHeapResourceEntry.c). Real struct/field names
+ * unconfirmed; no caller found yet.
  *
  * NonMatching, 18/23 raw diffs: logic/operands/shared exit paths are
  * all confirmed correct (full instruction diff shows the same
@@ -20,7 +20,7 @@
  * one, the same class of "compiler is smarter than retail" gap as
  * game/UnlinkTaskFromChannelList.c's own documented residual.
  */
-s32 fn_8007BA34(void *a) {
+s32 TryEnterState2AndResetFields(void *a) {
     u8 *base = (u8 *) a;
 
     if (a == NULL) {
