@@ -2231,6 +2231,9 @@ MSL/parse_format.c:
 	.text       start:0x800FBA3C end:0x800FBF40
 	.data       start:0x8025AB08 end:0x8025AC2C
 
+dolphin/ax/DSPCode.c:
+	.data       start:0x8025C9E0 end:0x8025E3C0
+
 MSL/string.c:
 	.text       start:0x800FC0B0 end:0x800FC360
 
