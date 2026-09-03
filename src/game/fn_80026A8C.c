@@ -10,7 +10,7 @@ extern u8 lbl_8029A810[0x1420];
  *
  * Entry 432 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same table-lookup +
- * chain-walk shape as game/OpOrChainElementField.c: looks up `list[-3]` in an
+ * chain-walk shape as game/ActorEventHandlerCluster_80026630.c's OpOrChainElementField: looks up `list[-3]` in an
  * array reached via `list[-4]`'s own +0x74/+0xD0 pointer chain, then
  * walks that entry's own linked chain (own +0x20 stride) looking for
  * the `list[-2]`'th element; when found, looks up a texture cache slot
@@ -19,7 +19,7 @@ extern u8 lbl_8029A810[0x1420];
  * game/BindTextRenderState.c uses) and writes `list[-1]` plus the
  * table root's own +0x58 field into the slot's own +0x20 pointer's own
  * +0x8 u16 field (the slot is itself a pointer to the real destination,
- * one more indirection than game/OpOrChainElementField.c's plain element write).
+ * one more indirection than game/ActorEventHandlerCluster_80026630.c's OpOrChainElementField's plain element write).
  */
 void fn_80026A8C(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;

@@ -176,23 +176,8 @@ game/OpForwardVec3.c:
 game/ForwardArraySlotField0x9C.c:
 	.text       start:0x80026614 end:0x80026630
 
-game/OpReadSoundEngineField.c:
-	.text       start:0x80026630 end:0x800266C8
-
-game/OpGetIndirectU16ArrayField0x46.c:
-	.text       start:0x800266C8 end:0x800266F8
-
-game/OpForwardFlagsToChain.c:
-	.text       start:0x800266F8 end:0x80026784
-
-game/OpOrChainElementField.c:
-	.text       start:0x80026784 end:0x800267F8
-
-game/OpOrChainElementFieldAlt.c:
-	.text       start:0x800267F8 end:0x80026864
-
-game/OpSelectLevelTransitionCandidates.c:
-	.text       start:0x80026864 end:0x80026A0C
+game/ActorEventHandlerCluster_80026630.c:
+	.text       start:0x80026630 end:0x80026A0C
 
 game/ForwardActorInitValue.c:
 	.text       start:0x80026A0C end:0x80026A30
