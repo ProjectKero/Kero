@@ -82,10 +82,13 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
  * equality-mask idiom feeding its last argument throughout this file. */
 extern void fn_800A5660(TexturedRect *rect, s32 depth, s32 offset, s32 selectMask);
 extern void fn_800A5840(TexturedRect *rect, s32 depth, s32 offset, s32 selectMask);
-/* Same family as fn_800A5660/fn_800A5840 but WITHOUT the extra `offset`
- * argument (only rect/depth/selectMask) at every call site here - a
- * genuinely different, smaller arity, not a K&R-dead-arg guess. */
-extern void fn_800A5A48(TexturedRect *rect, s32 depth, s32 selectMask);
+/* fn_800A5A48 (same address, 0x800A5A48, as the already-landed DrawQuad)
+ * was m2c's initial 3-arg guess (rect/depth/selectMask) for what turned
+ * out to be plain DrawQuad's confirmed 2-arg shape at every call site
+ * here - a spurious trailing selection-mask register left live from the
+ * preceding computation, the same dead-register class fixed below for
+ * MaybeDrawFullscreenGradientQuad's calls. No standalone declaration
+ * needed; game/DrawQuad.h's real prototype is used directly instead. */
 /* Copies a real u16 pair (x/y) into a TexturedRect slot - real purpose
  * unconfirmed (a small icon/portrait blit? a per-index position table
  * lookup?). */
@@ -105,9 +108,11 @@ extern void fn_800BBE74(u32 color, char *text, s32 styleId, f32 x, f32 y, f32 sc
  * file's own header comment for the full reachability writeup). Confirmed
  * via a clean m2c decompile (tools/m2c) run directly against the retail
  * DOL's raw disasm - zero decompilation errors, every callee already a
- * real, previously-landed function except the 5 new ones declared above
- * (fn_800A5660/fn_800A5840/fn_800A5A48/fn_800A5564/fn_800BBE74), none of
- * which are independently landed yet.
+ * real, previously-landed function except the 4 new ones declared above
+ * (fn_800A5660/fn_800A5840/fn_800A5564/fn_800BBE74), none of which are
+ * independently landed yet (the apparent 5th, fn_800A5A48, turned out to
+ * be an m2c mis-guess for the already-landed DrawQuad - see that
+ * declaration block's own comment above).
  *
  * Draws, in order: the shared gradient background + Options-menu texture
  * (via `item`'s own +0x98 texture-cache-index field - see

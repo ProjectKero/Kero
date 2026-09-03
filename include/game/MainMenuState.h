@@ -85,7 +85,7 @@ typedef struct MainMenuState {
  * raw DOL string search at .rodata:0x80145B64, indexed as English message
  * 11 of a 4-language x 19-message table at .data:0x801699A4 via a 4-entry
  * per-language base-pointer table at .data:0x80169B4C, selected by the
- * current language returned from fn_8002391C). No OTHER direct caller of
+ * current language returned from MaybeGetLanguage). No OTHER direct caller of
  * the widget-open function (.text:0x8009AA44) was found anywhere in the
  * DOL, so - as far as this investigation could trace via both `bl`-caller
  * and raw-pointer-table scans - the "Erase Ribbit King save data?" screen

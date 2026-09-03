@@ -28,10 +28,19 @@ extern void fn_801139F4(void *arg0, s32 arg1);
 extern void fn_80113B44(void *arg0);
 extern s32 fn_80113CAC(void *arg0, u16 *arg1, u16 *arg2);
 
-/* --- still-unclaimed helper callee; plausible signature only, matched
- * against each call site's real register usage below (not independently
- * verified beyond that) --- */
-extern s32 fn_80115730(void *arg0, void *arg1, void *arg2, u16 arg3, s16 *arg4, s32 arg5);
+/* fn_80115730/fn_80115824/fn_8011815C are now IDENTIFIED too
+ * (dsp/AccumulateRampFieldChangedBit.c: MaybeAccumulateRampFieldChangedBit;
+ * game/SnapRampFieldToTarget.c: MaybeSnapRampFieldToTarget;
+ * game/UnlinkTaskFromChannelList.c: MaybeUnlinkTaskFromChannelList) - kept
+ * declared here as raw fn_ externs for the same reason as the RampState
+ * block above (this file's own documented convention). arg5 below is
+ * fixed to s16 (was s32) to match MaybeAccumulateRampFieldChangedBit's
+ * confirmed real `mask` parameter (retail sign-extends it with extsh
+ * before OR'ing) - every call site here passes a small positive power-of-
+ * two literal (1..0x100), so this is bit-identical either way and not a
+ * source of the residual gap; confirmed via raw_bytes_match unchanged
+ * after the retype. */
+extern s32 fn_80115730(void *arg0, void *arg1, void *arg2, u16 arg3, s16 *arg4, s16 arg5);
 extern void fn_80115824(u16 *arg0, u16 *arg1, s16 arg2); /* real signature confirmed TRUE 100% in sweep_80115824.c */
 extern void fn_8011815C(void *arg0); /* real 1-arg signature confirmed TRUE 100% in sweep_8011DDF4.c (there typed SlotRecord*) */
 
@@ -99,11 +108,14 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * reached via the channel's own linked-list traversal), computes a
  * playback-position pair (+0x72/0x74 "start", +0x76/0x78 "end") from the
  * note's own timing fields, forwards up to 9 pitch/volume/pan-style s16
- * deltas through fn_80115730/fn_80115824 (fn_80115824's own signature is
- * independently confirmed TRUE 100%; fn_80115730 looks like the same
- * "old/new + accumulate-changed-bit" operation with 3 extra arguments,
- * consistent every time it's called here, not independently verified
- * beyond that), and finally - once a running per-frame byte/time budget
+ * deltas through fn_80115730/fn_80115824 - now identified as
+ * MaybeAccumulateRampFieldChangedBit/MaybeSnapRampFieldToTarget
+ * (dsp/AccumulateRampFieldChangedBit.c, game/SnapRampFieldToTarget.c);
+ * fn_80115824's own signature is independently confirmed TRUE 100%,
+ * fn_80115730's real logic/branch structure is 100% confirmed against
+ * ground-truth disasm (NonMatching only on an identical-tail-folding
+ * gap, see its own file comment), and finally - once a running per-frame
+ * byte/time budget
  * (compared against __OSBusClock/400/5000) is exceeded - either bails out
  * of the whole per-record loop (skipping the rest of this frame's tasks,
  * each one still getting its fn_8011815C/MaybeInvokeAnimCallback(_, 1)
@@ -158,10 +170,13 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * build/GKREB2/asm/auto_01_80115EC0_text.s.
  *
  * NonMatching, real logic/control-flow confirmed at the structural level
- * described above; a function this size (2158 real instructions) with
- * this many still-unclaimed sibling callees (fn_801139CC, fn_801139F4,
- * fn_80113B44, fn_80113CAC, fn_80115730) is not a realistic byte-exact
- * target in one pass - landed per this project's standing preference for
+ * described above; all of this function's DSP-cluster sibling callees
+ * (fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC/fn_80115730 - now all
+ * identified, see the extern blocks above) are themselves NonMatching or
+ * have their own residual register-allocation gaps, so this function
+ * inherits no exact-match headroom from them either; a function this size
+ * (2158 real instructions) is not a realistic byte-exact target in one
+ * pass regardless - landed per this project's standing preference for
  * an honest, structurally-verified NonMatching over chasing an exact
  * match here. objdiff-cli reports 84.36% fuzzy match out of the gate
  * (no per-instruction tuning attempted beyond the 2 fixes below) -
