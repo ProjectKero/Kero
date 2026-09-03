@@ -9,7 +9,7 @@ extern u8 lbl_80263C74[0xDC];
  * Real logic confirmed via ground-truth disasm; struct/field name
  * unconfirmed - lbl_80263C74 is treated as an opaque byte blob elsewhere
  * (game/DolphinRuntimeState.c). Stores a 3-float vector into it at
- * offset 0xCC. Only known caller (MaybeForwardThreeFloats1) reads its 3 floats from
+ * offset 0xCC. Only known caller (OpForwardThreeFloats1) reads its 3 floats from
  * 0xC bytes before another pointer, consistent with caching the tail
  * Vec3 of some other struct.
  */

@@ -15,6 +15,6 @@ extern void Thunk_800CB9F0(s32 a, s32 b);
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues9(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB9F0(list[-2], list[-1]);
+void OpForwardTwoValues9(ActorEventRecord *dest, s32 *list) {
+    Thunk_800CB9F0(ARG(s32, 2), ARG(s32, 1));
 }

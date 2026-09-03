@@ -44,7 +44,7 @@ extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (sil
  * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
  * MaybeSetTextRenderState's own `Mtx44 box` local (matches retail's real
  * dynamic stack-realignment prologue, same fix as fn_8013148C's/
- * MaybeForwardAxisAngleToActorManagerRotation's `Mtx44`/`color[16]`
+ * OpForwardAxisAngleToActorManagerRotation's `Mtx44`/`color[16]`
  * locals elsewhere in this project), closed MaybeSetTextRenderState from
  * 53 raw diffs to TRUE 100%. */
 extern f32 lbl_8029FDC0;

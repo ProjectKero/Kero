@@ -16,6 +16,6 @@ extern void MaybeSetActorExtraDataIntField0x28(s32 a, s32 b);
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataIntField0x28.c's MaybeSetActorExtraDataIntField0x28.
  */
-void MaybeForwardTwoValues26(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataIntField0x28(list[-2], list[-1]);
+void OpForwardTwoValues26(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataIntField0x28(ARG(s32, 2), ARG(s32, 1));
 }

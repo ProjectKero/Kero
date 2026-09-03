@@ -15,7 +15,7 @@
  * is already >= list[-1] (a min-tracking guard specific to that one
  * mode).
  */
-void MaybeSetSlotByteField0x70(ActorEventRecord *dest, s32 *list) {
+void OpSetSlotByteField0x70(ActorEventRecord *dest, s32 *list) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 idx = *(u8 *) ((u8 *) g_levelData + 0xE);
     u32 flags = *(u32 *) ((u8 *) g_levelData + 4);
@@ -29,7 +29,7 @@ void MaybeSetSlotByteField0x70(ActorEventRecord *dest, s32 *list) {
     }
 
     if (mode == 0xF) {
-        if (*(u8 *) (slot + 0x70) < list[-1]) {
+        if (*(u8 *) (slot + 0x70) < ARG(s32, 1)) {
             return;
         }
     }

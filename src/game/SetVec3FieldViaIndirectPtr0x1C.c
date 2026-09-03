@@ -8,7 +8,7 @@
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
  * `list[-4]`, cached in one local (unlike sibling
- * MaybeSetVec3FieldViaIndirectPtr0x38, which re-reads list[-4] fresh
+ * OpSetVec3FieldViaIndirectPtr0x38, which re-reads list[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
  * MaybeSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different

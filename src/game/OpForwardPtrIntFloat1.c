@@ -13,6 +13,6 @@ extern void fn_800C6F68(s32 a, s32 b, f32 c);
  * float) to a 3-arg target, no result stored. Target not
  * independently landed.
  */
-void MaybeForwardPtrIntFloat1(ActorEventRecord *dest, s32 *list) {
-    fn_800C6F68(*(s32 *) ((u8 *) g_actorManager + 0x1C), list[-2], *(f32 *) &list[-1]);
+void OpForwardPtrIntFloat1(ActorEventRecord *dest, s32 *list) {
+    fn_800C6F68(*(s32 *) ((u8 *) g_actorManager + 0x1C), ARG(s32, 2), ARG(f32, 1));
 }

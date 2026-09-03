@@ -20,8 +20,8 @@ typedef struct {
     void *secondary;
 } ChannelPair;
 
-void MaybeSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
+void OpSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
     s32 index;
     void *target;
 
@@ -29,11 +29,11 @@ void MaybeSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
         return;
     }
 
-    index = list[-2];
+    index = ARG(s32, 2);
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {

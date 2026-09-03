@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <game/ActorEventRecord.h>
 #include "game/PoolNodeList.h"
 
 /**
@@ -12,11 +13,11 @@
  * game/AllocActor.c's own re-link path. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_80029400_text.s).
  */
-void MaybeRelinkActorPoolNode(void *owner, void *list) {
-    void *node = *(void **) ((u8 *) list - 8);
+void OpRelinkActorPoolNode(void *owner, void *list) {
+    void *node = ARG(void *, 2);
 
     if (*(void **) node != NULL) {
         MaybeUnlinkPoolNode(node);
     }
-    LinkPoolNode(*(void **) ((u8 *) list - 4), node);
+    LinkPoolNode(ARG(void *, 1), node);
 }

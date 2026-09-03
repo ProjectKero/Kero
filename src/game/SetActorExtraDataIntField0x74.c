@@ -7,7 +7,7 @@
  * Stores a s32 into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x74 (a field within that buffer,
  * not the buffer pointer itself). Confirmed caller is
- * MaybeForwardTwoValues14 (game/ForwardIndexToHelper.c), reached only
+ * OpForwardTwoValues14 (game/ForwardIndexToHelper.c), reached only
  * through g_actorInitValueHandlers. Real field meaning unconfirmed
  * beyond the offset/width. True 100%. Graduated out of the sweep pile.
  */

@@ -18,6 +18,6 @@ extern void MaybeSetActorExtraDataByteField0x25(s32 a, s32 b);
  * (real signature (void *actor, s8 value) - declared here with 2 s32
  * params matching this call site's own codegen).
  */
-void MaybeForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataByteField0x25(list[-2], list[-1]);
+void OpForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataByteField0x25(ARG(s32, 2), ARG(s32, 1));
 }

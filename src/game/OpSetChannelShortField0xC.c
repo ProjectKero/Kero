@@ -17,14 +17,14 @@ typedef struct {
     void *secondary;
 } ChannelPair;
 
-void MaybeSetChannelShortField0xC(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
+void OpSetChannelShortField0xC(ActorEventRecord *dest, s32 *list) {
+    u8 *base = (u8 *) ARG(s32, 3);
+    s32 index = ARG(s32, 2);
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {

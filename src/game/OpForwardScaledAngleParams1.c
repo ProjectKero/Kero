@@ -26,6 +26,6 @@ extern void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32
  * in this project. Target now landed as game/ActorCounterByte0x1D_3.c's
  * MaybeSetActorExtraDataFloatFields0x3CAnd0x40 (formerly fn_8004C27C).
  */
-void MaybeForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((void *) list[-3], *(f32 *) &list[-2], kDegToRad * *(f32 *) &list[-1]);
+void OpForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((void *) ARG(s32, 3), ARG(f32, 2), kDegToRad * ARG(f32, 1));
 }

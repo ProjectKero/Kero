@@ -12,8 +12,8 @@
  * into `list[-4]`'s own `+0x74` extra-data buffer at
  * `+0x10/+0x12/+0x14`. TRUE 100%, confirmed via raw_bytes_match.
  */
-void MaybeSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-4] + 0x74);
+void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);
 
     *(u16 *) ((u8 *) extraData + 0x10) = (u16) list[-3];
     *(u16 *) ((u8 *) extraData + 0x12) = (u16) list[-2];

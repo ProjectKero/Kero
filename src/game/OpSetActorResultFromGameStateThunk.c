@@ -24,7 +24,7 @@ extern s32 Thunk_8009DB04(void);
  * this project's kero_never_accept_mismatched_externs standing
  * lesson).
  */
-void MaybeSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *list) {
+void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *list) {
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = Thunk_8006F76C();
     } else if (g_gameStateIndex == GAME_STATE_MOVIE) {

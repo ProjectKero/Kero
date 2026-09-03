@@ -15,10 +15,10 @@
  * is a genuine asymmetry in retail's own code, not a transcription
  * choice here. TRUE 100%, confirmed via raw_bytes_match.
  */
-void MaybeSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-4] + 0x74);
+void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x10) = -(*(f32 *) &list[-3]);
-    *(f32 *) ((u8 *) extraData + 0x14) = -(*(f32 *) &list[-2]);
+    *(f32 *) ((u8 *) extraData + 0x10) = -(list[-3]);
+    *(f32 *) ((u8 *) extraData + 0x14) = -(list[-2]);
     *(s32 *) ((u8 *) extraData + 0x18) = list[-1];
 }

@@ -15,6 +15,6 @@ extern void MaybeCopyArrayElementField0x48(void *base, s32 index);
  * MaybeCopyArrayElementField0x48 (game/CopyArrayElementField0x48.c),
  * no result stored.
  */
-void MaybeForwardPoolFieldToArrayCopy(ActorEventRecord *dest, s32 *list) {
-    MaybeCopyArrayElementField0x48(*(void **) ((u8 *) g_actorManager + 0x58), list[-1]);
+void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, s32 *list) {
+    MaybeCopyArrayElementField0x48(*(void **) ((u8 *) g_actorManager + 0x58), ARG(s32, 1));
 }

@@ -13,6 +13,6 @@ extern void fn_800A62B4(s32 a, s32 b, s32 c);
  * and forwards it plus 2 argSlots values to a 3-arg target, no result
  * stored. Target not independently landed.
  */
-void MaybeForwardPtrTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_800A62B4(*(s32 *) ((u8 *) g_actorManager + 0x58), list[-2], list[-1]);
+void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *list) {
+    fn_800A62B4(*(s32 *) ((u8 *) g_actorManager + 0x58), ARG(s32, 2), ARG(s32, 1));
 }

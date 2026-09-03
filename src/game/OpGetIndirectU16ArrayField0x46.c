@@ -14,10 +14,10 @@ extern void *g_soundEngineState;
  * technique as game/GetIndirectArrayField0x24.c) - into dest->result;
  * otherwise dest->result is 0. Real struct/field names unconfirmed.
  */
-void MaybeGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
+void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
     if (g_soundEngineState != NULL) {
         u16 *arr = (u16 *) g_soundEngineState;
-        dest->result = arr[list[-1] + 35];
+        dest->result = arr[ARG(s32, 1) + 35];
     } else {
         dest->result = 0;
     }

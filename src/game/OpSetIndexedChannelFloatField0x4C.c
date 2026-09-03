@@ -15,9 +15,9 @@
  * also support a `-1` broadcast-to-all-4 mode this one lacks).
  * TRUE 100%, confirmed via raw_bytes_match.
  */
-void MaybeSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
-    void **channels = (void **) ((u8 *) list[-3] + 0x68);
-    void *target = channels[list[-2]];
+void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
+    void **channels = (void **) ((u8 *) ARG(s32, 3) + 0x68);
+    void *target = channels[ARG(s32, 2)];
 
-    *(f32 *) ((u8 *) target + 0x4C) = *(f32 *) &list[-1];
+    *(f32 *) ((u8 *) target + 0x4C) = list[-1];
 }

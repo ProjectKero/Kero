@@ -13,7 +13,7 @@ extern void MaybeAdvanceHistoryRing(void *ctx);
  * with it. Same owner struct as ActorEventRecord.h's documented
  * +0x4D4 field, a different offset on it.
  */
-void MaybeForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *list) {
+void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *list) {
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
         MaybeAdvanceHistoryRing(field);

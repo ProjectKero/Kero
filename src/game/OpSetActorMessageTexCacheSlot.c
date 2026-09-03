@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <game/ActorEventRecord.h>
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/UIMessageUpdate.h"
 
@@ -17,9 +18,9 @@ extern u8 lbl_8029A810[0x1420];
  * game/ForwardExtraDataClearFlags0x6.c. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_8002900C_text.s).
  */
-void MaybeSetActorMessageTexCacheSlot(void *owner, void *list) {
-    void *actor = *(void **) ((u8 *) list - 8);
-    s32 index = *(s32 *) ((u8 *) list - 4);
+void OpSetActorMessageTexCacheSlot(void *owner, void *list) {
+    void *actor = ARG(void *, 2);
+    s32 index = ARG(s32, 1);
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
     *(void **) extraData = GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);

@@ -12,10 +12,10 @@
  * NULL check here) from `list[-3]/list[-2]/list[-1]`. TRUE 100%,
  * confirmed via raw_bytes_match.
  */
-void MaybeSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-4] + 0x74);
+void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &list[-3];
-    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &list[-2];
-    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &list[-1];
+    *(f32 *) ((u8 *) extraData + 0x18) = list[-3];
+    *(f32 *) ((u8 *) extraData + 0x1C) = list[-2];
+    *(f32 *) ((u8 *) extraData + 0x20) = list[-1];
 }

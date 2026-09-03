@@ -15,6 +15,6 @@ extern void fn_8008647C(s32 a, s32 b);
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void MaybeForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
-    fn_8008647C(list[-2], list[-1]);
+void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
+    fn_8008647C(ARG(s32, 2), ARG(s32, 1));
 }

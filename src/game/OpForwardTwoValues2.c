@@ -17,6 +17,6 @@ extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
  * game/SetActorExtraDataShortField0x28.c's
  * MaybeSetActorExtraDataShortField0x28 (formerly fn_8002F538).
  */
-void MaybeForwardTwoValues2(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortField0x28(list[-2], list[-1]);
+void OpForwardTwoValues2(ActorEventRecord *dest, s32 *list) {
+    MaybeSetActorExtraDataShortField0x28(ARG(s32, 2), ARG(s32, 1));
 }

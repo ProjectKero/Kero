@@ -14,9 +14,9 @@
  * behavior - not independently understood why) and writes the
  * resulting sub-record's `+0x84` byte into `dest->result`.
  */
-void MaybeGetSlotByteField0x84(ActorEventRecord *dest, s32 *list) {
+void OpGetSlotByteField0x84(ActorEventRecord *dest, s32 *list) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
-    u8 *player = (u8 *) &records[list[-1]];
+    u8 *player = (u8 *) &records[ARG(s32, 1)];
     u8 flag = *(u8 *) (player + 0x8B);
 
     if ((s32) flag == 0) {

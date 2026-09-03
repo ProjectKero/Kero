@@ -17,8 +17,8 @@
  * MWCC compiles "clear one specific bit"). TRUE 100%, confirmed via
  * raw_bytes_match.
  */
-void MaybeSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) list[-2] + 0x74);
+void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *list) {
+    void *extraData = *(void **) ((u8 *) ARG(s32, 2) + 0x74);
 
     if (extraData == NULL) {
         return;
@@ -26,7 +26,7 @@ void MaybeSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 
 
     *(s32 *) ((u8 *) extraData + 0xC0) = list[-1];
 
-    if (list[-1] >= 0) {
+    if (ARG(s32, 1) >= 0) {
         *(u32 *) extraData &= ~0x40000000;
     } else {
         *(u32 *) extraData |= 0x40000000;

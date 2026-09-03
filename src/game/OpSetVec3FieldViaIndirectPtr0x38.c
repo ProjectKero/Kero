@@ -14,8 +14,8 @@
  * consecutive f32 fields (+0x38/+0x3C/+0x40, likely a Vec3) from
  * list[-3]/list[-2]/list[-1]. Batch-mined from g_actorInitValueHandlers.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) ((u8 *) list[-4] + 0x38) = *(f32 *) &list[-3];
-    *(f32 *) ((u8 *) list[-4] + 0x3C) = *(f32 *) &list[-2];
-    *(f32 *) ((u8 *) list[-4] + 0x40) = *(f32 *) &list[-1];
+void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
+    *(f32 *) ((u8 *) list[-4] + 0x38) = list[-3];
+    *(f32 *) ((u8 *) list[-4] + 0x3C) = list[-2];
+    *(f32 *) ((u8 *) list[-4] + 0x40) = list[-1];
 }

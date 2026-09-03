@@ -15,12 +15,12 @@ extern f32 lbl_8029CFE0;
  * unidentified only direct `bl` caller noted in that file's own
  * comment.
  */
-void MaybeForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
+void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
     f32 values[3];
 
-    values[0] = *(f32 *) &list[-2];
+    values[0] = ARG(f32, 2);
     values[1] = lbl_8029CFE0;
-    values[2] = *(f32 *) &list[-1];
+    values[2] = ARG(f32, 1);
 
-    MaybeSetSlotVec3Field((void *) list[-4], values, list[-3]);
+    MaybeSetSlotVec3Field((void *) ARG(s32, 4), values, ARG(s32, 3));
 }

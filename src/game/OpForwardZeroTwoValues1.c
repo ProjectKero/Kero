@@ -12,6 +12,6 @@
  * to the already-named MaybeGetAmbientSoundChannel, discarding its
  * return value.
  */
-void MaybeForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
-    MaybeGetAmbientSoundChannel(0, list[-2], list[-1]);
+void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
+    MaybeGetAmbientSoundChannel(0, ARG(s32, 2), ARG(s32, 1));
 }

@@ -19,9 +19,9 @@ extern s32 MaybeInterpolateEasedValue(void *ctx, f32 *out);
  * the channel pointer before writing. TRUE 100%, confirmed via
  * raw_bytes_match.
  */
-void MaybeInstallEasedValueInterpolator(ActorEventRecord *dest, s32 *list) {
-    void **channels = (void **) ((u8 *) list[-2] + 0x68);
-    void *target = channels[list[-1]];
+void OpInstallEasedValueInterpolator(ActorEventRecord *dest, s32 *list) {
+    void **channels = (void **) ((u8 *) ARG(s32, 2) + 0x68);
+    void *target = channels[ARG(s32, 1)];
 
     *(void **) ((u8 *) target + 0x14) = (void *) MaybeInterpolateEasedValue;
 }

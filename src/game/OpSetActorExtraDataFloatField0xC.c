@@ -13,9 +13,9 @@ extern f32 lbl_8029CF98;
  * manages) at `+0xC`, resets its `+8` field to 0.0f, and clears bit
  * 0x2000 of its `+6` u16 flags word.
  */
-void MaybeSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *list) {
-    f32 value = *(f32 *) &list[-1];
-    void *extraData = *(void **) ((u8 *) list[-2] + 0x74);
+void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *list) {
+    f32 value = ARG(f32, 1);
+    void *extraData = *(void **) ((u8 *) ARG(s32, 2) + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0xC) = value;
     *(f32 *) ((u8 *) extraData + 8) = lbl_8029CF98;

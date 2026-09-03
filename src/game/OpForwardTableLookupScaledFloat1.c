@@ -28,6 +28,6 @@ extern void fn_80060DE8(s32 a, f32 b);
  * scheduling gap elsewhere in this project; not chased further here.
  * Target not independently landed.
  */
-void MaybeForwardTableLookupScaledFloat1(ActorEventRecord *dest, s32 *list) {
-    fn_80060DE8(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, s32 *list) {
+    fn_80060DE8(lbl_80262AD8[ARG(s32, 2) - 1], kOneThirtieth * (f32) ARG(s32, 1));
 }

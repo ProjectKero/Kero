@@ -12,7 +12,7 @@
  * reproduces retail's exact branch chain and case-body layout order -
  * an if/else chain compiles to a different (non-matching) layout for
  * this one, unlike some other 2-way dispatchers in this project. Only
- * one direct `bl` caller found: `MaybeForwardSlotGroundPosition`
+ * one direct `bl` caller found: `OpForwardSlotGroundPosition`
  * (game/ForwardSlotGroundPosition.c, 0x8002EAF8), which calls this at
  * 0x8002EB2C.
  * Real struct/field names and which slot means "position" vs

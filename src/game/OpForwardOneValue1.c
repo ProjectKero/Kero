@@ -15,6 +15,6 @@ extern u8 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3);
  * previously-unidentified 0x8002B658 caller mentioned in
  * game/CheckAndMarkSlotFlag.c's doc comment.
  */
-void MaybeForwardOneValue1(ActorEventRecord *dest, s32 *list) {
-    MaybeCheckAndMarkSlotFlag((void *) list[-1], 0, 0);
+void OpForwardOneValue1(ActorEventRecord *dest, s32 *list) {
+    MaybeCheckAndMarkSlotFlag((void *) ARG(s32, 1), 0, 0);
 }
