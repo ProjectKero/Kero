@@ -18,14 +18,19 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * linked to this channel. Real struct/field names beyond SlotRecord.h's
  * existing ones are unconfirmed; no caller found yet.
  *
- * NonMatching, 7/40 raw diffs: all logic/operands/branches confirmed
- * correct via full instruction diff. The sole real gap is retail using
- * `lwzu r0,0x48(r4)` (load-with-update, folding the "+0x48" into the
- * table-base register in the same instruction as the load) where every
- * source form tried here (a plain offset cast, a pointer pre-advanced
- * by `0x48/sizeof(void*)`) instead compiles to a separate address
- * computation plus a plain `lwz`/`stw` pair - a load/store-addressing-
- * mode choice, not a logic difference.
+ * TRUE 100% (raw_bytes_match, 0/40 diffs). Was 7/40 raw diffs: the gap
+ * was retail's `lwzu r0,0x48(r4)` (load-with-update, folding the "+0x48"
+ * into the table-base register in the same instruction as the load,
+ * then reusing that already-advanced register for the later store to
+ * +0x0) - closed by writing the C as an explicit pointer pre-advance
+ * (`oldHead = *(void **) (headPtr += 0x48);` then `*(void **) headPtr =
+ * a;`, no `+0x48` re-added), same idiom as dolphin/dvd/dvdlow_6.c's
+ * DI_COVER_STATUS fix. The remaining 2/40-word register-preference gap
+ * (base-address computation split as `headPtr = lbl_8028CDC0; headPtr +=
+ * channelIdx * 0xbc;` two statements instead of one combined
+ * expression) was also a real, closable register-allocation effect, not
+ * a permuter artifact - splitting it this way is the only variant tried
+ * that reached 0 diffs.
  */
 void fn_801180BC(SlotRecord *a, u8 channelIdx) {
     u8 *headPtr;
@@ -37,14 +42,15 @@ void fn_801180BC(SlotRecord *a, u8 channelIdx) {
     }
     *((s8 *) a + 0xed) = 0;
 
-    headPtr = lbl_8028CDC0 + (channelIdx * 0xbc);
-    oldHead = *(void **) (headPtr + 0x48);
+    headPtr = lbl_8028CDC0;
+    headPtr += channelIdx * 0xbc;
+    oldHead = *(void **) (headPtr += 0x48);
     a->next = oldHead;
     if (oldHead != NULL) {
         ((SlotRecord *) a->next)->prev = a;
     }
     a->prev = NULL;
-    *(void **) (headPtr + 0x48) = a;
+    *(void **) headPtr = a;
     *((s8 *) a + 0xee) = 0;
     a->linked = 1;
     a->channelIdx = channelIdx;
