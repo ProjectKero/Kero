@@ -17,7 +17,7 @@
  * rather than a `&&`-chained success condition (which instead compiled
  * `<=`/`>=` into extra `cror`+`mfcr` flag-combining instructions).
  */
-s32 fn_800CA1DC(f32 *box1, f32 *otherMin, f32 *otherMax) {
+s32 CheckAabbOverlap(f32 *box1, f32 *otherMin, f32 *otherMax) {
     if (box1[0] > otherMax[0] || box1[1] > otherMax[1] || box1[2] > otherMax[2] ||
         box1[3] < otherMin[0] || box1[4] < otherMin[1] || box1[5] < otherMin[2]) {
         return 0;

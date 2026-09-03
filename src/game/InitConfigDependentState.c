@@ -26,7 +26,7 @@
 s32 MaybeGetConfigField0x30();                      /* extern */
 M2C_UNK fn_800AF078(M2C_UNK);                       /* extern */
 
-s32 fn_8009EE6C(void *arg0) {
+s32 InitConfigDependentState(void *arg0) {
     s32 temp_r3;
     s32 var_r3;
 

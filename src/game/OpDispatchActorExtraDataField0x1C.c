@@ -20,7 +20,7 @@ extern void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(s32 a, s32 b);
  * real compare order (tests ==1 before ==2 - a `switch` here compiles
  * the opposite order). True 100%.
  */
-void fn_8002DB84(ActorEventRecord *record, void *list) {
+void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     if (args[0] == 1) {

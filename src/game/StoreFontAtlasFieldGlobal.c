@@ -20,6 +20,6 @@
  */
 extern u8 lbl_8016C378[0x48];
 
-void fn_8006E8FC(void) {
+void StoreFontAtlasFieldGlobal(void) {
     M2C_FIELD(lbl_8016C378, s16 *, 0x28) = (s16) M2C_FIELD(GetFontAtlas(0), s32 *, 0x18);
 }

@@ -20,7 +20,7 @@ extern void fn_8013069C(void *list);
  * sub-object are unconfirmed; no caller found yet. TRUE 100% via
  * raw_bytes_match.
  */
-s32 fn_80078834(void *a) {
+s32 RefreshDrawItemListField0x18(void *a) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
     void *list = (void *) ((RenderState *) lbl_8029A810)->drawItemList;
     u8 kind = sub[0x25];
