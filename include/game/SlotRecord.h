@@ -2,6 +2,7 @@
 #define _GAME_SLOTRECORD
 
 #include <dolphin/types.h>
+#include "game/RampState.h"
 
 /* Real struct type for the array pointed to by g_slotRecords (stride 0xF4,
  * confirmed via MWCC's addressing-mode codegen - a struct-typed array
@@ -44,15 +45,13 @@ typedef struct SlotRecord {
     s8 field0xA0;
     u8 pad_0xA1[0xA4 - 0xA1];
     /* Real ramp/modulation-ramp state machine, confirmed 0x28 bytes - see
-     * dsp/PitchRampState.c's own top comment for the full 2-mode
-     * (envelope/vibrato) writeup and its real `RampState` field layout.
-     * Kept as a raw byte blob here (not the real `RampState` type) since
-     * that type is currently local to PitchRampState.c and nothing in
-     * this project accesses it through a SlotRecord* yet (BuildDspCommandBuffer.c
-     * passes `task+0xA4` as a raw offset, not `&task->ramp`) - move
-     * RampState to a shared header and retype this field if/when that
-     * changes. */
-    u8 ramp[0x28]; /* +0xA4 */
+     * include/game/RampState.h for the full 2-mode (envelope/vibrato)
+     * writeup and dsp/PitchRampState.c for its 5 manipulating functions.
+     * Nothing accesses this field through a SlotRecord* yet
+     * (BuildDspCommandBuffer.c still passes `task+0xA4` as a raw offset,
+     * not `&task->ramp`) - update BuildDspCommandBuffer.c's callers if/when
+     * that consolidation happens. */
+    RampState ramp; /* +0xA4 */
     u8 pad_0xCC[0xEC - 0xCC];
     /* "is this task linked into its channel's active-task list" flag -
      * confirmed via game/UnlinkTaskFromChannelList.c (cleared once
