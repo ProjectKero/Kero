@@ -14,5 +14,5 @@
  */
 void MaybeRequestVsSetupTransition(void) {
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = 0xD;
+    g_nextGameStateIndex = GAME_STATE_VS_SETUP;
 }

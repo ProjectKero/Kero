@@ -26,7 +26,7 @@ s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
     s32 flags;
 
     if (*(s16 *) ((u8 *) trigger + 0x18) >= 0) {
-        if (g_gameStateIndex == 3) {
+        if (g_gameStateIndex == GAME_STATE_COURSE_SELECT) {
             target = MaybeGetGlobalStateField();
         } else {
             target = *(void **) ((u8 *) g_levelData + 0x294);

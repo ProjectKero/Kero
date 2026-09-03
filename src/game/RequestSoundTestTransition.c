@@ -14,5 +14,5 @@
  */
 void MaybeRequestSoundTestTransition(void) {
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = 6;
+    g_nextGameStateIndex = GAME_STATE_SOUND_TEST;
 }

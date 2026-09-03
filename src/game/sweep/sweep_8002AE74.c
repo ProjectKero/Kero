@@ -18,7 +18,7 @@ void MaybeRequestBasketballTransition(void) {
 
     g_gameStateFlags |= 0x1000;
 
-    g_nextGameStateIndex = 4;
+    g_nextGameStateIndex = GAME_STATE_BASKETBALL;
 
 }
 

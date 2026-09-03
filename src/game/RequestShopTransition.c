@@ -14,5 +14,5 @@
  */
 void MaybeRequestShopTransition(void) {
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = 5;
+    g_nextGameStateIndex = GAME_STATE_SHOP;
 }

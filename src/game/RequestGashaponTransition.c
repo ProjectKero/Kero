@@ -14,5 +14,5 @@
  */
 void MaybeRequestGashaponTransition(void) {
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = 8;
+    g_nextGameStateIndex = GAME_STATE_GASHAPON;
 }

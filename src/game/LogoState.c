@@ -26,19 +26,19 @@ void MaybeUpdateLogoState(void) {
     extern u8 lbl_8029C090;
 
     if ((s32) lbl_8029C070 == 7) {
-        g_nextGameStateIndex = 0xA;
+        g_nextGameStateIndex = GAME_STATE_MOVIE;
         g_gameStateFlags |= 0x1000;
         return;
     }
     if ((s32) lbl_8029C070 < 7) {
         if ((s32) lbl_8029C070 == 0) {
-            g_nextGameStateIndex = 3;
+            g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
             g_gameStateFlags |= 0x1000;
             return;
         }
     } else if ((s32) lbl_8029C070 < 0x25) {
         if ((s32) lbl_8029C070 >= 0x20) {
-            g_nextGameStateIndex = 7;
+            g_nextGameStateIndex = GAME_STATE_RESULTS;
             g_gameStateFlags |= 0x1000;
             return;
         }
@@ -46,15 +46,15 @@ void MaybeUpdateLogoState(void) {
     if ((u16) lbl_8029C070 >= 8U) {
         switch ((s32) lbl_8029C090) {
         case 1:
-            g_nextGameStateIndex = 0x10;
+            g_nextGameStateIndex = GAME_STATE_SUDDEN_DEATH;
             g_gameStateFlags |= 0x1000;
             break;
         case 2:
-            g_nextGameStateIndex = 0x11;
+            g_nextGameStateIndex = GAME_STATE_STROKE_PLAY;
             g_gameStateFlags |= 0x1000;
             break;
         default:
-            g_nextGameStateIndex = 2;
+            g_nextGameStateIndex = GAME_STATE_CHAMPION;
             g_gameStateFlags |= 0x1000;
             break;
         }

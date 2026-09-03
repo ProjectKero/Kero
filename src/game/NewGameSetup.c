@@ -117,7 +117,7 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams[1] = entry[0];
         lbl_8029C090 = 1;
         g_gameStateFlags |= 0x1000;
-        g_nextGameStateIndex = 1;
+        g_nextGameStateIndex = GAME_STATE_LOGO;
         return 1;
     }
 

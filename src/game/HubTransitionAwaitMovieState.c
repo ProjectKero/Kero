@@ -40,11 +40,11 @@ s32 MaybeHubTransitionAwaitMovieState(void *item) {
     if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
-            g_nextGameStateIndex = 0xB;
+            g_nextGameStateIndex = GAME_STATE_MOVIE2;
             g_gameStateFlags |= 0x1000;
             break;
         case 1:
-            g_nextGameStateIndex = 0x15;
+            g_nextGameStateIndex = GAME_STATE_MOVIE2_ALIAS;
             g_gameStateFlags |= 0x1000;
             break;
         }

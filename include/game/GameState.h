@@ -23,12 +23,60 @@ typedef struct GameStateEntry {
 
 extern GameStateEntry g_gameStates[23];
 
+/* Top-level game-state indices for g_gameStates (0-21 = the 22 real states,
+ * 22 = the sentinel entry documented above). Full identification writeup
+ * (DVD asset string per state's init, the language-string mode-name table,
+ * states 11/21's shared function-pointer identity) lives in the
+ * kero_mainloop_exoskeleton memory - not repeated here. States 9/12/13/15/
+ * 19/20 have real supporting evidence but only moderate confidence in their
+ * exact framing per that memory's own per-state basis; kept as named below,
+ * revisit if new evidence surfaces. */
+typedef enum GameStateIndex {
+    GAME_STATE_LOADING = 0,           /* loading screen / boot progress-bar widget, shared with GameBoot.c */
+    GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
+    GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - MaybeInit/Update/ExitLevelState */
+    GAME_STATE_COURSE_SELECT = 3,     /* course/stage select menu */
+    GAME_STATE_BASKETBALL = 4,        /* Basketball minigame (loads basket%s.db) */
+    GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) */
+    GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
+    GAME_STATE_RESULTS = 7,           /* results/ranking screen */
+    GAME_STATE_GASHAPON = 8,          /* Gashapon capsule-toy minigame (loads gashpong%s.db) */
+    GAME_STATE_SCORECARD = 9,         /* golf scorecard/round-summary (9-column tile grid) - moderate confidence */
+    GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
+    GAME_STATE_MOVIE2 = 11,           /* movie playback #2 - real duplicate of GAME_STATE_MOVIE2_ALIAS's function pointers */
+    GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
+    GAME_STATE_VS_SETUP = 13,         /* VS mode setup (loads vsset.db) - moderate confidence */
+    GAME_STATE_CHARACTER_SELECT = 14, /* character select */
+    GAME_STATE_BOCAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
+    GAME_STATE_SUDDEN_DEATH = 16,     /* Sudden Death multiplayer level-state variant */
+    GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play multiplayer level-state variant */
+    GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
+    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - moderate confidence */
+    GAME_STATE_VS_ARENA = 20,         /* VS arena/effect screen (loads vsset2%s.db) - moderate confidence */
+    GAME_STATE_MOVIE2_ALIAS = 21,     /* alias of GAME_STATE_MOVIE2 - byte-identical init/update/exit pointers, confirmed via raw g_gameStates table dump */
+    GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
+} GameStateIndex;
+
 /* MainLoop's own state-transition bookkeeping: g_gameStateFlags' 0x1000
  * bit means "a transition to g_nextGameStateIndex is pending" (set by every
  * MaybeRequestXxxTransition function); MainLoop then calls the old state's
  * `exit`, advances g_gameStateIndex to g_nextGameStateIndex (saving the old
  * value into g_prevGameStateIndex first), and calls the new state's
- * `init`. */
+ * `init`. Stay declared `s16` (NOT `GameStateIndex`) despite holding these
+ * enum values: this project builds with `-enum int` project-wide
+ * (configure.py's cflags_base), so any enum-TYPED object is 4 bytes
+ * regardless of value range - but symbols.txt has these 3 globals packed at
+ * real 2-byte width with zero padding (g_gameStateIndex @ 0x8029C020 size 2,
+ * g_nextGameStateIndex @ 0x8029C028 size 2, g_prevGameStateIndex @
+ * 0x8029C02A size 2, immediately followed by the next real symbol) -
+ * widening them to 4 bytes would shift every symbol after them and break
+ * the link entirely. Same convention as TRK_MINNOW_DOLPHIN/trk.h's
+ * DSStepOptions field (real storage a u8, not the 4-byte enum type its own
+ * values are named with). GameStateIndex exists purely to name the integer
+ * constants read/written/compared at every real call site - enumerator
+ * constants are always plain `int` in C regardless of `-enum int` (that flag
+ * only affects enum-typed variables/objects), so using them here changes no
+ * codegen versus the raw integer literals they replace. */
 extern s16 g_gameStateIndex;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;

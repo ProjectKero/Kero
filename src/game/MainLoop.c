@@ -95,7 +95,7 @@ void MainLoop(void) {
     lbl_8029C07C = 0;
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
-    g_gameStateIndex = 0;
+    g_gameStateIndex = GAME_STATE_LOADING;
     ((void (*)(void*, s32, s32, s32)) g_gameStates[g_gameStateIndex].init)(&g_gameStates[0], -1, 1, g_gameStateIndex);
     lbl_8029C078 = 0;
 
@@ -150,7 +150,7 @@ void MainLoop(void) {
         g_padStatus = padStatus;
 
         if ((padStatus->held & 0x1600) == 0x1600) {
-            if (g_gameStateIndex != 0 && g_gameStateIndex != 2) {
+            if (g_gameStateIndex != GAME_STATE_LOADING && g_gameStateIndex != GAME_STATE_CHAMPION) {
                 lbl_8029C078 += elapsed;
                 if (lbl_8029C078 >= 0x1E) {
                     g_resetButtonPressed = 1;
