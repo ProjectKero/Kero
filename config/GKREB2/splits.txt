@@ -59,6 +59,9 @@ game/SetTargetIdAndFlag.c:
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
+game/fn_8001149C.c:
+	.text       start:0x8001149C end:0x800114F4
+
 game/sweep/sweep_80022848.c:
 	.text       start:0x80022848 end:0x80022858
 
@@ -1628,6 +1631,9 @@ game/GetIndirectArrayField0x24.c:
 game/GetSignedByteField.c:
 	.text       start:0x8006DC6C end:0x8006DC78
 
+game/fn_8006DE64.c:
+	.text       start:0x8006DE64 end:0x8006DEA4
+
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
 
@@ -2932,6 +2938,9 @@ game/sweep/sweep_80112084.c:
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 
+game/fn_80113708.c:
+	.text       start:0x80113708 end:0x80113760
+
 dsp/PitchRampState.c:
 	.text       start:0x80113760 end:0x80113E44
 
@@ -3143,6 +3152,12 @@ game/AllocCounted64ByteArray.c:
 
 game/fn_8012DD0C.c:
 	.text       start:0x8012DD0C end:0x8012DD44
+
+game/ClearStreamBuffer.c:
+	.text       start:0x8012E4DC end:0x8012E504
+
+game/AllocStreamBuffer.c:
+	.text       start:0x8012E504 end:0x8012E548
 
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
