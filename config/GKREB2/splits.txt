@@ -2082,6 +2082,9 @@ game/InitRenderSlotFromTemplate.c:
 game/fn_800B2058.c:
 	.text       start:0x800B2058 end:0x800B21B4
 
+game/fn_800B27CC.c:
+	.text       start:0x800B27CC end:0x800B2928
+
 game/fn_800B2F74.c:
 	.text       start:0x800B2F74 end:0x800B30A0
 
