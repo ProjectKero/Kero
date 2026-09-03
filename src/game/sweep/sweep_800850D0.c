@@ -8,11 +8,11 @@
  * (see tools/elfutil.py's find_address_taken_refs). Real reference site
  * 0x80085060-0x8008506C: this function's address (r6), an array base
  * (r3 = another table's own +4 field), a per-element field byte (r4),
- * and a size of 0x24 (r5) are all passed to `bl fn_800FBF40` (same
+ * and a size of 0x24 (r5) are all passed to `bl qsort` (same
  * sort helper sibling comparator fn_8003F12C (sweep_8003F12C.c) also
- * feeds). fn_800FBF40 is now landed (real MSL runtime heapsort, see
- * src/MSL/HeapSort.c) confirming this function's exact signature:
- * `s32(*)(s32,s32)` taking two raw element addresses. */
+ * feeds). fn_800FBF40 is the real MSL runtime qsort() (a heapsort, see
+ * src/MSL/qsort.c - true 100%), confirming this function's exact
+ * signature: `s32(*)(s32,s32)` taking two raw element addresses. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
