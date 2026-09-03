@@ -326,20 +326,8 @@ game/fn_8002AC14.c:
 game/RequestGashaponTransition.c:
 	.text       start:0x8002AC50 end:0x8002AC68
 
-game/ForwardValueToDestField0x10_9.c:
-	.text       start:0x8002AC68 end:0x8002AC9C
-
-game/MaybeForwardActorInitValue8.c:
-	.text       start:0x8002AC9C end:0x8002ACC0
-
-game/OpForwardTwoValues22.c:
-	.text       start:0x8002ACC0 end:0x8002ACE8
-
-game/MaybeForwardActorInitValue9.c:
-	.text       start:0x8002ACE8 end:0x8002AD0C
-
-game/ForwardLevelDataOffset0x808ViaNop.c:
-	.text       start:0x8002AD0C end:0x8002AD44
+game/ActorEventHandlerCluster_8002AC68.c:
+	.text       start:0x8002AC68 end:0x8002AD44
 
 game/RequestSoundTestTransition.c:
 	.text       start:0x8002AD44 end:0x8002AD5C
