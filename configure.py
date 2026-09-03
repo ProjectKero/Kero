@@ -982,7 +982,7 @@ config.libs = [
             Object(Matching, "game/SetActorResultFromGameStateThunk.c"),  # MaybeSetActorResultFromGameStateThunk (was fn_80026E7C): true 100% - dispatches on g_gameStateIndex (7 or 10) to store Thunk_8006F76C()/Thunk_8009DB04()'s return value into dest->result; fixed both thunks' declared return type from void to s32 (see file comment). Batch-mined from g_actorInitValueHandlers (round 4).
             Object(Matching, "game/SetGlobalStateFlagByte.c"),  # MaybeSetGlobalStateFlagByte (was fn_80026ECC): true 100% - dead first arg; truncates a stack-relative request block's s32 field into lbl_8029C0D8's own +2 byte field.
             Object(Matching, "game/ForwardActorInitValue2.c"),  # MaybeForwardActorInitValue2 (was fn_80026EDC): true 100% - same dispatch-table wrapper shape, forwards to fn_8006FF98.
-            Object(Matching, "game/sweep/sweep_80026F00.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_17.c"),  # MaybeForwardValueToDestField0x10_17 (was fn_80026F00): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_80027300.c"),
             Object(Matching, "game/ForwardActorInitValue3.c"),  # MaybeForwardActorInitValue3 (was fn_8002731C): true 100% - same dispatch-table wrapper shape, forwards to fn_80043D68.
             Object(Matching, "game/SetLevelDataField0x85F8.c"),  # MaybeSetLevelDataField0x85F8 (was fn_8002742C): true 100% - graduated out of the sweep pile. Writes ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 into g_levelData's own +0x85F8 field.
@@ -1053,12 +1053,12 @@ config.libs = [
             Object(Matching, "game/ForwardLevelDataOffset0x808ViaNop.c"),  # Thunk_8002AD0C (was fn_8002AD0C): true 100% - graduated out of the sweep pile. Computes ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 and forwards it plus g_levelData/g_levelData+0x808 to the confirmed no-op Nop_80069BDC - observably a no-op in retail too.
             Object(Matching, "game/RequestSoundTestTransition.c"),  # MaybeRequestSoundTestTransition (was fn_8002AD44): true 100% - fixed by statement-order swap, see RequestBocapTransition.c. Requests a transition to game state 6 (Sound Test debug menu).
             Object(Matching, "game/ForwardValueToDestField0x10_8.c"),  # MaybeForwardValueToDestField0x10_8 (was fn_8002ADA8): true 100% - graduated out of the sweep pile. Part of the batch-mined MaybeForwardValueToDestField0x10_N cluster, forwards the already-named MaybeGetConfigStateWord(list[-1]) into dest->result.
-            Object(Matching, "game/sweep/sweep_8002AE00.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_7.c"),  # MaybeForwardValueToDestField0x10_7 (was fn_8002AE00): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/RequestShopTransition.c"),  # MaybeRequestShopTransition (was fn_8002AE5C): true 100% - fixed by statement-order swap, see RequestBocapTransition.c. Requests a transition to game state 5 (item Shop).
             Object(Matching, "game/sweep/sweep_8002AE74.c"),
             Object(Matching, "game/sweep/sweep_8002BBC8.c"),
-            Object(Matching, "game/sweep/sweep_8002BE8C.c"),
-            Object(Matching, "game/sweep/sweep_8002C1BC.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_13.c"),  # MaybeForwardValueToDestField0x10_13 (was fn_8002BE8C): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
+            Object(Matching, "game/ForwardValueToDestField0x10_2.c"),  # MaybeForwardValueToDestField0x10_2 (was fn_8002C1BC): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
         ],
     },
     {
@@ -1069,22 +1069,22 @@ config.libs = [
         "objects": [
             Object(Matching, "game/sweep/sweep_8002C4B0.c"),
             Object(Matching, "game/ForwardFourValues2.c"),  # MaybeForwardFourValues2 (was fn_8002C52C): true 100% - byte-identical shape to MaybeForwardFourValues1, forwards to fn_8008CA48 instead. Batch-mined from g_actorInitValueHandlers.
-            Object(Matching, "game/sweep/sweep_8002C560.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_11.c"),  # MaybeForwardValueToDestField0x10_11 (was fn_8002C560): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ForwardPoolFieldToArrayCopy.c"),  # MaybeForwardPoolFieldToArrayCopy (was fn_8002C594): true 100% - reads lbl_8029C074's +0x58 field as an array base, forwards it plus 1 argSlots value to the already-named MaybeCopyArrayElementField0x48. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardPtrIntFloat1.c"),  # MaybeForwardPtrIntFloat1 (was fn_8002C5FC): true 100% - reads lbl_8029C074's +0x1C field, forwards it plus 2 argSlots values (1 int, 1 float) to fn_800C6F68. Batch-mined from g_actorInitValueHandlers.
             Object(NonMatching, "game/SetChannelFloatField0x50Conditional.c"),  # MaybeSetChannelFloatField0x50Conditional (was fn_8002C76C): batch-mined from g_actorInitValueHandlers. Same "channels" family as game/SetChannelFloatField.c, but gated by an extra list[-4]!=0 check re-read fresh per channel. Same broadcast-path plateau, plus retail keeps the NULL-check and the gate-check as 2 separate branches (an explicit skip-jump) rather than one merged condition - tried both a combined `&&` and a nested if, MWCC merges both into one branch regardless.
             Object(NonMatching, "game/SetChannelBitField0x102.c"),  # MaybeSetChannelBitField0x102 (was fn_8002C990): batch-mined from g_actorInitValueHandlers. Same "channels" family, bit-set(or) variant on the +0x102 u16 field, plus an upfront NULL check on the channel array's own owner. Same 1-instruction broadcast-path plateau.
             Object(Matching, "game/ForwardSpawnParams7.c"),  # MaybeForwardSpawnParams7 (was fn_8002CCE4): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_8008F370. Part of the SpawnParams family.
-            Object(Matching, "game/sweep/sweep_8002CE48.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_19.c"),  # MaybeForwardValueToDestField0x10_19 (was fn_8002CE48): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ForwardGlobalThreeValues1.c"),  # MaybeForwardGlobalThreeValues1 (was fn_8002CE7C): true 100% - forwards lbl_8029C074 itself (not a dereferenced field) plus 3 argSlots values to fn_800ABE98. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardGlobalThreeValues2.c"),  # MaybeForwardGlobalThreeValues2 (was fn_8002CEB0): true 100% - byte-identical shape to MaybeForwardGlobalThreeValues1, forwards to fn_800ABF1C instead.
-            Object(Matching, "game/sweep/sweep_8002CEE4.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_16.c"),  # MaybeForwardValueToDestField0x10_16 (was fn_8002CEE4): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002CF84.c"),
             Object(Matching, "game/InstallEasedValueInterpolator.c"),  # MaybeInstallEasedValueInterpolator (was fn_8002D32C): TRUE 100%, confirmed via raw_bytes_match. Batch-mined from g_actorInitValueHandlers. Installs MaybeInterpolateEasedValue's own address (game/InterpolateEasedValue.c) into a "channels"-style indexed pointer array's +0x14 field.
             Object(Matching, "game/sweep/sweep_8002D420.c"),
             Object(Matching, "game/sweep/sweep_8002D464.c"),
             Object(Matching, "game/SetGameContextByte0x38D.c"),  # MaybeSetGameContextByte0x38D (was fn_8002D474): true 100% - byte-identical shape to MaybeSetGameContextByte0x2F0, offset +0x38D.
-            Object(Matching, "game/sweep/sweep_8002D5C8.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_14.c"),  # MaybeForwardValueToDestField0x10_14 (was fn_8002D5C8): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002D730.c"),
             Object(Matching, "game/sweep/sweep_8002D9B4.c"),
             Object(Matching, "game/ForwardIndexToHelper.c"),  # MaybeForwardIndexToHelper (was fn_8002DA70): true 100% - confirmed the systemic m2c dead-first-register hypothesis for a cluster of ~17 identically-shaped tiny functions this sweep pass found (single-field-forward wrappers with a real but unused leading arg, matching the same convention as MaybeQueueActorSpawnA/B). Merged with address-contiguous neighbors MaybeForwardTwoValues14 (was fn_8002DA94, formerly game/ForwardTwoValues14.c): true 100% - forwards 2 values from an event-list pointer to fn_80078C40. Part of the g_actorInitValueHandlers batch-mined cluster; and MaybeForwardParams3_3 (was fn_8002DABC, formerly game/ForwardParams3_3.c): true 100% - forwards 3 argSlots values (2 int/pointer, 1 float) to fn_800798D0.
@@ -1103,7 +1103,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8002E5C8.c"),
             Object(Matching, "game/sweep/sweep_8002E668.c"),
             Object(NonMatching, "game/FindNthActorByTypeField.c"),  # MaybeFindNthActorByTypeField0x16 (was fn_8002E8B0): batch-mined from g_actorInitValueHandlers. Walks a singly-linked list looking for the list[-1]'th node whose own +0x16 byte matches list[-2], writes the match (or 0) to dest->result. Real logic confirmed, 1 instruction (4 bytes) short - see the file's own doc comment for the specific branch-merging plateau.
-            Object(Matching, "game/sweep/sweep_8002EB40.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_3.c"),  # MaybeForwardValueToDestField0x10_3 (was fn_8002EB40): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
         ],
     },
     {
@@ -1113,9 +1113,9 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/ForwardRenderSlotMotionFromSlot.c"),  # MaybeForwardRenderSlotMotionFromSlot (was fn_8002F114): real logic 100% confirmed via ground-truth disasm, same byte length as retail (0x58). Looks up lbl_80262AD8[list[-5]-1] and forwards it plus 4 already-float argSlots to MaybeInitRenderSlotMotion, scaling list[-3] by lbl_8029CFE8/lbl_8029CFEC first. Remaining gap is a pure instruction-scheduling tie (retail loads lbl_8029CFE8 right after the array base's `lis`, before completing the base with `addi`; this compile completes the base first) - same class of gap as game/ForwardTableLookupScaledFloat1.c's own documented "not chased further" case. Batch-mined from g_actorInitValueHandlers (round 4).
-            Object(Matching, "game/sweep/sweep_8002F16C.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_15.c"),  # MaybeForwardValueToDestField0x10_15 (was fn_8002F16C): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/ActorEventForwarders2.c"),  # MaybeForwardIntEvent5/6 (were fn_8002F1A0/fn_8002F1C4): both true 100% - same m2c dead-first-register cluster.
-            Object(Matching, "game/sweep/sweep_8002F250.c"),
+            Object(Matching, "game/ForwardValueToDestField0x10_6.c"),  # MaybeForwardValueToDestField0x10_6 (was fn_8002F250): true 100% - part of the batch-mined 0x10_N cluster, graduated out of the sweep pile.
             Object(Matching, "game/sweep/sweep_8002F4A4.c"),
             Object(Matching, "game/sweep/sweep_8002F538.c"),
             Object(Matching, "game/ReleaseActorPoolNode.c"),  # MaybeReleaseActorPoolNode (was fn_8002F5C0): TRUE 100% match. Per-actor pool-node teardown, calls the already-named-but-unimplemented MaybeReleasePoolNode. Found via a fresh m2c_sweep scan (92.31% match out of the gate; the actor's own type byte at +0x16 is real s8, not u8 - retail uses a signed compare).
