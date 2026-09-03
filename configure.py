@@ -975,7 +975,7 @@ config.libs = [
             Object(Matching, "game/SetSlotModeFlag.c"),  # MaybeSetSlotModeFlag (was fn_8000FF00): true 100% - sets ctx+0x1D to 1 or 2 depending on mode. 14 bl callers found, a widely used small setter.
             Object(Matching, "game/sweep/sweep_80010130.c"),
             Object(Matching, "game/SetTargetIdAndFlag.c"),  # MaybeSetTargetIdAndFlag (was fn_800106E4): true 100% - writes an id byte into ctx->0x74's +0x7A field and ORs 0x50000000 into its first word, then calls fn_8012C2B0(ctx, 0).
-            Object(Matching, "game/sweep/sweep_80010F80.c"),
+            Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),  # MaybeSetActorExtraDataFields0x114And0x7E (was fn_80010F80): true 100% - graduated out of the sweep pile once its actor+0x74 extra-data-buffer access matched the pattern shared by game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c. No caller found yet; real meaning of the 2 written fields (+0x114 s16, +0x7E s8) unconfirmed.
             Object(Matching, "game/sweep/sweep_80025B60.c"),
             Object(Matching, "game/sweep/sweep_80026E2C.c"),
             Object(Matching, "game/SetActorResultFromGameStateThunk.c"),  # MaybeSetActorResultFromGameStateThunk (was fn_80026E7C): true 100% - dispatches on g_gameStateIndex (7 or 10) to store Thunk_8006F76C()/Thunk_8009DB04()'s return value into dest->result; fixed both thunks' declared return type from void to s32 (see file comment). Batch-mined from g_actorInitValueHandlers (round 4).

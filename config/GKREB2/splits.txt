@@ -53,7 +53,7 @@ game/sweep/sweep_80010130.c:
 game/SetTargetIdAndFlag.c:
 	.text       start:0x800106E4 end:0x8001071C
 
-game/sweep/sweep_80010F80.c:
+game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
 game/sweep/sweep_80022848.c:
