@@ -12,7 +12,7 @@
  * game/MaybeForwardActorInitValue19.c. True 100%. Graduated out of the
  * sweep pile.
  */
-void MaybeDecrementActorCounterByte0x1E(void *actor) {
+void MaybeDecrementActorCounterByte0x1E_1(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     extraData[0x1E] -= 1;
 }
@@ -21,12 +21,12 @@ void MaybeDecrementActorCounterByte0x1E(void *actor) {
  * @note Address: 0x80043898
  * @note Size: 0x14
  *
- * Sibling of MaybeDecrementActorCounterByte0x1E above
+ * Sibling of MaybeDecrementActorCounterByte0x1E_1 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_actorInitValueHandlers
  * via game/MaybeForwardActorInitValue20.c. True 100%.
  */
-void MaybeIncrementActorCounterByte0x1E(void *actor) {
+void MaybeIncrementActorCounterByte0x1E_1(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     extraData[0x1E] += 1;
 }
