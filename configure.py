@@ -653,7 +653,8 @@ config.libs = [
             Object(Matching, "game/ForwardSoundParams3.c"),  # MaybeForwardSoundParams3 (was fn_8002B084): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardSoundParams2.c"),  # MaybeForwardSoundParams2 (was fn_8002B12C): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardSoundParams1.c"),  # MaybeForwardSoundParams1 (was fn_8002B1C0): true 100% - graduated out of the sweep pile.
-            Object(Matching, "game/sweep/sweep_8002B5E8.c"),
+            Object(Matching, "game/sweep/sweep_8002B5E8.c"),  # Thunk_8002B5E8: true 100% - trivial thunk to Thunk_800CBD38, sibling MaybeForwardTwoValuesResult2 graduated out to game/ForwardTwoValuesResult2.c.
+            Object(Matching, "game/ForwardTwoValuesResult2.c"),  # MaybeForwardTwoValuesResult2 (was fn_8002B608): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardOneValue1.c"),  # MaybeForwardOneValue1 (was fn_8002B640): true 100% - forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, the previously-unidentified 0x8002B658 caller. Batch-mined from g_actorInitValueHandlers.
             Object(Matching, "game/ForwardTwoValuesAndArrayPtr.c"),  # MaybeForwardTwoValuesAndArrayPtr (was fn_8002B66C): true 100% - forwards 2 argSlots values plus a pointer to a 3rd slot to fn_800511C8.
             Object(Matching, "game/ForwardIntThreeFloats1.c"),  # MaybeForwardIntThreeFloats1 (was fn_8002B698): true 100% - forwards 4 argSlots values (1 int/pointer, 3 float) to fn_8005126C. Batch-mined from g_actorInitValueHandlers.
@@ -663,10 +664,14 @@ config.libs = [
             Object(Matching, "game/ForwardSpawnParams5.c"),  # MaybeForwardSpawnParams5 (was fn_8002B790): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardPoolFieldToReleaseNodeChain.c"),  # MaybeForwardPoolFieldToReleaseNodeChain (was fn_8002B7D8): true 100% - byte-identical shape to game/ForwardPoolFieldToReleaseNode.c, forwards to the not-yet-independently-landed MaybeReleasePoolNodeChain instead.
             Object(Matching, "game/ForwardSpawnParams6.c"),  # MaybeForwardSpawnParams6 (was fn_8002B804): true 100% - forwards 4 argSlots values (2 int, 2 float) to fn_80052ED0. Part of the SpawnParams family.
-            Object(Matching, "game/sweep/sweep_8002B838.c"),
+            Object(Matching, "game/ForwardSpawnParams3.c"),  # MaybeForwardSpawnParams3 (was fn_8002B838): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/ForwardSpawnParams2.c"),  # MaybeForwardSpawnParams2 (was fn_8002B884): true 100% - graduated out of the sweep pile.
             Object(NonMatching, "game/ForwardScaledAngleParams1.c"),  # MaybeForwardScaledAngleParams1 (was fn_8002B8C8): real logic 100% correct - forwards 1 argSlots value plus 2 float argSlots values (last one degrees-to-radians converted via kDegToRad) to fn_8004C27C. 2 bytes differ: a prologue LR-save-vs-constant-load scheduling tie, confirmed resistant to ~20 manual rewrites and 2 decomp-permuter runs (~30k+ combined iterations, zero improvement over base score 60) - a genuine MWCC scheduling tie with no earlier statement to reorder against, not chased further. Batch-mined from g_actorInitValueHandlers.
-            Object(Matching, "game/sweep/sweep_8002B944.c"),
-            Object(Matching, "game/sweep/sweep_8002B9E0.c"),
+            Object(Matching, "game/ForwardSpawnParams1.c"),  # MaybeForwardSpawnParams1 (was fn_8002B944): true 100% - graduated out of the sweep pile.
+            Object(Matching, "game/sweep/sweep_8002B98C.c"),  # Nop_8002B98C/8002B990/8002B994: byte-identical no-op stub trio, left in sweep.
+            Object(Matching, "game/ForwardThreeValuesResult1.c"),  # MaybeForwardThreeValuesResult1 (was fn_8002B9E0): true 100% - graduated out of the sweep pile, upgraded from raw s32* args to the confirmed ActorEventRecord struct.
+            Object(Matching, "game/ForwardResolvedOffsetCall5.c"),  # MaybeForwardResolvedOffsetCall5 (was fn_8002BA20): true 100% - graduated out of the sweep pile, upgraded from raw s32* args to the confirmed ActorEventRecord struct.
+            Object(Matching, "game/ForwardResolvedOffsetCall4.c"),  # MaybeForwardResolvedOffsetCall4 (was fn_8002BA74): true 100% - graduated out of the sweep pile, upgraded from raw s32* args to the confirmed ActorEventRecord struct.
             Object(Matching, "game/ForwardSpawnParamsWithChannels.c"),  # MaybeForwardSpawnParamsWithChannels (was fn_8002BB14): true 100% - graduated out of the sweep pile.
             Object(Matching, "game/ForwardIntThreeFloats2.c"),  # MaybeForwardIntThreeFloats2 (was fn_8002BB6C): true 100% - byte-identical shape to MaybeForwardIntThreeFloats1, forwards to fn_80041B08 instead.
             Object(Matching, "game/ForwardIntTwoFloats2.c"),  # MaybeForwardIntTwoFloats2 (was fn_8002BB9C): true 100% - forwards 3 argSlots values (1 pointer, 2 float) directly to the already-named MaybeSetProjectileVelocity. Batch-mined from g_actorInitValueHandlers.

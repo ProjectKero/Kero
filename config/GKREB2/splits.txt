@@ -555,7 +555,10 @@ game/MaybeForwardActorInitValue36.c:
 	.text       start:0x8002B5C4 end:0x8002B5E8
 
 game/sweep/sweep_8002B5E8.c:
-	.text       start:0x8002B5E8 end:0x8002B640
+	.text       start:0x8002B5E8 end:0x8002B608
+
+game/ForwardTwoValuesResult2.c:
+	.text       start:0x8002B608 end:0x8002B640
 
 game/ForwardOneValue1.c:
 	.text       start:0x8002B640 end:0x8002B66C
@@ -587,8 +590,11 @@ game/ForwardPoolFieldToReleaseNodeChain.c:
 game/ForwardSpawnParams6.c:
 	.text       start:0x8002B804 end:0x8002B838
 
-game/sweep/sweep_8002B838.c:
-	.text       start:0x8002B838 end:0x8002B8C8
+game/ForwardSpawnParams3.c:
+	.text       start:0x8002B838 end:0x8002B884
+
+game/ForwardSpawnParams2.c:
+	.text       start:0x8002B884 end:0x8002B8C8
 
 game/ForwardScaledAngleParams1.c:
 	.text       start:0x8002B8C8 end:0x8002B8FC
@@ -599,8 +605,11 @@ game/MaybeForwardActorInitValue15.c:
 game/MaybeForwardActorInitValue16.c:
 	.text       start:0x8002B920 end:0x8002B944
 
-game/sweep/sweep_8002B944.c:
-	.text       start:0x8002B944 end:0x8002B998
+game/ForwardSpawnParams1.c:
+	.text       start:0x8002B944 end:0x8002B98C
+
+game/sweep/sweep_8002B98C.c:
+	.text       start:0x8002B98C end:0x8002B998
 
 game/MaybeForwardActorInitValue17.c:
 	.text       start:0x8002B998 end:0x8002B9BC
@@ -608,8 +617,14 @@ game/MaybeForwardActorInitValue17.c:
 game/MaybeForwardActorInitValue18.c:
 	.text       start:0x8002B9BC end:0x8002B9E0
 
-game/sweep/sweep_8002B9E0.c:
-	.text       start:0x8002B9E0 end:0x8002BACC
+game/ForwardThreeValuesResult1.c:
+	.text       start:0x8002B9E0 end:0x8002BA20
+
+game/ForwardResolvedOffsetCall5.c:
+	.text       start:0x8002BA20 end:0x8002BA74
+
+game/ForwardResolvedOffsetCall4.c:
+	.text       start:0x8002BA74 end:0x8002BACC
 
 game/MaybeForwardActorInitValue19.c:
 	.text       start:0x8002BACC end:0x8002BAF0
