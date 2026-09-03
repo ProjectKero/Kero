@@ -194,32 +194,8 @@ game/ActorEventHandlerCluster_80026F00.c:
 game/ForwardLevelTransitionFlagBits.c:
 	.text       start:0x800272E4 end:0x80027300
 
-game/ForwardMessageChannelIsNine.c:
-	.text       start:0x80027300 end:0x8002731C
-
-game/ForwardActorInitValue3.c:
-	.text       start:0x8002731C end:0x80027340
-
-game/OpRequestGameStateTransition.c:
-	.text       start:0x80027340 end:0x80027378
-
-game/OpForwardTwoValues23.c:
-	.text       start:0x80027378 end:0x800273A0
-
-game/fn_800273A0.c:
-	.text       start:0x800273A0 end:0x800273E4
-
-game/fn_800273E4.c:
-	.text       start:0x800273E4 end:0x8002742C
-
-game/SetLevelDataField0x85F8.c:
-	.text       start:0x8002742C end:0x80027464
-
-game/fn_80027464.c:
-	.text       start:0x80027464 end:0x800275D0
-
-game/OpSetSlotByteField0x70.c:
-	.text       start:0x800275D0 end:0x80027620
+game/ActorEventHandlerCluster_80027300.c:
+	.text       start:0x80027300 end:0x80027620
 
 game/ForwardLevelTransitionFields0x94.c:
 	.text       start:0x80027620 end:0x8002763C
