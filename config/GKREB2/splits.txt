@@ -3417,6 +3417,12 @@ game/sweep/sweep_8012E58C.c:
 game/StreamBuffer.c:
 	.text       start:0x8012E5A0 end:0x8012E70C
 
+game/fn_8012E70C.c:
+	.text       start:0x8012E70C end:0x8012E88C
+
+game/fn_8012E88C.c:
+	.text       start:0x8012E88C end:0x8012EAD8
+
 game/sweep/sweep_8012EAD8.c:
 	.text       start:0x8012EAD8 end:0x8012EAE0
 
