@@ -37,7 +37,7 @@
  *    own +0xB6/+0xB7 fields respectively. Now independently confirmed
  *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
- *    push each change live via fn_800CC658/fn_800CC628 respectively.
+ *    push each change live via MaybeSetBgmVolume/MaybeSetSeVolume respectively.
  *  - controllerType: MainLoop.c seeds it to 0; copied into the sound
  *    engine's own +0xC8 field by game/InitSoundEngineState.c (which is
  *    a little odd for a "controller type" value living inside sound

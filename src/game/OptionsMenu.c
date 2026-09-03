@@ -9,9 +9,9 @@ extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, see
 extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
 extern f32 lbl_8029CC00;           /* shared highlight-scale animation speed multiplier, not yet independently confirmed at a 2nd call site */
 
-/* fn_800CC5E0's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
+/* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c).
- * fn_800CC628/fn_800CC658 (per-value SE/BGM volume setters, matching this
+ * MaybeSetSeVolume/MaybeSetBgmVolume (per-value SE/BGM volume setters, matching this
  * function's own bgmVolume/seVolume row handlers) and Thunk_800CC608 (a
  * stereo/mono mode setter) are not yet independently landed - declared
  * locally here with the exact 1-arg shape retail's own disasm shows at
@@ -21,9 +21,9 @@ extern f32 lbl_8029CC00;           /* shared highlight-scale animation speed mul
  * shape as GameBoot.c's FlushTextRingSegment1/2 calls (see that file's own
  * comment) - reproduced here as a real 1-arg call to match retail's bytes
  * at this call site instead of the header's real void(void) signature. */
-extern void fn_800CC5E0(s32 soundId);
-extern void fn_800CC628(s32 seVolume);
-extern void fn_800CC658(s32 bgmVolume);
+extern void MaybePlayUISound(s32 soundId);
+extern void MaybeSetSeVolume(s32 seVolume);
+extern void MaybeSetBgmVolume(s32 bgmVolume);
 extern void Thunk_800CC608(s32 unused);
 
 /**
@@ -33,7 +33,7 @@ extern void Thunk_800CC608(s32 unused);
  * Real Options-menu update handler - see this function's own declaration
  * in game/OptionsMenu.h for the full reachability/identification writeup.
  * NOT byte-matched yet (NonMatching) - ported from a clean m2c decompile
- * with 2 real fixes applied past its raw guess: fn_800CC5E0 is called with
+ * with 2 real fixes applied past its raw guess: MaybePlayUISound is called with
  * exactly 1 argument at every site (m2c guessed a stray 2nd `&g_gameSettings`
  * arg at the 0x179 call site and dropped the argument entirely at the
  * switch's own trailing call site - both from the same dead/leftover-
@@ -86,9 +86,9 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
          * menuState's own copy), then leave - resuming Hole Preview
          * directly if that's genuinely where we came from. */
         Thunk_800CC608((g_gameSettings.soundModeOffset & 1) ^ 1);
-        fn_800CC658(g_gameSettings.bgmVolume);
-        fn_800CC628(g_gameSettings.seVolume);
-        fn_800CC5E0(0x17B);
+        MaybeSetBgmVolume(g_gameSettings.bgmVolume);
+        MaybeSetSeVolume(g_gameSettings.seVolume);
+        MaybePlayUISound(0x17B);
         if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
             g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
             g_gameStateFlags |= 0x1000;
@@ -112,7 +112,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
         g_gameSettings.bgmVolume = menuState->bgmVolume;
         g_gameSettings.seVolume = menuState->seVolume;
         g_gameSettings.controllerType = menuState->controllerType;
-        fn_800CC5E0(0x179);
+        MaybePlayUISound(0x179);
         return 3;
     }
 
@@ -129,7 +129,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
             menuState->blinkPhase = 1;
             menuState->blinkTimer = 0x14;
             menuState->cursor = (u8) newCursor;
-            fn_800CC5E0(0x177);
+            MaybePlayUISound(0x177);
         }
     } else {
         if (pad->trg & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
@@ -159,12 +159,12 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
                 if (rowDelta < 0) {
                     if (menuState->bgmVolume != 0) {
                         menuState->bgmVolume -= 1;
-                        fn_800CC658(menuState->bgmVolume);
+                        MaybeSetBgmVolume(menuState->bgmVolume);
                         playSound = 0x184;
                     }
                 } else if (menuState->bgmVolume < 3) {
                     menuState->bgmVolume += 1;
-                    fn_800CC658(menuState->bgmVolume);
+                    MaybeSetBgmVolume(menuState->bgmVolume);
                     playSound = 0x184;
                 }
                 break;
@@ -172,12 +172,12 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
                 if (rowDelta < 0) {
                     if (menuState->seVolume != 0) {
                         menuState->seVolume -= 1;
-                        fn_800CC628(menuState->seVolume);
+                        MaybeSetSeVolume(menuState->seVolume);
                         playSound = 0x184;
                     }
                 } else if (menuState->seVolume < 3) {
                     menuState->seVolume += 1;
-                    fn_800CC628(menuState->seVolume);
+                    MaybeSetSeVolume(menuState->seVolume);
                     playSound = 0x184;
                 }
                 break;
@@ -205,7 +205,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
                 break;
             }
             if (playSound >= 0) {
-                fn_800CC5E0(playSound);
+                MaybePlayUISound(playSound);
             }
         }
     }

@@ -7,10 +7,10 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
 extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target */
 extern f32 lbl_8029CC00;         /* shared highlight-scale animation speed multiplier, see game/OptionsMenu.c's own identical use */
 
-/* fn_800CC5E0's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
+/* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c,
  * also used identically by game/OptionsMenu.c). */
-extern void fn_800CC5E0(s32 soundId);
+extern void MaybePlayUISound(s32 soundId);
 
 /**
  * @note Address: 0x800245C4
@@ -68,13 +68,13 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
     if (pad->trg & PAD_BUTTON_B) {
         /* cursor-independent "quick start a new game" shortcut - see this
          * function's own header comment. */
-        fn_800CC5E0(0x17B);
+        MaybePlayUISound(0x17B);
         return 2;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm the highlighted item. */
-        fn_800CC5E0(0x179);
+        MaybePlayUISound(0x179);
         return (menuState->cursor < 2) ? 5 : 4;
     }
 
@@ -89,7 +89,7 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
         newCursor = menuState->cursor + cursorDelta;
         if (newCursor >= 0 && newCursor < 3) {
             menuState->cursor = (u8) newCursor;
-            fn_800CC5E0(0x177);
+            MaybePlayUISound(0x177);
         }
     }
 
