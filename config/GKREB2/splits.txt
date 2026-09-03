@@ -1625,6 +1625,9 @@ game/GetSignedByteField.c:
 game/ResetConfigStateByte2.c:
 	.text       start:0x8006E2E4 end:0x8006E2F4
 
+game/fn_8006E8FC.c:
+	.text       start:0x8006E8FC end:0x8006E930
+
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
@@ -1906,6 +1909,9 @@ game/Nop_800AB218.c:
 
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABD74
+
+game/fn_800ABD74.c:
+	.text       start:0x800ABD74 end:0x800ABDD4
 
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
@@ -2868,6 +2874,9 @@ dolphin/si/SIBios.c:
 
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
+
+game/fn_80108F00.c:
+	.text       start:0x80108F00 end:0x80108F34
 
 game/sweep/sweep_801091C4.c:
 	.text       start:0x801091C4 end:0x80109248

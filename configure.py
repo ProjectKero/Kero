@@ -451,6 +451,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/si/SISamplingRate.c"),  # ported verbatim from projectPiki/pikmin2 src/Dolphin/si/SISamplingRate.c; SISetSamplingRate/SIRefreshSamplingRate sizes (0xE4/0x24) match Kero's already-named symbols exactly, contiguous 0x80102B10-0x80102C18 block right after SIBios.c. Only gap is XYNTSC/SamplingRate not pinned to their real addresses yet.
+            Object(Matching, "game/fn_80108F00.c"),  # fn_80108F00: true 100% - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. Real struct/field names unconfirmed, no caller found yet.
         ],
     },
     {
@@ -1351,6 +1352,7 @@ config.libs = [
             Object(Matching, "game/GetIndirectArrayField0x24.c"),  # MaybeGetIndirectArrayField0x24 (was fn_8006DC5C): true 100% - re-derived as (index+9)'s own element (remainder 0) to fix the indexed_load_store_plateau. Returns (base+index*4)'s own +0x24 field.
             Object(Matching, "game/GetSignedByteField.c"),  # MaybeGetSignedByteField (was fn_8006DC6C): TRUE 100%, 3/3 instructions byte-identical. Was a 2-instruction r0-vs-r3 register tie-break, closed via decomp-permuter - see file's own comment. Returns ctx's own +2 byte field sign-extended. 4 bl callers found, none yet identified.
             Object(Matching, "game/ResetConfigStateByte2.c"),  # MaybeResetConfigStateByte2 (was fn_8006E2E4): true 100% - byte-identical shape to MaybeResetConfigStateByte but targets the adjacent lbl_80263DA8 global.
+            Object(Matching, "game/fn_8006E8FC.c"),  # fn_8006E8FC: true 100% - copies GetFontAtlas(0)'s +0x18 field into lbl_8016C378+0x28. See file's own comment for a real sda21-vs-far-addressing gotcha (declaring the extern with its real symbols.txt array size fixes MWCC's addressing choice). No caller found yet.
             Object(Matching, "game/ForwardActorResultFromGameStateResults.c"),  # Thunk_8006F76C: true 100% - caller game/SetActorResultFromGameStateThunk.c.
             Object(Matching, "game/ConfigureSoundSource.c"),  # MaybeConfigureSoundSource (was fn_8006FEE4): true 100% - configures a sound source handle with a cluster of still-unported setters.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
@@ -1422,6 +1424,7 @@ config.libs = [
             Object(Matching, "game/Nop_800AAB18.c"),  # Nop_800AAB18: true 100% - real no-op stub.
             Object(Matching, "game/Nop_800AB218.c"),  # Nop_800AB218: true 100% - real no-op stub.
             Object(Matching, "game/SetActorTexturedBlendState.c"),  # MaybeSetActorTexturedBlendState (was fn_800ABC10): TRUE 100% match. The per-object rendering sibling of game/SetTexturedBlendState.c's own shared UI-drawing helper (same render-option/TEV-preset shape, plus a per-object texture-id fixup that one doesn't have). Called from 7 real, still-unclaimed sites project-wide. Found via a fresh m2c_sweep scan (93.33% match out of the gate).
+            Object(Matching, "game/fn_800ABD74.c"),  # fn_800ABD74: true 100% - resets a channel matrix to identity, clears channel slot 0, calls fn_80131F4C(1, mtx), sets 3 f32 fields to a shared constant, calls fn_80140244(mtx). See file's own comment for the real load-placement fix (single reload positioned after the calls, not before). No caller found yet.
             Object(Matching, "game/sweep/sweep_800AE1AC.c"),
             Object(Matching, "game/ResetIndexedArraySlot.c"),  # MaybeResetIndexedArraySlot (was fn_800AE1B8): true 100% - frees+clears the indexed-array pointer at ctx+0x4C via MaybeFreeIndexedElementArray, then resets ctx's own +8/+0x50 fields. 1 bl caller found, not yet identified.
             Object(NonMatching, "game/AllocActor.c"),  # AllocActor (was fn_800B19FC) - the actor system's generic type-dispatched allocator, pulling from lbl_8029C074's pool. raw_bytes_match 61/91 - logic confirmed, switch compiles as if-chain not retail's real jump table.
