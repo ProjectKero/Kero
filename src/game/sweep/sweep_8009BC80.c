@@ -17,26 +17,34 @@
  * fn_800BC10C for the widget's own completion state; case 2/3 are
  * trivial state advances.
  *
- * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
- * two adjacent register-allocation quirks around the one-time-init
- * call at case 0, both isolated to a single ~8-byte window:
- *   1. `u8 temp_r28 = <byte field>; ...; temp_r3 = fn_800BC6D0(...)` -
- *      retail keeps the byte field in r28 and the call's pointer result
- *      in r29 (lower register to the earlier-live value); this compile
- *      picks the opposite (byte field in r29, result in r28). Tried:
- *      reordering local declarations, folding the call into the `if`
- *      condition (`if ((temp_r3 = fn_800BC6D0(...)) != NULL)`) - no
- *      change either way.
- *   2. `temp_r28 * 8` compiles to `slwi r28,r28,3` in retail but
- *      `clrlslwi r29,r29,24,3` here - MWCC inserting a defensive
- *      zero-extend-then-shift instead of a plain shift for a u8 local
- *      used in a later arithmetic expression. Not resolved by reading
- *      the field directly inline instead of through a named u8 local.
- * Net effect: our compile is 8 bytes longer (748 vs retail's 740),
- * shifting every subsequent branch target - hence the large apparent
- * diff below that point despite the logic being identical. A permuter
- * run against just this ~15-instruction window is the natural next
- * step, not attempted this pass. */
+ * 2026-09 follow-up: closed most of the previously-documented gap.
+ * Two real bugs, not register tie-breaks:
+ *   1. The `temp_r4` u16 field-update local was forcing MWCC to emit a
+ *      defensive `clrlwi r4,r4,16` before passing it to fn_800BC6D0
+ *      (which retail never does - the value is already provably
+ *      16-bit-clean coming out of the preceding `rlwinm`). Declaring
+ *      `temp_r4` (and fn_800BC6D0's own 2nd parameter) as plain `s32`
+ *      instead of `u16` removed the defensive truncation entirely and
+ *      incidentally also fixed the same-shaped `temp_r28 * 8` issue
+ *      (retail's plain `slwi r28,r28,3` vs our `clrlslwi`) once
+ *      `temp_r28` was given the same `s32` treatment instead of `u8`.
+ *   2. The FIRST `fn_800BC53C(...)` call in case 0 was decompiled with
+ *      a literal `NULL` first argument - but ground-truth disasm shows
+ *      retail never re-materializes r3 before that call at all; r3 is
+ *      simply left holding whatever `fn_800BC6D0`'s call just returned
+ *      (the same value cached in `temp_r3`). The real first argument is
+ *      `temp_r3`, not `NULL` - a genuine m2c misread this session
+ *      caught and fixed, not a codegen quirk.
+ * Together these took the function from a 748-vs-740-byte length
+ * mismatch (which shifted every downstream branch target) down to an
+ * exact 740/740 byte length match with only 15/185 instructions still
+ * differing - purely one remaining register-role swap: retail keeps
+ * `temp_r28` (the byte field, live across the fn_800BC6D0 call) in r28
+ * and `temp_r3` (the call's own result) in r29; this compile picks the
+ * opposite. Tried: every local declaration-order permutation available,
+ * folding the call into the `if` condition, and a fresh ~8600-iteration
+ * decomp-permuter run (tools/permuter_work) - base score never improved,
+ * genuine register-allocator plateau, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
@@ -51,7 +59,7 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
-void *fn_800BC6D0(void *, u16, void *);
+void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 extern void fn_8009A02C(void);
 extern u8 g_gameSettings;
@@ -68,10 +76,10 @@ s32 fn_8009BC80(void *arg0) {
     s32 temp_r3_4;
     s32 var_r31;
     s32 var_r3;
-    u16 temp_r4;
+    s32 temp_r4;
     u8 temp_r0;
     void *temp_r3;
-    u8 temp_r28;
+    s32 temp_r28;
     void *gameSettings;
     void *temp_r3_3;
     void *temp_r5;
@@ -85,7 +93,7 @@ s32 fn_8009BC80(void *arg0) {
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 4));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = temp_r4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
@@ -93,7 +101,7 @@ s32 fn_8009BC80(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
