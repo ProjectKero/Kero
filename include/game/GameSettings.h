@@ -17,37 +17,43 @@
  *    `*(u16*)&` cast; MainLoop.c's own write side always goes through an
  *    explicit `*(s16*)&`/local-s16 cast already, so retyping the field
  *    itself doesn't change that store's codegen (stores don't
- *    sign/zero-extend). NOT
- *    confirmed to be the retail Options screen's own "Sound:
- *    Stereo/Mono" toggle (that reads as a user-selectable persisted
- *    preference in a real screenshot of the menu; this field is
- *    re-derived from OSGetSoundMode() fresh every boot in MainLoop.c,
- *    not loaded from save data) - if that toggle is persisted at all,
- *    its storage hasn't been found yet.
+ *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
+ *    to be the real Options menu's own editable Sound toggle after all -
+ *    game/OptionsMenu.c's `MaybeUpdateSoundOptionsMenu` (phase 4 of
+ *    g_hubTransitionHandlers, see game/HubTransition.c) reads/writes
+ *    exactly `soundModeOffset & 1` as one of its 5 rows. A SECOND,
+ *    previously-unknown single-bit toggle also lives in this field, at
+ *    bit 2 - see pad6's own note below, its likely real home.
+ *  - soundModeOffset bit 2: a 2nd on/off toggle the Options menu edits
+ *    alongside bit 0 above (same call site, same field) - purpose not
+ *    independently confirmed, but by elimination against the real
+ *    Options screenshot (Sound/BGM/SE/Vibration/Controller Type, of
+ *    which Sound/BGM/SE/Controller Type are all otherwise accounted for)
+ *    this is very likely the "Vibration: On/Off" toggle - see pad6 below,
+ *    which was this project's earlier (now superseded) guess for where
+ *    that toggle lived.
  *  - bgmVolume/seVolume: MainLoop.c always seeds both to 3;
  *    game/InitSoundEngineState.c copies them into the sound engine's
- *    own +0xB6/+0xB7 fields respectively. Strong match against a real
- *    Options-screen screenshot (Sound/BGM/SE/Vibration/Controller
- *    Type): BGM and SE both show a 4-level dot slider with the 4th
- *    (max) dot selected by default - exactly the `3` (0-indexed max of
- *    4 levels) both fields default to. Not yet independently confirmed
- *    via disasm of an in-game Options-menu setter, only the boot-time
- *    default and the sound-engine consumer.
+ *    own +0xB6/+0xB7 fields respectively. Now independently confirmed
+ *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
+ *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
+ *    push each change live via fn_800CC658/fn_800CC628 respectively.
  *  - controllerType: MainLoop.c seeds it to 0; copied into the sound
  *    engine's own +0xC8 field by game/InitSoundEngineState.c (which is
  *    a little odd for a "controller type" value living inside sound
- *    init - not fully reconciled). Matches the same screenshot's
- *    "Controller Type: A/B/C" control, default "A" (index 0).
+ *    init - not fully reconciled). Now independently confirmed the same
+ *    way as bgmVolume/seVolume above, via game/OptionsMenu.c's row 4
+ *    (values 0-2, matching the screenshot's "Controller Type: A/B/C").
  *  - language: the active language index, used extensively
  *    (game/LanguageSelectMenu.c's cursor seed, game/GameBoot.c's own
  *    boot-time language menu, game/OptionsLanguageSetting.c's setter,
  *    game/HubTransition.c resets it to 1, game/GetLanguage.c's
  *    MaybeGetLanguage is a trivial "return this field" accessor).
- *  - pad6: never read or written anywhere in the project so far.
- *    HYPOTHESIS (not confirmed): the same screenshot's remaining
- *    "Vibration: On/Off" toggle has no other known storage location -
- *    plausible this is it, but no code path to either byte has been
- *    found, so it's left as unconfirmed padding rather than named. */
+ *  - pad6: still never read or written anywhere in the project. Formerly
+ *    hypothesized to hold the Options screen's "Vibration" toggle -
+ *    superseded now that game/OptionsMenu.c has shown that toggle is
+ *    actually packed into soundModeOffset's own bit 2 instead (see
+ *    above); left as genuinely unconfirmed padding. */
 typedef struct GameSettings {
     u16 soundModeOffset;  /* +0x0 */
     u8 bgmVolume;         /* +0x2 - 0-3, default 3 (max) */

@@ -68,6 +68,63 @@
  * in `GameBoot.c`/`MainLoop.c`'s own boot sequence) - and hasn't been
  * located yet. */
 
+/* Phases 1/4/5 identified (full session writeup - see also game/GameBoot.c's
+ * own top comment for the separate title-screen conclusion below):
+ *
+ * TITLE SCREEN CONCLUSION: there is no title/logo screen anywhere in this
+ * hub-transition machine (phases 0-9 are all either loading gates, the real
+ * main menu/Options submenu, or one-time bootstrap steps - none of them
+ * draw a logo, read no input for a fixed "hold" duration for that reason,
+ * or gate on a timer alone). The game's real title/splash screen is
+ * `MaybeDrawBootSplashBackground` (game/DrawBootSplashBackground.c,
+ * .text:0x800237E8) - drawn by `MaybeRunBootSequence`
+ * (game/GameBoot.c) ONLY during its own stage 0, a fixed-duration timer
+ * wait (`elapsedAccum <= lbl_8029C8B0` seconds) with no pad reads besides
+ * the reset button, entirely before DVD asset streaming even starts and
+ * well before the boot-time language-select menu (stage 3). This is
+ * "hold a static background/logo image for N seconds", the standard
+ * GameCube-era publisher/title-card pattern - already landed as real C,
+ * just not previously called out explicitly as THE title screen.
+ *
+ * Phase 1 (`MaybeHubTransitionForwardToConfirm`,
+ * game/HubTransitionForwardToConfirm.c) is a trivial unconditional
+ * `return 2` - immediately forwards to phase 2 (`ConfirmMainMenuSelection`'s
+ * post-confirm delay). Like phase 5, no `return 1` has been found anywhere
+ * in phases 0/2/3/6/7/8/9 or the outer `MaybeInit/Update/ExitLoadingScreenState`
+ * trio, so its own entry point is still unconfirmed - it may be dead code,
+ * or reached from phase 0's still-unported internal sub-state machine.
+ *
+ * Phase 4 (`MaybeUpdateSoundOptionsMenu`, game/OptionsMenu.c,
+ * .text:0x80023A8C) is the REAL interactive Options menu - CONFIRMED, not
+ * a title/logo screen of any kind. Its 5 selectable rows read/write
+ * `g_gameSettings.bgmVolume`/`seVolume`/`controllerType` directly (an exact
+ * field-shape match, not a guess) plus 2 single-bit toggles packed into
+ * `g_gameSettings.soundModeOffset` (bit 0 = Stereo/Mono, already
+ * documented; bit 2, newly found here, is a 2nd on/off toggle -
+ * game/GameSettings.h's own "possibly Vibration, in pad6" guess for that
+ * toggle is now known WRONG about its storage location, though not about
+ * its identity). Reachable 2 confirmed ways: from `UpdateMainMenuState`
+ * (phase 3)'s own back-button-on-"Options" path, and directly from
+ * `MaybeHubTransitionEntry` (phase 7) when resuming the hub from a paused
+ * Hole Preview (state 19/0x13) - and its OWN exit logic cross-confirms
+ * that 2nd path independently: pressing the confirm button always exits
+ * to phase 3 (main menu), but pressing back checks
+ * `g_prevGameStateIndex == 0x13` and, if true, re-requests state 19 to
+ * resume the paused round instead of falling through to the main menu.
+ * See game/OptionsMenu.h for the full struct/field writeup.
+ *
+ * Phase 5 (`MaybeHubTransitionAwaitMovieState`,
+ * game/HubTransitionAwaitMovieState.c) is a loading-bar completion gate - once its bar fills, it queues a transition to
+ * `g_gameStates` index 11 or 21 (selected by the hub item's own byte 3;
+ * both indices hold byte-identical init/update/exit function pointers -
+ * `MaybeInitMovieState2`/`MaybeUpdateMovieState2`/`MaybeExitMovieState2`,
+ * confirmed via a raw dump of the g_gameStates table itself, not a name
+ * coincidence) - i.e. this phase's whole job is "play a movie after this
+ * load finishes". Not a title screen either (it's mid-game, gated behind
+ * a real asset-streaming progress bar, using the same widget setup call
+ * as game/OptionsLanguageSetting.c's phase 8). Like phase 1, no confirmed
+ * entry point into this phase has been found yet. */
+
 /* Phase 9: an always-idle placeholder ("stay in place", never used as an
  * entry phase by anything found so far). */
 s32 MaybeHubTransitionIdle(void) {

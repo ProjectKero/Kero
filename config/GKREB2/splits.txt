@@ -77,13 +77,19 @@ game/DrawBootSplashBackground.c:
 game/GetLanguage.c:
 	.text       start:0x8002391C end:0x80023958
 
+game/HubTransitionAwaitMovieState.c:
+	.text       start:0x80023958 end:0x80023A8C
+
+game/OptionsMenu.c:
+	.text       start:0x80023A8C end:0x8002420C
+
 game/OptionsLanguageSetting.c:
 	.text       start:0x8002420C end:0x800243EC
 
 game/LanguageSelectMenu.c:
 	.text       start:0x800243EC end:0x800245C4
 
-game/sweep/sweep_80024850.c:
+game/HubTransitionForwardToConfirm.c:
 	.text       start:0x80024850 end:0x80024858
 
 game/sweep/sweep_80025B60.c:
