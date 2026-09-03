@@ -3348,6 +3348,9 @@ game/fn_8012C3E0.c:
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
 
+game/fn_8012C5C4.c:
+	.text       start:0x8012C5C4 end:0x8012C780
+
 game/BuildAabbCorners.c:
 	.text       start:0x8012C780 end:0x8012C874
 
