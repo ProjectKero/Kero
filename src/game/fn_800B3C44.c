@@ -1,0 +1,111 @@
+#include <dolphin/types.h>
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+extern void *g_actorManager;
+extern void fn_8012A03C(void *outMtx, void *src);
+extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+extern s32 fn_800B3D4C(void *a, void *cur, void *arrBase, void *node); /* still undecompiled, next function - real 4-arg call shape confirmed here */
+
+/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+ * index actually lands on the NEXT slot's own first field - same
+ * struct-array-subscript trick as fn_800B2F74.c/fn_800B5B54.c. */
+typedef struct {
+    s32 field0;
+    u8 pad[4];
+} TableEntry8;
+
+/* delta = a - b (paired-single, x/y then z/pad - same idiom as
+ * fn_800B44E8.c's own MaybeComputeDeltaXZ). Register load order matches
+ * retail's own inlined sequence exactly (f3/f1 for the xy pair, f2/f0
+ * for the z pair). */
+static void MaybeComputeDelta(register f32 *dst, register void *a, register void *b) {
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l    f3, 0(a), 0, 0
+        psq_l    f1, 0(b), 0, 0
+        psq_l    f2, 8(a), 1, 0
+        psq_l    f0, 8(b), 1, 0
+        ps_sub   f3, f3, f1
+        ps_sub   f2, f2, f0
+        psq_st   f3, 0(dst), 0, 0
+        psq_st   f2, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
+/**
+ * @note Address: 0x800B3C44
+ * @note Size: 0x108
+ *
+ * Sibling of game/fn_800B2F74.c - same per-level variable-length-record
+ * iteration idiom (entry->0x20/0x22/0x24 start/span/count into
+ * entry+0x30's 0xc-stride array, length-prefixed sub-stepping), but
+ * calls the still-undecompiled fn_800B3D4C per record instead of
+ * fn_800B30A0, and returns as soon as any record matches (no
+ * accumulation pass). If `entryIn` is NULL, looks it up from `b`'s own
+ * `+0x14` u16 index into g_actorManager's `+0x4c` table (same table/
+ * indexing trick as fn_800B2F74.c/fn_800B5B54.c) - otherwise uses it
+ * directly, so callers can either pass a resolved entry or let this
+ * function resolve one from a record. Builds an orientation matrix from
+ * `b` via fn_8012A03C, transforms 2 points from `a->0x28` into
+ * `a->0xb8` via the confirmed 4-arg fn_8014038C, then stores their
+ * delta (a->0xc4 - a->0xb8) into `a->0xa0` - the same "record" layout
+ * fn_800B2F74.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
+ * suggesting `a` here is built the same way by an as-yet-unidentified
+ * caller. Real struct/field names beyond the confirmed offsets are
+ * unconfirmed. NonMatching, 260/264 bytes: real logic and control flow
+ * confirmed correct via full instruction cross-check against ground-
+ * truth disasm (including the dynamic 16-byte stack realignment for
+ * `mtx`, same as fn_800B5FF0.c/fn_800B76C8.c, and the delta computation
+ * itself is byte-identical via MaybeComputeDelta below). Sole remaining
+ * residual: retail keeps `node`'s address in its own register with an
+ * extra `mr` after computing `arrBase + startIdx*0xc`, while this
+ * compile reuses the same register for both the intermediate arithmetic
+ * and `node` - a register-allocation tie-break (one extra/missing `mr`,
+ * same class as kero_return_type_register_perturbation's documented
+ * cases), not a logic gap. Tried an explicit intermediate variable with
+ * no effect; not chased further given the size of the remaining
+ * unclaimed cluster.
+ */
+s32 fn_800B3C44(void *a, void *b, void *entryIn) {
+    u8 *a1 = (u8 *) a;
+    u8 *b1 = (u8 *) b;
+    u8 *entry = (u8 *) entryIn;
+    u8 *arrBase, *node, *cur;
+    f32 mtx[16] __attribute__((aligned(16)));
+    s32 i;
+
+    if (entry == NULL) {
+        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+        u16 idx = *(u16 *) (b1 + 0x14);
+        entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+    }
+
+    fn_8012A03C(mtx, b1);
+    fn_8014038C(mtx, a1 + 0xb8, a1 + 0x28, 2);
+
+    MaybeComputeDelta((f32 *) (a1 + 0xa0), a1 + 0xc4, a1 + 0xb8);
+
+    arrBase = entry + 0x30;
+    node = arrBase + *(u16 *) (entry + 0x20) * 0xc;
+    cur = node + *(u16 *) (entry + 0x22) * 0xc;
+
+    for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
+        u16 len;
+
+        if (fn_800B3D4C(a1, cur, arrBase, node) != 0) {
+            return 1;
+        }
+
+        len = *(u16 *) cur;
+        node += 0xc;
+        cur += (len + 1) * 2;
+    }
+
+    return 0;
+}
