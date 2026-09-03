@@ -3,7 +3,7 @@
 extern u8 lbl_80268D40[];
 
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* see game/fn_800B2928.c's own comment - same unclear-signature extern. */
 extern void fn_8012B604(void *self, f32 *outBounds, void *table);
 /* real signature/purpose unconfirmed - not independently landed. */
@@ -48,7 +48,7 @@ s32 fn_800B2DB8(void *a, void *b, void *entry) {
     s32 i;
 
     fn_8012A03C(mtx, b);
-    fn_8014038C(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
     fn_8012BDC0(b, 0);
 
     count = *(u16 *) (e + 2);

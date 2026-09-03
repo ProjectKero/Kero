@@ -8,7 +8,7 @@
 
 extern void *g_actorManager;
 extern void fn_8012A03C(void *outMtx, void *src);
-extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* game/fn_800B3D4C.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus fn_800B2F74.c's call into fn_800B30A0. */
@@ -56,7 +56,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * directly, so callers can either pass a resolved entry or let this
  * function resolve one from a record. Builds an orientation matrix from
  * `b` via fn_8012A03C, transforms 2 points from `a->0x28` into
- * `a->0xb8` via the confirmed 4-arg fn_8014038C, then stores their
+ * `a->0xb8` via the confirmed 4-arg TransformPoints, then stores their
  * delta (a->0xc4 - a->0xb8) into `a->0xa0` - the same "record" layout
  * fn_800B2F74.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
  * suggesting `a` here is built the same way by an as-yet-unidentified
@@ -90,7 +90,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     }
 
     fn_8012A03C(mtx, b1);
-    fn_8014038C(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
 
     MaybeComputeDelta((f32 *) (a1 + 0xa0), a1 + 0xc4, a1 + 0xb8);
 

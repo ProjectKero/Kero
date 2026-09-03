@@ -2,7 +2,7 @@
 
 extern void *g_actorManager;
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void fn_801404E0(void *dst, void *src1, void *src2); /* still undecompiled, real 3-arg signature confirmed in game/BuildAabbCorners.c/RenderSlotItems.c */
+extern void TransformPoint(void *dst, void *src1, void *src2); /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern f32 lbl_8029ED64;
 
 typedef struct {
@@ -17,7 +17,7 @@ typedef struct {
  * `b`'s own `+0x3c` field must fall strictly below `a->0x30 + a->0x3c`
  * and strictly below `a->0x24 + a->0x3c` (returns 0 immediately if
  * either bound is violated). Builds a matrix from `a` via fn_8012A03C,
- * transforms `b+0x38` through it via the confirmed 3-arg fn_801404E0
+ * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
  * into a local point. `a`'s own `+0x14` u16 indexes g_actorManager's
  * `+0x4c` table (see fn_800B5B54.c) to find an entry whose own
  * `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-length-
@@ -66,7 +66,7 @@ s32 fn_800B76C8(void *a, void *b) {
     }
 
     fn_8012A03C(mtx, a1);
-    fn_801404E0(pt, b1 + 0x38, mtx);
+    TransformPoint(pt, b1 + 0x38, mtx);
 
     arrBase = entry + 0x30;
     node = arrBase + *(u16 *) (entry + 0x20) * 0xc;

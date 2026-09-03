@@ -4,7 +4,7 @@
 
 extern void fn_80142CB4(void *a, void *b);
 extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
-extern void fn_8014048C(Mtx44 a, void *b, void *c, s32 d);
+extern void RotateVectors(Mtx44 a, void *b, void *c, s32 d); /* was fn_8014048C, now landed - see game/RotateVectors.c */
 extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern f32 lbl_8029CFB0;
 extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
@@ -30,7 +30,7 @@ typedef struct {
  * to `inner+0x60/0x68`, builds a rotation matrix via AxisAngleToMtx44
  * (axis table `lbl_80166450[list[-2]]`, angle `(lbl_8029CFAC *
  * list[-1]) / lbl_8029CFB0`), passes that matrix plus `hdr+0x44` and a
- * constant `3` into `fn_8014048C` (writing a second Mtx44-sized
+ * constant `3` into `RotateVectors` (writing a second Mtx44-sized
  * buffer), forwards that buffer to `fn_80142CB4(inner+0x40, buf)`, then
  * writes `list[-3]` into `inner->unkc` and zeroes `inner->unk8`.
  *
@@ -62,7 +62,7 @@ void fn_800292A8(ActorEventRecord *record, void *list) {
         angle = (lbl_8029CFAC * *(f32 *) &args[-1]) / lbl_8029CFB0;
         AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[args[-2]], angle);
 
-        fn_8014048C(mtx, buf2, (u8 *) hdr + 0x44, 3);
+        RotateVectors(mtx, buf2, (u8 *) hdr + 0x44, 3);
         fn_80142CB4(inner + 0x40, buf2);
 
         {

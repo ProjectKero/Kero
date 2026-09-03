@@ -35,7 +35,7 @@ extern f32 lbl_8029FDC8;
 extern f32 lbl_8029FDD8;
 extern f32 lbl_8029FDDC;
 
-extern void fn_801404E0(f32 *dst, void *src1, void *src2);
+extern void TransformPoint(f32 *dst, void *src1, void *src2); /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern void fn_80140E6C(f32 *dir);
 /* real signature confirmed via game/GetReflectionAngle.c - true
  * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
@@ -58,7 +58,7 @@ extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 /* Real span 0x801317B4-0x801317D8. Computes a dot-product-style gate
  * value from a normalized 3-float direction (dir[0..1] paired, dir[2]
- * scalar - the output of fn_801404E0+fn_80140E6C) against one row of a
+ * scalar - the output of TransformPoint+fn_80140E6C) against one row of a
  * camera-relative matrix (mtxRow[0..1] paired, mtxRow[2] scalar) -
  * ps_mul + ps_madd + ps_sum0 chain, real Gekko paired-single SIMD m2c
  * can't decode. Hand-transcribed directly from disasm (not derived) -
@@ -289,7 +289,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         if (list->unk1C & 0x2000) {
             f32 dir[3];
 
-            fn_801404E0(dir, base + 0x1410, base + 0x80);
+            TransformPoint(dir, base + 0x1410, base + 0x80);
             fn_80140E6C(dir);
             if (ComputeReflectionGate(dir, lbl_8025EC40[2]) < lbl_8029FDC8) {
                 f32 reflectRaw[3];

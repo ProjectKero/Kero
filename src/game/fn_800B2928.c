@@ -3,7 +3,7 @@
 extern u8 lbl_80268D40[];
 
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
+extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* args: entry->0x20-based "self" record, out 6-float bounds buffer, a shared
  * lookup table (only ever called here with &lbl_80268D40) - real signature
  * beyond that is unconfirmed, not independently landed. */
@@ -20,7 +20,7 @@ extern s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
  *
  * Part of the same previously-unclaimed 33-function cluster (see
  * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the
- * fn_8012A03C/fn_8014038C call pair with game/fn_800B3C44.c/fn_800B3D4C.c
+ * fn_8012A03C/TransformPoints call pair with game/fn_800B3C44.c/fn_800B3D4C.c
  * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
  * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always
  * caller-resolved (never NULL-looked-up like fn_800B3C44.c's own `entryIn`).
@@ -84,7 +84,7 @@ s32 fn_800B2928(void *a, void *b, void *entry) {
     s32 i;
 
     fn_8012A03C(mtx, b);
-    fn_8014038C(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
     fn_8012BDC0(b, 0);
 
     count = *(u16 *) (e + 2);

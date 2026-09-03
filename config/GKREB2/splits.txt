@@ -3567,6 +3567,21 @@ game/MtxTranspose44.c:
 game/MtxRowConcat.c:
 	.text       start:0x801402A8 end:0x8014038C
 
+game/TransformPoints.c:
+	.text       start:0x8014038C end:0x801403E8
+
+game/TransformAndNormalizeVectors.c:
+	.text       start:0x801403E8 end:0x8014048C
+
+game/RotateVectors.c:
+	.text       start:0x8014048C end:0x801404E0
+
+game/TransformPoint.c:
+	.text       start:0x801404E0 end:0x8014052C
+
+game/RotatePoint.c:
+	.text       start:0x8014052C end:0x80140570
+
 game/Mtx44Identity.c:
 	.text       start:0x80140570 end:0x801405A4
 
