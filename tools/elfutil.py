@@ -36,6 +36,15 @@ Functions available:
     find_bl_callers(dol_path, text_addr, text_off, text_size, target) -> [addr, ...]
       Scan a .text region for every 'bl' whose PC-relative target equals
       target. "Who calls this function."
+    find_address_taken_refs(dol_path, text_addr, text_off, text_size, targets,
+                             window=10) -> {target: [(lis_addr, addi_addr), ...]}
+      Scan a .text region for `lis rX,addr@ha` ... `{addi,ori} rY,rX,addr@l`
+      pairs (not necessarily adjacent - MWCC often schedules independent
+      instructions between them) whose combined value equals one of
+      `targets` (single int or iterable). "Who takes this function's address
+      instead of calling it" - catches qsort/BinarySearch-style comparators,
+      function-pointer-table entries, and callback registrations that
+      find_bl_callers is blind to.
     find_sda_refs(dol_path, text_addr, text_off, text_size, target_addr,
                   sda_base=0x802A3C40, sda2_base=0x802A48A0)
                   -> [(addr, mnemonic, reg, is_store, base_reg), ...]
@@ -71,6 +80,10 @@ Usage from the command line:
     python tools/elfutil.py refs <path.dol> <text_addr> <text_off> <text_size> <target_addr>
       (scans a .text region for every load/store referencing target_addr via
        r13/r2 small-data addressing - "who reads/writes this global")
+    python tools/elfutil.py addrtaken <path.dol> <text_addr> <text_off> <text_size> <target_addr> [more_targets...]
+      (scans a .text region for lis/addi|ori pairs building one of the given
+       target addresses - "who takes this function's address instead of
+       calling it")
 
 Notes:
 - For build/orig_main.dol, the .text segment covering most game code is
@@ -236,6 +249,65 @@ def disasm_dol(dol_path: str, text_addr: int, text_off: int, addr: int, size: in
     """Convenience: read_dol_bytes + disasm in one call."""
     chunk = read_dol_bytes(dol_path, text_addr, text_off, addr, size)
     disasm(chunk, addr)
+
+
+def find_address_taken_refs(dol_path: str, text_addr: int, text_off: int, text_size: int, targets, window: int = 10):
+    """Scans a whole .text region for `lis rX, addr@ha` followed - within
+    `window` instructions, NOT necessarily adjacent (MWCC's -O4 scheduler
+    routinely interleaves independent instructions between the two halves of
+    an address materialization, exactly like a normal @ha/@l SDA load) - by
+    a `{addi,ori} rY, rX, addr@l` reading rX as its base register, whose
+    combined 32-bit value equals one of `targets`. This is how a compiler
+    builds a function's address to pass BY POINTER (qsort-style comparator, a
+    function-pointer-table entry written at runtime, a callback registration)
+    rather than calling it directly via `bl` - invisible to find_bl_callers.
+    `targets` may be a single int or an iterable of ints (checking many
+    addresses in one pass over .text is much cheaper than one pass per
+    address). Returns {target: [(lis_addr, addi_addr), ...]} for every
+    target with at least one hit (targets with zero hits are omitted).
+
+    Conservative by construction (false negatives over false positives):
+    if any intervening instruction's own destination-register field (bits
+    25:21, the common rD slot for D-form/X-form arithmetic - close enough
+    for a filter, not a full decoder) equals rX before the addi/ori is
+    found, that lis is dropped as a candidate (rX was clobbered/reused for
+    something else first) rather than risking a wrong pairing."""
+    if isinstance(targets, int):
+        targets = [targets]
+    target_set = set(targets)
+    data = read_dol_bytes(dol_path, text_addr, text_off, text_addr, text_size)
+    hits = {}
+    n = len(data)
+    words = [int.from_bytes(data[i : i + 4], "big") for i in range(0, n - (n % 4), 4)]
+    for i, w0 in enumerate(words):
+        op0 = w0 >> 26
+        if op0 != 15:  # addis (lis is addis with rA=0)
+            continue
+        rA0 = (w0 >> 16) & 0x1F
+        if rA0 != 0:
+            continue  # not a plain `lis`, a real addis with a base register
+        rD = (w0 >> 21) & 0x1F
+        if rD == 0:
+            continue  # r0 as target of lis is almost always a false positive
+        hi = w0 & 0xFFFF
+        for j in range(i + 1, min(i + 1 + window, len(words))):
+            w1 = words[j]
+            op1 = w1 >> 26
+            if op1 in (14, 24):  # addi (14) or ori (24)
+                rA1 = (w1 >> 16) & 0x1F
+                if rA1 == rD:
+                    lo = w1 & 0xFFFF
+                    if op1 == 14 and (lo & 0x8000):
+                        lo -= 0x10000  # addi sign-extends; ori does not
+                    addr = ((hi << 16) + lo) & 0xFFFFFFFF
+                    if addr in target_set:
+                        hits.setdefault(addr, []).append((text_addr + i * 4, text_addr + j * 4))
+                    break
+            # bail out of this lis's search window if rD looks clobbered
+            # (crude rD-slot check, not a real operand decoder - see docstring)
+            if (w1 >> 21) & 0x1F == rD and 14 <= op1 <= 63:
+                break
+    return hits
 
 
 def find_bl_callers(dol_path: str, text_addr: int, text_off: int, text_size: int, target: int):
@@ -700,6 +772,17 @@ if __name__ == "__main__":
             kind = "store" if is_store else "load"
             print(f"{addr:08x}: {mnem} r{reg} ({kind} via r{base_reg})")
         print(f"total: {len(hits)}")
+    elif cmd == "addrtaken":
+        _, _, path, text_addr, text_off, text_size, *rest = sys.argv
+        targets = [int(t, 0) for t in rest]
+        hits = find_address_taken_refs(
+            path, int(text_addr, 0), int(text_off, 0), int(text_size, 0), targets
+        )
+        for target in targets:
+            refs = hits.get(target, [])
+            print(f"{target:08x}: {len(refs)} ref(s)")
+            for lis_addr, addi_addr in refs:
+                print(f"    lis@{lis_addr:08x} addi/ori@{addi_addr:08x}")
     elif cmd == "compile":
         args = sys.argv[2:]
         version = args[0]

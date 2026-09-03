@@ -2,6 +2,27 @@
  * byte-exact match confirmed by objdiff against the retail DOL. Names,
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
+/* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
+ * functions here are event/state CALLBACKS, never `bl`-called directly
+ * - found via a whole-.text `lis`/`addi` pair scan for each function's
+ * own address (see tools/elfutil.py's find_address_taken_refs). Each
+ * has TWO real reference sites, always the same shape: the callback's
+ * address is loaded into r5 immediately before `bl fn_80032930`
+ * (.text:0x80032930, size 0x130, still undecompiled) alongside an
+ * object pointer (r3) and a small integer (r4, seen as 1 and 2 across
+ * the 4 sites) - i.e. `fn_80032930(obj, eventOrSlotId, callback)`, a
+ * generic event-handler/callback REGISTRATION function (structurally
+ * consistent with this project's other ActorEventRecord-style dispatch
+ * tables - see kero_actor_event_record_retrofit memory). fn_800603A8
+ * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. fn_800603DC
+ * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
+ * callbacks clear/set flag bits on a shared nested struct chain
+ * (arg0+0x10, then +0x74, then +0x40) - consistent with a matched
+ * enter/exit or show/hide pair of hooks on the same object, but not
+ * confirmed. Not graduated: fn_80032930 and every one of its 4 real
+ * call sites are still undecompiled - decompiling fn_80032930 would
+ * likely settle the exact registration convention (and the `r4`
+ * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 

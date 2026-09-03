@@ -1349,6 +1349,9 @@ game/sweep/sweep_8009AA3C.c:
 game/sweep/sweep_8009B50C.c:
 	.text       start:0x8009B50C end:0x8009B51C
 
+game/sweep/sweep_8009B8AC.c:
+	.text       start:0x8009B8AC end:0x8009B8C4
+
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 
@@ -2015,6 +2018,9 @@ game/Nop_800E27DC.c:
 
 game/sweep/sweep_800E36FC.c:
 	.text       start:0x800E36FC end:0x800E3704
+
+game/AcquireResourceSlot.c:
+	.text       start:0x800E373C end:0x800E37F4
 
 game/GetArrayField0xB8.c:
 	.text       start:0x800E4FF4 end:0x800E500C

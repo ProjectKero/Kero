@@ -15,11 +15,13 @@ extern u8 lbl_8026B000[0x220];
  * at +0xB8. Struct/field name unconfirmed.
  *
  * lbl_8026B000 is 0x220 bytes total (= exactly 2 elements at this
- * stride). Confirmed (2026-09 pass, via disasm of fn_800E373C) to be a
- * lock-guarded 2-slot resource pool: fn_800E373C computes this SAME
- * base+index*0x110 address, validates index/state, and either returns
- * an error or claims the slot (element+4 = -1) inside a critical
- * section (fn_800D32E4/fn_800D330C). game/sweep/sweep_800E500C.c
+ * stride). Confirmed to be a lock-guarded 2-slot resource pool: the real
+ * acquire function, landed as game/AcquireResourceSlot.c (fn_800E373C,
+ * 76.6% - real logic/branches/relocations all confirmed, small residual
+ * prologue-scheduling gap only), computes this SAME base+index*0x110
+ * address, validates index/state, and either returns an error or claims
+ * the slot (element+4 = -1) inside a real critical section
+ * (OSDisableInterrupts/OSRestoreInterrupts). game/sweep/sweep_800E500C.c
  * (field +0x88) and sweep_800E5410.c (field +0x84, 14 real callers) are
  * 2 more confirmed sibling field-getters on the same array/struct - see
  * sweep_800E500C.c's own comment for the full writeup. The pooled
