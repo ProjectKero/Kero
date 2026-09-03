@@ -1775,6 +1775,9 @@ game/ResetLevelExitGlobalsGroupA.c:
 game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
+game/MaybeInitActorSubStateType3.c:
+	.text       start:0x80087844 end:0x80087868
+
 game/NopActorInitTargetCluster_80087868.c:
 	.text       start:0x80087868 end:0x8008787C
 
