@@ -4,13 +4,26 @@
 #include <dolphin/types.h>
 
 /* Real struct confirmed via ground-truth disasm of the dispatch function
- * fn_80134E70 (0x80134E70, not yet decompiled) that drives
- * g_actorInitValueHandlers/the code<0x100 table at 0x8025EDD8: an array of
- * these records lives at some owner+0x530 (count at owner+0x52E, a u16),
- * each stride 0x42C. Per record, the dispatcher reads a pending event code
- * from `codes[codeIndex]`, and if code>=0x100 calls
+ * fn_80134E70 (0x80134E70, not yet decompiled) that drives BOTH of two
+ * separate handler tables: an array of these records lives at some
+ * owner+0x530 (count at owner+0x52E, a u16), each stride 0x42C. Per
+ * record, the dispatcher reads a pending event code from
+ * `codes[codeIndex]`. If code<0x100 it calls a DIFFERENT, smaller
+ * 56-entry table at .data:0x8025EDD8 (real bounds confirmed via a raw
+ * table-bytes scan: entries 0-54 are real code pointers, entry 55 is a
+ * null terminator/sentinel) with `dest` only (no `list`) - this is what
+ * game/DecrementActorEventArgSlotIndex.c (index 28) and
+ * game/SetActorEventFlag0x80.c (index 46) actually are; CORRECTING an
+ * earlier pass's mislabeling of both as "the 508-entry
+ * g_actorInitValueHandlers table" (wrong table entirely, right function
+ * addresses). If code>=0x100, it calls
  * g_actorInitValueHandlers[code-0x100](record, &record->argSlots[argSlotIndex])
- * - i.e. every "(void *dest, void *list)" handler landed so far actually
+ * - g_actorInitValueHandlers is the REAL 508-entry table, confirmed via
+ * disasm at .data:0x80166C58 (`lis r4,g_actorInitValueHandlers@ha` /
+ * `addi r0,r4,g_actorInitValueHandlers@l` then `lwz r12,-0x400(r5)` where
+ * r5 = table_base + code*4, i.e. code-0x100 indexing), matching
+ * symbols.txt's own pre-existing g_actorInitValueHandlers entry - i.e.
+ * every "(void *dest, void *list)" handler landed so far actually
  * receives (this record, a pointer INTO this same record's own argSlots
  * array). `list[-1]`/`list[-4]`/etc (as landed) are simply
  * `argSlots[argSlotIndex-1]` etc - real array indexing, not raw pointer
