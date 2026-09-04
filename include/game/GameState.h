@@ -38,7 +38,7 @@ typedef enum GameStateIndex {
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - MaybeInit/Update/ExitLevelState */
     GAME_STATE_COURSE_SELECT = 3,     /* course/stage select menu */
-    GAME_STATE_INVENTORY = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
+    GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) */
     GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
     GAME_STATE_RESULTS = 7,           /* results/ranking screen */

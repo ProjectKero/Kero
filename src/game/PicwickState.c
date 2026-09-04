@@ -10,7 +10,7 @@
  * from the basket%s.db asset filename alone; confirmed via a real
  * screenshot of the menu. Real logic confirmed via disasm; init not
  * yet ported to real C. */
-void MaybeExitInventoryState(void) {
+void MaybeExitPicwickState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
     M2C_UNK MaybeResetActorManager(s32);                /* static */

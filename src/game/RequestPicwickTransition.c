@@ -18,17 +18,17 @@
  * NOTE: this function has ZERO callers anywhere in the retail .text
  * section (confirmed via find_bl_callers/find_address_taken_refs over
  * the whole ~1.3MB .text range) - the real entry point into state 4 is a
- * direct inline store of GAME_STATE_INVENTORY into g_nextGameStateIndex
+ * direct inline store of GAME_STATE_PICWICK into g_nextGameStateIndex
  * inside a large, still-undecompiled function at 0x80063F84 (contains
  * real 2D cursor-grid navigation logic, consistent with browsing the
  * inventory grid), not through this wrapper. This sibling-style
  * "MaybeRequestXxxTransition" wrapper may simply be an alternate/unused
  * entry point (its Shop sibling shows the same zero-caller pattern).
  */
-void MaybeRequestInventoryTransition(void) {
+void MaybeRequestPicwickTransition(void) {
     extern s8 lbl_8029C0C4;
 
     lbl_8029C0C4 = 0;
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = GAME_STATE_INVENTORY;
+    g_nextGameStateIndex = GAME_STATE_PICWICK;
 }

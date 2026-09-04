@@ -8,7 +8,7 @@
  * field layout only partially confirmed: +0x3E (flags word), +0xB6/
  * +0xB7/+0xC8 (see game/GameSettings.h's bgmVolume/seVolume/
  * controllerType), +0x41 (game/LevelState.c), +4/+6 (game/
- * InventoryState.c), +0x7C (game/GetSoundEngineField.c) - not enough
+ * PicwickState.c), +0x7C (game/GetSoundEngineField.c) - not enough
  * to model as a real named struct yet,
  * left as an opaque pointer with raw-offset access at each site. */
 extern void *g_soundEngineState;
