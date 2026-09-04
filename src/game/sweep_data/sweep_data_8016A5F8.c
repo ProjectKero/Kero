@@ -27,6 +27,26 @@
    clues (repeating strides, string/float content spotted during the
    initial survey, the real function names already surfaced here). */
 
+/* FOLLOW-UP PASS (mechanical struct-array conversion): several of the flat,
+   individually-numbered `pN`/`bN` field lists below actually turned out to be
+   a real repeating record shape - the SAME (pointer, fixed-size byte blob)
+   pair occurring 3+ times in a row with an EXACTLY matching blob size each
+   time (dtk's own relocation boundaries are what expose the repeat; this
+   isn't guessed). Those runs were rewritten from N separately-numbered flat
+   fields into a real `struct { void* ptr; u8 data[SIZE]; } entries[N];`
+   array - same bytes, same layout (C guarantees identical struct offsets
+   whether you write N flat copies of a field sequence or one array of it),
+   but now honestly typed as a real repeating array instead of an ad-hoc pile
+   of unrelated-looking numbered fields. Any run shorter than 3, or with a
+   mismatched blob size partway through, was deliberately left as individual
+   fields rather than guessed at - see the parent investigation notes for the
+   detection method (exact-size-match streak, verified byte-for-byte via a
+   self-consistency check against the original field/value sequence before
+   ever touching the file). The blob CONTENTS inside `data[SIZE]` are still
+   opaque (real bytes, unconfirmed semantic meaning) except where a specific
+   struct's own comment says otherwise - this pass only recovers the ARRAY
+   SHAPE, not full field semantics. */
+
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 
@@ -1939,67 +1959,24 @@ u8 lbl_8016D930[0x78] = {
 };
 
 struct {
-    void* p1;
-    void* p2;
-    u8 b3[4];
-    void* p4;
-    void* p5;
-    u8 b6[4];
-    void* p7;
-    void* p8;
-    u8 b9[4];
-    void* p10;
-    void* p11;
-    u8 b12[4];
-    void* p13;
-    void* p14;
-    u8 b15[4];
-    void* p16;
-    void* p17;
-    u8 b18[4];
-    void* p19;
-    void* p20;
-    u8 b21[4];
-    void* p22;
-    void* p23;
-    u8 b24[4];
-    void* p25;
-    void* p26;
-    u8 b27[4];
-    void* p28;
-    void* p29;
-    u8 b30[4];
+    struct {
+        void* ptr0;
+        void* ptr1;
+        u8 data2[4];
+    } entries[10];
 } lbl_8016D9A8 = {
-    (void*)((u8*)fn_8008A4CC),
-    (void*)((u8*)fn_8008A218),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8008A130),
-    (void*)((u8*)fn_80089E84),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80089CF4),
-    (void*)((u8*)fn_800899C8),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80089840),
-    (void*)((u8*)fn_8008951C),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80089390),
-    (void*)((u8*)fn_80089068),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80088ED8),
-    (void*)((u8*)fn_80088C90),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80088B34),
-    (void*)((u8*)fn_8008880C),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_800886B0),
-    (void*)((u8*)fn_80088388),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80088B04),
-    (void*)((u8*)fn_8008880C),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80088680),
-    (void*)((u8*)fn_80088388),
-    {0x00,0x00,0x00,0x00}
+    {
+        { (void*)((u8*)fn_8008A4CC), (void*)((u8*)fn_8008A218), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_8008A130), (void*)((u8*)fn_80089E84), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80089CF4), (void*)((u8*)fn_800899C8), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80089840), (void*)((u8*)fn_8008951C), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80089390), (void*)((u8*)fn_80089068), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80088ED8), (void*)((u8*)fn_80088C90), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80088B34), (void*)((u8*)fn_8008880C), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_800886B0), (void*)((u8*)fn_80088388), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80088B04), (void*)((u8*)fn_8008880C), {0x00,0x00,0x00,0x00} },
+        { (void*)((u8*)fn_80088680), (void*)((u8*)fn_80088388), {0x00,0x00,0x00,0x00} },
+    },
 };
 
 u8 lbl_8016DA20[0x7C0] = {
