@@ -3,6 +3,37 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
+/* NOT YET WIRED UP in configure.py/splits.txt - real retail addresses for
+ * inflate_blocks_new/inflate_blocks/inflate_set_dictionary/
+ * inflate_blocks_sync_point aren't independently confirmed as compiled
+ * from THIS exact file layout yet (inflate_blocks_new and
+ * inflate_blocks_reset - the latter already landed for real at
+ * 0x8013EBD0, see game/CancelAndResetTask.c - are currently held in
+ * SEPARATE files/renamed-in-place hand models, not this real-source file).
+ *
+ * IMPORTANT STRUCTURAL FINDING for whoever continues this port: retail's
+ * inflateInit_ (0x8013C9AC, src/zlib/inflate.c) and inflate_blocks_new
+ * (0x8013EA30) both fully INLINE inflate_blocks_reset's entire body
+ * in-place (confirmed via direct disasm - no `bl` to inflate_blocks_reset
+ * appears in either), while inflate() (0x8013C3DC) calls it via a REAL
+ * `bl 0x8013ebd0`. MWCC's automatic inliner cannot inline across separate
+ * translation units - so for inflateInit_ (in inflate.c) to inline
+ * inflate_blocks_reset's body, inflate_blocks_reset's real DEFINITION
+ * must have been VISIBLE within inflate.c's own compiled TU. This is
+ * strong evidence retail's actual build concatenated inflate.c and
+ * infblock.c (and very likely the rest of the cluster - inftrees.c/
+ * infcodes.c/infutil.c/inffast.c) into ONE combined translation unit
+ * (a "unity build" - a common technique for embedded/console SDK ports),
+ * NOT 6 separate compiles the way upstream zlib's own file layout
+ * suggests. Reproducing inflate_blocks_new's own exact inlining decision
+ * will very likely require compiling this file's real source together
+ * with inflate.c/inflate_blocks_reset's real body as one concatenated
+ * unit (matching retail's own apparent build), not as separate per-file
+ * Object()s the way most of this project's other multi-file clusters
+ * work - confirm this hypothesis with a direct combined-compile
+ * experiment before assuming the per-file split approach can ever match.
+ */
+
 #include "zlib/zutil.h"
 #include "zlib/infblock.h"
 #include "zlib/inftrees.h"
