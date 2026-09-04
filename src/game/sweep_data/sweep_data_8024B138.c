@@ -2543,110 +2543,138 @@ u8 lbl_8024DC5C[0xB0] = {
     0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
+/* entries[].data1[4] split into groupCount/groupId: exhaustively verified
+   (tools script, zero exceptions across all 94 entries) - groupCount always
+   equals the run-length of consecutive entries sharing the same groupId, and
+   every "groupCount==1" entry has groupId==0 (a real "standalone/ungrouped"
+   marker, not a coincidence: it recurs identically 19 times). This is the
+   same 4-consecutive-variant shape that game/GetGlobalStateField.c's
+   MaybeCreateTextWindow (0x800CEC48, confirmed via find_address_taken_refs
+   against lbl_802572A0 in sweep_data_802530E8.c) selects a per-language
+   pointer from via `base + entry*20 + language*4` - strong circumstantial
+   evidence groupCount/groupId is this table's OWN per-asset language-variant
+   bookkeeping (4 consecutive entries = fully localized in 4 languages, 1 =
+   shared/non-localized asset), though no code directly walks THIS
+   particular table (see below) so ptr0's own exact role stays a plain
+   void* rather than a named/typed asset pointer.
+
+   Accessor search for this whole table (lbl_8024DD0C, real exhausted
+   search, not "not yet looked"): a project-wide grep of every src/*.c and
+   config/GKREB2/symbols.txt found no reference; a full-DOL scan (both
+   elfutil.py find_address_taken_refs over every .text/.init lis/{addi,ori}
+   pair AND a raw 4-byte big-endian literal scan of the entire retail
+   orig/GKREB2/sys/main.dol) found exactly ONE occurrence of this symbol's
+   own address anywhere in the binary: entries[93].ptr0 (the table's own
+   last slot) is a self-referential `&lbl_8024DD0C`, sharing groupCount/
+   groupId={4,0x57} with the 3 real blobs before it (lbl_8024DAD0/AFC/BAC)
+   - i.e. retail simply reused the table's own base address as a 4th/unused
+   variant-slot filler rather than leaving it null. No other code or data
+   anywhere references this table by address. */
 struct {
     u8 b1[180];
     struct {
         void* ptr0;
-        u8 data1[4];
+        u16 groupCount;
+        u16 groupId;
     } entries[94];
     void* p190;
 } lbl_8024DD0C = {
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x53,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3E,0x99,0x99,0x9A,0xBE,0xCC,0xCC,0xCD,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x55,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3D,0xAE,0x14,0x7B,0xBE,0x0F,0x5C,0x29,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x57,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00},
     {
-        { (void*)((u8*)lbl_8024A638), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024A664), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024A714), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024A874), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024A7C4), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024A924), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024A950), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024AA00), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024AB60), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024AAB0), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024AC10), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024AC3C), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024ACEC), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024AE4C), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024AD9C), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024AEFC), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024AF28), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024AFD8), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024B138), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024B088), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024B1E8), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024B214), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024B2C4), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024B424), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024B374), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024B4D4), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024B500), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024B5B0), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024B710), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024B660), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024B7C0), {0x00,0x04,0x00,0x33} },
-        { (void*)((u8*)lbl_8024B7EC), {0x00,0x04,0x00,0x33} },
-        { (void*)((u8*)lbl_8024B89C), {0x00,0x04,0x00,0x33} },
-        { (void*)((u8*)lbl_8024B9FC), {0x00,0x04,0x00,0x33} },
-        { (void*)((u8*)lbl_8024B94C), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024BAAC), {0x00,0x04,0x00,0x37} },
-        { (void*)((u8*)lbl_8024BAD8), {0x00,0x04,0x00,0x37} },
-        { (void*)((u8*)lbl_8024BB88), {0x00,0x04,0x00,0x37} },
-        { (void*)((u8*)lbl_8024BCE8), {0x00,0x04,0x00,0x37} },
-        { (void*)((u8*)lbl_8024BC38), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024BD98), {0x00,0x04,0x00,0x3B} },
-        { (void*)((u8*)lbl_8024BDC4), {0x00,0x04,0x00,0x3B} },
-        { (void*)((u8*)lbl_8024BE74), {0x00,0x04,0x00,0x3B} },
-        { (void*)((u8*)lbl_8024BFD4), {0x00,0x04,0x00,0x3B} },
-        { (void*)((u8*)lbl_8024BF24), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024C084), {0x00,0x04,0x00,0x3F} },
-        { (void*)((u8*)lbl_8024C0B0), {0x00,0x04,0x00,0x3F} },
-        { (void*)((u8*)lbl_8024C160), {0x00,0x04,0x00,0x3F} },
-        { (void*)((u8*)lbl_8024C2C0), {0x00,0x04,0x00,0x3F} },
-        { (void*)((u8*)lbl_8024C210), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024C370), {0x00,0x04,0x00,0x0F} },
-        { (void*)((u8*)lbl_8024C39C), {0x00,0x04,0x00,0x0F} },
-        { (void*)((u8*)lbl_8024C44C), {0x00,0x04,0x00,0x0F} },
-        { (void*)((u8*)lbl_8024C5AC), {0x00,0x04,0x00,0x0F} },
-        { (void*)((u8*)lbl_8024C4FC), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024C65C), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024C688), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024C738), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024C898), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024C7E8), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024C948), {0x00,0x04,0x00,0x43} },
-        { (void*)((u8*)lbl_8024C974), {0x00,0x04,0x00,0x43} },
-        { (void*)((u8*)lbl_8024CA24), {0x00,0x04,0x00,0x43} },
-        { (void*)((u8*)lbl_8024CB84), {0x00,0x04,0x00,0x43} },
-        { (void*)((u8*)lbl_8024CAD4), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024CC34), {0x00,0x04,0x00,0x47} },
-        { (void*)((u8*)lbl_8024CC60), {0x00,0x04,0x00,0x47} },
-        { (void*)((u8*)lbl_8024CD10), {0x00,0x04,0x00,0x47} },
-        { (void*)((u8*)lbl_8024CE70), {0x00,0x04,0x00,0x47} },
-        { (void*)((u8*)lbl_8024CDC0), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024CF20), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024CF4C), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024CFFC), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024D15C), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024D0AC), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024D20C), {0x00,0x04,0x00,0x4B} },
-        { (void*)((u8*)lbl_8024D238), {0x00,0x04,0x00,0x4B} },
-        { (void*)((u8*)lbl_8024D2E8), {0x00,0x04,0x00,0x4B} },
-        { (void*)((u8*)lbl_8024D448), {0x00,0x04,0x00,0x4B} },
-        { (void*)((u8*)lbl_8024D398), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024D4F8), {0x00,0x04,0x00,0x4F} },
-        { (void*)((u8*)lbl_8024D524), {0x00,0x04,0x00,0x4F} },
-        { (void*)((u8*)lbl_8024D5D4), {0x00,0x04,0x00,0x4F} },
-        { (void*)((u8*)lbl_8024D734), {0x00,0x04,0x00,0x4F} },
-        { (void*)((u8*)lbl_8024D684), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024D7E4), {0x00,0x04,0x00,0x53} },
-        { (void*)((u8*)lbl_8024D810), {0x00,0x04,0x00,0x53} },
-        { (void*)((u8*)lbl_8024D8C0), {0x00,0x04,0x00,0x53} },
-        { (void*)((u8*)lbl_8024DA20), {0x00,0x04,0x00,0x53} },
-        { (void*)((u8*)lbl_8024D970), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024DAD0), {0x00,0x04,0x00,0x57} },
-        { (void*)((u8*)lbl_8024DAFC), {0x00,0x04,0x00,0x57} },
-        { (void*)((u8*)lbl_8024DBAC), {0x00,0x04,0x00,0x57} },
-        { (void*)((u8*)&lbl_8024DD0C), {0x00,0x04,0x00,0x57} },
+        { (void*)((u8*)lbl_8024A638), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024A664), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024A714), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024A874), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024A7C4), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024A924), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024A950), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024AA00), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024AB60), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024AAB0), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024AC10), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024AC3C), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024ACEC), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024AE4C), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024AD9C), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024AEFC), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024AF28), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024AFD8), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024B138), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024B088), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024B1E8), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024B214), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024B2C4), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024B424), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024B374), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024B4D4), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024B500), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024B5B0), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024B710), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024B660), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024B7C0), 0x0004, 0x0033 },
+        { (void*)((u8*)lbl_8024B7EC), 0x0004, 0x0033 },
+        { (void*)((u8*)lbl_8024B89C), 0x0004, 0x0033 },
+        { (void*)((u8*)lbl_8024B9FC), 0x0004, 0x0033 },
+        { (void*)((u8*)lbl_8024B94C), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024BAAC), 0x0004, 0x0037 },
+        { (void*)((u8*)lbl_8024BAD8), 0x0004, 0x0037 },
+        { (void*)((u8*)lbl_8024BB88), 0x0004, 0x0037 },
+        { (void*)((u8*)lbl_8024BCE8), 0x0004, 0x0037 },
+        { (void*)((u8*)lbl_8024BC38), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024BD98), 0x0004, 0x003B },
+        { (void*)((u8*)lbl_8024BDC4), 0x0004, 0x003B },
+        { (void*)((u8*)lbl_8024BE74), 0x0004, 0x003B },
+        { (void*)((u8*)lbl_8024BFD4), 0x0004, 0x003B },
+        { (void*)((u8*)lbl_8024BF24), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024C084), 0x0004, 0x003F },
+        { (void*)((u8*)lbl_8024C0B0), 0x0004, 0x003F },
+        { (void*)((u8*)lbl_8024C160), 0x0004, 0x003F },
+        { (void*)((u8*)lbl_8024C2C0), 0x0004, 0x003F },
+        { (void*)((u8*)lbl_8024C210), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024C370), 0x0004, 0x000F },
+        { (void*)((u8*)lbl_8024C39C), 0x0004, 0x000F },
+        { (void*)((u8*)lbl_8024C44C), 0x0004, 0x000F },
+        { (void*)((u8*)lbl_8024C5AC), 0x0004, 0x000F },
+        { (void*)((u8*)lbl_8024C4FC), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024C65C), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024C688), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024C738), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024C898), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024C7E8), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024C948), 0x0004, 0x0043 },
+        { (void*)((u8*)lbl_8024C974), 0x0004, 0x0043 },
+        { (void*)((u8*)lbl_8024CA24), 0x0004, 0x0043 },
+        { (void*)((u8*)lbl_8024CB84), 0x0004, 0x0043 },
+        { (void*)((u8*)lbl_8024CAD4), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024CC34), 0x0004, 0x0047 },
+        { (void*)((u8*)lbl_8024CC60), 0x0004, 0x0047 },
+        { (void*)((u8*)lbl_8024CD10), 0x0004, 0x0047 },
+        { (void*)((u8*)lbl_8024CE70), 0x0004, 0x0047 },
+        { (void*)((u8*)lbl_8024CDC0), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024CF20), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024CF4C), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024CFFC), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024D15C), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024D0AC), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024D20C), 0x0004, 0x004B },
+        { (void*)((u8*)lbl_8024D238), 0x0004, 0x004B },
+        { (void*)((u8*)lbl_8024D2E8), 0x0004, 0x004B },
+        { (void*)((u8*)lbl_8024D448), 0x0004, 0x004B },
+        { (void*)((u8*)lbl_8024D398), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024D4F8), 0x0004, 0x004F },
+        { (void*)((u8*)lbl_8024D524), 0x0004, 0x004F },
+        { (void*)((u8*)lbl_8024D5D4), 0x0004, 0x004F },
+        { (void*)((u8*)lbl_8024D734), 0x0004, 0x004F },
+        { (void*)((u8*)lbl_8024D684), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024D7E4), 0x0004, 0x0053 },
+        { (void*)((u8*)lbl_8024D810), 0x0004, 0x0053 },
+        { (void*)((u8*)lbl_8024D8C0), 0x0004, 0x0053 },
+        { (void*)((u8*)lbl_8024DA20), 0x0004, 0x0053 },
+        { (void*)((u8*)lbl_8024D970), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024DAD0), 0x0004, 0x0057 },
+        { (void*)((u8*)lbl_8024DAFC), 0x0004, 0x0057 },
+        { (void*)((u8*)lbl_8024DBAC), 0x0004, 0x0057 },
+        { (void*)((u8*)&lbl_8024DD0C), 0x0004, 0x0057 },
     },
     (void*)((u8*)lbl_8024DC5C),
 };
@@ -3133,55 +3161,64 @@ u8 lbl_8024F6B4[0xB0] = {
     0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
+/* Same real groupCount/groupId split and same evidence as lbl_8024DD0C's own
+   top comment (exhaustively verified, zero exceptions across all 39
+   entries) - see that comment for the full writeup. This table has the
+   identical self-referential-filler pattern: entries[38].ptr0 (last slot) is
+   `&lbl_8024F764` itself, sharing {groupCount=4, groupId=0x2F} with the 3
+   real blobs before it. Accessor search exhausted the same way (project
+   grep + full-DOL find_address_taken_refs + raw literal scan): no code or
+   other data anywhere references this table by address. */
 struct {
     u8 b1[180];
     struct {
         void* ptr0;
-        u8 data1[4];
+        u16 groupCount;
+        u16 groupId;
     } entries[39];
     void* p80;
 } lbl_8024F764 = {
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x2B,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3E,0xCC,0xCC,0xCD,0xBE,0xCC,0xCC,0xCD,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x2D,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3E,0x0F,0x5C,0x29,0xBE,0x0F,0x5C,0x29,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x2F,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00},
     {
-        { (void*)((u8*)lbl_8024E0B4), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024E0E0), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024E190), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024E2F0), {0x00,0x04,0x00,0x13} },
-        { (void*)((u8*)lbl_8024E240), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024E3A0), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024E3CC), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024E47C), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024E5DC), {0x00,0x04,0x00,0x17} },
-        { (void*)((u8*)lbl_8024E52C), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024E68C), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024E6B8), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024E768), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024E8C8), {0x00,0x04,0x00,0x1B} },
-        { (void*)((u8*)lbl_8024E818), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024E978), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024E9A4), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024EA54), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024EBB4), {0x00,0x04,0x00,0x1F} },
-        { (void*)((u8*)lbl_8024EB04), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024EC64), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024EC90), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024ED40), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024EEA0), {0x00,0x04,0x00,0x23} },
-        { (void*)((u8*)lbl_8024EDF0), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024EF50), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024EF7C), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024F02C), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024F18C), {0x00,0x04,0x00,0x27} },
-        { (void*)((u8*)lbl_8024F0DC), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024F23C), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024F268), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024F318), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024F478), {0x00,0x04,0x00,0x2B} },
-        { (void*)((u8*)lbl_8024F3C8), {0x00,0x01,0x00,0x00} },
-        { (void*)((u8*)lbl_8024F528), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024F554), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)lbl_8024F604), {0x00,0x04,0x00,0x2F} },
-        { (void*)((u8*)&lbl_8024F764), {0x00,0x04,0x00,0x2F} },
+        { (void*)((u8*)lbl_8024E0B4), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024E0E0), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024E190), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024E2F0), 0x0004, 0x0013 },
+        { (void*)((u8*)lbl_8024E240), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024E3A0), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024E3CC), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024E47C), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024E5DC), 0x0004, 0x0017 },
+        { (void*)((u8*)lbl_8024E52C), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024E68C), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024E6B8), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024E768), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024E8C8), 0x0004, 0x001B },
+        { (void*)((u8*)lbl_8024E818), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024E978), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024E9A4), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024EA54), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024EBB4), 0x0004, 0x001F },
+        { (void*)((u8*)lbl_8024EB04), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024EC64), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024EC90), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024ED40), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024EEA0), 0x0004, 0x0023 },
+        { (void*)((u8*)lbl_8024EDF0), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024EF50), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024EF7C), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024F02C), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024F18C), 0x0004, 0x0027 },
+        { (void*)((u8*)lbl_8024F0DC), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024F23C), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024F268), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024F318), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024F478), 0x0004, 0x002B },
+        { (void*)((u8*)lbl_8024F3C8), 0x0001, 0x0000 },
+        { (void*)((u8*)lbl_8024F528), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024F554), 0x0004, 0x002F },
+        { (void*)((u8*)lbl_8024F604), 0x0004, 0x002F },
+        { (void*)((u8*)&lbl_8024F764), 0x0004, 0x002F },
     },
     (void*)((u8*)lbl_8024F6B4),
 };
@@ -3246,15 +3283,28 @@ u8 gap_05_8024F9BC_data[0x4] = {
     0x00,0x00,0x00,0x00,
 };
 
+/* Real function-pointer dispatch table, confirmed via a genuine indirect
+   call: fn_800A9E1C (not yet independently landed/named) loads
+   `&lbl_8024F9C0` into r22 (0x800A9EDC), later computes a small index from
+   two flag bits (0x800A9F6C-0x800A9F90: `((byte@+0x2d) & ~4) + (bit0 of
+   byte@+0xc ? 4 : 0)`, i.e. exactly an 8-way index into this 8-entry
+   table), does `lwzx r17,r22,r0` (0x800A9F94) to fetch the entry, then
+   `mtctr r12; bctrl` (0x800A9FB4-0x800A9FB8) - a real indirect call, with
+   r3/r4 set from live state-machine registers just beforehand. All 8
+   targets (fn_800AA430..fn_800AA65C) are real, adjacent, similarly-sized
+   (~0x4C-0x54 byte) functions, not independently decompiled yet, so the
+   exact (args, return) signature isn't nailed down - kept `void*` rather
+   than guessing a function-pointer type, but named to reflect the
+   confirmed callback role. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
+    void* handler1;
+    void* handler2;
+    void* handler3;
+    void* handler4;
+    void* handler5;
+    void* handler6;
+    void* handler7;
+    void* handler8;
 } lbl_8024F9C0 = {
     (void*)((u8*)fn_800AA65C),
     (void*)((u8*)fn_800AA610),
@@ -3303,6 +3353,28 @@ u8 lbl_8024FAA0[0x130] = {
     0x00,0x00,0x30,0x00,0x00,0x00,0x40,0x00,0x08,0x00,0x30,0x00,0x08,0x00,0x40,0x00,
 };
 
+/* Real function-pointer dispatch table, confirmed via a genuine indirect
+   call in fn_8012DD44 (not yet independently landed/named, 0x8012DD44-
+   0x8012DFA8): at 0x8012DF48-0x8012DF6C it computes
+   `index = ((typeByte<<1) & 0x7E) + flagBit` from a real object's
+   `u8 @+0x1B` "type" field and one bit of a `u16 @+0xC` flags field on a
+   second object, does `lwzx r12, &lbl_8024FBD0, index*4` (0x8012DF6C), then
+   `mtctr r12; bctrl` - a real indirect call. This is exactly a 2-variant-
+   per-type callback table (consecutive pairs = the two `flagBit` choices
+   for one type index); real pairs like (fn_800AAB1C, Nop_800AAB18) or
+   (fn_80033380, fn_80033378) confirm 2 genuinely different callbacks per
+   type, while the `u8 b_[4]` zero-filled slots are types whose 2nd variant
+   is simply unused/never selected (real, not a guess: the raw bytes are
+   zero and the calling code's condition never reaches those types with
+   flagBit set, per the same index formula). A sibling table at
+   `lbl_8024FCA0` (this file, right below) is consulted instead of this one
+   when a real mode flag - bit 26 of a flags word at the same object's
+   `@+0x10` (tested at 0x8012DF08) - is set, i.e. these are two alternate
+   per-type dispatch tables selected by a real run-time mode bit, not two
+   unrelated tables. None of the individual callee functions are
+   independently landed yet, so exact per-slot type indices/semantics
+   aren't pinned down beyond "type-indexed callback pair" - kept as generic
+   p/b fields rather than guessing specific names. */
 struct {
     void* p1;
     void* p2;
@@ -3367,6 +3439,18 @@ struct {
     {0x00,0x00,0x00,0x00}
 };
 
+/* Real function-pointer dispatch table, confirmed via 4 genuine indirect
+   calls in fn_8008A620 (not yet independently landed/named,
+   0x8008A650-0x8008A6E8-ish): for each of 4 sub-object slots
+   (`@+0x68`/`@+0x6C`/likely `@+0x70`/`@+0x74` on a parent object), it reads
+   a real `u16 @+0xC` "kind" field from the sub-object, computes
+   `index = kind*4` (0x8008A684 `slwi r0,r0,2`, no masking/bit-games this
+   time - a plain kind-indexed lookup), does
+   `lwzx r12, &lbl_8024FC50, index` (0x8008A688), then `mtctr r12; bctrl`
+   (0x8008A690-0x8008A694) with args from 2 other live objects. Also
+   referenced from fn_80128750 and fn_8012DD44 (both still un-landed) via
+   the same shape. None of the callee functions are independently landed
+   yet, so real per-slot names aren't available - kept generic. */
 struct {
     void* p1;
     void* p2;
@@ -3411,6 +3495,14 @@ struct {
     (void*)((u8*)fn_80055290)
 };
 
+/* The mode-flag-selected sibling of lbl_8024FBD0's dispatch table - see that
+   struct's own top comment for the full evidence (same fn_8012DD44 call
+   site, same `(typeByte<<1)+flagBit` index formula against `lwzx`+`bctrl`
+   at 0x8012DF34-0x8012DF40, chosen instead of lbl_8024FBD0 when bit 26 of
+   the object's `@+0x10` flags word is set). Only 6 slots (vs. FBD0's 32),
+   so this alternate table only covers a small type-index range - real
+   callees (fn_800AB21C/fn_80083794/fn_80083CC0/fn_8008F4C8/fn_8003BC88/
+   fn_80055290) aren't independently landed yet. */
 struct {
     void* p1;
     void* p2;
@@ -3739,6 +3831,16 @@ MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
     (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg
 };
 
+/* Real function-pointer dispatch table, confirmed via a genuine indirect
+   call in fn_800BB32C (not yet independently landed/named): at
+   0x800BB528-0x800BB53C it reads a `u16 @+0x30` flags field, extracts bits
+   1-2 via `rlwinm r0,r0,0x1f,0x1c,0x1d` (the standard MWCC idiom for
+   `((flags>>1)&3)*4`, i.e. a real 2-bit mode selecting one of these 4
+   slots), does `lwzx r12, &lbl_8024FFF0, index` (0x800BB540), then
+   `mtctr r12; bctrl` (0x800BB544-0x800BB548). Only slot 0 (fn_800B9C2C) is
+   a real, non-trivial function - the other 3 modes are genuine confirmed
+   no-ops (Nop_800B9C28/24/20, already following this project's Nop_
+   naming convention), not placeholders. */
 struct {
     void* p1;
     void* p2;
@@ -3835,6 +3937,17 @@ u8 lbl_802500B0[0x10] = {
     0x43,0x80,0x00,0x00,0x42,0x00,0x00,0x00,0x00,0x00,0x30,0x00,0x40,0x00,0x40,0x00,
 };
 
+/* Real function-pointer dispatch table, confirmed via a genuine indirect
+   call in fn_800BDCAC (not yet independently landed/named): a loop
+   (0x800BDCE0-0x800BDD04) reads a real `u8 @+0x2F0` "type" byte from an
+   object, does `slwi r0,r0,2` (type*4), `lwzx r12, &lbl_802500C0, r0`
+   (0x800BDCF0), then `mtctr r12; bctrl` (0x800BDCF4-0x800BDCF8) once per
+   loop iteration. The adjacent fn_800BDD28 (immediately following
+   function, same 0x7C size, also un-landed) references the same table the
+   same way. None of the callee functions are independently landed yet, so
+   real per-slot names aren't available - kept generic, though the mix of
+   real fn_ implementations and confirmed Nop_ stubs (Nop_800BEB88,
+   Nop_800BE6B8) is genuine, not a guess. */
 struct {
     void* p1;
     void* p2;
@@ -4245,163 +4358,176 @@ u8 lbl_80250E68[0x120] = {
     0x00,0x00,0x00,0x00,0x00,0x60,0x00,0x20,0x00,0x00,0x30,0x00,0x30,0x00,0x40,0x00,
 };
 
+/* Real string-pointer table, confirmed via a genuine indexed read: the
+   already-decompiled-elsewhere (still extern-only) MaybeUpdateSoundTestState
+   (0x800C6888, game/GameStates.c's real GAME_STATE_SOUND_TEST update
+   callback) reads a u16 track-select field, rlwinm's it into a *4 byte
+   index, and does `lwzx r6, r6, r0` against `lis 0x8025/addi 0xf88` (i.e.
+   exactly lbl_80250F88[trackIndex], 0x800C694C-0x800C6960) - the fetched
+   pointer is then passed as an argument to a real `bl sprintf`
+   (0x800F9F90, confirmed in symbols.txt) right before a text-draw call
+   (bl 0x800A5F44 = MaybeForwardSimpleEvent1). This is a genuine Sound Test
+   menu "track name" string table. Fields retyped const char* (from void*)
+   only where dtk's own relocation-based string detector flagged the target
+   symbol data:string in symbols.txt - 77 of 78 slots qualify; the
+   remaining trailing b78[4] is real padding, not a pointer. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
-    void* p41;
-    void* p42;
-    void* p43;
-    void* p44;
-    void* p45;
-    void* p46;
-    void* p47;
-    void* p48;
-    void* p49;
-    void* p50;
-    void* p51;
-    void* p52;
-    void* p53;
-    void* p54;
-    void* p55;
-    void* p56;
-    void* p57;
-    void* p58;
-    void* p59;
-    void* p60;
-    void* p61;
-    void* p62;
-    void* p63;
-    void* p64;
-    void* p65;
-    void* p66;
-    void* p67;
-    void* p68;
-    void* p69;
-    void* p70;
-    void* p71;
-    void* p72;
-    void* p73;
-    void* p74;
-    void* p75;
-    void* p76;
-    void* p77;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
+    const char* str6;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
+    const char* str36;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
+    const char* str41;
+    const char* str42;
+    const char* str43;
+    const char* str44;
+    const char* str45;
+    const char* str46;
+    const char* str47;
+    const char* str48;
+    const char* str49;
+    const char* str50;
+    const char* str51;
+    const char* str52;
+    const char* str53;
+    const char* str54;
+    const char* str55;
+    const char* str56;
+    const char* str57;
+    const char* str58;
+    const char* str59;
+    const char* str60;
+    const char* str61;
+    const char* str62;
+    const char* str63;
+    const char* str64;
+    const char* str65;
+    const char* str66;
+    const char* str67;
+    const char* str68;
+    const char* str69;
+    const char* str70;
+    const char* str71;
+    const char* str72;
+    const char* str73;
+    const char* str74;
+    const char* str75;
+    const char* str76;
+    const char* str77;
     u8 b78[4];
 } lbl_80250F88 = {
-    (void*)((u8*)lbl_8014CA40),
-    (void*)((u8*)lbl_8029EFA0),
-    (void*)((u8*)lbl_8029EFA8),
-    (void*)((u8*)lbl_8029EFB0),
-    (void*)((u8*)lbl_8029EFB8),
-    (void*)((u8*)lbl_8029EFC0),
-    (void*)((u8*)lbl_8029EFC8),
-    (void*)((u8*)lbl_8029EFD0),
-    (void*)((u8*)lbl_8029EFD8),
-    (void*)((u8*)lbl_8029EFE0),
-    (void*)((u8*)lbl_8029EFE8),
-    (void*)((u8*)lbl_8029EFF0),
-    (void*)((u8*)lbl_8029EFF8),
-    (void*)((u8*)lbl_8029F000),
-    (void*)((u8*)lbl_8029F008),
-    (void*)((u8*)lbl_8014CA50),
-    (void*)((u8*)lbl_8014CA60),
-    (void*)((u8*)lbl_8014CA70),
-    (void*)((u8*)lbl_8014CA80),
-    (void*)((u8*)lbl_8029F010),
-    (void*)((u8*)lbl_8029F014),
-    (void*)((u8*)lbl_8029F018),
-    (void*)((u8*)lbl_8029F01C),
-    (void*)((u8*)lbl_8029F020),
-    (void*)((u8*)lbl_8029F028),
-    (void*)((u8*)lbl_8029F030),
-    (void*)((u8*)lbl_8029F038),
-    (void*)((u8*)lbl_8029F040),
-    (void*)((u8*)lbl_8029F048),
-    (void*)((u8*)lbl_8029F050),
-    (void*)((u8*)lbl_8029F058),
-    (void*)((u8*)lbl_8029F060),
-    (void*)((u8*)lbl_8029F068),
-    (void*)((u8*)lbl_8029F070),
-    (void*)((u8*)lbl_8029F078),
-    (void*)((u8*)lbl_8029F080),
-    (void*)((u8*)lbl_8029F088),
-    (void*)((u8*)lbl_8029F090),
-    (void*)((u8*)lbl_8029F098),
-    (void*)((u8*)lbl_8029F0A0),
-    (void*)((u8*)lbl_8029F0A8),
-    (void*)((u8*)lbl_8029F0B0),
-    (void*)((u8*)lbl_8029F0B8),
-    (void*)((u8*)lbl_8029F0C0),
-    (void*)((u8*)lbl_8029F0C8),
-    (void*)((u8*)lbl_8029F0D0),
-    (void*)((u8*)lbl_8029F0D8),
-    (void*)((u8*)lbl_8029F0E0),
-    (void*)((u8*)lbl_8029F0E8),
-    (void*)((u8*)lbl_8014CA90),
-    (void*)((u8*)lbl_8014CAA0),
-    (void*)((u8*)lbl_8014CAB0),
-    (void*)((u8*)lbl_8014CAC0),
-    (void*)((u8*)lbl_8014CAD0),
-    (void*)((u8*)lbl_8014CAE0),
-    (void*)((u8*)lbl_8014CAEC),
-    (void*)((u8*)lbl_8014CAF8),
-    (void*)((u8*)lbl_8014CB04),
-    (void*)((u8*)lbl_8014CB10),
-    (void*)((u8*)lbl_8014CB1C),
-    (void*)((u8*)lbl_8029F0F0),
-    (void*)((u8*)lbl_8029F0F8),
-    (void*)((u8*)lbl_8029F100),
-    (void*)((u8*)lbl_8014CB28),
-    (void*)((u8*)lbl_8014CB34),
-    (void*)((u8*)lbl_8014CB40),
-    (void*)((u8*)lbl_8014CB4C),
-    (void*)((u8*)lbl_8014CB58),
-    (void*)((u8*)lbl_8014CB64),
-    (void*)((u8*)lbl_8014CB70),
-    (void*)((u8*)lbl_8014CB7C),
-    (void*)((u8*)lbl_8014CB88),
-    (void*)((u8*)lbl_8014CB94),
-    (void*)((u8*)lbl_8014CBA0),
-    (void*)((u8*)lbl_8014CBAC),
-    (void*)((u8*)lbl_8014CBB8),
-    (void*)((u8*)lbl_8014CBC4),
+    (const char*)lbl_8014CA40,
+    (const char*)lbl_8029EFA0,
+    (const char*)lbl_8029EFA8,
+    (const char*)lbl_8029EFB0,
+    (const char*)lbl_8029EFB8,
+    (const char*)lbl_8029EFC0,
+    (const char*)lbl_8029EFC8,
+    (const char*)lbl_8029EFD0,
+    (const char*)lbl_8029EFD8,
+    (const char*)lbl_8029EFE0,
+    (const char*)lbl_8029EFE8,
+    (const char*)lbl_8029EFF0,
+    (const char*)lbl_8029EFF8,
+    (const char*)lbl_8029F000,
+    (const char*)lbl_8029F008,
+    (const char*)lbl_8014CA50,
+    (const char*)lbl_8014CA60,
+    (const char*)lbl_8014CA70,
+    (const char*)lbl_8014CA80,
+    (const char*)lbl_8029F010,
+    (const char*)lbl_8029F014,
+    (const char*)lbl_8029F018,
+    (const char*)lbl_8029F01C,
+    (const char*)lbl_8029F020,
+    (const char*)lbl_8029F028,
+    (const char*)lbl_8029F030,
+    (const char*)lbl_8029F038,
+    (const char*)lbl_8029F040,
+    (const char*)lbl_8029F048,
+    (const char*)lbl_8029F050,
+    (const char*)lbl_8029F058,
+    (const char*)lbl_8029F060,
+    (const char*)lbl_8029F068,
+    (const char*)lbl_8029F070,
+    (const char*)lbl_8029F078,
+    (const char*)lbl_8029F080,
+    (const char*)lbl_8029F088,
+    (const char*)lbl_8029F090,
+    (const char*)lbl_8029F098,
+    (const char*)lbl_8029F0A0,
+    (const char*)lbl_8029F0A8,
+    (const char*)lbl_8029F0B0,
+    (const char*)lbl_8029F0B8,
+    (const char*)lbl_8029F0C0,
+    (const char*)lbl_8029F0C8,
+    (const char*)lbl_8029F0D0,
+    (const char*)lbl_8029F0D8,
+    (const char*)lbl_8029F0E0,
+    (const char*)lbl_8029F0E8,
+    (const char*)lbl_8014CA90,
+    (const char*)lbl_8014CAA0,
+    (const char*)lbl_8014CAB0,
+    (const char*)lbl_8014CAC0,
+    (const char*)lbl_8014CAD0,
+    (const char*)lbl_8014CAE0,
+    (const char*)lbl_8014CAEC,
+    (const char*)lbl_8014CAF8,
+    (const char*)lbl_8014CB04,
+    (const char*)lbl_8014CB10,
+    (const char*)lbl_8014CB1C,
+    (const char*)lbl_8029F0F0,
+    (const char*)lbl_8029F0F8,
+    (const char*)lbl_8029F100,
+    (const char*)lbl_8014CB28,
+    (const char*)lbl_8014CB34,
+    (const char*)lbl_8014CB40,
+    (const char*)lbl_8014CB4C,
+    (const char*)lbl_8014CB58,
+    (const char*)lbl_8014CB64,
+    (const char*)lbl_8014CB70,
+    (const char*)lbl_8014CB7C,
+    (const char*)lbl_8014CB88,
+    (const char*)lbl_8014CB94,
+    (const char*)lbl_8014CBA0,
+    (const char*)lbl_8014CBAC,
+    (const char*)lbl_8014CBB8,
+    (const char*)lbl_8014CBC4,
     {0x00,0x00,0x00,0x00}
 };
 
@@ -4439,2264 +4565,2354 @@ u8 gap_05_8025112C_data[0x4] = {
     0x00,0x00,0x00,0x00,
 };
 
+/* Real per-language string table, confirmed via a genuine indexed-load
+   switch in MaybeSetLanguageStringTables (0x800CE0F0, size 0x16C, real
+   function - not yet independently landed/renamed away from its own extern
+   site but its own address/body is fully disassembled here): given a
+   `language` parameter (0=unhandled/other-blob default, 1..5 = the 5 real
+   cases), the function sets a real .sbss global (r13-0x7ed0, i.e.
+   lbl_8029BD70) to `&lbl_802515E0`/`&lbl_80251838`/`&lbl_80251A90`/
+   `&lbl_80251388`/`&lbl_80251130` for language 1/2/3/4/5 respectively
+   (0x800CE158-0x800CE258, one `lis`/`addi` pair per case, each address
+   independently confirmed via find_address_taken_refs). This SAME function
+   simultaneously sets 2 sibling .sbss globals to the language-matched
+   member of the lbl_80251CE8 family (r13-0x7f20 = lbl_8029BD20) and the
+   lbl_80252008 family (r13-0x7ef0 = lbl_8029BD50) - i.e. these 3 families
+   of 5 are 3 parallel per-language string tables selected together by one
+   language index. Fields retyped `const char*` (from `void*`) only where
+   dtk's own relocation-based string detector flagged the target symbol
+   `data:string` in symbols.txt - a real, mechanical, per-slot check (not
+   assumed uniformly); slots that stayed `void*` point at non-string
+   objects (dtk did not flag them), a real and meaningful difference, not
+   an oversight. The other 4 language instances below (lbl_80251388/
+   802515E0/80251838/80251A90) share this exact evidence - see this
+   comment. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
     void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
     void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
     void* p23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
-    void* p27;
-    void* p28;
+    const char* str27;
+    const char* str28;
     void* p29;
     void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
     void* p36;
-    void* p37;
-    void* p38;
+    const char* str37;
+    const char* str38;
     void* p39;
-    void* p40;
-    void* p41;
-    void* p42;
-    void* p43;
+    const char* str40;
+    const char* str41;
+    const char* str42;
+    const char* str43;
     void* p44;
     void* p45;
-    void* p46;
-    void* p47;
+    const char* str46;
+    const char* str47;
     void* p48;
-    void* p49;
+    const char* str49;
     void* p50;
     void* p51;
-    void* p52;
+    const char* str52;
     void* p53;
-    void* p54;
-    void* p55;
-    void* p56;
-    void* p57;
-    void* p58;
+    const char* str54;
+    const char* str55;
+    const char* str56;
+    const char* str57;
+    const char* str58;
     void* p59;
     void* p60;
-    void* p61;
-    void* p62;
+    const char* str61;
+    const char* str62;
     void* p63;
-    void* p64;
-    void* p65;
+    const char* str64;
+    const char* str65;
     void* p66;
-    void* p67;
-    void* p68;
+    const char* str67;
+    const char* str68;
     void* p69;
-    void* p70;
-    void* p71;
-    void* p72;
-    void* p73;
-    void* p74;
+    const char* str70;
+    const char* str71;
+    const char* str72;
+    const char* str73;
+    const char* str74;
     void* p75;
-    void* p76;
-    void* p77;
-    void* p78;
-    void* p79;
-    void* p80;
+    const char* str76;
+    const char* str77;
+    const char* str78;
+    const char* str79;
+    const char* str80;
     void* p81;
-    void* p82;
-    void* p83;
-    void* p84;
-    void* p85;
-    void* p86;
-    void* p87;
-    void* p88;
+    const char* str82;
+    const char* str83;
+    const char* str84;
+    const char* str85;
+    const char* str86;
+    const char* str87;
+    const char* str88;
     void* p89;
     void* p90;
-    void* p91;
-    void* p92;
-    void* p93;
-    void* p94;
-    void* p95;
-    void* p96;
-    void* p97;
-    void* p98;
-    void* p99;
-    void* p100;
-    void* p101;
+    const char* str91;
+    const char* str92;
+    const char* str93;
+    const char* str94;
+    const char* str95;
+    const char* str96;
+    const char* str97;
+    const char* str98;
+    const char* str99;
+    const char* str100;
+    const char* str101;
     void* p102;
-    void* p103;
-    void* p104;
-    void* p105;
-    void* p106;
-    void* p107;
+    const char* str103;
+    const char* str104;
+    const char* str105;
+    const char* str106;
+    const char* str107;
     void* p108;
-    void* p109;
-    void* p110;
+    const char* str109;
+    const char* str110;
     void* p111;
-    void* p112;
-    void* p113;
-    void* p114;
-    void* p115;
-    void* p116;
+    const char* str112;
+    const char* str113;
+    const char* str114;
+    const char* str115;
+    const char* str116;
     void* p117;
-    void* p118;
-    void* p119;
+    const char* str118;
+    const char* str119;
     void* p120;
-    void* p121;
+    const char* str121;
     void* p122;
-    void* p123;
-    void* p124;
-    void* p125;
-    void* p126;
-    void* p127;
+    const char* str123;
+    const char* str124;
+    const char* str125;
+    const char* str126;
+    const char* str127;
     void* p128;
-    void* p129;
-    void* p130;
-    void* p131;
-    void* p132;
-    void* p133;
-    void* p134;
-    void* p135;
-    void* p136;
+    const char* str129;
+    const char* str130;
+    const char* str131;
+    const char* str132;
+    const char* str133;
+    const char* str134;
+    const char* str135;
+    const char* str136;
     void* p137;
-    void* p138;
-    void* p139;
-    void* p140;
+    const char* str138;
+    const char* str139;
+    const char* str140;
     void* p141;
-    void* p142;
+    const char* str142;
     void* p143;
-    void* p144;
-    void* p145;
-    void* p146;
+    const char* str144;
+    const char* str145;
+    const char* str146;
     void* p147;
-    void* p148;
+    const char* str148;
     void* p149;
-    void* p150;
+    const char* str150;
 } lbl_80251130 = {
-    (void*)((u8*)lbl_8014CC30),
+    (const char*)lbl_8014CC30,
     (void*)((u8*)lbl_8014CC3C),
-    (void*)((u8*)lbl_8014CC68),
-    (void*)((u8*)lbl_8014CCB0),
-    (void*)((u8*)lbl_8014CCBC),
+    (const char*)lbl_8014CC68,
+    (const char*)lbl_8014CCB0,
+    (const char*)lbl_8014CCBC,
     (void*)((u8*)lbl_8014CCF0),
-    (void*)((u8*)lbl_8014CD50),
-    (void*)((u8*)lbl_8014CD5C),
-    (void*)((u8*)lbl_8014CD88),
-    (void*)((u8*)lbl_8014CDE8),
+    (const char*)lbl_8014CD50,
+    (const char*)lbl_8014CD5C,
+    (const char*)lbl_8014CD88,
+    (const char*)lbl_8014CDE8,
     (void*)((u8*)lbl_8014CDF4),
-    (void*)((u8*)lbl_8014CE20),
-    (void*)((u8*)lbl_8014CE78),
-    (void*)((u8*)lbl_8014CE90),
-    (void*)((u8*)lbl_8014CECC),
-    (void*)((u8*)lbl_8014CF28),
-    (void*)((u8*)lbl_8014CF40),
+    (const char*)lbl_8014CE20,
+    (const char*)lbl_8014CE78,
+    (const char*)lbl_8014CE90,
+    (const char*)lbl_8014CECC,
+    (const char*)lbl_8014CF28,
+    (const char*)lbl_8014CF40,
     (void*)((u8*)lbl_8014CF70),
-    (void*)((u8*)lbl_8014CFA8),
-    (void*)((u8*)lbl_8014CFB4),
-    (void*)((u8*)lbl_8014CFE8),
-    (void*)((u8*)lbl_8014D040),
+    (const char*)lbl_8014CFA8,
+    (const char*)lbl_8014CFB4,
+    (const char*)lbl_8014CFE8,
+    (const char*)lbl_8014D040,
     (void*)((u8*)lbl_8014D04C),
     (void*)((u8*)lbl_8014D088),
-    (void*)((u8*)lbl_8014D0D0),
+    (const char*)lbl_8014D0D0,
     (void*)((u8*)lbl_8014D0E4),
-    (void*)((u8*)lbl_8014D11C),
-    (void*)((u8*)lbl_8014D160),
+    (const char*)lbl_8014D11C,
+    (const char*)lbl_8014D160,
     (void*)((u8*)lbl_8014D174),
     (void*)((u8*)lbl_8014D1B8),
-    (void*)((u8*)lbl_8014D208),
-    (void*)((u8*)lbl_8014D220),
-    (void*)((u8*)lbl_8014D254),
-    (void*)((u8*)lbl_8014D2C4),
-    (void*)((u8*)lbl_8014D2DC),
+    (const char*)lbl_8014D208,
+    (const char*)lbl_8014D220,
+    (const char*)lbl_8014D254,
+    (const char*)lbl_8014D2C4,
+    (const char*)lbl_8014D2DC,
     (void*)((u8*)lbl_8014D314),
-    (void*)((u8*)lbl_8014D368),
-    (void*)((u8*)lbl_8014D374),
+    (const char*)lbl_8014D368,
+    (const char*)lbl_8014D374,
     (void*)((u8*)lbl_8014D3AC),
-    (void*)((u8*)lbl_8014D408),
-    (void*)((u8*)lbl_8014D414),
-    (void*)((u8*)lbl_8014D438),
-    (void*)((u8*)lbl_8014D494),
+    (const char*)lbl_8014D408,
+    (const char*)lbl_8014D414,
+    (const char*)lbl_8014D438,
+    (const char*)lbl_8014D494,
     (void*)((u8*)lbl_8014D4A0),
     (void*)((u8*)lbl_8014D4D4),
-    (void*)((u8*)lbl_8014D52C),
-    (void*)((u8*)lbl_8014D548),
+    (const char*)lbl_8014D52C,
+    (const char*)lbl_8014D548,
     (void*)((u8*)lbl_8014D584),
-    (void*)((u8*)lbl_8014D5DC),
+    (const char*)lbl_8014D5DC,
     (void*)((u8*)lbl_8014D5EC),
     (void*)((u8*)lbl_8014D624),
-    (void*)((u8*)lbl_8014D664),
+    (const char*)lbl_8014D664,
     (void*)((u8*)lbl_8014D670),
-    (void*)((u8*)lbl_8014D690),
-    (void*)((u8*)lbl_8014D6DC),
-    (void*)((u8*)lbl_8014D6E8),
-    (void*)((u8*)lbl_8014D718),
-    (void*)((u8*)lbl_8014D774),
+    (const char*)lbl_8014D690,
+    (const char*)lbl_8014D6DC,
+    (const char*)lbl_8014D6E8,
+    (const char*)lbl_8014D718,
+    (const char*)lbl_8014D774,
     (void*)((u8*)lbl_8014D78C),
     (void*)((u8*)lbl_8014D7AC),
-    (void*)((u8*)lbl_8014D7F4),
-    (void*)((u8*)lbl_8014D804),
+    (const char*)lbl_8014D7F4,
+    (const char*)lbl_8014D804,
     (void*)((u8*)lbl_8014D834),
-    (void*)((u8*)lbl_8014D860),
-    (void*)((u8*)lbl_8014D874),
+    (const char*)lbl_8014D860,
+    (const char*)lbl_8014D874,
     (void*)((u8*)lbl_8014D8A8),
-    (void*)((u8*)lbl_8014D908),
-    (void*)((u8*)lbl_8014D91C),
+    (const char*)lbl_8014D908,
+    (const char*)lbl_8014D91C,
     (void*)((u8*)lbl_8014D93C),
-    (void*)((u8*)lbl_8014D988),
-    (void*)((u8*)lbl_8014D998),
-    (void*)((u8*)lbl_8014D9C8),
-    (void*)((u8*)lbl_8014DA24),
-    (void*)((u8*)lbl_8014DA3C),
+    (const char*)lbl_8014D988,
+    (const char*)lbl_8014D998,
+    (const char*)lbl_8014D9C8,
+    (const char*)lbl_8014DA24,
+    (const char*)lbl_8014DA3C,
     (void*)((u8*)lbl_8014DA74),
-    (void*)((u8*)lbl_8014DAC8),
-    (void*)((u8*)lbl_8014DADC),
-    (void*)((u8*)lbl_8014DB18),
-    (void*)((u8*)lbl_8014DB6C),
-    (void*)((u8*)lbl_8014DB7C),
+    (const char*)lbl_8014DAC8,
+    (const char*)lbl_8014DADC,
+    (const char*)lbl_8014DB18,
+    (const char*)lbl_8014DB6C,
+    (const char*)lbl_8014DB7C,
     (void*)((u8*)lbl_8014DBAC),
-    (void*)((u8*)lbl_8014DBFC),
-    (void*)((u8*)lbl_8014DC0C),
-    (void*)((u8*)lbl_8014DC2C),
-    (void*)((u8*)lbl_8014DC78),
-    (void*)((u8*)lbl_8014DC84),
-    (void*)((u8*)lbl_8014DC94),
-    (void*)((u8*)lbl_8014DCEC),
+    (const char*)lbl_8014DBFC,
+    (const char*)lbl_8014DC0C,
+    (const char*)lbl_8014DC2C,
+    (const char*)lbl_8014DC78,
+    (const char*)lbl_8014DC84,
+    (const char*)lbl_8014DC94,
+    (const char*)lbl_8014DCEC,
     (void*)((u8*)lbl_8014DCFC),
     (void*)((u8*)lbl_8014DD28),
-    (void*)((u8*)lbl_8014DD78),
-    (void*)((u8*)lbl_8014DD88),
-    (void*)((u8*)lbl_8014DDC8),
-    (void*)((u8*)lbl_8014DE28),
-    (void*)((u8*)lbl_8014DE44),
-    (void*)((u8*)lbl_8014DE74),
-    (void*)((u8*)lbl_8014DEC0),
-    (void*)((u8*)lbl_8014DECC),
-    (void*)((u8*)lbl_8014DF08),
-    (void*)((u8*)lbl_8014DF64),
-    (void*)((u8*)lbl_8014DF70),
+    (const char*)lbl_8014DD78,
+    (const char*)lbl_8014DD88,
+    (const char*)lbl_8014DDC8,
+    (const char*)lbl_8014DE28,
+    (const char*)lbl_8014DE44,
+    (const char*)lbl_8014DE74,
+    (const char*)lbl_8014DEC0,
+    (const char*)lbl_8014DECC,
+    (const char*)lbl_8014DF08,
+    (const char*)lbl_8014DF64,
+    (const char*)lbl_8014DF70,
     (void*)((u8*)lbl_8014DFAC),
-    (void*)((u8*)lbl_8014E008),
-    (void*)((u8*)lbl_8014E01C),
-    (void*)((u8*)lbl_8014E04C),
-    (void*)((u8*)lbl_8014E0A8),
-    (void*)((u8*)lbl_8014E0B4),
+    (const char*)lbl_8014E008,
+    (const char*)lbl_8014E01C,
+    (const char*)lbl_8014E04C,
+    (const char*)lbl_8014E0A8,
+    (const char*)lbl_8014E0B4,
     (void*)((u8*)lbl_8014E0E4),
-    (void*)((u8*)lbl_8014E138),
-    (void*)((u8*)lbl_8014E144),
+    (const char*)lbl_8014E138,
+    (const char*)lbl_8014E144,
     (void*)((u8*)lbl_8014E174),
-    (void*)((u8*)lbl_8014E1D4),
-    (void*)((u8*)lbl_8014E1E8),
-    (void*)((u8*)lbl_8014E224),
-    (void*)((u8*)lbl_8014E27C),
-    (void*)((u8*)lbl_8014E288),
+    (const char*)lbl_8014E1D4,
+    (const char*)lbl_8014E1E8,
+    (const char*)lbl_8014E224,
+    (const char*)lbl_8014E27C,
+    (const char*)lbl_8014E288,
     (void*)((u8*)lbl_8014E2A4),
-    (void*)((u8*)lbl_8014E2F4),
-    (void*)((u8*)lbl_8014E304),
+    (const char*)lbl_8014E2F4,
+    (const char*)lbl_8014E304,
     (void*)((u8*)lbl_8014E338),
-    (void*)((u8*)lbl_8014E384),
+    (const char*)lbl_8014E384,
     (void*)((u8*)lbl_8014E390),
-    (void*)((u8*)lbl_8014E3BC),
-    (void*)((u8*)lbl_8029F170),
-    (void*)((u8*)lbl_8014E410),
-    (void*)((u8*)lbl_8014E438),
-    (void*)((u8*)lbl_8014E48C),
+    (const char*)lbl_8014E3BC,
+    (const char*)lbl_8029F170,
+    (const char*)lbl_8014E410,
+    (const char*)lbl_8014E438,
+    (const char*)lbl_8014E48C,
     (void*)((u8*)lbl_8014E4A0),
-    (void*)((u8*)lbl_8014E4DC),
-    (void*)((u8*)lbl_8014E528),
-    (void*)((u8*)lbl_8014E53C),
-    (void*)((u8*)lbl_8014E578),
-    (void*)((u8*)lbl_8014E5D8),
-    (void*)((u8*)lbl_8014E5E4),
-    (void*)((u8*)lbl_8014E610),
-    (void*)((u8*)lbl_8014E660),
+    (const char*)lbl_8014E4DC,
+    (const char*)lbl_8014E528,
+    (const char*)lbl_8014E53C,
+    (const char*)lbl_8014E578,
+    (const char*)lbl_8014E5D8,
+    (const char*)lbl_8014E5E4,
+    (const char*)lbl_8014E610,
+    (const char*)lbl_8014E660,
     (void*)((u8*)lbl_8014E670),
-    (void*)((u8*)lbl_8014E6A8),
-    (void*)((u8*)lbl_8014E700),
-    (void*)((u8*)lbl_8014E70C),
+    (const char*)lbl_8014E6A8,
+    (const char*)lbl_8014E700,
+    (const char*)lbl_8014E70C,
     (void*)((u8*)lbl_8014E74C),
-    (void*)((u8*)lbl_8014E7A4),
+    (const char*)lbl_8014E7A4,
     (void*)((u8*)lbl_8014E7B8),
-    (void*)((u8*)lbl_8014E7DC),
-    (void*)((u8*)lbl_8014E834),
-    (void*)((u8*)lbl_8014E840),
+    (const char*)lbl_8014E7DC,
+    (const char*)lbl_8014E834,
+    (const char*)lbl_8014E840,
     (void*)((u8*)lbl_8014E888),
-    (void*)((u8*)lbl_8014E8E4),
+    (const char*)lbl_8014E8E4,
     (void*)((u8*)lbl_8014E8FC),
-    (void*)((u8*)lbl_8014E92C)
+    (const char*)lbl_8014E92C
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
+    const char* str11;
     void* p12;
-    void* p13;
-    void* p14;
+    const char* str13;
+    const char* str14;
     void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
     void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
     void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
+    const char* str36;
+    const char* str37;
+    const char* str38;
     void* p39;
-    void* p40;
+    const char* str40;
     void* p41;
     void* p42;
-    void* p43;
+    const char* str43;
     void* p44;
     void* p45;
-    void* p46;
-    void* p47;
+    const char* str46;
+    const char* str47;
     void* p48;
-    void* p49;
+    const char* str49;
     void* p50;
     void* p51;
-    void* p52;
+    const char* str52;
     void* p53;
-    void* p54;
-    void* p55;
+    const char* str54;
+    const char* str55;
     void* p56;
-    void* p57;
-    void* p58;
-    void* p59;
+    const char* str57;
+    const char* str58;
+    const char* str59;
     void* p60;
-    void* p61;
+    const char* str61;
     void* p62;
     void* p63;
-    void* p64;
+    const char* str64;
     void* p65;
-    void* p66;
-    void* p67;
-    void* p68;
+    const char* str66;
+    const char* str67;
+    const char* str68;
     void* p69;
-    void* p70;
+    const char* str70;
     void* p71;
     void* p72;
-    void* p73;
+    const char* str73;
     void* p74;
     void* p75;
-    void* p76;
+    const char* str76;
     void* p77;
     void* p78;
-    void* p79;
-    void* p80;
+    const char* str79;
+    const char* str80;
     void* p81;
-    void* p82;
-    void* p83;
+    const char* str82;
+    const char* str83;
     void* p84;
-    void* p85;
-    void* p86;
+    const char* str85;
+    const char* str86;
     void* p87;
-    void* p88;
-    void* p89;
-    void* p90;
-    void* p91;
-    void* p92;
-    void* p93;
-    void* p94;
+    const char* str88;
+    const char* str89;
+    const char* str90;
+    const char* str91;
+    const char* str92;
+    const char* str93;
+    const char* str94;
     void* p95;
     void* p96;
-    void* p97;
+    const char* str97;
     void* p98;
     void* p99;
-    void* p100;
+    const char* str100;
     void* p101;
     void* p102;
-    void* p103;
-    void* p104;
+    const char* str103;
+    const char* str104;
     void* p105;
-    void* p106;
-    void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
-    void* p111;
-    void* p112;
-    void* p113;
+    const char* str106;
+    const char* str107;
+    const char* str108;
+    const char* str109;
+    const char* str110;
+    const char* str111;
+    const char* str112;
+    const char* str113;
     void* p114;
-    void* p115;
-    void* p116;
-    void* p117;
-    void* p118;
+    const char* str115;
+    const char* str116;
+    const char* str117;
+    const char* str118;
     void* p119;
-    void* p120;
-    void* p121;
+    const char* str120;
+    const char* str121;
     void* p122;
     void* p123;
     void* p124;
-    void* p125;
+    const char* str125;
     void* p126;
-    void* p127;
-    void* p128;
+    const char* str127;
+    const char* str128;
     void* p129;
     void* p130;
-    void* p131;
+    const char* str131;
     void* p132;
-    void* p133;
-    void* p134;
+    const char* str133;
+    const char* str134;
     void* p135;
-    void* p136;
+    const char* str136;
     void* p137;
     void* p138;
-    void* p139;
+    const char* str139;
     void* p140;
-    void* p141;
-    void* p142;
+    const char* str141;
+    const char* str142;
     void* p143;
     void* p144;
-    void* p145;
-    void* p146;
-    void* p147;
-    void* p148;
-    void* p149;
+    const char* str145;
+    const char* str146;
+    const char* str147;
+    const char* str148;
+    const char* str149;
     void* p150;
 } lbl_80251388 = {
-    (void*)((u8*)lbl_8014E990),
-    (void*)((u8*)lbl_8014E99C),
-    (void*)((u8*)lbl_8014E9C4),
-    (void*)((u8*)lbl_8014EA1C),
-    (void*)((u8*)lbl_8014EA28),
+    (const char*)lbl_8014E990,
+    (const char*)lbl_8014E99C,
+    (const char*)lbl_8014E9C4,
+    (const char*)lbl_8014EA1C,
+    (const char*)lbl_8014EA28,
     (void*)((u8*)lbl_8014EA58),
-    (void*)((u8*)lbl_8014EAB4),
-    (void*)((u8*)lbl_8014EAC0),
-    (void*)((u8*)lbl_8014EAF8),
-    (void*)((u8*)lbl_8014EB4C),
-    (void*)((u8*)lbl_8014EB58),
+    (const char*)lbl_8014EAB4,
+    (const char*)lbl_8014EAC0,
+    (const char*)lbl_8014EAF8,
+    (const char*)lbl_8014EB4C,
+    (const char*)lbl_8014EB58,
     (void*)((u8*)lbl_8014EB8C),
-    (void*)((u8*)lbl_8014EBE4),
-    (void*)((u8*)lbl_8014EBFC),
+    (const char*)lbl_8014EBE4,
+    (const char*)lbl_8014EBFC,
     (void*)((u8*)lbl_8014EC24),
-    (void*)((u8*)lbl_8014EC80),
-    (void*)((u8*)lbl_8014EC98),
-    (void*)((u8*)lbl_8014ECCC),
-    (void*)((u8*)lbl_8014ED0C),
-    (void*)((u8*)lbl_8014ED18),
+    (const char*)lbl_8014EC80,
+    (const char*)lbl_8014EC98,
+    (const char*)lbl_8014ECCC,
+    (const char*)lbl_8014ED0C,
+    (const char*)lbl_8014ED18,
     (void*)((u8*)lbl_8014ED48),
-    (void*)((u8*)lbl_8014EDA4),
-    (void*)((u8*)lbl_8014EDB0),
-    (void*)((u8*)lbl_8014EDDC),
-    (void*)((u8*)lbl_8014EE28),
-    (void*)((u8*)lbl_8014EE3C),
-    (void*)((u8*)lbl_8014EE70),
-    (void*)((u8*)lbl_8014EEBC),
-    (void*)((u8*)lbl_8014EED0),
-    (void*)((u8*)lbl_8014EF04),
-    (void*)((u8*)lbl_8014EF60),
-    (void*)((u8*)lbl_8014EF78),
-    (void*)((u8*)lbl_8014EFB0),
-    (void*)((u8*)lbl_8014F000),
+    (const char*)lbl_8014EDA4,
+    (const char*)lbl_8014EDB0,
+    (const char*)lbl_8014EDDC,
+    (const char*)lbl_8014EE28,
+    (const char*)lbl_8014EE3C,
+    (const char*)lbl_8014EE70,
+    (const char*)lbl_8014EEBC,
+    (const char*)lbl_8014EED0,
+    (const char*)lbl_8014EF04,
+    (const char*)lbl_8014EF60,
+    (const char*)lbl_8014EF78,
+    (const char*)lbl_8014EFB0,
+    (const char*)lbl_8014F000,
     (void*)((u8*)lbl_8014F018),
-    (void*)((u8*)lbl_8014F03C),
-    (void*)((u8*)lbl_8014F098),
-    (void*)((u8*)lbl_8014F0A4),
+    (const char*)lbl_8014F03C,
+    (const char*)lbl_8014F098,
+    (const char*)lbl_8014F0A4,
     (void*)((u8*)lbl_8014F0DC),
-    (void*)((u8*)lbl_8014F124),
+    (const char*)lbl_8014F124,
     (void*)((u8*)lbl_8014F130),
     (void*)((u8*)lbl_8014F15C),
-    (void*)((u8*)lbl_8014F1BC),
+    (const char*)lbl_8014F1BC,
     (void*)((u8*)lbl_8014F1C8),
     (void*)((u8*)lbl_8014F1F0),
-    (void*)((u8*)lbl_8014F250),
-    (void*)((u8*)lbl_8014F268),
+    (const char*)lbl_8014F250,
+    (const char*)lbl_8014F268,
     (void*)((u8*)lbl_8014F29C),
-    (void*)((u8*)lbl_8014F2FC),
+    (const char*)lbl_8014F2FC,
     (void*)((u8*)lbl_8014F30C),
     (void*)((u8*)lbl_8014F344),
-    (void*)((u8*)lbl_8014F380),
+    (const char*)lbl_8014F380,
     (void*)((u8*)lbl_8014F38C),
-    (void*)((u8*)lbl_8014F3B0),
-    (void*)((u8*)lbl_8014F404),
+    (const char*)lbl_8014F3B0,
+    (const char*)lbl_8014F404,
     (void*)((u8*)lbl_8014F410),
-    (void*)((u8*)lbl_8014F440),
-    (void*)((u8*)lbl_8014F4A0),
-    (void*)((u8*)lbl_8014F4BC),
+    (const char*)lbl_8014F440,
+    (const char*)lbl_8014F4A0,
+    (const char*)lbl_8014F4BC,
     (void*)((u8*)lbl_8014F4E0),
-    (void*)((u8*)lbl_8014F534),
+    (const char*)lbl_8014F534,
     (void*)((u8*)lbl_8014F544),
     (void*)((u8*)lbl_8014F578),
-    (void*)((u8*)lbl_8014F5B0),
+    (const char*)lbl_8014F5B0,
     (void*)((u8*)lbl_8014F5C0),
-    (void*)((u8*)lbl_8014F5F4),
-    (void*)((u8*)lbl_8014F644),
-    (void*)((u8*)lbl_8014F658),
+    (const char*)lbl_8014F5F4,
+    (const char*)lbl_8014F644,
+    (const char*)lbl_8014F658,
     (void*)((u8*)lbl_8014F674),
-    (void*)((u8*)lbl_8014F6C4),
+    (const char*)lbl_8014F6C4,
     (void*)((u8*)lbl_8014F6D4),
     (void*)((u8*)lbl_8014F708),
-    (void*)((u8*)lbl_8014F76C),
+    (const char*)lbl_8014F76C,
     (void*)((u8*)lbl_8014F784),
     (void*)((u8*)lbl_8014F7B8),
-    (void*)((u8*)lbl_8014F818),
+    (const char*)lbl_8014F818,
     (void*)((u8*)lbl_8014F828),
     (void*)((u8*)lbl_8014F85C),
-    (void*)((u8*)lbl_8014F8B4),
-    (void*)((u8*)lbl_8014F8C0),
+    (const char*)lbl_8014F8B4,
+    (const char*)lbl_8014F8C0,
     (void*)((u8*)lbl_8014F8F4),
-    (void*)((u8*)lbl_8014F954),
-    (void*)((u8*)lbl_8014F968),
+    (const char*)lbl_8014F954,
+    (const char*)lbl_8014F968,
     (void*)((u8*)lbl_8014F994),
-    (void*)((u8*)lbl_8014F9E0),
-    (void*)((u8*)lbl_8014F9EC),
+    (const char*)lbl_8014F9E0,
+    (const char*)lbl_8014F9EC,
     (void*)((u8*)lbl_8014F9FC),
-    (void*)((u8*)lbl_8014FA5C),
-    (void*)((u8*)lbl_8014FA6C),
-    (void*)((u8*)lbl_8014FA9C),
-    (void*)((u8*)lbl_8014FAF8),
-    (void*)((u8*)lbl_8014FB08),
-    (void*)((u8*)lbl_8014FB3C),
-    (void*)((u8*)lbl_8014FB98),
+    (const char*)lbl_8014FA5C,
+    (const char*)lbl_8014FA6C,
+    (const char*)lbl_8014FA9C,
+    (const char*)lbl_8014FAF8,
+    (const char*)lbl_8014FB08,
+    (const char*)lbl_8014FB3C,
+    (const char*)lbl_8014FB98,
     (void*)((u8*)lbl_8014FBAC),
     (void*)((u8*)lbl_8014FBDC),
-    (void*)((u8*)lbl_8014FC34),
+    (const char*)lbl_8014FC34,
     (void*)((u8*)lbl_8014FC40),
     (void*)((u8*)lbl_8014FC6C),
-    (void*)((u8*)lbl_8014FCCC),
+    (const char*)lbl_8014FCCC,
     (void*)((u8*)lbl_8014FCD8),
     (void*)((u8*)lbl_8014FD0C),
-    (void*)((u8*)lbl_8014FD60),
-    (void*)((u8*)lbl_8014FD70),
+    (const char*)lbl_8014FD60,
+    (const char*)lbl_8014FD70,
     (void*)((u8*)lbl_8014FD9C),
-    (void*)((u8*)lbl_8014FDFC),
-    (void*)((u8*)lbl_8014FE08),
-    (void*)((u8*)lbl_8014FE3C),
-    (void*)((u8*)lbl_8014FE9C),
-    (void*)((u8*)lbl_8014FEA8),
-    (void*)((u8*)lbl_8014FEC8),
-    (void*)((u8*)lbl_8014FF28),
-    (void*)((u8*)lbl_8014FF38),
+    (const char*)lbl_8014FDFC,
+    (const char*)lbl_8014FE08,
+    (const char*)lbl_8014FE3C,
+    (const char*)lbl_8014FE9C,
+    (const char*)lbl_8014FEA8,
+    (const char*)lbl_8014FEC8,
+    (const char*)lbl_8014FF28,
+    (const char*)lbl_8014FF38,
     (void*)((u8*)lbl_8014FF6C),
-    (void*)((u8*)lbl_8014FFC4),
-    (void*)((u8*)lbl_8014FFD0),
-    (void*)((u8*)lbl_8014FFF0),
-    (void*)((u8*)lbl_80150050),
+    (const char*)lbl_8014FFC4,
+    (const char*)lbl_8014FFD0,
+    (const char*)lbl_8014FFF0,
+    (const char*)lbl_80150050,
     (void*)((u8*)lbl_80150060),
-    (void*)((u8*)lbl_80150090),
-    (void*)((u8*)lbl_801500D8),
+    (const char*)lbl_80150090,
+    (const char*)lbl_801500D8,
     (void*)((u8*)lbl_801500E4),
     (void*)((u8*)lbl_80150118),
     (void*)((u8*)lbl_80150170),
-    (void*)((u8*)lbl_80150188),
+    (const char*)lbl_80150188,
     (void*)((u8*)lbl_801501B4),
-    (void*)((u8*)lbl_80150208),
-    (void*)((u8*)lbl_8015021C),
+    (const char*)lbl_80150208,
+    (const char*)lbl_8015021C,
     (void*)((u8*)lbl_80150260),
     (void*)((u8*)lbl_801502B0),
-    (void*)((u8*)lbl_801502C4),
+    (const char*)lbl_801502C4,
     (void*)((u8*)lbl_801502F8),
-    (void*)((u8*)lbl_8015035C),
-    (void*)((u8*)lbl_80150368),
+    (const char*)lbl_8015035C,
+    (const char*)lbl_80150368,
     (void*)((u8*)lbl_80150384),
-    (void*)((u8*)lbl_801503E0),
+    (const char*)lbl_801503E0,
     (void*)((u8*)lbl_801503F0),
     (void*)((u8*)lbl_80150424),
-    (void*)((u8*)lbl_80150480),
+    (const char*)lbl_80150480,
     (void*)((u8*)lbl_80150490),
-    (void*)((u8*)lbl_801504C4),
-    (void*)((u8*)lbl_80150520),
+    (const char*)lbl_801504C4,
+    (const char*)lbl_80150520,
     (void*)((u8*)lbl_80150534),
     (void*)((u8*)lbl_80150558),
-    (void*)((u8*)lbl_801505B8),
-    (void*)((u8*)lbl_801505C4),
-    (void*)((u8*)lbl_801505F8),
-    (void*)((u8*)lbl_80150658),
-    (void*)((u8*)lbl_8015066C),
+    (const char*)lbl_801505B8,
+    (const char*)lbl_801505C4,
+    (const char*)lbl_801505F8,
+    (const char*)lbl_80150658,
+    (const char*)lbl_8015066C,
     (void*)((u8*)lbl_8015069C)
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
-    void* p41;
-    void* p42;
-    void* p43;
-    void* p44;
-    void* p45;
-    void* p46;
-    void* p47;
-    void* p48;
-    void* p49;
-    void* p50;
-    void* p51;
-    void* p52;
-    void* p53;
-    void* p54;
-    void* p55;
-    void* p56;
-    void* p57;
-    void* p58;
-    void* p59;
-    void* p60;
-    void* p61;
-    void* p62;
-    void* p63;
-    void* p64;
-    void* p65;
-    void* p66;
-    void* p67;
-    void* p68;
-    void* p69;
-    void* p70;
-    void* p71;
-    void* p72;
-    void* p73;
-    void* p74;
-    void* p75;
-    void* p76;
-    void* p77;
-    void* p78;
-    void* p79;
-    void* p80;
-    void* p81;
-    void* p82;
-    void* p83;
-    void* p84;
-    void* p85;
-    void* p86;
-    void* p87;
-    void* p88;
-    void* p89;
-    void* p90;
-    void* p91;
-    void* p92;
-    void* p93;
-    void* p94;
-    void* p95;
-    void* p96;
-    void* p97;
-    void* p98;
-    void* p99;
-    void* p100;
-    void* p101;
-    void* p102;
-    void* p103;
-    void* p104;
-    void* p105;
-    void* p106;
-    void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
-    void* p111;
-    void* p112;
-    void* p113;
-    void* p114;
-    void* p115;
-    void* p116;
-    void* p117;
-    void* p118;
-    void* p119;
-    void* p120;
-    void* p121;
-    void* p122;
-    void* p123;
-    void* p124;
-    void* p125;
-    void* p126;
-    void* p127;
-    void* p128;
-    void* p129;
-    void* p130;
-    void* p131;
-    void* p132;
-    void* p133;
-    void* p134;
-    void* p135;
-    void* p136;
-    void* p137;
-    void* p138;
-    void* p139;
-    void* p140;
-    void* p141;
-    void* p142;
-    void* p143;
-    void* p144;
-    void* p145;
-    void* p146;
-    void* p147;
-    void* p148;
-    void* p149;
-    void* p150;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
+    const char* str6;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
+    const char* str36;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
+    const char* str41;
+    const char* str42;
+    const char* str43;
+    const char* str44;
+    const char* str45;
+    const char* str46;
+    const char* str47;
+    const char* str48;
+    const char* str49;
+    const char* str50;
+    const char* str51;
+    const char* str52;
+    const char* str53;
+    const char* str54;
+    const char* str55;
+    const char* str56;
+    const char* str57;
+    const char* str58;
+    const char* str59;
+    const char* str60;
+    const char* str61;
+    const char* str62;
+    const char* str63;
+    const char* str64;
+    const char* str65;
+    const char* str66;
+    const char* str67;
+    const char* str68;
+    const char* str69;
+    const char* str70;
+    const char* str71;
+    const char* str72;
+    const char* str73;
+    const char* str74;
+    const char* str75;
+    const char* str76;
+    const char* str77;
+    const char* str78;
+    const char* str79;
+    const char* str80;
+    const char* str81;
+    const char* str82;
+    const char* str83;
+    const char* str84;
+    const char* str85;
+    const char* str86;
+    const char* str87;
+    const char* str88;
+    const char* str89;
+    const char* str90;
+    const char* str91;
+    const char* str92;
+    const char* str93;
+    const char* str94;
+    const char* str95;
+    const char* str96;
+    const char* str97;
+    const char* str98;
+    const char* str99;
+    const char* str100;
+    const char* str101;
+    const char* str102;
+    const char* str103;
+    const char* str104;
+    const char* str105;
+    const char* str106;
+    const char* str107;
+    const char* str108;
+    const char* str109;
+    const char* str110;
+    const char* str111;
+    const char* str112;
+    const char* str113;
+    const char* str114;
+    const char* str115;
+    const char* str116;
+    const char* str117;
+    const char* str118;
+    const char* str119;
+    const char* str120;
+    const char* str121;
+    const char* str122;
+    const char* str123;
+    const char* str124;
+    const char* str125;
+    const char* str126;
+    const char* str127;
+    const char* str128;
+    const char* str129;
+    const char* str130;
+    const char* str131;
+    const char* str132;
+    const char* str133;
+    const char* str134;
+    const char* str135;
+    const char* str136;
+    const char* str137;
+    const char* str138;
+    const char* str139;
+    const char* str140;
+    const char* str141;
+    const char* str142;
+    const char* str143;
+    const char* str144;
+    const char* str145;
+    const char* str146;
+    const char* str147;
+    const char* str148;
+    const char* str149;
+    const char* str150;
 } lbl_802515E0 = {
-    (void*)((u8*)lbl_801506F8),
-    (void*)((u8*)lbl_80150704),
-    (void*)((u8*)lbl_8015072C),
-    (void*)((u8*)lbl_80150778),
-    (void*)((u8*)lbl_80150784),
-    (void*)((u8*)lbl_801507B4),
-    (void*)((u8*)lbl_80150808),
-    (void*)((u8*)lbl_80150814),
-    (void*)((u8*)lbl_80150844),
-    (void*)((u8*)lbl_801508A4),
-    (void*)((u8*)lbl_801508B0),
-    (void*)((u8*)lbl_801508E4),
-    (void*)((u8*)lbl_8015093C),
-    (void*)((u8*)lbl_80150950),
-    (void*)((u8*)lbl_80150980),
-    (void*)((u8*)lbl_801509CC),
-    (void*)((u8*)lbl_801509E0),
-    (void*)((u8*)lbl_80150A10),
-    (void*)((u8*)lbl_80150A4C),
-    (void*)((u8*)lbl_80150A58),
-    (void*)((u8*)lbl_80150A84),
-    (void*)((u8*)lbl_80150ADC),
-    (void*)((u8*)lbl_80150AE8),
-    (void*)((u8*)lbl_80150B1C),
-    (void*)((u8*)lbl_80150B68),
-    (void*)((u8*)lbl_80150B7C),
-    (void*)((u8*)lbl_80150BAC),
-    (void*)((u8*)lbl_80150BE8),
-    (void*)((u8*)lbl_80150BFC),
-    (void*)((u8*)lbl_80150C30),
-    (void*)((u8*)lbl_80150C7C),
-    (void*)((u8*)lbl_80150C94),
-    (void*)((u8*)lbl_80150CC0),
-    (void*)((u8*)lbl_80150D20),
-    (void*)((u8*)lbl_80150D38),
-    (void*)((u8*)lbl_80150D6C),
-    (void*)((u8*)lbl_80150DC4),
-    (void*)((u8*)lbl_80150DD0),
-    (void*)((u8*)lbl_80150E04),
-    (void*)((u8*)lbl_80150E4C),
-    (void*)((u8*)lbl_80150E58),
-    (void*)((u8*)lbl_80150E80),
-    (void*)((u8*)lbl_80150EDC),
-    (void*)((u8*)lbl_80150EE8),
-    (void*)((u8*)lbl_80150F18),
-    (void*)((u8*)lbl_80150F74),
-    (void*)((u8*)lbl_80150F90),
-    (void*)((u8*)lbl_80150FC0),
-    (void*)((u8*)lbl_80151020),
-    (void*)((u8*)lbl_80151030),
-    (void*)((u8*)lbl_80151064),
-    (void*)((u8*)lbl_801510A8),
-    (void*)((u8*)lbl_801510B4),
-    (void*)((u8*)lbl_801510D4),
-    (void*)((u8*)lbl_8015112C),
-    (void*)((u8*)lbl_80151138),
-    (void*)((u8*)lbl_8015116C),
-    (void*)((u8*)lbl_801511CC),
-    (void*)((u8*)lbl_801511E0),
-    (void*)((u8*)lbl_80151204),
-    (void*)((u8*)lbl_80151254),
-    (void*)((u8*)lbl_80151260),
-    (void*)((u8*)lbl_80151290),
-    (void*)((u8*)lbl_801512C8),
-    (void*)((u8*)lbl_801512D8),
-    (void*)((u8*)lbl_8015130C),
-    (void*)((u8*)lbl_80151354),
-    (void*)((u8*)lbl_80151368),
-    (void*)((u8*)lbl_80151388),
-    (void*)((u8*)lbl_801513D8),
-    (void*)((u8*)lbl_801513E8),
-    (void*)((u8*)lbl_80151418),
-    (void*)((u8*)lbl_80151474),
-    (void*)((u8*)lbl_8015148C),
-    (void*)((u8*)lbl_801514C0),
-    (void*)((u8*)lbl_80151514),
-    (void*)((u8*)lbl_80151524),
-    (void*)((u8*)lbl_80151558),
-    (void*)((u8*)lbl_801515B0),
-    (void*)((u8*)lbl_801515BC),
-    (void*)((u8*)lbl_801515E8),
-    (void*)((u8*)lbl_8015163C),
-    (void*)((u8*)lbl_8015164C),
-    (void*)((u8*)lbl_80151674),
-    (void*)((u8*)lbl_801516CC),
-    (void*)((u8*)lbl_801516D8),
-    (void*)((u8*)lbl_801516E8),
-    (void*)((u8*)lbl_80151740),
-    (void*)((u8*)lbl_80151750),
-    (void*)((u8*)lbl_80151780),
-    (void*)((u8*)lbl_801517D8),
-    (void*)((u8*)lbl_801517E8),
-    (void*)((u8*)lbl_80151820),
-    (void*)((u8*)lbl_80151874),
-    (void*)((u8*)lbl_80151888),
-    (void*)((u8*)lbl_801518BC),
-    (void*)((u8*)lbl_80151914),
-    (void*)((u8*)lbl_80151920),
-    (void*)((u8*)lbl_80151954),
-    (void*)((u8*)lbl_8015199C),
-    (void*)((u8*)lbl_801519A8),
-    (void*)((u8*)lbl_801519DC),
-    (void*)((u8*)lbl_80151A38),
-    (void*)((u8*)lbl_80151A4C),
-    (void*)((u8*)lbl_80151A80),
-    (void*)((u8*)lbl_80151AD4),
-    (void*)((u8*)lbl_80151AE0),
-    (void*)((u8*)lbl_80151B18),
-    (void*)((u8*)lbl_80151B78),
-    (void*)((u8*)lbl_80151B84),
-    (void*)((u8*)lbl_80151BB4),
-    (void*)((u8*)lbl_80151C14),
-    (void*)((u8*)lbl_80151C28),
-    (void*)((u8*)lbl_80151C58),
-    (void*)((u8*)lbl_80151CB4),
-    (void*)((u8*)lbl_80151CC0),
-    (void*)((u8*)lbl_80151CEC),
-    (void*)((u8*)lbl_80151D40),
-    (void*)((u8*)lbl_80151D4C),
-    (void*)((u8*)lbl_80151D7C),
-    (void*)((u8*)lbl_80151DCC),
-    (void*)((u8*)lbl_80151DD8),
-    (void*)((u8*)lbl_80151E08),
-    (void*)((u8*)lbl_80151E5C),
-    (void*)((u8*)lbl_80151E68),
-    (void*)((u8*)lbl_80151E98),
-    (void*)((u8*)lbl_80151EF4),
-    (void*)((u8*)lbl_80151F08),
-    (void*)((u8*)lbl_80151F3C),
-    (void*)((u8*)lbl_80151F90),
-    (void*)((u8*)lbl_80151FA4),
-    (void*)((u8*)lbl_80151FD8),
-    (void*)((u8*)lbl_80152034),
-    (void*)((u8*)lbl_80152040),
-    (void*)((u8*)lbl_8015206C),
-    (void*)((u8*)lbl_801520C0),
-    (void*)((u8*)lbl_801520D0),
-    (void*)((u8*)lbl_80152104),
-    (void*)((u8*)lbl_80152154),
-    (void*)((u8*)lbl_80152164),
-    (void*)((u8*)lbl_80152198),
-    (void*)((u8*)lbl_801521F4),
-    (void*)((u8*)lbl_80152208),
-    (void*)((u8*)lbl_80152230),
-    (void*)((u8*)lbl_80152290),
-    (void*)((u8*)lbl_8015229C),
-    (void*)((u8*)lbl_801522D0),
-    (void*)((u8*)lbl_8015232C),
-    (void*)((u8*)lbl_80152340),
-    (void*)((u8*)lbl_80152370)
+    (const char*)lbl_801506F8,
+    (const char*)lbl_80150704,
+    (const char*)lbl_8015072C,
+    (const char*)lbl_80150778,
+    (const char*)lbl_80150784,
+    (const char*)lbl_801507B4,
+    (const char*)lbl_80150808,
+    (const char*)lbl_80150814,
+    (const char*)lbl_80150844,
+    (const char*)lbl_801508A4,
+    (const char*)lbl_801508B0,
+    (const char*)lbl_801508E4,
+    (const char*)lbl_8015093C,
+    (const char*)lbl_80150950,
+    (const char*)lbl_80150980,
+    (const char*)lbl_801509CC,
+    (const char*)lbl_801509E0,
+    (const char*)lbl_80150A10,
+    (const char*)lbl_80150A4C,
+    (const char*)lbl_80150A58,
+    (const char*)lbl_80150A84,
+    (const char*)lbl_80150ADC,
+    (const char*)lbl_80150AE8,
+    (const char*)lbl_80150B1C,
+    (const char*)lbl_80150B68,
+    (const char*)lbl_80150B7C,
+    (const char*)lbl_80150BAC,
+    (const char*)lbl_80150BE8,
+    (const char*)lbl_80150BFC,
+    (const char*)lbl_80150C30,
+    (const char*)lbl_80150C7C,
+    (const char*)lbl_80150C94,
+    (const char*)lbl_80150CC0,
+    (const char*)lbl_80150D20,
+    (const char*)lbl_80150D38,
+    (const char*)lbl_80150D6C,
+    (const char*)lbl_80150DC4,
+    (const char*)lbl_80150DD0,
+    (const char*)lbl_80150E04,
+    (const char*)lbl_80150E4C,
+    (const char*)lbl_80150E58,
+    (const char*)lbl_80150E80,
+    (const char*)lbl_80150EDC,
+    (const char*)lbl_80150EE8,
+    (const char*)lbl_80150F18,
+    (const char*)lbl_80150F74,
+    (const char*)lbl_80150F90,
+    (const char*)lbl_80150FC0,
+    (const char*)lbl_80151020,
+    (const char*)lbl_80151030,
+    (const char*)lbl_80151064,
+    (const char*)lbl_801510A8,
+    (const char*)lbl_801510B4,
+    (const char*)lbl_801510D4,
+    (const char*)lbl_8015112C,
+    (const char*)lbl_80151138,
+    (const char*)lbl_8015116C,
+    (const char*)lbl_801511CC,
+    (const char*)lbl_801511E0,
+    (const char*)lbl_80151204,
+    (const char*)lbl_80151254,
+    (const char*)lbl_80151260,
+    (const char*)lbl_80151290,
+    (const char*)lbl_801512C8,
+    (const char*)lbl_801512D8,
+    (const char*)lbl_8015130C,
+    (const char*)lbl_80151354,
+    (const char*)lbl_80151368,
+    (const char*)lbl_80151388,
+    (const char*)lbl_801513D8,
+    (const char*)lbl_801513E8,
+    (const char*)lbl_80151418,
+    (const char*)lbl_80151474,
+    (const char*)lbl_8015148C,
+    (const char*)lbl_801514C0,
+    (const char*)lbl_80151514,
+    (const char*)lbl_80151524,
+    (const char*)lbl_80151558,
+    (const char*)lbl_801515B0,
+    (const char*)lbl_801515BC,
+    (const char*)lbl_801515E8,
+    (const char*)lbl_8015163C,
+    (const char*)lbl_8015164C,
+    (const char*)lbl_80151674,
+    (const char*)lbl_801516CC,
+    (const char*)lbl_801516D8,
+    (const char*)lbl_801516E8,
+    (const char*)lbl_80151740,
+    (const char*)lbl_80151750,
+    (const char*)lbl_80151780,
+    (const char*)lbl_801517D8,
+    (const char*)lbl_801517E8,
+    (const char*)lbl_80151820,
+    (const char*)lbl_80151874,
+    (const char*)lbl_80151888,
+    (const char*)lbl_801518BC,
+    (const char*)lbl_80151914,
+    (const char*)lbl_80151920,
+    (const char*)lbl_80151954,
+    (const char*)lbl_8015199C,
+    (const char*)lbl_801519A8,
+    (const char*)lbl_801519DC,
+    (const char*)lbl_80151A38,
+    (const char*)lbl_80151A4C,
+    (const char*)lbl_80151A80,
+    (const char*)lbl_80151AD4,
+    (const char*)lbl_80151AE0,
+    (const char*)lbl_80151B18,
+    (const char*)lbl_80151B78,
+    (const char*)lbl_80151B84,
+    (const char*)lbl_80151BB4,
+    (const char*)lbl_80151C14,
+    (const char*)lbl_80151C28,
+    (const char*)lbl_80151C58,
+    (const char*)lbl_80151CB4,
+    (const char*)lbl_80151CC0,
+    (const char*)lbl_80151CEC,
+    (const char*)lbl_80151D40,
+    (const char*)lbl_80151D4C,
+    (const char*)lbl_80151D7C,
+    (const char*)lbl_80151DCC,
+    (const char*)lbl_80151DD8,
+    (const char*)lbl_80151E08,
+    (const char*)lbl_80151E5C,
+    (const char*)lbl_80151E68,
+    (const char*)lbl_80151E98,
+    (const char*)lbl_80151EF4,
+    (const char*)lbl_80151F08,
+    (const char*)lbl_80151F3C,
+    (const char*)lbl_80151F90,
+    (const char*)lbl_80151FA4,
+    (const char*)lbl_80151FD8,
+    (const char*)lbl_80152034,
+    (const char*)lbl_80152040,
+    (const char*)lbl_8015206C,
+    (const char*)lbl_801520C0,
+    (const char*)lbl_801520D0,
+    (const char*)lbl_80152104,
+    (const char*)lbl_80152154,
+    (const char*)lbl_80152164,
+    (const char*)lbl_80152198,
+    (const char*)lbl_801521F4,
+    (const char*)lbl_80152208,
+    (const char*)lbl_80152230,
+    (const char*)lbl_80152290,
+    (const char*)lbl_8015229C,
+    (const char*)lbl_801522D0,
+    (const char*)lbl_8015232C,
+    (const char*)lbl_80152340,
+    (const char*)lbl_80152370
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
     void* p3;
-    void* p4;
+    const char* str4;
     void* p5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
     void* p9;
-    void* p10;
+    const char* str10;
     void* p11;
     void* p12;
-    void* p13;
+    const char* str13;
     void* p14;
     void* p15;
-    void* p16;
+    const char* str16;
     void* p17;
-    void* p18;
-    void* p19;
+    const char* str18;
+    const char* str19;
     void* p20;
     void* p21;
-    void* p22;
+    const char* str22;
     void* p23;
     void* p24;
-    void* p25;
-    void* p26;
+    const char* str25;
+    const char* str26;
     void* p27;
-    void* p28;
-    void* p29;
+    const char* str28;
+    const char* str29;
     void* p30;
-    void* p31;
+    const char* str31;
     void* p32;
     void* p33;
-    void* p34;
+    const char* str34;
     void* p35;
     void* p36;
-    void* p37;
+    const char* str37;
     void* p38;
-    void* p39;
-    void* p40;
-    void* p41;
+    const char* str39;
+    const char* str40;
+    const char* str41;
     void* p42;
-    void* p43;
+    const char* str43;
     void* p44;
-    void* p45;
-    void* p46;
-    void* p47;
+    const char* str45;
+    const char* str46;
+    const char* str47;
     void* p48;
-    void* p49;
+    const char* str49;
     void* p50;
     void* p51;
-    void* p52;
+    const char* str52;
     void* p53;
     void* p54;
-    void* p55;
+    const char* str55;
     void* p56;
     void* p57;
     void* p58;
     void* p59;
     void* p60;
-    void* p61;
-    void* p62;
-    void* p63;
-    void* p64;
-    void* p65;
+    const char* str61;
+    const char* str62;
+    const char* str63;
+    const char* str64;
+    const char* str65;
     void* p66;
-    void* p67;
+    const char* str67;
     void* p68;
-    void* p69;
-    void* p70;
+    const char* str69;
+    const char* str70;
     void* p71;
-    void* p72;
-    void* p73;
+    const char* str72;
+    const char* str73;
     void* p74;
-    void* p75;
-    void* p76;
+    const char* str75;
+    const char* str76;
     void* p77;
     void* p78;
-    void* p79;
+    const char* str79;
     void* p80;
     void* p81;
-    void* p82;
+    const char* str82;
     void* p83;
-    void* p84;
-    void* p85;
+    const char* str84;
+    const char* str85;
     void* p86;
     void* p87;
-    void* p88;
+    const char* str88;
     void* p89;
     void* p90;
-    void* p91;
+    const char* str91;
     void* p92;
     void* p93;
-    void* p94;
-    void* p95;
-    void* p96;
-    void* p97;
-    void* p98;
+    const char* str94;
+    const char* str95;
+    const char* str96;
+    const char* str97;
+    const char* str98;
     void* p99;
-    void* p100;
+    const char* str100;
     void* p101;
     void* p102;
-    void* p103;
+    const char* str103;
     void* p104;
     void* p105;
-    void* p106;
+    const char* str106;
     void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
-    void* p111;
-    void* p112;
+    const char* str108;
+    const char* str109;
+    const char* str110;
+    const char* str111;
+    const char* str112;
     void* p113;
     void* p114;
-    void* p115;
-    void* p116;
+    const char* str115;
+    const char* str116;
     void* p117;
     void* p118;
     void* p119;
     void* p120;
-    void* p121;
+    const char* str121;
     void* p122;
     void* p123;
-    void* p124;
+    const char* str124;
     void* p125;
     void* p126;
-    void* p127;
-    void* p128;
-    void* p129;
+    const char* str127;
+    const char* str128;
+    const char* str129;
     void* p130;
     void* p131;
-    void* p132;
-    void* p133;
+    const char* str132;
+    const char* str133;
     void* p134;
     void* p135;
-    void* p136;
-    void* p137;
+    const char* str136;
+    const char* str137;
     void* p138;
-    void* p139;
-    void* p140;
+    const char* str139;
+    const char* str140;
     void* p141;
-    void* p142;
-    void* p143;
+    const char* str142;
+    const char* str143;
     void* p144;
-    void* p145;
+    const char* str145;
     void* p146;
     void* p147;
-    void* p148;
+    const char* str148;
     void* p149;
-    void* p150;
+    const char* str150;
 } lbl_80251838 = {
-    (void*)((u8*)lbl_801523C8),
+    (const char*)lbl_801523C8,
     (void*)((u8*)lbl_801523D4),
     (void*)((u8*)lbl_80152400),
-    (void*)((u8*)lbl_80152448),
+    (const char*)lbl_80152448,
     (void*)((u8*)lbl_80152454),
     (void*)((u8*)lbl_8015247C),
-    (void*)((u8*)lbl_801524D0),
+    (const char*)lbl_801524D0,
     (void*)((u8*)lbl_801524DC),
     (void*)((u8*)lbl_8015250C),
-    (void*)((u8*)lbl_80152564),
+    (const char*)lbl_80152564,
     (void*)((u8*)lbl_80152570),
     (void*)((u8*)lbl_801525A8),
-    (void*)((u8*)lbl_801525F8),
+    (const char*)lbl_801525F8,
     (void*)((u8*)lbl_8015260C),
     (void*)((u8*)lbl_80152638),
-    (void*)((u8*)lbl_80152688),
+    (const char*)lbl_80152688,
     (void*)((u8*)lbl_8015269C),
-    (void*)((u8*)lbl_801526CC),
-    (void*)((u8*)lbl_80152704),
+    (const char*)lbl_801526CC,
+    (const char*)lbl_80152704,
     (void*)((u8*)lbl_80152710),
     (void*)((u8*)lbl_80152744),
-    (void*)((u8*)lbl_8015279C),
+    (const char*)lbl_8015279C,
     (void*)((u8*)lbl_801527A8),
     (void*)((u8*)lbl_801527DC),
-    (void*)((u8*)lbl_80152814),
-    (void*)((u8*)lbl_80152828),
+    (const char*)lbl_80152814,
+    (const char*)lbl_80152828,
     (void*)((u8*)lbl_80152854),
-    (void*)((u8*)lbl_8015288C),
-    (void*)((u8*)lbl_801528A0),
+    (const char*)lbl_8015288C,
+    (const char*)lbl_801528A0,
     (void*)((u8*)lbl_801528D0),
-    (void*)((u8*)lbl_80152918),
+    (const char*)lbl_80152918,
     (void*)((u8*)lbl_80152930),
     (void*)((u8*)lbl_80152964),
-    (void*)((u8*)lbl_801529CC),
+    (const char*)lbl_801529CC,
     (void*)((u8*)lbl_801529E4),
     (void*)((u8*)lbl_80152A18),
-    (void*)((u8*)lbl_80152A78),
+    (const char*)lbl_80152A78,
     (void*)((u8*)lbl_80152A84),
-    (void*)((u8*)lbl_80152AB8),
-    (void*)((u8*)lbl_80152B0C),
-    (void*)((u8*)lbl_80152B18),
+    (const char*)lbl_80152AB8,
+    (const char*)lbl_80152B0C,
+    (const char*)lbl_80152B18,
     (void*)((u8*)lbl_80152B48),
-    (void*)((u8*)lbl_80152BA8),
+    (const char*)lbl_80152BA8,
     (void*)((u8*)lbl_80152BB4),
-    (void*)((u8*)lbl_80152BE8),
-    (void*)((u8*)lbl_80152C40),
-    (void*)((u8*)lbl_80152C58),
+    (const char*)lbl_80152BE8,
+    (const char*)lbl_80152C40,
+    (const char*)lbl_80152C58,
     (void*)((u8*)lbl_80152C88),
-    (void*)((u8*)lbl_80152CD8),
+    (const char*)lbl_80152CD8,
     (void*)((u8*)lbl_80152CE8),
     (void*)((u8*)lbl_80152D18),
-    (void*)((u8*)lbl_80152D5C),
+    (const char*)lbl_80152D5C,
     (void*)((u8*)lbl_80152D6C),
     (void*)((u8*)lbl_80152D98),
-    (void*)((u8*)lbl_80152DF0),
+    (const char*)lbl_80152DF0,
     (void*)((u8*)lbl_80152DFC),
     (void*)((u8*)lbl_80152E24),
     (void*)((u8*)lbl_80152E80),
     (void*)((u8*)lbl_80152E98),
     (void*)((u8*)lbl_80152EBC),
-    (void*)((u8*)lbl_80152F04),
-    (void*)((u8*)lbl_80152F14),
-    (void*)((u8*)lbl_80152F44),
-    (void*)((u8*)lbl_80152F70),
-    (void*)((u8*)lbl_80152F80),
+    (const char*)lbl_80152F04,
+    (const char*)lbl_80152F14,
+    (const char*)lbl_80152F44,
+    (const char*)lbl_80152F70,
+    (const char*)lbl_80152F80,
     (void*)((u8*)lbl_80152FB0),
-    (void*)((u8*)lbl_80152FFC),
+    (const char*)lbl_80152FFC,
     (void*)((u8*)lbl_80153010),
-    (void*)((u8*)lbl_8015302C),
-    (void*)((u8*)lbl_80153078),
+    (const char*)lbl_8015302C,
+    (const char*)lbl_80153078,
     (void*)((u8*)lbl_80153088),
-    (void*)((u8*)lbl_801530B0),
-    (void*)((u8*)lbl_8015310C),
+    (const char*)lbl_801530B0,
+    (const char*)lbl_8015310C,
     (void*)((u8*)lbl_80153124),
-    (void*)((u8*)lbl_80153148),
-    (void*)((u8*)lbl_8015319C),
+    (const char*)lbl_80153148,
+    (const char*)lbl_8015319C,
     (void*)((u8*)lbl_801531AC),
     (void*)((u8*)lbl_801531DC),
-    (void*)((u8*)lbl_80153228),
+    (const char*)lbl_80153228,
     (void*)((u8*)lbl_80153234),
     (void*)((u8*)lbl_80153260),
-    (void*)((u8*)lbl_801532B0),
+    (const char*)lbl_801532B0,
     (void*)((u8*)lbl_801532C4),
-    (void*)((u8*)lbl_801532E4),
-    (void*)((u8*)lbl_8015332C),
+    (const char*)lbl_801532E4,
+    (const char*)lbl_8015332C,
     (void*)((u8*)lbl_80153338),
     (void*)((u8*)lbl_8015334C),
-    (void*)((u8*)lbl_801533A4),
+    (const char*)lbl_801533A4,
     (void*)((u8*)lbl_801533B4),
     (void*)((u8*)lbl_801533DC),
-    (void*)((u8*)lbl_80153438),
+    (const char*)lbl_80153438,
     (void*)((u8*)lbl_80153448),
     (void*)((u8*)lbl_8015347C),
-    (void*)((u8*)lbl_801534D8),
-    (void*)((u8*)lbl_801534F0),
-    (void*)((u8*)lbl_80153518),
-    (void*)((u8*)lbl_8015356C),
-    (void*)((u8*)lbl_80153578),
+    (const char*)lbl_801534D8,
+    (const char*)lbl_801534F0,
+    (const char*)lbl_80153518,
+    (const char*)lbl_8015356C,
+    (const char*)lbl_80153578,
     (void*)((u8*)lbl_801535AC),
-    (void*)((u8*)lbl_801535F8),
+    (const char*)lbl_801535F8,
     (void*)((u8*)lbl_80153604),
     (void*)((u8*)lbl_80153638),
-    (void*)((u8*)lbl_80153698),
+    (const char*)lbl_80153698,
     (void*)((u8*)lbl_801536AC),
     (void*)((u8*)lbl_801536D8),
-    (void*)((u8*)lbl_8015372C),
+    (const char*)lbl_8015372C,
     (void*)((u8*)lbl_80153738),
-    (void*)((u8*)lbl_80153764),
-    (void*)((u8*)lbl_801537C4),
-    (void*)((u8*)lbl_801537D0),
-    (void*)((u8*)lbl_80153804),
-    (void*)((u8*)lbl_80153864),
+    (const char*)lbl_80153764,
+    (const char*)lbl_801537C4,
+    (const char*)lbl_801537D0,
+    (const char*)lbl_80153804,
+    (const char*)lbl_80153864,
     (void*)((u8*)lbl_80153874),
     (void*)((u8*)lbl_801538AC),
-    (void*)((u8*)lbl_80153904),
-    (void*)((u8*)lbl_80153910),
+    (const char*)lbl_80153904,
+    (const char*)lbl_80153910,
     (void*)((u8*)lbl_80153930),
     (void*)((u8*)lbl_80153984),
     (void*)((u8*)lbl_80153990),
     (void*)((u8*)lbl_801539B8),
-    (void*)((u8*)lbl_80153A14),
+    (const char*)lbl_80153A14,
     (void*)((u8*)lbl_80153A20),
     (void*)((u8*)lbl_80153A4C),
-    (void*)((u8*)lbl_80153A9C),
+    (const char*)lbl_80153A9C,
     (void*)((u8*)lbl_80153AA8),
     (void*)((u8*)lbl_80153AD4),
-    (void*)((u8*)lbl_80153B2C),
-    (void*)((u8*)lbl_80153B40),
-    (void*)((u8*)lbl_80153B74),
+    (const char*)lbl_80153B2C,
+    (const char*)lbl_80153B40,
+    (const char*)lbl_80153B74,
     (void*)((u8*)lbl_80153BC0),
     (void*)((u8*)lbl_80153BD4),
-    (void*)((u8*)lbl_80153C04),
-    (void*)((u8*)lbl_80153C4C),
+    (const char*)lbl_80153C04,
+    (const char*)lbl_80153C4C,
     (void*)((u8*)lbl_80153C58),
     (void*)((u8*)lbl_80153C78),
-    (void*)((u8*)lbl_80153CD0),
-    (void*)((u8*)lbl_80153CE0),
+    (const char*)lbl_80153CD0,
+    (const char*)lbl_80153CE0,
     (void*)((u8*)lbl_80153D14),
-    (void*)((u8*)lbl_80153D60),
-    (void*)((u8*)lbl_80153D70),
+    (const char*)lbl_80153D60,
+    (const char*)lbl_80153D70,
     (void*)((u8*)lbl_80153D98),
-    (void*)((u8*)lbl_80153DE8),
-    (void*)((u8*)lbl_80153DFC),
+    (const char*)lbl_80153DE8,
+    (const char*)lbl_80153DFC,
     (void*)((u8*)lbl_80153E28),
-    (void*)((u8*)lbl_80153E88),
+    (const char*)lbl_80153E88,
     (void*)((u8*)lbl_80153E94),
     (void*)((u8*)lbl_80153ECC),
-    (void*)((u8*)lbl_80153F28),
+    (const char*)lbl_80153F28,
     (void*)((u8*)lbl_80153F3C),
-    (void*)((u8*)lbl_80153F68)
+    (const char*)lbl_80153F68
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
     void* p3;
-    void* p4;
-    void* p5;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
-    void* p8;
+    const char* str7;
+    const char* str8;
     void* p9;
-    void* p10;
+    const char* str10;
     void* p11;
-    void* p12;
-    void* p13;
+    const char* str12;
+    const char* str13;
     void* p14;
     void* p15;
-    void* p16;
+    const char* str16;
     void* p17;
     void* p18;
-    void* p19;
+    const char* str19;
     void* p20;
     void* p21;
-    void* p22;
+    const char* str22;
     void* p23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
     void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
     void* p33;
-    void* p34;
+    const char* str34;
     void* p35;
     void* p36;
-    void* p37;
-    void* p38;
+    const char* str37;
+    const char* str38;
     void* p39;
-    void* p40;
+    const char* str40;
     void* p41;
-    void* p42;
-    void* p43;
+    const char* str42;
+    const char* str43;
     void* p44;
     void* p45;
     void* p46;
-    void* p47;
+    const char* str47;
     void* p48;
-    void* p49;
+    const char* str49;
     void* p50;
     void* p51;
-    void* p52;
-    void* p53;
+    const char* str52;
+    const char* str53;
     void* p54;
-    void* p55;
-    void* p56;
+    const char* str55;
+    const char* str56;
     void* p57;
     void* p58;
-    void* p59;
+    const char* str59;
     void* p60;
-    void* p61;
+    const char* str61;
     void* p62;
     void* p63;
-    void* p64;
+    const char* str64;
     void* p65;
     void* p66;
-    void* p67;
-    void* p68;
+    const char* str67;
+    const char* str68;
     void* p69;
-    void* p70;
-    void* p71;
-    void* p72;
-    void* p73;
-    void* p74;
+    const char* str70;
+    const char* str71;
+    const char* str72;
+    const char* str73;
+    const char* str74;
     void* p75;
-    void* p76;
+    const char* str76;
     void* p77;
     void* p78;
-    void* p79;
-    void* p80;
+    const char* str79;
+    const char* str80;
     void* p81;
-    void* p82;
-    void* p83;
+    const char* str82;
+    const char* str83;
     void* p84;
-    void* p85;
-    void* p86;
+    const char* str85;
+    const char* str86;
     void* p87;
-    void* p88;
+    const char* str88;
     void* p89;
     void* p90;
-    void* p91;
+    const char* str91;
     void* p92;
     void* p93;
     void* p94;
     void* p95;
     void* p96;
-    void* p97;
-    void* p98;
+    const char* str97;
+    const char* str98;
     void* p99;
-    void* p100;
+    const char* str100;
     void* p101;
     void* p102;
-    void* p103;
+    const char* str103;
     void* p104;
     void* p105;
-    void* p106;
-    void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
-    void* p111;
-    void* p112;
-    void* p113;
+    const char* str106;
+    const char* str107;
+    const char* str108;
+    const char* str109;
+    const char* str110;
+    const char* str111;
+    const char* str112;
+    const char* str113;
     void* p114;
-    void* p115;
-    void* p116;
+    const char* str115;
+    const char* str116;
     void* p117;
-    void* p118;
+    const char* str118;
     void* p119;
     void* p120;
-    void* p121;
+    const char* str121;
     void* p122;
     void* p123;
-    void* p124;
+    const char* str124;
     void* p125;
-    void* p126;
-    void* p127;
-    void* p128;
+    const char* str126;
+    const char* str127;
+    const char* str128;
     void* p129;
-    void* p130;
-    void* p131;
+    const char* str130;
+    const char* str131;
     void* p132;
-    void* p133;
-    void* p134;
+    const char* str133;
+    const char* str134;
     void* p135;
-    void* p136;
+    const char* str136;
     void* p137;
     void* p138;
-    void* p139;
+    const char* str139;
     void* p140;
     void* p141;
-    void* p142;
-    void* p143;
+    const char* str142;
+    const char* str143;
     void* p144;
-    void* p145;
+    const char* str145;
     void* p146;
     void* p147;
-    void* p148;
-    void* p149;
+    const char* str148;
+    const char* str149;
     void* p150;
 } lbl_80251A90 = {
-    (void*)((u8*)lbl_80153FC0),
+    (const char*)lbl_80153FC0,
     (void*)((u8*)lbl_80153FCC),
     (void*)((u8*)lbl_80153FF8),
-    (void*)((u8*)lbl_8015404C),
-    (void*)((u8*)lbl_80154058),
+    (const char*)lbl_8015404C,
+    (const char*)lbl_80154058,
     (void*)((u8*)lbl_80154084),
-    (void*)((u8*)lbl_801540E0),
-    (void*)((u8*)lbl_801540EC),
+    (const char*)lbl_801540E0,
+    (const char*)lbl_801540EC,
     (void*)((u8*)lbl_80154120),
-    (void*)((u8*)lbl_8015417C),
+    (const char*)lbl_8015417C,
     (void*)((u8*)lbl_80154188),
-    (void*)((u8*)lbl_801541C0),
-    (void*)((u8*)lbl_80154224),
+    (const char*)lbl_801541C0,
+    (const char*)lbl_80154224,
     (void*)((u8*)lbl_80154238),
     (void*)((u8*)lbl_8015426C),
-    (void*)((u8*)lbl_801542B8),
+    (const char*)lbl_801542B8,
     (void*)((u8*)lbl_801542CC),
     (void*)((u8*)lbl_801542FC),
-    (void*)((u8*)lbl_80154340),
+    (const char*)lbl_80154340,
     (void*)((u8*)lbl_8015434C),
     (void*)((u8*)lbl_80154380),
-    (void*)((u8*)lbl_801543DC),
+    (const char*)lbl_801543DC,
     (void*)((u8*)lbl_801543E8),
     (void*)((u8*)lbl_80154420),
-    (void*)((u8*)lbl_80154464),
+    (const char*)lbl_80154464,
     (void*)((u8*)lbl_8015447C),
     (void*)((u8*)lbl_801544B4),
-    (void*)((u8*)lbl_801544FC),
-    (void*)((u8*)lbl_80154514),
-    (void*)((u8*)lbl_80154548),
-    (void*)((u8*)lbl_801545A4),
-    (void*)((u8*)lbl_801545BC),
+    (const char*)lbl_801544FC,
+    (const char*)lbl_80154514,
+    (const char*)lbl_80154548,
+    (const char*)lbl_801545A4,
+    (const char*)lbl_801545BC,
     (void*)((u8*)lbl_801545F4),
-    (void*)((u8*)lbl_8015463C),
+    (const char*)lbl_8015463C,
     (void*)((u8*)lbl_80154654),
     (void*)((u8*)lbl_8015468C),
-    (void*)((u8*)lbl_801546EC),
-    (void*)((u8*)lbl_801546F8),
+    (const char*)lbl_801546EC,
+    (const char*)lbl_801546F8,
     (void*)((u8*)lbl_80154730),
-    (void*)((u8*)lbl_80154784),
+    (const char*)lbl_80154784,
     (void*)((u8*)lbl_80154790),
-    (void*)((u8*)lbl_801547C4),
-    (void*)((u8*)lbl_80154810),
+    (const char*)lbl_801547C4,
+    (const char*)lbl_80154810,
     (void*)((u8*)lbl_8015481C),
     (void*)((u8*)lbl_80154850),
     (void*)((u8*)lbl_801548AC),
-    (void*)((u8*)lbl_801548C4),
+    (const char*)lbl_801548C4,
     (void*)((u8*)lbl_801548F8),
-    (void*)((u8*)lbl_80154954),
+    (const char*)lbl_80154954,
     (void*)((u8*)lbl_80154964),
     (void*)((u8*)lbl_8015499C),
-    (void*)((u8*)lbl_801549F0),
-    (void*)((u8*)lbl_801549FC),
+    (const char*)lbl_801549F0,
+    (const char*)lbl_801549FC,
     (void*)((u8*)lbl_80154A28),
-    (void*)((u8*)lbl_80154A88),
-    (void*)((u8*)lbl_80154A94),
+    (const char*)lbl_80154A88,
+    (const char*)lbl_80154A94,
     (void*)((u8*)lbl_80154AC8),
     (void*)((u8*)lbl_80154B28),
-    (void*)((u8*)lbl_80154B40),
+    (const char*)lbl_80154B40,
     (void*)((u8*)lbl_80154B74),
-    (void*)((u8*)lbl_80154BC0),
+    (const char*)lbl_80154BC0,
     (void*)((u8*)lbl_80154BD0),
     (void*)((u8*)lbl_80154C08),
-    (void*)((u8*)lbl_80154C58),
+    (const char*)lbl_80154C58,
     (void*)((u8*)lbl_80154C6C),
     (void*)((u8*)lbl_80154CA4),
-    (void*)((u8*)lbl_80154CEC),
-    (void*)((u8*)lbl_80154D04),
+    (const char*)lbl_80154CEC,
+    (const char*)lbl_80154D04,
     (void*)((u8*)lbl_80154D20),
-    (void*)((u8*)lbl_80154D7C),
-    (void*)((u8*)lbl_80154D8C),
-    (void*)((u8*)lbl_80154DB8),
-    (void*)((u8*)lbl_80154E14),
-    (void*)((u8*)lbl_80154E2C),
+    (const char*)lbl_80154D7C,
+    (const char*)lbl_80154D8C,
+    (const char*)lbl_80154DB8,
+    (const char*)lbl_80154E14,
+    (const char*)lbl_80154E2C,
     (void*)((u8*)lbl_80154E64),
-    (void*)((u8*)lbl_80154EC4),
+    (const char*)lbl_80154EC4,
     (void*)((u8*)lbl_80154ED8),
     (void*)((u8*)lbl_80154F0C),
-    (void*)((u8*)lbl_80154F60),
-    (void*)((u8*)lbl_80154F6C),
+    (const char*)lbl_80154F60,
+    (const char*)lbl_80154F6C,
     (void*)((u8*)lbl_80154F98),
-    (void*)((u8*)lbl_80154FF8),
-    (void*)((u8*)lbl_80155008),
+    (const char*)lbl_80154FF8,
+    (const char*)lbl_80155008,
     (void*)((u8*)lbl_8015502C),
-    (void*)((u8*)lbl_80155058),
-    (void*)((u8*)lbl_80155064),
+    (const char*)lbl_80155058,
+    (const char*)lbl_80155064,
     (void*)((u8*)lbl_80155074),
-    (void*)((u8*)lbl_801550C4),
+    (const char*)lbl_801550C4,
     (void*)((u8*)lbl_801550D0),
     (void*)((u8*)lbl_801550F0),
-    (void*)((u8*)lbl_80155150),
+    (const char*)lbl_80155150,
     (void*)((u8*)lbl_80155160),
     (void*)((u8*)lbl_80155194),
     (void*)((u8*)lbl_801551E8),
     (void*)((u8*)lbl_801551FC),
     (void*)((u8*)lbl_80155230),
-    (void*)((u8*)lbl_80155288),
-    (void*)((u8*)lbl_80155294),
+    (const char*)lbl_80155288,
+    (const char*)lbl_80155294,
     (void*)((u8*)lbl_801552CC),
-    (void*)((u8*)lbl_8015531C),
+    (const char*)lbl_8015531C,
     (void*)((u8*)lbl_80155328),
     (void*)((u8*)lbl_80155358),
-    (void*)((u8*)lbl_801553B0),
+    (const char*)lbl_801553B0,
     (void*)((u8*)lbl_801553C4),
     (void*)((u8*)lbl_801553F4),
-    (void*)((u8*)lbl_8015543C),
-    (void*)((u8*)lbl_80155448),
-    (void*)((u8*)lbl_8015547C),
-    (void*)((u8*)lbl_801554DC),
-    (void*)((u8*)lbl_801554E8),
-    (void*)((u8*)lbl_80155518),
-    (void*)((u8*)lbl_80155568),
-    (void*)((u8*)lbl_80155580),
+    (const char*)lbl_8015543C,
+    (const char*)lbl_80155448,
+    (const char*)lbl_8015547C,
+    (const char*)lbl_801554DC,
+    (const char*)lbl_801554E8,
+    (const char*)lbl_80155518,
+    (const char*)lbl_80155568,
+    (const char*)lbl_80155580,
     (void*)((u8*)lbl_801555B4),
-    (void*)((u8*)lbl_80155610),
-    (void*)((u8*)lbl_8015561C),
+    (const char*)lbl_80155610,
+    (const char*)lbl_8015561C,
     (void*)((u8*)lbl_80155648),
-    (void*)((u8*)lbl_8015569C),
+    (const char*)lbl_8015569C,
     (void*)((u8*)lbl_801556A8),
     (void*)((u8*)lbl_801556D8),
-    (void*)((u8*)lbl_80155724),
+    (const char*)lbl_80155724,
     (void*)((u8*)lbl_80155730),
     (void*)((u8*)lbl_80155760),
-    (void*)((u8*)lbl_801557B4),
+    (const char*)lbl_801557B4,
     (void*)((u8*)lbl_801557C0),
-    (void*)((u8*)lbl_801557E0),
-    (void*)((u8*)lbl_80155840),
-    (void*)((u8*)lbl_80155854),
+    (const char*)lbl_801557E0,
+    (const char*)lbl_80155840,
+    (const char*)lbl_80155854,
     (void*)((u8*)lbl_80155884),
-    (void*)((u8*)lbl_801558E4),
-    (void*)((u8*)lbl_801558FC),
+    (const char*)lbl_801558E4,
+    (const char*)lbl_801558FC,
     (void*)((u8*)lbl_80155930),
-    (void*)((u8*)lbl_80155990),
-    (void*)((u8*)lbl_8015599C),
+    (const char*)lbl_80155990,
+    (const char*)lbl_8015599C,
     (void*)((u8*)lbl_801559D0),
-    (void*)((u8*)lbl_80155A30),
+    (const char*)lbl_80155A30,
     (void*)((u8*)lbl_80155A40),
     (void*)((u8*)lbl_80155A74),
-    (void*)((u8*)lbl_80155AC8),
+    (const char*)lbl_80155AC8,
     (void*)((u8*)lbl_80155AD8),
     (void*)((u8*)lbl_80155B10),
-    (void*)((u8*)lbl_80155B74),
-    (void*)((u8*)lbl_80155B88),
+    (const char*)lbl_80155B74,
+    (const char*)lbl_80155B88,
     (void*)((u8*)lbl_80155BBC),
-    (void*)((u8*)lbl_80155C14),
+    (const char*)lbl_80155C14,
     (void*)((u8*)lbl_80155C24),
     (void*)((u8*)lbl_80155C58),
-    (void*)((u8*)lbl_80155CAC),
-    (void*)((u8*)lbl_80155CC0),
+    (const char*)lbl_80155CAC,
+    (const char*)lbl_80155CC0,
     (void*)((u8*)lbl_80155CF0)
 };
 
+/* Real per-language string table, sibling of the lbl_80251130 family
+   (selected together by the same MaybeSetLanguageStringTables call, into
+   the r13-0x7f20/lbl_8029BD20 global) - see lbl_80251130's own top comment
+   for the full evidence. This is the language-5 case
+   (0x800CE228-0x800CE258 sets this exact address). Fields retyped
+   const char* using the same per-slot dtk data:string check. The other 4
+   language instances below (lbl_80251D88/80251E28/80251EC8/80251F68)
+   share this exact evidence - see this comment. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
+    const char* str3;
+    const char* str4;
+    const char* str5;
+    const char* str6;
+    const char* str7;
     void* p8;
-    void* p9;
+    const char* str9;
     void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
     void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
+    const char* str36;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
 } lbl_80251CE8 = {
-    (void*)((u8*)lbl_8029F178),
+    (const char*)lbl_8029F178,
     (void*)((u8*)lbl_80155D38),
-    (void*)((u8*)lbl_80155D64),
-    (void*)((u8*)lbl_80155D74),
-    (void*)((u8*)lbl_80155DA0),
-    (void*)((u8*)lbl_80155DB0),
-    (void*)((u8*)lbl_80155DDC),
+    (const char*)lbl_80155D64,
+    (const char*)lbl_80155D74,
+    (const char*)lbl_80155DA0,
+    (const char*)lbl_80155DB0,
+    (const char*)lbl_80155DDC,
     (void*)((u8*)lbl_80155DEC),
-    (void*)((u8*)lbl_8029F180),
+    (const char*)lbl_8029F180,
     (void*)((u8*)lbl_80155E20),
-    (void*)((u8*)lbl_80155E48),
-    (void*)((u8*)lbl_80155E58),
-    (void*)((u8*)lbl_80155E8C),
-    (void*)((u8*)lbl_80155E98),
-    (void*)((u8*)lbl_80155EB8),
-    (void*)((u8*)lbl_80155EC8),
-    (void*)((u8*)lbl_80155EEC),
-    (void*)((u8*)lbl_80155EF8),
-    (void*)((u8*)lbl_80155F1C),
-    (void*)((u8*)lbl_80155F2C),
-    (void*)((u8*)lbl_80155F58),
-    (void*)((u8*)lbl_80155F64),
-    (void*)((u8*)lbl_80155F94),
+    (const char*)lbl_80155E48,
+    (const char*)lbl_80155E58,
+    (const char*)lbl_80155E8C,
+    (const char*)lbl_80155E98,
+    (const char*)lbl_80155EB8,
+    (const char*)lbl_80155EC8,
+    (const char*)lbl_80155EEC,
+    (const char*)lbl_80155EF8,
+    (const char*)lbl_80155F1C,
+    (const char*)lbl_80155F2C,
+    (const char*)lbl_80155F58,
+    (const char*)lbl_80155F64,
+    (const char*)lbl_80155F94,
     (void*)((u8*)lbl_80155DEC),
-    (void*)((u8*)lbl_80155FA0),
-    (void*)((u8*)lbl_80155FAC),
-    (void*)((u8*)lbl_80155FE0),
-    (void*)((u8*)lbl_80155FF0),
-    (void*)((u8*)lbl_80156014),
-    (void*)((u8*)lbl_80156024),
-    (void*)((u8*)lbl_8029F184),
-    (void*)((u8*)lbl_80156040),
-    (void*)((u8*)lbl_80156074),
-    (void*)((u8*)lbl_80156084),
-    (void*)((u8*)lbl_801560A0),
-    (void*)((u8*)lbl_801560B0),
-    (void*)((u8*)lbl_801560D4),
-    (void*)((u8*)lbl_801560E0),
-    (void*)((u8*)lbl_8029F18C),
-    (void*)((u8*)lbl_801560F4)
+    (const char*)lbl_80155FA0,
+    (const char*)lbl_80155FAC,
+    (const char*)lbl_80155FE0,
+    (const char*)lbl_80155FF0,
+    (const char*)lbl_80156014,
+    (const char*)lbl_80156024,
+    (const char*)lbl_8029F184,
+    (const char*)lbl_80156040,
+    (const char*)lbl_80156074,
+    (const char*)lbl_80156084,
+    (const char*)lbl_801560A0,
+    (const char*)lbl_801560B0,
+    (const char*)lbl_801560D4,
+    (const char*)lbl_801560E0,
+    (const char*)lbl_8029F18C,
+    (const char*)lbl_801560F4
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
+   lbl_80251130's own top comment for the full evidence (this is the
+   4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the same
+   per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
     void* p9;
-    void* p10;
-    void* p11;
+    const char* str10;
+    const char* str11;
     void* p12;
-    void* p13;
+    const char* str13;
     void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
+    const char* str15;
+    const char* str16;
+    const char* str17;
     void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
+    const char* str19;
+    const char* str20;
+    const char* str21;
     void* p22;
-    void* p23;
+    const char* str23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
-    void* p27;
+    const char* str27;
     void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
     void* p33;
     void* p34;
-    void* p35;
+    const char* str35;
     void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
 } lbl_80251D88 = {
-    (void*)((u8*)lbl_80156108),
+    (const char*)lbl_80156108,
     (void*)((u8*)lbl_80156118),
-    (void*)((u8*)lbl_80156148),
-    (void*)((u8*)lbl_8015615C),
-    (void*)((u8*)lbl_8015618C),
+    (const char*)lbl_80156148,
+    (const char*)lbl_8015615C,
+    (const char*)lbl_8015618C,
     (void*)((u8*)lbl_8015619C),
-    (void*)((u8*)lbl_801561C8),
+    (const char*)lbl_801561C8,
     (void*)((u8*)lbl_801561D4),
     (void*)((u8*)lbl_8029F198),
-    (void*)((u8*)lbl_80156204),
-    (void*)((u8*)lbl_8029F1A0),
+    (const char*)lbl_80156204,
+    (const char*)lbl_8029F1A0,
     (void*)((u8*)lbl_8015622C),
-    (void*)((u8*)lbl_8015625C),
+    (const char*)lbl_8015625C,
     (void*)((u8*)lbl_8015626C),
-    (void*)((u8*)lbl_80156290),
-    (void*)((u8*)lbl_801562A0),
-    (void*)((u8*)lbl_801562C0),
+    (const char*)lbl_80156290,
+    (const char*)lbl_801562A0,
+    (const char*)lbl_801562C0,
     (void*)((u8*)lbl_801562CC),
-    (void*)((u8*)lbl_80156300),
-    (void*)((u8*)lbl_8015630C),
-    (void*)((u8*)lbl_8029F1A8),
+    (const char*)lbl_80156300,
+    (const char*)lbl_8015630C,
+    (const char*)lbl_8029F1A8,
     (void*)((u8*)lbl_8015633C),
-    (void*)((u8*)lbl_8029F1B0),
+    (const char*)lbl_8029F1B0,
     (void*)((u8*)lbl_80156368),
-    (void*)((u8*)lbl_8015639C),
+    (const char*)lbl_8015639C,
     (void*)((u8*)lbl_801563A8),
-    (void*)((u8*)lbl_801563D8),
+    (const char*)lbl_801563D8,
     (void*)((u8*)lbl_801563E4),
-    (void*)((u8*)lbl_80156414),
-    (void*)((u8*)lbl_80156420),
-    (void*)((u8*)lbl_8029F1B8),
-    (void*)((u8*)lbl_80156440),
+    (const char*)lbl_80156414,
+    (const char*)lbl_80156420,
+    (const char*)lbl_8029F1B8,
+    (const char*)lbl_80156440,
     (void*)((u8*)lbl_80156470),
     (void*)((u8*)lbl_8015647C),
-    (void*)((u8*)lbl_80156498),
+    (const char*)lbl_80156498,
     (void*)((u8*)lbl_801564A4),
-    (void*)((u8*)lbl_801564C0),
-    (void*)((u8*)lbl_801564CC),
-    (void*)((u8*)lbl_8029F1C0),
-    (void*)((u8*)lbl_801564DC)
+    (const char*)lbl_801564C0,
+    (const char*)lbl_801564CC,
+    (const char*)lbl_8029F1C0,
+    (const char*)lbl_801564DC
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
+   lbl_80251130's own top comment for the full evidence (this is the
+   1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the same
+   per-slot dtk data:string check. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
+    const char* str6;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
+    const char* str36;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
 } lbl_80251E28 = {
-    (void*)((u8*)lbl_801564F0),
-    (void*)((u8*)lbl_801564FC),
-    (void*)((u8*)lbl_80156528),
-    (void*)((u8*)lbl_80156534),
-    (void*)((u8*)lbl_80156564),
-    (void*)((u8*)lbl_80156574),
-    (void*)((u8*)lbl_80156598),
-    (void*)((u8*)lbl_801565A4),
-    (void*)((u8*)lbl_8029F1C8),
-    (void*)((u8*)lbl_801565DC),
-    (void*)((u8*)lbl_8029F1D0),
-    (void*)((u8*)lbl_80156604),
-    (void*)((u8*)lbl_8015662C),
-    (void*)((u8*)lbl_80156638),
-    (void*)((u8*)lbl_80156660),
-    (void*)((u8*)lbl_80156670),
-    (void*)((u8*)lbl_80156690),
-    (void*)((u8*)lbl_801566A0),
-    (void*)((u8*)lbl_801566CC),
-    (void*)((u8*)lbl_801566D8),
-    (void*)((u8*)lbl_8029F1D8),
-    (void*)((u8*)lbl_801566F8),
-    (void*)((u8*)lbl_8029F1E0),
-    (void*)((u8*)lbl_8015671C),
-    (void*)((u8*)lbl_80156754),
-    (void*)((u8*)lbl_80156760),
-    (void*)((u8*)lbl_80156790),
-    (void*)((u8*)lbl_8015679C),
-    (void*)((u8*)lbl_801567C4),
-    (void*)((u8*)lbl_801567D0),
-    (void*)((u8*)lbl_8029F1E8),
-    (void*)((u8*)lbl_801567EC),
-    (void*)((u8*)lbl_80156818),
-    (void*)((u8*)lbl_80156828),
-    (void*)((u8*)lbl_80156840),
-    (void*)((u8*)lbl_8015684C),
-    (void*)((u8*)lbl_8015686C),
-    (void*)((u8*)lbl_80156878),
-    (void*)((u8*)lbl_8029F1F0),
-    (void*)((u8*)lbl_80156888)
+    (const char*)lbl_801564F0,
+    (const char*)lbl_801564FC,
+    (const char*)lbl_80156528,
+    (const char*)lbl_80156534,
+    (const char*)lbl_80156564,
+    (const char*)lbl_80156574,
+    (const char*)lbl_80156598,
+    (const char*)lbl_801565A4,
+    (const char*)lbl_8029F1C8,
+    (const char*)lbl_801565DC,
+    (const char*)lbl_8029F1D0,
+    (const char*)lbl_80156604,
+    (const char*)lbl_8015662C,
+    (const char*)lbl_80156638,
+    (const char*)lbl_80156660,
+    (const char*)lbl_80156670,
+    (const char*)lbl_80156690,
+    (const char*)lbl_801566A0,
+    (const char*)lbl_801566CC,
+    (const char*)lbl_801566D8,
+    (const char*)lbl_8029F1D8,
+    (const char*)lbl_801566F8,
+    (const char*)lbl_8029F1E0,
+    (const char*)lbl_8015671C,
+    (const char*)lbl_80156754,
+    (const char*)lbl_80156760,
+    (const char*)lbl_80156790,
+    (const char*)lbl_8015679C,
+    (const char*)lbl_801567C4,
+    (const char*)lbl_801567D0,
+    (const char*)lbl_8029F1E8,
+    (const char*)lbl_801567EC,
+    (const char*)lbl_80156818,
+    (const char*)lbl_80156828,
+    (const char*)lbl_80156840,
+    (const char*)lbl_8015684C,
+    (const char*)lbl_8015686C,
+    (const char*)lbl_80156878,
+    (const char*)lbl_8029F1F0,
+    (const char*)lbl_80156888
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
+   lbl_80251130's own top comment for the full evidence (this is the
+   2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the same
+   per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
     void* p3;
     void* p4;
-    void* p5;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
-    void* p9;
+    const char* str9;
     void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
     void* p15;
-    void* p16;
+    const char* str16;
     void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
+    const char* str31;
+    const char* str32;
+    const char* str33;
+    const char* str34;
+    const char* str35;
     void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
+    const char* str37;
+    const char* str38;
+    const char* str39;
+    const char* str40;
 } lbl_80251EC8 = {
-    (void*)((u8*)lbl_80156898),
+    (const char*)lbl_80156898,
     (void*)((u8*)lbl_801568A4),
     (void*)((u8*)lbl_8029F1F8),
     (void*)((u8*)lbl_801568CC),
-    (void*)((u8*)lbl_801568F0),
+    (const char*)lbl_801568F0,
     (void*)((u8*)lbl_80156900),
-    (void*)((u8*)lbl_80156930),
+    (const char*)lbl_80156930,
     (void*)((u8*)lbl_8015693C),
-    (void*)((u8*)lbl_8029F200),
+    (const char*)lbl_8029F200,
     (void*)((u8*)lbl_80156970),
-    (void*)((u8*)lbl_8029F204),
-    (void*)((u8*)lbl_8015698C),
-    (void*)((u8*)lbl_801569B4),
-    (void*)((u8*)lbl_801569C0),
+    (const char*)lbl_8029F204,
+    (const char*)lbl_8015698C,
+    (const char*)lbl_801569B4,
+    (const char*)lbl_801569C0,
     (void*)((u8*)lbl_801569E8),
-    (void*)((u8*)lbl_801569F8),
+    (const char*)lbl_801569F8,
     (void*)((u8*)lbl_80156A18),
-    (void*)((u8*)lbl_80156A28),
-    (void*)((u8*)lbl_80156A50),
-    (void*)((u8*)lbl_80156A5C),
-    (void*)((u8*)lbl_8029F20C),
-    (void*)((u8*)lbl_80156A84),
-    (void*)((u8*)lbl_8029F214),
+    (const char*)lbl_80156A28,
+    (const char*)lbl_80156A50,
+    (const char*)lbl_80156A5C,
+    (const char*)lbl_8029F20C,
+    (const char*)lbl_80156A84,
+    (const char*)lbl_8029F214,
     (void*)((u8*)lbl_80156AA8),
-    (void*)((u8*)lbl_80156ADC),
+    (const char*)lbl_80156ADC,
     (void*)((u8*)lbl_80156AE8),
-    (void*)((u8*)lbl_80156B18),
-    (void*)((u8*)lbl_80156B24),
-    (void*)((u8*)lbl_80156B48),
-    (void*)((u8*)lbl_80156B58),
-    (void*)((u8*)lbl_8029F21C),
-    (void*)((u8*)lbl_80156B78),
-    (void*)((u8*)lbl_80156B9C),
-    (void*)((u8*)lbl_80156BAC),
-    (void*)((u8*)lbl_80156BC4),
+    (const char*)lbl_80156B18,
+    (const char*)lbl_80156B24,
+    (const char*)lbl_80156B48,
+    (const char*)lbl_80156B58,
+    (const char*)lbl_8029F21C,
+    (const char*)lbl_80156B78,
+    (const char*)lbl_80156B9C,
+    (const char*)lbl_80156BAC,
+    (const char*)lbl_80156BC4,
     (void*)((u8*)lbl_80156BD4),
-    (void*)((u8*)lbl_80156BF8),
-    (void*)((u8*)lbl_80156C04),
-    (void*)((u8*)lbl_8029F224),
-    (void*)((u8*)lbl_80156C14)
+    (const char*)lbl_80156BF8,
+    (const char*)lbl_80156C04,
+    (const char*)lbl_8029F224,
+    (const char*)lbl_80156C14
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
+   lbl_80251130's own top comment for the full evidence (this is the
+   3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the same
+   per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
+    const char* str3;
+    const char* str4;
     void* p5;
     void* p6;
     void* p7;
     void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
+    const char* str9;
+    const char* str10;
+    const char* str11;
     void* p12;
-    void* p13;
+    const char* str13;
     void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
+    const char* str15;
+    const char* str16;
+    const char* str17;
     void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
     void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
+    const char* str25;
+    const char* str26;
+    const char* str27;
     void* p28;
     void* p29;
-    void* p30;
-    void* p31;
+    const char* str30;
+    const char* str31;
     void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
+    const char* str33;
+    const char* str34;
+    const char* str35;
     void* p36;
     void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
+    const char* str38;
+    const char* str39;
+    const char* str40;
 } lbl_80251F68 = {
-    (void*)((u8*)lbl_80156C28),
+    (const char*)lbl_80156C28,
     (void*)((u8*)lbl_80156C34),
-    (void*)((u8*)lbl_80156C64),
-    (void*)((u8*)lbl_80156C74),
+    (const char*)lbl_80156C64,
+    (const char*)lbl_80156C74,
     (void*)((u8*)lbl_80156C8C),
     (void*)((u8*)lbl_80156C9C),
     (void*)((u8*)lbl_80156CC4),
     (void*)((u8*)lbl_80156CD4),
-    (void*)((u8*)lbl_8029F230),
-    (void*)((u8*)lbl_80156D08),
-    (void*)((u8*)lbl_80156D20),
+    (const char*)lbl_8029F230,
+    (const char*)lbl_80156D08,
+    (const char*)lbl_80156D20,
     (void*)((u8*)lbl_80156D30),
-    (void*)((u8*)lbl_80156D5C),
+    (const char*)lbl_80156D5C,
     (void*)((u8*)lbl_80156D68),
-    (void*)((u8*)lbl_80156D98),
-    (void*)((u8*)lbl_80156DA8),
-    (void*)((u8*)lbl_80156DCC),
+    (const char*)lbl_80156D98,
+    (const char*)lbl_80156DA8,
+    (const char*)lbl_80156DCC,
     (void*)((u8*)lbl_80156DD8),
-    (void*)((u8*)lbl_80156E0C),
-    (void*)((u8*)lbl_80156E18),
-    (void*)((u8*)lbl_80156E44),
-    (void*)((u8*)lbl_80156E54),
-    (void*)((u8*)lbl_80156E80),
+    (const char*)lbl_80156E0C,
+    (const char*)lbl_80156E18,
+    (const char*)lbl_80156E44,
+    (const char*)lbl_80156E54,
+    (const char*)lbl_80156E80,
     (void*)((u8*)lbl_80156E8C),
-    (void*)((u8*)lbl_80156EC0),
-    (void*)((u8*)lbl_80156ED0),
-    (void*)((u8*)lbl_80156EF8),
+    (const char*)lbl_80156EC0,
+    (const char*)lbl_80156ED0,
+    (const char*)lbl_80156EF8,
     (void*)((u8*)lbl_80156F04),
     (void*)((u8*)lbl_80156F38),
-    (void*)((u8*)lbl_80156F48),
-    (void*)((u8*)lbl_8029F238),
+    (const char*)lbl_80156F48,
+    (const char*)lbl_8029F238,
     (void*)((u8*)lbl_80156F6C),
-    (void*)((u8*)lbl_80156F90),
-    (void*)((u8*)lbl_80156FA4),
-    (void*)((u8*)lbl_80156FCC),
+    (const char*)lbl_80156F90,
+    (const char*)lbl_80156FA4,
+    (const char*)lbl_80156FCC,
     (void*)((u8*)lbl_80156FD8),
     (void*)((u8*)lbl_80157000),
-    (void*)((u8*)lbl_8015700C),
-    (void*)((u8*)lbl_8029F240),
-    (void*)((u8*)lbl_80157024)
+    (const char*)lbl_8015700C,
+    (const char*)lbl_8029F240,
+    (const char*)lbl_80157024
 };
 
+/* Real per-language string table, sibling of the lbl_80251130/lbl_80251CE8
+   families (selected together by the same MaybeSetLanguageStringTables
+   call, into the r13-0x7ef0/lbl_8029BD50 global) - see lbl_80251130's own
+   top comment for the full evidence. This is the language-5 case
+   (0x800CE228-0x800CE258 sets this exact address). Fields retyped
+   const char* using the same per-slot dtk data:string check. The other 4
+   language instances below (lbl_80252080/802520F8/80252170/802521E8)
+   share this exact evidence - see this comment. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
-    void* p9;
+    const char* str9;
     void* p10;
-    void* p11;
+    const char* str11;
     void* p12;
-    void* p13;
+    const char* str13;
     void* p14;
-    void* p15;
+    const char* str15;
     void* p16;
-    void* p17;
+    const char* str17;
     void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
+    const char* str19;
+    const char* str20;
+    const char* str21;
     void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
+    const char* str23;
+    const char* str24;
+    const char* str25;
     void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
+    const char* str27;
+    const char* str28;
+    const char* str29;
     void* p30;
 } lbl_80252008 = {
-    (void*)((u8*)lbl_8029F248),
-    (void*)((u8*)lbl_80157040),
-    (void*)((u8*)lbl_80157078),
-    (void*)((u8*)lbl_80157084),
-    (void*)((u8*)lbl_8029F250),
+    (const char*)lbl_8029F248,
+    (const char*)lbl_80157040,
+    (const char*)lbl_80157078,
+    (const char*)lbl_80157084,
+    (const char*)lbl_8029F250,
     (void*)((u8*)lbl_801570A8),
-    (void*)((u8*)lbl_8029F258),
+    (const char*)lbl_8029F258,
     (void*)((u8*)lbl_801570DC),
-    (void*)((u8*)lbl_8029F260),
+    (const char*)lbl_8029F260,
     (void*)((u8*)lbl_80157114),
-    (void*)((u8*)lbl_80157150),
+    (const char*)lbl_80157150,
     (void*)((u8*)lbl_80157160),
-    (void*)((u8*)lbl_8029F268),
+    (const char*)lbl_8029F268,
     (void*)((u8*)lbl_8015719C),
-    (void*)((u8*)lbl_801571D0),
+    (const char*)lbl_801571D0,
     (void*)((u8*)lbl_801571DC),
-    (void*)((u8*)lbl_8029F270),
+    (const char*)lbl_8029F270,
     (void*)((u8*)lbl_80157214),
-    (void*)((u8*)lbl_8029F278),
-    (void*)((u8*)lbl_80157254),
-    (void*)((u8*)lbl_8029F280),
+    (const char*)lbl_8029F278,
+    (const char*)lbl_80157254,
+    (const char*)lbl_8029F280,
     (void*)((u8*)lbl_80157290),
-    (void*)((u8*)lbl_8029F288),
-    (void*)((u8*)lbl_801572D0),
-    (void*)((u8*)lbl_8029F290),
+    (const char*)lbl_8029F288,
+    (const char*)lbl_801572D0,
+    (const char*)lbl_8029F290,
     (void*)((u8*)lbl_80157308),
-    (void*)((u8*)lbl_80157344),
-    (void*)((u8*)lbl_80157350),
-    (void*)((u8*)lbl_8029F298),
+    (const char*)lbl_80157344,
+    (const char*)lbl_80157350,
+    (const char*)lbl_8029F298,
     (void*)((u8*)lbl_80157384)
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
-    void* p9;
+    const char* str9;
     void* p10;
-    void* p11;
+    const char* str11;
     void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
+    const char* str13;
+    const char* str14;
+    const char* str15;
     void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
+    const char* str17;
+    const char* str18;
+    const char* str19;
     void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
+    const char* str21;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
     void* p26;
     void* p27;
     void* p28;
-    void* p29;
-    void* p30;
+    const char* str29;
+    const char* str30;
 } lbl_80252080 = {
-    (void*)((u8*)lbl_8029F2A0),
+    (const char*)lbl_8029F2A0,
     (void*)((u8*)lbl_801573B8),
-    (void*)((u8*)lbl_801573F4),
-    (void*)((u8*)lbl_80157400),
-    (void*)((u8*)lbl_8029F2A8),
+    (const char*)lbl_801573F4,
+    (const char*)lbl_80157400,
+    (const char*)lbl_8029F2A8,
     (void*)((u8*)lbl_80157420),
-    (void*)((u8*)lbl_8029F2B0),
+    (const char*)lbl_8029F2B0,
     (void*)((u8*)lbl_80157460),
-    (void*)((u8*)lbl_8029F2B8),
+    (const char*)lbl_8029F2B8,
     (void*)((u8*)lbl_80157498),
-    (void*)((u8*)lbl_801574D8),
+    (const char*)lbl_801574D8,
     (void*)((u8*)lbl_801574E4),
-    (void*)((u8*)lbl_8029F2C0),
-    (void*)((u8*)lbl_80157524),
-    (void*)((u8*)lbl_8015755C),
+    (const char*)lbl_8029F2C0,
+    (const char*)lbl_80157524,
+    (const char*)lbl_8015755C,
     (void*)((u8*)lbl_80157568),
-    (void*)((u8*)lbl_8029F2C8),
-    (void*)((u8*)lbl_801575A0),
-    (void*)((u8*)lbl_8029F2D0),
+    (const char*)lbl_8029F2C8,
+    (const char*)lbl_801575A0,
+    (const char*)lbl_8029F2D0,
     (void*)((u8*)lbl_801575E0),
-    (void*)((u8*)lbl_8029F2D8),
-    (void*)((u8*)lbl_80157614),
-    (void*)((u8*)lbl_8015764C),
-    (void*)((u8*)lbl_80157658),
-    (void*)((u8*)lbl_8029F2E0),
+    (const char*)lbl_8029F2D8,
+    (const char*)lbl_80157614,
+    (const char*)lbl_8015764C,
+    (const char*)lbl_80157658,
+    (const char*)lbl_8029F2E0,
     (void*)((u8*)lbl_80157688),
     (void*)((u8*)lbl_801576B8),
     (void*)((u8*)lbl_801576C8),
-    (void*)((u8*)lbl_8029F2E8),
-    (void*)((u8*)lbl_801576FC)
+    (const char*)lbl_8029F2E8,
+    (const char*)lbl_801576FC
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
+    const char* str1;
+    const char* str2;
+    const char* str3;
+    const char* str4;
+    const char* str5;
+    const char* str6;
+    const char* str7;
+    const char* str8;
+    const char* str9;
+    const char* str10;
+    const char* str11;
+    const char* str12;
+    const char* str13;
+    const char* str14;
+    const char* str15;
+    const char* str16;
+    const char* str17;
+    const char* str18;
+    const char* str19;
+    const char* str20;
+    const char* str21;
+    const char* str22;
+    const char* str23;
+    const char* str24;
+    const char* str25;
+    const char* str26;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
 } lbl_802520F8 = {
-    (void*)((u8*)lbl_8029F2F0),
-    (void*)((u8*)lbl_80157738),
-    (void*)((u8*)lbl_80157778),
-    (void*)((u8*)lbl_80157784),
-    (void*)((u8*)lbl_8029F2F8),
-    (void*)((u8*)lbl_801577AC),
-    (void*)((u8*)lbl_8029F300),
-    (void*)((u8*)lbl_801577D8),
-    (void*)((u8*)lbl_8029F308),
-    (void*)((u8*)lbl_80157808),
-    (void*)((u8*)lbl_80157848),
-    (void*)((u8*)lbl_80157854),
-    (void*)((u8*)lbl_8029F310),
-    (void*)((u8*)lbl_8015788C),
-    (void*)((u8*)lbl_801578C4),
-    (void*)((u8*)lbl_801578D0),
-    (void*)((u8*)lbl_8029F318),
-    (void*)((u8*)lbl_80157904),
-    (void*)((u8*)lbl_8029F320),
-    (void*)((u8*)lbl_8015793C),
-    (void*)((u8*)lbl_8029F328),
-    (void*)((u8*)lbl_8015797C),
-    (void*)((u8*)lbl_8029F330),
-    (void*)((u8*)lbl_801579AC),
-    (void*)((u8*)lbl_8029F338),
-    (void*)((u8*)lbl_801579E4),
-    (void*)((u8*)lbl_80157A20),
-    (void*)((u8*)lbl_80157A2C),
-    (void*)((u8*)lbl_8029F340),
-    (void*)((u8*)lbl_80157A4C)
+    (const char*)lbl_8029F2F0,
+    (const char*)lbl_80157738,
+    (const char*)lbl_80157778,
+    (const char*)lbl_80157784,
+    (const char*)lbl_8029F2F8,
+    (const char*)lbl_801577AC,
+    (const char*)lbl_8029F300,
+    (const char*)lbl_801577D8,
+    (const char*)lbl_8029F308,
+    (const char*)lbl_80157808,
+    (const char*)lbl_80157848,
+    (const char*)lbl_80157854,
+    (const char*)lbl_8029F310,
+    (const char*)lbl_8015788C,
+    (const char*)lbl_801578C4,
+    (const char*)lbl_801578D0,
+    (const char*)lbl_8029F318,
+    (const char*)lbl_80157904,
+    (const char*)lbl_8029F320,
+    (const char*)lbl_8015793C,
+    (const char*)lbl_8029F328,
+    (const char*)lbl_8015797C,
+    (const char*)lbl_8029F330,
+    (const char*)lbl_801579AC,
+    (const char*)lbl_8029F338,
+    (const char*)lbl_801579E4,
+    (const char*)lbl_80157A20,
+    (const char*)lbl_80157A2C,
+    (const char*)lbl_8029F340,
+    (const char*)lbl_80157A4C
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
+    const char* str3;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
-    void* p9;
+    const char* str9;
     void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
+    const char* str11;
+    const char* str12;
+    const char* str13;
     void* p14;
-    void* p15;
+    const char* str15;
     void* p16;
-    void* p17;
+    const char* str17;
     void* p18;
-    void* p19;
+    const char* str19;
     void* p20;
-    void* p21;
+    const char* str21;
     void* p22;
-    void* p23;
+    const char* str23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
-    void* p27;
+    const char* str27;
     void* p28;
-    void* p29;
+    const char* str29;
     void* p30;
 } lbl_80252170 = {
-    (void*)((u8*)lbl_8029F348),
+    (const char*)lbl_8029F348,
     (void*)((u8*)lbl_80157A80),
-    (void*)((u8*)lbl_80157AB0),
-    (void*)((u8*)lbl_80157ABC),
-    (void*)((u8*)lbl_8029F350),
+    (const char*)lbl_80157AB0,
+    (const char*)lbl_80157ABC,
+    (const char*)lbl_8029F350,
     (void*)((u8*)lbl_80157AE0),
-    (void*)((u8*)lbl_8029F358),
+    (const char*)lbl_8029F358,
     (void*)((u8*)lbl_80157B18),
-    (void*)((u8*)lbl_8029F360),
+    (const char*)lbl_8029F360,
     (void*)((u8*)lbl_80157B4C),
-    (void*)((u8*)lbl_80157B84),
-    (void*)((u8*)lbl_80157B90),
-    (void*)((u8*)lbl_8029F368),
+    (const char*)lbl_80157B84,
+    (const char*)lbl_80157B90,
+    (const char*)lbl_8029F368,
     (void*)((u8*)lbl_80157BB8),
-    (void*)((u8*)lbl_80157BE8),
+    (const char*)lbl_80157BE8,
     (void*)((u8*)lbl_80157BF4),
-    (void*)((u8*)lbl_8029F370),
+    (const char*)lbl_8029F370,
     (void*)((u8*)lbl_80157C30),
-    (void*)((u8*)lbl_8029F378),
+    (const char*)lbl_8029F378,
     (void*)((u8*)lbl_80157C68),
-    (void*)((u8*)lbl_8029F380),
+    (const char*)lbl_8029F380,
     (void*)((u8*)lbl_80157CA8),
-    (void*)((u8*)lbl_80157CD0),
+    (const char*)lbl_80157CD0,
     (void*)((u8*)lbl_80157CDC),
-    (void*)((u8*)lbl_8029F388),
+    (const char*)lbl_8029F388,
     (void*)((u8*)lbl_80157D04),
-    (void*)((u8*)lbl_80157D30),
+    (const char*)lbl_80157D30,
     (void*)((u8*)lbl_80157D3C),
-    (void*)((u8*)lbl_8029F390),
+    (const char*)lbl_8029F390,
     (void*)((u8*)lbl_80157D6C)
 };
 
+/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
+   same per-slot dtk data:string check. */
 struct {
-    void* p1;
+    const char* str1;
     void* p2;
     void* p3;
-    void* p4;
-    void* p5;
+    const char* str4;
+    const char* str5;
     void* p6;
-    void* p7;
+    const char* str7;
     void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
+    const char* str9;
+    const char* str10;
+    const char* str11;
     void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
+    const char* str13;
+    const char* str14;
+    const char* str15;
     void* p16;
-    void* p17;
+    const char* str17;
     void* p18;
-    void* p19;
+    const char* str19;
     void* p20;
-    void* p21;
+    const char* str21;
     void* p22;
-    void* p23;
+    const char* str23;
     void* p24;
-    void* p25;
+    const char* str25;
     void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
+    const char* str27;
+    const char* str28;
+    const char* str29;
+    const char* str30;
 } lbl_802521E8 = {
-    (void*)((u8*)lbl_8029F398),
+    (const char*)lbl_8029F398,
     (void*)((u8*)lbl_80157DA0),
     (void*)((u8*)lbl_80157DE0),
-    (void*)((u8*)lbl_80157DEC),
-    (void*)((u8*)lbl_8029F3A0),
+    (const char*)lbl_80157DEC,
+    (const char*)lbl_8029F3A0,
     (void*)((u8*)lbl_80157E0C),
-    (void*)((u8*)lbl_8029F3A8),
+    (const char*)lbl_8029F3A8,
     (void*)((u8*)lbl_80157E50),
-    (void*)((u8*)lbl_8029F3B0),
-    (void*)((u8*)lbl_80157E90),
-    (void*)((u8*)lbl_80157EC0),
+    (const char*)lbl_8029F3B0,
+    (const char*)lbl_80157E90,
+    (const char*)lbl_80157EC0,
     (void*)((u8*)lbl_80157ECC),
-    (void*)((u8*)lbl_8029F3B8),
-    (void*)((u8*)lbl_80157F08),
-    (void*)((u8*)lbl_80157F48),
+    (const char*)lbl_8029F3B8,
+    (const char*)lbl_80157F08,
+    (const char*)lbl_80157F48,
     (void*)((u8*)lbl_80157F54),
-    (void*)((u8*)lbl_8029F3C0),
+    (const char*)lbl_8029F3C0,
     (void*)((u8*)lbl_80157F98),
-    (void*)((u8*)lbl_8029F3C8),
+    (const char*)lbl_8029F3C8,
     (void*)((u8*)lbl_80157FD8),
-    (void*)((u8*)lbl_8029F3D0),
+    (const char*)lbl_8029F3D0,
     (void*)((u8*)lbl_8015801C),
-    (void*)((u8*)lbl_80158058),
+    (const char*)lbl_80158058,
     (void*)((u8*)lbl_8015806C),
-    (void*)((u8*)lbl_8029F3D8),
+    (const char*)lbl_8029F3D8,
     (void*)((u8*)lbl_801580B0),
-    (void*)((u8*)lbl_801580EC),
-    (void*)((u8*)lbl_801580FC),
-    (void*)((u8*)lbl_80158124),
-    (void*)((u8*)lbl_80158130)
+    (const char*)lbl_801580EC,
+    (const char*)lbl_801580FC,
+    (const char*)lbl_80158124,
+    (const char*)lbl_80158130
 };
 
 u8 lbl_80252260[0x300] = {
@@ -6801,6 +7017,37 @@ u8 lbl_80252560[0x300] = {
     0x19,0x60,0xAA,0x0E,0x1A,0x50,0xAA,0x0F,0x1B,0x50,0xAA,0x0F,0x1C,0x50,0xAA,0x0F,
 };
 
+/* Real "text window content, language 0" record - confirmed via a genuine
+   DATA-to-data cross-reference (not code): this exact address is the
+   `ptr0` field of one entry in `lbl_802572A0`'s `entries[21]` array
+   (sweep_data_802530E8.c, a sibling file - different agent's territory,
+   not edited here), whose shape is `{void* ptr0..ptr3; u8 data4[4];}` and
+   which IS walked by real code: game/GetGlobalStateField.c's
+   MaybeCreateTextWindow (0x800CEC48) computes
+   `&lbl_802572A0 + entry*20 + language*4` (0x800CE90-0x800CECA8) to fetch
+   one of 4 per-language content pointers for a text-window resource,
+   confirming the real 20-byte stride and the "4 pointers = 4 language
+   variants" shape. This struct is entry lbl_802572A0[0].ptr0 (language
+   0/English) - the other 3 language variants for this same text-window
+   slot live in the sibling sweep_data files (a separate ptr1/ptr2/ptr3 per
+   entry), not here.
+
+   Accessor search for this struct's OWN internal fields (real, exhausted,
+   not "not yet looked"): full-DOL find_address_taken_refs across every
+   .text/.init lis/{addi,ori} pair found no code that takes this specific
+   struct's address directly - only the lbl_802572A0 data-reference above.
+   No code was found walking INTO its entries[]/data[] sub-fields either
+   (MaybeCreateTextWindow treats the whole resource as an opaque pointer,
+   never dereferencing past it). The individual `ptr0`/`data1[N]`/`pN`/
+   `bN` fields below are internally consistent (monotonically increasing
+   u16 pairs suggestive of sub-item display-time or script-offset ranges,
+   terminated by a shared {0x270F,0x270F}=9999,9999 sentinel plus a shared
+   zero-valued `lbl_8029F420` filler pointer - same pattern repeats across
+   all 9 sibling structs below) but have NO independently confirmed
+   semantic meaning beyond that pattern, so they are kept generic rather
+   than guessed at. The same real accessor-search result and reasoning
+   applies to the 8 sibling structs below (lbl_80252AA0/80252B6C/80252D7C/
+   80252DF4/80252E78/80252F20/80252FB0/80253028) - see this comment. */
 struct {
     u8 b1[4];
     void* p2;
@@ -7039,6 +7286,12 @@ struct {
     (void*)((u8*)lbl_8029F420)
 };
 
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[2].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
 struct {
     u8 b1[4];
     void* p2;
@@ -7119,6 +7372,12 @@ struct {
     (void*)((u8*)lbl_8029F420)
 };
 
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[1].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
 struct {
     u8 b1[4];
     void* p2;
@@ -7323,6 +7582,12 @@ struct {
 
 struct {
     u8 b1[4];
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[3].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
     struct {
         void* ptr0;
         u8 data1[8];
@@ -7348,6 +7613,12 @@ struct {
 
 struct {
     u8 b1[4];
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[4].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
     struct {
         void* ptr0;
         u8 data1[8];
@@ -7374,6 +7645,12 @@ struct {
 
 struct {
     u8 b1[4];
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[9].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
     struct {
         void* ptr0;
         u8 data1[8];
@@ -7443,6 +7720,12 @@ struct {
 
 struct {
     u8 b1[4];
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[10].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
     struct {
         void* ptr0;
         u8 data1[8];
@@ -7498,6 +7781,12 @@ struct {
 
 struct {
     u8 b1[4];
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[5].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
     struct {
         void* ptr0;
         u8 data1[8];
@@ -7541,6 +7830,12 @@ struct {
     (void*)((u8*)lbl_8029F420),
 };
 
+/* Same "text window content, language 0" role and same exhausted accessor
+   search as lbl_80252860's own top comment above - real DATA cross-
+   reference confirmed via lbl_802572A0[6].ptr0 in sweep_data_802530E8.c,
+   itself walked by the code-confirmed MaybeCreateTextWindow
+   (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
+   struct's own fields directly. */
 struct {
     u8 b1[4];
     void* p2;
