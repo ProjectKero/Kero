@@ -2,13 +2,13 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include "dolphin/dvd/dvdstate.h"
 
 extern DVDCommandBlock *executing;
 extern DVDCommandBlock DummyCommandBlock;
 extern BOOL FatalErrorFlag;
 extern vu32 Canceling;
 extern DVDCBCallback CancelCallback;
-extern void stateReady(void);
 extern void stateTimeout(void);
 
 /* real name unconfirmed - a simple "call through a global function pointer

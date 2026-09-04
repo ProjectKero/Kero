@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
+#include "game/AllocActor.h"
 
-extern void *AllocActor(s32 type, void *parent, s32 unused);
 extern const f32 kSpawnChildTimerZero;
 
 /**
@@ -65,7 +65,7 @@ void *MaybeSpawnLinkedChildActor(void *parent) {
     void *parentSub;
 
     *(s32 *) ((u8 *) parent + 0x10) |= 0x08000000 | 0x104;
-    child = AllocActor(3, parent, -1);
+    child = AllocActor(3, (s32) parent, -1);
     fn_8003E6B8(child, 0x39);
     sub = *(void **) ((u8 *) child + 0x74);
     *(void **) ((u8 *) sub + 0x58) = parent;

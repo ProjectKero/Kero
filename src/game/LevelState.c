@@ -14,8 +14,13 @@
 #include "game/fn_800BC7EC.h"
 #include "game/SetTaskManagerSlot.h"
 
-extern void SetDvdReadMode(s32 mode);
-extern void SetAsyncDvdRead(void);
+/* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
+ * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
+ * `void *MaybeCreateWorkerThread(s32 arg)` and
+ * `s32 MaybeResumeWorkerThread(void *ctx)`, declared via the real shared
+ * game/WorkerThread.h header (included above) rather than a local extern.
+ * SetDvdReadMode/SetAsyncDvdRead are likewise declared via game/game.h
+ * (also included above) rather than local externs. */
 #include "game/fn_801400A0.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
@@ -100,7 +105,7 @@ void MaybeInitLevelState(void) {
     s32 tableIndex;
     s32 sp10;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetActorManager((void *) g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();

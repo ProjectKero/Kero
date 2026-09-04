@@ -29,7 +29,6 @@ typedef DSError (*MaybeTRKDispatchFunc)(MessageBuffer *msg);
  * (DSError TRKSetBufferPosition(MessageBuffer* msg, u32 pos)) - called here
  * with pos=0, i.e. rewinds the message buffer before reading, matching
  * pikmin2's TRKSetBufferPosition(msg, 0) at the top of TRKDispatchMessage. */
-extern DSError TRKSetBufferPosition(MessageBuffer *msg, u32 pos);
 
 /* TRKReadBuffer1_ui8: real name already used (extern-only) in serpoll.c;
  * reads exactly 1 byte from msg's buffer at the current position into *out

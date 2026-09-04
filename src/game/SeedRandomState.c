@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_801375E4.h"
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x801375C0
@@ -16,7 +17,6 @@
  * sweep pile.
  */
 void MaybeSeedRandomState(u32 seed) {
-    extern void MTSeed(u32 seed);
 
     MTSeed(seed);
 

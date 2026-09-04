@@ -5,10 +5,10 @@
 #include "game/fn_8006F550.h"
 #include "game/fn_8006F650.h"
 #include "game/fn_8006F690.h"
+#include "game/GetMessageTexCacheSlot.h"
 
 extern void *g_soundEngineState;
 extern u8 *lbl_8029C0D8;
-extern void *GetMessageTexCacheSlot(void *base, s32 index);
 extern u8 lbl_8029A810[0x1420];
  /* still undecompiled */
  /* still undecompiled */

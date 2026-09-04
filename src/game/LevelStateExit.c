@@ -216,7 +216,7 @@ void MaybeExitLevelState(void) {
     fn_800BB260();
     fn_800BC7EC();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetActorManager((void *) g_actorManager);
 
     for (j = 7; j >= 2; j--) {
         fn_800CC804(j);

@@ -2,7 +2,6 @@
 #include <string.h>
 #include "game/GameHeap.h"
 
-extern void *GameHeapAlloc(u32 size);
 extern const f32 kScaleOne;
 
 /**

@@ -12,6 +12,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/TransformPoint.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/MessageChannelParams.h"
 
 /* Shared render/message-channel state blob - see game/RenderPipelineState.c's
  * own comment on g_renderState (the same object, lbl_8029A810). This
@@ -23,7 +24,6 @@
  * disasm at its own call site, not guessed). */
 extern u8 lbl_8029A810[0x1420];
 
-extern void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...);
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 extern f32 lbl_8029FDC0;

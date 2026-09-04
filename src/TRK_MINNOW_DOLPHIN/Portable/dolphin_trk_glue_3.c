@@ -3,6 +3,7 @@
 #include <dolphin/os/OSContext.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <amcstubs/AmcExi2Stubs.h>
+#include "dolphin/db.h"
 
 extern void TRKEXICallBack(s16 chan, OSContext *ctx);
 
@@ -20,13 +21,13 @@ DSError TRKInitializeIntDrivenUART(u32 unused0, u32 unused1, u32 unused2, void *
     return DS_NoError;
 }
 
-extern void DBInitComm(void);
-extern void DBInitInterrupts(void);
-extern void DBQueryData(void);
-extern void DBRead(void);
-extern void DBWrite(void);
-extern void DBOpen(void);
-extern void DBClose(void);
+/* DBInitComm/DBQueryData/DBRead/DBWrite's real signatures (dolphin/db.h,
+ * included above) take real arguments this file never actually calls them
+ * with directly - every use below takes the bare function's address and
+ * casts it to gDBCommTable's own (different) field type, so the
+ * declared parameter types here never affected codegen; these local
+ * `void(void)` overrides were simply stale duplicates of the real
+ * header. */
 extern int Hu_IsStub(void);
 
 /* real Kero disasm: only 2 branches (hwId==1 / else), not pikmin2's

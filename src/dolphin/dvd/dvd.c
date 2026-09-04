@@ -328,7 +328,6 @@ extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
 
-extern BOOL DVDCompareDiskID(DVDDiskID *id1, DVDDiskID *id2);
 extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
 extern void stateCheckID3(DVDCommandBlock *cmdBlock);
 extern void cbForStateCheckID1(u32 intType);

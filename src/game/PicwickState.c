@@ -5,6 +5,11 @@
 #include "game/SoundEngineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Message.h"
+#include "game/game.h"
+#include "game/fn_8012D2B4.h"
+#include "game/fn_8012ED64.h"
+#include "game/MaybeResetActorManager.h"
+#include "game/fn_801400A0.h"
 
 /* Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
@@ -80,13 +85,6 @@ void MaybeExitPicwickState(void) {
  * shape.
  */
 void MaybeInitPicwickState(void) {
-    extern void MaybeResetActorManager(void *actorManager);
-    extern void SetDvdReadMode(s32 useSync);
-    extern void SetAsyncDvdRead(void);
-    extern void fn_8012D2B4(void *dest);
-    extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d);
-    extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB,
-                             s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
     extern void fn_800BDC50(f32 *dst, f32 x, f32 y, f32 z);
 
     /* Neither is independently decompiled yet - best signature inferred

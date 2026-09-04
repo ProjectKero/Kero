@@ -55,15 +55,11 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-extern PadSlot *UpdatePadSystem(s32 port);
-extern void MaybeResetTextWindows(void);
-extern void MaybeSetTextRenderState(void);
  /* not yet independently landed */
-extern void MaybeRestoreRenderState(void);
-extern void MaybeFinishFrameCopy(void);
 #include "game/fn_8013FD1C.h"
+#include "game/Message.h"
+#include "game/GameSystem.h"
 
-extern void BindTextTexture(s32 index);
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - was previously declared as a 3rd "texOffsetY" argument, but the
  * real function only ever adds this onto y0/y1 alongside the position

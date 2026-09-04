@@ -1,6 +1,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
+#include <dolphin/card.h>
 #include <dolphin/gx/GXInit.h>
 #include "game/GameSystem.h"
 #include "game/GameHeap.h"
@@ -14,8 +15,8 @@
  * 0x8c/0xe0, then __CARDSetDiskID(OSPhysicalToCached(0)), then
  * OSRegisterResetFunction) - was fn_800E3650, real address 0x800E3650. Not
  * independently landed yet (its own body is still auto-blob passthrough),
- * referenced here by real name/address only. */
-extern void CARDInit(void);
+ * referenced here by real name/address only - declared via dolphin/card.h
+ * (above), not a local extern. */
 
 /* InitPadSystem: landed true, see game/GameSystem_2.c. The `4` GameInit
  * passes here is DEAD - confirmed via disasm the incoming r3 is

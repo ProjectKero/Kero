@@ -2,11 +2,11 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/fn_8012A4B4.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 extern void *g_soundEngineState;
 extern void *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
-extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 
 /**
  * @note Address: 0x80026630

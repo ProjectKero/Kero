@@ -11,8 +11,8 @@
 #include "game/fn_80043000.h"
 #include "game/fn_800438AC.h"
 #include "game/fn_8004E184.h"
+#include "game/ResolveRelOffsetEntry.h"
 
-extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 
 /**
  * @note Address: 0x8002B998

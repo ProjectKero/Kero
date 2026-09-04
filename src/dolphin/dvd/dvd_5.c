@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdqueue.h>
+#include "dolphin/dvd/dvdstate.h"
 
 /* Own file rather than combined with dvd_2.c's cbForStateMotorStopped/
  * stateReady/stateBusy - one Object() spanning both real address ranges
@@ -11,7 +12,6 @@
  * memory). */
 extern DVDCommandBlock *executing;
 extern volatile BOOL PauseFlag;
-extern void stateReady(void);
 
 extern volatile BOOL autoInvalidation;
 

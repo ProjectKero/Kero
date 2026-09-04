@@ -2,10 +2,8 @@
 #include <game/ActorEventRecord.h>
 #include "game/fn_80066E18.h"
 #include "game/fn_80066EA8.h"
-
-extern void MaybeSetConfigStateWord(s32 a, s32 b);
-extern void MaybeResetConfigStateByte(s32 value);
-extern s32 MaybeGetConfigStateWord0x4(s32 arg);
+#include "game/SetConfigStateWord.h"
+#include "game/GetConfigStateWord0x4.h"
 
 /**
  * @note Address: 0x8002AD5C
@@ -49,8 +47,6 @@ void OpForwardTwoValues20(ActorEventRecord *dest, s32 *list) {
  * 100%. Graduated out of the sweep pile.
  */
 void MaybeForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *list) {
-    extern s32 MaybeGetConfigStateWord(s32 arg);
-
     dest->result = MaybeGetConfigStateWord(list[-1]);
 }
 

@@ -2,6 +2,9 @@
 #include <dolphin/vec.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/RenderEngine.h"
+#include "game/fn_8012D2B4.h"
+#include "game/SetVec3Fields.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
@@ -20,7 +23,6 @@ extern void MaybeSetMessageChannelField0x1168(s32 value);
 extern void MaybeSetMessageChannelField0x116C(s32 value);
 extern void MaybeSetPoolNodeListHead(s32 arg0);
 extern void MaybeSetPoolNodeReleaseHook(s32 arg0);
-extern void MaybeGetViewportRect(f32 *dst6);
 
 /* Real signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
@@ -67,8 +69,11 @@ extern s32 fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
 extern void fn_8012D4A0(void *dest, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 e);
 extern void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
 extern void fn_8012D284(void *dest);
-extern void fn_8012D274(f32 *dest, f32 x, f32 y, f32 z);
-extern void fn_8012D2B4(void *dest);
+/* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
+ * site (confirmed via disasm - see game/MaybeResetActorManager.c's own
+ * comment) - a real per-call-site ABI divergence from the shared
+ * game/fn_8012CEC0.h header's generic pointer shape (used by other real
+ * callers with genuinely different pointer arguments), so kept local. */
 extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
 extern void fn_8012D1A0(void *a, void *b);
 extern void fn_800BDA6C(void *a);
