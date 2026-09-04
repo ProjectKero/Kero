@@ -3,6 +3,8 @@
 #include <string.h>
 #include "game/GameSystem.h"
 
+typedef struct { u32 a, b; } RawButtonPair;
+
 /**
  * @note Address: 0x8012EE24
  * @note Size: 0x34
@@ -98,8 +100,7 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
         slot->substickYDelta = status->substickY - slot->prevSubstickY;
         slot->prevSubstickY = status->substickY;
 
-        slot->rawButton = *(u32 *) status;
-        slot->rawSubstickX = *(u32 *) ((u8 *) status + 4);
+        *(RawButtonPair *) &slot->rawButton = *(RawButtonPair *) status;
         slot->rawAnalogPair = *(s32 *) &status->analogA;
 
         if (slot->repeatEnabled != 0) {
