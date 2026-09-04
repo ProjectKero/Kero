@@ -27,12 +27,16 @@
  *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
  *     the rotating background quad's own tab lookup).
  *  2. Loops 3 times over `g_soundEngineState[0x1E..0x20]` (the SAME 3
- *     bytes game/fn_80065680.c's own money/price HUD reads as 2-digit
- *     numbers - here used purely as boolean gates instead), drawing a
- *     small marker quad from `lbl_8016B75C[i+0x23]` at a position taken
- *     from 2 parallel `f32[3]` arrays inside `ctx` (`+0x70`/`+0x90`) if
- *     the flag is set. Reads as "3 tab notification badges" given the
- *     shop context (new/on-sale/etc per tab), not proven.
+ *     per-category "items collected" counters game/fn_80065680.c's own
+ *     second HUD readout draws as 2-digit numbers - see that file's own
+ *     comment and include/game/SoundEngineState.h for the confirmed
+ *     writer/reader mechanism - here used purely as nonzero boolean
+ *     gates instead), drawing a small marker quad from
+ *     `lbl_8016B75C[i+0x23]` at a position taken from 2 parallel
+ *     `f32[3]` arrays inside `ctx` (`+0x70`/`+0x90`) if the flag is set.
+ *     Reads as "3 tab notification badges" (you have >=1 of this
+ *     category) given the shop context, real-world category label still
+ *     not confirmed.
  *  3. Loops 5 times over `g_soundEngineState[0x19..0x1D]` (5 more bytes,
  *     distinct from step 2's range), drawing a marker quad from
  *     `lbl_8016B75C[badge+0x22]` (the byte VALUE selects which icon

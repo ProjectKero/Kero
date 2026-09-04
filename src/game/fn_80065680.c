@@ -71,11 +71,21 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     `ctx->unk4`-vs-`price` clamp logic (that file's own comment).
  *  5. Renders 3 MORE two-digit numbers, read directly from
  *     `g_soundEngineState[0x1E..0x20]` (3 raw bytes, each an independent
- *     0-99 value, NOT part of the 0x70 money total) - a second HUD
- *     readout of unconfirmed real meaning (the same 3 byte offsets are
- *     reused as plain boolean gates, not 2-digit numbers, by
- *     game/ShopGridBadgeDraw.c's own MaybeDrawShopGridBadges - see that
- *     file's own comment).
+ *     0-99 value, NOT part of the 0x70 money total) - confirmed (see
+ *     include/game/SoundEngineState.h's own comment) to be the first 3
+ *     of a base+1-indexed array of per-category "items collected"
+ *     counters, incremented by the level-side actor-event handlers in
+ *     game/ActorEventHandlerCluster_8002A9B4.c and read back via
+ *     `fn_8006E3DC(state, categoryId-1)`; game/ShopState.c/
+ *     game/ShopMenuGrid.c copy these same 3 bytes into identical
+ *     "counter widget" records (mode+target+duration) right alongside
+ *     the money total, confirming this is a matching animated count-up
+ *     readout, not a coincidence. The same 3 byte offsets are also
+ *     reused as plain boolean "category has >=1" gates (not 2-digit
+ *     numbers) by game/ShopGridBadgeDraw.c's own MaybeDrawShopGridBadges
+ *     - see that file's own comment. Real-world label for what a
+ *     "category" represents (materials? collectible sets?) is still not
+ *     confirmed; only the counter mechanism is.
  *
  * NonMatching, first-cut: control flow/field-offsets/call-args cross-
  * checked against direct disasm and m2c; the per-slot int-to-float
@@ -242,7 +252,13 @@ void fn_80065680(void *ctx) {
     }
 
     /* Second HUD readout: 3 independent 2-digit numbers taken directly
-     * from g_soundEngineState[0x1E..0x20] - real meaning unconfirmed. */
+     * from g_soundEngineState[0x1E..0x20] - confirmed to be the first 3
+     * of a per-category "items collected" counter array (0-99 each,
+     * capped via fn_8006E3DC), NOT part of the money total; same 3
+     * bytes are also used as plain nonzero gates for the tab badges in
+     * game/ShopGridBadgeDraw.c. See include/game/SoundEngineState.h for
+     * the full disasm-verified writer/reader mechanism; the real-world
+     * "category" label itself is still unconfirmed. */
     xPos = 0x79;
     for (i = 0; i < 3; i++) {
         u8 raw = ((u8 *) g_soundEngineState)[0x1E + i];
