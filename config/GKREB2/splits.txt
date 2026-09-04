@@ -389,74 +389,8 @@ game/ActorEventHandlerCluster_8002D440.c:
 game/SetGameContextByte0x38D.c:
 	.text       start:0x8002D474 end:0x8002D488
 
-game/fn_8002D488.c:
-	.text       start:0x8002D488 end:0x8002D4C4
-
-game/MaybeForwardActorInitValue32.c:
-	.text       start:0x8002D4C4 end:0x8002D4E8
-
-game/MaybeForwardActorInitValue33.c:
-	.text       start:0x8002D4E8 end:0x8002D50C
-
-game/MaybeForwardActorInitValue34.c:
-	.text       start:0x8002D50C end:0x8002D530
-
-game/ForwardFloatResult1.c:
-	.text       start:0x8002D530 end:0x8002D570
-
-game/ForwardParams3_4.c:
-	.text       start:0x8002D570 end:0x8002D5A0
-
-game/OpForwardTwoValues30.c:
-	.text       start:0x8002D5A0 end:0x8002D5C8
-
-game/ForwardValueToDestField0x10_14.c:
-	.text       start:0x8002D5C8 end:0x8002D5FC
-
-game/OpForwardTwoValues24.c:
-	.text       start:0x8002D5FC end:0x8002D624
-
-game/OpForwardTableLookupByCode.c:
-	.text       start:0x8002D624 end:0x8002D68C
-
-game/ForwardVoidCallToFn8007D358.c:
-	.text       start:0x8002D68C end:0x8002D6AC
-
-game/ForwardValueToDestField0x10_12.c:
-	.text       start:0x8002D6AC end:0x8002D6E0
-
-game/ForwardVoidCallToNop8007D640.c:
-	.text       start:0x8002D6E0 end:0x8002D700
-
-game/ForwardThreeValues2.c:
-	.text       start:0x8002D700 end:0x8002D730
-
-game/ForwardVoidCallToFn8007D69C.c:
-	.text       start:0x8002D730 end:0x8002D750
-
-game/OpForwardTwoValues17.c:
-	.text       start:0x8002D750 end:0x8002D778
-
-game/fn_8002D778.c:
-	.text       start:0x8002D778 end:0x8002D7E8
-
-game/ForwardValueToDestField0x10_5.c:
-	.text       start:0x8002D7E8 end:0x8002D81C
-
-game/ForwardValueToDestField0x10_4.c:
-	.text       start:0x8002D81C end:0x8002D850
-
-game/ForwardParams3_5.c:
-	.text       start:0x8002D850 end:0x8002D880
-
-game/fn_8002D880.c:
-	.text       start:0x8002D880 end:0x8002D8DC
-
-game/fn_8002D8DC.c:
-	.text       start:0x8002D8DC end:0x8002D948
-
-game/fn_8002D948.c:
-	.text       start:0x8002D948 end:0x8002D9B4
+game/ActorEventHandlerCluster_8002D488.c:
+	.text       start:0x8002D488 end:0x8002D9B4
 
 game/sweep/sweep_8002D9B4.c:
 	.text       start:0x8002D9B4 end:0x8002D9D4
