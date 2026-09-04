@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/InflateBuffer.h"
-#include "game/zlib.h"
+#include "zlib/zlib.h"
 
 /* Still-undecompiled. Argument shapes are an exact match for zlib 1.1.3's
- * real inflateInit_/inflate/inflateEnd (see game/zlib.h's own top comment
+ * real inflateInit_/inflate/inflateEnd (see zlib/zlib.h's own top comment
  * for the full evidence) - almost certainly this game's own thin cover
  * functions for those 3 real zlib entry points, not yet confirmed byte-for-
  * byte since their bodies haven't been decompiled. */
@@ -66,7 +66,7 @@ s32 InflateBuffer(void *dst, s32 *sizeInOut, const void *src, s32 srcLen) {
     s32 result;
     s32 stepResult;
 
-    strm.next_in = (const u8 *) src;
+    strm.next_in = (u8 *) src;
     strm.avail_in = (u32) srcLen;
 
     if (strm.avail_in != srcLen) {
