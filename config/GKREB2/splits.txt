@@ -822,10 +822,7 @@ game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 
 game/fn_8008F994.c:
-	.text       start:0x8008F994 end:0x8008F9CC
-
-game/fn_8008F9CC.c:
-	.text       start:0x8008F9CC end:0x8008FA00
+	.text       start:0x8008F994 end:0x8008FA00
 
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64
@@ -924,10 +921,7 @@ game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
 
 game/DestroyWorkerThread.c:
-	.text       start:0x800A0B44 end:0x800A0BB4
-
-game/IsWorkerThreadRunning.c:
-	.text       start:0x800A0BB4 end:0x800A0CBC
+	.text       start:0x800A0B44 end:0x800A0CBC
 
 game/LoadDvdAssetEntry.c:
 	.text       start:0x800A1044 end:0x800A112C
@@ -942,10 +936,7 @@ game/sweep/sweep_800A210C.c:
 	.text       start:0x800A210C end:0x800A2114
 
 game/ConditionalHeapFree2.c:
-	.text       start:0x800A4AB0 end:0x800A4AD8
-
-game/AllocScaleRecord.c:
-	.text       start:0x800A4AD8 end:0x800A4B30
+	.text       start:0x800A4AB0 end:0x800A4B30
 
 game/DrawColoredQuadAtCorners.c:
 	.text       start:0x800A4CAC end:0x800A4DDC

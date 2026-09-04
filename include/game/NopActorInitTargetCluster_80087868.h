@@ -5,11 +5,14 @@
 
 void MaybeSetActorExtraDataByteFlag0x10(void *actor);
 
-/* Nop_80087868's real signature is void(void) - deliberately NOT declared
- * here. Its sole caller (game/ActorEventHandlerCluster_8002A730.c's
- * MaybeForwardActorInitValue35) is a documented historical arg-count
- * mismatch (same class as MaybeTestFlagBit1/MaybeSafeCallFn80109248) and
- * keeps its own local extern with the wrong-but-byte-exact void(s32 arg)
- * shape; putting the real prototype here would conflict with that. */
+/* Nop_80087868(s32 arg): a real no-op that genuinely takes an argument it
+ * never reads - NOT a caller/callee arg-count mismatch (a prior pass
+ * wrongly inferred a 0-arg signature from the empty body alone, which is
+ * unfalsifiable: an empty body compiles identically regardless of
+ * declared parameter count). The sole caller's own disasm-confirmed
+ * behavior of setting up a real argument is the actual evidence, and it
+ * points the other way - same "dead-but-real parameter" pattern as
+ * MaybeReleasePoolNode/fn_800C6F68 elsewhere in this project. */
+void Nop_80087868(s32 arg);
 
 #endif

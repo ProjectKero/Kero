@@ -32,12 +32,22 @@ void MaybeInitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2) {
  * @note Address: 0x80087868
  * @note Size: 0x4
  *
- * Real no-op stub. Confirmed sole caller is MaybeForwardActorInitValue35
- * (game/MaybeForwardActorInitValue35.c), one of the per-actor-type
- * dispatch table's forwarding wrappers. True 100%. Graduated out of
- * the sweep pile.
+ * Real no-op stub - but NOT confirmed void(void). An empty function body
+ * compiles to identical bytes regardless of declared parameter count
+ * (nothing ever reads a parameter register), so the callee's own
+ * disassembly gives ZERO evidence either way - a prior pass wrongly
+ * treated "empty body" as proof of "no parameters." The only real
+ * evidence is the sole caller, MaybeForwardActorInitValue35
+ * (game/ActorEventHandlerCluster_8002A730.c), whose OWN disasm genuinely
+ * sets up an argument in r3 before this call - real, confirmed retail
+ * behavior. That's evidence FOR a real 1-arg signature, not against one:
+ * same "dead-but-real parameter" pattern already established elsewhere
+ * in this project (MaybeReleasePoolNode, fn_800C6F68) where a real
+ * function genuinely takes an argument it never reads. Modeled as such
+ * here - no more caller-side signature override needed. True 100%.
+ * Graduated out of the sweep pile.
  */
-void Nop_80087868(void) {
+void Nop_80087868(s32 arg) {
 }
 
 /**
