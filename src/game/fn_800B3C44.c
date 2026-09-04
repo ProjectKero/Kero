@@ -61,19 +61,18 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * fn_800B2F74.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
  * suggesting `a` here is built the same way by an as-yet-unidentified
  * caller. Real struct/field names beyond the confirmed offsets are
- * unconfirmed. NonMatching, 260/264 bytes: real logic and control flow
- * confirmed correct via full instruction cross-check against ground-
- * truth disasm (including the dynamic 16-byte stack realignment for
- * `mtx`, same as MaybeTestAabbAgainstFrustum.c/fn_800B76C8.c, and the delta computation
- * itself is byte-identical via MaybeComputeDelta below). Sole remaining
- * residual: retail keeps `node`'s address in its own register with an
- * extra `mr` after computing `arrBase + startIdx*0xc`, while this
- * compile reuses the same register for both the intermediate arithmetic
- * and `node` - a register-allocation tie-break (one extra/missing `mr`,
- * same class as kero_return_type_register_perturbation's documented
- * cases), not a logic gap. Tried an explicit intermediate variable with
- * no effect; not chased further given the size of the remaining
- * unclaimed cluster.
+ * unconfirmed. NonMatching. CORRECTED 2026-09-04: this comment
+ * previously claimed a near-trivial "260/264 bytes, single register
+ * tie-break" residual - that claim was STALE/WRONG, not matching the
+ * actual compiled output (re-verified via elfutil.py rawdiff: 36 real
+ * differences, spanning +0x1c through +0x104, PLUS a genuine 4-byte
+ * length mismatch, target=264 base=260 - not a single-instruction
+ * tie-break by any measure). An explicit intermediate variable for
+ * `node`/`cur` and a local-declaration-order swap were both tried
+ * against this real 36-diff baseline with no effect. The true gap's
+ * real nature (missing/extra logic accounting for the 4 missing bytes,
+ * vs. a broader codegen-shape difference) has not yet been
+ * re-investigated from scratch - not chased further this pass.
  */
 s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     u8 *a1 = (u8 *) a;
