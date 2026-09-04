@@ -5,6 +5,46 @@
 
 MessageBuffer gTRKMsgBufs[3];
 
+/**
+ * @note Address: 0x800F1678
+ * @note Size: 0xA4
+ *
+ * Landed 2026-09-04 against ac-decomp's real source (msgbuf.c) - true 100%
+ * (raw_bytes_match confirmed). Prepended (exactly contiguous with this
+ * file's existing start, TRKSetBufferPosition). `#pragma dont_inline on`
+ * matches ac-decomp's own source (this function is otherwise a small
+ * single-call-site candidate for -inline auto to fold away, same class of
+ * fix as TRKValidMemory32 elsewhere in this project).
+ */
+#pragma dont_inline on
+DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length) {
+    DSError error = DS_NoError;
+    u32 bytesLeft;
+
+    if (length == 0) {
+        return DS_NoError;
+    }
+
+    bytesLeft = 0x880 - msg->position;
+
+    if (bytesLeft < length) {
+        error = DS_MessageBufferOverflow;
+        length = bytesLeft;
+    }
+
+    if (length == 1) {
+        msg->data[msg->position] = ((const u8 *) data)[0];
+    } else {
+        TRK_memcpy(msg->data + msg->position, data, length);
+    }
+
+    msg->position += length;
+    msg->length = msg->position;
+
+    return error;
+}
+#pragma dont_inline reset
+
 /* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/TRK_MINNOW_DOLPHIN/msgbuf.c).
  * Kero's real link order for this cluster differs from pikmin2's source
  * declaration order (TRKResetBuffer/TRKReleaseBuffer/TRKGetBuffer/
