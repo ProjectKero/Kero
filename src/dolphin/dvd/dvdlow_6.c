@@ -40,9 +40,6 @@ extern vu32 NextCommandNumber;
  * order (see kero_undecompiled_leads memory). */
 extern BOOL lbl_8029BE38;
 
-/* ProcessNextCommand()'s two dispatch targets - real address confirmed
- * (Read()/DVDLowSeek() call sites), not yet independently landed/named. */
-extern void fn_800D743C(void* addr, u32 length, u32 offset, DVDLowCallback callback);
 /* DVDLowSeek - real SDK name, confirmed via ac-decomp's own real source
  * (exact size 0x94 match, exact call-site pattern match: `DVDLowSeek(cmd[n]
  * .offset, cmd[n].callback)`). Real declaration now in dolphin/dvd/dvdlow.h. */

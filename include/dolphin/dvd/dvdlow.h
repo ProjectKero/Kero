@@ -50,4 +50,23 @@ BOOL fn_800DA414(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVD
 BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
 void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
 
+/* ProcessNextCommand()'s two dispatch targets (src/dolphin/dvd/dvdlow_6.c) -
+ * real address confirmed (Read()/DVDLowSeek() call sites), not yet
+ * independently landed/named. */
+void fn_800D743C(void *addr, u32 length, u32 offset, DVDLowCallback callback);
+
+/* Not yet independently landed - assigned to DVDLastState, same
+ * DVDStateFunc-compatible-signature convention as dvd_7.c's own
+ * stateCheckID2a/stateCheckID3 (dead-but-real ctx parameter). */
+void fn_800D88F8(DVDCommandBlock *cmdBlock);
+/* Not yet independently landed - fn_800D75CC/DVDLowRead's callback. */
+void fn_800D898C(u32 intType);
+
+/* Real memcmp - unclaimed real address (0x800F9B30, immediately before
+ * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
+ * library call, matching this project's convention for a
+ * confirmed-but-not-yet-claimed real function (see OSReboot.c's own
+ * comment for the same pattern with DVDResume etc.). */
+s32 fn_800F9B30(const void *lhs, const void *rhs, u32 count);
+
 #endif

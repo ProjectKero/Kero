@@ -324,12 +324,6 @@ extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
 
 
-/* Real memcmp - unclaimed real address (0x800F9B30, immediately before
- * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
- * library call, matching this project's convention for a confirmed-but-
- * not-yet-claimed real function (see kero_dvd_recovery-style OSReboot.c
- * comment for the same pattern with DVDResume etc.). */
-extern s32 fn_800F9B30(const void *lhs, const void *rhs, u32 count);
 
 /* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateCheckID (0x800DD5E8, size 0xE0 - exact size match). Verifies the
@@ -471,8 +465,6 @@ void cbForStateCheckID1(u32 intType) {
 
 extern OSBootInfo *bootInfo;
 
-extern void fn_800D88F8(DVDCommandBlock *cmdBlock); /* not yet independently landed - assigned to DVDLastState, same DVDStateFunc-compatible-signature convention as dvd_7.c's own stateCheckID2a/stateCheckID3 extern declarations */
-extern void fn_800D898C(u32 intType); /* not yet independently landed - fn_800D75CC's callback below */
 
 /**
  * @note Address: 0x800D93F0
