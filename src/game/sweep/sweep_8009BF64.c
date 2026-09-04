@@ -19,13 +19,22 @@
  * instruction reappears" puzzle noted below - with both retyped
  * together, neither the `clrlslwi` nor the `clrlwi r4,r4,16` shows up,
  * and the function's byte length now matches retail exactly (576/576).
- * The one true remaining residual is a pure register-role tie-break
- * (15/144 instructions): retail keeps the g_gameSettings+5 byte field
- * in r28 and the fn_800BC6D0 call's pointer result in r29; this compile
- * picks the opposite for each. Reconfirmed via a fresh ~7600-iteration
- * decomp-permuter run (base score 95) - no improvement found, same
- * plateau as the identical residual in sibling sweep_8009BC80.c, not
- * chased further this pass. */
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call had its 2nd/3rd arguments swapped
+ * (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`) - confirmed via the
+ * ABI-fixed r4/r5 assignment at the call site in ground-truth disasm.
+ * Fixed, closing 2 of the previous 15 instruction mismatches.
+ *
+ * KNOWN RESIDUAL (13/144 instructions, raw_bytes_match-confirmed real):
+ * a pure register-role tie-break: retail keeps the g_gameSettings+5 byte
+ * field in r28 and the fn_800BC6D0 call's pointer result in r29; this
+ * compile picks the opposite for each. Reconfirmed via a fresh
+ * ~7600-iteration decomp-permuter run (base score 95) plus a fresh
+ * declaration-order-swap re-test this pass - no improvement found, same
+ * plateau as the identical residual in siblings sweep_8009BC80.c/
+ * sweep_8009B638.c/sweep_8009B8C4.c, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
@@ -76,7 +85,7 @@ s32 fn_8009BF64(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

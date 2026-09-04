@@ -37,14 +37,34 @@
  *      caught and fixed, not a codegen quirk.
  * Together these took the function from a 748-vs-740-byte length
  * mismatch (which shifted every downstream branch target) down to an
- * exact 740/740 byte length match with only 15/185 instructions still
- * differing - purely one remaining register-role swap: retail keeps
- * `temp_r28` (the byte field, live across the fn_800BC6D0 call) in r28
- * and `temp_r3` (the call's own result) in r29; this compile picks the
- * opposite. Tried: every local declaration-order permutation available,
- * folding the call into the `if` condition, and a fresh ~8600-iteration
- * decomp-permuter run (tools/permuter_work) - base score never improved,
- * genuine register-allocator plateau, not chased further this pass. */
+ * exact 740/740 byte length match.
+ *
+ * 2026-09 second follow-up: found and fixed a THIRD real bug, shared with
+ * siblings sweep_8009BF64.c/sweep_8009B638.c/sweep_8009B8C4.c - the FIRST
+ * `fn_800BC53C(temp_r3, ...)` call in case 0 had its 2nd and 3rd arguments
+ * swapped. Ground-truth disasm shows retail's call sequence ends with
+ * r4=0 (`li r4,0x0`) and r5=the `lbl_80169FF8[temp_r28*8]` table lookup
+ * (`lwzx r5,r5,r28`) - i.e. the real call is
+ * `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)` as originally
+ * decompiled (an m2c misread of the ABI register mapping, not a codegen
+ * quirk - argument position is fixed by the calling convention regardless
+ * of instruction scheduling, so a swapped final r4/r5 assignment can only
+ * mean the source-level argument order itself was wrong). Fixing this
+ * closed 2 of the 15 instruction mismatches (the two `li`s that carried
+ * the swapped literal/lookup value).
+ *
+ * KNOWN RESIDUAL (13/185 instructions, raw_bytes_match-confirmed real):
+ * one remaining register-role swap, identical in every sibling that
+ * shares this fn_800BC6D0/fn_800BC53C setup: retail keeps `temp_r28`
+ * (the byte field, live across the fn_800BC6D0 call) in r28 and
+ * `temp_r3` (the call's own result) in r29; this compile picks the
+ * opposite for both. Tried: every local declaration-order permutation
+ * available (re-confirmed again this pass on sibling sweep_8009BF64.c -
+ * no effect), folding the call into the `if` condition, and a fresh
+ * ~8600-iteration decomp-permuter run (tools/permuter_work) - base score
+ * never improved, genuine register-allocator plateau, not chased further
+ * this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
@@ -101,7 +121,7 @@ s32 fn_8009BC80(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

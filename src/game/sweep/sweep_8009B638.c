@@ -39,7 +39,15 @@
  * mismatches) down to an EXACT 628/628 byte-length match with only
  * 22/157 instructions differing.
  *
- * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call had its 2nd/3rd arguments swapped
+ * (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed the same
+ * way via the ABI-fixed r4/r5 assignment in ground-truth disasm. Fixed,
+ * closing 2 of the previous 22 instruction mismatches.
+ *
+ * KNOWN RESIDUAL (20/157 instructions, raw_bytes_match-confirmed real):
  * the only remaining difference is a pure register-role swap, the same
  * class documented in sweep_8009BC80.c/sweep_8009BF64.c: retail keeps
  * the byte field (`temp_r29`) in r29 and the fn_800BC6D0 call's result
@@ -101,7 +109,7 @@ s32 fn_8009B638(void *arg0) {
         temp_r29 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r29_2 = temp_r29 * 8;
-            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
