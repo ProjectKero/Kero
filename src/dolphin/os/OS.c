@@ -67,7 +67,7 @@ ASM void __OSFPRInit(void)
     ps_mr f31, f0
 
 skip_ps_init:
-    lfd f0, ZeroF(r13)
+    lfd f0, ZeroF(r0)
     fmr f1, f0
     fmr f2, f0
     fmr f3, f0

@@ -250,9 +250,16 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
  * register-numbering tie-break, the same class documented extensively
  * elsewhere in this project (see kero_state_transition_register_swap and
  * kero_gxbegin_and_indexed_load_permuter_wins memory). Tried swapping the
- * x1/x0 increment order (made it worse, 33 diffs) before accepting this;
- * not chased further with the permuter given how many other undecompiled
- * functions remain.
+ * x1/x0 increment order (made it worse, 33 diffs). UPDATED 2026-09-04: ran
+ * a dedicated decomp-permuter session (tools/permuter_work/DrawQuadOffsetX,
+ * single-function base.c + single-function target.o, `-j 16 --best-only
+ * --stop-on-zero`, ~5200 iterations/5 minutes) - best score only reached
+ * 195/225 (13% improvement), and the winning candidate was pure
+ * noise-branch perturbation (2 unused temp vars + a `do{}while(0)` wrapper
+ * around 3 of the 4 vertices, no genuine structural insight) - same
+ * "artificial perturbation" class this project's own honesty policy
+ * rejects porting back. Genuine register-allocator plateau, not chased
+ * further.
  */
 void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
     TexturedRect r = *rect;

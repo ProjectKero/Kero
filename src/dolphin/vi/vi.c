@@ -194,7 +194,7 @@ void __VIInit(s32 mode) {
     VITiming* tm;
     u32 nonInter;
     vu32 a;
-    u32 tv;
+    u32 tv, tvForReg;
     u16 hct, vct;
 
     nonInter = mode & 2;
