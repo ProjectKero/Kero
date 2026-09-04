@@ -1,13 +1,17 @@
 #include <dolphin/types.h>
+#include "game/fn_800B4620.h"
+#include "game/fn_800B4A04.h"
+#include "game/fn_800B4D38.h"
+#include "game/fn_800B7810.h"
+#include "game/fn_8014038C.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/fn_800B4A04.c */
 extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
-extern void *fn_800B7810(void *root, void *queryMin, void *queryMax, s32 mask);
 extern void fn_8012A03C(void *outMtx, void *a); /* game/fn_800B3C44.c - already landed elsewhere */
-extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count); /* game/fn_800B3C44.c - still undecompiled */
+ /* game/fn_800B3C44.c - still undecompiled */
 /* not independently landed - real signature/behavior unconfirmed. Fills
  * `out` from `node`, using `scratch` as extra working space; see
  * game/fn_800B4D38.c's own comment (same callee). Called here once up
@@ -21,9 +25,6 @@ extern void fn_8012C8F4(void *out, void *node, void *scratch);
 extern void fn_8012A244(void *mtx, void *node);
 extern void fn_801404E0(f32 *dst, void *src1, void *src2); /* game/RenderSlotItems.c - still undecompiled */
 
-extern s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 threshold);
-extern s32 fn_800B4A04(void *node, void *sweep, s32 canStepUp, f32 threshold, f32 yPad);
-extern s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad);
 
 /**
  * @note Address: 0x800B5268

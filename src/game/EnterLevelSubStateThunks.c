@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SetLevelSubState.h"
 
-extern void SetLevelSubState(s32 newState);
 
 /**
  * @note Address: 0x8002764C / 0x80027670

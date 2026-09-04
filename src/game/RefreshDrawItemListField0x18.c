@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
+#include "game/DrawEngineFlush.h"
 
 extern u8 lbl_8029A810[0x1420];
-extern void fn_8013069C(void *list);
 
 /**
  * @note Address: 0x80078834

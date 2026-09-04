@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_8008AF9C.h"
+#include "game/fn_8008BA30.h"
 
-extern void fn_8008AF9C(s32 a, s32 b);
-extern void fn_8008BA30(s32 a);
 
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C138;

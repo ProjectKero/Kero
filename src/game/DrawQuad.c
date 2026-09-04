@@ -25,11 +25,6 @@
  * DrawColoredQuad 70+/73 diffs plus a real 4-byte length mismatch - both
  * genuine bugs, not a relocation artifact. See each function's own
  * comment for the real fixes. */
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 /**
  * TRUE 100% (raw_bytes_match, 0/73 diffs). REAL SIGNATURE BUG found and
  * fixed: this function does NOT take 4 separate u8 r/g/b/a params - real

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_8008699C.h"
 
-extern void fn_8008699C(s32 value);
 
 /**
  * @note Address: 0x8002D440

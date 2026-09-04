@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/RenderSlotLink.h"
+#include "game/fn_80057210.h"
+#include "game/fn_8005B3BC.h"
 
-extern void fn_8005B3BC(s32 a, f32 b);
-extern void MaybeLinkRenderSlot(void *ctx, void *link, f32 scale);
-extern void fn_80057210(s32 a, s32 b);
 
 /**
  * @note Address: 0x8002E5E8

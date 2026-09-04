@@ -6,8 +6,8 @@
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
 #include "game/game.h"
+#include "game/LayoutText.h"
 
-extern s32 LayoutText(void *a, GlyphMetric *glyphs, DrawGlyphParams *outParams);
 extern FontAtlasContext *g_activeFontAtlas;
 
 /**

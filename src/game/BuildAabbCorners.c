@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TransformPoints.h"
 
 /**
  * @note Address: 0x8012C780
@@ -52,7 +53,7 @@
  * unconfirmed.
  */
 void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
-    extern void TransformPoints(void *mtx, void *dst, void *src, s32 count); /* was fn_8014038C, now landed - see game/TransformPoints.c */
+ /* was fn_8014038C, now landed - see game/TransformPoints.c */
 
     ((f32 *) dest)[0] = minVec[0];
     ((f32 *) dest)[1] = maxVec[1];

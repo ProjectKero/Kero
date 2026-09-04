@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/fn_8010CFB8.h"
+#include "game/fn_80113368.h"
+#include "game/fn_8011C1CC.h"
 
-extern u32 fn_80113368(void *ctx);
-extern void fn_8011C1CC(u8 a, u8 b, u8 c);
-extern void fn_8010CFB8(void *ctx, u32 *event);
 
 /**
  * @note Address: 0x8010D658

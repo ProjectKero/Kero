@@ -5,4 +5,6 @@
 
 void fn_8003E6B8(void *ctx, s32 code);
 
+void *MaybeConfigureRenderSlot(void *ctx, s32 value);
+
 #endif

@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SetSoundSourceEnableState.h"
+#include "game/SetSoundSourceFieldSetters.h"
+#include "game/SetSoundSourceParams.h"
 
 /* Real signature is MaybeTestFlagBit1(u32 *ptr) (game/TestFlagBit1.c) -
  * see game/ForwardActorResultFromGameStateResults.c's own extern
@@ -23,13 +26,6 @@ s32 Thunk_8009DB04(void) {
     return MaybeTestFlagBit1(*(u32 *) ((u8 *) lbl_8029C168 + 0x1C));
 }
 
-extern void SetSoundSourceField0x18(f32 *a, f32 b);
-extern void SetSoundSourceField0x14(f32 *a, f32 b);
-extern void SetSoundSourceField0x10(s32 *a, s32 b);
-extern void SetSoundSourceField0x26(s8 *a, s8 b);
-extern void SetSoundSourceFontAtlasFields(void *a, s32 b);
-extern void MaybeSetSoundSourceParams(void *a, f32 b, f32 c);
-extern void SetSoundSourceEnableState(s32 a, s32 b);
 
 /**
  * @note Address: 0x8009DB2C

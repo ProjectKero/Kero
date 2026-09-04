@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/WaitForFlagByte0x281.h"
 
-extern void MaybeWaitForFlagByte0x281(void);
 
 /**
  * @note Address: 0x8011E210

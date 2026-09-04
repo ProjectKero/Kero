@@ -2,20 +2,20 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/ConditionalHeapFree2.h"
+#include "game/MaybeReleaseObjectPoolNodes.h"
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
+#include "game/ResetLevelExitGlobals.h"
+#include "game/fn_800101E4.h"
+#include "game/fn_8006D49C.h"
+#include "game/fn_8008A5BC.h"
+#include "game/MaybeResetActorManager.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
+#include "game/fn_8013FC1C.h"
 
 extern s32 g_actorManager;
 
-extern void fn_80042700(void);
-extern void fn_8008A5BC(void *ctx, s32 actorManager);
-extern void Thunk_800CC500(void);
-extern void MaybeConditionalHeapFree2(void *ptr);
-extern void fn_8006D49C(void *ctx);
-extern void fn_800101E4(void *ctx);
-extern void fn_8013FC1C(s32 a);
-extern void fn_800BB260(void);
-extern void fn_800BC7EC(void);
-extern void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node);
-extern void MaybeResetActorManager(s32 actorManager);
 
 /* Real signature confirmed via direct disasm - takes the loop index (7
  * down to 2) as its 1 argument. game/AmbientSoundChannel_2.c's own extern

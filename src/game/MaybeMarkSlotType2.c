@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/TryEnterState2AndResetFields.h"
 
-extern s32 TryEnterState2AndResetFields(s32 a);
 
 /**
  * @note Address: 0x800BED98
@@ -11,7 +11,7 @@ extern s32 TryEnterState2AndResetFields(s32 a);
  * field +0 to 2. True 100%.
  */
 void MaybeMarkSlotType2(void *ctx) {
-    if (TryEnterState2AndResetFields(*(s32 *) ((u8 *) ctx + 0xC)) != 0) {
+    if (TryEnterState2AndResetFields((void *) *(s32 *) ((u8 *) ctx + 0xC)) != 0) {
         *(s32 *) ctx = 2;
     }
 }

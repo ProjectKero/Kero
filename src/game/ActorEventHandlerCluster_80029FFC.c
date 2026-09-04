@@ -3,20 +3,30 @@
 #include "game/GameState.h"
 #include "game/SoundEngineState.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/fn_8013F684.h"
+#include "game/fn_8013F718.h"
+
+/* fn_8013F710's real signature is (s8 *arg0, s8 arg1) (game/sweep/sweep_8013F710.c)
+ * - kept local with this file's own original, looser (void*, s32) shape
+ * since adding the narrowing casts needed to match the real header
+ * changes this already-matched function's generated code (register
+ * allocation is sensitive to the exact declared types here). */
+extern void fn_8013F710(void *a, s32 b);
+
+/* MaybeGetEndingStateByte/fn_80094BF4's real signatures (u8 return /
+ * s8 arg) are narrower than this file's own original (s32 return / s32
+ * arg) shapes - kept local for the same reason as fn_8013F710 above. */
+extern s32 MaybeGetEndingStateByte(void);
+extern void fn_80094BF4(s32 value);
 
 extern u8 lbl_80262520[0xa0];
 extern u8 lbl_802624E0[0x40];
-extern s32 fn_800B9B10(s32 index);
-extern void fn_8013F684(void *a, s32 b);
-extern void fn_8013F718(void *a, s32 b, f32 c, f32 d, f32 e, f32 f);
-extern void fn_8013F710(void *a, s32 b);
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
 extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 extern f32 lbl_8029CFD4;
-extern s32 MaybeGetEndingStateByte(void);
 extern u8 lbl_8029C174[1];
-extern void fn_80094BF4(s32 value);
 extern u8 lbl_8029C141;
 
 /**

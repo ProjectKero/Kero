@@ -3,10 +3,10 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
+#include "game/DrawEngineFlush.h"
+#include "game/fn_8013340C.h"
+#include "game/fn_8013689C.h"
 
-extern s32 fn_8013340C(s32 code, s32 *out);
-extern void fn_8013689C(void *ctx, u16 value);
-extern void fn_80130614(s32 a, s32 b);
 
 /**
  * @note Address: 0x80039578

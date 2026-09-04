@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SoundCriticalSection.h"
+#include "game/MaybeStartVoiceFade.h"
 
-extern void MaybeEnterSoundCriticalSection(void);
-extern void MaybeExitSoundCriticalSection(void);
-extern void MaybeStartVoiceFade(s32 a, s32 b, s32 c, s32 d, s32 e);
 
 /**
  * @note Address: 0x8010A278

@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
+#include "game/TransformPoint.h"
 
 extern void *g_actorManager;
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void TransformPoint(void *dst, void *src1, void *src2); /* was fn_801404E0, now landed - see game/TransformPoint.c */
+ /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern f32 lbl_8029ED64;
 
 typedef struct {

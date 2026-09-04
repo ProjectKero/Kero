@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_80119B10.h"
 
-extern s32 fn_80119B10(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 e);
 /* CONFIRMED via direct DOL byte read (.rodata:0x8014CC08, 3 big-endian
  * words): {0, 0, 0} - all-zero either as s32 or f32 (bit-identical in
  * both interpretations, so this doesn't disambiguate the declared s32

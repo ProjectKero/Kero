@@ -1,8 +1,13 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800CC418.h"
 
-extern void fn_800CC418(s32 value);
+/* Thunk_800CBC24's real signature is void(void) (game/ForwardTwoValues35Target.c)
+ * - this file's own call forwards 2 dead args, the same historical
+ * mismatch pattern documented on several sibling files; kept local
+ * rather than switching to the shared header. */
 extern void Thunk_800CBC24(s32 a, s32 b);
+
 
 /**
  * @note Address: 0x8002ABA8

@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
+#include "game/fn_800A112C.h"
+#include "game/fn_800CD660.h"
+#include "game/fn_8012E70C.h"
 
 /* Real per-channel ambient-sound-channel state, real global already landed
  * (see game/AmbientSoundChannel.c). THIS function reveals it's actually an
@@ -16,9 +19,9 @@ extern u8 g_ambientSoundChannelState[0x40];
 extern u8 lbl_801677F8[0xC0];
 
 extern void fn_800CC804(void); /* real body not yet ported */
-extern u32 fn_8012E70C(void *desc, s32 *out); /* now landed - see game/fn_8012E70C.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
-extern u32 fn_800A112C(u32 handle, s32 size, s32 *out); /* real body not yet ported - likely registers loaded audio data with the sound engine */
-extern s32 fn_800CD660(s32 trackId, u32 handle); /* real body not yet ported - likely starts playback */
+ /* now landed - see game/fn_8012E70C.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
+ /* real body not yet ported - likely registers loaded audio data with the sound engine */
+ /* real body not yet ported - likely starts playback */
 
 /**
  * @note Address: 0x800CC690
@@ -73,7 +76,7 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
      * available, rather than receiving an explicit buffer arg. Not
      * confirmed - fn_8012E70C's body isn't ported yet. */
     scratch = GameHeapAlloc(0x400000);
-    handle = fn_8012E70C(track + 1, &loadedSize);
+    handle = (u32) fn_8012E70C(track + 1, &loadedSize);
     GameHeapFree(scratch);
 
     if (handle != 0) {

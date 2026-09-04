@@ -1,4 +1,11 @@
 #include <dolphin/types.h>
+#include "game/fn_800CD3F8.h"
+#include "game/fn_800CD424.h"
+#include "game/fn_800CD450.h"
+#include "game/fn_800CD47C.h"
+#include "game/fn_800CD4A8.h"
+#include "game/fn_800CD4D4.h"
+#include "game/fn_800CD500.h"
 
 /**
  * @note Address: 0x800CB970
@@ -10,7 +17,6 @@
  * Graduated out of the sweep pile.
  */
 void Thunk_800CB970(void) {
-    extern void fn_800CD3F8(void);
     fn_800CD3F8();
 }
 
@@ -23,7 +29,6 @@ void Thunk_800CB970(void) {
  * fn_800CD424. True 100%.
  */
 void Thunk_800CB990(void) {
-    extern void fn_800CD424(void);
     fn_800CD424();
 }
 
@@ -35,7 +40,6 @@ void Thunk_800CB990(void) {
  * shape, target fn_800CD450. True 100%.
  */
 void Thunk_800CB9B0(void) {
-    extern void fn_800CD450(void);
     fn_800CD450();
 }
 
@@ -47,7 +51,6 @@ void Thunk_800CB9B0(void) {
  * shape, target fn_800CD47C. True 100%.
  */
 void Thunk_800CB9D0(void) {
-    extern void fn_800CD47C(void);
     fn_800CD47C();
 }
 
@@ -59,7 +62,6 @@ void Thunk_800CB9D0(void) {
  * shape, target fn_800CD4A8. True 100%.
  */
 void Thunk_800CB9F0(void) {
-    extern void fn_800CD4A8(void);
     fn_800CD4A8();
 }
 
@@ -71,7 +73,6 @@ void Thunk_800CB9F0(void) {
  * shape, target fn_800CD4D4. True 100%.
  */
 void Thunk_800CBA10(void) {
-    extern void fn_800CD4D4(void);
     fn_800CD4D4();
 }
 
@@ -83,7 +84,6 @@ void Thunk_800CBA10(void) {
  * shape, target fn_800CD500. True 100%.
  */
 void Thunk_800CBA30(void) {
-    extern void fn_800CD500(void);
     fn_800CD500();
 }
 

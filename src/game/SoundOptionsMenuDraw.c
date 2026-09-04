@@ -6,17 +6,14 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/DrawQuad.h"
-
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
+#include "game/DrawOffsetQuad.h"
+#include "game/DrawTextGlyphs.h"
+#include "game/DrawTiledScrollBackground.h"
 
 /* Real signature confirmed via game/DrawTiledScrollBackground.c's own
  * landed body - no header exists yet for it (this is its first real
  * caller found project-wide), so re-declared locally like every other
  * file-local dependency in this cluster. */
-extern void MaybeDrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH);
 
 /* g_hubTransitionHandlers (.data:0x80166658, size 0x1D0, see
  * game/HubTransition.c/game/LanguageSelectMenuDraw.c) is immediately
@@ -81,8 +78,6 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
  * call site below; it's the extra trailing arg that direct disasm shows
  * the real functions never read). DrawQuadOffsetY offsets the rect's y0/y1
  * only; DrawQuadOffsetX offsets x0/x1 only - both leave u/v untouched. */
-extern void DrawQuadOffsetY(TexturedRect *rect, s32 depth, s32 offset);
-extern void DrawQuadOffsetX(TexturedRect *rect, s32 depth, s32 offset);
 /* fn_800A5A48 (same address, 0x800A5A48, as the already-landed DrawQuad)
  * was m2c's initial 3-arg guess (rect/depth/selectMask) for what turned
  * out to be plain DrawQuad's confirmed 2-arg shape at every call site
@@ -94,13 +89,11 @@ extern void DrawQuadOffsetX(TexturedRect *rect, s32 depth, s32 offset);
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - offsets the rect's position by (x,y), u/v untouched. Used here
  * for the Controller Type row's 6 small per-choice decoration icons. */
-extern void DrawQuadOffsetXY(TexturedRect *rect, s32 depth, s16 x, s16 y);
 /* Real name/signature confirmed via game/DrawTextGlyphs.c's own landed
  * body - a float-coordinate LayoutText-based text draw. The "constant
  * 0x12" 3rd argument both call sites below pass is a genuinely dead
  * argument (retail clobbers it before ever reading it) - dropped here to
  * match the real 5-argument (color, text, x, y, scale) shape. */
-extern void DrawTextGlyphs(u32 color, char *text, f32 x, f32 y, f32 scale);
 
 /**
  * @note Address: 0x80022DEC

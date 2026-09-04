@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/GameHeap.h"
+#include "game/fn_800A0CBC.h"
 
-extern void *fn_800A0CBC(void *arg);
 
 /**
  * @note Address: 0x800A0BB4

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_80022460.h"
 
 extern s32 fn_80134D70(s32 a, s16 b, void *c, s32 d);
-extern void fn_80022460(s32 kind, s32 b, s32 c);
 extern void *g_actorManager;
 
 /**

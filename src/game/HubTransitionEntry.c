@@ -2,6 +2,16 @@
 #include "game/game.h"
 #include "game/GameState.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/fn_800A1044.h"
+
+/* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
+ * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
+ * - this file's own calls pass 4 distinct pieces (entry, srcPtr, size,
+ * flags) instead, a 3rd inconsistent calling convention on top of the
+ * 2 already documented as an unresolved oddity in that function's own
+ * comment (raw_bytes_match 13/61, flagged there for a future pass).
+ * Kept local rather than switching to the shared header. */
+extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /* Real "title%s.cat" DVD-format-string slot (.sdata:0x8029BC58) - the 3rd
  * (index 2) of 12 consecutive 4-byte string-pointer slots at
@@ -28,7 +38,6 @@ extern char *g_titleCatPath;
  * `char*` slot (a format-string pointer) inside one of the game's DVD
  * asset-descriptor tables, not the string itself - see
  * g_levelAssetTable/g_titleCatPath's own comments. */
-extern void *fn_800A1044(void *tableEntry, s32 *sizeInOut);
 
 /* Real 4-argument call shape confirmed via THIS function's own disasm:
  * r3(entry)/r4(srcPtr)/r5(size)/r6(flags) are ALL populated at every one
@@ -44,7 +53,6 @@ extern void *fn_800A1044(void *tableEntry, s32 *sizeInOut);
  * project's established convention for a locally-observed call
  * convention that conflicts with a shared declaration elsewhere (see
  * game/GameBoot.c's own FlushTextRingSegment1/2 shadow declarations). */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /**
  * @note Address: 0x80025874

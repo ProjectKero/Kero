@@ -1,23 +1,22 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
+#include "game/AxisAngleToMtx44.h"
+#include "game/fn_800BCB44.h"
+#include "game/fn_800BD57C.h"
+#include "game/fn_800BDC60.h"
+#include "game/fn_8012CEC0.h"
+#include "game/fn_8012D2B4.h"
+#include "game/fn_801421E8.h"
 
 extern void *g_actorManager;
-extern void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3);
 extern f32 lbl_8029CFAC;
 extern f32 lbl_8029CFB0;
-extern void fn_800BCB44(void *actor, f32 *vec6, f32 angle);
-extern void fn_800BD57C(void *actor, f32 a, f32 b, f32 c);
 extern void fn_800ABE58(void *a, s32 b, s32 c);
 extern void fn_800ABF8C(void *pool, s32 value);
-extern void fn_8012D2B4(void *actor);
 extern f32 lbl_8029CFC0;
-extern void fn_800BDC60(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
 extern f32 lbl_8029CF98;
-extern void fn_8012CEC0(void *a, void *b, void *c, void *d);
 extern u8 lbl_80166450[];
-extern void fn_8012D274(s32 a, f32 b, f32 c, f32 d);
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 /**
  * @note Address: 0x80028138
@@ -327,6 +326,8 @@ void fn_80028484(ActorEventRecord *record, void *list) {
  * a 4-arg target, no result stored. Target not independently landed.
  */
 void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *list) {
+    extern void fn_8012D274(s32 a, f32 b, f32 c, f32 d);
+
     fn_8012D274(*(s32 *) ((u8 *) g_actorManager + 0xC), ARG(f32, 3), ARG(f32, 2), ARG(f32, 1));
 }
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_801375E4.h"
 
 /**
  * @note Address: 0x801375C0
@@ -16,7 +17,6 @@
  */
 void MaybeSeedRandomState(u32 seed) {
     extern void MTSeed(u32 seed);
-    extern void fn_801375E4(void);
 
     MTSeed(seed);
 

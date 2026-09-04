@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SoundEngineState.h"
+#include "game/fn_80026D7C.h"
 
-extern void fn_80026D7C(s32 a);
 
 /**
  * @note Address: 0x8002A850

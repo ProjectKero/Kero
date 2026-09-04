@@ -1,12 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_80032B20.h"
+#include "game/fn_8004D9A8.h"
 
-extern void fn_8008647C(s32 a, s32 b);
+/* MaybeGetActorExtraDataShortField0x20's real signature (void *actor) is
+ * narrower than this file's own original (s32 arg) shape - kept local
+ * since matching the real header's type changes this already-matched
+ * function's generated code (register allocation is sensitive to the
+ * exact declared types here). */
+extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
+#include "game/fn_8008647C.h"
+
 extern s32 lbl_80262AD8[];
 extern void fn_80086658(s32 a, f32 b, f32 c);
-extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
-extern void fn_8004D9A8(s32 a, s32 b, s32 c);
-extern void fn_80032B20(s32 a, f32 b);
 
 /**
  * @note Address: 0x8002F1E8

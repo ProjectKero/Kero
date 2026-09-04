@@ -3,20 +3,27 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/game.h"
 #include "game/GameSystem.h"
+#include "game/HistoryRingBuffer.h"
+#include "game/fn_800BC450.h"
+#include "game/fn_8012ED64.h"
+#include "game/fn_80134B2C.h"
 
-extern s32 lbl_80262AD8[];
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d);
-extern s32 lbl_80262678[];
-extern void *fn_80134B2C(void *a, s32 b);
+/* fn_800BA7E8's real signature is (void *arg0, u32 arg1, s32 arg2), and
+ * fn_800BC148/fn_800BC158's real signatures are (s16 *, s16, s16, s16)
+ * (game/fn_800BFC14.c has the correctly-typed caller) - this file's own
+ * original looser shapes are kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
 extern void fn_800BA7E8(void *a, void *b, void *c);
-extern void *fn_800BC6D0(void *a);
-extern void fn_800BC53C(void *a, s32 b, void *c, s32 d);
-extern void fn_800BC450(void *a, s32 b, s32 c);
 extern void fn_800BC158(void *a, s32 b, s32 c, s32 d);
 extern void fn_800BC148(void *a, s32 b, s32 c, s32 d);
+
+extern s32 lbl_80262AD8[];
+extern s32 lbl_80262678[];
+extern void *fn_800BC6D0(void *a);
+extern void fn_800BC53C(void *a, s32 b, void *c, s32 d);
 extern PadSlot *g_padStatus;
 extern u16 lbl_80167C78[12];
-extern void MaybeAdvanceHistoryRing(void *ctx);
 
 /**
  * @note Address: 0x80029A40

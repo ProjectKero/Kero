@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GetGlobalStateField.h"
 #include <game/GameState.h>
+#include "game/fn_800B76C8.h"
 
-extern s32 fn_800B76C8(void *a, void *b);
 extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
 
 /**

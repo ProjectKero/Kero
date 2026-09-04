@@ -2,41 +2,47 @@
 #include <game/ActorEventRecord.h>
 #include <dolphin/vec.h>
 #include <string.h>
+#include "game/RenderSlotMotion.h"
+#include "game/MaybeSpawnLinkedChildActor.h"
+#include "game/SetSlotVec3Field.h"
+#include "game/fn_80049D80.h"
+#include "game/fn_80049DA0.h"
+#include "game/fn_80049DC0.h"
+#include "game/fn_80049E48.h"
+#include "game/fn_80049ED0.h"
+#include "game/fn_8004CF58.h"
+#include "game/fn_8004D254.h"
+#include "game/fn_8004EA90.h"
+#include "game/fn_8004F478.h"
+#include "game/fn_80074144.h"
+#include "game/fn_80074164.h"
+#include "game/fn_80074188.h"
+#include "game/fn_800741E8.h"
+#include "game/fn_80074248.h"
+#include "game/fn_8008DD40.h"
+#include "game/fn_80140690.h"
+
+/* MaybeSetActorExtraDataVec3Field0x54/MaybeGetActorExtraDataShortField0x2E's
+ * real signatures use void*, f32*, and u16 types narrower/different than
+ * this file's own original (s32, Vec*) / (s32 return, s32 arg) shapes - kept
+ * local since matching the real headers' types changes these
+ * already-matched functions' generated code (register allocation is
+ * sensitive to the exact declared types here). */
+extern void MaybeSetActorExtraDataVec3Field0x54(s32 a, Vec *b);
+extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
 
 extern s32 lbl_80262AD8[];
-extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
-extern void fn_8004EA90(s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g);
-extern void fn_8004F478(s32 a, s32 b, s32 c, f32 d);
-extern void fn_8008DD40(s32 a, s32 b);
-extern void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode);
 extern f32 lbl_8029CFE0;
-extern void *MaybeSpawnLinkedChildActor(void *parent);
-extern void fn_80074144(s32 a, s32 b);
-extern void fn_80074164(s32 a, s32 b, f32 c, s32 d);
-extern void fn_80074188(s32 a, Vec *b, f32 c);
-extern void fn_800741E8(s32 a, Vec *b, f32 c);
-extern s32 fn_80074248(s32 a, s32 b);
-extern void fn_80049D80(s32 a, s32 b);
-extern void fn_80049DA0(s32 a, s32 b);
-extern void fn_80049DC0(s32 a, Vec *b, f32 c);
-extern void fn_80049E48(s32 a, Vec *b, f32 c);
-extern s32 fn_80049ED0(s32 a, s32 b);
 extern u8 lbl_802639C0[0x130];
 extern f32 kOneThirtieth;
-extern void fn_8004D254(s32 a, f32 b);
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
-extern void fn_80140690(f32 a);
 extern void fn_80140A30(f32 a);
-extern s32 fn_8004CF58(s32 a, s32 b);
-extern void MaybeSetActorExtraDataVec3Field0x54(s32 a, Vec *b);
-extern void MaybeInitRenderSlotMotion(void *ctx, f32 a, f32 b, f32 c, f32 d);
 /* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
  * applied to one of the forwarded motion floats) - not independently
  * identified yet. */
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
-extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
 
 /**
  * @note Address: 0x8002E934
@@ -51,6 +57,7 @@ extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
  * 100%.
  */
 void fn_8002E934(ActorEventRecord *record, void *list) {
+    extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
     s32 *args = (s32 *) list;
 
     MaybeSetActorField0x17AndExtraDataShortField0x56(lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2],
@@ -146,7 +153,7 @@ void OpForwardTwoValues1(ActorEventRecord *dest, s32 *list) {
  * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
  * param) is never touched. Builds a 3-float array {list[-2], 0.0f,
  * list[-1]} (likely an X/0/Z ground position) and forwards it to
- * MaybeSetSlotVec3Field(list[-4], values, list[-3]) - the previously
+ * MaybeSetSlotVec3Field((void *) list[-4], values, list[-3]) - the previously
  * unidentified only direct `bl` caller noted in that file's own
  * comment.
  */

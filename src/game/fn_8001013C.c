@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PlayUISound.h"
 
 extern f32 lbl_8029CA20;
 extern f32 lbl_8029C9AC;
@@ -6,7 +7,6 @@ extern f32 lbl_8029CA78;
 extern f32 lbl_8029CA74;
 extern f32 lbl_8029C9D8;
 extern f32 lbl_8029CA7C;
-extern void MaybePlayUISound(s32 soundId);
 
 /**
  * @note Address: 0x8001013C

@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SoundCriticalSection.h"
 
-extern void MaybeEnterSoundCriticalSection(void);
-extern void MaybeExitSoundCriticalSection(void);
 
 /**
  * @note Address: 0x8010A054

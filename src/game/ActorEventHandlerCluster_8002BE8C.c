@@ -1,15 +1,14 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ActorCounterByte0x1D_1.h"
+#include "game/SetActorSubStateAnglesAt0x58.h"
+#include "game/fn_80035474.h"
+#include "game/fn_80035498.h"
+#include "game/fn_80035574.h"
+#include "game/fn_80036EC0.h"
+#include "game/fn_80037138.h"
 
-extern s32 fn_80035474(s32 arg);
-extern void fn_80035574(s32 value);
-extern void fn_80035498(s32 value);
-extern void MaybeDecrementActorCounterByte0x1D_1(void *actor);
-extern void MaybeIncrementActorCounterByte0x1D_1(void *actor);
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern s32 fn_80036EC0(s32 a, s32 b, s32 c);
-extern s32 fn_80037138(s32 arg);
-extern void SetActorSubStateAnglesAt0x58(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
 /**
  * @note Address: 0x8002BE8C

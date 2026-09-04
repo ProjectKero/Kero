@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
+#include "game/fn_80051F3C.h"
+#include "game/fn_8005731C.h"
+#include "game/fn_80062174.h"
+#include "game/fn_800AE184.h"
+#include "game/fn_80128750.h"
+#include "game/fn_80128E40.h"
+#include "game/fn_80129364.h"
+#include "game/fn_80129A10.h"
 
-extern void fn_8005731C(s32 a, void *b, s32 c, s32 d);
-extern void fn_80062174(s32 a, void *b, s32 c);
-extern s32 fn_80128E40(s32 a, void *b, s32 c, s32 d);
-extern s32 fn_80129A10(s32 a, void *b, s32 c, s32 d);
-extern void fn_800AE184(s32 a, void *b);
-extern s32 fn_80129364(s32 a, void *b, s32 c);
-extern void fn_80128750(s32 a, void *b, s32 c);
-extern void fn_80051F3C(s32 a, void *b);
 
 /**
  * @note Address: 0x800AC024

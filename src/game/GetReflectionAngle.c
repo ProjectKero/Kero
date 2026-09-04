@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_801405CC.h"
 
 extern f32 lbl_8029BFE4;
 
@@ -14,6 +15,5 @@ extern f32 lbl_8029BFE4;
  * the sweep pile.
  */
 f32 fn_801405A4(void) {
-    extern f32 fn_801405CC(void);
     return lbl_8029BFE4 - fn_801405CC();
 }

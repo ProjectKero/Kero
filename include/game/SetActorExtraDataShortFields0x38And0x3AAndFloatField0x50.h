@@ -1,0 +1,8 @@
+#ifndef _GAME_SETACTOREXTRADATASHORTFIELDS0X38AND0X3AANDFLOATFIELD0X50
+#define _GAME_SETACTOREXTRADATASHORTFIELDS0X38AND0X3AANDFLOATFIELD0X50
+
+#include <dolphin/types.h>
+
+void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s16 a, s16 b, f32 c);
+
+#endif

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/TransformPoint.h"
 
 extern void *g_actorManager;
-extern void TransformPoint(f32 *dst, void *src1, void *src2);
 extern f32 lbl_8029ED64;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given

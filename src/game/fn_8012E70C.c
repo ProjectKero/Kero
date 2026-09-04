@@ -3,22 +3,11 @@
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
 #include "game/GameHeap.h"
-
-/* Same struct game/fn_8012E88C.c's own StreamBuffer (see that file's own
- * comment for field-role confirmation) - kept as a separate local
- * definition here too, same reasoning. */
-typedef struct StreamBuffer {
-    DVDCommandBlock block; /* 0x00 */
-    u8 unk_30[4];
-    u32 limit;         /* 0x34 */
-    u8 unk_38[8];
-    u32 writePos;       /* 0x40 */
-    u8 *cachedReadPtr;   /* 0x44 */
-    u16 cachedAvail;      /* 0x48 */
-    u16 flag;              /* 0x4A */
-    u8 unk_4C[0x14];
-    u8 data[0x800];         /* 0x60 */
-} StreamBuffer; /* size 0x860 */
+#include "game/MaybeFindStreamFileInfo.h"
+#include "game/MaybeFormatLangSuffixedFilename.h"
+#include "game/fn_800D8298.h"
+#include "game/fn_8012E88C.h"
+#include "game/StreamBuffer.h"
 
 extern u8 lbl_8029C870;          /* bitmask of the 4 in-use slots below, see game/GameSystem.c (zeroed there at boot) */
 extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game/PersistentGameState.c's own raw-byte declaration */
@@ -61,10 +50,6 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * (as `fn_8012E70C`, not yet renamed there).
  */
 void *fn_8012E70C(void *desc, s32 *out) {
-    extern void MaybeFormatLangSuffixedFilename(char *dst, const char *fmt);
-    extern void *MaybeFindStreamFileInfo(char *filename, StreamBuffer *slot);
-    extern void fn_800D8298(StreamBuffer *slot);
-    extern s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream);
 
     char filename[0x100];
     StreamBuffer *slots = (StreamBuffer *) lbl_802985C0;

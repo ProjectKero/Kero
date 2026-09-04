@@ -1,5 +1,16 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/fn_80140F1C.h"
+#include "game/fn_80140F5C.h"
+
+/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
+ * void - it computes a magnitude into f1 without an explicit C `return`,
+ * so its real "result" is a leftover FPU register value read only by
+ * callers that treat the call expression as f32 (same leftover-register
+ * idiom as this project's other dead-register/leftover-value cases).
+ * Kept local (f32-returning) rather than the shared void header, which
+ * this call site's own `mag = fn_80140E6C(dir)` genuinely depends on. */
+extern f32 fn_80140E6C(void *dir);
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED64; /* 0.0f */
@@ -13,18 +24,15 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * real return value is some distance used against the shape's own radius
  * field (`shapeData->0x1c`). Same "unclear signature" situation already
  * documented for fn_8012C5C4/fn_800B7B4C in game/fn_800B7810.c. */
-extern f32 fn_80140F1C(void *deltaInOut, void *shapeEntry);
 
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
  * game/fn_80025B9C.c) reuses the pre-normalize magnitude retail leaves
  * sitting in f1 right before the real `blr`, hence the `f32`-returning
  * extern here instead of the real `void` signature. */
-extern f32 fn_80140E6C(void *dir);
 
 /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
  * Raphson refine, then *lenSq to recover sqrt - see game/fn_800B44E8.c. */
-extern f32 fn_80140F5C(void *v);
 
 /**
  * @note Address: 0x800B4A04

@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/ForwardActorResultFromGameStateMovie.h"
+#include "game/ForwardActorResultFromGameStateResults.h"
+#include "game/fn_8006FF98.h"
 
 extern void *lbl_8029C0D8;
-extern s32 Thunk_8006F76C(void);
-extern s32 Thunk_8009DB04(void);
-extern void fn_8006FF98(s32 value);
 
 /**
  * @note Address: 0x80026E2C

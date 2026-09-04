@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
+#include "game/TransformPoints.h"
+#include "game/fn_800B2AEC.h"
+#include "game/fn_8012B604.h"
+#include "game/fn_8012BDC0.h"
 
 extern u8 lbl_80268D40[];
 
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* see game/fn_800B2928.c's own comment - same unclear-signature extern. */
-extern void fn_8012B604(void *self, f32 *outBounds, void *table);
 /* real signature/purpose unconfirmed - not independently landed. */
-extern void fn_8012BDC0(void *b, s32 unused);
-extern s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
 
 /**
  * @note Address: 0x800B2DB8

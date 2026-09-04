@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/SlotRecord.h>
+#include "game/UnlinkTaskFromChannelList.h"
 
-extern void MaybeUnlinkTaskFromChannelList(SlotRecord *task);
 extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared with dsp/BuildDspCommandBuffer.c/game/UnlinkTaskFromChannelList.c */
 
 /**

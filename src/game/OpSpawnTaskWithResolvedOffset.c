@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/AllocTask.h"
+#include "game/fn_8002E708.h"
+#include "game/fn_80039784.h"
+#include "game/fn_80039BAC.h"
 
-extern void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, s32 stride);
-extern s32 fn_80039784(void *a, f32 b);
-extern s32 fn_80039BAC(void *a, f32 b);
-extern void fn_8002E708(void *task, s32 offset);
 
 /**
  * @note Address: 0x8002E66C

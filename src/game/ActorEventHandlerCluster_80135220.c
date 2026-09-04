@@ -1,9 +1,19 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/MTRandom.h"
+#include "game/fn_800BB0F4.h"
 
-extern s32 fn_800BB0F4(u16 a, u16 b, u16 c, u16 d);
+/* fn_800BA7E8's real, objdiff-confirmed signature is (void *arg0, u32
+ * arg1, s32 arg2) (game/sweep/sweep_800BA7E8.c) and its body genuinely
+ * reads/stores arg1 and arg2 - unlike this project's many "harmless
+ * dead extra arg" precedents, this is the OPPOSITE, dangerous direction
+ * (callee reads more than this 1-arg call site supplies). fn_801352A8
+ * below is itself NOT byte-matched yet (17/28 words) - this missing
+ * arg1/arg2 is a real candidate for (part of) that gap, flagged here
+ * for a future pass rather than guessed at. Kept local (1-arg) to match
+ * this file's own current call site without regressing its build. */
 extern void fn_800BA7E8(void *a);
+
 
 /**
  * @note Address: 0x80135220

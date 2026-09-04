@@ -1,21 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ActorCounterByte0x1D_2.h"
+#include "game/ActorCounterByte0x1D_4.h"
+#include "game/ActorCounterByte0x1E_1.h"
+#include "game/SetActorSubStateAnglesAt0x44.h"
+#include "game/SetProjectileVelocity.h"
+#include "game/fn_80041B44.h"
+#include "game/fn_80042580.h"
+#include "game/fn_80042F1C.h"
+#include "game/fn_80043000.h"
+#include "game/fn_800438AC.h"
+#include "game/fn_8004E184.h"
 
-extern void MaybeDecrementActorCounterByte0x1D_4(void *actor);
-extern void MaybeIncrementActorCounterByte0x1D_4(void *actor);
-extern s32 fn_8004E184(s32 a, s32 b, s32 c);
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern s32 fn_80042F1C(s32 a, s32 b);
-extern s32 fn_80043000(s32 a, s32 b, s32 c);
-extern void MaybeDecrementActorCounterByte0x1E_1(void *actor);
-extern void MaybeIncrementActorCounterByte0x1E_1(void *actor);
-extern s32 fn_800438AC(s32 a, s32 b, s32 c, u16 d, u16 e, u16 f);
-extern void SetActorSubStateAnglesAt0x44(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
-extern void MaybeSetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 verticalSpeed);
-extern s32 fn_80041B44(s32 a, f32 b);
-extern void MaybeDecrementActorCounterByte0x1D_2(void *actor);
-extern void MaybeIncrementActorCounterByte0x1D_2(void *actor);
-extern s32 fn_80042580(s32 a, s32 b, s32 c);
 
 /**
  * @note Address: 0x8002B998

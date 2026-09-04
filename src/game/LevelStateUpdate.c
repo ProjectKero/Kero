@@ -4,52 +4,59 @@
 #include "game/RenderPipelineState.h"
 #include "game/GetLanguage.h"
 #include "game/SoundEngineState.h"
+#include "game/AdvanceGrowState.h"
+#include "game/GetEndingStateByte.h"
+#include "game/RenderEngine.h"
+#include "game/FloatSplitUtil.h"
+
+/* real 1st param is f32* (game/AccumulateOptionalFloat.c) - kept local
+ * s32 since matching the real header's type changes this already-
+ * matched function's generated code. */
+extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
+#include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_80007774.h"
+#include "game/fn_8000D988.h"
+#include "game/fn_8000DA6C.h"
+#include "game/fn_8000E3A4.h"
+#include "game/fn_8000FF20.h"
+#include "game/fn_8003E8FC.h"
+#include "game/fn_8004E574.h"
+#include "game/fn_80062460.h"
+#include "game/fn_80066AFC.h"
+#include "game/fn_80066D40.h"
+#include "game/fn_8006B074.h"
+#include "game/fn_8006CB7C.h"
+#include "game/fn_8006DEA4.h"
+#include "game/fn_8006E1CC.h"
+#include "game/fn_80088198.h"
+#include "game/fn_8008A620.h"
+#include "game/fn_8008A758.h"
+#include "game/fn_800A0318.h"
+#include "game/fn_800ACD78.h"
+#include "game/fn_800AD144.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_80128568.h"
+#include "game/fn_8012F588.h"
+#include "game/fn_80131F4C.h"
+#include "game/fn_8013F7B8.h"
+#include "game/fn_8013F894.h"
+#include "game/fn_80140FC4.h"
 
 extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
 extern s32 g_actorManager;
 
-extern void fn_80066D40(s32 a, s32 b, void *ctx);
-extern void fn_8006E1CC(s32 a, s32 b, void *ctx);
-extern void fn_8000FF20(void *ctx, f32 dt);
-extern void fn_800AD144(s32 actorManager, f32 dt);
+/* real body has no args (game/ForwardVoidCallToGetDebugStateFlagByte.c) -
+ * this call site's own local extern below (with its own comment) declares
+ * the real s32-arg signature it actually forwards; kept function-local
+ * rather than mismatching the shared header. */
 extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
-extern void fn_8008A758(void *ctx, s32 actorManager);
-extern f32 MaybeSplitFloatToInt(s32 *intPart, f32 x);
-extern void fn_800BC998(s32 flags, f32 dt);
-extern void Nop_800CD024(s32 a);
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
-extern void fn_80140098(u8 *widget, s32 mode);
-extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt); /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-extern void fn_8013F894(s32 a, f32 dt);
-extern void fn_8013F7B8(s32 a, s32 b);
-extern void fn_800A0318(void *ctx);
-extern void MaybeDrawBoundTextureQuad(void *ctx);
-extern void fn_800ACD78(s32 actorManager);
-extern void fn_8008A620(void *ctx, s32 actorManager);
-extern void fn_80088198(void *ctx, s32 index);
-extern void *fn_8012F588(s32 a, s32 b, s32 c);
-extern void fn_80140FC4(f32 *out4, f32 *in4, void *colorPtr);
-extern void fn_8004E574(void *widget, void *a, void *b, void *c, s32 packed, f32 scale);
-extern void fn_8003E8FC(void *ctx, s32 flag);
-extern void MaybeGetViewportRect(f32 *dst6);
-extern void MaybeSetViewportRect(f32 *rect6, s32 apply);
-extern void fn_80131F4C(s32 mode, f32 *rect6);
-extern void fn_8014257C(f32 *outRect6, f32 *inRect6);
+ /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
 extern void fn_801404E0(f32 *out0, f32 *out1, f32 *rect6, f32 a, f32 b);
-extern void fn_80007774(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
-extern void fn_80128568(void *actorObj, void *cameraTarget, s32 mode, s32 flag);
-extern void fn_8000E3A4(void *ctx);
-extern void fn_80066AFC(void);
-extern void fn_8006DEA4(void);
-extern void fn_8006B074(void *ctx);
-extern void fn_800BB32C(void);
-extern void fn_800BC8B8(void);
 extern void fn_8013FD1C(u8 *widget);
-extern void fn_8000D988(u8 a, s8 b);
-extern void fn_8000DA6C(u32 a, s8 b, u8 c);
-extern void fn_80062460(void);
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
@@ -336,6 +343,10 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             MaybeGetLanguage((s32) activeSlot * 4);
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
+                extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetDebugStateFlagByte.c)
+                           takes no args - this generic wrapper still forwards a value
+                           the same way as its unnamed-target siblings */
+
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
                 fn_801400A0(lbl_80262520, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
@@ -481,7 +492,21 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                      * game/RenderEngine.c: they mirror a RenderState's own
                      * viewportX/Y/Width/Height/Near/Far fields 1:1 and pass
                      * them straight through to GXSetViewport in that same
-                     * order). */
+                     * order).
+                     *
+                     * The `fn_8014257C` called below is a NAME COLLISION,
+                     * not the same function as the real, byte-identical-
+                     * confirmed fn_8014257C in game/AxisAngleToMtx44.c
+                     * (that one is a Mtx44->Mtx44 affine-invert, sole real
+                     * caller game/DrawEngineFlush.c's MaybeFlushChannelState
+                     * - see configure.py's own Object() comment for
+                     * AxisAngleToMtx44.c). This call site's target reads/
+                     * writes 6-float rects, not Mtx44 - it cannot be the
+                     * same address. Kept as its own local extern (rather
+                     * than binding to the shared Mtx44 header, which would
+                     * misrepresent this still-open discrepancy as resolved)
+                     * until this call's real target address is found. */
+                    extern void fn_8014257C(f32 *outRect6, f32 *inRect6);
                     f32 savedViewport[6];       /* full-screen viewport, saved here and restored at the end */
                     f32 rawCameraRect[6];       /* fn_80131F4C's raw output rect */
                     f32 transformedCameraRect[6]; /* rawCameraRect after fn_8014257C's transform */

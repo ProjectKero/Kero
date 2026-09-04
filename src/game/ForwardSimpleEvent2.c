@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8011E530.h"
 
-extern void fn_8011E530(s32 a);
 
 /**
  * @note Address: 0x8011E0D4

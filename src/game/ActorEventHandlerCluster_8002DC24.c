@@ -1,5 +1,36 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/NotifyActorSoundEvent.h"
+#include "game/SetSharedFloatField0x4.h"
+#include "game/SetSharedFloatField0x8.h"
+#include "game/SetVec3State0xCC.h"
+#include "game/fn_800603FC.h"
+#include "game/fn_80060B64.h"
+#include "game/fn_80060BEC.h"
+#include "game/fn_80060DE8.h"
+#include "game/fn_80060E20.h"
+#include "game/fn_80060E58.h"
+#include "game/fn_80060E90.h"
+#include "game/fn_80060EC8.h"
+#include "game/fn_80067514.h"
+#include "game/fn_800675CC.h"
+#include "game/fn_80068DA4.h"
+#include "game/fn_80068DC0.h"
+#include "game/fn_800748C0.h"
+#include "game/fn_800748F0.h"
+#include "game/fn_80074920.h"
+#include "game/fn_800830A8.h"
+#include "game/fn_800830CC.h"
+
+/* MaybeSetActorExtraDataShortField0x1C/
+ * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete/fn_80060BAC's
+ * real signatures use void* /u8 params narrower than this file's own
+ * original all-s32 shapes - kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
+extern void MaybeSetActorExtraDataShortField0x1C(s32 a, s32 b);
+extern void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(s32 a);
+extern void fn_80060BAC(s32 a, s32 b);
 
 /* Same real bitfield struct as game/ActorEventHandlerCluster_8002DC24.c's own
  * OpForwardSetExtraDataFlagBits0x1F (a 7-bit `field` followed by a
@@ -11,35 +42,10 @@ typedef struct {
     u8 bit0 : 1;
 } FlagByte;
 
-extern void fn_800748C0(s32 a, s32 b, f32 c, f32 d);
-extern void fn_80074920(s32 a, f32 b);
-extern void fn_800748F0(s32 a, f32 b);
 extern s32 lbl_80262AD8[];
-extern void MaybeNotifyActorSoundEvent(void *ctx);
-extern void fn_800830A8(s32 a);
-extern void fn_800830CC(s32 a);
-extern void MaybeSetSharedFloatField0x8(f32 a);
-extern void MaybeSetSharedFloatField0x4(f32 a);
-extern void MaybeSetActorExtraDataShortField0x1C(s32 a, s32 b);
-extern void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(s32 a);
-extern void fn_80067514(s32 a, s32 b);
-extern s32 fn_800675CC(s32 a);
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
-extern void fn_80068DA4(f32 a, f32 b, f32 c, f32 d, f32 e);
-extern void fn_80068DC0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11,
-                         s32 a12, s32 a13, s32 a14, s32 a15, s32 a16, s32 a17);
-extern void fn_80060EC8(f32 a, s32 b, s32 c);
-extern void fn_80060BAC(s32 a, s32 b);
-extern void fn_800603FC(s32 a);
-extern void fn_80060B64(s32 a, s32 b, s32 c, f32 d, f32 e);
-extern void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z);
-extern s32 fn_80060BEC(s32 a, s32 b);
 extern f32 kOneThirtieth;
-extern void fn_80060DE8(s32 a, f32 b);
-extern void fn_80060E20(s32 a, f32 b);
-extern void fn_80060E58(s32 a, f32 b);
-extern void fn_80060E90(s32 a, f32 b);
 
 /**
  * @note Address: 0x8002DC24

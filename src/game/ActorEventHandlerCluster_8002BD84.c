@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ActorCounterByte0x1D_5.h"
+#include "game/SetActorExtraDataFloatField0x78.h"
+#include "game/fn_80059090.h"
 
-extern void MaybeDecrementActorCounterByte0x1D_5(void *actor);
-extern void MaybeIncrementActorCounterByte0x1D_5(void *actor);
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern s32 fn_80059090(s32 a, s32 b, s32 c);
-extern void MaybeSetActorExtraDataFloatField0x78(void *actor, f32 value);
 
 /**
  * @note Address: 0x8002BD84

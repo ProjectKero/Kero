@@ -1,0 +1,8 @@
+#ifndef _GAME_RELEASEPOOLNODEFROMACTORMANAGER
+#define _GAME_RELEASEPOOLNODEFROMACTORMANAGER
+
+#include <dolphin/types.h>
+
+void Thunk_8002F4A4(s32 arg0);
+
+#endif

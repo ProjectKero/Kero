@@ -1,0 +1,8 @@
+#ifndef _GAME_LEVELEXITDEBUGFLAGANDSOUNDTHUNKS
+#define _GAME_LEVELEXITDEBUGFLAGANDSOUNDTHUNKS
+
+#include <dolphin/types.h>
+
+void Thunk_800CC500(void);
+
+#endif

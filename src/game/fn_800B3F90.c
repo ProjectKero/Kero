@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED60; /* small positive epsilon, 1e-7f */
@@ -22,8 +24,6 @@ extern void fn_8012A03C(void *outMtx, void *node);
  * transform needed to map the local-space hit point this function solves
  * for back out to world space. */
 extern void fn_8012A244(void *outMtx, void *node);
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
-extern void TransformPoint(void *dst, void *pt, void *mtx);
 
 /**
  * @note Address: 0x800B3F90

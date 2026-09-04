@@ -57,6 +57,7 @@
  * register-allocator plateau, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8009A02C.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
@@ -74,7 +75,6 @@ M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 int strcmp(const char *s1, const char *s2);
-extern void fn_8009A02C(void);
 extern u8 g_gameSettings;
 extern char lbl_8014C88C[0xB];
 extern void *lbl_80169B4C[6];

@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_800BC59C.h"
+#include "game/fn_800BF0A8.h"
+#include "game/sweep_800BC148.h"
 
 extern s32 MaybeGetLanguage(void);
 extern void *g_soundEngineState;
@@ -9,10 +12,7 @@ extern void *g_soundEngineState;
  * disasm-checked comments). None has its own body reversed yet. */
 extern void *fn_800BC6D0(u32 flags, s32 focusIndex, u32 extra);
 extern void fn_800BC53C(void *node, s32 index, s32 value, s32 flags);
-extern void fn_800BC59C(void *node, void *callback, s32 a, s32 b);
-extern void fn_800BC158(s16 *node, s16 a, s16 b, s16 c);
-extern void fn_800BC148(s16 *node, s16 a, s16 b, s16 c);
-extern void fn_800BF0A8(void); /* address-only: passed as a callback function pointer, never called here */
+ /* address-only: passed as a callback function pointer, never called here */
 
 /* Per-language (6 languages) hint-line tables: each entry is itself a
  * pointer to a short array of raw address-valued words (icon/text hint

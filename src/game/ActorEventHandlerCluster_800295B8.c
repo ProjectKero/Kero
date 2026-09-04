@@ -3,22 +3,29 @@
 #include <dolphin/mtx.h>
 #include "game/PoolNodeList.h"
 #include <game/AllocActor.h>
+#include "game/AxisAngleToMtx44.h"
+#include "game/TransformAndNormalizeVectors.h"
+#include "game/fn_800B0A70.h"
+#include "game/fn_800B0D84.h"
+#include "game/fn_80141AB8.h"
 
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
-extern void TransformAndNormalizeVectors(Mtx44 a, void *b, void *c, s32 d); /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
+/* fn_800B21B4's real signature is (void *a, void *b) - this file's own
+ * 2nd param is s32 (a permuter-found, load-bearing aliasing shape per
+ * this file's own comment below); kept local rather than the shared
+ * header since matching its real type changes this already-matched
+ * function's generated code. */
+extern void fn_800B21B4(void *a, s32 b);
+
+ /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern f32 lbl_8029CFB0;
 typedef struct {
     f32 x, y, z;
 } Vec3Table;
 extern Vec3Table lbl_80166450[];
-extern void fn_800B0A70(s32 a, s32 b, s32 c);
-extern void fn_800B0D84(s32 a, s32 b, s32 c);
-extern void fn_80141AB8(void *a, void *b, f32 *vec3, f32 *axis);
 extern void fn_8012C2B0(s32 a, s32 b);
 extern f32 lbl_8029CFB4;
 extern void fn_8003E6B8(s32 a, s32 b);
-extern void fn_800B21B4(void *a, s32 b);
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
 extern s32 lbl_80262AD8[];

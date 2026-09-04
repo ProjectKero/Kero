@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_8007D718.h"
+#include "game/fn_8007F544.h"
 
-extern void fn_8007F544(s32 a, s32 b);
-extern void fn_8007D718(s32 a);
 
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C100;

@@ -5,16 +5,11 @@
 #include "game/LanguageMenu.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
+#include "game/BindTextRenderState.h"
+#include "game/DrawQuad.h"
+#include "game/DrawText.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);
-
-extern s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y);
-
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
  * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
  * slots 0/1 are ever reachable from this shipped build's selector). */
@@ -41,7 +36,6 @@ extern u8 lbl_8029A810[0x1420];
  * was previously guessed as a real 2nd argument is dead-register noise,
  * the same K&R-dead-register shape this project has hit before (see
  * kero_no_kr_functions memory) - not a real parameter. */
-extern void fn_8013069C(void *list);
 
 /* Real render-state-reset-and-draw primitive, landed in
  * game/DrawGradientQuad.c - see that file's own comment. Declared in
@@ -49,7 +43,6 @@ extern void fn_8013069C(void *list);
 
 /* Real text-specific render-state prep, landed in
  * game/BindTextRenderState.c - see that file's own comment. */
-extern void MaybeBindTextRenderState(void);
 
 /* g_hubTransitionHandlers: already-landed 10-entry function-pointer table
  * (see game/HubTransition.c) at .data:0x80166658, but its real declared

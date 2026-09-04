@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
+#include "game/MaybeAcquireSoundChannel.h"
+#include "game/MaybeReleaseSoundChannel.h"
 
-extern s32 MaybeAcquireSoundChannel(s32 channel);
-extern void MaybeReleaseSoundChannel(s32 channel);
 extern void MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
 
 /* Real global (.bss, size 0x40 - most of it unused by this cluster, only the

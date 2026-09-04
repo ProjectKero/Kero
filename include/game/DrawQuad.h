@@ -3,11 +3,18 @@
 
 #include <dolphin/types.h>
 
-/* TexturedRect is redefined identically (x0,y0,x1,y1,u0,v0,u1,v1, all s16)
- * in each including .c file; forward-declared here so this header doesn't
- * need to pick one definition to own. */
-struct TexturedRect;
+/* Was redefined identically (x0,y0,x1,y1,u0,v0,u1,v1, all s16) as a local
+ * typedef in each of DrawQuad.c/DrawOffsetQuad.c/DrawTiledScrollBackground.c/
+ * GetEndingStateByte.c/SoundOptionsMenuDraw.c/LanguageSelectMenuDraw.c/
+ * DrawBootSplashBackground.c - consolidated here (real scattered-typedef
+ * instance of the same anti-pattern this header sweep targets for functions). */
+typedef struct TexturedRect {
+    s16 x0, y0, x1, y1;
+    s16 u0, v0, u1, v1;
+} TexturedRect;
 
-void DrawQuad(struct TexturedRect *rect, s16 depth);
+void DrawQuad(TexturedRect *rect, s16 depth);
+
+void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);
 
 #endif

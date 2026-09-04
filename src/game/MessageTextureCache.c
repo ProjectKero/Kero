@@ -2,6 +2,7 @@
 #include "game/game.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
+#include "game/DrawItemListSetup.h"
 
 /* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
  * game/MessageChannelParams.c's own comment. This function's own 2 fields
@@ -45,7 +46,6 @@ extern u8 lbl_8029A810[0x1420];
  * DrawItemList, just a dead-register-shaped reuse of whatever value
  * happened to be sitting there; reproduced verbatim since that's
  * genuinely what retail passes. */
-extern void fn_80130930(u8 *base, void *list);
 
 void BindTextTexture(s32 texId) {
     u8* blob = lbl_8029A810;

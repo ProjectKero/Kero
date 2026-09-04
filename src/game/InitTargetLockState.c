@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
+#include "game/fn_8005A3B0.h"
 
-extern s16 fn_8005A3B0(u16 a);
 
 /**
  * @note Address: 0x8008FDF4

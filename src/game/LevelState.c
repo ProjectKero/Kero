@@ -5,13 +5,16 @@
 #include "game/GameHeap.h"
 #include "game/Message.h"
 #include "game/SoundEngineState.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/fn_800A0BF0.h"
+#include "game/fn_800A0C2C.h"
+#include "game/fn_800A1044.h"
+#include "game/fn_800A4AD8.h"
+#include "game/MaybeResetActorManager.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
+#include "game/fn_80136160.h"
 
-extern void MaybeResetActorManager(s32 a);
-extern s32 fn_800B9B10(s32 a);
-extern void fn_80136160(s32 a, s32 b);
-extern void fn_800BB260(void);
-extern void fn_800BC7EC(void);
-extern s32 fn_800A4AD8(void *ctx, void *transitionParams);
 extern void SetDvdReadMode(s32 mode);
 /* Real signature confirmed via direct disasm of fn_800A1044's own body:
  * it saves arg2 into r30 (read for the compressed-size in/out and the
@@ -20,7 +23,6 @@ extern void SetDvdReadMode(s32 mode);
  * dead first argument in retail itself, not an m2c artifact - kept
  * exactly as retail calls it (real DVD-table address computed and
  * passed, just never used by the callee). */
-extern void *fn_800A1044(void *unusedTableEntry, s32 *sizeInOut);
 extern void SetAsyncDvdRead(void);
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/IsWorkerThreadRunning.c:
  * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
@@ -33,8 +35,6 @@ extern void SetAsyncDvdRead(void);
  * platform (pointer and s32 are both one register-width scalar), so this
  * is a documentation-accuracy fix only, confirmed via raw_bytes_match
  * unchanged before/after. */
-extern void *fn_800A0C2C(s32 arg);
-extern s32 fn_800A0BF0(void *ctx);
 extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w, s32 h, s32 mode, s32 *rect2, f32 a, f32 b);
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
 
-extern void Thunk_800CC500(void);
 
 /**
  * @note Address: 0x8002ABF4

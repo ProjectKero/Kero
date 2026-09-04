@@ -2,8 +2,8 @@
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
+#include "game/fn_800CB8D8.h"
 
-extern void fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 baseValue);
 extern s64 OSGetTime(void);
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */

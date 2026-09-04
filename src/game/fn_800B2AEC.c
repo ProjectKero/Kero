@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_80140B4C.h"
 
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c's own comment */
 extern f32 lbl_8029ED60;   /* small positive epsilon, 1e-7f */
@@ -7,7 +8,6 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
-extern void fn_80140B4C(f32 *outNormal, void *v0, void *v1, void *v2);
 
 /**
  * @note Address: 0x800B2AEC
