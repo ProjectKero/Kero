@@ -48,7 +48,7 @@ typedef struct MessageBuffer {
 extern MessageBuffer gTRKMsgBufs[3];
 
 DSError TRKSetBufferPosition(MessageBuffer *msg, u32 pos);
-void TRKResetBuffer(MessageBuffer *msg, BOOL keepData);
+void TRKResetBuffer(MessageBuffer *msg, u8 keepData);
 void *TRKGetBuffer(int idx);
 DSError TRKGetFreeBuffer(int *msgID, MessageBuffer **outMsg);
 DSError TRKInitializeMessageBuffers(void);

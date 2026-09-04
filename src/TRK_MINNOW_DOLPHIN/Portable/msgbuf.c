@@ -25,11 +25,20 @@ DSError TRKSetBufferPosition(MessageBuffer* msg, u32 pos) {
     return error;
 }
 
-void TRKResetBuffer(MessageBuffer* msg, BOOL keepData) {
+/* keepData is really u8 here (confirmed via disasm: retail masks it with
+ * `clrlwi.` before testing, not a full-word `cmpwi` like a BOOL/int param
+ * would get) - matches ac-decomp's real signature exactly (trk.h declares
+ * BOOL/u8 the same way pikmin2 does not distinguish this parameter).
+ * `doClear` is hoisted into its own local, matching retail's real
+ * instruction schedule (the clrlwi. test happens immediately after the
+ * prologue, before the length/position stores) - true 100% once both the
+ * type and this evaluation-order match. */
+void TRKResetBuffer(MessageBuffer* msg, u8 keepData) {
+    BOOL doClear = !keepData;
     msg->length = 0;
     msg->position = 0;
 
-    if (!keepData) {
+    if (doClear) {
         TRK_memset(msg->data, 0, 0x880);
     }
 }
