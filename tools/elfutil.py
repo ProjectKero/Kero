@@ -82,6 +82,13 @@ Functions available:
       mv, if named exactly '<old>.c'), plus splits.txt/configure.py/
       symbols.txt. Refuses if `new` already collides with an existing
       identifier.
+    find_unclaimed_perfect_permutes(work_root=..., configure_path=...) -> [dict, ...]
+      Scans permuter_work/<Func>/output-*-*/score.txt for score==0 (byte-
+      exact) results and flags any whose function isn't already Matching in
+      configure.py - a permuter's coordinator writes its output the moment
+      it finds a win, so this survives the coordinator/agent dying right
+      after; what doesn't survive on its own is anyone noticing. Run before
+      tearing down ANY worktree that ever ran a permuter job.
 
 Usage from the command line:
     python tools/elfutil.py symbols <path.o> [substring_filter]
@@ -112,6 +119,11 @@ Usage from the command line:
       (rename a function/symbol everywhere under src/, plus its file if
        named exactly '<old_name>.c', plus splits.txt/configure.py/
        symbols.txt. Always rebuild afterward to confirm nothing broke.)
+    python tools/elfutil.py permcheck [permuter_work_dir]
+      (scan for score-0 permuter results not yet landed as Matching in
+       configure.py - run this before tearing down any worktree that ran a
+       permuter job, so a perfect match found right before a crash/timeout
+       isn't lost)
 
 Notes:
 - For build/orig_main.dol, the .text segment covering most game code is
@@ -1256,6 +1268,115 @@ def rename_symbol(old: str, new: str, src_root: str = "src",
     return {"touched": touched, "file_renamed": file_to_rename, "new_file_path": new_file_path}
 
 
+def find_unclaimed_perfect_permutes(work_root: str = "tools/permuter_work", configure_path: str = "configure.py"):
+    """Scan a decomp-permuter `permuter_work/<ScratchName>/output-*-*/` tree
+    for score-0 (byte-exact) results and cross-reference each one's REAL
+    target function - read from that run's own settings.toml `func_name`
+    key, NOT the scratch directory name, which is often a free-form label
+    (e.g. a directory named "DoubledQuadNatural" whose settings.toml
+    target is actually `MaybeDrawUnrolledDoubledQuadStream`) - against a
+    loose text search of configure.py.
+
+    Exists because a permuter's coordinator writes an output-0-N/ directory
+    to disk the moment it finds a winning candidate - that write already
+    survives the coordinator or its worker pool dying moments later. What
+    does NOT survive on its own is anyone ever noticing the result: if the
+    agent that started the run is killed/crashes/times out before reading
+    its own output and landing it, a genuine perfect match can sit
+    forgotten in a scratch directory indefinitely, especially if that
+    scratch directory's whole worktree later gets torn down. Run this BEFORE
+    removing/cleaning up any worktree that ever ran a permuter job, not just
+    at the end of a job you started yourself - it costs nothing and the
+    alternative is losing a confirmed win with no way to reconstruct it.
+
+    IMPORTANT - "likely_landed" is a HEURISTIC TRIAGE HINT, not a verdict,
+    in EITHER direction: validated against this project's own real data,
+    every one of an initial batch of 5 "likely_landed=False" hits turned
+    out to already be landed, just not detectable by a simple text search
+    (one whole class: the function is individually TRUE 100% per its own
+    doc comment, but the file's overall Object() status is NonMatching
+    because an unrelated sibling function in the same file still has a
+    gap; another: the file is Matching but carries no per-function comment
+    text at all to search). So a False here is NOT proof of an unclaimed
+    win, and (symmetrically) a True is not proof it's truly redundant -
+    always independently confirm via a fresh build + raw_bytes_match
+    before either landing a "likely_landed=False" result or discarding a
+    "likely_landed=True" one.
+
+    Returns a list of dicts: {"scratch_name": dir name under work_root,
+    "func_name": real target from settings.toml (falls back to
+    scratch_name if unreadable), "output_dir": path, "likely_landed": bool}.
+    """
+    results = []
+    if not os.path.isdir(work_root):
+        return results
+    cfg_text = open(configure_path, encoding="utf-8").read() if os.path.isfile(configure_path) else ""
+    # This project also documents a permuter-found match directly in the
+    # landed .c file's own doc comment (sometimes ONLY there, with nothing
+    # said in configure.py's Object() line) - fold every src/ file's text in
+    # too so that class of already-landed result isn't reported as unseen.
+    src_root = os.path.join(os.path.dirname(os.path.abspath(configure_path)) or ".", "src")
+    if os.path.isdir(src_root):
+        chunks = [cfg_text]
+        for dirpath, _, filenames in os.walk(src_root):
+            for fn in filenames:
+                if fn.endswith(".c"):
+                    try:
+                        chunks.append(open(os.path.join(dirpath, fn), encoding="utf-8").read())
+                    except (UnicodeDecodeError, OSError):
+                        pass
+        cfg_text = "\n".join(chunks)
+    for scratch_name in sorted(os.listdir(work_root)):
+        func_dir = os.path.join(work_root, scratch_name)
+        if not os.path.isdir(func_dir):
+            continue
+        func_name = scratch_name
+        settings_path = os.path.join(func_dir, "settings.toml")
+        if os.path.isfile(settings_path):
+            m = _re.search(r'func_name\s*=\s*"([^"]+)"', open(settings_path, encoding="utf-8").read())
+            if m:
+                func_name = m.group(1)
+        for entry in sorted(os.listdir(func_dir)):
+            out_dir = os.path.join(func_dir, entry)
+            score_path = os.path.join(out_dir, "score.txt")
+            if not os.path.isfile(score_path):
+                continue
+            try:
+                score = int(open(score_path, encoding="utf-8").read().strip())
+            except ValueError:
+                continue
+            if score != 0:
+                continue
+            # Loose heuristic: does this function's real name appear ANYWHERE
+            # within a small window of language suggesting it's already
+            # confirmed (an Object() marked Matching, or a comment saying
+            # "100%"/"byte-identical"/"found via [decomp-]permuter"/etc.)?
+            # Window-based and order-independent, since this project's doc
+            # comments put the confirming phrase before OR after the name
+            # depending on whether it's a file-level Object() comment or a
+            # function's own preceding doc comment. Intentionally generous
+            # (prefers false "likely_landed=True" over false "=False", since
+            # the former just means "double check a build" while the latter
+            # is what actually risks a forgotten win) - see the docstring's
+            # IMPORTANT note; NEITHER outcome is a verdict.
+            confirm_re = _re.compile(r"100%|byte-identical|byte-for-byte|\bIDENTICAL\b|found via[\w -]*permuter", _re.I)
+            likely_landed = False
+            for m in _re.finditer(r"\b" + _re.escape(func_name) + r"\b", cfg_text):
+                window = cfg_text[max(0, m.start() - 250) : m.end() + 250]
+                if confirm_re.search(window):
+                    likely_landed = True
+                    break
+            results.append(
+                {
+                    "scratch_name": scratch_name,
+                    "func_name": func_name,
+                    "output_dir": out_dir,
+                    "likely_landed": likely_landed,
+                }
+            )
+    return results
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
@@ -1348,6 +1469,22 @@ if __name__ == "__main__":
         except ValueError as e:
             print(f"error: {e}")
             sys.exit(1)
+    elif cmd == "permcheck":
+        work_root = sys.argv[2] if len(sys.argv) > 2 else "tools/permuter_work"
+        hits = find_unclaimed_perfect_permutes(work_root)
+        worth_checking = [h for h in hits if not h["likely_landed"]]
+        if not hits:
+            print(f"No score-0 permuter outputs found under {work_root}")
+        else:
+            for h in hits:
+                tag = "looks already landed - still worth a quick confirm" if h["likely_landed"] else "NOT found in configure.py - check this one first"
+                print(f"{h['scratch_name']} (target: {h['func_name']}): {h['output_dir']} ({tag})")
+        if worth_checking:
+            print(
+                f"\n{len(worth_checking)} result(s) not obviously already landed - this is a triage "
+                f"hint, not a verdict (see find_unclaimed_perfect_permutes' docstring). Independently "
+                f"confirm each via a fresh build + raw_bytes_match before landing OR discarding."
+            )
     else:
         print(f"Unknown command: {cmd}")
         sys.exit(1)
