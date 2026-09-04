@@ -20,12 +20,22 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * the array unconditionally rather than removing one live node from
  * a list. Finishes by zeroing ctx's own +8 (count) and +0xC fields.
  * Found via a batch scan of gaps around the AllocCounted*Array
- * cluster; despite the same 0x80-byte element stride, this array's
- * own count field sits at ctx+8, not +4 like
- * game/AllocCounted128ByteArray.c's own buffer layout - a DIFFERENT
- * (if related-looking) struct, not that allocator's direct
- * counterpart. Real struct/field names and the real relationship (if
- * any) between the two remain unconfirmed.
+ * cluster. CONFIRMED (via game/InitActorManager.c/
+ * MaybeResetActorManager.c) this `ctx` IS
+ * game/AllocCounted128ByteArray.c's own returned buffer - specifically
+ * g_actorManager+0x48, the real actor pool game/AllocActor.c pulls
+ * slots from - not a different struct: that allocator's own `count`
+ * store at +4 is the array's fixed CAPACITY (0x400 here), while this
+ * function's own +8 is a separate, independently-tracked live-count
+ * that starts at 0 and only grows as actors are allocated - the 2
+ * fields don't collide, they're just different fields of the same
+ * 0x10-byte header. That header's own +0 field (previously
+ * undocumented, zeroed by the allocator's memset) is set by the
+ * already-landed game/sweep/sweep_8012C524.c right after allocation
+ * to point at a companion 0x200-entry word array
+ * (game/AllocCountedWordArray.c's own g_actorManager+0x4C) - real
+ * purpose of that companion array still unconfirmed, but it is NOT
+ * unrelated padding.
  *
  * Register-allocation gotcha (3-way r29/r30/r31 tie, more involved
  * than the usual 2-way case): MWCC assigns saved registers in

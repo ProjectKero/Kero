@@ -20,8 +20,11 @@ extern void *lbl_8029C888;
  * reads +0x40/+0x44+ - plus the slot count at +0x40 - followed by
  * `count` NULL-initialized task-slot pointers), zeroes it, and stores
  * `count` at +0x40. Unconditionally (even on allocation failure) stores
- * the result into the singleton lbl_8029C888. Only one direct `bl`
- * caller found (0x800AD994), not yet identified.
+ * the result into the singleton lbl_8029C888. Sole caller is
+ * game/InitActorManager.c (`InitActorManager(0x50)`, was fn_800AD8F8
+ * at 0x800AD994) - its own return value is discarded there (unlike
+ * every other AllocCounted*Array sibling that call sets up), matching
+ * this function's own singleton-global storage instead.
  */
 void *MaybeAllocTaskManager(s32 count) {
     s32 size = count * 4 + 0x44;

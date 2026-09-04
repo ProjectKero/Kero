@@ -1046,6 +1046,9 @@ game/DispatchNodeListByKind.c:
 game/MaybeResetActorManager.c:
 	.text       start:0x800AD6DC end:0x800AD8F8
 
+game/InitActorManager.c:
+	.text       start:0x800AD8F8 end:0x800AE1AC
+
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 

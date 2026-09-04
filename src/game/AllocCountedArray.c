@@ -15,9 +15,11 @@
  * GameHeapAlloc directly makes MWCC swap `size`/`buf` into the
  * opposite saved registers from retail (r30/r31 tie-break); routing
  * the call through the local AllocFromGameHeap wrapper reproduces
- * retail's exact register assignment. Sole caller (fn_800AD8F8,
- * itself unnamed) not investigated - real purpose/element type not
- * confirmed, hence the Maybe prefix.
+ * retail's exact register assignment. Sole caller is
+ * game/InitActorManager.c's own actor-manager constructor
+ * (`InitActorManager`, was fn_800AD8F8) - stored at g_actorManager+0x58,
+ * released via fn_800A636C in game/MaybeResetActorManager.c. Real
+ * purpose/element type still not confirmed, hence the Maybe prefix.
  */
 static inline void *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);

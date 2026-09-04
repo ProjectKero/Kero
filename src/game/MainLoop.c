@@ -23,7 +23,9 @@ extern void MaybeInitTextStringData(void);
 extern void fn_800CCF94(void);
 extern void MaybeSeedRandomState(u32 seed);
 extern void fn_800AE6E0(void);
-extern s32 fn_800AD8F8(void);
+/* real actor-manager constructor, now independently landed - see
+ * game/InitActorManager.c */
+extern void *InitActorManager(void);
 extern void MaybeRunBootSequence(void);
 extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
 extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
@@ -84,7 +86,7 @@ void MainLoop(void) {
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();
     fn_800AE6E0();
-    g_actorManager = fn_800AD8F8();
+    g_actorManager = (s32) InitActorManager();
     MaybeRunBootSequence();
 
     g_retraceCount = 0;
