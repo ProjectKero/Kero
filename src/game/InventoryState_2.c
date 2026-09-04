@@ -11,8 +11,11 @@ extern s32 lbl_8029C0C0;
  * @note Size: 0x4C
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8005B354_text.s).
- * Per-frame update for game state 4 (basketball minigame) - sibling of
- * MaybeExitBasketballState (game/BasketballState.c), split into this file
+ * Per-frame update for game state 4, the item inventory grid shown by the
+ * hub-world companion character "Basket-kun" (English localization:
+ * Picwick) - CORRECTED, was misidentified as a "basketball minigame"
+ * from the basket%s.db asset filename alone. Sibling of
+ * MaybeExitInventoryState (game/InventoryState.c), split into this file
  * since the 2 real addresses aren't contiguous. Same shape as
  * MaybeUpdateVsSetupState/MaybeUpdateBocapState: forwards to a real update
  * function with the mode's own state-ID global (lbl_8029C0C0) plus the
@@ -21,7 +24,7 @@ extern s32 lbl_8029C0C0;
  * confirmed) is 0 - calls a 2nd per-mode function with the (pre-update)
  * state-ID value. True 100%.
  */
-void MaybeUpdateBasketballState(s32 arg) {
+void MaybeUpdateInventoryState(s32 arg) {
     s32 stateId = lbl_8029C0C0;
 
     fn_8005B4A8(lbl_8029C0C0, arg);

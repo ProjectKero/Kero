@@ -3,9 +3,13 @@
 #include "game/GameHeap.h"
 #include "game/SoundEngineState.h"
 
-/* Exit handler for game state 4 (basketball minigame). Real logic confirmed
- * via disasm; init/update not yet ported to real C. */
-void MaybeExitBasketballState(void) {
+/* Exit handler for game state 4, the item inventory grid shown by the
+ * hub-world companion character "Basket-kun" (English localization:
+ * Picwick) - CORRECTED, was misidentified as a "basketball minigame"
+ * from the basket%s.db asset filename alone before being corrected with
+ * real knowledge of the game. Real logic confirmed via disasm; init not
+ * yet ported to real C. */
+void MaybeExitInventoryState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
     M2C_UNK MaybeResetActorManager(s32);                /* static */

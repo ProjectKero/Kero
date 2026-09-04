@@ -12,8 +12,8 @@ extern s32 lbl_8029C100;
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8007D644_text.s).
  * Per-frame update for a "VS setup" game state (real state index
- * unconfirmed). Same shape as MaybeUpdateBasketballState/
- * MaybeUpdateBocapState - see game/BasketballState_2.c's own comment. The
+ * unconfirmed). Same shape as MaybeUpdateInventoryState/
+ * MaybeUpdateBocapState - see game/InventoryState_2.c's own comment. The
  * matching exit handler for this state hasn't been found/landed yet, so
  * unlike its 2 siblings this file has no existing counterpart (though a
  * MaybeInitVsSetupState is referenced by game/AmbientSoundChannel.c's own

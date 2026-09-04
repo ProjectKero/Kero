@@ -14,7 +14,7 @@ extern s32 lbl_8029C138;
  * Per-frame update for game state 15 (bocap) - sibling of
  * MaybeExitBocapState (game/BocapState.c), split into this file since the
  * 2 real addresses aren't contiguous. Same shape as
- * MaybeUpdateBasketballState/MaybeUpdateVsSetupState - see that file's own
+ * MaybeUpdateInventoryState/MaybeUpdateVsSetupState - see that file's own
  * comment. True 100%.
  */
 void MaybeUpdateBocapState(s32 arg) {
