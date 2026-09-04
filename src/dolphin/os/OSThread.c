@@ -156,18 +156,44 @@ BOOL OSIsThreadTerminated(OSThread* thread) {
     return state == OS_THREAD_STATE_MORIBUND || state == 0;
 }
 
+/* NonMatching: 10/16 words differ - a real register-preservation-copy
+ * choice (retail loads `old` into a caller-saved register, then copies it
+ * to a callee-saved one before the OSRestoreInterrupts call clobbers the
+ * first; this compile skipped the copy and loaded straight into the
+ * callee-saved register). Manual source reordering/retyping of `old`
+ * couldn't influence it (same class as this project's other documented
+ * "value must survive a call" register-allocation residuals). Closed via
+ * decomp-permuter (tools/permuter_work/OSDisableScheduler, ~2060
+ * iterations, found a real 0-diff candidate): introducing a second local
+ * (`updated`) tangled with `old` via a chained assignment nudges MWCC's
+ * register allocator into reproducing retail's exact copy. This is a
+ * genuinely artificial, semantically-empty perturbation with no confirmed
+ * basis in retail's real source shape - `updated` and the chained
+ * assignment exist ONLY to influence codegen, not because retail is
+ * believed to have had a second logical variable here. Verified
+ * byte-identical via raw_bytes_match. */
 s32 OSDisableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
+    s32 updated;
     s32 old = Reschedule;
-    Reschedule = old + 1;
+    old = (updated = old);
+    Reschedule = updated + 1;
     OSRestoreInterrupts(enabled);
     return old;
 }
 
+/* Same register-preservation-copy residual/fix as OSDisableScheduler's own
+ * comment above (its exact mirror, `- 1` instead of `+ 1`) - see that
+ * comment for the full explanation. `updated` is the same kind of
+ * artificial, semantically-empty perturbation, not a claim about
+ * retail's real source shape. Verified byte-identical via
+ * raw_bytes_match. */
 s32 OSEnableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
+    s32 updated;
     s32 old = Reschedule;
-    Reschedule = old - 1;
+    old = (updated = old);
+    Reschedule = updated - 1;
     OSRestoreInterrupts(enabled);
     return old;
 }
