@@ -75,12 +75,21 @@ extern u8 lbl_80243114[];
    exactly as already established (not renamed) - only the standalone record
    arrays are promoted here, matching the convention already set by
    sweep_data_8017BC5C.c (SweepCurveSample) and sweep_data_8021B318.c
-   (SweepPairKeyEntry) for their own leaf blobs. This file is the last one
-   in the SweepPairKeyEntry run: its final blob, lbl_8024B088[0xB0], ends at
-   0x8024B138 exactly where the next (already-landed) file
-   sweep_data_8024B138.c begins, and that file's own extern-declared inputs
-   are a different shape (real function-pointer-looking targets, not more
-   44-byte records) - confirming the family stops here, not continues.
+   (SweepPairKeyEntry) for their own leaf blobs. This file's final blob,
+   lbl_8024B088[0xB0], ends at 0x8024B138 exactly where the next file
+   sweep_data_8024B138.c begins.
+
+   CORRECTION (later pass, see sweep_data_8024B138.c's own top comment for
+   the full writeup): the paragraph originally here claimed the
+   SweepPairKeyEntry family "stops" at that boundary, based only on that
+   file's extern FUNCTION-POINTER declarations (real callback targets used
+   much further down by its own dispatch tables) looking like a different
+   shape. That check never actually looked at sweep_data_8024B138.c's own
+   leaf `u8[]` blob BYTES. They do match this exact record shape, exactly
+   seam-free with this file's own lbl_8024B088 - the family continues for
+   114 more blobs (387 more records) through lbl_8024F6B4, confirmed the
+   same way (self-consistency + two of that file's own wrapper tables
+   caching each blob's trailing `key`).
 
    A real accessor-CODE search was also run (not skipped): tools/elfutil.py's
    find_address_taken_refs scanned the FULL retail .text section
