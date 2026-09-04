@@ -138,8 +138,24 @@ def main() -> None:
     # both fails (PermissionError mid-extract) and is pointless work. A
     # tag stamp lets us skip the network+extract entirely when the already-
     # present content is already the requested tag.
+    # A directory output can exist but be empty if something else (a
+    # peer worktree/session sharing this junctioned path) wiped its
+    # contents without also clearing the stamp - don't trust the stamp
+    # alone, confirm there's actually something on disk.
+    has_content = output.is_file() or (output.is_dir() and any(output.iterdir()))
     stamp = _stamp_path(output)
-    if output.exists() and stamp.exists() and stamp.read_text().strip() == args.tag:
+    if has_content and stamp.exists() and stamp.read_text().strip() == args.tag:
+        # ninja tracks this script as a build-edge input for every tool it
+        # downloads - if the skip path here doesn't also bump the output's
+        # own mtime, ninja sees "output older than input (this script)"
+        # forever after any edit to this file, and re-runs (and re-skips)
+        # this rule on every single invocation, which cascades into
+        # perpetually re-triggering everything downstream (SPLIT ->
+        # RUN configure.py -> regenerate build.ninja -> re-check -> repeat)
+        # since the staleness this script's own input triggered is never
+        # actually resolved. Bump it to "now" so ninja considers this edge
+        # converged again.
+        os.utime(output, None)
         print(f"{output} already at tag {args.tag}, skipping download")
         return
 
