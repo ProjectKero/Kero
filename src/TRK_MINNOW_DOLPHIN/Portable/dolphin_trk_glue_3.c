@@ -6,7 +6,6 @@
 #include "dolphin/db.h"
 #include <dolphin/odenotstub.h>
 
-extern void TRKEXICallBack(s16 chan, OSContext *ctx);
 
 /* real Kero disasm: unconditional call through gDBCommTable, unlike
  * pikmin2's `if (!TRK_Use_BBA) { if (init_interrupts_func != nullptr) ...`
@@ -74,7 +73,6 @@ int InitMetroTRKCommTable(int hwId) {
  * (@154/@155), an inherent partial-TU-reconstruction artifact (same class
  * already documented in the kero_ansi_fp_merge memory), not a real logic
  * bug. */
-extern void TRKLoadContext(OSContext *ctx, u32 r4);
 
 void TRKEXICallBack(s16 chan, OSContext *ctx) {
     OSEnableScheduler();

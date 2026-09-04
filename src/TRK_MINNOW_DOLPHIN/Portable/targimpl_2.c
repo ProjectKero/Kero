@@ -12,8 +12,6 @@ extern u8 gTRKCPUState[0x430];
 extern u8 gTRKExceptionStatus[0x10];
 extern u8 gTRKSaveState[0x94];
 extern u16 TRK_saved_exceptionID;
-extern void TRKInterruptHandlerEnableInterrupts(void);
-extern void TRKExceptionHandler(u16 r3);
 
 ASM u32 __TRK_get_MSR(void) {
 #ifdef __MWERKS__ // clang-format off

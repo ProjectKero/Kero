@@ -2,6 +2,7 @@
 #define _METROTRK_TRK_H
 
 #include <dolphin/types.h>
+#include <dolphin/os/OSContext.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/nubevent.h>
 
@@ -161,5 +162,17 @@ void usr_puts_serial(char *str); /* not independently landed yet (no confirmed K
  * not s8 (fits either way since 0x54 fits in a byte, but s32 matches the
  * actual definition). */
 s32 fn_800F6EB0(void);
+
+void TRKEXICallBack(s16 chan, OSContext *ctx);
+void TRKExceptionHandler(u16 r3);
+DSError TRKInitializeNub(void);
+void TRKInterruptHandler(void);
+void TRKInterruptHandlerEnableInterrupts(void);
+void TRKLoadContext(OSContext *ctx, u32 r4);
+void TRKSwapAndGo(void);
+DSError TRK_main(void);
+int InitMetroTRKCommTable(int hwId);
+void ReserveEXI2Port(void);
+void UnreserveEXI2Port(void);
 
 #endif

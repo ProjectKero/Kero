@@ -10,8 +10,6 @@
 #define ASM
 #endif
 
-extern DSError TRKInitializeNub(void);
-extern void TRKInterruptHandler(void);
 
 static DSError TRK_mainError;
 

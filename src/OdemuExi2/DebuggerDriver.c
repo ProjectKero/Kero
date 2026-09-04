@@ -25,7 +25,6 @@ void DBClose(void) {
  * BOOL DBGWrite(u32 count, void* buffer, s32 param3)` occupies, and
  * DBWrite's own disasm calls it with (flags, src, ROUND_UP(size,4)) -
  * matching DBGWrite's signature. */
-extern BOOL fn_800FEF74(u32 count, void* buffer, s32 param3);
 
 /* Real SDK global, verbatim structure (pikmin2 DebuggerDriver.c:
  * "static u8 SendCount = 0x80;"). Confirmed via disasm: DBWrite increments

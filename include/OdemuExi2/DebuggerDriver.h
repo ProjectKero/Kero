@@ -19,6 +19,7 @@
 extern BOOL DBGEXIImm(void *buffer, s32 bytecounter, u32 write); /* real address, defined in DebuggerDriver_4.c */
 extern BOOL DBGReadMailbox(u32 *p1);                             /* defined in DebuggerDriver_4.c */
 extern BOOL DBGRead(u32 count, u32 *buffer, s32 param3);         /* defined in DebuggerDriver_6.c */
+extern BOOL fn_800FEF74(u32 count, void *buffer, s32 param3);    /* likely DBGWrite by layout/call-shape - see DebuggerDriver.c's own comment; not independently landed */
 
 extern u32 SendMailData;
 extern s32 RecvDataLeng;

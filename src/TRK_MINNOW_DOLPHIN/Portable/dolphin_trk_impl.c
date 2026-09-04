@@ -19,10 +19,8 @@ extern u32 lc_base;
  * contiguous with TRKInitializeTarget's, and this file already merges a
  * different original source for the same reason (see the note about the
  * TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c basename collision). */
-extern int InitMetroTRKCommTable(int hwId);
 extern u8 _db_stack_addr[];
 extern u8 gTRKCPUState[0x430];
-extern DSError TRK_main(void);
 
 ASM void InitMetroTRK(void) {
 #ifdef __MWERKS__ // clang-format off

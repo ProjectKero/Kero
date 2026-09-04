@@ -6,24 +6,24 @@
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/AllocCounted1068ByteArray.h"
+#include "game/AllocCounted128ByteArray.h"
+#include "game/AllocCounted48ByteArray.h"
+#include "game/AllocCounted64ByteArray.h"
+#include "game/AllocCountedArray.h"
+#include "game/AllocCountedWordArray.h"
+#include "game/AllocStreamBuffer.h"
+#include "game/AllocTaskManager.h"
+#include "game/SetMessageChannelField0x1168.h"
+#include "game/SetMessageChannelField0x116C.h"
+#include "game/SetPoolNodeListHead.h"
+#include "game/SetPoolNodeReleaseHook.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
  * counterpart this function's own alloc/setup pairs with 1:1 - see the
  * field-by-field cross-reference in this function's own comment below). */
 
-extern void *MaybeAllocCounted128ByteArray(s32 count);
-extern s32 *MaybeAllocCountedWordArray(s32 count);
-extern void *MaybeAllocCountedArray(s32 count);
-extern s32 *MaybeAllocCounted64ByteArray(s32 count);
-extern void *MaybeAllocStreamBuffer(void);
-extern void *MaybeAllocCounted1068ByteArray(s32 count);
-extern s32 *MaybeAllocCounted48ByteArray(s32 count);
-extern void *MaybeAllocTaskManager(s32 count);
-extern void MaybeSetMessageChannelField0x1168(s32 value);
-extern void MaybeSetMessageChannelField0x116C(s32 value);
-extern void MaybeSetPoolNodeListHead(s32 arg0);
-extern void MaybeSetPoolNodeReleaseHook(s32 arg0);
 
 /* Real signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
