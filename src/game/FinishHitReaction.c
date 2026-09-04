@@ -2,7 +2,7 @@
 #include "game/PoolNodeList.h"
 #include "game/fn_80134D70.h"
 extern void *g_actorManager;
-extern f32 lbl_8029D548;
+extern const f32 kHitReactionField0x28Zero;
 
 /**
  * @note Address: 0x8004D908
@@ -20,7 +20,7 @@ extern f32 lbl_8029D548;
  * ORs bit 0x40 into ctx->0x10, and if bit 0x800000 is also set,
  * dispatches via fn_80134D70(g_actorManager->0x44, ctx->0x18, ctx, 2)
  * (same call shape as MaybeCheckObjectTrigger's own dispatch).
- * Finishes by resetting ctx->0x74's +0x28 float to lbl_8029D548 and
+ * Finishes by resetting ctx->0x74's +0x28 float to kHitReactionField0x28Zero and
  * +0x26 byte to 2. Real struct/field names unconfirmed.
  */
 void MaybeFinishHitReaction(void *ctx) {
@@ -35,7 +35,7 @@ void MaybeFinishHitReaction(void *ctx) {
     if (*(s32 *) ((u8 *) ctx + 0x10) & 0x800000) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) ((u8 *) ctx + 0x18), ctx, 2);
     }
-    *(f32 *) ((u8 *) sub + 0x28) = lbl_8029D548;
+    *(f32 *) ((u8 *) sub + 0x28) = kHitReactionField0x28Zero;
     *(s8 *) ((u8 *) sub + 0x26) = 2;
 }
 

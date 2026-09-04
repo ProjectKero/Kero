@@ -8,7 +8,7 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029BFD0; /* 1.0f */
+extern const f32 kFloatOne; /* 1.0f */
 extern f32 lbl_8029C898; /* 0.0f */
 
 /**
@@ -21,7 +21,7 @@ extern f32 lbl_8029C898; /* 0.0f */
  * pattern); this is a distinct game-specific Mtx44 (full 4x4) writer,
  * matching this project's own MtxRowConcat.c/MtxTranspose44.c/
  * MtxInverseAffine.c naming for the 4x4 variants. Confirms
- * lbl_8029BFD0 = 1.0f (already used as the fdivs numerator in
+ * kFloatOne = 1.0f (already used as the fdivs numerator in
  * game/Vec3NormalizeH.c) and lbl_8029C898 = 0.0f (already used as a
  * comparison threshold there - a shared, unrelated-purpose constant,
  * not a coincidence). Real Gekko paired-single SIMD
@@ -35,7 +35,7 @@ extern f32 lbl_8029C898; /* 0.0f */
  */
 void Mtx44Identity(register Mtx44 dst) {
     register f32 ps_0, ps_1, ps_2;
-    register f32 *pOne = &lbl_8029BFD0;
+    register const f32 *pOne = &kFloatOne;
     register f32 *pZero = &lbl_8029C898;
 
 #ifdef __MWERKS__ // clang-format off

@@ -7,13 +7,13 @@
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
 
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
+extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
     s32 a, b;
 } Pair8;
  /* was fn_8014048C, now landed - see game/RotateVectors.c */
-extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
-extern f32 lbl_8029CFB0;
+extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
+extern const f32 kHalfCircleDegrees;
 typedef struct {
     f32 x, y, z;
 } Vec3Table;
@@ -122,7 +122,7 @@ void fn_800291F4(ActorEventRecord *record, void *list) {
 
         {
             f32 v5 = *(f32 *) &args[-5];
-            f32 zero = lbl_8029CF98;
+            f32 zero = kActorEventFloatZero;
 
             *(f32 *) (inner + 0x8) = zero;
             *(f32 *) (inner + 0xc) = v5;
@@ -140,8 +140,8 @@ void fn_800291F4(ActorEventRecord *record, void *list) {
  * base->unk0`, `inner = base->unk74`. If `hdr` is non-NULL: calls
  * `fn_80142CB4(inner+0x30, hdr+0x44)`, copies `inner+0x30/0x38` pairs
  * to `inner+0x60/0x68`, builds a rotation matrix via AxisAngleToMtx44
- * (axis table `lbl_80166450[list[-2]]`, angle `(lbl_8029CFAC *
- * list[-1]) / lbl_8029CFB0`), passes that matrix plus `hdr+0x44` and a
+ * (axis table `lbl_80166450[list[-2]]`, angle `(kPi *
+ * list[-1]) / kHalfCircleDegrees`), passes that matrix plus `hdr+0x44` and a
  * constant `3` into `RotateVectors` (writing a second Mtx44-sized
  * buffer), forwards that buffer to `fn_80142CB4(inner+0x40, buf)`, then
  * writes `list[-3]` into `inner->unkc` and zeroes `inner->unk8`.
@@ -171,7 +171,7 @@ void fn_800292A8(ActorEventRecord *record, void *list) {
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
-        angle = (lbl_8029CFAC * *(f32 *) &args[-1]) / lbl_8029CFB0;
+        angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
         AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[args[-2]], angle);
 
         RotateVectors(mtx, buf2, (u8 *) hdr + 0x44, 3);
@@ -179,7 +179,7 @@ void fn_800292A8(ActorEventRecord *record, void *list) {
 
         {
             f32 v3 = *(f32 *) &args[-3];
-            f32 zero = lbl_8029CF98;
+            f32 zero = kActorEventFloatZero;
 
             *(f32 *) (inner + 0x8) = zero;
             *(f32 *) (inner + 0xc) = v3;
@@ -204,7 +204,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) ARG(s32, 5);
     void *source = *(void **) actor;
     void *extraData = *(void **) ((u8 *) actor + 0x74);
-    f32 zero = lbl_8029CF98;
+    f32 zero = kActorEventFloatZero;
     s32 rawX;
     s32 rawY;
 
@@ -271,7 +271,7 @@ void fn_80029454(ActorEventRecord *record, void *list) {
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-5] + 0x74);
 
     {
-        f32 zero = lbl_8029CF98;
+        f32 zero = kActorEventFloatZero;
 
         *(s32 *) (inner + 0x10) = args[-4];
         *(f32 *) (inner + 0x14) = *(f32 *) (renderState + 0x160) * *(f32 *) &args[-3];

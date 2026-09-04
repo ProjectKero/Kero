@@ -13,7 +13,7 @@
 #endif
 
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern f32 lbl_8029CF98;
+extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029BFFC[2];
 
 /* "channels" family shared shape, batch-mined from
@@ -497,7 +497,7 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
 void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *list) {
     u8 *base = (u8 *) list[-3];
     s32 index = list[-2];
-    f32 zero = lbl_8029CF98;
+    f32 zero = kActorEventFloatZero;
     void *target;
 
     if (index == -1) {

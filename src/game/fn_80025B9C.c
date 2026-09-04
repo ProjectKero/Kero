@@ -27,7 +27,7 @@ extern void *g_actorManager;
 extern void fn_800ABE58(void *pool, s32 a, s32 b);
 extern void *fn_800ABF8C(void *pool, s32 index);
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
-extern f32 lbl_8029CF98;
+extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029CF9C;
 extern f32 lbl_8029CFA0;
 extern f32 lbl_8029CFA4;
@@ -80,7 +80,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
         dir[0] = *(f32 *) (obj1 + 0x5C);
         dir[1] = *(f32 *) (obj1 + 0x60);
         dir[2] = *(f32 *) (obj1 + 0x64);
-        dir[1] = lbl_8029CF98;
+        dir[1] = kActorEventFloatZero;
 
         if (fn_80140E6C(dir) > lbl_8029CF9C) {
             void *newActor;
@@ -119,7 +119,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
             diff = *(f32 *) (obj1 + 0x3C) - *(f32 *) (obj2 + 0x3C);
             *(f32 *) ((u8 *) newActor + 0x4) += diff;
 
-            fn_800BDC60(newActor, obj2, lbl_8029CF98, lbl_8029CF98, lbl_8029CF98);
+            fn_800BDC60(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
 
             *(u8 *) ((u8 *) newActor + 0x2F0) = 0;
             fn_8012CEC0(newActor, newActor, (u8 *) newActor + 0x304, lbl_80166450 + 0xC);

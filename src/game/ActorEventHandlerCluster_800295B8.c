@@ -19,8 +19,8 @@
 extern void fn_800B21B4(void *a, s32 b);
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
-extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
-extern f32 lbl_8029CFB0;
+extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
+extern const f32 kHalfCircleDegrees;
 typedef struct {
     f32 x, y, z;
 } Vec3Table;
@@ -73,17 +73,17 @@ void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = list[-3]`. Builds a
  * rotation matrix via AxisAngleToMtx44 from `lbl_80166450[list[-2]]`
- * and angle `(lbl_8029CFAC * list[-1]) / lbl_8029CFB0`, forwards it
+ * and angle `(kPi * list[-1]) / kHalfCircleDegrees`, forwards it
  * plus `base+0x44` (as both the 2nd and 3rd args) and a constant `3` to
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
  *
  * NonMatching, extremely close (6/0x88 bytes) - same
- * lbl_8029CFAC-vs-lbl_80166450 scheduler tie-break as fn_80028EE0.c,
+ * kPi-vs-lbl_80166450 scheduler tie-break as fn_80028EE0.c,
  * not chased further.
  */
 void fn_800295D8(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
-    f32 angle = (lbl_8029CFAC * *(f32 *) &args[-1]) / lbl_8029CFB0;
+    f32 angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
     u8 *base = (u8 *) args[-3];
     Mtx44 mtx __attribute__((aligned(16)));
 

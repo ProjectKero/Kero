@@ -4,8 +4,8 @@
 #include "game/TransformPoints.h"
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED60; /* small positive epsilon, 1e-7f */
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 /* small constant, already declared elsewhere in this cluster as an
  * "unconfirmed corner-push scale" (see game/fn_800B4D38.c) - reused here
  * for two more, apparently unrelated roles: the lower probe point's Y
@@ -13,7 +13,7 @@ extern f32 lbl_8029ED64; /* 0.0f */
  * must stay under to count as a hit. Same address/value, different
  * caller-specific meaning - a real small-epsilon-style SDK constant
  * retail reuses across several distinct "close enough" tests. */
-extern f32 lbl_8029ED6C;
+extern const f32 kSegmentIntersectOne;
 extern f32 kHalf; /* 0.5f */
 
 extern void fn_8012A03C(void *outMtx, void *node);
@@ -45,7 +45,7 @@ extern void fn_8012A244(void *outMtx, void *node);
  *
  * Builds `node`'s own local-space matrix (`fn_8012A03C`) and transforms 2
  * vertical probe points - `(pos.x, pos.y+threshold, pos.z)` and
- * `(pos.x, pos.y-lbl_8029ED6C, pos.z)` - into it via `TransformPoints`,
+ * `(pos.x, pos.y-kSegmentIntersectOne, pos.z)` - into it via `TransformPoints`,
  * then dispatches by `node`'s 2-bit type field. NOTE: this dispatch
  * convention is its own, independent of game/fn_800B5268.c's driver
  * (which treats types 0/1/2 uniformly as one "quad" case and only 3 as
@@ -61,7 +61,7 @@ extern void fn_8012A244(void *outMtx, void *node);
  *   - a bare `1.0` is subtracted here too, confirmed real via full
  *   instruction cross-check, not a translation artifact), rejecting
  *   degenerate/wrong-sign denominators and requiring
- *   `0 < t < lbl_8029ED6C`. On success, lerps the local-space hit point
+ *   `0 < t < kSegmentIntersectOne`. On success, lerps the local-space hit point
  *   `posB_local + t*(posA_local - posB_local)`, then:
  *   - type 3: accepts if the hit point's local XZ falls within `node`'s
  *     own shape radius (`g_actorManager->0x4c[node->shapeIndex]`'s
@@ -88,7 +88,7 @@ extern void fn_8012A244(void *outMtx, void *node);
  *   `disc = lenSq*(radius^2 - |centerDelta|^2) + dot^2` (the `|centerDelta|^2`
  *   term also carries the same confirmed `+1.0` homogeneous-w bias as
  *   above). On `disc >= 0`, solves the near root
- *   `t = (dot - sqrt(disc)) / lenSq` and accepts if `t < lbl_8029ED6C`
+ *   `t = (dot - sqrt(disc)) / lenSq` and accepts if `t < kSegmentIntersectOne`
  *   (retail only checks this upper bound here, asymmetric with the
  *   0/1/3 branch's both-sided check - confirmed via disasm, not a
  *   simplification).
@@ -126,7 +126,7 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
     probes[0][1] = pos[1] + threshold;
     probes[0][2] = pos[2];
     probes[1][0] = pos[0];
-    probes[1][1] = pos[1] - lbl_8029ED6C;
+    probes[1][1] = pos[1] - kSegmentIntersectOne;
     probes[1][2] = pos[2];
 
     fn_8012A03C(mtx, node);
@@ -166,10 +166,10 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
         radius = *(f32 *) ((u8 *) shapeData + 0x1c);
 
         disc = lenSq * (radius * radius - distSqPlus1) + dot * dot;
-        if (disc >= lbl_8029ED64) {
+        if (disc >= kSegmentIntersectZero) {
             f32 t = (dot - sqrtf(disc)) / lenSq;
 
-            if (t < lbl_8029ED6C) {
+            if (t < kSegmentIntersectOne) {
                 hitLocal[0] = delta[0] * t + posBLocal[0];
                 hitLocal[1] = delta[1] * t + posBLocal[1];
                 hitLocal[2] = delta[2] * t + posBLocal[2];
@@ -178,13 +178,13 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
         }
     } else {
         f32 maxY = *(f32 *) (n + 0x30);
-        f32 denom = delta[1] * lbl_8029ED6C;
-        f32 absDenom = (denom < lbl_8029ED64) ? -denom : denom;
+        f32 denom = delta[1] * kSegmentIntersectOne;
+        f32 absDenom = (denom < kSegmentIntersectZero) ? -denom : denom;
 
-        if (absDenom >= lbl_8029ED60 && denom <= lbl_8029ED64) {
-            f32 t = (maxY - 1.0f - posBLocal[1] * lbl_8029ED6C) / denom;
+        if (absDenom >= kSegmentIntersectEpsilon && denom <= kSegmentIntersectZero) {
+            f32 t = (maxY - 1.0f - posBLocal[1] * kSegmentIntersectOne) / denom;
 
-            if (t > lbl_8029ED64 && t < lbl_8029ED6C) {
+            if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
                 hitLocal[0] = delta[0] * t + posBLocal[0];
                 hitLocal[1] = delta[1] * t + posBLocal[1];
                 hitLocal[2] = delta[2] * t + posBLocal[2];
@@ -223,7 +223,7 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
                         f32 edgeZ = cornerZ[k] - prevZ;
                         f32 cross = edgeX * (hitLocal[2] - prevZ) - edgeZ * (hitLocal[0] - prevX);
 
-                        if (cross >= lbl_8029ED64) {
+                        if (cross >= kSegmentIntersectZero) {
                             inside = 0;
                             break;
                         }

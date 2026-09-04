@@ -5,7 +5,7 @@
 #include "game/fn_8012C2B0.h"
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED4C;
+extern const f32 kRenderSlotDefaultScale;
 
 /**
  * @note Address: 0x800B1D88
@@ -15,7 +15,7 @@ extern f32 lbl_8029ED4C;
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_actorManager+0x10, ctx), then allocates a 0x180-byte object
  * via AllocExtraBuffer(ctx, 0x180, 0) and fills it in: a default scale
- * (+0x18/+0xC4 from lbl_8029ED4C), a sentinel (-1) at +0xC0, the `link`
+ * (+0x18/+0xC4 from kRenderSlotDefaultScale), a sentinel (-1) at +0xC0, the `link`
  * argument stored at +0xD0, 2 fields copied from `link`'s own +0x58/+0x5A
  * into +0xE0/+0xE2, and (only if `link` is non-NULL) a computed value from
  * fn_8012C428(link) at +0xDC. Finishes with fn_8012C2B0(ctx, 0). True
@@ -34,7 +34,7 @@ void MaybeInitRenderSlotFromTemplate(void *ctx, void *link) {
     LinkPoolNode(*(void **) ((u8 *) g_actorManager + 0x10), ctx);
 
     obj = AllocExtraBuffer(ctx, 0x180, 0);
-    scale = lbl_8029ED4C;
+    scale = kRenderSlotDefaultScale;
     *(f32 *) ((u8 *) obj + 0x18) = scale;
     *(s32 *) ((u8 *) obj + 0xC0) = -1;
     *(f32 *) ((u8 *) obj + 0xC4) = scale;

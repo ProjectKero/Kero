@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 /* Real .sdata2 float constant, value 9.0f - threshold unconfirmed. */
-extern f32 lbl_8029E2A8;
+extern const f32 kSlotHeightThreshold;
 
 /**
  * @note Address: 0x800785E4
@@ -19,7 +19,7 @@ extern f32 lbl_8029E2A8;
 s32 MaybeClassifySlotHeight(void *ctx) {
     void *slot = *(void **) ((u8 *) ctx + 0x74);
 
-    if (*(f32 *) ((u8 *) slot + 0x2C) <= lbl_8029E2A8) {
+    if (*(f32 *) ((u8 *) slot + 0x2C) <= kSlotHeightThreshold) {
         return 1;
     }
     return 2;

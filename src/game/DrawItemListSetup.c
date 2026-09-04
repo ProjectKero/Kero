@@ -41,7 +41,7 @@ extern f32 lbl_8029FDDC;
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 /* real signature confirmed via game/GetReflectionAngle.c - true
- * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
+ * 100% landed there already (return kHalfPi - fn_801405CC()) under
  * its numeric placeholder name; takes no args. CONFIRMED sink: its
  * return value (f1) passes straight through as AxisAngleToMtx44's own real
  * 3rd argument (angle) - found while decompiling AxisAngleToMtx44 itself

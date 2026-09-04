@@ -6,7 +6,7 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029BFEC;
+extern const f32 kRsqrtNRCoeffs;
 
 /**
  * @note Address: 0x801403E8
@@ -16,7 +16,7 @@ extern f32 lbl_8029BFEC;
  * f0-f5, translation bias in f6/f7), but additionally re-normalizes each
  * transformed point afterward via the standard Gekko paired-single
  * fast-inverse-magnitude idiom (`ps_rsqrte` + one Newton-Raphson refine
- * step against the same `lbl_8029BFEC` coefficient pair game/
+ * step against the same `kRsqrtNRCoeffs` coefficient pair game/
  * Vec3NormalizeH.c uses - no threshold-skip branch here though, always
  * refines). Needs all 14 volatile float registers (f0-f13) live at once
  * for the matrix rows + per-point accumulators, forcing the loop-invariant
@@ -40,8 +40,8 @@ extern f32 lbl_8029BFEC;
  * doesn't understand this project's inline-asm `ASM { ... }` block
  * syntax, hard errors on it). RE-TRIED 2026-09-04: moving the address
  * materialization itself into the `ASM` block as an explicit
- * instruction right after `mtctr` (`li pNRCoef, lbl_8029BFEC@sda21` and
- * also `addi pNRCoef, r13, lbl_8029BFEC@sda21`) - both are flatly
+ * instruction right after `mtctr` (`li pNRCoef, kRsqrtNRCoeffs@sda21` and
+ * also `addi pNRCoef, r13, kRsqrtNRCoeffs@sda21`) - both are flatly
  * rejected by MWCC's inline assembler ("illegal object reference in
  * constant expression"); unlike memory-operand positions (`0(pNRCoef)`),
  * an external symbol's `@sda21` relocation is only ever accepted by
@@ -54,7 +54,7 @@ extern f32 lbl_8029BFEC;
  */
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
-    register f32 *pNRCoef = &lbl_8029BFEC;
+    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
 
 #ifdef __MWERKS__ // clang-format off
     ASM {

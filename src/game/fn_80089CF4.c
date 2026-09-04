@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 
-extern f32 lbl_8029E630;
-extern f32 lbl_8029E634;
-extern f32 lbl_8029E69C;
+extern const f32 kPresetField3COne;
+extern const f32 kPresetField40Zero;
+extern const f32 kPresetField48Value512;
 
 /**
  * @note Address: 0x80089CF4
@@ -20,11 +20,11 @@ void fn_80089CF4(void *a) {
     f32 t2, t1, t0;
 
     *(u16 *) (base + 0xa) = 0;
-    t0 = lbl_8029E69C;
+    t0 = kPresetField48Value512;
     *(u16 *) (base + 0xc) = 0xd;
-    t1 = lbl_8029E630;
+    t1 = kPresetField3COne;
     *(s32 *) (base + 0x34) = 0;
-    t2 = lbl_8029E634;
+    t2 = kPresetField40Zero;
     *(f32 *) (base + 0x48) = t0;
     *(f32 *) (base + 0x3c) = t1;
     *(f32 *) (base + 0x40) = t2;

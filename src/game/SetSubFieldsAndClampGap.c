@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
-extern f32 lbl_8029DBF0;
-extern f32 lbl_8029DC18;
+extern const f32 kGapEpsilon;
+extern const f32 kMinGapValue;
 
 /**
  * @note Address: 0x80060B64
@@ -9,8 +9,8 @@ extern f32 lbl_8029DC18;
  *
  * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and
  * +0x34 to `x`. Computes +0x30 as `y`, unless `y - x` is below a
- * threshold (lbl_8029DBF0), in which case +0x30 becomes
- * `lbl_8029DC18 + x` instead - a minimum-gap clamp between the two
+ * threshold (kGapEpsilon), in which case +0x30 becomes
+ * `kMinGapValue + x` instead - a minimum-gap clamp between the two
  * float values. Real struct/field names unconfirmed; sole confirmed
  * caller fn_8002E054 (still unclaimed itself).
  *
@@ -36,7 +36,7 @@ extern f32 lbl_8029DC18;
  */
 void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
-    f32 threshold = lbl_8029DBF0;
+    f32 threshold = kGapEpsilon;
     f32 gap = y - x;
     f32 *xDest = (f32 *) (sub + 0x34);
 
@@ -46,7 +46,7 @@ void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
     if ((!x) && (!x) && (!x)) {
     }
     if (gap < threshold) {
-        y = lbl_8029DC18 + x;
+        y = kMinGapValue + x;
     }
     *(f32 *) (sub + 0x30) = y;
 }

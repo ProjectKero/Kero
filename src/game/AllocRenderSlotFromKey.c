@@ -17,7 +17,7 @@ extern void *g_actorManager;
  /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
  /* now landed - see game/fn_8013B968.c; same real-key-type note as fn_8013B4D0 above */
  /* now landed - see game/fn_8013B860.c; same real-key-type note as fn_8013B4D0 above */
-extern f32 lbl_8029ED4C;
+extern const f32 kRenderSlotDefaultScale;
 
 /* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy
  * in game/fn_800B2F74.c for the same "struct assignment produces
@@ -36,7 +36,7 @@ typedef struct {
  *
  * Sibling of game/InitRenderSlotFromTemplate.c (same previously-unclaimed
  * cluster) - shares that function's exact AllocExtraBuffer(actor,0x180,0)
- * fill-in tail (scale from lbl_8029ED4C at +0x18/+0xc4, sentinel -1 at
+ * fill-in tail (scale from kRenderSlotDefaultScale at +0x18/+0xc4, sentinel -1 at
  * +0xc0, `link` stored at +0xd0, `link`'s own +0x58/+0x5a copied to
  * +0xe0/+0xe2, fn_8012C428(link) at +0xdc, finishing fn_8012C2B0(actor,0))
  * but instead of being handed a ready-made template pointer, first
@@ -69,7 +69,7 @@ typedef struct {
  * and the final LinkPoolNode owner arg to re-fetch g_actorManager fresh
  * via sda21 rather than reuse the already-cached `mgr` local (its
  * register apparently goes dead/gets reused across the vecA/vecB copies
- * in retail's own allocation, same as lbl_8029ED4C needing caching into
+ * in retail's own allocation, same as kRenderSlotDefaultScale needing caching into
  * a single `scale` local for its 2 uses, matching
  * InitRenderSlotFromTemplate's own established pattern).
  */
@@ -115,7 +115,7 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
 
     obj = AllocExtraBuffer(actor, 0x180, 0);
     {
-        f32 scale = lbl_8029ED4C;
+        f32 scale = kRenderSlotDefaultScale;
         *(f32 *) ((u8 *) obj + 0x18) = scale;
         *(s32 *) ((u8 *) obj + 0xc0) = -1;
         *(f32 *) ((u8 *) obj + 0xc4) = scale;

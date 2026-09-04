@@ -45,12 +45,12 @@ void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value) {
  * confirmed to use, then sets bit 4. True 100%.
  */
 void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(void *actor) {
-    extern f32 lbl_8029DC3C;
+    extern const f32 kExtraDataField0x2CZero;
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
     if (((*(u8 *) ((u8 *) extraData + 0x1F) >> 1) & 0x30) != 0x30) {
         *(s8 *) ((u8 *) extraData + 0x1E) = 0;
-        *(f32 *) ((u8 *) extraData + 0x2C) = lbl_8029DC3C;
+        *(f32 *) ((u8 *) extraData + 0x2C) = kExtraDataField0x2CZero;
         *(s32 *) ((u8 *) actor + 0x10) &= 0xDFFFFFBF;
         *(s32 *) ((u8 *) actor + 0x10) |= 4;
     }

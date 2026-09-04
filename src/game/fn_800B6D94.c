@@ -6,7 +6,7 @@
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 extern void fn_8012A03C(void *outMtx, void *node);
 
@@ -68,9 +68,9 @@ s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
     *(f32 *) (record + 0x04) = threshold;
     *(s32 *) (record + 0x08) = 0;
     *(f32 *) (record + 0x0c) = lbl_8029ED5C;
-    *(f32 *) (record + 0x10) = lbl_8029ED64;
-    *(f32 *) (record + 0x14) = lbl_8029ED64;
-    *(f32 *) (record + 0x18) = lbl_8029ED64;
+    *(f32 *) (record + 0x10) = kSegmentIntersectZero;
+    *(f32 *) (record + 0x14) = kSegmentIntersectZero;
+    *(f32 *) (record + 0x18) = kSegmentIntersectZero;
 
     if (*(u32 *) (n + 0x10) & 0x80) {
         return fn_800B6A0C(record, node, NULL);
