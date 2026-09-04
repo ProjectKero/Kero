@@ -5,8 +5,8 @@
 #include "game/RenderSlotMotion.h"
 #include "game/MaybeSpawnLinkedChildActor.h"
 #include "game/SetSlotVec3Field.h"
-#include "game/fn_80049D80.h"
-#include "game/fn_80049DA0.h"
+#include "game/AppendActorExtraDataIntArray0x22C.h"
+#include "game/SetAndAppendActorExtraDataByte0x25And0x28.h"
 #include "game/fn_80049DC0.h"
 #include "game/fn_80049E48.h"
 #include "game/fn_80049ED0.h"
@@ -277,10 +277,11 @@ void fn_8002EC60(ActorEventRecord *record, void *list) {
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
+ * MaybeAppendActorExtraDataIntArray0x22C, now landed true 100%.
  */
 void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
-    fn_80049D80(ARG(s32, 2), ARG(s32, 1));
+    MaybeAppendActorExtraDataIntArray0x22C((void *) ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -293,10 +294,12 @@ void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer. Target is
+ * game/SetAndAppendActorExtraDataByte0x25And0x28.c's
+ * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed true 100%.
  */
 void OpForwardTwoValues4(ActorEventRecord *dest, s32 *list) {
-    fn_80049DA0(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
