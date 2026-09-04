@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/AllocCounted1068ByteArray.h"
 
 /**
  * @note Address: 0x80135184
@@ -15,8 +16,10 @@
  * offset 0x52E - same family as game/AllocCountedArray.c at a much
  * larger 0x42C-byte stride, and the same r30/r31 register tie-break
  * fixed by routing the GameHeapAlloc call through a local
- * static-inline wrapper (found via decomp-permuter). Only one direct
- * `bl` caller found (0x800AD970), not yet identified.
+ * static-inline wrapper (found via decomp-permuter). Sole caller is
+ * game/InitActorManager.c (`InitActorManager(4)`, was fn_800AD8F8
+ * at 0x800AD970) - stored at g_actorManager+0x44 (released via
+ * fn_80135088 in game/MaybeResetActorManager.c).
  */
 static inline void *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);

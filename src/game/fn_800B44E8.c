@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_80140F5C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -6,8 +7,8 @@
 #define ASM
 #endif
 
-extern f32 fn_80140F5C(void *v); /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
-extern f32 lbl_8029ED64;
+ /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
+extern const f32 kSegmentIntersectZero;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
  * MaybeComputeVec4Delta in game/fn_80025F50.c). Caller passes a
@@ -58,10 +59,10 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * at +0x38/+0x40) is less than `candidate->0x74->0x80 + x` - if both
  * hold, pushes `point` away from the candidate along the XZ delta,
  * scaled by the overlap ratio (classic "resolve circle overlap" collision
- * response). Ground-plane only (Y forced to lbl_8029ED64/0.0f before the
+ * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - fn_80140F5C is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
- * MaybeSegmentIntersect2D/fn_800B5B54/fn_800B5FF0's own ground-plane
+ * MaybeSegmentIntersect2D/fn_800B5B54/MaybeTestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively). Void - no return value in the real disasm.
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
@@ -69,7 +70,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * (confirmed via full instruction diff, including branch shapes for
  * every comparison) - the sole residual is `x`/`y` landing in f29/f30
  * instead of retail's f30/f31 (a non-volatile FP register-numbering
- * tie-break, same class as MaybeSegmentIntersect2D's/fn_800B5FF0's own
+ * tie-break, same class as MaybeSegmentIntersect2D's/MaybeTestAabbAgainstFrustum's own
  * documented cases; declaration-order swaps that fixed those didn't move
  * this one, permuter setup hit a tooling snag on the aligned-array
  * declaration and wasn't worth fighting further for this residual).
@@ -104,7 +105,7 @@ void fn_800B44E8(s32 count, void *array, f32 x, f32 y, void *self, void *point) 
             hi = lo + *(f32 *) (nested + 0x128);
             if (py < hi) {
                 MaybeComputeDeltaXZ(delta, pt, cand + 0x38);
-                delta[1] = lbl_8029ED64;
+                delta[1] = kSegmentIntersectZero;
 
                 dist = fn_80140F5C(delta);
 

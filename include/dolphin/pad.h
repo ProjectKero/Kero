@@ -101,4 +101,10 @@ PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback); /* rea
 
 extern u32 __PADFixBits;
 
+void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context); /* real body not yet ported */
+void PADReceiveCheckCallback(s32 chan, u32 type); /* real body not yet ported */
+void SPEC0_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
+void SPEC1_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
+void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
+
 #endif

@@ -1,0 +1,93 @@
+#include <dolphin/types.h>
+#include <game/ActorEventRecord.h>
+#include "game/SetActorExtraDataAngle0x14FromDegrees.h"
+#include "game/fn_8004D9A8.h"
+
+/* MaybeGetActorExtraDataShortField0x20's real signature (void *actor) is
+ * narrower than this file's own original (s32 arg) shape - kept local
+ * since matching the real header's type changes this already-matched
+ * function's generated code (register allocation is sensitive to the
+ * exact declared types here). */
+extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
+#include "game/fn_8008647C.h"
+#include "game/fn_80086658.h"
+
+extern s32 lbl_80262AD8[];
+
+/**
+ * @note Address: 0x8002F1E8
+ * @note Size: 0x28
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 argSlots values to a 2-arg
+ * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * own disasm, see game/ActorEventRecord.h) to be a pointer into the
+ * dispatching ActorEventRecord's own argSlots[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
+    fn_8008647C(ARG(s32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002F210
+ * @note Size: 0x40
+ *
+ * Forwards lbl_80262AD8[list[-3]-1] and list[-2],list[-1] (as floats)
+ * to fn_80086658. No result stored.
+ */
+void fn_8002F210(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    fn_80086658((void *) lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2], *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002F250
+ * @note Size: 0x34
+ *
+ * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
+ * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * store its return value into dest->result - same "dest+0x10"
+ * result-buffer convention as game/GetActorExtraDataField.c. Reached
+ * only through g_actorInitValueHandlers, no direct bl callers. This
+ * variant's getter is now landed as
+ * game/GetActorExtraDataShortField0x20.c's
+ * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C) - kept
+ * declared here as returning s32 (matching the real function's actual
+ * r3 register content) to avoid perturbing this already-matching
+ * caller's own codegen with an extra zero-extend. True 100%. Graduated
+ * out of the sweep pile.
+ */
+void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
+    dest->result = MaybeGetActorExtraDataShortField0x20(list[-1]);
+}
+
+/**
+ * @note Address: 0x8002F284
+ * @note Size: 0x44
+ *
+ * Forwards lbl_80262AD8[list[-3]-1], list[-2], list[-1] (all raw ints)
+ * to fn_8004D9A8. No result stored.
+ */
+void fn_8002F284(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    fn_8004D9A8(lbl_80262AD8[args[-3] - 1], args[-2], args[-1]);
+}
+
+/**
+ * @note Address: 0x8002F2C8
+ * @note Size: 0x28
+ *
+ * Forwards list[-2] and list[-1]-as-float to
+ * game/SetActorExtraDataAngle0x14FromDegrees.c's
+ * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result
+ * stored.
+ */
+void fn_8002F2C8(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    MaybeSetActorExtraDataAngle0x14FromDegrees((void *) args[-2], *(f32 *) &args[-1]);
+}

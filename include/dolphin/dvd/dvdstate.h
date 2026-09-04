@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
+#include <dolphin/os/OSAlarm.h>
+#include <dolphin/os/OSContext.h>
 
 /* Shared globals/prototypes for dvd.c's own DVDChangeDisk() disc-swap
  * verification/error-retry state machine (dvd.c itself, plus dvd_2.c for
@@ -33,5 +35,35 @@ extern void cbForStateError(u32 intType);
 extern void stateReady(void);
 extern void stateMotorStopped(void);
 extern void stateBusy(DVDCommandBlock *block);
+extern void cbForStateBusy(u32 p1);
+extern void cbForStateCheckID1(u32 intType);
+extern void cbForStateCheckID2(u32 intType);
+extern void cbForStateCheckID2a(u32 intType);
+extern void cbForStateCheckID3(u32 intType);
+extern void cbForStateGettingError(u32 intType);
+extern void cbForStateGoToRetry(u32 intType);
+extern void cbForUnrecoveredError(u32 intType);
+extern void cbForUnrecoveredErrorRetry(u32 intType);
+extern void stateCheckID2(DVDCommandBlock *cmdBlock);
+extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
+extern void stateCheckID3(DVDCommandBlock *cmdBlock);
+extern void stateCoverClosed(void);
+extern void stateCoverClosed_CMD(DVDCommandBlock *cmdBlock);
+extern void stateGoToRetry(void);
+extern void stateTimeout(void);
+extern void AlarmHandler(OSAlarm *alarm, OSContext *context);
+extern void AlarmHandlerForTimeout(OSAlarm *alarm, OSContext *context);
+
+/* Not part of the state machine itself, but same file/subsystem -
+ * consolidated here rather than a separate one-off header. */
+extern void __fstLoad(void);
+
+/* real name unconfirmed - a simple "call through a global function
+ * pointer if non-null" hook, called right before FatalErrorFlag is set.
+ * Matches the shape/position of pikmin2's __DVDPrintFatalMessage() call,
+ * but that function isn't defined anywhere in pikmin2's own dvd.c (likely
+ * a separate debug-only translation unit there), so this is confirmed by
+ * address/size/call-site only, not by a byte-for-byte reference body. */
+extern void Maybe__DVDPrintFatalMessage(void);
 
 #endif

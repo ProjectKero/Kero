@@ -2,11 +2,19 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/GXInitTexObjLOD.h"
+#include "game/GXInitTexObjWrapMode.h"
+#include "game/GetReflectionAngle.h"
+#include "game/MtxRowConcat.h"
+#include "game/TransformPoint.h"
+#include "game/Vec3NormalizeH.h"
+#include "game/MessageChannelParams.h"
 
-/* Shared render/message-channel state blob - see game/UIMessageUpdate.c's
+/* Shared render/message-channel state blob - see game/RenderPipelineState.c's
  * own comment on g_renderState (the same object, lbl_8029A810). This
  * file is the OTHER "fn_80130930" (real address 0x80130930) - NOT to be
  * confused with game/DrawEngineFlush.c's MaybeFlushChannelState, which
@@ -16,7 +24,6 @@
  * disasm at its own call site, not guessed). */
 extern u8 lbl_8029A810[0x1420];
 
-extern void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...);
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 extern f32 lbl_8029FDC0;
@@ -26,29 +33,23 @@ extern Mtx44 lbl_8025EC40;
  * returns base + texCacheIndex*0x40 + 8, a tiny slot-pointer helper
  * (real address 0x8012DA30, size 0x14). Declared in
  * game/GetTexCacheEntryPtr.h. */
-extern void GXInitTexObjWrapMode(void *texObj, u8 wrapS, u8 wrapT);
-extern void GXInitTexObjLOD(void *texObj, u8 minFilt, u8 magFilt, u8 minLod, u8 maxLod, u8 lodBias, f32 biasClamp, f32 edgeLod, f32 maxAniso);
 /* real 3-arg signature (dst, base, src) confirmed via disasm; now landed
  * for real - see game/MtxRowConcat.c (a 4x4 row*matrix multiply). */
-extern void fn_801402A8(void *dst, void *base, void *src);
 extern f32 lbl_8029FDC8;
 extern f32 lbl_8029FDD8;
 extern f32 lbl_8029FDDC;
 
-extern void fn_801404E0(f32 *dst, void *src1, void *src2);
-extern void fn_80140E6C(f32 *dir);
+ /* was fn_801404E0, now landed - see game/TransformPoint.c */
 /* real signature confirmed via game/GetReflectionAngle.c - true
- * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
+ * 100% landed there already (return kHalfPi - fn_801405CC()) under
  * its numeric placeholder name; takes no args. CONFIRMED sink: its
  * return value (f1) passes straight through as AxisAngleToMtx44's own real
  * 3rd argument (angle) - found while decompiling AxisAngleToMtx44 itself
  * and seeing it forward an unread f1 straight into SinCosPoly with no
  * intervening write; this call site was missing that argument entirely
  * (the classic K&R dead-register trap), now fixed. */
-extern f32 fn_801405A4(void);
 /* real body at 0x80142474 - see game/AxisAngleToMtx44.c (a Rodrigues'-
  * formula axis+angle to rotation-matrix builder). */
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -58,7 +59,7 @@ extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 /* Real span 0x801317B4-0x801317D8. Computes a dot-product-style gate
  * value from a normalized 3-float direction (dir[0..1] paired, dir[2]
- * scalar - the output of fn_801404E0+fn_80140E6C) against one row of a
+ * scalar - the output of TransformPoint+fn_80140E6C) against one row of a
  * camera-relative matrix (mtxRow[0..1] paired, mtxRow[2] scalar) -
  * ps_mul + ps_madd + ps_sum0 chain, real Gekko paired-single SIMD m2c
  * can't decode. Hand-transcribed directly from disasm (not derived) -
@@ -152,7 +153,7 @@ typedef struct DrawItemRecord {
  * confirmed; offset 0 through 0x18 unconfirmed/unused here. */
 typedef struct DrawItemList {
     u8 pad0[0x18];
-    f32 unk18;             /* +0x18 - fed to MaybeSetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
+    f32 unk18;             /* +0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
     u16 unk1C;              /* +0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
     u8 itemCount;           /* +0x1E */
     u8 blendFactors;        /* +0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
@@ -202,7 +203,7 @@ typedef struct ChanColorSource {
  * via raw_bytes_match's relocation-target comparison) - reads
  * `lbl_8029A810 + 0x116C` unconditionally instead (always the same
  * address at every real call site regardless) - that field is now named
- * RenderState.texCacheBase (include/game/UIMessageUpdate.h).
+ * RenderState.texCacheBase (include/game/RenderPipelineState.h).
  * raw_bytes_match now
  * 244/319 instructions differ (was 258) with the prologue strategy
  * fully matching; the remaining gap is retail preserving `itemIndex`
@@ -289,7 +290,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         if (list->unk1C & 0x2000) {
             f32 dir[3];
 
-            fn_801404E0(dir, base + 0x1410, base + 0x80);
+            TransformPoint(dir, base + 0x1410, base + 0x80);
             fn_80140E6C(dir);
             if (ComputeReflectionGate(dir, lbl_8025EC40[2]) < lbl_8029FDC8) {
                 f32 reflectRaw[3];
@@ -347,7 +348,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * see game/DrawEngineFlush.c's TevStageRecord). Also seeds newly-lit
  * channel colors (+0x6EB mask -> SetChannelMtx) with a small
  * default TexCoordGen entry, and applies the list's own blend-factor/
- * flag bits via MaybeSetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
+ * flag bits via SetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
  * + MaybeSetChannelParams.
  *
  * First attempt: a deliberately literal, variable-for-variable port of
@@ -358,7 +359,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * bugs, caught by re-deriving against the raw m2c output; kept literal
  * instead). NOT yet diffed against retail. Many `unkXXX` fields'
  * GX-level meaning isn't independently confirmed beyond "these feed
- * MaybeSetSlotOption/MaybeSetRenderOption/MaybeSetChannelParams" - see
+ * MaybeSetSlotOption/SetRenderOption/MaybeSetChannelParams" - see
  * kero_maybeflushchannelstate memory for the broader picture this
  * function feeds into.
  */
@@ -476,8 +477,8 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     var_r24 = 0;
     var_r15_2 = 0;
     if (arg1->itemCount == 0) {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
         if (*(u8 *) (arg0 + 0x6E7) != 0) {
             *(u8 *) (arg0 + 0x6E7) = 0;
             ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
@@ -715,37 +716,37 @@ handle_item:
     }
     ((RenderState *) arg0)->unk6EB = var_r20_2;
     if (var_r15_2 != 0) {
-        MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
     }
     if (arg1->unk1C & 0x10) {
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         var_r4_3 = arg1->blendFactors >> 4;
         if (var_r4_3 == 0) {
             var_r4_3 = 4;
         }
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, var_r4_3);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, var_r4_3);
         var_r4_4 = arg1->blendFactors & 0xF;
         if (var_r4_4 == 0) {
             var_r4_4 = 5;
         }
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, var_r4_4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, var_r4_4);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     }
     if (arg1->unk1C & 0x20) {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
         MaybeSetChannelParams(0, 0x18, 0, arg1->unk18);

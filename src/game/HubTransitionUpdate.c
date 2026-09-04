@@ -1,9 +1,28 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
 #include "game/MainMenuState.h"
+#include "game/HubItem.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
+#include "game/AdvanceGrowState.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/LanguageSelectMenuDraw.h"
+#include "game/MaybeInitTextRenderState.h"
+#include "game/SoundOptionsMenuDraw.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/MaybeSin.h"
+#include "game/UpdateFadeState.h"
+#include "game/fn_800A5E64.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800BC618.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_800BEC88.h"
+#include "game/fn_800BFC14.h"
+#include "game/fn_8013F0F0.h"
+#include "game/sweep_800BEC50.h"
 
 extern f32 g_menuCursorScaleMax;
 extern f32 g_menuCursorScaleMin;
@@ -16,7 +35,7 @@ extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when lbl_8029C06C!=0 *
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
 extern s32 lbl_8029C06C;
-extern void *lbl_8029C098; /* the single shared hub item pointer, see game/HubTransitionEntry.c's own comment */
+extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
 extern u8 lbl_80262520[0xC]; /* generic progress-bar/growth widget, shared across several phases (see game/HubTransitionAwaitMovieState.c) */
 extern u8 lbl_802624E0;      /* generic fade-widget enable byte, shared likewise */
 
@@ -36,30 +55,17 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-extern PadSlot *UpdatePadSystem(s32 port);
-extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-extern void MaybeUpdateFadeState(void *ctx, f32 delta);
-extern void MaybeResetTextWindows(void);
-extern void MaybeSetTextRenderState(void);
-extern void MaybeInitTextRenderState(void); /* not yet independently landed */
-extern void MaybeRestoreRenderState(void);
-extern void MaybeUpdateTextDisplay(void);
-extern void Thunk_800BEC64(s32 *arg0);
-extern s32 fn_800B9B10(s32 index);
-extern s32 fn_800BFC14(s32 flags, s32 a, s32 b);
-extern void fn_800BC618(void *handle);
-extern void fn_800BB594(s32 flags, f32 dt);
-extern void fn_800BC998(s32 flags, f32 dt);
-extern void fn_800BB32C(void);
-extern void fn_800BC8B8(void);
-extern void fn_8013FD1C(void *widget);
-extern void fn_8013F0F0(void);
-extern void fn_800BEC88(void);
+ /* not yet independently landed */
+#include "game/fn_8013FD1C.h"
+#include "game/Message.h"
+#include "game/GameSystem.h"
 
-extern void BindTextTexture(s32 index);
-extern void DrawQuad(void *rect, s32 scale);
-extern void fn_800A5660(void *rect, s32 scale, s32 texOffsetY);
-extern void fn_800A5E64(void *box, f32 z);
+/* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
+ * body - was previously declared as a 3rd "texOffsetY" argument, but the
+ * real function only ever adds this onto y0/y1 alongside the position
+ * writes, nowhere near the u/v writes; it's a Y POSITION offset, not a
+ * texture-coordinate one. Also the 2nd argument is a GX depth-sort value
+ * (matches every sibling call in that file), not a "scale". */
 /* fn_80140A30 - a real, standalone (NOT force-inlined) `sin(angle)`: same
  * g_sinCosRangeReduction range-reduction + minimax-polynomial shape as the
  * auto-inlined SinCosPoly (game/SinCosPoly.c), but a separate function a
@@ -69,16 +75,13 @@ extern void fn_800A5E64(void *box, f32 z);
  * before it (fn_801409B0, same shape, different quadrant-sign test) is
  * almost certainly the matching `Cos`. Neither independently landed/named
  * yet - used here as the direct source of the title-screen pulse. */
-extern f32 MaybeSin(f32 angle);
 /* Real, already-landed Options-menu draw routine (game/SoundOptionsMenuDraw.c) -
  * declared here with a generic `void *` (rather than its own OptionsMenuState*)
  * since this file treats the shared hub item generically; same locally-
  * shadowed-declaration convention as game/FlushMessageTextureCacheEntry.c's
  * own note. */
-extern void MaybeDrawSoundOptionsMenu(void *menuState);
 /* Real, already-landed language-select draw routine (game/LanguageSelectMenuDraw.c),
  * declared the same generic way as MaybeDrawSoundOptionsMenu above. */
-extern void MaybeDrawLanguageSelectMenu(void *renderCtx, void *menuState);
 
 /* A shared, generic {x0,y0,x1,y1,u,v} rect - CONFIRMED shape via the exact
  * paired-single load/store pattern game/HubTransitionUpdate.c's own draw
@@ -126,7 +129,7 @@ static void ScaleBoxAboutCenterAndDraw(void *srcBox, f32 scale) {
  * picks up and freezes whatever pulse phase was left over rather than
  * animating further - see DrawMainMenuBackground below).
  */
-static void DrawPulsingTitleBox(MainMenuState *item, void *box) {
+static void DrawPulsingTitleBox(HubItem *item, void *box) {
     f32 angle = g_menuHighlightScaleSpeed * item->promptScale;
     f32 scale = lbl_8029CBFC * MaybeSin(angle) + g_menuCursorScaleMax;
 
@@ -146,42 +149,41 @@ static void DrawPulsingTitleBox(MainMenuState *item, void *box) {
  * real title-screen background render, shared by every hub-phase screen
  * that shows it (title prompt, main menu, options, movie-wait), not
  * exclusive to any one of them. */
-static void DrawSharedHubBackground(MainMenuState *item) {
-    u8 *raw = (u8 *) item;
-
-    BindTextTexture(*(s32 *) (raw + 0x80));
+static void DrawSharedHubBackground(HubItem *item) {
+    BindTextTexture(item->entries[2].boundIndex);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
     MaybeFlushChannelState();
-    DrawQuad(g_hubTransitionHandlers + 0x28, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x28, 0x64);
 
-    BindTextTexture(*(s32 *) (raw + 0x8c));
+    BindTextTexture(item->entries[3].boundIndex);
     MaybeFlushChannelState();
-    DrawQuad(g_hubTransitionHandlers + 0x38, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x38, 0x64);
 }
 
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
- * itself (fn_800A5660, a raw GXBegin quad-with-UV-shorts emitter) picked
- * from a highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon
- * atlas at g_hubTransitionHandlers+0x38) based on whether `cursor==index`. */
+ * itself (DrawQuadOffsetY, see game/DrawOffsetQuad.c) picked from a
+ * highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon atlas
+ * at g_hubTransitionHandlers+0x38) based on whether `cursor==index`, then
+ * shifted down by `index*0x20` to reach that item's own row. */
 static void DrawMenuItemIcon(s32 cursor, s32 index) {
     s32 selected = (cursor == index);
-    fn_800A5660(g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10, 0x64, index * 0x20);
+    DrawQuadOffsetY((TexturedRect *) (g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10), 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad
  * (a different row pair per item, `4+2*index` vs `+1` when selected). */
 static void DrawMenuItemBox(s32 cursor, s32 index) {
     s32 selected = (cursor == index);
-    DrawQuad(g_hubTransitionHandlers + 0x38 + (selected + 4 + 2 * index) * 0x10, 0x32);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x38 + (selected + 4 + 2 * index) * 0x10, 0x32);
 }
 
 /* The interactive 3-item cursor list itself - shared verbatim by phase 3
  * (the main menu) and phase 5 (movie-wait, when it was entered from the
  * main menu rather than the title screen - see DrawMovieWaitBackground). */
 static void DrawMenuItemList(s32 cursor) {
-    DrawQuad(g_hubTransitionHandlers + 0x48, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x48, 0x64);
     DrawMenuItemIcon(cursor, 0);
     DrawMenuItemIcon(cursor, 1);
     DrawMenuItemIcon(cursor, 2);
@@ -197,8 +199,7 @@ static void DrawMenuItemList(s32 cursor) {
  * keyed by the SAME 0-14 step counter phase 0's own update handler
  * advances (MainMenuState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
-static void DrawLoadingScreenBackground(MainMenuState *item) {
-    u8 *raw = (u8 *) item;
+static void DrawLoadingScreenBackground(HubItem *item) {
     s32 step = item->initialized;
 
     if (step < 5) {
@@ -206,9 +207,9 @@ static void DrawLoadingScreenBackground(MainMenuState *item) {
     }
 
     if (step < 5) {
-        BindTextTexture(*(s32 *) (raw + 0x68));
+        BindTextTexture(item->entries[0].boundIndex);
     } else if (step < 10) {
-        BindTextTexture(*(s32 *) (raw + 0x74));
+        BindTextTexture(item->entries[1].boundIndex);
     }
 
     MaybeResetTevStage(0);
@@ -217,9 +218,9 @@ static void DrawLoadingScreenBackground(MainMenuState *item) {
     MaybeFlushChannelState();
 
     if (step < 5) {
-        DrawQuad(g_hubTransitionHandlers + 0xf0, 1);
+        DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0xf0, 1);
     } else {
-        DrawQuad(g_hubTransitionHandlers + 0x100, 1);
+        DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x100, 1);
     }
 }
 
@@ -228,7 +229,7 @@ static void DrawLoadingScreenBackground(MainMenuState *item) {
  * continuous sinusoidal pulse box, unconditionally every single frame (no
  * one-shot gating at all, unlike phase 3's own copy of this same box
  * below) - this is the exact effect the user remembered. */
-static void DrawTitleScreenBackground(MainMenuState *item) {
+static void DrawTitleScreenBackground(HubItem *item) {
     DrawSharedHubBackground(item);
     DrawPulsingTitleBox(item, g_hubTransitionHandlers + 0xd8);
 }
@@ -243,7 +244,7 @@ static void DrawTitleScreenBackground(MainMenuState *item) {
  * title screen and main menu render an identical background (the user's
  * own 2 screenshots) - they share the exact same background draw AND the
  * same mid-pulse decorative box, the menu just freezes it as-is. */
-static void DrawMainMenuBackground(MainMenuState *item, s32 cursor) {
+static void DrawMainMenuBackground(HubItem *item, s32 cursor) {
     DrawSharedHubBackground(item);
 
     if (item->initialized == 0) {
@@ -259,9 +260,9 @@ static void DrawMainMenuBackground(MainMenuState *item, s32 cursor) {
  * defers entirely to the Options menu's own real, already-landed draw
  * routine (MaybeDrawSoundOptionsMenu, game/SoundOptionsMenuDraw.c), which
  * draws its own independent background from the shared pool's 5th slot. */
-static void DrawOptionsBackground(MainMenuState *item) {
+static void DrawOptionsBackground(HubItem *item) {
     if (item->initialized != 0) {
-        MaybeDrawSoundOptionsMenu(item);
+        MaybeDrawSoundOptionsMenu((OptionsMenuState *) item);
         return;
     }
 
@@ -270,16 +271,39 @@ static void DrawOptionsBackground(MainMenuState *item) {
 }
 
 /* Phase 5 (MaybeHubTransitionAwaitMovieState) draw case - a loading-bar-
- * then-play-movie gate reachable from either the title screen or the main
- * menu (see MainMenuState.prevPhase's own comment); draws nothing at all
- * if entered from phase 0xa (an as-yet-unidentified use of this same byte,
- * out of range for a real hub phase - left unconfirmed), otherwise the
- * shared background plus EITHER the still-pulsing title box (if the
- * player was on the title screen, prevPhase==2) or the interactive-
- * looking 3-item list (if they backed out of the main menu, prevPhase!=2) -
- * i.e. this loading gate visually keeps showing whichever screen was up
- * a moment ago while the movie streams in. */
-static void DrawMovieWaitBackground(MainMenuState *item, s32 cursor) {
+ * then-play-movie gate. The `prevPhase == 0xa` (10) early-out below is
+ * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
+ * has exactly one write site anywhere in the game (this same file's
+ * MaybeUpdateLoadingScreenState, `item->prevPhase = (u8) phase` immediately
+ * before every real phase transition), and only ever copies a PRIOR value of
+ * `MainMenuState.phase`. `phase` itself has exactly one other write site
+ * (`item->phase = (u8) result`, same function, gated on `result != phase`),
+ * where `result` is one of the 10 real g_hubTransitionHandlers entries'
+ * return value. Every one of those 10 handlers' literal return values was
+ * enumerated directly (including phase 0/MaybeRunHubTransitionLoadSequence,
+ * re-disassembled from retail bytes for this check since it isn't ported to
+ * C yet - its own internal 15-entry jump table converges to exactly 2 `li r3`
+ * sites, -1 and 2, no others): the complete set ever returned anywhere is
+ * {-1, 0, 2, 3, 4, 5, 7} - 0xa is not among them, so neither `phase` nor
+ * `prevPhase` can ever numerically become 10. A raw .text scan for every
+ * reference to the shared hub item pointer (`lbl_8029C098`, 9 hits total:
+ * 7 loads + the alloc-time seed store + the exit-time clear store) confirms
+ * no other function anywhere in the DOL reads or writes these 2 fields, so
+ * this isn't just "no write site found yet" - it's a closed, exhaustively-
+ * checked enumeration.
+ *
+ * The `prevPhase == 2` split right below is ALSO dead in practice, for the
+ * same reason: the only confirmed edge INTO phase 5 anywhere in the 10
+ * handlers is phase 3's own `(cursor < 2) ? 5 : 4` (MainMenuState.c, TRUE
+ * 100%) - no handler, including phase 2/UpdateTitleScreenState, ever
+ * returns 5 - so `prevPhase` is always 3 (never 2) whenever this function
+ * runs. Despite this file's own now-corrected "from the title screen"
+ * framing, only the `else` branch (DrawMenuItemList) has ever been
+ * observed to execute in retail; the still-pulsing-title-box branch is
+ * unreachable given the current known transition graph. Kept as-is
+ * (matches retail's own compiled logic, dead branches included) rather
+ * than simplified, per this project's decompile-exactly convention. */
+static void DrawMovieWaitBackground(HubItem *item, s32 cursor) {
     u8 prevPhase = item->prevPhase;
 
     if (prevPhase == 0xa) {
@@ -298,9 +322,8 @@ static void DrawMovieWaitBackground(MainMenuState *item, s32 cursor) {
 /* Phase 8 (MaybeUpdateLanguageSettingScreen, game/OptionsLanguageSetting.c)
  * draw case - defers entirely to the already-landed, real language-select
  * widget draw routine. */
-static void DrawLanguageSelectBackground(MainMenuState *item) {
-    u8 *raw = (u8 *) item;
-    MaybeDrawLanguageSelectMenu(raw + 0x54, raw + 0x4d8);
+static void DrawLanguageSelectBackground(HubItem *item) {
+    MaybeDrawLanguageSelectMenu(&item->languageBgEntry, &item->languageMenu);
 }
 
 /* Phases 0/2/3/4/5/8's real draw dispatch (jumptable_80166C30, a 9-entry
@@ -309,7 +332,7 @@ static void DrawLanguageSelectBackground(MainMenuState *item) {
  * Phases 1/6/7 (and 9, out of this table's own range) draw nothing - no
  * jumptable entry does anything but fall straight through to the shared
  * tail below. */
-static void DrawHubPhase(MainMenuState *item, s32 phase, s32 cursor) {
+static void DrawHubPhase(HubItem *item, s32 phase, s32 cursor) {
     switch (phase) {
     case 0:
         DrawLoadingScreenBackground(item);
@@ -366,23 +389,34 @@ static void DrawHubPhase(MainMenuState *item, s32 phase, s32 cursor) {
  * of `sin(2x)`).
  *
  * The `xHeld`-gated `fn_800B9B10`/`fn_800BFC14`/`fn_800BC618` block (phase
- * 6 excluded) and the `fn_800BB594`/`fn_800BC998`/`MaybeAdvanceGrowState`/
- * `MaybeUpdateFadeState` calls are a still-unidentified generic
- * growth/fade-widget update, structurally confirmed via disasm but not
- * independently understood - left as raw offset accesses rather than
- * guessed struct fields (see kero_raw_cast_to_struct_audit convention).
+ * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
+ * shown while holding X (CONFIRMED by the user directly from in-game
+ * screenshots) - allocates it via the shared hint/message-box widget
+ * factory `fn_800BFC14` while X is held and none is up yet, releases it via
+ * `fn_800BC618` once X is released (independently confirmed real: the
+ * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
+ * exact same field via the same `fn_800BC618` call on teardown). The
+ * separate `fn_800BB594`/`fn_800BC998`/`MaybeAdvanceGrowState`/
+ * `MaybeUpdateFadeState` calls right after it are a DIFFERENT,
+ * still-unidentified generic growth/fade-widget update - structurally
+ * confirmed via disasm but not independently understood beyond that.
+ * `item`'s real type/layout (game/HubItem.h) is now fully confirmed
+ * though, including its real 0x500-byte GameHeapAlloc size - see that
+ * header for the complete derivation - so this field is a named struct
+ * member rather than a raw offset cast even though its purpose isn't
+ * further identified (same convention as game/GameState.h's own
+ * `PlayerRecord` pad/field style).
  *
  * NonMatching, real logic/call-order/globals confirmed via direct disasm
  * (every branch, struct field, and call site read and cross-checked
  * against this file's own draw-side callers), not yet raw_bytes_match-
- * diffed - a function this size with this many raw-cast fields is not
- * expected to be a close numeric match, only a correct one.
+ * diffed - a function this size is not expected to be a close numeric
+ * match, only a correct one.
  */
 void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
-    MainMenuState *item = (MainMenuState *) lbl_8029C098;
+    HubItem *item = lbl_8029C098;
     f32 delta = (lbl_8029C06C != 0) ? lbl_8029CC14 : lbl_8029CC10;
-    u8 *raw = (u8 *) item;
     s32 i;
     s32 phase;
 
@@ -391,13 +425,13 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
 
     for (i = 0; i < tickCount; i++) {
-        u16 angle = *(u16 *) (raw + 0x2a);
+        u16 angle = item->scrollPhase;
         s32 result;
 
         angle += 1;
-        *(u16 *) (raw + 0x2a) = angle;
+        item->scrollPhase = angle;
         if (angle >= 0x780) {
-            *(u16 *) (raw + 0x2a) = 0;
+            item->scrollPhase = 0;
         }
 
         if (i > 0) {
@@ -417,14 +451,14 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         phase = item->phase;
         if (phase != 6) {
             if (item->xHeld != 0) {
-                if (*(s32 *) (raw + 0xa4) == 0) {
+                if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == 4) ? 6 : 0;
                     s32 growAmount = fn_800B9B10(9);
-                    *(s32 *) (raw + 0xa4) = fn_800BFC14(mask, -1, growAmount);
+                    item->helpOverlayHandle = fn_800BFC14(mask, -1, growAmount);
                 }
-            } else if (*(s32 *) (raw + 0xa4) != 0) {
-                fn_800BC618(*(void **) (raw + 0xa4));
-                *(s32 *) (raw + 0xa4) = 0;
+            } else if (item->helpOverlayHandle != NULL) {
+                fn_800BC618(item->helpOverlayHandle);
+                item->helpOverlayHandle = NULL;
             }
         }
 
@@ -450,14 +484,14 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    if (*(s32 *) (raw + 0x8) != 0) {
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    if (item->frameCopyPending != 0) {
         fn_800BEC88();
-        if (*(s32 *) (raw + 0xc) != 0) {
+        if (item->textRenderPending != 0) {
             MaybeInitTextRenderState();
         }
     }
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
     if (lbl_80262520[0] != 0) {
         fn_8013FD1C(lbl_80262520);
@@ -467,9 +501,9 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateTextDisplay();
+    MaybeFinishFrameCopy();
 
-    if (*(s32 *) (raw + 0x8) != 0) {
-        Thunk_800BEC64((s32 *) (raw + 0x8));
+    if (item->frameCopyPending != 0) {
+        Thunk_800BEC64(&item->frameCopyPending);
     }
 }

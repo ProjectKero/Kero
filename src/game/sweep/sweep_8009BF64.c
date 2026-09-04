@@ -13,31 +13,31 @@
  * sweep_8009B638.c, not yet decompiled) - three different fields of
  * the same per-language struct used by three different table entries.
  *
- * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive),
- * same family of MWCC register/codegen quirks as sweep_8009BC80.c's own
- * documented gap, isolated to the same ~8-byte window around the
- * fn_800BC6D0 one-time-init call:
- *   1. retail keeps the g_gameSettings+5 byte field in r28 and the
- *      call's pointer result in r29; this compile picks the opposite
- *      register for each, regardless of which C type (u8 or s32) the
- *      byte field local is declared as.
- *   2. with the byte-field local declared `u8`, `field * 8` compiles to
- *      `clrlslwi` here instead of retail's plain `slwi` (matches
- *      sweep_8009BC80.c's finding); declaring it `s32` instead fixes
- *      that specific instruction (confirmed via a minimal standalone
- *      repro) but then reintroduces a *different* extra instruction
- *      (`clrlwi r4, r4, 16` truncating the u16 mask result computed a
- *      few lines earlier, for reasons not identified - sweep_8009BC80.c
- *      does NOT need this truncation with the exact same surrounding
- *      statements, so the difference is sensitive to the function's
- *      OUTER shape, e.g. the presence of sweep_8009BC80.c's enclosing
- *      4-case switch, not just this inner block). Kept the `s32`
- *      variant below since it's the one that fixes the shift idiom;
- *      net byte count is the same either way (584 vs retail's 576).
- * A permuter run is the natural next step for closing this, not
- * attempted this pass. */
+ * 2026-09 follow-up: applying sweep_8009BC80.c's own fix (retype BOTH
+ * the byte field local and the u16 mask-update local as plain `s32`,
+ * not just one or the other) turns out to resolve the "which extra
+ * instruction reappears" puzzle noted below - with both retyped
+ * together, neither the `clrlslwi` nor the `clrlwi r4,r4,16` shows up,
+ * and the function's byte length now matches retail exactly (576/576).
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call had its 2nd/3rd arguments swapped
+ * (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`) - confirmed via the
+ * ABI-fixed r4/r5 assignment at the call site in ground-truth disasm.
+ * Fixed, closing 2 of the previous 15 instruction mismatches.
+ *
+ * KNOWN RESIDUAL (13/144 instructions, raw_bytes_match-confirmed real):
+ * a pure register-role tie-break: retail keeps the g_gameSettings+5 byte
+ * field in r28 and the fn_800BC6D0 call's pointer result in r29; this
+ * compile picks the opposite for each. Reconfirmed via a fresh
+ * ~7600-iteration decomp-permuter run (base score 95) plus a fresh
+ * declaration-order-swap re-test this pass - no improvement found, same
+ * plateau as the identical residual in siblings sweep_8009BC80.c/
+ * sweep_8009B638.c/sweep_8009B8C4.c, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8009A02C.h"
 
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
@@ -48,9 +48,8 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
-void *fn_800BC6D0(void *, u16, void *);
+void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
-extern void fn_8009A02C(void);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -64,7 +63,7 @@ s32 fn_8009BF64(void *arg0) {
     s32 temp_r3_2;
     s32 var_r31;
     s32 var_r3;
-    u16 temp_r4;
+    s32 temp_r4;
     void *temp_r3;
     s32 temp_r28;
     void *gameSettings;
@@ -78,7 +77,7 @@ s32 fn_8009BF64(void *arg0) {
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 0x20));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = temp_r4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
@@ -86,7 +85,7 @@ s32 fn_8009BF64(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

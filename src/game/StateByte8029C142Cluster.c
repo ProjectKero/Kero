@@ -22,7 +22,7 @@ u8 fn_80094BD0(void) {
  *
  * Sibling of fn_80094BD0 above (retail-contiguous, immediately
  * following it): sets lbl_8029C142 to `arg0`, then zeroes
- * lbl_8029C154/lbl_8029C155 and resets lbl_8029C150 to lbl_8029E8A8's
+ * lbl_8029C154/lbl_8029C155 and resets lbl_8029C150 to kStateFieldC150Zero's
  * current value - a small state-reset bundle around lbl_8029C142. No
  * confirmed caller found yet. True 100%.
  */
@@ -30,12 +30,12 @@ void fn_80094BD8(s8 arg0) {
     extern f32 lbl_8029C150;
     extern s8 lbl_8029C154;
     extern s8 lbl_8029C155;
-    extern f32 lbl_8029E8A8;
+    extern const f32 kStateFieldC150Zero;
 
     lbl_8029C142 = arg0;
     lbl_8029C155 = 0;
     lbl_8029C154 = 0;
-    lbl_8029C150 = lbl_8029E8A8;
+    lbl_8029C150 = kStateFieldC150Zero;
 }
 
 /**

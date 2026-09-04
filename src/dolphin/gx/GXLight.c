@@ -4,6 +4,7 @@
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXLight.h>
+#include <dolphin/gx/GXIntrinsics.h>
 
 /**
  * @note Address: 0x800ED328
@@ -290,10 +291,6 @@ void GXLoadLightObjImm(GXLightObj *obj, GXLightID light) {
     PushLight(pObj, (void *)GXFIFO_ADDR);
     __GXData->bpSentNot = 1;
 }
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
 
 #define GXCOLOR_AS_U32(color) (*((u32*)&(color)))
 

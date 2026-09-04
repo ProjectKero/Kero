@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TevStageSetters.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern u8 lbl_8029A810[0x1420];
 

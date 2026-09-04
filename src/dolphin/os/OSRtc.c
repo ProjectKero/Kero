@@ -4,7 +4,6 @@
 
 static void WriteSramCallback(s32 chan, OSContext* context);
 static BOOL WriteSram(void* buffer, u32 offset, u32 size);
-BOOL UnlockSram(BOOL commit, u32 offset);
 
 SramControlBlock Scb;
 

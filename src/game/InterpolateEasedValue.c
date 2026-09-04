@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern f32 fn_80140A30(f32 a, f32 b);
+#include "game/fn_80140A30.h"
 extern f32 lbl_8029E6D8;
 
 /**
@@ -19,18 +18,31 @@ extern f32 lbl_8029E6D8;
  * direct `bl` callers found - likely referenced only through a
  * function-pointer table. Real struct/field names unconfirmed.
  *
- * NonMatching: 5/29 words differ. Two separate register-scheduling
- * gaps: retail saves both incoming pointers (r31/r30) before either of
- * the first 2 float loads, this compile interleaves them; and retail's
- * final fmadds uses operand order (end-start, eased), this compile
- * produces (eased, end-start) regardless of the multiplication's
- * written order in source (tried both). Not chased further.
+ * NonMatching: 4/31 words differ (was 5/29 before the `delta` local
+ * below fixed the fmadds operand-order tie - splitting `end - start`
+ * into its own local made MWCC emit `fmadds f0,f0,f1,f31` matching
+ * retail, instead of `fmadds f0,f1,f0,f31` from the inline
+ * `(end-start)*eased+start`/`eased*(end-start)+start` forms, both
+ * tried). Remaining gap is a pure register-scheduling tie: retail
+ * copies both incoming pointers to their callee-saved regs (r31/r30)
+ * back-to-back immediately after the prologue stores, before either of
+ * the first 2 float loads (`out[1]`/`out[0]`); this compile always
+ * interleaves one load between the two copies regardless of local
+ * variable declaration order or introducing explicit local pointer
+ * copies (both tried, no change). Ran tools/permuter with a plain
+ * randomization search (no reorderable statement pair maps onto this -
+ * it's an MWCC register-allocator scheduling choice, not a source-level
+ * statement order); RE-RAN 2026-09-04 for a full ~3170 iterations
+ * (up from the earlier 240s/short run) - best score never beat the
+ * base (420), confirming this is a genuine plateau, not a short-run
+ * false negative. Not chased further.
  */
 s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
     f32 start = *(f32 *) ((u8 *) ctx + 0x68);
     f32 eased = fn_80140A30(lbl_8029E6D8 * (out[1] / out[0]), lbl_8029E6D8);
     f32 end = *(f32 *) ((u8 *) ctx + 0x70);
 
-    out[2] = (end - start) * eased + start;
+    f32 delta = end - start;
+    out[2] = delta * eased + start;
     return 1;
 }

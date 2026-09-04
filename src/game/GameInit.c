@@ -1,9 +1,11 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
+#include <dolphin/card.h>
 #include <dolphin/gx/GXInit.h>
 #include "game/GameSystem.h"
 #include "game/GameHeap.h"
+#include "game/RenderEngine.h"
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
  * via disasm cross-check against pikmin2's real CARDInit (structurally
@@ -13,8 +15,8 @@
  * 0x8c/0xe0, then __CARDSetDiskID(OSPhysicalToCached(0)), then
  * OSRegisterResetFunction) - was fn_800E3650, real address 0x800E3650. Not
  * independently landed yet (its own body is still auto-blob passthrough),
- * referenced here by real name/address only. */
-extern void CARDInit(void);
+ * referenced here by real name/address only - declared via dolphin/card.h
+ * (above), not a local extern. */
 
 /* InitPadSystem: landed true, see game/GameSystem_2.c. The `4` GameInit
  * passes here is DEAD - confirmed via disasm the incoming r3 is
@@ -49,7 +51,6 @@ extern void CARDInit(void);
  * an OSPanic call inside it embeds its own real file+function name verbatim
  * ("render.c", "RenderEngine_init: invalid TV format\n"), landed in
  * src/game/RenderEngine.c. */
-extern void RenderEngine_init(void);
 
 /* Real address is 0x8029FDB8 (.sdata2, real symbols.txt entry, size 0x8),
  * NOT 0x802A3DB8 - the original extern here used a wrong/guessed

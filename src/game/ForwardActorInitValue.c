@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8006FC38.h"
 
-extern void fn_8006FC38(s32 value);
 
 /**
  * @note Address: 0x80026A0C

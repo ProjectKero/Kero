@@ -7,7 +7,7 @@
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings). Real logic confirmed
  * via disasm; init/update not yet ported to real C. */
 void MaybeExitSoundTestState(void) {
-    M2C_UNK fn_800AD6DC(s32);                           /* extern */
+    M2C_UNK MaybeResetActorManager(s32);                           /* extern */
 
     M2C_UNK Thunk_800CC500();                              /* static */
 
@@ -21,7 +21,7 @@ void MaybeExitSoundTestState(void) {
 
     ClearPadSlotFlags(1U);
 
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     GameHeapFree(lbl_8029C1A8);
 

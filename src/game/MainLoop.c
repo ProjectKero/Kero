@@ -8,8 +8,16 @@
 #include "game/Message.h"
 #include "game/GameState.h"
 #include "game/SoundEngineState.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
+#include "game/GameBoot.h"
+#include "game/MaybeInitTextStringData.h"
+#include "game/SeedRandomState.h"
+#include "game/InitActorManager.h"
+#include "game/fn_800AE6E0.h"
+#include "game/fn_800CBC44.h"
+#include "game/fn_800CCF94.h"
+#include "game/MTRandom.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -17,16 +25,9 @@ extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 extern BOOL g_resetHandled;
 
-extern void MaybeInitTextStringData(void);
 
-/* real names/purposes unconfirmed - see MainLoop.c's own investigation */
-extern void fn_800CCF94(void);
-extern void MaybeSeedRandomState(u32 seed);
-extern void fn_800AE6E0(void);
-extern s32 fn_800AD8F8(void);
-extern void MaybeRunBootSequence(void);
-extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
-extern void fn_800CBC44(void); /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
+/* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
+ /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
 extern PadSlot* g_padStatus;
 extern void* lbl_8029C03C; /* real role unconfirmed - InitSoundEngineState.c's own comment guesses "counter/flag", but this file's later `!= NULL` check + `+0x78` dereference looks like a genuine, unrelated pointer; not reconciled */
@@ -84,7 +85,7 @@ void MainLoop(void) {
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();
     fn_800AE6E0();
-    g_actorManager = fn_800AD8F8();
+    g_actorManager = (s32) InitActorManager();
     MaybeRunBootSequence();
 
     g_retraceCount = 0;

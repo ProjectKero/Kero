@@ -4,8 +4,8 @@
  * @note Address: 0x80143558
  * @note Size: 0x18
  *
- * Real math confirmed via the retail literal-pool constants: lbl_802A00B4
- * = 2.0f and lbl_802A00B8 = 3.0f (extracted directly from the DOL's
+ * Real math confirmed via the retail literal-pool constants: kHermiteTwo
+ * = 2.0f and kHermiteThree = 3.0f (extracted directly from the DOL's
  * .sdata2). Substituting those in:
  *   -((2*t) - 3) * t^2  =  (3 - 2t) * t^2  =  3t^2 - 2t^3
  * which is exactly the standard cubic Hermite/smoothstep "arrival" weight
@@ -19,10 +19,10 @@
  * one-off. Real name unconfirmed beyond the math itself.
  */
 f32 GetHermiteWeight01(f32 t) {
-    extern f32 lbl_802A00B4;
-    extern f32 lbl_802A00B8;
+    extern const f32 kHermiteTwo;
+    extern const f32 kHermiteThree;
 
-    return -((lbl_802A00B4 * t) - lbl_802A00B8) * (t * t);
+    return -((kHermiteTwo * t) - kHermiteThree) * (t * t);
 }
 
 /**
@@ -30,8 +30,8 @@ f32 GetHermiteWeight01(f32 t) {
  * @note Size: 0x3C
  *
  * Computes all 4 cubic Hermite spline basis weights for parameter t,
- * confirmed via the retail literal-pool constants (lbl_802A00A8 = 1.0f,
- * lbl_802A00B8 = 3.0f):
+ * confirmed via the retail literal-pool constants (kHermiteOne = 1.0f,
+ * kHermiteThree = 3.0f):
  *   t2 = t*t, t3 = t*t2
  *   out[0] = 1 - (3*t2 - 2*t3)      = 2t^3 - 3t^2 + 1        = h00(t)
  *   out[1] =     (3*t2 - 2*t3)      = -2t^3 + 3t^2           = h01(t)
@@ -45,8 +45,8 @@ f32 GetHermiteWeight01(f32 t) {
  * beyond the math itself.
  */
 void GetHermiteBasis(f32 *out, f32 t) {
-    extern f32 lbl_802A00A8;
-    extern f32 lbl_802A00B8;
+    extern const f32 kHermiteOne;
+    extern const f32 kHermiteThree;
 
     f32 h11;
     f32 t2;
@@ -56,8 +56,8 @@ void GetHermiteBasis(f32 *out, f32 t) {
     t2 = t * t;
     t3 = t * t2;
     h11 = t3 - t2;
-    h01 = ((lbl_802A00B8 * t2) - t3) - t3;
-    out[0] = (f32) (lbl_802A00A8 - h01);
+    h01 = ((kHermiteThree * t2) - t3) - t3;
+    out[0] = (f32) (kHermiteOne - h01);
     out[1] = h01;
     out[2] = (f32) (t + (h11 - t2));
     out[3] = h11;

@@ -1,11 +1,6 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 /**
  * @note Address: 0x80099CA0
  * @note Size: 0xB4
@@ -27,10 +22,15 @@ typedef struct TexturedRect {
  * statements, in `x` `y` order, instead of one combined `s32 y, x;`
  * closed a real 98.2%->99.56% gap - genuinely just declaration-order
  * register-preference, not a logic difference, verified in the real
- * build). The tiny residual is one remaining register swap between `x0`
- * and its own loop variable, confirmed not closable by further
- * declaration reordering (tried swapping x0/y0 too - zero effect either
- * way).
+ * build). The remaining 4-word residual is a register swap between the
+ * `x0` local (computed once outside the loops) and the inner `y1` local
+ * (recomputed each outer iteration) - retail keeps x0 in r28/y1 in r31,
+ * this compile has them flipped. Confirmed not closable by further
+ * source-level reordering: tried swapping x0/y0 declaration order,
+ * hoisting `y1` to function scope (before AND after x0/y0), and a fresh
+ * decomp-permuter run (tools/permuter_work) for 10000+ iterations,
+ * best score never left the baseline - genuine register-allocator
+ * plateau, not chased further.
  */
 void MaybeDrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH) {
     TexturedRect rect = *uv;

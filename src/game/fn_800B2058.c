@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_800B21B4.h"
 
-extern void fn_800B21B4(void *record, void *b); /* still undecompiled, biggest function in this cluster (0x618 bytes) */
+ /* still undecompiled, biggest function in this cluster (0x618 bytes) */
 extern f32 lbl_8029ED50;
 extern f32 lbl_8029ED54;
 

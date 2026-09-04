@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/ForwardVoidCallToFn8010A114.h"
+#include "game/SetDebugFlagByte0x4.h"
 
-extern void MaybeSetDebugFlagByte0x4(void);
 
 /**
  * @note Address: 0x800CC500
@@ -24,6 +25,5 @@ void Thunk_800CC500(void) {
  * No confirmed caller found yet. True 100%.
  */
 void Thunk_800CC520(void) {
-    extern void Thunk_800CD3A8(void);
     Thunk_800CD3A8();
 }

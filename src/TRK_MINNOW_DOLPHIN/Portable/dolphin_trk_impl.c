@@ -14,18 +14,13 @@
  * same safe fallback as __piReg/__cpReg elsewhere. */
 extern u32 lc_base;
 
-extern u32 __TRK_get_MSR(void);
-
 /* real pikmin2 source is TRK_MINNOW_DOLPHIN/dolphin_trk.c - landed here
  * (not its own file) since its real address (0x800F6A00) is immediately
  * contiguous with TRKInitializeTarget's, and this file already merges a
  * different original source for the same reason (see the note about the
  * TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c basename collision). */
-extern void TRKSaveExtended1Block(void);
-extern int InitMetroTRKCommTable(int hwId);
 extern u8 _db_stack_addr[];
 extern u8 gTRKCPUState[0x430];
-extern DSError TRK_main(void);
 
 ASM void InitMetroTRK(void) {
 #ifdef __MWERKS__ // clang-format off

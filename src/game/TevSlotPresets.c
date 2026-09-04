@@ -5,7 +5,6 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 
-extern void fn_801305D8(s32 a, s32 b);
 
 /* Adjacent .sdata2 (read-only) word pair, together forming one GXColorS10
  * literal (real declared type - see this function's own use below); dtk's
@@ -84,9 +83,9 @@ void MaybeInitTevSlotPresets(void) {
 
     GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *) &lbl_8029E350);
 
-    MaybeSetRenderOption(RENDER_OPTION_TEV_KCOLOR0, 0xE258);
-    MaybeSetRenderOption(RENDER_OPTION_TEV_KCOLOR1, 0xB30000B6);
-    MaybeSetRenderOption(RENDER_OPTION_TEV_KCOLOR2, 0xFF00FF80);
+    SetRenderOption(RENDER_OPTION_TEV_KCOLOR0, 0xE258);
+    SetRenderOption(RENDER_OPTION_TEV_KCOLOR1, 0xB30000B6);
+    SetRenderOption(RENDER_OPTION_TEV_KCOLOR2, 0xFF00FF80);
     SetTevSwapModeTable(0, 0, 1, 2, 3);
     fn_801305D8(0, 0);
     fn_801305D8(1, 0);

@@ -2,6 +2,13 @@
 #include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/BuildRotationMatrices.h"
+#include "game/RotatePoint.h"
+#include "game/fn_800BDC60.h"
+#include "game/fn_8012CEC0.h"
+#include "game/MTRandom.h"
+#include "game/fn_800ABE58.h"
+#include "game/fn_800ABF8C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,16 +16,18 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
-extern void fn_800ABE58(void *pool, s32 a, s32 b);
-extern void *fn_800ABF8C(void *pool, s32 index);
+/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
+ * void - it computes a magnitude into f1 without an explicit C `return`,
+ * so its real "result" is a leftover FPU register value read only by
+ * callers that treat the call expression as f32 (same leftover-register
+ * idiom as this project's other dead-register/leftover-value cases).
+ * Kept local (f32-returning) rather than the shared void header, which
+ * this call site's own use as `> lbl_8029CF9C` genuinely depends on. */
 extern f32 fn_80140E6C(void *dir);
-extern s32 MTRandomSmall(void);
-extern void *fn_801420F8(Mtx44 dst, f32 farg0);
-extern void fn_8014052C(void *dst, void *src, Mtx44 mtx);
-extern void fn_800BDC60(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
-extern void fn_8012CEC0(void *a, void *b, void *c, void *d);
-extern f32 lbl_8029CF98;
+
+extern void *g_actorManager;
+ /* was fn_8014052C, now landed - see game/RotatePoint.c */
+extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029CF9C;
 extern f32 lbl_8029CFA0;
 extern f32 lbl_8029CFA4;
@@ -40,7 +49,7 @@ extern u8 lbl_80166450[];
  * fn_80140E6C's leftover-register magnitude result exceeds a threshold,
  * allocates actor slot 2, sets the level flag, builds a random Y-axis
  * rotation matrix (angle picked from 2 constants via MTRandomSmall's low
- * bit) and rotates the direction vector by it via fn_8014052C, then
+ * bit) and rotates the direction vector by it via RotatePoint, then
  * combines the rotated direction with obj1's own +0x38/+0x3C/+0x40
  * fields (real Gekko paired-single math, ps_madds0) into the new actor's
  * own +0x0/+0x4/+0x8 fields, adds obj1/obj2's own +0x3C difference to
@@ -71,7 +80,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
         dir[0] = *(f32 *) (obj1 + 0x5C);
         dir[1] = *(f32 *) (obj1 + 0x60);
         dir[2] = *(f32 *) (obj1 + 0x64);
-        dir[1] = lbl_8029CF98;
+        dir[1] = kActorEventFloatZero;
 
         if (fn_80140E6C(dir) > lbl_8029CF9C) {
             void *newActor;
@@ -91,7 +100,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
             randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
 
             fn_801420F8(mtx, randAngle);
-            fn_8014052C(dir, dir, mtx);
+            RotatePoint(dir, dir, mtx);
 
             pDst = newActor;
 #ifdef __MWERKS__ // clang-format off
@@ -110,7 +119,7 @@ void fn_80025B9C(ActorEventRecord *record, void *list) {
             diff = *(f32 *) (obj1 + 0x3C) - *(f32 *) (obj2 + 0x3C);
             *(f32 *) ((u8 *) newActor + 0x4) += diff;
 
-            fn_800BDC60(newActor, obj2, lbl_8029CF98, lbl_8029CF98, lbl_8029CF98);
+            fn_800BDC60(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
 
             *(u8 *) ((u8 *) newActor + 0x2F0) = 0;
             fn_8012CEC0(newActor, newActor, (u8 *) newActor + 0x304, lbl_80166450 + 0xC);

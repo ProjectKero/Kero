@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_80119B10.h"
 
-extern s32 fn_80119B10(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 e);
 /* CONFIRMED via direct DOL byte read (.rodata:0x8014CC08, 3 big-endian
  * words): {0, 0, 0} - all-zero either as s32 or f32 (bit-identical in
  * both interpretations, so this doesn't disambiguate the declared s32
@@ -27,14 +27,30 @@ extern u8 lbl_80269A00[0x480];
  * 2 direct `bl` callers found (MaybeInvokeMarkerCallbackA/B, both
  * passing flags8=0x7F).
  *
- * NonMatching: length differs (136 here vs retail's 140) and most of
- * the body differs in raw bytes, though every global/call reference is
- * present and correctly ordered (confirmed via the relocation list).
- * Tried reordering the 2 local array declarations - no change, so this
- * is a deeper structural/stack-layout gap than a simple register tie-
- * break, not chased further this pass.
+ * NonMatching: 1/35 words differ (was length-differing, 16/35, before
+ * the real fix). The real fix: `flags16`/`flags8` are NOT u16/u8 in
+ * this function's OWN signature - they're plain s32 locals that get
+ * explicitly truncated (`clrlwi`) right before forwarding to
+ * fn_80119B10's genuinely-narrow u16/u8 parameters. With u16/u8
+ * declared directly on MaybeInvokeMarker's own parameters, MWCC trusted
+ * the ABI-guaranteed zero-extension and skipped the truncation
+ * entirely (wrong instruction count/shape); declaring them s32 here and
+ * casting only at the call site reproduces retail's explicit
+ * clrlwi/mr dance exactly, including saving flags8 (r5) to r10 before
+ * r5 gets reused for the `copy` stack address.
+ *
+ * Remaining 1-word gap: retail loads the trailing float arg into f2,
+ * this compile uses f1. Only one `lfs` exists in the entire function
+ * (no other float is ever materialized), so this isn't a missing
+ * float argument becoming visible in the assembly - either fn_80119B10's
+ * real prototype has an earlier dead/unused float parameter (never
+ * read by the callee, so retail never bothers to load anything into
+ * f1) or there's an FPR-numbering quirk tied to this call using all 8
+ * GPR argument slots (r3-r10) before the float. Can't resolve further
+ * without independently decompiling fn_80119B10 itself (out of scope
+ * here - it's still full auto-blob passthrough). Not chased further.
  */
-void MaybeInvokeMarker(u16 flags16, void *pos, u8 flags8) {
+void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     f32 adjustedPos[3];
     s32 copy[3];
 
@@ -46,5 +62,5 @@ void MaybeInvokeMarker(u16 flags16, void *pos, u8 flags8) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    fn_80119B10(0, adjustedPos, copy, 0, flags16, flags8, 0, 0, *(f32 *) (lbl_80269A00 + 0xC4));
+    fn_80119B10(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, *(f32 *) (lbl_80269A00 + 0xC4));
 }

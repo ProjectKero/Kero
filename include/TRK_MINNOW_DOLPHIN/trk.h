@@ -2,6 +2,7 @@
 #define _METROTRK_TRK_H
 
 #include <dolphin/types.h>
+#include <dolphin/os/OSContext.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/nubevent.h>
 
@@ -132,5 +133,50 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
 DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOptions accessOptions, BOOL read);
 void TRK_flush_cache(u32 param_1, int param_2);
 void TRK_ppc_memcpy(register void *dest, register const void *src, register int n, register u32 param_4, register u32 param_5);
+
+/* Reads exactly 1 byte from msg's buffer at the current position into
+ * *out and advances msg->position. Not yet independently landed (still
+ * a bare extern at both real callers, dispatch.c/serpoll.c). */
+DSError TRKReadBuffer1_ui8(MessageBuffer *msg, u8 *out);
+
+/* Real ASM bodies (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c /
+ * targimpl_2.c) - declared here since 2+ callers used to hand-copy their
+ * own separate extern for each. */
+void TRKSaveExtended1Block(void);
+u32 __TRK_get_MSR(void);
+void TRKPostInterruptEvent(void);
+void TRKRestoreExtended1Block(void);
+void TRKUARTInterruptHandler(void);
+
+/* real SDK's own dedicated memset, distinct from libc memset (both real,
+ * separate addresses). TRK_fill_mem is not yet independently landed
+ * (still m2c-guessed, no confirmed Kero address). */
+void *TRK_memset(void *dst, int val, u32 n);
+void TRK_fill_mem(void *dst, int val, u32 n);
+
+void usr_put_initialize(void);
+void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
+
+/* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
+ * constant 0x54, likely a CPU-family/platform ID - real return type s32,
+ * not s8 (fits either way since 0x54 fits in a byte, but s32 matches the
+ * actual definition). */
+s32 fn_800F6EB0(void);
+
+/* likely TRKTestForPacket by call-graph position, not yet independently
+ * decompiled/verified - kept under its raw name until then. */
+s32 fn_800F1A6C(void);
+
+void TRKEXICallBack(s16 chan, OSContext *ctx);
+void TRKExceptionHandler(u16 r3);
+DSError TRKInitializeNub(void);
+void TRKInterruptHandler(void);
+void TRKInterruptHandlerEnableInterrupts(void);
+void TRKLoadContext(OSContext *ctx, u32 r4);
+void TRKSwapAndGo(void);
+DSError TRK_main(void);
+int InitMetroTRKCommTable(int hwId);
+void ReserveEXI2Port(void);
+void UnreserveEXI2Port(void);
 
 #endif

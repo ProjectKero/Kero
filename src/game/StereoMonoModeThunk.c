@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_800CDE34.h"
 
-extern void fn_800CDE34(void);
 
 /**
  * @note Address: 0x800CC608

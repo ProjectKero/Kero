@@ -10,8 +10,6 @@ DSError TRKTerminateNub(void) {
     return DS_NoError;
 }
 
-extern void usr_put_initialize(void);
-extern DSError TRKInitializeIntDrivenUART(u32 baud, u32 clk, u32 pin, void *r5);
 extern BOOL gTRKBigEndian;
 
 /* TRKInitializeEndian (pikmin2, Address: N/A) has no real address of its own

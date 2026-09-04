@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_80062350.h"
 
-extern void fn_80062350(void);
 
 /**
  * @note Address: 0x8006766C

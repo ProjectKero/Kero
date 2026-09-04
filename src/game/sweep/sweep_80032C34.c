@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 
 void fn_80032C34(void *arg0) {
-    extern f32 lbl_8029D074;
+    extern f32 kZeroDuration;
 
     void *temp_r3;
 
@@ -14,7 +14,7 @@ void fn_80032C34(void *arg0) {
 
     temp_r3 = M2C_FIELD(arg0, void **, 0x74);
 
-    M2C_FIELD(temp_r3, f32 *, 0x10) = (f32) lbl_8029D074;
+    M2C_FIELD(temp_r3, f32 *, 0x10) = (f32) kZeroDuration;
 
     M2C_FIELD(temp_r3, s8 *, 0x2C) = 0;
 

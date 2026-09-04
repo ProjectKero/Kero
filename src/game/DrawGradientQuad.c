@@ -26,16 +26,24 @@
  * gradient in that particular call). 97.6% (permuter-assisted: a
  * value-preserving `(char)` round-trip cast on one already-u8 byte arg
  * nudged codegen closer, verified as a real, safe improvement) - the
- * residual gap is register-allocation choice in the raw GX-FIFO
- * vertex-write block, not chased further.
+ * residual gap (37/118 words) is a whole-block register-allocation
+ * rotation in the raw GX-FIFO vertex-write block: retail keeps the FIFO
+ * address itself in r31 and schedules the position/color byte loads
+ * across r6-r12, this compile picks a different but equally valid
+ * assignment (FIFO address in r7, bytes across r3-r9). 2026-09: ran a
+ * dedicated decomp-permuter session against this exact residual
+ * (tools/permuter_work/DrawGradientQuad, `-j 11 --stop-on-zero
+ * --best-only`, ~17600 iterations / ~6 minutes) - stuck at the same
+ * base score (285) for the entire run, no improvement found. Genuine
+ * register-allocator plateau, not chased further.
  */
 void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 *top = (u8 *) &colorTop;
     u8 *bottom = (u8 *) &colorBottom;
 
     BindTextTexture(-1);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     MaybeSetSlotOption(0, 1, 2);
     MaybeSetSlotOption(0, 2, 1);
     MaybeSetSlotOption(1, 1, 1);

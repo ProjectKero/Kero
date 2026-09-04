@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/GameSettings.h"
+#include "game/GameSystem.h"
 #include "game/LanguageMenu.h"
-
-extern void fn_800B9B84(void);
-extern void fn_800BB788(s32 a);
-extern void fn_800BCA38(s32 a);
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* real signature confirmed via disasm to be 4 params (r3-r6 only) - m2c's own decompile of this file's caller over-inferred a spurious 5th param */
-extern void fn_80140098(void *widget, s32 a);
-extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real 8th arg (`d`) is a pointer at this call site, but MaybeInitLoadingScreenState's own call to the same function passes a plain s32 value there instead - a real signature inconsistency not resolved */
+#include "game/HubItem.h"
+#include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_800B9B84.h"
+#include "game/fn_800BB788.h"
+#include "game/fn_800BCA38.h"
+#include "game/fn_8012ED64.h"
+#include "game/fn_801400A0.h"
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
@@ -37,20 +37,20 @@ extern f32 lbl_8029CC04;
  * MaybeSetLanguageStringTables, starts a brief "applying" progress-widget
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase). */
-s32 MaybeUpdateLanguageSettingScreen(void *item, s32 pad, f32 elapsedSeconds) {
+s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     u16 codes = g_optionsLanguageCodes;
 
-    if (M2C_FIELD(item, u8 *, 2) == 0) {
-        M2C_FIELD(item, f32 *, 4) = g_menuCursorScaleMin;
-        M2C_FIELD(item, s8 *, 0x24) = 0;
-        M2C_FIELD(item, u8 *, 2) = 1;
+    if (item->initialized == 0) {
+        item->promptScale = g_menuCursorScaleMin;
+        item->xHeld = 0;
+        item->initialized = 1;
         fn_8012ED64(1, 0xF, 0x14, 0xF);
     }
 
-    switch (M2C_FIELD(item, u8 *, 2)) {
+    switch (item->initialized) {
     case 1:
-        if (UpdateLanguageSelectMenu((PadSlot *) pad, (LanguageMenuState *) ((u8 *) item + 0x4D8), elapsedSeconds) != 0) {
-            u8 mapped = ((u8 *) &codes)[M2C_FIELD(item, s8 *, 0x4D9)];
+        if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
+            u8 mapped = ((u8 *) &codes)[item->languageMenu.cursor];
             if (mapped == 1 || mapped == 2) {
                 g_gameSettings.language = mapped;
             } else {
@@ -64,7 +64,7 @@ s32 MaybeUpdateLanguageSettingScreen(void *item, s32 pad, f32 elapsedSeconds) {
                         lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                         lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             fn_80140098(lbl_80262520, 1);
-            M2C_FIELD(item, u8 *, 2) += 1;
+            item->initialized += 1;
         }
         return -1;
     case 2:

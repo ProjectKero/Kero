@@ -14,15 +14,15 @@
  * this one additionally reads +4, a capacity field neither of those
  * functions touches. Shrinks the array down to its current count: if
  * count is already less than capacity, either frees the base ptr
- * outright (count==0) or reallocates it smaller via fn_80127D5C(basePtr,
- * count*stride) (still undecompiled) and updates capacity+basePtr on
- * success. Returns 1 on success/no-op, 0 only if the reallocate call
- * fails. No caller found yet - kept the m2c-original `goto`/labeled-
- * block shape verbatim; every attempt to write it as plain early-returns
- * instead changed MWCC's codegen (see kero_single_exit_point_pattern
- * memory class).
+ * outright (count==0) or reallocates it smaller via Z_Realloc(basePtr,
+ * count*stride) (now landed, see game/Z_Realloc.c) and updates
+ * capacity+basePtr on success. Returns 1 on success/no-op, 0 only if the
+ * reallocate call fails. No caller found yet - kept the m2c-original
+ * `goto`/labeled-block shape verbatim; every attempt to write it as
+ * plain early-returns instead changed MWCC's codegen (see
+ * kero_single_exit_point_pattern memory class).
  */
-u32 fn_80127D5C(u32, s32);                          /* extern, still undecompiled */
+u32 Z_Realloc(u32, s32);                          /* extern, was fn_80127D5C, now landed - see game/Z_Realloc.c */
 
 s32 MaybeShrinkIndexedElementArray(void *arg0) {
     u32 temp_r3;
@@ -35,7 +35,7 @@ s32 MaybeShrinkIndexedElementArray(void *arg0) {
             M2C_FIELD(arg0, u32 *, 0x14) = 0U;
             return 1;
         }
-        temp_r3 = fn_80127D5C(M2C_FIELD(arg0, u32 *, 0x14), temp_r4 * M2C_FIELD(arg0, s32 *, 0));
+        temp_r3 = Z_Realloc(M2C_FIELD(arg0, u32 *, 0x14), temp_r4 * M2C_FIELD(arg0, s32 *, 0));
         if (temp_r3 == 0U) {
             return 0;
         }

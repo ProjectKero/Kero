@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetAndAppendActorExtraDataByte0x25And0x28.h"
 
 /**
  * @note Address: 0x80049DA0

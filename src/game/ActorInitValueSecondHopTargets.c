@@ -1,5 +1,14 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/ForwardVoidCallToFn8010A114.h"
+#include "game/fn_800CD028.h"
+#include "game/fn_800CD068.h"
+
+/* Thunk_800CD5B4's real signature is void(void) (game/sweep/sweep_800CD5B4.c)
+ * - this file's own call forwards a dead arg, the same historical
+ * mismatch pattern documented on several sibling files; kept local
+ * rather than switching to the shared header. */
+extern void Thunk_800CD5B4(s32 arg0);
 
 /**
  * @note Address: 0x800CBD38
@@ -27,13 +36,13 @@
  * those give back any additional field/name context yet.
  */
 void Thunk_800CBD38(void) {
-    extern void fn_800CD028(void); /* static */
+ /* static */
 
     fn_800CD028();
 }
 
 void fn_800CBD58(void *arg0) {
-    extern void fn_800CD068(s32, s32, s32, s32, f32); /* static */
+ /* static */
     s32 temp_r4;
 
     temp_r4 = M2C_FIELD(arg0, s32 *, 0xC);
@@ -41,13 +50,13 @@ void fn_800CBD58(void *arg0) {
 }
 
 void Thunk_800CBD8C(s32 *arg0) {
-    extern void Thunk_800CD5B4(s32); /* static */
+ /* static */
 
     Thunk_800CD5B4(arg0[29] + 4);
 }
 
 void Thunk_800CBDB4(void) {
-    extern void Thunk_800CD3A8(void); /* static */
+ /* static */
 
     Thunk_800CD3A8();
 }

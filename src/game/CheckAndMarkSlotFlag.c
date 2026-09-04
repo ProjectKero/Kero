@@ -13,7 +13,7 @@
  * take 3 params (unused2/unused3 never read) via game/ForwardOneValue1.c's
  * caller codegen - a 1-param declaration compiles 8 bytes shorter than
  * retail. 2 direct `bl` callers found (0x8002B658, now identified as
- * MaybeForwardOneValue1; 0x8003E4A4, not yet identified). Real
+ * OpForwardOneValue1; 0x8003E4A4, not yet identified). Real
  * struct/field names unconfirmed.
  */
 u8 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3) {

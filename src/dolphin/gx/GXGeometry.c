@@ -4,10 +4,8 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXAttr.h>
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
+#include <dolphin/gx/GXIntrinsics.h>
+#include "game/Nop_800EED08.h"
 
 /**
  * @note Address: 0x800EC38C
@@ -24,8 +22,6 @@ void __GXSendFlushPrim(void);
  * this whole body at its call site (-inline auto, same-TU only) rather
  * than making a real cross-file call - matches pikmin2's own real source
  * structure, where __GXSetDirtyState is defined in GXGeometry.c itself. */
-extern void Nop_800EED08(void);
-
 static void __GXSetDirtyState(void) {
     u32 dirtyFlags = __GXData->dirtyState;
 

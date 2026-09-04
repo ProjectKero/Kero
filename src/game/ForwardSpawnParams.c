@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_800353D8.h"
 
-extern void fn_800353D8(s32 id, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
 
 /**
  * @note Address: 0x8002BE4C

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AppendActorExtraDataIntArray0x22C.h"
 
 typedef struct {
     s32 value;

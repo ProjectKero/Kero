@@ -33,7 +33,7 @@
  * actually is: it loads the persistent manager's own +0x88 field as a
  * texture id and calls `BindTextTexture(texId)` (game/
  * MessageTextureCache.c - the project's own real, already-landed message/
- * glyph-texture binder), sets `MaybeSetRenderOption(RENDER_OPTION_..=0x18,
+ * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
  * 1)`, resets tev stage 0 (`MaybeResetTevStage(0)`), configures 2 tev
  * stages (`MaybeSetTevStageParam(0,9,1,1,3,0)` /
  * `MaybeSetTevStageParam(0,0xd,1,1,3,0xe)`), calls

@@ -5,9 +5,27 @@
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/GameHeap.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/LanguageMenu.h"
 #include "game/GameSystem.h"
+#include "game/AdvanceGrowState.h"
+#include "game/AmbientSoundChannel_2.h"
+#include "game/DrawBootSplashBackground.h"
+#include "game/LanguageSelectMenuDraw.h"
+#include "game/ForwardVoidCallToFn800CDE7C.h"
+#include "game/fn_80005724.h"
+#include "game/fn_800238CC.h"
+#include "game/fn_80023928.h"
+#include "game/fn_80024BA0.h"
+#include "game/fn_80024C5C.h"
+#include "game/fn_800AE764.h"
+#include "game/fn_800AF078.h"
+#include "game/fn_800B9B84.h"
+#include "game/fn_800BB788.h"
+#include "game/fn_800BCA38.h"
+#include "game/SongBank.h"
+#include "game/fn_8012ED64.h"
+#include "game/fn_8013FCA0.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -20,11 +38,7 @@ extern BOOL g_resetHandled;
 extern PadSlot* g_padStatus;
 
 /* real names/purposes unconfirmed - see this file's own investigation */
-extern void fn_80005724(void* saveBlob);
-extern void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState);
-extern void MaybeDrawBootSplashBackground(void *renderCtx);
-extern void fn_800238CC(u8 messageId);
-extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's own copy of this comment */
+ /* real body takes no args, see game/MainLoop.c's own copy of this comment */
 /* Real interactive language-select menu (found via user recollection that
  * one exists right after the boot splash, before the main menu) - a 2-way
  * D-pad toggle between exactly 2 packed byte codes in g_languageSelectCodes
@@ -54,20 +68,8 @@ extern void fn_80023928(void); /* real body takes no args, see game/MainLoop.c's
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-extern void fn_80024BA0(void);
-extern void fn_80024C5C(void);
-extern void fn_800AE764(s32 a);
-extern void fn_800AF078(s32 a);
-extern void fn_800B9B84(void);
-extern void fn_800BB788(s32 a);
-extern void fn_800BCA38(s32 a);
-extern void fn_800CBB88(void);
-extern s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex);
-extern void Thunk_800CCF74(void);
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d);
-extern s32 fn_8013FCA0(void);
-extern void fn_8013FD1C(void);
-extern void MaybeAdvanceGrowState(void* elapsedAccum, f32 elapsedSeconds); /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
+#include "game/fn_8013FD1C.h"
+ /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
  * 0/4/8 (both f32) touched here. Field 0 (u8, via fn_8013FD1C's caller
@@ -127,7 +129,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *   this call site.
  * - MaybeSetTextTarget(3, 0, lbl_8029C8AC) had its 2nd/3rd arguments
  *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
- *   game/UIMessageUpdate.h) - this forced an unwanted float<->int
+ *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
  *   MaybeSetTextTarget(3, lbl_8029C8AC, 0), matching every other call site
  *   of this function project-wide (game/MainLoop.c, src/main.c,
@@ -323,7 +325,7 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case 6:
-                fn_800CBB88();
+                MaybeLoadSongBank();
                 tableOffset++;
                 break;
             case 7:
@@ -356,10 +358,10 @@ void MaybeRunBootSequence(void) {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (lbl_80262520[0] != 0) {
-                fn_8013FD1C();
+                fn_8013FD1C(lbl_80262520);
             }
             MaybeRestoreRenderState();
-            MaybeUpdateTextDisplay();
+            MaybeFinishFrameCopy();
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);

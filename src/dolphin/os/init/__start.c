@@ -3,6 +3,7 @@
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OS.h>
 #include <dolphin/os/OSReset.h>
+#include "dolphin/db.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -26,7 +27,6 @@ extern int main(int argc, char* argv[]);
 extern void exit(int code);
 extern void __init_user(void);
 extern void OSInit(void);
-extern void DBInit(void);
 SECTION_INIT ASM void __init_registers(void);
 SECTION_INIT void __init_data(void);
 SECTION_INIT ASM void __init_hardware(void);

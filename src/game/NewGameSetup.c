@@ -2,16 +2,15 @@
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
-
-extern void fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 baseValue);
-extern s64 OSGetTime(void);
+#include "game/fn_800CB8D8.h"
+#include <dolphin/os/OSTime.h>
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
 extern void *g_actorManager;
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 extern s16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices */
-extern f32 lbl_8029E9E8;
+extern const f32 kRoundDataField0x3CZero;
 
 /* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
  * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
@@ -147,7 +146,7 @@ s32 StartNewGameSetup(void) {
         M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
         heightTarget = *(f32 *) &entry[8];
         M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
-        M2C_FIELD(roundData, f32 *, 0x3C) = lbl_8029E9E8;
+        M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
         {
             f32 adjusted;
             fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);

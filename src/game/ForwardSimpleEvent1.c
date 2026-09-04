@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_800A5F68.h"
 
-extern void fn_800A5F68(s32 a);
 
 /**
  * @note Address: 0x800A5F44

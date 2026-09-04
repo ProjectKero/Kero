@@ -1,6 +1,10 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_8009888C.h"
+#include "game/fn_800988C4.h"
+#include "game/fn_800988F8.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 /**
  * @note Address: 0x80025E70
@@ -13,7 +17,6 @@
  * g_actorInitValueHandlers.
  */
 void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_8009888C(s32 a, s32 b, s32 c);
 
     dest->result = fn_8009888C((s32) g_levelData, list[-2], list[-1]);
 }
@@ -27,7 +30,6 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
  * fn_800988C4. True 100%.
  */
 void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
-    extern s32 fn_800988C4(s32 a);
 
     dest->result = fn_800988C4((s32) g_levelData);
 }
@@ -40,18 +42,16 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
  * last of the trio): forwards argSlots values plus g_levelData into
  * fn_800988F8. `list[-4]` is resolved through ResolveRelOffsetEntry
  * against dest->ownerPtr; `list[-2]`'s float gets scaled by a
- * lbl_8029CFAC/lbl_8029CFB0 ratio (angle/scale constants used
+ * kPi/kHalfCircleDegrees ratio (angle/scale constants used
  * project-wide). True 100%.
  */
 void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
-    extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-    extern s32 fn_800988F8(s32 a, s32 b, s32 c, f32 d, f32 e);
-    extern f32 lbl_8029CFAC;
-    extern f32 lbl_8029CFB0;
+    extern const f32 kPi;
+    extern const f32 kHalfCircleDegrees;
 
     dest->result = fn_800988F8((s32) g_levelData,
         ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-4]),
         list[-3],
-        (lbl_8029CFAC * *(f32 *) &list[-2]) / lbl_8029CFB0,
+        (kPi * *(f32 *) &list[-2]) / kHalfCircleDegrees,
         *(f32 *) &list[-1]);
 }

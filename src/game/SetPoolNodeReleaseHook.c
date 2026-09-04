@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetPoolNodeReleaseHook.h"
 
 /**
  * @note Address: 0x8012CB54

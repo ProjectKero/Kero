@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ActorInitValueSecondHopTargets.h"
 
-extern void Thunk_800CBD38(void);
 
 /**
  * @note Address: 0x8002B5E8

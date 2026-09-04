@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/fn_80137F1C.h"
+#include "game/fn_80137FA0.h"
 
-extern void fn_80137F1C(void *a, void *b);
-extern void fn_80137FA0(void *a, void *b);
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ClearChannelFlagAndResetFloat0x48.c */
+extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 
 /**
  * @note Address: 0x800294B4
@@ -39,5 +39,5 @@ void fn_800294B4(ActorEventRecord *record, void *list) {
     }
     fn_80137FA0(inner + 0x10, arg);
 
-    *(f32 *) (inner + 0x8) = lbl_8029CF98;
+    *(f32 *) (inner + 0x8) = kActorEventFloatZero;
 }

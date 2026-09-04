@@ -2,10 +2,7 @@
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXTransform.h>
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
+#include <dolphin/gx/GXIntrinsics.h>
 
 #define GX_XF_REG_PROJECTIONA 0x1020
 #define GX_XF_REG_SCALEX 0x101A
@@ -377,21 +374,45 @@ void GXSetScissor(u32 left, u32 top, u32 width, u32 height) {
  *
  * Direct port of pikmin2's real GXTransform.c GXSetScissorBoxOffset.
  * Contiguous with GXSetScissor above.
+ *
+ * IMPROVED 2026-09-04 (was 14/18 raw diffs + a 4-byte length mismatch,
+ * now 12/16 with the length gap closed): pikmin2's literal source
+ * (`x1 = (u32)(x + 342) / 2; GX_SET_REG(cmd, x1, 22, 31);`) has retail
+ * FUSE the `/2` directly into the following bit-insert's `rlwimi`
+ * rotate amount (`rlwimi ...,31,22,31` on the UNDIVIDED `x+342`, not a
+ * separate `srwi` followed by `rlwimi ...,0,22,31`) - real ground-truth
+ * disasm confirms this exactly, and the standard `GX_SET_REG` macro
+ * (whose rotate is always `31-pos-size+1`, i.e. 0 for this field's
+ * pos/size) has no way to request rotate=31 for an undivided value.
+ * Rewrote both fields as direct `__rlwimi(cmd, coord + 342, rotate,
+ * pos, end)` calls with the retail rotate amounts (31 for x, 9 for y)
+ * baked in explicitly - this reproduces retail's exact instruction
+ * count/opcodes/rotate-amounts for BOTH bit-inserts now (previously
+ * only fixing x this way regressed y's own coincidental fusion, which
+ * depended on the surrounding code shape - caching `__GXData` into an
+ * `gxdata` local up front, instead of only dereferencing it in the
+ * final statement, then also pulled its `lwz` forward to the SAME
+ * position retail has it (2nd instruction), closing the length gap
+ * entirely. Remaining 12/16 gap is a pure register-role rotation
+ * (cmd/gxdata/temp values land in a different r3/r4/r5 permutation on
+ * each side, every operand otherwise identical) - the same class of
+ * entangled `__GXData`-adjacent register-allocation tie extensively
+ * investigated (44,000+ permuter iterations, ~70 hand variants) and
+ * accepted project-wide elsewhere in this file (GXSetClipMode et al.);
+ * tried swapping `cmd`/`gxdata` declaration order and inlining `cmd`'s
+ * initializer directly into the first `__rlwimi` call, neither changed
+ * the register assignment. Not chased further.
  */
 void GXSetScissorBoxOffset(s32 x, s32 y) {
-    u32 cmd = 0;
-    u32 x1;
-    u32 y1;
+    u32 cmd = __rlwimi(0, x + 342, 31, 22, 31);
+    GXData *gxdata = __GXData;
 
-    x1 = (u32) (x + 342) / 2;
-    y1 = (u32) (y + 342) / 2;
-    GX_SET_REG(cmd, x1, 22, 31);
-    GX_SET_REG(cmd, y1, 12, 21);
+    cmd = __rlwimi(cmd, y + 342, 9, 12, 21);
 
     GX_SET_REG(cmd, 0x59, 0, 7);
 
     GX_BP_LOAD_REG(cmd);
-    __GXData->bpSentNot = 0;
+    gxdata->bpSentNot = 0;
 }
 
 /**

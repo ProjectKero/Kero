@@ -10,7 +10,12 @@
  * handler reuses for its own private scratch - only the fields this
  * function itself touches are named here, following the same
  * per-phase-reinterpretation convention as LanguageMenuState/
- * MaybeRunHubTransitionLoadSequence's own item-blob usage. 5 selectable
+ * MaybeRunHubTransitionLoadSequence's own item-blob usage. See
+ * game/HubItem.h for the full, confirmed shape of that shared blob (real
+ * 0x500-byte GameHeapAlloc size, and the cross-phase/dispatcher-owned
+ * fields - e.g. `scrollPhase` below is the exact same offset/field as
+ * HubItem.scrollPhase, advanced generically every tick regardless of which
+ * phase is active, not an Options-exclusive counter). 5 selectable
  * rows (cursor 0-4) map 1:1 onto the retail Options screen the user
  * already screenshotted: Sound (Stereo/Mono), BGM volume, SE volume,
  * a 2-choice toggle (Vibration?), and Controller Type (A/B/C) - matching

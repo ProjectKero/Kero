@@ -60,4 +60,8 @@ void MaybeResetTevStage(s32 slot);
 void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac);
 void MaybeFlushChannelState(void);
 
+u32 fn_801305D8(s32 slot, u32 handle);
+void fn_80130614(s32 slot, s32 texCacheIndex);
+void fn_8013069C(void *list);
+
 #endif

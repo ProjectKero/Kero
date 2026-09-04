@@ -1,0 +1,167 @@
+#include <dolphin/types.h>
+#include <math.h>
+#include "game/fn_80140F1C.h"
+#include "game/fn_80140F5C.h"
+
+/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
+ * void - it computes a magnitude into f1 without an explicit C `return`,
+ * so its real "result" is a leftover FPU register value read only by
+ * callers that treat the call expression as f32 (same leftover-register
+ * idiom as this project's other dead-register/leftover-value cases).
+ * Kept local (f32-returning) rather than the shared void header, which
+ * this call site's own `mag = fn_80140E6C(dir)` genuinely depends on. */
+extern f32 fn_80140E6C(void *dir);
+
+extern void *g_actorManager;
+extern const f32 kSegmentIntersectZero; /* 0.0f */
+extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
+extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
+
+/* not independently landed - real signature/behavior unconfirmed. Called
+ * here as (deltaInOut, shapeEntry): `deltaInOut` is pre-filled with the
+ * XZ delta from `self`'s position to `other`'s position (Y left 0.0f) and
+ * `shapeEntry` is a `g_actorManager->0x4c[self->0x14]` table entry; the
+ * real return value is some distance used against the shape's own radius
+ * field (`shapeData->0x1c`). Same "unclear signature" situation already
+ * documented for fn_8012C5C4/fn_800B7B4C in game/fn_800B7810.c. */
+
+/* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
+ * Vec3 in place, void return - but every caller in this cluster (see also
+ * game/fn_80025B9C.c) reuses the pre-normalize magnitude retail leaves
+ * sitting in f1 right before the real `blr`, hence the `f32`-returning
+ * extern here instead of the real `void` signature. */
+
+/* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
+ * Raphson refine, then *lenSq to recover sqrt - see game/fn_800B44E8.c. */
+
+/**
+ * @note Address: 0x800B4A04
+ * @note Size: 0x334
+ *
+ * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
+ * tests game/fn_800B5268.c's driver dispatches into (sibling of
+ * game/fn_800B4620.c's face/polygon test and game/fn_800B4D38.c). `self`
+ * is the same octree/shape "node" struct family as game/fn_800B504C.c/
+ * game/fn_800B7810.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
+ * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
+ * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
+ * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
+ * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
+ * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
+ * same accumulator convention as fn_800B4620.c's `record->0xc`).
+ *
+ * 1. Early-out unless `other`'s current Y overlaps `self`'s
+ *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
+ *    band test as fn_800B44E8.c's Y check.
+ * 2. Looks up `self`'s shape entry (`g_actorManager->0x4c[self->
+ *    shapeIndex]`, an 8-byte-stride table) and tests the ground-plane
+ *    (Y=0) delta from `self` to `other`'s current position against it via
+ *    the not-independently-landed fn_80140F1C, gated by the shape's own
+ *    radius field (`shapeData->0x1c`) plus `farg0` (`threshold`). No
+ *    byte-match possible/attempted given that dependency.
+ * 3. If `arg2` is set and `self`'s flags have bit 0x100 (a "steppable"
+ *    flag, matching the same bit tested by other functions in this
+ *    cluster), and `other` is close enough to `self`'s top to step onto
+ *    it, nudges `other`'s Y up onto the ledge and returns 0 (a "step up
+ *    instead of colliding" escape) rather than resolving a real hit.
+ * 4. Otherwise, projects the ground-plane delta from `self` to `other`'s
+ *    *previous* position onto `other`'s own (normalized, Y-flattened)
+ *    facing/velocity direction - `fn_80140E6C` doubles as both the
+ *    normalize and, via its documented leftover-register convention (see
+ *    game/fn_80025B9C.c), the pre-normalize magnitude of that direction -
+ *    then measures the perpendicular residual via fn_80140F5C and solves
+ *    the standard swept-circle-vs-point "half-chord" for how far along
+ *    that direction the shape's radius is crossed, giving a
+ *    time-of-impact fraction. Committed (`other->0xc` updated, `other->
+ *    0x8` set to `self`, contact point written to `other->0x154.../
+ *    0x15c`) only if it improves the running best value, mirroring
+ *    fn_800B4620.c's own accumulator pattern.
+ *
+ * Real struct/field names beyond the confirmed offsets are unconfirmed;
+ * the exact fn_80140F1C call signature and the final contact-point
+ * write-back formula are best-effort (both depend on an unlanded/opaque
+ * callee) - see the inline comments at each site. NonMatching: written as
+ * plain scalar C (incl. `sqrtf` in place of retail's inline
+ * rsqrte+Newton-Raphson refine, same tradeoff as game/Vec3NormalizeH.c's
+ * own callers), no byte-match attempted given the unlanded fn_80140F1C
+ * dependency and the inherent paired-single/scalar rewrite gap.
+ */
+s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
+    u8 *nodeSelf = (u8 *) self;
+    u8 *rec = (u8 *) other;
+    f32 selfX = *(f32 *) (nodeSelf + 0x38);
+    f32 selfY = *(f32 *) (nodeSelf + 0x3c);
+    f32 selfZ = *(f32 *) (nodeSelf + 0x40);
+    f32 otherY = *(f32 *) (rec + 0x38);
+    f32 delta1[3];
+    void *shapeEntry;
+    void *shapeData;
+    f32 radius;
+
+    if ((lbl_8029ED70 + otherY) > (selfY + *(f32 *) (nodeSelf + 0x30)) ||
+        (otherY + yPad) < (selfY + *(f32 *) (nodeSelf + 0x24))) {
+        return 0;
+    }
+
+    shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
+                 (*(u16 *) (nodeSelf + 0x14) * 8);
+    shapeData = *(void **) ((u8 *) shapeEntry + 8);
+    radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
+
+    delta1[0] = *(f32 *) (rec + 0x34) - selfX;
+    delta1[1] = kSegmentIntersectZero;
+    delta1[2] = *(f32 *) (rec + 0x3c) - selfZ;
+
+    if (fn_80140F1C(delta1, shapeEntry) >= radius) {
+        return 0;
+    }
+
+    if (canStepUp != 0 && (*(u32 *) (nodeSelf + 0x10) & 0x100)) {
+        f32 overlap = (selfY + *(f32 *) (nodeSelf + 0x30)) - otherY;
+
+        if (overlap < lbl_8029ED80) {
+            *(f32 *) (rec + 0x38) = otherY + overlap;
+            return 0;
+        }
+    }
+
+    {
+        f32 delta2[3];
+        f32 dir[3];
+        f32 mag;
+        f32 proj;
+        f32 perp[3];
+        f32 perpDist;
+        f32 chordHalf;
+        f32 t;
+
+        delta2[0] = selfX - *(f32 *) (rec + 0x28);
+        delta2[1] = kSegmentIntersectZero;
+        delta2[2] = selfZ - *(f32 *) (rec + 0x30);
+
+        dir[0] = *(f32 *) (rec + 0x10);
+        dir[1] = kSegmentIntersectZero;
+        dir[2] = *(f32 *) (rec + 0x18);
+        mag = fn_80140E6C(dir);
+
+        proj = delta2[0] * dir[0] + delta2[2] * dir[2];
+        perp[0] = delta2[0] - dir[0] * proj;
+        perp[1] = kSegmentIntersectZero;
+        perp[2] = delta2[2] - dir[2] * proj;
+        perpDist = fn_80140F5C(perp);
+
+        chordHalf = sqrtf(radius * radius - perpDist * perpDist);
+        t = (chordHalf - proj) / mag;
+
+        if (t < *(f32 *) (rec + 0xc)) {
+            *(f32 *) (rec + 0xc) = t;
+            *(void **) (rec + 8) = self;
+            *(f32 *) (rec + 0x154) = selfX + delta1[0];
+            *(f32 *) (rec + 0x158) = *(f32 *) (rec + 0x38);
+            *(f32 *) (rec + 0x15c) = selfZ + delta1[2];
+            return 1;
+        }
+    }
+
+    return 0;
+}

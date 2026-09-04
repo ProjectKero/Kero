@@ -1,59 +1,74 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GetLanguage.h"
 #include "game/SoundEngineState.h"
+#include "game/AdvanceGrowState.h"
+#include "game/GetEndingStateByte.h"
+#include "game/RenderEngine.h"
+#include "game/FloatSplitUtil.h"
+
+/* real 1st param is f32* (game/AccumulateOptionalFloat.c) - kept local
+ * s32 since matching the real header's type changes this already-
+ * matched function's generated code. */
+extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
+#include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_80007774.h"
+#include "game/fn_8000D988.h"
+#include "game/fn_8000DA6C.h"
+#include "game/fn_8000E3A4.h"
+#include "game/fn_8000FF20.h"
+#include "game/fn_8003E8FC.h"
+#include "game/fn_8004E574.h"
+#include "game/fn_80062460.h"
+#include "game/fn_80066AFC.h"
+#include "game/MaybeTickChannelApproachValues.h"
+#include "game/fn_80066D40.h"
+#include "game/fn_8006B074.h"
+#include "game/fn_8006CB7C.h"
+#include "game/fn_8006DEA4.h"
+#include "game/fn_8006E1CC.h"
+#include "game/fn_80088198.h"
+#include "game/fn_8008A620.h"
+#include "game/fn_8008A758.h"
+#include "game/fn_800A0318.h"
+#include "game/fn_800ACD78.h"
+#include "game/fn_800AD144.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_80128568.h"
+#include "game/fn_8012F588.h"
+#include "game/fn_80131F4C.h"
+#include "game/fn_8013F7B8.h"
+#include "game/fn_8013F894.h"
+#include "game/fn_80140FC4.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/TransformPoint.h"
 
 extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
 extern s32 g_actorManager;
 
-extern void fn_80066D40(s32 a, s32 b, void *ctx);
-extern void fn_8006E1CC(s32 a, s32 b, void *ctx);
-extern void fn_8000FF20(void *ctx, f32 dt);
-extern void fn_800AD144(s32 actorManager, f32 dt);
-extern void fn_8006CB7C(void *ctx, f32 dt);
-extern void fn_8008A758(void *ctx, s32 actorManager);
-extern f32 MaybeSplitFloatToInt(s32 *intPart, f32 x);
-extern void fn_800BC998(s32 flags, f32 dt);
-extern void Nop_800CD024(s32 a);
+/* real body has no args (game/ForwardVoidCallToGetDebugStateFlagByte.c) -
+ * this call site's own local extern below (with its own comment) declares
+ * the real s32-arg signature it actually forwards; kept function-local
+ * rather than mismatching the shared header. */
+/* fn_801400A0's real signature is the 10-arg shape in game/
+ * fn_801400A0.h (confirmed by 3 other call sites), but THIS call site's
+ * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/
+ * f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth disasm),
+ * even though its `mode`=2 matches one of the 10-arg callers' own mode
+ * value. Real historical prototype mismatch from separate compilation,
+ * not a bug - kept local. */
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
-extern void fn_80140098(u8 *widget, s32 mode);
-extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt); /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-extern void fn_8013F894(s32 a, f32 dt);
-extern void fn_8013F7B8(s32 a, s32 b);
-extern void fn_800A0318(void *ctx);
-extern void MaybeDrawBoundTextureQuad(void *ctx);
-extern void fn_800ACD78(s32 actorManager);
-extern void fn_8008A620(void *ctx, s32 actorManager);
-extern void fn_80088198(void *ctx, s32 index);
-extern void *fn_8012F588(s32 a, s32 b, s32 c);
-extern void fn_80140FC4(f32 *out4, f32 *in4, void *colorPtr);
-extern void fn_8004E574(void *widget, void *a, void *b, void *c, s32 packed, f32 scale);
-extern void fn_8003E8FC(void *ctx, s32 flag);
-extern void MaybeGetViewportRect(f32 *dst6);
-extern void MaybeSetViewportRect(f32 *rect6, s32 apply);
-extern void fn_80131F4C(s32 mode, f32 *rect6);
-extern void fn_8014257C(f32 *outRect6, f32 *inRect6);
-extern void fn_801404E0(f32 *out0, f32 *out1, f32 *rect6, f32 a, f32 b);
-extern void fn_80007774(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
-extern void fn_80128568(void *actorObj, void *cameraTarget, s32 mode, s32 flag);
-extern void fn_8000E3A4(void *ctx);
-extern void fn_80066AFC(void);
-extern void fn_8006DEA4(void);
-extern void fn_8006B074(void *ctx);
-extern void fn_800BB32C(void);
-extern void fn_800BC8B8(void);
-extern void fn_8013FD1C(u8 *widget);
-extern void fn_8000D988(u8 a, s8 b);
-extern void fn_8000DA6C(u32 a, s8 b, u8 c);
-extern void fn_80062460(void);
+ /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
+#include "game/fn_8013FD1C.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
-extern u8 lbl_80262AD8[0xA00]; /* elsewhere used as `s32[]` of render-slot handles (see game/Forward*.c); THIS function instead reads a fixed byte offset (+0x1C) from its base as a single pointer field - the 2 usages aren't reconciled, same open question as g_ambientSoundChannelState in game/AmbientSoundChannel_2.c */
+extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
@@ -117,7 +132,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
- * `fn_800AD144`/`fn_8006CB7C`/`fn_8008A758` (actor-manager per-frame
+ * `fn_800AD144`/`MaybeTickChannelApproachValues`/`fn_8008A758` (actor-manager per-frame
  * ticks), a shadow-length-style computation via
  * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
@@ -158,28 +173,48 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `qr2` operand - the register's own real contents aren't set anywhere
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `fn_8004E574` (else -1 is
- * passed when `ctx+0x450` isn't past 0). The 6-float viewport-rect glue
- * (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`fn_801404E0`/
+ * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
+ * glue (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
  * `fn_80007774`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
- * reads) is not. `lbl_80262AD8+0x1C` is read as a single cached pointer
- * field here, NOT the `s32[]` render-slot-handle array every other real
- * caller (`game/Forward*.c`) treats it as - flagged, not reconciled.
+ * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
+ * retail disasm at this exact call site, not just the name) to be the
+ * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
+ * - `fn_80131F4C` writes a camera Mtx44 (not a 6-float rect, see the
+ * call site's own comment below), which this inverts before the result
+ * feeds `TransformPoint`. `lbl_80262AD8[7]` is read here and reinterpreted
+ * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
+ * array every other real caller treats it as, confirmed via direct disasm
+ * at this call site - see the extern's own comment above).
  *
  * Finishes by flushing the shared progress-bar widget if dirty
  * (`fn_8013FD1C`), and - if a "result pending" flag (`ctx+0x8618`) is
  * set - formatting the pending message via `fn_8000D988`/`fn_8000DA6C`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
- * `MaybeRestoreRenderState`/`MaybeUpdateTextDisplay` close the frame.
+ * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
  *
- * NonMatching - not independently byte-diffed to a percentage yet (this
- * is a large, real-time gameplay tick, landed for real structure/call
- * order rather than chasing an exact score). Several still-unnamed
- * callees remain as `fn_` extern placeholders (see the list above);
- * `PlayerRecord`'s `+0x91` field (a per-player pad-slot index, distinct
- * from the 3 already-confirmed fields in `include/game/GameState.h`) is
- * not yet added to that struct.
+ * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
+ * src/ ours): 549 real word-level differences out of 552 words (our
+ * compile is 2248 bytes vs retail's real 2208/0x8A0) as of 2026-09-03 -
+ * essentially the entire body, not a handful of register tie-breaks.
+ * Root cause identified via direct disasm of both prologues: retail
+ * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
+ * r25-r31) while this compile allocates a SMALLER one (`stwu
+ * r1,-0xd0(r1)`, but saving MORE registers, r23-r31) - i.e. retail keeps
+ * more live state on the stack across this function's many nested blocks
+ * (the viewport-rect/trail-quantization locals especially) rather than
+ * in registers, a real local-variable-scope/lifetime difference from
+ * this file's own block-scoped locals, not chased further this pass
+ * given the function's size. Every real call/global reference is still
+ * confirmed present in the correct order (per the relocation-aware diff),
+ * so this is a structural register/stack-allocation gap, not a logic
+ * error - a valid candidate for a future dedicated pass (try hoisting the
+ * viewport-rect block's locals to function scope, or permuter, once
+ * time allows). Several still-unnamed callees remain as `fn_` extern
+ * placeholders (see the list above). `PlayerRecord`'s `+0x91`/`+0x15`/
+ * `+0x16`/`+0x24` fields used above are now added to that struct in
+ * `include/game/GameState.h`.
  */
 void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
@@ -205,7 +240,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = (s8) ctx[(s32) ctx[0xE] * 0xA0 + 0x91];
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
 
         if (ctx[0x8618] == 0) {
             BOOL skipDispatch;
@@ -253,7 +288,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     }
 
                     fn_800AD144(g_actorManager, lbl_8029C9A0);
-                    fn_8006CB7C(ctx + 0x808, lbl_8029C9A0);
+                    MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
                     fn_8008A758(ctx, g_actorManager);
 
                     {
@@ -264,8 +299,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                     flags = 0;
                     for (j = 0; j < (s32) ctx[0xC]; j++) {
-                        u8 *player = ctx + j * 0xA0;
-                        s8 slot = (s8) player[0x91];
+                        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+                        s8 slot = player->field0x91;
                         if (slot >= 0) {
                             flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                         }
@@ -292,8 +327,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
             flags = 0;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
-                u8 *player = ctx + j * 0xA0;
-                s8 slot = (s8) player[0x91];
+                PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+                s8 slot = player->field0x91;
                 if (slot >= 0) {
                     flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                 }
@@ -322,6 +357,10 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             MaybeGetLanguage((s32) activeSlot * 4);
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
+                extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetDebugStateFlagByte.c)
+                           takes no args - this generic wrapper still forwards a value
+                           the same way as its unnamed-target siblings */
+
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
                 fn_801400A0(lbl_80262520, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
@@ -338,8 +377,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_soundEngineState + 0x3E)) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
-        u8 *player = ctx + (s32) ctx[0xE] * 0xA0;
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = *(s32 *) (player + 0x24);
+        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
+        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
     } else {
         *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
     }
@@ -356,19 +395,19 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             MaybeSetTextRenderState();
             MaybeDrawBoundTextureQuad(ctx);
         } else {
-            u8 *player;
+            PlayerRecord *player;
             s32 j;
 
             fn_800ACD78(g_actorManager);
             fn_8008A620(ctx, g_actorManager);
 
-            player = ctx;
+            player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
-                if ((s32) ctx[0xE] != j && player[0x15] != 0 && player[0x16] == 0
-                        && (*(s32 *) (*(u8 **) (player + 0x24) + 0x10) & 0x40)) {
+                if ((s32) ctx[0xE] != j && player->field0x15 != 0 && player->field0x16 == 0
+                        && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
                     fn_80088198(ctx, j);
                 }
-                player += 0xA0;
+                player++;
             }
 
             if (*(u32 *) (ctx + 4) & 0x40000000) {
@@ -458,44 +497,73 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
 
             {
-                void *cameraTarget = *(void **) (lbl_80262AD8 + 0x1C);
+                void *cameraTarget = (void *) lbl_80262AD8[7];
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
-                    f32 rectA[6];
-                    f32 rectB[6];
-                    f32 rectC[6];
-                    f32 outVec[3];
-                    f32 outRect[6];
+                    /* savedViewport/billboardViewport are real 6-float rects
+                     * {x, y, width, height, nearZ, farZ} - the same field
+                     * order MaybeGetViewportRect/MaybeSetViewportRect
+                     * themselves use (confirmed in game/RenderEngine.c: they
+                     * mirror a RenderState's own viewportX/Y/Width/Height/
+                     * Near/Far fields 1:1 and pass them straight through to
+                     * GXSetViewport in that same order).
+                     *
+                     * cameraMtx/invCameraMtx are NOT rects, despite an
+                     * earlier pass here assuming the whole cluster was
+                     * rect-shaped: the real retail `bl` at this exact call
+                     * site (confirmed directly against orig/GKREB2's DOL
+                     * bytes, independent of any symbol name) targets
+                     * 0x8014257C - the SAME address as the already-landed,
+                     * byte-identical (TRUE 100%) Mtx44 affine-invert in
+                     * game/AxisAngleToMtx44.c. This is genuinely the same
+                     * function, not a name collision - that file's "sole
+                     * real caller" note was simply incomplete. Two more
+                     * facts confirm it: the stack gap between fn_80131F4C's
+                     * output buffer and this call's dst buffer is exactly
+                     * 0x40 bytes (sizeof(Mtx44), not a 6-float/0x18-byte
+                     * rect), and the very next call (TransformPoint, see
+                     * that file's own comment - this file's stale 5-arg
+                     * extern for the same symbol was never independently
+                     * re-verified until now) reads this dst buffer as its
+                     * `mtx` argument. So: fn_80131F4C writes some kind of
+                     * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
+                     * fn_8014257C inverts it, and TransformPoint uses the
+                     * inverse to move cameraOffset into camera space. */
+                    f32 savedViewport[6];      /* full-screen viewport, saved here and restored at the end */
+                    Mtx44 cameraMtx;            /* fn_80131F4C's raw output camera matrix */
+                    Mtx44 invCameraMtx;         /* cameraMtx after fn_8014257C's affine invert */
+                    f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
+                    f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
                     void *actorObj;
 
-                    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-                    MaybeGetViewportRect(rectA);
-                    fn_80131F4C(1, rectB);
-                    fn_8014257C(rectC, rectB);
+                    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+                    MaybeGetViewportRect(savedViewport);
+                    fn_80131F4C(1, cameraMtx);
+                    fn_8014257C(invCameraMtx, cameraMtx);
 
-                    outVec[0] = lbl_8029C8D8;
-                    outVec[1] = lbl_8029C8F0;
-                    outVec[2] = lbl_8029C8F4;
-                    fn_801404E0(outVec, outVec, rectC, lbl_8029C8F0, lbl_8029C8D8);
-                    *(f32 *) ((u8 *) cameraTarget + 0x38) = outVec[0];
-                    *(f32 *) ((u8 *) cameraTarget + 0x3C) = outVec[1];
-                    *(f32 *) ((u8 *) cameraTarget + 0x40) = outVec[2];
+                    cameraOffset[0] = lbl_8029C8D8;
+                    cameraOffset[1] = lbl_8029C8F0;
+                    cameraOffset[2] = lbl_8029C8F4;
+                    TransformPoint(cameraOffset, cameraOffset, invCameraMtx);
+                    *(f32 *) ((u8 *) cameraTarget + 0x38) = cameraOffset[0];
+                    *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
+                    *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];
 
-                    outRect[0] = lbl_8029C8F8;
-                    outRect[1] = lbl_8029C8D8;
-                    outRect[2] = lbl_8029C8FC;
-                    outRect[3] = lbl_8029C8FC;
-                    outRect[4] = rectA[4];
-                    outRect[5] = rectA[5];
+                    billboardViewport[0] = lbl_8029C8F8;
+                    billboardViewport[1] = lbl_8029C8D8;
+                    billboardViewport[2] = lbl_8029C8FC;
+                    billboardViewport[3] = lbl_8029C8FC;
+                    billboardViewport[4] = savedViewport[4];
+                    billboardViewport[5] = savedViewport[5];
 
                     actorObj = *(void **) ((u8 *) g_actorManager + 0xC);
-                    fn_80007774(rectA, actorObj, rectA[3], rectA[2], lbl_8029C8F8, lbl_8029C8D8,
+                    fn_80007774(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
-                    MaybeSetViewportRect(outRect, 0);
+                    MaybeSetViewportRect(billboardViewport, 0);
                     fn_80128568(*(void **) ((u8 *) g_actorManager + 0xC), cameraTarget,
                         *(s32 *) ((u8 *) g_actorManager + 0x4C), 0);
-                    MaybeSetViewportRect(rectA, 0);
+                    MaybeSetViewportRect(savedViewport, 0);
                 }
             }
 
@@ -508,7 +576,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 fn_8006B074(ctx + 0x808);
             }
 
-            MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             fn_800BB32C();
 
             if (ctx[0] == 5) {
@@ -534,6 +602,6 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         MaybeRestoreRenderState();
-        MaybeUpdateTextDisplay();
+        MaybeFinishFrameCopy();
     }
 }

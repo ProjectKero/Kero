@@ -2,6 +2,17 @@
 #include "game/game.h"
 #include "game/GameState.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/LoadDvdAssetEntry.h"
+#include "game/HubItem.h"
+
+/* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
+ * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
+ * - this file's own calls pass 4 distinct pieces (entry, srcPtr, size,
+ * flags) instead, a 3rd inconsistent calling convention on top of the
+ * 2 already documented as an unresolved oddity in that function's own
+ * comment (raw_bytes_match 13/61, flagged there for a future pass).
+ * Kept local rather than switching to the shared header. */
+extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /* Real "title%s.cat" DVD-format-string slot (.sdata:0x8029BC58) - the 3rd
  * (index 2) of 12 consecutive 4-byte string-pointer slots at
@@ -17,19 +28,6 @@
  * function's own comment below and kero_mainloop_exoskeleton memory. */
 extern char *g_titleCatPath;
 
-/* Real generic "load one DVD asset-table entry, LZ-decompress it, return
- * the decompressed buffer" loader - already confirmed/landed as a
- * dependency in game/LevelState.c (see that file's own comment for the
- * full disasm evidence, including the genuinely dead first argument: the
- * callee immediately clobbers it with fn_8012E70C's own return value
- * without ever reading it). Re-declared locally here rather than given a
- * shared header since every known caller project-wide still does the
- * same (game/LevelState.c only). `tableEntry` is the ADDRESS of a
- * `char*` slot (a format-string pointer) inside one of the game's DVD
- * asset-descriptor tables, not the string itself - see
- * g_levelAssetTable/g_titleCatPath's own comments. */
-extern void *fn_800A1044(void *tableEntry, s32 *sizeInOut);
-
 /* Real 4-argument call shape confirmed via THIS function's own disasm:
  * r3(entry)/r4(srcPtr)/r5(size)/r6(flags) are ALL populated at every one
  * of this function's 5 call sites, with no gaps - a 3rd, independent data
@@ -44,7 +42,6 @@ extern void *fn_800A1044(void *tableEntry, s32 *sizeInOut);
  * project's established convention for a locally-observed call
  * convention that conflicts with a shared declaration elsewhere (see
  * game/GameBoot.c's own FlushTextRingSegment1/2 shadow declarations). */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /**
  * @note Address: 0x80025874
@@ -57,7 +54,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * THIS IS THE MISSING TITLE-SCREEN ASSET LOADER (see the long-open
  * "where's the title screen" investigation in kero_mainloop_exoskeleton
  * memory). It loads `title%s.cat` (via the same generic
- * SetDvdReadMode/fn_800A1044/SetAsyncDvdRead LZ-asset-load sequence used
+ * SetDvdReadMode/LoadDvdAssetEntry/SetAsyncDvdRead LZ-asset-load sequence used
  * throughout this project) and, if the load succeeds, splits the
  * decompressed archive into 5 sub-images by reading 6 consecutive u32
  * offsets packed at the start of the buffer (buf[1..6], i.e. a tiny
@@ -65,16 +62,16 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * `buf + offset[i]` .. `buf + offset[i+1]`) and registers each one into
  * the shared message-texture-cache system via 5 calls to
  * `MaybeFlushMessageTextureCacheEntry` (game/FlushMessageTextureCacheEntry.c),
- * targeting `item`'s own +0x60/+0x78/+0x84/+0x6c/+0x90 sub-fields (an
- * `item`-relative offset range disjoint from anything MainMenuState.c or
- * OptionsMenu.c currently claim, so likely a dedicated block of 5
- * texture-cache "entry" sub-structs embedded directly in the shared hub
- * `item` blob - real field names not yet given, not enough is independently
- * confirmed about their individual roles yet, e.g. which of the 5 is the
- * background vs the "PRESS START" graphic vs the Help overlay). The raw
- * decompressed buffer pointer is stashed at `item+0x9c` either way (even
- * on a failed load, where it's just NULL) - presumably read back later by
- * whatever draws the hub background each frame (not yet found/landed).
+ * targeting `item->entries[0..4]` (item+0x60/0x6c/0x78/0x84/0x90 - see
+ * game/HubItem.h for the full confirmed struct, including this array's own
+ * real 0xC-byte stride and its individual consumers: entries[0]/[1] feed
+ * game/HubTransitionUpdate.c's own loading-screen crossfade,
+ * entries[2]/[3] feed the shared title/menu/options background pair, and
+ * entries[4] IS OptionsMenuState.bgTextureCacheIndex). The raw
+ * decompressed buffer pointer is stashed at `item->titleCatBuffer` either
+ * way (even on a failed load, where it's just NULL) - not read back by any
+ * currently-decompiled code, but confirmed (via the hub's own not-yet-
+ * ported exit function) to be GameHeapFree'd on teardown.
  *
  * This resolves (with real evidence, not just a renewed guess) the
  * standing ambiguity in game/HubTransition.c's own TITLE SCREEN note:
@@ -110,30 +107,30 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * NonMatching, real logic/call-order/globals 100% confirmed via direct
  * disasm (not yet raw_bytes_match-diffed against retail bytes).
  */
-s32 MaybeHubTransitionEntry(void *item) {
+s32 MaybeHubTransitionEntry(HubItem *item) {
     s32 size;
     void *buf;
 
     SetDvdReadMode(1);
-    buf = fn_800A1044(&g_titleCatPath, &size);
+    buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
     SetAsyncDvdRead();
 
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x60,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[0],
             (u8 *) buf + offsets[1], offsets[2] - offsets[1], 0);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x78,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[2],
             (u8 *) buf + offsets[2], offsets[3] - offsets[2], 0x430);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x84,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[3],
             (u8 *) buf + offsets[3], offsets[4] - offsets[3], 0x430);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x6c,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[1],
             (u8 *) buf + offsets[4], offsets[5] - offsets[4], 0);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x90,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[4],
             (u8 *) buf + offsets[5], offsets[6] - offsets[5], 0x430);
     }
 
-    *(void **) ((u8 *) item + 0x9c) = buf;
+    item->titleCatBuffer = buf;
 
     if (g_prevGameStateIndex == -1) {
         return 0;

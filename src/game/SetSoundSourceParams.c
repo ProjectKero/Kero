@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 
-extern f32 lbl_8029E6F4;
+extern const f32 kSoundSourceParamOffset;
 
 /**
  * @note Address: 0x8008AE7C
@@ -14,7 +14,7 @@ extern f32 lbl_8029E6F4;
  * Called from game/ConfigureSoundSource.c as part of a sound-source
  * setup sequence (loop mode/pan/volume/pitch defaults) - sets a sound
  * handle's own +8 field to `param0` verbatim, and +0xC to
- * `param1 - lbl_8029E6F4`. Also called from
+ * `param1 - kSoundSourceParamOffset`. Also called from
  * game/ForwardActorResultFromGameStateMovie.c's MaybeInitMovieSoundSource
  * (same setup sequence, different handle/constants). Real struct/field
  * names (likely pan/volume or pitch-related) unconfirmed. See
@@ -24,7 +24,7 @@ extern f32 lbl_8029E6F4;
  * this function's own `-schedule off` requirement.
  */
 void MaybeSetSoundSourceParams(void *handle, f32 param0, f32 param1) {
-    f32 offset = lbl_8029E6F4;
+    f32 offset = kSoundSourceParamOffset;
     *(f32 *) ((u8 *) handle + 8) = param0;
     *(f32 *) ((u8 *) handle + 0xC) = param1 - offset;
 }

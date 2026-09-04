@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
+#include "game/SetActorExtraDataFloats0x1C0x200x24.h"
+#include "game/fn_800874A8.h"
 
-extern void MaybeSetActorExtraDataFloats0x1C0x200x24(void *ctx, f32 a, f32 b, f32 c);
-extern void fn_800874A8(void *ctx);
 
 /**
  * @note Address: 0x80028AC0

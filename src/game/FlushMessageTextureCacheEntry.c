@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
+#include "game/fn_8012D7E0.h"
 
 extern u8 lbl_8029A810[0x1420];
 /* real 3-arg signature confirmed via disasm - r3 (this function's own
@@ -8,7 +9,6 @@ extern u8 lbl_8029A810[0x1420];
  * live as the real 1st argument; m2c's own guess of a 2-arg
  * fn_8012D7E0(1, flags|0x100) missed it (the classic K&R dead-register
  * trap, see kero_no_kr_functions memory). */
-extern void fn_8012D7E0(void *entry, s32 a, s32 b);
 extern f32 lbl_8029ED90;
 extern f32 lbl_8029ED94;
 extern f32 lbl_8029ED98;
@@ -22,7 +22,7 @@ extern f32 lbl_8029ED98;
  * `entry` is treated as a small struct: +0x0 gets `value` stored
  * directly, +0x8 is a texture-cache index passed to GetMessageTexCacheSlot
  * (the same RenderState.messageTexCacheBase, +0x1168 - include/game/
- * UIMessageUpdate.h - texture-array lookup used by game/
+ * RenderPipelineState.h - texture-array lookup used by game/
  * MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
  * up front (real purpose unconfirmed - a mode/state setter of some
  * kind, not yet independently landed). If the texture-cache slot exists and

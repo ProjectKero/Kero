@@ -3,6 +3,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
+#include "game/SetTevPresetA.h"
 
 /**
  * @note Address: 0x800A5084
@@ -14,7 +15,7 @@
  * only flushing if `flush` is nonzero. True 100%.
  */
 void MaybeSetTevPresetA(s32 flush) {
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -34,7 +35,7 @@ void MaybeSetTevPresetA(s32 flush) {
  * channel params (0, 0) instead of (1, 1). True 100%.
  */
 void MaybeSetTevPresetB(s32 flush) {
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -52,7 +53,7 @@ void MaybeSetTevPresetB(s32 flush) {
  * TRUE 100% (auto-integrated via tools/m2c_sweep.py, byte-exact against
  * retail). Called from 12 real, still-unclaimed sites project-wide - a
  * shared render-state setup helper. Confirmed behavior: turns on
- * blending (`MaybeSetRenderOption(0x1B, 1)`, RenderOptionCode 0x1B =
+ * blending (`SetRenderOption(0x1B, 1)`, RenderOptionCode 0x1B =
  * `blendEnable`), then installs TEV stage presets on 2 stages via
  * `MaybeSetSlotOption` (now independently landed, see
  * game/MaybeSetSlotOption.c) - stage 0: color preset 2
@@ -69,7 +70,7 @@ void MaybeSetTevPresetB(s32 flush) {
  * drawing path wants this specific preset combination) stays a `Maybe`.
  */
 void MaybeSetTexturedBlendState(void) {
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 
     MaybeSetSlotOption(0, 1, 2);
     MaybeSetSlotOption(0, 2, 0);
@@ -89,11 +90,11 @@ void MaybeSetTexturedBlendState(void) {
  * @note Size: 0x28
  *
  * TRUE 100%. A real, tiny wrapper - just enables blending
- * (`MaybeSetRenderOption(0x1B, 1)`) without any of
+ * (`SetRenderOption(0x1B, 1)`) without any of
  * `MaybeSetTexturedBlendState`'s other slot/TEV setup.
  */
 void Thunk_800A52B0(void) {
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }
 
 /**
@@ -105,5 +106,5 @@ void Thunk_800A52B0(void) {
  * not a mistake.
  */
 void Thunk_800A52D8(void) {
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }

@@ -5,16 +5,11 @@
 #include "game/LanguageMenu.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
+#include "game/BindTextRenderState.h"
+#include "game/DrawQuad.h"
+#include "game/DrawText.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-extern void DrawColoredQuad(TexturedRect *rect, s16 depth, u8 r, u8 g, u8 b, u8 a);
-
-extern s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y);
-
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
  * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
  * slots 0/1 are ever reachable from this shipped build's selector). */
@@ -41,7 +36,6 @@ extern u8 lbl_8029A810[0x1420];
  * was previously guessed as a real 2nd argument is dead-register noise,
  * the same K&R-dead-register shape this project has hit before (see
  * kero_no_kr_functions memory) - not a real parameter. */
-extern void fn_8013069C(void *list);
 
 /* Real render-state-reset-and-draw primitive, landed in
  * game/DrawGradientQuad.c - see that file's own comment. Declared in
@@ -49,7 +43,6 @@ extern void fn_8013069C(void *list);
 
 /* Real text-specific render-state prep, landed in
  * game/BindTextRenderState.c - see that file's own comment. */
-extern void MaybeBindTextRenderState(void);
 
 /* g_hubTransitionHandlers: already-landed 10-entry function-pointer table
  * (see game/HubTransition.c) at .data:0x80166658, but its real declared
@@ -124,15 +117,15 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
 
-    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/UIMessageUpdate.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
+    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/RenderPipelineState.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
     sub = *(u8 **) (blobPtr + 0x20);
     sub[5] = 0;
     fn_8013069C(NULL);
     fn_8013069C(blobPtr);
 
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);
@@ -147,23 +140,23 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     for (i = 0; i < 2; i++) {
         f32 scale = (&menuState->scale0)[i];
 
-        DrawColoredQuad(&bgRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) (lbl_8029CBE8 * scale));
-        DrawColoredQuad(&choiceRects[i], 0x64, 0xFF, 0xFF, 0xFF, (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
+        DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (lbl_8029CBE8 * scale));
+        DrawColoredQuad(&choiceRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
 
         if (cursor == -1) {
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFF, 0xFF, 0xFF, 0xFF);
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFFFFFFFFu);
         } else {
             u8 alpha = 0xFF;
             if (i == cursor) {
                 alpha = (u8) (s32) (lbl_8029CBE8 * menuState->highlightScale);
             }
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFF, 0xFF, 0xFF, alpha);
+            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFFFFFF00u | alpha);
         }
     }
 
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFF, 0xFF, 0xFF, 0xFF);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFFFFFFFFu);
 
     if (cursor != -1) {
         SetFontAtlas(0);

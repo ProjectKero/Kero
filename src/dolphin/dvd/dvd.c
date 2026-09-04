@@ -72,9 +72,6 @@
     } while (0)
 
 extern vu32 LastError;
-extern void stateGoToRetry(void);
-extern void cbForUnrecoveredError(u32 intType);
-extern void stateCoverClosed(void);
 
 /* real pikmin2 helper (Address: N/A there - matches this project's own
  * "may or may not be independently addressed" inline-helper class). Used
@@ -219,8 +216,6 @@ void cbForStateGettingError(u32 intType) {
 
 extern vu32 CurrCommand;
 extern u32 ResetRequired;
-extern void cbForStateGoToRetry(u32 intType);
-extern void cbForUnrecoveredErrorRetry(u32 intType);
 
 /**
  * @note Address: 0x800D8E68
@@ -328,17 +323,7 @@ extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
 
-extern BOOL DVDCompareDiskID(DVDDiskID *id1, DVDDiskID *id2);
-extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
-extern void stateCheckID3(DVDCommandBlock *cmdBlock);
-extern void cbForStateCheckID1(u32 intType);
 
-/* Real memcmp - unclaimed real address (0x800F9B30, immediately before
- * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
- * library call, matching this project's convention for a confirmed-but-
- * not-yet-claimed real function (see kero_dvd_recovery-style OSReboot.c
- * comment for the same pattern with DVDResume etc.). */
-extern s32 fn_800F9B30(const void *lhs, const void *rhs, u32 count);
 
 /* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateCheckID (0x800DD5E8, size 0xE0 - exact size match). Verifies the
@@ -373,12 +358,6 @@ void stateCheckID(void) {
     }
 }
 
-extern void cbForStateGettingError(u32 intType);
-extern void cbForStateCheckID2a(u32 intType);
-extern void cbForStateCheckID2(u32 intType);
-extern void cbForStateCheckID3(u32 intType);
-extern void stateCheckID2(DVDCommandBlock *cmdBlock);
-extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
 
 /**
  * @note Address: 0x800D91C8
@@ -486,8 +465,6 @@ void cbForStateCheckID1(u32 intType) {
 
 extern OSBootInfo *bootInfo;
 
-extern void fn_800D88F8(DVDCommandBlock *cmdBlock); /* not yet independently landed - assigned to DVDLastState, same DVDStateFunc-compatible-signature convention as dvd_7.c's own stateCheckID2a/stateCheckID3 extern declarations */
-extern void fn_800D898C(u32 intType); /* not yet independently landed - fn_800D75CC's callback below */
 
 /**
  * @note Address: 0x800D93F0
@@ -568,7 +545,6 @@ typedef void (*DVDStateFunc)(DVDCommandBlock* block);
 /* stateCoverClosed_CMD (0x800D96E0, size 0x30) - landed further down in
  * this same file, real name/behavior confirmed via m2c against pikmin2's
  * real dvd.c. */
-extern void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock);
 
 /**
  * @note Address: 0x800D95D0

@@ -1,14 +1,15 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
+#include "game/DrawItemListSetup.h"
 
 /* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
  * game/MessageChannelParams.c's own comment. This function's own 2 fields
  * (+0x1CE/+0x1D0) are now modeled as RenderState.cachedTextureId/
- * drawItemList (include/game/UIMessageUpdate.h) - CONFIRMED to be that
+ * drawItemList (include/game/RenderPipelineState.h) - CONFIRMED to be that
  * same struct's fields (not a separate, unrelated pair) via game/
- * UIMessageUpdate.c's own MaybeResetTextWindows and game/
+ * RenderPipelineState.c's own MaybeResetTextWindows and game/
  * DrawEngineFlush.c's own fn_8013069C, both of which invalidate this
  * function's `cachedId` (0xFFFF) whenever the active draw-item-list
  * pointer changes. +0x1168 is likewise RenderState.messageTexCacheBase,
@@ -45,7 +46,6 @@ extern u8 lbl_8029A810[0x1420];
  * DrawItemList, just a dead-register-shaped reuse of whatever value
  * happened to be sitting there; reproduced verbatim since that's
  * genuinely what retail passes. */
-extern void fn_80130930(u8 *base, void *list);
 
 void BindTextTexture(s32 texId) {
     u8* blob = lbl_8029A810;

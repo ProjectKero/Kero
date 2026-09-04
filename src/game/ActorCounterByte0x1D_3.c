@@ -25,7 +25,7 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
  * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
  * byte counter by 1. Reached only through g_actorInitValueHandlers via
- * game/MaybeForwardActorInitValue15.c. True 100%.
+ * game/ActorEventHandlerCluster_8002B608.c. True 100%.
  */
 void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -39,7 +39,7 @@ void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
  * Sibling of MaybeDecrementActorCounterByte0x1D_3 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_actorInitValueHandlers
- * via game/MaybeForwardActorInitValue16.c. True 100%.
+ * via game/ActorEventHandlerCluster_8002B608.c. True 100%.
  */
 void MaybeIncrementActorCounterByte0x1D_3(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);

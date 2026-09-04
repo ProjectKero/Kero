@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetActorExtraDataAngle0x14FromDegrees.h"
 
 /**
  * @note Address: 0x80032B20

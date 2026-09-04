@@ -2,8 +2,8 @@
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
 #include "game/Message.h"
+#include "game/LayoutTextLine.h"
 
-extern s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut);
 extern f32 lbl_8029EAF0; /* real Z-depth constant for this quad type, per disasm */
 
 /* Real single-line text renderer, confirmed via full disasm: measures

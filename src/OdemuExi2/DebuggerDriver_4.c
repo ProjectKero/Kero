@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/exi/EXIBios.h>
+#include "OdemuExi2/DebuggerDriver.h"
 
 #define IS_TRUE(x) ((x) != FALSE)
 #define IS_FALSE(x) !IS_TRUE(x)
@@ -27,8 +28,6 @@ static BOOL DBGEXISync(void) {
         ;
     return TRUE;
 }
-
-extern BOOL DBGEXIImm(void *buffer, s32 bytecounter, u32 write);
 
 BOOL DBGReadMailbox(u32 *p1) {
     BOOL total = FALSE;

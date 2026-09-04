@@ -24,8 +24,26 @@ extern f32 kZero;
  * +0x68/+0x6C/+0x70, and +0xC = `pool` itself (a back-link to the
  * owning pool, distinct from the free-list use of the same offset on a
  * FREED slot - the two uses don't overlap in time). Confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_8012CB5C_text.s). Not
- * yet independently byte-diffed against retail.
+ * ground-truth disasm (build/GKREB2/asm/auto_01_8012CB5C_text.s).
+ *
+ * 2/54 words differ (was 21/55): fixed the bump-allocate path's
+ * register/scheduling gap by computing `slot` (the `slwi`+`addi`) BEFORE
+ * incrementing the high-water mark, not after; and fixed the identity-
+ * matrix `kOne`/`kZero` register mapping by loading `one = kOne` first
+ * (declaration order `zero, one` also mattered - both together were
+ * needed to land the right physical register for each). Remaining gap
+ * is a pure instruction-scheduling tie: retail schedules the `kOne`
+ * float load right after computing the 0xFF sentinel constant (still
+ * before storing it), this compile always hoists that same load one
+ * slot earlier (right after the `memset` call, before the sentinel
+ * constant is even computed) - tried splitting the sentinel into its
+ * own local, computing it before/after `one = kOne` in every order
+ * (swapping to sentinel-first actively regresses to 13 diffs, worse -
+ * confirms it's not a simple swap), and 2 separate decomp-permuter
+ * randomization runs (an original short 180s pass, and a fresh
+ * ~4300-iteration/300s run with real GC/2.7 flags for this near-100%
+ * hunt pass) - neither found anything below the current score. Not
+ * chased further.
  */
 void *AllocActorSlot(void *pool) {
     u8 *p = (u8 *) pool;
@@ -38,18 +56,18 @@ void *AllocActorSlot(void *pool) {
     } else {
         s32 highWater = *(s32 *) (p + 8);
         if (highWater < *(s32 *) (p + 4)) {
-            *(s32 *) (p + 8) = highWater + 1;
             slot = p + (highWater << 7) + 0x10;
+            *(s32 *) (p + 8) = highWater + 1;
         }
     }
 
     if (slot != NULL) {
         u8 *s = (u8 *) slot;
-        f32 one, zero;
+        f32 zero, one;
 
         memset(s, 0, 0x80);
-        s[0x17] = 0xFF;
         one = kOne;
+        s[0x17] = 0xFF;
         zero = kZero;
         *(f32 *) (s + 0x68) = one;
         *(f32 *) (s + 0x6C) = one;

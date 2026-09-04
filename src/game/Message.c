@@ -4,6 +4,9 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
+#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/LayoutText.h"
+#include "game/ResetFontAtlas.h"
 
 extern f32 lbl_8029F3E0;
 extern FontAtlasContext* g_activeFontAtlas;
@@ -11,9 +14,6 @@ extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeStat
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 extern void* lbl_8029C1BC;
 
-extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
-extern void ResetFontAtlas(void* a);
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags);
 
 static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
     union {
@@ -129,10 +129,17 @@ typedef struct RingBuffer {
 /* Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
  * tie-break (retail keeps buf/start/0-const one register higher than this
  * compile throughout). Tried inlining the `start` local away - zero byte
- * change. Permuter unusable here (Message.c has 5 functions; base score
- * ~32560 for a real 6-word gap confirms the multi-function-file noise
- * class, see kero_permuter_multifunction_file_noise memory) - not chased
- * further. */
+ * change. UPDATED 2026-09-04: the earlier "permuter unusable, multi-function
+ * noise" note was a setup bug, not a real limitation - re-ran properly with
+ * a genuine single-function base.c + single-function target.o
+ * (tools/permuter_work/FlushTextRingSegment1, base score 50, correctly
+ * matching the 6-word gap this time). ~3750 iterations / 3 minutes
+ * (`-j 16 --best-only --stop-on-zero`) found only one better-scoring
+ * candidate (30 vs 50) and it was invalid - reads the local `start` before
+ * ever assigning it, exploiting undefined-behavior byte luck rather than a
+ * real fix (same false-positive-candidate class documented in
+ * kero_permuter_setup memory). Genuine register-allocator plateau, not
+ * chased further. */
 void FlushTextRingSegment2(void) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;

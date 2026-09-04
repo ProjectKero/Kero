@@ -2,7 +2,7 @@
 #define _GAME_GAME
 
 #include <dolphin/types.h>
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 void GameInit(void);
 void PollForResetOrDiscError(s32 dvdState);

@@ -14,12 +14,11 @@ extern void *g_actorManager;
  * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
 void OpSetActorManagerVec3Field(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
     u8 *obj = *(u8 **) ((u8 *) g_actorManager + 0x40);
 
     if (obj != NULL) {
-        *(f32 *) (obj + 0x78) = listF[-3];
-        *(f32 *) (obj + 0x7C) = listF[-2];
-        *(f32 *) (obj + 0x80) = listF[-1];
+        *(f32 *) (obj + 0x78) = ARG(f32, 3);
+        *(f32 *) (obj + 0x7C) = ARG(f32, 2);
+        *(f32 *) (obj + 0x80) = ARG(f32, 1);
     }
 }

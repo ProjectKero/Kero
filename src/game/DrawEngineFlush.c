@@ -14,14 +14,18 @@
 #include "game/game.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/DrawItemListSetup.h"
+#include "game/MtxRowConcat.h"
+#include "game/MtxTranspose44.h"
 
 /* Shared render/message-channel state blob, same object as game/
- * UIMessageUpdate.c's g_renderState (lbl_8029A810) and game/
+ * RenderPipelineState.c's g_renderState (lbl_8029A810) and game/
  * MessageChannelParams.c's per-channel record array - see those files'
  * own comments for the low ~0x1164 bytes and the +0x4D8 channel table.
  * This file covers MaybeFlushChannelState (the real "apply everything
- * MaybeSetRenderOption queued up" pass, called right before real GX draw
+ * SetRenderOption queued up" pass, called right before real GX draw
  * calls throughout the message/UI rendering path - see its own top
  * comment) plus its 2 direct setters, MaybeResetTevStage and
  * MaybeSetTevStageParam. */
@@ -43,12 +47,9 @@ extern f32 lbl_8029FDCC;
  * see game/MtxInverseAffine.c (inverts an affine row-vector transform
  * matrix via cofactor/determinant, plain scalar FPU not paired-single,
  * NOT the SDK's PSMTXInverse). */
-extern void fn_801402A8(void *dst, void *base, void *src);
-extern void fn_801401E0(Mtx44 dst, void *src);
-extern void fn_8014257C(Mtx44 dst, Mtx44 src);
 /* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
  * base is always RenderState.texCacheBase's own value (+0x116C, include/
- * game/UIMessageUpdate.h) at every real call site; returns
+ * game/RenderPipelineState.h) at every real call site; returns
  * base + texCacheIndex*0x40 + 8 (real address 0x8012DA30, size 0x14 - a
  * tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's own
  * 0x24-byte-stride version but a different array). Declared in
@@ -60,7 +61,6 @@ extern void fn_8014257C(Mtx44 dst, Mtx44 src);
  * via that file's own call-site disasm - takes the RenderState base
  * pointer (always &lbl_8029A810 in practice) plus a DrawItemList*
  * (opaque here, see that file's own struct definition). */
-extern void fn_80130930(u8 *base, void *list);
 
 /* Vertex-descriptor record (lbl_8029A810+0x50C, stride sizeof(this), 8
  * slots) - the table MaybeResetTevStage/MaybeSetTevStageParam write,
@@ -112,10 +112,19 @@ typedef struct TevSwapModeRecord {
 
 /**
  * @note Address: 0x8012F710
+ * @note Size: 0x24
  *
  * Copies 3 s32 fields from arg0 into lbl_8029A810+0x1410/0x1414/0x1418 -
  * real purpose/caller unconfirmed (not yet called from any landed file).
- * First attempt, not yet diffed against retail.
+ * NonMatching: 7/9 words differ - real logic correct (relocation and
+ * field/offset mapping all match), but retail loads BOTH field0/field1
+ * before storing either (into r4/r0), keeps the destination address in
+ * r5, and stores field0 then field1; this compile always keeps the
+ * destination address in r4 and the two fields end up on r0/r5 instead
+ * - a pure register-allocation preference. Tried a local dst pointer,
+ * named temps for field0/field1 in both declaration orders - byte-
+ * identical output regardless, so this isn't reachable via source
+ * reordering. Not chased further.
  */
 void fn_8012F710(s32 *arg0) {
     *(s32 *) (lbl_8029A810 + 0x1410) = arg0[0];
@@ -148,7 +157,7 @@ void MaybeResetTevStage(s32 slot) {
  * parameters for the given slot (real attr id range 9-20, i.e.
  * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
  * MaybeResetTevStage's memset clears) - deduped like every
- * MaybeSetRenderOption case, only marks the slot dirty (bit `slot` of
+ * SetRenderOption case, only marks the slot dirty (bit `slot` of
  * lbl_8029A810+0x6E3) if any of the 4 values actually changed. Confirmed
  * via disasm/m2c, first attempt, not yet diffed against retail.
  */
@@ -179,15 +188,23 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
  * Sets TEV stage `slot`'s texture object handle directly (the table
  * MaybeFlushChannelState's own GXLoadTexObj loop reads, +0x1170 stride
  * 4), marking it dirty (+0x6E8 bit `slot`) only if it actually changed.
- * Not yet called from any landed file. First attempt, not yet diffed
- * against retail.
+ * Not yet called from any landed file. TRUE 100% (raw_bytes_match).
+ * Getting here from an initial 11/60-byte gap took 2 real fixes: (1) an
+ * explicit `(u8)` cast on the `1 << slot` OR operand forced a defensive
+ * `clrlwi` retail never emits (the store to a `u8` array element already
+ * truncates on its own); (2) writing the store's address expression
+ * through a separate named `base` local (rather than repeating the
+ * identical `lbl_8029A810 + 0x1170 + slot * 4` text used by the read
+ * just above) stops MWCC from folding the repeated computation into an
+ * auto-incrementing `lwzu`/relative-store pair - retail computes both
+ * addresses independently, off the same unincremented base register.
+ * Found via decomp-permuter (tools/permuter_work/fn_801305D8).
  */
 u32 fn_801305D8(s32 slot, u32 handle) {
-    u8 *p = lbl_8029A810 + slot * 4;
-
-    if (*(u32 *) (p + 0x1170) != handle) {
-        *(u32 *) (p + 0x1170) = handle;
-        lbl_8029A810[0x6E8] |= (u8) (1 << slot);
+    if (*(u32 *) (lbl_8029A810 + 0x1170 + slot * 4) != handle) {
+        u8 *base = lbl_8029A810 + 0x1170;
+        *(u32 *) (base + slot * 4) = handle;
+        lbl_8029A810[0x6E8] |= 1 << slot;
     }
     return handle;
 }
@@ -223,12 +240,12 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path (see
  * this file's own top comment for callers). Walks every dirty-bit word
- * MaybeSetRenderOption/MaybeSetChannelParams/MaybeSetTevStageParam/
+ * SetRenderOption/MaybeSetChannelParams/MaybeSetTevStageParam/
  * MaybeResetTevStage queue up and issues the matching real GX call,
  * clearing each dirty bit as it's consumed:
  *
  *  - dirtyChannelMask (+0x1C8, RenderState's own field - see game/
- *    UIMessageUpdate.c): bits 1-2 -> position/normal matrix reload
+ *    RenderPipelineState.c): bits 1-2 -> position/normal matrix reload
  *    (with a conditional mirror-reflection variant gated by +0x1A7);
  *    bit 4 -> GXSetProjection reprogram (the SAME bit RenderOptionCode
  *    0x2F/DEPTH_BIAS ORs in - depth bias is implemented as part of the
@@ -237,7 +254,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  *    a SEPARATE GXLoadTexMtxImm loop (its own 20-bit sub-mask at
  *    +0xB34) over GX_DTTMTX0-19.
  *  - pendingRenderFlags (+0x6B0): every bit documented on RenderState's
- *    own fields in game/UIMessageUpdate.c (zMode/alphaCompare/blendMode/
+ *    own fields in game/RenderPipelineState.c (zMode/alphaCompare/blendMode/
  *    zCompLoc/fog/tevColor/tevKColor/scissorOffset/clipMode/cullMode),
  *    plus 3 not modeled there (this file's own struct types instead):
  *    bit 0x100000 (TexCoordGenRecord table at +0xB14) / bit 0x200000
@@ -255,7 +272,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  *    used when matSrc==GX_SRC_REG).
  *  - +0x1042 (u16 mask) -> GXSetIndTexMtx loop over records at +0x1044
  *    stride 0x1C.
- *  - +0x1D6 (lightMaskDirty, game/UIMessageUpdate.c's own RenderState
+ *  - +0x1D6 (lightMaskDirty, game/RenderPipelineState.c's own RenderState
  *    field) -> GXLoadLightObjImm loop; real mechanism confirmed: applied
  *    mask (appliedLightMask, +0x1D7) = lightingEnabled ?
  *    (lightEnableMask & lightRequestMask, +0x1D4 & +0x1D5) : 0, only
@@ -379,7 +396,7 @@ void MaybeFlushChannelState(void) {
         }
         if (dirty & 0x20) {
             /* +0x160 is RenderState's own isInterlaced field (see
-             * game/UIMessageUpdate.c's struct definition for the full
+             * game/RenderPipelineState.c's struct definition for the full
              * derivation): GXSetViewportJitter (vs the plain GXSetViewport
              * else-branch, same 6 viewport params either way) exists
              * specifically to vertically offset the projection per
@@ -811,7 +828,7 @@ void MaybeFlushChannelState(void) {
  * game/DrawItemListSetup.c's DrawItemList*, not the plain s32 previously
  * guessed) actually changes, invalidates the cached bound text-texture ID
  * (RenderState.cachedTextureId, +0x1CE = 0xFFFF - see include/game/
- * UIMessageUpdate.h and game/MessageTextureCache.c's own BindTextTexture,
+ * RenderPipelineState.h and game/MessageTextureCache.c's own BindTextTexture,
  * which owns that field) and either re-runs the draw-item-list setup
  * (fn_80130930) for a non-NULL list, or resets a fixed default slot
  * configuration (11 MaybeSetSlotOption calls) when cleared to NULL - the

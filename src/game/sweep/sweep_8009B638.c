@@ -18,27 +18,49 @@
  * sweep_8009C48C.c validate and populate), i.e. this is the literal
  * "erase" action once the player confirms the prompt.
  *
- * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
- * everything through the widget's own flag-clear/config-flags setup is
- * BYTE-IDENTICAL to retail. From the `&g_gameSettings` / `language` byte
- * read onward, retail keeps `&g_gameSettings` in r3 and the loaded byte
- * in r29 (single SDA21-relative `addi`+`lbz` pair); this compile picks
- * r4/r30 instead for the exact same values - the same register-number
- * tie-break class documented in sweep_8009B8C4.c and sweep_8009C48C.c
- * for this table, immune to the declaration-order-swap trick that fixed
- * two OTHER register ties earlier in this same investigation (tried
- * here too, no effect). One separate, confirmed real fix WAS found and
- * applied: the widget-flags word (`M2C_FIELD(dest,u16*,0x20)`) must be
- * re-read fresh at fn_800BC6D0's own call site rather than cached in a
- * named local across the intervening field/flag writes - caching it (as
- * a first attempt did) cost a spurious `clrlwi` retail doesn't have,
- * exactly the project's established "don't cache, re-read" pattern.
- * 137 of 160 words differ (mostly the cascading register-role swap); a
- * permuter run targeting the ~4-instruction `&g_gameSettings`/language
- * read is the natural next step, not attempted this pass. */
+ * 2026-09 follow-up: the earlier "re-read fresh, don't cache" claim
+ * below turned out to be a red herring caused by a SEPARATE bug: the
+ * original code computed `&g_gameSettings` twice independently (once
+ * implicit in `g_gameSettings.language`, once again at the
+ * `fn_800BC6D0(&g_gameSettings, ...)` call site), so MWCC materialized
+ * the same sda21 address into two different registers where retail
+ * computes it once into r3 and reuses that same register for both the
+ * byte-field read AND the call argument. Introducing a single
+ * `gameSettings = &g_gameSettings;` local (matching the pattern already
+ * used by every sibling entry in this table) fixed that duplication -
+ * and once it was fixed, caching the widget-flags word in a named
+ * `s32 temp_r4` local (typed `s32`, not `u16`, per this table's other
+ * established fix) turned out to be exactly right after all: retail
+ * really does reuse the same register across the intervening field
+ * writes without re-reading, the opposite of what this comment
+ * previously concluded from before the gameSettings bug was found.
+ * Combined with typing `temp_r29` as `s32` instead of `u8` (removes a
+ * `clrlslwi`), the function went from 640 vs retail's 628 bytes (52/160
+ * mismatches) down to an EXACT 628/628 byte-length match with only
+ * 22/157 instructions differing.
+ *
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call had its 2nd/3rd arguments swapped
+ * (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed the same
+ * way via the ABI-fixed r4/r5 assignment in ground-truth disasm. Fixed,
+ * closing 2 of the previous 22 instruction mismatches.
+ *
+ * KNOWN RESIDUAL (20/157 instructions, raw_bytes_match-confirmed real):
+ * the only remaining difference is a pure register-role swap, the same
+ * class documented in sweep_8009BC80.c/sweep_8009BF64.c: retail keeps
+ * the byte field (`temp_r29`) in r29 and the fn_800BC6D0 call's result
+ * (`temp_3`) in r30; this compile picks the opposite for each. Tried:
+ * every local declaration-order permutation available (no effect,
+ * consistent with the sibling entries), and a fresh ~6000-iteration
+ * decomp-permuter run (base score 130) - no improvement found, same
+ * plateau as the identical residual elsewhere in this table, not
+ * chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
+#include "game/fn_8009A02C.h"
 
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
@@ -49,9 +71,8 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
-void *fn_800BC6D0(void *, u16, void *);
+void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
-extern void fn_8009A02C(void);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern u8 lbl_80264280[0x418];
@@ -69,22 +90,26 @@ s32 fn_8009B638(void *arg0) {
     void *temp_r3;
     void *temp_r3_3;
     void *temp_r5;
-    u8 temp_r29;
+    s32 temp_r29;
+    void *gameSettings;
+    s32 temp_r4;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
         fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
         MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 0x2C));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
-        M2C_FIELD(temp_r5, u16 *, 0x20) = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
+        temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~0xE;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x30;
-        temp_r29 = g_gameSettings.language;
-        if ((temp_r3 = fn_800BC6D0(&g_gameSettings, M2C_FIELD(temp_r5, u16 *, 0x20), temp_r5)) != NULL) {
+        gameSettings = &g_gameSettings;
+        temp_r29 = M2C_FIELD(gameSettings, u8 *, 5);
+        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r29_2 = temp_r29 * 8;
-            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

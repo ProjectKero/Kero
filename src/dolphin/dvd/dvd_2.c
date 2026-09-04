@@ -48,14 +48,11 @@ extern DVDOptionalCommandChecker checkOptionalCommand;
 static void stateCoverClosed(void);
 
 /* Private/weak/not-yet-landed functions from other dvd*.c files. */
-extern void AlarmHandler(OSAlarm* alarm, OSContext* context); /* dvd.c */
 
 /* Low-level DVD command dispatchers - DVDLowReadDiskID/DVDLowInquiry/
  * DVDLowAudioStream/DVDLowRequestAudioStatus/DVDLowAudioBufferConfig landed
  * in dvdlow_4.c this session (real names, true 100%, see that file's own
  * comment); prototypes now come from dolphin/dvd/dvdlow.h. */
-extern BOOL fn_800D75CC(void* addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
-extern void cbForStateBusy(u32 p1); /* fn_800D9DDC, 0x638 - confirmed via identical call-shape at every stateBusy call site */
 
 /**
  * @note Address: N/A (always inlined into its two callers, exactly as in

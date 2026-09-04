@@ -1,16 +1,20 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
+#include "game/AmbientSoundChannelState.h"
+#include "game/MaybeAcquireSoundChannel.h"
+#include "game/MaybeReleaseSoundChannel.h"
+#include "game/MaybeSetSoundChannelVolume.h"
 
-extern s32 MaybeAcquireSoundChannel(s32 channel);
-extern void MaybeReleaseSoundChannel(s32 channel);
-extern void MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
-
-/* Real global (.bss, size 0x40 - most of it unused by this cluster, only the
- * first 3 bytes are referenced from any landed code so far):
- *   [0] phase: 0=idle, 1=channel active, 2=fading out before release
- *   [1] activeChannel+1 (0 = none)
- *   [2] requestedChannel+1 (0 = "stop"), written by MaybeSetAmbientSoundChannel */
-extern u8 g_ambientSoundChannelState[0x40];
+/* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
+ * (see include/game/AmbientSoundChannelState.h for the full derivation via
+ * disasm of MaybePlayAmbientTrack/fn_800CC804's real index math). Every
+ * function in THIS file only ever touches fixed offsets 0/1/2 of slot [0]
+ * (never indexed by a variable) - that's real, confirmed behavior, not an
+ * unresolved ambiguity: slot [0]'s `phase`/`activeChannelPlus1`/
+ * `requestedChannelPlus1` fields are dedicated "which physical channel is
+ * the ambient bus currently driving" bookkeeping, independent of (but
+ * co-resident with) slot [0]'s own `loadedTrackId` field the array-indexed
+ * functions in game/AmbientSoundChannel_2.c use. */
 
 /* Real global (.sbss, 1 byte) - countdown timer (ticks) for the fade-out
  * before MaybeReleaseSoundChannel actually runs. */
@@ -23,21 +27,21 @@ extern u8 g_ambientSoundFadeTimer[1];
  * change) fade-out -> release -> re-acquire, so switching requested
  * channels crossfades instead of cutting off abruptly. */
 void MaybeUpdateAmbientSoundChannel(void) {
-    u8 *state = g_ambientSoundChannelState;
+    AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
 
-    switch ((s8) state[0]) {
+    switch (state->phase) {
     case 0:
-        if ((s8) state[2] != 0) {
-            state[1] = state[2];
-            MaybeAcquireSoundChannel((s8) state[2] - 1);
-            state[0] = 1;
+        if (state->requestedChannelPlus1 != 0) {
+            state->activeChannelPlus1 = state->requestedChannelPlus1;
+            MaybeAcquireSoundChannel(state->requestedChannelPlus1 - 1);
+            state->phase = 1;
         }
         break;
     case 1:
-        if ((s8) state[1] != (s8) state[2]) {
-            MaybeSetSoundChannelVolume((s8) state[1] - 1, 0, 0x3E8);
+        if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
+            MaybeSetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 0x3E8);
             g_ambientSoundFadeTimer[0] = 0x1E;
-            state[0] = 2;
+            state->phase = 2;
         }
         break;
     case 2:
@@ -45,9 +49,9 @@ void MaybeUpdateAmbientSoundChannel(void) {
             g_ambientSoundFadeTimer[0] -= 1;
             break;
         }
-        MaybeReleaseSoundChannel((s8) state[1] - 1);
-        state[1] = 0;
-        state[0] = 0;
+        MaybeReleaseSoundChannel(state->activeChannelPlus1 - 1);
+        state->activeChannelPlus1 = 0;
+        state->phase = 0;
         break;
     }
 }
@@ -62,9 +66,7 @@ void MaybeUpdateAmbientSoundChannel(void) {
  * function's own body, so only the explicit-forwarding form is used
  * here. */
 s32 MaybeGetAmbientSoundChannel(s32 unused, s32 pan, s32 volume) {
-    extern s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
-
-    return MaybeSetSoundChannelVolume((s8) g_ambientSoundChannelState[1] - 1, pan, volume);
+    return MaybeSetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, pan, volume);
 }
 
 /* Setter: called with 0 by nearly every game state's exit handler to stop
@@ -72,5 +74,5 @@ s32 MaybeGetAmbientSoundChannel(s32 unused, s32 pan, s32 volume) {
  * real function (loaded into r3 but never read) - kept only so callers
  * built against the old placeholder signature still link. */
 void MaybeSetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
-    g_ambientSoundChannelState[2] = (u8) channelPlusOne;
+    g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
 }

@@ -25,6 +25,26 @@
  * matter here (`0x1FFF`/`>>13` page-count) were computed BEFORE the call
  * for a comparison used only AFTER it returns.
  *
+ * 2026-09 follow-up: applied the same 2 real bug fixes that closed most
+ * of sibling fn_8009BC80's gap (see that file's own comment for the
+ * full analysis) - `temp_r4`/`temp_r28` retyped from `u16`/`u8` to
+ * plain `s32` (removes a defensive `clrlwi`/`clrlslwi` MWCC otherwise
+ * emits when passing them onward), and the first `fn_800BC53C(...)`
+ * call's literal `NULL` first argument corrected to `temp_r3` (ground-
+ * truth disasm shows retail never re-materializes r3 there - it's left
+ * holding fn_800BC6D0's just-returned value). This closed 8 of the
+ * previous 20-byte length gap (976 bytes here vs retail's 956, now 968).
+ *
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call still had its 2nd/3rd arguments
+ * swapped (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`,
+ * not `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed via
+ * the same ABI-fixed r4/r5 assignment at the call site. This is
+ * orthogonal to the loop-register residual below (it doesn't change the
+ * function's byte length, just corrects 2 of the many instructions that
+ * differ downstream of it).
+ *
  * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
  * after the search loop, retail reuses the just-dead loop cursor
  * register for the new `u8 gameSettings[5]` field read (`lbz r28,5(r3)`);
@@ -37,14 +57,17 @@
  * change the r27-vs-r28 choice), reordering local declarations several
  * ways (no effect on this specific choice, unlike the unrelated
  * search-loop cursor/index roles earlier in the same function, which DID
- * respond to a declaration-order swap and now match retail exactly). The
- * single swapped register then propagates through the rest of case 0's
- * setup and every later case's branch targets. 190 of 243 words differ,
- * essentially all downstream of this one register choice - a permuter
- * run targeting just the ~6-instruction window right after the search
- * loop is the natural next step, not attempted this pass. */
+ * respond to a declaration-order swap and now match retail exactly), and
+ * a fresh ~10000-iteration decomp-permuter run (tools/permuter_work,
+ * base score 840) - best score never improved. The single swapped
+ * register propagates through the rest of case 0's setup and every
+ * later case's branch targets (and appears to also evict `var_r31`'s
+ * cached `-1` from its register once, forcing one extra `li r3,-1`
+ * reload right before the case-0 fallthrough return) - genuine
+ * register-allocator plateau, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8009A02C.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
@@ -59,10 +82,9 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
-void *fn_800BC6D0(void *, u16, void *);
+void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 int strcmp(const char *s1, const char *s2);
-extern void fn_8009A02C(void);
 extern u8 g_gameSettings;
 extern char lbl_8014C88C[0xB];
 extern void *lbl_80169B4C[6];
@@ -82,13 +104,13 @@ s32 fn_8009B8C4(void *arg0) {
     s32 var_r27;
     s32 var_r31;
     s32 var_r3;
-    u16 temp_r4;
+    s32 temp_r4;
     void *temp_r3;
     void *temp_r3_4;
     void *temp_r5;
     u8 *var_r28;
     void *gameSettings;
-    u8 temp_r28;
+    s32 temp_r28;
 
     var_r31 = -1;
     switch ((s32) M2C_FIELD(arg0, u8 *, 2)) {
@@ -108,7 +130,7 @@ s32 fn_8009B8C4(void *arg0) {
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 8));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = temp_r4;
+        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
@@ -116,7 +138,7 @@ s32 fn_8009B8C4(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(NULL, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

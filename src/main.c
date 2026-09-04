@@ -6,7 +6,7 @@
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
 #include "game/Message.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 void main(void)
 {
@@ -99,7 +99,7 @@ void PollForResetOrDiscError(s32 dvdState)
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateTextDisplay();
+    MaybeFinishFrameCopy();
     MaybeSwapFrameBuffer();
 
 skip_update:

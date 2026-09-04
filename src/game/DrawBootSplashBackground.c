@@ -6,11 +6,6 @@
 #include "game/DrawQuad.h"
 #include "game/DrawGradientQuad.h"
 
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 /* Real size 0x3CC (symbols.txt) - much bigger than one TexturedRect (16
  * bytes), so this is only the first entry of a larger table; the rest is
  * unconfirmed/unused by this function. */
@@ -33,9 +28,9 @@ extern TexturedRect lbl_80166828;
 void MaybeDrawBootSplashBackground(void *renderCtx) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);

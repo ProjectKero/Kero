@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/SlotRecord.h>
+#include "game/UnlinkTaskFromChannelList.h"
 
-extern void MaybeUnlinkTaskFromChannelList(SlotRecord *record);
 
 /**
  * @note Address: 0x8011DDF4

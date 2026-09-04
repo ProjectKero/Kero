@@ -18,8 +18,11 @@
  * "timer/animation" record (further offset by +0x10 for its own
  * sub-block) shared with at least 2 OTHER already-identified small
  * helpers (fn_8003254C, a getter/interpolator taking the record and a
- * float; the 3 float globals lbl_8029D070/0x74/0x78 read here are very
- * likely that same interpolator's own duration/curve constants).
+ * float; the 3 float globals read here - lbl_8029D070, kZeroDuration
+ * (0x8029D074, a shared 0.0f also used by game/MaybeResetActorSubStateAt0x10.c,
+ * game/SetRenderSlotFlags2.c and game/sweep/sweep_80032C34.c), and
+ * lbl_8029D078 - are very likely that same interpolator's own
+ * duration/curve constants).
  * `arg1` selects between two setup modes (1 = snap to
  * `fn_8003254C(record, lbl_8029D078)`, 2 = its complement against
  * `lbl_8029D070`) before immediately re-checking the SAME "armed" bit to
@@ -46,7 +49,7 @@
 f32 fn_8003254C(void *, f32);
 s32 fn_8003268C(void *);
 extern f32 lbl_8029D070;
-extern f32 lbl_8029D074;
+extern f32 kZeroDuration;
 extern f32 lbl_8029D078;
 
 s32 fn_80032930(void *arg0, u8 arg1, s32 (*arg2)(void *)) {
@@ -75,7 +78,7 @@ s32 fn_80032930(void *arg0, u8 arg1, s32 (*arg2)(void *)) {
         break;
     }
     if (M2C_FIELD(temp_r30, u16 *, 6) & 0x2000) {
-        M2C_FIELD(temp_r30, f32 *, 8) = lbl_8029D074;
+        M2C_FIELD(temp_r30, f32 *, 8) = kZeroDuration;
         M2C_FIELD(arg0, s32 *, 0x10) = M2C_FIELD(arg0, s32 *, 0x10) | 0x20000000;
         if (M2C_FIELD(temp_r6, u8 *, 2) == 2) {
             temp_r3 = M2C_FIELD(temp_r6, void **, 0x10);

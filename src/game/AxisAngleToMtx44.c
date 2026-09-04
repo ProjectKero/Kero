@@ -91,7 +91,12 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
  * is plain scalar FPU code with a real fdivs, a distinct game-specific
  * routine). Called from game/DrawEngineFlush.c's MaybeFlushChannelState
  * as fn_8014257C(viewMtx, base + 0x80) to build the camera view matrix
- * from the camera's world transform. TRUE 100% match.
+ * from the camera's world transform. Also called from
+ * game/LevelStateUpdate.c's MaybeUpdateLevelState (billboard-camera-rect
+ * block) as fn_8014257C(invCameraMtx, cameraMtx) - confirmed via the real
+ * retail `bl` at that exact call site, not just the name; an earlier pass
+ * there mistakenly assumed a name collision with an unrelated 6-float-rect
+ * function before checking the real disasm. TRUE 100% match.
  */
 void fn_8014257C(Mtx44 dst, Mtx44 src) {
     f32 zero, one;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_8008AF9C.h"
+#include "game/fn_8008BA30.h"
 
-extern void fn_8008AF9C(s32 a, s32 b);
-extern void fn_8008BA30(s32 a);
 
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C138;
@@ -14,7 +14,7 @@ extern s32 lbl_8029C138;
  * Per-frame update for game state 15 (bocap) - sibling of
  * MaybeExitBocapState (game/BocapState.c), split into this file since the
  * 2 real addresses aren't contiguous. Same shape as
- * MaybeUpdateBasketballState/MaybeUpdateVsSetupState - see that file's own
+ * MaybeUpdatePicwickState/MaybeUpdateVsSetupState - see that file's own
  * comment. True 100%.
  */
 void MaybeUpdateBocapState(s32 arg) {

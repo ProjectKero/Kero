@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
 
-/* Real size 0x8 (symbols.txt); genuine double indirection confirmed via
- * disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a SEPARATE
- * `lwz r4, 0x0(r4)`) - the global itself holds the address of a location
- * whose contents are the real list-head pointer. */
-extern void **g_poolNodeListHead;
+/* Real backing storage for g_poolNodeListHead (declared in
+ * game/PoolNodeList.h - see that header's own comment for the confirmed
+ * address/layout/resource-identity details). A plain 4-byte pointer
+ * definition is sufficient to satisfy the file's claimed 0x8-byte .sbss
+ * span in splits.txt, same precedent as game/GameHeap.c's g_gameHeap. */
+void **g_poolNodeListHead;
 
 /**
  * @note Address: 0x8012A378
@@ -17,17 +18,28 @@ extern void **g_poolNodeListHead;
  * the owner's child list (starting at owner+8) to find `node`'s
  * predecessor and splices it out; if `node` is a root (owner==NULL),
  * walks the global g_poolNodeListHead list instead. Always clears both of
- * `node`'s own +0/+4 fields at the end. 79.5% - retail's owner-list branch
- * has a dead/unreachable extra `b` instruction right after the "cur==node"
- * direct-splice case that doesn't correspond to any C control-flow shape
- * tried so far (plain if/else, goto-based loop, do-while loop with early
- * break) - likely a specific source idiom not yet identified; not chased
- * further given diminishing returns.
+ * `node`'s own +0/+4 fields at the end.
+ *
+ * TRUE 100% via diff_symbol. The predecessor-search loop is a real
+ * `while (cur != NULL && cur->next != node) cur = cur->next;` (a
+ * single combined `&&` condition, no `next` temp and no explicit
+ * `break`) - NOT a do-while or goto-based loop with 2 separate break
+ * conditions (both tried and rejected: they produce the checks in the
+ * wrong order/an extra embedded test). Writing the loop as one `while`
+ * condition with short-circuit `&&` reproduces retail's real shape
+ * exactly, including the dead/unreachable `b` right after the
+ * "cur==node" direct-splice case - that's the classic `while(cond)
+ * body` compiler idiom's loop-entry "goto test" jump, which a do-while
+ * or goto-loop shape never emits.
+ *
+ * See game/PoolNodeList.h for g_poolNodeListHead's real backing storage
+ * (the missing definition that used to keep this file NonMatching) and
+ * confirmed identity: the root-Actor list head hanging off
+ * g_actorManager+0x10.
  */
 void MaybeUnlinkPoolNode(void *node) {
     u8 *n = (u8 *) node;
     u8 *cur;
-    u8 *next;
     u8 *owner = *(u8 **) n;
 
     if (owner != NULL) {
@@ -35,29 +47,17 @@ void MaybeUnlinkPoolNode(void *node) {
         if (cur == n) {
             *(u8 **) (owner + 8) = *(u8 **) (n + 4);
         } else {
-            do {
-                if (cur == NULL) {
-                    break;
-                }
-                next = *(u8 **) (cur + 4);
-                if (next == n) {
-                    break;
-                }
-                cur = next;
-            } while (1);
+            while (cur != NULL && *(u8 **) (cur + 4) != n) {
+                cur = *(u8 **) (cur + 4);
+            }
             if (cur != NULL) {
                 *(u8 **) (cur + 4) = *(u8 **) (n + 4);
             }
         }
     } else if (g_poolNodeListHead != NULL) {
         cur = *(u8 **) g_poolNodeListHead;
-    loop2:
-        if (cur != NULL) {
-            next = *(u8 **) (cur + 4);
-            if (next != n) {
-                cur = next;
-                goto loop2;
-            }
+        while (cur != NULL && *(u8 **) (cur + 4) != n) {
+            cur = *(u8 **) (cur + 4);
         }
         if (cur != NULL) {
             *(u8 **) (cur + 4) = *(u8 **) (n + 4);
@@ -84,8 +84,8 @@ void MaybeUnlinkPoolNode(void *node) {
  * current head's own +8 child chain (i.e. new parentless nodes become
  * children of the very first parentless node, not siblings in a flat
  * list) - unusual but confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8012A418_text.s), not a guess. Not yet
- * independently byte-diffed against retail.
+ * (build/GKREB2/asm/auto_01_8012A418_text.s), not a guess. TRUE 100%
+ * via diff_symbol.
  */
 void LinkPoolNode(void *owner, void *node) {
     u8 *n = (u8 *) node;

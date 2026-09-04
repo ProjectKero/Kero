@@ -2,6 +2,7 @@
 #include <dolphin/dvd.h>
 #include "game/GameState.h"
 #include "game/Message.h"
+#include "game/AmbientSoundChannelState.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -25,7 +26,11 @@
  * __OSErrorTable's real storage here is 0x44 bytes (17 elements), 4 bytes
  * larger than its header's declared OSErrorHandler[16] (0x40 bytes) -
  * kept as a plain byte array here rather than changing the public
- * 16-element type, since consumers only ever index 0-15. */
+ * 16-element type, since consumers only ever index 0-15.
+ * g_ambientSoundChannelState is declared here with its real confirmed type
+ * (AmbientSoundChannelState[8], see include/game/AmbientSoundChannelState.h
+ * for the full derivation) rather than a raw u8[0x40] - this is a real
+ * array of 8 per-hardware-channel entries, not a single struct. */
 
 u8 lbl_802624E0[0x40];
 u8 lbl_80262520[0xA0];
@@ -64,7 +69,7 @@ u8 lbl_802689C0[0x68];
 u8 lbl_80268A28[0x318];
 u8 lbl_80268D40[0xC00];
 u8 lbl_80269940[0x10];
-u8 g_ambientSoundChannelState[0x40];
+AmbientSoundChannelState g_ambientSoundChannelState[8];
 u8 lbl_80269990[0x70];
 u8 lbl_80269A00[0x480];
 DVDDriveInfo DriveInfo;

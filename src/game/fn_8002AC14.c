@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/sweep_800CC44C.h"
 
-extern void fn_800CC488(void *arg);
-extern void fn_800CC44C(void *arg);
 
 /**
  * @note Address: 0x8002AC14
@@ -18,8 +17,8 @@ void fn_8002AC14(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     if (args[-1] != 0) {
-        fn_800CC488((void *) args[-2]);
+        fn_800CC488(args[-2]);
     } else {
-        fn_800CC44C((void *) args[-2]);
+        fn_800CC44C(args[-2]);
     }
 }

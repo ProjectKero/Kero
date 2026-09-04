@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void Thunk_800CD5B4(void) {
-    M2C_UNK fn_80119BCC();                              /* extern */
+    M2C_UNK UnlinkDebugMarkerEventNode();                              /* extern */
 
-    fn_80119BCC();
+    UnlinkDebugMarkerEventNode();
 
 }
 
