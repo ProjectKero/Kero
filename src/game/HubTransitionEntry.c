@@ -3,6 +3,7 @@
 #include "game/GameState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/fn_800A1044.h"
+#include "game/HubItem.h"
 
 /* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
  * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
@@ -73,16 +74,16 @@ extern char *g_titleCatPath;
  * `buf + offset[i]` .. `buf + offset[i+1]`) and registers each one into
  * the shared message-texture-cache system via 5 calls to
  * `MaybeFlushMessageTextureCacheEntry` (game/FlushMessageTextureCacheEntry.c),
- * targeting `item`'s own +0x60/+0x78/+0x84/+0x6c/+0x90 sub-fields (an
- * `item`-relative offset range disjoint from anything MainMenuState.c or
- * OptionsMenu.c currently claim, so likely a dedicated block of 5
- * texture-cache "entry" sub-structs embedded directly in the shared hub
- * `item` blob - real field names not yet given, not enough is independently
- * confirmed about their individual roles yet, e.g. which of the 5 is the
- * background vs the "PRESS START" graphic vs the Help overlay). The raw
- * decompressed buffer pointer is stashed at `item+0x9c` either way (even
- * on a failed load, where it's just NULL) - presumably read back later by
- * whatever draws the hub background each frame (not yet found/landed).
+ * targeting `item->entries[0..4]` (item+0x60/0x6c/0x78/0x84/0x90 - see
+ * game/HubItem.h for the full confirmed struct, including this array's own
+ * real 0xC-byte stride and its individual consumers: entries[0]/[1] feed
+ * game/HubTransitionUpdate.c's own loading-screen crossfade,
+ * entries[2]/[3] feed the shared title/menu/options background pair, and
+ * entries[4] IS OptionsMenuState.bgTextureCacheIndex). The raw
+ * decompressed buffer pointer is stashed at `item->titleCatBuffer` either
+ * way (even on a failed load, where it's just NULL) - not read back by any
+ * currently-decompiled code, but confirmed (via the hub's own not-yet-
+ * ported exit function) to be GameHeapFree'd on teardown.
  *
  * This resolves (with real evidence, not just a renewed guess) the
  * standing ambiguity in game/HubTransition.c's own TITLE SCREEN note:
@@ -118,7 +119,7 @@ extern char *g_titleCatPath;
  * NonMatching, real logic/call-order/globals 100% confirmed via direct
  * disasm (not yet raw_bytes_match-diffed against retail bytes).
  */
-s32 MaybeHubTransitionEntry(void *item) {
+s32 MaybeHubTransitionEntry(HubItem *item) {
     s32 size;
     void *buf;
 
@@ -129,19 +130,19 @@ s32 MaybeHubTransitionEntry(void *item) {
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x60,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[0],
             (u8 *) buf + offsets[1], offsets[2] - offsets[1], 0);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x78,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[2],
             (u8 *) buf + offsets[2], offsets[3] - offsets[2], 0x430);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x84,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[3],
             (u8 *) buf + offsets[3], offsets[4] - offsets[3], 0x430);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x6c,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[1],
             (u8 *) buf + offsets[4], offsets[5] - offsets[4], 0);
-        MaybeFlushMessageTextureCacheEntry((u8 *) item + 0x90,
+        MaybeFlushMessageTextureCacheEntry(&item->entries[4],
             (u8 *) buf + offsets[5], offsets[6] - offsets[5], 0x430);
     }
 
-    *(void **) ((u8 *) item + 0x9c) = buf;
+    item->titleCatBuffer = buf;
 
     if (g_prevGameStateIndex == -1) {
         return 0;

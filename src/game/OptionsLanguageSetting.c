@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/GameSettings.h"
+#include "game/GameSystem.h"
 #include "game/LanguageMenu.h"
+#include "game/HubItem.h"
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
@@ -36,20 +37,20 @@ extern f32 lbl_8029CC04;
  * MaybeSetLanguageStringTables, starts a brief "applying" progress-widget
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase). */
-s32 MaybeUpdateLanguageSettingScreen(void *item, s32 pad, f32 elapsedSeconds) {
+s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     u16 codes = g_optionsLanguageCodes;
 
-    if (M2C_FIELD(item, u8 *, 2) == 0) {
-        M2C_FIELD(item, f32 *, 4) = g_menuCursorScaleMin;
-        M2C_FIELD(item, s8 *, 0x24) = 0;
-        M2C_FIELD(item, u8 *, 2) = 1;
+    if (item->initialized == 0) {
+        item->promptScale = g_menuCursorScaleMin;
+        item->xHeld = 0;
+        item->initialized = 1;
         fn_8012ED64(1, 0xF, 0x14, 0xF);
     }
 
-    switch (M2C_FIELD(item, u8 *, 2)) {
+    switch (item->initialized) {
     case 1:
-        if (UpdateLanguageSelectMenu((PadSlot *) pad, (LanguageMenuState *) ((u8 *) item + 0x4D8), elapsedSeconds) != 0) {
-            u8 mapped = ((u8 *) &codes)[M2C_FIELD(item, s8 *, 0x4D9)];
+        if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
+            u8 mapped = ((u8 *) &codes)[item->languageMenu.cursor];
             if (mapped == 1 || mapped == 2) {
                 g_gameSettings.language = mapped;
             } else {
@@ -63,7 +64,7 @@ s32 MaybeUpdateLanguageSettingScreen(void *item, s32 pad, f32 elapsedSeconds) {
                         lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                         lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             fn_80140098(lbl_80262520, 1);
-            M2C_FIELD(item, u8 *, 2) += 1;
+            item->initialized += 1;
         }
         return -1;
     case 2:
