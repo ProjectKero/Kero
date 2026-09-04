@@ -13,7 +13,7 @@
  * and purpose (likely a 2D byte grid, given the height*width product)
  * are unconfirmed; no caller found yet. TRUE 100% via raw_bytes_match.
  */
-void *fn_8013F0A0(void *unused, s32 width, s32 height) {
+void *MaybeAllocZeroedByteBuffer(void *unused, s32 width, s32 height) {
     s32 size = height * width;
     void *buf = GameHeapAlloc(size);
 

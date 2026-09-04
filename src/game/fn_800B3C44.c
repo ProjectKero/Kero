@@ -64,7 +64,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * unconfirmed. NonMatching, 260/264 bytes: real logic and control flow
  * confirmed correct via full instruction cross-check against ground-
  * truth disasm (including the dynamic 16-byte stack realignment for
- * `mtx`, same as fn_800B5FF0.c/fn_800B76C8.c, and the delta computation
+ * `mtx`, same as MaybeTestAabbAgainstFrustum.c/fn_800B76C8.c, and the delta computation
  * itself is byte-identical via MaybeComputeDelta below). Sole remaining
  * residual: retail keeps `node`'s address in its own register with an
  * extra `mr` after computing `arrBase + startIdx*0xc`, while this

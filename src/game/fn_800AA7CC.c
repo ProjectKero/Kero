@@ -18,7 +18,7 @@ static inline void SetFloatTriplet(u8 *base, f32 value) {
  * Allocates a 0xAA0-byte object via GameHeapAlloc and zero-initializes
  * it, then (on success) sets its own +0x20/+0x24/+0x28 float triplet to
  * FLT_MAX and its +0x2c/+0x30/+0x34 triplet to -FLT_MAX. Those are the
- * same two offsets game/fn_800B5FF0.c's own comment identifies as this
+ * same two offsets game/MaybeTestAabbAgainstFrustum.c's own comment identifies as this
  * object's "max"/"min" AABB corners (its `a` argument) - so this is very
  * likely that same object type's allocator, resetting the AABB to a
  * degenerate/inside-out starting box before real bounds get accumulated

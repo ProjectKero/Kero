@@ -38,7 +38,7 @@ extern CullPlane lbl_8024FDA0[6];
  * prologue - without it MWCC uses a plain static frame and the whole
  * function diffs.
  */
-s32 fn_800B5FF0(u8 *a, void *b) {
+s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
     f32 mtx[16] __attribute__((aligned(16)));
     f32 pts[8][3];
     s32 i;

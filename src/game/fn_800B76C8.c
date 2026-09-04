@@ -37,7 +37,7 @@ typedef struct {
  * diff (2 real bugs found and fixed - the first threshold check's field
  * loads were in the wrong order, and `mtx` needed 16-byte alignment to
  * get retail's dynamic stack-realignment prologue, same as
- * fn_800B5FF0.c). Remaining residual: retail's per-record delta+dot
+ * MaybeTestAabbAgainstFrustum.c). Remaining residual: retail's per-record delta+dot
  * uses plain scalar fsubs/fmuls/fmadds and a mtctr/bdnz counted loop;
  * this rewrite's structurally-identical scalar C still gets auto-
  * vectorized into paired-single ops by -O4 (tried removing every

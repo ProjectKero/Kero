@@ -26,7 +26,7 @@
  *
  * Confirmed 4-arg (mtx, dst, src, count) signature via every one of its 6
  * call sites (game/BuildAabbCorners.c, game/fn_800B2928.c,
- * game/fn_800B2DB8.c, game/fn_800B3C44.c, game/fn_800B5FF0.c - the first
+ * game/fn_800B2DB8.c, game/fn_800B3C44.c, game/MaybeTestAabbAgainstFrustum.c - the first
  * 5 all already landed and already declared this exact signature as an
  * extern). A generic "transform N points by a 4x4 matrix" utility reused
  * throughout collision/culling/rendering code - real name unconfirmed.

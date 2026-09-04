@@ -12,7 +12,7 @@
  * `+0x16` a state byte); for every node whose state isn't 8, if the
  * node's own AABB-merge flags (+0x10, bits 0x20100040) aren't already
  * set AND `a`'s own AABB (max at +0x20/+0x24/+0x28, min at
- * +0x2c/+0x30/+0x34 - same layout as fn_800B5FF0.c/fn_800B76C8.c) is
+ * +0x2c/+0x30/+0x34 - same layout as MaybeTestAabbAgainstFrustum.c/fn_800B76C8.c) is
  * still "empty" (min==max on every axis - the same "not yet
  * initialized" convention as BuildAabbCorners-style callers elsewhere),
  * calls fn_8012C5C4(node, &a->max, &a->min) to seed/merge `a`'s AABB
