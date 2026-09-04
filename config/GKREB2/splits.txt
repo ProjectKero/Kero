@@ -2550,14 +2550,24 @@ game/fn_8013B968.c:
 game/AllocCounted48ByteArray.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 
+zlib/inftrees.c:
+	.text       start:0x8013BBBC end:0x8013C3DC
+
 zlib/inflate.c:
 	.text       start:0x8013C3DC end:0x8013CC04
+
+zlib/inffast.c:
+	.text       start:0x8013CC04 end:0x8013D198
 
 zlib/infcodes.c:
 	.text       start:0x8013D198 end:0x8013DB84
 
 zlib/infblock.c:
 	.text       start:0x8013DB84 end:0x8013EC98
+
+zlib/infutil.c:
+	.text       start:0x8013EC98 end:0x8013EE18
+	.data       start:0x80261A80 end:0x80261AC4
 
 zlib/adler32.c:
 	.text       start:0x8013EE18 end:0x8013EF9C
