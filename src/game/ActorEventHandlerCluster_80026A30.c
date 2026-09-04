@@ -249,7 +249,7 @@ void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
  * TRUE 100% (raw_bytes_match 47/47). Two independent register-allocation
  * fixes were needed: declaring `idx`/`mask` BEFORE the cached
  * `g_soundEngineState` pointer local (declaration order, not fill
- * order - same class as game/OpForwardTableLookupThreeVectors.c) closed
+ * order - same class as game/ActorEventHandlerCluster_8002E2AC.c) closed
  * 7 of 8 diffs; the last (a pure `and r0,r3,r4` vs `and r0,r4,r3`
  * operand-order tie-break) needed reading the bitmask byte into its own
  * temp BEFORE computing `mask` - permuter-found insight, applied here

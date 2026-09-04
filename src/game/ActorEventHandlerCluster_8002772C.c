@@ -130,7 +130,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
  * argSlots values to fn_80006888, storing its return into dest->result -
  * same 2-value-forward shape as the ForwardTwoValuesN cluster (see
  * game/ForwardTwoValues1.c), sibling MaybeForwardTwoValuesResult2 (see
- * game/ForwardTwoValuesResult2.c) shares this "Result" naming for the
+ * game/ActorEventHandlerCluster_8002B608.c) shares this "Result" naming for the
  * result-returning variant. Graduated out of the sweep pile - target
  * fn_80006888 not independently landed.
  */

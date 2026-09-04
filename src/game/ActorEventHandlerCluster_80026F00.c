@@ -41,7 +41,7 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
  * Otherwise, if g_gameStateIndex==7, looks up `list[lbl_8029BC80[lang]
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
- * game/ForwardResolvedOffsetCall1.c uses, but without the `+4`) to
+ * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
  * MaybeConfigureSoundSource. If instead g_gameStateIndex==0xA, same
  * lookup/resolve shape but forwards to MaybeInitMovieSoundSource.
  * g_gameStateIndex is re-read fresh at each check (never cached).

@@ -179,7 +179,7 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) 
  * @note Size: 0x2C
  *
  * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardIntTwoFloats1.c/2.c, forwarding to fn_80031980
+ * shape to game/ActorEventHandlerCluster_8002B608.c/2.c, forwarding to fn_80031980
  * instead. Target not independently landed.
  */
 void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
@@ -213,7 +213,7 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x2C
  *
  * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardIntTwoFloats1.c/2.c/3.c, forwarding to
+ * shape to game/ActorEventHandlerCluster_8002B608.c/2.c/3.c, forwarding to
  * fn_80032148 instead. Target not independently landed.
  */
 void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {

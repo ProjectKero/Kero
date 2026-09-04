@@ -6,7 +6,7 @@
  *
  * Reads a s32 from the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x28. Confirmed caller is
- * MaybeForwardValueToDestField0x10_4 (game/ForwardValueToDestField0x10_4.c),
+ * MaybeForwardValueToDestField0x10_4 (game/ActorEventHandlerCluster_8002D488.c),
  * reached only through g_actorInitValueHandlers. True 100%. Graduated
  * out of the sweep pile.
  */

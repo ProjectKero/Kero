@@ -31,7 +31,7 @@ extern void fn_800BA7E8(void *a);
  * block's `*slot` read into one register reused for both the `!=0`
  * test and the final +0x20 write, while this compile's -O4 allocator
  * puts the test in r0 and re-reads for the write - a register-
- * allocation residual, same class as game/fn_8002D880.c.
+ * allocation residual, same class as game/ActorEventHandlerCluster_8002D488.c.
  */
 void fn_801352A8(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

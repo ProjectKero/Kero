@@ -36,7 +36,7 @@ extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
  * (build/GKREB2/asm/auto_01_8002F544_text.s) - the actor's own type
  * byte at `+0x16` is real `s8`, not `u8` (retail uses a signed
  * compare). Sole caller is MaybeForwardActorInitValue38 (was
- * fn_8002C250, game/MaybeForwardActorInitValue38.c) - one of the
+ * fn_8002C250, game/ActorEventHandlerCluster_8002C040.c) - one of the
  * per-actor-type dispatch table's forwarding wrappers, itself not
  * telling us anything new about purpose/type-0xC meaning, hence the
  * Maybe prefix stays.

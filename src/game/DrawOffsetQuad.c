@@ -27,30 +27,51 @@ typedef struct TexturedRect {
  * u8 args - confirmed by the real code storing it to its own stack slot
  * and reading it back one byte at a time (`lbz`) in R/G/B/A order; (2) the
  * rect's own x0/x1 and y0/y1 are both shifted by (dx,dy) before being
- * drawn, u/v left untouched. Not yet raw_bytes_match-diffed.
+ * drawn, u/v left untouched. Retail takes a real STACK COPY of the whole
+ * rect (all 4 words read up front and spilled) before adjusting x/y and
+ * emitting vertices from the copy - same idiom as this file's siblings and
+ * game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw.
+ *
+ * NonMatching, 83 raw byte diffs (raw_bytes_match, fuzzy 82.5%) - real
+ * logic/field-offsets/call-order 100% confirmed. Remaining gap is 2
+ * things: (1) retail extracts the 4 color bytes via 4 plain `lbz` reads of
+ * its own stack-spilled copy of `color` where our compile extracts them
+ * via shift+mask (tried a `u8 *rgba = (u8 *)&color; rgba[N]` rewrite to
+ * force the same lbz shape - it DID switch to lbz reads but made the
+ * overall diff worse, since it also changed the register-allocator's
+ * stmw-vs-individual-stw prologue choice; reverted). (2) the same FIFO-
+ * write register-numbering tie-break documented on this file's other 5
+ * functions (see DrawQuadOffsetX's own comment for the full writeup) -
+ * not chased further.
  */
 void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32 dy) {
-    u8 r = (u8) (color >> 24);
-    u8 g = (u8) (color >> 16);
-    u8 b = (u8) (color >> 8);
-    u8 a = (u8) color;
+    TexturedRect r = *rect;
+    u8 red = (u8) (color >> 24);
+    u8 green = (u8) (color >> 16);
+    u8 blue = (u8) (color >> 8);
+    u8 alpha = (u8) color;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0 + dx, rect->y0 + dy, depth);
-    GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->u0, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y0 + dy, depth);
-    GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->u1, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y1 + dy, depth);
-    GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->u1, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0 + dx, rect->y1 + dy, depth);
-    GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->u0, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u0, r.v1);
 }
 
 /**
@@ -61,22 +82,37 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
  * no color) but with the position shifted by (dx,dy) AND the u texture
  * coordinate independently shifted by du - v is left untouched. Confirmed
- * via direct disasm: only u0/u1 (not v0/v1) get the 3rd offset added. Not
- * yet raw_bytes_match-diffed.
+ * via direct disasm: only u0/u1 (not v0/v1) get the 3rd offset added. Same
+ * stack-copy-then-mutate idiom as this file's siblings.
+ *
+ * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.7%) - real
+ * logic/field-offsets/call-order 100% confirmed, entirely in the FIFO-
+ * write vertex-emission tail. Same register-numbering tie-break as
+ * DrawQuadOffsetX (see that function's own comment for the full writeup);
+ * not chased further.
  */
 void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
+    TexturedRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
+    r.u0 += du;
+    r.u1 += du;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0 + dx, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u0 + du, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u1 + du, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u1 + du, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0 + dx, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u0 + du, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.u0, r.v1);
 }
 
 /**
@@ -88,21 +124,32 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
  * 4-argument (rect, depth, dx, dy) shape confirmed both via direct disasm
  * and its one real call site (game/SoundOptionsMenuDraw.c's controller-
  * type icon-decoration loop, passing a real per-icon (x,y) position
- * table). Not yet raw_bytes_match-diffed.
+ * table). Same stack-copy-then-mutate idiom as this file's siblings.
+ *
+ * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.4%) - same
+ * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
+ * function's own comment); not chased further.
  */
 void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
+    TexturedRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0 + dx, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u0, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u1, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u1, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0 + dx, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u0, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.u0, r.v1);
 }
 
 /**
@@ -119,22 +166,31 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * game/SoundOptionsMenuDraw.c's row-highlight-box loop, which was
  * previously mis-declared with a bogus, unused 4th "selectMask" argument -
  * the real function only ever reads 3 registers, confirmed by direct
- * disasm showing no 4th-argument register read anywhere in its body). Not
- * yet raw_bytes_match-diffed.
+ * disasm showing no 4th-argument register read anywhere in its body).
+ * Same stack-copy-then-mutate idiom as this file's siblings.
+ *
+ * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.1%) - same
+ * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
+ * function's own comment); not chased further.
  */
 void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
+    TexturedRect r = *rect;
+
+    r.y0 += dy;
+    r.y1 += dy;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u0, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1, rect->y0 + dy, depth);
-    GXTexCoord2s16(rect->u1, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u1, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0, rect->y1 + dy, depth);
-    GXTexCoord2s16(rect->u0, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.u0, r.v1);
 }
 
 /**
@@ -145,22 +201,33 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
  * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
  * untouched. Confirmed via direct disasm (mirrors DrawQuadOffsetXYU's
  * u-only-not-v pattern, but on the x/u axis instead of x,y/u). No
- * confirmed real caller found project-wide yet. Not yet
- * raw_bytes_match-diffed.
+ * confirmed real caller found project-wide yet. Same stack-copy-then-
+ * mutate idiom as this file's siblings.
+ *
+ * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.4%) - same
+ * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
+ * function's own comment); not chased further.
  */
 void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
+    TexturedRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.u0 += du;
+    r.u1 += du;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0 + dx, rect->y0, depth);
-    GXTexCoord2s16(rect->u0 + du, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y0, depth);
-    GXTexCoord2s16(rect->u1 + du, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y1, depth);
-    GXTexCoord2s16(rect->u1 + du, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0 + dx, rect->y1, depth);
-    GXTexCoord2s16(rect->u0 + du, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.u0, r.v1);
 }
 
 /**
@@ -174,19 +241,39 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
  * previously declared with a bogus, unused 4th "selectMask" argument -
  * same dead-register class as DrawQuadOffsetY's own SoundOptionsMenuDraw.c
  * callers, confirmed by direct disasm showing no 4th-argument register
- * read anywhere in this function's body. Not yet raw_bytes_match-diffed.
+ * read anywhere in this function's body. Same stack-copy-then-mutate
+ * idiom as this file's siblings.
+ *
+ * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.1%) - real
+ * logic/field-offsets/call-order 100% confirmed, entirely in the FIFO-
+ * write vertex-emission tail: retail and our compile pre-fetch the same 8
+ * halfwords (x0',y0',x1',y1',u0,v0,u1,v1) into temp registers in the same
+ * order before writing them out, but MWCC's -O4 allocator assigns them
+ * different specific register numbers each time (values/order/instruction
+ * count identical, only WHICH register holds each value differs) - a pure
+ * register-numbering tie-break, the same class documented extensively
+ * elsewhere in this project (see kero_state_transition_register_swap and
+ * kero_gxbegin_and_indexed_load_permuter_wins memory). Tried swapping the
+ * x1/x0 increment order (made it worse, 33 diffs) before accepting this;
+ * not chased further with the permuter given how many other undecompiled
+ * functions remain.
  */
 void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
+    TexturedRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(rect->x0 + dx, rect->y0, depth);
-    GXTexCoord2s16(rect->u0, rect->v0);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.u0, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y0, depth);
-    GXTexCoord2s16(rect->u1, rect->v0);
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.u1, r.v0);
 
-    GXPosition3s16(rect->x1 + dx, rect->y1, depth);
-    GXTexCoord2s16(rect->u1, rect->v1);
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.u1, r.v1);
 
-    GXPosition3s16(rect->x0 + dx, rect->y1, depth);
-    GXTexCoord2s16(rect->u0, rect->v1);
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.u0, r.v1);
 }

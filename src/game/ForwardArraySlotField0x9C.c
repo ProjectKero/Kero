@@ -10,7 +10,7 @@
  * itself evidence retail declared g_levelData's per-player array as
  * this typed array, not raw bytes - see
  * kero_indexed_load_store_plateau memory). Event-forwarder shape
- * (owner, list) like game/ActorEventForwarders.c's
+ * (owner, list) like game/ActorEventHandlerCluster_8002DC24.c's
  * OpForwardFloatEvent1/2 - list-8 is a player index, list-4 is a
  * value. Sets that player record's own +0x9C s32 field.
  */

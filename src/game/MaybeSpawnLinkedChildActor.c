@@ -19,7 +19,7 @@ extern const f32 kSpawnChildTimerZero;
  * ORs bit 0x04000000 into parent->0x74->0, clears bit 4 from parent->0x10,
  * and initializes the child sub-struct's +0x4C timer to 0.0f and +0x20
  * state byte to 9. Real struct/field names unconfirmed. Called from
- * game/ForwardValueToDestField0x10_3.c (0x8002EB40, part of the
+ * game/ActorEventHandlerCluster_8002E934.c (0x8002EB40, part of the
  * g_actorInitValueHandlers dispatch table) as a 1-arg getter whose return
  * value becomes dest->result - confirms the 1-arg/1-return-value shape.
  */

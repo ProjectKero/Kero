@@ -8,7 +8,7 @@
  * game/ActorCounterByte0x1E_1.c's MaybeDecrementActorCounterByte0x1E_1,
  * at a different address: decrements the actor's own extra-data +0x1E
  * byte counter by 1. Reached only through g_actorInitValueHandlers via
- * game/MaybeForwardActorInitValue13.c. True 100%. Graduated out of the
+ * game/ActorEventHandlerCluster_8002B608.c. True 100%. Graduated out of the
  * sweep pile.
  */
 void MaybeDecrementActorCounterByte0x1E_2(void *actor) {
@@ -23,7 +23,7 @@ void MaybeDecrementActorCounterByte0x1E_2(void *actor) {
  * Sibling of MaybeDecrementActorCounterByte0x1E_2 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_actorInitValueHandlers
- * via game/MaybeForwardActorInitValue14.c. True 100%.
+ * via game/ActorEventHandlerCluster_8002B608.c. True 100%.
  */
 void MaybeIncrementActorCounterByte0x1E_2(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);

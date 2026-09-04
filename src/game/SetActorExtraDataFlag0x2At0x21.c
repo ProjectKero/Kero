@@ -6,7 +6,7 @@
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x21. Confirmed caller is
- * OpForwardIndexToHelper (game/ForwardIndexToHelper.c). Real field
+ * OpForwardIndexToHelper (game/ActorEventHandlerCluster_8002D9D4.c). Real field
  * meaning unconfirmed beyond the offset/width. True 100%. Graduated
  * out of the sweep pile.
  */

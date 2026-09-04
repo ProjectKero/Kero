@@ -10,7 +10,7 @@ extern const f32 kDegToRadAngle0x80;
  * instead of a bare 0.017453292f literal, closing the old anonymous-vs-
  * named relocation gap. Byte-identical shape to
  * game/SetActorSubStateAnglesAt0x6C.c, offset group +0x80/+0x84/+0x88
- * instead. Called from game/ForwardIntThreeFloats3.c's
+ * instead. Called from game/ActorEventHandlerCluster_8002BCB4.c's
  * MaybeForwardIntThreeFloats3.
  */
 void SetActorSubStateAnglesAt0x80(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
