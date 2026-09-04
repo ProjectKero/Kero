@@ -63,6 +63,25 @@ Functions available:
     raw_bytes_match(target_path, base_path, symbol) -> (identical, diff_word_offsets)
       Ground-truth byte-for-byte symbol comparison, bypassing objdiff-cli
       entirely. Use this directly when you don't need the instruction listing.
+    split_c_top_level(text) -> [(kind, chunk_text), ...]
+      Brace/comment/string-aware top-level C source splitter (kind is
+      'directive'/'decl'/'func'/'trailing'); a doc comment glues onto the
+      chunk it precedes. The parser fuse_files() is built on.
+    fuse_files(new_name, dir_prefix, file_names, ...) -> summary dict
+      Merge N address-contiguous single/multi-function source files into
+      one, collapsing their splits.txt and configure.py entries. Refuses
+      (raises ValueError) rather than guesses on a non-contiguous range, a
+      multi-section splits.txt entry, or a naming collision. Always leaves
+      the merged object NonMatching with a TODO summary - never sets
+      Matching itself. Flags (doesn't silently resolve) cross-file extern
+      prototype conflicts on the same symbol name.
+    rename_symbol(old, new, ...) -> summary dict
+      Project-wide identifier rename across every .c/.h under src/ (catches
+      stray K&R-style callers and mismatched extern redeclarations that
+      used to only surface as a link failure), plus the file itself (git
+      mv, if named exactly '<old>.c'), plus splits.txt/configure.py/
+      symbols.txt. Refuses if `new` already collides with an existing
+      identifier.
 
 Usage from the command line:
     python tools/elfutil.py symbols <path.o> [substring_filter]
@@ -84,6 +103,15 @@ Usage from the command line:
       (scans a .text region for lis/addi|ori pairs building one of the given
        target addresses - "who takes this function's address instead of
        calling it")
+    python tools/elfutil.py fuse <new_name> <dir_prefix> <file1> <file2> ... [--dry-run]
+      (merge address-contiguous src/<dir_prefix>/<fileN>.c files - given
+       without '.c' - into src/<dir_prefix>/<new_name>.c, collapsing their
+       splits.txt/configure.py entries. Always NonMatching afterward; you
+       still write the real doc comment and reverify each function.)
+    python tools/elfutil.py rename <old_name> <new_name> [--dry-run]
+      (rename a function/symbol everywhere under src/, plus its file if
+       named exactly '<old_name>.c', plus splits.txt/configure.py/
+       symbols.txt. Always rebuild afterward to confirm nothing broke.)
 
 Notes:
 - For build/orig_main.dol, the .text segment covering most game code is
@@ -719,6 +747,515 @@ def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = Fals
     return mismatches, len(left)
 
 
+# ---------------------------------------------------------------------------
+# File fusion and symbol renaming
+#
+# These automate the mechanical, error-prone bookkeeping that repeated
+# manual/agent-driven file-fusion and rename passes kept getting wrong:
+# splits.txt/configure.py/symbols.txt staying in sync, brace-matched
+# (not line-based) dedup of typedefs so two different anonymous typedefs
+# sharing an opening line don't corrupt each other, comment-depth-aware
+# scanning so a multi-line trailing comment on an extern doesn't get
+# truncated, and a project-wide (not single-file) identifier rename so a
+# stray K&R-style caller or an extern redeclaration elsewhere in src/
+# doesn't silently keep the old name until a link failure surfaces it.
+# ---------------------------------------------------------------------------
+
+import re as _re
+
+
+def split_c_top_level(text: str):
+    """Split C source `text` into a list of (kind, chunk_text) tuples, where
+    kind is 'directive' (#include/#define line), 'decl' (top-level statement
+    ending in ';', e.g. extern/typedef/global), or 'func' (a top-level
+    function definition, brace-matched body, no trailing ';').
+
+    A comment block immediately preceding a chunk (its own doc comment) is
+    glued onto that chunk's text rather than emitted separately - this is
+    what lets a per-function @note doc comment survive a fuse/re-split
+    intact. Brace depth and string/char/line/block-comment state are
+    tracked char-by-char so a brace or ';' inside a comment or string
+    literal never causes a false split; only what's inside a function body
+    is opaque (never descended into), so a function-local extern (this
+    project's convention for resolving a conflicting cross-TU prototype)
+    is preserved as part of that function's own chunk, not hoisted out.
+    """
+    chunks = []
+    n = len(text)
+    i = 0
+    top_start = 0
+    pending_comment = ""
+    in_line_comment = False
+    in_block_comment = False
+    in_string = False
+    in_char = False
+    brace_depth = 0
+
+    def is_directive_start(start):
+        # lstrip() (not just " \t") - a blank line can sit between the
+        # previous split point and this '#', and a bare '\n' must not
+        # block recognizing the directive that follows it.
+        return text[start:].lstrip().startswith("#")
+
+    def emit(end, kind):
+        nonlocal top_start, pending_comment
+        body = text[top_start:end]
+        if body.strip():
+            chunks.append((kind, pending_comment + body))
+            pending_comment = ""
+        elif pending_comment.strip() and kind != "_ws":
+            chunks.append((kind, pending_comment + body))
+            pending_comment = ""
+        top_start = end
+
+    while i < n:
+        c = text[i]
+        if in_line_comment:
+            if c == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+        if in_block_comment:
+            if c == "*" and i + 1 < n and text[i + 1] == "/":
+                in_block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+        if in_string:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_string = False
+            i += 1
+            continue
+        if in_char:
+            if c == "\\":
+                i += 2
+                continue
+            if c == "'":
+                in_char = False
+            i += 1
+            continue
+
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            in_line_comment = True
+            i += 2
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if c == '"':
+            in_string = True
+            i += 1
+            continue
+        if c == "'":
+            in_char = True
+            i += 1
+            continue
+
+        if brace_depth == 0:
+            if c == "{":
+                brace_depth = 1
+                i += 1
+                continue
+            if c == ";":
+                kind = "directive" if is_directive_start(top_start) else "decl"
+                emit(i + 1, kind)
+                i += 1
+                continue
+            if c == "\n" and is_directive_start(top_start):
+                stripped = text[top_start:i]
+                if stripped.strip():
+                    emit(i + 1, "directive")
+                i += 1
+                continue
+            if c == "\n" and not text[top_start:i].strip():
+                # pure whitespace since the last split point - if a comment
+                # was pending (a standalone doc-comment block) and now a
+                # blank line follows it with nothing else, keep it pending;
+                # a NEW comment run needs to be captured separately below.
+                i += 1
+                continue
+            i += 1
+            continue
+        else:
+            # inside a function/struct body - opaque except for nested
+            # braces (still needs comment/string state above to avoid
+            # miscounting braces embedded in a string/comment inside the
+            # body, which is already handled by the checks above running
+            # first every iteration).
+            if c == "{":
+                brace_depth += 1
+                i += 1
+                continue
+            if c == "}":
+                brace_depth -= 1
+                i += 1
+                if brace_depth == 0:
+                    # peek past a trailing typedef name / array suffix up to
+                    # the next ';' (e.g. `} Name;` / `} Name[4];`); otherwise
+                    # this is a function's closing brace - split right here.
+                    j = i
+                    while j < n and (text[j].isspace() or text[j].isalnum() or text[j] in "_[]"):
+                        if text[j] == ";":
+                            break
+                        j += 1
+                    if j < n and text[j] == ";":
+                        emit(j + 1, "decl")
+                        i = j + 1
+                    else:
+                        emit(i, "func")
+                continue
+            i += 1
+            continue
+
+    tail = text[top_start:]
+    if tail.strip() or pending_comment.strip():
+        chunks.append(("trailing", pending_comment + tail))
+
+    # Second pass: comment-only chunks (a 'decl'/'directive' chunk whose
+    # body, once you strip comments, is empty) get folded into the next
+    # chunk's leading text instead of standing alone - this is how a
+    # function's own doc comment travels with it through a fuse.
+    def _strip_comments(s):
+        return _re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=_re.S)
+
+    merged = []
+    carry = ""
+    for kind, body in chunks:
+        if kind in ("decl", "trailing") and not _strip_comments(body).strip():
+            carry += body
+            continue
+        merged.append((kind, carry + body))
+        carry = ""
+    if carry.strip():
+        merged.append(("trailing", carry))
+
+    return merged
+
+
+def _extern_symbol_name(decl_text: str):
+    """Best-effort symbol name out of a top-level `extern ...;` declaration,
+    for cross-file conflict detection during fuse. Returns None if it
+    doesn't look like a simple extern function/variable declaration."""
+    body = _re.sub(r"/\*.*?\*/|//[^\n]*", "", decl_text, flags=_re.S).strip()
+    if not body.startswith("extern"):
+        return None
+    m = _re.search(r"\b(\w+)\s*(\(|\[|;)", body[len("extern"):])
+    return m.group(1) if m else None
+
+
+def _read_splits(splits_path: str):
+    """Parse config/GKREB2/splits.txt into an ordered list of
+    (file_key, heading_line, section_lines_text) where file_key is e.g.
+    'game/Foo.c' (the text between 'game/Foo.c:' heading) - preserves
+    everything verbatim for exact reassembly."""
+    text = open(splits_path, encoding="utf-8").read()
+    entries = []
+    for m in _re.finditer(r"^([\w./]+\.c):\n((?:[ \t]+\..*\n)*)\n?", text, flags=_re.M):
+        entries.append((m.group(1), m.start(), m.end(), m.group(0)))
+    return text, entries
+
+
+def _parse_text_range(section_text: str):
+    """Pull the sole `.text start:0xN end:0xM` line out of a splits.txt
+    entry's section body. Returns (start, end) or None if the entry has
+    other sections too (.data/.bss/.rodata/...) or more than one .text
+    range - those are too risky to auto-fuse and must be handled by hand."""
+    lines = [l for l in section_text.splitlines() if l.strip()]
+    if len(lines) != 1:
+        return None
+    m = _re.match(r"\s*\.text\s+start:(0x[0-9A-Fa-f]+)\s+end:(0x[0-9A-Fa-f]+)\s*$", lines[0])
+    if not m:
+        return None
+    return int(m.group(1), 16), int(m.group(2), 16)
+
+
+def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str = "src",
+               splits_path: str = "config/GKREB2/splits.txt", configure_path: str = "configure.py",
+               dry_run: bool = False):
+    """Fuse N address-contiguous single/multi-function source files into one
+    new file, collapsing their splits.txt and configure.py entries.
+
+    file_names: base names without '.c', in address order, e.g.
+      ["fn_80028138", "fn_8002817C"] for src/<dir_prefix>/fn_80028138.c etc.
+    dir_prefix: the splits.txt/configure.py directory, e.g. "game" or
+      "dolphin/gx".
+
+    Refuses (raises ValueError) rather than guesses when: a file's
+    splits.txt entry has anything but exactly one .text range (other
+    sections need manual handling), the files aren't exactly address-
+    contiguous (file[i].end must equal file[i+1].start), or the new
+    filename already has a splits.txt/configure.py entry.
+
+    Always writes the new object as NonMatching with a TODO summary
+    comment - fusion is a pure source reorganization and never itself
+    proves byte-exactness, so Matching must be set by hand only after
+    independently reverifying every function post-merge.
+
+    Prints a summary including any cross-file extern prototype CONFLICTs
+    (same symbol name, different declaration text) it found and left for
+    manual resolution rather than silently picking one.
+    """
+    paths = [os.path.join(src_root, dir_prefix, f"{f}.c") for f in file_names]
+    for p in paths:
+        if not os.path.isfile(p):
+            raise ValueError(f"missing source file: {p}")
+
+    splits_text, entries = _read_splits(splits_path)
+    entry_by_key = {k: (start, end, raw) for (k, start, end, raw) in entries}
+    ranges = []
+    used_entries = []
+    for f in file_names:
+        key = f"{dir_prefix}/{f}.c"
+        if key not in entry_by_key:
+            raise ValueError(f"no splits.txt entry for {key}")
+        start, e_idx, raw = entry_by_key[key]
+        section_text = raw.split(":\n", 1)[1] if ":\n" in raw else ""
+        rng = _parse_text_range(section_text)
+        if rng is None:
+            raise ValueError(f"{key}: splits.txt entry isn't a single plain .text range - fuse by hand")
+        ranges.append(rng)
+        used_entries.append((key, start, e_idx, raw))
+
+    for i in range(len(ranges) - 1):
+        if ranges[i][1] != ranges[i + 1][0]:
+            raise ValueError(
+                f"not contiguous: {file_names[i]} ends 0x{ranges[i][1]:X} but "
+                f"{file_names[i+1]} starts 0x{ranges[i+1][0]:X}"
+            )
+
+    new_key = f"{dir_prefix}/{new_name}.c"
+    if new_key in entry_by_key:
+        raise ValueError(f"{new_key} already has a splits.txt entry")
+
+    # --- merge source ---
+    preamble = []  # list of (kind, text) kept verbatim, dedup'd
+    functions = []  # list of text, in order
+    conflicts = []  # human-readable warnings
+    seen_exact = set()
+    extern_by_name = {}  # name -> (normalized_body, source_file)
+
+    for f, path in zip(file_names, paths):
+        src = open(path, encoding="utf-8").read()
+        for kind, chunk in split_c_top_level(src):
+            if kind == "func":
+                functions.append(chunk.strip("\n"))
+                continue
+            norm = chunk.strip()
+            if not norm:
+                continue
+            if norm in seen_exact:
+                continue  # exact-duplicate include/extern/typedef across files
+            name = _extern_symbol_name(chunk)
+            if name:
+                normalized_sig = _re.sub(r"\s+", " ", _re.sub(r"/\*.*?\*/|//[^\n]*", "", chunk, flags=_re.S)).strip()
+                if name in extern_by_name and extern_by_name[name][0] != normalized_sig:
+                    conflicts.append(
+                        f"CONFLICT: '{name}' has differing extern prototypes - "
+                        f"in {extern_by_name[name][1]}: {extern_by_name[name][0]!r} "
+                        f"vs in {f}: {normalized_sig!r}. Resolve by hand (this project's "
+                        f"convention: demote both to function-local scope)."
+                    )
+                    preamble.append((kind, f"/* {conflicts[-1]} */\n" + chunk))
+                    seen_exact.add(norm)
+                    continue
+                extern_by_name[name] = (normalized_sig, f)
+            seen_exact.add(norm)
+            preamble.append((kind, chunk))
+
+    # includes first (in first-seen order), preserving relative order of
+    # everything else as encountered
+    includes = [c for k, c in preamble if k == "directive"]
+    rest = [c for k, c in preamble if k != "directive"]
+
+    new_source = "".join(includes)
+    if includes and (rest or functions):
+        new_source += "\n"
+    new_source += "".join(c.rstrip("\n") + "\n\n" for c in rest)
+    new_source += "\n".join(fn.strip("\n") + "\n" for fn in functions)
+    new_source = new_source.rstrip("\n") + "\n"
+
+    summary_comment = (
+        f"{new_name}: fused from {', '.join(f + '.c' for f in file_names)} "
+        f"(address-contiguous 0x{ranges[0][0]:X}-0x{ranges[-1][1]:X}). "
+        f"TODO: replace this with the real reason these are believed to share one "
+        f"retail source file, and verify Matching/NonMatching per function before "
+        f"committing - fuse_files() never sets Matching itself."
+    )
+
+    if dry_run:
+        print(f"[dry-run] would write {os.path.join(src_root, dir_prefix, new_name + '.c')}")
+        print(f"[dry-run] {len(functions)} functions, {len(includes)} includes, {len(rest)} other preamble items")
+        for c in conflicts:
+            print(f"[dry-run] {c}")
+        print(f"[dry-run] splits.txt: collapse {len(file_names)} entries into one, "
+              f"0x{ranges[0][0]:X}-0x{ranges[-1][1]:X}")
+        return {"conflicts": conflicts, "functions": len(functions), "source": new_source}
+
+    # --- write new source, remove old ---
+    new_path = os.path.join(src_root, dir_prefix, f"{new_name}.c")
+    with open(new_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(new_source)
+    for path in paths:
+        try:
+            subprocess.run(["git", "rm", "-q", path], check=True, cwd=os.getcwd())
+        except subprocess.CalledProcessError:
+            os.remove(path)
+
+    # --- splits.txt: replace the N entries with one, where the lowest-offset
+    # old entry used to be ---
+    spans = sorted(((s, ei) for (k, s, ei, r) in used_entries), key=lambda t: t[0])
+    new_entry_text = f"{new_key}:\n\t.text       start:0x{ranges[0][0]:X} end:0x{ranges[-1][1]:X}\n\n"
+    out = []
+    cursor = 0
+    inserted = False
+    for s, e in spans:
+        out.append(splits_text[cursor:s])
+        if not inserted:
+            out.append(new_entry_text)
+            inserted = True
+        cursor = e
+    out.append(splits_text[cursor:])
+    new_splits_text = "".join(out)
+    with open(splits_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(new_splits_text)
+
+    # --- configure.py: replace the N Object() lines with one ---
+    cfg_text = open(configure_path, encoding="utf-8").read()
+    cfg_lines = cfg_text.split("\n")
+    keep = []
+    indent = "            "
+    inserted = False
+    old_key_set = {f"{dir_prefix}/{f}.c" for f in file_names}
+    for line in cfg_lines:
+        m = _re.match(r'^(\s*)Object\((Matching|NonMatching), "([\w./]+)"\)', line)
+        if m and m.group(3) in old_key_set:
+            indent = m.group(1)
+            if not inserted:
+                keep.append(f'{indent}Object(NonMatching, "{new_key}"),  # {summary_comment}')
+                inserted = True
+            continue
+        keep.append(line)
+    if not inserted:
+        raise ValueError("none of the old files had a configure.py Object() entry - aborting, nothing written there")
+    with open(configure_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(keep))
+
+    print(f"Fused {len(file_names)} files into {new_path}")
+    print(f"  {len(functions)} functions, range 0x{ranges[0][0]:X}-0x{ranges[-1][1]:X}")
+    if conflicts:
+        print(f"  {len(conflicts)} CONFLICT(s) need manual resolution (marked inline in the new file):")
+        for c in conflicts:
+            print(f"    {c}")
+    print("  Object() written as NonMatching with a TODO summary - rebuild, verify every")
+    print("  function's byte-match via report.json / diff_symbol, write a real doc comment,")
+    print("  and only then flip to Matching if EVERY function in the file is byte-exact.")
+    return {"conflicts": conflicts, "functions": len(functions), "new_path": new_path}
+
+
+def rename_symbol(old: str, new: str, src_root: str = "src",
+                   splits_path: str = "config/GKREB2/splits.txt",
+                   configure_path: str = "configure.py",
+                   symbols_path: str = "config/GKREB2/symbols.txt",
+                   dry_run: bool = False):
+    """Rename a function/symbol PROJECT-WIDE: every occurrence in every .c/.h
+    under src_root (definition, extern declarations, call sites - this is
+    what catches the stray-caller class of bug that only used to surface as
+    a link failure, e.g. a K&R-style thunk calling the old name, or an
+    unrelated file's own `extern ... old_name(...)` decl), plus the file
+    itself if it's named exactly '<old>.c' (git mv'd, with its splits.txt
+    path and configure.py Object() path string updated), plus its
+    symbols.txt entry (`old = .text:0xN; ...` -> `new = ...`).
+
+    Refuses (raises ValueError) if `new` is already used as an identifier
+    anywhere under src_root, to avoid a silent collision.
+    """
+    if not _re.match(r"^[A-Za-z_]\w*$", old) or not _re.match(r"^[A-Za-z_]\w*$", new):
+        raise ValueError("old/new must be valid C identifiers")
+
+    word_old = _re.compile(r"\b" + _re.escape(old) + r"\b")
+    word_new_check = _re.compile(r"\b" + _re.escape(new) + r"\b")
+
+    touched = {}
+    file_to_rename = None
+    for dirpath, _, filenames in os.walk(src_root):
+        for fn in filenames:
+            if not (fn.endswith(".c") or fn.endswith(".h")):
+                continue
+            path = os.path.join(dirpath, fn)
+            text = open(path, encoding="utf-8").read()
+            if word_new_check.search(text):
+                raise ValueError(f"'{new}' already appears in {path} - pick a name with no collision")
+            n = len(word_old.findall(text))
+            if n:
+                touched[path] = n
+            if fn == f"{old}.c":
+                file_to_rename = path
+
+    if not touched:
+        raise ValueError(f"'{old}' not found anywhere under {src_root}")
+
+    if dry_run:
+        print(f"[dry-run] would rename '{old}' -> '{new}' in {len(touched)} file(s):")
+        for p, n in touched.items():
+            print(f"    {p}: {n} occurrence(s)")
+        if file_to_rename:
+            print(f"[dry-run] would git mv {file_to_rename} -> {os.path.join(os.path.dirname(file_to_rename), new + '.c')}")
+        return {"touched": touched, "file_renamed": file_to_rename}
+
+    for path in touched:
+        text = open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8", newline="\n").write(word_old.sub(new, text))
+
+    new_file_path = None
+    if file_to_rename:
+        new_file_path = os.path.join(os.path.dirname(file_to_rename), f"{new}.c")
+        try:
+            subprocess.run(["git", "mv", file_to_rename, new_file_path], check=True, cwd=os.getcwd())
+        except subprocess.CalledProcessError:
+            os.rename(file_to_rename, new_file_path)
+
+    if file_to_rename and os.path.isfile(splits_path):
+        splits_text = open(splits_path, encoding="utf-8").read()
+        splits_text2 = _re.sub(
+            r"(^|/)" + _re.escape(old) + r"\.c:", lambda m: f"{m.group(1)}{new}.c:", splits_text, flags=_re.M
+        )
+        if splits_text2 != splits_text:
+            open(splits_path, "w", encoding="utf-8", newline="\n").write(splits_text2)
+
+    if file_to_rename and os.path.isfile(configure_path):
+        cfg_text = open(configure_path, encoding="utf-8").read()
+        cfg_text2 = _re.sub(
+            r'("[\w./]*/)' + _re.escape(old) + r'(\.c")', lambda m: f"{m.group(1)}{new}{m.group(2)}", cfg_text
+        )
+        if cfg_text2 != cfg_text:
+            open(configure_path, "w", encoding="utf-8", newline="\n").write(cfg_text2)
+
+    if os.path.isfile(symbols_path):
+        sym_text = open(symbols_path, encoding="utf-8").read()
+        sym_text2 = _re.sub(
+            r"^" + _re.escape(old) + r"(\s*=\s*\.text:)", lambda m: f"{new}{m.group(1)}", sym_text, flags=_re.M
+        )
+        if sym_text2 != sym_text:
+            open(symbols_path, "w", encoding="utf-8", newline="\n").write(sym_text2)
+
+    print(f"Renamed '{old}' -> '{new}' in {len(touched)} file(s):")
+    for p, n in touched.items():
+        print(f"    {p}: {n} occurrence(s)")
+    if file_to_rename:
+        print(f"  file renamed: {file_to_rename} -> {new_file_path}")
+        print("  splits.txt / configure.py / symbols.txt updated")
+    else:
+        print("  (no file named exactly '{}.c' found - only in-source occurrences renamed;".format(old))
+        print("   this symbol likely lives inside an already-fused multi-function file.)")
+    print("  Now rebuild (python configure.py && ninja build/GKREB2/main.dol) to confirm nothing broke.")
+    return {"touched": touched, "file_renamed": file_to_rename, "new_file_path": new_file_path}
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
@@ -791,6 +1328,26 @@ if __name__ == "__main__":
         src_path, out_path = args[sep + 1 :]
         compile_test(flags, src_path, out_path, version)
         print(out_path)
+    elif cmd == "fuse":
+        args = sys.argv[2:]
+        dry_run = "--dry-run" in args
+        args = [a for a in args if a != "--dry-run"]
+        new_name, dir_prefix, *file_names = args
+        try:
+            fuse_files(new_name, dir_prefix, file_names, dry_run=dry_run)
+        except ValueError as e:
+            print(f"error: {e}")
+            sys.exit(1)
+    elif cmd == "rename":
+        args = sys.argv[2:]
+        dry_run = "--dry-run" in args
+        args = [a for a in args if a != "--dry-run"]
+        old, new = args
+        try:
+            rename_symbol(old, new, dry_run=dry_run)
+        except ValueError as e:
+            print(f"error: {e}")
+            sys.exit(1)
     else:
         print(f"Unknown command: {cmd}")
         sys.exit(1)
