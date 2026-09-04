@@ -1,26 +1,23 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ActorCounterByte0x1D_3.h"
+#include "game/ActorCounterByte0x1E_2.h"
+#include "game/CheckAndMarkSlotFlag.h"
+#include "game/MaybeReleasePoolNodeChain.h"
+#include "game/SetActorExtraDataFloatField0x68.h"
+#include "game/SetActorSubStateAnglesAt0x6C.h"
+#include "game/fn_8004A3CC.h"
+#include "game/fn_8004C2B4.h"
+#include "game/fn_800511C8.h"
+#include "game/fn_8005128C.h"
+#include "game/fn_800512A8.h"
+#include "game/fn_80051DF4.h"
+#include "game/fn_800529E4.h"
+#include "game/fn_80052ED0.h"
+#include "game/fn_8005517C.h"
 
-extern s32 fn_8005517C(s32 a, s32 b);
-extern u8 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3);
-extern void fn_800511C8(s32 a, s32 b, s32 *c);
-extern void SetActorSubStateAnglesAt0x6C(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
-extern void fn_800512A8(s32 a, s32 unused1, s32 unused2);
-extern void MaybeSetActorExtraDataFloatField0x68(void *actor, f32 value);
-extern void fn_8005128C(s32 a, f32 b, f32 c);
-extern void MaybeDecrementActorCounterByte0x1E_2(void *actor);
-extern void MaybeIncrementActorCounterByte0x1E_2(void *actor);
-extern s32 fn_80051DF4(s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
 extern void *g_actorManager;
-extern void MaybeReleasePoolNodeChain(s32 a, void *node);
-extern void fn_80052ED0(s32 a, s32 b, f32 c, f32 d);
-extern s32 fn_800529E4(s32 a, s32 b, void *c, s32 d, s32 e, s32 f);
-extern s32 fn_8004A3CC(s32 a, s32 b, s32 c, void *d, f32 e);
 extern f32 kDegToRad;
-extern void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b);
-extern void MaybeDecrementActorCounterByte0x1D_3(void *actor);
-extern void MaybeIncrementActorCounterByte0x1D_3(void *actor);
-extern s32 fn_8004C2B4(s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
 
 /**
  * @note Address: 0x8002B608

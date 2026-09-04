@@ -5,6 +5,61 @@
 #include <dolphin/vec.h>
 #include "game/ResolveRelOffsetEntry.h"
 #include <dolphin/mtx.h>
+#include "game/ActorCounterByte0x32.h"
+#include "game/AllocTask.h"
+#include "game/ApplySpawnTemplateToTask.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/CopyArrayElementField0x48.h"
+#include "game/InterpolateEasedValue.h"
+#include "game/RenderSlotFlags.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/MtxRowConcat.h"
+#include "game/ReleasePoolNodeFromActorManager.h"
+#include "game/fn_80010C58.h"
+
+/* MaybeGetActorExtraDataIntField0x24/MaybeReleaseActorPoolNode/
+ * MaybeSetActorExtraDataIntField0x28/MaybeSetActorExtraDataShortField0x28's
+ * real signatures use void* /s16 params narrower than this file's own
+ * original all-s32 shapes - kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
+extern s32 MaybeGetActorExtraDataIntField0x24(s32 arg);
+extern void MaybeReleaseActorPoolNode(s32 arg);  /* real signature is
+                           MaybeReleaseActorPoolNode(void **nodeRef) (game/
+                           ReleaseActorPoolNode.c) - declared s32 here since
+                           this generic wrapper forwards a raw value the same
+                           way as its unnamed-target siblings */
+extern void MaybeSetActorExtraDataIntField0x28(s32 a, s32 b);
+extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
+#include "game/fn_8002F4D0.h"
+#include "game/fn_8002F544.h"
+#include "game/fn_8002F628.h"
+#include "game/fn_80037AC4.h"
+#include "game/fn_80038044.h"
+#include "game/fn_80038910.h"
+#include "game/fn_80038DF8.h"
+#include "game/fn_8008319C.h"
+#include "game/fn_80083540.h"
+#include "game/fn_80083B50.h"
+#include "game/fn_800879C0.h"
+#include "game/fn_80087FC0.h"
+#include "game/fn_80088098.h"
+#include "game/fn_8008A7D0.h"
+#include "game/fn_8008A8B4.h"
+#include "game/fn_8008C890.h"
+#include "game/fn_8008CA48.h"
+#include "game/fn_8008CAB0.h"
+#include "game/fn_8008E9C0.h"
+#include "game/fn_8008EA04.h"
+#include "game/fn_8008EA6C.h"
+#include "game/fn_8008F338.h"
+#include "game/fn_8008F370.h"
+#include "game/fn_80099744.h"
+#include "game/fn_8009987C.h"
+#include "game/fn_800A60C0.h"
+#include "game/fn_800ABE98.h"
+#include "game/fn_800ABF1C.h"
+#include "game/fn_800BCBF8.h"
 
 typedef struct {
     void *primary;
@@ -26,67 +81,22 @@ typedef struct {
     u8 pad_0x4[4];
 } ManagerArrayEntry;
 
-extern void MaybeDecrementActorCounterByte0x32(void *actor);
-extern void MaybeIncrementActorCounterByte0x32(void *actor);
-extern void *fn_80037AC4(s32 a, s32 b, s32 c, s32 d, u16 e, u16 f, u16 g, u16 h, u16 i, u16 j, u16 k);
-extern void Thunk_8002F4A4(s32 arg);  /* real signature (see game/
+  /* real signature (see game/
                            ReleasePoolNodeFromActorManager.c) differs, but this
                            generic wrapper still forwards a value the same way
                            as its unnamed-target siblings */
-extern s32 fn_8002F4D0(s32 arg);
-extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
-extern void fn_8002F544(s32 a, u16 b, f32 c, s32 d);
-extern void MaybeReleaseActorPoolNode(s32 arg);  /* real signature is
+  /* real signature is
                            MaybeReleaseActorPoolNode(void **nodeRef) (game/
                            ReleaseActorPoolNode.c) - declared s32 here since
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
-extern s32 fn_8002F628(s32 arg);
-extern void fn_80010C58(void *a, void *b);
 extern void fn_8003E6B8(void *actor, s32 flag);
-extern void MaybeSetActorExtraDataIntField0x28(s32 a, s32 b);
 extern f32 lbl_8029CFE0;
-extern void *fn_80099744(s32 a, Vec *pos, f32 b, f32 c, f32 d, f32 e, s32 f);
-extern void *fn_8009987C(s32 a, Vec *pos, f32 b, s32 c);
-extern void *MaybeConfigureRenderSlot(void *ctx, s32 value);
-extern void fn_8008C890(s32 a, s32 b, Vec *pos);
-extern void fn_8008CA48(s32 a, s32 b, s32 c, s32 d);
-extern s32 fn_8008CAB0(s32 arg);
 extern void *g_actorManager;
-extern void MaybeCopyArrayElementField0x48(void *base, s32 index);
-extern void fn_800A60C0(s32 a, s32 b, f32 c, f32 d, f32 e);
 extern void fn_800C6F68(s32 a, s32 b, f32 c);
 extern f32 lbl_8029CFE4;
-extern s32 fn_80038044(void *, f32);
-extern void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, s32 stride);
-extern void ApplySpawnTemplateToTask(void *task, void *tmpl);
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
-extern s32 fn_80038910(void *, f32);
-extern s32 fn_80038DF8(void *, f32);
-extern void fn_8008F338(s32 a, Vec *pos);
-extern void fn_8008F370(s32 a, s32 b, f32 c, f32 d);
-extern void fn_8008E9C0(s32 a, f32 b);
-extern void fn_8008EA04(s32 a, s32 b, f32 c);
-extern s32 fn_8008EA6C(s32 a, f32 b, s32 c, s32 d);
-extern void fn_800BCBF8(s32 a, s32 b);
-extern s32 fn_8008A7D0(s32 arg);
-extern void fn_800ABE98(void *a, s32 b, s32 c, s32 d);
-extern void fn_800ABF1C(void *a, s32 b, s32 c, s32 d);
-extern s32 MaybeGetActorExtraDataIntField0x24(s32 arg);
-extern void fn_8008319C(s32 a, s32 b, s32 c, Vec *v1, Vec *v2);
-extern void fn_80083540(s32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i);
-extern void fn_80083B50(s32 a, s32 b, s32 c, f32 d, f32 e, f32 f);
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
-extern void fn_801402A8(void *dst, void *rowSrc, void *heldMtx);
-extern void *fn_80142080(Mtx44 dst, f32 farg0);
-extern void *fn_801420F8(Mtx44 dst, f32 farg0);
-extern void *fn_80142170(Mtx44 dst, f32 farg0);
-extern s32 MaybeInterpolateEasedValue(void *ctx, f32 *out);
-extern void fn_8008A8B4(void);
-extern void fn_800879C0(s32 a, s32 b);
-extern void fn_80087FC0(s32 a, s32 b);
-extern void fn_80088098(s32 a, s32 b, s32 c, s32 d);
 
 /**
  * @note Address: 0x8002C040
@@ -299,7 +309,7 @@ void MaybeForwardLanguageToDestField0x10(ActorEventRecord *dest) {
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. If list[-1] is non-zero (an unsigned compare
  * in retail, so the real 1st param is a pointer, not s32), calls
- * fn_80010C58(list[-1], (u8 *) list[-1] + 0x38) - the 2nd argument is
+ * fn_80010C58((void *) list[-1], (u8 *) list[-1] + 0x38) - the 2nd argument is
  * an address derived from the 1st, not an independent value.
  */
 void OpForwardConditionalCall4(ActorEventRecord *dest, s32 *list) {

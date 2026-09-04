@@ -1,18 +1,18 @@
 #include <dolphin/types.h>
+#include "game/TransformPoints.h"
+#include "game/fn_800B2AEC.h"
+#include "game/fn_8012B604.h"
+#include "game/fn_8012BDC0.h"
 
 extern u8 lbl_80268D40[];
 
 extern void fn_8012A03C(void *outMtx, void *a);
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* args: entry->0x20-based "self" record, out 6-float bounds buffer, a shared
  * lookup table (only ever called here with &lbl_80268D40) - real signature
  * beyond that is unconfirmed, not independently landed. */
-extern void fn_8012B604(void *self, f32 *outBounds, void *table);
 /* real signature/purpose unconfirmed - not independently landed. */
-extern void fn_8012BDC0(void *b, s32 unused);
 /* game/fn_800B2AEC.c - tests `a` against the face `cur` describes, using
  * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
-extern s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
 
 /**
  * @note Address: 0x800B2928

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800B30A0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -7,7 +8,7 @@
 #endif
 
 extern void *g_actorManager;
-extern s32 fn_800B30A0(void *record, void *node, void *arrBase, void *cur); /* game/fn_800B30A0.c, now decompiled */
+ /* game/fn_800B30A0.c, now decompiled */
 extern f32 lbl_8029ED5C;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given

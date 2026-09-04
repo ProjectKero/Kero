@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800A62EC.h"
 
 /**
  * @note Address: 0x800285D0
@@ -13,7 +14,6 @@
  * fn_800A62EC not independently landed.
  */
 void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_800A62EC(s32 a, s32 b, void *c);
     extern void *g_actorManager;
 
     dest->result = fn_800A62EC(*(s32 *) ((u8 *) g_actorManager + 0x58), list[-1], g_actorManager);

@@ -1,15 +1,17 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/MaybeSetUnlockFlag.h"
+#include "game/fn_8006F550.h"
+#include "game/fn_8006F650.h"
+#include "game/fn_8006F690.h"
 
 extern void *g_soundEngineState;
 extern u8 *lbl_8029C0D8;
 extern void *GetMessageTexCacheSlot(void *base, s32 index);
 extern u8 lbl_8029A810[0x1420];
-extern void fn_8006F550(s32, s32, s32); /* still undecompiled */
-extern void fn_8006F650(void); /* still undecompiled */
-extern void fn_8006F690(s32 a, s32 b, s32 c, s32 d);
-extern void MaybeSetUnlockFlag(s32 a);
+ /* still undecompiled */
+ /* still undecompiled */
 
 /**
  * @note Address: 0x80026A30

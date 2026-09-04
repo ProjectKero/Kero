@@ -5,11 +5,6 @@
 
 extern void *lbl_8029C170;
 
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 extern TexturedRect lbl_80173380;
 
 /**

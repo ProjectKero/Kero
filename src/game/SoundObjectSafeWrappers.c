@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
+#include "game/MaybeActivateSoundObject.h"
+#include "game/MaybeReleaseSoundObject.h"
+#include "game/SoundCriticalSection.h"
+#include "game/MaybeSetSoundObjectPosition.h"
+#include "game/MaybeSetSoundObjectTrackParam.h"
+#include "game/MaybeSetSoundObjectVolume.h"
 
-extern void MaybeEnterSoundCriticalSection(void);
-extern void MaybeExitSoundCriticalSection(void);
-extern void MaybeReleaseSoundObject(s32 arg0);
-extern void MaybeSetSoundObjectTrackParam(s32 arg0, s32 arg1);
-extern void MaybeActivateSoundObject(s32 arg0);
-extern void MaybeSetSoundObjectPosition(s32 arg0, s32 arg1, s32 arg2);
-extern void MaybeSetSoundObjectVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /**
  * @note Address: 0x80109EC0

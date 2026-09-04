@@ -2,12 +2,13 @@
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
+#include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_800B9B84.h"
+#include "game/fn_800BB788.h"
+#include "game/fn_800BCA38.h"
+#include "game/fn_8012ED64.h"
 
-extern void fn_800B9B84(void);
-extern void fn_800BB788(s32 a);
-extern void fn_800BCA38(s32 a);
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* real signature confirmed via disasm to be 4 params (r3-r6 only) - m2c's own decompile of this file's caller over-inferred a spurious 5th param */
-extern void fn_80140098(void *widget, s32 a);
+ /* real signature confirmed via disasm to be 4 params (r3-r6 only) - m2c's own decompile of this file's caller over-inferred a spurious 5th param */
 extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real 8th arg (`d`) is a pointer at this call site, but MaybeInitLoadingScreenState's own call to the same function passes a plain s32 value there instead - a real signature inconsistency not resolved */
 
 extern f32 g_menuCursorScaleMin;

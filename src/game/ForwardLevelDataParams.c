@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_8009888C.h"
+#include "game/fn_800988C4.h"
+#include "game/fn_800988F8.h"
 
 /**
  * @note Address: 0x80025E70
@@ -13,7 +16,6 @@
  * g_actorInitValueHandlers.
  */
 void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_8009888C(s32 a, s32 b, s32 c);
 
     dest->result = fn_8009888C((s32) g_levelData, list[-2], list[-1]);
 }
@@ -27,7 +29,6 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
  * fn_800988C4. True 100%.
  */
 void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
-    extern s32 fn_800988C4(s32 a);
 
     dest->result = fn_800988C4((s32) g_levelData);
 }
@@ -45,7 +46,6 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
  */
 void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
     extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-    extern s32 fn_800988F8(s32 a, s32 b, s32 c, f32 d, f32 e);
     extern f32 lbl_8029CFAC;
     extern f32 lbl_8029CFB0;
 

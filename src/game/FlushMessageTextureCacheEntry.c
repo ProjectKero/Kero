@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
+#include "game/fn_8012D7E0.h"
 
 extern u8 lbl_8029A810[0x1420];
 /* real 3-arg signature confirmed via disasm - r3 (this function's own
@@ -8,7 +9,6 @@ extern u8 lbl_8029A810[0x1420];
  * live as the real 1st argument; m2c's own guess of a 2-arg
  * fn_8012D7E0(1, flags|0x100) missed it (the classic K&R dead-register
  * trap, see kero_no_kr_functions memory). */
-extern void fn_8012D7E0(void *entry, s32 a, s32 b);
 extern f32 lbl_8029ED90;
 extern f32 lbl_8029ED94;
 extern f32 lbl_8029ED98;

@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include "game/MainMenuState.h"
 #include "game/GameSystem.h"
+#include "game/PlayUISound.h"
 
 extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target */
@@ -10,7 +11,6 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
 /* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c,
  * also used identically by game/OptionsMenu.c). */
-extern void MaybePlayUISound(s32 soundId);
 
 /**
  * @note Address: 0x800245C4

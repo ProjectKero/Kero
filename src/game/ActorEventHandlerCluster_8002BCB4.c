@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/SetActorSubStateAnglesAt0x80.h"
+#include "game/fn_80039F0C.h"
+#include "game/fn_800583C0.h"
 
-extern s32 fn_80039F0C(s32 a, f32 b, f32 c, f32 d, f32 e);
-extern void fn_800583C0(s32 a, s32 b);
-extern void SetActorSubStateAnglesAt0x80(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
 /**
  * @note Address: 0x8002BCB4

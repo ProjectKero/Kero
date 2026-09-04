@@ -2,33 +2,40 @@
 #include <game/ActorEventRecord.h>
 #include <dolphin/vec.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/ClassifySlotHeight.h"
+#include "game/Nop_8007D640.h"
 
-extern void *g_actorManager;
-extern void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e);
-extern void fn_8007CABC(s32 value);
-extern void fn_8007CB70(s32 value);
-extern void fn_8007CBF0(s32 value);
+/* MaybeGetActorExtraDataFloatField0x2C/MaybeGetActorSubStateFlagByte/
+ * MaybeGetActorExtraDataIntField0x28/MaybeSetActorExtraDataFields0x34And0x38's
+ * real signatures use void* /s16 params narrower than this file's own
+ * original all-s32 shapes - kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
 extern f32 MaybeGetActorExtraDataFloatField0x2C(s32 actor);
-extern void fn_8007D2A0(s32 a, s32 b, f32 c);
-extern void fn_8007D300(s32 a, s32 b);
 extern s32 MaybeGetActorSubStateFlagByte(s32 arg);
-extern void fn_8007D334(s32 a, s32 b);
-extern void fn_8007D4F0(s32 a, f32 b);
-extern void fn_8007D40C(s32 a, s32 b, f32 c);
-extern void fn_8007D358(void);
-extern s32 fn_8007D5A8(s32 arg);
-extern void Nop_8007D640(void);
-extern void fn_8007D644(s32 a, s32 b, s32 c);
-extern void fn_8007D69C(void);
-extern void fn_80077EBC(s32 a, s32 b);
-extern s32 fn_80077F6C(s32 a, s32 b, void *tmpl, Vec *pos);
-extern s32 MaybeClassifySlotHeight(void *ctx);
 extern s32 MaybeGetActorExtraDataIntField0x28(s32 arg);
 extern void MaybeSetActorExtraDataFields0x34And0x38(s32 a, s32 b, f32 c);
-extern s32 fn_80078628(s32 a, s32 b, f32 c);
+#include "game/fn_8007764C.h"
+#include "game/fn_8007767C.h"
+#include "game/fn_80077EBC.h"
+#include "game/fn_80077F6C.h"
+#include "game/fn_80078628.h"
+#include "game/fn_8007CABC.h"
+#include "game/fn_8007CB70.h"
+#include "game/fn_8007CBF0.h"
+#include "game/fn_8007D2A0.h"
+#include "game/fn_8007D300.h"
+#include "game/fn_8007D334.h"
+#include "game/fn_8007D358.h"
+#include "game/fn_8007D40C.h"
+#include "game/fn_8007D4F0.h"
+#include "game/fn_8007D5A8.h"
+#include "game/fn_8007D644.h"
+#include "game/fn_8007D69C.h"
+#include "game/fn_80083E58.h"
+
+extern void *g_actorManager;
 extern f32 kOneThirtieth;
-extern void fn_8007764C(s32 a, s32 b, f32 c);
-extern void fn_8007767C(s32 a, s32 b, f32 c);
 
 /**
  * @note Address: 0x8002D488

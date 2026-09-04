@@ -2,11 +2,21 @@
 #include <game/ActorEventRecord.h>
 #include "game/SinCosPoly.h"
 #include <dolphin/vec.h>
+#include "game/SetVec3Fields.h"
+#include "game/fn_800CBDD4.h"
+#include "game/PlayUISound.h"
+#include "game/fn_800CC540.h"
+
+/* fn_800CC56C/MaybeInvokeMarkerCallbackC's real signatures (u16,u8) are
+ * narrower than this file's own original (s32,s32) shape - kept local
+ * since matching the real headers' narrower types changes these
+ * already-matched functions' generated code (register allocation is
+ * sensitive to the exact declared types here). */
+extern void fn_800CC56C(s32 a, s32 b);
+extern void MaybeInvokeMarkerCallbackC(s32 a, s32 b);
 
 extern void *g_actorManager;
 extern f32 lbl_8029CFD8;
-extern void fn_8012D274(f32 *arg0, f32 x, f32 y, f32 z);
-extern void *fn_800CBDD4(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, s32 g, s32 h);
 extern Vec lbl_80144574;
 extern Vec lbl_80144568;
 extern void Thunk_800CB970(s32 a, s32 b);
@@ -16,10 +26,6 @@ extern void Thunk_800CB9D0(s32 a, s32 b);
 extern void Thunk_800CB9F0(s32 a, s32 b);
 extern void Thunk_800CBA10(s32 a, s32 b);
 extern void Thunk_800CBA30(s32 a, s32 b);
-extern void fn_800CC540(s32 a, s32 b, s32 c);
-extern void fn_800CC56C(s32 a, s32 b);
-extern void MaybeInvokeMarkerCallbackC(s32 a, s32 b);
-extern void MaybePlayUISound(s32 value);
 extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c) takes
                            no args - this generic wrapper still forwards a value
                            the same way as its unnamed-target siblings */

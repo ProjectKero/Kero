@@ -2,15 +2,16 @@
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
 #include "game/PoolNodeList.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/RotateVectors.h"
+#include "game/fn_80142CB4.h"
+#include "game/fn_80143340.h"
 
-extern void fn_80142CB4(void *a, void *b);
-extern void fn_80143340(void *dest, f32 *src);
 extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
     s32 a, b;
 } Pair8;
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
-extern void RotateVectors(Mtx44 a, void *b, void *c, s32 d); /* was fn_8014048C, now landed - see game/RotateVectors.c */
+ /* was fn_8014048C, now landed - see game/RotateVectors.c */
 extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern f32 lbl_8029CFB0;
 typedef struct {

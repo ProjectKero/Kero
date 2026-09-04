@@ -7,27 +7,27 @@
 #include <dolphin/mtx.h>
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/fn_80031980.h"
+#include "game/fn_80032148.h"
+#include "game/fn_800A62EC.h"
+#include "game/fn_801396C0.h"
+#include "game/fn_80140DE4.h"
+#include "game/fn_80141890.h"
 
 extern void *g_actorManager;
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;
     u8 bit0 : 1;
 } BitFlagByte0x1F;
-extern void fn_80031980(s32 a, f32 b, f32 c);
-extern void fn_80032148(s32 a, f32 b, f32 c);
-extern void fn_80140DE4(void *dest, f32 *vec3);
 extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern f32 lbl_8029CFB0;
-extern void fn_801396C0(void *a, void *b);
 extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 typedef struct {
     f32 x, y, z;
 } Vec3Table;
 extern Vec3Table lbl_80166450[];
-extern s32 fn_800A62EC(s32 a, s32 b, void *c);
 extern u8 lbl_8029A810[0x1420];
-extern void fn_80141890(f32 *dest, void *src);
 
 /**
  * @note Address: 0x80028B24

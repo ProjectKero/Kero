@@ -3,6 +3,9 @@
 #include <string.h>
 #include <game/GameHeap.h>
 #include <game/RenderPipelineState.h>
+#include "game/fn_8012C4F0.h"
+#include "game/fn_8012D658.h"
+#include "game/fn_8012DA44.h"
 
 /* This function's own 0x60-byte header, built fresh here and returned
  * directly as the whole handle (unlike game/fn_8013B860.c's/
@@ -48,9 +51,6 @@ extern f32 lbl_8029FEF4;
  * pure-offset-math getters serve, though neither body is decompiled yet.
  * Arg counts/types below are confirmed via disasm (m2c's own naive
  * guesses agreed with all 3 signatures). */
-extern void fn_8012DA44(void *texCacheBase, void *entryPlus0x20, void *entry);
-extern void *fn_8012D658(void *messageTexCacheBase, void *entry);
-extern void fn_8012C4F0(void *record, u16 context);
 
 /**
  * @note Address: 0x8013B5C4

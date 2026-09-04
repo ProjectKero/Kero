@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 
-extern void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value);
 
 /* Both handlers below are called only from fn_8002DB84/fn_8002DBCC (still
  * undecompiled), themselves confirmed g_actorInitValueHandlers dispatch

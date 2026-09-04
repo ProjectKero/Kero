@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
+#include "game/fn_8007B960.h"
+#include "game/fn_8007C0A4.h"
 
-extern void fn_8007B960(void);
-extern s32 fn_8007C0A4(void *arg0);
 
 /**
  * @note Address: 0x800BED28

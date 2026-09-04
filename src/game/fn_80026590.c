@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_800065CC.h"
 
-extern void fn_800065CC(void *vec);
 extern f32 lbl_8029CFB4;
 
 /**

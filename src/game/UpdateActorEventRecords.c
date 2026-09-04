@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800BAFC4.h"
+#include "game/fn_800BC10C.h"
+#include "game/fn_800BC618.h"
 
 extern void *lbl_8025EDD8[];
 extern void (*g_actorInitValueHandlers[])(ActorEventRecord *record, void *list);
 
-extern s32 fn_800BC10C(void *handle, s32 *outResult);
-extern void fn_800BC618(void *handle);
-extern void fn_800BAFC4(void *arg0);
 
 /**
  * @note Address: 0x80134E70

@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_80066E18.h"
+#include "game/fn_80066EA8.h"
 
-extern void fn_80066E18(s32 value);
 extern void MaybeSetConfigStateWord(s32 a, s32 b);
 extern void MaybeResetConfigStateByte(s32 value);
 extern s32 MaybeGetConfigStateWord0x4(s32 arg);
-extern void fn_80066EA8(s32 a, s32 b);
 
 /**
  * @note Address: 0x8002AD5C

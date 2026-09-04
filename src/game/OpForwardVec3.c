@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800065CC.h"
 
-extern void fn_800065CC(void *vec);
 
 /**
  * @note Address: 0x800265D8

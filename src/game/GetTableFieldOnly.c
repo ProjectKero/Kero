@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8011ECD4.h"
 
-extern s32 fn_8011ECD4(s32 index, s32 *out);
 
 /**
  * @note Address: 0x8011E050

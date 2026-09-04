@@ -1,9 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SoundEngineState.h"
+#include "game/NewGameSetup.h"
+#include "game/fn_80094AD0.h"
 
+/* fn_80094BD0/fn_80094BD8's real signatures (game/StateByte8029C142Cluster.c)
+ * are u8(void)/void(s8) - kept local with this file's own original,
+ * looser (s32 return / s32 arg) shapes since matching the real header's
+ * narrower types changes these already-matched functions' generated
+ * code (register allocation is sensitive to the exact declared types
+ * here). */
 extern void fn_80094BD8(s32 value);
 extern void MaybeInitTargetLockState(s32 a, s32 b);
+
 
 /**
  * @note Address: 0x8002A358
@@ -18,7 +27,6 @@ extern void MaybeInitTargetLockState(s32 a, s32 b);
  * unit. True 100%.
  */
 void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_80094AD0(s32 arg);
 
     dest->result = fn_80094AD0(list[-1]);
 }
@@ -109,7 +117,6 @@ void fn_8002A3EC(ActorEventRecord *record, void *list) {
  * sweep pile as one unit.
  */
 void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
-    extern s32 StartNewGameSetup(void);
 
     dest->result = StartNewGameSetup();
 }
@@ -124,8 +131,6 @@ void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
  * return value into dest->result. True 100%.
  */
 void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
-    extern s32 StartNewGameSetup(void);
-    extern void SeedNewGameRandomOrder(void);
 
     SeedNewGameRandomOrder();
     dest->result = StartNewGameSetup();

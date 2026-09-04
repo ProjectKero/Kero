@@ -1,19 +1,25 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/vec.h>
+#include "game/fn_8005AC24.h"
+#include "game/fn_8005ACE4.h"
+#include "game/fn_8005AD1C.h"
+#include "game/fn_8005AD54.h"
+#include "game/fn_8005AD8C.h"
+#include "game/fn_8005ADF4.h"
+#include "game/fn_8006312C.h"
 
+/* MaybeSetActorExtraDataByteField0x25/
+ * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50's real
+ * signatures use void* /s8/s16 params narrower than this file's own
+ * original all-s32 shapes - kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
 extern void MaybeSetActorExtraDataByteField0x25(s32 a, s32 b);
-extern void MaybeSetActorExtraDataIntField0xA4(s32 a, s32 b, f32 c);
-extern s32 lbl_80262AD8[];
-extern s32 fn_8006312C(s32 a, Vec *b, Vec *c, Vec *d);
-extern void fn_8005ADF4(f32 a, s32 b, s32 c);
 extern void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(s32 a, s32 b, s32 c, f32 d);
-extern s32 fn_8005AC24(s32 a);
+
+extern s32 lbl_80262AD8[];
 extern f32 kOneThirtieth;
-extern void fn_8005ACE4(s32 a, f32 b);
-extern void fn_8005AD1C(s32 a, f32 b);
-extern void fn_8005AD54(s32 a, f32 b);
-extern void fn_8005AD8C(s32 a, f32 b);
 
 /**
  * @note Address: 0x8002E2AC
@@ -46,6 +52,8 @@ void OpForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
  * mismatch), no result stored.
  */
 void MaybeForwardParams3_2(ActorEventRecord *dest, s32 *list) {
+    extern void MaybeSetActorExtraDataIntField0xA4(s32 a, s32 b, f32 c);
+
     MaybeSetActorExtraDataIntField0xA4(list[-3], list[-2], *(f32 *) &list[-1]);
 }
 

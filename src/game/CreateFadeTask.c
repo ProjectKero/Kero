@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
+#include "game/AllocTask.h"
+#include "game/fn_800690C0.h"
 
-extern void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, s32 stride);
-extern s32 fn_800690C0(void *self, f32 delta);
 
 /**
  * @note Address: 0x800698DC

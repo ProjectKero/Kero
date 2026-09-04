@@ -2,10 +2,10 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocActor.h"
+#include "game/AllocActorSlot.h"
+#include "game/GetActorType13ExtraDataSize.h"
 
 extern void *g_actorManager;
-extern void *AllocActorSlot(void *pool);
-extern s32 fn_800CC688(void);
 extern f32 lbl_8029ED48;
 
 /**

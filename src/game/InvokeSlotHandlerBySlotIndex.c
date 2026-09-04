@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/SlotRecord.h>
+#include "game/fn_801181BC.h"
 
-extern void fn_801181BC(SlotRecord *record);
 
 /**
  * @note Address: 0x8011DEF0

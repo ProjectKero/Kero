@@ -1,20 +1,20 @@
 #include <dolphin/types.h>
+#include "game/GetArrayElementField0xC.h"
+#include "game/TransformPoints.h"
+#include "game/fn_800B66E0.h"
+#include "game/fn_800B6A0C.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
 extern f32 lbl_8029ED64; /* 0.0f */
 
-extern s32 MaybeGetArrayElementField0xC(void *base, s32 index);
 extern void fn_8012A03C(void *outMtx, void *node);
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 
 /* not independently landed - shape test dispatched for face/polygon
  * candidates (flag bit 0x80, and each 0x20-flagged array-table entry),
  * matching this cluster's usual (record, node, entry) shape-test call
  * shape (entry may be NULL for the "whole node is one face" case). */
-extern s32 fn_800B6A0C(void *record, void *node, void *entry);
 /* not independently landed - shape test for type-3 (capsule) nodes. */
-extern s32 fn_800B66E0(void *record, void *node);
 
 /**
  * @note Address: 0x800B6D94

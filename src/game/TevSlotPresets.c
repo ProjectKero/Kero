@@ -5,7 +5,6 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 
-extern void fn_801305D8(s32 a, s32 b);
 
 /* Adjacent .sdata2 (read-only) word pair, together forming one GXColorS10
  * literal (real declared type - see this function's own use below); dtk's

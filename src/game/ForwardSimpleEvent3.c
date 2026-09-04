@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8011F6AC.h"
 
-extern void fn_8011F6AC(void *passthrough, s32 a);
 
 /**
  * @note Address: 0x8011FA60

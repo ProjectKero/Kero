@@ -8,11 +8,6 @@
  * convention (see game/DrawQuad.h's own top comment) rather than shared via
  * a real struct definition, since the real name/full field set isn't
  * confirmed. */
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150

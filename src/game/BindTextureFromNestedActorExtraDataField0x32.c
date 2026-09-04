@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/DrawEngineFlush.h"
 
-extern void fn_80130614(s32 slot, s32 texCacheIndex);
 
 /**
  * @note Address: 0x8004EFB0

@@ -1,12 +1,8 @@
 #include <dolphin/types.h>
+#include "game/SetSoundSourceEnableState.h"
+#include "game/SetSoundSourceFieldSetters.h"
+#include "game/SetSoundSourceParams.h"
 
-extern void SetSoundSourceField0x18(f32 *a, f32 b);
-extern void SetSoundSourceField0x14(f32 *a, f32 b);
-extern void SetSoundSourceField0x10(s32 *a, s32 b);
-extern void SetSoundSourceField0x26(s8 *a, s8 b);
-extern void SetSoundSourceFontAtlasFields(void *a, s32 b);
-extern void MaybeSetSoundSourceParams(void *a, f32 b, f32 c);
-extern void SetSoundSourceEnableState(s32 a, u32 b);
 
 extern void *lbl_8029C0D8;
 extern f32 lbl_8029DFD8;

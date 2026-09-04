@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_800B7810.h"
 
 extern void *g_actorManager;
-extern void *fn_800B7810(void *root, void *queryMin, void *queryMax, s32 mask);
 
 extern f32 lbl_8029ED5C;
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */

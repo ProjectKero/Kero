@@ -1,6 +1,22 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/CalcProjectileRange.h"
+#include "game/GetReflectionAngle.h"
+#include "game/Vec3NormalizeH.h"
+#include "game/fn_8000942C.h"
+#include "game/fn_8003ED64.h"
+#include "game/fn_80040FEC.h"
+#include "game/fn_80041A14.h"
+#include "game/fn_8012f6cc.h"
+#include "game/fn_80140670.h"
+#include "game/fn_801406e8.h"
+#include "game/fn_80140df8.h"
+#include "game/fn_80140fb0.h"
+#include "game/fn_80141060.h"
+#include "game/fn_801410a0.h"
+#include "game/fn_80141188.h"
+#include "game/fn_8014223c.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -14,22 +30,12 @@
  * reversed yet; signatures are best-effort from call-site register shape
  * only, same convention as every other still-unclaimed neighbor declared
  * `extern` elsewhere in this project. */
-extern f32 CalcProjectileRange(f32 speed, f32 gravity, f32 height); /* already landed, game/... */
-extern void fn_8000942C(void *a, void *b);
-extern void fn_8003ED64(void *a);
-extern s32 fn_80040FEC(void *a, void *b, s32 c);
-extern f32 fn_80041A14(f32 a, f32 b, f32 c);
-extern void *fn_8012f6cc(s32 a, s32 b, s32 c);
-extern f32 fn_801405A4(f32 a, f32 b); /* game/GetReflectionAngle.c - GetReflectionAngle, already landed */
-extern void fn_80140670(void *dst, void *src, f32 *delta);
-extern void fn_80140df8(f32 *dst, void *a, void *b); /* same delta-vector shape as MaybeComputeVec4Delta below, called directly by retail here rather than inlined */
-extern void fn_80140E6C(void *ctx); /* game/Vec3NormalizeH.c - Vec3NormalizeH, already landed */
-extern f32 fn_801406e8(f32 x); /* likely an inverse-trig/magnitude helper, feeds a signed-angle result */
-extern f32 fn_80140fb0(void *a, void *b, void *c); /* also called with just 1 arg at one site - real arg count/defaults unconfirmed */
-extern f32 fn_80141060(f32 *delta);
-extern f32 fn_801410a0(f32 *delta);
-extern f32 fn_80141188(void);
-extern void fn_8014223c(void *dst, f32 a);
+ /* already landed, game/... */
+ /* game/GetReflectionAngle.c - GetReflectionAngle, already landed */
+ /* same delta-vector shape as MaybeComputeVec4Delta below, called directly by retail here rather than inlined */
+ /* game/Vec3NormalizeH.c - Vec3NormalizeH, already landed */
+ /* likely an inverse-trig/magnitude helper, feeds a signed-angle result */
+ /* also called with just 1 arg at one site - real arg count/defaults unconfirmed */
 
 extern f32 lbl_8029CF98;
 extern f32 lbl_8029CFAC;

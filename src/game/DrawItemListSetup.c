@@ -5,6 +5,13 @@
 #include "game/RenderPipelineState.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/GXInitTexObjLOD.h"
+#include "game/GXInitTexObjWrapMode.h"
+#include "game/GetReflectionAngle.h"
+#include "game/MtxRowConcat.h"
+#include "game/TransformPoint.h"
+#include "game/Vec3NormalizeH.h"
 
 /* Shared render/message-channel state blob - see game/RenderPipelineState.c's
  * own comment on g_renderState (the same object, lbl_8029A810). This
@@ -26,17 +33,13 @@ extern Mtx44 lbl_8025EC40;
  * returns base + texCacheIndex*0x40 + 8, a tiny slot-pointer helper
  * (real address 0x8012DA30, size 0x14). Declared in
  * game/GetTexCacheEntryPtr.h. */
-extern void GXInitTexObjWrapMode(void *texObj, u8 wrapS, u8 wrapT);
-extern void GXInitTexObjLOD(void *texObj, u8 minFilt, u8 magFilt, u8 minLod, u8 maxLod, u8 lodBias, f32 biasClamp, f32 edgeLod, f32 maxAniso);
 /* real 3-arg signature (dst, base, src) confirmed via disasm; now landed
  * for real - see game/MtxRowConcat.c (a 4x4 row*matrix multiply). */
-extern void fn_801402A8(void *dst, void *base, void *src);
 extern f32 lbl_8029FDC8;
 extern f32 lbl_8029FDD8;
 extern f32 lbl_8029FDDC;
 
-extern void TransformPoint(f32 *dst, void *src1, void *src2); /* was fn_801404E0, now landed - see game/TransformPoint.c */
-extern void fn_80140E6C(f32 *dir);
+ /* was fn_801404E0, now landed - see game/TransformPoint.c */
 /* real signature confirmed via game/GetReflectionAngle.c - true
  * 100% landed there already (return lbl_8029BFE4 - fn_801405CC()) under
  * its numeric placeholder name; takes no args. CONFIRMED sink: its
@@ -45,10 +48,8 @@ extern void fn_80140E6C(f32 *dir);
  * and seeing it forward an unread f1 straight into SinCosPoly with no
  * intervening write; this call site was missing that argument entirely
  * (the classic K&R dead-register trap), now fixed. */
-extern f32 fn_801405A4(void);
 /* real body at 0x80142474 - see game/AxisAngleToMtx44.c (a Rodrigues'-
  * formula axis+angle to rotation-matrix builder). */
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle);
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_8012C5C4.h"
 
-extern void fn_8012C5C4(void *node, void *outMin, void *outMax); /* still undecompiled */
+ /* still undecompiled */
 
 /**
  * @note Address: 0x800B21B4

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/PlayUISound.h"
+#include "game/fn_8009D334.h"
 
-extern void MaybePlayUISound(s32 soundId);
-extern s32 fn_8009D334(void *a, s32 b);
 
 /**
  * @note Address: 0x8009ED88

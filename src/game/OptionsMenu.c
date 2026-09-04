@@ -4,6 +4,9 @@
 #include "game/GameSettings.h"
 #include "game/OptionsMenu.h"
 #include "game/GameState.h"
+#include "game/PlayUISound.h"
+#include "game/MaybeSetBgmVolume.h"
+#include "game/MaybeSetSeVolume.h"
 
 extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
@@ -22,9 +25,6 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
  * comment) - reproduced here as a real 1-arg call to match retail's bytes
  * (Thunk_800CC608 itself is now landed, game/StereoMonoModeThunk.c)
  * at this call site instead of the header's real void(void) signature. */
-extern void MaybePlayUISound(s32 soundId);
-extern void MaybeSetSeVolume(s32 seVolume);
-extern void MaybeSetBgmVolume(s32 bgmVolume);
 extern void Thunk_800CC608(s32 unused);
 
 /**

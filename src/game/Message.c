@@ -4,6 +4,9 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
+#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/LayoutText.h"
+#include "game/ResetFontAtlas.h"
 
 extern f32 lbl_8029F3E0;
 extern FontAtlasContext* g_activeFontAtlas;
@@ -11,9 +14,6 @@ extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeStat
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 extern void* lbl_8029C1BC;
 
-extern s32 LayoutText(void* a, GlyphMetric* glyphs, DrawGlyphParams* outParams);
-extern void ResetFontAtlas(void* a);
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags);
 
 static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
     union {

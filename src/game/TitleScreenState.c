@@ -2,6 +2,8 @@
 #include <dolphin/pad.h>
 #include "game/MainMenuState.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/PlayUISound.h"
+#include "game/NewGameSetup.h"
 
 extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/LanguageSelectMenu.c's own comment */
 
@@ -9,9 +11,6 @@ extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/L
  * float 30.0f) - see this function's own comment. */
 extern f32 g_titlePromptTimeoutSeconds;
 
-extern void MaybePlayUISound(s32 soundId);
-extern void SeedNewGameRandomOrder(void);
-extern s32 StartNewGameSetup(void);
 
 /**
  * @note Address: 0x8002478C

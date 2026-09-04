@@ -1,6 +1,10 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/AllocTask.h"
+#include "game/fn_80006888.h"
+#include "game/fn_8003B620.h"
+#include "game/fn_80055B60.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,11 +12,8 @@
 #define ASM
 #endif
 
-extern s32 fn_80055B60(s32 a, s32 b, s32 c);
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern void fn_8003B620(void *a, void *b, void *c, void *d);
 extern f32 lbl_8029CF98;
-extern void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, s32 stride);
 extern f32 lbl_8029BFFC[2];
 
 /* "channels" family shared shape, batch-mined from
@@ -135,7 +136,6 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
  * fn_80006888 not independently landed.
  */
 void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_80006888(s32 a, s32 b);
 
     dest->result = fn_80006888(list[-2], list[-1]);
 }

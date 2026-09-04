@@ -2,6 +2,10 @@
 #include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/BuildRotationMatrices.h"
+#include "game/RotatePoint.h"
+#include "game/fn_800BDC60.h"
+#include "game/fn_8012CEC0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,15 +13,20 @@
 #define ASM
 #endif
 
+/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
+ * void - it computes a magnitude into f1 without an explicit C `return`,
+ * so its real "result" is a leftover FPU register value read only by
+ * callers that treat the call expression as f32 (same leftover-register
+ * idiom as this project's other dead-register/leftover-value cases).
+ * Kept local (f32-returning) rather than the shared void header, which
+ * this call site's own use as `> lbl_8029CF9C` genuinely depends on. */
+extern f32 fn_80140E6C(void *dir);
+
 extern void *g_actorManager;
 extern void fn_800ABE58(void *pool, s32 a, s32 b);
 extern void *fn_800ABF8C(void *pool, s32 index);
-extern f32 fn_80140E6C(void *dir);
 extern s32 MTRandomSmall(void);
-extern void *fn_801420F8(Mtx44 dst, f32 farg0);
-extern void RotatePoint(void *dst, void *src, Mtx44 mtx); /* was fn_8014052C, now landed - see game/RotatePoint.c */
-extern void fn_800BDC60(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
-extern void fn_8012CEC0(void *a, void *b, void *c, void *d);
+ /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern f32 lbl_8029CF98;
 extern f32 lbl_8029CF9C;
 extern f32 lbl_8029CFA0;

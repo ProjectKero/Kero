@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/fn_80030964.h"
+#include "game/fn_800A62B4.h"
+#include "game/fn_800A631C.h"
 
 extern f32 g_colorQuantizeScale255[2];
 extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 extern void *g_actorManager;
-extern void *fn_800A631C(s32 a);
-extern void fn_800A62B4(s32 a, s32 b, s32 c);
-extern void fn_80030964(void *a, s32 b, s32 c, f32 d);
 
 /**
  * @note Address: 0x8002866C

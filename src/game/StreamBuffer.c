@@ -3,24 +3,10 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/fn_800D84E0.h"
+#include "game/fn_800D85D0.h"
+#include "game/StreamBuffer.h"
 
-/* wraps a DVDCommandBlock with ring-buffer bookkeeping; field roles are
- * understood from disasm (limit/writePos gate how much of the buffer has
- * been DVD-read in, cachedReadPtr/cachedAvail serve already-fetched bytes
- * out to callers), exact original field names unconfirmed */
-typedef struct StreamBuffer {
-    DVDCommandBlock block; /* 0x00 */
-    u8 unk_30[4];
-    u32 limit;   /* 0x34 */
-    u8 unk_38[8];
-    u32 writePos;     /* 0x40 */
-    u8* cachedReadPtr; /* 0x44 */
-    u16 cachedAvail;   /* 0x48 */
-    u16 flag;          /* 0x4A */
-} StreamBuffer;
-
-extern int fn_800D84E0(DVDCommandBlock* block, void* addr, u32 length, int offset, int prio);
-extern int fn_800D85D0(DVDCommandBlock* block, void* addr, u32 length, int prio);
 extern BOOL g_useSyncDvdRead; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed */
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 

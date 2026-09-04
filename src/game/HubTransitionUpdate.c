@@ -4,6 +4,24 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/RenderPipelineState.h"
+#include "game/AdvanceGrowState.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/LanguageSelectMenuDraw.h"
+#include "game/MaybeInitTextRenderState.h"
+#include "game/SoundOptionsMenuDraw.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/MaybeSin.h"
+#include "game/UpdateFadeState.h"
+#include "game/fn_800A5E64.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800BC618.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_800BEC88.h"
+#include "game/fn_800BFC14.h"
+#include "game/fn_8013F0F0.h"
+#include "game/sweep_800BEC50.h"
 
 extern f32 g_menuCursorScaleMax;
 extern f32 g_menuCursorScaleMin;
@@ -37,35 +55,20 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
 extern PadSlot *UpdatePadSystem(s32 port);
-extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-extern void MaybeUpdateFadeState(void *ctx, f32 delta);
 extern void MaybeResetTextWindows(void);
 extern void MaybeSetTextRenderState(void);
-extern void MaybeInitTextRenderState(void); /* not yet independently landed */
+ /* not yet independently landed */
 extern void MaybeRestoreRenderState(void);
 extern void MaybeUpdateTextDisplay(void);
-extern void Thunk_800BEC64(s32 *arg0);
-extern s32 fn_800B9B10(s32 index);
-extern s32 fn_800BFC14(s32 flags, s32 a, s32 b);
-extern void fn_800BC618(void *handle);
-extern void fn_800BB594(s32 flags, f32 dt);
-extern void fn_800BC998(s32 flags, f32 dt);
-extern void fn_800BB32C(void);
-extern void fn_800BC8B8(void);
 extern void fn_8013FD1C(void *widget);
-extern void fn_8013F0F0(void);
-extern void fn_800BEC88(void);
 
 extern void BindTextTexture(s32 index);
-extern void DrawQuad(void *rect, s32 scale);
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - was previously declared as a 3rd "texOffsetY" argument, but the
  * real function only ever adds this onto y0/y1 alongside the position
  * writes, nowhere near the u/v writes; it's a Y POSITION offset, not a
  * texture-coordinate one. Also the 2nd argument is a GX depth-sort value
  * (matches every sibling call in that file), not a "scale". */
-extern void DrawQuadOffsetY(void *rect, s32 depth, s32 dy);
-extern void fn_800A5E64(void *box, f32 z);
 /* fn_80140A30 - a real, standalone (NOT force-inlined) `sin(angle)`: same
  * g_sinCosRangeReduction range-reduction + minimax-polynomial shape as the
  * auto-inlined SinCosPoly (game/SinCosPoly.c), but a separate function a
@@ -75,16 +78,13 @@ extern void fn_800A5E64(void *box, f32 z);
  * before it (fn_801409B0, same shape, different quadrant-sign test) is
  * almost certainly the matching `Cos`. Neither independently landed/named
  * yet - used here as the direct source of the title-screen pulse. */
-extern f32 MaybeSin(f32 angle);
 /* Real, already-landed Options-menu draw routine (game/SoundOptionsMenuDraw.c) -
  * declared here with a generic `void *` (rather than its own OptionsMenuState*)
  * since this file treats the shared hub item generically; same locally-
  * shadowed-declaration convention as game/FlushMessageTextureCacheEntry.c's
  * own note. */
-extern void MaybeDrawSoundOptionsMenu(void *menuState);
 /* Real, already-landed language-select draw routine (game/LanguageSelectMenuDraw.c),
  * declared the same generic way as MaybeDrawSoundOptionsMenu above. */
-extern void MaybeDrawLanguageSelectMenu(void *renderCtx, void *menuState);
 
 /* A shared, generic {x0,y0,x1,y1,u,v} rect - CONFIRMED shape via the exact
  * paired-single load/store pattern game/HubTransitionUpdate.c's own draw
@@ -160,11 +160,11 @@ static void DrawSharedHubBackground(MainMenuState *item) {
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
     MaybeFlushChannelState();
-    DrawQuad(g_hubTransitionHandlers + 0x28, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x28, 0x64);
 
     BindTextTexture(*(s32 *) (raw + 0x8c));
     MaybeFlushChannelState();
-    DrawQuad(g_hubTransitionHandlers + 0x38, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x38, 0x64);
 }
 
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
@@ -174,21 +174,21 @@ static void DrawSharedHubBackground(MainMenuState *item) {
  * shifted down by `index*0x20` to reach that item's own row. */
 static void DrawMenuItemIcon(s32 cursor, s32 index) {
     s32 selected = (cursor == index);
-    DrawQuadOffsetY(g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10, 0x64, index * 0x20);
+    DrawQuadOffsetY((TexturedRect *) (g_hubTransitionHandlers + 0x38 + (selected ? 3 : 2) * 0x10), 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad
  * (a different row pair per item, `4+2*index` vs `+1` when selected). */
 static void DrawMenuItemBox(s32 cursor, s32 index) {
     s32 selected = (cursor == index);
-    DrawQuad(g_hubTransitionHandlers + 0x38 + (selected + 4 + 2 * index) * 0x10, 0x32);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x38 + (selected + 4 + 2 * index) * 0x10, 0x32);
 }
 
 /* The interactive 3-item cursor list itself - shared verbatim by phase 3
  * (the main menu) and phase 5 (movie-wait, when it was entered from the
  * main menu rather than the title screen - see DrawMovieWaitBackground). */
 static void DrawMenuItemList(s32 cursor) {
-    DrawQuad(g_hubTransitionHandlers + 0x48, 0x64);
+    DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x48, 0x64);
     DrawMenuItemIcon(cursor, 0);
     DrawMenuItemIcon(cursor, 1);
     DrawMenuItemIcon(cursor, 2);
@@ -224,9 +224,9 @@ static void DrawLoadingScreenBackground(MainMenuState *item) {
     MaybeFlushChannelState();
 
     if (step < 5) {
-        DrawQuad(g_hubTransitionHandlers + 0xf0, 1);
+        DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0xf0, 1);
     } else {
-        DrawQuad(g_hubTransitionHandlers + 0x100, 1);
+        DrawQuad((TexturedRect *) g_hubTransitionHandlers + 0x100, 1);
     }
 }
 
@@ -268,7 +268,7 @@ static void DrawMainMenuBackground(MainMenuState *item, s32 cursor) {
  * draws its own independent background from the shared pool's 5th slot. */
 static void DrawOptionsBackground(MainMenuState *item) {
     if (item->initialized != 0) {
-        MaybeDrawSoundOptionsMenu(item);
+        MaybeDrawSoundOptionsMenu((OptionsMenuState *) item);
         return;
     }
 
@@ -307,7 +307,7 @@ static void DrawMovieWaitBackground(MainMenuState *item, s32 cursor) {
  * widget draw routine. */
 static void DrawLanguageSelectBackground(MainMenuState *item) {
     u8 *raw = (u8 *) item;
-    MaybeDrawLanguageSelectMenu(raw + 0x54, raw + 0x4d8);
+    MaybeDrawLanguageSelectMenu(raw + 0x54, (LanguageMenuState *) (raw + 0x4d8));
 }
 
 /* Phases 0/2/3/4/5/8's real draw dispatch (jumptable_80166C30, a 9-entry
@@ -427,7 +427,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
                 if (*(s32 *) (raw + 0xa4) == 0) {
                     s32 mask = (phase == 4) ? 6 : 0;
                     s32 growAmount = fn_800B9B10(9);
-                    *(s32 *) (raw + 0xa4) = fn_800BFC14(mask, -1, growAmount);
+                    *(s32 *) (raw + 0xa4) = (s32) fn_800BFC14(mask, -1, growAmount);
                 }
             } else if (*(s32 *) (raw + 0xa4) != 0) {
                 fn_800BC618(*(void **) (raw + 0xa4));

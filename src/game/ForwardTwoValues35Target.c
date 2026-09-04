@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_800CD9C0.h"
 
-extern void fn_800CD9C0(void);
 
 /**
  * @note Address: 0x800CBC24

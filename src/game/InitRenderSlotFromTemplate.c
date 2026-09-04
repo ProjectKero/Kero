@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
+#include "game/fn_8012C428.h"
 
 extern void fn_8012C2B0(void *ctx, s32 a);
-extern s32 fn_8012C428(void *a);
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED4C;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/BuildAabbCorners.h"
 
 extern f32 lbl_8029ED64; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
@@ -13,7 +14,6 @@ extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/fn_8
 extern f32 lbl_8024FE30[16];
 
 extern void fn_8012A244(void *outMtx, void *node); /* not independently landed */
-extern void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx);
 
 /**
  * @note Address: 0x800B5674

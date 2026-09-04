@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
+#include "game/SoundCriticalSection.h"
+#include "game/fn_80109248.h"
 
 extern u8 g_debugMarkerEnabled;
-extern void MaybeEnterSoundCriticalSection(void);
-extern void MaybeExitSoundCriticalSection(void);
-extern void fn_80109248(void);
 
 /**
  * @note Address: 0x80119BCC

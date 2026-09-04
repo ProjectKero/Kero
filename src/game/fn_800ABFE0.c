@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/AllocRenderSlotFromKey.h"
 
-extern void *AllocRenderSlotFromKey(void *a, s32 key);
 extern void fn_8012C2B0(void *ctx, s32 a);
 
 /**

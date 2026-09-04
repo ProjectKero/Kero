@@ -1,16 +1,16 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/ConfigureSoundSource.h"
+#include "game/ForwardActorResultFromGameStateMovie.h"
+#include "game/PlayUISound.h"
+#include "game/fn_8006FB68.h"
+#include "game/fn_80070E44.h"
+#include "game/sweep_800CC44C.h"
 
-extern s32 fn_8006FB68(s32 arg);
 extern s32 MaybeGetLanguage(void);
-extern void MaybePlayUISound(s32 soundId);
-extern void fn_800CC4C8(s32 a);
 extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
-extern void MaybeConfigureSoundSource(u32 enable);
-extern void MaybeInitMovieSoundSource(s32 enable);
 extern s8 lbl_8029BC80[4];
-extern s32 fn_80070E44(s32 arg);
 extern u8 *lbl_8029C0A8;
 
 /**

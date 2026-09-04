@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/MaybeSetUnlockFlag.h"
 
-extern void MaybeSetUnlockFlag(s32 a);
 extern void *g_soundEngineState;
 
 /**

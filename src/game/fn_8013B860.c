@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include <game/GameHeap.h>
+#include "game/fn_8012A628.h"
 
 /* Same node layout/hash table as game/fn_8013B410.c's own KeyRecordNode
  * (mgrSub+0x48 bucket array), but now with its full real size (0x30
@@ -53,7 +54,7 @@ typedef struct KeyRecordNode {
  * `fn_8013B860`, not yet renamed there).
  */
 void *fn_8013B860(void *mgrSub, const char *key, void *data, s32 dataSize, u32 *outValue) {
-    extern void *fn_8012A628(void *dest, void *src); /* still undecompiled */
+ /* still undecompiled */
 
     u8 *mgr = (u8 *) mgrSub;
     void *copy = GameHeapAlloc(dataSize);

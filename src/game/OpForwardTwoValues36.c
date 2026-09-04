@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800224DC.h"
 
-extern void fn_800224DC(s32 a, s32 b);
 
 /**
  * @note Address: 0x80025B74

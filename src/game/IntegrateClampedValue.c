@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_80141044.h"
 
-extern f32 fn_80141044(void);
 
 /* Real .sdata2 float constant, raw bits 0x19C161D5 (~2.0e-23) - an
  * unusual, likely deliberately-chosen sentinel value (denormal-range

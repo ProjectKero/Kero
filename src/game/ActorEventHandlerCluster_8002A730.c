@@ -1,12 +1,13 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/MaybeInitActorSubStateType3.h"
+#include "game/NopActorInitTargetCluster_80087868.h"
+#include "game/fn_8008787C.h"
 
-extern void MaybeInitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2);
 extern void Nop_80087868(s32 arg);  /* real body (game/NopActorInitTargetCluster_80087868.c)
                            takes no args and does nothing - this generic wrapper
                            still forwards a value the same way as its
                            unnamed-target siblings */
-extern void MaybeSetActorExtraDataByteFlag0x10(s32 value);
 
 /**
  * @note Address: 0x8002A730
@@ -46,7 +47,7 @@ void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
  * no direct `bl` callers found.
  */
 void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
-    MaybeSetActorExtraDataByteFlag0x10(*(s32 *) ((u8 *) ctx - 4));
+    MaybeSetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -61,7 +62,6 @@ void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
  * sweep pile - target fn_8008787C not independently landed.
  */
 void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_8008787C(s32 a, f32 b, f32 c, f32 d);
 
     dest->result = fn_8008787C(list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
 }

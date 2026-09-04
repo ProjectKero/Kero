@@ -3,30 +3,10 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/fn_800D84E0.h"
+#include "game/fn_800D85D0.h"
+#include "game/StreamBuffer.h"
 
-/* Same struct game/StreamBuffer.c's own ServiceStreamBuffer wraps (block/
- * limit/writePos/cachedReadPtr/cachedAvail/flag, identical offsets), but
- * this cluster's own instances (see game/fn_8012E70C.c) additionally
- * reserve a real backing data buffer right after the header, at +0x60 -
- * confirmed via this function's own direct DVD-read destination address.
- * Kept as a separate local definition (not a shared header - game/
- * StreamBuffer.c's own struct isn't exported) since the 2 files were
- * landed independently; same field roles either way. */
-typedef struct StreamBuffer {
-    DVDCommandBlock block; /* 0x00 */
-    u8 unk_30[4];
-    u32 limit;         /* 0x34 */
-    u8 unk_38[8];
-    u32 writePos;       /* 0x40 */
-    u8 *cachedReadPtr;   /* 0x44 */
-    u16 cachedAvail;      /* 0x48 */
-    u16 flag;              /* 0x4A */
-    u8 unk_4C[0x14];
-    u8 data[0x800];         /* 0x60 */
-} StreamBuffer; /* size 0x860 */
-
-extern int fn_800D84E0(DVDCommandBlock *block, void *addr, u32 length, int offset, int prio);
-extern int fn_800D85D0(DVDCommandBlock *block, void *addr, u32 length, int prio);
 extern BOOL g_useSyncDvdRead; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed - see game/StreamBuffer.c */
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 

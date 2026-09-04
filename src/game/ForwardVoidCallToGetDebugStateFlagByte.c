@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/GetDebugStateFlagByte.h"
 
-extern u8 MaybeGetDebugStateFlagByte(void);
 
 /**
  * @note Address: 0x800CD004

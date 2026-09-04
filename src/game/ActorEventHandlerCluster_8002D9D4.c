@@ -1,17 +1,26 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_800776E8.h"
+#include "game/fn_800798E0.h"
 
+/* This whole file's ActorEventHandlerCluster dispatch shape drives all of
+ * the below with loose s32-only argument types, even where the real
+ * target functions (all landed elsewhere: game/SetActorExtraDataByteField0x27.c,
+ * game/SetActorExtraDataFlag0x2At0x21.c, game/SetActorExtraDataIntField0x74.c,
+ * game/SetCurrentActorContext.c, game/fn_800776DC.c) declare narrower
+ * void* /s16/s8 parameters - kept local since matching the real headers'
+ * types changes these already-matched functions' generated code
+ * (register allocation is sensitive to the exact declared types here). */
 extern void fn_800776DC(s32 a, f32 b);
-extern s32 lbl_80262AD8[];
-extern void fn_800776E8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern void MaybeSetActorExtraDataFlag0x2At0x21(s32 a);
 extern void MaybeSetActorExtraDataIntField0x74(s32 a, s32 b);
 extern void MaybeSetActorExtraDataFields0x22And0x60(s32 a, s32 b, f32 c);
-extern s32 fn_800798E0(s32 a, s32 b, s32 c, s32 d);
 extern void MaybeSetActorExtraDataByteField0x27(s32 a, s32 b);
 extern void MaybeSetCurrentActorExtraDataShortField0x1C(s32 a);
 extern void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(s32 a, s32 b);
 extern void MaybeSetCurrentActorContext(s32 a);
+
+extern s32 lbl_80262AD8[];
 
 /**
  * @note Address: 0x8002D9D4

@@ -1,9 +1,16 @@
 #include <dolphin/types.h>
 
+/* fn_8012C5C4's real signature is the 3-arg (void *node, void *outMin,
+ * void *outMax) form (game/fn_8012C5C4.c) - this file's own call below
+ * passes a 4th `minSeed` value the same way game/fn_800B7810.c's sibling
+ * calls do (see that file's own comment); both are still NonMatching, so
+ * not chased further. Kept local (4-arg) rather than switching to the
+ * shared header. */
+extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax, f32 radius);
+
 /* real signature/purpose unconfirmed - not independently landed. Computes
  * a node's world-space AABB (offset outward by `radius`) into
  * outMin/outMax. */
-extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax, f32 radius);
 
 /* AABB-accumulation seed constants: fields destined to become a box min
  * default to lbl_8029ED5C, max fields default to lbl_8029ED58 - likely

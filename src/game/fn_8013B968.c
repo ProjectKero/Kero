@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_8013B5C4.h"
 
 /* raw bulk-copy chunk - see game/AllocRenderSlotFromKey.c's own comment
  * for why a whole-struct assignment (not per-field stores) is needed to
@@ -51,7 +52,7 @@ typedef struct KeyLinkNode {
  * (as `fn_8013B968`, not yet renamed there).
  */
 void *fn_8013B968(void *mgrSub, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
-    extern void *fn_8013B5C4(void *data, s32 dataSize, void *outVecA, void *outVecB); /* still undecompiled */
+ /* still undecompiled */
 
     u8 *mgr = (u8 *) mgrSub;
     KeyLinkNode *node;

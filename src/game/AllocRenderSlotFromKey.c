@@ -2,16 +2,21 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/GameHeap.h"
+#include "game/AllocActorSlot.h"
+#include "game/fn_800A1044.h"
+#include "game/fn_8012C428.h"
+#include "game/fn_8013B410.h"
+#include "game/fn_8013B4D0.h"
+#include "game/fn_8013B860.h"
+#include "game/fn_8013B968.h"
 
 extern void *g_actorManager;
-extern void *AllocActorSlot(void *pool);
-extern void *fn_8013B4D0(void *mgrSub, s32 key, void *outVecA, void *outVecB); /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
-extern void *fn_8013B410(void *mgrSub, s32 key, void *outRec); /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
-extern void *fn_800A1044(void *a, s32 *sizeOut); /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
-extern void *fn_8013B968(void *mgrSub, s32 key, void *data, s32 dataSize, void *outVecA, void *outVecB); /* now landed - see game/fn_8013B968.c; same real-key-type note as fn_8013B4D0 above */
-extern void *fn_8013B860(void *mgrSub, s32 key, void *data, s32 dataSize, void *outRec); /* now landed - see game/fn_8013B860.c; same real-key-type note as fn_8013B4D0 above */
+ /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
+ /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
+ /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
+ /* now landed - see game/fn_8013B968.c; same real-key-type note as fn_8013B4D0 above */
+ /* now landed - see game/fn_8013B860.c; same real-key-type note as fn_8013B4D0 above */
 extern void fn_8012C2B0(void *ctx, s32 a);
-extern s32 fn_8012C428(void *a);
 extern f32 lbl_8029ED4C;
 
 /* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy
@@ -75,9 +80,9 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
     RawWords3 vecA;
     RawWords3 vecB;
 
-    link = fn_8013B4D0(*(void **) ((u8 *) mgr + 0x60), key, &vecA, &vecB);
+    link = fn_8013B4D0(*(void **) ((u8 *) mgr + 0x60), (const char *) key, &vecA, &vecB);
     if (link != NULL) {
-        void *rec = fn_8013B410(*(void **) ((u8 *) mgr + 0x60), key, (u8 *) link + 0x50);
+        void *rec = fn_8013B410(*(void **) ((u8 *) mgr + 0x60), (const char *) key, (u32 *) ((u8 *) link + 0x50));
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
@@ -87,11 +92,11 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
             s32 off1 = *(s32 *) (blob + 4);
             s32 off2 = *(s32 *) (blob + 8);
 
-            link = fn_8013B968(*(void **) ((u8 *) mgr + 0x60), key, blob + off1, off2 - off1, &vecA, &vecB);
+            link = fn_8013B968(*(void **) ((u8 *) mgr + 0x60), (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                void *rec = fn_8013B860(*(void **) ((u8 *) mgr + 0x60), key, blob + off2b, off3 - off2b, (u8 *) link + 0x50);
+                void *rec = fn_8013B860(*(void **) ((u8 *) mgr + 0x60), (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 

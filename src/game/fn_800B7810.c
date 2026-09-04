@@ -1,9 +1,19 @@
 #include <dolphin/types.h>
+#include "game/fn_800B7B4C.h"
+#include "game/sweep_800B7B3C.h"
 
-extern BOOL fn_800B7B3C(void *node); /* game/sweep/sweep_800B7B3C.c */
-extern s32 fn_800B7B4C(void *node, void *boxMin, void *boxMax);
-/* see game/fn_800B7B4C.c's own comment - same unclear-signature extern. */
+/* fn_8012C5C4's real signature is the 3-arg (void *node, void *outMin,
+ * void *outMax) form (game/fn_8012C5C4.c) - this file's own calls pass
+ * a 4th `radius`/min-seed value that duplicates what's already stored
+ * into outMin/outMax just above each call, so it's very likely another
+ * instance of this project's harmless-dead-extra-arg pattern; both this
+ * file and its sole caller here are still NonMatching, so not chased
+ * further. Kept local (4-arg) rather than switching to the shared
+ * header. */
 extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax, f32 radius);
+
+ /* game/sweep/sweep_800B7B3C.c */
+/* see game/fn_800B7B4C.c's own comment - same unclear-signature extern. */
 
 extern f32 lbl_8029ED58;
 extern f32 lbl_8029ED5C;
@@ -100,7 +110,7 @@ void *fn_800B7810(void *root, void *queryMin, void *queryMax, s32 mask) {
                                     void *result3 = NULL;
 
                                     while (node3 != NULL) {
-                                        if (fn_800B7B3C(node3) &&
+                                        if (fn_800B7B3C((u32 *) node3) &&
                                             (mask == 0 || (*(s32 *) (node3 + 0x10) & mask)) &&
                                             fn_800B7B4C(node3, queryMin, queryMax)) {
                                             if (node3[0x16] == 2) {

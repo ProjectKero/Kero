@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/PlayUISound.h"
+#include "game/fn_80045D9C.h"
+#include "game/fn_8012C390.h"
+#include "game/sweep_80043D68.h"
 
 extern u8 *lbl_8029C0A8;
-extern void fn_80043D68(s32 value);
 extern void *lbl_80167448[];
 extern u16 lbl_8029C070;
-extern void fn_80045D9C(s32 a, s32 b);
-extern void *fn_8012C390(void *a, s32 index, s32 flag);
-extern void MaybePlayUISound(s32 soundId);
 extern u8 lbl_8016902C[];
 
 /**

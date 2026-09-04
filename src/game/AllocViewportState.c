@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/fn_8007C38C.h"
 
-extern s32 fn_8007C38C(s32 index);
 
 /**
  * @note Address: 0x800BF040

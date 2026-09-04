@@ -4,6 +4,7 @@
 #include <dolphin/gx/GXInit.h>
 #include "game/GameSystem.h"
 #include "game/GameHeap.h"
+#include "game/RenderEngine.h"
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
  * via disasm cross-check against pikmin2's real CARDInit (structurally
@@ -49,7 +50,6 @@ extern void CARDInit(void);
  * an OSPanic call inside it embeds its own real file+function name verbatim
  * ("render.c", "RenderEngine_init: invalid TV format\n"), landed in
  * src/game/RenderEngine.c. */
-extern void RenderEngine_init(void);
 
 /* Real address is 0x8029FDB8 (.sdata2, real symbols.txt entry, size 0x8),
  * NOT 0x802A3DB8 - the original extern here used a wrong/guessed

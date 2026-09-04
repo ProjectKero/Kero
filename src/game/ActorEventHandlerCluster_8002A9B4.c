@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_8006E3DC.h"
 
 extern void *g_soundEngineState;
-extern s32 fn_8006E3DC(void *state, s32 index);
 
 /**
  * @note Address: 0x8002A9B4

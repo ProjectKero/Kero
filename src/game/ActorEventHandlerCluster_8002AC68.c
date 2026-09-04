@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/fn_8006E2F4.h"
+#include "game/fn_8006E37C.h"
 
 extern void MaybeResetConfigStateByte2(s32 value);
-extern void fn_8006E2F4(s32 a, s32 b);
-extern void fn_8006E37C(s32 value);
 
 /**
  * @note Address: 0x8002AC68

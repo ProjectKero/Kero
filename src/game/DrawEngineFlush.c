@@ -15,6 +15,10 @@
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/RenderPipelineState.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/DrawItemListSetup.h"
+#include "game/MtxRowConcat.h"
+#include "game/MtxTranspose44.h"
 
 /* Shared render/message-channel state blob, same object as game/
  * RenderPipelineState.c's g_renderState (lbl_8029A810) and game/
@@ -43,9 +47,6 @@ extern f32 lbl_8029FDCC;
  * see game/MtxInverseAffine.c (inverts an affine row-vector transform
  * matrix via cofactor/determinant, plain scalar FPU not paired-single,
  * NOT the SDK's PSMTXInverse). */
-extern void fn_801402A8(void *dst, void *base, void *src);
-extern void fn_801401E0(Mtx44 dst, void *src);
-extern void fn_8014257C(Mtx44 dst, Mtx44 src);
 /* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
  * base is always RenderState.texCacheBase's own value (+0x116C, include/
  * game/RenderPipelineState.h) at every real call site; returns
@@ -60,7 +61,6 @@ extern void fn_8014257C(Mtx44 dst, Mtx44 src);
  * via that file's own call-site disasm - takes the RenderState base
  * pointer (always &lbl_8029A810 in practice) plus a DrawItemList*
  * (opaque here, see that file's own struct definition). */
-extern void fn_80130930(u8 *base, void *list);
 
 /* Vertex-descriptor record (lbl_8029A810+0x50C, stride sizeof(this), 8
  * slots) - the table MaybeResetTevStage/MaybeSetTevStageParam write,

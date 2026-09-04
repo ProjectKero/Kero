@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/fn_8012C390.h"
 
-extern void *fn_8012C390(void *a, s32 index, s32 flag);
 
 /**
  * @note Address: 0x80025D38

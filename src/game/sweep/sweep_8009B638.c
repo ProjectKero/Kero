@@ -52,6 +52,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
+#include "game/fn_8009A02C.h"
 
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
@@ -64,7 +65,6 @@ M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
-extern void fn_8009A02C(void);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern u8 lbl_80264280[0x418];

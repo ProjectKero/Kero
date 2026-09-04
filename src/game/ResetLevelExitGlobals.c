@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/ResetLevelExitGlobalsGroupA.h"
+#include "game/ResetLevelExitGlobalsGroupB.h"
 
-extern void fn_80086624(void);
-extern void fn_8004DB48(void);
 
 /**
  * @note Address: 0x80042700

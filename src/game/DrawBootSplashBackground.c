@@ -6,11 +6,6 @@
 #include "game/DrawQuad.h"
 #include "game/DrawGradientQuad.h"
 
-typedef struct TexturedRect {
-    s16 x0, y0, x1, y1;
-    s16 u0, v0, u1, v1;
-} TexturedRect;
-
 /* Real size 0x3CC (symbols.txt) - much bigger than one TexturedRect (16
  * bytes), so this is only the first entry of a larger table; the rest is
  * unconfirmed/unused by this function. */

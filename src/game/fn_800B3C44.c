@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/TransformPoints.h"
+#include "game/fn_800B3D4C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,11 +10,9 @@
 
 extern void *g_actorManager;
 extern void fn_8012A03C(void *outMtx, void *src);
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 /* game/fn_800B3D4C.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus fn_800B2F74.c's call into fn_800B30A0. */
-extern s32 fn_800B3D4C(void *a, void *cur, void *arrBase, void *node);
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same

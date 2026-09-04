@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_80140F5C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -6,7 +7,7 @@
 #define ASM
 #endif
 
-extern f32 fn_80140F5C(void *v); /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
+ /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
 extern f32 lbl_8029ED64;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
