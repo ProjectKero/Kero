@@ -28,7 +28,7 @@ extern u32 g_connectedPadCount;
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
  *
- * 98.7% (7 raw diffs, up from 9) - combines one frame's raw PADStatus
+ * 99.3% (3 raw diffs, down from 7) - combines one frame's raw PADStatus
  * into the richer PadSlot state: synthesizes 8 extra "stick tilted past
  * threshold" bits into the same bitmask as the raw 16 hardware button
  * bits (`held`), computes newly-pressed bits (`trg`) against the
@@ -39,12 +39,17 @@ extern u32 g_connectedPadCount;
  * transcribed swapped, breaking the otherwise-consistent UP/DOWN/LEFT/
  * RIGHT bit-ordering pattern the sibling STICK_* constants follow -
  * confirmed via disasm (retail's substickX-branch `oris` immediates
- * didn't match this file's own dirBits logic until fixed). Remaining 7
- * diffs are a plain register-tie-break (`held` in r5 vs r6) plus a
- * load/store-scheduling difference on the trailing rawButton/
- * rawSubstickX raw-word copies (retail groups both loads before both
- * stores; reordering the 2 source statements made it worse, not
- * better - reverted).
+ * didn't match this file's own dirBits logic until fixed). Closed 4 of
+ * the old 7 diffs (2026-09-03): retail computes `held` as an IN-PLACE
+ * update of the same register `dirBits` already accumulated the synth
+ * bits into (`or r6,r6,r5` reusing r6), not a fresh register - rewriting
+ * `held = dirBits | status->button;` as `dirBits |= status->button; held
+ * = dirBits;` reproduces this exactly. Remaining 3 diffs are a load/
+ * store-scheduling difference on the trailing rawButton/rawSubstickX
+ * raw-word copies (retail groups both loads before both stores); tried
+ * reordering the 2 source statements (both directions) and grouping them
+ * into explicit temps first - every variant made it worse (4-6 diffs),
+ * not chased further this pass.
  */
 void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     u32 held;
@@ -77,7 +82,8 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
             dirBits |= PAD_SYNTH_SUBSTICK_UP;
         }
 
-        held = dirBits | status->button;
+        dirBits |= status->button;
+        held = dirBits;
         slot->trg = held & (slot->held ^ held);
         slot->held = held;
 
