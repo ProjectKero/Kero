@@ -179,15 +179,23 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
  * Sets TEV stage `slot`'s texture object handle directly (the table
  * MaybeFlushChannelState's own GXLoadTexObj loop reads, +0x1170 stride
  * 4), marking it dirty (+0x6E8 bit `slot`) only if it actually changed.
- * Not yet called from any landed file. First attempt, not yet diffed
- * against retail.
+ * Not yet called from any landed file. TRUE 100% (raw_bytes_match).
+ * Getting here from an initial 11/60-byte gap took 2 real fixes: (1) an
+ * explicit `(u8)` cast on the `1 << slot` OR operand forced a defensive
+ * `clrlwi` retail never emits (the store to a `u8` array element already
+ * truncates on its own); (2) writing the store's address expression
+ * through a separate named `base` local (rather than repeating the
+ * identical `lbl_8029A810 + 0x1170 + slot * 4` text used by the read
+ * just above) stops MWCC from folding the repeated computation into an
+ * auto-incrementing `lwzu`/relative-store pair - retail computes both
+ * addresses independently, off the same unincremented base register.
+ * Found via decomp-permuter (tools/permuter_work/fn_801305D8).
  */
 u32 fn_801305D8(s32 slot, u32 handle) {
-    u8 *p = lbl_8029A810 + slot * 4;
-
-    if (*(u32 *) (p + 0x1170) != handle) {
-        *(u32 *) (p + 0x1170) = handle;
-        lbl_8029A810[0x6E8] |= (u8) (1 << slot);
+    if (*(u32 *) (lbl_8029A810 + 0x1170 + slot * 4) != handle) {
+        u8 *base = lbl_8029A810 + 0x1170;
+        *(u32 *) (base + slot * 4) = handle;
+        lbl_8029A810[0x6E8] |= 1 << slot;
     }
     return handle;
 }
