@@ -6,8 +6,7 @@
 #include "game/Message.h"
 #include "game/SoundEngineState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_800A0BF0.h"
-#include "game/fn_800A0C2C.h"
+#include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/fn_800A4AD8.h"
 #include "game/MaybeResetActorManager.h"
@@ -17,17 +16,6 @@
 
 extern void SetDvdReadMode(s32 mode);
 extern void SetAsyncDvdRead(void);
-/* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/IsWorkerThreadRunning.c:
- * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
- * `void *MaybeCreateWorkerThread(s32 arg)` and
- * `s32 MaybeResumeWorkerThread(void *ctx)`, not the `s32`/`void`-returning
- * shapes below; kept as raw fn_ externs here (matching this project's
- * convention elsewhere of not renaming a call site's own declaration when
- * the wider file isn't being retyped) but corrected to the confirmed
- * real parameter/return types - same bit pattern either way on this
- * platform (pointer and s32 are both one register-width scalar), so this
- * is a documentation-accuracy fix only, confirmed via raw_bytes_match
- * unchanged before/after. */
 #include "game/fn_801400A0.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
@@ -95,8 +83,11 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * (now `GetStride0xCArrayElementAddress`, Matching) both already had
  * real Object()s; `fn_800A4AD8` is `AllocScaleRecord` (Matching);
  * `fn_800A0C2C`/`fn_800A0BF0` are `MaybeCreateWorkerThread`/
- * `MaybeResumeWorkerThread` (game/IsWorkerThreadRunning.c, both
- * Matching) - only `fn_80136160` was genuinely still a bare extern with
+ * `MaybeResumeWorkerThread` (game/WorkerThread.c, both Matching - this
+ * file previously called them via 2 stale placeholder-named local
+ * headers instead of the real shared one, a real latent link-time bug
+ * masked only by this file's own NonMatching status; fixed 2026-09-04)
+ * - only `fn_80136160` was genuinely still a bare extern with
  * no Object() of its own; now decompiled as `MaybeSetTaskManagerSlot`
  * (see game/SetTaskManagerSlot.c, which also covers its 2 address-
  * contiguous blob-mates `MaybeGetTaskManagerSlotId`/
@@ -158,8 +149,8 @@ void MaybeInitLevelState(void) {
     }
 
     SetAsyncDvdRead();
-    *(s32 *) (ctx + 0x2B8) = (s32) fn_800A0C2C((s32) ctx);
-    fn_800A0BF0(ctx);
+    *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
+    MaybeResumeWorkerThread(ctx);
 
     fn_801400A0(lbl_80262520, 1, lbl_80143650, lbl_80143660,
                 lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],

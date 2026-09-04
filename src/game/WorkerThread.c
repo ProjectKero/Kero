@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include "game/GameHeap.h"
 #include "game/fn_800A0CBC.h"
+#include "game/WorkerThread.h"
 #include "m2c_macros.h"
 
 /**
