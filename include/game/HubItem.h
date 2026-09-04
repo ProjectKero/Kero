@@ -25,7 +25,7 @@
  * for exactly that symbol's address 0x8029C098). So THE REAL TOTAL SIZE OF
  * THIS BLOCK IS 0x500 (1280) BYTES - not a guess, a direct disasm read of
  * the actual allocation call. The matching exit function
- * (.text:0x8002599C, not yet ported) frees it in reverse: if `xHeldOverlayHandle`
+ * (.text:0x8002599C, not yet ported) frees it in reverse: if `helpOverlayHandle`
  * (+0xA4) is non-NULL, calls `fn_800BC618` on it (the SAME free function
  * game/HubTransitionUpdate.c's own dispatcher uses for the identical field);
  * if `titleCatBuffer` (+0x9C) or `unkA0Buffer` (+0xA0) are non-NULL, each is
@@ -119,7 +119,7 @@ typedef struct HubItem {
     u8 xHeld;             /* 0x24 - see game/MainMenuState.h/game/OptionsMenu.h;
                             * ALSO read/reset generically by the dispatcher
                             * itself (MaybeUpdateLoadingScreenState) to gate
-                            * the xHeldOverlayHandle grow-widget below, and
+                            * the helpOverlayHandle grow-widget below, and
                             * reset to 0 by game/OptionsLanguageSetting.c's
                             * own phase 8 on entry - genuinely one shared
                             * "X held" byte with the same meaning everywhere,
@@ -182,15 +182,21 @@ typedef struct HubItem {
                             * freed identically to titleCatBuffer - but no
                             * currently-decompiled code writes it, so its
                             * real purpose/populator is still unconfirmed. */
-    void *xHeldOverlayHandle; /* 0xA4 - a generic hint/message-box widget
-                            * handle (see fn_800BFC14.c's own comment):
-                            * allocated via `fn_800BFC14(mask, -1, growAmount)`
-                            * while xHeld is held and this is still NULL,
-                            * released via `fn_800BC618` (and reset to NULL)
-                            * once xHeld releases - CONFIRMED to be the exact
-                            * same field the hub's own exit function
-                            * (.text:0x8002599C) also frees via fn_800BC618
-                            * on a hub teardown mid-hold. */
+    void *helpOverlayHandle; /* 0xA4 - the Help message overlay shown while
+                            * holding X (CONFIRMED by the user directly from
+                            * in-game screenshots - not a guess): allocated
+                            * via the shared hint/message-box widget factory
+                            * `fn_800BFC14(mask, -1, growAmount)` (see that
+                            * file's own comment - it's a generic 17-"kind"
+                            * message-box allocator used for many different
+                            * UI messages project-wide, of which this Help
+                            * overlay is just one caller/kind) while xHeld is
+                            * held and this is still NULL, released via
+                            * `fn_800BC618` (and reset to NULL) once xHeld
+                            * releases - CONFIRMED to be the exact same field
+                            * the hub's own exit function (.text:0x8002599C)
+                            * also frees via fn_800BC618 on a hub teardown
+                            * mid-hold. */
     u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unclaimed/unconfirmed; large enough
                             * to hold phase 0's own internal load-sequence
                             * scratch and anything else not yet independently

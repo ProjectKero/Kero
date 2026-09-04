@@ -393,14 +393,18 @@ static void DrawHubPhase(HubItem *item, s32 phase, s32 cursor) {
  * of `sin(2x)`).
  *
  * The `xHeld`-gated `fn_800B9B10`/`fn_800BFC14`/`fn_800BC618` block (phase
- * 6 excluded, using `item->xHeldOverlayHandle`) and the
- * `fn_800BB594`/`fn_800BC998`/`MaybeAdvanceGrowState`/`MaybeUpdateFadeState`
- * calls are a still-unidentified generic growth/fade-widget update -
- * structurally confirmed via disasm (including independent confirmation
- * that `xHeldOverlayHandle` is real: the hub's own not-yet-ported exit
- * function, .text:0x8002599C, frees the exact same field via the same
- * `fn_800BC618` call on teardown), but not independently understood beyond
- * that. `item`'s real type/layout (game/HubItem.h) is now fully confirmed
+ * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
+ * shown while holding X (CONFIRMED by the user directly from in-game
+ * screenshots) - allocates it via the shared hint/message-box widget
+ * factory `fn_800BFC14` while X is held and none is up yet, releases it via
+ * `fn_800BC618` once X is released (independently confirmed real: the
+ * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
+ * exact same field via the same `fn_800BC618` call on teardown). The
+ * separate `fn_800BB594`/`fn_800BC998`/`MaybeAdvanceGrowState`/
+ * `MaybeUpdateFadeState` calls right after it are a DIFFERENT,
+ * still-unidentified generic growth/fade-widget update - structurally
+ * confirmed via disasm but not independently understood beyond that.
+ * `item`'s real type/layout (game/HubItem.h) is now fully confirmed
  * though, including its real 0x500-byte GameHeapAlloc size - see that
  * header for the complete derivation - so this field is a named struct
  * member rather than a raw offset cast even though its purpose isn't
@@ -451,14 +455,14 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         phase = item->phase;
         if (phase != 6) {
             if (item->xHeld != 0) {
-                if (item->xHeldOverlayHandle == NULL) {
+                if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == 4) ? 6 : 0;
                     s32 growAmount = fn_800B9B10(9);
-                    item->xHeldOverlayHandle = fn_800BFC14(mask, -1, growAmount);
+                    item->helpOverlayHandle = fn_800BFC14(mask, -1, growAmount);
                 }
-            } else if (item->xHeldOverlayHandle != NULL) {
-                fn_800BC618(item->xHeldOverlayHandle);
-                item->xHeldOverlayHandle = NULL;
+            } else if (item->helpOverlayHandle != NULL) {
+                fn_800BC618(item->helpOverlayHandle);
+                item->helpOverlayHandle = NULL;
             }
         }
 
