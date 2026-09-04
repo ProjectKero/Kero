@@ -32,7 +32,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * a permuter artifact - splitting it this way is the only variant tried
  * that reached 0 diffs.
  */
-void fn_801180BC(SlotRecord *a, u8 channelIdx) {
+void MaybeLinkTaskToChannelList(SlotRecord *a, u8 channelIdx) {
     u8 *headPtr;
     void *oldHead;
 

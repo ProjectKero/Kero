@@ -662,7 +662,7 @@ game/GetConfigStateWord0x4.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
-game/fn_800690C0.c:
+game/MaybeTickFadeOutCountdown.c:
 	.text       start:0x800690C0 end:0x800690F0
 
 game/CreateFadeTask.c:
@@ -2206,7 +2206,7 @@ dsp/BuildDspCommandBuffer.c:
 game/InvokeAnimCallback.c:
 	.text       start:0x80118078 end:0x801180BC
 
-game/fn_801180BC.c:
+game/MaybeLinkTaskToChannelList.c:
 	.text       start:0x801180BC end:0x8011815C
 
 game/UnlinkTaskFromChannelList.c:

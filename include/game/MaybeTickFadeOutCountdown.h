@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800690C0(void *self, f32 delta);
+s32 MaybeTickFadeOutCountdown(void *self, f32 delta);
 
 #endif

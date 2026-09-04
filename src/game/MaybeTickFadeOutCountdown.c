@@ -18,7 +18,7 @@ extern f32 lbl_8029DE64;
  * loads `self->0x44` before the lbl_8029DE64 constant, but MWCC's
  * scheduler hoisted the independent constant load first regardless of
  * source statement order. Closed via decomp-permuter
- * (tools/permuter_work/fn_800690C0, ~42 iterations): the trailing
+ * (tools/permuter_work/MaybeTickFadeOutCountdown, ~42 iterations): the trailing
  * `current++; current--;` is a genuinely artificial, semantically-empty
  * perturbation (current is dead after this point either way, and it
  * costs 0 real instructions - verified same 0x30 size) - it exists only
@@ -26,7 +26,7 @@ extern f32 lbl_8029DE64;
  * retail's real source is believed to have had a matching statement
  * here.
  */
-s32 fn_800690C0(void *self, f32 delta) {
+s32 MaybeTickFadeOutCountdown(void *self, f32 delta) {
     u8 *base = (u8 *) self;
     f32 current = *(f32 *) (base + 0x44);
     f32 floor = lbl_8029DE64;
