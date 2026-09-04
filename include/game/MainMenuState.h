@@ -8,7 +8,13 @@
  * g_hubTransitionHandlers, see game/HubTransition.c's own top comment),
  * carved out of the same shared hub "item" blob every other phase handler
  * reuses for its own private scratch - same convention as
- * OptionsMenu.h's OptionsMenuState. CONFIRMED BY THE USER (screenshot) to be
+ * OptionsMenu.h's OptionsMenuState. See game/HubItem.h for the full,
+ * confirmed shape of that shared blob (real 0x500-byte GameHeapAlloc size,
+ * the cross-phase/dispatcher-owned fields this struct doesn't itself touch
+ * like the growth-widget handle at +0xA4 and the shared scroll-phase
+ * counter at +0x2A, and the full evidence that this is ONE linear struct,
+ * not a tagged union - no genuinely incompatible offset reinterpretation
+ * was found anywhere in the block). CONFIRMED BY THE USER (screenshot) to be
  * the game's real main menu, with its exact 3 items: "Start a game"
  * (cursor 0), "Delete a saved game" (cursor 1), "Options" (cursor 2).
  * `xHeld` sits at the SAME offset (0x24) as OptionsMenuState's own xHeld -
