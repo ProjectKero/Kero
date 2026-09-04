@@ -92,7 +92,15 @@ extern f32 g_titlePromptTimeoutSeconds;
  * roles come out swapped instead, net same 5-6 word gap either way; not
  * a logic gap regardless (every other instruction, including the exact
  * PAD_BUTTON_START bit test and the auto-start timeout's operand order,
- * matches byte-for-byte).
+ * matches byte-for-byte). RE-VERIFIED 2026-09-04: ran the permuter
+ * (single-function extracted base.c, ~180s/6 workers, base score 235) -
+ * its own best candidate (score 40) was the exact same "hoist timeout
+ * into a local" idea already tried by hand above; ported back and
+ * re-verified via raw_bytes_match, confirming it's still 6 raw diffs
+ * (worse, not better) despite the lower permuter score - a scorer/
+ * raw-bytes mismatch, not a real improvement (see
+ * kero_permuter_setup memory's scorer-false-positive caution). Not
+ * chased further.
  */
 s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
