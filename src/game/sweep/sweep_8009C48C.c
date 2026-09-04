@@ -1,6 +1,5 @@
-/* Landed 2026-09 (13-entry callback-table investigation, follow-up pass):
- * NOT byte-exact - a real residual gap remains, documented below rather
- * than chased further this pass. This is table entry index 3 (0-based)
+/* Landed 2026-09, TRUE 100% (13-entry callback-table investigation,
+ * follow-up pass). This is table entry index 3 (0-based)
  * of the 13-entry function-pointer table at .data:0x8016F000-0x8016F034
  * documented in sweep_8009AA3C.c's comment, and the largest/most
  * significant entry decompiled so far - the "create/select a save slot"
@@ -36,22 +35,49 @@
  * not real call arguments (same class of m2c misread documented in
  * sweep_8009B8C4.c for MaybeGetConfigField0x38).
  *
- * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
- * everything through the RTC/random-seed setup and the early-return
- * gauntlet is BYTE-IDENTICAL to retail (confirmed via raw_bytes_match;
- * two declaration-order register swaps needed fixing to get there, same
- * technique as sweep_8009C960.c). From the slot-select computation
- * onward, retail keeps the "selected slot" byte in r29 and computes
- * `slwi r3,r29,8` (plain shift) where this compile picks r30 and emits
- * an equivalent `rlwinm r3,r30,8,0x10,0x17` (mask-insert form) instead -
- * a single register-number/instruction-selection tie-break that then
- * shifts every subsequent instruction's encoding for the remainder of
- * the function. Tried: retyping the local as u8/u32, reordering its
- * declaration relative to neighbors - no effect on this specific choice
- * (unlike the two EARLIER register swaps in this same function, which
- * did respond to reordering). 149 of 315 words differ, concentrated in
- * this second half; a permuter run targeting the slot-pointer setup
- * window is the natural next step, not attempted this pass. */
+ * 2026-09 second follow-up (closed to TRUE 100%): two real bugs, not
+ * tie-breaks:
+ *
+ *   1. `if ((temp_r3_2 & 0x100) == 0) { return -1; }` was a real early
+ *      return, but ground-truth disasm shows retail's own -1 return
+ *      here is NOT independent - it's a direct branch into the shared
+ *      `li r3,-1` instruction that also serves the function's own
+ *      default fallthrough at the very end (the "confirm bit already
+ *      set" case's -1 is a distinct, separately-materialized return
+ *      elsewhere; only THIS one gets merged). Restructuring so the
+ *      "confirm bit set" body is the positive-condition `if` (inlined
+ *      directly, matching retail's fallthrough) and the -1 case is a
+ *      single trailing `return -1;` at the very end let the compiler's
+ *      own tail-merging find that same shared instruction - closed 141
+ *      of the previous 149 word mismatches by itself. Same class as
+ *      this project's documented "single trailing return, not multiple
+ *      early return SAMEVALUE" lever, just realized through positive-
+ *      condition nesting rather than literally deleting a duplicate
+ *      `return`.
+ *   2. The remaining 8-word gap was the previously-documented
+ *      "selected slot" byte register swap (temp_r29 in r29 for retail,
+ *      r30 for this compile) - responded to reordering `temp_r29`'s
+ *      declaration relative to a second, later-introduced `temp_r30`
+ *      local (needs `temp_r30` declared FIRST, immediately before
+ *      `temp_r29`, both block-scoped to the `if (temp_r3_2 & 0x100)`
+ *      body they're only live in - function-top declaration order had
+ *      no effect, block-scoped order did). This closed 4 of the 8
+ *      remaining words.
+ *
+ * The final 4-word residual (`1 << temp_r29`'s cached result reused for
+ * both the "slot already initialized" test and the later `|=` bit-set -
+ * retail and this compile picked opposite registers for the literal `1`
+ * vs. the loaded flags byte feeding the `and.`) did not respond to any
+ * manual operand-order or statement-order permutation. Found via a real
+ * decomp-permuter run (score 20 -> 0 at iteration 1570, tools/permuter_work/
+ * fn_8009C48C/output-0-1): dropping the named `temp_r30` local entirely
+ * and writing `(1 << temp_r29)` inline at both use sites (recomputing the
+ * shift rather than caching it) reproduces retail's exact register
+ * choice - MWCC's own CSE still collapses the two syntactic recomputations
+ * into the same one-shift codegen retail has, it just makes a different
+ * register assignment than when the value came from an explicit named
+ * local. Fully verified TRUE 100% via raw_bytes_match AND rawdiff
+ * (IDENTICAL) post-fix. */
 #include <dolphin/types.h>
 #include <string.h>
 #include "m2c_macros.h"
@@ -77,9 +103,7 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
     s32 temp_r5;
     s32 var_r3;
     s64 temp_ret;
-    u32 temp_r29;
     u8 temp_r5_2;
-    s32 temp_r30;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
         temp_r0 = M2C_FIELD(arg0, s16 *, 0x72);
@@ -163,65 +187,66 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
     if (temp_r3_2 & 0x200) {
         return 3;
     }
-    if ((temp_r3_2 & 0x100) == 0) {
-        return -1;
-    }
-    temp_r29 = M2C_FIELD(arg0, u8 *, 3);
-    g_soundEngineState = lbl_80264280 + (temp_r29 << 8) + 0x18;
-    if (M2C_FIELD(arg0, u8 *, 0x68) != 1) {
-        M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
-    }
-    if (M2C_FIELD(arg0, u8 *, 0x60) != 0) {
-        if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << M2C_FIELD(arg0, u8 *, 3)))) {
-            MaybePlayUISound(0x179);
-            return 0xC;
+    if (temp_r3_2 & 0x100) {
+        s32 temp_r29;
+
+        temp_r29 = M2C_FIELD(arg0, u8 *, 3);
+        g_soundEngineState = lbl_80264280 + (temp_r29 << 8) + 0x18;
+        if (M2C_FIELD(arg0, u8 *, 0x68) != 1) {
+            M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
         }
-        MaybePlayUISound(0x17C);
-        return -1;
+        if (M2C_FIELD(arg0, u8 *, 0x60) != 0) {
+            if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << M2C_FIELD(arg0, u8 *, 3)))) {
+                MaybePlayUISound(0x179);
+                return 0xC;
+            }
+            MaybePlayUISound(0x17C);
+            return -1;
+        }
+        if (M2C_FIELD(arg0, u8 *, 0x6A) != 0) {
+            memset(lbl_80264280, 0, 0x418);
+            temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
+            M2C_FIELD(lbl_80264280, u32 *, 0xC) = (u32) temp_ret;
+            M2C_FIELD(lbl_80264280, u32 *, 8) = (u32) (temp_ret >> 32);
+            M2C_FIELD(lbl_80264280, s32 *, 4) = MTRandom();
+        }
+        if (!(M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << temp_r29))) {
+            memset(g_soundEngineState, 0, 0x100);
+            M2C_FIELD(g_soundEngineState, s8 *, 4) = 0;
+            M2C_FIELD(g_soundEngineState, s8 *, 6) = 1;
+            M2C_FIELD(g_soundEngineState, s16 *, 0) = 0x4B44;
+            M2C_FIELD(g_soundEngineState, s16 *, 2) = 0x104;
+            M2C_FIELD(g_soundEngineState, s32 *, 0x70) = 0x7D0;
+            M2C_FIELD(g_soundEngineState, s16 *, 0x44) = 3;
+            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = g_gameSettings.soundModeOffset;
+            M2C_FIELD(g_soundEngineState, u8 *, 0xB6) = g_gameSettings.bgmVolume;
+            M2C_FIELD(g_soundEngineState, u8 *, 0xB7) = g_gameSettings.seVolume;
+            M2C_FIELD(g_soundEngineState, u8 *, 0xC8) = g_gameSettings.controllerType;
+            M2C_FIELD(g_soundEngineState, s32 *, 0x78) = 0;
+            M2C_FIELD(arg0, s8 *, 0x6E) = 1;
+        } else {
+            M2C_FIELD(arg0, u8 *, 0x6A) = 0U;
+        }
+        MaybePlayUISound(0x179);
+        if (OSGetSoundMode() != 0U) {
+            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) | 1;
+        } else {
+            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) & ~1;
+        }
+        M2C_FIELD(lbl_80264280, u8 *, 0x11) = M2C_FIELD(lbl_80264280, u8 *, 0x11) | (1 << temp_r29);
+        M2C_FIELD(lbl_80264280, u8 *, 0x12) = temp_r29;
+        M2C_FIELD(lbl_80264280, u8 *, 0x10) = g_gameSettings.language;
+        lbl_8029C03C = g_soundEngineState;
+        temp_r5_2 = M2C_FIELD(arg0, u8 *, 0x6A);
+        if ((temp_r5_2 == 0) && (M2C_FIELD(arg0, u8 *, 0x68) == 1)) {
+            M2C_FIELD(lbl_80264280, u8 *, 0x13) = 0U;
+            return 2;
+        }
+        M2C_FIELD(lbl_80264280, u8 *, 0x13) = temp_r5_2;
+        if ((M2C_FIELD(arg0, s32 *, 4) & 0x1F0000) || (M2C_FIELD(arg0, u8 *, 0x68) != 1)) {
+            return 0xF;
+        }
+        return 0xE;
     }
-    if (M2C_FIELD(arg0, u8 *, 0x6A) != 0) {
-        memset(lbl_80264280, 0, 0x418);
-        temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
-        M2C_FIELD(lbl_80264280, u32 *, 0xC) = (u32) temp_ret;
-        M2C_FIELD(lbl_80264280, u32 *, 8) = (u32) (temp_ret >> 32);
-        M2C_FIELD(lbl_80264280, s32 *, 4) = MTRandom();
-    }
-    temp_r30 = 1 << temp_r29;
-    if (!(M2C_FIELD(lbl_80264280, u8 *, 0x11) & temp_r30)) {
-        memset(g_soundEngineState, 0, 0x100);
-        M2C_FIELD(g_soundEngineState, s8 *, 4) = 0;
-        M2C_FIELD(g_soundEngineState, s8 *, 6) = 1;
-        M2C_FIELD(g_soundEngineState, s16 *, 0) = 0x4B44;
-        M2C_FIELD(g_soundEngineState, s16 *, 2) = 0x104;
-        M2C_FIELD(g_soundEngineState, s32 *, 0x70) = 0x7D0;
-        M2C_FIELD(g_soundEngineState, s16 *, 0x44) = 3;
-        M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = g_gameSettings.soundModeOffset;
-        M2C_FIELD(g_soundEngineState, u8 *, 0xB6) = g_gameSettings.bgmVolume;
-        M2C_FIELD(g_soundEngineState, u8 *, 0xB7) = g_gameSettings.seVolume;
-        M2C_FIELD(g_soundEngineState, u8 *, 0xC8) = g_gameSettings.controllerType;
-        M2C_FIELD(g_soundEngineState, s32 *, 0x78) = 0;
-        M2C_FIELD(arg0, s8 *, 0x6E) = 1;
-    } else {
-        M2C_FIELD(arg0, u8 *, 0x6A) = 0U;
-    }
-    MaybePlayUISound(0x179);
-    if (OSGetSoundMode() != 0U) {
-        M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) | 1;
-    } else {
-        M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) & ~1;
-    }
-    M2C_FIELD(lbl_80264280, u8 *, 0x11) = M2C_FIELD(lbl_80264280, u8 *, 0x11) | temp_r30;
-    M2C_FIELD(lbl_80264280, u8 *, 0x12) = temp_r29;
-    M2C_FIELD(lbl_80264280, u8 *, 0x10) = g_gameSettings.language;
-    lbl_8029C03C = g_soundEngineState;
-    temp_r5_2 = M2C_FIELD(arg0, u8 *, 0x6A);
-    if ((temp_r5_2 == 0) && (M2C_FIELD(arg0, u8 *, 0x68) == 1)) {
-        M2C_FIELD(lbl_80264280, u8 *, 0x13) = 0U;
-        return 2;
-    }
-    M2C_FIELD(lbl_80264280, u8 *, 0x13) = temp_r5_2;
-    if ((M2C_FIELD(arg0, s32 *, 4) & 0x1F0000) || (M2C_FIELD(arg0, u8 *, 0x68) != 1)) {
-        return 0xF;
-    }
-    return 0xE;
+    return -1;
 }
