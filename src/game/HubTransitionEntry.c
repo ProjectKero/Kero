@@ -2,7 +2,7 @@
 #include "game/game.h"
 #include "game/GameState.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800A1044.h"
+#include "game/LoadDvdAssetEntry.h"
 
 /* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
  * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
@@ -26,18 +26,6 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * project's title-screen investigation was looking for - see this
  * function's own comment below and kero_mainloop_exoskeleton memory. */
 extern char *g_titleCatPath;
-
-/* Real generic "load one DVD asset-table entry, LZ-decompress it, return
- * the decompressed buffer" loader - already confirmed/landed as a
- * dependency in game/LevelState.c (see that file's own comment for the
- * full disasm evidence, including the genuinely dead first argument: the
- * callee immediately clobbers it with fn_8012E70C's own return value
- * without ever reading it). Re-declared locally here rather than given a
- * shared header since every known caller project-wide still does the
- * same (game/LevelState.c only). `tableEntry` is the ADDRESS of a
- * `char*` slot (a format-string pointer) inside one of the game's DVD
- * asset-descriptor tables, not the string itself - see
- * g_levelAssetTable/g_titleCatPath's own comments. */
 
 /* Real 4-argument call shape confirmed via THIS function's own disasm:
  * r3(entry)/r4(srcPtr)/r5(size)/r6(flags) are ALL populated at every one
@@ -65,7 +53,7 @@ extern char *g_titleCatPath;
  * THIS IS THE MISSING TITLE-SCREEN ASSET LOADER (see the long-open
  * "where's the title screen" investigation in kero_mainloop_exoskeleton
  * memory). It loads `title%s.cat` (via the same generic
- * SetDvdReadMode/fn_800A1044/SetAsyncDvdRead LZ-asset-load sequence used
+ * SetDvdReadMode/LoadDvdAssetEntry/SetAsyncDvdRead LZ-asset-load sequence used
  * throughout this project) and, if the load succeeds, splits the
  * decompressed archive into 5 sub-images by reading 6 consecutive u32
  * offsets packed at the start of the buffer (buf[1..6], i.e. a tiny
@@ -123,7 +111,7 @@ s32 MaybeHubTransitionEntry(void *item) {
     void *buf;
 
     SetDvdReadMode(1);
-    buf = fn_800A1044(&g_titleCatPath, &size);
+    buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
     SetAsyncDvdRead();
 
     if (buf != NULL) {

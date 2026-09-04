@@ -1001,6 +1001,9 @@ game/DestroyWorkerThread.c:
 game/IsWorkerThreadRunning.c:
 	.text       start:0x800A0BB4 end:0x800A0CBC
 
+game/LoadDvdAssetEntry.c:
+	.text       start:0x800A1044 end:0x800A112C
+
 game/MaybeInitObjectPoolNodes.c:
 	.text       start:0x800A14D4 end:0x800A150C
 
@@ -1485,6 +1488,9 @@ game/ForwardTwoValuesHandlerCluster_800CB970.c:
 game/AmbientSoundChannel.c:
 	.text       start:0x800CBA54 end:0x800CBB88
 
+game/MaybeLoadSongBank.c:
+	.text       start:0x800CBB88 end:0x800CBC24
+
 game/ForwardTwoValues35Target.c:
 	.text       start:0x800CBC24 end:0x800CBC44
 
@@ -1538,6 +1544,9 @@ game/ForwardVoidCallToGetMarkerStateBit.c:
 
 game/sweep/sweep_800CD5B4.c:
 	.text       start:0x800CD5B4 end:0x800CD5D4
+
+game/SongBankTable.c:
+	.text       start:0x800CD860 end:0x800CD9C0
 
 game/Nop_800CDA28.c:
 	.text       start:0x800CDA28 end:0x800CDA2C

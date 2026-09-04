@@ -3,7 +3,7 @@
 #include "game/PoolNodeList.h"
 #include "game/GameHeap.h"
 #include "game/AllocActorSlot.h"
-#include "game/fn_800A1044.h"
+#include "game/LoadDvdAssetEntry.h"
 #include "game/fn_8012C428.h"
 #include "game/fn_8013B410.h"
 #include "game/fn_8013B4D0.h"
@@ -46,8 +46,9 @@ typedef struct {
  * entry, in which case a second lookup fn_8013B410(mgr->0x60, key,
  * link+0x50) additionally overwrites `link`'s own +0x10..+0x2c (8 words)
  * from its returned record. Slow path (fast path returned NULL): loads a
- * resource blob via fn_800A1044(a, &size) (same confirmed-2-arg helper as
- * game/LevelState.c), then treats it as an offset table
+ * resource blob via LoadDvdAssetEntry(a, &size) (same helper as
+ * game/LevelState.c, now independently decompiled - see
+ * game/LoadDvdAssetEntry.c), then treats it as an offset table
  * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
  * fn_8013B968(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
  * &vecB) for `link` itself and the second to fn_8013B860(mgr->0x60, key,
@@ -86,7 +87,7 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
-        u8 *blob = (u8 *) fn_800A1044(a, &size);
+        u8 *blob = (u8 *) LoadDvdAssetEntry(a, &size);
 
         if (blob != NULL) {
             s32 off1 = *(s32 *) (blob + 4);

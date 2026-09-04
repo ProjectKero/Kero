@@ -23,7 +23,7 @@
 #include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
-#include "game/fn_800CBB88.h"
+#include "game/SongBank.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_8013FCA0.h"
 
@@ -325,7 +325,7 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case 6:
-                fn_800CBB88();
+                MaybeLoadSongBank();
                 tableOffset++;
                 break;
             case 7:
