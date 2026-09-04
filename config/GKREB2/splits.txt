@@ -17,6 +17,33 @@ game/DolphinRuntimeState.c:
 game/GameStates.c:
 	.data       start:0x80164600 end:0x80164714
 
+game/sweep_data/sweep_data_80164714.c:
+	.data       start:0x80164714 end:0x80166658
+
+game/HubTransitionHandlers.c:
+	.data       start:0x80166658 end:0x80166828
+
+game/sweep_data/sweep_data_80166828.c:
+	.data       start:0x80166828 end:0x80166C58
+
+game/ActorInitValueHandlers.c:
+	.data       start:0x80166C58 end:0x80167448
+
+game/sweep_data/sweep_data_80167448.c:
+	.data       start:0x80167448 end:0x8016956C
+
+game/BannerLocalizedText.c:
+	.data       start:0x8016956C end:0x801696EC
+
+game/sweep_data/sweep_data_801696EC.c:
+	.data       start:0x801696EC end:0x8016A340
+
+game/LanguagePreviewStrings.c:
+	.data       start:0x8016A340 end:0x8016A354
+
+game/sweep_data/sweep_data_8016A354.c:
+	.data       start:0x8016A354 end:0x8016A39C
+
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
