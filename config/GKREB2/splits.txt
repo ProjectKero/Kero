@@ -347,59 +347,8 @@ game/ActorEventHandlerCluster_8002AE94.c:
 game/ForwardVoidCallToThunk800CBD38.c:
 	.text       start:0x8002B5E8 end:0x8002B608
 
-game/ForwardTwoValuesResult2.c:
-	.text       start:0x8002B608 end:0x8002B640
-
-game/OpForwardOneValue1.c:
-	.text       start:0x8002B640 end:0x8002B66C
-
-game/ForwardTwoValuesAndArrayPtr.c:
-	.text       start:0x8002B66C end:0x8002B698
-
-game/OpForwardIntThreeFloats1.c:
-	.text       start:0x8002B698 end:0x8002B6C8
-
-game/ForwardOneValue2.c:
-	.text       start:0x8002B6C8 end:0x8002B6F4
-
-game/fn_8002B6F4.c:
-	.text       start:0x8002B6F4 end:0x8002B71C
-
-game/ForwardIntTwoFloats1.c:
-	.text       start:0x8002B71C end:0x8002B748
-
-game/MaybeForwardActorInitValue13.c:
-	.text       start:0x8002B748 end:0x8002B76C
-
-game/MaybeForwardActorInitValue14.c:
-	.text       start:0x8002B76C end:0x8002B790
-
-game/ForwardSpawnParams5.c:
-	.text       start:0x8002B790 end:0x8002B7D8
-
-game/ForwardPoolFieldToReleaseNodeChain.c:
-	.text       start:0x8002B7D8 end:0x8002B804
-
-game/ForwardSpawnParams6.c:
-	.text       start:0x8002B804 end:0x8002B838
-
-game/ForwardSpawnParams3.c:
-	.text       start:0x8002B838 end:0x8002B884
-
-game/ForwardSpawnParams2.c:
-	.text       start:0x8002B884 end:0x8002B8C8
-
-game/OpForwardScaledAngleParams1.c:
-	.text       start:0x8002B8C8 end:0x8002B8FC
-
-game/MaybeForwardActorInitValue15.c:
-	.text       start:0x8002B8FC end:0x8002B920
-
-game/MaybeForwardActorInitValue16.c:
-	.text       start:0x8002B920 end:0x8002B944
-
-game/ForwardSpawnParams1.c:
-	.text       start:0x8002B944 end:0x8002B98C
+game/ActorEventHandlerCluster_8002B608.c:
+	.text       start:0x8002B608 end:0x8002B98C
 
 game/NopCluster_8002B98C.c:
 	.text       start:0x8002B98C end:0x8002B998
