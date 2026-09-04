@@ -4,8 +4,41 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXAttr.h>
+#include <dolphin/gx/GXMisc.h>
 #include <dolphin/gx/GXIntrinsics.h>
 #include "game/Nop_800EED08.h"
+
+/* MERGED 2026-09-04 from the former GXGeometry_2.c (real address 0x800EC30C,
+ * size 0x80) once it became address-contiguous with this file's own GXBegin
+ * claim (0x800EC38C immediately follows it) - pure file-fusion, re-verified
+ * raw_bytes_match-identical after the merge. __GXUpdateBPMask (pikmin2) is a
+ * real no-op in this retail build - already landed under its auto-assigned
+ * name (Nop_800EED08, confirmed via disasm: its call slot here is a literal
+ * blr-only stub), not a naming coincidence. */
+void __GXSetDirtyState(void) {
+    u32 dirtyFlags = __GXData->dirtyState;
+
+    if (dirtyFlags & 1) {
+        __GXSetSUTexRegs();
+    }
+    if (dirtyFlags & 2) {
+        Nop_800EED08();
+    }
+    if (dirtyFlags & 4) {
+        __GXSetGenMode();
+    }
+    if (dirtyFlags & 8) {
+        __GXSetVCD();
+    }
+    if (dirtyFlags & 0x10) {
+        __GXSetVAT();
+    }
+    if (dirtyFlags & 0x18) {
+        __GXCalculateVLim();
+    }
+
+    __GXData->dirtyState = 0;
+}
 
 /**
  * @note Address: 0x800EC38C
@@ -17,12 +50,18 @@
  */
 void __GXSendFlushPrim(void);
 
-/* __GXSetDirtyState: real body duplicated here (also independently landed
- * as its own function in GXGeometry_2.c) since retail's GXBegin inlines
- * this whole body at its call site (-inline auto, same-TU only) rather
- * than making a real cross-file call - matches pikmin2's own real source
- * structure, where __GXSetDirtyState is defined in GXGeometry.c itself. */
-static void __GXSetDirtyState(void) {
+/* Real body duplicated here as a file-local static (distinct from the real,
+ * externally-callable __GXSetDirtyState defined above) since retail's
+ * GXBegin inlines this whole body at its call site (-inline auto, same-TU
+ * only) rather than making a real function call - matches pikmin2's own
+ * real source structure, where __GXSetDirtyState is defined in GXGeometry.c
+ * itself and GXBegin's own inlined copy is a separate compiled instance.
+ * Renamed from the real function's own name (which it shadowed before this
+ * file's merge with GXGeometry_2.c) to avoid a same-TU redefinition - a
+ * static function's source-level name never appears in relocations or
+ * affects compiled bytes, so this rename is a pure no-op for the object's
+ * actual content. */
+static void __GXSetDirtyStateInlined(void) {
     u32 dirtyFlags = __GXData->dirtyState;
 
     if (dirtyFlags & 1) {
@@ -49,7 +88,7 @@ static void __GXSetDirtyState(void) {
 
 void GXBegin(GXPrimitive type, GXVtxFmt fmt, u16 vertNum) {
     if (__GXData->dirtyState) {
-        __GXSetDirtyState();
+        __GXSetDirtyStateInlined();
     }
 
     if (GX_CHECK_FLUSH()) {
