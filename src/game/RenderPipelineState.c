@@ -482,7 +482,7 @@ void MaybeRestoreRenderState(void) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
 }
 
-void MaybeUpdateTextDisplay(void) {
+void MaybeFinishFrameCopy(void) {
     BoxDims* box;
 
     if ((s8) lbl_8029C881 != 0) {

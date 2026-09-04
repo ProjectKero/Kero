@@ -239,7 +239,7 @@ void RenderEngine_init(void) {
      * to black/far-Z defaults (clearMode=0x83 - bit7 "needs GXSetCopyClear
      * reapply" pending flag set, clearColor=0, clearZValue=0xFFFFFF) if
      * it isn't already at that combination - GXSetCopyClear itself is
-     * issued later by MaybeUpdateTextDisplay once the pending flag is
+     * issued later by MaybeFinishFrameCopy once the pending flag is
      * seen, not here. */
     if ((rs->clearMode != 3) || (rs->clearColor != 0) ||
         ((s32) rs->clearZValue != 0x00FEFFFF)) {

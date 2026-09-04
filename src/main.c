@@ -99,7 +99,7 @@ void PollForResetOrDiscError(s32 dvdState)
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateTextDisplay();
+    MaybeFinishFrameCopy();
     MaybeSwapFrameBuffer();
 
 skip_update:

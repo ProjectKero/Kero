@@ -59,7 +59,7 @@ extern void MaybeResetTextWindows(void);
 extern void MaybeSetTextRenderState(void);
  /* not yet independently landed */
 extern void MaybeRestoreRenderState(void);
-extern void MaybeUpdateTextDisplay(void);
+extern void MaybeFinishFrameCopy(void);
 extern void fn_8013FD1C(void *widget);
 
 extern void BindTextTexture(s32 index);
@@ -474,7 +474,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateTextDisplay();
+    MaybeFinishFrameCopy();
 
     if (*(s32 *) (raw + 0x8) != 0) {
         Thunk_800BEC64((s32 *) (raw + 0x8));

@@ -83,6 +83,6 @@ void MaybeShowDiscErrorMessage(s32 code) {
     }
 
     MaybeRestoreRenderState();
-    MaybeUpdateTextDisplay();
+    MaybeFinishFrameCopy();
     MaybeSwapFrameBuffer();
 }

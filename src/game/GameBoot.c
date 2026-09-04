@@ -361,7 +361,7 @@ void MaybeRunBootSequence(void) {
                 fn_8013FD1C();
             }
             MaybeRestoreRenderState();
-            MaybeUpdateTextDisplay();
+            MaybeFinishFrameCopy();
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);

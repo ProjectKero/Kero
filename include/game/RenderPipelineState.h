@@ -14,7 +14,7 @@
 typedef struct RenderState {
     u8 pad000[0x14E];
     /* GXGetYScaleFactor(efbHeight, xfbHeight)'s own 2 params exactly -
-     * CONFIRMED via MaybeUpdateTextDisplay's own
+     * CONFIRMED via MaybeFinishFrameCopy's own
      * GXSetDispCopyYScale(GXGetYScaleFactor(efbHeight, xfbHeight)) call. */
     u16 efbHeight;
     u16 xfbHeight;
@@ -36,8 +36,8 @@ typedef struct RenderState {
      * reusing free space in an existing global blob. */
     s32 xfbList[4];
     s32 curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
-    void* texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in MaybeUpdateTextDisplay */
-    u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeUpdateTextDisplay's GXSetCopyClear call */
+    void* texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in MaybeFinishFrameCopy */
+    u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeFinishFrameCopy's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* real element count of xfbList[] above */
     u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/RenderPipelineState.c's own MaybeSwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before MaybeSwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
@@ -79,7 +79,7 @@ typedef struct RenderState {
     u8 pad1CC[0x1CD - 0x1CC];
     /* Packed clear-mode byte set by MaybeSetTextTarget: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
-     * MaybeUpdateTextDisplay), bit1 = the value RenderOptionCode 0xE
+     * MaybeFinishFrameCopy), bit1 = the value RenderOptionCode 0xE
      * (zUpdateEnable) is set to, and the whole byte (masked to bit7) is
      * also passed directly as GXCopyTex's/GXCopyDisp's own "clear" GXBool
      * argument - CONFIRMED via both real call sites. */
@@ -114,7 +114,7 @@ typedef struct RenderState {
     u8 appliedLightMask; /* last mask actually GXLoadLightObjImm-flushed; reset to 0xFF in MaybeResetTextWindows to force a mismatch on the next flush */
     u8 pad1D8[0x6AC - 0x1D8];
     u32 unk6AC; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
-    /* dirty-flags word for MaybeUpdateTextDisplay's pending GX state
+    /* dirty-flags word for MaybeFinishFrameCopy's pending GX state
      * changes - bit 0 gates the Z-mode fields below (0x6B9/0x6BA/0x6BC), set
      * by SetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
      * 0x80000/...) gate other raw-cast fields further into this same
@@ -244,7 +244,7 @@ typedef struct RenderState {
     void *texCacheBase;
 } RenderState;
 
-/* Field shapes CONFIRMED via MaybeUpdateTextDisplay's own real
+/* Field shapes CONFIRMED via MaybeFinishFrameCopy's own real
  * GXSetTexCopySrc(0, 0, width, height) / GXSetTexCopyDst(width, height,
  * format, 0) / GXCopyTex(texturePtr, clear) calls. */
 typedef struct BoxDims {
@@ -267,7 +267,7 @@ typedef struct BoxDims {
  * SetRenderOption silently no-ops for it, confirmed via disasm, not
  * an omission in this enum. */
 typedef enum RenderOptionCode {
-    RENDER_OPTION_Z_COMPARE_ENABLE = 7,     /* GXSetZMode's compare-enable flag - see MaybeUpdateTextDisplay's own GXSetZMode call */
+    RENDER_OPTION_Z_COMPARE_ENABLE = 7,     /* GXSetZMode's compare-enable flag - see MaybeFinishFrameCopy's own GXSetZMode call */
     RENDER_OPTION_Z_UPDATE_ENABLE = 0xE,    /* GXSetZMode's update-enable flag */
     RENDER_OPTION_ALPHA_COMPARE_ENABLE = 0xF, /* GXSetAlphaCompare's enable flag */
     RENDER_OPTION_BLEND_SRC_FACTOR = 0x13,  /* GXSetBlendMode's src-factor param, masked to 3 bits before use */
@@ -319,6 +319,6 @@ void MaybeResetTextWindows(void);
 void MaybeSetTextRenderState(void);
 void MaybeSwapFrameBuffer(void);
 void MaybeRestoreRenderState(void);
-void MaybeUpdateTextDisplay(void);
+void MaybeFinishFrameCopy(void);
 
 #endif

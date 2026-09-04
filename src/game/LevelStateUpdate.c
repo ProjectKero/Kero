@@ -178,7 +178,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`fn_8013FD1C`), and - if a "result pending" flag (`ctx+0x8618`) is
  * set - formatting the pending message via `fn_8000D988`/`fn_8000DA6C`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
- * `MaybeRestoreRenderState`/`MaybeUpdateTextDisplay` close the frame.
+ * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
  *
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
  * src/ ours): 549 real word-level differences out of 552 words (our
@@ -580,6 +580,6 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         MaybeRestoreRenderState();
-        MaybeUpdateTextDisplay();
+        MaybeFinishFrameCopy();
     }
 }
