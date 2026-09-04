@@ -147,4 +147,19 @@ void TRKPostInterruptEvent(void);
 void TRKRestoreExtended1Block(void);
 void TRKUARTInterruptHandler(void);
 
+/* real SDK's own dedicated memset, distinct from libc memset (both real,
+ * separate addresses). TRK_fill_mem is not yet independently landed
+ * (still m2c-guessed, no confirmed Kero address). */
+void *TRK_memset(void *dst, int val, u32 n);
+void TRK_fill_mem(void *dst, int val, u32 n);
+
+void usr_put_initialize(void);
+void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
+
+/* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
+ * constant 0x54, likely a CPU-family/platform ID - real return type s32,
+ * not s8 (fits either way since 0x54 fits in a byte, but s32 matches the
+ * actual definition). */
+s32 fn_800F6EB0(void);
+
 #endif

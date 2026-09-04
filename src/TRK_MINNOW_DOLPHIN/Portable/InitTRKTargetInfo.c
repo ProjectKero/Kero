@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
 
-extern s8 fn_800F6EB0(void);
 extern BOOL gTRKBigEndian;
 
 /**

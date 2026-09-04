@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/MaybeAllocZeroedByteBuffer.h"
 
 /**
  * @note Address: 0x8013F0A0

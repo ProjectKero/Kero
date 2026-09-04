@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/ResetConfigStateByte2.h"
+#include "game/fn_8006E288.h"
 
 extern u8 lbl_80263DA8[0x10];
 
@@ -17,9 +18,11 @@ extern u8 lbl_80263DA8[0x10];
  * materialized unconditionally up front (before the early returns) and
  * a single-exit-point `result` local (preset to 0x7fff before the
  * subtraction, overwritten only in the in-range case) to match
- * retail's register/instruction scheduling.
+ * retail's register/instruction scheduling. Real signature has an s32
+ * argument (see game/fn_8006E288.h) even though this body never reads
+ * it.
  */
-s32 fn_8006E288(void) {
+s32 fn_8006E288(s32 arg) {
     u8 *ptr = lbl_80263DA8;
     s32 a;
     s32 result;

@@ -5,6 +5,7 @@
 #include "game/fn_8006E37C.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ResetConfigStateByte2.h"
+#include "game/fn_8006E288.h"
 
 /**
  * @note Address: 0x8002AC68
@@ -19,8 +20,6 @@
  * independently landed.
  */
 void MaybeForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *list) {
-    extern s32 fn_8006E288(s32 arg);
-
     dest->result = fn_8006E288(list[-1]);
 }
 

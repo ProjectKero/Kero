@@ -2,8 +2,6 @@
 #include <string.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 
-extern void usr_puts_serial(char* str); /* not independently landed yet (no confirmed Kero address) */
-extern void *TRK_memset(void *dest, int val, u32 count); /* real SDK's own dedicated memset, distinct from libc memset (both real, separate addresses) */
 
 MessageBuffer gTRKMsgBufs[3];
 

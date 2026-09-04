@@ -4,6 +4,7 @@
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <amcstubs/AmcExi2Stubs.h>
 #include "dolphin/db.h"
+#include <dolphin/odenotstub.h>
 
 extern void TRKEXICallBack(s16 chan, OSContext *ctx);
 
@@ -28,7 +29,6 @@ DSError TRKInitializeIntDrivenUART(u32 unused0, u32 unused1, u32 unused2, void *
  * declared parameter types here never affected codegen; these local
  * `void(void)` overrides were simply stale duplicates of the real
  * header. */
-extern int Hu_IsStub(void);
 
 /* real Kero disasm: only 2 branches (hwId==1 / else), not pikmin2's
  * literal 4-way BBA/GDEV/AMC_DDH/unknown chain - this retail build has no

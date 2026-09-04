@@ -3,8 +3,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/MaybeAcquireSoundChannel.h"
 #include "game/MaybeReleaseSoundChannel.h"
-
-extern void MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
+#include "game/MaybeSetSoundChannelVolume.h"
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation via
@@ -67,8 +66,6 @@ void MaybeUpdateAmbientSoundChannel(void) {
  * function's own body, so only the explicit-forwarding form is used
  * here. */
 s32 MaybeGetAmbientSoundChannel(s32 unused, s32 pan, s32 volume) {
-    extern s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume);
-
     return MaybeSetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, pan, volume);
 }
 
