@@ -39,6 +39,18 @@ typedef enum {
     DS_IOError   = 1,
 } DSIOResult;
 
+/* real SDK struct, verbatim (ac-decomp trkenum.h) - a 7-byte TRK
+ * target-descriptor filled in by TRKTargetCPUType (InitTRKTargetInfo.c). */
+typedef struct DSCPUType {
+    u8 cpuMajor;
+    u8 cpuMinor;
+    u8 bigEndian;
+    u8 defaultTypeSize;
+    u8 fpTypeSize;
+    u8 extended1TypeSize;
+    u8 extended2TypeSize;
+} DSCPUType;
+
 typedef enum {
     DSRECV_Wait          = 0,
     DSRECV_Found         = 1,

@@ -165,10 +165,8 @@ void usr_put_initialize(void);
 void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
 
 /* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
- * constant 0x54, likely a CPU-family/platform ID - real return type s32,
- * not s8 (fits either way since 0x54 fits in a byte, but s32 matches the
- * actual definition). */
-s32 fn_800F6EB0(void);
+ * constant 0x54 - real signature confirmed via ac-decomp's own trk.h. */
+u8 TRKTargetCPUMinorType(void);
 
 s32 TRKTestForPacket(void);
 
