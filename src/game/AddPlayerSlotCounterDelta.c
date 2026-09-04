@@ -11,16 +11,23 @@
  * OpDispatchLevelDataField.c) and adds `delta` to a 3-element s16 array
  * at slot+0x98, selected by `index` - but only if the sum wouldn't
  * exceed 65535 (silently drops the add otherwise, no clamping). Real
- * field name beyond the confirmed offset is unconfirmed. NonMatching,
- * 5/76 bytes: same slot-computation register-scheduling residual as
- * game/AddPlayerSlotFloatDelta.c (which register carries `level` vs
- * the final `slot` pointer) - everything past that point confirmed
- * correct via full instruction diff.
+ * field name beyond the confirmed offset is unconfirmed.
+ *
+ * TRUE 100% (raw_bytes_match: IDENTICAL). Was a 5/76-byte
+ * slot-computation scheduling gap (same class as
+ * game/AddPlayerSlotFloatDelta.c's own documented one): grouping the
+ * `*0xA0 + 0x14` into one `off` local before adding `level` made MWCC
+ * fuse `level`'s add in EARLIER than the `+0x14` (mulli/add-level/addi),
+ * while retail computes the byte*0xA0 product, adds the +0x14 constant,
+ * and ONLY THEN adds `level` (mulli/addi/add-level) - deferring the
+ * `+0x14` to the final pointer expression (`level + mul + 0x14`, not
+ * pre-folded into a separate `off` local) reproduces that exact
+ * evaluation order.
  */
 void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
     u8 *level = (u8 *) g_levelData;
-    s32 off = *(u8 *) (level + 0xE) * 0xA0 + 0x14;
-    u8 *slot = off + level;
+    s32 mul = *(u8 *) (level + 0xE) * 0xA0;
+    u8 *slot = level + mul + 0x14;
     u8 *p;
     s32 sum;
 
