@@ -24,8 +24,8 @@ int wctomb(char* s, wchar_t wchar);
 
 size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
 {
-    int result;
     int chars_written = 0;
+    int result;
     char temp[3];
     wchar_t* source;
 
