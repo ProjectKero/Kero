@@ -401,56 +401,8 @@ game/ActorEventHandlerCluster_8002D9D4.c:
 game/sweep/sweep_8002DC04.c:
 	.text       start:0x8002DC04 end:0x8002DC24
 
-game/ForwardSpawnParams8.c:
-	.text       start:0x8002DC24 end:0x8002DC58
-
-game/fn_8002DC58.c:
-	.text       start:0x8002DC58 end:0x8002DCAC
-
-game/OpForwardActorSoundEventFromSlot.c:
-	.text       start:0x8002DCAC end:0x8002DCE4
-
-game/ActorEventForwarders.c:
-	.text       start:0x8002DCE4 end:0x8002DD9C
-
-game/OpSetActorExtraDataBitFlag0x1F.c:
-	.text       start:0x8002DD9C end:0x8002DDBC
-
-game/ForwardIntEvent3.c:
-	.text       start:0x8002DDBC end:0x8002DE24
-
-game/fn_8002DE24.c:
-	.text       start:0x8002DE24 end:0x8002DE6C
-
-game/fn_8002DE6C.c:
-	.text       start:0x8002DE6C end:0x8002DEB8
-
-game/fn_8002DEB8.c:
-	.text       start:0x8002DEB8 end:0x8002DFDC
-
-game/ForwardFloatTwoValues1.c:
-	.text       start:0x8002DFDC end:0x8002E054
-
-game/fn_8002E054.c:
-	.text       start:0x8002E054 end:0x8002E08C
-
-game/OpForwardThreeFloats1.c:
-	.text       start:0x8002E08C end:0x8002E0B8
-
-game/fn_8002E0B8.c:
-	.text       start:0x8002E0B8 end:0x8002E10C
-
-game/OpForwardTableLookupScaledFloat1.c:
-	.text       start:0x8002E10C end:0x8002E16C
-
-game/ForwardTableLookupScaledFloat2.c:
-	.text       start:0x8002E16C end:0x8002E1CC
-
-game/ForwardTableLookupScaledFloat3.c:
-	.text       start:0x8002E1CC end:0x8002E22C
-
-game/ForwardTableLookupScaledFloat4.c:
-	.text       start:0x8002E22C end:0x8002E28C
+game/ActorEventHandlerCluster_8002DC24.c:
+	.text       start:0x8002DC24 end:0x8002E28C
 
 game/sweep/sweep_8002E28C.c:
 	.text       start:0x8002E28C end:0x8002E2AC
