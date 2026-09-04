@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <math.h>
 
-extern f32 lbl_8029ED64; /* 0.0f */
-extern f32 lbl_8029ED6C; /* small corner-push-scale constant, unconfirmed real value */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
+extern const f32 kSegmentIntersectOne; /* small corner-push-scale constant, unconfirmed real value */
 extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 
 /* not independently landed - real signature/behavior unconfirmed. Fills
@@ -50,7 +50,7 @@ extern void fn_8012C8F4(void *quad, void *node, void *scratch);
  *      formula as the interior case (not a corner-relative one - a real,
  *      slightly-inexact-near-corners choice retail actually makes), but
  *      the push direction/magnitude instead comes from the corner
- *      vector `d = pos-c`, scaled by `radius/|d| - lbl_8029ED6C`
+ *      vector `d = pos-c`, scaled by `radius/|d| - kSegmentIntersectOne`
  *      (an extra small constant retail subtracts here that has no
  *      counterpart in the interior case).
  *    Retail computes both branches' reciprocal square roots via the
@@ -95,7 +95,7 @@ s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 
         f32 edgeLenSq;
         f32 proj;
 
-        if (edgeX == lbl_8029ED64 && edgeZ == lbl_8029ED64) {
+        if (edgeX == kSegmentIntersectZero && edgeZ == kSegmentIntersectZero) {
             continue;
         }
 
@@ -107,7 +107,7 @@ s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 
             refOffX = refX - cur[0];
             refOffZ = refZ - cur[2];
             cross = edgeX * refOffZ + (-edgeZ) * refOffX;
-            if (cross < lbl_8029ED64) {
+            if (cross < kSegmentIntersectZero) {
                 continue;
             }
         }
@@ -117,7 +117,7 @@ s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 
         edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
         proj = edgeX * posOffX + edgeZ * posOffZ;
 
-        if (proj >= lbl_8029ED64 && proj <= edgeLenSq) {
+        if (proj >= kSegmentIntersectZero && proj <= edgeLenSq) {
             /* interior: closest feature is the edge's own line, use its unit normal */
             f32 invLen = 1.0f / sqrtf(edgeLenSq);
             f32 nX = -edgeZ * invLen;
@@ -148,7 +148,7 @@ s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 
                 f32 invDist = 1.0f / sqrtf(distSq);
                 f32 nX = -edgeZ * invDist;
                 f32 nZ = edgeX * invDist;
-                f32 pushScale = radius * invDist - lbl_8029ED6C;
+                f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 refOffCX = *(f32 *) (ref + 0x38) - cX;
                 f32 refOffCZ = *(f32 *) (ref + 0x40) - cZ;
                 f32 projRef = nX * refOffCX + nZ * refOffCZ;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
 
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
 extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/fn_800B504C.c */
 
@@ -147,8 +147,8 @@ s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
                             normal[2] * pointA[2] + d + 1.0f;
                 f32 sideB = normal[0] * pointB[0] + normal[1] * pointB[1] +
                             normal[2] * pointB[2] + d + 1.0f;
-                s32 insideA = sideA >= lbl_8029ED64;
-                s32 insideB = sideB >= lbl_8029ED64;
+                s32 insideA = sideA >= kSegmentIntersectZero;
+                s32 insideB = sideB >= kSegmentIntersectZero;
 
                 if (!insideA && !insideB) {
                     break;

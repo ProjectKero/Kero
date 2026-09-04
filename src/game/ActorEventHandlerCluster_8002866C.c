@@ -6,7 +6,7 @@
 #include "game/fn_800A631C.h"
 
 extern f32 g_colorQuantizeScale255[2];
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
+extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 extern void *g_actorManager;
 
 /**
@@ -70,7 +70,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list) {
         in4[0] = *(f32 *) &args[-3];
         in4[1] = *(f32 *) &args[-2];
         in4[2] = *(f32 *) &args[-1];
-        in4[3] = lbl_8029CF98;
+        in4[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
             register f32 *outVec = in4;
@@ -100,7 +100,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list) {
         in4[0] = *(f32 *) &args[-3];
         in4[1] = *(f32 *) &args[-2];
         in4[2] = *(f32 *) &args[-1];
-        in4[3] = lbl_8029CF98;
+        in4[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
             register f32 *outVec = in4;
@@ -130,7 +130,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list) {
         in4[0] = *(f32 *) &args[-3];
         in4[1] = *(f32 *) &args[-2];
         in4[2] = *(f32 *) &args[-1];
-        in4[3] = lbl_8029CF98;
+        in4[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
             register f32 *outVec = in4;
@@ -205,7 +205,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list) {
             in4[0] = *(f32 *) (r + 0x8);
             in4[1] = *(f32 *) (r + 0xc);
             in4[2] = *(f32 *) (r + 0x10);
-            in4[3] = lbl_8029CF98;
+            in4[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
                 register f32 *outVec = in4;
@@ -231,7 +231,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list) {
             in4[0] = *(f32 *) (r + 0x14);
             in4[1] = *(f32 *) (r + 0x18);
             in4[2] = *(f32 *) (r + 0x1c);
-            in4[3] = lbl_8029CF98;
+            in4[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
                 register f32 *outVec = in4;
@@ -257,7 +257,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list) {
             in4[0] = *(f32 *) (r + 0x20);
             in4[1] = *(f32 *) (r + 0x24);
             in4[2] = *(f32 *) (r + 0x28);
-            in4[3] = lbl_8029CF98;
+            in4[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
                 register f32 *outVec = in4;

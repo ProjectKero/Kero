@@ -7,8 +7,8 @@
  * component of the face normal) is dropped - standard technique for a 2D
  * point-in-polygon test on an arbitrarily-oriented 3D face. */
 extern u8 lbl_8029BDB8[8];
-extern f32 lbl_8029ED60; /* small positive epsilon, 1e-7f */
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 /**
  * @note Address: 0x800B30A0
@@ -98,7 +98,7 @@ s32 fn_800B30A0(void *record, void *node, void *arrBase, void *cur) {
         axis = 2;
     }
 
-    if (normal[axis] > lbl_8029ED64) {
+    if (normal[axis] > kSegmentIntersectZero) {
         axisB = lbl_8029BDB8[axis * 2 + 0];
         axisA = lbl_8029BDB8[axis * 2 + 1];
     } else {
@@ -118,7 +118,7 @@ s32 fn_800B30A0(void *record, void *node, void *arrBase, void *cur) {
         f32 cross = (curX - prevX) * (hit[axisA] - prevY) -
                     (curY - prevY) * (hit[axisB] - prevX);
 
-        if (cross > lbl_8029ED60) {
+        if (cross > kSegmentIntersectEpsilon) {
             return 0;
         }
 

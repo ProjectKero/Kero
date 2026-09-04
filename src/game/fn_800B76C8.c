@@ -4,7 +4,7 @@
 extern void *g_actorManager;
 extern void fn_8012A03C(void *outMtx, void *a);
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
-extern f32 lbl_8029ED64;
+extern const f32 kSegmentIntersectZero;
 
 typedef struct {
     s32 field0;
@@ -82,7 +82,7 @@ s32 fn_800B76C8(void *a, void *b) {
         f32 dz = pt[2] - *(f32 *) (rec + 8);
         f32 dot = dy * *(f32 *) (node + 4) + dx * *(f32 *) (node + 0) + dz * *(f32 *) (node + 8);
 
-        if (!(dot < lbl_8029ED64)) {
+        if (!(dot < kSegmentIntersectZero)) {
             return 0;
         }
 

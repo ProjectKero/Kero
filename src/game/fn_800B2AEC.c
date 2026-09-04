@@ -2,8 +2,8 @@
 #include "game/fn_80140B4C.h"
 
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c's own comment */
-extern f32 lbl_8029ED60;   /* small positive epsilon, 1e-7f */
-extern f32 lbl_8029ED64;   /* 0.0f */
+extern const f32 kSegmentIntersectEpsilon;   /* small positive epsilon, 1e-7f */
+extern const f32 kSegmentIntersectZero;   /* 0.0f */
 extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
@@ -102,7 +102,7 @@ s32 fn_800B2AEC(void *a, void *cur, void *arrBase) {
         axis = 2;
     }
 
-    if (normal[axis] > lbl_8029ED64) {
+    if (normal[axis] > kSegmentIntersectZero) {
         axisB = lbl_8029BDB8[axis * 2 + 0];
         axisA = lbl_8029BDB8[axis * 2 + 1];
     } else {
@@ -122,7 +122,7 @@ s32 fn_800B2AEC(void *a, void *cur, void *arrBase) {
         f32 cross = (curX - prevX) * (hit[axisA] - prevY) -
                     (curY - prevY) * (hit[axisB] - prevX);
 
-        if (cross > lbl_8029ED60) {
+        if (cross > kSegmentIntersectEpsilon) {
             return 0;
         }
 

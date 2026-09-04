@@ -6,9 +6,9 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029ED60;
-extern f32 lbl_8029ED64;
-extern f32 lbl_8029ED6C;
+extern const f32 kSegmentIntersectEpsilon;
+extern const f32 kSegmentIntersectZero;
+extern const f32 kSegmentIntersectOne;
 
 /**
  * @note Address: 0x800B5A94
@@ -18,11 +18,11 @@ extern f32 lbl_8029ED6C;
  * M2C_ERROR placeholders hid the r4/r5 uses): `(a, b, c, out)`, each `a`/
  * `b`/`c` a 2-float (x,z-style) pair. Computes a 2x2 determinant of `a`
  * and `c` (a real cross-product/parallel-direction test) and bails
- * (returns 0) if it's outside a `[lbl_8029ED60, lbl_8029ED64]`-shaped
+ * (returns 0) if it's outside a `[kSegmentIntersectEpsilon, kSegmentIntersectZero]`-shaped
  * band; otherwise computes a second determinant of `a` and `b` plus a
  * fixed field at `a+0xC`, divides by the first determinant, checks the
  * ratio isn't exactly on either of 2 more threshold constants
- * (`lbl_8029ED64`/`lbl_8029ED6C` again), and - only if the 4th pointer is
+ * (`kSegmentIntersectZero`/`kSegmentIntersectOne` again), and - only if the 4th pointer is
  * non-NULL - writes an interpolated 2-float point into it via
  * `c + t*b`-style paired-single multiply-adds. Reads as a classic 2D
  * ray/line-segment-vs-line intersection test with an optional output
@@ -41,7 +41,7 @@ s32 MaybeSegmentIntersect2D(register void *a, register void *b, register void *c
     register s32 result;
 
     {
-        register f32 *pThresh1 = &lbl_8029ED60;
+        register const f32 *pThresh1 = &kSegmentIntersectEpsilon;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_4, 0(c), 0, 0
@@ -64,7 +64,7 @@ s32 MaybeSegmentIntersect2D(register void *a, register void *b, register void *c
     }
 
     {
-        register f32 *pThresh2 = &lbl_8029ED64;
+        register const f32 *pThresh2 = &kSegmentIntersectZero;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_1, 0(pThresh2)
@@ -91,7 +91,7 @@ s32 MaybeSegmentIntersect2D(register void *a, register void *b, register void *c
     }
 
     {
-        register f32 *pThresh3 = &lbl_8029ED6C;
+        register const f32 *pThresh3 = &kSegmentIntersectOne;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_0, 0(pThresh3)

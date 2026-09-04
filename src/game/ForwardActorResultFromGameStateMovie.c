@@ -37,7 +37,7 @@ s32 Thunk_8009DB04(void) {
  * MaybeSetSoundSourceParams/fn_8008AE90 sequence, same call order,
  * different constants: 0xA here vs 0x12 there for
  * SetSoundSourceField0x26, and this one reads its float params from
- * lbl_8029EB28..lbl_8029EB34 instead of lbl_8029DFD8..lbl_8029DFE4).
+ * kMovieSoundField8Default..kMovieSoundField18Default instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
  * The handle here is `base+0x1C` where `base` (= lbl_8029C168, cached
  * once into a local, matching retail) is the SAME global Thunk_8009DB04
  * above reads (also at +0x1C) to test a flag bit, and the same global
@@ -54,18 +54,18 @@ s32 Thunk_8009DB04(void) {
  */
 void MaybeInitMovieSoundSource(s32 enable) {
     extern void *lbl_8029C168;
-    extern f32 lbl_8029EB28;
-    extern f32 lbl_8029EB2C;
-    extern f32 lbl_8029EB30;
-    extern f32 lbl_8029EB34;
+    extern const f32 kMovieSoundField8Default;
+    extern const f32 kMovieSoundFieldCDefault;
+    extern const f32 kMovieSoundField14Default;
+    extern const f32 kMovieSoundField18Default;
 
     void *base = lbl_8029C168;
 
     SetSoundSourceEnableState(*(s32 *) ((u8 *) base + 0x1C), enable);
-    MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), lbl_8029EB28, lbl_8029EB2C);
+    MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), kMovieSoundField8Default, kMovieSoundFieldCDefault);
     SetSoundSourceFontAtlasFields(*(void **) ((u8 *) base + 0x1C), 0);
     SetSoundSourceField0x26(*(s8 **) ((u8 *) base + 0x1C), 0xA);
     SetSoundSourceField0x10(*(s32 **) ((u8 *) base + 0x1C), 0xC800);
-    SetSoundSourceField0x14(*(f32 **) ((u8 *) base + 0x1C), lbl_8029EB30);
-    SetSoundSourceField0x18(*(f32 **) ((u8 *) base + 0x1C), lbl_8029EB34);
+    SetSoundSourceField0x14(*(f32 **) ((u8 *) base + 0x1C), kMovieSoundField14Default);
+    SetSoundSourceField0x18(*(f32 **) ((u8 *) base + 0x1C), kMovieSoundField18Default);
 }

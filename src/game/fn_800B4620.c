@@ -3,7 +3,7 @@
 /* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 /**
  * @note Address: 0x800B4620
@@ -79,7 +79,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
 
     dotA = (posA[0] - vtx0[0]) * normal[0] + (posA[1] - vtx0[1]) * normal[1] +
            (posA[2] - vtx0[2]) * normal[2];
-    if (dotA < lbl_8029ED64) {
+    if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
@@ -101,7 +101,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
         axis = 2;
     }
 
-    if (normal[axis] > lbl_8029ED64) {
+    if (normal[axis] > kSegmentIntersectZero) {
         axisB = lbl_8029BDB8[axis * 2 + 0];
         axisA = lbl_8029BDB8[axis * 2 + 1];
     } else {
@@ -122,7 +122,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
         f32 edgeA = curA - lastA;
         f32 cross = edgeB * (posB[axisA] - lastA) - edgeA * (posB[axisB] - lastB);
 
-        if (cross > lbl_8029ED64) {
+        if (cross > kSegmentIntersectZero) {
             s32 ok = 0;
 
             if (axisB == 1 || axisA == 1) {
@@ -149,7 +149,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
         f32 scale = threshold - dotB;
         *(f32 *) (rec + 0xc) = t;
         *(f32 *) (rec + 0xa0) = normal[0] * scale;
-        *(f32 *) (rec + 0xa4) = lbl_8029ED64 * scale; /* Y forced to 0 */
+        *(f32 *) (rec + 0xa4) = kSegmentIntersectZero * scale; /* Y forced to 0 */
         *(f32 *) (rec + 0xa8) = normal[2] * scale;
         return 1;
     }

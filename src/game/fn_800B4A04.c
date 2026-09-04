@@ -13,7 +13,7 @@
 extern f32 fn_80140E6C(void *dir);
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED64; /* 0.0f */
+extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
 
@@ -109,7 +109,7 @@ s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
     radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
 
     delta1[0] = *(f32 *) (rec + 0x34) - selfX;
-    delta1[1] = lbl_8029ED64;
+    delta1[1] = kSegmentIntersectZero;
     delta1[2] = *(f32 *) (rec + 0x3c) - selfZ;
 
     if (fn_80140F1C(delta1, shapeEntry) >= radius) {
@@ -136,17 +136,17 @@ s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
         f32 t;
 
         delta2[0] = selfX - *(f32 *) (rec + 0x28);
-        delta2[1] = lbl_8029ED64;
+        delta2[1] = kSegmentIntersectZero;
         delta2[2] = selfZ - *(f32 *) (rec + 0x30);
 
         dir[0] = *(f32 *) (rec + 0x10);
-        dir[1] = lbl_8029ED64;
+        dir[1] = kSegmentIntersectZero;
         dir[2] = *(f32 *) (rec + 0x18);
         mag = fn_80140E6C(dir);
 
         proj = delta2[0] * dir[0] + delta2[2] * dir[2];
         perp[0] = delta2[0] - dir[0] * proj;
-        perp[1] = lbl_8029ED64;
+        perp[1] = kSegmentIntersectZero;
         perp[2] = delta2[2] - dir[2] * proj;
         perpDist = fn_80140F5C(perp);
 

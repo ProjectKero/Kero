@@ -2,7 +2,7 @@
 #include "game/TransformPoint.h"
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED64;
+extern const f32 kSegmentIntersectZero;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
@@ -27,7 +27,7 @@ typedef struct {
  * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
  * distance - and returns whether the accumulated squared distance is
  * within radius^2. Sibling of MaybeSegmentIntersect2D (same previously-
- * unclaimed 33-function cluster, same lbl_8029ED64 constant, here reused
+ * unclaimed 33-function cluster, same kSegmentIntersectZero constant, here reused
  * by retail as both the axis-clamp threshold and the sum accumulator's
  * initial value - kept as the same extern rather than a literal to stay
  * byte-faithful regardless of its exact value). NonMatching: prologue/
@@ -56,7 +56,7 @@ s32 fn_800B5B54(void *a, void *b, void *c) {
 
     TransformPoint(pos, a1 + 0x38, c);
 
-    sum = lbl_8029ED64;
+    sum = kSegmentIntersectZero;
     d = pos[0] - box[0];
     if (d < sum) {
         sum = d * d + sum;
@@ -68,21 +68,21 @@ s32 fn_800B5B54(void *a, void *b, void *c) {
     }
 
     d = pos[1] - box[1];
-    if (d < lbl_8029ED64) {
+    if (d < kSegmentIntersectZero) {
         sum = d * d + sum;
     } else {
         d = pos[1] - box[4];
-        if (d > lbl_8029ED64) {
+        if (d > kSegmentIntersectZero) {
             sum = d * d + sum;
         }
     }
 
     d = pos[2] - box[2];
-    if (d < lbl_8029ED64) {
+    if (d < kSegmentIntersectZero) {
         sum = d * d + sum;
     } else {
         d = pos[2] - box[5];
-        if (d > lbl_8029ED64) {
+        if (d > kSegmentIntersectZero) {
             sum = d * d + sum;
         }
     }

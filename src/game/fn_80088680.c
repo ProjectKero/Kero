@@ -1,17 +1,17 @@
 #include <dolphin/types.h>
 
-extern f32 lbl_8029E630;
-extern f32 lbl_8029E634;
-extern f32 lbl_8029E658;
-extern f32 lbl_8029E65C;
+extern const f32 kPresetField3COne;
+extern const f32 kPresetField40Zero;
+extern const f32 kPresetField48Value32;
+extern const f32 kPresetField48Value128;
 
 /**
  * @note Address: 0x80088680
  * @note Size: 0x30
  *
  * Preset-init: sets +0xa=0, +0xc=0x11 (both u16), +0x34=0 (s32),
- * +0x3c/+0x40 to shared constants lbl_8029E630/lbl_8029E634, and
- * +0x48 to lbl_8029E658. Byte-identical duplicate of fn_80088B04
+ * +0x3c/+0x40 to shared constants kPresetField3COne/kPresetField40Zero, and
+ * +0x48 to kPresetField48Value32. Byte-identical duplicate of fn_80088B04
  * (game/fn_80088B04.c) - part of a small family of preset-init
  * functions sharing this same shape (see also game/fn_800886B0.c,
  * game/fn_80089840.c). Real struct/field names unconfirmed; no caller
@@ -36,11 +36,11 @@ void fn_80088680(void *a) {
     f32 t2, t1, t0;
 
     *(u16 *) (base + 0xa) = 0;
-    t0 = lbl_8029E658;
+    t0 = kPresetField48Value32;
     *(u16 *) (base + 0xc) = 0x11;
-    t1 = lbl_8029E630;
+    t1 = kPresetField3COne;
     *(s32 *) (base + 0x34) = 0;
-    t2 = lbl_8029E634;
+    t2 = kPresetField40Zero;
     *(f32 *) (base + 0x48) = t0;
     *(f32 *) (base + 0x3c) = t1;
     *(f32 *) (base + 0x40) = t2;
@@ -51,7 +51,7 @@ void fn_80088680(void *a) {
  * @note Size: 0x30
  *
  * Preset-init, same shape as fn_80088680 above: id=0xd (+0xc),
- * +0x48=lbl_8029E65C. Byte-identical duplicate of fn_80088B34
+ * +0x48=kPresetField48Value128. Byte-identical duplicate of fn_80088B34
  * (game/fn_80088B04.c).
  *
  * TRUE 100% (was 7/14 raw diffs) - same reversed-declaration-order
@@ -63,11 +63,11 @@ void fn_800886B0(void *a) {
     f32 t2, t1, t0;
 
     *(u16 *) (base + 0xa) = 0;
-    t0 = lbl_8029E65C;
+    t0 = kPresetField48Value128;
     *(u16 *) (base + 0xc) = 0xd;
-    t1 = lbl_8029E630;
+    t1 = kPresetField3COne;
     *(s32 *) (base + 0x34) = 0;
-    t2 = lbl_8029E634;
+    t2 = kPresetField40Zero;
     *(f32 *) (base + 0x48) = t0;
     *(f32 *) (base + 0x3c) = t1;
     *(f32 *) (base + 0x40) = t2;

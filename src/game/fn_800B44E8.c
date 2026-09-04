@@ -8,7 +8,7 @@
 #endif
 
  /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
-extern f32 lbl_8029ED64;
+extern const f32 kSegmentIntersectZero;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
  * MaybeComputeVec4Delta in game/fn_80025F50.c). Caller passes a
@@ -59,7 +59,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * at +0x38/+0x40) is less than `candidate->0x74->0x80 + x` - if both
  * hold, pushes `point` away from the candidate along the XZ delta,
  * scaled by the overlap ratio (classic "resolve circle overlap" collision
- * response). Ground-plane only (Y forced to lbl_8029ED64/0.0f before the
+ * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - fn_80140F5C is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
  * MaybeSegmentIntersect2D/fn_800B5B54/MaybeTestAabbAgainstFrustum's own ground-plane
@@ -105,7 +105,7 @@ void fn_800B44E8(s32 count, void *array, f32 x, f32 y, void *self, void *point) 
             hi = lo + *(f32 *) (nested + 0x128);
             if (py < hi) {
                 MaybeComputeDeltaXZ(delta, pt, cand + 0x38);
-                delta[1] = lbl_8029ED64;
+                delta[1] = kSegmentIntersectZero;
 
                 dist = fn_80140F5C(delta);
 

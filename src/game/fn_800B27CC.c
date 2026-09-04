@@ -21,8 +21,8 @@ typedef struct {
 extern CullPlane lbl_8024FE70[6];
 extern f32 lbl_8029ED58;
 extern f32 lbl_8029ED5C;
-extern f32 lbl_8029ED60;
-extern f32 lbl_8029ED64;
+extern const f32 kSegmentIntersectEpsilon;
+extern const f32 kSegmentIntersectZero;
 
 /**
  * @note Address: 0x800B27CC
@@ -37,12 +37,12 @@ extern f32 lbl_8029ED64;
  * direction (`c`-`b`) dotted with the plane normal (denominator) and
  * `b`'s own signed distance from the plane (numerator, `dist +
  * dot(b,normal)`); a near-zero denominator (segment parallel to the
- * plane, |denom| < lbl_8029ED60) returns 0 immediately if `b` is
- * already outside (numerator > lbl_8029ED64); otherwise computes
+ * plane, |denom| < kSegmentIntersectEpsilon) returns 0 immediately if `b` is
+ * already outside (numerator > kSegmentIntersectZero); otherwise computes
  * t = -numerator/denom and narrows a running [near,far] parametric
  * interval (seeded from lbl_8029ED58/lbl_8029ED5C), returning 0
  * immediately if any plane would make the interval empty. After all 6
- * planes: returns 1 if near >= lbl_8029ED64, else returns whether
+ * planes: returns 1 if near >= kSegmentIntersectZero, else returns whether
  * far < lbl_8029ED5C (the disasm's own real final comparison, re-using
  * the same constant `far` was originally seeded from - not a
  * simplification). Sibling of MaybeSegmentIntersect2D.c (same cluster,
@@ -73,7 +73,7 @@ extern f32 lbl_8029ED64;
  * is NOT the same "hoist across a branch" hazard as
  * MaybeSegmentIntersect2D.c (there's no branch between these two loads
  * here) but some other MWCC scheduling heuristic for long-lived
- * register-pinned values; the sibling `lbl_8029ED60` seed 2 lines later
+ * register-pinned values; the sibling `kSegmentIntersectEpsilon` seed 2 lines later
  * does NOT get moved, so it isn't a blanket "hoist all loop-invariant
  * sda21 loads" rule either. Every actual comparison, branch, and
  * arithmetic op is byte-identical; only these 2 loads' relative
@@ -124,7 +124,7 @@ s32 fn_800B27CC(register void *a, register void *b, register void *c) {
 #endif // clang-format on
         }
         {
-            register f32 *pED60 = &lbl_8029ED60;
+            register const f32 *pED60 = &kSegmentIntersectEpsilon;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f2, 0(pED60)
@@ -167,7 +167,7 @@ s32 fn_800B27CC(register void *a, register void *b, register void *c) {
         }
 #endif // clang-format on
         {
-            register f32 *pED64a = &lbl_8029ED64;
+            register const f32 *pED64a = &kSegmentIntersectZero;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f0, 0(pED64a)
@@ -186,7 +186,7 @@ s32 fn_800B27CC(register void *a, register void *b, register void *c) {
         }
 #endif // clang-format on
         {
-            register f32 *pED64b = &lbl_8029ED64;
+            register const f32 *pED64b = &kSegmentIntersectZero;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f0, 0(pED64b)
@@ -220,7 +220,7 @@ s32 fn_800B27CC(register void *a, register void *b, register void *c) {
 #endif // clang-format on
         }
         {
-            register f32 *pED64c = &lbl_8029ED64;
+            register const f32 *pED64c = &kSegmentIntersectZero;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f0, 0(pED64c)

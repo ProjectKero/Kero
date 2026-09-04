@@ -20,9 +20,9 @@ typedef struct BitFlagByte0x1F {
     u8 rest : 7;
     u8 bit0 : 1;
 } BitFlagByte0x1F;
-extern f32 lbl_8029CFAC; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
-extern f32 lbl_8029CFB0;
-extern f32 lbl_8029CF98; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
+extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
+extern const f32 kHalfCircleDegrees;
+extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
     f32 x, y, z;
 } Vec3Table;
@@ -228,8 +228,8 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `inner = ((void*)list[-5])->
  * unk74`; forwards `{list[-4],list[-3],list[-2]}` as a Vec3 to
- * `fn_80140DE4(inner+0x10, vec3)`, then writes `(lbl_8029CFAC *
- * list[-1]) / lbl_8029CFB0` into `inner->unk1c` - the same
+ * `fn_80140DE4(inner+0x10, vec3)`, then writes `(kPi *
+ * list[-1]) / kHalfCircleDegrees` into `inner->unk1c` - the same
  * angle/scale-ratio formula used by ForwardLevelDataParams.c. True 100%.
  */
 void fn_80028DB0(ActorEventRecord *record, void *list) {
@@ -243,7 +243,7 @@ void fn_80028DB0(ActorEventRecord *record, void *list) {
     vec3[2] = *(f32 *) &args[-2];
     fn_80140DE4(inner + 0x10, vec3);
 
-    *(f32 *) (inner + 0x1c) = (lbl_8029CFAC * *(f32 *) &args[-1]) / lbl_8029CFB0;
+    *(f32 *) (inner + 0x1c) = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
 }
 
 /**
@@ -270,7 +270,7 @@ void fn_80028E24(ActorEventRecord *record, void *list) {
     }
 
     fn_801396C0(inner + 0x10, arg2);
-    *(f32 *) (inner + 0x8) = lbl_8029CF98;
+    *(f32 *) (inner + 0x8) = kActorEventFloatZero;
 }
 
 /**
@@ -334,13 +334,13 @@ void fn_80028E9C(ActorEventRecord *record, void *list) {
  * ground-truth disasm. `record` is dead. `inner = ((void*)list[-3])->
  * unk74`. Builds a rotation matrix via AxisAngleToMtx44 from a fixed
  * axis table (`lbl_80166450`, indexed by `list[-2]`) and an angle
- * `(lbl_8029CFAC * list[-1]) / lbl_8029CFB0` (the same ratio formula
+ * `(kPi * list[-1]) / kHalfCircleDegrees` (the same ratio formula
  * used by ForwardLevelDataParams.c/fn_80028DB0.c), then scatters the
  * 3x3 rotation submatrix into `inner`'s own +0x24 nested struct -
  * identical flattening to ForwardAxisAngleToActorManagerRotation.c.
  *
  * NonMatching, extremely close (only 2 instructions swapped/6 bytes
- * differ out of 0xB4): retail schedules the `lbl_8029CFAC` sda21 load
+ * differ out of 0xB4): retail schedules the `kPi` sda21 load
  * before the `lbl_80166450` far-address materialization; MWCC schedules
  * ours the other way regardless of source statement order tried (both
  * orderings of the local decls produced the identical output) - a
@@ -349,7 +349,7 @@ void fn_80028E9C(ActorEventRecord *record, void *list) {
 void fn_80028EE0(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     f32 *axis = (f32 *) &lbl_80166450[args[-2]];
-    f32 angle = (lbl_8029CFAC * *(f32 *) &args[-1]) / lbl_8029CFB0;
+    f32 angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-3] + 0x74);
     Mtx44 mtx __attribute__((aligned(16)));
 
@@ -381,7 +381,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *list) {
     void *extraData = *(void **) ((u8 *) ARG(s32, 2) + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0xC) = value;
-    *(f32 *) ((u8 *) extraData + 8) = lbl_8029CF98;
+    *(f32 *) ((u8 *) extraData + 8) = kActorEventFloatZero;
     *(u16 *) ((u8 *) extraData + 6) &= ~0x2000;
 }
 

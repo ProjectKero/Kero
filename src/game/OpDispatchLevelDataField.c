@@ -37,9 +37,9 @@
  /* likely an inverse-trig/magnitude helper, feeds a signed-angle result */
  /* also called with just 1 arg at one site - real arg count/defaults unconfirmed */
 
-extern f32 lbl_8029CF98;
-extern f32 lbl_8029CFAC;
-extern f32 lbl_8029CFB0;
+extern const f32 kActorEventFloatZero;
+extern const f32 kPi;
+extern const f32 kHalfCircleDegrees;
 extern f32 lbl_8029CFB4;
 
 /**
@@ -110,13 +110,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
 
     switch (code) {
     case 4:
-        *(f32 *) (ctx + 0xC) = (lbl_8029CFAC * ARG(f32, 1)) / lbl_8029CFB0;
+        *(f32 *) (ctx + 0xC) = (kPi * ARG(f32, 1)) / kHalfCircleDegrees;
         return;
     case 7:
-        *(f32 *) (ctx + 0xC) += (lbl_8029CFAC * ARG(f32, 1)) / lbl_8029CFB0;
+        *(f32 *) (ctx + 0xC) += (kPi * ARG(f32, 1)) / kHalfCircleDegrees;
         /* fallthrough */
     case 1:
-        record->result = (lbl_8029CFB0 * *(f32 *) (ctx + 0xC)) / lbl_8029CFAC;
+        record->result = (kHalfCircleDegrees * *(f32 *) (ctx + 0xC)) / kPi;
         return;
     case 0: {
         f32 delta1[4], delta2[4];
@@ -132,18 +132,18 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
              * facing line pointB2 falls on - transcribed as scalar math,
              * not retail's exact ps_merge/ps_msub sequence. */
             f32 cross = delta1[0] * delta2[2] - delta1[2] * delta2[0];
-            if (cross < lbl_8029CF98) {
+            if (cross < kActorEventFloatZero) {
                 sign = -1;
             }
         }
         mag = fn_801406e8(dot);
-        record->result = (f32) sign * ((lbl_8029CFB0 * mag) / lbl_8029CFAC);
+        record->result = (f32) sign * ((kHalfCircleDegrees * mag) / kPi);
         return;
     }
     case 3:
     case 6: {
         f32 tmp[4];
-        fn_8014223c(tmp, (lbl_8029CFAC * ARG(f32, 1)) / lbl_8029CFB0);
+        fn_8014223c(tmp, (kPi * ARG(f32, 1)) / kHalfCircleDegrees);
         fn_80140670(ctx + 0x24, ctx + 0x24, tmp);
         fn_80140fb0(ctx + 0x24, (void *) 0, (void *) 0); /* real 2nd/3rd args unconfirmed here too */
         fn_8000942C(level, ctx);
@@ -244,8 +244,8 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         MaybeComputeVec4Delta(delta, ctx + 0x6C, ctx + 0x18);
         dot = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
         mag = fn_801406e8(dot);
-        ratio = (lbl_8029CFB0 * mag) / lbl_8029CFAC;
-        if (ARG(f32, 1) > lbl_8029CF98) {
+        ratio = (kHalfCircleDegrees * mag) / kPi;
+        if (ARG(f32, 1) > kActorEventFloatZero) {
             ratio = -ratio;
         }
         record->result = ratio;
