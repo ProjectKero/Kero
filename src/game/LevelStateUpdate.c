@@ -68,7 +68,7 @@ extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
-extern u8 lbl_80262AD8[0xA00]; /* elsewhere used as `s32[]` of render-slot handles (see game/Forward*.c); THIS function instead reads a fixed byte offset (+0x1C) from its base as a single pointer field - the 2 usages aren't reconciled, same open question as g_ambientSoundChannelState in game/AmbientSoundChannel_2.c */
+extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
 extern s32 lbl_8029C048;
 extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
@@ -183,9 +183,10 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
  * - `fn_80131F4C` writes a camera Mtx44 (not a 6-float rect, see the
  * call site's own comment below), which this inverts before the result
- * feeds `TransformPoint`. `lbl_80262AD8+0x1C` is read as a single cached pointer
- * field here, NOT the `s32[]` render-slot-handle array every other real
- * caller (`game/Forward*.c`) treats it as - flagged, not reconciled.
+ * feeds `TransformPoint`. `lbl_80262AD8[7]` is read here and reinterpreted
+ * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
+ * array every other real caller treats it as, confirmed via direct disasm
+ * at this call site - see the extern's own comment above).
  *
  * Finishes by flushing the shared progress-bar widget if dirty
  * (`fn_8013FD1C`), and - if a "result pending" flag (`ctx+0x8618`) is
@@ -496,7 +497,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
 
             {
-                void *cameraTarget = *(void **) (lbl_80262AD8 + 0x1C);
+                void *cameraTarget = (void *) lbl_80262AD8[7];
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
                     /* savedViewport/billboardViewport are real 6-float rects
