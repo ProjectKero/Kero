@@ -13,7 +13,7 @@ extern void fn_80066D40(s32 a, s32 b, void *ctx);
 extern void fn_8006E1CC(s32 a, s32 b, void *ctx);
 extern void fn_8000FF20(void *ctx, f32 dt);
 extern void fn_800AD144(s32 actorManager, f32 dt);
-extern void fn_8006CB7C(void *ctx, f32 dt);
+extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
 extern void fn_8008A758(void *ctx, s32 actorManager);
 extern f32 MaybeSplitFloatToInt(s32 *intPart, f32 x);
 extern void fn_800BC998(s32 flags, f32 dt);
@@ -117,7 +117,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
- * `fn_800AD144`/`fn_8006CB7C`/`fn_8008A758` (actor-manager per-frame
+ * `fn_800AD144`/`MaybeTickChannelApproachValues`/`fn_8008A758` (actor-manager per-frame
  * ticks), a shadow-length-style computation via
  * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
@@ -253,7 +253,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     }
 
                     fn_800AD144(g_actorManager, lbl_8029C9A0);
-                    fn_8006CB7C(ctx + 0x808, lbl_8029C9A0);
+                    MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
                     fn_8008A758(ctx, g_actorManager);
 
                     {

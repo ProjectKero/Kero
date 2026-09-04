@@ -668,6 +668,9 @@ game/CreateFadeTask.c:
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
+game/MaybeTickChannelApproachValues.c:
+	.text       start:0x8006CB7C end:0x8006CCF0
+
 game/MaybeResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC34
 
@@ -1039,6 +1042,9 @@ game/fn_800ABFE0.c:
 
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
+
+game/MaybeResetActorManager.c:
+	.text       start:0x800AD6DC end:0x800AD8F8
 
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
@@ -2322,6 +2328,9 @@ game/Z_Realloc.c:
 
 game/GameHeapAlloc.c:
 	.text       start:0x80128028 end:0x80128134
+
+game/GameHeapFree.c:
+	.text       start:0x80128134 end:0x8012822C
 
 game/GameHeap.c:
 	.text       start:0x8012822C end:0x801282E4

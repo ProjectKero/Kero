@@ -5,7 +5,7 @@
 /* Exit handler for game state 19 (hole preview). Real logic confirmed via
  * disasm; init/update not yet ported to real C. */
 void MaybeExitHolePreviewState(void) {
-    M2C_UNK fn_800AD6DC(s32);                           /* extern */
+    M2C_UNK MaybeResetActorManager(s32);                           /* extern */
 
     extern s32 g_actorManager;
 
@@ -13,7 +13,7 @@ void MaybeExitHolePreviewState(void) {
 
     ClearPadSlotFlags(0x1FU);
 
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     GameHeapFree(lbl_8029C1A0);
 
