@@ -452,7 +452,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "dolphin/si/SISamplingRate.c"),  # ported verbatim from projectPiki/pikmin2 src/Dolphin/si/SISamplingRate.c; SISetSamplingRate/SIRefreshSamplingRate sizes (0xE4/0x24) match Kero's already-named symbols exactly, contiguous 0x80102B10-0x80102C18 block right after SIBios.c. Only gap is XYNTSC/SamplingRate not pinned to their real addresses yet.
             Object(NonMatching, "game/InvokeListEntryKind2.c"),  # forwards `a` to fn_801087D0(a, 2, 0) - correct logic/registers, but retail's 0x10-byte stack frame vs our natural 0x8-byte frame (see file's own comment).
-            Object(Matching, "game/fn_80108F00.c"),  # fn_80108F00: true 100% - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. Real struct/field names unconfirmed, no caller found yet.
+            Object(NonMatching, "game/fn_80108F00.c"),  # fn_80108F00: was falsely claimed true 100% - actually 6/15 words differ, a real stack-frame-size gap (retail's 0x10-byte frame vs this compile's ABI-minimum 0x8-byte frame, same total 0x34 bytes). Real logic/control-flow 100% correct - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. See file's own comment.
         ],
     },
     {
@@ -1019,7 +1019,7 @@ config.libs = [
             Object(Matching, "game/ActorEventForwarders2.c"),  # MaybeForwardIntEvent5/6 (were fn_8002F1A0/fn_8002F1C4): both true 100% - same m2c dead-first-register cluster.
             Object(Matching, "game/ReleasePoolNodeFromActorManager.c"),  # Thunk_8002F4A4: true 100% - forwards to MaybeReleasePoolNode with g_actorManager's own context, caller game/ActorEventHandlerCluster_8002C040.c.
             Object(Matching, "game/SetActorExtraDataShortField0x28.c"),  # MaybeSetActorExtraDataShortField0x28 (was fn_8002F538): true 100% - graduated out of the sweep pile, sets a s16 field at actor extra-data +0x28; game/ForwardTwoValues2.c's target.
-            Object(NonMatching, "game/fn_8002F588.c"),  # was unclaimed. Initializes a record via arg0's own +0x74 pointer: clears +5, sets +8/+0xC/+0x14 f32 fields (2 shared constants, +0x14 reuses +8's value) and +6/+0x28/+0x25/+0x24. raw_bytes_match 2/15 - honest instruction-scheduling tie-break, see file's own comment.
+            Object(Matching, "game/fn_8002F588.c"),  # fn_8002F588: true 100% (was 2/15 words, closed via permuter - a named local for the 2nd float constant, declared before the other locals, reproduces retail's real load order). Initializes a record via arg0's own +0x74 pointer: clears +5, sets +8/+0xC/+0x14 f32 fields (2 shared constants, +0x14 reuses +8's value) and +6/+0x28/+0x25/+0x24.
             Object(Matching, "game/ReleaseActorPoolNode.c"),  # MaybeReleaseActorPoolNode (was fn_8002F5C0): TRUE 100% match. Per-actor pool-node teardown, calls the already-named-but-unimplemented MaybeReleasePoolNode. Found via a fresh m2c_sweep scan (92.31% match out of the gate; the actor's own type byte at +0x16 is real s8, not u8 - retail uses a signed compare).
             Object(NonMatching, "game/sweep/sweep_80032930.c"),  # fn_80032930: generic event-callback registrar (obj, slotId, callback-fn-ptr) - confirms the calling convention guessed from its two callers. Not yet byte-exact.
             Object(Matching, "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c"),  # MaybeSetActorFlag0x20000000AndClearExtraDataByte0x12 (was fn_80032AA4): true 100% - graduated out of the sweep pile, ORs the same actor+0x10 flags-word bit game/CreateFadeTask.c clears; no decompiled caller found yet.

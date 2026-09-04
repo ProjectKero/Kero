@@ -112,10 +112,19 @@ typedef struct TevSwapModeRecord {
 
 /**
  * @note Address: 0x8012F710
+ * @note Size: 0x24
  *
  * Copies 3 s32 fields from arg0 into lbl_8029A810+0x1410/0x1414/0x1418 -
  * real purpose/caller unconfirmed (not yet called from any landed file).
- * First attempt, not yet diffed against retail.
+ * NonMatching: 7/9 words differ - real logic correct (relocation and
+ * field/offset mapping all match), but retail loads BOTH field0/field1
+ * before storing either (into r4/r0), keeps the destination address in
+ * r5, and stores field0 then field1; this compile always keeps the
+ * destination address in r4 and the two fields end up on r0/r5 instead
+ * - a pure register-allocation preference. Tried a local dst pointer,
+ * named temps for field0/field1 in both declaration orders - byte-
+ * identical output regardless, so this isn't reachable via source
+ * reordering. Not chased further.
  */
 void fn_8012F710(s32 *arg0) {
     *(s32 *) (lbl_8029A810 + 0x1410) = arg0[0];
