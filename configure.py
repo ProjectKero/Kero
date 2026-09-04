@@ -939,7 +939,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),  # Nop_80006238: true 100% - real no-op stub, confirmed as g_gameStates' own sentinel entry's init/update/exit target.
-            Object(NonMatching, "game/fn_800063B4.c"),  # fn_800063B4: reads g_levelData+0x85f0, returns 0/4/((byte-8)/4) depending on its value. 12/68 raw diffs, a redundant-branch-collapse artifact (MWCC merges a bge+b pair retail kept separate) - see file's own comment.
+            Object(Matching, "game/fn_800063B4.c"),  # fn_800063B4: reads g_levelData+0x85f0, returns 0/4/((byte-8)/4) depending on its value. TRUE 100% (raw_bytes_match) - closed via decomp-permuter, see file's own comment for the artificial branch-shape perturbation that reproduces retail's redundant bge+b pair.
             Object(NonMatching, "game/SetCurrentSlotFlag0x92.c"),  # MaybeSetCurrentSlotFlag0x92 (was fn_800063F8): real logic 100% correct, but unusually retail ITSELF uses indexed stbx here (opposite direction of the usual indexed_load_store_plateau) - not fixable via the struct-array-subscript technique that fixed its siblings, not chased. No incoming args - reads current player index at g_levelData+0xE, sets that player record's +0x92 flag (stride 0xA0).
             Object(Matching, "game/fn_8000684C.c"),  # sticky error/retry counter at g_levelData+0x85F2, gated on g_levelData->4's 0x820 bits, sets bit 0x20 after 3 occurrences. TRUE 100%.
             Object(NonMatching, "game/AddPlayerSlotFloatDelta.c"),  # adds a float to the current player's slot+0x90 2-element array, indexed 0/1. 5/60 bytes, pure register-scheduling noise.
