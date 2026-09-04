@@ -1,17 +1,19 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
+#include "game/AmbientSoundChannelState.h"
 #include "game/fn_800A112C.h"
 #include "game/fn_800CD660.h"
 #include "game/fn_8012E70C.h"
 
-/* Real per-channel ambient-sound-channel state, real global already landed
- * (see game/AmbientSoundChannel.c). THIS function reveals it's actually an
- * array of 8 (0x40 / 8) 8-byte entries, not the single 3-flag-byte struct
- * AmbientSoundChannel.c's own comment assumes - that file only ever
- * touches entry 0's own bytes 0-2, so both readings are consistent (it
- * just never generalizes across channels the way this function does). Not
- * reconciled into one shared type yet - flagged for a future cleanup pass. */
-extern u8 g_ambientSoundChannelState[0x40];
+/* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
+ * (see include/game/AmbientSoundChannelState.h for the full derivation).
+ * THIS function's own real index math (`slwi r7,channel,3` in retail disasm
+ * at 0x800CC690) is the direct evidence that it's an array, not the single
+ * 3-flag-byte struct game/AmbientSoundChannel.c's own functions alone would
+ * suggest - that file only ever touches slot [0]'s own fixed bytes 0-2 (see
+ * its comment), fully consistent with (not conflicting with) this file's
+ * per-channel `loadedTrackId` field at slot [N]'s offset 4. Reconciled into
+ * the one shared AmbientSoundChannelState type. */
 
 /* Real ambient-track descriptor table (.data:0x801677F8, 0xC0 bytes = 24
  * entries of 8 bytes each) - real field layout beyond the offset-4 track
@@ -68,18 +70,18 @@ extern void fn_800CC804(void); /* real body not yet ported */
  * landed themselves yet.
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
-    u8 *chanState = g_ambientSoundChannelState + channel * 8;
+    AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channel];
     s32 *track = (s32 *) (lbl_801677F8 + trackIndex * 8);
     void *scratch;
     u32 handle;
     s32 loadedSize;
 
-    if (track[0] == *(s32 *) (chanState + 4)) {
+    if (track[0] == chanState->loadedTrackId) {
         return -1;
     }
 
     fn_800CC804();
-    *(s32 *) (chanState + 4) = track[0];
+    chanState->loadedTrackId = track[0];
 
     /* scratch is never passed into fn_8012E70C or read again, but the free
      * happens AFTER the call, not before it - so this isn't a preflight
