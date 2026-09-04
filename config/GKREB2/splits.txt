@@ -1109,6 +1109,9 @@ game/AccumulateOptionalFloat.c:
 game/sweep/sweep_800A210C.c:
 	.text       start:0x800A210C end:0x800A2114
 
+game/fn_800A2114.c:
+	.text       start:0x800A2114 end:0x800A4AB0
+
 game/ConditionalHeapFree2.c:
 	.text       start:0x800A4AB0 end:0x800A4B30
 
