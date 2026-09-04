@@ -413,14 +413,8 @@ game/ActorEventHandlerCluster_8002E2AC.c:
 game/sweep/sweep_8002E5C8.c:
 	.text       start:0x8002E5C8 end:0x8002E5E8
 
-game/fn_8002E5E8.c:
-	.text       start:0x8002E5E8 end:0x8002E610
-
-game/ForwardParams3_1.c:
-	.text       start:0x8002E610 end:0x8002E640
-
-game/OpForwardTwoValues15.c:
-	.text       start:0x8002E640 end:0x8002E668
+game/ActorEventHandlerCluster_8002E5E8.c:
+	.text       start:0x8002E5E8 end:0x8002E668
 
 game/Nop_8002E668.c:
 	.text       start:0x8002E668 end:0x8002E66C
