@@ -359,14 +359,8 @@ game/ActorEventHandlerCluster_8002B998.c:
 game/CopyActorSubStateField0x14.c:
 	.text       start:0x8002BCA0 end:0x8002BCB4
 
-game/ForwardSpawnParams4.c:
-	.text       start:0x8002BCB4 end:0x8002BCF8
-
-game/OpForwardTwoValues16.c:
-	.text       start:0x8002BCF8 end:0x8002BD20
-
-game/ForwardIntThreeFloats3.c:
-	.text       start:0x8002BD20 end:0x8002BD50
+game/ActorEventHandlerCluster_8002BCB4.c:
+	.text       start:0x8002BCB4 end:0x8002BD50
 
 game/ForwardSpawnEffectParams.c:
 	.text       start:0x8002BD50 end:0x8002BD84
