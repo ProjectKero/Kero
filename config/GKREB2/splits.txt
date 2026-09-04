@@ -1929,11 +1929,8 @@ TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c:
 	.text       start:0x800F6B20 end:0x800F6B40
 
 TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c:
-	.text       start:0x800F6B40 end:0x800F6EB0
+	.text       start:0x800F6B40 end:0x800F6EB8
 	.bss        start:0x8026D320 end:0x8026D750
-
-game/GetTrkCpuFamilyId.c:
-	.text       start:0x800F6EB0 end:0x800F6EB8
 
 TRK_MINNOW_DOLPHIN/Portable/main_TRK.c:
 	.text       start:0x800F6EB8 end:0x800F6F84

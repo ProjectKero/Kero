@@ -262,3 +262,20 @@ loc_0xF4:
     blr
 #endif // clang-format on
 }
+
+/**
+ * @note Address: 0x800F6EB0
+ * @note Size: 0x8
+ *
+ * Always returns the constant 0x54. Confirmed sole caller is
+ * src/TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c, which stores
+ * this into byte 1 of a 7-byte TRK target-descriptor struct - per that
+ * file's own comment, likely a CPU-family/platform ID. True 100%.
+ * Address-contiguous with this file's own 2 functions above (this file's
+ * end boundary was previously drawn one function too early, landing this
+ * as a separate game/GetTrkCpuFamilyId.c file despite having zero real
+ * connection to game code - fused back in here).
+ */
+s32 fn_800F6EB0(void) {
+    return 0x54;
+}
