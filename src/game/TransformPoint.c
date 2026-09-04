@@ -21,11 +21,13 @@
  * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
  * (game/DrawItemListSetup.c, game/fn_800B5B54.c, game/fn_800B76C8.c,
  * game/RenderSlotItems.c - all already landed and declaring this exact
- * signature as an extern). game/LevelStateUpdate.c also declares an
- * extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for the same
- * symbol name - that guess is stale/wrong (this function only ever reads
- * r3-r5), not independently re-verified against real disasm here since
- * that file's own NonMatching status isn't part of this pass.
+ * signature as an extern). game/LevelStateUpdate.c used to declare a
+ * stale local extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for
+ * the same symbol name - confirmed via real disasm and fixed to call the
+ * real 3-arg `TransformPoint` through this shared header instead (this
+ * function only ever reads r3-r5; the site's other 2 "args" were just
+ * m2c overcounting nearby-live registers, same class of bug documented
+ * elsewhere in this project for GXSetViewport).
  */
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;

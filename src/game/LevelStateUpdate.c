@@ -43,6 +43,8 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
 #include "game/fn_80140FC4.h"
+#include "game/AxisAngleToMtx44.h"
+#include "game/TransformPoint.h"
 
 extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
@@ -54,8 +56,6 @@ extern s32 g_actorManager;
  * rather than mismatching the shared header. */
 extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
- /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-extern void fn_801404E0(f32 *out0, f32 *out1, f32 *rect6, f32 a, f32 b);
 extern void fn_8013FD1C(u8 *widget);
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
@@ -165,12 +165,17 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `qr2` operand - the register's own real contents aren't set anywhere
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `fn_8004E574` (else -1 is
- * passed when `ctx+0x450` isn't past 0). The 6-float viewport-rect glue
- * (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`fn_801404E0`/
+ * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
+ * glue (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
  * `fn_80007774`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
- * reads) is not. `lbl_80262AD8+0x1C` is read as a single cached pointer
+ * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
+ * retail disasm at this exact call site, not just the name) to be the
+ * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
+ * - `fn_80131F4C` writes a camera Mtx44 (not a 6-float rect, see the
+ * call site's own comment below), which this inverts before the result
+ * feeds `TransformPoint`. `lbl_80262AD8+0x1C` is read as a single cached pointer
  * field here, NOT the `s32[]` render-slot-handle array every other real
  * caller (`game/Forward*.c`) treats it as - flagged, not reconciled.
  *
@@ -486,43 +491,51 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 void *cameraTarget = *(void **) (lbl_80262AD8 + 0x1C);
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
-                    /* All 6-float rects here are {x, y, width, height, nearZ,
-                     * farZ} - the same field order MaybeGetViewportRect/
-                     * MaybeSetViewportRect themselves use (confirmed in
-                     * game/RenderEngine.c: they mirror a RenderState's own
-                     * viewportX/Y/Width/Height/Near/Far fields 1:1 and pass
-                     * them straight through to GXSetViewport in that same
-                     * order).
+                    /* savedViewport/billboardViewport are real 6-float rects
+                     * {x, y, width, height, nearZ, farZ} - the same field
+                     * order MaybeGetViewportRect/MaybeSetViewportRect
+                     * themselves use (confirmed in game/RenderEngine.c: they
+                     * mirror a RenderState's own viewportX/Y/Width/Height/
+                     * Near/Far fields 1:1 and pass them straight through to
+                     * GXSetViewport in that same order).
                      *
-                     * The `fn_8014257C` called below is a NAME COLLISION,
-                     * not the same function as the real, byte-identical-
-                     * confirmed fn_8014257C in game/AxisAngleToMtx44.c
-                     * (that one is a Mtx44->Mtx44 affine-invert, sole real
-                     * caller game/DrawEngineFlush.c's MaybeFlushChannelState
-                     * - see configure.py's own Object() comment for
-                     * AxisAngleToMtx44.c). This call site's target reads/
-                     * writes 6-float rects, not Mtx44 - it cannot be the
-                     * same address. Kept as its own local extern (rather
-                     * than binding to the shared Mtx44 header, which would
-                     * misrepresent this still-open discrepancy as resolved)
-                     * until this call's real target address is found. */
-                    extern void fn_8014257C(f32 *outRect6, f32 *inRect6);
-                    f32 savedViewport[6];       /* full-screen viewport, saved here and restored at the end */
-                    f32 rawCameraRect[6];       /* fn_80131F4C's raw output rect */
-                    f32 transformedCameraRect[6]; /* rawCameraRect after fn_8014257C's transform */
+                     * cameraMtx/invCameraMtx are NOT rects, despite an
+                     * earlier pass here assuming the whole cluster was
+                     * rect-shaped: the real retail `bl` at this exact call
+                     * site (confirmed directly against orig/GKREB2's DOL
+                     * bytes, independent of any symbol name) targets
+                     * 0x8014257C - the SAME address as the already-landed,
+                     * byte-identical (TRUE 100%) Mtx44 affine-invert in
+                     * game/AxisAngleToMtx44.c. This is genuinely the same
+                     * function, not a name collision - that file's "sole
+                     * real caller" note was simply incomplete. Two more
+                     * facts confirm it: the stack gap between fn_80131F4C's
+                     * output buffer and this call's dst buffer is exactly
+                     * 0x40 bytes (sizeof(Mtx44), not a 6-float/0x18-byte
+                     * rect), and the very next call (TransformPoint, see
+                     * that file's own comment - this file's stale 5-arg
+                     * extern for the same symbol was never independently
+                     * re-verified until now) reads this dst buffer as its
+                     * `mtx` argument. So: fn_80131F4C writes some kind of
+                     * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
+                     * fn_8014257C inverts it, and TransformPoint uses the
+                     * inverse to move cameraOffset into camera space. */
+                    f32 savedViewport[6];      /* full-screen viewport, saved here and restored at the end */
+                    Mtx44 cameraMtx;            /* fn_80131F4C's raw output camera matrix */
+                    Mtx44 invCameraMtx;         /* cameraMtx after fn_8014257C's affine invert */
                     f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
                     f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
                     void *actorObj;
 
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
                     MaybeGetViewportRect(savedViewport);
-                    fn_80131F4C(1, rawCameraRect);
-                    fn_8014257C(transformedCameraRect, rawCameraRect);
+                    fn_80131F4C(1, cameraMtx);
+                    fn_8014257C(invCameraMtx, cameraMtx);
 
                     cameraOffset[0] = lbl_8029C8D8;
                     cameraOffset[1] = lbl_8029C8F0;
                     cameraOffset[2] = lbl_8029C8F4;
-                    fn_801404E0(cameraOffset, cameraOffset, transformedCameraRect, lbl_8029C8F0, lbl_8029C8D8);
+                    TransformPoint(cameraOffset, cameraOffset, invCameraMtx);
                     *(f32 *) ((u8 *) cameraTarget + 0x38) = cameraOffset[0];
                     *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
                     *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];
