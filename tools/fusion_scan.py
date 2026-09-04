@@ -58,7 +58,7 @@ def find_runs(entries):
             j += 1
         if len(run) > 1:
             runs.append(run)
-        i = j + 1 if j > i else i + 1
+        i = j + 1
     return runs
 
 
