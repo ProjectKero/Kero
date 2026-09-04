@@ -92,9 +92,14 @@ extern f32 lbl_8029ED00;
  *    `(lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00)` via `fn_8012D274`
  *    (the same generic Vec3 setter as game/SetVec3Fields.c), resets a
  *    third sub-field via `fn_8012D2B4`, then calls `fn_8012CEC0` with the
- *    real shared global constants `lbl_8014C9D0` (zero Vec) and
- *    `lbl_8014C9DC` ((0,1,0) "up" Vec), passed by value - confirmed via
- *    ground-truth disasm, not locally-constructed literals - then
+ *    real shared global constants `lbl_8014C9D0` ((0,1,0) "up" Vec) and
+ *    `lbl_8014C9DC` (zero Vec), passed by value - confirmed via
+ *    ground-truth disasm, not locally-constructed literals (CORRECTED: a
+ *    direct DOL byte read of the now-landed game/sweep_data/
+ *    sweep_data_80143640.c definitions shows lbl_8014C9D0={0,1,0} and
+ *    lbl_8014C9DC={0,0,0} - the OPPOSITE of what this comment originally
+ *    claimed; the code itself was always correct, only this description
+ *    had the two swapped) - then
  *    `fn_8012D1A0(sub, sub+0x90)` and finally `fn_800BDA6C(sub)`.
  *
  * Real struct field names/types are unconfirmed throughout - every
