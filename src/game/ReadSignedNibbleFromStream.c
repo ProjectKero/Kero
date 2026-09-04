@@ -16,14 +16,18 @@
  * struct/field names unconfirmed; 3 direct `bl` callers found, none
  * yet identified.
  *
- * NonMatching, 5/37 raw diffs, all confined to the odd-counter branch:
- * logic is fully correct (confirmed via full instruction diff - same
+ * TRUE 100% (raw_bytes_match). Was NonMatching, 5/37 raw diffs, all
+ * confined to the odd-counter branch: logic was fully correct
+ * (confirmed via full instruction diff - same
  * `lwz`/`lbz`/`addi`/`stw`/`slwi`/`srawi` instructions), just a 3-way
- * register rotation tie-break (retail keeps the old cursor in its own
- * register separate from the advanced one; every local-variable
- * ordering tried here instead reuses one register for both) - the
- * same accepted class of gap as game/UnlinkTaskFromChannelList.c's own
- * documented register-rotation residual.
+ * register rotation tie-break. Closed via decomp-permuter
+ * (tools/permuter_work/ReadSignedNibbleFromStream, ~49 iterations):
+ * declaring `byteVal` as plain `char` instead of `u8` closes it. This
+ * is NOT an artificial perturbation - the value only ever feeds a
+ * `<<0x1c` then arithmetic `>>0x1c` round-trip that extracts just its
+ * low nibble sign-extended from bit 3, so `char`'s signedness can never
+ * change the observable result regardless of platform default; it just
+ * happens to make MWCC pick retail's real register assignment.
  */
 s32 ReadSignedNibbleFromStream(void *ctx) {
     u8 *base = (u8 *) ctx;
@@ -37,7 +41,7 @@ s32 ReadSignedNibbleFromStream(void *ctx) {
     }
     if (*(s32 *) (base + 4) & 1) {
         u8 *p = *(u8 **) base;
-        u8 byteVal = *p;
+        char byteVal = *p;
         u8 *next = p + 1;
 
         *(u8 **) base = next;

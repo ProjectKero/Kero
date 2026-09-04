@@ -100,6 +100,16 @@ BOOL EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback) {
     return TRUE;
 }
 
+/* NonMatching, 2/41 raw diffs, confined to the epilogue: retail's final
+ * `return TRUE;` path loads LR (`lwz r0, ...(r1)`) before restoring the
+ * saved GPRs (`lmw r27, ...(r1)`); this compile does the same 2
+ * instructions in the opposite order. Investigated this pass: a
+ * single-exit-point rewrite (named `result` local + `goto done;` instead
+ * of 3 separate `return` statements) reproduced the identical gap with
+ * zero effect; a ~3000-iteration decomp-permuter run
+ * (tools/permuter_work/EXIImmEx) plateaued at the same score the entire
+ * run, no improvement found. Logic/values fully correct otherwise. Not
+ * chased further. */
 BOOL EXIImmEx(s32 chan, void* buf, s32 len, u32 mode) {
     s32 xLen;
 
