@@ -3,13 +3,13 @@
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
-/* Shared render/message-channel state blob, see game/UIMessageUpdate.c's own
+/* Shared render/message-channel state blob, see game/RenderPipelineState.c's own
  * comment on g_renderState (the same object under a different alias) and
  * game/RenderEngine.c/game/MessageChannelParams.c for other sub-regions.
  * This function's own +0x1168 field is RenderState.messageTexCacheBase
- * (include/game/UIMessageUpdate.h), accessed via a RenderState* cast -
+ * (include/game/RenderPipelineState.h), accessed via a RenderState* cast -
  * re-verified byte-for-byte identical via raw_bytes_match after the
  * retype (a prior pass declined this exact conversion as "regression
  * risk, no new understanding"; empirically it doesn't regress). */

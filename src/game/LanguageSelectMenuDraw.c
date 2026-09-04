@@ -124,7 +124,7 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
 
-    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/UIMessageUpdate.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
+    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/RenderPipelineState.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
     sub = *(u8 **) (blobPtr + 0x20);
     sub[5] = 0;
     fn_8013069C(NULL);

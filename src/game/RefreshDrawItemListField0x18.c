@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern u8 lbl_8029A810[0x1420];
 extern void fn_8013069C(void *list);

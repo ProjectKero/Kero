@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GetLanguage.h"
 #include "game/SoundEngineState.h"
 

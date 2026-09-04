@@ -8,7 +8,7 @@
 #include "game/Message.h"
 #include "game/GameState.h"
 #include "game/SoundEngineState.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
 
 extern u32 g_retraceCount;

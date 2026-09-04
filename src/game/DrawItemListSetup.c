@@ -2,11 +2,11 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
 
-/* Shared render/message-channel state blob - see game/UIMessageUpdate.c's
+/* Shared render/message-channel state blob - see game/RenderPipelineState.c's
  * own comment on g_renderState (the same object, lbl_8029A810). This
  * file is the OTHER "fn_80130930" (real address 0x80130930) - NOT to be
  * confused with game/DrawEngineFlush.c's MaybeFlushChannelState, which
@@ -202,7 +202,7 @@ typedef struct ChanColorSource {
  * via raw_bytes_match's relocation-target comparison) - reads
  * `lbl_8029A810 + 0x116C` unconditionally instead (always the same
  * address at every real call site regardless) - that field is now named
- * RenderState.texCacheBase (include/game/UIMessageUpdate.h).
+ * RenderState.texCacheBase (include/game/RenderPipelineState.h).
  * raw_bytes_match now
  * 244/319 instructions differ (was 258) with the prologue strategy
  * fully matching; the remaining gap is retail preserving `itemIndex`

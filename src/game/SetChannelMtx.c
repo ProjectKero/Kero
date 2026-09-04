@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/SetChannelMtx.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -17,7 +17,7 @@ extern u8 lbl_8029A810[0x1420];
  * value at a per-channel slot and, only if different, copies it in
  * and marks the channel dirty. `chan` selects the destination slot:
  * 0 = the position matrix (`&lbl_8029A810+0x0`, also clears `unk1A7`,
- * now named RenderState.mirrorReflection (include/game/UIMessageUpdate.h)
+ * now named RenderState.mirrorReflection (include/game/RenderPipelineState.h)
  * - the mirror-reflection flag MaybeFlushChannelState's own position-
  * matrix reload path checks), 1 = the normal matrix (+0x40), 2 = a
  * special slot (+0xC0) that ALSO caches `mtx[2][2]` into `unk1C4`
@@ -40,7 +40,7 @@ extern u8 lbl_8029A810[0x1420];
  * check failure path either). Returns 1 if the slot changed (and was
  * updated), 0 if unchanged. Confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_80131B40_text.s). Called from
- * game/UIMessageUpdate.c (6 call sites) and game/DrawItemListSetup.c
+ * game/RenderPipelineState.c (6 call sites) and game/DrawItemListSetup.c
  * (2 call sites, passing a reflection-computed Mtx44). First pass:
  * raw_bytes_match 124/140 (~11% match) - the dispatch logic and field
  * offsets are confirmed correct via m2c; the gap is mostly this

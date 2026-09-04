@@ -14,10 +14,10 @@
 #include "game/game.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 /* Shared render/message-channel state blob, same object as game/
- * UIMessageUpdate.c's g_renderState (lbl_8029A810) and game/
+ * RenderPipelineState.c's g_renderState (lbl_8029A810) and game/
  * MessageChannelParams.c's per-channel record array - see those files'
  * own comments for the low ~0x1164 bytes and the +0x4D8 channel table.
  * This file covers MaybeFlushChannelState (the real "apply everything
@@ -48,7 +48,7 @@ extern void fn_801401E0(Mtx44 dst, void *src);
 extern void fn_8014257C(Mtx44 dst, Mtx44 src);
 /* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
  * base is always RenderState.texCacheBase's own value (+0x116C, include/
- * game/UIMessageUpdate.h) at every real call site; returns
+ * game/RenderPipelineState.h) at every real call site; returns
  * base + texCacheIndex*0x40 + 8 (real address 0x8012DA30, size 0x14 - a
  * tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's own
  * 0x24-byte-stride version but a different array). Declared in
@@ -228,7 +228,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  * clearing each dirty bit as it's consumed:
  *
  *  - dirtyChannelMask (+0x1C8, RenderState's own field - see game/
- *    UIMessageUpdate.c): bits 1-2 -> position/normal matrix reload
+ *    RenderPipelineState.c): bits 1-2 -> position/normal matrix reload
  *    (with a conditional mirror-reflection variant gated by +0x1A7);
  *    bit 4 -> GXSetProjection reprogram (the SAME bit RenderOptionCode
  *    0x2F/DEPTH_BIAS ORs in - depth bias is implemented as part of the
@@ -237,7 +237,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  *    a SEPARATE GXLoadTexMtxImm loop (its own 20-bit sub-mask at
  *    +0xB34) over GX_DTTMTX0-19.
  *  - pendingRenderFlags (+0x6B0): every bit documented on RenderState's
- *    own fields in game/UIMessageUpdate.c (zMode/alphaCompare/blendMode/
+ *    own fields in game/RenderPipelineState.c (zMode/alphaCompare/blendMode/
  *    zCompLoc/fog/tevColor/tevKColor/scissorOffset/clipMode/cullMode),
  *    plus 3 not modeled there (this file's own struct types instead):
  *    bit 0x100000 (TexCoordGenRecord table at +0xB14) / bit 0x200000
@@ -255,7 +255,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  *    used when matSrc==GX_SRC_REG).
  *  - +0x1042 (u16 mask) -> GXSetIndTexMtx loop over records at +0x1044
  *    stride 0x1C.
- *  - +0x1D6 (lightMaskDirty, game/UIMessageUpdate.c's own RenderState
+ *  - +0x1D6 (lightMaskDirty, game/RenderPipelineState.c's own RenderState
  *    field) -> GXLoadLightObjImm loop; real mechanism confirmed: applied
  *    mask (appliedLightMask, +0x1D7) = lightingEnabled ?
  *    (lightEnableMask & lightRequestMask, +0x1D4 & +0x1D5) : 0, only
@@ -379,7 +379,7 @@ void MaybeFlushChannelState(void) {
         }
         if (dirty & 0x20) {
             /* +0x160 is RenderState's own isInterlaced field (see
-             * game/UIMessageUpdate.c's struct definition for the full
+             * game/RenderPipelineState.c's struct definition for the full
              * derivation): GXSetViewportJitter (vs the plain GXSetViewport
              * else-branch, same 6 viewport params either way) exists
              * specifically to vertically offset the projection per
@@ -811,7 +811,7 @@ void MaybeFlushChannelState(void) {
  * game/DrawItemListSetup.c's DrawItemList*, not the plain s32 previously
  * guessed) actually changes, invalidates the cached bound text-texture ID
  * (RenderState.cachedTextureId, +0x1CE = 0xFFFF - see include/game/
- * UIMessageUpdate.h and game/MessageTextureCache.c's own BindTextTexture,
+ * RenderPipelineState.h and game/MessageTextureCache.c's own BindTextTexture,
  * which owns that field) and either re-runs the draw-item-list setup
  * (fn_80130930) for a non-NULL list, or resets a fixed default slot
  * configuration (11 MaybeSetSlotOption calls) when cleared to NULL - the

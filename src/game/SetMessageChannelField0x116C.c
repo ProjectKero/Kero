@@ -11,7 +11,7 @@ extern u8 lbl_8029A810[0x1420];
  * message/UI GX-state blob (see [[kero_message_channel_params]]
  * memory). Sole bl caller at 0x800AD9E8, not yet identified. The real
  * field is now named/modeled: RenderState.texCacheBase (include/game/
- * UIMessageUpdate.h) - a SEPARATE void* base pointer (0x40-byte-stride
+ * RenderPipelineState.h) - a SEPARATE void* base pointer (0x40-byte-stride
  * array, see game/GetTexCacheEntryPtr.c) from messageTexCacheBase
  * (+0x1168, this file's sibling MaybeSetMessageChannelField0x1168), read
  * by game/DrawEngineFlush.c's fn_80130614 and game/DrawItemListSetup.c's

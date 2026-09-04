@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <stdarg.h>
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 #define _var_arg_typeof(e) 1
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern u8 lbl_8029A810[0x1420];
 
@@ -8,7 +8,7 @@ extern u8 lbl_8029A810[0x1420];
  * @note Size: 0x80
  *
  * Sets `windingFlipped` (`lbl_8029A810+0x1164`, already named/confirmed
- * via game/UIMessageUpdate.c's own RenderState comment - gates
+ * via game/RenderPipelineState.c's own RenderState comment - gates
  * RenderOptionCode 0x16's front/back swap) and, only when it actually
  * changes, re-triggers `SetRenderOption(0x16, cullModeValue)`
  * (`+0x6B4`, also already named there) so the cull-mode swap logic picks

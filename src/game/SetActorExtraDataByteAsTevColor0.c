@@ -7,7 +7,7 @@
  *
  * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
  * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",
- * see include/game/UIMessageUpdate.h) from the actor's own extra-data
+ * see include/game/RenderPipelineState.h) from the actor's own extra-data
  * (*(void**)((u8*)actor+0x74)) +0x21 byte. Always returns 1. No
  * decompiled `bl` caller found yet. True 100%. Graduated out of the
  * sweep pile.

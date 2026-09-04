@@ -76,12 +76,13 @@ Functions available:
       Matching itself. Flags (doesn't silently resolve) cross-file extern
       prototype conflicts on the same symbol name.
     rename_symbol(old, new, ...) -> summary dict
-      Project-wide identifier rename across every .c/.h under src/ (catches
-      stray K&R-style callers and mismatched extern redeclarations that
-      used to only surface as a link failure), plus the file itself (git
-      mv, if named exactly '<old>.c'), plus splits.txt/configure.py/
-      symbols.txt. Refuses if `new` already collides with an existing
-      identifier.
+      Project-wide identifier rename across every .c/.h under BOTH src/ and
+      include/ (catches stray K&R-style callers and mismatched extern
+      redeclarations that used to only surface as a link failure, AND a
+      dedicated header's own now-stale, unused prototype), plus the .c
+      and/or .h file itself (git mv, if named exactly '<old>.c'/'<old>.h'),
+      plus splits.txt/configure.py/symbols.txt. Refuses if `new` already
+      collides with an existing identifier.
     find_unclaimed_perfect_permutes(work_root=..., configure_path=...) -> [dict, ...]
       Scans permuter_work/<Func>/output-*-*/score.txt for score==0 (byte-
       exact) results and flags any whose function isn't already Matching in
@@ -116,9 +117,10 @@ Usage from the command line:
        splits.txt/configure.py entries. Always NonMatching afterward; you
        still write the real doc comment and reverify each function.)
     python tools/elfutil.py rename <old_name> <new_name> [--dry-run]
-      (rename a function/symbol everywhere under src/, plus its file if
-       named exactly '<old_name>.c', plus splits.txt/configure.py/
-       symbols.txt. Always rebuild afterward to confirm nothing broke.)
+      (rename a function/symbol everywhere under src/ AND include/, plus
+       its .c/.h file if named exactly '<old_name>.c'/'<old_name>.h', plus
+       splits.txt/configure.py/symbols.txt. Always rebuild afterward to
+       confirm nothing broke.)
     python tools/elfutil.py permcheck [permuter_work_dir]
       (scan for score-0 permuter results not yet landed as Matching in
        configure.py - run this before tearing down any worktree that ran a
@@ -1169,22 +1171,30 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
     return {"conflicts": conflicts, "functions": len(functions), "new_path": new_path}
 
 
-def rename_symbol(old: str, new: str, src_root: str = "src",
+def rename_symbol(old: str, new: str, roots=("src", "include"),
                    splits_path: str = "config/GKREB2/splits.txt",
                    configure_path: str = "configure.py",
                    symbols_path: str = "config/GKREB2/symbols.txt",
                    dry_run: bool = False):
     """Rename a function/symbol PROJECT-WIDE: every occurrence in every .c/.h
-    under src_root (definition, extern declarations, call sites - this is
-    what catches the stray-caller class of bug that only used to surface as
-    a link failure, e.g. a K&R-style thunk calling the old name, or an
-    unrelated file's own `extern ... old_name(...)` decl), plus the file
-    itself if it's named exactly '<old>.c' (git mv'd, with its splits.txt
-    path and configure.py Object() path string updated), plus its
-    symbols.txt entry (`old = .text:0xN; ...` -> `new = ...`).
+    under EVERY directory in `roots` (definition, extern declarations, call
+    sites, and header prototypes - this is what catches the stray-caller
+    class of bug that only used to surface as a link failure, e.g. a
+    K&R-style thunk calling the old name, or an unrelated file's own
+    `extern ... old_name(...)` decl). Defaults to both src/ and include/ -
+    a function's own dedicated header (e.g. include/game/<Name>.h) is just
+    as real a "file named after it" as its .c file, and a header-only miss
+    leaves a stale, unused, misleading prototype behind (harmless to the
+    build only because nothing actually depends on an unused declaration -
+    don't count on that always being true).
+
+    Renames the .c AND/OR .h file too, if either is named exactly
+    '<old>.c'/'<old>.h' (git mv'd), updating splits.txt's path and
+    configure.py's Object() path string for the .c rename, plus the
+    symbols.txt entry (`old = .text:0xN; ...` -> `new = ...`) regardless.
 
     Refuses (raises ValueError) if `new` is already used as an identifier
-    anywhere under src_root, to avoid a silent collision.
+    anywhere under any root, to avoid a silent collision.
     """
     if not _re.match(r"^[A-Za-z_]\w*$", old) or not _re.match(r"^[A-Za-z_]\w*$", new):
         raise ValueError("old/new must be valid C identifiers")
@@ -1193,43 +1203,54 @@ def rename_symbol(old: str, new: str, src_root: str = "src",
     word_new_check = _re.compile(r"\b" + _re.escape(new) + r"\b")
 
     touched = {}
-    file_to_rename = None
-    for dirpath, _, filenames in os.walk(src_root):
-        for fn in filenames:
-            if not (fn.endswith(".c") or fn.endswith(".h")):
-                continue
-            path = os.path.join(dirpath, fn)
-            text = open(path, encoding="utf-8").read()
-            if word_new_check.search(text):
-                raise ValueError(f"'{new}' already appears in {path} - pick a name with no collision")
-            n = len(word_old.findall(text))
-            if n:
-                touched[path] = n
-            if fn == f"{old}.c":
-                file_to_rename = path
+    file_to_rename = None  # .c
+    header_to_rename = None  # .h
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for dirpath, _, filenames in os.walk(root):
+            for fn in filenames:
+                if not (fn.endswith(".c") or fn.endswith(".h")):
+                    continue
+                path = os.path.join(dirpath, fn)
+                text = open(path, encoding="utf-8").read()
+                if word_new_check.search(text):
+                    raise ValueError(f"'{new}' already appears in {path} - pick a name with no collision")
+                n = len(word_old.findall(text))
+                if n:
+                    touched[path] = n
+                if fn == f"{old}.c":
+                    file_to_rename = path
+                elif fn == f"{old}.h":
+                    header_to_rename = path
 
     if not touched:
-        raise ValueError(f"'{old}' not found anywhere under {src_root}")
+        raise ValueError(f"'{old}' not found anywhere under {roots}")
 
     if dry_run:
         print(f"[dry-run] would rename '{old}' -> '{new}' in {len(touched)} file(s):")
         for p, n in touched.items():
             print(f"    {p}: {n} occurrence(s)")
-        if file_to_rename:
-            print(f"[dry-run] would git mv {file_to_rename} -> {os.path.join(os.path.dirname(file_to_rename), new + '.c')}")
-        return {"touched": touched, "file_renamed": file_to_rename}
+        for f in (file_to_rename, header_to_rename):
+            if f:
+                ext = os.path.splitext(f)[1]
+                print(f"[dry-run] would git mv {f} -> {os.path.join(os.path.dirname(f), new + ext)}")
+        return {"touched": touched, "file_renamed": file_to_rename, "header_renamed": header_to_rename}
 
     for path in touched:
         text = open(path, encoding="utf-8").read()
         open(path, "w", encoding="utf-8", newline="\n").write(word_old.sub(new, text))
 
-    new_file_path = None
-    if file_to_rename:
-        new_file_path = os.path.join(os.path.dirname(file_to_rename), f"{new}.c")
+    def _do_rename(old_path, ext):
+        new_path = os.path.join(os.path.dirname(old_path), f"{new}{ext}")
         try:
-            subprocess.run(["git", "mv", file_to_rename, new_file_path], check=True, cwd=os.getcwd())
+            subprocess.run(["git", "mv", old_path, new_path], check=True, cwd=os.getcwd())
         except subprocess.CalledProcessError:
-            os.rename(file_to_rename, new_file_path)
+            os.rename(old_path, new_path)
+        return new_path
+
+    new_file_path = _do_rename(file_to_rename, ".c") if file_to_rename else None
+    new_header_path = _do_rename(header_to_rename, ".h") if header_to_rename else None
 
     if file_to_rename and os.path.isfile(splits_path):
         splits_text = open(splits_path, encoding="utf-8").read()
@@ -1261,11 +1282,19 @@ def rename_symbol(old: str, new: str, src_root: str = "src",
     if file_to_rename:
         print(f"  file renamed: {file_to_rename} -> {new_file_path}")
         print("  splits.txt / configure.py / symbols.txt updated")
-    else:
-        print("  (no file named exactly '{}.c' found - only in-source occurrences renamed;".format(old))
+    if header_to_rename:
+        print(f"  header renamed: {header_to_rename} -> {new_header_path}")
+    if not file_to_rename and not header_to_rename:
+        print("  (no file named exactly '{0}.c' or '{0}.h' found - only in-source occurrences renamed;".format(old))
         print("   this symbol likely lives inside an already-fused multi-function file.)")
     print("  Now rebuild (python configure.py && ninja build/GKREB2/main.dol) to confirm nothing broke.")
-    return {"touched": touched, "file_renamed": file_to_rename, "new_file_path": new_file_path}
+    return {
+        "touched": touched,
+        "file_renamed": file_to_rename,
+        "new_file_path": new_file_path,
+        "header_renamed": header_to_rename,
+        "new_header_path": new_header_path,
+    }
 
 
 def find_unclaimed_perfect_permutes(work_root: str = "tools/permuter_work", configure_path: str = "configure.py"):

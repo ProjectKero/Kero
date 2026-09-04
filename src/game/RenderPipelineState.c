@@ -8,18 +8,18 @@
 #include <dolphin/gx/GXPixel.h>
 #include <string.h>
 #include "game/game.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/MessageChannelParams.h"
 #include "game/SetChannelMtx.h"
 
 /* RenderState/BoxDims struct definitions moved to
- * include/game/UIMessageUpdate.h (they're referenced by name from several
+ * include/game/RenderPipelineState.h (they're referenced by name from several
  * other files - game/DrawEngineFlush.c, game/RenderEngine.c,
  * game/LanguageSelectMenuDraw.c, etc. - so belong in the shared header,
  * not a local typedef here). */
 
 /* g_renderState IS lbl_8029A810 - confirmed via ground-truth disasm
- * (build/GKREB2/asm/game/UIMessageUpdate.s: SetRenderOption loads its
+ * (build/GKREB2/asm/game/RenderPipelineState.s: SetRenderOption loads its
  * base pointer via `lis r5, lbl_8029A810@ha` / `addi r31, r5,
  * lbl_8029A810@l`), the SAME 0x1420-byte shared render/message-channel
  * state blob that MaybeSetChannelParams (game/MessageChannelParams.c),
@@ -63,7 +63,7 @@ extern Mtx44 lbl_8025EC40;
 
 /* Retail dispatches every RenderOptionCode via a full cmpwi/beq/bge branch
  * chain, not a jump table - confirmed instruction-by-instruction against
- * ground-truth disasm (build/GKREB2/asm/game/UIMessageUpdate.s). Each
+ * ground-truth disasm (build/GKREB2/asm/game/RenderPipelineState.s). Each
  * comparison pivot below (0x3C, 0xA8, 0x103, 0x10A, 0x108, 0x1A, 0x24,
  * 0x2F, 0x31, 0x1D, 0x22, 0x1C, 0x13, 0x17, 0x19, 0x15, 0xE, 0x10, 0x8C,
  * 0xA1, 0x98, 0x89, 0x8B, 0x88) is a real value taken directly from that

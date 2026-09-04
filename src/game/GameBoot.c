@@ -5,7 +5,7 @@
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/GameHeap.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/LanguageMenu.h"
 #include "game/GameSystem.h"
 
@@ -127,7 +127,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *   this call site.
  * - MaybeSetTextTarget(3, 0, lbl_8029C8AC) had its 2nd/3rd arguments
  *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
- *   game/UIMessageUpdate.h) - this forced an unwanted float<->int
+ *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
  *   MaybeSetTextTarget(3, lbl_8029C8AC, 0), matching every other call site
  *   of this function project-wide (game/MainLoop.c, src/main.c,

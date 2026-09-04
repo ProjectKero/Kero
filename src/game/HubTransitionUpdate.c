@@ -3,7 +3,7 @@
 #include "game/MainMenuState.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern f32 g_menuCursorScaleMax;
 extern f32 g_menuCursorScaleMin;

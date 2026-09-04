@@ -7,7 +7,7 @@
 #include <dolphin/gx/GXTransform.h>
 #include <string.h>
 #include "game/GameHeap.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 /* real global, size 0x1420 - shared render/message-channel state blob (see
  * kero_message_channel_params memory: also holds MaybeSetChannelParams'
@@ -18,14 +18,14 @@
  *   0x148  GXRenderModeObjKero          (real render-mode data, adjusted
  *                                        for overscan - 0x3C bytes)
  *   0x184  onward                       RenderState (include/game/
- *                                        UIMessageUpdate.h) - xfbList/
+ *                                        RenderPipelineState.h) - xfbList/
  *                                        curXfb/xfbCount/xfbIndex/
  *                                        wideScreen/viewport fields/
  *                                        dirtyChannelMask, all confirmed
  *                                        via this function's own disasm
  *                                        and reconciled against that
  *                                        struct's other confirming files
- *                                        (game/UIMessageUpdate.c's
+ *                                        (game/RenderPipelineState.c's
  *                                        MaybeSwapFrameBuffer in
  *                                        particular - this function's
  *                                        own earlier-pass names
@@ -232,7 +232,7 @@ void RenderEngine_init(void) {
     }
 
     /* RESOLVED (was "copy-clear-color validation, real meaning
-     * unconfirmed"): these 3 offsets are game/UIMessageUpdate.c's own
+     * unconfirmed"): these 3 offsets are game/RenderPipelineState.c's own
      * RenderState.clearMode (+0x1CD)/clearColor (+0x19C)/clearZValue
      * (+0x1A0) - confirmed by direct offset arithmetic against that
      * struct (texCopyBox ends exactly at 0x19C). Resets the clear state

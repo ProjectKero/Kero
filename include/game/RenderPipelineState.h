@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 
-/* All field names/comments below that cite a MaybeSetRenderOption code are
+/* All field names/comments below that cite a SetRenderOption code are
  * confirmed via that function's own real disasm (the offset it writes for
  * that RenderOptionCode value) - not guessed. Fields with only an `unkXXXX`
- * name are ones MaybeSetRenderOption also touches but whose real GX purpose
+ * name are ones SetRenderOption also touches but whose real GX purpose
  * isn't independently confirmed (no matching direct SDK call site found
  * yet, unlike e.g. cullModeValue/ditherEnable/colorAlphaUpdate below, each
  * confirmed via a real adjacent GXSetCullMode-shaped swap / GXSetDither /
@@ -40,7 +40,7 @@ typedef struct RenderState {
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeUpdateTextDisplay's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* real element count of xfbList[] above */
-    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/UIMessageUpdate.c's own MaybeSwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before MaybeSwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
+    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/RenderPipelineState.c's own MaybeSwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before MaybeSwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
     /* CONFIRMED via game/RenderEngine.c's own RenderEngine_init disasm
      * (`if (*(u8*)(base+0x1A6))`, gating a widescreen-specific viewport/
      * GXSetDispCopyYScale re-adjust pass) - checked there, never set
@@ -116,7 +116,7 @@ typedef struct RenderState {
     u32 unk6AC; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
     /* dirty-flags word for MaybeUpdateTextDisplay's pending GX state
      * changes - bit 0 gates the Z-mode fields below (0x6B9/0x6BA/0x6BC), set
-     * by MaybeSetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
+     * by SetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
      * 0x80000/...) gate other raw-cast fields further into this same
      * struct. */
     s32 pendingRenderFlags;
@@ -124,7 +124,7 @@ typedef struct RenderState {
      * store: if windingFlipped (below) is set, arg1 values 1/2 are swapped
      * first. Matches GXSetCullMode's real GX_CULL_FRONT=1/GX_CULL_BACK=2
      * convention - a flipped winding needs to swap which literal means
-     * front vs back. This is the actual value MaybeSetRenderOption writes
+     * front vs back. This is the actual value SetRenderOption writes
      * and dirties; windingFlipped itself lives further into
      * this struct, at +0x1164. */
     u8 cullModeValue;
@@ -186,7 +186,7 @@ typedef struct RenderState {
     u8 ditherEnable; /* RenderOptionCode 26 (0x1A) - confirmed real via its own direct GXSetDither call */
     u8 pad6E3[0x6EB - 0x6E3];
     /* per-slot pending 0x8025EC40-color-copy bitmask, consumed once by
-     * MaybeResetTextWindows then cleared - not itself a MaybeSetRenderOption
+     * MaybeResetTextWindows then cleared - not itself a SetRenderOption
      * target. */
     u8 unk6EB;
     u8 pad6EC[0xAF4 - 0x6EC];
@@ -211,14 +211,14 @@ typedef struct RenderState {
      * 0x40 x16, a vertex-descriptor table at +0x50C stride 0x34 x8, an
      * indirect-tex-order table around +0x1140, a TevSwapModeTable table
      * around +0x1150, and a TexCoordGen table at +0xB14 stride 4) - none
-     * of that is modeled here yet since MaybeSetRenderOption itself never
+     * of that is modeled here yet since SetRenderOption itself never
      * touches those ranges; see kero_maybeflushchannelstate memory for
      * the full field-by-field breakdown before modeling them. */
     u8 pad_B14[0x1160 - 0xB14];
     f32 orthoNear; /* copy of g_orthoNear, refreshed by MaybeResetTextWindows */
     /* Cull winding-flip flag - gates RenderOptionCode 0x16's swap of
      * arg1's 1/2 (GX_CULL_FRONT/BACK) before it reaches cullModeValue.
-     * MaybeSetRenderOption only ever reads its low byte (a plain `lbz`
+     * SetRenderOption only ever reads its low byte (a plain `lbz`
      * in the real disasm); MaybeResetTextWindows reads/clears the full
      * word, so it's declared s32 (the wider, real access) and read as a
      * byte via a pointer cast where only the low byte matters. */
@@ -255,7 +255,7 @@ typedef struct BoxDims {
     s32 texturePtr;
 } BoxDims;
 
-/* Every known real RenderOptionCode value MaybeSetRenderOption dispatches
+/* Every known real RenderOptionCode value SetRenderOption dispatches
  * on, derived case-by-case from its own ground-truth disasm (see that
  * function's own top comment for the full pivot trace). Values with only
  * a hex-suffixed name write a RenderState field whose real GX purpose
@@ -264,7 +264,7 @@ typedef struct BoxDims {
  * GXSetDither/GXSetColorUpdate+GXSetAlphaUpdate/GXSetTevColor-shaped call
  * or write pattern in that same function. Every value NOT listed here
  * (the vast majority of the 0-0x10E range) is genuinely unhandled -
- * MaybeSetRenderOption silently no-ops for it, confirmed via disasm, not
+ * SetRenderOption silently no-ops for it, confirmed via disasm, not
  * an omission in this enum. */
 typedef enum RenderOptionCode {
     RENDER_OPTION_Z_COMPARE_ENABLE = 7,     /* GXSetZMode's compare-enable flag - see MaybeUpdateTextDisplay's own GXSetZMode call */
@@ -279,7 +279,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_ALPHA_COMPARE_COMP0 = 0x19, /* GXSetAlphaCompare's comp0 param */
     RENDER_OPTION_DITHER_ENABLE = 0x1A,     /* confirmed real via its own direct GXSetDither call */
     RENDER_OPTION_BLEND_ENABLE = 0x1B,      /* GXSetBlendMode's enable flag */
-    RENDER_OPTION_FOG_ENABLE_ALIAS = 0x1C,  /* direct shorthand for RENDER_OPTION_FOG_ENABLE - writes fogEnable; confirmed identical body to 0x30's case in MaybeSetRenderOption's own switch */
+    RENDER_OPTION_FOG_ENABLE_ALIAS = 0x1C,  /* direct shorthand for RENDER_OPTION_FOG_ENABLE - writes fogEnable; confirmed identical body to 0x30's case in SetRenderOption's own switch */
     RENDER_OPTION_0x1D = 0x1D,              /* the only code that always writes, no "if changed" dedup check */
     RENDER_OPTION_FOG_COLOR = 0x22,         /* GXSetFog's packed GXColor param */
     RENDER_OPTION_FOG_TYPE = 0x23,          /* GXSetFog's GXFogType param - shares its target field with RENDER_OPTION_FOG_TYPE_ALIAS */
@@ -290,7 +290,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_CLIP_MODE = 0x88,         /* GXSetClipMode's param, applied via MaybeFlushChannelState */
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
-    RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in MaybeSetRenderOption's own switch */
+    RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
     RENDER_OPTION_0x98 = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */
@@ -313,7 +313,7 @@ typedef enum RenderOptionCode {
 } RenderOptionCode;
 
 
-s32 MaybeSetRenderOption(RenderOptionCode code, u32 value);
+s32 SetRenderOption(RenderOptionCode code, u32 value);
 void MaybeSetTextTarget(u32 a, f32 b, s32 c);
 void MaybeResetTextWindows(void);
 void MaybeSetTextRenderState(void);

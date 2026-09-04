@@ -2,7 +2,7 @@
 #include <dolphin/vec.h>
 #include <string.h>
 #include <game/GameHeap.h>
-#include <game/UIMessageUpdate.h>
+#include <game/RenderPipelineState.h>
 
 /* This function's own 0x60-byte header, built fresh here and returned
  * directly as the whole handle (unlike game/fn_8013B860.c's/
@@ -24,7 +24,7 @@ typedef struct ParsedBlobHeader {
     u16 messageTexCacheGeneration;     /* 0x5A - RenderState.messageTexCacheBase array's own +4 word, truncated to u16 */
 } ParsedBlobHeader; /* size 0x60 */
 
-/* g_renderState - see include/game/UIMessageUpdate.h's own RenderState
+/* g_renderState - see include/game/RenderPipelineState.h's own RenderState
  * definition. This function only touches 2 confirmed fields:
  * texCacheBase (+0x116C, 0x40-byte-stride entries, see
  * game/GetTexCacheEntryPtr.c) and messageTexCacheBase (+0x1168, 0x24-byte-
@@ -74,7 +74,7 @@ extern void fn_8012C4F0(void *record, u16 context);
  * failure returns NULL immediately (no side effects). Reads
  * `g_renderState.texCacheBase`/`g_renderState.messageTexCacheBase`
  * (`lbl_8029A810`'s own confirmed +0x116C/+0x1168 fields - see
- * include/game/UIMessageUpdate.h), zero-fills its own header, memcpy's the
+ * include/game/RenderPipelineState.h), zero-fills its own header, memcpy's the
  * caller's blob in right after it, and caches each cache array's own +4
  * word (truncated to u16) into the header's own +0x58/+0x5A.
  *

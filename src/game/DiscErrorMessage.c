@@ -4,7 +4,7 @@
 #include "game/game.h"
 #include "game/GetLanguage.h"
 #include "game/Message.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a

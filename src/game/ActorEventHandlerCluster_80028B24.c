@@ -6,7 +6,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include <dolphin/mtx.h>
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 
 extern void *g_actorManager;
 typedef struct BitFlagByte0x1F {

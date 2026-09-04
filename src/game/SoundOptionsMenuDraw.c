@@ -2,7 +2,7 @@
 #include "game/GameSettings.h"
 #include "game/OptionsMenu.h"
 #include "game/Message.h"
-#include "game/UIMessageUpdate.h"
+#include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/DrawQuad.h"

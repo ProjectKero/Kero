@@ -2490,7 +2490,7 @@ game/SetTevSwapModeTable.c:
 game/SetWindingFlipped.c:
 	.text       start:0x8013338C end:0x8013340C
 
-game/UIMessageUpdate.c:
+game/RenderPipelineState.c:
 	.text       start:0x8013375C end:0x801344C0
 
 game/RenderEngine.c:

@@ -11,7 +11,7 @@ extern u8 lbl_8029A810[0x1420];
  * (game/SetMessageChannelField0x116C.c), offset +0x1168 instead. Sole
  * bl caller at 0x800AD9E0, not yet identified. The real field is now
  * named/modeled: RenderState.messageTexCacheBase (include/game/
- * UIMessageUpdate.h) - a void* base pointer for the 0x24-byte-stride
+ * RenderPipelineState.h) - a void* base pointer for the 0x24-byte-stride
  * message-texture-cache array (see game/GetMessageTexCacheSlot.c), read
  * by game/MessageTextureCache.c/BindTextRenderState.c/
  * FlushMessageTextureCacheEntry.c. Kept as a raw offset cast here (not a
