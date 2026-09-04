@@ -52,12 +52,29 @@
 // lbl_8029F8B0;` (wrong: compiled as a genuine variable read, changed
 // scheduling/operand order) and `static const double lbl_8029F8B0 = 0.0;`
 // (MWCC still emits it as the same anonymous pooled literal, discarding the
-// name); neither survives as a real fix from C source alone. __two_exp has a
-// real, deeper gap beyond naming (stack frame is 0x70 vs retail's 0xd0, and
-// there's a genuine reordering of one `bl __timesdec` in the odd-exponent
-// tail) not chased further given it isn't itself a pikmin2_worklist.txt
-// target (that's __num2dec/__str2dec/etc. here, and float2str/double2hex in
-// float2str.c).
+// name); neither survives as a real fix from C source alone.
+//
+// __two_exp: was previously left at a real, unchased structural gap (stack
+// frame 0x70 vs retail's 0xd0, plus a genuine `bl __timesdec` reordering in
+// the odd-exponent tail) because a project-wide compiled-size sweep
+// (tools/reference_size_sweep.py) later showed pikmin2's OWN __two_exp is
+// 0x1784 bytes - a completely different, much larger implementation - while
+// Kero/ac-decomp/tww all agree exactly at 0x340. Pikmin2 ships an older/
+// different MSL runtime revision for this whole ansi_fp.c cluster
+// specifically (confirmed real source, not a coincidence - see
+// kero_msl_ac_decomp_is_real_reference memory), so pikmin2 was never a valid
+// reference for __two_exp's real structure to begin with. Porting ac-decomp's
+// / tww's real __two_exp (both identical to each other) fixed both remaining
+// issues at once: real source declares a fresh `decimal temp2;` inside each
+// `exp&1` branch instead of reusing `x2` (fixes the stack frame size and the
+// call reordering - see the two `temp2` locals below). The odd-exponent tail
+// is now raw_bytes_match IDENTICAL to retail (dtk report.json 100.0%,
+// confirmed via elfutil.py diff/raw_bytes_match: 0 real diffs, only the
+// standard accepted anonymous-relocation-naming class remains - see `dummy`
+// below and the jump table's own `jumptable_8025A6D8` vs local `@N` name,
+// same not-further-closable class as this file's __num2dec_internal 0.0
+// literal and MSL/printf.c's float2str/MSL/printf_2.c's long2str/
+// longlong2str).
 
 /**
  * @note Address: N/A (folded into __num2dec_internal)
@@ -407,13 +424,43 @@ void __two_exp(decimal* result, short exp)
         if (exp & 1) {
             temp = *result;
             if (exp > 0) {
-                __str2dec(&x2, "2", 0);
+                decimal temp2;
+                __str2dec(&temp2, "2", 0);
+                __timesdec(result, &temp, &temp2);
             } else {
-                __str2dec(&x2, "5", -1);
+                decimal temp2;
+                __str2dec(&temp2, "5", -1);
+                __timesdec(result, &temp, &temp2);
             }
-            __timesdec(result, &temp, &x2);
         }
     }
+}
+
+/**
+ * @note Address: N/A - dead code, never called (real MSL_Common_Embedded
+ * source only links the decimal<-double *print* direction into Kero's
+ * retail binary - see include/MSL/ansi_fp.h; __dec2num and everything else
+ * on the decimal->double *parse* side, including whatever real function
+ * this string literal came from, was never linked in).
+ *
+ * Its literal string survives anyway: confirmed via raw retail .rodata
+ * bytes at lbl_80163A90 (the shared string-constant pool __two_exp's own
+ * switch above reads from) - the pool's very first entry is this exact
+ * 36-digit "2^1024-ish" string (37 bytes incl. NUL), pushing every one of
+ * __two_exp's own case strings 0x25 bytes later than they'd otherwise
+ * land. This file's own emission order is the REVERSE of its source
+ * order (see the LAYOUT QUIRK note at the top of this file) - so this
+ * function has to be written here, immediately AFTER __two_exp in source,
+ * for its string to land immediately BEFORE __two_exp's own case strings
+ * once "-str pool" runs. tww's own ansi_fp.c keeps the identical dead
+ * stub (named `dummy` there, same string+exponent) for the same reason -
+ * "unused but needs to appear in stringbase"; ac-decomp's decompilation
+ * of the same dead code calls it `__dec2num` instead. Kept here,
+ * unreferenced, purely so "-str pool" reproduces retail's real layout.
+ */
+void dummy(decimal* result, short exp)
+{
+    __str2dec(result, "179769313486231580793729011405303420", 308);
 }
 
 /**
