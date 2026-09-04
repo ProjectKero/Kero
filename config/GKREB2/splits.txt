@@ -2550,6 +2550,9 @@ game/fn_8013B968.c:
 game/AllocCounted48ByteArray.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 
+zlib/inflate.c:
+	.text       start:0x8013C3DC end:0x8013CC04
+
 game/InvokeTaskCallback.c:
 	.text       start:0x8013D198 end:0x8013D1CC
 
@@ -2558,6 +2561,9 @@ game/AllocQueueNode.c:
 
 game/CancelAndResetTask.c:
 	.text       start:0x8013EBD0 end:0x8013EC98
+
+zlib/adler32.c:
+	.text       start:0x8013EE18 end:0x8013EF9C
 
 game/InflateBuffer.c:
 	.text       start:0x8013EF9C end:0x8013F06C

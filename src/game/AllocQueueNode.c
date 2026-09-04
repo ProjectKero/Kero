@@ -7,14 +7,28 @@ typedef void *(*PoolAllocFunc)(s32 ctx, s32 a, s32 size);
  * @note Address: 0x8013DB00
  * @note Size: 0x84
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8013D1CC_text.s).
- * Allocates a 0x1C-byte node from `pool`'s own allocator (a function
- * pointer at pool+0x20, called with pool's own context at pool+0x28,
- * literal 1, and size 0x1C), then initializes it if the allocation
- * succeeded: zeroes the first word, stores `a`/`b` as bytes at +0x10/+0x11
- * and `c`/`d` as words at +0x14/+0x18. True 100%.
+ * Real identity: zlib 1.1.3's own `inflate_codes_new(bl, bd, tl, td, z)`
+ * (see src/zlib/infcodes.c) - confirmed via an exact field-by-field
+ * structural match, not just a plausible guess: `pool` is really `z`
+ * (z_streamp), the "allocator at pool+0x20" is really `z->zalloc`
+ * (offset 0x20 of z_stream, called via the real `ZALLOC(z,1,size)` macro
+ * with `pool+0x28` really `z->opaque`), the "0x1C-byte node" is really
+ * `sizeof(struct inflate_codes_state)` (mode(4)+len(4)+sub union(8) =
+ * 0x10, then 2 packed `Byte` fields at +0x10/+0x11 padded up to a 4-byte
+ * aligned pair of pointers at +0x14/+0x18 - exactly 0x1C total), the
+ * "zeroed first word" is really `c->mode = START` (START == 0 in zlib's
+ * own `inflate_codes_mode` enum), and `a`/`b`/`c`/`d` are really
+ * `(Byte)bl`/`(Byte)bd`/`ltree`/`dtree` written to those exact same
+ * offsets. This function is a real, direct `bl` callee of `inflate_blocks`
+ * (0x8013DC7C, still undecompiled) - confirmed via disasm of that
+ * function's own call sites. Kept here under its original hand-modeled
+ * name/signature rather than moved into src/zlib/infcodes.c this pass
+ * (a real zlib-source port of infcodes.c is prepared but not yet wired
+ * up - see that file for the verbatim real body once it lands). True 100%
+ * (raw-byte verified) - the rename is a pure identity correction, no
+ * behavior change.
  */
-void MaybeAllocQueueNode(s8 a, s8 b, s32 c, s32 d, void *pool) {
+void inflate_codes_new(s8 a, s8 b, s32 c, s32 d, void *pool) {
     PoolAllocFunc alloc = *(PoolAllocFunc *) ((u8 *) pool + 0x20);
     void *node = alloc(*(s32 *) ((u8 *) pool + 0x28), 1, 0x1C);
 
@@ -34,24 +48,37 @@ typedef s32 (*PoolQueryFunc)(s32 a, s32 b, s32 c);
  * @note Address: 0x8013DB84
  * @note Size: 0xF8
  *
- * `channel`'s own real address (0x8013DB84) sits immediately after
- * MaybeAllocQueueNode's own claim; called from fn_8013C9AC (2 call
- * sites), not yet independently landed. `pool`'s release callback
- * (pool+0x24, called with pool's own context at pool+0x28) is
- * re-fetched fresh from `pool` before every one of the 4 calls below -
- * confirmed via disasm, never cached into a local, same "always
- * re-fetch" tell as game/RenderSlotLink.c/AllocRenderSlotEntry.c. If
- * `channel`'s state (+0) is 4 or 5, releases its own +0xC item first;
- * if state is 6, calls MaybeInvokeTaskCallback(+4, pool) first. Always then resets
- * state/+0x1C/+0x20 to 0, copies +0x28 into both +0x30 and +0x34, and -
- * if a query function pointer is present at +0x38 - calls it with
- * (0,0,0) and stores the result into both +0x3C and pool+0x30. Finally
- * releases +0x28, +0x24, and `channel` itself (in that order) through
- * the pool. Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8013DB84_text.s). True 100% (raw-byte
- * verified).
+ * Real identity: zlib 1.1.3's own `inflate_blocks_free(s, z)` (see
+ * src/zlib/infblock.c) with its own `inflate_blocks_reset(s, z, Z_NULL)`
+ * call fully inlined in front of the 3 real `ZFREE` calls
+ * (`ZFREE(z,s->window); ZFREE(z,s->hufts); ZFREE(z,s);` - the trailing
+ * "releases +0x28, +0x24, and `channel` itself" 3 calls below, in that
+ * exact order). `pool` is really `z` (z_streamp), `channel` is really `s`
+ * (inflate_blocks_statef*), and every inlined inflate_blocks_reset field
+ * matches exactly - state/phase(+0)=s->mode, +0xC=s->sub.trees.blens
+ * (freed when mode is BTREE(4)/DTREE(5)), +4=s->sub.decode.codes (freed
+ * via inflate_codes_free when mode is CODES(6) - the call routes through
+ * MaybeInvokeTaskCallback/game/InvokeTaskCallback.c rather than an
+ * inlined 2-arg ZFREE, structurally consistent since z->zfree really
+ * does live at that exact ctx1+0x24 offset; not yet independently
+ * confirmed whether that's a genuine inflate_codes_free identity for
+ * MaybeInvokeTaskCallback itself or an incidental extra live register),
+ * +0x1C=s->bitk, +0x20=s->bitb, +0x28=s->window/+0x34=s->read/
+ * +0x30=s->write (the real `s->read=s->write=s->window` assignment),
+ * +0x38=s->checkfn (the query callback, called with (0,0,0) matching
+ * `(*s->checkfn)(0L,Z_NULL,0)`), +0x3C=s->check (the result, also
+ * mirrored into `z->adler` at pool+0x30 - z_stream's own real adler
+ * field offset). Called from inflateInit_ (0x8013C9AC, 2 sites: once in
+ * the inflate_blocks_new failure path, once folded into inflateEnd's own
+ * inlined-into-inflateInit_ tail) and inflateEnd (0x8013CB84, 1 site) -
+ * matches real zlib's inflate_blocks_free call graph exactly. Kept here
+ * under its original hand-modeled name/signature rather than moved into
+ * src/zlib/infblock.c this pass (a real zlib-source port of infblock.c is
+ * prepared but not yet wired up - see that file for the verbatim real
+ * body once it lands). True 100% (raw-byte verified) - the rename is a
+ * pure identity correction, no behavior change.
  */
-s32 MaybeReleaseQueueChannel(void *channel, void *pool) {
+s32 inflate_blocks_free(void *channel, void *pool) {
     s32 state = *(s32 *) channel;
     void *item28;
 
