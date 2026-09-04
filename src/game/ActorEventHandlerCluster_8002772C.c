@@ -43,21 +43,33 @@ extern f32 lbl_8029BFFC[2];
  * here previously claimed every variant was "short by exactly one
  * instruction" (retail computes the 2nd pair's base via a real runtime
  * `addi r3, r3, 8` off the 1st pair's own base register, reusing that
- * incremented register for both of the 2nd pair's field loads, while
- * every C-level phrasing tried - a mutated `base += 8` pointer, a
- * manually-duplicated block, a real `for` loop, struct-array indexing,
- * two independently-derived pointers - gets constant-folded by MWCC
- * into 4 flat immediate offsets instead). That description does NOT
- * match the actual measured gap re-verified during the 2026-09 file
- * fusion pass: raw_bytes_match length deltas range from 4 bytes
- * (OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C, consistent with the
- * "1 instruction" story) up to retail=256/ours=700 bytes for
- * OpSetChannelFourFloatField0xF0 - a structural gap, not a cosmetic
- * one. Root cause not investigated further here (out of scope for a
- * file-merge pass); the indexed `else` branch (not affected by this)
- * still matches retail exactly on every variant. A permuter run or a
- * fresh disasm-based re-derivation is the natural next step if picked
- * back up.
+ * incremented register for both of the 2nd pair's field loads) - a
+ * `ChannelPair *pair1 = (ChannelPair *)(base + 8 + 0x68)` phrasing (a
+ * SEPARATE pointer independently derived from the original base) always
+ * got constant-folded by MWCC into 4 flat immediate offsets instead,
+ * losing the real `addi`. IMPROVED (2026-09, near-100% hunt pass):
+ * declaring the pair as `void **pair = (void**)(base+0x68);`, using it
+ * for the 1st pair's 2 fields, THEN REASSIGNING THE SAME VARIABLE
+ * (`pair = (void**)((u8*)pair + 8);`) before the 2nd pair's 2 fields -
+ * i.e. a flat `void**` pointer that is genuinely MUTATED in place,
+ * not a second independently-computed `ChannelPair*` - gets MWCC to
+ * finally emit a real `addi` instead of folding, closing the 4-byte
+ * length gap entirely on OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C
+ * (confirmed via raw_bytes_match: 18->13 real diffs each, correct
+ * length now) and meaningfully shrinking MaybeClearChannelFlagAndReset-
+ * Float0x48 (29->26) and MaybeClearChannelBitField0x18/
+ * MaybeSetChannelBitField0x18 (27->16 each, length gap 4 bytes closed).
+ * Remaining diffs on all of these are a register-allocation tie-break
+ * (which physical register holds `base` vs the reused
+ * load/compare/store scratch value) - the real `addi` now appears, just
+ * on a different register/immediate pairing than retail (`addi r3,r5,
+ * 0x70` here vs retail's `addi r3,r3,0x8`); tried a decomp-permuter run
+ * (~3000 iterations, real GC/2.7 flags) from this improved base without
+ * finding anything below the new score - not chased further this pass.
+ * OpSetChannelFourFloatField0xF0's much larger 256-vs-700-byte gap is a
+ * separate, still-uninvestigated structural issue, not the same class
+ * as the 4-byte gap above; the indexed `else` branch (not affected by
+ * any of this) still matches retail exactly on every variant.
  */
 typedef struct {
     void *primary;
@@ -215,22 +227,22 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x58) = value;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x58) = value;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x58) = value;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x58) = value;
         }
@@ -257,22 +269,22 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x40) = value;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x40) = value;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x40) = value;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x40) = value;
         }
@@ -299,22 +311,22 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x6C) = value;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x6C) = value;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x6C) = value;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x6C) = value;
         }
@@ -401,22 +413,22 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x60) = value;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x60) = value;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x60) = value;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x60) = value;
         }
@@ -443,22 +455,22 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x4C) = value;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x4C) = value;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x4C) = value;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(f32 *) ((u8 *) target + 0x4C) = value;
         }
@@ -489,25 +501,25 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~4;
             *(f32 *) ((u8 *) target + 0x48) = zero;
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~4;
             *(f32 *) ((u8 *) target + 0x48) = zero;
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~4;
             *(f32 *) ((u8 *) target + 0x48) = zero;
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~4;
             *(f32 *) ((u8 *) target + 0x48) = zero;
@@ -538,22 +550,22 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
         }
@@ -580,22 +592,22 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
     void *target;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) list[-3] + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) |= list[-1];
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) |= list[-1];
         }
-        target = pair1->primary;
+        pair = (void **) ((u8 *) pair + 8);
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) |= list[-1];
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x18) |= list[-1];
         }
