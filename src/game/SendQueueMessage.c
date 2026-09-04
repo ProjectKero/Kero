@@ -17,10 +17,14 @@
  * schedules `li r5,0` before `addi r3,r3,0x2E2C`, this compile does the
  * reverse. Tried reordering the source statements, materializing each
  * argument into its own named local first, and removing the `void*`
- * cast layer - none changed MWCC's instruction order, so this looks
- * like a pure scheduling choice tied to this call shape, not something
- * source-level restructuring can influence. Accepted as a documented
- * NonMatching plateau.
+ * cast layer - none changed MWCC's instruction order. Also ran the
+ * permuter (single-function extracted base.c, ~22000 iterations, base
+ * score 60, never improved) - a genuine scheduling choice tied to this
+ * call shape, not something source-level restructuring can influence.
+ * Accepted as a documented NonMatching plateau (same class/cause as
+ * this file's 4 siblings: MaybeSendQueueMessage2,
+ * MaybeSendBlockingQueueMessage, MaybeSendBlockingQueueMessage3,
+ * MaybeSendBlockingQueueMessage0x6C0).
  */
 void MaybeSendQueueMessage(u8 *ctx) {
     OSMessage msg;

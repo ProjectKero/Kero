@@ -48,8 +48,10 @@ extern u32 g_connectedPadCount;
  * store-scheduling difference on the trailing rawButton/rawSubstickX
  * raw-word copies (retail groups both loads before both stores); tried
  * reordering the 2 source statements (both directions) and grouping them
- * into explicit temps first - every variant made it worse (4-6 diffs),
- * not chased further this pass.
+ * into explicit temps first - every variant made it worse (4-6 diffs).
+ * Also ran the permuter (single-function extracted base.c, ~24000
+ * iterations, base score 7670, never improved) - a genuine -O4
+ * scheduling plateau, not chased further.
  */
 void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     u32 held;
