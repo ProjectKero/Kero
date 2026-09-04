@@ -7,6 +7,7 @@
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/Message.h"
 #include "game/SoundEngineState.h"
+#include "game/SetTevPresetA.h"
 
 /* Opaque-white overlay color whose ALPHA channel encodes a per-slot
  * "cursor highlight easing" value (a raw byte 0-255, scaled by 2 shared
@@ -100,9 +101,6 @@ void fn_80065680(void *ctx) {
     extern s32 lbl_80262AD8[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern TexturedRect lbl_8016BAAC[0x12];
-    extern void Thunk_800A52D8(void); /* real 0-arg signature, TRUE 100% - see game/SetTevPresetA.c */
-    extern void MaybeSetTevPresetA(s32 flush);
-    extern void MaybeSetTevPresetB(s32 flush);
     extern f32 lbl_8029DDA0, lbl_8029DDA4;
 
     f32 rowStep = lbl_8029DDA0;

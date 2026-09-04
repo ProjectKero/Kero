@@ -8,10 +8,7 @@
 #include <dolphin/gx/GXMisc.h>
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXGeometry.h>
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
+#include <dolphin/gx/GXIntrinsics.h>
 
 /* __GXSetVAT: writes the 8 dirty VAT slots' A/B/C registers (real BP groups
  * 0x70-0x77/0x80-0x87/0x90-0x97), then clears the dirty mask. Verified via

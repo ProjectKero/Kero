@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/dvd/dvdqueue.h>
+#include <dolphin/dvd/dvdstate.h>
 
 #define DI_STATUS 0
 #define DI_COVER_STATUS 1
@@ -23,7 +24,6 @@ extern BOOL FirstTimeInBootrom;
 extern char* __DVDVersion;
 extern OSThreadQueue __DVDThreadQueue;
 
-extern void __fstLoad(void); /* unlanded, referenced by address only */
 
 #define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
 #define OS_BOOTINFO_MAGIC_BOOTROM 0x0D15EA5E

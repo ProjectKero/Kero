@@ -5,6 +5,8 @@
 
 #include "zlib/zutil.h"
 #include "zlib/infblock.h"
+#include "game/MaybeAllocZeroedByteBuffer.h"
+#include "game/fn_8013F06C.h"
 
 /* Real zlib default allocator/deallocator, confirmed via disasm: the two
  * `z->zalloc == Z_NULL` / `z->zfree == Z_NULL` fallback branches below
@@ -17,8 +19,6 @@
  * plausibly zcfree's own `free(ptr);` one-liner). Referenced by these
  * project names directly rather than real zlib's own "zcalloc"/"zcfree"
  * identifiers, since those aren't real symbols anywhere in this project. */
-extern void *MaybeAllocZeroedByteBuffer(void *unused, int width, int height);
-extern void fn_8013F06C(void *opaque, void *ptr);
 
 struct inflate_blocks_state {int dummy;}; /* for buggy compilers */
 

@@ -1,8 +1,5 @@
 #include <dolphin/types.h>
-
-extern s32 InitializeUART(u32 baud);            /* still undecompiled */
-extern s32 WriteUARTN(s32 buf, s32 len);        /* still undecompiled */
-extern s32 __TRK_write_console(s32 handle, s32 buf, s32 *count, s32 devEnv); /* still undecompiled */
+#include <MSL/uart_console_io.h>
 
 /**
  * @note Address: 0x800FC360

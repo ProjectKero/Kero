@@ -2,6 +2,10 @@
 #include <dolphin/vec.h>
 #include <game/GameHeap.h>
 #include <string.h>
+#include "game/RenderEngine.h"
+#include "game/fn_8012D2B4.h"
+#include "game/SetVec3Fields.h"
+#include "game/ActorManagerViewportWidgetHelpers.h"
 
 /* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
  * confirmed via ground-truth disasm (build/GKREB2/asm/game/
@@ -18,7 +22,11 @@ extern void *g_actorManager;
  * registers right before each `bl`, not leftover values from a prior call's
  * return), same convention as every other first-time-decompile file in this
  * project. */
-extern void Thunk_800CBD38(void *a);
+extern void Thunk_800CBD38(void *a); /* see game/ActorInitValueSecondHopTargets.h
+                                         for why this isn't the shared header's
+                                         void(void) - documented dead-but-real
+                                         parameter case, this file's own comment
+                                         above. */
 extern void fn_800638D4(void *a);
 extern void MaybeReleaseAllPoolNodesInArray(s32 a);
 extern void fn_8012D744(s32 a);
@@ -31,15 +39,13 @@ extern void MaybeResetIndexedArraySlot(s32 a);
 extern void fn_80136408(void);
 extern void fn_8013AFD4(void *a);
 extern void fn_800B9B20(void);
-extern void MaybeGetViewportRect(f32 *dst6);
-extern void fn_8012D4A0(void *dest, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 e);
-extern void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
-extern void fn_8012D284(void *dest);
-extern void fn_8012D274(f32 *dest, f32 x, f32 y, f32 z);
-extern void fn_8012D2B4(void *dest);
+/* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
+ * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
+ * onto the call's own stack argument area, confirmed via disasm) - a
+ * real per-call-site ABI divergence from the shared game/fn_8012CEC0.h
+ * header's generic pointer shape (used by other real callers with
+ * genuinely different pointer arguments), so kept local. */
 extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
-extern void fn_8012D1A0(void *a, void *b);
-extern void fn_800BDA6C(void *a);
 
 extern f32 lbl_8029ECE4;
 extern f32 lbl_8029ECF0;

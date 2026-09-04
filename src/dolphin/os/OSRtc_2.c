@@ -2,7 +2,6 @@
 #include <dolphin/os.h>
 
 extern SramControlBlock Scb;
-extern BOOL UnlockSram(BOOL commit, u32 offset);
 
 /* Same real logic as __OSLockSramEx()+gbs-read+__OSUnlockSramEx(FALSE), but
  * with __OSLockSramEx's body inlined and UnlockSram called directly with a

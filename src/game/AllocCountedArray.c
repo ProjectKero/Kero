@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/AllocCountedArray.h"
 
 /**
  * @note Address: 0x800A6378

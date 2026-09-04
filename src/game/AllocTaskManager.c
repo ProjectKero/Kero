@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/AllocTaskManager.h"
 
 /* Real global (.sbss, 4 bytes) - the task manager singleton. AllocTask
  * (game/AllocTask.c) reads +0x40 as maxSlots and +0x44+ as a maxSlots-

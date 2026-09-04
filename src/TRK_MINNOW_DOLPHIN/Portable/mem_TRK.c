@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
 
 #if defined(__MWERKS__)
 #define SECTION_INIT __declspec(section ".init")
@@ -6,10 +7,9 @@
 #define SECTION_INIT
 #endif
 
-/* real name/size confirmed via disasm (0x800F5094, size 0xBC vs the
- * reference decomp's 0xB8 - a real, not-yet-understood structural
- * difference) - not ported yet. */
-extern void TRK_fill_mem(void *dst, int val, u32 n);
+/* TRK_fill_mem: real name/size confirmed via disasm (0x800F5094, size
+ * 0xBC vs the reference decomp's 0xB8 - a real, not-yet-understood
+ * structural difference) - not ported yet. */
 
 SECTION_INIT void *TRK_memset(void *dst, int val, u32 n) {
     TRK_fill_mem(dst, val, n);

@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/dvd/dvdqueue.h>
+#include "dolphin/dvd/dvdstate.h"
 
 #define DI_STATUS 0
 #define DI_COVER_STATUS 1
@@ -11,7 +12,6 @@
  * (0x8029C338/0x8029C348, other not-yet-confirmed globals sit between them),
  * same safe fallback as CommandList/NextCommandNumber in dvdlow_1.c. */
 extern u32 ResetRequired;
-extern u32 ResumeFromHere;
 
 void DVDReset(void) {
     DVDLowReset();
@@ -63,7 +63,6 @@ s32 DVDGetDriveStatus(void) {
 
 extern BOOL autoInvalidation;
 extern BOOL PauseFlag;
-extern void stateReady(void);
 
 /* issueCommand (pikmin2, Address: N/A) has no real address of its own -
  * retail's -O4/-inline auto fully inlines it at each call site, confirmed

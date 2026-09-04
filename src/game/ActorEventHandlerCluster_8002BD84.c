@@ -3,8 +3,8 @@
 #include "game/ActorCounterByte0x1D_5.h"
 #include "game/SetActorExtraDataFloatField0x78.h"
 #include "game/fn_80059090.h"
+#include "game/ResolveRelOffsetEntry.h"
 
-extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 
 /**
  * @note Address: 0x8002BD84

@@ -7,9 +7,9 @@
 #include "game/fn_8006FB68.h"
 #include "game/fn_80070E44.h"
 #include "game/sweep_800CC44C.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 extern s32 MaybeGetLanguage(void);
-extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 extern s8 lbl_8029BC80[4];
 extern u8 *lbl_8029C0A8;
 

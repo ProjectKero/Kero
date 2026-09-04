@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SetConfigStateWord.h"
 
 extern const f32 kExtraDataGroupZero;
-extern void MaybeResetConfigStateByte(s32 value);
 
 /**
  * @note Address: 0x8006DC00

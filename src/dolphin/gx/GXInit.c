@@ -15,6 +15,7 @@
 #include <dolphin/gx/GXTev.h>
 #include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXTransform.h>
+#include <dolphin/gx/GXIntrinsics.h>
 
 #define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
 
@@ -34,23 +35,10 @@
  * to what direct disasm shows here (0x61/8/0x10 command bytes), so no
  * local redefinition needed. */
 
-/* __rlwimi: MWCC register-level intrinsic mapping directly to the PPC
- * `rlwimi` instruction (declared exactly as tww's global.h does - a plain
- * extern with this exact name is what makes MWCC recognize it as a
- * builtin). Confirmed needed: a hand-rolled mask-and-or macro (tried
- * first) compiled to a DIFFERENT-but-equivalent instruction sequence
- * (clrlwi/oris/etc) instead of the real rlwimi diff showed, even though
- * that same idiom works for GXMisc.c's simpler single-field cases - this
- * macro's more generic runtime-computed-looking mask expression didn't
- * fold the same way. */
-extern int __rlwimi(int, int, int, int, int);
-
 /* GX_SET_REG (packs `x` into bitfield [st,end], IBM/PowerPC bit numbering,
  * bit 0 = MSB) already comes from GXFifo.h (included via GXInit.h) and
- * expands through __rlwimi exactly as here - only the extern declaration
- * above is still needed locally (GXFifo.h's macro references __rlwimi but
- * doesn't declare it; a plain extern with this exact name is what makes
- * MWCC recognize it as a builtin). */
+ * expands through __rlwimi (dolphin/gx/GXIntrinsics.h, included above)
+ * exactly as here. */
 
 static GXFifoObj FifoObj;
 static GXData gxData;

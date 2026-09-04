@@ -13,6 +13,10 @@
 #include "game/fn_8012BF64.h"
 #include "game/fn_80026D7C.h"
 #include <dolphin/pad.h>
+#include "game/AdvanceGrowState.h"
+#include "game/PlayUISound.h"
+#include "game/Mtx44Identity.h"
+#include "game/MtxRowConcat.h"
 
 /**
  * @note Address: 0x80063F84
@@ -150,11 +154,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 lbl_80262AD8[];
     extern void *lbl_80262520; /* shared progress-bar widget */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records */
-
-    extern void MaybePlayUISound(s32 soundId);
-    extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
-    extern void Mtx44Identity(f32 (*mtx)[4]);
-    extern void fn_801402A8(void *dst, void *rowSrc, void *heldMtx);
 
     extern f32 lbl_8029DCD4, lbl_8029DCE0, lbl_8029DCE4, lbl_8029DCE8, lbl_8029DCEC;
     extern f32 lbl_8029DCF0, lbl_8029DCF4, lbl_8029DCF8, lbl_8029DCFC;

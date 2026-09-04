@@ -2,6 +2,8 @@
 #include <math.h>
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
+#include "game/fn_8012A03C.h"
+#include "game/fn_8012A244.h"
 
 extern void *g_actorManager;
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
@@ -16,14 +18,12 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne;
 extern f32 kHalf; /* 0.5f */
 
-extern void fn_8012A03C(void *outMtx, void *node);
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here a 2nd time right before the final world-space commit, mirroring
  * game/fn_800B5268.c's own identical (mtx, node) re-derive-transform call
  * right after a face hit - presumably produces the inverse/reverse
  * transform needed to map the local-space hit point this function solves
  * for back out to world space. */
-extern void fn_8012A244(void *outMtx, void *node);
 
 /**
  * @note Address: 0x800B3F90

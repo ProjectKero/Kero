@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetConfigStateWord.h"
 
 extern u8 lbl_80263D90[0x18];
 
@@ -22,11 +23,14 @@ void MaybeSetConfigStateWord(s32 unused, s32 value) {
  * @note Size: 0x10
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Pure getter (no argument used) for lbl_80263D90's own +0x10 s32
- * field, pairing with MaybeSetConfigStateWord (game/SetConfigStateWord.c).
- * Sole bl caller at 0x8002ADC0, not yet identified.
+ * Pure getter for lbl_80263D90's own +0x10 s32 field, pairing with
+ * MaybeSetConfigStateWord (game/SetConfigStateWord.c). Real signature has
+ * an s32 argument (see game/SetConfigStateWord.h) even though this body
+ * never reads it. Sole bl caller at 0x8002ADC0
+ * (MaybeForwardValueToDestField0x10_8, game/
+ * ActorEventHandlerCluster_8002AD5C.c).
  */
-s32 MaybeGetConfigStateWord(void) {
+s32 MaybeGetConfigStateWord(s32 arg) {
     return *(s32 *) (lbl_80263D90 + 0x10);
 }
 
@@ -35,9 +39,12 @@ s32 MaybeGetConfigStateWord(void) {
  * @note Size: 0x10
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * No argument used - resets lbl_80263D90's own byte 0 to 0. 2 direct
- * bl callers found, neither yet identified.
+ * Confirmed real signature has an s32 argument (see game/
+ * SetConfigStateWord.h) even though this body never reads it - both real
+ * callers set up a genuine r3 argument before the `bl`. Resets
+ * lbl_80263D90's own byte 0 to 0. 2 direct bl callers found, neither yet
+ * identified.
  */
-void MaybeResetConfigStateByte(void) {
+void MaybeResetConfigStateByte(s32 value) {
     lbl_80263D90[0] = 0;
 }

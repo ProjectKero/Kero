@@ -5,6 +5,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/hw_regs.h>
+#include <dolphin/dvd/dvdstate.h>
 
 extern u32 StopAtNextInt;
 extern DVDLowCallback Callback;
@@ -38,7 +39,6 @@ BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
 }
 
 extern OSAlarm AlarmForTimeout;
-extern void AlarmHandlerForTimeout(OSAlarm *alarm, OSContext *context);
 
 /* SetTimeoutAlarm (pikmin2, Address: N/A) has no real address of its own -
  * retail's -O4/-inline auto fully inlines it here, matching the InitMetroTRK/

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
+#include "game/LanguageMenu.h"
 
-extern void MaybeSetLanguageStringTables(s32 language);
 
 /**
  * @note Address: 0x8002391C

@@ -24,7 +24,6 @@ typedef struct TRKExceptionStatus {
 
 extern TRKExceptionStatus gTRKExceptionStatus;
 extern u8 gTRKCPUState[0x430];
-extern u32 __TRK_get_MSR(void);
 
 /**
  * Documented partial - 288/292 real bytes now (was 684, see below).

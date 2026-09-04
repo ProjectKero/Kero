@@ -219,7 +219,7 @@ extern u8 __CARDPermMask;
 
 ////////////// CARD FUNCTIONS //////////////
 // Basic CARD functions.
-void CARDInit();
+void CARDInit(void);
 
 // CARD checking functions.
 s32 CARDCheck(s32 channel);

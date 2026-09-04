@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MaybeInitObjectPoolNodes.h"
+#include "game/fn_8006E440.h"
 
 /**
  * @note Address: 0x800A14D4
@@ -20,7 +21,6 @@
  * chased.
  */
 s32 MaybeInitObjectPoolNodes(s32 actorManager, void *node, s32 count) {
-    extern void fn_8006E440(void *node, s32 count); /* purpose unconfirmed, out of scope this pass */
 
     *(u32 *) ((u8 *) node + 0x3C4) = 0;
     *(u32 *) ((u8 *) node + 0x3C8) = 0;

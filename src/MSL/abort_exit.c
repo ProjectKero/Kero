@@ -1,5 +1,5 @@
 #include <Runtime.PPCEABI.H/global_destructor_chain.h>
-extern void _ExitProcess(void);
+#include <MSL/abort_exit.h>
 
 extern void (*_dtors[])(void);
 

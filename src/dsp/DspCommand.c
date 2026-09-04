@@ -3,6 +3,7 @@
 #include <dolphin/base/PPCArch.h>
 #include "dsp/GetElapsedTimeUnits.h"
 #include "dsp/BuildDspCommandBuffer.h"
+#include "dsp/DspCommand.h"
 #include "dsp/DspRingBufferState.h"
 
 extern s32 lbl_8029C728;

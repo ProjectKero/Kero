@@ -5,6 +5,7 @@
 #include "game/fn_80045D9C.h"
 #include "game/fn_8012C390.h"
 #include "game/sweep_80043D68.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 extern u8 *lbl_8029C0A8;
 extern void *lbl_80167448[];
@@ -135,7 +136,6 @@ void fn_800273E4(ActorEventRecord *record, void *list) {
  * real meaning of the +0x85F8 field unconfirmed.
  */
 void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
-    extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 
     *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4;
 }

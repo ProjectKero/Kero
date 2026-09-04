@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/TransformPoint.h"
+#include "game/fn_8012A03C.h"
 
 extern void *g_actorManager;
-extern void fn_8012A03C(void *outMtx, void *a);
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern const f32 kSegmentIntersectZero;
 

@@ -2,10 +2,7 @@
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXTransform.h>
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
+#include <dolphin/gx/GXIntrinsics.h>
 
 #define GX_XF_REG_PROJECTIONA 0x1020
 #define GX_XF_REG_SCALEX 0x101A

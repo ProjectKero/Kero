@@ -23,8 +23,6 @@ extern s32 ResettingChan;
 extern void (*MakeStatus)(s32, PADStatus *, u32[2]);
 extern u32 CmdReadOrigin;
 
-extern void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context); /* real body not yet ported */
-extern void PADReceiveCheckCallback(s32 chan, u32 type); /* real body not yet ported */
 
 /* real Kero disasm: CmdProbeDevice (a separate static array in pikmin2's
  * literal source) is NOT independently relocated here - it's addressed as

@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void MaybeResetActorManager(s32 a);
+/* Real signature confirmed by its own definition (src/game/
+ * MaybeResetActorManager.c): void*, not s32 - this declaration was simply
+ * stale. */
+void MaybeResetActorManager(void *actorManager);
 
 #endif

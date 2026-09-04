@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/AllocCounted48ByteArray.h"
 
 /**
  * @note Address: 0x8013BB58

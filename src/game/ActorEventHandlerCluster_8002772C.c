@@ -5,6 +5,7 @@
 #include "game/fn_80006888.h"
 #include "game/fn_8003B620.h"
 #include "game/fn_80055B60.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,6 @@
 #define ASM
 #endif
 
-extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
 extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029BFFC[2];
 

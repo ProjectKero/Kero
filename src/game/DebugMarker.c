@@ -1,6 +1,22 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/SlotRecord.h"
+#include "game/EnterDebugMarkerCriticalSection.h"
+#include "game/SoundCriticalSection.h"
+#include "game/Nop_8010B090.h"
+#include "game/AIStartDmaWrapper.h"
+#include "game/DebugMarkerInterruptWrappers.h"
+#include "game/fn_80105FEC.h"
+#include "game/fn_801089F0.h"
+#include "game/fn_8010A7E4.h"
+#include "game/fn_8011446C.h"
+#include "game/fn_801151D4.h"
+#include "game/fn_801183B0.h"
+#include "game/fn_8011A770.h"
+#include "game/fn_8011EF10.h"
+#include "game/fn_8011EF40.h"
+#include "dsp/DspCommand.h"
+#include "game/fn_8011EE28.h"
 
 /* Debug-marker subsystem: a debug-only audio/sound-timeline recorder gated
  * by g_debugMarkerEnabled. MaybeStartDebugMarker (fn_8011D480) registers
@@ -14,27 +30,23 @@
  * extern placeholder; only their call-site argument counts/types here
  * are verified via disasm. */
 
-extern void Nop_8010B090(void);
-extern void Thunk_8011F158(void); /* OSDisableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
-extern void Thunk_8011F178(void); /* OSEnableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
-extern void MaybeSendDspCommand(s32 arg0); /* dsp/DspCommand.c */
+/* OSDisableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
+/* OSEnableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
 extern void SetDebugMarkerActiveSlotIndex(u8 index); /* game/DebugMarkerActiveSlotIndex.c (declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
-extern void MaybeEnterDebugMarkerCriticalSection(void); /* game/EnterDebugMarkerCriticalSection.c */
-extern void MaybeExitSoundCriticalSection(void);
-extern void Thunk_8011EEF0(void); /* AIStartDMA() wrapper, game/AIStartDmaWrapper.c */
+/* game/EnterDebugMarkerCriticalSection.c */
+/* AIStartDMA() wrapper, game/AIStartDmaWrapper.c */
 
 /* Own-body not landed (out of scope this session, sizes 0x30-0x9F4) -
  * only the call-site argument shape is confirmed via disasm. */
-extern s32 fn_8011EF10(void); /* 0x30 bytes; its own return value flows straight into MaybeSendDspCommand's arg0 with no intervening register setup at this call site, so it must return s32 */
-extern void fn_801183B0(void); /* 0x158 bytes claimed, but disasm shows a much smaller real body at this exact address (2-instruction "*(ctx+0xef) = value" leaf) with no register setup visible at this call site either way - real argument contract not confirmed, called here with none per the call site's own evidence */
-extern s32 fn_80105FEC(s32 arg0); /* 0x9F4 bytes */
-extern s32 fn_801089F0(s32 arg0); /* 0x510 bytes */
-extern void fn_8011A770(void); /* 0x82C bytes */
-extern void fn_8010A7E4(void); /* 0x8AC bytes */
-extern void fn_8011446C(void); /* 0x210 bytes (own real body is smaller, ~0x130, but not landed) */
-extern u32 fn_8011EE28(void (*callback)(void), s32 arg1, s32 arg2); /* 0xC8 bytes claimed at this address, but disasm shows this range's true start is a distinct small table-lookup helper followed by a second function with its own prologue - real boundaries not confirmed, left unclaimed. Real return type is unsigned (retail: cmplwi, not cmpwi). */
-extern u32 fn_801151D4(u8 arg0, u8 arg1, u8 arg2); /* 0x3B4 bytes - confirmed via disasm: real call site masks arg1/arg2 to a byte (clrlwi ...,24) before the call, so this callee's own params really are u8, but its CALLER passes wider (s32) values that need narrowing at the call. Real return type is unsigned. */
-extern u32 fn_8011EF40(s32 arg0); /* 0xBC bytes claimed, but disasm shows a smaller real leaf (~0x18 bytes) at this address matching an "exit critical section"-style shape - real boundaries not confirmed. Real return type is unsigned. */
+/* 0x30 bytes; its own return value flows straight into MaybeSendDspCommand's arg0 with no intervening register setup at this call site, so it must return s32 */
+/* 0x158 bytes claimed, but disasm shows a much smaller real body at this exact address (2-instruction "*(ctx+0xef) = value" leaf) with no register setup visible at this call site either way - real argument contract not confirmed, called here with none per the call site's own evidence */
+/* 0x9F4 bytes */
+/* 0x510 bytes */
+/* 0x82C bytes */
+/* 0x8AC bytes */
+/* 0x210 bytes (own real body is smaller, ~0x130, but not landed) */
+/* 0x3B4 bytes - confirmed via disasm: real call site masks arg1/arg2 to a byte (clrlwi ...,24) before the call, so this callee's own params really are u8, but its CALLER passes wider (s32) values that need narrowing at the call. Real return type is unsigned. */
+/* 0xBC bytes claimed, but disasm shows a smaller real leaf (~0x18 bytes) at this address matching an "exit critical section"-style shape - real boundaries not confirmed. Real return type is unsigned. */
 
 extern u8 g_debugMarkerEnabled;
 extern u8 g_debugMarkerSlotResetCount; /* debug-marker slot-reset count */

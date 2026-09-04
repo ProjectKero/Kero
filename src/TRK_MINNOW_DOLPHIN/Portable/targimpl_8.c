@@ -2,6 +2,7 @@
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/nubevent.h>
+#include <TRK_MINNOW_DOLPHIN/FileSupportRequests.h>
 
 /* gTRKCPUState: real global, size 0x430, SEPARATE from gTRKState (0xA4,
  * different address - confirmed via symbols.txt: gTRKState@0x8026D27C ends
@@ -12,11 +13,6 @@
  * type (likely a union of register-set views, given pikmin2's
  * `.Default.GPR[]` access) is not otherwise landed/typed yet. */
 extern TRKState gTRKCPUState;
-
-extern DSError fn_800F495C(u32 fd, u8 mode, s32 arg2, u8 *ioResult);   /* HandleOpenFileSupportRequest */
-extern DSError fn_800F483C(u32 fd, u8 *ioResult);                     /* HandleCloseFileSupportRequest */
-extern DSError fn_800F46AC(u32 fd, u32 *offset, u8 whence, u8 *ioResult); /* HandlePositionFileSupportRequest */
-extern DSError fn_800F4CA8(u8 fd, u8 *buffer, u32 *length, u8 *ioResult, BOOL exists, BOOL isRead); /* TRKSuppAccessFile */
 
 /**
  * @note Address: 0x800F5784

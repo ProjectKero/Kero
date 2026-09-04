@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetMessageChannelField0x116C.h"
 
 extern u8 lbl_8029A810[0x1420];
 

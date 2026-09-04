@@ -4,6 +4,7 @@
 #include "game/fn_8009888C.h"
 #include "game/fn_800988C4.h"
 #include "game/fn_800988F8.h"
+#include "game/ResolveRelOffsetEntry.h"
 
 /**
  * @note Address: 0x80025E70
@@ -45,7 +46,6 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
  * project-wide). True 100%.
  */
 void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
-    extern s32 ResolveRelOffsetEntry(s32 base, s32 relOffset);
     extern const f32 kPi;
     extern const f32 kHalfCircleDegrees;
 

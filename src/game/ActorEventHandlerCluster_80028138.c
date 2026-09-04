@@ -8,12 +8,12 @@
 #include "game/fn_8012CEC0.h"
 #include "game/fn_8012D2B4.h"
 #include "game/BuildRotationMatrices.h"
+#include "game/fn_800ABE58.h"
+#include "game/fn_800ABF8C.h"
 
 extern void *g_actorManager;
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
-extern void fn_800ABE58(void *a, s32 b, s32 c);
-extern void fn_800ABF8C(void *pool, s32 value);
 extern f32 lbl_8029CFC0;
 extern const f32 kActorEventFloatZero;
 extern u8 lbl_80166450[];

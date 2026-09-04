@@ -3,6 +3,7 @@
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSAlarm.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdstate.h>
 
 extern DVDLowCallback Callback;
 

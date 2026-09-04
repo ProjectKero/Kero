@@ -7,6 +7,8 @@
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
 #include "game/MTRandom.h"
+#include "game/fn_800ABE58.h"
+#include "game/fn_800ABF8C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -24,8 +26,6 @@
 extern f32 fn_80140E6C(void *dir);
 
 extern void *g_actorManager;
-extern void fn_800ABE58(void *pool, s32 a, s32 b);
-extern void *fn_800ABF8C(void *pool, s32 index);
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029CF9C;
