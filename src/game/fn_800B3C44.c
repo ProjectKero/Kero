@@ -61,26 +61,33 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * fn_800B2F74.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
  * suggesting `a` here is built the same way by an as-yet-unidentified
  * caller. Real struct/field names beyond the confirmed offsets are
- * unconfirmed. NonMatching. CORRECTED 2026-09-04: this comment
- * previously claimed a near-trivial "260/264 bytes, single register
- * tie-break" residual - that claim was STALE/WRONG, not matching the
- * actual compiled output (re-verified via elfutil.py rawdiff: 36 real
- * differences, spanning +0x1c through +0x104, PLUS a genuine 4-byte
- * length mismatch, target=264 base=260 - not a single-instruction
- * tie-break by any measure). An explicit intermediate variable for
- * `node`/`cur` and a local-declaration-order swap were both tried
- * against this real 36-diff baseline with no effect. The true gap's
- * real nature (missing/extra logic accounting for the 4 missing bytes,
- * vs. a broader codegen-shape difference) has not yet been
- * re-investigated from scratch - not chased further this pass.
+ * unconfirmed. Matching (verified via elfutil.py rawdiff: obj vs src
+ * IDENTICAL). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
+ * residual (target 264 bytes, base 260) via two real source-shape
+ * changes, not a register-tie-break perturbation: (1) `node`/`cur` are
+ * computed from one shared `tmp = arrBase + start*0xc` temporary (`node
+ * = tmp; cur = tmp + span*0xc;`) instead of `cur` being computed from
+ * `node` directly - retail keeps the pre-`node` sum alive in its own
+ * register and copies it into `node`'s register with an extra `mr`,
+ * which is exactly the missing instruction/4 bytes; (2) the loop is a
+ * `while` with `i++` written as its own statement between `node += 0xc`
+ * and `cur += ...` (not a `for`'s implicit increment), matching
+ * retail's real relative order of those two independent updates.
+ * Once the codegen shape matched, the remaining register-permutation
+ * diffs (entry/i/cur/node all sharing r26-r30 in a different order)
+ * resolved by reordering the local declarations to `node, cur, arrBase,
+ * i, entry` - MWCC assigns saved registers r26-r31 by first-use scan
+ * order over that list, and this ordering happens to reproduce retail's
+ * exact assignment (arrBase=r28 was already stable across every
+ * permutation tried; entry/i/cur/node were not).
  */
 s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     u8 *a1 = (u8 *) a;
     u8 *b1 = (u8 *) b;
-    u8 *entry = (u8 *) entryIn;
-    u8 *arrBase, *node, *cur;
-    f32 mtx[16] __attribute__((aligned(16)));
+    u8 *node, *cur, *arrBase;
     s32 i;
+    u8 *entry = (u8 *) entryIn;
+    f32 mtx[16] __attribute__((aligned(16)));
 
     if (entry == NULL) {
         TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
@@ -94,10 +101,14 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     MaybeComputeDelta((f32 *) (a1 + 0xa0), a1 + 0xc4, a1 + 0xb8);
 
     arrBase = entry + 0x30;
-    node = arrBase + *(u16 *) (entry + 0x20) * 0xc;
-    cur = node + *(u16 *) (entry + 0x22) * 0xc;
+    {
+        u8 *tmp = arrBase + *(u16 *) (entry + 0x20) * 0xc;
+        node = tmp;
+        cur = tmp + *(u16 *) (entry + 0x22) * 0xc;
+    }
 
-    for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
+    i = 0;
+    while (i < *(u16 *) (entry + 0x24)) {
         u16 len;
 
         if (fn_800B3D4C(a1, cur, arrBase, node) != 0) {
@@ -106,6 +117,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
 
         len = *(u16 *) cur;
         node += 0xc;
+        i++;
         cur += (len + 1) * 2;
     }
 
