@@ -35,6 +35,16 @@
  * holding fn_800BC6D0's just-returned value). This closed 8 of the
  * previous 20-byte length gap (976 bytes here vs retail's 956, now 968).
  *
+ * 2026-09 second follow-up: found and fixed the SAME real argument-order
+ * bug documented in sibling sweep_8009BC80.c's own comment - the first
+ * `fn_800BC53C(temp_r3, ...)` call still had its 2nd/3rd arguments
+ * swapped (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`,
+ * not `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed via
+ * the same ABI-fixed r4/r5 assignment at the call site. This is
+ * orthogonal to the loop-register residual below (it doesn't change the
+ * function's byte length, just corrects 2 of the many instructions that
+ * differ downstream of it).
+ *
  * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
  * after the search loop, retail reuses the just-dead loop cursor
  * register for the new `u8 gameSettings[5]` field read (`lbz r28,5(r3)`);
@@ -128,7 +138,7 @@ s32 fn_8009B8C4(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0, 0);
+            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);

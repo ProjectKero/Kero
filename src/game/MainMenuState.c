@@ -19,7 +19,7 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
  * See game/MainMenuState.h's own declaration for the full title-screen/
  * delete-save-reachability investigation writeup.
  *
- * NonMatching, 45/456 raw_bytes_match bytes differ - corrected 2026-09-02
+ * NonMatching, 44/456 raw_bytes_match bytes differ - corrected 2026-09-02
  * from an earlier wrong "TRUE 100%" claim (the original agent's
  * verification method, built around a workaround for a broken shared
  * build environment, was flawed). Real logic 100% confirmed; 2 real
@@ -32,9 +32,27 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
  * `newScale` local instead of reading the struct field back for its
  * own comparison (retail keeps the new value live in a register and
  * stores once; reading the field back for the clamp check cost an
- * extra load/store round-trip). Residual gap is a clean register-role
- * swap (f0/f1 and r3/r4 swapped throughout the grow/shrink loop) plus
- * one extra branch - a good permuter candidate if revisited.
+ * extra load/store round-trip).
+ *
+ * 2026-09 follow-up: closed 1 more diff in the init block. Ground-truth
+ * disasm shows retail hoists BOTH `g_menuCursorScaleMin`/`Max`'s `lfs`
+ * loads to the top of the block (right after the `initialized`/`xHeld`
+ * flag setup), before either field store - our compile was instead
+ * loading the (until-now-anonymous) `g_menuCursorScaleMax` late, right
+ * at its one use site. Moving the `cursorScale[0] = g_menuCursorScaleMax;`
+ * statement up to right after `minScale`'s own declaration (still no
+ * named local for it - adding one, tried both as a second `f32 maxScale`
+ * declared alongside `minScale` and as a separately-assigned local,
+ * SWAPS which of f0/f1 gets which constant instead of just rescheduling
+ * the load, a worse net result) reproduces retail's load order and its
+ * exact f0=max/f1=min register assignment; the 2 stores that follow
+ * (`promptScale`/`cursorScale[0]`) end up ordered oppositely from
+ * retail's, which is the one still-open diff in this block, not
+ * chased further this pass.
+ *
+ * KNOWN RESIDUAL: the grow/shrink clamp loop's own register-role swap
+ * (f0/f1 and r3/r4 swapped throughout) plus one extra branch, unrelated
+ * to the init-block fix above - a good permuter candidate if revisited.
  */
 s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
     s32 cursorDelta;
@@ -46,9 +64,9 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
 
     if (menuState->initialized == 0) {
         f32 minScale = g_menuCursorScaleMin;
+        menuState->cursorScale[0] = g_menuCursorScaleMax;
         menuState->promptScale = minScale;
         menuState->xHeld = 0;
-        menuState->cursorScale[0] = g_menuCursorScaleMax;
         menuState->cursorScale[2] = minScale;
         menuState->cursorScale[1] = minScale;
         menuState->cursor = 0;

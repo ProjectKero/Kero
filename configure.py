@@ -1148,7 +1148,7 @@ config.libs = [
             Object(NonMatching, "game/sweep/sweep_8009BC80.c"),  # 13-entry table entry 5 (0-based): Memory Card Manager erase-widget setup, real residual register-tie-break gap - see the file's own comment.
             Object(NonMatching, "game/sweep/sweep_8009BF64.c"),  # 13-entry table entry 11 (0-based): near-identical widget setup to entry 5, same residual register-tie-break gap - see the file's own comment.
             Object(NonMatching, "game/sweep/sweep_8009C1A4.c"),  # 13-entry table entry 10 (0-based): sibling of entry 11, larger residual prologue register-allocation gap - see the file's own comment.
-            Object(NonMatching, "game/sweep/sweep_8009C48C.c"),  # 13-entry table entry 3 (0-based): save-slot picker/creator - cycles a 0-3 slot cursor on d-pad input, seeds RTC-based random state via MTRandom()/OSGetTime() - see the file's own comment.
+            Object(Matching, "game/sweep/sweep_8009C48C.c"),  # 13-entry table entry 3 (0-based): save-slot picker/creator - cycles a 0-3 slot cursor on d-pad input, seeds RTC-based random state via MTRandom()/OSGetTime() - see the file's own comment.
             Object(NonMatching, "game/sweep/sweep_8009C960.c"),  # 13-entry table entry 2 (0-based): scans candidate save-file records for "RibbitKing", validates via CRC32, checks save-slot "KD" magic words - see the file's own comment.
             Object(Matching, "game/sweep/sweep_8009CCE8.c"),  # 13-entry table entry 1 (0-based): true 100% - see the file's own comment.
             Object(Matching, "game/sweep/sweep_8009CDCC.c"),  # 13-entry table entry 0 (0-based): true 100% - see the file's own comment.
