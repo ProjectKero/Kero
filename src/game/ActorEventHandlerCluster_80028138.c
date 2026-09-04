@@ -184,7 +184,9 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * Real signature takes 2 params - the first (`unused`) is genuinely
  * dead, confirmed via disasm (retail never touches r3, only reads
  * r4 directly - the classic K&R-dead-first-argument shape this
- * project has hit before, e.g. game/LevelState.c's own fn_800A1044).
+ * project has hit before, e.g. game/LoadDvdAssetEntry.c never reading
+ * its own `tableEntry` argument directly - though there it's still
+ * forwarded on, read one level down by fn_8012E70C).
  * Not called via any direct `bl` in this binary - referenced only
  * through a real function-pointer table at g_actorInitValueHandlers (0x80166C58, 508 entries) (a big
  * per-actor-type dispatch table; immediate neighbors fn_800282F4/28398/

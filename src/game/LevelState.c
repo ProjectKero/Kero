@@ -8,7 +8,7 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_800A0BF0.h"
 #include "game/fn_800A0C2C.h"
-#include "game/fn_800A1044.h"
+#include "game/LoadDvdAssetEntry.h"
 #include "game/fn_800A4AD8.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800BB260.h"
@@ -16,13 +16,6 @@
 #include "game/fn_80136160.h"
 
 extern void SetDvdReadMode(s32 mode);
-/* Real signature confirmed via direct disasm of fn_800A1044's own body:
- * it saves arg2 into r30 (read for the compressed-size in/out and the
- * NULL check at the very end) but NEVER reads arg1 at all - arg1 is
- * immediately clobbered by fn_8012E70C()'s own return value. A genuine
- * dead first argument in retail itself, not an m2c artifact - kept
- * exactly as retail calls it (real DVD-table address computed and
- * passed, just never used by the callee). */
 extern void SetAsyncDvdRead(void);
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/IsWorkerThreadRunning.c:
  * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
@@ -47,9 +40,13 @@ extern void SetAsyncDvdRead(void);
  * predecessor, just a smaller 7-entry extension covering the special-case
  * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
  * value table. Real per-entry MEANING (what each pointer's target struct
- * represents) still isn't independently confirmed - fn_800A1044 itself
- * never dereferences the pointer it's given (confirmed dead 1st arg, see
- * this function's own comment), so behavior doesn't depend on it. */
+ * represents) still isn't independently confirmed - LoadDvdAssetEntry
+ * (was fn_800A1044) itself never dereferences the pointer it's given
+ * directly; it just forwards it unread to fn_8012E70C as that function's
+ * own `desc` argument (which DOES dereference it, one level down, to
+ * build a filename - see game/LoadDvdAssetEntry.c and game/fn_8012E70C.c),
+ * so this table's own per-entry layout still isn't pinned down by this
+ * call alone. */
 extern s32 lbl_80167518[7];
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
 extern s32 lbl_8029C044;
@@ -70,7 +67,8 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * it, copies 2 bytes out of `g_levelTransitionParams` (course/player
  * selection from the previous menu) into it, and resolves the selected
  * course's real state via `fn_800A4AD8`. Loads the course's DVD asset
- * via `fn_800A1044` - if the just-selected course index (offset 0x85F0)
+ * via `LoadDvdAssetEntry` (now independently decompiled - see
+ * game/LoadDvdAssetEntry.c) - if the just-selected course index (offset 0x85F0)
  * is 0x1C or 0x1D, index 0 or 4 of `lbl_80167518`'s own sub-table is
  * used instead of the direct linear mapping (a real special-case, not a
  * guess - confirmed by the 2 `cmpwi`+`beq` checks in the raw disasm), and
@@ -138,7 +136,7 @@ void MaybeInitLevelState(void) {
         }
 
         sp10 = 0;
-        *(u32 *) (ctx + 0x5F0) = (u32) fn_800A1044(&lbl_80167518[tableIndex], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&lbl_80167518[tableIndex], &sp10);
         if (*(u32 *) (ctx + 0x5F0) == 0) {
             ctx[0] = 9;
         }
@@ -146,7 +144,7 @@ void MaybeInitLevelState(void) {
 
     if (ctx[0] == 9) {
         sp10 = 0;
-        *(u32 *) (ctx + 0x5F0) = (u32) fn_800A1044(&lbl_80167518[6], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&lbl_80167518[6], &sp10);
     }
 
     SetAsyncDvdRead();
