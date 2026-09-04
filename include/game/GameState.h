@@ -96,10 +96,54 @@ extern s16 g_prevGameStateIndex;
  * starts at g_levelData+0 (index 0's own record occupies the same bytes
  * that also hold the header-looking count/index fields at +0xC/+0xE -
  * exact relationship between the "header" and the array not yet
- * resolved, only the 3 fields below are individually confirmed). Only
- * 3 per-player fields confirmed so far. */
+ * resolved).
+ *
+ * Fields below +0x15..+0x94 confirmed via game/LevelStateUpdate.c
+ * (MaybeUpdateLevelState) and game/LevelStateExit.c (MaybeExitLevelState)
+ * disasm cross-check: +0x15/+0x16 are a pair of per-player flags gating
+ * the "draw other players" visibility loop (MaybeUpdateLevelState checks
+ * `field0x15 != 0 && field0x16 == 0` before calling fn_80088198 for a
+ * non-active player); +0x17 is a small placement/rank byte copied into
+ * g_levelTransitionParams on exit; +0x24 is a pointer to that player's
+ * actor object (its own +0x10 field holds a bitflag word, bit 0x40
+ * checked by the same visibility loop); +0x7C is an s32 (likely a score
+ * or elapsed-time value - copied into g_levelTransitionParams by BOTH of
+ * MaybeExitLevelState's finisher-list and exit-reason-7 branches, and
+ * also into the "same address every retry" fallback loop, real semantic
+ * meaning not independently confirmed); +0x85..+0x89 are 5 more bytes
+ * (customization/appearance indices?) also copied out on exit; +0x91 is
+ * the per-player pad-slot index MaybeUpdateLevelState uses to look up
+ * that player's live PadSlot* in g_levelData+0x2BC..0x2C8 (-1 = no pad
+ * assigned).
+ *
+ * IMPORTANT CAVEAT: MaybeExitLevelState's unconditional per-player copy
+ * ALSO reads +0xA4/+0xA8 (f32 x2), +0xAC/+0xAE/+0xB0 (s16 x3) from each
+ * `player` pointer (`ctx + j*0xA0`) - these offsets are PAST this
+ * struct's own confirmed 0xA0-byte stride, meaning they either spill into
+ * the NEXT player's record or the real per-player stride/struct is larger
+ * than 0xA0 for some purposes. Deliberately NOT added as struct fields
+ * here (unlike +0x15..+0x94 above) to avoid baking in a wrong stride
+ * assumption that would silently corrupt every other `PlayerRecord[]`
+ * indexed access in this file and MaybeUpdateLevelState - left as raw
+ * offset casts at their own call sites, flagged honestly, same open
+ * question as the header/array relationship above. */
 typedef struct PlayerRecord {
-    u8 pad_0x00[0x92];
+    u8 pad_0x00[0x15];
+    u8 field0x15;   /* visibility/active flag, see comment above */
+    u8 field0x16;   /* visibility/active flag, see comment above */
+    u8 field0x17;   /* placement/rank byte, copied to g_levelTransitionParams on exit */
+    u8 pad_0x18[0x24 - 0x18];
+    void *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) */
+    u8 pad_0x28[0x7C - 0x28];
+    s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */
+    u8 pad_0x80[0x85 - 0x80];
+    u8 field0x85;
+    u8 field0x86;
+    u8 field0x87;
+    u8 field0x88;
+    u8 field0x89;
+    u8 pad_0x8A[0x91 - 0x8A];
+    s8 field0x91;   /* pad-slot index for this player, -1 = none (see MaybeUpdateLevelState) */
     u8 field0x92;
     u8 pad_0x93[0x94 - 0x92 - 1];
     u8 field0x94;

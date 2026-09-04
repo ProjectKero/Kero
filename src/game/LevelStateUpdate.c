@@ -173,13 +173,27 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (both still-unnamed, real argument shapes confirmed via disasm) before
  * `MaybeRestoreRenderState`/`MaybeUpdateTextDisplay` close the frame.
  *
- * NonMatching - not independently byte-diffed to a percentage yet (this
- * is a large, real-time gameplay tick, landed for real structure/call
- * order rather than chasing an exact score). Several still-unnamed
- * callees remain as `fn_` extern placeholders (see the list above);
- * `PlayerRecord`'s `+0x91` field (a per-player pad-slot index, distinct
- * from the 3 already-confirmed fields in `include/game/GameState.h`) is
- * not yet added to that struct.
+ * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
+ * src/ ours): 549 real word-level differences out of 552 words (our
+ * compile is 2248 bytes vs retail's real 2208/0x8A0) as of 2026-09-03 -
+ * essentially the entire body, not a handful of register tie-breaks.
+ * Root cause identified via direct disasm of both prologues: retail
+ * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
+ * r25-r31) while this compile allocates a SMALLER one (`stwu
+ * r1,-0xd0(r1)`, but saving MORE registers, r23-r31) - i.e. retail keeps
+ * more live state on the stack across this function's many nested blocks
+ * (the viewport-rect/trail-quantization locals especially) rather than
+ * in registers, a real local-variable-scope/lifetime difference from
+ * this file's own block-scoped locals, not chased further this pass
+ * given the function's size. Every real call/global reference is still
+ * confirmed present in the correct order (per the relocation-aware diff),
+ * so this is a structural register/stack-allocation gap, not a logic
+ * error - a valid candidate for a future dedicated pass (try hoisting the
+ * viewport-rect block's locals to function scope, or permuter, once
+ * time allows). Several still-unnamed callees remain as `fn_` extern
+ * placeholders (see the list above). `PlayerRecord`'s `+0x91`/`+0x15`/
+ * `+0x16`/`+0x24` fields used above are now added to that struct in
+ * `include/game/GameState.h`.
  */
 void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
@@ -205,7 +219,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = (s8) ctx[(s32) ctx[0xE] * 0xA0 + 0x91];
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
 
         if (ctx[0x8618] == 0) {
             BOOL skipDispatch;
@@ -264,8 +278,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                     flags = 0;
                     for (j = 0; j < (s32) ctx[0xC]; j++) {
-                        u8 *player = ctx + j * 0xA0;
-                        s8 slot = (s8) player[0x91];
+                        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+                        s8 slot = player->field0x91;
                         if (slot >= 0) {
                             flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                         }
@@ -292,8 +306,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
             flags = 0;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
-                u8 *player = ctx + j * 0xA0;
-                s8 slot = (s8) player[0x91];
+                PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+                s8 slot = player->field0x91;
                 if (slot >= 0) {
                     flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                 }
@@ -338,8 +352,8 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_soundEngineState + 0x3E)) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
-        u8 *player = ctx + (s32) ctx[0xE] * 0xA0;
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = *(s32 *) (player + 0x24);
+        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
+        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
     } else {
         *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
     }
@@ -356,19 +370,19 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             MaybeSetTextRenderState();
             MaybeDrawBoundTextureQuad(ctx);
         } else {
-            u8 *player;
+            PlayerRecord *player;
             s32 j;
 
             fn_800ACD78(g_actorManager);
             fn_8008A620(ctx, g_actorManager);
 
-            player = ctx;
+            player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
-                if ((s32) ctx[0xE] != j && player[0x15] != 0 && player[0x16] == 0
-                        && (*(s32 *) (*(u8 **) (player + 0x24) + 0x10) & 0x40)) {
+                if ((s32) ctx[0xE] != j && player->field0x15 != 0 && player->field0x16 == 0
+                        && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
                     fn_80088198(ctx, j);
                 }
-                player += 0xA0;
+                player++;
             }
 
             if (*(u32 *) (ctx + 4) & 0x40000000) {
@@ -461,41 +475,48 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 void *cameraTarget = *(void **) (lbl_80262AD8 + 0x1C);
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
-                    f32 rectA[6];
-                    f32 rectB[6];
-                    f32 rectC[6];
-                    f32 outVec[3];
-                    f32 outRect[6];
+                    /* All 6-float rects here are {x, y, width, height, nearZ,
+                     * farZ} - the same field order MaybeGetViewportRect/
+                     * MaybeSetViewportRect themselves use (confirmed in
+                     * game/RenderEngine.c: they mirror a RenderState's own
+                     * viewportX/Y/Width/Height/Near/Far fields 1:1 and pass
+                     * them straight through to GXSetViewport in that same
+                     * order). */
+                    f32 savedViewport[6];       /* full-screen viewport, saved here and restored at the end */
+                    f32 rawCameraRect[6];       /* fn_80131F4C's raw output rect */
+                    f32 transformedCameraRect[6]; /* rawCameraRect after fn_8014257C's transform */
+                    f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
+                    f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
                     void *actorObj;
 
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-                    MaybeGetViewportRect(rectA);
-                    fn_80131F4C(1, rectB);
-                    fn_8014257C(rectC, rectB);
+                    MaybeGetViewportRect(savedViewport);
+                    fn_80131F4C(1, rawCameraRect);
+                    fn_8014257C(transformedCameraRect, rawCameraRect);
 
-                    outVec[0] = lbl_8029C8D8;
-                    outVec[1] = lbl_8029C8F0;
-                    outVec[2] = lbl_8029C8F4;
-                    fn_801404E0(outVec, outVec, rectC, lbl_8029C8F0, lbl_8029C8D8);
-                    *(f32 *) ((u8 *) cameraTarget + 0x38) = outVec[0];
-                    *(f32 *) ((u8 *) cameraTarget + 0x3C) = outVec[1];
-                    *(f32 *) ((u8 *) cameraTarget + 0x40) = outVec[2];
+                    cameraOffset[0] = lbl_8029C8D8;
+                    cameraOffset[1] = lbl_8029C8F0;
+                    cameraOffset[2] = lbl_8029C8F4;
+                    fn_801404E0(cameraOffset, cameraOffset, transformedCameraRect, lbl_8029C8F0, lbl_8029C8D8);
+                    *(f32 *) ((u8 *) cameraTarget + 0x38) = cameraOffset[0];
+                    *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
+                    *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];
 
-                    outRect[0] = lbl_8029C8F8;
-                    outRect[1] = lbl_8029C8D8;
-                    outRect[2] = lbl_8029C8FC;
-                    outRect[3] = lbl_8029C8FC;
-                    outRect[4] = rectA[4];
-                    outRect[5] = rectA[5];
+                    billboardViewport[0] = lbl_8029C8F8;
+                    billboardViewport[1] = lbl_8029C8D8;
+                    billboardViewport[2] = lbl_8029C8FC;
+                    billboardViewport[3] = lbl_8029C8FC;
+                    billboardViewport[4] = savedViewport[4];
+                    billboardViewport[5] = savedViewport[5];
 
                     actorObj = *(void **) ((u8 *) g_actorManager + 0xC);
-                    fn_80007774(rectA, actorObj, rectA[3], rectA[2], lbl_8029C8F8, lbl_8029C8D8,
+                    fn_80007774(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
-                    MaybeSetViewportRect(outRect, 0);
+                    MaybeSetViewportRect(billboardViewport, 0);
                     fn_80128568(*(void **) ((u8 *) g_actorManager + 0xC), cameraTarget,
                         *(s32 *) ((u8 *) g_actorManager + 0x4C), 0);
-                    MaybeSetViewportRect(rectA, 0);
+                    MaybeSetViewportRect(savedViewport, 0);
                 }
             }
 

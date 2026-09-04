@@ -81,11 +81,27 @@ extern s32 lbl_8029C068;
  * extern, not fixed there), and finally frees `g_levelData` itself and
  * clears `g_levelData`/`lbl_8029C044`.
  *
- * NonMatching - not independently byte-diffed to a percentage yet.
- * `PlayerRecord`'s `+0x7C`/`+0x85..+0x89`/`+0xA4`/`+0xA8`/`+0xAC`/`+0xAE`/
- * `+0xB0`/`+0x16`/`+0x17` fields used above are not yet added to that
- * struct. Several still-unnamed callees remain as `fn_` extern
- * placeholders.
+ * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
+ * src/ ours): 148 real word-level differences out of 168 words (0x2A0
+ * bytes compiled vs retail's real 0x2A8) as of 2026-09-03 - one genuine
+ * bug found and fixed this pass (the `fn_8008A5BC` call was reusing the
+ * cached `ctx` pointer for its 1st argument instead of re-reading
+ * `g_levelData` fresh, the same "don't cache a pointer field" pattern
+ * documented elsewhere in this project - fixing it closed the first 0x40
+ * bytes to an exact match). The remaining gap starts at the per-player
+ * copy loop (a `mr`-vs-direct-reuse register-allocation difference
+ * between the loop's `dst`/`player` pointers and the values already live
+ * from the preceding `-1`/`0` literal stores) and was not closed further
+ * this pass - a real register-scheduling residual, not a logic error
+ * (every call/global reference is still present in the same order).
+ * `PlayerRecord`'s `+0x15`/`+0x16`/`+0x17`/`+0x24`/`+0x7C`/`+0x85..+0x89`/
+ * `+0x91` fields are now added to the shared struct in
+ * `include/game/GameState.h` (cross-confirmed against
+ * `game/LevelStateUpdate.c`'s own use of several of the same offsets);
+ * `+0xA4`/`+0xA8`/`+0xAC`/`+0xAE`/`+0xB0` are deliberately NOT added
+ * (they read past the struct's own confirmed 0xA0-byte stride - see the
+ * struct's own header comment). Several still-unnamed callees remain as
+ * `fn_` extern placeholders.
  */
 void MaybeExitLevelState(void) {
     u8 *ctx = (u8 *) g_levelData;
@@ -94,7 +110,7 @@ void MaybeExitLevelState(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC(ctx, g_actorManager);
+    fn_8008A5BC((u8 *) g_levelData, g_actorManager);
 
     *(s8 *) (g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) (g_levelTransitionParams + 0xAA) = -1;
@@ -107,19 +123,23 @@ void MaybeExitLevelState(void) {
 
     dst = g_levelTransitionParams;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
-        u8 *player = ctx + j * 0xA0;
+        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
 
-        *(s32 *) (dst + 0x10) = *(s32 *) (player + 0x7C);
-        *(f32 *) (dst + 0x18) = *(f32 *) (player + 0xA4);
-        *(f32 *) (dst + 0x1C) = *(f32 *) (player + 0xA8);
-        *(s16 *) (dst + 0x20) = *(s16 *) (player + 0xAC);
-        *(s16 *) (dst + 0x22) = *(s16 *) (player + 0xAE);
-        *(s16 *) (dst + 0x24) = *(s16 *) (player + 0xB0);
-        dst[7] = player[0x85];
-        dst[8] = player[0x86];
-        dst[9] = player[0x87];
-        dst[0xA] = player[0x88];
-        dst[0xB] = player[0x89];
+        /* +0xA4/+0xA8 (f32 x2) and +0xAC/+0xAE/+0xB0 (s16 x3) below are past
+         * PlayerRecord's own confirmed 0xA0-byte stride - see the struct's
+         * own header comment for why these stay raw offset casts off
+         * `player` rather than struct member accesses. */
+        *(s32 *) (dst + 0x10) = player->field0x7C;
+        *(f32 *) (dst + 0x18) = *(f32 *) ((u8 *) player + 0xA4);
+        *(f32 *) (dst + 0x1C) = *(f32 *) ((u8 *) player + 0xA8);
+        *(s16 *) (dst + 0x20) = *(s16 *) ((u8 *) player + 0xAC);
+        *(s16 *) (dst + 0x22) = *(s16 *) ((u8 *) player + 0xAE);
+        *(s16 *) (dst + 0x24) = *(s16 *) ((u8 *) player + 0xB0);
+        dst[7] = player->field0x85;
+        dst[8] = player->field0x86;
+        dst[9] = player->field0x87;
+        dst[0xA] = player->field0x88;
+        dst[0xB] = player->field0x89;
 
         dst += 0x24;
     }
@@ -129,11 +149,11 @@ void MaybeExitLevelState(void) {
         s32 *timeOut = (s32 *) g_levelTransitionParams;
 
         for (j = 0; j < (s32) ctx[0xC]; j++) {
-            u8 *player = ctx + j * 0xA0;
+            PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
 
-            rankOut[0xA8] = player[0x17];
+            rankOut[0xA8] = player->field0x17;
             rankOut += 1;
-            *(s32 *) ((u8 *) timeOut + 0x98) = *(s32 *) (player + 0x7C);
+            *(s32 *) ((u8 *) timeOut + 0x98) = player->field0x7C;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
     } else {
@@ -143,22 +163,28 @@ void MaybeExitLevelState(void) {
         count = 0;
         for (j = 0; j < (s32) ctx[0xD]; j++) {
             u8 finisherPlayerIndex = ctx[0x10 + j];
-            u8 *player = ctx + (s32) finisherPlayerIndex * 0xA0;
+            PlayerRecord *player = (PlayerRecord *) (ctx + (s32) finisherPlayerIndex * 0xA0);
 
-            g_levelTransitionParams[0xA8 + count] = player[0x17];
-            *(s32 *) (g_levelTransitionParams + 0x98 + count * 4) = *(s32 *) (player + 0x7C);
+            g_levelTransitionParams[0xA8 + count] = player->field0x17;
+            *(s32 *) (g_levelTransitionParams + 0x98 + count * 4) = player->field0x7C;
             count += 1;
         }
 
         rankOut = g_levelTransitionParams + count;
         timeOut = (s32 *) (g_levelTransitionParams + count * 4);
         for (; count < (s32) ctx[0xC]; count++) {
+            /* Real disasm quirk (kept faithful, not an m2c artifact): this
+             * inner loop re-reads PlayerRecord[0]'s own +0x16/+0x17/+0x7C
+             * (`ctx` itself, i.e. `(PlayerRecord *) ctx`) on every retry
+             * rather than advancing to the next player - see this
+             * function's own top comment. */
+            PlayerRecord *player0 = (PlayerRecord *) ctx;
             s32 remaining = ctx[0xC];
             if (remaining > 0) {
                 for (;;) {
-                    if (ctx[0x16] == 0) {
-                        rankOut[0xA8] = ctx[0x17];
-                        *(s32 *) ((u8 *) timeOut + 0x98) = *(s32 *) (ctx + 0x7C);
+                    if (player0->field0x16 == 0) {
+                        rankOut[0xA8] = player0->field0x17;
+                        *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;
                         break;
                     }
                     remaining -= 1;
