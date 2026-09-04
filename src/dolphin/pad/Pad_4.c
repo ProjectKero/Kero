@@ -101,9 +101,9 @@ BOOL PADInit(void) {
 u32 PADRead(PADStatus *status) {
     BOOL enabled;
     BOOL disableEnabled;
+    u32 chanBit;
     s32 chan;
     u32 data[2];
-    u32 chanBit;
     u32 sr;
     u32 motor;
 
