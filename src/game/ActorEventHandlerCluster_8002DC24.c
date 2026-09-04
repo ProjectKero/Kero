@@ -21,15 +21,21 @@
 #include "game/fn_80074920.h"
 #include "game/fn_800830A8.h"
 #include "game/fn_800830CC.h"
+/* MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete's real
+ * signature (void *actor) IS safe here (verified: report.json shows
+ * 100% before/after) - only its sibling
+ * MaybeSetActorExtraDataShortField0x1C (declared in the same real
+ * header, CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h) regresses (see
+ * below), so that header isn't included wholesale. */
+extern void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(void *actor);
 
-/* MaybeSetActorExtraDataShortField0x1C/
- * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete/fn_80060BAC's
- * real signatures use void* /u8 params narrower than this file's own
- * original all-s32 shapes - kept local since matching the real headers'
- * types changes these already-matched functions' generated code
- * (register allocation is sensitive to the exact declared types here). */
+/* MaybeSetActorExtraDataShortField0x1C/fn_80060BAC's real signatures
+ * use void* /u8 params narrower than this file's own original all-s32
+ * shapes - kept local since verified: switching
+ * OpForwardTwoValues31/OpForwardTwoValues21's call sites to the real
+ * header types regresses both from 100% to 88.8% fuzzy match
+ * (raw_bytes_match confirmed via report.json diff before/after). */
 extern void MaybeSetActorExtraDataShortField0x1C(s32 a, s32 b);
-extern void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(s32 a);
 extern void fn_80060BAC(s32 a, s32 b);
 
 /* Same real bitfield struct as game/ActorEventHandlerCluster_8002DC24.c's own
@@ -186,7 +192,7 @@ void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, s32 *list) {
  * fn_800627BC). True 100%.
  */
 void OpForwardIntEvent3(void *owner, void *list) {
-    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ARG(s32, 1));
+    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((void *) ARG(s32, 1));
 }
 
 /**

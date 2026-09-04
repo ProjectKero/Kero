@@ -10,8 +10,13 @@
  * narrower types changes these already-matched functions' generated
  * code (register allocation is sensitive to the exact declared types
  * here). */
+/* fn_80094BD8's real signature (s8 value) is narrower than this file's
+ * own original (s32) shape - kept local since verified: switching
+ * MaybeForwardActorInitValue5's call site to the real header type
+ * regresses it from 100% to 88.3% fuzzy match (raw_bytes_match
+ * confirmed via report.json diff before/after). */
 extern void fn_80094BD8(s32 value);
-extern void MaybeInitTargetLockState(s32 a, s32 b);
+#include "game/InitTargetLockState.h"
 
 
 /**
@@ -40,6 +45,12 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
  * fn_80094BD0's return value instead. True 100%.
  */
 void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
+    /* fn_80094BD0's real return type (u8) is narrower than this call
+     * site's own original (s32) shape - kept local since verified:
+     * switching to the real header type regresses
+     * MaybeForwardValueToDestField0x10_21 from 100% to 91.25% fuzzy
+     * match (raw_bytes_match confirmed via report.json diff
+     * before/after). */
     extern s32 fn_80094BD0(void);
 
     dest->result = fn_80094BD0();
@@ -149,7 +160,7 @@ void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
-    MaybeInitTargetLockState(ARG(s32, 2), ARG(s32, 1));
+    MaybeInitTargetLockState((void *) ARG(s32, 2), (void *) ARG(s32, 1));
 }
 
 /**

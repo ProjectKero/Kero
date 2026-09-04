@@ -22,13 +22,14 @@
 #include "game/fn_8008DD40.h"
 #include "game/fn_80140690.h"
 
-/* MaybeSetActorExtraDataVec3Field0x54/MaybeGetActorExtraDataShortField0x2E's
- * real signatures use void*, f32*, and u16 types narrower/different than
- * this file's own original (s32, Vec*) / (s32 return, s32 arg) shapes - kept
- * local since matching the real headers' types changes these
- * already-matched functions' generated code (register allocation is
- * sensitive to the exact declared types here). */
-extern void MaybeSetActorExtraDataVec3Field0x54(s32 a, Vec *b);
+#include "game/SetActorExtraDataVec3Field0x54.h"
+
+/* MaybeGetActorExtraDataShortField0x2E's real signature (void *actor,
+ * returning u16) is narrower than this file's own original (s32 return,
+ * s32 arg) shape - kept local since verified: switching
+ * MaybeForwardValueToDestField0x10_15's call site to the real header
+ * types regresses it from 100% to 91.9% fuzzy match (raw_bytes_match
+ * confirmed via report.json diff before/after). */
 extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
 
 extern s32 lbl_80262AD8[];
@@ -525,7 +526,7 @@ void fn_8002F0A4(ActorEventRecord *record, void *list) {
     v.y = lbl_8029CFE0;
     v.z = *(f32 *) &args[-1];
 
-    MaybeSetActorExtraDataVec3Field0x54(obj, &v);
+    MaybeSetActorExtraDataVec3Field0x54((void *) obj, (f32 *) &v);
 }
 
 /**

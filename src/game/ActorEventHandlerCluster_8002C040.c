@@ -17,19 +17,16 @@
 #include "game/ReleasePoolNodeFromActorManager.h"
 #include "game/fn_80010C58.h"
 
-/* MaybeGetActorExtraDataIntField0x24/MaybeReleaseActorPoolNode/
- * MaybeSetActorExtraDataIntField0x28/MaybeSetActorExtraDataShortField0x28's
- * real signatures use void* /s16 params narrower than this file's own
- * original all-s32 shapes - kept local since matching the real headers'
- * types changes these already-matched functions' generated code
- * (register allocation is sensitive to the exact declared types here). */
-extern s32 MaybeGetActorExtraDataIntField0x24(s32 arg);
-extern void MaybeReleaseActorPoolNode(s32 arg);  /* real signature is
-                           MaybeReleaseActorPoolNode(void **nodeRef) (game/
-                           ReleaseActorPoolNode.c) - declared s32 here since
-                           this generic wrapper forwards a raw value the same
-                           way as its unnamed-target siblings */
-extern void MaybeSetActorExtraDataIntField0x28(s32 a, s32 b);
+#include "game/GetActorExtraDataIntField0x24.h"
+#include "game/ReleaseActorPoolNode.h"
+#include "game/SetActorExtraDataIntField0x28.h"
+
+/* MaybeSetActorExtraDataShortField0x28's real signature (void *actor,
+ * s16 value) is narrower than this file's own original (s32, s32)
+ * shape - kept local since verified: switching OpForwardTwoValues2's
+ * call site to the real header types regresses it from 100% to 88.8%
+ * fuzzy match (raw_bytes_match confirmed via report.json diff
+ * before/after). */
 extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
 #include "game/fn_8002F4D0.h"
 #include "game/fn_8002F544.h"
@@ -281,7 +278,7 @@ void fn_8002C218(ActorEventRecord *record, void *list) {
  * callers found.
  */
 void MaybeForwardActorInitValue38(s32 unused, void *ctx) {
-    MaybeReleaseActorPoolNode(*(s32 *) ((u8 *) ctx - 4));
+    MaybeReleaseActorPoolNode((void **) *(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -397,7 +394,7 @@ void fn_8002C33C(ActorEventRecord *record, void *list) {
  * SetActorExtraDataIntField0x28.c's MaybeSetActorExtraDataIntField0x28.
  */
 void OpForwardTwoValues26(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataIntField0x28(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetActorExtraDataIntField0x28((void *) ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -1190,7 +1187,7 @@ void MaybeForwardGlobalThreeValues2(ActorEventRecord *dest, s32 *list) {
  * Graduated out of the sweep pile.
  */
 void MaybeForwardValueToDestField0x10_16(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorExtraDataIntField0x24(list[-1]);
+    dest->result = MaybeGetActorExtraDataIntField0x24((void *) list[-1]);
 }
 
 /**

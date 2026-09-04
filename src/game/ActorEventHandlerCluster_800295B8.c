@@ -11,12 +11,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/fn_8012C2B0.h"
 
-/* fn_800B21B4's real signature is (void *a, void *b) - this file's own
- * 2nd param is s32 (a permuter-found, load-bearing aliasing shape per
- * this file's own comment below); kept local rather than the shared
- * header since matching its real type changes this already-matched
- * function's generated code. */
-extern void fn_800B21B4(void *a, s32 b);
+#include "game/fn_800B21B4.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
@@ -423,7 +418,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
         *(f32 *) (obj + 0x2c) = bAlias1;
         *(f32 *) (obj + 0x30) = bAlias2;
         *(f32 *) (obj + 0x34) = b;
-        fn_800B21B4(obj, *(s32 *) (obj + 0x8));
+        fn_800B21B4(obj, *(void **) (obj + 0x8));
     }
 }
 

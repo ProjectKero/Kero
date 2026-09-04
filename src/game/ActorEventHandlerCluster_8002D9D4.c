@@ -2,23 +2,41 @@
 #include <game/ActorEventRecord.h>
 #include "game/fn_800776E8.h"
 #include "game/fn_800798E0.h"
+#include "game/sweep_800776DC.h"
+#include "game/SetActorExtraDataIntField0x74.h"
 
-/* This whole file's ActorEventHandlerCluster dispatch shape drives all of
- * the below with loose s32-only argument types, even where the real
- * target functions (all landed elsewhere: game/SetActorExtraDataByteField0x27.c,
- * game/SetActorExtraDataFlag0x2At0x21.c, game/SetActorExtraDataIntField0x74.c,
- * game/SetCurrentActorContext.c, game/fn_800776DC.c) declare narrower
- * void* /s16/s8 parameters - kept local since matching the real headers'
- * types changes these already-matched functions' generated code
- * (register allocation is sensitive to the exact declared types here). */
-extern void fn_800776DC(s32 a, f32 b);
-extern void MaybeSetActorExtraDataFlag0x2At0x21(s32 a);
-extern void MaybeSetActorExtraDataIntField0x74(s32 a, s32 b);
+/* MaybeSetActorExtraDataFlag0x2At0x21's real signature (void *actor) IS
+ * safe here (verified: report.json shows 100% before/after) - only its
+ * sibling MaybeSetActorExtraDataFields0x22And0x60 (declared in the same
+ * real header, SetActorExtraDataFlag0x2At0x21.h) regresses (see below),
+ * so that header isn't included wholesale. */
+extern void MaybeSetActorExtraDataFlag0x2At0x21(void *actor);
+
+/* MaybeSetActorExtraDataFields0x22And0x60/MaybeSetActorExtraDataByteField0x27's
+ * real signatures use void* /s16/s8 params narrower than this file's own
+ * original all-s32 shapes - kept local since verified: switching
+ * OpForwardParams3_3/OpForwardTwoValues33's call sites to the real
+ * header types regresses them from 100% to 81.9%/88.8% fuzzy match
+ * (raw_bytes_match confirmed via report.json diff before/after). */
 extern void MaybeSetActorExtraDataFields0x22And0x60(s32 a, s32 b, f32 c);
 extern void MaybeSetActorExtraDataByteField0x27(s32 a, s32 b);
+
+/* MaybeSetCurrentActorContext's real signature (void *actor) IS safe
+ * here (verified: report.json shows 100% before/after) - only its
+ * siblings below (also declared in SetCurrentActorContext.h) regress,
+ * so that header isn't included wholesale. */
+extern void MaybeSetCurrentActorContext(void *actor);
+
+/* MaybeSetCurrentActorExtraDataShortField0x1C/
+ * MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26's real signatures
+ * (s16 value) / (void *dest, s16 value) are narrower than this file's
+ * own original all-s32 shapes - kept local since verified: switching
+ * EITHER call site alone in OpDispatchActorExtraDataField0x1C to its
+ * real header type regresses that function from 100% to 94.2%/93.8%
+ * fuzzy match (each tested independently via report.json diff
+ * before/after). */
 extern void MaybeSetCurrentActorExtraDataShortField0x1C(s32 a);
 extern void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(s32 a, s32 b);
-extern void MaybeSetCurrentActorContext(s32 a);
 
 extern s32 lbl_80262AD8[];
 
@@ -33,7 +51,7 @@ extern s32 lbl_80262AD8[];
 void fn_8002D9D4(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
-    fn_800776DC(args[-2], *(f32 *) &args[-1]);
+    fn_800776DC((void *) args[-2], *(f32 *) &args[-1]);
 }
 
 /**
@@ -61,7 +79,7 @@ void fn_8002D9FC(ActorEventRecord *record, void *list) {
  * (game/SetActorExtraDataFlag0x2At0x21.c). True 100%.
  */
 void OpForwardIndexToHelper(void *owner, void *list) {
-    MaybeSetActorExtraDataFlag0x2At0x21(ARG(s32, 1));
+    MaybeSetActorExtraDataFlag0x2At0x21((void *) ARG(s32, 1));
 }
 
 /**
@@ -78,7 +96,7 @@ void OpForwardIndexToHelper(void *owner, void *list) {
  * SetActorExtraDataIntField0x74.c's MaybeSetActorExtraDataIntField0x74.
  */
 void OpForwardTwoValues14(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataIntField0x74(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetActorExtraDataIntField0x74((void *) ARG(s32, 2), ARG(s32, 1));
 }
 
 /**
@@ -169,5 +187,5 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
 void fn_8002DBCC(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
-    MaybeSetCurrentActorContext(lbl_80262AD8[args[-1] - 1]);
+    MaybeSetCurrentActorContext((void *) lbl_80262AD8[args[-1] - 1]);
 }

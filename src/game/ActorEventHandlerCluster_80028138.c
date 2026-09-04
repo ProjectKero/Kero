@@ -7,6 +7,7 @@
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
 #include "game/fn_8012D2B4.h"
+#include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800ABE58.h"
 #include "game/fn_800ABF8C.h"
@@ -328,9 +329,7 @@ void fn_80028484(ActorEventRecord *record, void *list) {
  * a 4-arg target, no result stored. Target not independently landed.
  */
 void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *list) {
-    extern void fn_8012D274(s32 a, f32 b, f32 c, f32 d);
-
-    fn_8012D274(*(s32 *) ((u8 *) g_actorManager + 0xC), ARG(f32, 3), ARG(f32, 2), ARG(f32, 1));
+    fn_8012D274(*(f32 **) ((u8 *) g_actorManager + 0xC), ARG(f32, 3), ARG(f32, 2), ARG(f32, 1));
 }
 
 /**
