@@ -2358,11 +2358,23 @@ game/GetArrayElementField0xC.c:
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
+game/MaybeEvaluateAnimChannel.c:
+	.text       start:0x8012A8F0 end:0x8012AB2C
+
+game/MaybeCacheAnimChannelOrigin.c:
+	.text       start:0x8012AB2C end:0x8012ABA0
+
+game/MaybeGetAnimChannelDuration.c:
+	.text       start:0x8012AD28 end:0x8012AD58
+
 game/sweep/sweep_8012B5A8.c:
 	.text       start:0x8012B5A8 end:0x8012B5B0
 
 game/GetIndirectArrayWord.c:
 	.text       start:0x8012B5B0 end:0x8012B5C0
+
+game/fn_8012BF64.c:
+	.text       start:0x8012BF64 end:0x8012C180
 
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
