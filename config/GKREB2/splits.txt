@@ -395,26 +395,8 @@ game/ActorEventHandlerCluster_8002D488.c:
 game/sweep/sweep_8002D9B4.c:
 	.text       start:0x8002D9B4 end:0x8002D9D4
 
-game/fn_8002D9D4.c:
-	.text       start:0x8002D9D4 end:0x8002D9FC
-
-game/fn_8002D9FC.c:
-	.text       start:0x8002D9FC end:0x8002DA70
-
-game/ForwardIndexToHelper.c:
-	.text       start:0x8002DA70 end:0x8002DAEC
-
-game/fn_8002DAEC.c:
-	.text       start:0x8002DAEC end:0x8002DB5C
-
-game/OpForwardTwoValues33.c:
-	.text       start:0x8002DB5C end:0x8002DB84
-
-game/OpDispatchActorExtraDataField0x1C.c:
-	.text       start:0x8002DB84 end:0x8002DBCC
-
-game/fn_8002DBCC.c:
-	.text       start:0x8002DBCC end:0x8002DC04
+game/ActorEventHandlerCluster_8002D9D4.c:
+	.text       start:0x8002D9D4 end:0x8002DC04
 
 game/sweep/sweep_8002DC04.c:
 	.text       start:0x8002DC04 end:0x8002DC24
