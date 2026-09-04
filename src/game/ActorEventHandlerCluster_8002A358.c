@@ -88,7 +88,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * `g_levelTransitionParams+(flag?0:1)*0x24` (~25 field writes,
  * including a `g_soundEngineState->0xc8` read) plus the same
  * `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
- * fn_8002A20C.c. Real field names/semantics for
+ * OpRequestEndingTransition.c. Real field names/semantics for
  * `g_levelTransitionParams`'s struct are not established anywhere else
  * in the codebase yet - hand-writing ~40 raw-offset stores here without
  * that foundation risks a wrong transcription; not guessed.

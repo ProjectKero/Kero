@@ -144,7 +144,7 @@ void MaybeForwardEndingStateByte(ActorEventRecord *dest) {
  * HubTransitionAwaitMovieState.c's `g_nextGameStateIndex = ...;
  * g_gameStateFlags |= 0x1000;`. True 100%.
  */
-void fn_8002A20C(ActorEventRecord *record, void *list) {
+void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     lbl_8029C174[0] = (u8) args[-1];

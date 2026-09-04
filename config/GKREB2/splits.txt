@@ -296,7 +296,7 @@ game/ActorEventHandlerCluster_8002A730.c:
 game/RequestVsSetupTransition.c:
 	.text       start:0x8002A7E8 end:0x8002A800
 
-game/fn_8002A800.c:
+game/OpRequestScorecardTransition.c:
 	.text       start:0x8002A800 end:0x8002A838
 
 game/RequestScorecardTransition.c:
