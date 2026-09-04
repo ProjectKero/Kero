@@ -18,8 +18,9 @@ extern BOOL gTRKBigEndian;
  * same "inline auto folds a single-caller static/N-A function without
  * changing codegen vs. manually flattening it" finding as InitMetroTRK). */
 BOOL TRKInitializeEndian(void) {
-    u8 bendian[4];
     BOOL result = FALSE;
+    u8 bendian[4];
+    u32 load;
     gTRKBigEndian = TRUE;
 
     bendian[0] = 0x12;
@@ -27,9 +28,10 @@ BOOL TRKInitializeEndian(void) {
     bendian[2] = 0x56;
     bendian[3] = 0x78;
 
-    if (*(u32 *)bendian == 0x12345678) {
+    load = *(u32 *)bendian;
+    if (load == 0x12345678) {
         gTRKBigEndian = TRUE;
-    } else if (*(u32 *)bendian == 0x78563412) {
+    } else if (load == 0x78563412) {
         gTRKBigEndian = FALSE;
     } else {
         result = TRUE;
@@ -56,15 +58,14 @@ BOOL TRKInitializeEndian(void) {
  * merge point is byte-identical. Not source-fixable: tried 17 manual
  * variants and ~11,500 permuter iterations, no valid improvement found. */
 DSError TRKInitializeNub(void) {
-    DSError ret;
-    DSError uartErr;
+    int ret;
 
     ret = TRKInitializeEndian();
 
-    if (ret == DS_NoError) {
+    if (ret == 0) {
         usr_put_initialize();
     }
-    if (ret == DS_NoError) {
+    if (ret == 0) {
         ret = TRKInitializeEventQueue();
     }
     if (ret == DS_NoError) {
@@ -74,7 +75,7 @@ DSError TRKInitializeNub(void) {
         ret = TRKInitializeDispatcher();
     }
     if (ret == DS_NoError) {
-        uartErr = TRKInitializeIntDrivenUART(0x0000e100, 1, 0, &gTRKInputPendingPtr);
+        DSError uartErr = TRKInitializeIntDrivenUART(0x0000e100, 1, 0, &gTRKInputPendingPtr);
         TRKTargetSetInputPendingPtr(gTRKInputPendingPtr);
         if (uartErr != DS_NoError) {
             ret = uartErr;

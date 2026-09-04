@@ -30,10 +30,28 @@ typedef enum {
 
 typedef int MessageBufferID;
 
+/* real SDK typedef (ac-decomp trktypes.h): just a plain int, used as the
+ * UART-poll/read/write helpers' return type. */
+typedef int UARTError;
+
 typedef enum {
     DS_IONoError = 0,
     DS_IOError   = 1,
 } DSIOResult;
+
+/* real SDK struct, verbatim (ac-decomp trkenum.h) - a 7-byte TRK
+ * target-descriptor appended by msghndlr.c's TRKDoCPUType, filled in by
+ * TRKTargetCPUType (InitTRKTargetInfo.c). Confirmed via disasm to be 7
+ * packed u8 fields (no padding, size 0x7). */
+typedef struct DSCPUType {
+    u8 cpuMajor;
+    u8 cpuMinor;
+    u8 bigEndian;
+    u8 defaultTypeSize;
+    u8 fpTypeSize;
+    u8 extended1TypeSize;
+    u8 extended2TypeSize;
+} DSCPUType;
 
 typedef enum {
     DSRECV_Wait          = 0,
@@ -153,20 +171,6 @@ typedef struct DSVersions {
     u8 protocolMajor;
     u8 protocolMinor;
 } DSVersions;
-
-/* real SDK struct, verbatim (ac-decomp/pikmin2's own trkenum.h) - the
- * 7-byte CPU descriptor appended by msghndlr.c's TRKDoCPUType. Filled by
- * TRKTargetCPUType (TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c),
- * confirmed via disasm to be 7 packed u8 fields (no padding, size 0x7). */
-typedef struct DSCPUType {
-    u8 cpuMajor;
-    u8 cpuMinor;
-    u8 bigEndian;
-    u8 defaultTypeSize;
-    u8 fpTypeSize;
-    u8 extended1TypeSize;
-    u8 extended2TypeSize;
-} DSCPUType;
 
 typedef struct memRange {
     u8 *start;

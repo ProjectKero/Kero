@@ -18,28 +18,36 @@ extern TRKState gTRKCPUState;
  * @note Address: 0x800F5784
  * @note Size: 0x208
  *
- * Ported from pikmin2's real source (targimpl.c). gTRKCPUState.Default.
- * GPR[3..6] map to gTRKCPUState.gpr[3..6] and PC to gTRKCPUState.lr - a
- * real, separate global from gTRKState (see its extern declaration above),
- * confirmed via m2c cross-check (offsets 0xC/0x10/0x14/0x18/0x80 in the
- * real disasm). HandleOpenFileSupportRequest/HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/TRKSuppAccessFile are not
+ * Ported from ac-decomp's real source (targimpl.c), the correct reference
+ * for this whole cluster (see this project's TRK_MINNOW_DOLPHIN cluster
+ * notes) - pikmin2 ships an older/minimal MetroTRK build. gTRKCPUState.
+ * Default.GPR[3..6] map to gTRKCPUState.gpr[3..6] and PC to
+ * gTRKCPUState.lr - a real, separate global from gTRKState (see its
+ * extern declaration above), confirmed via m2c cross-check (offsets
+ * 0xC/0x10/0x14/0x18/0x80 in the real disasm). `commandId`'s real type
+ * is `MessageCommandID` (assigned via an explicit `(u8)` truncation),
+ * compared via `(u32) commandId == ...` at every site, NOT a bare `u8`
+ * compared directly - this exact type+cast shape (matching ac-decomp,
+ * not pikmin2) is what closes the r27-vs-r28 register-numbering swap
+ * documented below. HandleOpenFileSupportRequest/HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/TRKSuppAccessFile are not
  * independently decompiled - referenced by address only per this
  * project's convention for functions outside the current worklist scope.
  */
 DSError TRKTargetSupportRequest(void) {
-    u8 ioResult;
-    u32 *length;
     DSError error;
     u32 position;
+    u32 *length;
+    MessageCommandID commandId;
     TRKEvent event;
-    u8 commandId = (u8) gTRKCPUState.gpr[3];
+    u8 ioResult;
 
-    if (commandId != DSMSG_ReadFile && commandId != DSMSG_WriteFile && commandId != DSMSG_OpenFile &&
-        commandId != DSMSG_CloseFile && commandId != DSMSG_PositionFile) {
+    commandId = (u8) gTRKCPUState.gpr[3];
+    if ((u32) commandId != DSMSG_ReadFile && (u32) commandId != DSMSG_WriteFile && (u32) commandId != DSMSG_OpenFile &&
+        (u32) commandId != DSMSG_CloseFile && (u32) commandId != DSMSG_PositionFile) {
         TRKConstructEvent(&event, 4);
         TRKPostEvent(&event);
         return DS_NoError;
-    } else if (commandId == DSMSG_OpenFile) {
+    } else if ((u32) commandId == DSMSG_OpenFile) {
         error = HandleOpenFileSupportRequest(gTRKCPUState.gpr[4], (u8) gTRKCPUState.gpr[5], gTRKCPUState.gpr[6], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
@@ -47,7 +55,7 @@ DSError TRKTargetSupportRequest(void) {
         }
 
         gTRKCPUState.gpr[3] = ioResult;
-    } else if (commandId == DSMSG_CloseFile) {
+    } else if ((u32) commandId == DSMSG_CloseFile) {
         error = HandleCloseFileSupportRequest(gTRKCPUState.gpr[4], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
@@ -55,7 +63,7 @@ DSError TRKTargetSupportRequest(void) {
         }
 
         gTRKCPUState.gpr[3] = ioResult;
-    } else if (commandId == DSMSG_PositionFile) {
+    } else if ((u32) commandId == DSMSG_PositionFile) {
         position = *(u32 *) gTRKCPUState.gpr[5];
         error = HandlePositionFileSupportRequest(gTRKCPUState.gpr[4], &position, (u8) gTRKCPUState.gpr[6], &ioResult);
 
@@ -75,7 +83,7 @@ DSError TRKTargetSupportRequest(void) {
 
         gTRKCPUState.gpr[3] = ioResult;
 
-        if (commandId == DSMSG_ReadFile) {
+        if ((u32) commandId == DSMSG_ReadFile) {
             TRK_flush_cache(gTRKCPUState.gpr[6], *length);
         }
     }

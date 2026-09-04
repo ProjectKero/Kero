@@ -8,10 +8,20 @@
 #define ASM
 #endif
 
-/* left extern (not claimed via splits.txt) - claiming its .bss range
- * created a real link-order cycle with the interleaved
- * TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c / mpc_7xx_603e.c splits;
- * same safe fallback as __piReg/__cpReg elsewhere. */
+/* real ac-decomp source (dolphin_trk.c) declares this `static u32
+ * lc_base;` (a real file-scope local, not a cross-TU extern) - matches
+ * Kero's own symbols.txt (scope:local @0x8026D7F8). Tried claiming its
+ * .bss for real here (needed once TRKInitializeTarget uses real far
+ * addressing, since far addressing needs an actual linker-visible
+ * symbol, unlike the sda21-relative form below which resolves without
+ * one) - reproduces the EXACT documented cyclic link-order dependency
+ * (dolphin_trk_impl.c -> dolphin_trk.c -> mpc_7xx_603e.c ->
+ * auto_06_8026D750_bss -> back to dolphin_trk_impl.c's own .bss claim),
+ * confirming the original "left extern, not claimed" decision is a real
+ * architectural constraint of this project's link order, not a stale
+ * comment - reverted to extern, kept the sda21-relative address (no
+ * -sdata0/-sdata2 fix possible without the real symbol claim). Same
+ * safe fallback as __piReg/__cpReg elsewhere. */
 extern u32 lc_base;
 
 /* real pikmin2 source is TRK_MINNOW_DOLPHIN/dolphin_trk.c - landed here

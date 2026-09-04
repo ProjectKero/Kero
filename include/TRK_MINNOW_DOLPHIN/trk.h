@@ -47,8 +47,11 @@ typedef struct MessageBuffer {
 
 extern MessageBuffer gTRKMsgBufs[3];
 
+DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length);
+DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data);
+DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data);
 DSError TRKSetBufferPosition(MessageBuffer *msg, u32 pos);
-void TRKResetBuffer(MessageBuffer *msg, BOOL keepData);
+void TRKResetBuffer(MessageBuffer *msg, u8 keepData);
 void *TRKGetBuffer(int idx);
 DSError TRKGetFreeBuffer(int *msgID, MessageBuffer **outMsg);
 DSError TRKInitializeMessageBuffers(void);
@@ -127,6 +130,13 @@ typedef struct TRKStepStatus {
 
 extern TRKStepStatus gTRKStepStatus;
 extern DSError TRKDoNotifyStopped(MessageCommandID cmd);
+
+/* callees of TRKDoNotifyStopped, real addresses confirmed via disasm
+ * (0x800F4B04/0x800F5A84/0x800F5B30) but not yet independently landed -
+ * placeholder names for tools/elfutil.py rename. */
+extern DSError TRKRequestSend(MessageBuffer *msgBuf, int *bufferId, u32 p1, u32 p2, int p3);
+extern DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer);
+extern DSError TRKTargetAddStopInfo(MessageBuffer *buffer);
 
 u32 TRKTargetTranslate(u32 val);
 DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable);
@@ -224,14 +234,16 @@ void usr_put_initialize(void);
 void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
 
 /* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
- * constant 0x54, likely a CPU-family/platform ID - real return type s32,
- * not s8 (fits either way since 0x54 fits in a byte, but s32 matches the
- * actual definition). */
-s32 fn_800F6EB0(void);
+ * constant 0x54 - real signature confirmed via ac-decomp's own trk.h. */
+u8 TRKTargetCPUMinorType(void);
 
-/* likely TRKTestForPacket by call-graph position, not yet independently
- * decompiled/verified - kept under its raw name until then. */
-s32 fn_800F1A6C(void);
+s32 TRKTestForPacket(void);
+
+/* real addresses (0x800F700C/0x800F45D8) confirmed via disasm of
+ * TRKTestForPacket's callees, but neither is yet independently landed -
+ * real names from ac-decomp's own trk.h prototypes. */
+UARTError TRKReadUARTPoll(u8 *arg0);
+DSError TRKStandardACK(MessageBuffer *buffer, MessageCommandID commandID, DSReplyError replyError);
 
 void TRKEXICallBack(s16 chan, OSContext *ctx);
 void TRKExceptionHandler(u16 r3);
