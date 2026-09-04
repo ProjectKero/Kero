@@ -2,17 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/MTRandom.h"
 #include "game/fn_800BB0F4.h"
-
-/* fn_800BA7E8's real, objdiff-confirmed signature is (void *arg0, u32
- * arg1, s32 arg2) (game/sweep/sweep_800BA7E8.c) and its body genuinely
- * reads/stores arg1 and arg2 - unlike this project's many "harmless
- * dead extra arg" precedents, this is the OPPOSITE, dangerous direction
- * (callee reads more than this 1-arg call site supplies). fn_801352A8
- * below is itself NOT byte-matched yet (17/28 words) - this missing
- * arg1/arg2 is a real candidate for (part of) that gap, flagged here
- * for a future pass rather than guessed at. Kept local (1-arg) to match
- * this file's own current call site without regressing its build. */
-extern void fn_800BA7E8(void *a);
+#include "game/sweep_800BA7E8.h"
 
 
 /**
@@ -87,16 +77,21 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
  * retail's own compile, presumably because both were originally in the
  * same translation unit and hence get to skip the +4 that every
  * cross-TU caller of ResolveRelOffsetEntry itself applies), and
- * forwards the resolved pointer to fn_800BA7E8.
+ * calls fn_800BA7E8(*slot, resolved, 0) - `*slot` (the same owner+0x4D8
+ * object fn_800BB0F4 registered), NOT the resolved offset pointer, is
+ * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
  *
- * NOT byte-matched (17 words, down from 28 - fixed the u32 vs s32
- * `!= 0` compare polarity (cmplwi vs cmpwi) and re-reading
- * record->ownerPtr fresh in the 2nd block instead of reusing the
- * cached `owner`, both real bugs): retail additionally caches the 2nd
- * block's `*slot` read into one register reused for both the `!=0`
- * test and the final +0x20 write, while this compile's -O4 allocator
- * puts the test in r0 and re-reads for the write - a register-
- * allocation residual, same class as game/ActorEventHandlerCluster_8002D488.c.
+ * TRUE 100% match. Was NOT byte-matched (17 words) until 3 real bugs
+ * were found and fixed: the u32 vs s32 `!= 0` compare polarity
+ * (cmplwi vs cmpwi), re-reading record->ownerPtr fresh in the 2nd
+ * block instead of reusing the cached `owner`, and - found while
+ * reconciling fn_800BA7E8's disagreeing local externs across this
+ * file and game/ActorEventHandlerCluster_80029A40.c against its real
+ * 3-arg header (game/sweep_800BA7E8.h) - this call itself was passing
+ * the wrong value as arg0 and dropping arg1/arg2 entirely. Naming
+ * `*slot` into a local (`slotObj`) so it's read once and reused for
+ * both the +0x20 write and the call closed the remaining register-
+ * allocation residual, matching retail's own caching.
  */
 void fn_801352A8(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -124,10 +119,11 @@ void fn_801352A8(ActorEventRecord *record, void *list) {
         u8 *owner2 = (u8 *) record->ownerPtr;
         u8 *table = *(u8 **) (owner2 + 8);
         void *resolved = table + *(s32 *) (table + args[-1] * 4);
+        void *slotObj = (void *) *slot;
 
         record->flags1 |= 0x10;
         record->flags2 |= 0xC0;
-        *(u16 *) ((u8 *) *slot + 0x20) |= 0x8000;
-        fn_800BA7E8(resolved);
+        *(u16 *) ((u8 *) slotObj + 0x20) |= 0x8000;
+        fn_800BA7E8(slotObj, (u32) resolved, 0);
     }
 }

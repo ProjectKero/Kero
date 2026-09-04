@@ -1,5 +1,15 @@
 #include <dolphin/types.h>
 
+/* fn_800CD3C8's real 1st-param type is confirmed s32 at game/
+ * PlayUISound.c's own call site (see game/fn_800CD3C8.h), but THIS call
+ * site's own `a` (itself a u16 function parameter, not guaranteed
+ * zero-extended into a full clean register) genuinely needs the
+ * narrower u16 declaration - switching to the shared s32 header adds a
+ * real `clrlwi r3, r3, 16` masking instruction here that retail's own
+ * compile doesn't have (verified raw_bytes_match regression). Kept
+ * local since both types are equally valid from the callee's own
+ * unimplemented body - only the register-width contract at each call
+ * site differs. */
 extern void fn_800CD3C8(u16 a, u8 b, u8 c);
 
 /**

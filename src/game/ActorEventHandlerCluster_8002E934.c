@@ -37,7 +37,7 @@ extern u8 lbl_802639C0[0x130];
 extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
-extern void fn_80140A30(f32 a);
+#include "game/fn_80140A30.h"
 /* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
  * applied to one of the forwarded motion floats) - not independently
  * identified yet. */
@@ -476,22 +476,30 @@ void fn_8002EFD0(ActorEventRecord *record, void *list) {
  * @note Size: 0x54
  *
  * Neither `record` nor `list` is read. Zeroes the global lbl_802639C0
- * buffer, calls fn_80140690 and fn_80140A30 (both still unnamed, no
- * args/return used here), then stores lbl_8029D004/lbl_8029D008 into
+ * buffer, calls fn_80140690(lbl_8029D004) then fn_80140A30(lbl_8029D004,
+ * lbl_8029D008) - fn_80140A30's real 2-arg signature was found while
+ * reconciling this file's own stale 1-arg/void local extern against
+ * game/InterpolateEasedValue.c's disasm-confirmed one (see game/
+ * fn_80140A30.h) - then stores lbl_8029D004/lbl_8029D008 into
  * lbl_802639C0's own +0x78 field.
  *
- * NOT byte-matched (11 words, 4 bytes shorter here): retail loads
- * lbl_8029D004 ONCE before both calls and reuses that same live f1
- * register for the final division, implying its compiler could see
- * (same-TU visibility) that fn_80140690/fn_80140A30 don't clobber f1;
- * this compile, correctly per the EABI (f1 is caller-saved), reloads
- * the constant fresh at each use. Logic/values believed correct,
- * exact call signatures not independently confirmed.
+ * NOT byte-matched (11 words, 4 bytes shorter here): retail loads BOTH
+ * lbl_8029D004 (f1) and lbl_8029D008 (f2) once, up front, before either
+ * call - f2 survives untouched through fn_80140690 straight into
+ * fn_80140A30's own 2nd arg, and retail's final division reuses
+ * fn_80140A30's own f1 return value directly instead of reloading
+ * lbl_8029D008, implying the real division is closer to
+ * `lbl_8029D004 / fn_80140A30(...)` than a literal re-read of
+ * lbl_8029D008 - not reproduced here (would need fn_80140690's own
+ * real body decompiled to know what, if anything, it contributes to
+ * fn_80140A30's real 1st arg; this compile instead reloads/recomputes
+ * fresh at each use per EABI, correct but differently scheduled).
+ * Logic/values believed correct; exact residual not chased further.
  */
 void fn_8002F050(ActorEventRecord *record, void *list) {
     memset(lbl_802639C0, 0, sizeof(lbl_802639C0));
     fn_80140690(lbl_8029D004);
-    fn_80140A30(lbl_8029D008);
+    fn_80140A30(lbl_8029D004, lbl_8029D008);
     *(f32 *) (lbl_802639C0 + 0x78) = lbl_8029D004 / lbl_8029D008;
 }
 

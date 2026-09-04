@@ -17,6 +17,7 @@
 #include "game/fn_800AE6E0.h"
 #include "game/fn_800CBC44.h"
 #include "game/fn_800CCF94.h"
+#include "game/MTRandom.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -25,7 +26,7 @@ extern BOOL g_resetButtonPressed;
 extern BOOL g_resetHandled;
 
 
-extern u32 MTRandomSmall(void); /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
+/* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
  /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
 extern PadSlot* g_padStatus;

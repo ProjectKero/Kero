@@ -10,9 +10,9 @@
  * exact declared types here). */
 extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
 #include "game/fn_8008647C.h"
+#include "game/fn_80086658.h"
 
 extern s32 lbl_80262AD8[];
-extern void fn_80086658(s32 a, f32 b, f32 c);
 
 /**
  * @note Address: 0x8002F1E8
@@ -40,7 +40,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
 void fn_8002F210(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
-    fn_80086658(lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2], *(f32 *) &args[-1]);
+    fn_80086658((void *) lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2], *(f32 *) &args[-1]);
 }
 
 /**

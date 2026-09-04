@@ -18,6 +18,14 @@ extern u8 g_ambientSoundChannelState[0x40];
  * ID this function reads is unconfirmed. */
 extern u8 lbl_801677F8[0xC0];
 
+/* fn_800CC804's real, confirmed-via-disasm signature is
+ * (s32 channelIndex) - see game/fn_800CC804.h (game/LevelStateExit.c has
+ * the correctly-typed caller). This call site's own `channel` parameter
+ * is already sitting in r3, untouched since function entry, at the
+ * point of the call - the real arg arrives "for free" via register
+ * reuse, verified raw_bytes_match-identical around this call (the
+ * function's own remaining diffs are all elsewhere, a lwzu-addressing
+ * residual). Real body not yet ported. */
 extern void fn_800CC804(void); /* real body not yet ported */
  /* now landed - see game/fn_8012E70C.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
  /* real body not yet ported - likely registers loaded audio data with the sound engine */

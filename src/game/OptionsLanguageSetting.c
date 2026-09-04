@@ -7,9 +7,7 @@
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
 #include "game/fn_8012ED64.h"
-
- /* real signature confirmed via disasm to be 4 params (r3-r6 only) - m2c's own decompile of this file's caller over-inferred a spurious 5th param */
-extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real 8th arg (`d`) is a pointer at this call site, but MaybeInitLoadingScreenState's own call to the same function passes a plain s32 value there instead - a real signature inconsistency not resolved */
+#include "game/fn_801400A0.h"
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;

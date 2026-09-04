@@ -60,7 +60,7 @@ extern void MaybeSetTextRenderState(void);
  /* not yet independently landed */
 extern void MaybeRestoreRenderState(void);
 extern void MaybeFinishFrameCopy(void);
-extern void fn_8013FD1C(void *widget);
+#include "game/fn_8013FD1C.h"
 
 extern void BindTextTexture(s32 index);
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed

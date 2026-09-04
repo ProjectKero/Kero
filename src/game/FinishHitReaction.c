@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
-
-extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
+#include "game/fn_80134D70.h"
 extern void *g_actorManager;
 extern f32 lbl_8029D548;
 

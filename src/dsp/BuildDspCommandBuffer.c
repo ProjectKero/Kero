@@ -5,44 +5,34 @@
 #include "game/SlotRecord.h"
 
 /* --- confirmed-real siblings from this same DSP cluster --- */
-extern void MaybeIntegrateDspParamDeltas(void *task, void *voice);
-extern void MaybeQuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum);
-extern void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi);
-extern void MaybeAdvanceAnimationTimer(void *ctx);
-extern s32 MaybeInvokeAnimCallback(void *ctx, s32 arg1);
-extern u32 MaybeGetElapsedTimeUnits(void);
+#include "dsp/IntegrateDspParamDeltas.h"
+#include "dsp/QuantizeDspAccumulatorStep.h"
+#include "dsp/SortDspTasksByField1C.h"
+#include "game/AdvanceAnimationTimer.h"
+#include "game/InvokeAnimCallback.h"
+#include "dsp/GetElapsedTimeUnits.h"
 
-/* fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC are now IDENTIFIED
- * (dsp/PitchRampState.c: MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/
- * MaybeRefreshRampFadeOut/MaybeAdvanceRampStep, all taking RampState*) -
- * their call sites below now pass `ramp` (a RampState*, see loop_227's own
- * comment), not a raw void*. Kept declared here as raw `void *`-arg fn_
- * externs rather than switched to their real names/RampState* signatures,
- * matching PitchRampState.c's own documented convention of leaving this
- * file's extern declarations alone - RampState* converts to void*
- * implicitly so this is byte-for-byte equivalent, confirmed via
- * raw_bytes_match (2106/2106 word-diffs unchanged before/after the `ramp`
- * retype). */
-extern s32 fn_801139CC(void *arg0);       /* sweep_801139CC.c's own landed body ends in a tail-call to fn_80113760 and leaves its result in r3 - declaring it "void" there is TRUE 100% for ITS OWN bytes, but every caller here (including the one below) tests the returned r3 against 0, so the real effective signature returns a value */
-extern void fn_801139F4(void *arg0, s32 arg1);
-extern void fn_80113B44(void *arg0);
-extern s32 fn_80113CAC(void *arg0, u16 *arg1, u16 *arg2);
+/* Formerly fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC, IDENTIFIED as
+ * dsp/PitchRampState.c's MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/
+ * MaybeRefreshRampFadeOut/MaybeAdvanceRampStep (all taking RampState*, the
+ * exact type `ramp` below already is) - switching from the stale raw fn_
+ * externs to these real names/types is confirmed byte-for-byte equivalent
+ * (raw_bytes_match 2106/2106 word-diffs unchanged before/after). */
+#include "dsp/PitchRampState.h"
 
-/* fn_80115730/fn_80115824/fn_8011815C are now IDENTIFIED too
- * (dsp/AccumulateRampFieldChangedBit.c: MaybeAccumulateRampFieldChangedBit;
- * game/SnapRampFieldToTarget.c: MaybeSnapRampFieldToTarget;
- * game/UnlinkTaskFromChannelList.c: MaybeUnlinkTaskFromChannelList) - kept
- * declared here as raw fn_ externs for the same reason as the RampState
- * block above (this file's own documented convention). arg5 below is
- * fixed to s16 (was s32) to match MaybeAccumulateRampFieldChangedBit's
- * confirmed real `mask` parameter (retail sign-extends it with extsh
- * before OR'ing) - every call site here passes a small positive power-of-
- * two literal (1..0x100), so this is bit-identical either way and not a
- * source of the residual gap; confirmed via raw_bytes_match unchanged
- * after the retype. */
-extern s32 fn_80115730(void *arg0, void *arg1, void *arg2, u16 arg3, s16 *arg4, s16 arg5);
-extern void fn_80115824(u16 *arg0, u16 *arg1, s16 arg2); /* real signature confirmed TRUE 100% in sweep_80115824.c */
-extern void fn_8011815C(void *arg0); /* real 1-arg signature confirmed TRUE 100% in sweep_8011DDF4.c (there typed SlotRecord*) */
+/* Formerly fn_80115730/fn_80115824/fn_8011815C, IDENTIFIED as dsp/
+ * AccumulateRampFieldChangedBit.c's MaybeAccumulateRampFieldChangedBit,
+ * game/SnapRampFieldToTarget.c's MaybeSnapRampFieldToTarget, and game/
+ * UnlinkTaskFromChannelList.c's MaybeUnlinkTaskFromChannelList. mask
+ * (MaybeAccumulateRampFieldChangedBit's 6th arg) is confirmed real s16
+ * (retail sign-extends it with extsh before OR'ing); every call site here
+ * passes a small positive power-of-two literal (1..0x100), so this is
+ * bit-identical either way. MaybeUnlinkTaskFromChannelList's real 1st
+ * param is SlotRecord* (was void*) - every call site below casts its own
+ * void* / u8* local accordingly. */
+#include "dsp/AccumulateRampFieldChangedBit.h"
+#include "game/SnapRampFieldToTarget.h"
+#include "game/UnlinkTaskFromChannelList.h"
 
 extern u8 g_debugMarkerPhase;
 extern u8 g_debugMarkerToggle;
@@ -62,11 +52,10 @@ extern u8 lbl_8028D3A0[0x100];
 
 /* DSP command-stream ring-buffer bookkeeping - a chain of 0x180-byte
  * chunks, each one's header patched with a link to the next once its
- * length is known. lbl_8029C6A0 is the ring's fixed base address (also
- * sent to the DSP directly as a mail value by MaybeSendDspCommand, hence
- * its OTHER extern declaration as a plain s32 in game/DspCommand.c - same
- * global, two different-typed extern declarations in two TUs, pending a
- * future header consolidation pass). */
+ * length is known. lbl_8029C69C/lbl_8029C6A0 are shared with dsp/
+ * DspCommand.c's MaybeSendDspCommand - see dsp/DspRingBufferState.h
+ * (used to be 2 differently-typed local externs in the 2 TUs). */
+#include "dsp/DspRingBufferState.h"
 extern u32 lbl_8029C680;   /* plain integer value (looks like a DSP sample-rate/tick-count constant), never a pointer here */
 extern u8 *lbl_8029C684;   /* address of the most-recently-closed chunk's header, for backpatching its "next chunk" link field */
 extern u8 *lbl_8029C688;   /* base of the region passed to the previous DCStoreRangeNoSync */
@@ -74,8 +63,6 @@ extern u16 lbl_8029C68C;   /* length of that region */
 extern u8 *lbl_8029C690;   /* start of the current ring chunk */
 extern u8 *lbl_8029C694;   /* end-of-chunk boundary (chunk start + 0x180) */
 extern u8 *lbl_8029C698;   /* current write cursor within the chunk */
-extern u16 lbl_8029C69C;   /* pending length when there's no earlier chunk to backpatch (also read directly by MaybeSendDspCommand) */
-extern u32 lbl_8029C6A0;   /* ring buffer base address */
 extern u32 lbl_8029C6A4;   /* extra-offset-mode flag, cleared elsewhere by game/ClearDspExtraOffsetModeFlag.c */
 extern u32 lbl_8029C6AC;   /* a command-stream payload value written verbatim into 2 opcodes (0x11 and 0xE); meaning unconfirmed */
 extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
@@ -108,17 +95,17 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * reached via the channel's own linked-list traversal), computes a
  * playback-position pair (+0x72/0x74 "start", +0x76/0x78 "end") from the
  * note's own timing fields, forwards up to 9 pitch/volume/pan-style s16
- * deltas through fn_80115730/fn_80115824 - now identified as
+ * deltas through MaybeAccumulateRampFieldChangedBit/MaybeSnapRampFieldToTarget - now identified as
  * MaybeAccumulateRampFieldChangedBit/MaybeSnapRampFieldToTarget
  * (dsp/AccumulateRampFieldChangedBit.c, game/SnapRampFieldToTarget.c);
- * fn_80115824's own signature is independently confirmed TRUE 100%,
- * fn_80115730's real logic/branch structure is 100% confirmed against
+ * MaybeSnapRampFieldToTarget's own signature is independently confirmed TRUE 100%,
+ * MaybeAccumulateRampFieldChangedBit's real logic/branch structure is 100% confirmed against
  * ground-truth disasm (NonMatching only on an identical-tail-folding
  * gap, see its own file comment), and finally - once a running per-frame
  * byte/time budget
  * (compared against __OSBusClock/400/5000) is exceeded - either bails out
  * of the whole per-record loop (skipping the rest of this frame's tasks,
- * each one still getting its fn_8011815C/MaybeInvokeAnimCallback(_, 1)
+ * each one still getting its MaybeUnlinkTaskFromChannelList/MaybeInvokeAnimCallback(_, 1)
  * "carried over" housekeeping call) or emits the built note-copy struct's
  * address into the command stream. At the very end of each channel's
  * processing it quantizes the channel's own 9-entry accumulator array
@@ -160,18 +147,18 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * 3 wrong call-site argument lists that were cross-checked and fixed
  * directly against the raw disasm: a MaybeIntegrateDspParamDeltas call
  * missing its real 2nd argument (recovered from the same "-4(iterator)"
- * task pointer the surrounding fn_8011815C/MaybeInvokeAnimCallback calls
+ * task pointer the surrounding MaybeUnlinkTaskFromChannelList/MaybeInvokeAnimCallback calls
  * already use), a MaybeInvokeAnimCallback call with 2 bogus extra
  * arguments (an unrelated counter-array increment that m2c folded into
  * the call instead of leaving as the separate statement it already was),
- * and an fn_801139CC call with a bogus 2nd argument (that value was
+ * and an MaybeRestartRampAndCheckDone call with a bogus 2nd argument (that value was
  * already consumed by an earlier, independent store one instruction
  * prior). All 3 fixes are confirmed directly against
  * build/GKREB2/asm/auto_01_80115EC0_text.s.
  *
  * NonMatching, real logic/control-flow confirmed at the structural level
  * described above; all of this function's DSP-cluster sibling callees
- * (fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC/fn_80115730 - now all
+ * (MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/MaybeRefreshRampFadeOut/MaybeAdvanceRampStep/MaybeAccumulateRampFieldChangedBit - now all
  * identified, see the extern blocks above) are themselves NonMatching or
  * have their own residual register-allocation gaps, so this function
  * inherits no exact-match headroom from them either; a function this size
@@ -358,7 +345,7 @@ loop_265:
                         MaybeInvokeAnimCallback(var_r14, 3);
                     }
                     if ((M2C_FIELD(var_r14, u8 *, 0xEC) != 1) || (M2C_FIELD(var_r14, u8 *, 0xEE) != 0)) {
-                        fn_8011815C(var_r14);
+                        MaybeUnlinkTaskFromChannelList((SlotRecord *) var_r14);
                         M2C_FIELD(var_r14, u8 *, 0xEE) = 0;
                     }
                 }
@@ -487,9 +474,9 @@ loop_265:
                     if (temp_r3 == 1) {
                         M2C_FIELD(temp_r29, s32 *, 0xE8) = -1;
                         M2C_FIELD(*(u8 **) temp_r29, s16 *, 0x66) = (s16) 0x8000;
-                        if (fn_801139CC(ramp) != 0) {
+                        if (MaybeRestartRampAndCheckDone(ramp) != 0) {
                             MaybeInvokeAnimCallback(temp_r29, 0);
-                            fn_8011815C(temp_r29);
+                            MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                             goto block_226;
                         }
                         M2C_FIELD(temp_r29, s32 *, 0xE8) = -1;
@@ -500,7 +487,7 @@ loop_265:
                         M2C_FIELD(temp_r29, s32 *, 0xE8) = MaybeInvokeAnimCallback(temp_r29, 2);
                         if (M2C_FIELD(temp_r29, u32 *, 0x98) == 0U) {
                             MaybeInvokeAnimCallback(temp_r29, 1);
-                            fn_8011815C(temp_r29);
+                            MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                             goto block_226;
                         }
                     block_45:
@@ -788,30 +775,30 @@ loop_265:
 
                     if ((M2C_FIELD(temp_r29, u32 *, 0x8C) == 0U) && (M2C_FIELD(temp_r29, u32 *, 0xD8) >= M2C_FIELD(temp_r29, u32 *, 0x84))) {
                         MaybeInvokeAnimCallback(temp_r29, 0);
-                        fn_8011815C(temp_r29);
+                        MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         goto block_226;
                     }
-                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (fn_801139CC(ramp) != 0)) {
+                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (MaybeRestartRampAndCheckDone(ramp) != 0)) {
                         MaybeInvokeAnimCallback(temp_r29, 0);
-                        fn_8011815C(temp_r29);
+                        MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         goto block_226;
                     }
 
                     if (M2C_FIELD(temp_r29, s32 *, 0x24) & 1) {
-                        fn_80115824((u16 *) (temp_r19_2 + 0x14), (u16 *) (temp_r29 + 0x5E), M2C_FIELD(temp_r29, u16 *, 0x4C));
-                        fn_80115824((u16 *) (temp_r19_2 + 0x18), (u16 *) (temp_r29 + 0x60), M2C_FIELD(temp_r29, u16 *, 0x4E));
-                        fn_80115824((u16 *) (temp_r19_2 + 0x30), (u16 *) (temp_r29 + 0x62), M2C_FIELD(temp_r29, u16 *, 0x50));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x14), (u16 *) (temp_r29 + 0x5E), M2C_FIELD(temp_r29, u16 *, 0x4C));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x18), (u16 *) (temp_r29 + 0x60), M2C_FIELD(temp_r29, u16 *, 0x4E));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x30), (u16 *) (temp_r29 + 0x62), M2C_FIELD(temp_r29, u16 *, 0x50));
                         var_r17_2 = 1;
                     } else {
-                        temp_r20 = fn_80115730(temp_r19_2 + 0x12, temp_r19_2 + 0x14, temp_r29 + 0x5E, M2C_FIELD(temp_r29, u16 *, 0x4C), &sp10arr[0], 1);
-                        temp_r20 |= fn_80115730(temp_r19_2 + 0x16, temp_r19_2 + 0x18, temp_r29 + 0x60, M2C_FIELD(temp_r29, u16 *, 0x4E), &sp10arr[0], 2);
-                        var_r17_2 = temp_r20 | fn_80115730(temp_r19_2 + 0x2E, temp_r19_2 + 0x30, temp_r29 + 0x62, M2C_FIELD(temp_r29, u16 *, 0x50), &sp10arr[0], 4);
+                        temp_r20 = MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x12), (u16 *) (temp_r19_2 + 0x14), (u16 *) (temp_r29 + 0x5E), M2C_FIELD(temp_r29, u16 *, 0x4C), &sp10arr[0], 1);
+                        temp_r20 |= MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x16), (u16 *) (temp_r19_2 + 0x18), (u16 *) (temp_r29 + 0x60), M2C_FIELD(temp_r29, u16 *, 0x4E), &sp10arr[0], 2);
+                        var_r17_2 = temp_r20 | MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x2E), (u16 *) (temp_r19_2 + 0x30), (u16 *) (temp_r29 + 0x62), M2C_FIELD(temp_r29, u16 *, 0x50), &sp10arr[0], 4);
                     }
 
                     if (M2C_FIELD(temp_r29, s32 *, 0x24) & 2) {
-                        fn_80115824((u16 *) (temp_r19_2 + 0x1C), (u16 *) (temp_r29 + 0x64), M2C_FIELD(temp_r29, u16 *, 0x52));
-                        fn_80115824((u16 *) (temp_r19_2 + 0x20), (u16 *) (temp_r29 + 0x66), M2C_FIELD(temp_r29, u16 *, 0x54));
-                        fn_80115824((u16 *) (temp_r19_2 + 0x34), (u16 *) (temp_r29 + 0x68), M2C_FIELD(temp_r29, u16 *, 0x56));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x1C), (u16 *) (temp_r29 + 0x64), M2C_FIELD(temp_r29, u16 *, 0x52));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x20), (u16 *) (temp_r29 + 0x66), M2C_FIELD(temp_r29, u16 *, 0x54));
+                        MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x34), (u16 *) (temp_r29 + 0x68), M2C_FIELD(temp_r29, u16 *, 0x56));
                         if ((M2C_FIELD(temp_r19_2, u16 *, 0x34) | (M2C_FIELD(temp_r19_2, u16 *, 0x1C) | M2C_FIELD(temp_r19_2, u16 *, 0x20))) != 0) {
                             var_r17_2 = 1;
                             M2C_FIELD(temp_r19_2, u16 *, 0xC) |= 1;
@@ -821,9 +808,9 @@ loop_265:
                             M2C_FIELD(temp_r19_2, u16 *, 0xC) &= 0xFFFE;
                         }
                     } else if (M2C_FIELD(temp_r19_2, u16 *, 0xC) & 1) {
-                        temp_r20_2 = fn_80115730(temp_r19_2 + 0x1A, temp_r19_2 + 0x1C, temp_r29 + 0x64, M2C_FIELD(temp_r29, u16 *, 0x52), &sp10arr[0], 8);
-                        temp_r20_2 |= fn_80115730(temp_r19_2 + 0x1E, temp_r19_2 + 0x20, temp_r29 + 0x66, M2C_FIELD(temp_r29, u16 *, 0x54), &sp10arr[0], 0x10);
-                        if ((temp_r20_2 | fn_80115730(temp_r19_2 + 0x32, temp_r19_2 + 0x34, temp_r29 + 0x68, M2C_FIELD(temp_r29, u16 *, 0x56), &sp10arr[0], 0x20) | (M2C_FIELD(temp_r19_2, u16 *, 0x32) | (M2C_FIELD(temp_r19_2, u16 *, 0x1A) | M2C_FIELD(temp_r19_2, u16 *, 0x1E)))) == 0) {
+                        temp_r20_2 = MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x1A), (u16 *) (temp_r19_2 + 0x1C), (u16 *) (temp_r29 + 0x64), M2C_FIELD(temp_r29, u16 *, 0x52), &sp10arr[0], 8);
+                        temp_r20_2 |= MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x1E), (u16 *) (temp_r19_2 + 0x20), (u16 *) (temp_r29 + 0x66), M2C_FIELD(temp_r29, u16 *, 0x54), &sp10arr[0], 0x10);
+                        if ((temp_r20_2 | MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x32), (u16 *) (temp_r19_2 + 0x34), (u16 *) (temp_r29 + 0x68), M2C_FIELD(temp_r29, u16 *, 0x56), &sp10arr[0], 0x20) | (M2C_FIELD(temp_r19_2, u16 *, 0x32) | (M2C_FIELD(temp_r19_2, u16 *, 0x1A) | M2C_FIELD(temp_r19_2, u16 *, 0x1E)))) == 0) {
                             M2C_FIELD(temp_r19_2, u16 *, 0xC) &= 0xFFFE;
                         } else {
                             var_r17_2 = 1;
@@ -836,9 +823,9 @@ loop_265:
 
                     if (M2C_FIELD(temp_r29, s32 *, 0x24) & 4) {
                         if (M2C_FIELD(temp_r16, s32 *, 0x54) == 0) {
-                            fn_80115824((u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58));
-                            fn_80115824((u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A));
-                            fn_80115824((u16 *) (temp_r19_2 + 0x2C), (u16 *) (temp_r29 + 0x6E), M2C_FIELD(temp_r29, u16 *, 0x5C));
+                            MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58));
+                            MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A));
+                            MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x2C), (u16 *) (temp_r29 + 0x6E), M2C_FIELD(temp_r29, u16 *, 0x5C));
                             if ((M2C_FIELD(temp_r19_2, u16 *, 0x2C) | (M2C_FIELD(temp_r19_2, u16 *, 0x24) | M2C_FIELD(temp_r19_2, u16 *, 0x28))) != 0) {
                                 var_r17_2 = 1;
                                 M2C_FIELD(temp_r19_2, u16 *, 0xC) |= 2;
@@ -848,8 +835,8 @@ loop_265:
                                 M2C_FIELD(temp_r19_2, u16 *, 0xC) &= 0xFFFFFFFD;
                             }
                         } else {
-                            fn_80115824((u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58));
-                            fn_80115824((u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A));
+                            MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58));
+                            MaybeSnapRampFieldToTarget((u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A));
                             if ((M2C_FIELD(temp_r19_2, u16 *, 0x24) | M2C_FIELD(temp_r19_2, u16 *, 0x28)) != 0) {
                                 var_r17_2 = 1;
                                 M2C_FIELD(temp_r19_2, u16 *, 0xC) |= 0x10;
@@ -861,9 +848,9 @@ loop_265:
                         }
                     } else if (M2C_FIELD(temp_r16, s32 *, 0x54) == 0) {
                         if (M2C_FIELD(temp_r19_2, u16 *, 0xC) & 2) {
-                            temp_r20_3 = fn_80115730(temp_r19_2 + 0x22, temp_r19_2 + 0x24, temp_r29 + 0x6A, M2C_FIELD(temp_r29, u16 *, 0x58), &sp10arr[0], 0x40);
-                            temp_r20_3 |= fn_80115730(temp_r19_2 + 0x26, temp_r19_2 + 0x28, temp_r29 + 0x6C, M2C_FIELD(temp_r29, u16 *, 0x5A), &sp10arr[0], 0x80);
-                            if ((temp_r20_3 | fn_80115730(temp_r19_2 + 0x2A, temp_r19_2 + 0x2C, temp_r29 + 0x6E, M2C_FIELD(temp_r29, u16 *, 0x5C), &sp10arr[0], 0x100) | (M2C_FIELD(temp_r19_2, u16 *, 0x2A) | (M2C_FIELD(temp_r19_2, u16 *, 0x22) | M2C_FIELD(temp_r19_2, u16 *, 0x26)))) == 0) {
+                            temp_r20_3 = MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x22), (u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58), &sp10arr[0], 0x40);
+                            temp_r20_3 |= MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x26), (u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A), &sp10arr[0], 0x80);
+                            if ((temp_r20_3 | MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x2A), (u16 *) (temp_r19_2 + 0x2C), (u16 *) (temp_r29 + 0x6E), M2C_FIELD(temp_r29, u16 *, 0x5C), &sp10arr[0], 0x100) | (M2C_FIELD(temp_r19_2, u16 *, 0x2A) | (M2C_FIELD(temp_r19_2, u16 *, 0x22) | M2C_FIELD(temp_r19_2, u16 *, 0x26)))) == 0) {
                                 M2C_FIELD(temp_r19_2, u16 *, 0xC) &= 0xFFFFFFFD;
                             } else {
                                 var_r17_2 = 1;
@@ -874,8 +861,8 @@ loop_265:
                             M2C_FIELD(temp_r19_2, u16 *, 0x2C) = 0U;
                         }
                     } else if (M2C_FIELD(temp_r19_2, u16 *, 0xC) & 0x10) {
-                        temp_r20_5 = fn_80115730(temp_r19_2 + 0x22, temp_r19_2 + 0x24, temp_r29 + 0x6A, M2C_FIELD(temp_r29, u16 *, 0x58), &sp10arr[0], 0x40);
-                        if ((temp_r20_5 | fn_80115730(temp_r19_2 + 0x26, temp_r19_2 + 0x28, temp_r29 + 0x6C, M2C_FIELD(temp_r29, u16 *, 0x5A), &sp10arr[0], 0x80) | (M2C_FIELD(temp_r19_2, u16 *, 0x22) | M2C_FIELD(temp_r19_2, u16 *, 0x26))) == 0) {
+                        temp_r20_5 = MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x22), (u16 *) (temp_r19_2 + 0x24), (u16 *) (temp_r29 + 0x6A), M2C_FIELD(temp_r29, u16 *, 0x58), &sp10arr[0], 0x40);
+                        if ((temp_r20_5 | MaybeAccumulateRampFieldChangedBit((u16 *) (temp_r19_2 + 0x26), (u16 *) (temp_r19_2 + 0x28), (u16 *) (temp_r29 + 0x6C), M2C_FIELD(temp_r29, u16 *, 0x5A), &sp10arr[0], 0x80) | (M2C_FIELD(temp_r19_2, u16 *, 0x22) | M2C_FIELD(temp_r19_2, u16 *, 0x26))) == 0) {
                             if ((M2C_FIELD(temp_r19_2, u16 *, 0x32) | M2C_FIELD(temp_r19_2, u16 *, 0x34)) == 0) {
                                 M2C_FIELD(temp_r19_2, u16 *, 0xC) &= 0xFFFFFFEF;
                             }
@@ -922,7 +909,7 @@ loop_265:
                 block_163:
                     temp_r17_4 = temp_r29 + ((var_r27 * 4) & 0x3FC);
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 0x40) {
-                        fn_80113B44(ramp);
+                        MaybeRefreshRampFadeOut(ramp);
                     }
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 8) {
                         M2C_FIELD(temp_r19_2, u16 *, 0xA6) = (u16) (M2C_FIELD(temp_r17_4, u32 *, 0x38) >> 0x10U);
@@ -931,7 +918,7 @@ loop_265:
                     }
 
                     var_r21 = M2C_FIELD(temp_r19_2, u16 *, 0x66);
-                    var_r17_3 = fn_80113CAC(ramp, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
+                    var_r17_3 = MaybeAdvanceRampStep(ramp, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
 
                     M2C_FIELD(temp_r19_2, u16 *, 0x44) = 0U;
                     M2C_FIELD(temp_r19_2, u16 *, 0x46) = 0U;
@@ -960,7 +947,7 @@ loop_265:
                             temp_r5_5 = M2C_FIELD(temp_r19_2, u16 *, temp_r6_7);
                             M2C_FIELD(temp_r19_2, u16 *, temp_r6_7) = temp_r5_5 + 1;
                             MaybeInvokeAnimCallback(temp_r29, 0);
-                            fn_8011815C(temp_r29);
+                            MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         } else {
                             temp_r30 = (var_r27_2 * 2) & 0x1FE;
                             if (M2C_FIELD(sp10arr, s16 *, temp_r30) != 0) {
@@ -977,11 +964,11 @@ loop_265:
                             temp_r17_5 = temp_r29 + (var_r27_2 * 4);
                             temp_r3_19 = M2C_FIELD(temp_r17_5, s32 *, 0x24);
                             if (temp_r3_19 & 0x20) {
-                                fn_801139F4(ramp, 0xA);
+                                MaybeStartRampFadeOut(ramp, 0xA);
                                 M2C_FIELD(temp_r29, u8 *, 0xED) = 1U;
                             } else if (M2C_FIELD(temp_r29, u8 *, 0xED) == 0) {
                                 if (temp_r3_19 & 0x40) {
-                                    fn_80113B44(ramp);
+                                    MaybeRefreshRampFadeOut(ramp);
                                 }
                                 if (M2C_FIELD(temp_r17_5, s32 *, 0x24) & 8) {
                                     M2C_FIELD(var_r22, s16 *, 0) = 0x53;
@@ -995,7 +982,7 @@ loop_265:
                                 }
                             }
                             temp_r20_5 = M2C_FIELD(temp_r29, s32 *, 0xB4);
-                            var_r17_3 = fn_80113CAC(ramp, &spE, &spC);
+                            var_r17_3 = MaybeAdvanceRampStep(ramp, &spE, &spC);
                             if (var_r21 == spC) {
                                 if (temp_r20_5 != 0) {
                                     temp_r4_13 = temp_r30 + 0x44;
@@ -1022,7 +1009,7 @@ loop_265:
 
                     if (var_r17_3 != 0) {
                         MaybeInvokeAnimCallback(temp_r29, 0);
-                        fn_8011815C(temp_r29);
+                        MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                     }
 
                     temp_r3_20 = M2C_FIELD(temp_r29, void **, 4);
@@ -1041,7 +1028,7 @@ loop_265:
                         if ((sp20 == 0U) && (var_r17_3 == 0)) {
                             MaybeIntegrateDspParamDeltas(temp_r16, temp_r29);
                         }
-                        fn_8011815C(temp_r29);
+                        MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         MaybeInvokeAnimCallback(temp_r29, 1);
 
                         var_r28_2 = var_r28 - 1;
@@ -1051,7 +1038,7 @@ loop_265:
                             if (M2C_FIELD(*(u8 **) var_r14_5, u8 *, 0xEC) == 2) {
                                 MaybeIntegrateDspParamDeltas(temp_r16, *(u8 **) var_r14_5);
                             }
-                            fn_8011815C(*(u8 **) var_r14_5);
+                            MaybeUnlinkTaskFromChannelList((SlotRecord *) *(u8 **) var_r14_5);
                             MaybeInvokeAnimCallback(*(u8 **) var_r14_5, 1);
                             var_r14_5 -= 4;
                             var_r28_2 -= 1;
@@ -1070,7 +1057,7 @@ loop_265:
                                     if (M2C_FIELD(var_r20, u8 *, 0xEC) == 2) {
                                         MaybeIntegrateDspParamDeltas(temp_r19_3, var_r20);
                                     }
-                                    fn_8011815C(var_r20);
+                                    MaybeUnlinkTaskFromChannelList((SlotRecord *) var_r20);
                                     MaybeInvokeAnimCallback(var_r20, 1);
                                     var_r20 = temp_r21;
                                     goto loop_213;

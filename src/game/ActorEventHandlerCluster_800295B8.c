@@ -8,6 +8,7 @@
 #include "game/fn_800B0A70.h"
 #include "game/fn_800B0D84.h"
 #include "game/fn_80141AB8.h"
+#include "game/RenderSlotFlags.h"
 #include "game/fn_8012C2B0.h"
 
 /* fn_800B21B4's real signature is (void *a, void *b) - this file's own
@@ -25,7 +26,6 @@ typedef struct {
 } Vec3Table;
 extern Vec3Table lbl_80166450[];
 extern f32 lbl_8029CFB4;
-extern void fn_8003E6B8(s32 a, s32 b);
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
 extern s32 lbl_80262AD8[];
@@ -376,7 +376,7 @@ void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues3(ActorEventRecord *dest, s32 *list) {
-    fn_8003E6B8(ARG(s32, 2), ARG(s32, 1));
+    fn_8003E6B8(ARG(void *, 2), ARG(s32, 1));
 }
 
 /**

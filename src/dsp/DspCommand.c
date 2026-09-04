@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/dsp.h>
+#include <dolphin/base/PPCArch.h>
 #include "dsp/GetElapsedTimeUnits.h"
+#include "dsp/BuildDspCommandBuffer.h"
+#include "dsp/DspRingBufferState.h"
 
-extern void PPCSync(void);
-extern void MaybeBuildDspCommandBuffer(u32 a, u32 b);
-extern u16 lbl_8029C69C;
-extern s32 lbl_8029C6A0;
 extern s32 lbl_8029C728;
 
 /**

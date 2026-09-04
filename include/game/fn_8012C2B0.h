@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8012C2B0_H
-#define GAME_FN_8012C2B0_H
+#ifndef _GAME_FN_8012C2B0
+#define _GAME_FN_8012C2B0
 
 #include <dolphin/types.h>
 

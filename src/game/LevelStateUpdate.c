@@ -55,8 +55,16 @@ extern s32 g_actorManager;
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
 extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
+/* fn_801400A0's real signature is the 10-arg shape in game/
+ * fn_801400A0.h (confirmed by 3 other call sites), but THIS call site's
+ * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/
+ * f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth disasm),
+ * even though its `mode`=2 matches one of the 10-arg callers' own mode
+ * value. Real historical prototype mismatch from separate compilation,
+ * not a bug - kept local. */
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
-extern void fn_8013FD1C(u8 *widget);
+ /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
+#include "game/fn_8013FD1C.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */

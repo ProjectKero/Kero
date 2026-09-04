@@ -7,21 +7,13 @@
 #include "game/fn_800BC450.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80134B2C.h"
-
-/* fn_800BA7E8's real signature is (void *arg0, u32 arg1, s32 arg2), and
- * fn_800BC148/fn_800BC158's real signatures are (s16 *, s16, s16, s16)
- * (game/fn_800BFC14.c has the correctly-typed caller) - this file's own
- * original looser shapes are kept local since matching the real headers'
- * types changes these already-matched functions' generated code
- * (register allocation is sensitive to the exact declared types here). */
-extern void fn_800BA7E8(void *a, void *b, void *c);
-extern void fn_800BC158(void *a, s32 b, s32 c, s32 d);
-extern void fn_800BC148(void *a, s32 b, s32 c, s32 d);
+#include "game/sweep_800BA7E8.h"
+#include "game/sweep_800BC148.h"
+#include "game/fn_800BC53C.h"
 
 extern s32 lbl_80262AD8[];
 extern s32 lbl_80262678[];
 extern void *fn_800BC6D0(void *a);
-extern void fn_800BC53C(void *a, s32 b, void *c, s32 d);
 extern PadSlot *g_padStatus;
 extern u16 lbl_80167C78[12];
 
@@ -207,7 +199,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
             record->flags1 |= 0x10;
             record->flags2 |= 0xc0;
             *(u16 *) ((u8 *) obj + 0x20) |= 0x8000;
-            fn_800BA7E8(obj, resolved, lbl_80262678);
+            fn_800BA7E8(obj, (u32) resolved, (s32) lbl_80262678);
         }
     }
 }
@@ -255,7 +247,7 @@ void fn_80029D6C(ActorEventRecord *record, void *list) {
 
         p++;
         elem = ResolveRelOffsetEntry((s32) record->ownerPtr, val);
-        fn_800BC53C(obj, i, (void *) elem, 0);
+        fn_800BC53C(obj, i, elem, 0);
     }
 
     fn_800BC450(obj, arg2, 8);
@@ -267,8 +259,8 @@ void fn_80029D6C(ActorEventRecord *record, void *list) {
 
         half = (0x1e0 - b * h) / 2;
     }
-    fn_800BC158(record->ptr0x24, 0xc0, half, 1);
-    fn_800BC148(record->ptr0x24, 0xc0, half, 1);
+    fn_800BC158((s16 *) record->ptr0x24, 0xc0, half, 1);
+    fn_800BC148((s16 *) record->ptr0x24, 0xc0, half, 1);
 
     record->field0x18 = 0;
     record->flags1 |= 8;

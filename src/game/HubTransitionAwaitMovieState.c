@@ -2,8 +2,8 @@
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_801400A0.h"
 
-extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* real signature confirmed via game/OptionsLanguageSetting.c's own identical call site */
 extern u8 lbl_80262520[0xC];
 /* CONFIRMED via direct DOL byte read (.rodata:0x801436A0, 4 big-endian
  * u32 words): {0, 0, 0, 0} - an all-zero rect/threshold block. */

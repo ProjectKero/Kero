@@ -35,7 +35,7 @@ extern void SetAsyncDvdRead(void);
  * platform (pointer and s32 are both one register-width scalar), so this
  * is a documentation-accuracy fix only, confirmed via raw_bytes_match
  * unchanged before/after. */
-extern void fn_801400A0(void *widget, s32 enable, s32 *rect0, s32 *rect1, s32 w, s32 h, s32 mode, s32 *rect2, f32 a, f32 b);
+#include "game/fn_801400A0.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
