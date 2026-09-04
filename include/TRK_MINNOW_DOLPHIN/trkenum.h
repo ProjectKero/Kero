@@ -30,6 +30,10 @@ typedef enum {
 
 typedef int MessageBufferID;
 
+/* real SDK typedef (ac-decomp trktypes.h): just a plain int, used as the
+ * UART-poll/read/write helpers' return type. */
+typedef int UARTError;
+
 typedef enum {
     DS_IONoError = 0,
     DS_IOError   = 1,
@@ -51,7 +55,16 @@ typedef enum {
     DSMSG_CloseFile    = 0xD3,
     DSMSG_PositionFile = 0xD4,
     DSMSG_NotifyStopped = 0x90,
+    DSMSG_ReplyNAK      = 0xFF,
 } MessageCommandID;
+
+/* real SDK enum, only the value(s) actually needed so far (confirmed via
+ * disasm of the packet-framing state machine - see serpoll.c) - extend as more are
+ * confirmed (pikmin2/ac-decomp's own trkenum.h has the full set). */
+typedef enum {
+    DSREPLY_PacketSizeError = 0x2,
+    DSREPLY_EscapeError     = 0x4,
+} DSReplyError;
 
 typedef enum {
     DSSTEP_IntoCount = 0x0,
