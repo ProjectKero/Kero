@@ -163,6 +163,10 @@ void usr_puts_serial(char *str); /* not independently landed yet (no confirmed K
  * actual definition). */
 s32 fn_800F6EB0(void);
 
+/* likely TRKTestForPacket by call-graph position, not yet independently
+ * decompiled/verified - kept under its raw name until then. */
+s32 fn_800F1A6C(void);
+
 void TRKEXICallBack(s16 chan, OSContext *ctx);
 void TRKExceptionHandler(u16 r3);
 DSError TRKInitializeNub(void);

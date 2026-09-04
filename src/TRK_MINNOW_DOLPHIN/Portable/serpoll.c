@@ -25,9 +25,6 @@ void TRKProcessInput(int bufferIdx) {
     TRKPostEvent(&event);
 }
 
-/* likely TRKTestForPacket (pikmin2) by call-graph position, not yet
- * independently decompiled/verified - kept under its raw name until then. */
-extern s32 fn_800F1A6C(void);
 
 void TRKGetInput(void) {
     TRKEvent event;

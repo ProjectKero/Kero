@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
+#include <TRK_MINNOW_DOLPHIN/DispatchCommands.h>
 
 /*
  * Kero's TRKDispatchMessage does NOT match pikmin2's literal switch-statement
@@ -34,14 +35,12 @@ typedef DSError (*MaybeTRKDispatchFunc)(MessageBuffer *msg);
  * reply byte 0x10 (not pikmin2's silent TRKDoUnsupported no-op - Kero's
  * default handler still replies over the wire, just with an "unsupported"
  * code). Behaviorally confirmed via disasm this session (see below). */
-extern DSError fn_800F4528(MessageBuffer *msg);
 
 /* MaybeTRKDoConnect (command 1, matches pikmin2's DSMSG_Connect=0x1):
  * behaviorally confirmed this session - writes MaybeIsTRKConnected
  * = 1, then sends a standard ACK with reply byte 0x00 (DS_NoError), exactly
  * matching pikmin2's `IsTRKConnected = TRUE; return TRKStandardACK(buffer,
  * 0x80, DSREPLY_NoError);`. Not yet independently landed. */
-extern DSError fn_800F446C(MessageBuffer *msg);
 
 /* MaybeTRKDoDisconnect (command 2, matches pikmin2's DSMSG_Disconnect=0x2):
  * behaviorally confirmed this session - writes MaybeIsTRKConnected
@@ -53,7 +52,6 @@ extern DSError fn_800F446C(MessageBuffer *msg);
  * FALSE; TRKStandardACK(...); TRKConstructEvent(&event, 1);
  * TRKPostEvent(&event);`. This function itself (fn_800F4388) is not yet
  * independently landed. */
-extern DSError fn_800F4388(MessageBuffer *msg);
 
 /* MaybeTRKDoReset (command 3, matches pikmin2's DSMSG_Reset=0x3): sends a
  * standard ACK (reply byte 0x00) then calls fn_800053E0, which inspects a
@@ -61,20 +59,7 @@ extern DSError fn_800F4388(MessageBuffer *msg);
  * a second flags word) rather than doing a tight vector-table copy loop -
  * consistent with pikmin2's `TRKStandardACK(...); __TRK_reset();` and NOT
  * with TRKDoOverride's `__TRK_copy_vectors()`. Not yet independently landed. */
-extern DSError fn_800F42D0(MessageBuffer *msg);
 
-extern DSError fn_800F3FF8(MessageBuffer *msg); /* command 4; pikmin2's DSMSG_Versions=0x4 is an 8-byte no-op but this handler is 0x2D8 bytes - real divergence, not yet identified */
-extern DSError fn_800F3DC8(MessageBuffer *msg); /* command 5; pikmin2's DSMSG_SupportMask=0x5 is an 8-byte no-op but this handler is 0x230 bytes - real divergence, not yet identified */
-extern DSError fn_800F3A30(MessageBuffer *msg); /* command 6; not yet identified */
-extern DSError fn_800F3620(MessageBuffer *msg); /* command 16 (0x10); not yet identified */
-extern DSError fn_800F3200(MessageBuffer *msg); /* command 17 (0x11); not yet identified */
-extern DSError fn_800F2E34(MessageBuffer *msg); /* command 18 (0x12); not yet identified */
-extern DSError fn_800F2A6C(MessageBuffer *msg); /* command 19 (0x13); not yet identified */
-extern DSError fn_800F2774(MessageBuffer *msg); /* command 22 (0x16); not yet identified */
-extern DSError fn_800F1E4C(MessageBuffer *msg); /* command 23 (0x17); not yet identified */
-extern DSError fn_800F2620(MessageBuffer *msg); /* command 24 (0x18); not yet identified */
-extern DSError fn_800F20F0(MessageBuffer *msg); /* command 25 (0x19); not yet identified */
-extern DSError fn_800F1FF0(MessageBuffer *msg); /* command 26 (0x1A); not yet identified */
 
 /* MaybeDispatchTable: .data:0x8025A448, size 0x88 (34 words). Only indices
  * 0..0x1F are ever reachable (bounds-checked against MaybeDispatchTableSize
