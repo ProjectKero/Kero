@@ -180,15 +180,17 @@ config.objdiff_tag = "v3.6.1"
 config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
 
-# This project never writes literal multibyte source characters - every
-# embedded Shift-JIS string (see game/BannerLocalizedText.c and
-# game/MessageStrings.c) is written as plain \xNN byte escapes, which are
-# already pure ASCII in the source file regardless of what they decode to.
-# sjiswrap's UTF-8->Shift-JIS source transcoding therefore has nothing to
-# do for any file in this project, and its encoding scanner can spuriously
-# flag comments containing real Unicode text (raw UTF-8 Japanese bytes look
-# like malformed Shift-JIS to a naive scanner) - see BannerLocalizedText.c's
-# own history. Disabled project-wide rather than per-file.
+# This project never writes literal multibyte source characters - the
+# handful of retail strings that decode to Shift-JIS text (see
+# game/BannerLocalizedText.c and game/MessageStrings.c) are written as
+# plain \xNN hex escapes, which are ordinary ASCII in the source file
+# regardless of what they decode to once compiled; separate Unicode
+# comments carry a human-readable transliteration. There is no actual
+# multibyte content anywhere in the source for sjiswrap's UTF-8->Shift-JIS
+# transcoding to do, and its encoding scanner can spuriously flag a real
+# Unicode comment (raw UTF-8 Japanese bytes look like malformed Shift-JIS
+# to a naive scanner) - see BannerLocalizedText.c's own history. Disabled
+# project-wide rather than per-file.
 config.shift_jis = False
 
 # Project
