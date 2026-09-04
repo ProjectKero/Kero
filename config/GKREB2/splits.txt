@@ -431,20 +431,8 @@ game/ActorEventHandlerCluster_8002E934.c:
 game/ActorEventForwarders2.c:
 	.text       start:0x8002F1A0 end:0x8002F1E8
 
-game/OpForwardTwoValues29.c:
-	.text       start:0x8002F1E8 end:0x8002F210
-
-game/fn_8002F210.c:
-	.text       start:0x8002F210 end:0x8002F250
-
-game/ForwardValueToDestField0x10_6.c:
-	.text       start:0x8002F250 end:0x8002F284
-
-game/fn_8002F284.c:
-	.text       start:0x8002F284 end:0x8002F2C8
-
-game/fn_8002F2C8.c:
-	.text       start:0x8002F2C8 end:0x8002F2F0
+game/ActorEventHandlerCluster_8002F1E8.c:
+	.text       start:0x8002F1E8 end:0x8002F2F0
 
 game/ReleasePoolNodeFromActorManager.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
