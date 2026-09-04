@@ -452,7 +452,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "dolphin/si/SISamplingRate.c"),  # ported verbatim from projectPiki/pikmin2 src/Dolphin/si/SISamplingRate.c; SISetSamplingRate/SIRefreshSamplingRate sizes (0xE4/0x24) match Kero's already-named symbols exactly, contiguous 0x80102B10-0x80102C18 block right after SIBios.c. Only gap is XYNTSC/SamplingRate not pinned to their real addresses yet.
             Object(NonMatching, "game/InvokeListEntryKind2.c"),  # forwards `a` to fn_801087D0(a, 2, 0) - correct logic/registers, but retail's 0x10-byte stack frame vs our natural 0x8-byte frame (see file's own comment).
-            Object(Matching, "game/fn_80108F00.c"),  # fn_80108F00: true 100% - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. Real struct/field names unconfirmed, no caller found yet.
+            Object(NonMatching, "game/fn_80108F00.c"),  # fn_80108F00: was falsely claimed true 100% - actually 6/15 words differ, a real stack-frame-size gap (retail's 0x10-byte frame vs this compile's ABI-minimum 0x8-byte frame, same total 0x34 bytes). Real logic/control-flow 100% correct - returns fn_8010CE38()'s +0x4 byte field if non-NULL, else 0. See file's own comment.
         ],
     },
     {
