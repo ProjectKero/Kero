@@ -6,10 +6,10 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029BFEC;
+extern const f32 kRsqrtNRCoeffs;
 extern f32 lbl_8029C898;
-extern f32 lbl_802A0050;
-extern f32 lbl_8029BFD0;
+extern const f32 kNormalizeEpsilon;
+extern const f32 kFloatOne;
 
 /**
  * @note Address: 0x80140E6C
@@ -22,10 +22,12 @@ extern f32 lbl_8029BFD0;
  * of z, so this is a homogeneous-coordinate-shaped magnitude, not a
  * plain vec3 length - source data is likely (x,y,z) with an implicit
  * w=1), then a `ps_rsqrte` + one Newton-Raphson refinement step
- * (skipped entirely if the value already equals `lbl_8029C898` exactly),
+ * (skipped entirely if the value already equals `lbl_8029C898` exactly -
+ * a real .sbss global, always 0.0f at runtime since nothing decompiled
+ * writes it, not a compiled literal, so left un-renamed/non-const),
  * then re-inverts and scales (x,y) and z by the result IF it's >=
- * `lbl_802A0050`, else returns without touching the vector. Called from
- * game/DrawItemListSetup.c (as `fn_80140E6C(dir)`, right after
+ * `kNormalizeEpsilon`, else returns without touching the vector. Called
+ * from game/DrawItemListSetup.c (as `fn_80140E6C(dir)`, right after
  * `fn_801404E0` builds `dir`) to make the reflection direction unit
  * length before feeding `ComputeReflectionGate`/`ComputeReflectionVectors`.
  * Hand-transcribed directly from disasm (real Gekko paired-single SIMD
@@ -35,14 +37,16 @@ extern f32 lbl_8029BFD0;
  * sda21-relative constants are referenced via `register f32 *` C locals
  * (letting the compiler pick its own addressing for them, same as any
  * other pointer operand in this project's asm-block idiom - dolphin/gx/
- * GXTransform.c). Real values of lbl_8029BFEC (paired Newton-Raphson
- * coefficients), lbl_8029C898/lbl_802A0050 (thresholds), and
- * lbl_8029BFD0 (the fdivs numerator, likely 1.0) are not independently
- * confirmed.
+ * GXTransform.c). Real values confirmed via direct retail .sdata/.sdata2
+ * byte reads: kRsqrtNRCoeffs is the real {3.0f, 0.5f} pair used by the
+ * classic paired-single Newton-Raphson rsqrt refinement
+ * y1 = y0 * 0.5*(3 - x*y0^2), kNormalizeEpsilon = 1.0e-7f (a near-zero
+ * magnitude floor), and kFloatOne = 1.0f (the fdivs numerator, matching
+ * Mtx44Identity.c's own confirmation of the same shared constant).
  */
 void fn_80140E6C(register void *dir) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
-    register f32 *pNRCoef = &lbl_8029BFEC;
+    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register f32 *pThresh1 = &lbl_8029C898;
 
 #ifdef __MWERKS__ // clang-format off
@@ -67,7 +71,7 @@ skip_rsqrt:
 #endif // clang-format on
 
     {
-        register f32 *pThresh2 = &lbl_802A0050;
+        register const f32 *pThresh2 = &kNormalizeEpsilon;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_0, 0(pThresh2)
@@ -79,7 +83,7 @@ skip_rsqrt:
     }
 
     {
-        register f32 *pOne = &lbl_8029BFD0;
+        register const f32 *pOne = &kFloatOne;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             lfs       ps_0, 0(pOne)

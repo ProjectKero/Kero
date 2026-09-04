@@ -9,14 +9,14 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
 extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed via direct
                            * DOL read) - slerp epsilon: below this, sin(angle) would be too
                            * close to a divide-by-zero, so the lerp fallback is used instead. */
-extern f32 lbl_8029BFE4; /* .sdata float constant, real value PI/2 - same shared constant
+extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
                            * game/GetReflectionAngle.c's own fn_801405A4 uses. */
 
 /* fn_801405CC (see game/GetReflectionAngle.c, whose own fn_801405A4 is
- * `lbl_8029BFE4 - fn_801405CC()`) is a standalone arcsin-poly approximation -
+ * `kHalfPi - fn_801405CC()`) is a standalone arcsin-poly approximation -
  * confirmed via its own real disasm (build/GKREB2/asm/auto_01_801405CC_text.s):
  * `fmr f9, f1` captures a real float argument at entry, clamps near +-1 to
- * +-lbl_8029BFE4 (+-PI/2), otherwise evaluates a minimax polynomial in that
+ * +-kHalfPi (+-PI/2), otherwise evaluates a minimax polynomial in that
  * argument. Both game/fn_801405CC.h and game/GetReflectionAngle.h declare
  * their functions `(void)` - retail's real ABI passes the value through f1
  * with NO corresponding named C parameter (confirmed still live at THIS
@@ -31,7 +31,7 @@ extern f32 lbl_8029BFE4; /* .sdata float constant, real value PI/2 - same shared
  * explicit `dot` argument instead - a local extern (rather than
  * game/fn_801405CC.h's own `(void)` one) is used for that reason, per this
  * project's local-extern exception for a genuinely-disagreeing real ABI.
- * `lbl_8029BFE4 - fn_801405CC(dot)` is exactly fn_801405A4()'s own real
+ * `kHalfPi - fn_801405CC(dot)` is exactly fn_801405A4()'s own real
  * formula (PI/2 - arcsin(x) = arccos(x)). */
 extern f32 fn_801405CC(f32 x);
 
@@ -87,7 +87,7 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
     }
 
     if (1.0f - dot > lbl_802A0098) {
-        f32 angle = lbl_8029BFE4 - fn_801405CC(dot);
+        f32 angle = kHalfPi - fn_801405CC(dot);
         f32 invSinAngle = 1.0f / fn_80140A30(angle, 0.0f);
 
         coeffFrom = fn_80140A30(angle * coeffFrom, 0.0f) * invSinAngle;
