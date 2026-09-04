@@ -2,6 +2,7 @@
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
 #include "game/DrawQuad.h"
+#include "game/DrawOffsetQuad.h"
 
 /* Same TexturedRect layout as game/DrawQuad.c's own copy (x0,y0,x1,y1,
  * u0,v0,u1,v1, all s16) - redeclared locally per this project's established
