@@ -37,9 +37,13 @@ extern f32 kZero;
  * before storing it), this compile always hoists that same load one
  * slot earlier (right after the `memset` call, before the sentinel
  * constant is even computed) - tried splitting the sentinel into its
- * own local, computing it before/after `one = kOne` in every order, and
- * a short decomp-permuter randomization search (180s, 0 hits, no
- * exact-zero result). Not chased further.
+ * own local, computing it before/after `one = kOne` in every order
+ * (swapping to sentinel-first actively regresses to 13 diffs, worse -
+ * confirms it's not a simple swap), and 2 separate decomp-permuter
+ * randomization runs (an original short 180s pass, and a fresh
+ * ~4300-iteration/300s run with real GC/2.7 flags for this near-100%
+ * hunt pass) - neither found anything below the current score. Not
+ * chased further.
  */
 void *AllocActorSlot(void *pool) {
     u8 *p = (u8 *) pool;

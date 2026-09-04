@@ -88,10 +88,18 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
  * `inner->unkc` and zeroes `inner->unk8`.
  *
  * NonMatching, extremely close (2 instructions / 8 bytes out of 0xB4):
- * the final 2 `stfs` stores use f0/f1 swapped versus retail (same
- * values, same destinations) - a register tie-break not resolved by
- * any local variant tried (declaration order, store order, explicit
- * `register`), not chased further.
+ * the final 2 `stfs` stores land in the opposite ORDER from retail
+ * (retail: `inner+0xc`=v5 first, then `inner+0x8`=zero; ours: zero
+ * first, then v5) even though both loads (`lfs f1`=v5, `lfs f0`=zero)
+ * already land in the same order/registers as retail. Investigated
+ * with every declaration-order x store-order x named-local-vs-inline
+ * combination (8 variants): swapping ONLY the store statement order
+ * (keeping both values named) makes MWCC also reorder the two loads
+ * to match, producing a WORSE 4-word diff, not a clean fix - so this
+ * isn't a simple statement-order tie-break. Also ran decomp-permuter
+ * for ~7900 iterations (2 bounded sessions, real GC/2.7 flags incl.
+ * `-use_lmw_stmw on -lang=c`) without finding anything below the
+ * current score. Not chased further.
  */
 void fn_800291F4(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

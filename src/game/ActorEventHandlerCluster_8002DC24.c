@@ -379,12 +379,21 @@ void fn_8002E0B8(ActorEventRecord *record, void *list) {
  * something written out by hand in the original source; register
  * ASSIGNMENT matches retail exactly (needed `kOneThirtieth * x`, not
  * `x * kOneThirtieth`, to get the fmuls operand order right - same
- * finding as game/ForwardScaledAngleParams1.c). Remaining gap:
- * retail schedules the array-base `addi` and the scale constant's
- * `lfs` earlier (right after the array base's `lis`) than this
- * compile does (both deferred until closer to their first real use) -
- * a pure list-scheduling tie, same class as the `__GXData`-load-
- * scheduling gap elsewhere in this project; not chased further here.
+ * finding as game/ForwardScaledAngleParams1.c). Remaining gap has 2
+ * independent parts: (1) the int-to-double magic constant resolves to
+ * this TU's own anonymous pooled double instead of retail's real named
+ * global (lbl_8029CFF8, .sdata2) - the exact same class of gap as
+ * game/FloatSplitUtil.c's documented one; re-tried that file's own
+ * union-based `hi=0x43300000/lo=x^0x80000000/result=u.d-lbl_8029CFF8`
+ * fix here too and it regressed just as badly (9->21 raw diffs, 96->100
+ * bytes) for the same reason documented there (MWCC's fp_contract
+ * fusion of the double-subtract-then-narrow into one `fsubs` is
+ * sensitive to source shape in a way not reverse-engineered), so
+ * reverted; (2) retail schedules the array-base `addi` and the scale
+ * constant's `lfs` earlier (right after the array base's `lis`) than
+ * this compile does (both deferred until closer to their first real
+ * use) - a pure list-scheduling tie, same class as the `__GXData`-load-
+ * scheduling gap elsewhere in this project. Neither chased further here.
  * Target not independently landed.
  */
 void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, s32 *list) {

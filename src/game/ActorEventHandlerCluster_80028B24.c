@@ -343,8 +343,15 @@ void fn_80028E9C(ActorEventRecord *record, void *list) {
  * differ out of 0xB4): retail schedules the `lbl_8029CFAC` sda21 load
  * before the `lbl_80166450` far-address materialization; MWCC schedules
  * ours the other way regardless of source statement order tried (both
- * orderings of the local decls produced the identical output) - a
- * scheduler tie-break, not chased further.
+ * orderings of the local decls produced the identical output, as does
+ * hoisting the `lbl_8029CFAC * x` multiply into its own statement
+ * ahead of everything else, even before `args` itself is declared) -
+ * genuinely not reachable from statement order; likely MWCC's own
+ * latency-driven scheduler always issuing the multi-instruction
+ * lis+addi far-address computation ahead of a cheap single-instruction
+ * sda21 load regardless of program order. Also ran decomp-permuter
+ * (~2700 iterations, real GC/2.7 flags) with no improvement. Not
+ * chased further.
  */
 void fn_80028EE0(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

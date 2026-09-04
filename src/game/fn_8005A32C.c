@@ -18,7 +18,9 @@ typedef void (*Callback)(void *);
  * mutating the parameter directly, and routing it through a
  * `static inline` helper (both known project tricks for this exact
  * class of gap) - `-inline auto`/-O4 folds the offset either way, so
- * this specific fold isn't source-controllable here. Logic/operands
+ * this specific fold isn't source-controllable here. Also ran a fresh
+ * decomp-permuter randomization pass (~4400 iterations, real GC/2.7
+ * flags) that found nothing below the checked-in score. Logic/operands
  * otherwise fully confirmed correct via disasm.
  */
 void fn_8005A32C(void *a, void *b) {
