@@ -530,18 +530,30 @@ def _resolve_symbol_name_to_addr(name):
        display-only suffix dtk invents on the fly, so it never appears as a
        literal symbols.txt entry and must be parsed out directly rather
        than looked up.
-    2. config/GKREB2/symbols.txt, for a real, explicitly-named symbol.
+    2. config/GKREB2/symbols.txt, for a real, explicitly-named symbol - also
+       a real ADDRESS-based name (e.g. `lbl_80167B98`) that MWCC appends its
+       OWN `$N` local-static disambiguator directly onto (`lbl_80167B98$11`)
+       when the same source file gains/loses other function-local statics
+       (e.g. after a file-fusion merge) - stripped here BEFORE the trailing-
+       8-hex-digit check below, since `$N` glued onto the address's own tail
+       would otherwise swallow it and prevent resolution (name$N_ADDRESS,
+       the case in bullet 1 above, is unaffected: its `$N` sits mid-name,
+       never at the very end).
     Returns None if neither source resolves it (keep the raw name as a
     fallback in that case - still correct for a symbol that's genuinely
     the same clean name on both sides)."""
-    tail = name.rsplit("_", 1)[-1] if "_" in name else ""
+    base = name
+    head, sep, suffix = base.rpartition("$")
+    if sep and suffix.isdigit():
+        base = head
+    tail = base.rsplit("_", 1)[-1] if "_" in base else ""
     if len(tail) == 8:
         try:
             return int(tail, 16)
         except ValueError:
             pass
     addrs = _symbols_txt_name_to_addr()
-    return addrs.get(name)
+    return addrs.get(base)
 
 
 def _reloc_key(reloc):

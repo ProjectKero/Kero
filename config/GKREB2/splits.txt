@@ -39,13 +39,7 @@ game/MaybeIncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 
 game/AddPlayerSlotFloatDelta.c:
-	.text       start:0x800069F4 end:0x80006A30
-
-game/AddPlayerSlotCounterDelta.c:
-	.text       start:0x80006A30 end:0x80006A7C
-
-game/CancelPendingLevelEventId.c:
-	.text       start:0x80006A7C end:0x80006AA4
+	.text       start:0x800069F4 end:0x80006AA4
 
 game/MaybeRecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
@@ -83,11 +77,8 @@ game/SetActorExtraDataFields0x114And0x7E.c:
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
 
-game/sweep/sweep_80022848.c:
-	.text       start:0x80022848 end:0x80022858
-
 game/ObjectTriggerCheck.c:
-	.text       start:0x80022858 end:0x80022934
+	.text       start:0x80022848 end:0x80022934
 
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0
@@ -440,11 +431,8 @@ game/ReleasePoolNodeFromActorManager.c:
 game/SetActorExtraDataShortField0x28.c:
 	.text       start:0x8002F538 end:0x8002F544
 
-game/fn_8002F588.c:
-	.text       start:0x8002F588 end:0x8002F5C0
-
 game/ReleaseActorPoolNode.c:
-	.text       start:0x8002F5C0 end:0x8002F628
+	.text       start:0x8002F588 end:0x8002F628
 
 game/sweep/sweep_80032930.c:
 	.text       start:0x80032930 end:0x80032A60
@@ -456,10 +444,7 @@ game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
 
 game/MaybeResetActorSubStateAt0x10.c:
-	.text       start:0x80032D94 end:0x80032DB4
-
-game/SetRenderSlotFlags2.c:
-	.text       start:0x80032DB4 end:0x80032DE4
+	.text       start:0x80032D94 end:0x80032DE4
 
 game/sweep/sweep_80033378.c:
 	.text       start:0x80033378 end:0x80033380
@@ -495,10 +480,7 @@ game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041A14
 
 game/SetActorSubStateAnglesAt0x44.c:
-	.text       start:0x80041B08 end:0x80041B28
-
-game/SetProjectileVelocity.c:
-	.text       start:0x80041B28 end:0x80041B44
+	.text       start:0x80041B08 end:0x80041B44
 
 game/fn_80041C88.c:
 	.text       start:0x80041C88 end:0x80041CD4
@@ -507,10 +489,7 @@ game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
 game/ResetLevelExitGlobals.c:
-	.text       start:0x80042700 end:0x80042724
-
-game/Mtx33ToMtx44.c:
-	.text       start:0x80042724 end:0x80042794
+	.text       start:0x80042700 end:0x80042794
 
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042AE8
@@ -522,10 +501,7 @@ game/ActorCounterByte0x1E_1.c:
 	.text       start:0x80043884 end:0x800438AC
 
 game/GetGlobalStateField.c:
-	.text       start:0x80043D4C end:0x80043D68
-
-game/sweep/sweep_80043D68.c:
-	.text       start:0x80043D68 end:0x80043EB4
+	.text       start:0x80043D4C end:0x80043EB4
 
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
@@ -546,16 +522,10 @@ game/SetActorExtraDataVec3Field0x54.c:
 	.text       start:0x8004D280 end:0x8004D2A0
 
 game/FinishHitReaction.c:
-	.text       start:0x8004D908 end:0x8004D99C
-
-game/GetActorExtraDataShortField0x20.c:
-	.text       start:0x8004D99C end:0x8004D9A8
+	.text       start:0x8004D908 end:0x8004D9A8
 
 game/ResetLevelExitGlobalsGroupB.c:
-	.text       start:0x8004DB48 end:0x8004DB58
-
-game/ResetActorCounterByte0x1E_1.c:
-	.text       start:0x8004DB58 end:0x8004DB6C
+	.text       start:0x8004DB48 end:0x8004DB6C
 
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
@@ -570,10 +540,7 @@ game/IsChainedFieldClear.c:
 	.text       start:0x80051084 end:0x800511C8
 
 game/SetActorExtraDataFloatField0x68.c:
-	.text       start:0x80051260 end:0x8005126C
-
-game/SetActorSubStateAnglesAt0x6C.c:
-	.text       start:0x8005126C end:0x8005128C
+	.text       start:0x80051260 end:0x8005128C
 
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
