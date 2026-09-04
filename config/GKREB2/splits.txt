@@ -2553,14 +2553,11 @@ game/AllocCounted48ByteArray.c:
 zlib/inflate.c:
 	.text       start:0x8013C3DC end:0x8013CC04
 
-game/InvokeTaskCallback.c:
-	.text       start:0x8013D198 end:0x8013D1CC
+zlib/infcodes.c:
+	.text       start:0x8013D198 end:0x8013DB84
 
-game/AllocQueueNode.c:
-	.text       start:0x8013DB00 end:0x8013DC7C
-
-game/CancelAndResetTask.c:
-	.text       start:0x8013EBD0 end:0x8013EC98
+zlib/infblock.c:
+	.text       start:0x8013DB84 end:0x8013EC98
 
 zlib/adler32.c:
 	.text       start:0x8013EE18 end:0x8013EF9C

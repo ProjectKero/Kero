@@ -3,6 +3,23 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
+/* Real, verbatim zlib 1.1.3 infcodes.c source, wired up to confirmed
+ * retail addresses. Functions are laid out below in RETAIL ADDRESS ORDER
+ * (inflate_codes_free, inflate_codes, inflate_codes_new) rather than
+ * upstream infcodes.c's own top-to-bottom order (new, codes, free) - see
+ * src/zlib/infblock.c's own top comment for the general pattern (retail's
+ * real function layout is not upstream source order; matching it matters
+ * only for genuine same-TU inlining relationships, and dtk requires one
+ * Object's claimed range to be contiguous). No inlining relationship
+ * exists between these 3 specific functions (confirmed via disasm: none
+ * of them inline each other), so this merge is purely for contiguous-
+ * range/real-source-location reasons - inflate_codes_free and
+ * inflate_codes_new were previously hosted as hand-modeled pseudo-code in
+ * game/InvokeTaskCallback.c and game/AllocQueueNode.c respectively; both
+ * are now real verbatim source here, in zlib's own real source directory,
+ * alongside their real sibling inflate_codes (newly landed this pass).
+ */
+
 #include "zlib/zutil.h"
 #include "zlib/inftrees.h"
 #include "zlib/infblock.h"
@@ -56,28 +73,52 @@ struct inflate_codes_state {
 };
 
 
-inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
-uInt bl, bd;
-inflate_huft *tl;
-inflate_huft *td; /* need separate declaration for Borland C++ */
+/**
+ * @note Address: 0x8013D198
+ * @note Size: 0x34
+ *
+ * RENAMED/MOVED 2026-09-04: real identity is zlib 1.1.3's own
+ * inflate_codes_free - was hosted under the placeholder name
+ * "MaybeInvokeTaskCallback" in game/InvokeTaskCallback.c with a hand-
+ * modeled raw-offset-cast body; that file is retired, this is the real
+ * verbatim source now living in zlib's own real source directory. All 4
+ * of its real `bl` callers are confirmed via disasm, all 4 genuine zlib
+ * callers: inflate_blocks_free's own inlined-reset tail (0x8013DBDC),
+ * inflate_blocks's own CODES-case tail (0x8013E8A4), inflate_blocks_new's
+ * own inlined-reset tail (0x8013EB64) - all 3 in zlib/infblock.c - and
+ * inflate_blocks_reset's own phase-6/CODES branch (0x8013EC38, also
+ * zlib/infblock.c). TRUE 100% raw-byte verified (pure identity
+ * correction, no behavior change) - the 3rd register arg some call sites
+ * also carry into the real indirect `ZFREE`/zcfree-style call is just z
+ * itself being incidentally still-live in that register; the real 2-arg
+ * callee never reads it.
+ */
+void inflate_codes_free(c, z)
+inflate_codes_statef *c;
 z_streamp z;
 {
-  inflate_codes_statef *c;
-
-  if ((c = (inflate_codes_statef *)
-       ZALLOC(z,1,sizeof(struct inflate_codes_state))) != Z_NULL)
-  {
-    c->mode = START;
-    c->lbits = (Byte)bl;
-    c->dbits = (Byte)bd;
-    c->ltree = tl;
-    c->dtree = td;
-    Tracev((stderr, "inflate:       codes new\n"));
-  }
-  return c;
+  ZFREE(z, c);
+  Tracev((stderr, "inflate:       codes free\n"));
 }
 
 
+/**
+ * @note Address: 0x8013D1CC
+ * @note Size: 0x934
+ *
+ * NEWLY LANDED 2026-09-04 (was fn_8013D1CC, never previously decompiled).
+ * Real zlib 1.1.3 inflate_codes - the literal/length/distance Huffman
+ * decode loop. Calls inflate_fast (0x8013CC04, real confirmed `bl`, not
+ * inlined - SLOW is not defined so the fast-path call is genuinely
+ * present) and reads inflate_mask (0x80261A80 - src/zlib/infutil.c, real
+ * data confirmed via direct DOL byte extraction and renamed in
+ * symbols.txt from its prior placeholder "lbl_80261A80"). NonMatching,
+ * but very close: raw_bytes_match reports ZERO real instruction-byte
+ * differences, only 3 relocation-name mismatches (a switch-table label
+ * and 2 message-string literals) - the exact same accepted "MWCC
+ * anonymous literal-pool label" class of gap already documented for
+ * zlib/inflate.c, not a logic/codegen bug.
+ */
 int inflate_codes(s, z, r)
 inflate_blocks_statef *s;
 z_streamp z;
@@ -248,10 +289,35 @@ int r;
 }
 
 
-void inflate_codes_free(c, z)
-inflate_codes_statef *c;
+/**
+ * @note Address: 0x8013DB00
+ * @note Size: 0x84
+ *
+ * RENAMED/MOVED 2026-09-04: real identity is zlib 1.1.3's own
+ * inflate_codes_new - a real, direct `bl` callee of inflate_blocks
+ * (0x8013DC7C, zlib/infblock.c). Was hosted under the placeholder name
+ * "MaybeAllocQueueNode" in game/AllocQueueNode.c with a hand-modeled
+ * raw-offset-cast body; that file is retired, this is the real verbatim
+ * source now living alongside its real siblings. TRUE 100% raw-byte
+ * verified (pure identity correction, no behavior change).
+ */
+inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
+uInt bl, bd;
+inflate_huft *tl;
+inflate_huft *td; /* need separate declaration for Borland C++ */
 z_streamp z;
 {
-  ZFREE(z, c);
-  Tracev((stderr, "inflate:       codes free\n"));
+  inflate_codes_statef *c;
+
+  if ((c = (inflate_codes_statef *)
+       ZALLOC(z,1,sizeof(struct inflate_codes_state))) != Z_NULL)
+  {
+    c->mode = START;
+    c->lbits = (Byte)bl;
+    c->dbits = (Byte)bd;
+    c->ltree = tl;
+    c->dtree = td;
+    Tracev((stderr, "inflate:       codes new\n"));
+  }
+  return c;
 }

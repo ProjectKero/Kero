@@ -3,35 +3,66 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-/* NOT YET WIRED UP in configure.py/splits.txt - real retail addresses for
- * inflate_blocks_new/inflate_blocks/inflate_set_dictionary/
- * inflate_blocks_sync_point aren't independently confirmed as compiled
- * from THIS exact file layout yet (inflate_blocks_new and
- * inflate_blocks_reset - the latter already landed for real at
- * 0x8013EBD0, see game/CancelAndResetTask.c - are currently held in
- * SEPARATE files/renamed-in-place hand models, not this real-source file).
+/* Real, verbatim zlib 1.1.3 infblock.c source, WIRED UP to confirmed
+ * retail addresses. Functions are laid out below in RETAIL ADDRESS ORDER
+ * (inflate_blocks_free, inflate_blocks, inflate_blocks_new,
+ * inflate_blocks_reset) rather than upstream infblock.c's own top-to-
+ * bottom order (reset, new, blocks, free, set_dictionary, sync_point) -
+ * this is intentional and load-bearing, not a style choice.
  *
- * IMPORTANT STRUCTURAL FINDING for whoever continues this port: retail's
- * inflateInit_ (0x8013C9AC, src/zlib/inflate.c) and inflate_blocks_new
- * (0x8013EA30) both fully INLINE inflate_blocks_reset's entire body
- * in-place (confirmed via direct disasm - no `bl` to inflate_blocks_reset
- * appears in either), while inflate() (0x8013C3DC) calls it via a REAL
- * `bl 0x8013ebd0`. MWCC's automatic inliner cannot inline across separate
- * translation units - so for inflateInit_ (in inflate.c) to inline
- * inflate_blocks_reset's body, inflate_blocks_reset's real DEFINITION
- * must have been VISIBLE within inflate.c's own compiled TU. This is
- * strong evidence retail's actual build concatenated inflate.c and
- * infblock.c (and very likely the rest of the cluster - inftrees.c/
- * infcodes.c/infutil.c/inffast.c) into ONE combined translation unit
- * (a "unity build" - a common technique for embedded/console SDK ports),
- * NOT 6 separate compiles the way upstream zlib's own file layout
- * suggests. Reproducing inflate_blocks_new's own exact inlining decision
- * will very likely require compiling this file's real source together
- * with inflate.c/inflate_blocks_reset's real body as one concatenated
- * unit (matching retail's own apparent build), not as separate per-file
- * Object()s the way most of this project's other multi-file clusters
- * work - confirm this hypothesis with a direct combined-compile
- * experiment before assuming the per-file split approach can ever match.
+ * Real, confirmed-via-disasm evidence for why: inflate_blocks_free
+ * (0x8013DB84) and inflate_blocks_new (0x8013EA30) both fully INLINE
+ * inflate_blocks_reset's entire body in place (verified: neither contains
+ * a `bl` to 0x8013EBD0 anywhere in their compiled bytes - every field
+ * touched by inflate_blocks_reset's own logic, including its
+ * `inflate_codes_free` call in the mode==CODES branch, is reproduced
+ * in-line instead). MWCC's automatic inliner (`-inline auto`) can only
+ * do this when the callee's real body is visible within the SAME
+ * translation unit as the call site - so for retail's actual build to
+ * have inlined inflate_blocks_reset at these 2 call sites, its
+ * definition must have been compiled together with inflate_blocks_free/
+ * inflate_blocks_new in one TU, i.e. these functions were NOT 4 separate
+ * per-function compiles here. This file reproduces that by literally
+ * putting all 4 real bodies in one C file/Object. Same-TU alone was NOT
+ * sufficient though: with the project-wide default `-inline auto`, MWCC
+ * still emitted real `bl`s here (it only auto-inlines calls to functions
+ * already PARSED earlier in the file, and inflate_blocks_reset is defined
+ * last, matching retail's own address order). This Object uses
+ * `-inline deferred,auto` instead (already precedented in this project's
+ * own MSL cflags) - "deferred" makes MWCC consider inlining decisions
+ * across the WHOLE translation unit rather than only already-seen
+ * functions, which is what actually closed inflate_blocks_free/
+ * inflate_blocks_new/inflate_blocks_reset to TRUE 100% raw-byte-identical
+ * (`-inline all` alone, tried first, did not help).
+ *
+ * IMPORTANT COUNTEREXAMPLE, also confirmed via direct disasm, that
+ * narrows this finding rather than broadening it: inflateInit_
+ * (0x8013C9AC, src/zlib/inflate.c) does NOT inline inflate_blocks_reset
+ * - it makes a real `bl 0x8013ebd0` to it (confirmed: inflateInit_'s own
+ * disasm shows 3 real `bl`s, to inflate_blocks_new/inflate_blocks_free/
+ * inflate_blocks_reset, none inlined). The prior investigation's
+ * "inflateInit_ inlines inflate_blocks_reset, therefore this whole
+ * cluster (inflate.c+infblock.c+infcodes.c+inftrees.c+infutil.c+
+ * inffast.c+zutil.c) was one big retail unity-build TU" conclusion does
+ * NOT hold up: what inflateInit_ actually inlines is its own same-file
+ * `inflateReset`/`inflateEnd` helpers (ordinary same-file inlining,
+ * nothing cross-TU), whose OWN un-inlined tail then makes a perfectly
+ * ordinary real `bl` to the separately-compiled inflate_blocks_reset -
+ * exactly what today's separate-Object approach for inflate.c already
+ * produces (confirmed: inflateInit_ is already 100% fuzzy-matched
+ * against retail with all 3 of those bl targets correct, no combined-TU
+ * needed there). So the real, narrow scope of the "combined TU" fix is
+ * just these 4 infblock.c functions, not the whole inflate cluster -
+ * inflate.c/adler32.c correctly remain their own separate Objects.
+ *
+ * inflate_blocks itself (0x8013DC7C) does NOT need this treatment - every
+ * one of its own callees (inflate_codes_new/inflate_codes/
+ * inflate_codes_free/inflate_trees_fixed/inflate_trees_bits/
+ * inflate_trees_dynamic/inflate_flush) is called via a real confirmed
+ * `bl`, never inlined. It's included in this same file/Object purely
+ * because splits.txt/decomp-toolkit require one Object's claimed range to
+ * be contiguous, and it sits directly between inflate_blocks_free and
+ * inflate_blocks_new in retail's real address layout.
  */
 
 #include "zlib/zutil.h"
@@ -96,58 +127,65 @@ local const uInt border[] = { /* Order of the bit length code lengths */
  */
 
 
-void inflate_blocks_reset(s, z, c)
+/**
+ * @note Address: 0x8013DB84
+ * @note Size: 0xF8
+ *
+ * Real zlib 1.1.3 inflate_blocks_free - see this file's own top comment
+ * for why its `inflate_blocks_reset(s, z, Z_NULL);` call below is fully
+ * inlined by MWCC rather than a real `bl`, confirmed via disasm. TRUE
+ * 100% (raw-byte verified) - was previously a hand-modeled raw-offset-
+ * cast reimplementation of this same real function, kept under the name
+ * "MaybeReleaseQueueChannel"/`inflate_blocks_free` in game/AllocQueueNode.c;
+ * this is that identity's real verbatim source, moved here alongside
+ * inflate_blocks_reset so the compiler can genuinely reproduce the
+ * inlining instead of it being hand-simulated.
+ */
+int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;
 z_streamp z;
-uLongf *c;
 {
-  if (c != Z_NULL)
-    *c = s->check;
-  if (s->mode == BTREE || s->mode == DTREE)
-    ZFREE(z, s->sub.trees.blens);
-  if (s->mode == CODES)
-    inflate_codes_free(s->sub.decode.codes, z);
-  s->mode = TYPE;
-  s->bitk = 0;
-  s->bitb = 0;
-  s->read = s->write = s->window;
-  if (s->checkfn != Z_NULL)
-    z->adler = s->check = (*s->checkfn)(0L, (const Bytef *)Z_NULL, 0);
-  Tracev((stderr, "inflate:   blocks reset\n"));
-}
-
-
-inflate_blocks_statef *inflate_blocks_new(z, c, w)
-z_streamp z;
-check_func c;
-uInt w;
-{
-  inflate_blocks_statef *s;
-
-  if ((s = (inflate_blocks_statef *)ZALLOC
-       (z,1,sizeof(struct inflate_blocks_state))) == Z_NULL)
-    return s;
-  if ((s->hufts =
-       (inflate_huft *)ZALLOC(z, sizeof(inflate_huft), MANY)) == Z_NULL)
-  {
-    ZFREE(z, s);
-    return Z_NULL;
-  }
-  if ((s->window = (Bytef *)ZALLOC(z, 1, w)) == Z_NULL)
-  {
-    ZFREE(z, s->hufts);
-    ZFREE(z, s);
-    return Z_NULL;
-  }
-  s->end = s->window + w;
-  s->checkfn = c;
-  s->mode = TYPE;
-  Tracev((stderr, "inflate:   blocks allocated\n"));
   inflate_blocks_reset(s, z, Z_NULL);
-  return s;
+  ZFREE(z, s->window);
+  ZFREE(z, s->hufts);
+  ZFREE(z, s);
+  Tracev((stderr, "inflate:   blocks freed\n"));
+  return Z_OK;
 }
 
 
+/**
+ * @note Address: 0x8013DC7C
+ * @note Size: 0xDB4
+ *
+ * Real zlib 1.1.3 inflate_blocks - the main per-block decompression state
+ * machine. Every callee (inflate_codes_new/inflate_codes/
+ * inflate_codes_free/inflate_trees_fixed/inflate_trees_bits/
+ * inflate_trees_dynamic/inflate_flush) is a real confirmed `bl` (not
+ * inlined) - addresses cross-checked directly against retail disasm at
+ * every one of this function's own call sites: inflate_trees_fixed
+ * 0x8013BBBC, inflate_codes_new 0x8013DB00 (src/zlib/infcodes.c),
+ * inflate_trees_bits 0x8013BDB8, inflate_trees_dynamic 0x8013BBEC,
+ * inflate_codes 0x8013D1CC (src/zlib/infcodes.c), inflate_flush
+ * 0x8013EC98, inflate_codes_free 0x8013D198 (src/zlib/infcodes.c) - all
+ * renamed to their real zlib names in symbols.txt. NonMatching: real
+ * logic is a verbatim port (raw_bytes_match's only complaints are
+ * relocation-name mismatches, zero raw instruction-byte differences), but
+ * retail's own literal pool visibly GROUPS the local `border[]` const
+ * array into the SAME base-pointer-relative blob as this function's
+ * several `z->msg = "..."` message-string literals (one shared base
+ * register, border at +0, strings at other offsets from it) - a fresh
+ * per-file compile instead gives border its own separate anonymous
+ * symbol/base register. Same underlying MWCC-anonymous-literal-pool class
+ * of gap as zlib/inflate.c's own documented residual, just a deeper
+ * instance of it (pool GROUPING, not just naming) - very likely reflects
+ * retail's original build batching more than one translation unit through
+ * a single compiler invocation (letting the compiler's own pool span
+ * files), which decomp-toolkit's always-one-file-per-invocation build
+ * can't reproduce. Not a logic/codegen bug, and (per inflate.c's own
+ * already-documented attempt) not something a splits.txt data-range claim
+ * can force.
+ */
 int inflate_blocks(s, z, r)
 inflate_blocks_statef *s;
 z_streamp z;
@@ -395,35 +433,81 @@ int r;
 }
 
 
-int inflate_blocks_free(s, z)
+/**
+ * @note Address: 0x8013EA30
+ * @note Size: 0x1A0
+ *
+ * Real zlib 1.1.3 inflate_blocks_new - see this file's own top comment
+ * for why its `inflate_blocks_reset(s, z, Z_NULL);` tail call is fully
+ * inlined by MWCC rather than a real `bl`, confirmed via disasm (same
+ * inlined shape as inflate_blocks_free above, including the dead-at-
+ * first-call `if (s->mode == CODES) inflate_codes_free(...)` branch -
+ * s->mode reads as 0/TYPE here since ZALLOC's real callee,
+ * MaybeAllocZeroedByteBuffer, zeroes the block).
+ */
+inflate_blocks_statef *inflate_blocks_new(z, c, w)
+z_streamp z;
+check_func c;
+uInt w;
+{
+  inflate_blocks_statef *s;
+
+  if ((s = (inflate_blocks_statef *)ZALLOC
+       (z,1,sizeof(struct inflate_blocks_state))) == Z_NULL)
+    return s;
+  if ((s->hufts =
+       (inflate_huft *)ZALLOC(z, sizeof(inflate_huft), MANY)) == Z_NULL)
+  {
+    ZFREE(z, s);
+    return Z_NULL;
+  }
+  if ((s->window = (Bytef *)ZALLOC(z, 1, w)) == Z_NULL)
+  {
+    ZFREE(z, s->hufts);
+    ZFREE(z, s);
+    return Z_NULL;
+  }
+  s->end = s->window + w;
+  s->checkfn = c;
+  s->mode = TYPE;
+  Tracev((stderr, "inflate:   blocks allocated\n"));
+  inflate_blocks_reset(s, z, Z_NULL);
+  return s;
+}
+
+
+/**
+ * @note Address: 0x8013EBD0
+ * @note Size: 0xC8
+ *
+ * Real zlib 1.1.3 inflate_blocks_reset. TRUE 100% (raw-byte verified) -
+ * was previously a hand-modeled raw-offset-cast reimplementation kept
+ * under the name "MaybeCancelAndResetTask" in game/CancelAndResetTask.c;
+ * this is that identity's real verbatim source, moved here so
+ * inflate_blocks_free/inflate_blocks_new above can genuinely inline it
+ * (see this file's own top comment) instead of it being hand-simulated
+ * per call site. Its own real `bl` callers are inflate()'s BLOCKS-case
+ * success path (0x8013C3DC) and inflateReset (inlined into inflateInit_'s
+ * own tail, src/zlib/inflate.c) - both external, real function calls,
+ * not inlined (confirmed via disasm of inflateInit_ - see this file's
+ * top comment).
+ */
+void inflate_blocks_reset(s, z, c)
 inflate_blocks_statef *s;
 z_streamp z;
+uLongf *c;
 {
-  inflate_blocks_reset(s, z, Z_NULL);
-  ZFREE(z, s->window);
-  ZFREE(z, s->hufts);
-  ZFREE(z, s);
-  Tracev((stderr, "inflate:   blocks freed\n"));
-  return Z_OK;
-}
-
-
-void inflate_set_dictionary(s, d, n)
-inflate_blocks_statef *s;
-const Bytef *d;
-uInt  n;
-{
-  zmemcpy(s->window, d, n);
-  s->read = s->write = s->window + n;
-}
-
-
-/* Returns true if inflate is currently at the end of a block generated
- * by Z_SYNC_FLUSH or Z_FULL_FLUSH.
- * IN assertion: s != Z_NULL
- */
-int inflate_blocks_sync_point(s)
-inflate_blocks_statef *s;
-{
-  return s->mode == LENS;
+  if (c != Z_NULL)
+    *c = s->check;
+  if (s->mode == BTREE || s->mode == DTREE)
+    ZFREE(z, s->sub.trees.blens);
+  if (s->mode == CODES)
+    inflate_codes_free(s->sub.decode.codes, z);
+  s->mode = TYPE;
+  s->bitk = 0;
+  s->bitb = 0;
+  s->read = s->write = s->window;
+  if (s->checkfn != Z_NULL)
+    z->adler = s->check = (*s->checkfn)(0L, (const Bytef *)Z_NULL, 0);
+  Tracev((stderr, "inflate:   blocks reset\n"));
 }
