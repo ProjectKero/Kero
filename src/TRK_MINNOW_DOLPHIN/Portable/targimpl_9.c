@@ -35,7 +35,9 @@ static DSError TRKTargetReadInstruction(void *data, u32 start) {
  * Landed 2026-09-04 against ac-decomp's real source (targimpl.c) - true
  * 100% (raw_bytes_match confirmed). Own file (not contiguous with
  * anything currently landed - sandwiched in an auto-blob gap between
- * game/GetTrkCpuStateField0x80.c and targimpl_7.c).
+ * game/GetTrkCpuStateField0x80.c and targimpl_7.c); TRKTargetAddStopInfo
+ * below IS exactly contiguous with this function's end, appended here
+ * rather than a new file.
  */
 DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer) {
     DSError error;
@@ -50,6 +52,73 @@ DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer) {
     }
     if (error == DS_NoError) {
         error = TRKAppendBuffer1_ui16(buffer, *(u16 *) (gTRKExceptionStatus + 8));
+    }
+
+    return error;
+}
+
+/* real total size 0x430 confirmed via symbols.txt; only the fields this
+ * function actually touches are named via raw offsets, matching this
+ * file's own convention for gTRKExceptionStatus above: Default.PC@0x80
+ * (u32, confirmed via TargetGetPC.c/targimpl_6.c disasm),
+ * Extended1.exceptionID@0x2f8 (real type u32 per ac-decomp's own
+ * ppc_reg.h Extended1_PPC_6xx_7xx, confirmed via targimpl_7.c disasm -
+ * NOT the hand-computed 0x2f4 a literal Default_PPC+Float_PPC+Extended1
+ * struct-arithmetic offset would give, see targimpl_6.c's own comment for
+ * why), and Float.FPR[i]@0x98+i*8 (u64 per ac-decomp, but only the LOW
+ * 32-bit half at +4 is ever loaded here - see below). */
+extern u8 gTRKCPUState[0x430];
+
+/**
+ * @note Address: 0x800F5B30
+ * @note Size: 0x124
+ *
+ * Landed 2026-09-04 against ac-decomp's real source (targimpl.c) - true
+ * 100% (raw_bytes_match confirmed). Appended (exactly contiguous with
+ * TRKTargetAddExceptionInfo above). Real ac-decomp source calls the same
+ * TRKTargetReadInstruction both functions in this file share - reusing
+ * this file's existing static copy (declared above) reproduces that: it
+ * fully inlines away at both call sites (confirmed via disasm - a direct
+ * `bl TRKTargetAccessMemory`, no intermediate call), same as
+ * TRKTargetAddExceptionInfo's own call.
+ *
+ * Real 64-iteration register dump: 32 GPRs (gTRKCPUState.Default.GPR[],
+ * real type u32) each truncated to (u16) before being sent through the
+ * u32 append helper, then 32 FPRs (gTRKCPUState.Float.FPR[], real type
+ * u64) each ALSO truncated to (u16) before being sent through the u64
+ * append helper - ac-decomp's own literal source really does throw away
+ * all but the low 16 bits of every register it reports for this message
+ * (not a decompilation artifact - TRK's "add stop info" message genuinely
+ * only sends a coarse register snapshot). Confirmed via disasm that only
+ * the LOW 32-bit half of each 64-bit FPR slot is ever loaded (a single
+ * `lwz` at +4 into the 8-byte slot, never the high half at +0) - the high
+ * half is provably dead once the value is truncated to 16 bits, so it's
+ * read directly here as a u32 rather than materializing an unused u64
+ * temporary just to cast it away.
+ */
+DSError TRKTargetAddStopInfo(MessageBuffer *buffer) {
+    DSError error;
+    u32 instruction;
+    s32 i;
+
+    error = TRKAppendBuffer1_ui32(buffer, *(u32 *) (gTRKCPUState + 0x80));
+    if (error == DS_NoError) {
+        error = TRKTargetReadInstruction(&instruction, *(u32 *) (gTRKCPUState + 0x80));
+    }
+    if (error == DS_NoError) {
+        error = TRKAppendBuffer1_ui32(buffer, instruction);
+    }
+    if (error == DS_NoError) {
+        error = TRKAppendBuffer1_ui16(buffer, (u16) *(u32 *) (gTRKCPUState + 0x2f8));
+    }
+
+    if (error == DS_NoError) {
+        for (i = 0; i < 32; i++) {
+            error = TRKAppendBuffer1_ui32(buffer, (u16) *(u32 *) (gTRKCPUState + i * 4));
+        }
+        for (i = 0; i < 32; i++) {
+            error = TRKAppendBuffer1_ui64(buffer, (u16) *(u32 *) (gTRKCPUState + 0x9c + i * 8));
+        }
     }
 
     return error;

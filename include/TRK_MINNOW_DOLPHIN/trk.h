@@ -50,6 +50,14 @@ extern MessageBuffer gTRKMsgBufs[3];
 DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length);
 DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data);
 DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data);
+
+/* real address 0x800F14AC/size 0x88 confirmed via disasm of
+ * TRKTargetAddStopInfo's FPR-dump loop (targimpl_9.c) - real ac-decomp
+ * signature (msgbuf.c) takes the 64-bit value directly, not a high/low
+ * pair; not yet independently landed (still fn_800F14AC in symbols.txt,
+ * sandwiched in the same not-yet-landed msgbuf.c-cluster auto-blob gap as
+ * TRKReadBuffer1_ui8/TRKMessageSend/etc - see those bare externs below). */
+extern DSError TRKAppendBuffer1_ui64(MessageBuffer *buffer, u64 data);
 DSError TRKSetBufferPosition(MessageBuffer *msg, u32 pos);
 void TRKResetBuffer(MessageBuffer *msg, u8 keepData);
 void *TRKGetBuffer(int idx);
@@ -132,11 +140,14 @@ extern TRKStepStatus gTRKStepStatus;
 extern DSError TRKDoNotifyStopped(MessageCommandID cmd);
 
 /* callees of TRKDoNotifyStopped, real addresses confirmed via disasm
- * (0x800F4B04/0x800F5A84/0x800F5B30) but not yet independently landed -
- * placeholder names for tools/elfutil.py rename. */
+ * (0x800F4B04/0x800F5A84/0x800F5B30). TRKTargetAddExceptionInfo (see
+ * targimpl_9.c) and TRKTargetAddStopInfo (see targimpl_9.c, appended
+ * right after it - exactly contiguous in retail) are both independently
+ * landed now; TRKRequestSend remains a bare extern, still not
+ * independently landed (placeholder name for tools/elfutil.py rename). */
 extern DSError TRKRequestSend(MessageBuffer *msgBuf, int *bufferId, u32 p1, u32 p2, int p3);
-extern DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer);
-extern DSError TRKTargetAddStopInfo(MessageBuffer *buffer);
+DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer);
+DSError TRKTargetAddStopInfo(MessageBuffer *buffer);
 
 u32 TRKTargetTranslate(u32 val);
 DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable);
@@ -239,11 +250,36 @@ u8 TRKTargetCPUMinorType(void);
 
 s32 TRKTestForPacket(void);
 
-/* real addresses (0x800F700C/0x800F45D8) confirmed via disasm of
- * TRKTestForPacket's callees, but neither is yet independently landed -
- * real names from ac-decomp's own trk.h prototypes. */
-UARTError TRKReadUARTPoll(u8 *arg0);
+/* real address 0x800F45D8 confirmed via disasm of TRKTestForPacket's
+ * callees, but not yet independently landed - real name from ac-decomp's
+ * own trk.h prototype. */
 DSError TRKStandardACK(MessageBuffer *buffer, MessageCommandID commandID, DSReplyError replyError);
+
+/**
+ * Real address 0x800F700C, size 0xF0 - landed 2026-09-04 against
+ * ac-decomp's real source (dolphin_trk_glue.c). Confirmed via disasm to
+ * fully inline away its own real callees TRKPollUART/TRKReadUARTN (both
+ * themselves trivial 1-line wrappers around gDBCommTable.poll_func()/
+ * read_func() - neither has a standalone symbol in EITHER this build or
+ * ac-decomp's own GAFE01_00 reference build, confirmed via that build's
+ * own symbols.txt, so there is no "un-inlined" real body to port
+ * separately). See dolphin_trk_glue_2.c (appended, exactly contiguous)
+ * for the full writeup and the file-local gWritePos/gReadPos/gReadCount/
+ * gReadBuf/gWriteBuf globals this whole tiny UART-polling cluster uses -
+ * real ac-decomp globals, defined directly in dolphin_trk_glue_2.c itself
+ * (carved out of game/PersistentGameState.c's unified .bss blob, see that
+ * file's own comment for why) rather than declared here, since retail's
+ * real compiled code shares ONE base-address computation across all 3
+ * scalar fields - only possible when they're visible same-TU, not a
+ * cross-file extern.
+ */
+UARTError TRKReadUARTPoll(u8 *arg0);
+
+/* Real siblings of TRKReadUARTPoll, address-contiguous right after it in
+ * both this build and ac-decomp's reference (0x800F70FC/0x800F7124) -
+ * landed alongside it, see dolphin_trk_glue_2.c. */
+UARTError WriteUART1(u8 data);
+UARTError WriteUARTFlush(void);
 
 void TRKEXICallBack(s16 chan, OSContext *ctx);
 void TRKExceptionHandler(u16 r3);

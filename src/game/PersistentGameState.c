@@ -19,7 +19,27 @@
  * confirmed. Ecb_8026FE70/Packet_8026FF30/TypeTime_80270050 already carry
  * SDK-suggestive names (Event Control Block / network packet / a real
  * OS type) from an earlier pass's dtk analysis, kept as-is but not
- * further investigated here. */
+ * further investigated here.
+ *
+ * lbl_8026D808/lbl_8026E924 (0x111C+0x110C bytes): real ac-decomp globals
+ * gWritePos/gReadPos/gReadCount/gReadBuf/gWriteBuf (dolphin_trk_glue.c),
+ * used only by TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_2.c's
+ * TRKReadUARTPoll/WriteUART1/WriteUARTFlush - see that file for the full
+ * confirmed-via-disasm byte layout. Kept as raw untyped blobs HERE
+ * (rather than splitting this file's single .bss claim to move the real
+ * typed globals into dolphin_trk_glue_2.c itself) because retail's real
+ * compiled code computes ONE shared base address for gWritePos/gReadPos/
+ * gReadCount and adds constant offsets (confirmed via disasm - a single
+ * lis/addi pair reused across all 3 fields); reproducing that needs a
+ * SINGLE blob symbol accessed via raw-offset casts from the far side
+ * (same convention as gTRKCPUState elsewhere in this cluster), not 5
+ * separate cross-TU extern globals (which forces a separate relocation
+ * per field) - and moving the blob itself would split this file's one
+ * contiguous .bss claim into 2 pieces sandwiching dolphin_trk_glue_2.c's
+ * own claim, a genuine cyclic link-order dependency (confirmed via a
+ * real `dtk dol split` failure attempting exactly that - same
+ * architectural class as dolphin_trk_impl.c's own documented lc_base
+ * gap), not just extra ceremony. */
 
 static u8 pad_06_8026D804_bss[0x4];
 u8 lbl_8026D808[0x111C];
