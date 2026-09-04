@@ -7,7 +7,7 @@
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
 #include "game/fn_8012D2B4.h"
-#include "game/fn_801421E8.h"
+#include "game/BuildRotationMatrices.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029CFAC;

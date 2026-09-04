@@ -9,6 +9,7 @@
 #include "game/fn_8013B4D0.h"
 #include "game/fn_8013B860.h"
 #include "game/fn_8013B968.h"
+#include "game/fn_8012C2B0.h"
 
 extern void *g_actorManager;
  /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
@@ -16,7 +17,6 @@ extern void *g_actorManager;
  /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
  /* now landed - see game/fn_8013B968.c; same real-key-type note as fn_8013B4D0 above */
  /* now landed - see game/fn_8013B860.c; same real-key-type note as fn_8013B4D0 above */
-extern void fn_8012C2B0(void *ctx, s32 a);
 extern f32 lbl_8029ED4C;
 
 /* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy

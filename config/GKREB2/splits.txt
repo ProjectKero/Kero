@@ -668,6 +668,9 @@ game/MaybeTickFadeOutCountdown.c:
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
 
+game/Mtx44Mtx33Convert.c:
+	.text       start:0x80069B20 end:0x80069BDC
+
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
@@ -2644,7 +2647,7 @@ game/FloatSplitUtil.c:
 	.text       start:0x80141678 end:0x80141740
 
 game/BuildRotationMatrices.c:
-	.text       start:0x80141FA0 end:0x801421E8
+	.text       start:0x80141FA0 end:0x80142474
 
 game/AxisAngleToMtx44.c:
 	.text       start:0x80142474 end:0x80142768

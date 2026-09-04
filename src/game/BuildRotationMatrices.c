@@ -2,6 +2,13 @@
 #include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
+#include "game/BuildRotationMatrices.h"
+
+/* Same shared pooled 0.0f/1.0f constants game/AxisAngleToMtx44.c already
+ * uses (same real .sdata2 address, confirmed via disasm's own
+ * kMtxZero@sda21/kMtxOne@sda21 symbol names). */
+extern f32 kMtxOne;
+extern f32 kMtxZero;
 
 /**
  * @note Address: 0x80141FA0
@@ -108,6 +115,125 @@ void *fn_80142170(Mtx44 dst, f32 farg0) {
     dst[1][2] = spC;
     dst[2][1] = -spC;
     dst[2][2] = sp8;
+
+    return dst;
+}
+
+/**
+ * @note Address: 0x801421E8
+ * @note Size: 0x148
+ *
+ * A full 3-angle combined-rotation matrix builder: computes sin/cos of
+ * all 3 angles via SinCosPoly, then fills all 9 cells of the rotation
+ * submatrix from products of those 6 values (a standard 3-axis Euler
+ * composition), padding the 4th row/column with the affine identity
+ * ([0,0,0,1], via kMtxZero/kMtxOne - the same shared pooled constants
+ * AxisAngleToMtx44.c already uses, confirmed via disasm's own
+ * `kMtxZero@sda21`/`kMtxOne@sda21` symbol names). Does NOT start from
+ * Mtx44Identity like its single/2-angle siblings above - every cell is
+ * written directly. Retail-contiguous with fn_80142330 immediately
+ * below (a twin with a different sign/rotation-order convention - both
+ * found while chasing game/ShopMenuGrid.c's own undecompiled callees).
+ * Called from game/ActorEventHandlerCluster_80028138.c.
+ *
+ * NonMatching: real formula/signature/field mapping confirmed (every
+ * cell's value matches retail's operand order once shared products are
+ * named to match retail's own reuse - see the s2s3/c2s3/c2c3/s2c3/
+ * negC2s3/negS2c3 temps below), but retail's SinCosPoly stack-slot
+ * assignment order and its single-load-reuse of kMtxZero/kMtxOne
+ * aren't fully reproduced - a register/stack-slot tie-break, not
+ * chased further this pass.
+ */
+void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
+    f32 s1, c1, s2, c2, s3, c3;
+    f32 s2s3, c2s3, c2c3, s2c3;
+    f32 negC2s3, negS2c3;
+    f32 zero, one;
+
+    SinCosPoly(&s1, &c1, angle1);
+    SinCosPoly(&s2, &c2, angle2);
+    SinCosPoly(&s3, &c3, angle3);
+
+    s2s3 = s2 * s3;
+    c2s3 = c2 * s3;
+    c2c3 = c2 * c3;
+    s2c3 = s2 * c3;
+    negC2s3 = -c2s3;
+    zero = kMtxZero;
+    negS2c3 = -s2c3;
+    one = kMtxOne;
+
+    dst[0][0] = s1 * s2s3 + c2c3;
+    dst[1][0] = s1 * s2c3 + negC2s3;
+    dst[2][0] = c1 * s2;
+    dst[0][1] = c1 * s3;
+    dst[1][1] = c1 * c3;
+    dst[2][1] = -s1;
+    dst[0][2] = s1 * c2s3 + negS2c3;
+    dst[1][2] = s1 * c2c3 + s2s3;
+    dst[2][2] = c1 * c2;
+
+    dst[0][3] = zero;
+    dst[1][3] = zero;
+    dst[2][3] = zero;
+    dst[3][0] = zero;
+    dst[3][1] = zero;
+    dst[3][2] = zero;
+    dst[3][3] = one;
+
+    return dst;
+}
+
+/**
+ * @note Address: 0x80142330
+ * @note Size: 0x144
+ *
+ * Sibling of fn_801421E8 above (retail-contiguous, immediately
+ * following it): the same 3-angle combined-rotation matrix shape, but
+ * with a different sign/axis-order convention in 4 of the 9 rotation
+ * cells (dst[0][0]/[0][1]/[2][0]/[2][1] use the opposite sign
+ * combination - a different Euler rotation-order convention than
+ * fn_801421E8, not yet identified as a named convention). Confirmed
+ * via its own disasm (build/GKREB2/asm/auto_01_801421E8_text.s) -
+ * m2c can't attribute the 3rd float parameter correctly since it's
+ * read directly from the incoming `f3` register with no store to the
+ * stack first; the real signature is `(dst, angle1, angle2, angle3)`
+ * matching game/ShopMenuGrid.c's own call site
+ * `fn_80142330(tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4)`.
+ */
+void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
+    f32 s1, c1, s2, c2, s3, c3;
+    f32 s2s3, c2s3, c2c3, s2c3;
+    f32 zero, one;
+
+    SinCosPoly(&s1, &c1, angle1);
+    SinCosPoly(&s2, &c2, angle2);
+    SinCosPoly(&s3, &c3, angle3);
+
+    s2s3 = s2 * s3;
+    c2s3 = c2 * s3;
+    c2c3 = c2 * c3;
+    s2c3 = s2 * c3;
+    zero = kMtxZero;
+    one = kMtxOne;
+
+    dst[0][0] = c2c3 - s1 * s2s3;
+    dst[0][1] = s1 * s2c3 + c2s3;
+    dst[0][2] = -c1 * s2;
+    dst[1][0] = -c1 * s3;
+    dst[1][1] = c1 * c3;
+    dst[1][2] = s1;
+    dst[2][0] = s1 * c2s3 + s2c3;
+    dst[2][1] = s2s3 - s1 * c2c3;
+    dst[2][2] = c1 * c2;
+
+    dst[0][3] = zero;
+    dst[1][3] = zero;
+    dst[2][3] = zero;
+    dst[3][0] = zero;
+    dst[3][1] = zero;
+    dst[3][2] = zero;
+    dst[3][3] = one;
 
     return dst;
 }
