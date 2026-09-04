@@ -94,8 +94,8 @@ u8 lbl_8029C1A8[0x8];
 u8 g_ambientSoundFadeTimer[0x1];  /* was lbl_8029C1B0 */
 static u8 gap1_7_8029C1B1_bss[0x3];
 u8 lbl_8029C1B4[0x4];
-u8 lbl_8029C1B8[0x4];
-u8 lbl_8029C1BC[0x4];
+void* lbl_8029C1B8;  /* real type: cached RingBuffer* handle from fn_800A112C, decompressed g_fontAtlas0/g_fontAtlas1 glyph data - see game/MaybeInitTextStringData.c */
+void* lbl_8029C1BC;  /* real type: cached RingBuffer* handle from fn_800A112C - see game/Message.c's own FlushTextRingSegment1/2 (RingBuffer*) and game/MaybeInitTextStringData.c (the real initializer that fills it in) */
 u8 BootInfo_OS[0x4];  /* was lbl_8029C1C0 */
 u8 BI2DebugFlag[0x4];  /* was lbl_8029C1C4 */
 u8 BI2DebugFlagHolder[0x4];  /* was lbl_8029C1C8 */

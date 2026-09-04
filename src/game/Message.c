@@ -119,13 +119,6 @@ void ResetFontAtlases(void) {
     ResetFontAtlas(&g_fontAtlas1);
 }
 
-typedef struct RingBuffer {
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
-} RingBuffer;
-
 /* Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
  * tie-break (retail keeps buf/start/0-const one register higher than this
  * compile throughout). Tried inlining the `start` local away - zero byte
