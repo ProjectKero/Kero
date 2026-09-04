@@ -3,7 +3,14 @@
 
 int sprintf(char *s, const char *format, ...);
 
-static char lbl_80164714[6][4] = { "", "_en", "_sp", "_fr", "_ge", "_it" };
+/* Real global table, confirmed at .data:0x80164714 - see
+ * game/sweep_data/sweep_data_80164714.c (independently re-derived via
+ * decomp-toolkit's own relocation-confirmed reference object for the
+ * unclaimed span this address used to sit in, matching this function's
+ * own m2c-derived content exactly). Was a `static` local copy of this
+ * file's own guess at the content with no confirmed address; now wired to
+ * the one real global instead of duplicating it. */
+extern char lbl_80164714[6][4];
 
 /**
  * @note Address: 0x800056C0
