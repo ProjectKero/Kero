@@ -7,9 +7,10 @@
  * @note Size: 0x20
  *
  * Requests a transition of the top-level game-state machine (see
- * include/game/GameState.h) to state 4, the item inventory grid shown by
- * the hub-world companion character "Basket-kun" (English localization:
- * Picwick) - confirmed by this function's own real body (byte-exact
+ * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS
+ * management screen shown by the hub-world companion character
+ * "Basket-kun" (English localization: Picwick) - confirmed by this
+ * function's own real body (byte-exact
  * m2c-sweep match): sets the 0x1000 "transition pending" bit and the
  * next-state index MainLoop reads. True 100%. Graduated out of the sweep
  * pile.

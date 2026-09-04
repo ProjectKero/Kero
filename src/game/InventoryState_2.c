@@ -11,10 +11,12 @@ extern s32 lbl_8029C0C0;
  * @note Size: 0x4C
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8005B354_text.s).
- * Per-frame update for game state 4, the item inventory grid shown by the
- * hub-world companion character "Basket-kun" (English localization:
- * Picwick) - CORRECTED, was misidentified as a "basketball minigame"
- * from the basket%s.db asset filename alone. Sibling of
+ * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS
+ * management screen shown by the hub-world companion character
+ * "Basket-kun" (English localization: Picwick, whose avatar appears in
+ * the screen's own corner) - CORRECTED, was misidentified as a
+ * "basketball minigame" from the basket%s.db asset filename alone;
+ * confirmed via a real screenshot of the menu. Sibling of
  * MaybeExitInventoryState (game/InventoryState.c), split into this file
  * since the 2 real addresses aren't contiguous. Same shape as
  * MaybeUpdateVsSetupState/MaybeUpdateBocapState: forwards to a real update
