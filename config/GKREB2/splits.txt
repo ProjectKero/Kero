@@ -425,77 +425,8 @@ game/OpSpawnTaskWithResolvedOffset.c:
 game/OpFindNthActorByTypeField0x16.c:
 	.text       start:0x8002E8B0 end:0x8002E8FC
 
-game/fn_8002E934.c:
-	.text       start:0x8002E934 end:0x8002E974
-
-game/fn_8002E974.c:
-	.text       start:0x8002E974 end:0x8002E9E8
-
-game/fn_8002E9E8.c:
-	.text       start:0x8002E9E8 end:0x8002EA5C
-
-game/fn_8002EA5C.c:
-	.text       start:0x8002EA5C end:0x8002EAD0
-
-game/OpForwardTwoValues1.c:
-	.text       start:0x8002EAD0 end:0x8002EAF8
-
-game/OpForwardSlotGroundPosition.c:
-	.text       start:0x8002EAF8 end:0x8002EB40
-
-game/ForwardValueToDestField0x10_3.c:
-	.text       start:0x8002EB40 end:0x8002EB74
-
-game/OpForwardTwoValues27.c:
-	.text       start:0x8002EB74 end:0x8002EB9C
-
-game/OpForwardIntIntFloatInt1.c:
-	.text       start:0x8002EB9C end:0x8002EBD0
-
-game/fn_8002EBD0.c:
-	.text       start:0x8002EBD0 end:0x8002EC18
-
-game/fn_8002EC18.c:
-	.text       start:0x8002EC18 end:0x8002EC60
-
-game/fn_8002EC60.c:
-	.text       start:0x8002EC60 end:0x8002ECBC
-
-game/ForwardTwoValues28.c:
-	.text       start:0x8002ECBC end:0x8002ED0C
-
-game/fn_8002ED0C.c:
-	.text       start:0x8002ED0C end:0x8002ED54
-
-game/fn_8002ED54.c:
-	.text       start:0x8002ED54 end:0x8002ED9C
-
-game/fn_8002ED9C.c:
-	.text       start:0x8002ED9C end:0x8002EDF4
-
-game/fn_8002EDF4.c:
-	.text       start:0x8002EDF4 end:0x8002EF24
-
-game/ForwardTableLookupScaledFloat9.c:
-	.text       start:0x8002EF24 end:0x8002EF84
-
-game/fn_8002EF84.c:
-	.text       start:0x8002EF84 end:0x8002EFD0
-
-game/fn_8002EFD0.c:
-	.text       start:0x8002EFD0 end:0x8002F050
-
-game/fn_8002F050.c:
-	.text       start:0x8002F050 end:0x8002F0A4
-
-game/fn_8002F0A4.c:
-	.text       start:0x8002F0A4 end:0x8002F114
-
-game/OpForwardRenderSlotMotionFromSlot.c:
-	.text       start:0x8002F114 end:0x8002F16C
-
-game/ForwardValueToDestField0x10_15.c:
-	.text       start:0x8002F16C end:0x8002F1A0
+game/ActorEventHandlerCluster_8002E934.c:
+	.text       start:0x8002E934 end:0x8002F1A0
 
 game/ActorEventForwarders2.c:
 	.text       start:0x8002F1A0 end:0x8002F1E8

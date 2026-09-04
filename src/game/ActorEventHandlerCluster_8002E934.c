@@ -1,0 +1,544 @@
+#include <dolphin/types.h>
+#include <game/ActorEventRecord.h>
+#include <dolphin/vec.h>
+#include <string.h>
+
+extern s32 lbl_80262AD8[];
+extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
+extern void fn_8004EA90(s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g);
+extern void fn_8004F478(s32 a, s32 b, s32 c, f32 d);
+extern void fn_8008DD40(s32 a, s32 b);
+extern void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode);
+extern f32 lbl_8029CFE0;
+extern void *MaybeSpawnLinkedChildActor(void *parent);
+extern void fn_80074144(s32 a, s32 b);
+extern void fn_80074164(s32 a, s32 b, f32 c, s32 d);
+extern void fn_80074188(s32 a, Vec *b, f32 c);
+extern void fn_800741E8(s32 a, Vec *b, f32 c);
+extern s32 fn_80074248(s32 a, s32 b);
+extern void fn_80049D80(s32 a, s32 b);
+extern void fn_80049DA0(s32 a, s32 b);
+extern void fn_80049DC0(s32 a, Vec *b, f32 c);
+extern void fn_80049E48(s32 a, Vec *b, f32 c);
+extern s32 fn_80049ED0(s32 a, s32 b);
+extern u8 lbl_802639C0[0x130];
+extern f32 kOneThirtieth;
+extern void fn_8004D254(s32 a, f32 b);
+extern f32 lbl_8029D004;
+extern f32 lbl_8029D008;
+extern void fn_80140690(f32 a);
+extern void fn_80140A30(f32 a);
+extern s32 fn_8004CF58(s32 a, s32 b);
+extern void MaybeSetActorExtraDataVec3Field0x54(s32 a, Vec *b);
+extern void MaybeInitRenderSlotMotion(void *ctx, f32 a, f32 b, f32 c, f32 d);
+/* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
+ * applied to one of the forwarded motion floats) - not independently
+ * identified yet. */
+extern f32 lbl_8029CFE8;
+extern f32 lbl_8029CFEC;
+extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
+
+/**
+ * @note Address: 0x8002E934
+ * @note Size: 0x40
+ *
+ * Forwards lbl_80262AD8[list[-3]-1] and list[-2],list[-1] (as floats)
+ * to MaybeSetActorField0x17AndExtraDataShortField0x56 (game/
+ * SetActorField0x17AndExtraDataShortField0x56.c) - its real 1-arg
+ * signature never reads the 2 float args this call site sets up, a
+ * historical prototype mismatch of the same kind already documented
+ * on several sibling files in this project. No result stored. True
+ * 100%.
+ */
+void fn_8002E934(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    MaybeSetActorField0x17AndExtraDataShortField0x56(lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2],
+                                                      *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002E974
+ * @note Size: 0x74
+ *
+ * Forwards lbl_80262AD8[list[-N]-1] for N=7,6,4,3,2 plus list[-5] and
+ * list[-1] (both reinterpreted as floats) to fn_8004EA90. No result
+ * stored.
+ *
+ * NOT byte-matched (4 words): retail interleaves the list[-5] float
+ * load between the list[-6] and list[-4] table lookups; this compile's
+ * -O4 scheduler groups all 5 table lookups before either float load
+ * regardless of source statement order (tried explicit temps in
+ * retail's own order, no change) - same register/instruction-
+ * scheduling residual class as game/ActorEventHandlerCluster_8002D488.c. Also ran the
+ * decomp-permuter for ~3500 unattended iterations (multiple sessions,
+ * ~5+ real minutes at -j 6/8) - never beat the base score even once,
+ * a genuinely stronger negative result than a short run (see
+ * kero_permuter_short_run_false_negative memory for why a short run
+ * alone isn't sufficient evidence elsewhere in this project); this one
+ * is a confirmed real plateau, not just an under-tested one.
+ */
+void fn_8002E974(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    fn_8004EA90(lbl_80262AD8[args[-7] - 1], lbl_80262AD8[args[-6] - 1], lbl_80262AD8[args[-4] - 1],
+                lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-5], *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002E9E8
+ * @note Size: 0x74
+ *
+ * Forwards lbl_80262AD8[list[-4]-1] (or 0 if list[-4]<0),
+ * lbl_80262AD8[list[-3]-1], lbl_80262AD8[list[-2]-1], and list[-1]
+ * as a float to fn_8004F478. No result stored.
+ *
+ * NOT byte-matched (22 words): retail's branch polarity for the
+ * list[-4]<0 test and register scheduling for the later table lookups
+ * both differ from this compile (tried both a ternary and an explicit
+ * if/else - identical codegen either way, so this is -O4's own branch-
+ * layout heuristic, not a source-level phrasing issue). Logic/values
+ * are correct.
+ */
+void fn_8002E9E8(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
+
+    fn_8004F478(a, lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002EA5C
+ * @note Size: 0x74
+ *
+ * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
+ * fn_8004F478 - a different g_actorInitValueHandlers slot with the
+ * exact same handler logic. Same NOT-byte-matched register/branch-
+ * scheduling residual as that file.
+ */
+void fn_8002EA5C(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
+
+    fn_8004F478(a, lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002EAD0
+ * @note Size: 0x28
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 argSlots values to a 2-arg
+ * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * own disasm, see game/ActorEventRecord.h) to be a pointer into the
+ * dispatching ActorEventRecord's own argSlots[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpForwardTwoValues1(ActorEventRecord *dest, s32 *list) {
+    fn_8008DD40(ARG(s32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002EAF8
+ * @note Size: 0x48
+ *
+ * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * param) is never touched. Builds a 3-float array {list[-2], 0.0f,
+ * list[-1]} (likely an X/0/Z ground position) and forwards it to
+ * MaybeSetSlotVec3Field(list[-4], values, list[-3]) - the previously
+ * unidentified only direct `bl` caller noted in that file's own
+ * comment.
+ */
+void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
+    f32 values[3];
+
+    values[0] = ARG(f32, 2);
+    values[1] = lbl_8029CFE0;
+    values[2] = ARG(f32, 1);
+
+    MaybeSetSlotVec3Field((void *) ARG(s32, 4), values, ARG(s32, 3));
+}
+
+/**
+ * @note Address: 0x8002EB40
+ * @note Size: 0x34
+ *
+ * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
+ * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * store its return value into dest->result - same "dest+0x10"
+ * result-buffer convention as game/GetActorExtraDataField.c. Reached
+ * only through g_actorInitValueHandlers, no direct bl callers. This
+ * variant's getter is game/MaybeSpawnLinkedChildActor.c - spawns a type-3
+ * child actor linked to list[-1] and stores the new actor pointer as the
+ * result. True 100%. Graduated out of the sweep pile.
+ */
+void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *list) {
+    dest->result = (s32) MaybeSpawnLinkedChildActor((void *) list[-1]);
+}
+
+/**
+ * @note Address: 0x8002EB74
+ * @note Size: 0x28
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 argSlots values to a 2-arg
+ * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * own disasm, see game/ActorEventRecord.h) to be a pointer into the
+ * dispatching ActorEventRecord's own argSlots[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpForwardTwoValues27(ActorEventRecord *dest, s32 *list) {
+    fn_80074144(ARG(s32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002EB9C
+ * @note Size: 0x34
+ *
+ * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
+ * values to a 4-arg target with a float in the 3rd position
+ * (list[-2] read as float, list[-4]/list[-3]/list[-1] as int/pointer),
+ * no result stored. Target not independently landed.
+ */
+void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *list) {
+    fn_80074164(ARG(s32, 4), ARG(s32, 3), ARG(f32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002EBD0
+ * @note Size: 0x48
+ *
+ * Forwards list[-5], a Vec3 built from list[-4..-2], and list[-1] as a
+ * float to fn_80074188. No result stored.
+ */
+void fn_8002EBD0(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    s32 a = args[-5];
+    Vec v;
+
+    v.x = *(f32 *) &args[-4];
+    v.y = *(f32 *) &args[-3];
+    v.z = *(f32 *) &args[-2];
+
+    fn_80074188(a, &v, *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002EC18
+ * @note Size: 0x48
+ *
+ * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
+ * fn_800741E8 instead.
+ */
+void fn_8002EC18(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    s32 a = args[-5];
+    Vec v;
+
+    v.x = *(f32 *) &args[-4];
+    v.y = *(f32 *) &args[-3];
+    v.z = *(f32 *) &args[-2];
+
+    fn_800741E8(a, &v, *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002EC60
+ * @note Size: 0x5C
+ *
+ * Forwards lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-1]-1]+0x38
+ * to fn_80074248, storing its return into record->result.
+ *
+ * NOT byte-matched (19 words, all register-allocation/scheduling) -
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
+ */
+void fn_8002EC60(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    record->result = fn_80074248(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1] + 0x38);
+}
+
+/**
+ * @note Address: 0x8002ECBC
+ * @note Size: 0x28
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 argSlots values to a 2-arg
+ * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * own disasm, see game/ActorEventRecord.h) to be a pointer into the
+ * dispatching ActorEventRecord's own argSlots[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
+    fn_80049D80(ARG(s32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002ECE4
+ * @note Size: 0x28
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 argSlots values to a 2-arg
+ * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * own disasm, see game/ActorEventRecord.h) to be a pointer into the
+ * dispatching ActorEventRecord's own argSlots[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpForwardTwoValues4(ActorEventRecord *dest, s32 *list) {
+    fn_80049DA0(ARG(s32, 2), ARG(s32, 1));
+}
+
+/**
+ * @note Address: 0x8002ED0C
+ * @note Size: 0x48
+ *
+ * Same shape as game/ActorEventHandlerCluster_8002E934.c (list[-5], Vec3 from list[-4..-2],
+ * list[-1] as float), forwarding to fn_80049DC0 instead.
+ */
+void fn_8002ED0C(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    Vec v;
+
+    v.x = *(f32 *) &args[-4];
+    v.y = *(f32 *) &args[-3];
+    v.z = *(f32 *) &args[-2];
+
+    fn_80049DC0(args[-5], &v, *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002ED54
+ * @note Size: 0x48
+ *
+ * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to fn_80049E48 instead.
+ */
+void fn_8002ED54(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    Vec v;
+
+    v.x = *(f32 *) &args[-4];
+    v.y = *(f32 *) &args[-3];
+    v.z = *(f32 *) &args[-2];
+
+    fn_80049E48(args[-5], &v, *(f32 *) &args[-1]);
+}
+
+/**
+ * @note Address: 0x8002ED9C
+ * @note Size: 0x58
+ *
+ * Forwards lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-1]-1] to
+ * fn_80049ED0, storing its return into record->result.
+ *
+ * NOT byte-matched (17 words, all register-allocation/scheduling) -
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
+ */
+void fn_8002ED9C(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    record->result = fn_80049ED0(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);
+}
+
+/**
+ * @note Address: 0x8002EDF4
+ * @note Size: 0x130
+ *
+ * Two independent, separately-gated blocks writing into the global
+ * particle/history buffer lbl_802639C0 (0x130 bytes, .bss):
+ *
+ * Block 1 (only if list[-3] >= 0): reads a u16 "write" counter from
+ * +0xC4, indexing 0xC-byte entries. The current entry (at
+ * counter*0xC) gets a packed byte-color word (list[-6],list[-5],
+ * list[-4], alpha=0xFF) at +0x7C and a scaled time value
+ * (kOneThirtieth * (f32) list[-3]) at +0x80; the PREVIOUS entry
+ * (clamp(counter-1, 0)*0xC) gets the raw (pre-increment) counter
+ * stored as a u16 at +0x84. The counter at +0xC4 is then incremented.
+ *
+ * Block 2 (only if list[-1] >= 0): reads a second, independent u16
+ * counter from +0x74. lbl_80262AD8[list[-2]-1]'s own +0x14 field (a
+ * kind/type id) is written into a u16 array at +0x66 (stride 2,
+ * indexed by this counter), and kOneThirtieth * (f32) list[-1] is
+ * written into an f32 array at +0xC8 (stride 4, same index). The
+ * counter at +0x74 is then incremented.
+ *
+ * NOT byte-matched: the exact clamp(counter-1,0) computation for
+ * block 1's "previous entry" pointer uses a specific addc/subfe
+ * carry-mask idiom in retail that this plain ternary does not
+ * reproduce instruction-for-instruction; logic is believed correct.
+ */
+void fn_8002EDF4(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+
+    if (args[-3] >= 0) {
+        u16 *counterPtr = (u16 *) (lbl_802639C0 + 0xC4);
+        u16 counter = *counterPtr;
+        s32 prevIdx = (counter == 0) ? 0 : counter - 1;
+        u8 *cur = lbl_802639C0 + counter * 0xC;
+        u8 *prev = lbl_802639C0 + prevIdx * 0xC;
+        u32 color = ((args[-6] & 0xFF) << 24) | ((args[-5] & 0xFF) << 16) | ((args[-4] & 0xFF) << 8) | 0xFF;
+
+        *(u32 *) (cur + 0x7C) = color;
+        *(f32 *) (cur + 0x80) = kOneThirtieth * (f32) args[-3];
+        *(u16 *) (prev + 0x84) = counter;
+        *counterPtr = counter + 1;
+    }
+
+    if (args[-1] >= 0) {
+        u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x74);
+        u16 counter2 = *counterPtr;
+        u8 *ptr = (u8 *) lbl_80262AD8[args[-2] - 1];
+
+        *(u16 *) (lbl_802639C0 + 0x66 + counter2 * 2) = *(u16 *) (ptr + 0x14);
+        *(f32 *) (lbl_802639C0 + 0xC8 + counter2 * 4) = kOneThirtieth * (f32) args[-1];
+        *counterPtr = counter2 + 1;
+    }
+}
+
+/**
+ * @note Address: 0x8002EF24
+ * @note Size: 0x60
+ *
+ * Real logic 100% correct, confirmed via ground-truth disasm.
+ * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
+ * (see that file for the full write-up and the remaining
+ * list-scheduling gap), forwarding to fn_8004D254 instead.
+ */
+void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *list) {
+    fn_8004D254(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+}
+
+/**
+ * @note Address: 0x8002EF84
+ * @note Size: 0x4C
+ *
+ * Pure side-effecting write into the global lbl_802639C0 buffer: reads
+ * lbl_80262AD8[list[-2]-1]'s own +0x14 field (a kind/type id) and
+ * lbl_80262AD8[list[-1]-1]'s own +0x14 field, stores the first at
+ * +0x60 and +0x64, the second at +0x62, and 3 (a mode/state flag) at
+ * +0x72. `record` and its own fields are never touched.
+ */
+void fn_8002EF84(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    u16 kindA = *(u16 *) ((u8 *) lbl_80262AD8[args[-2] - 1] + 0x14);
+
+    *(u16 *) (lbl_802639C0 + 0x60) = kindA;
+
+    {
+        u16 kindB = *(u16 *) ((u8 *) lbl_80262AD8[args[-1] - 1] + 0x14);
+
+        *(u16 *) (lbl_802639C0 + 0x62) = kindB;
+    }
+
+    *(u16 *) (lbl_802639C0 + 0x64) = kindA;
+    *(u16 *) (lbl_802639C0 + 0x72) = 3;
+}
+
+/**
+ * @note Address: 0x8002EFD0
+ * @note Size: 0x80
+ *
+ * Writes into the global lbl_802639C0 buffer, indexed by a u16 counter
+ * at +0x70: lbl_80262AD8[list[-2]-1]'s own +0x14 field is written into
+ * a u16 array at +0x40 (stride 2), and kOneThirtieth * (f32) list[-1]
+ * is written into an f32 array at +0 (stride 4, plain lbl_802639C0
+ * base). Counter at +0x70 is then incremented. Retail re-reads the
+ * counter fresh at each use rather than caching its value (matches
+ * this file's own structure).
+ *
+ * NOT byte-matched (21 words, down from 27 once the counter was
+ * re-read instead of cached): remaining diffs are -O4 instruction
+ * scheduling around the two global-base computations, same residual
+ * class as game/ActorEventHandlerCluster_8002D488.c.
+ */
+void fn_8002EFD0(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x70);
+    u8 *ptr = (u8 *) lbl_80262AD8[args[-2] - 1];
+
+    *(u16 *) (lbl_802639C0 + 0x40 + *counterPtr * 2) = *(u16 *) (ptr + 0x14);
+    *(f32 *) (lbl_802639C0 + *counterPtr * 4) = kOneThirtieth * (f32) args[-1];
+    *counterPtr = *counterPtr + 1;
+}
+
+/**
+ * @note Address: 0x8002F050
+ * @note Size: 0x54
+ *
+ * Neither `record` nor `list` is read. Zeroes the global lbl_802639C0
+ * buffer, calls fn_80140690 and fn_80140A30 (both still unnamed, no
+ * args/return used here), then stores lbl_8029D004/lbl_8029D008 into
+ * lbl_802639C0's own +0x78 field.
+ *
+ * NOT byte-matched (11 words, 4 bytes shorter here): retail loads
+ * lbl_8029D004 ONCE before both calls and reuses that same live f1
+ * register for the final division, implying its compiler could see
+ * (same-TU visibility) that fn_80140690/fn_80140A30 don't clobber f1;
+ * this compile, correctly per the EABI (f1 is caller-saved), reloads
+ * the constant fresh at each use. Logic/values believed correct,
+ * exact call signatures not independently confirmed.
+ */
+void fn_8002F050(ActorEventRecord *record, void *list) {
+    memset(lbl_802639C0, 0, sizeof(lbl_802639C0));
+    fn_80140690(lbl_8029D004);
+    fn_80140A30(lbl_8029D008);
+    *(f32 *) (lbl_802639C0 + 0x78) = lbl_8029D004 / lbl_8029D008;
+}
+
+/**
+ * @note Address: 0x8002F0A4
+ * @note Size: 0x70
+ *
+ * `record` is unused. Looks up lbl_80262AD8[list[-4]-1] and
+ * lbl_80262AD8[list[-3]-1], forwards them to fn_8004CF58, then forwards
+ * that return plus a Vec3 (list[-2], the constant lbl_8029CFE0,
+ * list[-1]) to the already-named MaybeSetActorExtraDataVec3Field0x54
+ * (game/SetActorExtraDataVec3Field0x54.c). True 100%.
+ */
+void fn_8002F0A4(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    s32 obj = fn_8004CF58(lbl_80262AD8[args[-4] - 1], lbl_80262AD8[args[-3] - 1]);
+    Vec v;
+
+    v.x = *(f32 *) &args[-2];
+    v.y = lbl_8029CFE0;
+    v.z = *(f32 *) &args[-1];
+
+    MaybeSetActorExtraDataVec3Field0x54(obj, &v);
+}
+
+/**
+ * @note Address: 0x8002F114
+ * @note Size: 0x58
+ *
+ * Real logic 100% confirmed via ground-truth disasm. Looks up
+ * lbl_80262AD8[list[-5] - 1] (same render-slot-handle array
+ * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
+ * forwards it plus 4 already-float argSlots to MaybeInitRenderSlotMotion,
+ * scaling the third one (list[-3]) by lbl_8029CFE8/lbl_8029CFEC first.
+ */
+void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
+    f32 scaled = (lbl_8029CFE8 * ARG(f32, 3)) / lbl_8029CFEC;
+
+    MaybeInitRenderSlotMotion((void *) lbl_80262AD8[ARG(s32, 5) - 1], ARG(f32, 4), scaled, ARG(f32, 2), ARG(f32, 1));
+}
+
+/**
+ * @note Address: 0x8002F16C
+ * @note Size: 0x34
+ *
+ * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
+ * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * store its return value into dest->result - same "dest+0x10"
+ * result-buffer convention as game/GetActorExtraDataField.c. Reached
+ * only through g_actorInitValueHandlers, no direct bl callers. This
+ * variant's getter is now landed as game/GetActorExtraDataShortField0x2E.c's
+ * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
+ * the sweep pile.
+ */
+void MaybeForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *list) {
+    dest->result = MaybeGetActorExtraDataShortField0x2E(list[-1]);
+}
