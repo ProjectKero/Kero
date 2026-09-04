@@ -2323,6 +2323,9 @@ game/Z_Realloc.c:
 game/GameHeapAlloc.c:
 	.text       start:0x80128028 end:0x80128134
 
+game/GameHeapFree.c:
+	.text       start:0x80128134 end:0x8012822C
+
 game/GameHeap.c:
 	.text       start:0x8012822C end:0x801282E4
 	.sbss       start:0x8029C858 end:0x8029C860
