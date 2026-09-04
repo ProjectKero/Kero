@@ -8,10 +8,6 @@
 #define ASM
 #endif
 
-extern void TRKPostInterruptEvent(void);
-extern void TRKRestoreExtended1Block(void);
-extern void TRKSaveExtended1Block(void);
-extern void TRKUARTInterruptHandler(void);
 extern u8 gTRKCPUState[0x430];
 extern u8 gTRKExceptionStatus[0x10];
 extern u8 gTRKSaveState[0x94];

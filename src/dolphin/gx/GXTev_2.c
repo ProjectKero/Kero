@@ -1,10 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXTev.h>
-
-/* GX_SET_REG (GXFifo.h) expands through __rlwimi - a plain extern with this
- * exact name is what makes MWCC recognize it as a builtin (see GXInit.c). */
-extern int __rlwimi(int, int, int, int, int);
+#include <dolphin/gx/GXIntrinsics.h>
 
 /**
  * @note Address: 0x800EEDEC

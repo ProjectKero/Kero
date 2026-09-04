@@ -37,4 +37,9 @@ BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callba
 BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
 BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 
+/* Almost certainly DVDLowRead by call shape/position (both real callers'
+ * own comments already call it that) - not renamed since its own body
+ * isn't independently landed/confirmed yet, only inferred from callers. */
+BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
+
 #endif

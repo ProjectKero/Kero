@@ -5,25 +5,26 @@
 #include "game/fn_800B7810.h"
 #include "game/fn_8014038C.h"
 #include "game/TransformPoint.h"
+#include "game/fn_8012A03C.h"
+#include "game/fn_8012A244.h"
+#include "game/fn_8012C8F4.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/fn_800B4A04.c */
 extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
-extern void fn_8012A03C(void *outMtx, void *a); /* game/fn_800B3C44.c - already landed elsewhere */
+/* game/fn_800B3C44.c - already landed elsewhere */
  /* game/fn_800B3C44.c - still undecompiled */
 /* not independently landed - real signature/behavior unconfirmed. Fills
  * `out` from `node`, using `scratch` as extra working space; see
  * game/fn_800B4D38.c's own comment (same callee). Called here once up
  * front with `self` - the output isn't otherwise read by this driver, so
  * its purpose here is unclear (possibly a side effect on `self`/`node`). */
-extern void fn_8012C8F4(void *out, void *node, void *scratch);
 /* not independently landed - real signature/behavior unconfirmed, only
  * ever seen called as (mtx, candidateNode) right after a face-loop hit,
  * mirroring fn_8012A03C's own (outMtx, node) shape - presumably some kind
  * of inverse/world-to-local transform update. */
-extern void fn_8012A244(void *mtx, void *node);
 
 
 /**

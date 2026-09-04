@@ -30,11 +30,6 @@ typedef DSError (*MaybeTRKDispatchFunc)(MessageBuffer *msg);
  * with pos=0, i.e. rewinds the message buffer before reading, matching
  * pikmin2's TRKSetBufferPosition(msg, 0) at the top of TRKDispatchMessage. */
 
-/* TRKReadBuffer1_ui8: real name already used (extern-only) in serpoll.c;
- * reads exactly 1 byte from msg's buffer at the current position into *out
- * and advances msg->position. Not yet independently landed itself. */
-extern DSError TRKReadBuffer1_ui8(MessageBuffer *msg, u8 *out);
-
 /* command 0 and every other unassigned table slot: sends a standard ACK with
  * reply byte 0x10 (not pikmin2's silent TRKDoUnsupported no-op - Kero's
  * default handler still replies over the wire, just with an "unsupported"

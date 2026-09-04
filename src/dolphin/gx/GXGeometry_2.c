@@ -5,7 +5,7 @@
 #include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXAttr.h>
 #include <dolphin/gx/GXMisc.h>
-extern void Nop_800EED08(void);
+#include "game/Nop_800EED08.h"
 
 /* __GXUpdateBPMask (pikmin2) is a real no-op in this retail build - already
  * landed under its auto-assigned name (Nop_800EED08, confirmed via disasm:

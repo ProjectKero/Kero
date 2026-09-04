@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
 
 #if defined(__MWERKS__)
 #define ASM asm

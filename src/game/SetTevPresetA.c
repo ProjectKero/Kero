@@ -3,6 +3,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
+#include "game/SetTevPresetA.h"
 
 /**
  * @note Address: 0x800A5084

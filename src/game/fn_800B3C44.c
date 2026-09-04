@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
 #include "game/fn_800B3D4C.h"
+#include "game/fn_8012A03C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,7 +10,6 @@
 #endif
 
 extern void *g_actorManager;
-extern void fn_8012A03C(void *outMtx, void *src);
 /* game/fn_800B3D4C.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus fn_800B2F74.c's call into fn_800B30A0. */

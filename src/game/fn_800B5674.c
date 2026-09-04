@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
+#include "game/fn_8012A244.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
@@ -13,7 +14,6 @@ extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/fn_8
  * presumably-static plane-normal data from elsewhere - unconfirmed. */
 extern f32 lbl_8024FE30[16];
 
-extern void fn_8012A244(void *outMtx, void *node); /* not independently landed */
 
 /**
  * @note Address: 0x800B5674

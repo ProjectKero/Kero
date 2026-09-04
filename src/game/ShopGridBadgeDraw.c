@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/ShopGridBadgeDraw.h"
+#include "game/SetTevPresetA.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
@@ -55,8 +56,6 @@ void MaybeDrawShopGridBadges(void *ctx) {
     extern void *g_actorManager;
     extern s32 lbl_80262AD8[];
     extern TexturedRect lbl_8016B75C[0x35];
-    extern void Thunk_800A52D8(void); /* real 0-arg signature, TRUE 100% - see game/SetTevPresetA.c */
-    extern void MaybeSetTevPresetB(s32 flush);
     extern f32 lbl_8029DD64, lbl_8029DDB8;
 
     u8 tab;

@@ -3,10 +3,10 @@
 #include "game/fn_800B2AEC.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
+#include "game/fn_8012A03C.h"
 
 extern u8 lbl_80268D40[];
 
-extern void fn_8012A03C(void *outMtx, void *a);
 /* see game/fn_800B2928.c's own comment - same unclear-signature extern. */
 /* real signature/purpose unconfirmed - not independently landed. */
 

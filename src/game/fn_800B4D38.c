@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/fn_8012C8F4.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne; /* small corner-push-scale constant, unconfirmed real value */
@@ -14,7 +15,6 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  * `scratch` as extra working space this function never reads back from.
  * Same "unclear signature" situation already documented for
  * fn_8012C5C4/fn_800B7B4C in game/fn_800B7810.c. */
-extern void fn_8012C8F4(void *quad, void *node, void *scratch);
 
 /**
  * @note Address: 0x800B4D38

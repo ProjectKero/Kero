@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/TransformPoints.h"
+#include "game/fn_8012A244.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -45,7 +46,6 @@
  * unconfirmed.
  */
 void fn_8012C5C4(void *node, void *outMin, void *outMax) {
-    extern void fn_8012A244(void *outMtx, void *node); /* still undecompiled */
 
     Mtx44 mtx __attribute__((aligned(16)));
     f32 corners[24];

@@ -90,7 +90,8 @@ def is_at_address_pseudo_call(name, args):
 
 
 def norm_sig(ret, args):
-    ret = re.sub(r'^extern\s+', '', ret.strip())
+    ret = re.sub(r'^(?:extern|ASM|asm|register|static|inline)\s+', '', ret.strip())
+    ret = re.sub(r'^(?:extern|ASM|asm|register|static|inline)\s+', '', ret.strip())
     ret = re.sub(r'\s+', ' ', ret).strip()
     args = re.sub(r'\s+', ' ', args).strip()
     args = re.sub(r'\s*\*\s*', ' *', args)
@@ -106,6 +107,7 @@ def _strip_param_name(param):
     (e.g. `s32 a` vs `s32 x`) is never mistaken for a real type-level
     signature disagreement."""
     param = re.sub(r'\[[^\]]*\]', '', param).strip()
+    param = re.sub(r'^register\s+', '', param)
     if param in ('void', '...', ''):
         return param
     parts = param.split(' ')

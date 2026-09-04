@@ -377,7 +377,6 @@ extern void cbForStateCheckID2a(u32 intType);
 extern void cbForStateCheckID2(u32 intType);
 extern void cbForStateCheckID3(u32 intType);
 extern void stateCheckID2(DVDCommandBlock *cmdBlock);
-extern BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback); /* DVDLowRead, not yet landed */
 
 /**
  * @note Address: 0x800D91C8

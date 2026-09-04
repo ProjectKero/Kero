@@ -18,6 +18,8 @@
 #include "game/game.h"
 #include "game/fn_8012D2B4.h"
 #include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_800AD458.h"
+#include "game/fn_800BDC50.h"
 
 /**
  * @note Address: 0x80066540
@@ -81,9 +83,7 @@ void MaybeInitShopState(void) {
     extern s32 lbl_8014A2A0[4];   /* .rodata */
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `lbl_8029DCD4` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
-    extern void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3); /* real 4-arg signature - see game/PicwickState.c's own comment */
     extern void *StoreFontAtlasFieldGlobal(void); /* game/StoreFontAtlasFieldGlobal.c's own C source declares this `void` (and its body is TRUE 100% as such) - but its real compiled body leaves r3 = &lbl_8016C378 at every return (the last value computed, never explicitly returned), which THIS caller genuinely relies on. Declared here with its real observed return type instead of touching the already-Matching original. */
-    extern void fn_800BDC50(f32 *dst, f32 x, f32 y, f32 z); /* TRUE 100% elsewhere, see game/sweep/sweep_800BDC50.c */
 /* still-unclaimed (0x1D8 bytes) - out of scope this pass */
 /* TRUE 100% elsewhere, see game/SetProgressBarWidgetMode.c */
 

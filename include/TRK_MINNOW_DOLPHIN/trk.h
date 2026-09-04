@@ -133,4 +133,18 @@ DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOp
 void TRK_flush_cache(u32 param_1, int param_2);
 void TRK_ppc_memcpy(register void *dest, register const void *src, register int n, register u32 param_4, register u32 param_5);
 
+/* Reads exactly 1 byte from msg's buffer at the current position into
+ * *out and advances msg->position. Not yet independently landed (still
+ * a bare extern at both real callers, dispatch.c/serpoll.c). */
+DSError TRKReadBuffer1_ui8(MessageBuffer *msg, u8 *out);
+
+/* Real ASM bodies (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c /
+ * targimpl_2.c) - declared here since 2+ callers used to hand-copy their
+ * own separate extern for each. */
+void TRKSaveExtended1Block(void);
+u32 __TRK_get_MSR(void);
+void TRKPostInterruptEvent(void);
+void TRKRestoreExtended1Block(void);
+void TRKUARTInterruptHandler(void);
+
 #endif

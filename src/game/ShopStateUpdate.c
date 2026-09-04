@@ -11,6 +11,7 @@
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
+#include "game/SetTevPresetA.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -73,8 +74,6 @@ void MaybeUpdateShopState(s32 arg) {
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature - see this file's own comment; game/ForwardSimpleEvent1.c's own `asm` definition only types 1 of these (a raw-register tail-forwarder to fn_800A5F68) */
-    extern void Thunk_800A52D8(void); /* real 0-arg signature, TRUE 100% - see game/SetTevPresetA.c */
-    extern void MaybeSetTevPresetB(s32 flush);
     extern void fn_800A4DDC(void *entry, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, f32 scale, f32 dx, f32 dCenterY, f32 dRight); /* still-unclaimed (0xFC bytes) - real 11-arg signature confirmed via THIS call site, per-arg meaning unconfirmed - out of scope this pass */
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_802624E0;

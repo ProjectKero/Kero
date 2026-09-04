@@ -5,6 +5,7 @@
 #include "game/RenderEngine.h"
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
+#include "game/ActorManagerViewportWidgetHelpers.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
@@ -66,17 +67,12 @@ extern void *fn_8012D754(s32 count);
 extern void *fn_800AE208(s32 count);
 
 extern s32 fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
-extern void fn_8012D4A0(void *dest, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 e);
-extern void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
-extern void fn_8012D284(void *dest);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site (confirmed via disasm - see game/MaybeResetActorManager.c's own
  * comment) - a real per-call-site ABI divergence from the shared
  * game/fn_8012CEC0.h header's generic pointer shape (used by other real
  * callers with genuinely different pointer arguments), so kept local. */
 extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
-extern void fn_8012D1A0(void *a, void *b);
-extern void fn_800BDA6C(void *a);
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
  * game/MaybeResetActorManager.c's own comment for the ground-truth-disasm

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Nop_800EED08.h"
 
 /**
  * @note Address: 0x800EED08

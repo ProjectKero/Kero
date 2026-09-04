@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
 #include "game/fn_8012CE6C.h"
+#include "game/fn_8012A03C.h"
 
-extern void fn_8012A03C(void *outMtx, void *a);
 
 /* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
  * fixed .data constants (+X, -Z, -X, +Z, -Y, +Y in that order), only

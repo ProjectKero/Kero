@@ -3,10 +3,10 @@
 #include "game/fn_800B2AEC.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
+#include "game/fn_8012A03C.h"
 
 extern u8 lbl_80268D40[];
 
-extern void fn_8012A03C(void *outMtx, void *a);
 /* args: entry->0x20-based "self" record, out 6-float bounds buffer, a shared
  * lookup table (only ever called here with &lbl_80268D40) - real signature
  * beyond that is unconfirmed, not independently landed. */
