@@ -383,11 +383,8 @@ game/ActorEventHandlerCluster_8002C040.c:
 game/sweep/sweep_8002D420.c:
 	.text       start:0x8002D420 end:0x8002D440
 
-game/MaybeForwardActorInitValue31.c:
-	.text       start:0x8002D440 end:0x8002D464
-
-game/ForwardCurrentPlayerIndex.c:
-	.text       start:0x8002D464 end:0x8002D474
+game/ActorEventHandlerCluster_8002D440.c:
+	.text       start:0x8002D440 end:0x8002D474
 
 game/SetGameContextByte0x38D.c:
 	.text       start:0x8002D474 end:0x8002D488
