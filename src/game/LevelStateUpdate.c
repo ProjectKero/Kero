@@ -53,10 +53,17 @@ extern s32 g_actorManager;
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
 extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
+/* fn_801400A0's real signature is the 10-arg shape in game/
+ * fn_801400A0.h (confirmed by 3 other call sites), but THIS call site's
+ * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/
+ * f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth disasm),
+ * even though its `mode`=2 matches one of the 10-arg callers' own mode
+ * value. Real historical prototype mismatch from separate compilation,
+ * not a bug - kept local. */
 extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
  /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-extern void fn_801404E0(f32 *out0, f32 *out1, f32 *rect6, f32 a, f32 b);
-extern void fn_8013FD1C(u8 *widget);
+#include "game/fn_8013FD1C.h"
+#include "game/TransformPoint.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
@@ -166,7 +173,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `fn_8004E574` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The 6-float viewport-rect glue
- * (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`fn_801404E0`/
+ * (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
  * `fn_80007774`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
@@ -522,7 +529,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     cameraOffset[0] = lbl_8029C8D8;
                     cameraOffset[1] = lbl_8029C8F0;
                     cameraOffset[2] = lbl_8029C8F4;
-                    fn_801404E0(cameraOffset, cameraOffset, transformedCameraRect, lbl_8029C8F0, lbl_8029C8D8);
+                    TransformPoint(cameraOffset, cameraOffset, transformedCameraRect);
                     *(f32 *) ((u8 *) cameraTarget + 0x38) = cameraOffset[0];
                     *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
                     *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];

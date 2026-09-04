@@ -4,6 +4,7 @@
 #include "game/fn_800B4D38.h"
 #include "game/fn_800B7810.h"
 #include "game/fn_8014038C.h"
+#include "game/TransformPoint.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
@@ -23,7 +24,6 @@ extern void fn_8012C8F4(void *out, void *node, void *scratch);
  * mirroring fn_8012A03C's own (outMtx, node) shape - presumably some kind
  * of inverse/world-to-local transform update. */
 extern void fn_8012A244(void *mtx, void *node);
-extern void fn_801404E0(f32 *dst, void *src1, void *src2); /* game/RenderSlotItems.c - still undecompiled */
 
 
 /**
@@ -67,7 +67,7 @@ extern void fn_801404E0(f32 *dst, void *src1, void *src2); /* game/RenderSlotIte
  *     shared `+0xc`/`+0x08` fields itself. Any face hit immediately
  *     re-derives `node`'s transform (fn_8012A244), nudges posB by the
  *     just-computed remaining-sweep delta, and writes the new contact
- *     point via fn_801404E0.
+ *     point via TransformPoint.
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
  *     game/fn_800B2058.c) equal 3: a capsule candidate, dispatched to
  *     game/fn_800B4A04.c (passed the whole record as its `sweep` arg, so
@@ -95,7 +95,7 @@ extern void fn_801404E0(f32 *dst, void *src1, void *src2); /* game/RenderSlotIte
  * path's external step-up/commit handling are confirmed via full
  * instruction cross-check against ground-truth disasm; the face branch's
  * exact helper call arguments are best-effort given
- * fn_8014038C/fn_8012A244/fn_801404E0/fn_8012C8F4 are not independently
+ * fn_8014038C/fn_8012A244/fn_8012C8F4 are not independently
  * landed. No byte-match attempted given those dependencies plus this
  * cluster's usual scalar/paired-single rewrite gap.
  */
@@ -189,7 +189,7 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
                 *(f32 *) (sweep + 0xc4) += faceDelta[0];
                 *(f32 *) (sweep + 0xc8) += faceDelta[1];
                 *(f32 *) (sweep + 0xcc) += faceDelta[2];
-                fn_801404E0((f32 *) (sweep + 0x154), sweep + 0xc4, mtx);
+                TransformPoint((f32 *) (sweep + 0x154), sweep + 0xc4, mtx);
             }
 
             continue;

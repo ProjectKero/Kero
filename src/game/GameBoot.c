@@ -68,7 +68,7 @@ extern PadSlot* g_padStatus;
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-extern void fn_8013FD1C(void);
+#include "game/fn_8013FD1C.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
@@ -358,7 +358,7 @@ void MaybeRunBootSequence(void) {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (lbl_80262520[0] != 0) {
-                fn_8013FD1C();
+                fn_8013FD1C(lbl_80262520);
             }
             MaybeRestoreRenderState();
             MaybeUpdateTextDisplay();

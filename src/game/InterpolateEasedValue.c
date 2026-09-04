@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern f32 fn_80140A30(f32 a, f32 b);
+#include "game/fn_80140A30.h"
 extern f32 lbl_8029E6D8;
 
 /**
