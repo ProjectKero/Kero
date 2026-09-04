@@ -29,6 +29,17 @@ extern f32 lbl_8029BFEC;
  * and game/RotateVectors.c, part of the same small matrix-transform
  * utility cluster at 0x8014038C-0x80140570). Real name/param types
  * unconfirmed beyond the disasm-confirmed (mtx, dst, src, count) shape.
+ *
+ * NonMatching, 3/42 raw diffs: retail reuses `count`'s own GPR (r6, dead
+ * after the `mtctr` consumes it) to hold `pNRCoef`'s address, materialized
+ * right after `mtctr`; this compile allocates a fresh register (r7)
+ * instead, materialized one instruction earlier. Tried reordering the
+ * `pNRCoef`/`ps_*` register-variable declarations and folding `count`
+ * itself into `pNRCoef` via a same-size cast (both regressed or had no
+ * effect) - MWCC's decompiler-permuter can't be used here (its C parser
+ * doesn't understand this project's inline-asm `ASM { ... }` block
+ * syntax, hard errors on it). Logic/values fully correct otherwise
+ * (confirmed via full instruction diff). Not chased further.
  */
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
