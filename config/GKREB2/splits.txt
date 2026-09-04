@@ -353,47 +353,8 @@ game/ActorEventHandlerCluster_8002B608.c:
 game/NopCluster_8002B98C.c:
 	.text       start:0x8002B98C end:0x8002B998
 
-game/MaybeForwardActorInitValue17.c:
-	.text       start:0x8002B998 end:0x8002B9BC
-
-game/MaybeForwardActorInitValue18.c:
-	.text       start:0x8002B9BC end:0x8002B9E0
-
-game/ForwardThreeValuesResult1.c:
-	.text       start:0x8002B9E0 end:0x8002BA20
-
-game/ForwardResolvedOffsetCall5.c:
-	.text       start:0x8002BA20 end:0x8002BA74
-
-game/ForwardResolvedOffsetCall4.c:
-	.text       start:0x8002BA74 end:0x8002BACC
-
-game/MaybeForwardActorInitValue19.c:
-	.text       start:0x8002BACC end:0x8002BAF0
-
-game/MaybeForwardActorInitValue20.c:
-	.text       start:0x8002BAF0 end:0x8002BB14
-
-game/ForwardSpawnParamsWithChannels.c:
-	.text       start:0x8002BB14 end:0x8002BB6C
-
-game/ForwardIntThreeFloats2.c:
-	.text       start:0x8002BB6C end:0x8002BB9C
-
-game/OpForwardIntTwoFloats2.c:
-	.text       start:0x8002BB9C end:0x8002BBC8
-
-game/ForwardSoundParams6.c:
-	.text       start:0x8002BBC8 end:0x8002BC00
-
-game/MaybeForwardActorInitValue21.c:
-	.text       start:0x8002BC00 end:0x8002BC24
-
-game/MaybeForwardActorInitValue22.c:
-	.text       start:0x8002BC24 end:0x8002BC48
-
-game/ForwardResolvedOffsetCall1.c:
-	.text       start:0x8002BC48 end:0x8002BCA0
+game/ActorEventHandlerCluster_8002B998.c:
+	.text       start:0x8002B998 end:0x8002BCA0
 
 game/CopyActorSubStateField0x14.c:
 	.text       start:0x8002BCA0 end:0x8002BCB4
