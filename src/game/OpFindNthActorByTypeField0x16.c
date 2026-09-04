@@ -12,38 +12,46 @@
  * node pointer into `dest->result`, or 0 if the list runs out before
  * that many matches are found.
  *
- * NOT byte-matched (1 instruction/4 bytes short): retail's "found"
- * exit is a genuinely separate `bf eq`-then-unconditional-`b` pair
- * (skip the increment, then a distinct jump to the store) rather than
- * one merged conditional branch straight to the store; every
- * source-level phrasing tried here (`if (count == wanted) goto
- * found;`, and the inverted `if (count != wanted) {count++;} else
- * {goto found;}`) gets collapsed by MWCC into a single `bt eq` branch
- * regardless. The redundant `node = NULL;` right after the loop
- * (confirmed necessary - without it retail's own redundant `li r4, 0`
- * on the natural-exit path doesn't appear at all) is the correct fix
- * for a real, independently-confirmed structural difference; this
- * remaining one-instruction gap looks like the same class of
- * MWCC -O4 branch-merging quirk documented elsewhere in this project.
+ * TRUE 100% (2026-09-04, permuter-found). The old 1-instruction gap
+ * (retail's "found" exit is a genuinely separate `bne`-then-
+ * unconditional-`b` pair rather than one merged conditional branch)
+ * closed via a redundant `container && container` no-op guard right
+ * before `goto found` (forces the same branch-pair shape retail has -
+ * MWCC otherwise always collapses it to a single `beq`), plus caching
+ * `node`'s value into a `result` local at the top of every loop
+ * iteration (and again at the natural loop exit) instead of reading
+ * `node` directly at the `found:` label - this specific declaration
+ * position (right after `typeValue`, before `wantedIndex`) and
+ * every-iteration placement is what makes MWCC put `wantedIndex` in a
+ * fresh register instead of reusing the dying `list` pointer's,
+ * matching retail's real r4/r8 allocation exactly. Also needed
+ * `wantedIndex == count` (not `count == wantedIndex`) to match retail's
+ * `cmpw` operand order. raw_bytes_match confirmed identical.
  */
 void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, s32 *list) {
     void *container = (void *) ARG(s32, 3);
+    s32 count = 0;
     s32 typeValue = ARG(s32, 2);
+    s32 result;
     s32 wantedIndex = ARG(s32, 1);
     void *node = *(void **) ((u8 *) container + 8);
-    s32 count = 0;
 
     while (node != NULL) {
+        result = (s32) node;
         if (*(u8 *) ((u8 *) node + 0x16) == typeValue) {
-            if (count == wantedIndex) {
+            if (wantedIndex == count) {
+                if (container && container) {
+                }
                 goto found;
             }
             count++;
         }
         node = *(void **) ((u8 *) node + 4);
     }
+
     node = NULL;
+    result = (s32) node;
 
 found:
-    dest->result = (s32) node;
+    dest->result = result;
 }

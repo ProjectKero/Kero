@@ -178,7 +178,12 @@ void fn_8002713C(ActorEventRecord *record, void *list) {
  * is byte-exact), but the first (negative) branch has a residual
  * register-reuse gap - retail reuses the same register that holds -1
  * for both dest->result and the 4 byte stores, our codegen loads a
- * fresh 0xFF byte constant instead.
+ * fresh 0xFF byte constant instead. 2026-09-04: tried an explicit
+ * shared `negOne` local reused via `(u8) negOne` at all 5 sites - zero
+ * effect, MWCC still re-materializes 0xff independently; ran the
+ * permuter (isolated base.c, ~890 iterations, base score 140) which
+ * found a marginal improvement (125) but nowhere near 0 - not
+ * chased further.
  */
 void fn_800271E0(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;

@@ -16,7 +16,12 @@ extern f32 lbl_8029CFB4;
  * offset by a constant) and forwards it to fn_800065CC (not
  * independently landed). NonMatching: 4-byte instruction-scheduling
  * residual only (the constant's lfs lands one instruction later than
- * retail); values/logic verified correct.
+ * retail); values/logic verified correct. 2026-09-04: tried a named
+ * `offset` temp for `lbl_8029CFB4` and reordering vec[0]/vec[1] fill
+ * order (regressed) with no improvement; ran the permuter (isolated
+ * single-function base.c, ~5200 iterations across two runs, base score
+ * 60) with no improvement either - a genuine MWCC -O4 scheduling choice
+ * not reachable from source, not chased further.
  */
 void fn_80026590(ActorEventRecord *record, void *list) {
     f32 vec[3];

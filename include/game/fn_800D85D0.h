@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-int fn_800D85D0(DVDCommandBlock *block, void *addr, u32 length, int prio);
+int fn_800D85D0(DVDCommandBlock *block, void *addr, u32 length, u32 offset, int prio);
 
 #endif

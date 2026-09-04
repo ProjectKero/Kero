@@ -105,9 +105,10 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 void DrawTextGlyphs(u32 colorInt, char *text, f32 x, f32 y, f32 scale) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
+    FontAtlasContext *atlas = g_activeFontAtlas;
     s32 count = LayoutText(text, glyphs, &params);
 
     if (count != 0) {
-        DrawGlyphQuadsForAtlas(g_activeFontAtlas, &params, colorInt, glyphs, count, x, y, scale);
+        DrawGlyphQuadsForAtlas(atlas, &params, colorInt, glyphs, count, x, y, scale);
     }
 }

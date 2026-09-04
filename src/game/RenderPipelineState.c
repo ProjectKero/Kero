@@ -457,10 +457,12 @@ void MaybeSetTextRenderState(void) {
  * fn_800DD48C being the real VISetNextFrameBuffer (exact 0x6C-byte size
  * match to pikmin2's own, same SDK build). Called once per real frame from
  * MainLoop/MaybeRunBootSequence, cycling xfbList[]/xfbCount/xfbIndex/curXfb
- * (see their own struct comments). */
+ * (see their own struct comments). TRUE 100% (2026-09-04, permuter-found):
+ * the tail's `g_renderState.curXfb = g_renderState.xfbList[next]` needed
+ * `xfbList`'s own base pointer materialized into a separate named local
+ * BEFORE the store, not folded inline - closes a pure register-number
+ * (r4/r5 vs r5/r6) tie-break, raw_bytes_match confirmed identical. */
 void MaybeSwapFrameBuffer(void) {
-    s32 next;
-
     VISetNextFrameBuffer((void*) g_renderState.curXfb);
     if ((s8) g_pendingUnblack != 0) {
         VISetBlack(FALSE);
@@ -469,12 +471,16 @@ void MaybeSwapFrameBuffer(void) {
     VIFlush();
     VIWaitForRetrace();
 
-    next = g_renderState.xfbIndex + 1;
-    if (next >= (s32) g_renderState.xfbCount) {
-        next = 0;
+    {
+        s32 *xfbList;
+        s32 next = g_renderState.xfbIndex + 1;
+        if (next >= (s32) g_renderState.xfbCount) {
+            next = 0;
+        }
+        xfbList = g_renderState.xfbList;
+        g_renderState.curXfb = xfbList[next];
+        g_renderState.xfbIndex = (u8) next;
     }
-    g_renderState.curXfb = g_renderState.xfbList[next];
-    g_renderState.xfbIndex = (u8) next;
 }
 
 void MaybeRestoreRenderState(void) {
