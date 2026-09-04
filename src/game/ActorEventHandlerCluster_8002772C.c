@@ -261,6 +261,25 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `list[-1]` into each selected channel's `+0x40` field.
+ *
+ * NonMatching, 97.40% fuzzy (13/30 words differ, length matches at
+ * 0x78): retail keeps `base` in r3 throughout and re-derives the last
+ * 2 channel pointers via `addi r3,r3,0x8` then reusing the SAME +0x68/
+ * +0x6c immediate offsets, rather than materializing a separate `pair`
+ * pointer already offset to `base+0x68`. Tried 2 structural rewrites -
+ * (1) a flat `channels[0..3]` array-subscript form (matching the
+ * `else` branch's own style): MWCC over-optimizes this into a shorter,
+ * MORE different 116-byte body (25 diffs, length itself wrong); (2) an
+ * explicit `base2 = base + 8` local mirroring retail's exact
+ * computation shape: identical result to (1), byte-for-byte - MWCC
+ * apparently canonicalizes both source shapes to the same output,
+ * neither reproduces retail's real register/offset choice. Also tried
+ * reordering the 3 top `ARG()` local declarations (14 diffs, worse).
+ * Reverted to this file's original `pair`-pointer form since it's the
+ * closest of everything tried. Same shape/residual almost certainly
+ * present in siblings OpSetChannelFloatField0x4C/0x58/0x60/0x6C - not
+ * independently re-verified, but don't re-attempt the same 3 rewrites
+ * there without a new angle.
  */
 void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
     u8 *base = (u8 *) ARG(s32, 3);
