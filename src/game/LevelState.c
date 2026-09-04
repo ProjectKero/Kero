@@ -13,7 +13,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_80136160.h"
+#include "game/SetTaskManagerSlot.h"
 
 extern void SetDvdReadMode(s32 mode);
 extern void SetAsyncDvdRead(void);
@@ -82,16 +82,26 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * 3rd/4th args (simplified here to pass the real globals directly,
  * behaviorally identical since they're read-only inputs, but a real
  * simplification worth knowing about if chasing byte-exactness later).
- * raw_bytes_match 78/154 (~49%) - every real call/global reference is
- * present in the correct order (confirmed via the relocation list, not
- * just plausible), the gap is retail's dynamic-stack-alignment prologue
- * (`clrlwi`/`subfic`/`stwux`, vs this compile's plain fixed-size
- * `stwu`) plus the un-reproduced rect stack-copies noted above - a
- * structural difference from this function's own local-variable shape,
- * not a logic error. Several still-unnamed callees remain
- * (`MaybeResetActorManager`/`fn_800B9B10`/`fn_80136160`/`fn_800A4AD8`) - fn_800A0C2C
- * and fn_800A0BF0 are now identified as MaybeCreateWorkerThread/
- * MaybeResumeWorkerThread (game/IsWorkerThreadRunning.c).
+ * raw_bytes_match 125/154 words differ as of 2026-09-02 - every real
+ * call/global reference is present in the correct order (confirmed via
+ * the relocation list, not just plausible), the gap is retail's
+ * dynamic-stack-alignment prologue (`clrlwi`/`subfic`/`stwux`, vs this
+ * compile's plain fixed-size `stwu`) plus the un-reproduced rect
+ * stack-copies noted above - a structural difference from this
+ * function's own local-variable shape, not a logic error. UPDATED
+ * 2026-09-04: this comment's "several still-unnamed callees" list was
+ * stale - re-checked every one against configure.py's own Object()
+ * entries: `MaybeResetActorManager` (was fn_800AD6DC) and `fn_800B9B10`
+ * (now `GetStride0xCArrayElementAddress`, Matching) both already had
+ * real Object()s; `fn_800A4AD8` is `AllocScaleRecord` (Matching);
+ * `fn_800A0C2C`/`fn_800A0BF0` are `MaybeCreateWorkerThread`/
+ * `MaybeResumeWorkerThread` (game/IsWorkerThreadRunning.c, both
+ * Matching) - only `fn_80136160` was genuinely still a bare extern with
+ * no Object() of its own; now decompiled as `MaybeSetTaskManagerSlot`
+ * (see game/SetTaskManagerSlot.c, which also covers its 2 address-
+ * contiguous blob-mates `MaybeGetTaskManagerSlotId`/
+ * `MaybeFreeTaskFromPool`). No remaining bare-extern callees in this
+ * function.
  */
 void MaybeInitLevelState(void) {
     u8 *ctx;
@@ -100,7 +110,7 @@ void MaybeInitLevelState(void) {
     s32 sp10;
 
     MaybeResetActorManager(g_actorManager);
-    fn_80136160(0, fn_800B9B10(1));
+    MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();
     fn_800BC7EC();
