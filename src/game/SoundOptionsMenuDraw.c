@@ -95,11 +95,12 @@ extern void DrawQuadOffsetX(TexturedRect *rect, s32 depth, s32 offset);
  * body - offsets the rect's position by (x,y), u/v untouched. Used here
  * for the Controller Type row's 6 small per-choice decoration icons. */
 extern void DrawQuadOffsetXY(TexturedRect *rect, s32 depth, s16 x, s16 y);
-/* Real 6-argument shape per both call sites below (color, textPtr, a
- * constant 0x12 - possibly a font/style id, x, y, scale) - looks like a
- * DrawText sibling (see game/LanguageSelectMenuDraw.c's own DrawText use)
- * but with a different argument order, not independently confirmed. */
-extern void fn_800BBE74(u32 color, char *text, s32 styleId, f32 x, f32 y, f32 scale);
+/* Real name/signature confirmed via game/DrawTextGlyphs.c's own landed
+ * body - a float-coordinate LayoutText-based text draw. The "constant
+ * 0x12" 3rd argument both call sites below pass is a genuinely dead
+ * argument (retail clobbers it before ever reading it) - dropped here to
+ * match the real 5-argument (color, text, x, y, scale) shape. */
+extern void DrawTextGlyphs(u32 color, char *text, f32 x, f32 y, f32 scale);
 
 /**
  * @note Address: 0x80022DEC
@@ -110,12 +111,12 @@ extern void fn_800BBE74(u32 color, char *text, s32 styleId, f32 x, f32 y, f32 sc
  * file's own header comment for the full reachability writeup). Confirmed
  * via a clean m2c decompile (tools/m2c) run directly against the retail
  * DOL's raw disasm - zero decompilation errors, every callee already a
- * real, previously-landed function except the 4 new ones declared above -
- * DrawQuadOffsetY/DrawQuadOffsetX/DrawQuadOffsetXY are now independently
- * landed (game/DrawOffsetQuad.c); fn_800BBE74 is not yet (the apparent
- * 5th, fn_800A5A48, turned out to be an m2c mis-guess for the
- * already-landed DrawQuad - see that declaration block's own comment
- * above).
+ * real, previously-landed function except the 4 new ones declared above,
+ * all now independently landed too - DrawQuadOffsetY/DrawQuadOffsetX/
+ * DrawQuadOffsetXY (game/DrawOffsetQuad.c) and DrawTextGlyphs (game/
+ * DrawTextGlyphs.c) - the apparent 5th, fn_800A5A48, turned out to be an
+ * m2c mis-guess for the already-landed DrawQuad - see that declaration
+ * block's own comment above.
  *
  * Draws, in order: the shared gradient background + Options-menu texture
  * (via `item`'s own +0x98 texture-cache-index field - see
@@ -135,7 +136,7 @@ extern void fn_800BBE74(u32 color, char *text, s32 styleId, f32 x, f32 y, f32 sc
  * quads instead of the per-language help text; otherwise looks up a
  * 2-line help string for the current row from one of 5 per-language
  * tables (g_gameSettings.language selects English/Spanish/French/German/
- * Italian) and draws up to 2 lines via fn_800BBE74.
+ * Italian) and draws up to 2 lines via DrawTextGlyphs.
  *
  * NonMatching, real logic/call-order/globals confirmed via m2c against
  * ground-truth disasm; several call sites needed real-signature
@@ -293,9 +294,9 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
 
     if (helpLine0 != 0) {
-        fn_800BBE74(0x1E6173FF, (char *) helpLine0, 0x12, lbl_8029CBD0, lbl_8029CBD4, g_menuCursorScaleMax);
+        DrawTextGlyphs(0x1E6173FF, (char *) helpLine0, lbl_8029CBD0, lbl_8029CBD4, g_menuCursorScaleMax);
     }
     if (helpLine1 != 0) {
-        fn_800BBE74(0x1E6173FF, (char *) helpLine1, 0x12, lbl_8029CBD0, lbl_8029CBDC, g_menuCursorScaleMax);
+        DrawTextGlyphs(0x1E6173FF, (char *) helpLine1, lbl_8029CBD0, lbl_8029CBDC, g_menuCursorScaleMax);
     }
 }
