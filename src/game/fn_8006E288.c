@@ -10,7 +10,7 @@ extern u8 lbl_80263DA8[0x10];
  * Returns 0 while g_gameStateIndex == 0x10, else 0x7fff if
  * lbl_80263DA8's own +0x2 byte is 0, else the clamped (to +/-0x7fff)
  * absolute difference between lbl_80263DA8's own +0xc and +0x8 s32
- * fields. Same lbl_80263DA8 global as game/ResetConfigStateByte2.c
+ * fields. Same lbl_80263DA8 global as MaybeResetConfigStateByte2 below
  * (sits right after lbl_80263D90's own 0x18-byte range). No caller
  * found yet. TRUE 100% via raw_bytes_match - needed the pointer
  * materialized unconditionally up front (before the early returns) and
@@ -40,4 +40,18 @@ s32 fn_8006E288(void) {
         result = diff;
     }
     return result;
+}
+
+/**
+ * @note Address: 0x8006E2E4
+ * @note Size: 0x10
+ *
+ * Confirmed via ground-truth disasm (matches m2c's translation exactly).
+ * Byte-identical shape to MaybeResetConfigStateByte
+ * (game/ResetConfigStateByte.c), but targets a different, adjacent
+ * global (lbl_80263DA8 sits right after lbl_80263D90's own 0x18-byte
+ * range). Sole bl caller at 0x8002ACAC, not yet identified.
+ */
+void MaybeResetConfigStateByte2(void) {
+    lbl_80263DA8[0] = 0;
 }

@@ -579,10 +579,7 @@ game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
 game/SetActorExtraDataByteAsTevColor0.c:
-	.text       start:0x8005AE28 end:0x8005AE5C
-
-game/MaybeStartHitReaction.c:
-	.text       start:0x8005AE5C end:0x8005AEE8
+	.text       start:0x8005AE28 end:0x8005AEE8
 
 game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B354
@@ -654,25 +651,13 @@ game/MaybeTickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
 
 game/MaybeResetActorExtraDataGroup0x38.c:
-	.text       start:0x8006DC00 end:0x8006DC34
-
-game/MaybeResetConfigState.c:
-	.text       start:0x8006DC34 end:0x8006DC5C
-
-game/GetIndirectArrayField0x24.c:
-	.text       start:0x8006DC5C end:0x8006DC6C
-
-game/GetSignedByteField.c:
-	.text       start:0x8006DC6C end:0x8006DC78
+	.text       start:0x8006DC00 end:0x8006DC78
 
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
 game/fn_8006E288.c:
-	.text       start:0x8006E288 end:0x8006E2E4
-
-game/ResetConfigStateByte2.c:
-	.text       start:0x8006E2E4 end:0x8006E2F4
+	.text       start:0x8006E288 end:0x8006E2F4
 
 game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
@@ -699,10 +684,7 @@ game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
 
 game/SetActorExtraDataByteField0x27.c:
-	.text       start:0x8007494C end:0x80074958
-
-game/NotifyActorSoundEvent.c:
-	.text       start:0x80074958 end:0x800749B0
+	.text       start:0x8007494C end:0x800749B0
 
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
@@ -714,10 +696,7 @@ game/sweep/sweep_800776DC.c:
 	.text       start:0x800776DC end:0x800776E8
 
 game/ClassifySlotHeight.c:
-	.text       start:0x800785E4 end:0x8007860C
-
-game/GetActorExtraDataIntField0x28.c:
-	.text       start:0x8007860C end:0x80078628
+	.text       start:0x800785E4 end:0x80078628
 
 game/RefreshDrawItemListField0x18.c:
 	.text       start:0x80078834 end:0x800788B4
@@ -777,13 +756,7 @@ game/VsSetupState.c:
 	.text       start:0x8007D6CC end:0x8007D718
 
 game/SetSharedFloatField0x8.c:
-	.text       start:0x80083178 end:0x80083188
-
-game/SetSharedFloatField0x4.c:
-	.text       start:0x80083188 end:0x80083198
-
-game/Nop_80083198.c:
-	.text       start:0x80083198 end:0x8008319C
+	.text       start:0x80083178 end:0x8008319C
 
 game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
@@ -801,22 +774,13 @@ game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
 game/MaybeInitActorSubStateType3.c:
-	.text       start:0x80087844 end:0x80087868
-
-game/NopActorInitTargetCluster_80087868.c:
-	.text       start:0x80087868 end:0x8008787C
+	.text       start:0x80087844 end:0x8008787C
 
 game/fn_80088680.c:
-	.text       start:0x80088680 end:0x800886B0
-
-game/fn_800886B0.c:
-	.text       start:0x800886B0 end:0x800886E0
+	.text       start:0x80088680 end:0x800886E0
 
 game/fn_80088B04.c:
-	.text       start:0x80088B04 end:0x80088B34
-
-game/fn_80088B34.c:
-	.text       start:0x80088B34 end:0x80088B64
+	.text       start:0x80088B04 end:0x80088B64
 
 game/fn_80089840.c:
 	.text       start:0x80089840 end:0x80089870
@@ -852,10 +816,7 @@ game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
 game/SetSlotVec3Field.c:
-	.text       start:0x8008DD60 end:0x8008DDB4
-
-game/MaybeSpawnLinkedChildActor.c:
-	.text       start:0x8008DDB4 end:0x8008DE7C
+	.text       start:0x8008DD60 end:0x8008DE7C
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
