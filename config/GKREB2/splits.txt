@@ -407,32 +407,8 @@ game/ActorEventHandlerCluster_8002DC24.c:
 game/sweep/sweep_8002E28C.c:
 	.text       start:0x8002E28C end:0x8002E2AC
 
-game/OpForwardTwoValues25.c:
-	.text       start:0x8002E2AC end:0x8002E2D4
-
-game/ForwardParams3_2.c:
-	.text       start:0x8002E2D4 end:0x8002E304
-
-game/OpForwardTableLookupThreeVectors.c:
-	.text       start:0x8002E304 end:0x8002E3A0
-
-game/ForwardFloatTwoValues2.c:
-	.text       start:0x8002E3A0 end:0x8002E400
-
-game/fn_8002E400.c:
-	.text       start:0x8002E400 end:0x8002E448
-
-game/ForwardTableLookupScaledFloat5.c:
-	.text       start:0x8002E448 end:0x8002E4A8
-
-game/ForwardTableLookupScaledFloat6.c:
-	.text       start:0x8002E4A8 end:0x8002E508
-
-game/ForwardTableLookupScaledFloat7.c:
-	.text       start:0x8002E508 end:0x8002E568
-
-game/ForwardTableLookupScaledFloat8.c:
-	.text       start:0x8002E568 end:0x8002E5C8
+game/ActorEventHandlerCluster_8002E2AC.c:
+	.text       start:0x8002E2AC end:0x8002E5C8
 
 game/sweep/sweep_8002E5C8.c:
 	.text       start:0x8002E5C8 end:0x8002E5E8
