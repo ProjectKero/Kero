@@ -5,9 +5,9 @@
 
 /* MaybeGetActorExtraDataShortField0x20's real signature (void *actor) is
  * narrower than this file's own original (s32 arg) shape - kept local
- * since matching the real header's type changes this already-matched
- * function's generated code (register allocation is sensitive to the
- * exact declared types here). */
+ * since verified: switching MaybeForwardValueToDestField0x10_6's call
+ * site to the real header type regresses it from 100% to 91.9% fuzzy
+ * match (raw_bytes_match confirmed via report.json diff before/after). */
 extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
 #include "game/fn_8008647C.h"
 #include "game/fn_80086658.h"

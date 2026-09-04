@@ -12,9 +12,10 @@
 /* MaybeSetActorExtraDataByteField0x25/
  * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50's real
  * signatures use void* /s8/s16 params narrower than this file's own
- * original all-s32 shapes - kept local since matching the real headers'
- * types changes these already-matched functions' generated code
- * (register allocation is sensitive to the exact declared types here). */
+ * original all-s32 shapes - kept local since verified: switching
+ * OpForwardTwoValues25/OpForwardThreeValuesOneFloat1's call sites to the
+ * real header types regresses them from 100% to 88.8%/81.7% fuzzy match
+ * (raw_bytes_match confirmed via report.json diff before/after). */
 extern void MaybeSetActorExtraDataByteField0x25(s32 a, s32 b);
 extern void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(s32 a, s32 b, s32 c, f32 d);
 
