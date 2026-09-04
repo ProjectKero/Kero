@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/exi/EXIBios.h>
+#include "OdemuExi2/DebuggerDriver.h"
 
 #define IS_TRUE(x) ((x) != FALSE)
 #define IS_FALSE(x) !IS_TRUE(x)
@@ -25,10 +26,6 @@ void DBClose(void) {
  * DBWrite's own disasm calls it with (flags, src, ROUND_UP(size,4)) -
  * matching DBGWrite's signature. */
 extern BOOL fn_800FEF74(u32 count, void* buffer, s32 param3);
-
-/* DBGEXIImm: real address, landed in DebuggerDriver_4.c (this file isn't
- * contiguous with it, so referenced by extern like DebuggerDriver_3.c does). */
-extern BOOL DBGEXIImm(void* buffer, s32 bytecounter, u32 write);
 
 /* Real SDK global, verbatim structure (pikmin2 DebuggerDriver.c:
  * "static u8 SendCount = 0x80;"). Confirmed via disasm: DBWrite increments
@@ -172,11 +169,6 @@ BOOL DBWrite(void* src, u32 size) {
 
     return 0;
 }
-
-extern u32 SendMailData;
-extern s32 RecvDataLeng;
-extern u8 EXIInputFlag;
-extern BOOL DBGRead(u32 count, u32 *buffer, s32 param3);
 
 BOOL DBRead(u32 *buffer, s32 count) {
     u32 interrupts = OSDisableInterrupts();
