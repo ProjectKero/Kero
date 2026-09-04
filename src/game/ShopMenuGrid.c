@@ -3,6 +3,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/ShopMenuGrid.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_8006E3DC.h"
 #include "game/fn_8012C2B0.h"
@@ -18,14 +19,18 @@
  * @note Size: 0x16FC
  *
  * The Shop screen's (game state 5) real per-frame update core - called
- * directly from `MaybeUpdateShopState` (game/ShopState.c, itself not yet
- * ported) as `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
+ * directly from `MaybeUpdateShopState` (game/ShopStateUpdate.c) as
+ * `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
  * "state-block + caller's own arg" convention `MaybeUpdatePicwickState`
  * uses to forward to its own real update function (`fn_8005B4A8`) - see
- * game/PicwickState_2.c. NOT unclaimed/unreferenced: this was a
- * completely unclaimed 0x16FC-byte gap in splits.txt (no Object() at all)
- * before this pass, found only by disassembling the raw retail bytes
- * directly and locating its own `bl` from `MaybeUpdateShopState`.
+ * game/PicwickState_2.c. CONFIRMED (not just guessed) once
+ * MaybeUpdateShopState itself was decompiled this pass: its own real
+ * disasm does exactly `r3 = r4 = lbl_8029C0D0; r4 = <own incoming arg>;
+ * bl MaybeUpdateShopMenuGrid`, matching this file's signature verbatim.
+ * NOT unclaimed/unreferenced: this was a completely unclaimed 0x16FC-byte
+ * gap in splits.txt (no Object() at all) before this pass, found only by
+ * disassembling the raw retail bytes directly and locating its own `bl`
+ * from `MaybeUpdateShopState`.
  *
  * `arg1` (the outer `for (playerIndex = 0; playerIndex < arg1; playerIndex++)`
  * bound) is a per-active-controller count: player 0 re-reads the cached

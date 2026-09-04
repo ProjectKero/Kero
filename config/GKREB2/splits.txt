@@ -647,11 +647,14 @@ game/SetActorExtraDataByteField0x25.c:
 game/AllocSpawnRangesFromTemplate.c:
 	.text       start:0x8006394C end:0x80063A08
 
+game/ShopStateUpdate.c:
+	.text       start:0x80063D0C end:0x80063F84
+
 game/ShopMenuGrid.c:
 	.text       start:0x80063F84 end:0x80065680
 
 game/ShopState.c:
-	.text       start:0x800664E8 end:0x80066540
+	.text       start:0x800664E8 end:0x80066AFC
 
 game/SetConfigStateWord.c:
 	.text       start:0x80066E34 end:0x80066E64
@@ -991,6 +994,9 @@ game/DestroyWorkerThread.c:
 
 game/IsWorkerThreadRunning.c:
 	.text       start:0x800A0BB4 end:0x800A0CBC
+
+game/MaybeInitObjectPoolNodes.c:
+	.text       start:0x800A14D4 end:0x800A150C
 
 game/AccumulateOptionalFloat.c:
 	.text       start:0x800A20B4 end:0x800A20D8
