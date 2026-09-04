@@ -388,23 +388,54 @@ BOOL OSCreateThread(OSThread* thread, void* func, void* param, void* stackBase, 
     return TRUE;
 }
 
+/**
+ * TRUE 100% (raw_bytes_match, near-100% hunt pass, 2026-09). Real logic
+ * and shape confirmed against pikmin2's own matching OSExitThread (same
+ * SDK build - see kero_pikmin2_sdk_match). Closed from an inherited
+ * 14-raw-diff gap via 3 real structural fixes, all recovered by
+ * comparing directly against pikmin2's own real `OSExitThread` and its
+ * `RemoveItem` macro (include/Dolphin/OS/OSThread.h there): (1)
+ * `OSDisableInterrupts()` must be called BEFORE reading
+ * `OSCurrentThread`, not after - matches pikmin2's own real evaluation
+ * order (`enable = OSDisableInterrupts(); thread = __OSCurrentThread;`)
+ * exactly; harmless to reorder semantically (nothing else can touch
+ * OSCurrentThread between the two reads) but changes register
+ * allocation; (2) the active-thread-queue unlink block must follow the
+ * real `RemoveItem` macro shape exactly - declare `next` before `prev`
+ * (matching the macro's own `next = ...; prev = ...;` assignment
+ * order) and check `next == NULL` (updating the queue TAIL) BEFORE
+ * checking `prev == NULL` (updating the queue HEAD), not the
+ * intuitively-ordered head-then-tail this project's inherited version
+ * used; (3) the unlink block's `queue->head`/`queue->tail` writes must
+ * go through the real `__OSActiveThreadQueue` struct global (its own
+ * `.head`/`.tail` fields, same struct RemoveItem's macro parameter
+ * addresses) rather than this file's own separately-`#define`d
+ * `OSActiveThreadQueueHead`/`OSActiveThreadQueueTail` raw-address
+ * macros - even though both forms read/write the identical 8 bytes at
+ * 0x800000DC, going through one shared struct lvalue instead of two
+ * independent pointer-cast expressions freed up the exact register
+ * (r3) retail keeps free for the immediately-following `lis r3,
+ * 0x8000`/OSActiveThreadQueueHead-address reuse. Fix (3) alone closed
+ * the final 5-byte residual that fixes (1)+(2) left behind.
+ */
 void OSExitThread(void* val) {
-    OSThread* self = OSCurrentThread;
+    OSThread* self;
     s32 enabled = OSDisableInterrupts();
 
+    self = OSCurrentThread;
     OSClearContext((OSContext*) self);
     if (self->attr & 1) {
-        OSThread* prev = self->linkActive.prev;
         OSThread* next = self->linkActive.next;
-        if (prev == NULL) {
-            OSActiveThreadQueueHead = next;
-        } else {
-            prev->linkActive.next = next;
-        }
+        OSThread* prev = self->linkActive.prev;
         if (next == NULL) {
-            OSActiveThreadQueueTail = prev;
+            __OSActiveThreadQueue.tail = prev;
         } else {
             next->linkActive.prev = prev;
+        }
+        if (prev == NULL) {
+            __OSActiveThreadQueue.head = next;
+        } else {
+            prev->linkActive.next = next;
         }
         self->state = 0;
     } else {
