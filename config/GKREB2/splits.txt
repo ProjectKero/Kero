@@ -683,7 +683,7 @@ game/MaybeTickChannelApproachValues.c:
 game/MaybeResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC34
 
-game/fn_8006DC34.c:
+game/MaybeResetConfigState.c:
 	.text       start:0x8006DC34 end:0x8006DC5C
 
 game/GetIndirectArrayField0x24.c:

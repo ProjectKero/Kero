@@ -16,6 +16,6 @@ extern void MaybeResetConfigStateByte(s32 value);
  * register allocation (a plain lbz+extsb reusing r3), where the u8*
  * form forced an extra r0 scratch register.
  */
-void fn_8006DC34(s8 *configState) {
+void MaybeResetConfigState(s8 *configState) {
     MaybeResetConfigStateByte(configState[1]);
 }
