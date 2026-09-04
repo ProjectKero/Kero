@@ -19,7 +19,7 @@
  * not a local typedef here). */
 
 /* g_renderState IS lbl_8029A810 - confirmed via ground-truth disasm
- * (build/GKREB2/asm/game/UIMessageUpdate.s: MaybeSetRenderOption loads its
+ * (build/GKREB2/asm/game/UIMessageUpdate.s: SetRenderOption loads its
  * base pointer via `lis r5, lbl_8029A810@ha` / `addi r31, r5,
  * lbl_8029A810@l`), the SAME 0x1420-byte shared render/message-channel
  * state blob that MaybeSetChannelParams (game/MessageChannelParams.c),
@@ -77,7 +77,7 @@ extern Mtx44 lbl_8025EC40;
  * default as every other unhandled value; RENDER_OPTION_0x15 and
  * RENDER_OPTION_0x98 are the exceptions - real, but genuinely empty
  * cases retail still distinguishes from default via their own beq. */
-s32 MaybeSetRenderOption(RenderOptionCode arg0, u32 arg1) {
+s32 SetRenderOption(RenderOptionCode arg0, u32 arg1) {
     /* base materializes lbl_8029A810's address exactly once, matching
      * retail's own codegen (ground-truth disasm loads it into r31 at
      * function entry via `lis/addi ... lbl_8029A810@ha/@l` and keeps it
@@ -378,19 +378,19 @@ void MaybeResetTextWindows(void) {
     g_renderState.cachedTextureId = 0xFFFF;
     g_renderState.drawItemList = 0;
     if (((RenderState*) base)->windingFlipped != 0) {
-        MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState*) base)->cullModeValue);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState*) base)->cullModeValue);
         ((RenderState*) base)->windingFlipped = 0;
     }
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
-    MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_OP, 0);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_OP, 0);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     MaybeSetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0);
@@ -443,8 +443,8 @@ void MaybeSetTextRenderState(void) {
 
     SetChannelMtx(0, lbl_8025EC40);
     SetChannelMtx(1, lbl_8025EC40);
-    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     MaybeSetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     MaybeSetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
@@ -478,8 +478,8 @@ void MaybeSwapFrameBuffer(void) {
 }
 
 void MaybeRestoreRenderState(void) {
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
 }
 
 void MaybeUpdateTextDisplay(void) {
@@ -493,8 +493,8 @@ void MaybeUpdateTextDisplay(void) {
         g_renderState.clearMode &= 0x7F;
         GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
     }
-    MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
 
     if (g_renderState.pendingRenderFlags & 1) {
         if (g_renderState.zCompareEnable == 0) {

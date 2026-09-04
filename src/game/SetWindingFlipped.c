@@ -10,7 +10,7 @@ extern u8 lbl_8029A810[0x1420];
  * Sets `windingFlipped` (`lbl_8029A810+0x1164`, already named/confirmed
  * via game/UIMessageUpdate.c's own RenderState comment - gates
  * RenderOptionCode 0x16's front/back swap) and, only when it actually
- * changes, re-triggers `MaybeSetRenderOption(0x16, cullModeValue)`
+ * changes, re-triggers `SetRenderOption(0x16, cullModeValue)`
  * (`+0x6B4`, also already named there) so the cull-mode swap logic picks
  * up the new winding state. Only `flipped == 0` or `1` do anything -
  * any other value is a real no-op (confirmed via the bounds checks
@@ -24,12 +24,12 @@ void SetWindingFlipped(s32 flipped) {
     if (lbl_8029A810[0x1164] != flipped) {
         if (flipped != 1) {
             if (flipped >= 0) {
-                MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
+                SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
                 lbl_8029A810[0x1164] = (u8) flipped;
             }
         } else {
             lbl_8029A810[0x1164] = (u8) flipped;
-            MaybeSetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
         }
     }
 }

@@ -14,6 +14,6 @@
  */
 s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
-    MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, *(u8 *) ((u8 *) extraData + 0x21));
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, *(u8 *) ((u8 *) extraData + 0x21));
     return 1;
 }

@@ -36,7 +36,7 @@ M2C_UNK BindTextTexture(s32);                       /* extern */
 M2C_UNK DrawQuad(void *, M2C_UNK);                  /* extern */
 M2C_UNK MaybeFlushChannelState();                   /* extern */
 M2C_UNK MaybeResetTevStage(M2C_UNK);                /* extern */
-M2C_UNK MaybeSetRenderOption(M2C_UNK, M2C_UNK);     /* extern */
+M2C_UNK SetRenderOption(M2C_UNK, M2C_UNK);     /* extern */
 M2C_UNK MaybeSetTevStageParam(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 extern u8 lbl_8016C4D8[0x130];
 extern void *lbl_8029C0D8;
@@ -45,7 +45,7 @@ s32 fn_8006F5A4(void *arg0, s32 arg1) {
     if (arg1 == 3) {
         M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) | 0x800);
         BindTextTexture(M2C_FIELD(lbl_8029C0D8, s32 *, 0x88));
-        MaybeSetRenderOption(0x18, 1);
+        SetRenderOption(0x18, 1);
         MaybeResetTevStage(0);
         MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

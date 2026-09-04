@@ -25,8 +25,8 @@ extern void fn_80130614(s32 a, s32 b);
  * fn_80130614(0, ctx+4) (purpose not confirmed - takes the same
  * texture-id field), 2 channel-param calls, a TEV/texcoordgen setup
  * identical in shape to MaybeSetTexturedBlendState's own tail, then 3
- * MaybeSetRenderOption/MaybeSetSlotOption preset installs and a run of
- * further MaybeSetRenderOption calls (codes 0x1B/0x13/0x14/0xE/0xF/
+ * SetRenderOption/MaybeSetSlotOption preset installs and a run of
+ * further SetRenderOption calls (codes 0x1B/0x13/0x14/0xE/0xF/
  * 0x19/0x18 - the 0xE case reads a bit out of ctx's own +0x18 field).
  * `fn_8013340C(0x1C, &tmp)` at the top looks like a "read the current
  * value of RenderOptionCode 0x1C" query (conditionally resets it to 0
@@ -38,9 +38,9 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
 
     fn_8013340C(0x1C, &tmp);
     if (tmp != 0) {
-        MaybeSetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
-    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
     if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
         fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
@@ -54,13 +54,13 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
     MaybeSetSlotOption(0, 4, 5);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
 }

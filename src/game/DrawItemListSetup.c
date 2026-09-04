@@ -152,7 +152,7 @@ typedef struct DrawItemRecord {
  * confirmed; offset 0 through 0x18 unconfirmed/unused here. */
 typedef struct DrawItemList {
     u8 pad0[0x18];
-    f32 unk18;             /* +0x18 - fed to MaybeSetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
+    f32 unk18;             /* +0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
     u16 unk1C;              /* +0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
     u8 itemCount;           /* +0x1E */
     u8 blendFactors;        /* +0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
@@ -347,7 +347,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * see game/DrawEngineFlush.c's TevStageRecord). Also seeds newly-lit
  * channel colors (+0x6EB mask -> SetChannelMtx) with a small
  * default TexCoordGen entry, and applies the list's own blend-factor/
- * flag bits via MaybeSetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
+ * flag bits via SetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
  * + MaybeSetChannelParams.
  *
  * First attempt: a deliberately literal, variable-for-variable port of
@@ -358,7 +358,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * bugs, caught by re-deriving against the raw m2c output; kept literal
  * instead). NOT yet diffed against retail. Many `unkXXX` fields'
  * GX-level meaning isn't independently confirmed beyond "these feed
- * MaybeSetSlotOption/MaybeSetRenderOption/MaybeSetChannelParams" - see
+ * MaybeSetSlotOption/SetRenderOption/MaybeSetChannelParams" - see
  * kero_maybeflushchannelstate memory for the broader picture this
  * function feeds into.
  */
@@ -476,8 +476,8 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     var_r24 = 0;
     var_r15_2 = 0;
     if (arg1->itemCount == 0) {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
         if (*(u8 *) (arg0 + 0x6E7) != 0) {
             *(u8 *) (arg0 + 0x6E7) = 0;
             ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
@@ -715,37 +715,37 @@ handle_item:
     }
     ((RenderState *) arg0)->unk6EB = var_r20_2;
     if (var_r15_2 != 0) {
-        MaybeSetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
     }
     if (arg1->unk1C & 0x10) {
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         var_r4_3 = arg1->blendFactors >> 4;
         if (var_r4_3 == 0) {
             var_r4_3 = 4;
         }
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, var_r4_3);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, var_r4_3);
         var_r4_4 = arg1->blendFactors & 0xF;
         if (var_r4_4 == 0) {
             var_r4_4 = 5;
         }
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, var_r4_4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, var_r4_4);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     }
     if (arg1->unk1C & 0x20) {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         if (!(arg1->unk1C & 0x400)) {
             var_r31 |= 2;
         }
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
     } else {
-        MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        MaybeSetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
         MaybeSetChannelParams(0, 0x18, 0, arg1->unk18);

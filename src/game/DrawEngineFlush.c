@@ -21,7 +21,7 @@
  * MessageChannelParams.c's per-channel record array - see those files'
  * own comments for the low ~0x1164 bytes and the +0x4D8 channel table.
  * This file covers MaybeFlushChannelState (the real "apply everything
- * MaybeSetRenderOption queued up" pass, called right before real GX draw
+ * SetRenderOption queued up" pass, called right before real GX draw
  * calls throughout the message/UI rendering path - see its own top
  * comment) plus its 2 direct setters, MaybeResetTevStage and
  * MaybeSetTevStageParam. */
@@ -148,7 +148,7 @@ void MaybeResetTevStage(s32 slot) {
  * parameters for the given slot (real attr id range 9-20, i.e.
  * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
  * MaybeResetTevStage's memset clears) - deduped like every
- * MaybeSetRenderOption case, only marks the slot dirty (bit `slot` of
+ * SetRenderOption case, only marks the slot dirty (bit `slot` of
  * lbl_8029A810+0x6E3) if any of the 4 values actually changed. Confirmed
  * via disasm/m2c, first attempt, not yet diffed against retail.
  */
@@ -223,7 +223,7 @@ void fn_80130614(s32 slot, s32 texCacheIndex) {
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path (see
  * this file's own top comment for callers). Walks every dirty-bit word
- * MaybeSetRenderOption/MaybeSetChannelParams/MaybeSetTevStageParam/
+ * SetRenderOption/MaybeSetChannelParams/MaybeSetTevStageParam/
  * MaybeResetTevStage queue up and issues the matching real GX call,
  * clearing each dirty bit as it's consumed:
  *

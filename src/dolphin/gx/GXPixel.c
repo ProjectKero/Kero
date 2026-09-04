@@ -37,7 +37,7 @@ void GXSetBlendMode(GXBlendMode type, GXBlendFactor srcFactor, GXBlendFactor dst
  * (GX_SET_REG(gx->cmode0, updateEnable, 28, 28); GX_BP_LOAD_REG(gx->cmode0);
  * gx->bpSentNot = GX_FALSE;). Real address/size confirmed via m2c/disasm
  * while landing GXInit.c/__GXInitGX - was referenced as fn_800EF860 in
- * game/UIMessageUpdate.c's MaybeSetRenderOption (fixed to call this real
+ * game/UIMessageUpdate.c's SetRenderOption (fixed to call this real
  * name).
  */
 void GXSetColorUpdate(GXBool updateEnable) {
@@ -54,7 +54,7 @@ void GXSetColorUpdate(GXBool updateEnable) {
  *
  * True 100% - matches pikmin2's real GXPixel.c GXSetAlphaUpdate exactly.
  * Was referenced as fn_800EF88C in game/UIMessageUpdate.c's
- * MaybeSetRenderOption (fixed to call this real name).
+ * SetRenderOption (fixed to call this real name).
  */
 void GXSetAlphaUpdate(GXBool updateEnable) {
     u32 blendModeReg = __GXData->cmode0;

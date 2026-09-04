@@ -157,7 +157,7 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
 
     MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
     BindTextTexture(menuState->bgTextureCacheIndex);
-    MaybeSetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

@@ -457,14 +457,14 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     if (*(s32 *) (raw + 0x8) != 0) {
         fn_800BEC88();
         if (*(s32 *) (raw + 0xc) != 0) {
             MaybeInitTextRenderState();
         }
     }
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
     if (lbl_80262520[0] != 0) {
         fn_8013FD1C(lbl_80262520);

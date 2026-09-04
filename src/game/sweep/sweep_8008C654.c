@@ -9,13 +9,13 @@
 void fn_8008C654(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK fn_800AA834(s32, s32, s32);                 /* static */
 
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
 
-    MaybeSetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 
     fn_800AA834(arg0, arg1, arg2);
 
-    MaybeSetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
 }
 

@@ -468,7 +468,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     f32 outRect[6];
                     void *actorObj;
 
-                    MaybeSetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+                    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
                     MaybeGetViewportRect(rectA);
                     fn_80131F4C(1, rectB);
                     fn_8014257C(rectC, rectB);
@@ -508,7 +508,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 fn_8006B074(ctx + 0x808);
             }
 
-            MaybeSetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             fn_800BB32C();
 
             if (ctx[0] == 5) {
