@@ -17,6 +17,102 @@ game/DolphinRuntimeState.c:
 game/MessageStrings.c:
 	.data       start:0x8016A39C end:0x8016A5F8
 
+game/sweep_data/sweep_data_8016A5F8.c:
+	.data       start:0x8016A5F8 end:0x8016F3C0
+
+game/sweep_data/sweep_data_8016F3C0.c:
+	.data       start:0x8016F3C0 end:0x801733B0
+
+game/sweep_data/sweep_data_801733B0.c:
+	.data       start:0x801733B0 end:0x8017BC5C
+
+game/sweep_data/sweep_data_8017BC5C.c:
+	.data       start:0x8017BC5C end:0x80183BB8
+
+game/sweep_data/sweep_data_80183BB8.c:
+	.data       start:0x80183BB8 end:0x8018BB38
+
+game/sweep_data/sweep_data_8018BB38.c:
+	.data       start:0x8018BB38 end:0x80193A64
+
+game/sweep_data/sweep_data_80193A64.c:
+	.data       start:0x80193A64 end:0x8019BA38
+
+game/sweep_data/sweep_data_8019BA38.c:
+	.data       start:0x8019BA38 end:0x801A3A18
+
+game/sweep_data/sweep_data_801A3A18.c:
+	.data       start:0x801A3A18 end:0x801AB9BC
+
+game/sweep_data/sweep_data_801AB9BC.c:
+	.data       start:0x801AB9BC end:0x801B3810
+
+game/sweep_data/sweep_data_801B3810.c:
+	.data       start:0x801B3810 end:0x801BB7FC
+
+game/sweep_data/sweep_data_801BB7FC.c:
+	.data       start:0x801BB7FC end:0x801C3794
+
+game/sweep_data/sweep_data_801C3794.c:
+	.data       start:0x801C3794 end:0x801CB714
+
+game/sweep_data/sweep_data_801CB714.c:
+	.data       start:0x801CB714 end:0x801D36D0
+
+game/sweep_data/sweep_data_801D36D0.c:
+	.data       start:0x801D36D0 end:0x801DB6D0
+
+game/sweep_data/sweep_data_801DB6D0.c:
+	.data       start:0x801DB6D0 end:0x801E3664
+
+game/sweep_data/sweep_data_801E3664.c:
+	.data       start:0x801E3664 end:0x801EB5C8
+
+game/sweep_data/sweep_data_801EB5C8.c:
+	.data       start:0x801EB5C8 end:0x801F35C0
+
+game/sweep_data/sweep_data_801F35C0.c:
+	.data       start:0x801F35C0 end:0x801FB564
+
+game/sweep_data/sweep_data_801FB564.c:
+	.data       start:0x801FB564 end:0x802034E0
+
+game/sweep_data/sweep_data_802034E0.c:
+	.data       start:0x802034E0 end:0x8020B3FC
+
+game/sweep_data/sweep_data_8020B3FC.c:
+	.data       start:0x8020B3FC end:0x802133C0
+
+game/sweep_data/sweep_data_802133C0.c:
+	.data       start:0x802133C0 end:0x8021B318
+
+game/sweep_data/sweep_data_8021B318.c:
+	.data       start:0x8021B318 end:0x802232DC
+
+game/sweep_data/sweep_data_802232DC.c:
+	.data       start:0x802232DC end:0x8022B260
+
+game/sweep_data/sweep_data_8022B260.c:
+	.data       start:0x8022B260 end:0x802331D0
+
+game/sweep_data/sweep_data_802331D0.c:
+	.data       start:0x802331D0 end:0x8023B1C8
+
+game/sweep_data/sweep_data_8023B1C8.c:
+	.data       start:0x8023B1C8 end:0x802431C4
+
+game/sweep_data/sweep_data_802431C4.c:
+	.data       start:0x802431C4 end:0x8024B138
+
+game/sweep_data/sweep_data_8024B138.c:
+	.data       start:0x8024B138 end:0x802530E8
+
+game/sweep_data/sweep_data_802530E8.c:
+	.data       start:0x802530E8 end:0x80257520
+
+game/sweep_data/sweep_data_80257ED0.c:
+	.data       start:0x80257ED0 end:0x80258A10
+
 game/MaybeFormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
 
