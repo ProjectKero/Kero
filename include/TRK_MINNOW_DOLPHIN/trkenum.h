@@ -42,16 +42,98 @@ typedef enum {
     DSRECV_FrameOverflow = 3,
 } ReceiverState;
 
-/* real SDK enum, only the value(s) actually needed so far - extend as more
- * are confirmed via disasm (pikmin2's own trkenum.h has the full set). */
+/* real SDK enum - EXTENDED 2026-09-04 with the command-number mapping
+ * confirmed this session via direct disasm of dispatch.c's own
+ * lbl_8025A448 jump table and its 16 real handler targets
+ * (TRK_MINNOW_DOLPHIN/Portable/msghndlr.c) - matches ac-decomp/pikmin2's
+ * real trkenum.h exactly for every value confirmed so far. */
 typedef enum {
+    DSMSG_Ping        = 0x0,
+    DSMSG_Connect     = 0x1,
+    DSMSG_Disconnect  = 0x2,
+    DSMSG_Reset       = 0x3,
+    DSMSG_Versions    = 0x4,
+    DSMSG_SupportMask = 0x5,
+    DSMSG_CPUType     = 0x6, /* NOT in pikmin2/ac-decomp's own dispatch tables (no DSMSG_CPUType enumerator exists there either - TRKDoCPUType is real, compiled, unused dead code in both reference builds) - confirmed as a REAL, live command in Kero's own table at this slot. */
+    DSMSG_Override    = 0x7,
+
+    DSMSG_ReadMemory     = 0x10,
+    DSMSG_WriteMemory    = 0x11,
+    DSMSG_ReadRegisters  = 0x12,
+    DSMSG_WriteRegisters = 0x13,
+    DSMSG_FlushCache     = 0x16, /* NOT in pikmin2/ac-decomp's own dispatch tables either (same "real compiled dead code" class as DSMSG_CPUType) - confirmed as a REAL, live command in Kero's own table at this slot. */
+    DSMSG_SetOption      = 0x17,
+    DSMSG_Continue       = 0x18,
+    DSMSG_Step           = 0x19,
+    DSMSG_Stop           = 0x1A,
+
+    DSMSG_ReplyACK = 0x80,
+
+    DSMSG_NotifyStopped   = 0x90,
+    DSMSG_NotifyException = 0x91,
+
     DSMSG_WriteFile    = 0xD0,
     DSMSG_ReadFile     = 0xD1,
     DSMSG_OpenFile     = 0xD2,
     DSMSG_CloseFile    = 0xD3,
     DSMSG_PositionFile = 0xD4,
-    DSMSG_NotifyStopped = 0x90,
+
+    DSMSG_ReplyNAK = 0xFF,
 } MessageCommandID;
+
+/* real SDK enum, verbatim (ac-decomp/pikmin2's own trkenum.h - identical
+ * values in both). Confirmed this session via direct disasm of every
+ * msghndlr.c error-remap switch (ReadMemory/WriteMemory/ReadRegisters/
+ * WriteRegisters/FlushCache/Stop/SetOption/Step). */
+typedef enum {
+    DSREPLY_NoError         = 0x0,
+    DSREPLY_Error           = 0x1,
+    DSREPLY_PacketSizeError = 0x2,
+    DSREPLY_CWDSError       = 0x3,
+    DSREPLY_EscapeError     = 0x4,
+    DSREPLY_BadFCS          = 0x5,
+    DSREPLY_Overflow        = 0x6,
+    DSREPLY_SequenceMissing = 0x7,
+
+    DSREPLY_UnsupportedCommandError = 0x10,
+    DSREPLY_ParameterError          = 0x11,
+    DSREPLY_UnsupportedOptionError  = 0x12,
+    DSREPLY_InvalidMemoryRange      = 0x13,
+    DSREPLY_InvalidRegisterRange    = 0x14,
+    DSREPLY_CWDSException           = 0x15,
+    DSREPLY_NotStopped              = 0x16,
+    DSREPLY_BreakpointsFull         = 0x17,
+    DSREPLY_BreakpointConflict      = 0x18,
+
+    DSREPLY_OSError            = 0x20,
+    DSREPLY_InvalidProcessID   = 0x21,
+    DSREPLY_InvalidThreadID    = 0x22,
+    DSREPLY_DebugSecurityError = 0x23,
+} DSReplyError;
+
+/* real SDK enum, verbatim (ac-decomp/pikmin2's own trkenum.h). Confirmed
+ * this session via direct disasm of msghndlr.c's TRKDoReadRegisters
+ * (masks msg_options&7 before this switch) and TRKDoWriteRegisters (no
+ * mask - switches on the raw options byte). */
+typedef enum {
+    DSREG_Default   = 0,
+    DSREG_FP        = 1,
+    DSREG_Extended1 = 2,
+    DSREG_Extended2 = 3,
+} DSMessageRegisterOptions;
+
+/* real SDK bit flags for TRKDoReadMemory/TRKDoWriteMemory's `options` byte,
+ * verbatim (ac-decomp/pikmin2's own trkenum.h) - only Extended/Userview/
+ * Space_data are actually tested by Kero's own confirmed disasm so far. */
+typedef enum {
+    DSMSGMEMORY_Segmented     = 0x01,
+    DSMSGMEMORY_Extended      = 0x02,
+    DSMSGMEMORY_Protected     = 0x04,
+    DSMSGMEMORY_Userview      = 0x08,
+    DSMSGMEMORY_Space_program = 0x00,
+    DSMSGMEMORY_Space_data    = 0x40,
+    DSMSGMEMORY_Space_io      = 0x80,
+} DSMessageMemoryOptions;
 
 typedef enum {
     DSSTEP_IntoCount = 0x0,
@@ -59,6 +141,32 @@ typedef enum {
     DSSTEP_OverCount = 0x10,
     DSSTEP_OverRange = 0x11,
 } DSStepOptions;
+
+/* real SDK struct, verbatim (ac-decomp/pikmin2's own trktypes.h) - the
+ * 4-byte kernel/protocol version quad appended by msghndlr.c's
+ * TRKDoVersions. Filled by TRKTargetVersions (TRK_MINNOW_DOLPHIN/Portable/
+ * TargetVersions.c), confirmed via disasm to be 4 packed u8 fields (no
+ * padding, size 0x4). */
+typedef struct DSVersions {
+    u8 kernelMajor;
+    u8 kernelMinor;
+    u8 protocolMajor;
+    u8 protocolMinor;
+} DSVersions;
+
+/* real SDK struct, verbatim (ac-decomp/pikmin2's own trkenum.h) - the
+ * 7-byte CPU descriptor appended by msghndlr.c's TRKDoCPUType. Filled by
+ * TRKTargetCPUType (TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c),
+ * confirmed via disasm to be 7 packed u8 fields (no padding, size 0x7). */
+typedef struct DSCPUType {
+    u8 cpuMajor;
+    u8 cpuMinor;
+    u8 bigEndian;
+    u8 defaultTypeSize;
+    u8 fpTypeSize;
+    u8 extended1TypeSize;
+    u8 extended2TypeSize;
+} DSCPUType;
 
 typedef struct memRange {
     u8 *start;

@@ -1996,6 +1996,10 @@ TRK_MINNOW_DOLPHIN/Portable/dispatch.c:
 	.data       start:0x8025A448 end:0x8025A4D0
 	.bss        start:0x8026D268 end:0x8026D270
 
+TRK_MINNOW_DOLPHIN/Portable/msghndlr.c:
+	.text       start:0x800F1E4C end:0x800F4690
+	.data       start:0x8025A4D0 end:0x8025A508
+
 game/SetTrkDispatchWord.c:
 	.text       start:0x800F4690 end:0x800F46AC
 
@@ -2014,7 +2018,7 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 	.text       start:0x800F5784 end:0x800F598C
 
-game/GetTrkCpuStateField0x80.c:
+TRK_MINNOW_DOLPHIN/Portable/TargetGetPC.c:
 	.text       start:0x800F598C end:0x800F599C
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
@@ -2023,10 +2027,10 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c:
 	.text       start:0x800F5E70 end:0x800F5ED0
 
-game/InitDefaultSaveRecord.c:
+TRK_MINNOW_DOLPHIN/Portable/TargetSupportMask.c:
 	.text       start:0x800F5ED0 end:0x800F5F74
 
-game/sweep/sweep_800F5F74.c:
+TRK_MINNOW_DOLPHIN/Portable/TargetVersions.c:
 	.text       start:0x800F5F74 end:0x800F5F98
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c:
@@ -2059,10 +2063,10 @@ TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c:
 TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c:
 	.text       start:0x800F73A8 end:0x800F73DC
 
-game/GetTrkTargetByte.c:
+TRK_MINNOW_DOLPHIN/Portable/GetUseSerialIO.c:
 	.text       start:0x800F73DC end:0x800F73EC
 
-game/SetTrkTargetByte.c:
+TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c:
 	.text       start:0x800F73EC end:0x800F73F8
 
 Runtime.PPCEABI.H/__va_arg.c:

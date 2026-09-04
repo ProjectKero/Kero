@@ -12,16 +12,23 @@
  * that TRKInitializeDispatcher sets to 0x20 (32).
  *
  * Extracted ground truth (build/orig_main.dol @ 0x8025A448, 34 words = 0x88
- * bytes, matching the dtk-claimed object size): 15 of the 32 meaningful slots
- * point to distinct real handler functions, the other 17 (16 "default" slots
- * plus command 0) point to the same fallback handler fn_800F4528, and the
- * trailing 2 words (indices 32-33, outside the valid 0x20 range) are zero
- * padding included in the object's claimed byte range but never read.
+ * bytes, matching the dtk-claimed object size): 16 of the 32 meaningful slots
+ * point to distinct real handler functions, the other 16 (all remaining
+ * "default" slots, including command 0) point to the same fallback handler
+ * TRKDoUnsupported, and the trailing 2 words (indices 32-33, outside the
+ * valid 0x20 range) are zero padding included in the object's claimed byte
+ * range but never read.
  *
- * None of the 16 distinct handler sizes closely match pikmin2's real
- * TRKDo*() handler sizes, so Kero's build genuinely diverges from pikmin2's
- * dispatch/command-numbering scheme here - the handlers stay under their
- * fn_ placeholder names (not yet independently decompiled/identified).
+ * All 16 distinct handlers are now landed for real in
+ * TRK_MINNOW_DOLPHIN/Portable/msghndlr.c - ac-decomp's real msghndlr.c
+ * (GAFE01_00 build) is the primary reference: every one of Kero's 16 real
+ * handler sizes (plus the real standalone TRKStandardACK) matches
+ * ac-decomp's own compiled size BYTE FOR BYTE, and their real address order
+ * is the exact reverse of ac-decomp's own source declaration order - very
+ * strong evidence this is the literal same real MetroTRK msghndlr.c source,
+ * not game-specific customization. pikmin2's own msghndlr.c is a smaller/
+ * older MetroTRK build (different sizes throughout), so it does NOT closely
+ * match here - see msghndlr.c's own top comment for the full writeup.
  */
 
 typedef DSError (*MaybeTRKDispatchFunc)(MessageBuffer *msg);
@@ -31,47 +38,21 @@ typedef DSError (*MaybeTRKDispatchFunc)(MessageBuffer *msg);
  * with pos=0, i.e. rewinds the message buffer before reading, matching
  * pikmin2's TRKSetBufferPosition(msg, 0) at the top of TRKDispatchMessage. */
 
-/* command 0 and every other unassigned table slot: sends a standard ACK with
- * reply byte 0x10 (not pikmin2's silent TRKDoUnsupported no-op - Kero's
- * default handler still replies over the wire, just with an "unsupported"
- * code). Behaviorally confirmed via disasm this session (see below). */
-
-/* MaybeTRKDoConnect (command 1, matches pikmin2's DSMSG_Connect=0x1):
- * behaviorally confirmed this session - writes MaybeIsTRKConnected
- * = 1, then sends a standard ACK with reply byte 0x00 (DS_NoError), exactly
- * matching pikmin2's `IsTRKConnected = TRUE; return TRKStandardACK(buffer,
- * 0x80, DSREPLY_NoError);`. Not yet independently landed. */
-
-/* MaybeTRKDoDisconnect (command 2, matches pikmin2's DSMSG_Disconnect=0x2):
- * behaviorally confirmed this session - writes MaybeIsTRKConnected
- * = 0, sends a standard ACK (reply byte 0x00), then on success calls
- * TRKConstructEvent(&stackEvent, 1) (formerly fn_800F09CC, now landed and
- * confirmed - no Maybe prefix, see TRK_MINNOW_DOLPHIN/nubevent.h) followed
- * by TRKPostEvent(&stackEvent) (TRKPostEvent = .text:0x800F09E4, already
- * landed in nubevent.c) - an exact match for pikmin2's `IsTRKConnected =
- * FALSE; TRKStandardACK(...); TRKConstructEvent(&event, 1);
- * TRKPostEvent(&event);`. This function itself (fn_800F4388) is not yet
- * independently landed. */
-
-/* MaybeTRKDoReset (command 3, matches pikmin2's DSMSG_Reset=0x3): sends a
- * standard ACK (reply byte 0x00) then calls fn_800053E0, which inspects a
- * GameCube reset-switch-style state word (compares against 0x44/0x4044 and
- * a second flags word) rather than doing a tight vector-table copy loop -
- * consistent with pikmin2's `TRKStandardACK(...); __TRK_reset();` and NOT
- * with TRKDoOverride's `__TRK_copy_vectors()`. Not yet independently landed. */
-
-
 /* MaybeDispatchTable: .data:0x8025A448, size 0x88 (34 words). Only indices
  * 0..0x1F are ever reachable (bounds-checked against MaybeDispatchTableSize
  * below); the trailing 2 words are unread zero padding included in the
- * dtk-claimed object range. */
+ * dtk-claimed object range. Command 6 (TRKDoCPUType) and command 0x16
+ * (TRKDoFlushCache) are real, live commands in THIS build's table despite
+ * not existing in the standard DSMSG_ enum in either reference decomp (both
+ * compile those 2 handlers as real, unused/unwired dead code) - see
+ * msghndlr.c's own per-function comments. */
 MaybeTRKDispatchFunc lbl_8025A448[34] = {
-    fn_800F4528, fn_800F446C, fn_800F4388, fn_800F42D0, fn_800F3FF8, fn_800F3DC8, fn_800F3A30,
-    fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528,
-    fn_800F3620, fn_800F3200, fn_800F2E34, fn_800F2A6C,
-    fn_800F4528, fn_800F4528,
-    fn_800F2774, fn_800F1E4C, fn_800F2620, fn_800F20F0, fn_800F1FF0,
-    fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528, fn_800F4528,
+    TRKDoUnsupported, TRKDoConnect, TRKDoDisconnect, TRKDoReset, TRKDoVersions, TRKDoSupportMask, TRKDoCPUType,
+    TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported,
+    TRKDoReadMemory, TRKDoWriteMemory, TRKDoReadRegisters, TRKDoWriteRegisters,
+    TRKDoUnsupported, TRKDoUnsupported,
+    TRKDoFlushCache, TRKDoSetOption, TRKDoContinue, TRKDoStep, TRKDoStop,
+    TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported, TRKDoUnsupported,
     NULL, NULL
 };
 

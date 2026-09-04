@@ -139,6 +139,72 @@ void TRK_ppc_memcpy(register void *dest, register const void *src, register int 
  * a bare extern at both real callers, dispatch.c/serpoll.c). */
 DSError TRKReadBuffer1_ui8(MessageBuffer *msg, u8 *out);
 
+/* Real msgbuf.c-cluster accessors, all confirmed via direct disasm of
+ * msghndlr.c's TRKDo* handlers this session (0x800F0D50-0x800F1958, the
+ * unclaimed gap between nubinit.c and msgbuf.c) - none independently
+ * landed yet (same "confirmed real name/address, bare extern" status as
+ * TRKReadBuffer1_ui8 above), all real, non-inlined cross-TU calls. */
+DSError TRKMessageSend(MessageBuffer *msg);
+DSError TRKReadBuffer(MessageBuffer *msg, void *data, u32 length);
+DSError TRKReadBuffer1_ui16(MessageBuffer *msg, u16 *out);
+DSError TRKReadBuffer1_ui32(MessageBuffer *msg, u32 *out);
+DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length);
+DSError TRKAppendBuffer1_ui16(MessageBuffer *msg, u16 data);
+
+/* real SDK function, verbatim (ac-decomp/pikmin2's own trk.h) - `static
+ * inline`, matching Kero's own confirmed-via-disasm behavior: every real
+ * caller (msghndlr.c's TRKDoUnsupported/TRKDoConnect/TRKDoDisconnect/
+ * TRKDoReset/etc, and TRKStandardACK itself) fully inlines this rather
+ * than emitting a `bl` - there is no standalone TRKAppendBuffer1_ui8
+ * symbol anywhere in retail. */
+static inline DSError TRKAppendBuffer1_ui8(MessageBuffer *msg, u8 data) {
+    if (msg->position >= TRKMSGBUF_SIZE) {
+        return DS_MessageBufferOverflow;
+    }
+    msg->data[msg->position++] = data;
+    msg->length++;
+    return DS_NoError;
+}
+
+/* real SDK global, verbatim (ac-decomp/pikmin2's own trk.h) - drives the
+ * byte-swap direction in TRKAppendBuffer1_ui16/32/64 and
+ * TRKReadBuffer1_ui16/32/64 (see msgbuf.c-cluster accessors above);
+ * confirmed real via disasm of TRK_MINNOW_DOLPHIN/Portable/
+ * InitTRKTargetInfo.c's TRKTargetCPUType (stored directly into the real
+ * DSCPUType.bigEndian reply field). */
+extern BOOL gTRKBigEndian;
+
+/* MaybeIsTRKConnected: .bss:0x8026D270 - real IsTRKConnected flag (see
+ * game/SetTrkDispatchWord.c's Maybe{Get,Set}TrkDispatchWord, and
+ * msghndlr.c's TRKDoConnect/TRKDoDisconnect which both write it directly
+ * inline rather than through those wrapper calls). */
+extern s32 MaybeIsTRKConnected;
+
+/* Real TRKTarget* message-handler support functions, all confirmed via
+ * disasm this session as the real (former fn_/Maybe-guess) callees of
+ * msghndlr.c's TRKDo* handlers - see each one's own file comment. */
+DSError TRKTargetVersions(DSVersions *versions);
+DSError TRKTargetSupportMask(u8 *mask);
+DSError TRKTargetCPUType(DSCPUType *cpuType);
+DSError TRKTargetAccessDefault(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessFP(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended1(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended2(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetFlushCache(u8 options, void *start, void *end);
+DSError TRKTargetStop(void);
+u32 TRKTargetGetPC(void);
+DSError TRKTargetSingleStep(u8 count, BOOL isOver);
+DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL isOver);
+void SetUseSerialIO(u8 value);
+u8 GetUseSerialIO(void);
+
+/* TRKStandardACK: real standalone function (0x800F45D8, immediately after
+ * TRKDoUnsupported in msghndlr.c) - unlike TRKMessageIntoReply/TRKSendACK
+ * (both fully inlined at every real call site, no standalone symbol
+ * exists for either in retail), this one keeps a real compiled body,
+ * matching ac-decomp's own non-static TRKStandardACK. */
+DSError TRKStandardACK(MessageBuffer *msg, MessageCommandID commandID, DSReplyError replyError);
+
 /* Real ASM bodies (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c /
  * targimpl_2.c) - declared here since 2+ callers used to hand-copy their
  * own separate extern for each. */

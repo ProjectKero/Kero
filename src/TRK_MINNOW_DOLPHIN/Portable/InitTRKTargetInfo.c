@@ -1,21 +1,21 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 
-extern BOOL gTRKBigEndian;
-
 /**
  * @note Address: 0x800F5E70
  * @note Size: 0x60
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Fills a 7-byte TRK target-descriptor struct: byte 0 = 0 (reserved),
- * byte 1 = fn_800F6EB0() (a constant 0x54, still auto-blob passthrough,
- * not independently landed - likely a CPU-family/platform ID), byte 2
- * = gTRKBigEndian, bytes 3/5 = 4, bytes 4/6 = 8 (int/double size pairs,
- * matching the standard TRK target-type descriptor shape). Always
- * returns 0. Only one direct `bl` caller found (0x800F3B3C), not yet
- * identified. Real struct/field names unconfirmed - part of the TRK
- * debugger-monitor protocol, not game-specific code.
+ * RENAMED 2026-09-04 from the guess "MaybeInitTRKTargetInfo": this is the
+ * real TRKTargetCPUType - the sole `bl` caller is
+ * TRK_MINNOW_DOLPHIN/Portable/msghndlr.c's TRKDoCPUType (fn_800F3A30, real
+ * command byte 6 in dispatch.c's own lbl_8025A448 table), which passes a
+ * stack DSCPUType struct here then appends its 7 fields verbatim to the
+ * reply message - exactly matching ac-decomp/pikmin2's real `DSError
+ * TRKTargetCPUType(DSCPUType*)`. Fills the 7-byte struct: cpuMajor = 0,
+ * cpuMinor = fn_800F6EB0() (a constant 0x54, CPU-family/platform ID),
+ * bigEndian = gTRKBigEndian, defaultTypeSize/extended1TypeSize = 4,
+ * fpTypeSize/extended2TypeSize = 8 (int/double size pairs, matching the
+ * standard TRK target-type descriptor shape). Always returns DS_NoError.
  *
  * NonMatching: gTRKBigEndian is real .bss (not .sbss), so retail
  * computes its far address once and reuses it, while this compile
@@ -23,9 +23,12 @@ extern BOOL gTRKBigEndian;
  * addressing threshold class of gap already documented on
  * TRK_mainError/lc_base/gTRKInputPendingPtr elsewhere in this project
  * (see nubinit.c/mainloop.c's own comments), not chased further here
- * either.
+ * either. Kept as byte-index writes into a cast u8* (rather than
+ * DSCPUType field writes) since that's the exact form the existing
+ * register-tiebreak analysis above was tuned against - switching to
+ * struct-field writes risks perturbing MWCC's register choice again.
  */
-s32 MaybeInitTRKTargetInfo(void *out) {
+DSError TRKTargetCPUType(DSCPUType *out) {
     u8 *info = (u8 *) out;
 
     info[0] = 0;
@@ -35,5 +38,5 @@ s32 MaybeInitTRKTargetInfo(void *out) {
     info[4] = 8;
     info[5] = 4;
     info[6] = 8;
-    return 0;
+    return DS_NoError;
 }
