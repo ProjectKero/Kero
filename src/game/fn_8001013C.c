@@ -30,7 +30,15 @@ extern f32 lbl_8029CA7C;
  * even reading src[1]) and orders the aspect/threshold comparison's
  * operands (f1,f0) opposite to what every source-level reordering
  * tried here produces (f0,f1) - a load-scheduling/operand-order
- * artifact, not a logic gap.
+ * artifact, not a logic gap. RE-TRIED 2026-09-04: moving the
+ * `d+0x8=constA20` store statement earlier (right after declaration,
+ * before the `d+0x0=s[1]` store) regressed to 18 raw diffs - reverted.
+ * Ran the permuter (~2480 iterations, base score 565): its best-scoring
+ * candidate (415) actually regressed to 17 real raw diffs when
+ * verified via raw_bytes_match - a scorer false positive (see
+ * kero_permuter_setup memory's documented scorer-vs-correctness gap;
+ * `difflib`'s text-similarity metric rewarded a reordering that isn't
+ * actually closer). No genuine improvement found. Not chased further.
  */
 void fn_8001013C(void *dst, void *src) {
     u8 *d = (u8 *) dst;

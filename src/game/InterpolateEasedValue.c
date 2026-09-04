@@ -32,7 +32,10 @@ extern f32 lbl_8029E6D8;
  * copies (both tried, no change). Ran tools/permuter with a plain
  * randomization search (no reorderable statement pair maps onto this -
  * it's an MWCC register-allocator scheduling choice, not a source-level
- * statement order); 240s, 0 hits, stopped clean. Not chased further.
+ * statement order); RE-RAN 2026-09-04 for a full ~3170 iterations
+ * (up from the earlier 240s/short run) - best score never beat the
+ * base (420), confirming this is a genuine plateau, not a short-run
+ * false negative. Not chased further.
  */
 s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
     f32 start = *(f32 *) ((u8 *) ctx + 0x68);

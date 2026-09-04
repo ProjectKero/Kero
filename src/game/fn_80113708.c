@@ -18,7 +18,14 @@
  * the double-subtract-then-narrow into a single instruction) - not
  * repeated here. raw_bytes_match: 5/23 words differ, all either this
  * constant-pool naming or a 1-instruction-pair scheduling swap
- * entangled with it.
+ * entangled with it. RE-TRIED 2026-09-04: named temps for
+ * lbl_8029FBF0/lbl_8029FBF8 (both declaration orders tried) to try to
+ * influence the load/store interleaving around the `(f32)arg0`
+ * int-to-float conversion boilerplate - zero effect on codegen either
+ * way, consistent with the scheduling swap being downstream of the
+ * constant-pool naming choice (once MWCC picks its own `@7` pool entry
+ * instead of the real `lbl_8029FC00` global, everything after is fixed
+ * by that, not by source-level argument shape).
  */
 f64 Thunk_800FE9AC(f64, f32, f32);                  /* extern */
 extern f64 lbl_8029FBF0;

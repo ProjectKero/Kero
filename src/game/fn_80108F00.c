@@ -5,18 +5,20 @@
  * @note Address: 0x80108F00
  * @note Size: 0x34
  *
- * NonMatching: 6/15 words differ (raw_bytes_match against the retail
- * passthrough object - a prior "TRUE 100%" claim on this function was
- * false, corrected 2026-09-04). Real logic/control-flow/relocations are
- * all correct - returns fn_8010CE38()'s +0x4 byte field if the call
- * returns non-NULL, else 0. The real gap is the prologue/epilogue frame
- * size: retail reserves a 0x10-byte stack frame (`stwu r1,-0x10(r1)`,
- * LR saved at 0x14(r1)), this compile reserves only the ABI-minimum
- * 8-byte frame (`stwu r1,-0x8(r1)`, LR at 0x4(r1)) - same instruction
- * count/total size (0x34 either way), just a different frame-size
- * constant baked into 4 instructions. Tried a single-exit-point
- * rewrite (result local instead of 2 early returns) - no effect. Real
- * struct/field names unconfirmed, no caller found yet.
+ * TRUE 100% (2026-09-04, raw_bytes_match against the retail passthrough
+ * object - a prior "TRUE 100%" claim on this function had been false,
+ * caught and re-flagged NonMatching earlier the same day at 6/15 words
+ * differ). Real logic/control-flow/relocations were already correct -
+ * returns fn_8010CE38()'s +0x4 byte field if the call returns non-NULL,
+ * else 0. The apparent gap (retail's 0x10-byte stack frame vs this
+ * compile's ABI-minimum 0x8-byte frame) was never a source bug: this
+ * file sits in the "dolphin/si_samplingrate" lib block (GC/1.2.5n) for
+ * address-contiguous link-order reasons only, sharing it with real SDK
+ * files (SIBios.c/SISamplingRate.c) that genuinely need that version -
+ * but this game/ function's own real compile unit used GC/2.7. Fixed
+ * via a per-Object `mw_version="GC/2.7"` override in configure.py
+ * (confirmed by direct A/B compile of this identical source under both
+ * versions). Real struct/field names unconfirmed, no caller found yet.
  */
 void *fn_8010CE38(void);                            /* extern, still undecompiled */
 
