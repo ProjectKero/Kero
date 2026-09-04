@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
 
-/* Real size 0x8 (symbols.txt); genuine double indirection confirmed via
- * disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a SEPARATE
- * `lwz r4, 0x0(r4)`) - the global itself holds the address of a location
- * whose contents are the real list-head pointer. */
-extern void **g_poolNodeListHead;
+/* Real backing storage for g_poolNodeListHead (declared in
+ * game/PoolNodeList.h - see that header's own comment for the confirmed
+ * address/layout/resource-identity details). A plain 4-byte pointer
+ * definition is sufficient to satisfy the file's claimed 0x8-byte .sbss
+ * span in splits.txt, same precedent as game/GameHeap.c's g_gameHeap. */
+void **g_poolNodeListHead;
 
 /**
  * @note Address: 0x8012A378
@@ -31,13 +32,10 @@ extern void **g_poolNodeListHead;
  * body` compiler idiom's loop-entry "goto test" jump, which a do-while
  * or goto-loop shape never emits.
  *
- * File itself stays NonMatching in configure.py despite both functions
- * here being individually byte-perfect: g_poolNodeListHead has no real
- * backing storage definition anywhere (just bare `extern`s here and in
- * SetPoolNodeListHead.c), so compiling this file from src instead of
- * linking retail's passthrough object leaves the symbol undefined at
- * full-link time. Needs a real 0x8-byte definition (layout of the 2nd
- * word unconfirmed) before the file can flip to Matching.
+ * See game/PoolNodeList.h for g_poolNodeListHead's real backing storage
+ * (the missing definition that used to keep this file NonMatching) and
+ * confirmed identity: the root-Actor list head hanging off
+ * g_actorManager+0x10.
  */
 void MaybeUnlinkPoolNode(void *node) {
     u8 *n = (u8 *) node;
@@ -87,8 +85,7 @@ void MaybeUnlinkPoolNode(void *node) {
  * children of the very first parentless node, not siblings in a flat
  * list) - unusual but confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_8012A418_text.s), not a guess. TRUE 100%
- * via diff_symbol (see MaybeUnlinkPoolNode's own comment above for why
- * the file stays NonMatching in configure.py despite this).
+ * via diff_symbol.
  */
 void LinkPoolNode(void *owner, void *node) {
     u8 *n = (u8 *) node;
