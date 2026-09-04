@@ -39,8 +39,11 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
  *    3 quantized RGB (or similar) color-channel bytes derived from 3
  *    smoothly-animated float channels.
  *
- * TRUE 100% (raw_bytes_match confirmed against dtk's own retail
- * ground-truth object).
+ * CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified
+ * false (83 real raw_bytes_match diffs against a freshly-built retail
+ * ground-truth object, our compiled size 372 bytes vs retail's real 340
+ * bytes - a 32-byte length mismatch) - re-flagged NonMatching, not
+ * re-investigated further this pass.
  */
 void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;

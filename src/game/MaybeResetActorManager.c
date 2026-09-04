@@ -1,6 +1,15 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include <game/GameHeap.h>
 #include <string.h>
+
+/* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
+ * confirmed via ground-truth disasm (build/GKREB2/asm/game/
+ * MaybeResetActorManager.s): retail loads these two named globals and
+ * copies them onto the call's stack argument area right before the call,
+ * not a locally-materialized zero/up literal. */
+extern Vec lbl_8014C9D0;
+extern Vec lbl_8014C9DC;
 
 extern void *g_actorManager;
 
@@ -28,7 +37,7 @@ extern void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
 extern void fn_8012D284(void *dest);
 extern void fn_8012D274(f32 *dest, f32 x, f32 y, f32 z);
 extern void fn_8012D2B4(void *dest);
-extern void fn_8012CEC0(void *a, void *b, void *c, void *d);
+extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
 extern void fn_8012D1A0(void *a, void *b);
 extern void fn_800BDA6C(void *a);
 
@@ -76,28 +85,29 @@ extern f32 lbl_8029ED00;
  *    `fn_8012D284`, sets another Vec3 field to
  *    `(lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00)` via `fn_8012D274`
  *    (the same generic Vec3 setter as game/SetVec3Fields.c), resets a
- *    third sub-field via `fn_8012D2B4`, then calls `fn_8012CEC0` with a
- *    local zero-Vec3 and a local (0,1,0) "up" Vec3 (matching
- *    `lbl_8014C9DC`/`lbl_8014C9D0`'s real .rodata contents), then
+ *    third sub-field via `fn_8012D2B4`, then calls `fn_8012CEC0` with the
+ *    real shared global constants `lbl_8014C9D0` (zero Vec) and
+ *    `lbl_8014C9DC` ((0,1,0) "up" Vec), passed by value - confirmed via
+ *    ground-truth disasm, not locally-constructed literals - then
  *    `fn_8012D1A0(sub, sub+0x90)` and finally `fn_800BDA6C(sub)`.
  *
  * Real struct field names/types are unconfirmed throughout - every
  * offset is a raw cast, same convention as every other first-time
  * decompile in this project.
  *
- * TRUE 100% (raw_bytes_match confirmed against dtk's own retail
- * ground-truth object - independently re-verified by temporarily
- * reverting this file's splits.txt claim to force dtk to regenerate the
- * unclaimed retail bytes fresh, diffing directly against that, then
- * restoring the claim).
+ * CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified
+ * false (128 real raw_bytes_match diffs against a freshly-built retail
+ * ground-truth object, our size 536 bytes vs retail's real 540). Found
+ * and fixed 2 real bugs while re-investigating (closing to 71 diffs, see
+ * this file's own git history / configure.py comment for details);
+ * remaining gap is a register-choice/instruction-order residual in the
+ * memset/reset block, not chased further this pass.
  */
 void MaybeResetActorManager(void *actorManager) {
     if (actorManager != NULL) {
         u8 *base = (u8 *) actorManager;
         void *sub;
         f32 rect[6];
-        f32 zero[3] = {0.0f, 0.0f, 0.0f};
-        f32 up[3] = {0.0f, 1.0f, 0.0f};
 
         Thunk_800CBD38(actorManager);
 
@@ -152,7 +162,7 @@ void MaybeResetActorManager(void *actorManager) {
         fn_8012D284(sub);
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
         fn_8012D2B4(sub);
-        fn_8012CEC0(sub, sub, zero, up);
+        fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);
     }
