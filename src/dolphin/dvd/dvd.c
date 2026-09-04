@@ -580,7 +580,22 @@ void cbForStateCoverClosed(u32 intType);
  * (a genuine `bl`, confirmed can't be the same symbol as dvd_2.c's
  * internal-linkage static copy). Address range is exactly contiguous with
  * this file's existing stateCoverClosed_CMD claim (0x800D9614+0xCC ==
- * 0x800D96E0) - extended backward rather than creating a separate file. */
+ * 0x800D96E0) - extended backward rather than creating a separate file.
+ *
+ * NonMatching, 97.92% fuzzy (204 real bytes vs our 208): retail's
+ * `default:` branch RECOMPUTES `&TheResetAlarm(bb2)` fresh for each of
+ * its 2 calls (`addi r3,r31,0x70` twice, r31/bb2 never touched) - our
+ * compile CSEs the identical expression into ONE computation that
+ * destructively updates r31 itself (`addi r31,r31,0x70` once, then a
+ * cheap `addi r3,r31,0x0` copy at each use site), costing 1 extra
+ * instruction net. Tried caching the address into a named local both
+ * before and after the `DVDReset()` call (matching retail's real
+ * instruction position in the latter case) - MWCC performs the exact
+ * same CSE regardless of whether the source spells it as 2 macro
+ * expansions or 1 named variable, so this isn't a phrasing issue at
+ * this level; genuinely need to DEFEAT the optimizer's CSE, not
+ * encourage caching (the opposite of this project's usual "don't
+ * cache, retail re-reads" lever). Not chased further. */
 void stateCoverClosed(void) {
     DVDBB2 *bb2 = &BB2;
     DVDCommandBlock *cmdBlock;
