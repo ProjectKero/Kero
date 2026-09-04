@@ -1,0 +1,211 @@
+#include <dolphin/types.h>
+#include <dolphin/vec.h>
+#include <string.h>
+#include "game/GameHeap.h"
+
+/* This function's own struct/field names are unconfirmed throughout, same
+ * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
+ * counterpart this function's own alloc/setup pairs with 1:1 - see the
+ * field-by-field cross-reference in this function's own comment below). */
+
+extern void *MaybeAllocCounted128ByteArray(s32 count);
+extern s32 *MaybeAllocCountedWordArray(s32 count);
+extern void *MaybeAllocCountedArray(s32 count);
+extern s32 *MaybeAllocCounted64ByteArray(s32 count);
+extern void *MaybeAllocStreamBuffer(void);
+extern void *MaybeAllocCounted1068ByteArray(s32 count);
+extern s32 *MaybeAllocCounted48ByteArray(s32 count);
+extern void *MaybeAllocTaskManager(s32 count);
+extern void MaybeSetMessageChannelField0x1168(s32 value);
+extern void MaybeSetMessageChannelField0x116C(s32 value);
+extern void MaybeSetPoolNodeListHead(s32 arg0);
+extern void MaybeSetPoolNodeReleaseHook(s32 arg0);
+extern void MaybeGetViewportRect(f32 *dst6);
+
+/* Real signature confirmed via this function's own call site: `*poolPtr =
+ * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
+ * (allocated as MaybeAllocCounted128ByteArray(0x400) a few lines below,
+ * the same object game/AllocActor.c pulls slots from and
+ * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
+ * entry word array by storing the word array's own pointer into the
+ * pool's own +0 field - previously undocumented (that field's role was
+ * unconfirmed in game/AllocCounted128ByteArray.c's own comment). Already
+ * independently landed byte-exact, see game/sweep/sweep_8012C524.c. */
+extern void fn_8012C524(s32 *poolFirstField, s32 wordArrayPtr);
+
+/* Allocates a `count*0xC4+0x14`-byte object: a 0x14-byte header (count at
+ * +0, `count*4` at +8, a pointer to a 2nd sub-array at +0x10 computed as
+ * `this+count*0x24+0x14`) followed by 2 back-to-back sub-arrays sharing
+ * one allocation - a `count`-element, 0x24-byte-stride array right after
+ * the header, then a `count`-element, 0xA0-byte-stride array at the
+ * pointer stored in +0x10 (0xC4 == 0x24+0xA0, confirmed by the total-size
+ * formula). Stored at g_actorManager+0x50 below; its release counterpart
+ * (already independently landed, see game/sweep/sweep_8012D744.c) only
+ * clears its own +4/+0xC fields back to 0, never frees the backing
+ * buffer itself - a reset-in-place, not a teardown. Real struct/field
+ * names/purpose of the 2 sub-arrays unconfirmed. */
+extern void *fn_8012D754(s32 count);
+
+/* Allocates a `count*4+0x58`-byte object and stamps it with a fixed set
+ * of small constant fields (+0/+1/+2 = 2/2/1, +4/+5/+6 = 4/2/3, +8 (s16)
+ * = -1, +0xD/+0xE/+0xF = 0/0/1, +0x10/+0x11/+0x12 = 1/1/1, +0x40 = -1,
+ * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
+ * and `count` itself at +0x54 - a per-slot descriptor/config block, not
+ * a plain counted array. The `+8 == -1` (s16) field matches
+ * game/ResetIndexedArraySlot.c's own MaybeResetIndexedArraySlot, which
+ * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
+ * IndexedElementArray (game/GetIndexedElementPtr.c's struct family) held
+ * at its own +0x4C if present - that array isn't allocated here (still
+ * NULL from the initial memset until first use), matching
+ * MaybeResetIndexedArraySlot's job of being able to reset an
+ * already-in-use slot back to this same freshly-allocated baseline.
+ * Stored at g_actorManager+0x64 below. Real struct/field names/meaning
+ * of the small constants unconfirmed. */
+extern void *fn_800AE208(s32 count);
+
+extern s32 fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
+extern void fn_8012D4A0(void *dest, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 e);
+extern void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
+extern void fn_8012D284(void *dest);
+extern void fn_8012D274(f32 *dest, f32 x, f32 y, f32 z);
+extern void fn_8012D2B4(void *dest);
+extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
+extern void fn_8012D1A0(void *a, void *b);
+extern void fn_800BDA6C(void *a);
+
+/* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
+ * game/MaybeResetActorManager.c's own comment for the ground-truth-disasm
+ * confirmation (this function's own fn_8012CEC0 call site is
+ * byte-identical to that one, just operating on a freshly allocated
+ * `sub` instead of a reset one). */
+extern Vec lbl_8014C9D0;
+extern Vec lbl_8014C9DC;
+
+extern f32 lbl_8029ECE4;
+extern f32 lbl_8029ECF0;
+extern f32 lbl_8029ECF4;
+extern f32 lbl_8029ECF8;
+extern f32 lbl_8029ECFC;
+extern f32 lbl_8029ED00;
+/* 4 more real f32 globals, only referenced by this function's own
+ * fn_8013B24C call - values not independently read from the DOL this
+ * pass, just declared with the correct type/register-load shape. */
+extern f32 lbl_8029ED04;
+extern f32 lbl_8029ED0C;
+extern f32 lbl_8029ED10;
+extern f32 lbl_8029ED14;
+
+/* Real signature/purpose unconfirmed - only ever referenced here by its
+ * address (never called), to register as a callback via
+ * MaybeSetPoolNodeReleaseHook below. */
+extern void fn_800B1C58(void);
+
+/**
+ * @note Address: 0x800AD8F8
+ * @note Size: 0x26C
+ *
+ * The actor manager's own constructor - sole caller is game/MainLoop.c
+ * (`g_actorManager = fn_800AD8F8()`), and its every step is the exact
+ * allocating counterpart of game/MaybeResetActorManager.c's own
+ * releasing steps (confirmed field-by-field, both functions built from
+ * the same ground-truth disasm read):
+ *
+ *   field   alloc (here)                          release (MaybeResetActorManager)
+ *   +0x44   MaybeAllocCounted1068ByteArray(4)      fn_80135088
+ *   +0x48   MaybeAllocCounted128ByteArray(0x400)   MaybeReleaseAllPoolNodesInArray
+ *           (the actor pool itself - AllocActor/AllocActorSlot pull
+ *           slots from this exact array, confirmed via its own +0x48
+ *           extern in game/AllocActor.c)
+ *   +0x4C   MaybeAllocCountedWordArray(0x200)      fn_8012A53C
+ *   +0x50   fn_8012D754(0x200)                     fn_8012D744
+ *   +0x54   MaybeAllocCounted64ByteArray(0x200)    fn_8012DC34
+ *   +0x58   MaybeAllocCountedArray(0x40)           fn_800A636C
+ *   +0x5C   MaybeAllocStreamBuffer()                (no release counterpart found)
+ *   +0x60   MaybeAllocCounted48ByteArray(0x80)     fn_8013BA7C
+ *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
+ *
+ * Also calls MaybeAllocTaskManager(0x50) (result not stored in
+ * g_actorManager - it owns its own global state), links the pool array
+ * to its companion word array via fn_8012C524(pool, words) (see that
+ * extern's own comment - previously-undocumented role of the pool's own
+ * +0 field), registers fn_800B1C58 as the shared pool-node release hook
+ * and `g_actorManager+0x10` as the shared pool-node list head (the same
+ * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
+ * the +0x50/+0x54 array pointers into the message-channel globals via
+ * MaybeSetMessageChannelField0x1168/116C.
+ *
+ * Finally builds a default full-viewport render/UI widget sub-struct at
+ * `g_actorManager+0x70` (identical call sequence to
+ * MaybeResetActorManager's own tail section - see that file's comment
+ * for the full breakdown) and copies it verbatim 3 more times, to
+ * `+0x410`/`+0x7B0`/`+0xB50` (each 0x3A0 bytes further, filling the
+ * whole 0xEF0-byte allocation exactly: 0x70 header + 4*0x3A0 = 0xEF0) -
+ * almost certainly one such widget per player slot in this 4-player
+ * game (see game/GameSystem.c's own `ClearPadSlotFlags`'s 4-iteration
+ * loop for the same "4 of something" shape elsewhere in this project).
+ *
+ * NonMatching: 85/174 instructions differ (elfutil.py diff_symbol). Every
+ * call/global/field-offset present and in the right order (confirmed via
+ * the field-by-field cross-reference above and by matching
+ * MaybeResetActorManager's own already-validated tail section
+ * instruction-for-instruction). The residual is register allocation
+ * (`am` lands in r31 here vs retail's r30, cascading into `sub` too) plus
+ * -O4 instruction scheduling: retail hoists the fn_8012CEC0 Vec-by-value
+ * setup (the `lbl_8014C9D0`/`lbl_8014C9DC` load-and-copy block) up before
+ * the `memset(sub, 0, 0x3A0)`/`MaybeGetViewportRect` calls that
+ * textually precede it in this source, since those stack slots don't
+ * overlap - not reproduced by just following the C-level call order.
+ * Not chased further this pass (structural/naming pass, not a
+ * matching-percentage one) - a good decomp-permuter candidate.
+ */
+void *InitActorManager(void) {
+    u8 *am = (u8 *) GameHeapAlloc(0xEF0);
+    void *sub;
+    f32 rect[6];
+
+    if (am != NULL) {
+        memset(am, 0, 0xEF0);
+
+        *(void **) (am + 0x48) = MaybeAllocCounted128ByteArray(0x400);
+        *(s32 **) (am + 0x4C) = MaybeAllocCountedWordArray(0x200);
+        *(void **) (am + 0x50) = fn_8012D754(0x200);
+        *(void **) (am + 0x58) = MaybeAllocCountedArray(0x40);
+        *(s32 **) (am + 0x54) = MaybeAllocCounted64ByteArray(0x200);
+        *(void **) (am + 0x5C) = MaybeAllocStreamBuffer();
+        *(void **) (am + 0x44) = MaybeAllocCounted1068ByteArray(4);
+        *(s32 **) (am + 0x60) = MaybeAllocCounted48ByteArray(0x80);
+        *(void **) (am + 0x64) = fn_800AE208(0x40);
+        MaybeAllocTaskManager(0x50);
+
+        *(s32 *) (am + 0x40) = fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
+
+        fn_8012C524(*(s32 **) (am + 0x48), *(s32 *) (am + 0x4C));
+
+        MaybeSetPoolNodeReleaseHook((s32) fn_800B1C58);
+        MaybeSetPoolNodeListHead((s32) (am + 0x10));
+        MaybeSetMessageChannelField0x1168(*(s32 *) (am + 0x50));
+        MaybeSetMessageChannelField0x116C(*(s32 *) (am + 0x54));
+
+        memset(am + 0x70, 0, 0x3A0);
+        *(void **) (am + 0xC) = am + 0x70;
+        sub = *(void **) (am + 0xC);
+        memset(sub, 0, 0x3A0);
+
+        MaybeGetViewportRect(rect);
+        fn_8012D4A0(sub, (s32) rect[2], (s32) rect[3],
+            (s32) (rect[2] * lbl_8029ECF4), (s32) (rect[3] * lbl_8029ECF4), lbl_8029ECF0);
+        fn_8012D48C(sub, 0, 0x00FFFFFF, lbl_8029ECF8, lbl_8029ECFC);
+        fn_8012D284(sub);
+        fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
+        fn_8012D2B4(sub);
+        fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
+        fn_8012D1A0(sub, (u8 *) sub + 0x90);
+        fn_800BDA6C(sub);
+
+        memcpy(am + 0x410, am + 0x70, 0x3A0);
+        memcpy(am + 0x7B0, am + 0x70, 0x3A0);
+        memcpy(am + 0xB50, am + 0x70, 0x3A0);
+    }
+
+    return am;
+}

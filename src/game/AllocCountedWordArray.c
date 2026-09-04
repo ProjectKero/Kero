@@ -15,8 +15,12 @@
  * decomp-permuter); the wrapper must return `s32 *` (matching `buf`'s
  * own type) rather than `void *`, otherwise MWCC inserts an extra
  * `mr` through r0 to perform the pointer-type conversion at the call
- * site instead of inside the wrapper. Only one direct `bl` caller
- * found (0x800AD938), not yet identified.
+ * site instead of inside the wrapper. Sole caller is
+ * game/InitActorManager.c (`InitActorManager(0x200)`, was
+ * fn_800AD8F8 at 0x800AD938) - stored at g_actorManager+0x4C
+ * (released via fn_8012A53C in game/MaybeResetActorManager.c), and
+ * also the companion array fn_8012C524 links into the actor pool's
+ * own +0 field (see game/InitActorManager.c's own extern comment).
  */
 static inline s32 *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);
