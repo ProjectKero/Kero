@@ -22,12 +22,9 @@ extern TRKState gTRKCPUState;
  * GPR[3..6] map to gTRKCPUState.gpr[3..6] and PC to gTRKCPUState.lr - a
  * real, separate global from gTRKState (see its extern declaration above),
  * confirmed via m2c cross-check (offsets 0xC/0x10/0x14/0x18/0x80 in the
- * real disasm). fn_800F495C/
- * fn_800F483C/fn_800F46AC/fn_800F4CA8 (HandleOpenFileSupportRequest/
- * HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/
- * TRKSuppAccessFile) are not independently decompiled - referenced by
- * address only per this project's convention for functions outside the
- * current worklist scope.
+ * real disasm). HandleOpenFileSupportRequest/HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/TRKSuppAccessFile are not
+ * independently decompiled - referenced by address only per this
+ * project's convention for functions outside the current worklist scope.
  */
 DSError TRKTargetSupportRequest(void) {
     u8 ioResult;
@@ -43,7 +40,7 @@ DSError TRKTargetSupportRequest(void) {
         TRKPostEvent(&event);
         return DS_NoError;
     } else if (commandId == DSMSG_OpenFile) {
-        error = fn_800F495C(gTRKCPUState.gpr[4], (u8) gTRKCPUState.gpr[5], gTRKCPUState.gpr[6], &ioResult);
+        error = HandleOpenFileSupportRequest(gTRKCPUState.gpr[4], (u8) gTRKCPUState.gpr[5], gTRKCPUState.gpr[6], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
@@ -51,7 +48,7 @@ DSError TRKTargetSupportRequest(void) {
 
         gTRKCPUState.gpr[3] = ioResult;
     } else if (commandId == DSMSG_CloseFile) {
-        error = fn_800F483C(gTRKCPUState.gpr[4], &ioResult);
+        error = HandleCloseFileSupportRequest(gTRKCPUState.gpr[4], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
@@ -60,7 +57,7 @@ DSError TRKTargetSupportRequest(void) {
         gTRKCPUState.gpr[3] = ioResult;
     } else if (commandId == DSMSG_PositionFile) {
         position = *(u32 *) gTRKCPUState.gpr[5];
-        error = fn_800F46AC(gTRKCPUState.gpr[4], &position, (u8) gTRKCPUState.gpr[6], &ioResult);
+        error = HandlePositionFileSupportRequest(gTRKCPUState.gpr[4], &position, (u8) gTRKCPUState.gpr[6], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
@@ -70,7 +67,7 @@ DSError TRKTargetSupportRequest(void) {
         *(u32 *) gTRKCPUState.gpr[5] = position;
     } else {
         length = (u32 *) gTRKCPUState.gpr[5];
-        error = fn_800F4CA8((u8) gTRKCPUState.gpr[4], (u8 *) gTRKCPUState.gpr[6], length, &ioResult, TRUE, commandId == DSMSG_ReadFile);
+        error = TRKSuppAccessFile((u8) gTRKCPUState.gpr[4], (u8 *) gTRKCPUState.gpr[6], length, &ioResult, TRUE, commandId == DSMSG_ReadFile);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
