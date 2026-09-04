@@ -72,9 +72,6 @@
     } while (0)
 
 extern vu32 LastError;
-extern void stateGoToRetry(void);
-extern void cbForUnrecoveredError(u32 intType);
-extern void stateCoverClosed(void);
 
 /* real pikmin2 helper (Address: N/A there - matches this project's own
  * "may or may not be independently addressed" inline-helper class). Used
@@ -219,8 +216,6 @@ void cbForStateGettingError(u32 intType) {
 
 extern vu32 CurrCommand;
 extern u32 ResetRequired;
-extern void cbForStateGoToRetry(u32 intType);
-extern void cbForUnrecoveredErrorRetry(u32 intType);
 
 /**
  * @note Address: 0x800D8E68
@@ -328,9 +323,6 @@ extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
 
-extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
-extern void stateCheckID3(DVDCommandBlock *cmdBlock);
-extern void cbForStateCheckID1(u32 intType);
 
 /* Real memcmp - unclaimed real address (0x800F9B30, immediately before
  * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
@@ -372,11 +364,6 @@ void stateCheckID(void) {
     }
 }
 
-extern void cbForStateGettingError(u32 intType);
-extern void cbForStateCheckID2a(u32 intType);
-extern void cbForStateCheckID2(u32 intType);
-extern void cbForStateCheckID3(u32 intType);
-extern void stateCheckID2(DVDCommandBlock *cmdBlock);
 
 /**
  * @note Address: 0x800D91C8
@@ -566,7 +553,6 @@ typedef void (*DVDStateFunc)(DVDCommandBlock* block);
 /* stateCoverClosed_CMD (0x800D96E0, size 0x30) - landed further down in
  * this same file, real name/behavior confirmed via m2c against pikmin2's
  * real dvd.c. */
-extern void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock);
 
 /**
  * @note Address: 0x800D95D0

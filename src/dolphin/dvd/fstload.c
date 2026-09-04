@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
+#include <dolphin/dvd/dvdstate.h>
 #include <string.h>
 
 struct bb2struct {
