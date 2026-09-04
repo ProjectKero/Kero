@@ -277,15 +277,38 @@ static void DrawOptionsBackground(MainMenuState *item) {
 }
 
 /* Phase 5 (MaybeHubTransitionAwaitMovieState) draw case - a loading-bar-
- * then-play-movie gate reachable from either the title screen or the main
- * menu (see MainMenuState.prevPhase's own comment); draws nothing at all
- * if entered from phase 0xa (an as-yet-unidentified use of this same byte,
- * out of range for a real hub phase - left unconfirmed), otherwise the
- * shared background plus EITHER the still-pulsing title box (if the
- * player was on the title screen, prevPhase==2) or the interactive-
- * looking 3-item list (if they backed out of the main menu, prevPhase!=2) -
- * i.e. this loading gate visually keeps showing whichever screen was up
- * a moment ago while the movie streams in. */
+ * then-play-movie gate. The `prevPhase == 0xa` (10) early-out below is
+ * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
+ * has exactly one write site anywhere in the game (this same file's
+ * MaybeUpdateLoadingScreenState, `item->prevPhase = (u8) phase` immediately
+ * before every real phase transition), and only ever copies a PRIOR value of
+ * `MainMenuState.phase`. `phase` itself has exactly one other write site
+ * (`item->phase = (u8) result`, same function, gated on `result != phase`),
+ * where `result` is one of the 10 real g_hubTransitionHandlers entries'
+ * return value. Every one of those 10 handlers' literal return values was
+ * enumerated directly (including phase 0/MaybeRunHubTransitionLoadSequence,
+ * re-disassembled from retail bytes for this check since it isn't ported to
+ * C yet - its own internal 15-entry jump table converges to exactly 2 `li r3`
+ * sites, -1 and 2, no others): the complete set ever returned anywhere is
+ * {-1, 0, 2, 3, 4, 5, 7} - 0xa is not among them, so neither `phase` nor
+ * `prevPhase` can ever numerically become 10. A raw .text scan for every
+ * reference to the shared hub item pointer (`lbl_8029C098`, 9 hits total:
+ * 7 loads + the alloc-time seed store + the exit-time clear store) confirms
+ * no other function anywhere in the DOL reads or writes these 2 fields, so
+ * this isn't just "no write site found yet" - it's a closed, exhaustively-
+ * checked enumeration.
+ *
+ * The `prevPhase == 2` split right below is ALSO dead in practice, for the
+ * same reason: the only confirmed edge INTO phase 5 anywhere in the 10
+ * handlers is phase 3's own `(cursor < 2) ? 5 : 4` (MainMenuState.c, TRUE
+ * 100%) - no handler, including phase 2/UpdateTitleScreenState, ever
+ * returns 5 - so `prevPhase` is always 3 (never 2) whenever this function
+ * runs. Despite this file's own now-corrected "from the title screen"
+ * framing, only the `else` branch (DrawMenuItemList) has ever been
+ * observed to execute in retail; the still-pulsing-title-box branch is
+ * unreachable given the current known transition graph. Kept as-is
+ * (matches retail's own compiled logic, dead branches included) rather
+ * than simplified, per this project's decompile-exactly convention. */
 static void DrawMovieWaitBackground(MainMenuState *item, s32 cursor) {
     u8 prevPhase = item->prevPhase;
 

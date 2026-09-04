@@ -27,8 +27,12 @@ typedef struct MainMenuState {
                           * saved by the same outer dispatcher every time
                           * `phase` changes; MaybeHubTransitionAwaitMovieState/
                           * phase 5's own draw routine (game/HubTransitionUpdate.c)
-                          * reads this to tell a "from the title screen" vs
-                          * "from the main menu" entry apart - was `unk0[1]`. */
+                          * reads this as a from/entered-from discriminant, but
+                          * CONFIRMED DEAD CODE for both branches it checks
+                          * there (0xa can never be written at all, and the
+                          * live phase-5 entry edge is always FROM phase 3 -
+                          * see that draw routine's own comment for the full
+                          * exhaustive write-site enumeration) - was `unk0[1]`. */
     u8 initialized;     /* 0x02 - 0 the first time this phase runs after entry, then 1.
                           * CONFIRMED this is really the outer dispatcher's own
                           * generic "just entered this phase" scratch byte (reset
