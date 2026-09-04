@@ -23,7 +23,7 @@
  * TRUE 100% (elfutil.py rawdiff: IDENTICAL, same recovery method as
  * game/fn_8012E70C.c). No confirmed caller yet.
  */
-s32 fn_8012EB44(StreamBuffer *slot, s32 offset, s32 whence) {
+s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence) {
     s32 pos;
 
     switch (whence) {

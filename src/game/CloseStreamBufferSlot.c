@@ -24,7 +24,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * TRUE 100% (elfutil.py rawdiff: IDENTICAL, same recovery method as
  * game/fn_8012E70C.c). No confirmed caller yet.
  */
-void fn_8012EAE0(StreamBuffer *slot) {
+void CloseStreamBufferSlot(StreamBuffer *slot) {
 
     fn_800D8298(slot);
     lbl_8029C870 &= ~(1 << (slot - (StreamBuffer *) lbl_802985C0));

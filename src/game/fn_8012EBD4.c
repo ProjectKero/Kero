@@ -22,7 +22,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * reading the whole file into a fresh heap buffer. Presumably the
  * "streamed" (read-as-you-go) counterpart to fn_8012E70C.c's "load it
  * all up front" behavior, for a caller that wants to pull bytes
- * incrementally (see game/fn_8012EB44.c's own seek/game/fn_8012E88C.c's
+ * incrementally (see game/SeekStreamBufferSlot.c's own seek/game/fn_8012E88C.c's
  * own read, both operating on the same slot type).
  *
  * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
