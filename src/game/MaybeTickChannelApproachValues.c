@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeTickChannelApproachValues.h"
 
 /* Real signature confirmed via disasm: a 4-float "approach" integrator
  * (current@0, target@4, rate@8, threshold@0xC) - if |target-current| is

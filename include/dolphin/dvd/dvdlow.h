@@ -42,4 +42,12 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
  * isn't independently landed/confirmed yet, only inferred from callers. */
 BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
+/* Higher-level DVD API (not DVDLow*), real names per
+ * src/dolphin/os/OSReboot.c's own comment (its sole real caller) - none
+ * independently landed/confirmed yet. */
+void fn_800DAAEC(void); /* DVDResume, 0x50 */
+BOOL fn_800DA414(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio); /* DVDReadAbsAsyncPrio, 0xDC */
+BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
+void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
+
 #endif

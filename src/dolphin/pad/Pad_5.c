@@ -4,9 +4,6 @@
 extern u32 __PADSpec;
 extern u32 Spec;
 extern void (*MakeStatus)(s32, PADStatus *, u32[2]);
-extern void SPEC0_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
-extern void SPEC1_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
-extern void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
 
 void PADSetSpec(u32 spec) {
     __PADSpec = 0;

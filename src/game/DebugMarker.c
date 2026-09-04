@@ -15,6 +15,8 @@
 #include "game/fn_8011A770.h"
 #include "game/fn_8011EF10.h"
 #include "game/fn_8011EF40.h"
+#include "dsp/DspCommand.h"
+#include "game/fn_8011EE28.h"
 
 /* Debug-marker subsystem: a debug-only audio/sound-timeline recorder gated
  * by g_debugMarkerEnabled. MaybeStartDebugMarker (fn_8011D480) registers
@@ -30,7 +32,6 @@
 
 /* OSDisableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
 /* OSEnableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
-extern void MaybeSendDspCommand(s32 arg0); /* dsp/DspCommand.c */
 extern void SetDebugMarkerActiveSlotIndex(u8 index); /* game/DebugMarkerActiveSlotIndex.c (declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
 /* game/EnterDebugMarkerCriticalSection.c */
 /* AIStartDMA() wrapper, game/AIStartDmaWrapper.c */
@@ -44,7 +45,6 @@ extern void SetDebugMarkerActiveSlotIndex(u8 index); /* game/DebugMarkerActiveSl
 /* 0x82C bytes */
 /* 0x8AC bytes */
 /* 0x210 bytes (own real body is smaller, ~0x130, but not landed) */
-extern u32 fn_8011EE28(void (*callback)(void), s32 arg1, s32 arg2); /* 0xC8 bytes claimed at this address, but disasm shows this range's true start is a distinct small table-lookup helper followed by a second function with its own prologue - real boundaries not confirmed, left unclaimed. Real return type is unsigned (retail: cmplwi, not cmpwi). */
 /* 0x3B4 bytes - confirmed via disasm: real call site masks arg1/arg2 to a byte (clrlwi ...,24) before the call, so this callee's own params really are u8, but its CALLER passes wider (s32) values that need narrowing at the call. Real return type is unsigned. */
 /* 0xBC bytes claimed, but disasm shows a smaller real leaf (~0x18 bytes) at this address matching an "exit critical section"-style shape - real boundaries not confirmed. Real return type is unsigned. */
 

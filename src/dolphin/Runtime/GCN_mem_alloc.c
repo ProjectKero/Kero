@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSAlloc.h>
 #include <dolphin/os/OSArena.h>
+#include <dolphin/Runtime/GCN_mem_alloc.h>
 
 /* InitDefaultHeap (pikmin2, Address: N/A) has no real address of its own -
  * it's `inline static` in the reference decomp, fully folded into

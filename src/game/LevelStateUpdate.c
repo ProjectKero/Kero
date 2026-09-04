@@ -23,6 +23,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_8004E574.h"
 #include "game/fn_80062460.h"
 #include "game/fn_80066AFC.h"
+#include "game/MaybeTickChannelApproachValues.h"
 #include "game/fn_80066D40.h"
 #include "game/fn_8006B074.h"
 #include "game/fn_8006CB7C.h"
@@ -54,7 +55,6 @@ extern s32 g_actorManager;
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
-extern void MaybeTickChannelApproachValues(void *ctx, f32 dt);
 /* fn_801400A0's real signature is the 10-arg shape in game/
  * fn_801400A0.h (confirmed by 3 other call sites), but THIS call site's
  * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/

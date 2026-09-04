@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/ai.h>
+#include <dolphin/dvd/dvdlow.h>
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -34,10 +35,6 @@ extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
  * comments) since this file links from src/ - a real-name extern here
  * without a matching symbols.txt rename fails link ("undefined: ..."),
  * confirmed the hard way. */
-extern void fn_800DAAEC(void); /* DVDResume, 0x50 */
-extern BOOL fn_800DA414(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio); /* DVDReadAbsAsyncPrio, 0xDC */
-extern BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
-extern void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
 
 /* Landed this pass as tiny dependencies (their own files, see
  * dolphin/ai/ai_800DFA50.c / ai_800DFA7C.c / game/sweep/sweep_800DAE88.c). */

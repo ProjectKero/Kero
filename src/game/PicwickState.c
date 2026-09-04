@@ -12,6 +12,7 @@
 #include "game/fn_801400A0.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
+#include "game/fn_800C5A74.h"
 
 /* Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
@@ -87,11 +88,6 @@ void MaybeExitPicwickState(void) {
  * shape.
  */
 void MaybeInitPicwickState(void) {
-    /* fn_800C5A74 is neither independently decompiled yet - best signature
-     * inferred from THIS call site's real register usage (see the
-     * function-level comment above for why its 2nd m2c-inferred pointer
-     * arg was dropped). */
-    extern void fn_800C5A74(void *dst, f32 value);
 
     extern void *g_actorManager;
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
