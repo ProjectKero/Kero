@@ -2,7 +2,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
 #include "game/fn_8012E70C.h"
-#include "game/fn_8013EF9C.h"
+#include "game/InflateBuffer.h"
 
 /**
  * @note Address: 0x800A1044
@@ -26,8 +26,12 @@
  * this project - confirmed via the raw per-byte shift-and-add sequence in
  * the disasm: byte[2] | byte[3]<<8 | byte[4]<<16 | byte[5]<<24), allocates
  * a buffer of that size via GameHeapAlloc, and decompresses the payload
- * (everything past the 6-byte header) into it via the still-undecompiled
- * `fn_8013EF9C`. The raw compressed buffer is freed either way (whether
+ * (everything past the 6-byte header) into it via `InflateBuffer` - a
+ * single-shot zlib 1.1.3 `inflate` wrapper (see game/InflateBuffer.c/
+ * game/zlib.h for the confirmed evidence this is real zlib, not a bespoke
+ * LZ codec: the compressed payload right after this function's own 6-byte
+ * "LZ"+size header is a real raw zlib/deflate stream). The raw compressed
+ * buffer is freed either way (whether
  * or not the "LZ" magic matched, whether or not decompression succeeded);
  * if the magic DIDN'T match, the function returns NULL outright - it does
  * not pass through non-LZ-tagged assets uncompressed, so every asset
@@ -54,7 +58,7 @@ void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
 
             decompressed = GameHeapAlloc(size);
             if (decompressed != NULL) {
-                if (fn_8013EF9C(decompressed, &size, raw + 6, rawSize - 6) != 0) {
+                if (InflateBuffer(decompressed, &size, raw + 6, rawSize - 6) != 0) {
                     GameHeapFree(decompressed);
                     decompressed = NULL;
                 }

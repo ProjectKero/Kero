@@ -2598,6 +2598,9 @@ game/AllocQueueNode.c:
 game/CancelAndResetTask.c:
 	.text       start:0x8013EBD0 end:0x8013EC98
 
+game/InflateBuffer.c:
+	.text       start:0x8013EF9C end:0x8013F06C
+
 game/MaybeAllocZeroedByteBuffer.c:
 	.text       start:0x8013F0A0 end:0x8013F0F0
 
