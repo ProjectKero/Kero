@@ -13,16 +13,9 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
+#include "game/fn_800CC804.h"
 
 extern s32 g_actorManager;
-
-
-/* Real signature confirmed via direct disasm - takes the loop index (7
- * down to 2) as its 1 argument. game/AmbientSoundChannel_2.c's own extern
- * for the same function ("fn_800CC804(void)") is a K&R-style leftover
- * that predates this discovery and disagrees with it - not fixed here
- * (out of scope for this function), flagged for a future cleanup pass. */
-extern void fn_800CC804(s32 channelIndex);
 
 extern s32 lbl_8029C044;
 extern s32 lbl_8029C068;
@@ -77,9 +70,10 @@ extern s32 lbl_8029C068;
  * `MaybeInitLevelState`), a `fn_800CC804` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `fn_800CC804`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
- * disagrees with `game/AmbientSoundChannel_2.c`'s own stale 0-arg
- * extern, not fixed there), and finally frees `g_levelData` itself and
- * clears `g_levelData`/`lbl_8029C044`.
+ * see game/fn_800CC804.h - game/AmbientSoundChannel_2.c's own verified-
+ * matching 0-arg caller gets the real arg "for free" via register reuse
+ * instead), and finally frees `g_levelData` itself and clears
+ * `g_levelData`/`lbl_8029C044`.
  *
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
  * src/ ours): 148 real word-level differences out of 168 words (0x2A0

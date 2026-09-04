@@ -2,8 +2,7 @@
 #include "game/GetGlobalStateField.h"
 #include <game/GameState.h>
 #include "game/fn_800B76C8.h"
-
-extern void fn_80134D70(s32 a, s16 b, void *c, s32 d);
+#include "game/fn_80134D70.h"
 
 /**
  * @note Address: 0x80022858

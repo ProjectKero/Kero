@@ -2,8 +2,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/fn_8012C428.h"
-
-extern void fn_8012C2B0(void *ctx, s32 a);
+#include "game/fn_8012C2B0.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED4C;

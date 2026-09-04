@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 
+/* Same genuine per-call-site type divergence as game/
+ * InvokeMarkerCallbackD.c - see its comment. */
 extern void fn_800CD3C8(u16 a, u8 b, u8 c);
 
 /**

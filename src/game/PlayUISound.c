@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern void fn_800CD3C8(s32 a, u8 b, u8 c);
+#include "game/fn_800CD3C8.h"
 
 /**
  * @note Address: 0x800CC5E0
@@ -12,11 +11,10 @@ extern void fn_800CD3C8(s32 a, u8 b, u8 c);
  * signature is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
  * game/MaybeForwardActorInitValue12.c, game/ActorEventHandlerCluster_80026F00.c's
- * fn_80026F34). fn_800CD3C8's
- * own first parameter must therefore be (at least) s32-wide, not u16 as
- * game/InvokeMarkerCallbackC.c's local extern guesses - no clrlwi/extsb
- * truncation happens here at the call site, unlike what a u16 parameter
- * would force when passed an s32 argument.
+ * fn_80026F34). fn_800CD3C8's own first parameter is therefore
+ * confirmed s32-wide (see game/fn_800CD3C8.h) - no clrlwi/extsb
+ * truncation happens here at the call site, unlike what a genuine u16
+ * parameter would force when passed an s32 argument.
  */
 void MaybePlayUISound(s32 soundId) {
     fn_800CD3C8(soundId, 0x7f, 0x40);

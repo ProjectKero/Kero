@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AllocRenderSlotFromKey.h"
-
-extern void fn_8012C2B0(void *ctx, s32 a);
+#include "game/fn_8012C2B0.h"
 
 /**
  * @note Address: 0x800ABFE0

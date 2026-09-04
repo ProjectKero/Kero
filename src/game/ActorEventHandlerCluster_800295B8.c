@@ -9,6 +9,7 @@
 #include "game/fn_800B0D84.h"
 #include "game/fn_80141AB8.h"
 #include "game/RenderSlotFlags.h"
+#include "game/fn_8012C2B0.h"
 
 /* fn_800B21B4's real signature is (void *a, void *b) - this file's own
  * 2nd param is s32 (a permuter-found, load-bearing aliasing shape per
@@ -24,7 +25,6 @@ typedef struct {
     f32 x, y, z;
 } Vec3Table;
 extern Vec3Table lbl_80166450[];
-extern void fn_8012C2B0(s32 a, s32 b);
 extern f32 lbl_8029CFB4;
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
@@ -307,7 +307,7 @@ void fn_80029818(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
-    fn_8012C2B0(args[-2], args[-1]);
+    fn_8012C2B0((void *) args[-2], args[-1]);
 
     {
         s32 negone = -1;
@@ -335,7 +335,7 @@ void fn_80029868(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
-    fn_8012C2B0(args[-2], args[-1]);
+    fn_8012C2B0((void *) args[-2], args[-1]);
 
     {
         s32 negone = -1;
