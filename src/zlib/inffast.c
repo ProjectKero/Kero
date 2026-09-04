@@ -3,6 +3,15 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
+/* Real, verbatim zlib 1.1.3 inffast.c source, wired up to a confirmed
+ * retail address. Only one real function lives here (inflate_fast) so
+ * there's no upstream-vs-retail function-order question like the other
+ * files in this cluster. Its real `bl` callers are inflate_codes
+ * (src/zlib/infcodes.c, START case, `#ifndef SLOW` fast-path) - real
+ * confirmed callee address 0x8013CC04, matching this function's own real
+ * address below exactly.
+ */
+
 #include "zlib/zutil.h"
 #include "zlib/inftrees.h"
 #include "zlib/infblock.h"
@@ -23,6 +32,18 @@
    at least ten.  The ten bytes are six bytes for the longest length/
    distance pair plus four bytes for overloading the bit buffer. */
 
+/**
+ * @note Address: 0x8013CC04
+ * @note Size: 0x594
+ *
+ * NEWLY LANDED - real zlib 1.1.3 inflate_fast, the tight literal/length/
+ * distance-pair copy loop used when at least 258 bytes of output window
+ * space and 10 bytes of input remain. Real, non-inlined `bl` target:
+ * confirmed via elfutil.py's callers scan (its only real caller is
+ * inflate_codes's own `#ifndef SLOW` fast-path at the START case) and via
+ * this function's own real 0x594-byte size (matches the full loop body,
+ * not a stub). Reads inflate_mask (0x80261A80, src/zlib/infutil.c).
+ */
 int inflate_fast(bl, bd, tl, td, s, z)
 uInt bl, bd;
 inflate_huft *tl;
