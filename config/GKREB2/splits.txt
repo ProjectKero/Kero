@@ -365,17 +365,8 @@ game/ActorEventHandlerCluster_8002BCB4.c:
 game/ForwardSpawnEffectParams.c:
 	.text       start:0x8002BD50 end:0x8002BD84
 
-game/MaybeForwardActorInitValue23.c:
-	.text       start:0x8002BD84 end:0x8002BDA8
-
-game/MaybeForwardActorInitValue24.c:
-	.text       start:0x8002BDA8 end:0x8002BDCC
-
-game/ForwardResolvedOffsetCall3.c:
-	.text       start:0x8002BDCC end:0x8002BE24
-
-game/fn_8002BE24.c:
-	.text       start:0x8002BE24 end:0x8002BE4C
+game/ActorEventHandlerCluster_8002BD84.c:
+	.text       start:0x8002BD84 end:0x8002BE4C
 
 game/ForwardSpawnParams.c:
 	.text       start:0x8002BE4C end:0x8002BE8C
