@@ -6,7 +6,7 @@
 #include "game/Message.h"
 #include "game/SoundEngineState.h"
 
-extern void fn_800AD6DC(s32 a);
+extern void MaybeResetActorManager(s32 a);
 extern s32 fn_800B9B10(s32 a);
 extern void fn_80136160(s32 a, s32 b);
 extern void fn_800BB260(void);
@@ -91,7 +91,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * `stwu`) plus the un-reproduced rect stack-copies noted above - a
  * structural difference from this function's own local-variable shape,
  * not a logic error. Several still-unnamed callees remain
- * (`fn_800AD6DC`/`fn_800B9B10`/`fn_80136160`/`fn_800A4AD8`) - fn_800A0C2C
+ * (`MaybeResetActorManager`/`fn_800B9B10`/`fn_80136160`/`fn_800A4AD8`) - fn_800A0C2C
  * and fn_800A0BF0 are now identified as MaybeCreateWorkerThread/
  * MaybeResumeWorkerThread (game/IsWorkerThreadRunning.c).
  */
@@ -101,7 +101,7 @@ void MaybeInitLevelState(void) {
     s32 tableIndex;
     s32 sp10;
 
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
     fn_80136160(0, fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();

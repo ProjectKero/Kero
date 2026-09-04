@@ -8,7 +8,7 @@
 void MaybeExitShopState(void) {
     M2C_UNK MaybeReleaseObjectPoolNodes(s32, s32);                      /* static */
 
-    M2C_UNK fn_800AD6DC(s32);                           /* static */
+    M2C_UNK MaybeResetActorManager(s32);                           /* static */
 
     extern s32 g_actorManager;
 
@@ -20,7 +20,7 @@ void MaybeExitShopState(void) {
 
     MaybeReleaseObjectPoolNodes(g_actorManager, (s32) ((u8*) lbl_8029C0D0 + 0x334));
 
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     GameHeapFree(lbl_8029C0D0);
 

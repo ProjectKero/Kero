@@ -8,7 +8,7 @@
 void MaybeExitBasketballState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
-    M2C_UNK fn_800AD6DC(s32);                           /* static */
+    M2C_UNK MaybeResetActorManager(s32);                /* static */
 
     extern s32 lbl_8029C068;
 
@@ -20,7 +20,7 @@ void MaybeExitBasketballState(void) {
 
     ClearPadSlotFlags(1U);
 
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_soundEngineState, u16 *, 0x3E) >> 2U) & 1);
 

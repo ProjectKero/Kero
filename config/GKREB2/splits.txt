@@ -1040,6 +1040,9 @@ game/fn_800ABFE0.c:
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
 
+game/MaybeResetActorManager.c:
+	.text       start:0x800AD6DC end:0x800AD8F8
+
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 

@@ -15,7 +15,7 @@ extern void fn_8013FC1C(s32 a);
 extern void fn_800BB260(void);
 extern void fn_800BC7EC(void);
 extern void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node);
-extern void fn_800AD6DC(s32 actorManager);
+extern void MaybeResetActorManager(s32 actorManager);
 
 /* Real signature confirmed via direct disasm - takes the loop index (7
  * down to 2) as its 1 argument. game/AmbientSoundChannel_2.c's own extern
@@ -73,7 +73,7 @@ extern s32 lbl_8029C068;
  * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(lbl_8029C068)`,
  * `fn_800BB260`/`fn_800BC7EC` (the same pair `MaybeInitLevelState` calls
  * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
- * g_levelData+0x1164)`, `fn_800AD6DC(g_actorManager)` (also mirrors
+ * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
  * `MaybeInitLevelState`), a `fn_800CC804` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `fn_800CC804`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
@@ -196,7 +196,7 @@ void MaybeExitLevelState(void) {
     fn_800BB260();
     fn_800BC7EC();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    fn_800AD6DC(g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     for (j = 7; j >= 2; j--) {
         fn_800CC804(j);
