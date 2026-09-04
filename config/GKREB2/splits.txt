@@ -624,7 +624,7 @@ game/PicwickState_2.c:
 	.text       start:0x8005B45C end:0x8005B4A8
 
 game/PicwickState.c:
-	.text       start:0x8005F1A0 end:0x8005F200
+	.text       start:0x8005F1A0 end:0x8005FBEC
 
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
@@ -646,6 +646,9 @@ game/SetActorExtraDataByteField0x25.c:
 
 game/AllocSpawnRangesFromTemplate.c:
 	.text       start:0x8006394C end:0x80063A08
+
+game/ShopMenuGrid.c:
+	.text       start:0x80063F84 end:0x80065680
 
 game/ShopState.c:
 	.text       start:0x800664E8 end:0x80066540
