@@ -3,6 +3,14 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/fn_800AD144.h"
+#include "game/fn_8006E3DC.h"
+#include "game/fn_8012C2B0.h"
+#include "game/Mtx44ToMtx33.h"
+#include "game/Mtx33ToMtx44Alt.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/fn_8012BF64.h"
+#include "game/fn_80026D7C.h"
 #include <dolphin/pad.h>
 
 /**
@@ -56,24 +64,39 @@
  *       (`ctx+0x1`=row, `ctx+0x2`=column-ish flag) with a real bought/
  *       cooldown gate (`ctx+0x3`) before allowing further movement.
  *  - Per-item cursor-highlight easing (`ctx+0xE4..0xE9` etc, scaled by
- *    `lbl_8029DD88`) and a paired-single position-blend call into
- *    `fn_8012BF64` (m2c can't decode the ps_sub/ps_muls0/ps_add lerp -
- *    see kero_ps_math_asm_blocks memory; reproduced here as plain scalar
- *    float math, semantically equivalent but not proven byte-identical).
+ *    `lbl_8029DD88`) and a real inline paired-single position-blend
+ *    (m2c can't decode the ps_sub/ps_muls0/ps_add lerp - see
+ *    kero_ps_math_asm_blocks memory; reproduced here as plain scalar
+ *    float math, semantically equivalent but not proven byte-identical),
+ *    followed by a call into `fn_8012BF64` (confirmed via direct disasm
+ *    to be a SEPARATE, genuinely 2-arg call - `ctx`/`lbl_8029DD88` -
+ *    not part of the blend itself; see that function's own header for
+ *    what's confirmed of its body).
  *
  * NonMatching, honest first-cut: real control flow, field offsets, and
  * call arguments cross-checked against direct disasm
  * (build/GKREB2/asm/auto_01_80063A08_text.s) and 2 established real
  * signatures already confirmed elsewhere in this codebase
  * (fn_801402A8/Mtx44Identity - see game/DrawEngineFlush.c/game/AllocTask.c),
- * PLUS 3 more m2c argument-count misattributions found and fixed by hand
- * (fn_8006E3DC's 2 single-arg-looking call sites are both missing their
- * real 1st arg, `g_soundEngineState`, silently reused from far earlier in
- * the function - same class of bug as game/OptionsLanguageSetting.c's
- * documented fn_8012ED64 case). `fn_80069B20`/`fn_80069B6C`/`fn_80142330`/
- * `fn_8012BF64`/`fn_800AD144`/`fn_8006E3DC` remain individually
- * undecompiled - future leads, each given a best-inferred signature from
- * this call site's own real register usage per this session's brief.
+ * PLUS several more m2c argument-count misattributions found and fixed by
+ * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
+ * their real 1st arg, `g_soundEngineState`, silently reused from far
+ * earlier in the function (same class of bug as
+ * game/OptionsLanguageSetting.c's documented fn_8012ED64 case);
+ * fn_8012C2B0's call site guessed a bogus 5-arg signature (real signature
+ * is 2-arg, `(ctx, mode)`, already independently confirmed by 4 other
+ * callers project-wide - see include/game/fn_8012C2B0.h); fn_8012BF64's
+ * call site guessed 2 more bogus args on top of a wrong 2nd-arg value.
+ * `fn_80069B20`/`fn_80069B6C` are now `Mtx44ToMtx33`/`Mtx33ToMtx44Alt`
+ * (`Alt` because game/Mtx33ToMtx44.c already owns the plain name for a
+ * different real function at a different address - see
+ * game/Mtx44Mtx33Convert.c); `fn_80142330` is now decompiled alongside
+ * its retail-contiguous twin `fn_801421E8` in game/BuildRotationMatrices.c;
+ * `fn_800AD144`/`fn_8006E3DC`/`fn_80026D7C`/`fn_8012C2B0` all have real,
+ * project-wide-confirmed signatures via their own shared headers.
+ * `fn_8012BF64` remains only signature-confirmed (its own body depends on
+ * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
+ * fn_8012AB2C, not chased this pass).
  */
 void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
@@ -90,17 +113,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern void MaybeAdvanceGrowState(void *ctx, f32 delta);
     extern void Mtx44Identity(f32 (*mtx)[4]);
     extern void fn_801402A8(void *dst, void *rowSrc, void *heldMtx);
-    extern s32 fn_8006E3DC(void *state, s32 index);
-    extern void fn_800AD144(s32 actorManager, f32 delta);
-    extern void fn_8012C2B0(s32 renderCtx, s32 mode, void *soundState, u16 price, f32 delta); /* not independently decompiled - best-inferred signature */
-    extern void fn_80026D7C(s32 soundId); /* not independently decompiled - best-inferred signature */
-
-    /* None of these 4 are independently decompiled yet - best-inferred
-     * signatures from THIS call site's own real register usage only. */
-    extern void fn_80069B20(void *mtx, void *dst);
-    extern void fn_80069B6C(void *dst, void *src);
-    extern void fn_80142330(void *dst, f32 a, f32 b, f32 c);
-    extern void fn_8012BF64(void *ctxPtr, void *target, f32 factor, f32 *blended);
 
     extern f32 lbl_8029DCD4, lbl_8029DCE0, lbl_8029DCE4, lbl_8029DCE8, lbl_8029DCEC;
     extern f32 lbl_8029DCF0, lbl_8029DCF4, lbl_8029DCF8, lbl_8029DCFC;
@@ -212,7 +224,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                     M2C_FIELD(arg0, u8 *, 0) = 2;
                     M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCE0;
                     M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCE4;
-                    fn_8012C2B0(M2C_FIELD(arg0, s32 *, 0x700), 3, soundState, price, lbl_8029DCE0);
+                    fn_8012C2B0(M2C_FIELD(arg0, void **, 0x700), 3);
                 } else {
                     MaybePlayUISound(0x17C);
                 }
@@ -353,17 +365,17 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             break;
         case 6:
-            fn_80069B6C(tmp3, (u8 *) arg0 + 0x38);
-            fn_80142330(tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4);
+            Mtx33ToMtx44Alt(tmp3, (u8 *) arg0 + 0x38);
+            fn_80142330((f32 (*)[4]) tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4);
             fn_801402A8(tmp1, tmp3, tmp2);
-            fn_80069B20(tmp1, (u8 *) arg0 + 0x38);
+            Mtx44ToMtx33(tmp1, (u8 *) arg0 + 0x38);
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + lbl_8029DD50;
             M2C_FIELD(arg0, f32 *, 0x2F8) = M2C_FIELD(arg0, f32 *, 0x2F8) - lbl_8029DD54;
             M2C_FIELD(arg0, f32 *, 0x2FC) = M2C_FIELD(arg0, f32 *, 0x2FC) + lbl_8029DD58;
             M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             if (M2C_FIELD(arg0, f32 *, 0x30C) <= lbl_8029DCE4) {
                 Mtx44Identity((f32 (*)[4]) tmp0);
-                fn_80069B20(tmp0, (u8 *) arg0 + 0x38);
+                Mtx44ToMtx33(tmp0, (u8 *) arg0 + 0x38);
                 M2C_FIELD(arg0, f32 *, 0x2F4) = lbl_8029DD5C;
                 M2C_FIELD(arg0, f32 *, 0x2F8) = lbl_8029DD10;
                 M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DD48;
@@ -585,23 +597,31 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x98) = -((factor * M2C_FIELD(arg0, f32 *, 0x98)) - M2C_FIELD(arg0, f32 *, 0x98));
         }
 
-        /* Paired-single position-blend into fn_8012BF64 - m2c can't
-         * decode the real ps_sub/ps_muls0/ps_add lerp (kero_ps_math_asm_blocks
-         * memory); reproduced as equivalent plain scalar float math, not
-         * proven byte-identical to retail's paired-single codegen. */
+        /* Real inline paired-single position-blend (m2c can't decode the
+         * real ps_sub/ps_muls0/ps_add lerp - kero_ps_math_asm_blocks
+         * memory; reproduced as equivalent plain scalar float math, not
+         * proven byte-identical to retail's paired-single codegen) -
+         * CONFIRMED via direct disasm at 0x800655A4-0x800655F0 to be
+         * genuinely separate, inline code in THIS function, not part of
+         * fn_8012BF64's own body. */
         {
             void *renderCtx = M2C_FIELD(arg0, void **, 0x700);
             u8 *target = lbl_8016B738 + M2C_FIELD(arg0, u8 *, 1) * 0xC;
-            f32 blended[2];
 
-            blended[0] = M2C_FIELD(renderCtx, f32 *, 0x38) + (M2C_FIELD(target, f32 *, 0x0) - M2C_FIELD(renderCtx, f32 *, 0x38)) * lbl_8029DD8C;
-            blended[1] = M2C_FIELD(renderCtx, f32 *, 0x3C) + (M2C_FIELD(target, f32 *, 0x4) - M2C_FIELD(renderCtx, f32 *, 0x3C)) * lbl_8029DD8C;
-            M2C_FIELD(renderCtx, f32 *, 0x38) = blended[0];
-            M2C_FIELD(renderCtx, f32 *, 0x3C) = blended[1];
+            M2C_FIELD(renderCtx, f32 *, 0x38) = M2C_FIELD(renderCtx, f32 *, 0x38) + (M2C_FIELD(target, f32 *, 0x0) - M2C_FIELD(renderCtx, f32 *, 0x38)) * lbl_8029DD8C;
+            M2C_FIELD(renderCtx, f32 *, 0x3C) = M2C_FIELD(renderCtx, f32 *, 0x3C) + (M2C_FIELD(target, f32 *, 0x4) - M2C_FIELD(renderCtx, f32 *, 0x3C)) * lbl_8029DD8C;
             M2C_FIELD(renderCtx, f32 *, 0x40) = M2C_FIELD(renderCtx, f32 *, 0x40) + (M2C_FIELD(target, f32 *, 0x8) - M2C_FIELD(renderCtx, f32 *, 0x40)) * lbl_8029DD8C;
             M2C_FIELD(renderCtx, f32 *, 0x44) = M2C_FIELD(renderCtx, f32 *, 0x44) + (M2C_FIELD(target, f32 *, 0xC) - M2C_FIELD(renderCtx, f32 *, 0x44)) * lbl_8029DD8C;
 
-            fn_8012BF64(renderCtx, target, lbl_8029DCE8, blended);
+            /* Real disasm shows NO fresh register load right before this
+             * `bl` - f1 is still resident from the highlight-quantize
+             * block above (last set for the 0xEE/dst+0x118 store), so
+             * the real 2nd argument here is confirmed to be
+             * `lbl_8029DD88` itself (the same highlight-quantize scale
+             * constant), NOT a delta/timestep value as a prior guess
+             * assumed - see fn_8012BF64's own header for what little of
+             * its body is confirmed. */
+            fn_8012BF64(renderCtx, lbl_8029DD88);
         }
 
         M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) + lbl_8029DD90;
