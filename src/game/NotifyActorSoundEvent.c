@@ -2,6 +2,13 @@
 #include "game/RenderSlotFlags.h"
 
 extern void *g_actorManager;
+/* fn_800C6F68's real body only ever reads r3 (poolCtx), r4 (ctx) and f1
+ * (value) - this call site's own `extraData` 3rd arg (r5) is set up but
+ * dead inside the callee, same shape as game/ActorEventHandlerCluster_
+ * 8002C040.c's OpForwardPtrIntFloat1 (3-arg declaration, no r5 at all).
+ * Both independently verified raw_bytes_match-identical; kept as 2
+ * separate local declarations since unifying them would change one
+ * call site's own register setup. */
 extern void fn_800C6F68(s32 poolCtx, void *ctx, void *extraData, f32 value);
 
 /**

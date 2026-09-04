@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotFlags.h"
 
 extern void *AllocActor(s32 type, void *parent, s32 unused);
-extern void fn_8003E6B8(void *ctx, s32 code);
 extern const f32 kSpawnChildTimerZero;
 
 /**

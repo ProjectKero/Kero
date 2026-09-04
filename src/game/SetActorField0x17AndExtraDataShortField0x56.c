@@ -1,5 +1,12 @@
 #include <dolphin/types.h>
 
+/* fn_80086658's real, confirmed-via-disasm signature is
+ * (void *actor, f32 b, f32 c) - see game/fn_80086658.h. This call site's
+ * own `actor` parameter is already sitting in r3 and no float op
+ * precedes the call, so all 3 real args arrive "for free" via register
+ * reuse with zero explicit setup instructions - declaring it here with
+ * real params would add fmr/mr instructions retail's own call site
+ * never has and regress this function's verified byte-exact match. */
 extern void fn_80086658(void);
 
 /**

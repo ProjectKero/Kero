@@ -6,6 +6,7 @@
 #include "game/RotatePoint.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
+#include "game/MTRandom.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,7 +26,6 @@ extern f32 fn_80140E6C(void *dir);
 extern void *g_actorManager;
 extern void fn_800ABE58(void *pool, s32 a, s32 b);
 extern void *fn_800ABF8C(void *pool, s32 index);
-extern s32 MTRandomSmall(void);
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern f32 lbl_8029CF98;
 extern f32 lbl_8029CF9C;
