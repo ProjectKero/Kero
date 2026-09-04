@@ -335,11 +335,8 @@ game/RequestSoundTestTransition.c:
 game/ActorEventHandlerCluster_8002AD5C.c:
 	.text       start:0x8002AD5C end:0x8002AE5C
 
-game/RequestShopTransition.c:
-	.text       start:0x8002AE5C end:0x8002AE74
-
-game/RequestBasketballTransition.c:
-	.text       start:0x8002AE74 end:0x8002AE94
+game/RequestTransitionCluster_8002AE5C.c:
+	.text       start:0x8002AE5C end:0x8002AE94
 
 game/ActorEventHandlerCluster_8002AE94.c:
 	.text       start:0x8002AE94 end:0x8002B5E8
@@ -2508,17 +2505,8 @@ game/OpClearBitFlagInRecordArray1.c:
 game/NopCluster_80135218.c:
 	.text       start:0x80135218 end:0x80135220
 
-game/SetBitFlagInRecordArray1.c:
-	.text       start:0x80135220 end:0x80135250
-
-game/fn_80135250.c:
-	.text       start:0x80135250 end:0x80135278
-
-game/ForwardRandomToDestField0x10.c:
-	.text       start:0x80135278 end:0x801352A8
-
-game/fn_801352A8.c:
-	.text       start:0x801352A8 end:0x80135394
+game/ActorEventHandlerCluster_80135220.c:
+	.text       start:0x80135220 end:0x80135394
 
 game/OpSetActorEventFlag0x80.c:
 	.text       start:0x8013567C end:0x8013568C
