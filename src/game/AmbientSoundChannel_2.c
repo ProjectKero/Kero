@@ -56,9 +56,16 @@ extern void fn_800CC804(void); /* real body not yet ported */
  * the later same-address store; this compile keeps the plain `lwz`/`stw`
  * pair instead (an addressing-mode choice not directly expressible from
  * C source) - tried caching `&chanState[1]` into its own local and
- * swapping chanState/track declaration order, both regressed; not
- * chased further. Several sub-calls (fn_8012E70C/fn_800A112C/
- * fn_800CD660/fn_800CC804) aren't landed themselves yet.
+ * swapping chanState/track declaration order, both regressed. RE-TRIED
+ * 2026-09-04: rewriting chanState as `s32 *` + `chanState[1]`
+ * array-subscript form (the fix for the unrelated lwzx/stwx indexed-
+ * addressing plateau, see kero_indexed_load_store_plateau memory) and
+ * swapping the dedup comparison's operand order - both zero effect,
+ * byte-identical output either way; this is a genuinely different
+ * addressing-mode class (update-form lwzu selection, not indexed
+ * lwzx/stwx), that fix doesn't apply here. Not chased further. Several
+ * sub-calls (fn_8012E70C/fn_800A112C/fn_800CD660/fn_800CC804) aren't
+ * landed themselves yet.
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     u8 *chanState = g_ambientSoundChannelState + channel * 8;

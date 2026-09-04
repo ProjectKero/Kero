@@ -21,6 +21,13 @@ extern u32 WaitingCoverClose;
  * pure register-scheduling tie via 20 manual source variants and two
  * decomp-permuter runs (~20000 iterations, base score 80 throughout,
  * never improved), not chased further.
+ *
+ * NonMatching (4/11 raw_bytes_match words differ, real gap per above).
+ * CORRECTED 2026-09-04: dolphin/dvd/dvdlow.c's own Object() was found
+ * wrongly marked Matching despite this function's own gap being
+ * documented right here the whole time - reclassified to NonMatching so
+ * the real retail passthrough covers this function again (every other
+ * function in the file is still a genuine byte-identical match).
  */
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
     Callback = callback;
