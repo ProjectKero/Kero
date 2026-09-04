@@ -67,7 +67,7 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
         stream->flag = 0;
 
         if (g_useSyncDvdRead) {
-            status = fn_800D85D0(&stream->block, dst, chunkSize, 2);
+            status = fn_800D85D0(&stream->block, dst, chunkSize, stream->writePos, 2);
         } else {
             fn_800D84E0(&stream->block, dst, chunkSize, 0, 2);
             for (;;) {
@@ -106,7 +106,7 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
         }
 
         if (g_useSyncDvdRead) {
-            status = fn_800D85D0(&stream->block, stream->data, tailSize, 2);
+            status = fn_800D85D0(&stream->block, stream->data, tailSize, stream->writePos, 2);
         } else {
             fn_800D84E0(&stream->block, stream->data, tailSize, 0, 2);
             for (;;) {
