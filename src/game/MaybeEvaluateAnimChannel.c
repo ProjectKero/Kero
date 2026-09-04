@@ -1,19 +1,9 @@
 #include <dolphin/types.h>
 #include "game/MaybeGetAnimChannelDuration.h"
+#include "game/QuatSlerp.h"
+#include "game/QuatToMtx44.h"
 
 extern f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback value used when a channel has no keyframe data at all */
-
-/* fn_80142A94/fn_8014323C are 2 more still-completely-unclaimed helpers
- * (0x178/0x104 bytes respectively) this pass did not chase - out of scope
- * for the 3 keyframe helpers this pass targeted. Their real signatures
- * are NOT independently confirmed: this is a best-effort reconstruction
- * from the 3-4 register/stack values clearly live at each real call site
- * in direct disasm (build/GKREB2/asm/auto_01_8012A628_text.s,
- * 0x8012aac8/0x8012aaf8) - a few MORE registers (a raw keyframe pointer,
- * its raw time) are also live there but not proven to be real trailing
- * parameters rather than incidental leftovers, so they're omitted here. */
-extern void fn_80142A94(f32 *outRot, f32 *fromRot, f32 *toRot, f32 ratio);
-extern void fn_8014323C(void *dst, f32 *rot);
 
 /**
  * @note Address: 0x8012A8F0
@@ -34,11 +24,15 @@ extern void fn_8014323C(void *dst, f32 *rot);
  *
  * Each channel's keyframe track (`trackData->0x50 + channelIndex*0x50`,
  * `->0x40` keyframe count, `->0x44` keyframe array, stride 0x10) holds
- * per-keyframe records of the form `{ s16 pos[3]; u16 time; s16 rot[3];
- * s16 pad; }` - `pos` fixed-point scale 1/1024 (Gekko GQR type 7 scale
- * 10), `rot` scale 1/16384 (GQR type 7 scale 14), both confirmed via the
- * real `mtspr GQR7/GQR6, 0x0A070A07/0x0E070E07` setup and the matching
- * psq_l scale fields in direct disasm.
+ * per-keyframe records of the form `{ s16 pos[3]; u16 time; s16 rot[4]; }`
+ * - CONFIRMED via the real retail disasm at this function's own 2 call
+ * sites (0x8012aa9c-0x8012aac4: `psq_l ..., 0xc(r6), 0, 6` loads rot.z AND
+ * rot.w as one paired-single, GQR6-quantized load) - NOT `s16 rot[3]; s16
+ * pad;` as an earlier pass assumed; there is no padding, the 4th `s16` is
+ * the quaternion's own `w`. `pos` fixed-point scale 1/1024 (Gekko GQR
+ * type 7, scale 10), `rot` scale 1/16384 (GQR type 7^H6, scale 14), both
+ * confirmed via the real `mtspr GQR7/GQR6, 0x0A070A07/0x0E070E07` setup
+ * and the matching psq_l scale fields in direct disasm.
  *
  * `MaybeGetAnimChannelDuration(channelSet, channelIndex)`'s result (here
  * inlined directly by MWCC rather than reached via `bl` - confirmed
@@ -48,7 +42,7 @@ extern void fn_8014323C(void *dst, f32 *rot);
  *    keyframe array for the last keyframe whose own time is `<= time`
  *    (clamping to keyframe 0 if none qualifies) and copies its raw
  *    pos/rot straight through, unpacked to floats but NOT interpolated,
- *    then forwards `rot` to fn_8014323C.
+ *    then forwards the full `rot` quaternion to QuatToMtx44.
  *  - `time < duration`: normal case. Same backward search for the
  *    bracketing "from" keyframe; if the channel has no keyframe array at
  *    all, both `pos`/`rot` fall back to the shared constant
@@ -56,16 +50,18 @@ extern void fn_8014323C(void *dst, f32 *rot);
  *    (the real ps_sub/ps_madds0 lerp, reproduced here as equivalent
  *    plain scalar math - not proven byte-identical, same convention as
  *    game/ShopMenuGrid.c's own inline blend) between the found keyframe
- *    and the next one; `rot` is NOT interpolated here - the found/next
- *    raw rot triples are forwarded BY POINTER to fn_80142A94 (see that
- *    extern's own comment above), whose result is what actually reaches
- *    fn_8014323C.
+ *    and the next one; `rot` is NOT lerped component-wise here - the
+ *    found/next raw quaternions are forwarded BY POINTER to QuatSlerp
+ *    (was fn_80142A94, see game/QuatSlerp.c - a real spherical linear
+ *    interpolation, confirmed via direct disasm of its own body), whose
+ *    blended result is what actually reaches QuatToMtx44.
  *
- * Finally `fn_8014323C(trackData+0x10, rot)` is called (real 2nd
- * argument/purpose unconfirmed - presumably a rot-to-matrix-or-quaternion
- * conversion, out of scope this pass), and `pos` is stored straight into
- * `trackData`'s own +0x40/+0x44/+0x48 fields - the same 3 fields
- * fn_8012BF64 reads back out as this channel's current blended position.
+ * Finally `QuatToMtx44(trackData+0x10, rot)` (was fn_8014323C, see
+ * game/QuatToMtx44.c - a real quaternion-to-rotation-matrix conversion,
+ * confirmed via direct disasm of its own straight-line formula) is
+ * called, and `pos` is stored straight into `trackData`'s own
+ * +0x40/+0x44/+0x48 fields - the same 3 fields fn_8012BF64 reads back out
+ * as this channel's current blended position.
  */
 void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
     u8 *trackData;
@@ -108,6 +104,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
         rot[0] = (f32) *(s16 *) (found + 0x8) * (1.0f / 16384.0f);
         rot[1] = (f32) *(s16 *) (found + 0xA) * (1.0f / 16384.0f);
         rot[2] = (f32) *(s16 *) (found + 0xC) * (1.0f / 16384.0f);
+        rot[3] = (f32) *(s16 *) (found + 0xE) * (1.0f / 16384.0f);
     } else if (keyframes == NULL) {
         /* no keyframe data at all - default identity-ish fallback */
         pos[0] = pos[1] = pos[2] = lbl_8029FD50;
@@ -117,22 +114,24 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
         u16 foundTime = *(u16 *) (found + 6);
         u16 nextTime = *(u16 *) (next + 6);
         f32 ratio = (f32) (time - foundTime) / (f32) (nextTime - foundTime);
-        f32 foundPos[3], nextPos[3], foundRot[3], nextRot[3];
+        f32 foundPos[3], nextPos[3], foundRot[4], nextRot[4];
         s32 j;
 
         for (j = 0; j < 3; j++) {
             foundPos[j] = (f32) *(s16 *) (found + j * 2) * (1.0f / 1024.0f);
             nextPos[j] = (f32) *(s16 *) (next + j * 2) * (1.0f / 1024.0f);
             pos[j] = (nextPos[j] - foundPos[j]) * ratio + foundPos[j];
+        }
 
+        for (j = 0; j < 4; j++) {
             foundRot[j] = (f32) *(s16 *) (found + 0x8 + j * 2) * (1.0f / 16384.0f);
             nextRot[j] = (f32) *(s16 *) (next + 0x8 + j * 2) * (1.0f / 16384.0f);
         }
 
-        fn_80142A94(rot, foundRot, nextRot, ratio);
+        QuatSlerp(rot, foundRot, nextRot, ratio);
     }
 
-    fn_8014323C(trackData + 0x10, rot);
+    QuatToMtx44((f32 (*)[4]) (trackData + 0x10), rot);
     *(f32 *) (trackData + 0x40) = pos[0];
     *(f32 *) (trackData + 0x44) = pos[1];
     *(f32 *) (trackData + 0x48) = pos[2];
