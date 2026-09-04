@@ -67,7 +67,7 @@ void MaybeInitShopState(void) {
     extern void *g_actorManager;
     extern void *g_soundEngineState;
     extern void *lbl_8029C0D0;
-    extern void *lbl_80262AD8;   /* see game/ShopMenuGrid.c's own comment */
+    extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
     extern u8 lbl_802624E0;
@@ -117,8 +117,8 @@ void MaybeInitShopState(void) {
 
     fn_8012ED64(1, 0xF, 8, 4);
 
-    if (lbl_80262AD8 != NULL) {
-        u16 count = M2C_FIELD(lbl_80262AD8, u16 *, 0x14);
+    if (lbl_80262AD8[0] != 0) {
+        u16 count = M2C_FIELD((void *) lbl_80262AD8[0], u16 *, 0x14);
         void *item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
         void *messageTexCacheBase = ((RenderState *) lbl_8029A810)->messageTexCacheBase;

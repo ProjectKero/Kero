@@ -63,7 +63,7 @@ void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
     extern s32 lbl_8029C048;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern void *g_actorManager;
-    extern void *lbl_80262AD8; /* per-item render-slot table, see game/ShopMenuGrid.c's own comment */
+    extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
     extern void *lbl_8029BD20; /* purpose unconfirmed - pointer to an opaque table, indexed below by a per-item "tab" byte * 8 */
     extern u8 lbl_8016B75C[0x350]; /* .data, 0x35 x 0x10-byte records - real per-field meaning unconfirmed, only used opaquely below */
 
@@ -118,11 +118,11 @@ void MaybeUpdateShopState(s32 arg) {
         fn_800ACD78((s32) g_actorManager);
         MaybeSetTextRenderState();
 
-        /* Real access is a double indirection: lbl_80262AD8's own +0x10
-         * field is itself a pointer, and ITS +0x14 field (a u16 count)
-         * indexes g_actorManager's own +0x4C array. */
+        /* Real access is a double indirection: lbl_80262AD8[4] (0x10/4 -
+         * a render-slot handle) is itself a pointer, and ITS +0x14 field
+         * (a u16 count) indexes g_actorManager's own +0x4C array. */
         {
-            void *countHolder = M2C_FIELD(&lbl_80262AD8, void **, 0x10);
+            void *countHolder = (void *) lbl_80262AD8[4];
             u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
 
             item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;

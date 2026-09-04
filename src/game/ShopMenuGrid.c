@@ -102,6 +102,32 @@
  * `fn_8012BF64` remains only signature-confirmed (its own body depends on
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
  * fn_8012AB2C, not chased this pass).
+ *
+ * Re-verified pass: cases 2/3's "anchor" lookup (`&lbl_80262AD8 +
+ * ctx[tab*8+8]*8` in a prior guess) was a genuine bug, not just a
+ * coincidentally-fine scaling quirk - direct disasm at 0x800643ac and
+ * 0x800644f8 shows the real address is `&lbl_80262AD8 + itemId*4 + 0x28`
+ * (itemId = `ctx[tab*8+8]`, a byte already read the same way elsewhere in
+ * this function). Since 0x28 bytes = 10 `s32` elements, and
+ * `lbl_80262AD8` is the SAME 640-entry `s32[]` render-slot-handle array
+ * ActorEventHandlerCluster_*.c files already established (see e.g.
+ * game/ActorEventHandlerCluster_8002DC24.c's own comment) - not a
+ * separate single-pointer "per-item render-slot table" as this file
+ * previously declared it - the real expression is just
+ * `lbl_80262AD8[itemId + 10]`, no `M2C_FIELD`/`+0x28` needed. Fixing the
+ * extern's type from `void *` to `s32[]` also fixed a real codegen
+ * side effect: MWCC was treating the old 4-byte `void *` declaration as
+ * small-data-eligible and emitting an out-of-range `R_PPC_EMB_SDA21`
+ * relocation for it (`&lbl_80262AD8` is ~0x40F68 bytes from both
+ * _SDA_BASE_ and _SDA2_BASE_, far outside the +-32KB reach) instead of
+ * retail's real `lis`/`addi` pair - fixed as a side effect of using the
+ * project's own established array type. Raised this function's own fuzzy
+ * match 51.52% -> 52.68% (no other function regressed). This also
+ * reconciles part of the "2 usages not reconciled" open question noted in
+ * game/LevelStateUpdate.c's own `lbl_80262AD8` comment - ShopState.c and
+ * ShopStateUpdate.c still use the old `extern void *lbl_80262AD8` local
+ * declaration and haven't been re-checked against the array type this
+ * pass.
  */
 void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
@@ -110,7 +136,18 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern void *g_soundEngineState;
     extern void *g_actorManager;
     extern PadSlot *g_padStatus;
-    extern void *lbl_80262AD8; /* per-item render-slot table, +0x28 = that item's on-screen anchor */
+    /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
+     * the SAME array ActorEventHandlerCluster_*.c already established as
+     * `extern s32 lbl_80262AD8[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's
+     * own comment: "a real .bss array, 0xA00 bytes = 640 s32 entries").
+     * This function's own real disasm confirms it: `&lbl_80262AD8 +
+     * itemId*4 + 0x28` is just `&lbl_80262AD8[itemId + 10]` (0x28/4 = 10)
+     * - a flat index into the SAME array, not a separate "+0x28 field of
+     * a per-item struct" as a prior guess in this file assumed. Slot
+     * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
+     * `void *` below), later dereferenced for ITS OWN +0x3C field - see
+     * `anchor` below. */
+    extern s32 lbl_80262AD8[];
     extern void *lbl_80262520; /* shared progress-bar widget */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records */
 
@@ -286,7 +323,8 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             break;
         case 2: {
-            void *anchor = M2C_FIELD(&lbl_80262AD8 + M2C_FIELD(arg0, u8 *, 1) * 8, void **, 0x28);
+            u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
+            void *anchor = (void *) lbl_80262AD8[itemId + 10];
             if (M2C_FIELD(arg0, f32 *, 0x30C) > lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= lbl_8029DCE4) {
@@ -322,7 +360,10 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0xAC) >= lbl_8029DD1C) {
                 M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029DD1C;
             }
-            anchor = M2C_FIELD(&lbl_80262AD8 + M2C_FIELD(arg0, u8 *, 1) * 8, void **, 0x28);
+            {
+                u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
+                anchor = (void *) lbl_80262AD8[itemId + 10];
+            }
             if (M2C_FIELD(arg0, f32 *, 0x30C) > lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             } else if (M2C_FIELD(arg0, f32 *, 0x310) > lbl_8029DCE4) {
