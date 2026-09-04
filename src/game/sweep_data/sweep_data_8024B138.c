@@ -3427,6 +3427,11 @@ struct {
     {0x00,0x00,0x00,0x00}
 };
 
+/* Real MWCC switch jump table (HIGH confidence): all 10 slots are internal
+   case-label addresses inside the already-decompiled DispatchNodeListByKind
+   (offsets 0x50-0x160, several duplicate targets - a real fall-through/
+   shared-case pattern, not a mistake), not separate whole functions -
+   `void*` is the correct/honest type here. */
 struct {
     void* p1;
     void* p2;
@@ -3509,6 +3514,11 @@ struct {
     (void*)((u8*)fn_800AE8A4 + 0x38C)
 };
 
+/* Real MWCC switch jump table (HIGH confidence): all 11 slots are internal
+   case-label addresses inside the already-decompiled AllocActor (offsets
+   0x44-0x60, several duplicate targets - a real fall-through/shared-case
+   pattern, not a mistake), not separate whole functions - `void*` is the
+   correct/honest type here. */
 struct {
     void* p1;
     void* p2;
@@ -3600,156 +3610,133 @@ u8 lbl_8024FE70[0x60] = {
     0x00,0x00,0x00,0x00,0xBF,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-} lbl_8024FED0 = {
-    (void*)((u8*)MaybeDrawUnrolledDoubledTriStream),
-    (void*)((u8*)MaybeDrawUnrolledTripledSmallTriStream2),
-    (void*)((u8*)MaybeDrawQuadrupledTriStream2),
-    (void*)((u8*)MaybeDrawQuintupledTriStream2),
-    (void*)((u8*)MaybeReturnThirdArg40),
-    (void*)((u8*)MaybeReturnThirdArg39),
-    (void*)((u8*)MaybeReturnThirdArg38),
-    (void*)((u8*)MaybeReturnThirdArg37),
-    (void*)((u8*)MaybeReturnThirdArg36),
-    (void*)((u8*)MaybeDrawUnrolledTripledSmallTriStream),
-    (void*)((u8*)MaybeDrawQuadrupledTriStream),
-    (void*)((u8*)MaybeDrawQuintupledTriStream),
-    (void*)((u8*)MaybeDrawSextupledTriStream),
-    (void*)((u8*)MaybeReturnThirdArg30),
-    (void*)((u8*)MaybeReturnThirdArg29),
-    (void*)((u8*)MaybeReturnThirdArg28),
-    (void*)((u8*)MaybeReturnThirdArg27),
-    (void*)((u8*)MaybeReturnThirdArg26),
-    (void*)((u8*)MaybeDrawUnrolledDoubledTriStream),
-    (void*)((u8*)MaybeDrawUnrolledDescendingTriStream),
-    (void*)((u8*)MaybeDrawDoubledTriStream),
-    (void*)((u8*)MaybeDrawAscendingTriStream),
-    (void*)((u8*)MaybeReturnThirdArg20),
-    (void*)((u8*)MaybeReturnThirdArg19),
-    (void*)((u8*)MaybeReturnThirdArg18),
-    (void*)((u8*)MaybeReturnThirdArg17),
-    (void*)((u8*)MaybeReturnThirdArg16),
-    (void*)((u8*)MaybeDrawUnrolledTripledSmallTriStream),
-    (void*)((u8*)MaybeDrawSparseTriStream),
-    (void*)((u8*)MaybeDrawAlternatingTriStream),
-    (void*)((u8*)MaybeDrawTripledTriStream),
-    (void*)((u8*)MaybeReturnThirdArg10),
-    (void*)((u8*)MaybeReturnThirdArg9),
-    (void*)((u8*)MaybeReturnThirdArg8),
-    (void*)((u8*)MaybeReturnThirdArg7),
-    (void*)((u8*)MaybeReturnThirdArg6)
+/* Real dispatch table (all 36 entries point at already-decompiled, real-
+   named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Tri-
+   Stream vertex-format family interleaved with the MaybeReturnThirdArg(2-40)
+   forwarder family, by real switch-case index. Declared confidence: HIGH
+   that this is a genuine function-pointer dispatch table (not a jump table
+   into one function's internal labels, unlike this file's `jumptable_*`-
+   named siblings) - every entry is a distinct whole-function address with
+   no `+0x..` offset. The two real declared C signatures among the target
+   functions are NOT identical: `MaybeDraw*TriStream(GXVtxFmt, s32, u8*) ->
+   void*` (the vertex-format variants) vs `MaybeReturnThirdArg*(s32, s32,
+   void*) -> void*` (the forwarder family) - both are 3 word-sized-argument/
+   pointer-returning shapes (GXVtxFmt is an int-sized enum, u8* and void* share
+   representation), so they're ABI-compatible for one shared table, but this
+   is a genuine signature-mismatch finding, not force-unified: the table's
+   own pointer type below uses the plurality shape (s32, s32, void*) rather
+   than claiming every entry is truly a GXVtxFmt taker. This table's own
+   real index formula is not independently re-derived here (see this file's
+   sibling lbl_8024FF60 - the Quad-stream table right after it - for one
+   concretely traced indexing example via game/DrawTripledQuadStream.c);
+   "Maybe" naming on the table itself reflects that remaining gap, not doubt
+   that this is a genuine dispatch table. */
+typedef void* (*MaybeTriStreamDispatchFn)(s32, s32, void*);
+
+MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDoubledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream2,
+    (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream2,
+    (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream2,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg40,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg39,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg38,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg37,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg36,
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawSextupledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg30,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg29,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg28,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg27,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg26,
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDoubledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDescendingTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawDoubledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawAscendingTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg20,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg19,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg18,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg17,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg16,
+    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawSparseTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawAlternatingTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeDrawTripledTriStream,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg10,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg9,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg8,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg7,
+    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg6
 };
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-} lbl_8024FF60 = {
-    (void*)((u8*)MaybeDrawUnrolledDoubledQuadStream),
-    (void*)((u8*)MaybeDrawTripledSmallQuadStream2),
-    (void*)((u8*)MaybeDrawQuadrupledQuadStream2),
-    (void*)((u8*)MaybeDrawQuintupledQuadStream2),
-    (void*)((u8*)MaybeReturnThirdArg35),
-    (void*)((u8*)MaybeReturnThirdArg34),
-    (void*)((u8*)MaybeReturnThirdArg33),
-    (void*)((u8*)MaybeReturnThirdArg32),
-    (void*)((u8*)MaybeReturnThirdArg31),
-    (void*)((u8*)MaybeDrawTripledSmallQuadStream),
-    (void*)((u8*)MaybeDrawQuadrupledQuadStream),
-    (void*)((u8*)MaybeDrawQuintupledQuadStream),
-    (void*)((u8*)MaybeDrawSextupledQuadStream),
-    (void*)((u8*)MaybeReturnThirdArg25),
-    (void*)((u8*)MaybeReturnThirdArg24),
-    (void*)((u8*)MaybeReturnThirdArg23),
-    (void*)((u8*)MaybeReturnThirdArg22),
-    (void*)((u8*)MaybeReturnThirdArg21),
-    (void*)((u8*)MaybeDrawUnrolledDoubledQuadStream),
-    (void*)((u8*)MaybeDrawDescendingQuadStream),
-    (void*)((u8*)MaybeDrawDoubledQuadStream),
-    (void*)((u8*)MaybeDrawAscendingQuadStream),
-    (void*)((u8*)MaybeReturnThirdArg15),
-    (void*)((u8*)MaybeReturnThirdArg14),
-    (void*)((u8*)MaybeReturnThirdArg13),
-    (void*)((u8*)MaybeReturnThirdArg12),
-    (void*)((u8*)MaybeReturnThirdArg11),
-    (void*)((u8*)MaybeDrawTripledSmallQuadStream),
-    (void*)((u8*)MaybeDrawSparseQuadStream),
-    (void*)((u8*)MaybeDrawAlternatingQuadStream),
-    (void*)((u8*)MaybeDrawTripledQuadStream),
-    (void*)((u8*)MaybeReturnThirdArg5),
-    (void*)((u8*)MaybeReturnThirdArg4),
-    (void*)((u8*)MaybeReturnThirdArg3),
-    (void*)((u8*)MaybeReturnThirdArg2),
-    (void*)((u8*)MaybeReturnThirdArg)
+/* Real dispatch table (all 36 entries point at already-decompiled, real-
+   named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Quad-
+   Stream vertex-format family interleaved with the MaybeReturnThirdArg(2-40)
+   forwarder family, by real switch-case index. Declared
+   confidence: HIGH that this is a genuine function-pointer dispatch table
+   (not a jump table into one function's internal labels, unlike this
+   file's `jumptable_*`-named siblings) - every entry is a distinct whole-
+   function address with no `+0x..` offset. The two real declared C
+   signatures among the target functions are NOT identical:
+   `MaybeDraw*QuadStream(GXVtxFmt, s32, u8*) -> void*` (the vertex-format
+   variants) vs `MaybeReturnThirdArg*(s32, s32, void*) -> void*` (the
+   forwarder family) - both are 3 word-sized-argument/pointer-returning
+   shapes (GXVtxFmt is an int-sized enum, u8* and void* share representation),
+   so they're ABI-compatible for one shared table, but this is a genuine
+   signature-mismatch finding, not force-unified: the table's own pointer
+   type below uses the plurality shape (s32, s32, void*) rather than
+   claiming every entry is truly a GXVtxFmt taker. Indexing IS independently
+   confirmed for at least one real caller: game/DrawTripledQuadStream.c's own
+   top comment traces an as-yet-unnamed function at 0x80059f58 doing
+   `lwzx r12, r6, r0` with r6 based on this table's address and
+   `r0 = (mulli(r31,9) + r30 + 0x12) << 2` - i.e. a real 2D (r31,r30)-keyed
+   index into this exact table, confirmed reachable to this table's own
+   MaybeDrawTripledQuadStream slot (offset 0x78 = index 30). Other slots'
+   real index values are not yet independently re-derived; "Maybe" naming on
+   the table itself reflects that remaining gap, not doubt that this is a
+   genuine dispatch table. */
+typedef void* (*MaybeQuadStreamDispatchFn)(s32, s32, void*);
+
+MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
+    (MaybeQuadStreamDispatchFn)&MaybeDrawUnrolledDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream2,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawQuadrupledQuadStream2,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawQuintupledQuadStream2,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg35,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg34,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg33,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg32,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg31,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawQuadrupledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawQuintupledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawSextupledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg25,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg24,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg23,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg22,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg21,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawUnrolledDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawDescendingQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawAscendingQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg15,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg14,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg13,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg12,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg11,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawSparseQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawAlternatingQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledQuadStream,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg5,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg4,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg3,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg2,
+    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg
 };
 
 struct {
@@ -4426,6 +4413,10 @@ u8 lbl_802510C0[0x50] = {
     0x00,0x00,0x00,0x00,0xBF,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
+/* Real MWCC switch jump table (HIGH confidence): all 7 slots are internal
+   case-label addresses inside the already-decompiled MaybeUpdateMusicStream-
+   State (offsets 0x84-0x280), not separate whole functions - `void*` is the
+   correct/honest type here. */
 struct {
     void* p1;
     void* p2;

@@ -965,6 +965,11 @@ u8 lbl_8016BAAC[0x120] = {
     0x00,0x00,0x00,0x00,0x00,0x50,0x00,0x28,0x09,0x00,0x18,0x00,0x13,0x00,0x22,0x00,
 };
 
+/* Real MWCC switch jump table (HIGH confidence): all 9 slots are internal
+   case-label addresses inside the already-decompiled MaybeUpdateShopMenuGrid
+   (offsets 0x21C-0xA44), not separate whole functions - `void*` is the
+   correct/honest type here (a mid-function label has no valid standalone C
+   function type), matching this file's other `jumptable_*`-named siblings. */
 struct {
     void* p1;
     void* p2;
@@ -998,6 +1003,9 @@ u8 lbl_8016BC20[0x14] = {
     0x40,0x60,0x00,0x00,
 };
 
+/* Real MWCC switch jump table (HIGH confidence): all slots are internal
+   case-label addresses inside fn_80067A94 (still unnamed/undecompiled), not
+   separate whole functions - `void*` is the correct/honest type here. */
 struct {
     void* p1;
     void* p2;
@@ -2485,6 +2493,16 @@ u8 lbl_8016E4A8[0x14] = {
     0x0F,0x12,0x16,0x17,
 };
 
+/* Real 10-slot per-kind dispatch table (LOW-MEDIUM confidence on the exact
+   shared signature): slot 8 (0-based) is the one independently confirmed
+   entry, MaybeTryClaimFlaggedSlot (s32 (void*)). The other 9 slots are still
+   unresolved fn_ addresses, so the table is intentionally left `void*`-typed
+   rather than force-declaring a function-pointer type for signatures that
+   aren't actually confirmed. The immediately-preceding sibling byte table
+   (lbl_8016E4A8) is byte-identical to lbl_8016E728's own preceding sibling
+   (lbl_8016E728) in sweep_data_8016A5F8.c - real evidence this 10-slot shape
+   repeats per "kind" (see MaybeTryClaimFlaggedSlot2's own table below,
+   same slot-8 role, different kind) rather than being a one-off. */
 struct {
     void* p1;
     void* p2;
@@ -2831,6 +2849,11 @@ u8 lbl_8016E76C[0x10] = {
     0x00,0x00,0x00,0x00,0x00,0x80,0x00,0x40,0x00,0x00,0x00,0x00,0x40,0x00,0x40,0x00,
 };
 
+/* Real 10-slot per-kind dispatch table, same shape/role as lbl_8016E4BC
+   above (see that table's own comment): slot 8 (0-based) is again the one
+   independently confirmed entry, this kind's own MaybeTryClaimFlaggedSlot2
+   (s32 (void*)). The other 9 slots are unresolved fn_ addresses; left
+   `void*`-typed for the same reason. */
 struct {
     void* p1;
     void* p2;
