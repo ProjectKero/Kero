@@ -80,14 +80,19 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
  * submatrix into g_actorManager's own +0xC nested struct's own
  * +0xC..+0x2C fields - the exact same scatter shape
  * game/ForwardAxisAngleToActorManagerRotation.c uses. NonMatching:
- * correct control flow/values throughout, but a residual instruction-
- * scheduling gap remains in the constant-load/divide setup.
+ * correct control flow/values throughout. 2026-09-04: declaration-order
+ * fix (c2/kHalfCircleDegrees declared before c1/kPi) closed 3 of 8 raw
+ * diffs by getting kPi's own FPR to match retail exactly. Remaining
+ * 5-word gap is c2 and the first `c1*listF[-3]` product swapped onto
+ * each other's FPR (f3/f4) - naming that product (and all 3 products)
+ * as explicit locals in various declaration positions made no further
+ * difference, not chased further.
  */
 void fn_800281D8(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     Mtx44 mtx __attribute__((aligned(16)));
-    f32 c1 = kPi;
     f32 c2 = kHalfCircleDegrees;
+    f32 c1 = kPi;
     u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
 
     fn_801421E8(mtx, (c1 * listF[-3]) / c2, (c1 * listF[-2]) / c2, (c1 * listF[-1]) / c2);
