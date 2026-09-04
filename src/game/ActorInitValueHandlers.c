@@ -19,13 +19,21 @@
  * declaration in this file only (never included elsewhere), matching this
  * project's own established convention for this exact situation (see
  * game/GameStates.c). Where a target already has a real, independently-
- * decompiled signature elsewhere in the project (many take fewer/differently-
- * typed parameters than the dispatcher's real richest-usage 2-arg ABI shape,
- * e.g. Nop_80135218(void) or MaybeSetBitFlagInRecordArray1(ActorEventRecord*,
- * s32*) - see kero_dispatch_table_signature_consistency memory), this file's
- * own local placeholder declaration doesn't conflict with it - each .c file's
- * declarations are scoped to itself, and unused trailing register args are
- * simply never read under the real PowerPC EABI calling convention. */
+ * decompiled signature elsewhere in the project (many are DECLARED with
+ * fewer/differently-typed parameters than the dispatcher's real richest-usage
+ * 2-arg ABI shape, e.g. Nop_80135218(void) or
+ * MaybeSetBitFlagInRecordArray1(ActorEventRecord*, s32*) - see
+ * kero_dispatch_table_signature_consistency memory), this file's own local
+ * placeholder declaration doesn't conflict with it - each .c file's
+ * declarations are scoped to itself. IMPORTANT: this does NOT mean those
+ * functions' REAL signatures genuinely take fewer args - an unread trailing
+ * register argument costs zero instructions under the real PowerPC EABI
+ * calling convention, so a function that ignores `list` compiles byte-
+ * identically whether its true prototype has 1 arg or 2; the declared
+ * parameter count in each case is whatever that function's own decompiler
+ * chose to write, not something provable from its own disasm alone (same
+ * class of trap as Nop_80087868 - see kero_no_kr_functions/empty-body
+ * memory). */
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
