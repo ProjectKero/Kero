@@ -13,7 +13,7 @@
  * Reads as "log this player's turn / mark them as having played". Real
  * field names beyond the confirmed offsets are unconfirmed. True 100%.
  */
-void fn_80007564(void) {
+void MaybeRecordPlayerTurn(void) {
     u8 *level = (u8 *) g_levelData;
 
     level[level[0xD] + 0x10] = level[0xE];

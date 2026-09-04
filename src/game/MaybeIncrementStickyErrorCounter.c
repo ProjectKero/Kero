@@ -12,7 +12,7 @@
  * counter that becomes "sticky" after 3 occurrences. Real field name
  * beyond the confirmed offset is unconfirmed. True 100%.
  */
-void fn_8000684C(void) {
+void MaybeIncrementStickyErrorCounter(void) {
     u8 *level = (u8 *) g_levelData;
     u32 flags = *(u32 *) (level + 4);
     s32 count;

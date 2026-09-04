@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void Thunk_8002770C(void) {
-    M2C_UNK fn_80007564();                              /* static */
+    M2C_UNK MaybeRecordPlayerTurn();                              /* static */
 
-    fn_80007564();
+    MaybeRecordPlayerTurn();
 
 }
 

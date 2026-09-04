@@ -35,7 +35,7 @@ game/fn_800063B4.c:
 game/SetCurrentSlotFlag0x92.c:
 	.text       start:0x800063F8 end:0x80006414
 
-game/fn_8000684C.c:
+game/MaybeIncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 
 game/AddPlayerSlotFloatDelta.c:
@@ -47,7 +47,7 @@ game/AddPlayerSlotCounterDelta.c:
 game/CancelPendingLevelEventId.c:
 	.text       start:0x80006A7C end:0x80006AA4
 
-game/fn_80007564.c:
+game/MaybeRecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
 
 game/SetLevelSubState.c:

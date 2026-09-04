@@ -115,6 +115,10 @@ def download(url, response, output) -> None:
         os.chmod(output, st.st_mode | stat.S_IEXEC)
 
 
+def _stamp_path(output: Path) -> Path:
+    return output.parent / (output.name + ".dtk_tag_stamp")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("tool", help="Tool name")
@@ -125,11 +129,26 @@ def main() -> None:
     url = TOOLS[args.tool](args.tag)
     output = Path(args.output)
 
+    # Multiple worktrees can share this output path via a junction/symlink
+    # (see kero_multi_session_shared_checkout memory) and each has its own
+    # independent build.ninja/.ninja_log, so one worktree can decide this
+    # target is "dirty" (e.g. after its own .ninja_log was wiped) while
+    # another worktree is actively using the exact same on-disk files -
+    # re-extracting the whole zip on top of files another process has open
+    # both fails (PermissionError mid-extract) and is pointless work. A
+    # tag stamp lets us skip the network+extract entirely when the already-
+    # present content is already the requested tag.
+    stamp = _stamp_path(output)
+    if output.exists() and stamp.exists() and stamp.read_text().strip() == args.tag:
+        print(f"{output} already at tag {args.tag}, skipping download")
+        return
+
     print(f"Downloading {url} to {output}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
         with urllib.request.urlopen(req) as response:
             download(url, response, output)
+        _stamp_path(output).write_text(args.tag)
     except urllib.error.URLError as e:
         if str(e).find("CERTIFICATE_VERIFY_FAILED") == -1:
             raise e
@@ -146,6 +165,7 @@ def main() -> None:
             req, context=ssl.create_default_context(cafile=certifi.where())
         ) as response:
             download(url, response, output)
+        _stamp_path(output).write_text(args.tag)
 
 
 if __name__ == "__main__":
