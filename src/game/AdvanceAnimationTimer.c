@@ -19,12 +19,23 @@
  * (0x801171C4, 0x801173BC), neither yet identified. Real struct/field
  * names unconfirmed.
  *
- * raw_bytes_match 4/29 words differ, all in the "+1" carry path: retail
- * schedules `lwz whole` before `srwi delta>>16`, this compile does the
- * reverse. Tried materializing both operands into separate named
- * locals in the retail order - no change, so this is a pure MWCC
- * scheduling choice for this expression shape, not something source
- * restructuring can influence (same class of gap as
+ * raw_bytes_match: IMPROVED 2026-09-04 from 4/29 to 3/29 words differ
+ * by swapping the "+1" carry path's addition operand order to match
+ * retail's read order (`(delta>>16) + whole + 1` instead of
+ * `whole + (delta>>16) + 1`) - this fixed the `lwz`-before-`srwi`
+ * instruction-order half of the gap. Remaining 3-word gap is a
+ * constant-folding/reassociation choice, not an operand-order one:
+ * retail computes `(delta>>16 + whole)` first via `add`, then `+1` via
+ * a trailing `addi`; this compile's -O4 backend instead reassociates
+ * to compute `(whole+1)` first via `addi`, then adds `delta>>16` via
+ * `add` - same value, different grouping, confirmed NOT influenced by
+ * source-level parenthesization (tried an explicit intermediate `sum`
+ * local forcing the `(delta>>16 + whole)` grouping as its own
+ * statement - identical codegen, backend still reassociates around the
+ * literal `1`). Ran the permuter dedicated to just this residual
+ * (~2100 iterations, base score 205) - never found anything below the
+ * base score, consistent with this being an addition-reassociation
+ * decision made independently of the AST shape (same class of gap as
  * MaybeSendQueueMessage, game/SendQueueMessage.c). Accepted as a
  * documented NonMatching plateau.
  */
@@ -46,7 +57,7 @@ void MaybeAdvanceAnimationTimer(void *ctx) {
     *(u32 *) ((u8 *) ctx + 0xDC) = fracBefore + (delta << 16);
 
     if (fracBefore > *(u32 *) ((u8 *) ctx + 0xDC)) {
-        *(s32 *) ((u8 *) ctx + 0xD8) = *(s32 *) ((u8 *) ctx + 0xD8) + (s32) (delta >> 16) + 1;
+        *(s32 *) ((u8 *) ctx + 0xD8) = (s32) (delta >> 16) + *(s32 *) ((u8 *) ctx + 0xD8) + 1;
         return;
     }
     *(s32 *) ((u8 *) ctx + 0xD8) = *(s32 *) ((u8 *) ctx + 0xD8) + (s32) (delta >> 16);
