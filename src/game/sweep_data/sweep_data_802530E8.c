@@ -47,6 +47,66 @@
    struct's own comment says otherwise - this pass only recovers the ARRAY
    SHAPE, not full field semantics. */
 
+/* FIELD-NAMING PASS: used two real-evidence techniques (never byte-pattern
+   guessing alone) to promote generic field names to real ones.
+
+   (1) CODE evidence: a full-.text `find_address_taken_refs` scan (every
+   lis/addis+addi/ori pair in all 0x13DF24 bytes of the retail .text
+   section) against every word address in this file's own 0x802530E8-
+   0x80257520 span found exactly ONE real accessor anywhere in the
+   binary - the master per-course table `lbl_802572A0` at the end of this
+   file, read by the real function MaybeCreateTextWindow (0x800CEC48).
+   Its `ptr0..ptr3`/`p107..p110` fields are renamed to
+   `langSlotPtr[4]`/`defaultLangSlotPtr[4]` there, with full derivation
+   (including why they're a genuine indexed array, not 4 coincidentally
+   adjacent pointers) in that struct's own comment.
+
+   (2) DATA evidence: every OTHER struct in this file (all the "leaf"
+   records lbl_802530E8..lbl_80257240) is referenced only by
+   `lbl_802572A0`, by starting address alone - no CODE anywhere
+   dereferences their own inner fields. But their inner `void* ptrN`/
+   `void* pN` fields themselves are real cross-references (dtk relocation
+   entries, not guesses) to OTHER addresses in this binary, and checking
+   what's actually AT those addresses is exactly as valid as checking
+   accessing code - it's the same "let real content decide, don't guess"
+   principle applied to a data-to-data edge instead of a code-to-data one.
+   Every one of those 1786 `void* ptrN`/`pN` fields was checked this way:
+   read the real retail bytes at its target address (correctly mapped to
+   whichever section - .rodata/.data/.sdata2 - actually owns that address,
+   via each section's own file offset, not just the .text-relative helper)
+   and classify whether they decode to a printable, null-terminated string.
+   1786/1786 (100%) do - either non-empty text (1628 fields) or a
+   null/empty leading byte at that exact address (158 fields, matching
+   dtk's own symbol boundary there - still a valid, if empty, string).
+   ZERO targets classified as anything else. The 10 non-string targets
+   found during this same scan are ALL confined to `lbl_802572A0`'s own
+   `langSlotPtr`/`defaultLangSlotPtr` fields (see above) - none belong to
+   any leaf struct. On this evidence every one of those 1786 fields is
+   renamed from generic `ptrN`/`pN` to `textN` (numeric suffix preserved
+   from the original generic name for stability) and retyped `void*` ->
+   `char*`; the initializer's `(void*)((u8*)lbl_X)` casts were updated to
+   `(char*)((u8*)lbl_X)` to match, with no byte-layout change (confirmed:
+   every one of this file's 80 symbols is still byte-exact against the
+   retail reference object after this rename, `tools/elfutil.raw_bytes_match`
+   run per-symbol). The decoded text is real in-game dialogue - mostly
+   Spanish and French so far spot-checked (e.g. lbl_8015C614 = "Ca gaze ?",
+   lbl_8015C620 = "Ne te prends pas pour notre pote,") - consistent with
+   this being multi-region NPC/opponent banter data, only one language
+   slot of which (`lbl_802572A0.entries[i].langSlotPtr[0]`) is ever
+   actually selected by retail (see that struct's own comment); exactly
+   which struct's text is "live" per language/build was not chased
+   further here, out of scope for a field-naming pass.
+
+   The `u8 dataN[..]`/`b1[4]`/`bN[..]` byte-blob fields alongside these
+   text pointers were NOT renamed: they decode to small ascending 16-bit
+   pairs (plausibly score/distance thresholds selecting which line to
+   show, given the adjacency to dialogue text and a `{0x27,0x0F,0x27,0x0F}`
+   = 9999,9999 sentinel on several final rows) but that reading is
+   pattern/adjacency-based, not confirmed by any accessing code or a
+   cross-checked data relationship the way the text pointers were -
+   renaming them would be exactly the guess this pass is supposed to
+   avoid, so they keep their generic names. */
+
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 
@@ -1771,6672 +1831,6720 @@ extern u8 lbl_80252F20[];
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[6];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_802530E8 = {
     {0x01,0x45,0x01,0x5E},
     {
-        { (void*)((u8*)lbl_8029F48C), {0x00,0x00,0x00,0x00,0x01,0x81,0x01,0xA2} },
-        { (void*)((u8*)lbl_80159360), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
-        { (void*)((u8*)lbl_80159378), {0x00,0x00,0x00,0x00,0x01,0xEF,0x02,0x0C} },
-        { (void*)((u8*)lbl_80159384), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
-        { (void*)((u8*)lbl_80159390), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
-        { (void*)((u8*)lbl_8015939C), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F48C), {0x00,0x00,0x00,0x00,0x01,0x81,0x01,0xA2} },
+        { (char*)((u8*)lbl_80159360), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
+        { (char*)((u8*)lbl_80159378), {0x00,0x00,0x00,0x00,0x01,0xEF,0x02,0x0C} },
+        { (char*)((u8*)lbl_80159384), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
+        { (char*)((u8*)lbl_80159390), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
+        { (char*)((u8*)lbl_8015939C), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[5];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
 } lbl_8025313C = {
     {0x01,0x46,0x01,0x63},
     {
-        { (void*)((u8*)lbl_8029F4A4), {0x00,0x00,0x00,0x00,0x01,0x82,0x01,0xAA} },
-        { (void*)((u8*)lbl_80159360), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
-        { (void*)((u8*)lbl_801593A8), {0x00,0x00,0x00,0x00,0x02,0x3A,0x02,0x5B} },
-        { (void*)((u8*)lbl_8029F4AC), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
-        { (void*)((u8*)lbl_801593CC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F4A4), {0x00,0x00,0x00,0x00,0x01,0x82,0x01,0xAA} },
+        { (char*)((u8*)lbl_80159360), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
+        { (char*)((u8*)lbl_801593A8), {0x00,0x00,0x00,0x00,0x02,0x3A,0x02,0x5B} },
+        { (char*)((u8*)lbl_8029F4AC), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
+        { (char*)((u8*)lbl_801593CC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
 } lbl_80253184 = {
     {0x02,0x26,0x02,0x47},
-    (void*)((u8*)lbl_801593F0),
+    (char*)((u8*)lbl_801593F0),
     {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91},
-    (void*)((u8*)lbl_801593FC),
-    (void*)((u8*)lbl_8029F4B4),
+    (char*)((u8*)lbl_801593FC),
+    (char*)((u8*)lbl_8029F4B4),
     {0x02,0xB6,0x02,0xE8},
-    (void*)((u8*)lbl_80159418),
+    (char*)((u8*)lbl_80159418),
     {0x00,0x00,0x00,0x00,0x02,0xFC,0x03,0x21},
-    (void*)((u8*)lbl_80159434),
+    (char*)((u8*)lbl_80159434),
     {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A},
-    (void*)((u8*)lbl_80159440),
+    (char*)((u8*)lbl_80159440),
     {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3},
-    (void*)((u8*)lbl_80159450),
-    (void*)((u8*)lbl_8029F4BC),
+    (char*)((u8*)lbl_80159450),
+    (char*)((u8*)lbl_8029F4BC),
     {0x03,0xC0,0x03,0xE4},
-    (void*)((u8*)lbl_8015946C),
+    (char*)((u8*)lbl_8015946C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_802531E4 = {
     {0x01,0x59,0x01,0x73},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x02,0x34,0x02,0x62},
-    (void*)((u8*)lbl_80159480),
+    (char*)((u8*)lbl_80159480),
     {0x00,0x00,0x00,0x00,0x02,0x76,0x02,0xD0},
-    (void*)((u8*)lbl_80159494),
-    (void*)((u8*)lbl_801594AC),
+    (char*)((u8*)lbl_80159494),
+    (char*)((u8*)lbl_801594AC),
     {0x02,0xEC,0x03,0x24},
-    (void*)((u8*)lbl_801594C4),
+    (char*)((u8*)lbl_801594C4),
     {0x00,0x00,0x00,0x00,0x03,0x2D,0x03,0x57},
-    (void*)((u8*)lbl_801594E0),
+    (char*)((u8*)lbl_801594E0),
     {0x00,0x00,0x00,0x00,0x03,0x6A,0x03,0xAD},
-    (void*)((u8*)lbl_801594FC),
+    (char*)((u8*)lbl_801594FC),
     {0x00,0x00,0x00,0x00,0x03,0xE3,0x04,0x08},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x04,0x13,0x04,0x6A},
-    (void*)((u8*)lbl_80159514),
-    (void*)((u8*)lbl_80159524),
+    (char*)((u8*)lbl_80159514),
+    (char*)((u8*)lbl_80159524),
     {0x04,0x78,0x04,0xCD},
-    (void*)((u8*)lbl_80159538),
+    (char*)((u8*)lbl_80159538),
     {0x00,0x00,0x00,0x00,0x05,0x15,0x05,0x61},
-    (void*)((u8*)lbl_8015954C),
-    (void*)((u8*)lbl_8029F4C4),
+    (char*)((u8*)lbl_8015954C),
+    (char*)((u8*)lbl_8029F4C4),
     {0x05,0x67,0x05,0x97},
-    (void*)((u8*)lbl_80159568),
+    (char*)((u8*)lbl_80159568),
     {0x00,0x00,0x00,0x00,0x05,0xA1,0x05,0xD3},
-    (void*)((u8*)lbl_80159580),
-    (void*)((u8*)lbl_80159598),
+    (char*)((u8*)lbl_80159580),
+    (char*)((u8*)lbl_80159598),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[9];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
     u8 b22[4];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
-    void* p29;
+    char* text28;
+    char* text29;
     u8 b30[4];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
+    char* text38;
     u8 b39[8];
-    void* p40;
+    char* text40;
     u8 b41[8];
-    void* p42;
+    char* text42;
     u8 b43[8];
-    void* p44;
-    void* p45;
+    char* text44;
+    char* text45;
     u8 b46[4];
-    void* p47;
-    void* p48;
+    char* text47;
+    char* text48;
 } lbl_80253280 = {
     {0x01,0x4A,0x01,0x63},
     {
-        { (void*)((u8*)lbl_8029F478), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xE0} },
-        { (void*)((u8*)lbl_801595A4), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
-        { (void*)((u8*)lbl_801595C4), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
-        { (void*)((u8*)lbl_801595D4), {0x00,0x00,0x00,0x00,0x02,0x7F,0x02,0xA2} },
-        { (void*)((u8*)lbl_801595F0), {0x00,0x00,0x00,0x00,0x02,0xA4,0x02,0xBE} },
-        { (void*)((u8*)lbl_80159600), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
-        { (void*)((u8*)lbl_8015960C), {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x32} },
-        { (void*)((u8*)lbl_80159628), {0x00,0x00,0x00,0x00,0x03,0x3C,0x03,0x7B} },
-        { (void*)((u8*)lbl_80159638), {0x00,0x00,0x00,0x00,0x03,0x7F,0x03,0xB1} },
+        { (char*)((u8*)lbl_8029F478), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xE0} },
+        { (char*)((u8*)lbl_801595A4), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
+        { (char*)((u8*)lbl_801595C4), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
+        { (char*)((u8*)lbl_801595D4), {0x00,0x00,0x00,0x00,0x02,0x7F,0x02,0xA2} },
+        { (char*)((u8*)lbl_801595F0), {0x00,0x00,0x00,0x00,0x02,0xA4,0x02,0xBE} },
+        { (char*)((u8*)lbl_80159600), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
+        { (char*)((u8*)lbl_8015960C), {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x32} },
+        { (char*)((u8*)lbl_80159628), {0x00,0x00,0x00,0x00,0x03,0x3C,0x03,0x7B} },
+        { (char*)((u8*)lbl_80159638), {0x00,0x00,0x00,0x00,0x03,0x7F,0x03,0xB1} },
     },
-    (void*)((u8*)lbl_8015965C),
-    (void*)((u8*)lbl_8015967C),
+    (char*)((u8*)lbl_8015965C),
+    (char*)((u8*)lbl_8015967C),
     {0x03,0xBC,0x04,0x25},
-    (void*)((u8*)lbl_80159688),
-    (void*)((u8*)lbl_801596A8),
+    (char*)((u8*)lbl_80159688),
+    (char*)((u8*)lbl_801596A8),
     {0x04,0x2A,0x04,0x54},
-    (void*)((u8*)lbl_801596C8),
+    (char*)((u8*)lbl_801596C8),
     {0x00,0x00,0x00,0x00,0x04,0x6A,0x04,0xB0},
-    (void*)((u8*)lbl_801596E8),
-    (void*)((u8*)lbl_80159708),
+    (char*)((u8*)lbl_801596E8),
+    (char*)((u8*)lbl_80159708),
     {0x04,0xB9,0x05,0x0A},
-    (void*)((u8*)lbl_8015971C),
+    (char*)((u8*)lbl_8015971C),
     {0x00,0x00,0x00,0x00,0x05,0x23,0x05,0x75},
-    (void*)((u8*)lbl_80159738),
-    (void*)((u8*)lbl_80159760),
+    (char*)((u8*)lbl_80159738),
+    (char*)((u8*)lbl_80159760),
     {0x05,0x79,0x05,0xA5},
-    (void*)((u8*)lbl_8015977C),
+    (char*)((u8*)lbl_8015977C),
     {0x00,0x00,0x00,0x00,0x05,0xC4,0x06,0x12},
-    (void*)((u8*)lbl_8015979C),
+    (char*)((u8*)lbl_8015979C),
     {0x00,0x00,0x00,0x00,0x06,0x15,0x06,0x2E},
-    (void*)((u8*)lbl_8029F47C),
+    (char*)((u8*)lbl_8029F47C),
     {0x00,0x00,0x00,0x00,0x06,0xBB,0x06,0xF0},
-    (void*)((u8*)lbl_801597C4),
+    (char*)((u8*)lbl_801597C4),
     {0x00,0x00,0x00,0x00,0x07,0x0E,0x07,0x53},
-    (void*)((u8*)lbl_801597D8),
-    (void*)((u8*)lbl_8029F4CC),
+    (char*)((u8*)lbl_801597D8),
+    (char*)((u8*)lbl_8029F4CC),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
 } lbl_8025337C = {
     {0x01,0x56,0x01,0x75},
-    (void*)((u8*)lbl_801597F8),
+    (char*)((u8*)lbl_801597F8),
     {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4},
-    (void*)((u8*)lbl_80159804),
+    (char*)((u8*)lbl_80159804),
     {0x00,0x00,0x00,0x00,0x01,0xD4,0x02,0x2D},
-    (void*)((u8*)lbl_80159824),
-    (void*)((u8*)lbl_80159844),
+    (char*)((u8*)lbl_80159824),
+    (char*)((u8*)lbl_80159844),
     {0x02,0x32,0x02,0x66},
-    (void*)((u8*)lbl_80159860),
+    (char*)((u8*)lbl_80159860),
     {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3},
-    (void*)((u8*)lbl_80159878),
-    (void*)((u8*)lbl_801598A0),
+    (char*)((u8*)lbl_80159878),
+    (char*)((u8*)lbl_801598A0),
     {0x02,0xC4,0x03,0x2C},
-    (void*)((u8*)lbl_801598B0),
-    (void*)((u8*)lbl_801598D0),
+    (char*)((u8*)lbl_801598B0),
+    (char*)((u8*)lbl_801598D0),
     {0x03,0x30,0x03,0x5D},
-    (void*)((u8*)lbl_801598EC),
+    (char*)((u8*)lbl_801598EC),
     {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3},
-    (void*)((u8*)lbl_8015990C),
-    (void*)((u8*)lbl_8015992C),
+    (char*)((u8*)lbl_8015990C),
+    (char*)((u8*)lbl_8015992C),
     {0x04,0x19,0x04,0x50},
-    (void*)((u8*)lbl_80159938),
-    (void*)((u8*)lbl_8015995C),
+    (char*)((u8*)lbl_80159938),
+    (char*)((u8*)lbl_8015995C),
     {0x04,0x5F,0x04,0x77},
-    (void*)((u8*)lbl_8029F47C),
+    (char*)((u8*)lbl_8029F47C),
     {0x00,0x00,0x00,0x00,0x04,0xEB,0x05,0x12},
-    (void*)((u8*)lbl_80159974),
+    (char*)((u8*)lbl_80159974),
     {0x00,0x00,0x00,0x00,0x05,0x1E,0x05,0x41},
-    (void*)((u8*)lbl_8015998C),
+    (char*)((u8*)lbl_8015998C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
 } lbl_80253418 = {
     {0x01,0x35,0x01,0x53},
     {
-        { (void*)((u8*)lbl_8029F47C), {0x00,0x00,0x00,0x00,0x02,0x52,0x02,0x8B} },
-        { (void*)((u8*)lbl_8015999C), {0x00,0x00,0x00,0x00,0x02,0xEA,0x03,0x01} },
-        { (void*)((u8*)lbl_8029F444), {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC} },
-        { (void*)((u8*)lbl_801599B8), {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A} },
+        { (char*)((u8*)lbl_8029F47C), {0x00,0x00,0x00,0x00,0x02,0x52,0x02,0x8B} },
+        { (char*)((u8*)lbl_8015999C), {0x00,0x00,0x00,0x00,0x02,0xEA,0x03,0x01} },
+        { (char*)((u8*)lbl_8029F444), {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC} },
+        { (char*)((u8*)lbl_801599B8), {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A} },
     },
-    (void*)((u8*)lbl_801599CC),
-    (void*)((u8*)lbl_801599EC),
+    (char*)((u8*)lbl_801599CC),
+    (char*)((u8*)lbl_801599EC),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
+    char* text10;
     u8 b11[8];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_80253460 = {
     {0x01,0x35,0x01,0x50},
-    (void*)((u8*)lbl_8029F47C),
+    (char*)((u8*)lbl_8029F47C),
     {0x00,0x00,0x00,0x00,0x01,0xE0,0x02,0x1C},
-    (void*)((u8*)lbl_801599F8),
-    (void*)((u8*)lbl_8029F4D4),
+    (char*)((u8*)lbl_801599F8),
+    (char*)((u8*)lbl_8029F4D4),
     {0x02,0x1C,0x02,0x89},
-    (void*)((u8*)lbl_80159A14),
-    (void*)((u8*)lbl_80159A34),
+    (char*)((u8*)lbl_80159A14),
+    (char*)((u8*)lbl_80159A34),
     {0x02,0xD0,0x02,0xF8},
-    (void*)((u8*)lbl_80159A44),
+    (char*)((u8*)lbl_80159A44),
     {0x00,0x00,0x00,0x00,0x04,0xFC,0x05,0x3C},
-    (void*)((u8*)lbl_80159A60),
+    (char*)((u8*)lbl_80159A60),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
+    char* text33;
     u8 b34[8];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
+    char* text45;
     u8 b46[8];
-    void* p47;
-    void* p48;
+    char* text47;
+    char* text48;
     u8 b49[4];
-    void* p50;
+    char* text50;
     u8 b51[8];
-    void* p52;
+    char* text52;
     u8 b53[8];
-    void* p54;
+    char* text54;
     u8 b55[8];
-    void* p56;
-    void* p57;
+    char* text56;
+    char* text57;
     u8 b58[4];
-    void* p59;
-    void* p60;
+    char* text59;
+    char* text60;
     u8 b61[4];
-    void* p62;
+    char* text62;
     u8 b63[8];
-    void* p64;
-    void* p65;
+    char* text64;
+    char* text65;
     u8 b66[4];
-    void* p67;
-    void* p68;
+    char* text67;
+    char* text68;
     u8 b69[4];
-    void* p70;
+    char* text70;
     u8 b71[8];
-    void* p72;
+    char* text72;
     u8 b73[8];
-    void* p74;
+    char* text74;
     u8 b75[8];
-    void* p76;
+    char* text76;
     u8 b77[8];
-    void* p78;
+    char* text78;
     u8 b79[8];
-    void* p80;
-    void* p81;
+    char* text80;
+    char* text81;
 } lbl_802534A8 = {
     {0x00,0x46,0x00,0x98},
-    (void*)((u8*)lbl_80159A80),
-    (void*)((u8*)lbl_80159A9C),
+    (char*)((u8*)lbl_80159A80),
+    (char*)((u8*)lbl_80159A9C),
     {0x00,0xAF,0x00,0xF3},
-    (void*)((u8*)lbl_80159AAC),
+    (char*)((u8*)lbl_80159AAC),
     {0x00,0x00,0x00,0x00,0x01,0x02,0x01,0x79},
-    (void*)((u8*)lbl_80159ACC),
-    (void*)((u8*)lbl_80159AF0),
+    (char*)((u8*)lbl_80159ACC),
+    (char*)((u8*)lbl_80159AF0),
     {0x01,0x9A,0x02,0x08},
-    (void*)((u8*)lbl_80159B10),
-    (void*)((u8*)lbl_80159B28),
+    (char*)((u8*)lbl_80159B10),
+    (char*)((u8*)lbl_80159B28),
     {0x02,0x2D,0x02,0x5C},
-    (void*)((u8*)lbl_80159B40),
+    (char*)((u8*)lbl_80159B40),
     {0x00,0x00,0x00,0x00,0x02,0x5F,0x02,0x91},
-    (void*)((u8*)lbl_80159B54),
+    (char*)((u8*)lbl_80159B54),
     {0x00,0x00,0x00,0x00,0x02,0xA7,0x02,0xE3},
-    (void*)((u8*)lbl_80159B70),
-    (void*)((u8*)lbl_80159B88),
+    (char*)((u8*)lbl_80159B70),
+    (char*)((u8*)lbl_80159B88),
     {0x02,0xEC,0x03,0x1C},
-    (void*)((u8*)lbl_80159B9C),
+    (char*)((u8*)lbl_80159B9C),
     {0x00,0x00,0x00,0x00,0x03,0x34,0x03,0xA1},
-    (void*)((u8*)lbl_80159BB8),
-    (void*)((u8*)lbl_80159BD4),
+    (char*)((u8*)lbl_80159BB8),
+    (char*)((u8*)lbl_80159BD4),
     {0x03,0xA8,0x03,0xCE},
-    (void*)((u8*)lbl_80159BF0),
+    (char*)((u8*)lbl_80159BF0),
     {0x00,0x00,0x00,0x00,0x03,0xEA,0x04,0x21},
-    (void*)((u8*)lbl_80159C08),
+    (char*)((u8*)lbl_80159C08),
     {0x00,0x00,0x00,0x00,0x04,0x2D,0x04,0x4F},
-    (void*)((u8*)lbl_80159C14),
+    (char*)((u8*)lbl_80159C14),
     {0x00,0x00,0x00,0x00,0x04,0x53,0x04,0x68},
-    (void*)((u8*)lbl_8029F48C),
+    (char*)((u8*)lbl_8029F48C),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0xA5},
-    (void*)((u8*)lbl_80159C24),
+    (char*)((u8*)lbl_80159C24),
     {0x00,0x00,0x00,0x00,0x05,0xB2,0x05,0xD3},
-    (void*)((u8*)lbl_80159C34),
+    (char*)((u8*)lbl_80159C34),
     {0x00,0x00,0x00,0x00,0x05,0xE8,0x06,0x39},
-    (void*)((u8*)lbl_80159C40),
-    (void*)((u8*)lbl_80159C64),
+    (char*)((u8*)lbl_80159C40),
+    (char*)((u8*)lbl_80159C64),
     {0x06,0x45,0x06,0x85},
-    (void*)((u8*)lbl_80159C80),
-    (void*)((u8*)lbl_8029F4DC),
+    (char*)((u8*)lbl_80159C80),
+    (char*)((u8*)lbl_8029F4DC),
     {0x06,0x8B,0x06,0xB5},
-    (void*)((u8*)lbl_80159CA4),
+    (char*)((u8*)lbl_80159CA4),
     {0x00,0x00,0x00,0x00,0x07,0x11,0x07,0x35},
-    (void*)((u8*)lbl_80159CC0),
+    (char*)((u8*)lbl_80159CC0),
     {0x00,0x00,0x00,0x00,0x07,0x41,0x07,0x92},
-    (void*)((u8*)lbl_80159CD4),
-    (void*)((u8*)lbl_80159CF4),
+    (char*)((u8*)lbl_80159CD4),
+    (char*)((u8*)lbl_80159CF4),
     {0x07,0xC3,0x07,0xDA},
-    (void*)((u8*)lbl_8029F4E4),
+    (char*)((u8*)lbl_8029F4E4),
     {0x00,0x00,0x00,0x00,0x08,0x43,0x08,0x76},
-    (void*)((u8*)lbl_80159D10),
+    (char*)((u8*)lbl_80159D10),
     {0x00,0x00,0x00,0x00,0x08,0x8B,0x08,0xBA},
-    (void*)((u8*)lbl_8029F4EC),
+    (char*)((u8*)lbl_8029F4EC),
     {0x00,0x00,0x00,0x00,0x08,0xCE,0x09,0x15},
-    (void*)((u8*)lbl_80159D24),
-    (void*)((u8*)lbl_80159D48),
+    (char*)((u8*)lbl_80159D24),
+    (char*)((u8*)lbl_80159D48),
     {0x09,0x1D,0x09,0xB3},
-    (void*)((u8*)lbl_80159D70),
-    (void*)((u8*)lbl_80159D98),
+    (char*)((u8*)lbl_80159D70),
+    (char*)((u8*)lbl_80159D98),
     {0x09,0xB4,0x09,0xE6},
-    (void*)((u8*)lbl_80159DB4),
+    (char*)((u8*)lbl_80159DB4),
     {0x00,0x00,0x00,0x00,0x09,0xF6,0x0A,0x51},
-    (void*)((u8*)lbl_80159DD0),
-    (void*)((u8*)lbl_80159DF4),
+    (char*)((u8*)lbl_80159DD0),
+    (char*)((u8*)lbl_80159DF4),
     {0x0A,0x5D,0x0A,0xC0},
-    (void*)((u8*)lbl_80159E0C),
-    (void*)((u8*)lbl_80159E28),
+    (char*)((u8*)lbl_80159E0C),
+    (char*)((u8*)lbl_80159E28),
     {0x0A,0xC8,0x0A,0xE8},
-    (void*)((u8*)lbl_80159E3C),
+    (char*)((u8*)lbl_80159E3C),
     {0x00,0x00,0x00,0x00,0x0B,0x14,0x0B,0x3A},
-    (void*)((u8*)lbl_80159E4C),
+    (char*)((u8*)lbl_80159E4C),
     {0x00,0x00,0x00,0x00,0x0B,0x5B,0x0B,0x7A},
-    (void*)((u8*)lbl_80159E64),
+    (char*)((u8*)lbl_80159E64),
     {0x00,0x00,0x00,0x00,0x0B,0x92,0x0B,0xB5},
-    (void*)((u8*)lbl_80159E70),
+    (char*)((u8*)lbl_80159E70),
     {0x00,0x00,0x00,0x00,0x0B,0xBE,0x0B,0xD9},
-    (void*)((u8*)lbl_8029F48C),
+    (char*)((u8*)lbl_8029F48C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[7];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
-    void* p27;
+    char* text26;
+    char* text27;
     u8 b28[4];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
-    void* p44;
+    char* text43;
+    char* text44;
     u8 b45[4];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
+    char* text58;
     u8 b59[8];
-    void* p60;
+    char* text60;
     u8 b61[8];
-    void* p62;
-    void* p63;
+    char* text62;
+    char* text63;
     u8 b64[4];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
-    void* p68;
+    char* text67;
+    char* text68;
     u8 b69[4];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
     u8 b72[4];
-    void* p73;
+    char* text73;
     u8 b74[8];
-    void* p75;
+    char* text75;
     u8 b76[8];
-    void* p77;
+    char* text77;
     u8 b78[8];
-    void* p79;
+    char* text79;
     u8 b80[8];
-    void* p81;
-    void* p82;
+    char* text81;
+    char* text82;
 } lbl_80253640 = {
     {0x00,0x3A,0x00,0x52},
     {
-        { (void*)((u8*)lbl_8029F4F4), {0x00,0x00,0x00,0x00,0x00,0x6F,0x00,0x97} },
-        { (void*)((u8*)lbl_8029F454), {0x00,0x00,0x00,0x00,0x00,0xC6,0x01,0x21} },
-        { (void*)((u8*)lbl_80159E80), {0x00,0x00,0x00,0x00,0x01,0x2F,0x01,0x62} },
-        { (void*)((u8*)lbl_80159EA4), {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7} },
-        { (void*)((u8*)lbl_80159EC0), {0x00,0x00,0x00,0x00,0x01,0xFB,0x02,0x28} },
-        { (void*)((u8*)lbl_80159EDC), {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57} },
-        { (void*)((u8*)lbl_80159EF0), {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4} },
+        { (char*)((u8*)lbl_8029F4F4), {0x00,0x00,0x00,0x00,0x00,0x6F,0x00,0x97} },
+        { (char*)((u8*)lbl_8029F454), {0x00,0x00,0x00,0x00,0x00,0xC6,0x01,0x21} },
+        { (char*)((u8*)lbl_80159E80), {0x00,0x00,0x00,0x00,0x01,0x2F,0x01,0x62} },
+        { (char*)((u8*)lbl_80159EA4), {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7} },
+        { (char*)((u8*)lbl_80159EC0), {0x00,0x00,0x00,0x00,0x01,0xFB,0x02,0x28} },
+        { (char*)((u8*)lbl_80159EDC), {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57} },
+        { (char*)((u8*)lbl_80159EF0), {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4} },
     },
-    (void*)((u8*)lbl_80159F04),
-    (void*)((u8*)lbl_80159F20),
+    (char*)((u8*)lbl_80159F04),
+    (char*)((u8*)lbl_80159F20),
     {0x02,0xEC,0x03,0x15},
-    (void*)((u8*)lbl_80159F3C),
+    (char*)((u8*)lbl_80159F3C),
     {0x00,0x00,0x00,0x00,0x03,0x25,0x03,0x75},
-    (void*)((u8*)lbl_80159F50),
-    (void*)((u8*)lbl_80159F74),
+    (char*)((u8*)lbl_80159F50),
+    (char*)((u8*)lbl_80159F74),
     {0x03,0xA3,0x03,0xCD},
-    (void*)((u8*)lbl_80159F88),
+    (char*)((u8*)lbl_80159F88),
     {0x00,0x00,0x00,0x00,0x03,0xDB,0x04,0x45},
-    (void*)((u8*)lbl_80159F94),
-    (void*)((u8*)lbl_80159FB4),
+    (char*)((u8*)lbl_80159F94),
+    (char*)((u8*)lbl_80159FB4),
     {0x04,0x77,0x04,0xBC},
-    (void*)((u8*)lbl_80159FD0),
+    (char*)((u8*)lbl_80159FD0),
     {0x00,0x00,0x00,0x00,0x04,0xC9,0x05,0x40},
-    (void*)((u8*)lbl_80159FF4),
-    (void*)((u8*)lbl_8015A01C),
+    (char*)((u8*)lbl_80159FF4),
+    (char*)((u8*)lbl_8015A01C),
     {0x05,0x46,0x05,0xBB},
-    (void*)((u8*)lbl_8015A044),
-    (void*)((u8*)lbl_8015A06C),
+    (char*)((u8*)lbl_8015A044),
+    (char*)((u8*)lbl_8015A06C),
     {0x05,0xBF,0x06,0x29},
-    (void*)((u8*)lbl_8015A080),
-    (void*)((u8*)lbl_8015A0A0),
+    (char*)((u8*)lbl_8015A080),
+    (char*)((u8*)lbl_8015A0A0),
     {0x06,0x2E,0x06,0xA4},
-    (void*)((u8*)lbl_8015A0B8),
-    (void*)((u8*)lbl_8015A0DC),
+    (char*)((u8*)lbl_8015A0B8),
+    (char*)((u8*)lbl_8015A0DC),
     {0x06,0xAA,0x07,0x27},
-    (void*)((u8*)lbl_8015A104),
-    (void*)((u8*)lbl_8015A12C),
+    (char*)((u8*)lbl_8015A104),
+    (char*)((u8*)lbl_8015A12C),
     {0x07,0x33,0x07,0x58},
-    (void*)((u8*)lbl_8015A148),
+    (char*)((u8*)lbl_8015A148),
     {0x00,0x00,0x00,0x00,0x07,0x5D,0x07,0xCF},
-    (void*)((u8*)lbl_8015A15C),
-    (void*)((u8*)lbl_8015A180),
+    (char*)((u8*)lbl_8015A15C),
+    (char*)((u8*)lbl_8015A180),
     {0x08,0x56,0x08,0x76},
-    (void*)((u8*)lbl_8015A1A4),
+    (char*)((u8*)lbl_8015A1A4),
     {0x00,0x00,0x00,0x00,0x08,0x7D,0x08,0xBC},
-    (void*)((u8*)lbl_8015A1B0),
+    (char*)((u8*)lbl_8015A1B0),
     {0x00,0x00,0x00,0x00,0x08,0xE8,0x09,0x7D},
-    (void*)((u8*)lbl_8015A1D8),
-    (void*)((u8*)lbl_8015A1FC),
+    (char*)((u8*)lbl_8015A1D8),
+    (char*)((u8*)lbl_8015A1FC),
     {0x09,0x97,0x0A,0x02},
-    (void*)((u8*)lbl_8015A218),
+    (char*)((u8*)lbl_8015A218),
     {0x00,0x00,0x00,0x00,0x0A,0x25,0x0A,0x5A},
-    (void*)((u8*)lbl_8015A240),
+    (char*)((u8*)lbl_8015A240),
     {0x00,0x00,0x00,0x00,0x0A,0x5F,0x0A,0xE2},
-    (void*)((u8*)lbl_8015A25C),
-    (void*)((u8*)lbl_8015A280),
+    (char*)((u8*)lbl_8015A25C),
+    (char*)((u8*)lbl_8015A280),
     {0x0A,0xEE,0x0B,0x18},
-    (void*)((u8*)lbl_8015A298),
+    (char*)((u8*)lbl_8015A298),
     {0x00,0x00,0x00,0x00,0x0B,0x1C,0x0B,0x66},
-    (void*)((u8*)lbl_8015A2AC),
-    (void*)((u8*)lbl_8015A2D0),
+    (char*)((u8*)lbl_8015A2AC),
+    (char*)((u8*)lbl_8015A2D0),
     {0x0B,0x6F,0x0B,0xE0},
-    (void*)((u8*)lbl_8015A2E8),
-    (void*)((u8*)lbl_8015A30C),
+    (char*)((u8*)lbl_8015A2E8),
+    (char*)((u8*)lbl_8015A30C),
     {0x0B,0xE5,0x0C,0x06},
-    (void*)((u8*)lbl_8015A31C),
+    (char*)((u8*)lbl_8015A31C),
     {0x00,0x00,0x00,0x00,0x0C,0x15,0x0C,0x36},
-    (void*)((u8*)lbl_8015A328),
+    (char*)((u8*)lbl_8015A328),
     {0x00,0x00,0x00,0x00,0x0C,0x3C,0x0C,0x7C},
-    (void*)((u8*)lbl_8015A33C),
+    (char*)((u8*)lbl_8015A33C),
     {0x00,0x00,0x00,0x00,0x0C,0x85,0x0C,0xB9},
-    (void*)((u8*)lbl_8015A348),
+    (char*)((u8*)lbl_8015A348),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
-    void* p25;
+    char* text24;
+    char* text25;
     u8 b26[4];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
-    void* p44;
+    char* text43;
+    char* text44;
     u8 b45[4];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
-    void* p52;
+    char* text51;
+    char* text52;
     u8 b53[4];
-    void* p54;
-    void* p55;
+    char* text54;
+    char* text55;
     u8 b56[4];
-    void* p57;
-    void* p58;
+    char* text57;
+    char* text58;
     u8 b59[4];
-    void* p60;
+    char* text60;
     u8 b61[8];
-    void* p62;
+    char* text62;
     u8 b63[8];
-    void* p64;
-    void* p65;
+    char* text64;
+    char* text65;
     u8 b66[4];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
-    void* p70;
+    char* text69;
+    char* text70;
     u8 b71[4];
-    void* p72;
-    void* p73;
+    char* text72;
+    char* text73;
     u8 b74[4];
-    void* p75;
-    void* p76;
+    char* text75;
+    char* text76;
     u8 b77[4];
-    void* p78;
-    void* p79;
+    char* text78;
+    char* text79;
     u8 b80[4];
-    void* p81;
+    char* text81;
     u8 b82[8];
-    void* p83;
+    char* text83;
     u8 b84[8];
-    void* p85;
-    void* p86;
+    char* text85;
+    char* text86;
     u8 b87[4];
-    void* p88;
+    char* text88;
     u8 b89[8];
-    void* p90;
+    char* text90;
     u8 b91[8];
-    void* p92;
-    void* p93;
+    char* text92;
+    char* text93;
     u8 b94[4];
-    void* p95;
-    void* p96;
+    char* text95;
+    char* text96;
     u8 b97[4];
-    void* p98;
-    void* p99;
+    char* text98;
+    char* text99;
     u8 b100[4];
-    void* p101;
+    char* text101;
     u8 b102[8];
-    void* p103;
-    void* p104;
+    char* text103;
+    char* text104;
     u8 b105[4];
-    void* p106;
+    char* text106;
     u8 b107[8];
-    void* p108;
+    char* text108;
     u8 b109[8];
-    void* p110;
+    char* text110;
     u8 b111[8];
-    void* p112;
+    char* text112;
     u8 b113[8];
-    void* p114;
+    char* text114;
     u8 b115[8];
-    void* p116;
-    void* p117;
+    char* text116;
+    char* text117;
     u8 b118[4];
-    void* p119;
+    char* text119;
     u8 b120[8];
-    void* p121;
+    char* text121;
     u8 b122[8];
-    void* p123;
-    void* p124;
+    char* text123;
+    char* text124;
 } lbl_802537D8 = {
     {0x01,0x42,0x01,0x77},
-    (void*)((u8*)lbl_8015A36C),
+    (char*)((u8*)lbl_8015A36C),
     {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0},
-    (void*)((u8*)lbl_8015A380),
+    (char*)((u8*)lbl_8015A380),
     {0x00,0x00,0x00,0x00,0x01,0xC7,0x01,0xF4},
-    (void*)((u8*)lbl_801581A0),
-    (void*)((u8*)lbl_801581C0),
+    (char*)((u8*)lbl_801581A0),
+    (char*)((u8*)lbl_801581C0),
     {0x01,0xFA,0x02,0x58},
-    (void*)((u8*)lbl_8015A39C),
-    (void*)((u8*)lbl_8015A3BC),
+    (char*)((u8*)lbl_8015A39C),
+    (char*)((u8*)lbl_8015A3BC),
     {0x02,0x6F,0x02,0xAD},
-    (void*)((u8*)lbl_8015A3D0),
+    (char*)((u8*)lbl_8015A3D0),
     {0x00,0x00,0x00,0x00,0x02,0xBE,0x03,0x39},
-    (void*)((u8*)lbl_8015A3E8),
-    (void*)((u8*)lbl_80158240),
+    (char*)((u8*)lbl_8015A3E8),
+    (char*)((u8*)lbl_80158240),
     {0x03,0x3D,0x03,0x6A},
-    (void*)((u8*)lbl_8015A40C),
-    (void*)((u8*)lbl_8015A424),
+    (char*)((u8*)lbl_8015A40C),
+    (char*)((u8*)lbl_8015A424),
     {0x03,0x70,0x03,0x98},
-    (void*)((u8*)lbl_8015A438),
+    (char*)((u8*)lbl_8015A438),
     {0x00,0x00,0x00,0x00,0x03,0xA5,0x03,0xCD},
-    (void*)((u8*)lbl_8015A444),
+    (char*)((u8*)lbl_8015A444),
     {0x00,0x00,0x00,0x00,0x03,0xE0,0x04,0x37},
-    (void*)((u8*)lbl_8015A45C),
-    (void*)((u8*)lbl_8015A47C),
+    (char*)((u8*)lbl_8015A45C),
+    (char*)((u8*)lbl_8015A47C),
     {0x04,0x3A,0x04,0x60},
-    (void*)((u8*)lbl_8015A49C),
+    (char*)((u8*)lbl_8015A49C),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0x9C},
-    (void*)((u8*)lbl_8015A4C0),
+    (char*)((u8*)lbl_8015A4C0),
     {0x00,0x00,0x00,0x00,0x04,0xD2,0x05,0x18},
-    (void*)((u8*)lbl_8015A4D4),
-    (void*)((u8*)lbl_8015A4F8),
+    (char*)((u8*)lbl_8015A4D4),
+    (char*)((u8*)lbl_8015A4F8),
     {0x05,0x55,0x05,0xC3},
-    (void*)((u8*)lbl_8015A510),
-    (void*)((u8*)lbl_8015A51C),
+    (char*)((u8*)lbl_8015A510),
+    (char*)((u8*)lbl_8015A51C),
     {0x05,0xC9,0x06,0x20},
-    (void*)((u8*)lbl_8015A540),
-    (void*)((u8*)lbl_8015A560),
+    (char*)((u8*)lbl_8015A540),
+    (char*)((u8*)lbl_8015A560),
     {0x06,0x23,0x06,0x74},
-    (void*)((u8*)lbl_8015A578),
-    (void*)((u8*)lbl_8015A598),
+    (char*)((u8*)lbl_8015A578),
+    (char*)((u8*)lbl_8015A598),
     {0x06,0x80,0x06,0xE3},
-    (void*)((u8*)lbl_8015A5B4),
-    (void*)((u8*)lbl_8015A5D4),
+    (char*)((u8*)lbl_8015A5B4),
+    (char*)((u8*)lbl_8015A5D4),
     {0x08,0xC1,0x08,0xE9},
-    (void*)((u8*)lbl_8015A5E4),
+    (char*)((u8*)lbl_8015A5E4),
     {0x00,0x00,0x00,0x00,0x08,0xEE,0x09,0x7A},
-    (void*)((u8*)lbl_8015A5F0),
-    (void*)((u8*)lbl_8015A614),
+    (char*)((u8*)lbl_8015A5F0),
+    (char*)((u8*)lbl_8015A614),
     {0x09,0x7E,0x09,0xF6},
-    (void*)((u8*)lbl_8015A63C),
-    (void*)((u8*)lbl_8015A660),
+    (char*)((u8*)lbl_8015A63C),
+    (char*)((u8*)lbl_8015A660),
     {0x0A,0x46,0x0A,0xD3},
-    (void*)((u8*)lbl_8015A680),
-    (void*)((u8*)lbl_8015A6A4),
+    (char*)((u8*)lbl_8015A680),
+    (char*)((u8*)lbl_8015A6A4),
     {0x0A,0xEB,0x0B,0x5E},
-    (void*)((u8*)lbl_8015A6CC),
-    (void*)((u8*)lbl_8015A6F4),
+    (char*)((u8*)lbl_8015A6CC),
+    (char*)((u8*)lbl_8015A6F4),
     {0x0B,0x75,0x0B,0x98},
-    (void*)((u8*)lbl_8029F4FC),
+    (char*)((u8*)lbl_8029F4FC),
     {0x00,0x00,0x00,0x00,0x0B,0xBF,0x0B,0xE1},
-    (void*)((u8*)lbl_8015A71C),
+    (char*)((u8*)lbl_8015A71C),
     {0x00,0x00,0x00,0x00,0x0B,0xE6,0x0C,0x5E},
-    (void*)((u8*)lbl_8015A738),
-    (void*)((u8*)lbl_8015A75C),
+    (char*)((u8*)lbl_8015A738),
+    (char*)((u8*)lbl_8015A75C),
     {0x0C,0x5E,0x0C,0xA6},
-    (void*)((u8*)lbl_8015A784),
+    (char*)((u8*)lbl_8015A784),
     {0x00,0x00,0x00,0x00,0x0C,0xB3,0x0D,0x15},
-    (void*)((u8*)lbl_8015A7AC),
-    (void*)((u8*)lbl_8029F504),
+    (char*)((u8*)lbl_8015A7AC),
+    (char*)((u8*)lbl_8029F504),
     {0x0D,0x30,0x0D,0x93},
-    (void*)((u8*)lbl_8015A7D4),
-    (void*)((u8*)lbl_8015A7FC),
+    (char*)((u8*)lbl_8015A7D4),
+    (char*)((u8*)lbl_8015A7FC),
     {0x0D,0xA0,0x0D,0xE2},
-    (void*)((u8*)lbl_8015A808),
-    (void*)((u8*)lbl_8015A82C),
+    (char*)((u8*)lbl_8015A808),
+    (char*)((u8*)lbl_8015A82C),
     {0x0D,0xE7,0x0E,0x30},
-    (void*)((u8*)lbl_8015A838),
-    (void*)((u8*)lbl_8015A858),
+    (char*)((u8*)lbl_8015A838),
+    (char*)((u8*)lbl_8015A858),
     {0x0E,0x3A,0x0E,0x55},
-    (void*)((u8*)lbl_8015A87C),
+    (char*)((u8*)lbl_8015A87C),
     {0x00,0x00,0x00,0x00,0x0E,0x55,0x0E,0x6E},
-    (void*)((u8*)lbl_8029F50C),
+    (char*)((u8*)lbl_8029F50C),
     {0x00,0x00,0x00,0x00,0x0E,0x71,0x0E,0xC0},
-    (void*)((u8*)lbl_8015A88C),
-    (void*)((u8*)lbl_8015A8AC),
+    (char*)((u8*)lbl_8015A88C),
+    (char*)((u8*)lbl_8015A8AC),
     {0x0E,0xD5,0x0F,0x1D},
-    (void*)((u8*)lbl_8015A8BC),
+    (char*)((u8*)lbl_8015A8BC),
     {0x00,0x00,0x00,0x00,0x0F,0x31,0x0F,0x90},
-    (void*)((u8*)lbl_8015A8DC),
+    (char*)((u8*)lbl_8015A8DC),
     {0x00,0x00,0x00,0x00,0x0F,0x93,0x0F,0xF4},
-    (void*)((u8*)lbl_8015A8F8),
-    (void*)((u8*)lbl_8015A914),
+    (char*)((u8*)lbl_8015A8F8),
+    (char*)((u8*)lbl_8015A914),
     {0x0F,0xFD,0x10,0x6C},
-    (void*)((u8*)lbl_8015A934),
-    (void*)((u8*)lbl_8015A95C),
+    (char*)((u8*)lbl_8015A934),
+    (char*)((u8*)lbl_8015A95C),
     {0x10,0x6F,0x10,0xFE},
-    (void*)((u8*)lbl_8015A984),
-    (void*)((u8*)lbl_8015A9B0),
+    (char*)((u8*)lbl_8015A984),
+    (char*)((u8*)lbl_8015A9B0),
     {0x11,0x03,0x11,0x31},
-    (void*)((u8*)lbl_8015A9D8),
+    (char*)((u8*)lbl_8015A9D8),
     {0x00,0x00,0x00,0x00,0x11,0x37,0x11,0x72},
-    (void*)((u8*)lbl_8015A9F8),
-    (void*)((u8*)lbl_8015AA18),
+    (char*)((u8*)lbl_8015A9F8),
+    (char*)((u8*)lbl_8015AA18),
     {0x11,0x78,0x11,0x90},
-    (void*)((u8*)lbl_8015AA24),
+    (char*)((u8*)lbl_8015AA24),
     {0x00,0x00,0x00,0x00,0x11,0x94,0x11,0xC4},
-    (void*)((u8*)lbl_8015AA34),
+    (char*)((u8*)lbl_8015AA34),
     {0x00,0x00,0x00,0x00,0x11,0xDC,0x12,0x02},
-    (void*)((u8*)lbl_8015AA50),
+    (char*)((u8*)lbl_8015AA50),
     {0x00,0x00,0x00,0x00,0x12,0x19,0x12,0x36},
-    (void*)((u8*)lbl_8029F514),
+    (char*)((u8*)lbl_8029F514),
     {0x00,0x00,0x00,0x00,0x12,0x43,0x12,0x81},
-    (void*)((u8*)lbl_8015AA64),
+    (char*)((u8*)lbl_8015AA64),
     {0x00,0x00,0x00,0x00,0x13,0x30,0x13,0x76},
-    (void*)((u8*)lbl_8015AA7C),
-    (void*)((u8*)lbl_8015AAA8),
+    (char*)((u8*)lbl_8015AA7C),
+    (char*)((u8*)lbl_8015AAA8),
     {0x13,0x7A,0x13,0xD3},
-    (void*)((u8*)lbl_8015AAB4),
+    (char*)((u8*)lbl_8015AAB4),
     {0x00,0x00,0x00,0x00,0x13,0xE1,0x14,0x00},
-    (void*)((u8*)lbl_8015AAD8),
+    (char*)((u8*)lbl_8015AAD8),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
-    void* p62;
+    char* text61;
+    char* text62;
     u8 b63[4];
-    void* p64;
-    void* p65;
+    char* text64;
+    char* text65;
     u8 b66[4];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
-    void* p70;
+    char* text69;
+    char* text70;
 } lbl_80253A24 = {
     {0x00,0x21,0x00,0x46},
     {
-        { (void*)((u8*)lbl_8015AAE8), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
-        { (void*)((u8*)lbl_8015AB00), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
-        { (void*)((u8*)lbl_8015AB14), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
+        { (char*)((u8*)lbl_8015AAE8), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
+        { (char*)((u8*)lbl_8015AB00), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
+        { (char*)((u8*)lbl_8015AB14), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
     },
-    (void*)((u8*)lbl_8015AB24),
-    (void*)((u8*)lbl_8015AB4C),
+    (char*)((u8*)lbl_8015AB24),
+    (char*)((u8*)lbl_8015AB4C),
     {0x01,0x6F,0x01,0x9C},
-    (void*)((u8*)lbl_8015AB64),
+    (char*)((u8*)lbl_8015AB64),
     {0x00,0x00,0x00,0x00,0x01,0xA9,0x01,0xFB},
-    (void*)((u8*)lbl_8015AB80),
-    (void*)((u8*)lbl_8015ABA0),
+    (char*)((u8*)lbl_8015AB80),
+    (char*)((u8*)lbl_8015ABA0),
     {0x02,0x0D,0x02,0x58},
-    (void*)((u8*)lbl_8015ABB8),
+    (char*)((u8*)lbl_8015ABB8),
     {0x00,0x00,0x00,0x00,0x02,0x65,0x02,0xA9},
-    (void*)((u8*)lbl_8015ABD8),
-    (void*)((u8*)lbl_8015ABF8),
+    (char*)((u8*)lbl_8015ABD8),
+    (char*)((u8*)lbl_8015ABF8),
     {0x02,0xAF,0x02,0xF4},
-    (void*)((u8*)lbl_8015AC04),
+    (char*)((u8*)lbl_8015AC04),
     {0x00,0x00,0x00,0x00,0x03,0x12,0x03,0x3C},
-    (void*)((u8*)lbl_8015AC18),
+    (char*)((u8*)lbl_8015AC18),
     {0x00,0x00,0x00,0x00,0x03,0x8D,0x03,0xB2},
-    (void*)((u8*)lbl_8029F51C),
+    (char*)((u8*)lbl_8029F51C),
     {0x00,0x00,0x00,0x00,0x03,0xB9,0x04,0x13},
-    (void*)((u8*)lbl_8015AC30),
-    (void*)((u8*)lbl_8015AC50),
+    (char*)((u8*)lbl_8015AC30),
+    (char*)((u8*)lbl_8015AC50),
     {0x04,0x1C,0x04,0x81},
-    (void*)((u8*)lbl_8015AC64),
-    (void*)((u8*)lbl_8015AC84),
+    (char*)((u8*)lbl_8015AC64),
+    (char*)((u8*)lbl_8015AC84),
     {0x04,0xE6,0x05,0x1E},
-    (void*)((u8*)lbl_8015ACA8),
-    (void*)((u8*)lbl_8015ACB8),
+    (char*)((u8*)lbl_8015ACA8),
+    (char*)((u8*)lbl_8015ACB8),
     {0x05,0x23,0x05,0x3F},
-    (void*)((u8*)lbl_8029F3F0),
+    (char*)((u8*)lbl_8029F3F0),
     {0x00,0x00,0x00,0x00,0x05,0x49,0x05,0xB2},
-    (void*)((u8*)lbl_8015ACD8),
-    (void*)((u8*)lbl_8015AD00),
+    (char*)((u8*)lbl_8015ACD8),
+    (char*)((u8*)lbl_8015AD00),
     {0x05,0xCB,0x05,0xE7},
-    (void*)((u8*)lbl_8015AD18),
+    (char*)((u8*)lbl_8015AD18),
     {0x00,0x00,0x00,0x00,0x05,0xEF,0x06,0x15},
-    (void*)((u8*)lbl_8015AD24),
+    (char*)((u8*)lbl_8015AD24),
     {0x00,0x00,0x00,0x00,0x06,0x38,0x06,0x94},
-    (void*)((u8*)lbl_8015AD3C),
-    (void*)((u8*)lbl_8015AD50),
+    (char*)((u8*)lbl_8015AD3C),
+    (char*)((u8*)lbl_8015AD50),
     {0x06,0xBC,0x07,0x1F},
-    (void*)((u8*)lbl_8015AD70),
-    (void*)((u8*)lbl_8015AD8C),
+    (char*)((u8*)lbl_8015AD70),
+    (char*)((u8*)lbl_8015AD8C),
     {0x07,0x3C,0x07,0x61},
-    (void*)((u8*)lbl_8015ADA8),
+    (char*)((u8*)lbl_8015ADA8),
     {0x00,0x00,0x00,0x00,0x07,0x64,0x07,0x7C},
-    (void*)((u8*)lbl_8029F524),
+    (char*)((u8*)lbl_8029F524),
     {0x00,0x00,0x00,0x00,0x08,0xF0,0x09,0x2E},
-    (void*)((u8*)lbl_8015ADB8),
-    (void*)((u8*)lbl_8015ADC4),
+    (char*)((u8*)lbl_8015ADB8),
+    (char*)((u8*)lbl_8015ADC4),
     {0x09,0x3E,0x09,0x7F},
-    (void*)((u8*)lbl_8015ADE8),
-    (void*)((u8*)lbl_8015AC50),
+    (char*)((u8*)lbl_8015ADE8),
+    (char*)((u8*)lbl_8015AC50),
     {0x09,0x8E,0x0A,0x06},
-    (void*)((u8*)lbl_8015AE0C),
-    (void*)((u8*)lbl_8015AE30),
+    (char*)((u8*)lbl_8015AE0C),
+    (char*)((u8*)lbl_8015AE30),
     {0x0A,0x30,0x0A,0xC2},
-    (void*)((u8*)lbl_8015AE40),
-    (void*)((u8*)lbl_8015AE5C),
+    (char*)((u8*)lbl_8015AE40),
+    (char*)((u8*)lbl_8015AE5C),
     {0x0A,0xD7,0x0A,0xF8},
-    (void*)((u8*)lbl_8015AE6C),
+    (char*)((u8*)lbl_8015AE6C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
 } lbl_80253B74 = {
     {0x00,0x46,0x00,0x86},
-    (void*)((u8*)lbl_8015AE78),
+    (char*)((u8*)lbl_8015AE78),
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
-    (void*)((u8*)lbl_8015AE94),
+    (char*)((u8*)lbl_8015AE94),
     {0x00,0x00,0x00,0x00,0x01,0x12,0x01,0x57},
-    (void*)((u8*)lbl_8015AEA4),
-    (void*)((u8*)lbl_8015AEB4),
+    (char*)((u8*)lbl_8015AEA4),
+    (char*)((u8*)lbl_8015AEB4),
     {0x01,0x71,0x01,0xC0},
-    (void*)((u8*)lbl_80159418),
+    (char*)((u8*)lbl_80159418),
     {0x00,0x00,0x00,0x00,0x02,0x40,0x02,0x81},
-    (void*)((u8*)lbl_8015AED0),
-    (void*)((u8*)lbl_8015AEEC),
+    (char*)((u8*)lbl_8015AED0),
+    (char*)((u8*)lbl_8015AEEC),
     {0x02,0x84,0x02,0xE8},
-    (void*)((u8*)lbl_8015AF00),
-    (void*)((u8*)lbl_8015AF20),
+    (char*)((u8*)lbl_8015AF00),
+    (char*)((u8*)lbl_8015AF20),
     {0x03,0x1B,0x03,0x48},
-    (void*)((u8*)lbl_8015AF44),
+    (char*)((u8*)lbl_8015AF44),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
-    void* p16;
+    char* text15;
+    char* text16;
     u8 b17[4];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
-    void* p27;
+    char* text26;
+    char* text27;
     u8 b28[4];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
+    char* text33;
     u8 b34[8];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
-    void* p66;
+    char* text65;
+    char* text66;
     u8 b67[4];
-    void* p68;
-    void* p69;
+    char* text68;
+    char* text69;
     u8 b70[4];
-    void* p71;
-    void* p72;
+    char* text71;
+    char* text72;
     u8 b73[4];
-    void* p74;
-    void* p75;
+    char* text74;
+    char* text75;
     u8 b76[4];
-    void* p77;
-    void* p78;
+    char* text77;
+    char* text78;
     u8 b79[4];
-    void* p80;
-    void* p81;
+    char* text80;
+    char* text81;
     u8 b82[4];
-    void* p83;
+    char* text83;
     u8 b84[8];
-    void* p85;
+    char* text85;
     u8 b86[8];
-    void* p87;
+    char* text87;
     u8 b88[8];
-    void* p89;
+    char* text89;
     u8 b90[8];
-    void* p91;
-    void* p92;
+    char* text91;
+    char* text92;
     u8 b93[4];
-    void* p94;
+    char* text94;
     u8 b95[8];
-    void* p96;
+    char* text96;
     u8 b97[8];
-    void* p98;
-    void* p99;
+    char* text98;
+    char* text99;
     u8 b100[4];
-    void* p101;
+    char* text101;
     u8 b102[8];
-    void* p103;
+    char* text103;
     u8 b104[8];
-    void* p105;
+    char* text105;
     u8 b106[8];
-    void* p107;
+    char* text107;
     u8 b108[8];
-    void* p109;
-    void* p110;
+    char* text109;
+    char* text110;
     u8 b111[4];
-    void* p112;
-    void* p113;
+    char* text112;
+    char* text113;
 } lbl_80253BD4 = {
     {0x01,0x39,0x01,0x74},
-    (void*)((u8*)lbl_8015AF64),
+    (char*)((u8*)lbl_8015AF64),
     {0x00,0x00,0x00,0x00,0x01,0x7F,0x01,0xB3},
-    (void*)((u8*)lbl_8015AF78),
+    (char*)((u8*)lbl_8015AF78),
     {0x00,0x00,0x00,0x00,0x01,0xBD,0x01,0xEF},
-    (void*)((u8*)lbl_8015AF8C),
-    (void*)((u8*)lbl_8015AFA8),
+    (char*)((u8*)lbl_8015AF8C),
+    (char*)((u8*)lbl_8015AFA8),
     {0x01,0xF5,0x02,0x58},
-    (void*)((u8*)lbl_8015AFB4),
-    (void*)((u8*)lbl_8015AFD0),
+    (char*)((u8*)lbl_8015AFB4),
+    (char*)((u8*)lbl_8015AFD0),
     {0x02,0x6D,0x02,0xAA},
-    (void*)((u8*)lbl_8015AFE4),
-    (void*)((u8*)lbl_8015B000),
+    (char*)((u8*)lbl_8015AFE4),
+    (char*)((u8*)lbl_8015B000),
     {0x02,0xB9,0x03,0x13},
-    (void*)((u8*)lbl_8015B00C),
-    (void*)((u8*)lbl_8015B028),
+    (char*)((u8*)lbl_8015B00C),
+    (char*)((u8*)lbl_8015B028),
     {0x03,0x16,0x03,0x4D},
-    (void*)((u8*)lbl_8015B040),
+    (char*)((u8*)lbl_8015B040),
     {0x00,0x00,0x00,0x00,0x03,0x51,0x03,0x74},
-    (void*)((u8*)lbl_8015B060),
+    (char*)((u8*)lbl_8015B060),
     {0x00,0x00,0x00,0x00,0x03,0x76,0x03,0x90},
-    (void*)((u8*)lbl_8015B080),
+    (char*)((u8*)lbl_8015B080),
     {0x00,0x00,0x00,0x00,0x03,0xA3,0x03,0xCB},
-    (void*)((u8*)lbl_8015B08C),
+    (char*)((u8*)lbl_8015B08C),
     {0x00,0x00,0x00,0x00,0x03,0xE2,0x04,0x1F},
-    (void*)((u8*)lbl_8015B09C),
-    (void*)((u8*)lbl_801582B4),
+    (char*)((u8*)lbl_8015B09C),
+    (char*)((u8*)lbl_801582B4),
     {0x04,0x25,0x04,0x71},
-    (void*)((u8*)lbl_8015B0AC),
+    (char*)((u8*)lbl_8015B0AC),
     {0x00,0x00,0x00,0x00,0x04,0x7C,0x04,0x8F},
-    (void*)((u8*)lbl_8015B0CC),
+    (char*)((u8*)lbl_8015B0CC),
     {0x00,0x00,0x00,0x00,0x04,0x94,0x04,0xE5},
-    (void*)((u8*)lbl_8015B0D8),
+    (char*)((u8*)lbl_8015B0D8),
     {0x00,0x00,0x00,0x00,0x05,0x21,0x05,0x3A},
-    (void*)((u8*)lbl_8029F52C),
+    (char*)((u8*)lbl_8029F52C),
     {0x00,0x00,0x00,0x00,0x05,0x4B,0x05,0x98},
-    (void*)((u8*)lbl_8015B0FC),
-    (void*)((u8*)lbl_8015B11C),
+    (char*)((u8*)lbl_8015B0FC),
+    (char*)((u8*)lbl_8015B11C),
     {0x05,0xA9,0x06,0x15},
-    (void*)((u8*)lbl_8015B134),
-    (void*)((u8*)lbl_8015B150),
+    (char*)((u8*)lbl_8015B134),
+    (char*)((u8*)lbl_8015B150),
     {0x06,0x39,0x06,0x4B},
-    (void*)((u8*)lbl_8015B168),
+    (char*)((u8*)lbl_8015B168),
     {0x00,0x00,0x00,0x00,0x06,0x4E,0x06,0x89},
-    (void*)((u8*)lbl_8015B174),
-    (void*)((u8*)lbl_8015B180),
+    (char*)((u8*)lbl_8015B174),
+    (char*)((u8*)lbl_8015B180),
     {0x07,0x3B,0x07,0x95},
-    (void*)((u8*)lbl_8015B19C),
-    (void*)((u8*)lbl_8015B1B8),
+    (char*)((u8*)lbl_8015B19C),
+    (char*)((u8*)lbl_8015B1B8),
     {0x07,0x9C,0x07,0xB3},
-    (void*)((u8*)lbl_8015B1D8),
+    (char*)((u8*)lbl_8015B1D8),
     {0x00,0x00,0x00,0x00,0x07,0xC5,0x08,0x03},
-    (void*)((u8*)lbl_8015B1E4),
+    (char*)((u8*)lbl_8015B1E4),
     {0x00,0x00,0x00,0x00,0x08,0x5E,0x08,0xBA},
-    (void*)((u8*)lbl_8015B208),
-    (void*)((u8*)lbl_8015B22C),
+    (char*)((u8*)lbl_8015B208),
+    (char*)((u8*)lbl_8015B22C),
     {0x08,0xC8,0x09,0x09},
-    (void*)((u8*)lbl_8015B24C),
-    (void*)((u8*)lbl_8015B26C),
+    (char*)((u8*)lbl_8015B24C),
+    (char*)((u8*)lbl_8015B26C),
     {0x09,0x11,0x09,0x5A},
-    (void*)((u8*)lbl_8015B278),
+    (char*)((u8*)lbl_8015B278),
     {0x00,0x00,0x00,0x00,0x09,0x6D,0x09,0xA2},
-    (void*)((u8*)lbl_8015B298),
+    (char*)((u8*)lbl_8015B298),
     {0x00,0x00,0x00,0x00,0x09,0xA5,0x09,0xD8},
-    (void*)((u8*)lbl_8015B2B4),
-    (void*)((u8*)lbl_8015B26C),
+    (char*)((u8*)lbl_8015B2B4),
+    (char*)((u8*)lbl_8015B26C),
     {0x09,0xDD,0x0A,0x28},
-    (void*)((u8*)lbl_8015B2D0),
-    (void*)((u8*)lbl_8015B2F0),
+    (char*)((u8*)lbl_8015B2D0),
+    (char*)((u8*)lbl_8015B2F0),
     {0x0A,0x3F,0x0A,0x91},
-    (void*)((u8*)lbl_8015B304),
-    (void*)((u8*)lbl_8015B324),
+    (char*)((u8*)lbl_8015B304),
+    (char*)((u8*)lbl_8015B324),
     {0x0A,0xB1,0x0B,0x1D},
-    (void*)((u8*)lbl_8015B348),
-    (void*)((u8*)lbl_8015B368),
+    (char*)((u8*)lbl_8015B348),
+    (char*)((u8*)lbl_8015B368),
     {0x0B,0x1D,0x0B,0x3F},
-    (void*)((u8*)lbl_8015B374),
-    (void*)((u8*)lbl_8015B38C),
+    (char*)((u8*)lbl_8015B374),
+    (char*)((u8*)lbl_8015B38C),
     {0x0B,0xEC,0x0C,0x40},
-    (void*)((u8*)lbl_8015B3B4),
-    (void*)((u8*)lbl_8015B3D0),
+    (char*)((u8*)lbl_8015B3B4),
+    (char*)((u8*)lbl_8015B3D0),
     {0x0C,0x4C,0x0C,0x85},
-    (void*)((u8*)lbl_8015B3E4),
+    (char*)((u8*)lbl_8015B3E4),
     {0x00,0x00,0x00,0x00,0x0C,0xB7,0x0D,0x02},
-    (void*)((u8*)lbl_8015B3FC),
+    (char*)((u8*)lbl_8015B3FC),
     {0x00,0x00,0x00,0x00,0x0D,0x14,0x0D,0x38},
-    (void*)((u8*)lbl_8015B420),
+    (char*)((u8*)lbl_8015B420),
     {0x00,0x00,0x00,0x00,0x0D,0x4E,0x0D,0x98},
-    (void*)((u8*)lbl_8015B430),
+    (char*)((u8*)lbl_8015B430),
     {0x00,0x00,0x00,0x00,0x0D,0xA1,0x0D,0xFA},
-    (void*)((u8*)lbl_8015B44C),
-    (void*)((u8*)lbl_8015B474),
+    (char*)((u8*)lbl_8015B44C),
+    (char*)((u8*)lbl_8015B474),
     {0x0E,0x08,0x0E,0x4D},
-    (void*)((u8*)lbl_8015B488),
+    (char*)((u8*)lbl_8015B488),
     {0x00,0x00,0x00,0x00,0x0E,0x60,0x0E,0x81},
-    (void*)((u8*)lbl_8015B4A0),
+    (char*)((u8*)lbl_8015B4A0),
     {0x00,0x00,0x00,0x00,0x0E,0x86,0x0E,0xFB},
-    (void*)((u8*)lbl_8015B4B0),
-    (void*)((u8*)lbl_8015B3D0),
+    (char*)((u8*)lbl_8015B4B0),
+    (char*)((u8*)lbl_8015B3D0),
     {0x0E,0xFF,0x0F,0x23},
-    (void*)((u8*)lbl_8015B4DC),
+    (char*)((u8*)lbl_8015B4DC),
     {0x00,0x00,0x00,0x00,0x0F,0x3A,0x0F,0x50},
-    (void*)((u8*)lbl_8015B4EC),
+    (char*)((u8*)lbl_8015B4EC),
     {0x00,0x00,0x00,0x00,0x10,0xDB,0x11,0x29},
-    (void*)((u8*)lbl_8015B4F8),
+    (char*)((u8*)lbl_8015B4F8),
     {0x00,0x00,0x00,0x00,0x11,0x62,0x11,0xEF},
-    (void*)((u8*)lbl_8015B51C),
+    (char*)((u8*)lbl_8015B51C),
     {0x00,0x00,0x00,0x00,0x11,0xF7,0x12,0x32},
-    (void*)((u8*)lbl_8015B528),
-    (void*)((u8*)lbl_8015B548),
+    (char*)((u8*)lbl_8015B528),
+    (char*)((u8*)lbl_8015B548),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
+    char* text14;
     u8 b15[8];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
 } lbl_80253DFC = {
     {0x00,0x2C,0x00,0x51},
     {
-        { (void*)((u8*)lbl_8015B554), {0x00,0x00,0x00,0x00,0x00,0x58,0x00,0x8D} },
-        { (void*)((u8*)lbl_8015B560), {0x00,0x00,0x00,0x00,0x00,0x94,0x00,0xF0} },
-        { (void*)((u8*)lbl_8015B578), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x3D} },
+        { (char*)((u8*)lbl_8015B554), {0x00,0x00,0x00,0x00,0x00,0x58,0x00,0x8D} },
+        { (char*)((u8*)lbl_8015B560), {0x00,0x00,0x00,0x00,0x00,0x94,0x00,0xF0} },
+        { (char*)((u8*)lbl_8015B578), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x3D} },
     },
-    (void*)((u8*)lbl_8015B594),
-    (void*)((u8*)lbl_8015B5B8),
+    (char*)((u8*)lbl_8015B594),
+    (char*)((u8*)lbl_8015B5B8),
     {0x01,0x50,0x01,0xA0},
-    (void*)((u8*)lbl_8015B5C8),
-    (void*)((u8*)lbl_8015B5EC),
+    (char*)((u8*)lbl_8015B5C8),
+    (char*)((u8*)lbl_8015B5EC),
     {0x01,0xA4,0x01,0xC5},
-    (void*)((u8*)lbl_8015B5F8),
+    (char*)((u8*)lbl_8015B5F8),
     {0x00,0x00,0x00,0x00,0x01,0xCB,0x01,0xFD},
-    (void*)((u8*)lbl_8015B608),
+    (char*)((u8*)lbl_8015B608),
     {0x00,0x00,0x00,0x00,0x02,0x07,0x02,0x28},
-    (void*)((u8*)lbl_8015B630),
-    (void*)((u8*)lbl_8015B64C),
+    (char*)((u8*)lbl_8015B630),
+    (char*)((u8*)lbl_8015B64C),
     {0x02,0x32,0x02,0x4A},
-    (void*)((u8*)lbl_8015B658),
+    (char*)((u8*)lbl_8015B658),
     {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0xA6},
-    (void*)((u8*)lbl_8015B670),
+    (char*)((u8*)lbl_8015B670),
     {0x00,0x00,0x00,0x00,0x02,0xAA,0x02,0xCF},
-    (void*)((u8*)lbl_8015B68C),
+    (char*)((u8*)lbl_8015B68C),
     {0x00,0x00,0x00,0x00,0x02,0xCF,0x02,0xEA},
-    (void*)((u8*)lbl_8015B69C),
+    (char*)((u8*)lbl_8015B69C),
     {0x00,0x00,0x00,0x00,0x02,0xEE,0x03,0x18},
-    (void*)((u8*)lbl_8015B6A8),
+    (char*)((u8*)lbl_8015B6A8),
     {0x00,0x00,0x00,0x00,0x03,0x28,0x03,0x46},
-    (void*)((u8*)lbl_8015B6BC),
+    (char*)((u8*)lbl_8015B6BC),
     {0x00,0x00,0x00,0x00,0x03,0x51,0x03,0x85},
-    (void*)((u8*)lbl_8015B6D0),
-    (void*)((u8*)lbl_8015B6EC),
+    (char*)((u8*)lbl_8015B6D0),
+    (char*)((u8*)lbl_8015B6EC),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
+    char* text32;
     u8 b33[8];
-    void* p34;
+    char* text34;
     u8 b35[8];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
     u8 b38[4];
-    void* p39;
-    void* p40;
+    char* text39;
+    char* text40;
     u8 b41[4];
-    void* p42;
+    char* text42;
     u8 b43[8];
-    void* p44;
+    char* text44;
     u8 b45[8];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
-    void* p51;
+    char* text50;
+    char* text51;
     u8 b52[4];
-    void* p53;
-    void* p54;
+    char* text53;
+    char* text54;
     u8 b55[4];
-    void* p56;
-    void* p57;
+    char* text56;
+    char* text57;
     u8 b58[4];
-    void* p59;
+    char* text59;
     u8 b60[8];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
+    char* text69;
     u8 b70[8];
-    void* p71;
+    char* text71;
     u8 b72[8];
-    void* p73;
+    char* text73;
     u8 b74[8];
-    void* p75;
-    void* p76;
+    char* text75;
+    char* text76;
     u8 b77[4];
-    void* p78;
+    char* text78;
     u8 b79[8];
-    void* p80;
+    char* text80;
     u8 b81[8];
-    void* p82;
+    char* text82;
     u8 b83[8];
-    void* p84;
+    char* text84;
     u8 b85[8];
-    void* p86;
+    char* text86;
     u8 b87[8];
-    void* p88;
+    char* text88;
     u8 b89[8];
-    void* p90;
+    char* text90;
     u8 b91[8];
-    void* p92;
-    void* p93;
+    char* text92;
+    char* text93;
 } lbl_80253EBC = {
     {0x00,0x23,0x00,0x5A},
-    (void*)((u8*)lbl_8015B708),
+    (char*)((u8*)lbl_8015B708),
     {0x00,0x00,0x00,0x00,0x00,0x62,0x00,0x7F},
-    (void*)((u8*)lbl_8015B71C),
+    (char*)((u8*)lbl_8015B71C),
     {0x00,0x00,0x00,0x00,0x00,0x84,0x00,0xD8},
-    (void*)((u8*)lbl_8015B728),
-    (void*)((u8*)lbl_8015B748),
+    (char*)((u8*)lbl_8015B728),
+    (char*)((u8*)lbl_8015B748),
     {0x00,0xE8,0x01,0x0C},
-    (void*)((u8*)lbl_8029F534),
-    (void*)((u8*)lbl_8015B764),
+    (char*)((u8*)lbl_8029F534),
+    (char*)((u8*)lbl_8015B764),
     {0x01,0x25,0x01,0x8F},
-    (void*)((u8*)lbl_8015B770),
-    (void*)((u8*)lbl_8015B790),
+    (char*)((u8*)lbl_8015B770),
+    (char*)((u8*)lbl_8015B790),
     {0x01,0x93,0x01,0xB1},
-    (void*)((u8*)lbl_8029F534),
+    (char*)((u8*)lbl_8029F534),
     {0x00,0x00,0x00,0x00,0x01,0xD0,0x02,0x14},
-    (void*)((u8*)lbl_8015B7B0),
+    (char*)((u8*)lbl_8015B7B0),
     {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x45},
-    (void*)((u8*)lbl_8029F53C),
+    (char*)((u8*)lbl_8029F53C),
     {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0xB2},
-    (void*)((u8*)lbl_8015B7D0),
-    (void*)((u8*)lbl_8015B7F0),
+    (char*)((u8*)lbl_8015B7D0),
+    (char*)((u8*)lbl_8015B7F0),
     {0x02,0xD2,0x02,0xFC},
-    (void*)((u8*)lbl_8015B808),
+    (char*)((u8*)lbl_8015B808),
     {0x00,0x00,0x00,0x00,0x03,0x02,0x03,0x22},
-    (void*)((u8*)lbl_8015B814),
+    (char*)((u8*)lbl_8015B814),
     {0x00,0x00,0x00,0x00,0x03,0x9F,0x03,0xCC},
-    (void*)((u8*)lbl_8015B820),
+    (char*)((u8*)lbl_8015B820),
     {0x00,0x00,0x00,0x00,0x04,0x4E,0x04,0x86},
-    (void*)((u8*)lbl_8015B830),
+    (char*)((u8*)lbl_8015B830),
     {0x00,0x00,0x00,0x00,0x04,0x95,0x05,0x04},
-    (void*)((u8*)lbl_8015B848),
+    (char*)((u8*)lbl_8015B848),
     {0x00,0x00,0x00,0x00,0x05,0x13,0x05,0x34},
-    (void*)((u8*)lbl_8015B874),
+    (char*)((u8*)lbl_8015B874),
     {0x00,0x00,0x00,0x00,0x05,0x46,0x05,0xB6},
-    (void*)((u8*)lbl_8015B890),
-    (void*)((u8*)lbl_8015B8A8),
+    (char*)((u8*)lbl_8015B890),
+    (char*)((u8*)lbl_8015B8A8),
     {0x06,0x15,0x06,0x5F},
-    (void*)((u8*)lbl_8015B8D0),
-    (void*)((u8*)lbl_8015B8DC),
+    (char*)((u8*)lbl_8015B8D0),
+    (char*)((u8*)lbl_8015B8DC),
     {0x07,0xCC,0x08,0x08},
-    (void*)((u8*)lbl_8015B8F8),
+    (char*)((u8*)lbl_8015B8F8),
     {0x00,0x00,0x00,0x00,0x08,0x1F,0x08,0x39},
-    (void*)((u8*)lbl_8029F544),
+    (char*)((u8*)lbl_8029F544),
     {0x00,0x00,0x00,0x00,0x08,0x4F,0x08,0x85},
-    (void*)((u8*)lbl_8015B920),
+    (char*)((u8*)lbl_8015B920),
     {0x00,0x00,0x00,0x00,0x08,0x9C,0x08,0xD5},
-    (void*)((u8*)lbl_8015B944),
+    (char*)((u8*)lbl_8015B944),
     {0x00,0x00,0x00,0x00,0x08,0xE0,0x09,0x1E},
-    (void*)((u8*)lbl_8015B968),
-    (void*)((u8*)lbl_8015B984),
+    (char*)((u8*)lbl_8015B968),
+    (char*)((u8*)lbl_8015B984),
     {0x09,0x1E,0x09,0x69},
-    (void*)((u8*)lbl_8015B99C),
-    (void*)((u8*)lbl_8015B9B8),
+    (char*)((u8*)lbl_8015B99C),
+    (char*)((u8*)lbl_8015B9B8),
     {0x09,0x85,0x09,0xF3},
-    (void*)((u8*)lbl_8015B9D8),
-    (void*)((u8*)lbl_8015BA00),
+    (char*)((u8*)lbl_8015B9D8),
+    (char*)((u8*)lbl_8015BA00),
     {0x0A,0x00,0x0A,0x38},
-    (void*)((u8*)lbl_8015BA2C),
+    (char*)((u8*)lbl_8015BA2C),
     {0x00,0x00,0x00,0x00,0x0A,0x3E,0x0A,0x70},
-    (void*)((u8*)lbl_8015BA44),
+    (char*)((u8*)lbl_8015BA44),
     {0x00,0x00,0x00,0x00,0x0A,0xA5,0x0A,0xCA},
-    (void*)((u8*)lbl_8015BA54),
+    (char*)((u8*)lbl_8015BA54),
     {0x00,0x00,0x00,0x00,0x0A,0xF1,0x0B,0x1B},
-    (void*)((u8*)lbl_8015BA60),
+    (char*)((u8*)lbl_8015BA60),
     {0x00,0x00,0x00,0x00,0x0B,0x22,0x0B,0x4F},
-    (void*)((u8*)lbl_8015BA74),
+    (char*)((u8*)lbl_8015BA74),
     {0x00,0x00,0x00,0x00,0x0B,0x82,0x0B,0x9D},
-    (void*)((u8*)lbl_8015BA94),
+    (char*)((u8*)lbl_8015BA94),
     {0x00,0x00,0x00,0x00,0x0B,0xAF,0x0B,0xD4},
-    (void*)((u8*)lbl_8015BAA0),
+    (char*)((u8*)lbl_8015BAA0),
     {0x00,0x00,0x00,0x00,0x0B,0xDC,0x0B,0xFE},
-    (void*)((u8*)lbl_8015BAC0),
+    (char*)((u8*)lbl_8015BAC0),
     {0x00,0x00,0x00,0x00,0x0C,0x0D,0x0C,0x42},
-    (void*)((u8*)lbl_8015BAD4),
-    (void*)((u8*)lbl_8015BAEC),
+    (char*)((u8*)lbl_8015BAD4),
+    (char*)((u8*)lbl_8015BAEC),
     {0x0C,0x48,0x0C,0x76},
-    (void*)((u8*)lbl_8015BB0C),
+    (char*)((u8*)lbl_8015BB0C),
     {0x00,0x00,0x00,0x00,0x0C,0x8A,0x0C,0xAC},
-    (void*)((u8*)lbl_8015BB30),
+    (char*)((u8*)lbl_8015BB30),
     {0x00,0x00,0x00,0x00,0x0D,0x11,0x0D,0x4C},
-    (void*)((u8*)lbl_8015BB40),
+    (char*)((u8*)lbl_8015BB40),
     {0x00,0x00,0x00,0x00,0x0D,0x50,0x0D,0x91},
-    (void*)((u8*)lbl_8015BB64),
+    (char*)((u8*)lbl_8015BB64),
     {0x00,0x00,0x00,0x00,0x0D,0x99,0x0D,0xD1},
-    (void*)((u8*)lbl_8015BB74),
+    (char*)((u8*)lbl_8015BB74),
     {0x00,0x00,0x00,0x00,0x0D,0xE6,0x0E,0x16},
-    (void*)((u8*)lbl_8015BB84),
+    (char*)((u8*)lbl_8015BB84),
     {0x00,0x00,0x00,0x00,0x0E,0x32,0x0E,0x63},
-    (void*)((u8*)lbl_8015BB9C),
+    (char*)((u8*)lbl_8015BB9C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[6];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_802540A8 = {
     {0x01,0xC8,0x01,0xF7},
     {
-        { (void*)((u8*)lbl_8015BBB8), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
-        { (void*)((u8*)lbl_8015BBDC), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
-        { (void*)((u8*)lbl_8029F54C), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
-        { (void*)((u8*)lbl_8015BBF4), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
-        { (void*)((u8*)lbl_8029F53C), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
-        { (void*)((u8*)lbl_8015BC10), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015BBB8), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
+        { (char*)((u8*)lbl_8015BBDC), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
+        { (char*)((u8*)lbl_8029F54C), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
+        { (char*)((u8*)lbl_8015BBF4), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
+        { (char*)((u8*)lbl_8029F53C), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
+        { (char*)((u8*)lbl_8015BC10), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
 } lbl_802540FC = {
     {0x01,0xA3,0x01,0xF7},
     {
-        { (void*)((u8*)lbl_8015BC1C), {0x00,0x00,0x00,0x00,0x02,0x70,0x02,0xA5} },
-        { (void*)((u8*)lbl_8015BC40), {0x00,0x00,0x00,0x00,0x02,0xB4,0x02,0xD1} },
-        { (void*)((u8*)lbl_8015BC58), {0x00,0x00,0x00,0x00,0x02,0xE1,0x03,0x08} },
-        { (void*)((u8*)lbl_8015BC6C), {0x00,0x00,0x00,0x00,0x04,0x07,0x04,0x26} },
-        { (void*)((u8*)lbl_8015BC84), {0x00,0x00,0x00,0x00,0x04,0x4A,0x04,0x77} },
-        { (void*)((u8*)lbl_8015BCA0), {0x00,0x00,0x00,0x00,0x04,0x87,0x04,0xA6} },
-        { (void*)((u8*)lbl_8015BCBC), {0x00,0x00,0x00,0x00,0x04,0xCF,0x04,0xED} },
-        { (void*)((u8*)lbl_8015BCCC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015BC1C), {0x00,0x00,0x00,0x00,0x02,0x70,0x02,0xA5} },
+        { (char*)((u8*)lbl_8015BC40), {0x00,0x00,0x00,0x00,0x02,0xB4,0x02,0xD1} },
+        { (char*)((u8*)lbl_8015BC58), {0x00,0x00,0x00,0x00,0x02,0xE1,0x03,0x08} },
+        { (char*)((u8*)lbl_8015BC6C), {0x00,0x00,0x00,0x00,0x04,0x07,0x04,0x26} },
+        { (char*)((u8*)lbl_8015BC84), {0x00,0x00,0x00,0x00,0x04,0x4A,0x04,0x77} },
+        { (char*)((u8*)lbl_8015BCA0), {0x00,0x00,0x00,0x00,0x04,0x87,0x04,0xA6} },
+        { (char*)((u8*)lbl_8015BCBC), {0x00,0x00,0x00,0x00,0x04,0xCF,0x04,0xED} },
+        { (char*)((u8*)lbl_8015BCCC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
+    char* text14;
     u8 b15[8];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
-    void* p25;
+    char* text24;
+    char* text25;
     u8 b26[4];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
 } lbl_80254168 = {
     {0x01,0x89,0x01,0xBD},
-    (void*)((u8*)lbl_8015BCDC),
+    (char*)((u8*)lbl_8015BCDC),
     {0x00,0x00,0x00,0x00,0x02,0x85,0x02,0xC2},
-    (void*)((u8*)lbl_8015BCF0),
-    (void*)((u8*)lbl_8015BD14),
+    (char*)((u8*)lbl_8015BCF0),
+    (char*)((u8*)lbl_8015BD14),
     {0x02,0xDD,0x03,0x11},
-    (void*)((u8*)lbl_8015BD20),
+    (char*)((u8*)lbl_8015BD20),
     {0x00,0x00,0x00,0x00,0x03,0x1B,0x03,0x90},
-    (void*)((u8*)lbl_8015BD48),
-    (void*)((u8*)lbl_8015BD74),
+    (char*)((u8*)lbl_8015BD48),
+    (char*)((u8*)lbl_8015BD74),
     {0x03,0xA3,0x03,0xD3},
-    (void*)((u8*)lbl_8015BDA0),
+    (char*)((u8*)lbl_8015BDA0),
     {0x00,0x00,0x00,0x00,0x03,0xE4,0x04,0x1B},
-    (void*)((u8*)lbl_8015BDB8),
+    (char*)((u8*)lbl_8015BDB8),
     {0x00,0x00,0x00,0x00,0x04,0x1B,0x04,0x43},
-    (void*)((u8*)lbl_8015BDDC),
+    (char*)((u8*)lbl_8015BDDC),
     {0x00,0x00,0x00,0x00,0x04,0x58,0x04,0x8B},
-    (void*)((u8*)lbl_8015BDF4),
+    (char*)((u8*)lbl_8015BDF4),
     {0x00,0x00,0x00,0x00,0x04,0x8F,0x04,0xC6},
-    (void*)((u8*)lbl_8015BE10),
+    (char*)((u8*)lbl_8015BE10),
     {0x00,0x00,0x00,0x00,0x04,0xF6,0x05,0x38},
-    (void*)((u8*)lbl_8015BE2C),
+    (char*)((u8*)lbl_8015BE2C),
     {0x00,0x00,0x00,0x00,0x05,0x87,0x05,0xD0},
-    (void*)((u8*)lbl_8015BE38),
-    (void*)((u8*)lbl_8015BE44),
+    (char*)((u8*)lbl_8015BE38),
+    (char*)((u8*)lbl_8015BE44),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
-    void* p16;
+    char* text15;
+    char* text16;
     u8 b17[4];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
-    void* p26;
+    char* text25;
+    char* text26;
 } lbl_802541F8 = {
     {0x01,0x43,0x01,0x62},
-    (void*)((u8*)lbl_8029F554),
+    (char*)((u8*)lbl_8029F554),
     {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xCB},
-    (void*)((u8*)lbl_8015BE68),
+    (char*)((u8*)lbl_8015BE68),
     {0x00,0x00,0x00,0x00,0x02,0x13,0x02,0x59},
-    (void*)((u8*)lbl_8015BE80),
-    (void*)((u8*)lbl_8015BE94),
+    (char*)((u8*)lbl_8015BE80),
+    (char*)((u8*)lbl_8015BE94),
     {0x02,0x67,0x02,0xA4},
-    (void*)((u8*)lbl_8029F55C),
+    (char*)((u8*)lbl_8029F55C),
     {0x00,0x00,0x00,0x00,0x02,0xAF,0x02,0xE5},
-    (void*)((u8*)lbl_8015BEB0),
+    (char*)((u8*)lbl_8015BEB0),
     {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x45},
-    (void*)((u8*)lbl_8015BB30),
+    (char*)((u8*)lbl_8015BB30),
     {0x00,0x00,0x00,0x00,0x03,0x4C,0x03,0x9D},
-    (void*)((u8*)lbl_8015BECC),
-    (void*)((u8*)lbl_8015BEE4),
+    (char*)((u8*)lbl_8015BECC),
+    (char*)((u8*)lbl_8015BEE4),
     {0x03,0xBC,0x03,0xE1},
-    (void*)((u8*)lbl_8015BEF4),
+    (char*)((u8*)lbl_8015BEF4),
     {0x00,0x00,0x00,0x00,0x04,0x1F,0x04,0x45},
-    (void*)((u8*)lbl_8015BF0C),
+    (char*)((u8*)lbl_8015BF0C),
     {0x00,0x00,0x00,0x00,0x04,0x48,0x04,0x88},
-    (void*)((u8*)lbl_8015BF24),
-    (void*)((u8*)lbl_8015BF38),
+    (char*)((u8*)lbl_8015BF24),
+    (char*)((u8*)lbl_8015BF38),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[7];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
 } lbl_8025427C = {
     {0x01,0x68,0x01,0xA0},
     {
-        { (void*)((u8*)lbl_8015BF50), {0x00,0x00,0x00,0x00,0x01,0xB3,0x01,0xCF} },
-        { (void*)((u8*)lbl_8029F564), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
-        { (void*)((u8*)lbl_8015BF64), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
-        { (void*)((u8*)lbl_8015BF80), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
-        { (void*)((u8*)lbl_8015BFA4), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
-        { (void*)((u8*)lbl_8015BFB4), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
-        { (void*)((u8*)lbl_8015BFC4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015BF50), {0x00,0x00,0x00,0x00,0x01,0xB3,0x01,0xCF} },
+        { (char*)((u8*)lbl_8029F564), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
+        { (char*)((u8*)lbl_8015BF64), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
+        { (char*)((u8*)lbl_8015BF80), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
+        { (char*)((u8*)lbl_8015BFA4), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
+        { (char*)((u8*)lbl_8015BFB4), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
+        { (char*)((u8*)lbl_8015BFC4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_802542DC = {
     {0x01,0x74,0x01,0x99},
-    (void*)((u8*)lbl_8015BFE8),
+    (char*)((u8*)lbl_8015BFE8),
     {0x00,0x00,0x00,0x00,0x01,0xAB,0x01,0xEF},
-    (void*)((u8*)lbl_8015BFFC),
-    (void*)((u8*)lbl_8015C018),
+    (char*)((u8*)lbl_8015BFFC),
+    (char*)((u8*)lbl_8015C018),
     {0x01,0xF9,0x02,0x10},
-    (void*)((u8*)lbl_8015B0CC),
+    (char*)((u8*)lbl_8015B0CC),
     {0x00,0x00,0x00,0x00,0x02,0x21,0x02,0x3C},
-    (void*)((u8*)lbl_8015C028),
+    (char*)((u8*)lbl_8015C028),
     {0x00,0x00,0x00,0x00,0x02,0x57,0x02,0x90},
-    (void*)((u8*)lbl_8015C040),
+    (char*)((u8*)lbl_8015C040),
     {0x00,0x00,0x00,0x00,0x02,0x90,0x02,0xED},
-    (void*)((u8*)lbl_8015C068),
-    (void*)((u8*)lbl_8015C08C),
+    (char*)((u8*)lbl_8015C068),
+    (char*)((u8*)lbl_8015C08C),
     {0x02,0xF0,0x03,0x5C},
-    (void*)((u8*)lbl_8015C0A8),
-    (void*)((u8*)lbl_8015C0BC),
+    (char*)((u8*)lbl_8015C0A8),
+    (char*)((u8*)lbl_8015C0BC),
     {0x03,0x65,0x03,0xBA},
-    (void*)((u8*)lbl_8015C0DC),
-    (void*)((u8*)lbl_8015C0F8),
+    (char*)((u8*)lbl_8015C0DC),
+    (char*)((u8*)lbl_8015C0F8),
     {0x03,0xCE,0x04,0x0C},
-    (void*)((u8*)lbl_8015C114),
+    (char*)((u8*)lbl_8015C114),
     {0x00,0x00,0x00,0x00,0x04,0x17,0x04,0x39},
-    (void*)((u8*)lbl_8015C12C),
+    (char*)((u8*)lbl_8015C12C),
     {0x00,0x00,0x00,0x00,0x04,0x9B,0x04,0xBB},
-    (void*)((u8*)lbl_8015C144),
+    (char*)((u8*)lbl_8015C144),
     {0x00,0x00,0x00,0x00,0x04,0xBE,0x04,0xE6},
-    (void*)((u8*)lbl_8015C154),
+    (char*)((u8*)lbl_8015C154),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
 } lbl_80254378 = {
     {0x01,0x81,0x01,0xA2},
     {
-        { (void*)((u8*)lbl_8015BCDC), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
-        { (void*)((u8*)lbl_8015C170), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
-        { (void*)((u8*)lbl_8015C188), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
-        { (void*)((u8*)lbl_8015C19C), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015BCDC), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
+        { (char*)((u8*)lbl_8015C170), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
+        { (char*)((u8*)lbl_8015C188), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
+        { (char*)((u8*)lbl_8015C19C), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
 } lbl_802543B4 = {
     {0x01,0x82,0x01,0xAA},
     {
-        { (void*)((u8*)lbl_8015BCDC), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
-        { (void*)((u8*)lbl_8015C1A8), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
-        { (void*)((u8*)lbl_8015C1C4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015BCDC), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
+        { (char*)((u8*)lbl_8015C1A8), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
+        { (char*)((u8*)lbl_8015C1C4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[7];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
 } lbl_802543E4 = {
     {0x02,0x26,0x02,0x47},
     {
-        { (void*)((u8*)lbl_8015C1E0), {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91} },
-        { (void*)((u8*)lbl_8015C1EC), {0x00,0x00,0x00,0x00,0x02,0xB6,0x02,0xE8} },
-        { (void*)((u8*)lbl_8015C20C), {0x00,0x00,0x00,0x00,0x02,0xFC,0x03,0x21} },
-        { (void*)((u8*)lbl_8015C22C), {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A} },
-        { (void*)((u8*)lbl_8015C23C), {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3} },
-        { (void*)((u8*)lbl_8015C250), {0x00,0x00,0x00,0x00,0x03,0xC0,0x03,0xE4} },
-        { (void*)((u8*)lbl_8015C268), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015C1E0), {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91} },
+        { (char*)((u8*)lbl_8015C1EC), {0x00,0x00,0x00,0x00,0x02,0xB6,0x02,0xE8} },
+        { (char*)((u8*)lbl_8015C20C), {0x00,0x00,0x00,0x00,0x02,0xFC,0x03,0x21} },
+        { (char*)((u8*)lbl_8015C22C), {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A} },
+        { (char*)((u8*)lbl_8015C23C), {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3} },
+        { (char*)((u8*)lbl_8015C250), {0x00,0x00,0x00,0x00,0x03,0xC0,0x03,0xE4} },
+        { (char*)((u8*)lbl_8015C268), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
-    void* p26;
+    char* text25;
+    char* text26;
 } lbl_80254444 = {
     {0x02,0x34,0x02,0x62},
-    (void*)((u8*)lbl_8015C28C),
+    (char*)((u8*)lbl_8015C28C),
     {0x00,0x00,0x00,0x00,0x02,0x76,0x02,0xD0},
-    (void*)((u8*)lbl_8015C298),
-    (void*)((u8*)lbl_8015C2A4),
+    (char*)((u8*)lbl_8015C298),
+    (char*)((u8*)lbl_8015C2A4),
     {0x02,0xEC,0x03,0x24},
-    (void*)((u8*)lbl_8015C2CC),
+    (char*)((u8*)lbl_8015C2CC),
     {0x00,0x00,0x00,0x00,0x03,0x2D,0x03,0x57},
-    (void*)((u8*)lbl_8015C2F4),
+    (char*)((u8*)lbl_8015C2F4),
     {0x00,0x00,0x00,0x00,0x03,0x6A,0x03,0xAD},
-    (void*)((u8*)lbl_8015C310),
+    (char*)((u8*)lbl_8015C310),
     {0x00,0x00,0x00,0x00,0x04,0x13,0x04,0x6A},
-    (void*)((u8*)lbl_8015C32C),
-    (void*)((u8*)lbl_8015C344),
+    (char*)((u8*)lbl_8015C32C),
+    (char*)((u8*)lbl_8015C344),
     {0x04,0x78,0x04,0xCD},
-    (void*)((u8*)lbl_8015C35C),
+    (char*)((u8*)lbl_8015C35C),
     {0x00,0x00,0x00,0x00,0x05,0x15,0x05,0x61},
-    (void*)((u8*)lbl_8015C378),
-    (void*)((u8*)lbl_8015C388),
+    (char*)((u8*)lbl_8015C378),
+    (char*)((u8*)lbl_8015C388),
     {0x05,0x67,0x05,0x97},
-    (void*)((u8*)lbl_8015C3B4),
+    (char*)((u8*)lbl_8015C3B4),
     {0x00,0x00,0x00,0x00,0x05,0xA1,0x05,0xD3},
-    (void*)((u8*)lbl_8015C3D0),
+    (char*)((u8*)lbl_8015C3D0),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
-    void* p27;
+    char* text26;
+    char* text27;
     u8 b28[4];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
+    char* text33;
     u8 b34[8];
-    void* p35;
-    void* p36;
+    char* text35;
+    char* text36;
     u8 b37[4];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
 } lbl_802544C8 = {
     {0x01,0x9B,0x01,0xE0},
     {
-        { (void*)((u8*)lbl_8015C3F4), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
-        { (void*)((u8*)lbl_8015C32C), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
-        { (void*)((u8*)lbl_8015C414), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
+        { (char*)((u8*)lbl_8015C3F4), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
+        { (char*)((u8*)lbl_8015C32C), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
+        { (char*)((u8*)lbl_8015C414), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
     },
-    (void*)((u8*)lbl_8015C434),
-    (void*)((u8*)lbl_8015C448),
+    (char*)((u8*)lbl_8015C434),
+    (char*)((u8*)lbl_8015C448),
     {0x03,0x3C,0x03,0x7B},
-    (void*)((u8*)lbl_8015C464),
+    (char*)((u8*)lbl_8015C464),
     {0x00,0x00,0x00,0x00,0x03,0x7F,0x03,0xB1},
-    (void*)((u8*)lbl_8015C48C),
-    (void*)((u8*)lbl_8015C4A4),
+    (char*)((u8*)lbl_8015C48C),
+    (char*)((u8*)lbl_8015C4A4),
     {0x03,0xBC,0x04,0x25},
-    (void*)((u8*)lbl_8015C4C8),
-    (void*)((u8*)lbl_8015C4E8),
+    (char*)((u8*)lbl_8015C4C8),
+    (char*)((u8*)lbl_8015C4E8),
     {0x04,0x2A,0x04,0x54},
-    (void*)((u8*)lbl_8015C500),
+    (char*)((u8*)lbl_8015C500),
     {0x00,0x00,0x00,0x00,0x04,0x6A,0x04,0xB0},
-    (void*)((u8*)lbl_8015C518),
-    (void*)((u8*)lbl_8015C53C),
+    (char*)((u8*)lbl_8015C518),
+    (char*)((u8*)lbl_8015C53C),
     {0x04,0xB9,0x05,0x0A},
-    (void*)((u8*)lbl_8015C558),
+    (char*)((u8*)lbl_8015C558),
     {0x00,0x00,0x00,0x00,0x05,0x23,0x05,0x75},
-    (void*)((u8*)lbl_8015C570),
-    (void*)((u8*)lbl_8015C590),
+    (char*)((u8*)lbl_8015C570),
+    (char*)((u8*)lbl_8015C590),
     {0x05,0x79,0x05,0xA5},
-    (void*)((u8*)lbl_8015C5A0),
+    (char*)((u8*)lbl_8015C5A0),
     {0x00,0x00,0x00,0x00,0x05,0xC4,0x06,0x12},
-    (void*)((u8*)lbl_8015C5C4),
+    (char*)((u8*)lbl_8015C5C4),
     {0x00,0x00,0x00,0x00,0x06,0xBB,0x06,0xF0},
-    (void*)((u8*)lbl_8029F56C),
+    (char*)((u8*)lbl_8029F56C),
     {0x00,0x00,0x00,0x00,0x07,0x0E,0x07,0x53},
-    (void*)((u8*)lbl_8015C5E4),
-    (void*)((u8*)lbl_8015C5F8),
+    (char*)((u8*)lbl_8015C5E4),
+    (char*)((u8*)lbl_8015C5F8),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
-        void* ptr2;
-        void* ptr3;
+        char* text2;
+        char* text3;
         u8 data4[4];
-        void* ptr5;
-        void* ptr6;
+        char* text5;
+        char* text6;
         u8 data7[4];
     } entries[3];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_80254588 = {
     {0x01,0x56,0x01,0x75},
     {
-        { (void*)((u8*)lbl_8015C614), {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4}, (void*)((u8*)lbl_8015C620), (void*)((u8*)lbl_8029F574), {0x01,0xD4,0x02,0x2D}, (void*)((u8*)lbl_8015C644), (void*)((u8*)lbl_8015C66C), {0x02,0x32,0x02,0x66} },
-        { (void*)((u8*)lbl_8015C68C), {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3}, (void*)((u8*)lbl_8015C6B0), (void*)((u8*)lbl_8015C6CC), {0x02,0xC4,0x03,0x2C}, (void*)((u8*)lbl_8015C6EC), (void*)((u8*)lbl_8015C700), {0x03,0x30,0x03,0x5D} },
-        { (void*)((u8*)lbl_8015C71C), {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3}, (void*)((u8*)lbl_8015C740), (void*)((u8*)lbl_8015C750), {0x04,0x19,0x04,0x50}, (void*)((u8*)lbl_8029F57C), (void*)((u8*)lbl_8015C770), {0x04,0xEB,0x05,0x12} },
+        { (char*)((u8*)lbl_8015C614), {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4}, (char*)((u8*)lbl_8015C620), (char*)((u8*)lbl_8029F574), {0x01,0xD4,0x02,0x2D}, (char*)((u8*)lbl_8015C644), (char*)((u8*)lbl_8015C66C), {0x02,0x32,0x02,0x66} },
+        { (char*)((u8*)lbl_8015C68C), {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3}, (char*)((u8*)lbl_8015C6B0), (char*)((u8*)lbl_8015C6CC), {0x02,0xC4,0x03,0x2C}, (char*)((u8*)lbl_8015C6EC), (char*)((u8*)lbl_8015C700), {0x03,0x30,0x03,0x5D} },
+        { (char*)((u8*)lbl_8015C71C), {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3}, (char*)((u8*)lbl_8015C740), (char*)((u8*)lbl_8015C750), {0x04,0x19,0x04,0x50}, (char*)((u8*)lbl_8029F57C), (char*)((u8*)lbl_8015C770), {0x04,0xEB,0x05,0x12} },
     },
-    (void*)((u8*)lbl_8015C794),
+    (char*)((u8*)lbl_8015C794),
     {0x00,0x00,0x00,0x00,0x05,0x1E,0x05,0x41},
-    (void*)((u8*)lbl_8015C7B4),
+    (char*)((u8*)lbl_8015C7B4),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
 } lbl_80254618 = {
     {0x02,0x52,0x02,0x8B},
-    (void*)((u8*)lbl_8015C7C8),
+    (char*)((u8*)lbl_8015C7C8),
     {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC},
-    (void*)((u8*)lbl_8015C7E0),
+    (char*)((u8*)lbl_8015C7E0),
     {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A},
-    (void*)((u8*)lbl_8015C7FC),
-    (void*)((u8*)lbl_8015C818),
+    (char*)((u8*)lbl_8015C7FC),
+    (char*)((u8*)lbl_8015C818),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
-    void* p6;
+    char* text5;
+    char* text6;
     u8 b7[4];
-    void* p8;
+    char* text8;
     u8 b9[8];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
 } lbl_80254648 = {
     {0x01,0xE0,0x02,0x1C},
-    (void*)((u8*)lbl_8015C82C),
-    (void*)((u8*)lbl_8015C850),
+    (char*)((u8*)lbl_8015C82C),
+    (char*)((u8*)lbl_8015C850),
     {0x02,0x1C,0x02,0x89},
-    (void*)((u8*)lbl_8015C85C),
-    (void*)((u8*)lbl_8015C87C),
+    (char*)((u8*)lbl_8015C85C),
+    (char*)((u8*)lbl_8015C87C),
     {0x02,0xD0,0x02,0xF8},
-    (void*)((u8*)lbl_8015C8A4),
+    (char*)((u8*)lbl_8015C8A4),
     {0x00,0x00,0x00,0x00,0x04,0xFC,0x05,0x3C},
-    (void*)((u8*)lbl_8015C8B0),
-    (void*)((u8*)lbl_8015C8CC),
+    (char*)((u8*)lbl_8015C8B0),
+    (char*)((u8*)lbl_8015C8CC),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
     u8 b38[4];
-    void* p39;
+    char* text39;
     u8 b40[8];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
-    void* p44;
+    char* text43;
+    char* text44;
     u8 b45[4];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
-    void* p51;
+    char* text50;
+    char* text51;
     u8 b52[4];
-    void* p53;
-    void* p54;
+    char* text53;
+    char* text54;
     u8 b55[4];
-    void* p56;
+    char* text56;
     u8 b57[8];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
-    void* p62;
+    char* text61;
+    char* text62;
     u8 b63[4];
-    void* p64;
+    char* text64;
     u8 b65[8];
-    void* p66;
+    char* text66;
     u8 b67[8];
-    void* p68;
+    char* text68;
     u8 b69[8];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
 } lbl_80254684 = {
     {0x00,0x46,0x00,0x98},
-    (void*)((u8*)lbl_8015C8DC),
-    (void*)((u8*)lbl_8015C8F4),
+    (char*)((u8*)lbl_8015C8DC),
+    (char*)((u8*)lbl_8015C8F4),
     {0x00,0xAF,0x00,0xF3},
-    (void*)((u8*)lbl_8015C910),
+    (char*)((u8*)lbl_8015C910),
     {0x00,0x00,0x00,0x00,0x01,0x02,0x01,0x79},
-    (void*)((u8*)lbl_8015C938),
-    (void*)((u8*)lbl_8015C954),
+    (char*)((u8*)lbl_8015C938),
+    (char*)((u8*)lbl_8015C954),
     {0x01,0x9A,0x02,0x08},
-    (void*)((u8*)lbl_8015C978),
-    (void*)((u8*)lbl_8015C98C),
+    (char*)((u8*)lbl_8015C978),
+    (char*)((u8*)lbl_8015C98C),
     {0x02,0x2D,0x02,0x5C},
-    (void*)((u8*)lbl_8015C9A4),
+    (char*)((u8*)lbl_8015C9A4),
     {0x00,0x00,0x00,0x00,0x02,0x5F,0x02,0x91},
-    (void*)((u8*)lbl_8015C9BC),
+    (char*)((u8*)lbl_8015C9BC),
     {0x00,0x00,0x00,0x00,0x02,0xA7,0x02,0xE3},
-    (void*)((u8*)lbl_8015C9CC),
-    (void*)((u8*)lbl_8015C9EC),
+    (char*)((u8*)lbl_8015C9CC),
+    (char*)((u8*)lbl_8015C9EC),
     {0x02,0xEC,0x03,0x1C},
-    (void*)((u8*)lbl_8015CA00),
+    (char*)((u8*)lbl_8015CA00),
     {0x00,0x00,0x00,0x00,0x03,0x34,0x03,0xA1},
-    (void*)((u8*)lbl_8015CA18),
-    (void*)((u8*)lbl_8015CA40),
+    (char*)((u8*)lbl_8015CA18),
+    (char*)((u8*)lbl_8015CA40),
     {0x03,0xA8,0x03,0xCE},
-    (void*)((u8*)lbl_8015CA6C),
+    (char*)((u8*)lbl_8015CA6C),
     {0x00,0x00,0x00,0x00,0x03,0xEA,0x04,0x21},
-    (void*)((u8*)lbl_8029F584),
+    (char*)((u8*)lbl_8029F584),
     {0x00,0x00,0x00,0x00,0x04,0x2D,0x04,0x4F},
-    (void*)((u8*)lbl_8015CA90),
+    (char*)((u8*)lbl_8015CA90),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0xA5},
-    (void*)((u8*)lbl_8015CAA0),
+    (char*)((u8*)lbl_8015CAA0),
     {0x00,0x00,0x00,0x00,0x05,0xE8,0x06,0x39},
-    (void*)((u8*)lbl_8015CAB4),
-    (void*)((u8*)lbl_8015CAD8),
+    (char*)((u8*)lbl_8015CAB4),
+    (char*)((u8*)lbl_8015CAD8),
     {0x06,0x45,0x06,0x85},
-    (void*)((u8*)lbl_8015CAF8),
-    (void*)((u8*)lbl_8029F58C),
+    (char*)((u8*)lbl_8015CAF8),
+    (char*)((u8*)lbl_8029F58C),
     {0x06,0x8B,0x06,0xB5},
-    (void*)((u8*)lbl_8015CB1C),
+    (char*)((u8*)lbl_8015CB1C),
     {0x00,0x00,0x00,0x00,0x07,0x11,0x07,0x35},
-    (void*)((u8*)lbl_8015CB40),
+    (char*)((u8*)lbl_8015CB40),
     {0x00,0x00,0x00,0x00,0x07,0x41,0x07,0x92},
-    (void*)((u8*)lbl_8015CB50),
-    (void*)((u8*)lbl_8015CB7C),
+    (char*)((u8*)lbl_8015CB50),
+    (char*)((u8*)lbl_8015CB7C),
     {0x08,0x43,0x08,0x76},
-    (void*)((u8*)lbl_8015CB90),
+    (char*)((u8*)lbl_8015CB90),
     {0x00,0x00,0x00,0x00,0x08,0x8B,0x08,0xBA},
-    (void*)((u8*)lbl_8029F594),
+    (char*)((u8*)lbl_8029F594),
     {0x00,0x00,0x00,0x00,0x08,0xCE,0x09,0x15},
-    (void*)((u8*)lbl_8015CBB0),
-    (void*)((u8*)lbl_8015CBD4),
+    (char*)((u8*)lbl_8015CBB0),
+    (char*)((u8*)lbl_8015CBD4),
     {0x09,0x1D,0x09,0xB3},
-    (void*)((u8*)lbl_8015CC00),
-    (void*)((u8*)lbl_8015CC1C),
+    (char*)((u8*)lbl_8015CC00),
+    (char*)((u8*)lbl_8015CC1C),
     {0x09,0xB4,0x09,0xE6},
-    (void*)((u8*)lbl_8015CC38),
+    (char*)((u8*)lbl_8015CC38),
     {0x00,0x00,0x00,0x00,0x09,0xF6,0x0A,0x51},
-    (void*)((u8*)lbl_8015CC58),
-    (void*)((u8*)lbl_8015CC84),
+    (char*)((u8*)lbl_8015CC58),
+    (char*)((u8*)lbl_8015CC84),
     {0x0A,0x5D,0x0A,0xC0},
-    (void*)((u8*)lbl_8015CCA8),
-    (void*)((u8*)lbl_8015CCC0),
+    (char*)((u8*)lbl_8015CCA8),
+    (char*)((u8*)lbl_8015CCC0),
     {0x0A,0xC8,0x0A,0xE8},
-    (void*)((u8*)lbl_8015CCD8),
+    (char*)((u8*)lbl_8015CCD8),
     {0x00,0x00,0x00,0x00,0x0B,0x14,0x0B,0x3A},
-    (void*)((u8*)lbl_8015CCE4),
+    (char*)((u8*)lbl_8015CCE4),
     {0x00,0x00,0x00,0x00,0x0B,0x92,0x0B,0xB5},
-    (void*)((u8*)lbl_8015CCF4),
+    (char*)((u8*)lbl_8015CCF4),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[5];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
-    void* p26;
+    char* text25;
+    char* text26;
     u8 b27[4];
-    void* p28;
-    void* p29;
+    char* text28;
+    char* text29;
     u8 b30[4];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
-    void* p51;
+    char* text50;
+    char* text51;
     u8 b52[4];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
+    char* text58;
     u8 b59[8];
-    void* p60;
+    char* text60;
     u8 b61[8];
-    void* p62;
-    void* p63;
+    char* text62;
+    char* text63;
     u8 b64[4];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
-    void* p68;
+    char* text67;
+    char* text68;
     u8 b69[4];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
     u8 b72[4];
-    void* p73;
+    char* text73;
     u8 b74[8];
-    void* p75;
+    char* text75;
     u8 b76[8];
-    void* p77;
+    char* text77;
     u8 b78[8];
-    void* p79;
+    char* text79;
     u8 b80[8];
-    void* p81;
-    void* p82;
+    char* text81;
+    char* text82;
 } lbl_802547E0 = {
     {0x00,0xC6,0x01,0x21},
     {
-        { (void*)((u8*)lbl_8015CD14), {0x00,0x00,0x00,0x00,0x01,0x2F,0x01,0x62} },
-        { (void*)((u8*)lbl_8015CD34), {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7} },
-        { (void*)((u8*)lbl_8015CD50), {0x00,0x00,0x00,0x00,0x01,0xFB,0x02,0x28} },
-        { (void*)((u8*)lbl_8015CD70), {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57} },
-        { (void*)((u8*)lbl_8015CD8C), {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4} },
+        { (char*)((u8*)lbl_8015CD14), {0x00,0x00,0x00,0x00,0x01,0x2F,0x01,0x62} },
+        { (char*)((u8*)lbl_8015CD34), {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7} },
+        { (char*)((u8*)lbl_8015CD50), {0x00,0x00,0x00,0x00,0x01,0xFB,0x02,0x28} },
+        { (char*)((u8*)lbl_8015CD70), {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57} },
+        { (char*)((u8*)lbl_8015CD8C), {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4} },
     },
-    (void*)((u8*)lbl_8015CDA0),
-    (void*)((u8*)lbl_8015CDBC),
+    (char*)((u8*)lbl_8015CDA0),
+    (char*)((u8*)lbl_8015CDBC),
     {0x02,0xEC,0x03,0x15},
-    (void*)((u8*)lbl_8015CDDC),
+    (char*)((u8*)lbl_8015CDDC),
     {0x00,0x00,0x00,0x00,0x03,0x25,0x03,0x75},
-    (void*)((u8*)lbl_8015CDEC),
-    (void*)((u8*)lbl_8015CE14),
+    (char*)((u8*)lbl_8015CDEC),
+    (char*)((u8*)lbl_8015CE14),
     {0x03,0xA3,0x03,0xCD},
-    (void*)((u8*)lbl_8015B0CC),
+    (char*)((u8*)lbl_8015B0CC),
     {0x00,0x00,0x00,0x00,0x03,0xDB,0x04,0x45},
-    (void*)((u8*)lbl_8015CE28),
-    (void*)((u8*)lbl_8015CE38),
+    (char*)((u8*)lbl_8015CE28),
+    (char*)((u8*)lbl_8015CE38),
     {0x04,0x77,0x04,0xBC},
-    (void*)((u8*)lbl_8015CE64),
-    (void*)((u8*)lbl_8015CE88),
+    (char*)((u8*)lbl_8015CE64),
+    (char*)((u8*)lbl_8015CE88),
     {0x04,0xC9,0x05,0x40},
-    (void*)((u8*)lbl_8015CE94),
-    (void*)((u8*)lbl_8015CEB8),
+    (char*)((u8*)lbl_8015CE94),
+    (char*)((u8*)lbl_8015CEB8),
     {0x05,0x46,0x05,0xBB},
-    (void*)((u8*)lbl_8015CEE8),
-    (void*)((u8*)lbl_8015CF0C),
+    (char*)((u8*)lbl_8015CEE8),
+    (char*)((u8*)lbl_8015CF0C),
     {0x05,0xBF,0x06,0x29},
-    (void*)((u8*)lbl_8015CF20),
-    (void*)((u8*)lbl_8015CF40),
+    (char*)((u8*)lbl_8015CF20),
+    (char*)((u8*)lbl_8015CF40),
     {0x06,0x2E,0x06,0xA4},
-    (void*)((u8*)lbl_8015CF54),
-    (void*)((u8*)lbl_8015CF7C),
+    (char*)((u8*)lbl_8015CF54),
+    (char*)((u8*)lbl_8015CF7C),
     {0x06,0xAA,0x07,0x27},
-    (void*)((u8*)lbl_8015CFA4),
-    (void*)((u8*)lbl_8015CFC8),
+    (char*)((u8*)lbl_8015CFA4),
+    (char*)((u8*)lbl_8015CFC8),
     {0x07,0x33,0x07,0x58},
-    (void*)((u8*)lbl_8015CFDC),
+    (char*)((u8*)lbl_8015CFDC),
     {0x00,0x00,0x00,0x00,0x07,0x5D,0x07,0xCF},
-    (void*)((u8*)lbl_8015CFF0),
-    (void*)((u8*)lbl_8015D010),
+    (char*)((u8*)lbl_8015CFF0),
+    (char*)((u8*)lbl_8015D010),
     {0x08,0x56,0x08,0x76},
-    (void*)((u8*)lbl_8029F554),
+    (char*)((u8*)lbl_8029F554),
     {0x00,0x00,0x00,0x00,0x08,0x7D,0x08,0xBC},
-    (void*)((u8*)lbl_8015D038),
-    (void*)((u8*)lbl_8015D050),
+    (char*)((u8*)lbl_8015D038),
+    (char*)((u8*)lbl_8015D050),
     {0x08,0xD9,0x08,0xFC},
-    (void*)((u8*)lbl_8015B080),
+    (char*)((u8*)lbl_8015B080),
     {0x00,0x00,0x00,0x00,0x08,0xFF,0x09,0x94},
-    (void*)((u8*)lbl_8015D06C),
-    (void*)((u8*)lbl_8015D094),
+    (char*)((u8*)lbl_8015D06C),
+    (char*)((u8*)lbl_8015D094),
     {0x09,0x97,0x0A,0x02},
-    (void*)((u8*)lbl_8015D0C0),
+    (char*)((u8*)lbl_8015D0C0),
     {0x00,0x00,0x00,0x00,0x0A,0x25,0x0A,0x5A},
-    (void*)((u8*)lbl_8015D0DC),
+    (char*)((u8*)lbl_8015D0DC),
     {0x00,0x00,0x00,0x00,0x0A,0x5F,0x0A,0xE2},
-    (void*)((u8*)lbl_8015D0F8),
-    (void*)((u8*)lbl_8015D10C),
+    (char*)((u8*)lbl_8015D0F8),
+    (char*)((u8*)lbl_8015D10C),
     {0x0A,0xEE,0x0B,0x18},
-    (void*)((u8*)lbl_8015D134),
+    (char*)((u8*)lbl_8015D134),
     {0x00,0x00,0x00,0x00,0x0B,0x1C,0x0B,0x66},
-    (void*)((u8*)lbl_8015D148),
-    (void*)((u8*)lbl_8015D160),
+    (char*)((u8*)lbl_8015D148),
+    (char*)((u8*)lbl_8015D160),
     {0x0B,0x6F,0x0B,0xE0},
-    (void*)((u8*)lbl_8015D180),
-    (void*)((u8*)lbl_8015D19C),
+    (char*)((u8*)lbl_8015D180),
+    (char*)((u8*)lbl_8015D19C),
     {0x0B,0xE5,0x0C,0x06},
-    (void*)((u8*)lbl_8015D1B4),
+    (char*)((u8*)lbl_8015D1B4),
     {0x00,0x00,0x00,0x00,0x0C,0x15,0x0C,0x36},
-    (void*)((u8*)lbl_8015D1C0),
+    (char*)((u8*)lbl_8015D1C0),
     {0x00,0x00,0x00,0x00,0x0C,0x3C,0x0C,0x7C},
-    (void*)((u8*)lbl_8015D1D0),
+    (char*)((u8*)lbl_8015D1D0),
     {0x00,0x00,0x00,0x00,0x0C,0x85,0x0C,0xB9},
-    (void*)((u8*)lbl_8015D1E0),
+    (char*)((u8*)lbl_8015D1E0),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
-    void* p25;
+    char* text24;
+    char* text25;
     u8 b26[4];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
-    void* p33;
+    char* text32;
+    char* text33;
     u8 b34[4];
-    void* p35;
-    void* p36;
+    char* text35;
+    char* text36;
     u8 b37[4];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
-    void* p42;
+    char* text41;
+    char* text42;
     u8 b43[4];
-    void* p44;
-    void* p45;
+    char* text44;
+    char* text45;
     u8 b46[4];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
-    void* p50;
+    char* text49;
+    char* text50;
     u8 b51[4];
-    void* p52;
-    void* p53;
+    char* text52;
+    char* text53;
     u8 b54[4];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
-    void* p66;
+    char* text65;
+    char* text66;
     u8 b67[4];
-    void* p68;
+    char* text68;
     u8 b69[8];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
     u8 b72[4];
-    void* p73;
-    void* p74;
+    char* text73;
+    char* text74;
     u8 b75[4];
-    void* p76;
-    void* p77;
+    char* text76;
+    char* text77;
     u8 b78[4];
-    void* p79;
-    void* p80;
+    char* text79;
+    char* text80;
     u8 b81[4];
-    void* p82;
+    char* text82;
     u8 b83[8];
-    void* p84;
+    char* text84;
     u8 b85[8];
-    void* p86;
-    void* p87;
+    char* text86;
+    char* text87;
     u8 b88[4];
-    void* p89;
+    char* text89;
     u8 b90[8];
-    void* p91;
+    char* text91;
     u8 b92[8];
-    void* p93;
-    void* p94;
+    char* text93;
+    char* text94;
     u8 b95[4];
-    void* p96;
-    void* p97;
+    char* text96;
+    char* text97;
     u8 b98[4];
-    void* p99;
-    void* p100;
+    char* text99;
+    char* text100;
     u8 b101[4];
-    void* p102;
+    char* text102;
     u8 b103[8];
-    void* p104;
-    void* p105;
+    char* text104;
+    char* text105;
     u8 b106[4];
-    void* p107;
+    char* text107;
     u8 b108[8];
-    void* p109;
+    char* text109;
     u8 b110[8];
-    void* p111;
+    char* text111;
     u8 b112[8];
-    void* p113;
+    char* text113;
     u8 b114[8];
-    void* p115;
-    void* p116;
+    char* text115;
+    char* text116;
     u8 b117[4];
-    void* p118;
+    char* text118;
     u8 b119[8];
-    void* p120;
+    char* text120;
     u8 b121[8];
-    void* p122;
-    void* p123;
+    char* text122;
+    char* text123;
 } lbl_8025496C = {
     {0x01,0x42,0x01,0x77},
     {
-        { (void*)((u8*)lbl_8015D200), {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0} },
-        { (void*)((u8*)lbl_8015D210), {0x00,0x00,0x00,0x00,0x01,0xC7,0x01,0xF4} },
-        { (void*)((u8*)lbl_8015D230), {0x00,0x00,0x00,0x00,0x01,0xFA,0x02,0x58} },
+        { (char*)((u8*)lbl_8015D200), {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0} },
+        { (char*)((u8*)lbl_8015D210), {0x00,0x00,0x00,0x00,0x01,0xC7,0x01,0xF4} },
+        { (char*)((u8*)lbl_8015D230), {0x00,0x00,0x00,0x00,0x01,0xFA,0x02,0x58} },
     },
-    (void*)((u8*)lbl_8015D254),
-    (void*)((u8*)lbl_8015D270),
+    (char*)((u8*)lbl_8015D254),
+    (char*)((u8*)lbl_8015D270),
     {0x02,0x6F,0x02,0xAD},
-    (void*)((u8*)lbl_8015D290),
+    (char*)((u8*)lbl_8015D290),
     {0x00,0x00,0x00,0x00,0x02,0xBE,0x03,0x39},
-    (void*)((u8*)lbl_8015D2A4),
-    (void*)((u8*)lbl_8015B040),
+    (char*)((u8*)lbl_8015D2A4),
+    (char*)((u8*)lbl_8015B040),
     {0x03,0x3D,0x03,0x6A},
-    (void*)((u8*)lbl_8015D2C8),
-    (void*)((u8*)lbl_8015D2E4),
+    (char*)((u8*)lbl_8015D2C8),
+    (char*)((u8*)lbl_8015D2E4),
     {0x03,0x70,0x03,0x98},
-    (void*)((u8*)lbl_8015B080),
+    (char*)((u8*)lbl_8015B080),
     {0x00,0x00,0x00,0x00,0x03,0xA5,0x03,0xCD},
-    (void*)((u8*)lbl_8015D2F8),
-    (void*)((u8*)lbl_801588D4),
+    (char*)((u8*)lbl_8015D2F8),
+    (char*)((u8*)lbl_801588D4),
     {0x03,0xE0,0x04,0x37},
-    (void*)((u8*)lbl_8015D31C),
-    (void*)((u8*)lbl_8015D334),
+    (char*)((u8*)lbl_8015D31C),
+    (char*)((u8*)lbl_8015D334),
     {0x04,0x3A,0x04,0x60},
-    (void*)((u8*)lbl_8015D348),
-    (void*)((u8*)lbl_8015D360),
+    (char*)((u8*)lbl_8015D348),
+    (char*)((u8*)lbl_8015D360),
     {0x04,0x74,0x04,0x9C},
-    (void*)((u8*)lbl_8015D370),
+    (char*)((u8*)lbl_8015D370),
     {0x00,0x00,0x00,0x00,0x04,0xD2,0x05,0x18},
-    (void*)((u8*)lbl_8015D38C),
-    (void*)((u8*)lbl_8015D3A8),
+    (char*)((u8*)lbl_8015D38C),
+    (char*)((u8*)lbl_8015D3A8),
     {0x05,0x55,0x05,0xC3},
-    (void*)((u8*)lbl_8015D3BC),
-    (void*)((u8*)lbl_8015D3E4),
+    (char*)((u8*)lbl_8015D3BC),
+    (char*)((u8*)lbl_8015D3E4),
     {0x05,0xC9,0x06,0x20},
-    (void*)((u8*)lbl_8015D404),
-    (void*)((u8*)lbl_8015D414),
+    (char*)((u8*)lbl_8015D404),
+    (char*)((u8*)lbl_8015D414),
     {0x06,0x23,0x06,0x74},
-    (void*)((u8*)lbl_8015D43C),
-    (void*)((u8*)lbl_8015D45C),
+    (char*)((u8*)lbl_8015D43C),
+    (char*)((u8*)lbl_8015D45C),
     {0x06,0x80,0x06,0xE3},
-    (void*)((u8*)lbl_8015D47C),
-    (void*)((u8*)lbl_8015D498),
+    (char*)((u8*)lbl_8015D47C),
+    (char*)((u8*)lbl_8015D498),
     {0x08,0xC1,0x08,0xE9},
-    (void*)((u8*)lbl_8015D4B4),
+    (char*)((u8*)lbl_8015D4B4),
     {0x00,0x00,0x00,0x00,0x08,0xEE,0x09,0x7A},
-    (void*)((u8*)lbl_8015D4CC),
-    (void*)((u8*)lbl_8015D4F0),
+    (char*)((u8*)lbl_8015D4CC),
+    (char*)((u8*)lbl_8015D4F0),
     {0x09,0x7E,0x09,0xF6},
-    (void*)((u8*)lbl_8015D50C),
-    (void*)((u8*)lbl_8015D530),
+    (char*)((u8*)lbl_8015D50C),
+    (char*)((u8*)lbl_8015D530),
     {0x0A,0x46,0x0A,0xD3},
-    (void*)((u8*)lbl_8015D550),
-    (void*)((u8*)lbl_8015D574),
+    (char*)((u8*)lbl_8015D550),
+    (char*)((u8*)lbl_8015D574),
     {0x0A,0xEB,0x0B,0x5E},
-    (void*)((u8*)lbl_8015D590),
-    (void*)((u8*)lbl_8015D5B8),
+    (char*)((u8*)lbl_8015D590),
+    (char*)((u8*)lbl_8015D5B8),
     {0x0B,0x75,0x0B,0x98},
-    (void*)((u8*)lbl_8015D5E0),
+    (char*)((u8*)lbl_8015D5E0),
     {0x00,0x00,0x00,0x00,0x0B,0xBF,0x0B,0xE1},
-    (void*)((u8*)lbl_8015D5EC),
+    (char*)((u8*)lbl_8015D5EC),
     {0x00,0x00,0x00,0x00,0x0B,0xE6,0x0C,0x5E},
-    (void*)((u8*)lbl_8015D604),
-    (void*)((u8*)lbl_8015D624),
+    (char*)((u8*)lbl_8015D604),
+    (char*)((u8*)lbl_8015D624),
     {0x0C,0x5E,0x0C,0xA6},
-    (void*)((u8*)lbl_8015D64C),
+    (char*)((u8*)lbl_8015D64C),
     {0x00,0x00,0x00,0x00,0x0C,0xB3,0x0D,0x15},
-    (void*)((u8*)lbl_8015D668),
-    (void*)((u8*)lbl_8015D674),
+    (char*)((u8*)lbl_8015D668),
+    (char*)((u8*)lbl_8015D674),
     {0x0D,0x30,0x0D,0x93},
-    (void*)((u8*)lbl_8015D69C),
-    (void*)((u8*)lbl_8015D6B8),
+    (char*)((u8*)lbl_8015D69C),
+    (char*)((u8*)lbl_8015D6B8),
     {0x0D,0xA0,0x0D,0xE2},
-    (void*)((u8*)lbl_8015D6D8),
-    (void*)((u8*)lbl_8015D6E8),
+    (char*)((u8*)lbl_8015D6D8),
+    (char*)((u8*)lbl_8015D6E8),
     {0x0D,0xE7,0x0E,0x30},
-    (void*)((u8*)lbl_8015D70C),
-    (void*)((u8*)lbl_8015D72C),
+    (char*)((u8*)lbl_8015D70C),
+    (char*)((u8*)lbl_8015D72C),
     {0x0E,0x3A,0x0E,0x55},
-    (void*)((u8*)lbl_8015D750),
+    (char*)((u8*)lbl_8015D750),
     {0x00,0x00,0x00,0x00,0x0E,0x55,0x0E,0x6E},
-    (void*)((u8*)lbl_8015B0CC),
+    (char*)((u8*)lbl_8015B0CC),
     {0x00,0x00,0x00,0x00,0x0E,0x71,0x0E,0xC0},
-    (void*)((u8*)lbl_8015D764),
-    (void*)((u8*)lbl_8015D780),
+    (char*)((u8*)lbl_8015D764),
+    (char*)((u8*)lbl_8015D780),
     {0x0E,0xD5,0x0F,0x1D},
-    (void*)((u8*)lbl_8015D798),
+    (char*)((u8*)lbl_8015D798),
     {0x00,0x00,0x00,0x00,0x0F,0x31,0x0F,0x90},
-    (void*)((u8*)lbl_8015D7BC),
+    (char*)((u8*)lbl_8015D7BC),
     {0x00,0x00,0x00,0x00,0x0F,0x93,0x0F,0xF4},
-    (void*)((u8*)lbl_8015D7D8),
-    (void*)((u8*)lbl_8015D7FC),
+    (char*)((u8*)lbl_8015D7D8),
+    (char*)((u8*)lbl_8015D7FC),
     {0x0F,0xFD,0x10,0x6C},
-    (void*)((u8*)lbl_8015D820),
-    (void*)((u8*)lbl_8015D84C),
+    (char*)((u8*)lbl_8015D820),
+    (char*)((u8*)lbl_8015D84C),
     {0x10,0x6F,0x10,0xFE},
-    (void*)((u8*)lbl_8015D874),
-    (void*)((u8*)lbl_8015D898),
+    (char*)((u8*)lbl_8015D874),
+    (char*)((u8*)lbl_8015D898),
     {0x11,0x03,0x11,0x31},
-    (void*)((u8*)lbl_8015D8C0),
+    (char*)((u8*)lbl_8015D8C0),
     {0x00,0x00,0x00,0x00,0x11,0x37,0x11,0x72},
-    (void*)((u8*)lbl_8015D8DC),
-    (void*)((u8*)lbl_8015D8F4),
+    (char*)((u8*)lbl_8015D8DC),
+    (char*)((u8*)lbl_8015D8F4),
     {0x11,0x78,0x11,0x90},
-    (void*)((u8*)lbl_8029F59C),
+    (char*)((u8*)lbl_8029F59C),
     {0x00,0x00,0x00,0x00,0x11,0x94,0x11,0xC4},
-    (void*)((u8*)lbl_8015D910),
+    (char*)((u8*)lbl_8015D910),
     {0x00,0x00,0x00,0x00,0x11,0xDC,0x12,0x02},
-    (void*)((u8*)lbl_8015D934),
+    (char*)((u8*)lbl_8015D934),
     {0x00,0x00,0x00,0x00,0x12,0x43,0x12,0x81},
-    (void*)((u8*)lbl_8015D948),
+    (char*)((u8*)lbl_8015D948),
     {0x00,0x00,0x00,0x00,0x13,0x30,0x13,0x76},
-    (void*)((u8*)lbl_8015D95C),
-    (void*)((u8*)lbl_8015D96C),
+    (char*)((u8*)lbl_8015D95C),
+    (char*)((u8*)lbl_8015D96C),
     {0x13,0x7A,0x13,0xD3},
-    (void*)((u8*)lbl_8015D990),
+    (char*)((u8*)lbl_8015D990),
     {0x00,0x00,0x00,0x00,0x13,0xE1,0x14,0x00},
-    (void*)((u8*)lbl_8015D9B4),
+    (char*)((u8*)lbl_8015D9B4),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
+    char* text55;
     u8 b56[8];
-    void* p57;
-    void* p58;
+    char* text57;
+    char* text58;
     u8 b59[4];
-    void* p60;
-    void* p61;
+    char* text60;
+    char* text61;
     u8 b62[4];
-    void* p63;
-    void* p64;
+    char* text63;
+    char* text64;
     u8 b65[4];
-    void* p66;
+    char* text66;
     u8 b67[8];
-    void* p68;
-    void* p69;
+    char* text68;
+    char* text69;
 } lbl_80254BAC = {
     {0x00,0x21,0x00,0x46},
     {
-        { (void*)((u8*)lbl_8015D9C0), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
-        { (void*)((u8*)lbl_8015D9D8), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
-        { (void*)((u8*)lbl_8015D9E8), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
+        { (char*)((u8*)lbl_8015D9C0), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
+        { (char*)((u8*)lbl_8015D9D8), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
+        { (char*)((u8*)lbl_8015D9E8), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
     },
-    (void*)((u8*)lbl_8015D9F8),
-    (void*)((u8*)lbl_8015DA20),
+    (char*)((u8*)lbl_8015D9F8),
+    (char*)((u8*)lbl_8015DA20),
     {0x01,0x6F,0x01,0x9C},
-    (void*)((u8*)lbl_8015DA44),
+    (char*)((u8*)lbl_8015DA44),
     {0x00,0x00,0x00,0x00,0x01,0xA9,0x01,0xFB},
-    (void*)((u8*)lbl_8029F57C),
-    (void*)((u8*)lbl_8015DA68),
+    (char*)((u8*)lbl_8029F57C),
+    (char*)((u8*)lbl_8015DA68),
     {0x02,0x0D,0x02,0x58},
-    (void*)((u8*)lbl_8015DA90),
+    (char*)((u8*)lbl_8015DA90),
     {0x00,0x00,0x00,0x00,0x02,0x65,0x02,0xA9},
-    (void*)((u8*)lbl_8015DAB0),
-    (void*)((u8*)lbl_8015DAD4),
+    (char*)((u8*)lbl_8015DAB0),
+    (char*)((u8*)lbl_8015DAD4),
     {0x02,0xAF,0x02,0xF4},
-    (void*)((u8*)lbl_8015DAE8),
+    (char*)((u8*)lbl_8015DAE8),
     {0x00,0x00,0x00,0x00,0x03,0x12,0x03,0x3C},
-    (void*)((u8*)lbl_8015DAFC),
+    (char*)((u8*)lbl_8015DAFC),
     {0x00,0x00,0x00,0x00,0x03,0x8D,0x03,0xB2},
-    (void*)((u8*)lbl_8015DB18),
+    (char*)((u8*)lbl_8015DB18),
     {0x00,0x00,0x00,0x00,0x03,0xB9,0x04,0x13},
-    (void*)((u8*)lbl_8015DB28),
-    (void*)((u8*)lbl_8015DB48),
+    (char*)((u8*)lbl_8015DB28),
+    (char*)((u8*)lbl_8015DB48),
     {0x04,0x1C,0x04,0x81},
-    (void*)((u8*)lbl_8015DB60),
-    (void*)((u8*)lbl_8015DB78),
+    (char*)((u8*)lbl_8015DB60),
+    (char*)((u8*)lbl_8015DB78),
     {0x04,0xE6,0x05,0x1E},
-    (void*)((u8*)lbl_8015DB98),
-    (void*)((u8*)lbl_8015DBA8),
+    (char*)((u8*)lbl_8015DB98),
+    (char*)((u8*)lbl_8015DBA8),
     {0x05,0x23,0x05,0x3F},
-    (void*)((u8*)lbl_8029F57C),
+    (char*)((u8*)lbl_8029F57C),
     {0x00,0x00,0x00,0x00,0x05,0x49,0x05,0xB2},
-    (void*)((u8*)lbl_8015DBC8),
-    (void*)((u8*)lbl_8015DBE0),
+    (char*)((u8*)lbl_8015DBC8),
+    (char*)((u8*)lbl_8015DBE0),
     {0x05,0xCB,0x05,0xE7},
-    (void*)((u8*)lbl_8015D668),
+    (char*)((u8*)lbl_8015D668),
     {0x00,0x00,0x00,0x00,0x05,0xEF,0x06,0x15},
-    (void*)((u8*)lbl_8015DBFC),
+    (char*)((u8*)lbl_8015DBFC),
     {0x00,0x00,0x00,0x00,0x06,0x38,0x06,0x94},
-    (void*)((u8*)lbl_8015DC14),
-    (void*)((u8*)lbl_8015DC20),
+    (char*)((u8*)lbl_8015DC14),
+    (char*)((u8*)lbl_8015DC20),
     {0x06,0xBC,0x07,0x1F},
-    (void*)((u8*)lbl_8015DC40),
-    (void*)((u8*)lbl_8015DC58),
+    (char*)((u8*)lbl_8015DC40),
+    (char*)((u8*)lbl_8015DC58),
     {0x07,0x3C,0x07,0x61},
-    (void*)((u8*)lbl_8015DC78),
+    (char*)((u8*)lbl_8015DC78),
     {0x00,0x00,0x00,0x00,0x07,0x64,0x07,0x7C},
-    (void*)((u8*)lbl_8015B4EC),
+    (char*)((u8*)lbl_8015B4EC),
     {0x00,0x00,0x00,0x00,0x08,0xF0,0x09,0x2E},
-    (void*)((u8*)lbl_8015DC94),
+    (char*)((u8*)lbl_8015DC94),
     {0x00,0x00,0x00,0x00,0x09,0x3E,0x09,0x7F},
-    (void*)((u8*)lbl_8015DCB0),
-    (void*)((u8*)lbl_8015DCD4),
+    (char*)((u8*)lbl_8015DCB0),
+    (char*)((u8*)lbl_8015DCD4),
     {0x09,0x8E,0x0A,0x06},
-    (void*)((u8*)lbl_8015DCFC),
-    (void*)((u8*)lbl_8015DD20),
+    (char*)((u8*)lbl_8015DCFC),
+    (char*)((u8*)lbl_8015DD20),
     {0x0A,0x30,0x0A,0xC2},
-    (void*)((u8*)lbl_8015DD38),
-    (void*)((u8*)lbl_8015DD50),
+    (char*)((u8*)lbl_8015DD38),
+    (char*)((u8*)lbl_8015DD50),
     {0x0A,0xD7,0x0A,0xF8},
-    (void*)((u8*)lbl_8015DD70),
+    (char*)((u8*)lbl_8015DD70),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
 } lbl_80254CFC = {
     {0x00,0x46,0x00,0x86},
     {
-        { (void*)((u8*)lbl_8015DD8C), {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA} },
-        { (void*)((u8*)lbl_8015DDA8), {0x00,0x00,0x00,0x00,0x01,0x12,0x01,0x57} },
-        { (void*)((u8*)lbl_8015DDB4), {0x00,0x00,0x00,0x00,0x01,0x71,0x01,0xC0} },
-        { (void*)((u8*)lbl_8015DDD8), {0x00,0x00,0x00,0x00,0x02,0x40,0x02,0x81} },
+        { (char*)((u8*)lbl_8015DD8C), {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA} },
+        { (char*)((u8*)lbl_8015DDA8), {0x00,0x00,0x00,0x00,0x01,0x12,0x01,0x57} },
+        { (char*)((u8*)lbl_8015DDB4), {0x00,0x00,0x00,0x00,0x01,0x71,0x01,0xC0} },
+        { (char*)((u8*)lbl_8015DDD8), {0x00,0x00,0x00,0x00,0x02,0x40,0x02,0x81} },
     },
-    (void*)((u8*)lbl_8015DDFC),
-    (void*)((u8*)lbl_8015DE14),
+    (char*)((u8*)lbl_8015DDFC),
+    (char*)((u8*)lbl_8015DE14),
     {0x02,0x84,0x02,0xE8},
-    (void*)((u8*)lbl_8015DE28),
-    (void*)((u8*)lbl_8015DE48),
+    (char*)((u8*)lbl_8015DE28),
+    (char*)((u8*)lbl_8015DE48),
     {0x03,0x1B,0x03,0x48},
-    (void*)((u8*)lbl_8015DE5C),
+    (char*)((u8*)lbl_8015DE5C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
     u8 b22[4];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
-    void* p42;
+    char* text41;
+    char* text42;
     u8 b43[4];
-    void* p44;
+    char* text44;
     u8 b45[8];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
-    void* p66;
+    char* text65;
+    char* text66;
     u8 b67[4];
-    void* p68;
-    void* p69;
+    char* text68;
+    char* text69;
     u8 b70[4];
-    void* p71;
-    void* p72;
+    char* text71;
+    char* text72;
     u8 b73[4];
-    void* p74;
+    char* text74;
     u8 b75[8];
-    void* p76;
-    void* p77;
+    char* text76;
+    char* text77;
     u8 b78[4];
-    void* p79;
+    char* text79;
     u8 b80[8];
-    void* p81;
-    void* p82;
+    char* text81;
+    char* text82;
     u8 b83[4];
-    void* p84;
+    char* text84;
     u8 b85[8];
-    void* p86;
-    void* p87;
+    char* text86;
+    char* text87;
     u8 b88[4];
-    void* p89;
+    char* text89;
     u8 b90[8];
-    void* p91;
-    void* p92;
+    char* text91;
+    char* text92;
     u8 b93[4];
-    void* p94;
-    void* p95;
+    char* text94;
+    char* text95;
     u8 b96[4];
-    void* p97;
+    char* text97;
     u8 b98[8];
-    void* p99;
+    char* text99;
     u8 b100[8];
-    void* p101;
-    void* p102;
+    char* text101;
+    char* text102;
     u8 b103[4];
-    void* p104;
+    char* text104;
     u8 b105[8];
-    void* p106;
+    char* text106;
     u8 b107[8];
-    void* p108;
+    char* text108;
     u8 b109[8];
-    void* p110;
+    char* text110;
     u8 b111[8];
-    void* p112;
-    void* p113;
+    char* text112;
+    char* text113;
     u8 b114[4];
-    void* p115;
-    void* p116;
+    char* text115;
+    char* text116;
 } lbl_80254D5C = {
     {0x01,0x39,0x01,0x74},
-    (void*)((u8*)lbl_8015DE80),
+    (char*)((u8*)lbl_8015DE80),
     {0x00,0x00,0x00,0x00,0x01,0x7F,0x01,0xB3},
-    (void*)((u8*)lbl_8015DE94),
+    (char*)((u8*)lbl_8015DE94),
     {0x00,0x00,0x00,0x00,0x01,0xBD,0x01,0xEF},
-    (void*)((u8*)lbl_8015DEAC),
-    (void*)((u8*)lbl_8029F5A4),
+    (char*)((u8*)lbl_8015DEAC),
+    (char*)((u8*)lbl_8029F5A4),
     {0x01,0xF5,0x02,0x58},
-    (void*)((u8*)lbl_8015DEC8),
-    (void*)((u8*)lbl_8015DEEC),
+    (char*)((u8*)lbl_8015DEC8),
+    (char*)((u8*)lbl_8015DEEC),
     {0x02,0x6D,0x02,0xAA},
-    (void*)((u8*)lbl_8015DF0C),
+    (char*)((u8*)lbl_8015DF0C),
     {0x00,0x00,0x00,0x00,0x02,0xB9,0x03,0x13},
-    (void*)((u8*)lbl_8015DF2C),
-    (void*)((u8*)lbl_8015DF3C),
+    (char*)((u8*)lbl_8015DF2C),
+    (char*)((u8*)lbl_8015DF3C),
     {0x03,0x16,0x03,0x4D},
-    (void*)((u8*)lbl_8015DF50),
-    (void*)((u8*)lbl_8015DF64),
+    (char*)((u8*)lbl_8015DF50),
+    (char*)((u8*)lbl_8015DF64),
     {0x03,0x51,0x03,0x74},
-    (void*)((u8*)lbl_8015DF7C),
-    (void*)((u8*)lbl_8015DF9C),
+    (char*)((u8*)lbl_8015DF7C),
+    (char*)((u8*)lbl_8015DF9C),
     {0x03,0x76,0x03,0x90},
-    (void*)((u8*)lbl_8015DFA8),
+    (char*)((u8*)lbl_8015DFA8),
     {0x00,0x00,0x00,0x00,0x03,0xA3,0x03,0xCB},
-    (void*)((u8*)lbl_8015DFB4),
+    (char*)((u8*)lbl_8015DFB4),
     {0x00,0x00,0x00,0x00,0x03,0xE2,0x04,0x1F},
-    (void*)((u8*)lbl_8015DFC8),
+    (char*)((u8*)lbl_8015DFC8),
     {0x00,0x00,0x00,0x00,0x04,0x25,0x04,0x71},
-    (void*)((u8*)lbl_8015DFE8),
+    (char*)((u8*)lbl_8015DFE8),
     {0x00,0x00,0x00,0x00,0x04,0x7C,0x04,0x8F},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x04,0x94,0x04,0xE5},
-    (void*)((u8*)lbl_8015E000),
-    (void*)((u8*)lbl_8015E014),
+    (char*)((u8*)lbl_8015E000),
+    (char*)((u8*)lbl_8015E014),
     {0x05,0x21,0x05,0x3A},
-    (void*)((u8*)lbl_8029F5B4),
+    (char*)((u8*)lbl_8029F5B4),
     {0x00,0x00,0x00,0x00,0x05,0x4B,0x05,0x98},
-    (void*)((u8*)lbl_8015E028),
-    (void*)((u8*)lbl_8015E044),
+    (char*)((u8*)lbl_8015E028),
+    (char*)((u8*)lbl_8015E044),
     {0x05,0xA9,0x06,0x15},
-    (void*)((u8*)lbl_8015E064),
-    (void*)((u8*)lbl_8015E07C),
+    (char*)((u8*)lbl_8015E064),
+    (char*)((u8*)lbl_8015E07C),
     {0x06,0x39,0x06,0x4B},
-    (void*)((u8*)lbl_8015E0A4),
+    (char*)((u8*)lbl_8015E0A4),
     {0x00,0x00,0x00,0x00,0x06,0x4E,0x06,0x89},
-    (void*)((u8*)lbl_8015E0B0),
+    (char*)((u8*)lbl_8015E0B0),
     {0x00,0x00,0x00,0x00,0x07,0x3B,0x07,0x95},
-    (void*)((u8*)lbl_8015E0D4),
-    (void*)((u8*)lbl_8015E0F4),
+    (char*)((u8*)lbl_8015E0D4),
+    (char*)((u8*)lbl_8015E0F4),
     {0x07,0x9C,0x07,0xB3},
-    (void*)((u8*)lbl_8015E104),
+    (char*)((u8*)lbl_8015E104),
     {0x00,0x00,0x00,0x00,0x07,0xC5,0x08,0x03},
-    (void*)((u8*)lbl_8015E110),
+    (char*)((u8*)lbl_8015E110),
     {0x00,0x00,0x00,0x00,0x08,0x5E,0x08,0xBA},
-    (void*)((u8*)lbl_8015E128),
-    (void*)((u8*)lbl_8015E148),
+    (char*)((u8*)lbl_8015E128),
+    (char*)((u8*)lbl_8015E148),
     {0x08,0xC8,0x09,0x09},
-    (void*)((u8*)lbl_8015E168),
-    (void*)((u8*)lbl_8015E180),
+    (char*)((u8*)lbl_8015E168),
+    (char*)((u8*)lbl_8015E180),
     {0x09,0x11,0x09,0x5A},
-    (void*)((u8*)lbl_8015E190),
+    (char*)((u8*)lbl_8015E190),
     {0x00,0x00,0x00,0x00,0x09,0x6D,0x09,0xA2},
-    (void*)((u8*)lbl_8015E1AC),
+    (char*)((u8*)lbl_8015E1AC),
     {0x00,0x00,0x00,0x00,0x09,0xA5,0x09,0xD8},
-    (void*)((u8*)lbl_8015E1C8),
-    (void*)((u8*)lbl_8015E1E0),
+    (char*)((u8*)lbl_8015E1C8),
+    (char*)((u8*)lbl_8015E1E0),
     {0x09,0xDD,0x0A,0x28},
-    (void*)((u8*)lbl_8015E1F8),
-    (void*)((u8*)lbl_8015E210),
+    (char*)((u8*)lbl_8015E1F8),
+    (char*)((u8*)lbl_8015E210),
     {0x0A,0x3F,0x0A,0x91},
-    (void*)((u8*)lbl_8015E21C),
-    (void*)((u8*)lbl_8015E23C),
+    (char*)((u8*)lbl_8015E21C),
+    (char*)((u8*)lbl_8015E23C),
     {0x0A,0xB1,0x0B,0x1D},
-    (void*)((u8*)lbl_8015E25C),
+    (char*)((u8*)lbl_8015E25C),
     {0x00,0x00,0x00,0x00,0x0B,0x1D,0x0B,0x3F},
-    (void*)((u8*)lbl_8015E27C),
-    (void*)((u8*)lbl_8015E298),
+    (char*)((u8*)lbl_8015E27C),
+    (char*)((u8*)lbl_8015E298),
     {0x0B,0x47,0x0B,0x5C},
-    (void*)((u8*)lbl_8029F5B8),
+    (char*)((u8*)lbl_8029F5B8),
     {0x00,0x00,0x00,0x00,0x0B,0xEC,0x0C,0x40},
-    (void*)((u8*)lbl_8015E2B4),
-    (void*)((u8*)lbl_8015E2CC),
+    (char*)((u8*)lbl_8015E2B4),
+    (char*)((u8*)lbl_8015E2CC),
     {0x0C,0x4C,0x0C,0x85},
-    (void*)((u8*)lbl_8015E2E4),
+    (char*)((u8*)lbl_8015E2E4),
     {0x00,0x00,0x00,0x00,0x0C,0xB7,0x0D,0x02},
-    (void*)((u8*)lbl_8015E2F8),
-    (void*)((u8*)lbl_8015E308),
+    (char*)((u8*)lbl_8015E2F8),
+    (char*)((u8*)lbl_8015E308),
     {0x0D,0x14,0x0D,0x38},
-    (void*)((u8*)lbl_8015E320),
+    (char*)((u8*)lbl_8015E320),
     {0x00,0x00,0x00,0x00,0x0D,0x4E,0x0D,0x98},
-    (void*)((u8*)lbl_8015E330),
-    (void*)((u8*)lbl_8015E34C),
+    (char*)((u8*)lbl_8015E330),
+    (char*)((u8*)lbl_8015E34C),
     {0x0D,0xA1,0x0D,0xFA},
-    (void*)((u8*)lbl_8015E358),
-    (void*)((u8*)lbl_8015E374),
+    (char*)((u8*)lbl_8015E358),
+    (char*)((u8*)lbl_8015E374),
     {0x0E,0x08,0x0E,0x4D},
-    (void*)((u8*)lbl_8015E384),
+    (char*)((u8*)lbl_8015E384),
     {0x00,0x00,0x00,0x00,0x0E,0x60,0x0E,0x81},
-    (void*)((u8*)lbl_8015E3A0),
+    (char*)((u8*)lbl_8015E3A0),
     {0x00,0x00,0x00,0x00,0x0E,0x86,0x0E,0xFB},
-    (void*)((u8*)lbl_8015E3B0),
-    (void*)((u8*)lbl_8015E3CC),
+    (char*)((u8*)lbl_8015E3B0),
+    (char*)((u8*)lbl_8015E3CC),
     {0x0E,0xFF,0x0F,0x23},
-    (void*)((u8*)lbl_8015E3F0),
+    (char*)((u8*)lbl_8015E3F0),
     {0x00,0x00,0x00,0x00,0x0F,0x3A,0x0F,0x50},
-    (void*)((u8*)lbl_8029F5C0),
+    (char*)((u8*)lbl_8029F5C0),
     {0x00,0x00,0x00,0x00,0x10,0xDB,0x11,0x29},
-    (void*)((u8*)lbl_8015E404),
+    (char*)((u8*)lbl_8015E404),
     {0x00,0x00,0x00,0x00,0x11,0xD4,0x11,0xEF},
-    (void*)((u8*)lbl_8015E41C),
+    (char*)((u8*)lbl_8015E41C),
     {0x00,0x00,0x00,0x00,0x11,0xF7,0x12,0x32},
-    (void*)((u8*)lbl_8015E428),
-    (void*)((u8*)lbl_8015E440),
+    (char*)((u8*)lbl_8015E428),
+    (char*)((u8*)lbl_8015E440),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
+    char* text10;
     u8 b11[8];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
+    char* text32;
     u8 b33[8];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
 } lbl_80254F90 = {
     {0x00,0x2C,0x00,0x51},
-    (void*)((u8*)lbl_8015E41C),
+    (char*)((u8*)lbl_8015E41C),
     {0x00,0x00,0x00,0x00,0x00,0x58,0x00,0x8D},
-    (void*)((u8*)lbl_8015E45C),
-    (void*)((u8*)lbl_8015E46C),
+    (char*)((u8*)lbl_8015E45C),
+    (char*)((u8*)lbl_8015E46C),
     {0x00,0x94,0x00,0xF0},
-    (void*)((u8*)lbl_8015E47C),
-    (void*)((u8*)lbl_8015E48C),
+    (char*)((u8*)lbl_8015E47C),
+    (char*)((u8*)lbl_8015E48C),
     {0x00,0xF9,0x01,0x3D},
-    (void*)((u8*)lbl_8015E4A0),
+    (char*)((u8*)lbl_8015E4A0),
     {0x00,0x00,0x00,0x00,0x01,0x50,0x01,0xA0},
-    (void*)((u8*)lbl_8015E4BC),
-    (void*)((u8*)lbl_8015E4D8),
+    (char*)((u8*)lbl_8015E4BC),
+    (char*)((u8*)lbl_8015E4D8),
     {0x01,0xA4,0x01,0xC5},
-    (void*)((u8*)lbl_8015E4E4),
+    (char*)((u8*)lbl_8015E4E4),
     {0x00,0x00,0x00,0x00,0x01,0xCB,0x01,0xFD},
-    (void*)((u8*)lbl_8015E4F4),
+    (char*)((u8*)lbl_8015E4F4),
     {0x00,0x00,0x00,0x00,0x02,0x07,0x02,0x28},
-    (void*)((u8*)lbl_8015E510),
+    (char*)((u8*)lbl_8015E510),
     {0x00,0x00,0x00,0x00,0x02,0x32,0x02,0x4A},
-    (void*)((u8*)lbl_8015E528),
+    (char*)((u8*)lbl_8015E528),
     {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0xA6},
-    (void*)((u8*)lbl_8015E53C),
-    (void*)((u8*)lbl_8015E550),
+    (char*)((u8*)lbl_8015E53C),
+    (char*)((u8*)lbl_8015E550),
     {0x02,0xAA,0x02,0xCF},
-    (void*)((u8*)lbl_8015E55C),
+    (char*)((u8*)lbl_8015E55C),
     {0x00,0x00,0x00,0x00,0x02,0xCF,0x02,0xEA},
-    (void*)((u8*)lbl_8015E574),
+    (char*)((u8*)lbl_8015E574),
     {0x00,0x00,0x00,0x00,0x02,0xEE,0x03,0x18},
-    (void*)((u8*)lbl_8015E584),
+    (char*)((u8*)lbl_8015E584),
     {0x00,0x00,0x00,0x00,0x03,0x28,0x03,0x46},
-    (void*)((u8*)lbl_8015E59C),
+    (char*)((u8*)lbl_8015E59C),
     {0x00,0x00,0x00,0x00,0x03,0x51,0x03,0x85},
-    (void*)((u8*)lbl_8015E5AC),
-    (void*)((u8*)lbl_8015E5C4),
+    (char*)((u8*)lbl_8015E5AC),
+    (char*)((u8*)lbl_8015E5C4),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
-    void* p33;
+    char* text32;
+    char* text33;
     u8 b34[4];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
-    void* p44;
+    char* text43;
+    char* text44;
     u8 b45[4];
-    void* p46;
+    char* text46;
     u8 b47[8];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
+    char* text50;
     u8 b51[8];
-    void* p52;
+    char* text52;
     u8 b53[8];
-    void* p54;
-    void* p55;
+    char* text54;
+    char* text55;
     u8 b56[4];
-    void* p57;
-    void* p58;
+    char* text57;
+    char* text58;
     u8 b59[4];
-    void* p60;
+    char* text60;
     u8 b61[8];
-    void* p62;
+    char* text62;
     u8 b63[8];
-    void* p64;
+    char* text64;
     u8 b65[8];
-    void* p66;
+    char* text66;
     u8 b67[8];
-    void* p68;
+    char* text68;
     u8 b69[8];
-    void* p70;
+    char* text70;
     u8 b71[8];
-    void* p72;
+    char* text72;
     u8 b73[8];
-    void* p74;
+    char* text74;
     u8 b75[8];
-    void* p76;
-    void* p77;
+    char* text76;
+    char* text77;
     u8 b78[4];
-    void* p79;
+    char* text79;
     u8 b80[8];
-    void* p81;
+    char* text81;
     u8 b82[8];
-    void* p83;
-    void* p84;
+    char* text83;
+    char* text84;
     u8 b85[4];
-    void* p86;
+    char* text86;
     u8 b87[8];
-    void* p88;
+    char* text88;
     u8 b89[8];
-    void* p90;
+    char* text90;
     u8 b91[8];
-    void* p92;
+    char* text92;
     u8 b93[8];
-    void* p94;
-    void* p95;
+    char* text94;
+    char* text95;
 } lbl_80255050 = {
     {0x00,0x23,0x00,0x5A},
-    (void*)((u8*)lbl_8015E5D4),
+    (char*)((u8*)lbl_8015E5D4),
     {0x00,0x00,0x00,0x00,0x00,0x62,0x00,0x7F},
-    (void*)((u8*)lbl_8015B71C),
+    (char*)((u8*)lbl_8015B71C),
     {0x00,0x00,0x00,0x00,0x00,0x84,0x00,0xD8},
-    (void*)((u8*)lbl_8015E5F0),
-    (void*)((u8*)lbl_8015E60C),
+    (char*)((u8*)lbl_8015E5F0),
+    (char*)((u8*)lbl_8015E60C),
     {0x00,0xE8,0x01,0x0C},
-    (void*)((u8*)lbl_8015E624),
-    (void*)((u8*)lbl_8029F5C8),
+    (char*)((u8*)lbl_8015E624),
+    (char*)((u8*)lbl_8029F5C8),
     {0x01,0x25,0x01,0x8F},
-    (void*)((u8*)lbl_8015E638),
-    (void*)((u8*)lbl_8015E658),
+    (char*)((u8*)lbl_8015E638),
+    (char*)((u8*)lbl_8015E658),
     {0x01,0x93,0x01,0xB1},
-    (void*)((u8*)lbl_8029F5D0),
+    (char*)((u8*)lbl_8029F5D0),
     {0x00,0x00,0x00,0x00,0x01,0xD0,0x02,0x14},
-    (void*)((u8*)lbl_8015E674),
+    (char*)((u8*)lbl_8015E674),
     {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x45},
-    (void*)((u8*)lbl_8015E694),
+    (char*)((u8*)lbl_8015E694),
     {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0xB2},
-    (void*)((u8*)lbl_8015E6A4),
-    (void*)((u8*)lbl_8015E6C8),
+    (char*)((u8*)lbl_8015E6A4),
+    (char*)((u8*)lbl_8015E6C8),
     {0x02,0xD2,0x02,0xFC},
-    (void*)((u8*)lbl_8015E6DC),
+    (char*)((u8*)lbl_8015E6DC),
     {0x00,0x00,0x00,0x00,0x03,0x02,0x03,0x22},
-    (void*)((u8*)lbl_8015E6E8),
+    (char*)((u8*)lbl_8015E6E8),
     {0x00,0x00,0x00,0x00,0x03,0x9F,0x03,0xCC},
-    (void*)((u8*)lbl_8015E6F8),
+    (char*)((u8*)lbl_8015E6F8),
     {0x00,0x00,0x00,0x00,0x04,0x4E,0x04,0x86},
-    (void*)((u8*)lbl_8015E708),
+    (char*)((u8*)lbl_8015E708),
     {0x00,0x00,0x00,0x00,0x04,0x95,0x05,0x04},
-    (void*)((u8*)lbl_8015E71C),
-    (void*)((u8*)lbl_8015E73C),
+    (char*)((u8*)lbl_8015E71C),
+    (char*)((u8*)lbl_8015E73C),
     {0x05,0x13,0x05,0x34},
-    (void*)((u8*)lbl_8015E75C),
+    (char*)((u8*)lbl_8015E75C),
     {0x00,0x00,0x00,0x00,0x05,0x46,0x05,0xB6},
-    (void*)((u8*)lbl_8015E774),
-    (void*)((u8*)lbl_8015E790),
+    (char*)((u8*)lbl_8015E774),
+    (char*)((u8*)lbl_8015E790),
     {0x06,0x15,0x06,0x5F},
-    (void*)((u8*)lbl_8015E7B0),
-    (void*)((u8*)lbl_8015E7C8),
+    (char*)((u8*)lbl_8015E7B0),
+    (char*)((u8*)lbl_8015E7C8),
     {0x07,0xCC,0x08,0x08},
-    (void*)((u8*)lbl_8015E7E4),
-    (void*)((u8*)lbl_8015E804),
+    (char*)((u8*)lbl_8015E7E4),
+    (char*)((u8*)lbl_8015E804),
     {0x08,0x1F,0x08,0x39},
-    (void*)((u8*)lbl_8029F5D8),
+    (char*)((u8*)lbl_8029F5D8),
     {0x00,0x00,0x00,0x00,0x08,0x4F,0x08,0x85},
-    (void*)((u8*)lbl_8015E810),
+    (char*)((u8*)lbl_8015E810),
     {0x00,0x00,0x00,0x00,0x08,0x9C,0x08,0xD5},
-    (void*)((u8*)lbl_8015E82C),
+    (char*)((u8*)lbl_8015E82C),
     {0x00,0x00,0x00,0x00,0x08,0xE0,0x09,0x1E},
-    (void*)((u8*)lbl_8015E850),
+    (char*)((u8*)lbl_8015E850),
     {0x00,0x00,0x00,0x00,0x09,0x1E,0x09,0x69},
-    (void*)((u8*)lbl_8015E874),
-    (void*)((u8*)lbl_8015E894),
+    (char*)((u8*)lbl_8015E874),
+    (char*)((u8*)lbl_8015E894),
     {0x09,0x85,0x09,0xF3},
-    (void*)((u8*)lbl_8015E8A8),
-    (void*)((u8*)lbl_8015E8C4),
+    (char*)((u8*)lbl_8015E8A8),
+    (char*)((u8*)lbl_8015E8C4),
     {0x0A,0x00,0x0A,0x38},
-    (void*)((u8*)lbl_8015E8D8),
+    (char*)((u8*)lbl_8015E8D8),
     {0x00,0x00,0x00,0x00,0x0A,0x3E,0x0A,0x70},
-    (void*)((u8*)lbl_8015E8F0),
+    (char*)((u8*)lbl_8015E8F0),
     {0x00,0x00,0x00,0x00,0x0A,0xA5,0x0A,0xCA},
-    (void*)((u8*)lbl_8015E904),
+    (char*)((u8*)lbl_8015E904),
     {0x00,0x00,0x00,0x00,0x0A,0xF1,0x0B,0x1B},
-    (void*)((u8*)lbl_8015E910),
+    (char*)((u8*)lbl_8015E910),
     {0x00,0x00,0x00,0x00,0x0B,0x22,0x0B,0x4F},
-    (void*)((u8*)lbl_8015E924),
+    (char*)((u8*)lbl_8015E924),
     {0x00,0x00,0x00,0x00,0x0B,0x82,0x0B,0x9D},
-    (void*)((u8*)lbl_8015E940),
+    (char*)((u8*)lbl_8015E940),
     {0x00,0x00,0x00,0x00,0x0B,0xAF,0x0B,0xD4},
-    (void*)((u8*)lbl_8015E950),
+    (char*)((u8*)lbl_8015E950),
     {0x00,0x00,0x00,0x00,0x0B,0xDC,0x0B,0xFE},
-    (void*)((u8*)lbl_8015E96C),
+    (char*)((u8*)lbl_8015E96C),
     {0x00,0x00,0x00,0x00,0x0C,0x0D,0x0C,0x42},
-    (void*)((u8*)lbl_8015E980),
-    (void*)((u8*)lbl_8015E998),
+    (char*)((u8*)lbl_8015E980),
+    (char*)((u8*)lbl_8015E998),
     {0x0C,0x48,0x0C,0x76},
-    (void*)((u8*)lbl_8015E9B4),
+    (char*)((u8*)lbl_8015E9B4),
     {0x00,0x00,0x00,0x00,0x0C,0x8A,0x0C,0xAC},
-    (void*)((u8*)lbl_8015E9D0),
+    (char*)((u8*)lbl_8015E9D0),
     {0x00,0x00,0x00,0x00,0x0D,0x11,0x0D,0x4C},
-    (void*)((u8*)lbl_8015E9E4),
-    (void*)((u8*)lbl_8015EA00),
+    (char*)((u8*)lbl_8015E9E4),
+    (char*)((u8*)lbl_8015EA00),
     {0x0D,0x50,0x0D,0x91},
-    (void*)((u8*)lbl_8015EA14),
+    (char*)((u8*)lbl_8015EA14),
     {0x00,0x00,0x00,0x00,0x0D,0x99,0x0D,0xD1},
-    (void*)((u8*)lbl_8015EA24),
+    (char*)((u8*)lbl_8015EA24),
     {0x00,0x00,0x00,0x00,0x0D,0xE6,0x0E,0x16},
-    (void*)((u8*)lbl_8015EA3C),
+    (char*)((u8*)lbl_8015EA3C),
     {0x00,0x00,0x00,0x00,0x0E,0x32,0x0E,0x63},
-    (void*)((u8*)lbl_8015EA48),
+    (char*)((u8*)lbl_8015EA48),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[9];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
 } lbl_8025523C = {
     {0x01,0x39,0x01,0x4D},
     {
-        { (void*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xB1} },
-        { (void*)((u8*)lbl_8029F5E0), {0x00,0x00,0x00,0x00,0x01,0xC8,0x01,0xF7} },
-        { (void*)((u8*)lbl_8015EA60), {0x00,0x00,0x00,0x00,0x02,0x17,0x02,0x28} },
-        { (void*)((u8*)lbl_8029F5E8), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
-        { (void*)((u8*)lbl_8015EA7C), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
-        { (void*)((u8*)lbl_8029F5F0), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
-        { (void*)((u8*)lbl_8015EA90), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
-        { (void*)((u8*)lbl_8015EAB0), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
-        { (void*)((u8*)lbl_8029F5F4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xB1} },
+        { (char*)((u8*)lbl_8029F5E0), {0x00,0x00,0x00,0x00,0x01,0xC8,0x01,0xF7} },
+        { (char*)((u8*)lbl_8015EA60), {0x00,0x00,0x00,0x00,0x02,0x17,0x02,0x28} },
+        { (char*)((u8*)lbl_8029F5E8), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
+        { (char*)((u8*)lbl_8015EA7C), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
+        { (char*)((u8*)lbl_8029F5F0), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
+        { (char*)((u8*)lbl_8015EA90), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
+        { (char*)((u8*)lbl_8015EAB0), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
+        { (char*)((u8*)lbl_8029F5F4), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
 } lbl_802552B4 = {
     {0x01,0xA3,0x01,0xF7},
-    (void*)((u8*)lbl_8015EAC4),
-    (void*)((u8*)lbl_8015EAD0),
+    (char*)((u8*)lbl_8015EAC4),
+    (char*)((u8*)lbl_8015EAD0),
     {0x02,0x70,0x02,0xA5},
-    (void*)((u8*)lbl_8015EAEC),
+    (char*)((u8*)lbl_8015EAEC),
     {0x00,0x00,0x00,0x00,0x02,0xB4,0x02,0xD1},
-    (void*)((u8*)lbl_8015EB08),
+    (char*)((u8*)lbl_8015EB08),
     {0x00,0x00,0x00,0x00,0x02,0xE1,0x03,0x08},
-    (void*)((u8*)lbl_8015EB18),
+    (char*)((u8*)lbl_8015EB18),
     {0x00,0x00,0x00,0x00,0x04,0x07,0x04,0x26},
-    (void*)((u8*)lbl_8015EB2C),
+    (char*)((u8*)lbl_8015EB2C),
     {0x00,0x00,0x00,0x00,0x04,0x4A,0x04,0x77},
-    (void*)((u8*)lbl_8015EB44),
+    (char*)((u8*)lbl_8015EB44),
     {0x00,0x00,0x00,0x00,0x04,0x87,0x04,0xA6},
-    (void*)((u8*)lbl_8015EB58),
+    (char*)((u8*)lbl_8015EB58),
     {0x00,0x00,0x00,0x00,0x04,0xCF,0x04,0xED},
-    (void*)((u8*)lbl_8015EB74),
+    (char*)((u8*)lbl_8015EB74),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
+    char* text14;
     u8 b15[8];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
-    void* p25;
+    char* text24;
+    char* text25;
     u8 b26[4];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
 } lbl_80255320 = {
     {0x01,0x89,0x01,0xBD},
-    (void*)((u8*)lbl_8015EB80),
+    (char*)((u8*)lbl_8015EB80),
     {0x00,0x00,0x00,0x00,0x02,0x85,0x02,0xC2},
-    (void*)((u8*)lbl_8015EB90),
-    (void*)((u8*)lbl_8015EBA8),
+    (char*)((u8*)lbl_8015EB90),
+    (char*)((u8*)lbl_8015EBA8),
     {0x02,0xDD,0x03,0x11},
-    (void*)((u8*)lbl_8015EBBC),
+    (char*)((u8*)lbl_8015EBBC),
     {0x00,0x00,0x00,0x00,0x03,0x1B,0x03,0x90},
-    (void*)((u8*)lbl_8015EBD4),
-    (void*)((u8*)lbl_8015EC00),
+    (char*)((u8*)lbl_8015EBD4),
+    (char*)((u8*)lbl_8015EC00),
     {0x03,0xA3,0x03,0xD3},
-    (void*)((u8*)lbl_8015EC28),
+    (char*)((u8*)lbl_8015EC28),
     {0x00,0x00,0x00,0x00,0x03,0xE4,0x04,0x1B},
-    (void*)((u8*)lbl_8015EC40),
+    (char*)((u8*)lbl_8015EC40),
     {0x00,0x00,0x00,0x00,0x04,0x1B,0x04,0x43},
-    (void*)((u8*)lbl_8015EC64),
+    (char*)((u8*)lbl_8015EC64),
     {0x00,0x00,0x00,0x00,0x04,0x58,0x04,0x8B},
-    (void*)((u8*)lbl_8015EC80),
+    (char*)((u8*)lbl_8015EC80),
     {0x00,0x00,0x00,0x00,0x04,0x8F,0x04,0xC6},
-    (void*)((u8*)lbl_8015EC8C),
+    (char*)((u8*)lbl_8015EC8C),
     {0x00,0x00,0x00,0x00,0x04,0xF6,0x05,0x38},
-    (void*)((u8*)lbl_8029F5FC),
+    (char*)((u8*)lbl_8029F5FC),
     {0x00,0x00,0x00,0x00,0x05,0x87,0x05,0xD0},
-    (void*)((u8*)lbl_8015ECAC),
-    (void*)((u8*)lbl_8015ECB8),
+    (char*)((u8*)lbl_8015ECAC),
+    (char*)((u8*)lbl_8015ECB8),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
-    void* p16;
+    char* text15;
+    char* text16;
     u8 b17[4];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
-    void* p26;
+    char* text25;
+    char* text26;
 } lbl_802553B0 = {
     {0x01,0x43,0x01,0x62},
-    (void*)((u8*)lbl_8029F600),
+    (char*)((u8*)lbl_8029F600),
     {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xCB},
-    (void*)((u8*)lbl_8015ECD0),
+    (char*)((u8*)lbl_8015ECD0),
     {0x00,0x00,0x00,0x00,0x02,0x13,0x02,0x59},
-    (void*)((u8*)lbl_8015ECE4),
-    (void*)((u8*)lbl_8015ECF4),
+    (char*)((u8*)lbl_8015ECE4),
+    (char*)((u8*)lbl_8015ECF4),
     {0x02,0x67,0x02,0xA4},
-    (void*)((u8*)lbl_8015ED10),
+    (char*)((u8*)lbl_8015ED10),
     {0x00,0x00,0x00,0x00,0x02,0xAF,0x02,0xE5},
-    (void*)((u8*)lbl_8015ED20),
+    (char*)((u8*)lbl_8015ED20),
     {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x45},
-    (void*)((u8*)lbl_8015ED38),
+    (char*)((u8*)lbl_8015ED38),
     {0x00,0x00,0x00,0x00,0x03,0x4C,0x03,0x9D},
-    (void*)((u8*)lbl_8015ED54),
-    (void*)((u8*)lbl_8015ED70),
+    (char*)((u8*)lbl_8015ED54),
+    (char*)((u8*)lbl_8015ED70),
     {0x03,0xBC,0x03,0xE1},
-    (void*)((u8*)lbl_8015ED7C),
+    (char*)((u8*)lbl_8015ED7C),
     {0x00,0x00,0x00,0x00,0x04,0x1F,0x04,0x45},
-    (void*)((u8*)lbl_8015ED98),
+    (char*)((u8*)lbl_8015ED98),
     {0x00,0x00,0x00,0x00,0x04,0x48,0x04,0x88},
-    (void*)((u8*)lbl_8015EDB4),
-    (void*)((u8*)lbl_8015EDC8),
+    (char*)((u8*)lbl_8015EDB4),
+    (char*)((u8*)lbl_8015EDC8),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[6];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_80255434 = {
     {0x01,0x68,0x01,0xA0},
     {
-        { (void*)((u8*)lbl_8015EDD8), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
-        { (void*)((u8*)lbl_8015EDEC), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
-        { (void*)((u8*)lbl_8015EE0C), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
-        { (void*)((u8*)lbl_8015EE34), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
-        { (void*)((u8*)lbl_8015EE48), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
-        { (void*)((u8*)lbl_8015EE58), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015EDD8), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
+        { (char*)((u8*)lbl_8015EDEC), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
+        { (char*)((u8*)lbl_8015EE0C), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
+        { (char*)((u8*)lbl_8015EE34), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
+        { (char*)((u8*)lbl_8015EE48), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
+        { (char*)((u8*)lbl_8015EE58), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_80255488 = {
     {0x01,0x74,0x01,0x99},
-    (void*)((u8*)lbl_8015EE7C),
+    (char*)((u8*)lbl_8015EE7C),
     {0x00,0x00,0x00,0x00,0x01,0xAB,0x01,0xEF},
-    (void*)((u8*)lbl_8015EE94),
-    (void*)((u8*)lbl_8015EEB0),
+    (char*)((u8*)lbl_8015EE94),
+    (char*)((u8*)lbl_8015EEB0),
     {0x01,0xF9,0x02,0x10},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x02,0x21,0x02,0x3C},
-    (void*)((u8*)lbl_8015EEC0),
+    (char*)((u8*)lbl_8015EEC0),
     {0x00,0x00,0x00,0x00,0x02,0x57,0x02,0x90},
-    (void*)((u8*)lbl_8015EECC),
+    (char*)((u8*)lbl_8015EECC),
     {0x00,0x00,0x00,0x00,0x02,0x90,0x02,0xED},
-    (void*)((u8*)lbl_8015EEF0),
-    (void*)((u8*)lbl_8015EF18),
+    (char*)((u8*)lbl_8015EEF0),
+    (char*)((u8*)lbl_8015EF18),
     {0x02,0xF0,0x03,0x5C},
-    (void*)((u8*)lbl_8015EF30),
-    (void*)((u8*)lbl_8015EF4C),
+    (char*)((u8*)lbl_8015EF30),
+    (char*)((u8*)lbl_8015EF4C),
     {0x03,0x65,0x03,0xBA},
-    (void*)((u8*)lbl_8015EF68),
-    (void*)((u8*)lbl_8015EF90),
+    (char*)((u8*)lbl_8015EF68),
+    (char*)((u8*)lbl_8015EF90),
     {0x03,0xCE,0x04,0x0C},
-    (void*)((u8*)lbl_8015EFB8),
+    (char*)((u8*)lbl_8015EFB8),
     {0x00,0x00,0x00,0x00,0x04,0x17,0x04,0x39},
-    (void*)((u8*)lbl_8015EFCC),
+    (char*)((u8*)lbl_8015EFCC),
     {0x00,0x00,0x00,0x00,0x04,0x9B,0x04,0xBB},
-    (void*)((u8*)lbl_8015EFE4),
+    (char*)((u8*)lbl_8015EFE4),
     {0x00,0x00,0x00,0x00,0x04,0xBE,0x04,0xE6},
-    (void*)((u8*)lbl_8015EFF4),
+    (char*)((u8*)lbl_8015EFF4),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
 } lbl_80255524 = {
     {0x01,0x81,0x01,0xA2},
     {
-        { (void*)((u8*)lbl_8015F000), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
-        { (void*)((u8*)lbl_8015F010), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
-        { (void*)((u8*)lbl_8015F028), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
-        { (void*)((u8*)lbl_8015F044), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015F000), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
+        { (char*)((u8*)lbl_8015F010), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
+        { (char*)((u8*)lbl_8015F028), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
+        { (char*)((u8*)lbl_8015F044), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
 } lbl_80255560 = {
     {0x01,0x82,0x01,0xAA},
     {
-        { (void*)((u8*)lbl_8015F000), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
-        { (void*)((u8*)lbl_8015F054), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
-        { (void*)((u8*)lbl_8015F078), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8015F000), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
+        { (char*)((u8*)lbl_8015F054), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
+        { (char*)((u8*)lbl_8015F078), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[7];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
 } lbl_80255590 = {
     {0x02,0x26,0x02,0x47},
     {
-        { (void*)((u8*)lbl_8029F608), {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91} },
-        { (void*)((u8*)lbl_8015F098), {0x00,0x00,0x00,0x00,0x02,0xB6,0x02,0xE8} },
-        { (void*)((u8*)lbl_8015F0BC), {0x00,0x00,0x00,0x00,0x02,0xFC,0x03,0x21} },
-        { (void*)((u8*)lbl_8015F0E0), {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A} },
-        { (void*)((u8*)lbl_8015F0F0), {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3} },
-        { (void*)((u8*)lbl_8015F0FC), {0x00,0x00,0x00,0x00,0x03,0xC0,0x03,0xE4} },
-        { (void*)((u8*)lbl_8015F120), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F608), {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91} },
+        { (char*)((u8*)lbl_8015F098), {0x00,0x00,0x00,0x00,0x02,0xB6,0x02,0xE8} },
+        { (char*)((u8*)lbl_8015F0BC), {0x00,0x00,0x00,0x00,0x02,0xFC,0x03,0x21} },
+        { (char*)((u8*)lbl_8015F0E0), {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A} },
+        { (char*)((u8*)lbl_8015F0F0), {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3} },
+        { (char*)((u8*)lbl_8015F0FC), {0x00,0x00,0x00,0x00,0x03,0xC0,0x03,0xE4} },
+        { (char*)((u8*)lbl_8015F120), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
-    void* p26;
+    char* text25;
+    char* text26;
 } lbl_802555F0 = {
     {0x02,0x34,0x02,0x62},
-    (void*)((u8*)lbl_8015F140),
+    (char*)((u8*)lbl_8015F140),
     {0x00,0x00,0x00,0x00,0x02,0x76,0x02,0xD0},
-    (void*)((u8*)lbl_8015F150),
-    (void*)((u8*)lbl_8015F15C),
+    (char*)((u8*)lbl_8015F150),
+    (char*)((u8*)lbl_8015F15C),
     {0x02,0xEC,0x03,0x24},
-    (void*)((u8*)lbl_8015F17C),
+    (char*)((u8*)lbl_8015F17C),
     {0x00,0x00,0x00,0x00,0x03,0x2D,0x03,0x57},
-    (void*)((u8*)lbl_8015F1A0),
+    (char*)((u8*)lbl_8015F1A0),
     {0x00,0x00,0x00,0x00,0x03,0x6A,0x03,0xAD},
-    (void*)((u8*)lbl_8029F610),
+    (char*)((u8*)lbl_8029F610),
     {0x00,0x00,0x00,0x00,0x04,0x13,0x04,0x6A},
-    (void*)((u8*)lbl_8015F1BC),
-    (void*)((u8*)lbl_8015F1CC),
+    (char*)((u8*)lbl_8015F1BC),
+    (char*)((u8*)lbl_8015F1CC),
     {0x04,0x78,0x04,0xCD},
-    (void*)((u8*)lbl_8015F1EC),
+    (char*)((u8*)lbl_8015F1EC),
     {0x00,0x00,0x00,0x00,0x05,0x15,0x05,0x61},
-    (void*)((u8*)lbl_8015F204),
-    (void*)((u8*)lbl_8015F21C),
+    (char*)((u8*)lbl_8015F204),
+    (char*)((u8*)lbl_8015F21C),
     {0x05,0x67,0x05,0x97},
-    (void*)((u8*)lbl_8015F234),
+    (char*)((u8*)lbl_8015F234),
     {0x00,0x00,0x00,0x00,0x05,0xA1,0x05,0xD3},
-    (void*)((u8*)lbl_8015F250),
+    (char*)((u8*)lbl_8015F250),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
-    void* p42;
+    char* text41;
+    char* text42;
 } lbl_80255674 = {
     {0x01,0x9B,0x01,0xE0},
-    (void*)((u8*)lbl_8015F270),
-    (void*)((u8*)lbl_8015F27C),
+    (char*)((u8*)lbl_8015F270),
+    (char*)((u8*)lbl_8015F27C),
     {0x01,0xEC,0x02,0x15},
-    (void*)((u8*)lbl_8015F1BC),
+    (char*)((u8*)lbl_8015F1BC),
     {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59},
-    (void*)((u8*)lbl_8015F294),
+    (char*)((u8*)lbl_8015F294),
     {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA},
-    (void*)((u8*)lbl_8015F2B0),
+    (char*)((u8*)lbl_8015F2B0),
     {0x00,0x00,0x00,0x00,0x03,0x3C,0x03,0x7B},
-    (void*)((u8*)lbl_8015F2D0),
-    (void*)((u8*)lbl_8015F2E0),
+    (char*)((u8*)lbl_8015F2D0),
+    (char*)((u8*)lbl_8015F2E0),
     {0x03,0x7F,0x03,0xB1},
-    (void*)((u8*)lbl_8015F2F8),
-    (void*)((u8*)lbl_8015F30C),
+    (char*)((u8*)lbl_8015F2F8),
+    (char*)((u8*)lbl_8015F30C),
     {0x03,0xBC,0x04,0x25},
-    (void*)((u8*)lbl_8015F324),
-    (void*)((u8*)lbl_8015F340),
+    (char*)((u8*)lbl_8015F324),
+    (char*)((u8*)lbl_8015F340),
     {0x04,0x2A,0x04,0x54},
-    (void*)((u8*)lbl_8015F35C),
+    (char*)((u8*)lbl_8015F35C),
     {0x00,0x00,0x00,0x00,0x04,0x6A,0x04,0xB0},
-    (void*)((u8*)lbl_8015F380),
-    (void*)((u8*)lbl_8015F3A0),
+    (char*)((u8*)lbl_8015F380),
+    (char*)((u8*)lbl_8015F3A0),
     {0x04,0xB9,0x05,0x0A},
-    (void*)((u8*)lbl_8015F3B4),
+    (char*)((u8*)lbl_8015F3B4),
     {0x00,0x00,0x00,0x00,0x05,0x23,0x05,0x75},
-    (void*)((u8*)lbl_8015F3CC),
-    (void*)((u8*)lbl_8015F3E8),
+    (char*)((u8*)lbl_8015F3CC),
+    (char*)((u8*)lbl_8015F3E8),
     {0x05,0x79,0x05,0xA5},
-    (void*)((u8*)lbl_8015F404),
-    (void*)((u8*)lbl_8015F418),
+    (char*)((u8*)lbl_8015F404),
+    (char*)((u8*)lbl_8015F418),
     {0x05,0xC4,0x06,0x12},
-    (void*)((u8*)lbl_8015F42C),
-    (void*)((u8*)lbl_8015F448),
+    (char*)((u8*)lbl_8015F42C),
+    (char*)((u8*)lbl_8015F448),
     {0x06,0xBB,0x06,0xF0},
-    (void*)((u8*)lbl_8015F45C),
+    (char*)((u8*)lbl_8015F45C),
     {0x00,0x00,0x00,0x00,0x07,0x0E,0x07,0x53},
-    (void*)((u8*)lbl_8015F470),
-    (void*)((u8*)lbl_8015F480),
+    (char*)((u8*)lbl_8015F470),
+    (char*)((u8*)lbl_8015F480),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
-        void* ptr2;
-        void* ptr3;
+        char* text2;
+        char* text3;
         u8 data4[4];
-        void* ptr5;
-        void* ptr6;
+        char* text5;
+        char* text6;
         u8 data7[4];
     } entries[3];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_80255734 = {
     {0x01,0x56,0x01,0x75},
     {
-        { (void*)((u8*)lbl_8015F49C), {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4}, (void*)((u8*)lbl_8015F4A8), (void*)((u8*)lbl_8015F4C4), {0x01,0xD4,0x02,0x2D}, (void*)((u8*)lbl_8015F4DC), (void*)((u8*)lbl_8015F4F4), {0x02,0x32,0x02,0x66} },
-        { (void*)((u8*)lbl_8015F514), {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3}, (void*)((u8*)lbl_8015F534), (void*)((u8*)lbl_8015F54C), {0x02,0xC4,0x03,0x2C}, (void*)((u8*)lbl_8015F564), (void*)((u8*)lbl_8015F580), {0x03,0x30,0x03,0x5D} },
-        { (void*)((u8*)lbl_8015F598), {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3}, (void*)((u8*)lbl_8015F5B8), (void*)((u8*)lbl_8015F5C8), {0x04,0x19,0x04,0x50}, (void*)((u8*)lbl_8015F5E8), (void*)((u8*)lbl_8015F5FC), {0x04,0xEB,0x05,0x12} },
+        { (char*)((u8*)lbl_8015F49C), {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4}, (char*)((u8*)lbl_8015F4A8), (char*)((u8*)lbl_8015F4C4), {0x01,0xD4,0x02,0x2D}, (char*)((u8*)lbl_8015F4DC), (char*)((u8*)lbl_8015F4F4), {0x02,0x32,0x02,0x66} },
+        { (char*)((u8*)lbl_8015F514), {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3}, (char*)((u8*)lbl_8015F534), (char*)((u8*)lbl_8015F54C), {0x02,0xC4,0x03,0x2C}, (char*)((u8*)lbl_8015F564), (char*)((u8*)lbl_8015F580), {0x03,0x30,0x03,0x5D} },
+        { (char*)((u8*)lbl_8015F598), {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3}, (char*)((u8*)lbl_8015F5B8), (char*)((u8*)lbl_8015F5C8), {0x04,0x19,0x04,0x50}, (char*)((u8*)lbl_8015F5E8), (char*)((u8*)lbl_8015F5FC), {0x04,0xEB,0x05,0x12} },
     },
-    (void*)((u8*)lbl_8015F61C),
+    (char*)((u8*)lbl_8015F61C),
     {0x00,0x00,0x00,0x00,0x05,0x1E,0x05,0x41},
-    (void*)((u8*)lbl_8015F630),
+    (char*)((u8*)lbl_8015F630),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
 } lbl_802557C4 = {
     {0x02,0x52,0x02,0x8B},
-    (void*)((u8*)lbl_8015F640),
+    (char*)((u8*)lbl_8015F640),
     {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC},
-    (void*)((u8*)lbl_8015F658),
+    (char*)((u8*)lbl_8015F658),
     {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A},
-    (void*)((u8*)lbl_8015F66C),
-    (void*)((u8*)lbl_8015F684),
+    (char*)((u8*)lbl_8015F66C),
+    (char*)((u8*)lbl_8015F684),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_802557F4 = {
     {0x01,0x35,0x01,0x50},
-    (void*)((u8*)lbl_8029F618),
+    (char*)((u8*)lbl_8029F618),
     {0x00,0x00,0x00,0x00,0x01,0xE0,0x02,0x1C},
-    (void*)((u8*)lbl_8015F69C),
+    (char*)((u8*)lbl_8015F69C),
     {0x00,0x00,0x00,0x00,0x02,0x1C,0x02,0x89},
-    (void*)((u8*)lbl_8015F6C0),
-    (void*)((u8*)lbl_8015F6E0),
+    (char*)((u8*)lbl_8015F6C0),
+    (char*)((u8*)lbl_8015F6E0),
     {0x02,0xD0,0x02,0xF8},
-    (void*)((u8*)lbl_8015F700),
+    (char*)((u8*)lbl_8015F700),
     {0x00,0x00,0x00,0x00,0x04,0xFC,0x05,0x3C},
-    (void*)((u8*)lbl_8015F710),
-    (void*)((u8*)lbl_8015F720),
+    (char*)((u8*)lbl_8015F710),
+    (char*)((u8*)lbl_8015F720),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
+    char* text38;
     u8 b39[8];
-    void* p40;
+    char* text40;
     u8 b41[8];
-    void* p42;
-    void* p43;
+    char* text42;
+    char* text43;
     u8 b44[4];
-    void* p45;
+    char* text45;
     u8 b46[8];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
-    void* p50;
+    char* text49;
+    char* text50;
     u8 b51[4];
-    void* p52;
-    void* p53;
+    char* text52;
+    char* text53;
     u8 b54[4];
-    void* p55;
+    char* text55;
     u8 b56[8];
-    void* p57;
-    void* p58;
+    char* text57;
+    char* text58;
     u8 b59[4];
-    void* p60;
-    void* p61;
+    char* text60;
+    char* text61;
     u8 b62[4];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
-    void* p70;
+    char* text69;
+    char* text70;
 } lbl_8025583C = {
     {0x00,0x46,0x00,0x98},
-    (void*)((u8*)lbl_8015F710),
-    (void*)((u8*)lbl_8015F73C),
+    (char*)((u8*)lbl_8015F710),
+    (char*)((u8*)lbl_8015F73C),
     {0x00,0xAF,0x00,0xF3},
-    (void*)((u8*)lbl_8015F760),
+    (char*)((u8*)lbl_8015F760),
     {0x00,0x00,0x00,0x00,0x01,0x02,0x01,0x79},
-    (void*)((u8*)lbl_8015F77C),
-    (void*)((u8*)lbl_8015F79C),
+    (char*)((u8*)lbl_8015F77C),
+    (char*)((u8*)lbl_8015F79C),
     {0x01,0x9A,0x02,0x08},
-    (void*)((u8*)lbl_8015F7CC),
-    (void*)((u8*)lbl_8015F7E0),
+    (char*)((u8*)lbl_8015F7CC),
+    (char*)((u8*)lbl_8015F7E0),
     {0x02,0x2D,0x02,0x5C},
-    (void*)((u8*)lbl_8015F7FC),
+    (char*)((u8*)lbl_8015F7FC),
     {0x00,0x00,0x00,0x00,0x02,0x5F,0x02,0x91},
-    (void*)((u8*)lbl_8015F818),
+    (char*)((u8*)lbl_8015F818),
     {0x00,0x00,0x00,0x00,0x02,0xA7,0x02,0xE3},
-    (void*)((u8*)lbl_8015F834),
-    (void*)((u8*)lbl_8015F844),
+    (char*)((u8*)lbl_8015F834),
+    (char*)((u8*)lbl_8015F844),
     {0x02,0xEC,0x03,0x1C},
-    (void*)((u8*)lbl_8015F864),
+    (char*)((u8*)lbl_8015F864),
     {0x00,0x00,0x00,0x00,0x03,0x34,0x03,0xA1},
-    (void*)((u8*)lbl_8015F884),
-    (void*)((u8*)lbl_8015F8A4),
+    (char*)((u8*)lbl_8015F884),
+    (char*)((u8*)lbl_8015F8A4),
     {0x03,0xA8,0x03,0xCE},
-    (void*)((u8*)lbl_8015F8CC),
+    (char*)((u8*)lbl_8015F8CC),
     {0x00,0x00,0x00,0x00,0x03,0xEA,0x04,0x21},
-    (void*)((u8*)lbl_8015F8E0),
+    (char*)((u8*)lbl_8015F8E0),
     {0x00,0x00,0x00,0x00,0x04,0x2D,0x04,0x4F},
-    (void*)((u8*)lbl_8015F8EC),
+    (char*)((u8*)lbl_8015F8EC),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0xA5},
-    (void*)((u8*)lbl_8015E6DC),
+    (char*)((u8*)lbl_8015E6DC),
     {0x00,0x00,0x00,0x00,0x05,0xE8,0x06,0x39},
-    (void*)((u8*)lbl_8015F8FC),
-    (void*)((u8*)lbl_8015F91C),
+    (char*)((u8*)lbl_8015F8FC),
+    (char*)((u8*)lbl_8015F91C),
     {0x06,0x45,0x06,0x85},
-    (void*)((u8*)lbl_8015F93C),
+    (char*)((u8*)lbl_8015F93C),
     {0x00,0x00,0x00,0x00,0x06,0x8B,0x06,0xB5},
-    (void*)((u8*)lbl_8015F95C),
+    (char*)((u8*)lbl_8015F95C),
     {0x00,0x00,0x00,0x00,0x07,0x11,0x07,0x35},
-    (void*)((u8*)lbl_8015F978),
+    (char*)((u8*)lbl_8015F978),
     {0x00,0x00,0x00,0x00,0x07,0x41,0x07,0x92},
-    (void*)((u8*)lbl_8015F984),
-    (void*)((u8*)lbl_8015F994),
+    (char*)((u8*)lbl_8015F984),
+    (char*)((u8*)lbl_8015F994),
     {0x08,0x43,0x08,0x76},
-    (void*)((u8*)lbl_8015F9B8),
+    (char*)((u8*)lbl_8015F9B8),
     {0x00,0x00,0x00,0x00,0x08,0x8B,0x08,0xBA},
-    (void*)((u8*)lbl_8015F9D0),
+    (char*)((u8*)lbl_8015F9D0),
     {0x00,0x00,0x00,0x00,0x08,0xCE,0x09,0x15},
-    (void*)((u8*)lbl_8015F9E0),
-    (void*)((u8*)lbl_8015FA04),
+    (char*)((u8*)lbl_8015F9E0),
+    (char*)((u8*)lbl_8015FA04),
     {0x09,0x1D,0x09,0xB3},
-    (void*)((u8*)lbl_8015FA20),
-    (void*)((u8*)lbl_8015FA3C),
+    (char*)((u8*)lbl_8015FA20),
+    (char*)((u8*)lbl_8015FA3C),
     {0x09,0xB4,0x09,0xE6},
-    (void*)((u8*)lbl_8015FA60),
+    (char*)((u8*)lbl_8015FA60),
     {0x00,0x00,0x00,0x00,0x09,0xF6,0x0A,0x51},
-    (void*)((u8*)lbl_8015FA7C),
-    (void*)((u8*)lbl_8015FA8C),
+    (char*)((u8*)lbl_8015FA7C),
+    (char*)((u8*)lbl_8015FA8C),
     {0x0A,0x5D,0x0A,0xC0},
-    (void*)((u8*)lbl_8015FAB4),
-    (void*)((u8*)lbl_8015FAD0),
+    (char*)((u8*)lbl_8015FAB4),
+    (char*)((u8*)lbl_8015FAD0),
     {0x0A,0xC8,0x0A,0xE8},
-    (void*)((u8*)lbl_8015FAE8),
+    (char*)((u8*)lbl_8015FAE8),
     {0x00,0x00,0x00,0x00,0x0B,0x14,0x0B,0x3A},
-    (void*)((u8*)lbl_8015FAF4),
+    (char*)((u8*)lbl_8015FAF4),
     {0x00,0x00,0x00,0x00,0x0B,0x92,0x0B,0xB5},
-    (void*)((u8*)lbl_8015FB08),
+    (char*)((u8*)lbl_8015FB08),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
-    void* p29;
+    char* text28;
+    char* text29;
     u8 b30[4];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
+    char* text50;
     u8 b51[8];
-    void* p52;
-    void* p53;
+    char* text52;
+    char* text53;
     u8 b54[4];
-    void* p55;
+    char* text55;
     u8 b56[8];
-    void* p57;
+    char* text57;
     u8 b58[8];
-    void* p59;
-    void* p60;
+    char* text59;
+    char* text60;
     u8 b61[4];
-    void* p62;
+    char* text62;
     u8 b63[8];
-    void* p64;
-    void* p65;
+    char* text64;
+    char* text65;
     u8 b66[4];
-    void* p67;
-    void* p68;
+    char* text67;
+    char* text68;
     u8 b69[4];
-    void* p70;
+    char* text70;
     u8 b71[8];
-    void* p72;
+    char* text72;
     u8 b73[8];
-    void* p74;
+    char* text74;
     u8 b75[8];
-    void* p76;
+    char* text76;
     u8 b77[8];
-    void* p78;
-    void* p79;
+    char* text78;
+    char* text79;
 } lbl_80255998 = {
     {0x00,0xC6,0x01,0x21},
-    (void*)((u8*)lbl_8015FB24),
+    (char*)((u8*)lbl_8015FB24),
     {0x00,0x00,0x00,0x00,0x01,0x2F,0x01,0x62},
-    (void*)((u8*)lbl_8015FB48),
+    (char*)((u8*)lbl_8015FB48),
     {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7},
-    (void*)((u8*)lbl_8015FB64),
-    (void*)((u8*)lbl_8015FB7C),
+    (char*)((u8*)lbl_8015FB64),
+    (char*)((u8*)lbl_8015FB7C),
     {0x01,0xFB,0x02,0x28},
-    (void*)((u8*)lbl_8015FB94),
+    (char*)((u8*)lbl_8015FB94),
     {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57},
-    (void*)((u8*)lbl_8015FBA8),
+    (char*)((u8*)lbl_8015FBA8),
     {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4},
-    (void*)((u8*)lbl_8015FBB8),
-    (void*)((u8*)lbl_8015FBD0),
+    (char*)((u8*)lbl_8015FBB8),
+    (char*)((u8*)lbl_8015FBD0),
     {0x02,0xEC,0x03,0x15},
-    (void*)((u8*)lbl_8015FBE8),
+    (char*)((u8*)lbl_8015FBE8),
     {0x00,0x00,0x00,0x00,0x03,0x25,0x03,0x75},
-    (void*)((u8*)lbl_8015FBF8),
-    (void*)((u8*)lbl_8015FC20),
+    (char*)((u8*)lbl_8015FBF8),
+    (char*)((u8*)lbl_8015FC20),
     {0x03,0xA3,0x03,0xCD},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x03,0xDB,0x04,0x45},
-    (void*)((u8*)lbl_8015FC3C),
-    (void*)((u8*)lbl_8015FC48),
+    (char*)((u8*)lbl_8015FC3C),
+    (char*)((u8*)lbl_8015FC48),
     {0x04,0x77,0x04,0xBC},
-    (void*)((u8*)lbl_8015FC6C),
+    (char*)((u8*)lbl_8015FC6C),
     {0x00,0x00,0x00,0x00,0x04,0xC9,0x05,0x40},
-    (void*)((u8*)lbl_8015FC90),
-    (void*)((u8*)lbl_8015FCBC),
+    (char*)((u8*)lbl_8015FC90),
+    (char*)((u8*)lbl_8015FCBC),
     {0x05,0x46,0x05,0xBB},
-    (void*)((u8*)lbl_8015FCE8),
-    (void*)((u8*)lbl_8015FD10),
+    (char*)((u8*)lbl_8015FCE8),
+    (char*)((u8*)lbl_8015FD10),
     {0x05,0xBF,0x06,0x29},
-    (void*)((u8*)lbl_8015FD28),
-    (void*)((u8*)lbl_8015FD44),
+    (char*)((u8*)lbl_8015FD28),
+    (char*)((u8*)lbl_8015FD44),
     {0x06,0x2E,0x06,0xA4},
-    (void*)((u8*)lbl_8015FD5C),
-    (void*)((u8*)lbl_8015FD80),
+    (char*)((u8*)lbl_8015FD5C),
+    (char*)((u8*)lbl_8015FD80),
     {0x06,0xAA,0x07,0x27},
-    (void*)((u8*)lbl_8015FDB0),
-    (void*)((u8*)lbl_8015FDC8),
+    (char*)((u8*)lbl_8015FDB0),
+    (char*)((u8*)lbl_8015FDC8),
     {0x07,0x33,0x07,0x58},
-    (void*)((u8*)lbl_8015FDF0),
+    (char*)((u8*)lbl_8015FDF0),
     {0x00,0x00,0x00,0x00,0x07,0x5D,0x07,0xCF},
-    (void*)((u8*)lbl_8015FE08),
-    (void*)((u8*)lbl_8015FE30),
+    (char*)((u8*)lbl_8015FE08),
+    (char*)((u8*)lbl_8015FE30),
     {0x08,0x56,0x08,0x76},
-    (void*)((u8*)lbl_8029F600),
+    (char*)((u8*)lbl_8029F600),
     {0x00,0x00,0x00,0x00,0x08,0x7D,0x08,0xBC},
-    (void*)((u8*)lbl_8015FE48),
+    (char*)((u8*)lbl_8015FE48),
     {0x00,0x00,0x00,0x00,0x08,0xE8,0x09,0x7D},
-    (void*)((u8*)lbl_8015FE6C),
-    (void*)((u8*)lbl_8015FE8C),
+    (char*)((u8*)lbl_8015FE6C),
+    (char*)((u8*)lbl_8015FE8C),
     {0x09,0x97,0x0A,0x02},
-    (void*)((u8*)lbl_8015FEB4),
+    (char*)((u8*)lbl_8015FEB4),
     {0x00,0x00,0x00,0x00,0x0A,0x25,0x0A,0x5A},
-    (void*)((u8*)lbl_8015FED4),
+    (char*)((u8*)lbl_8015FED4),
     {0x00,0x00,0x00,0x00,0x0A,0x5F,0x0A,0xE2},
-    (void*)((u8*)lbl_8015FEF4),
-    (void*)((u8*)lbl_8015FF18),
+    (char*)((u8*)lbl_8015FEF4),
+    (char*)((u8*)lbl_8015FF18),
     {0x0A,0xEE,0x0B,0x18},
-    (void*)((u8*)lbl_8015FF34),
+    (char*)((u8*)lbl_8015FF34),
     {0x00,0x00,0x00,0x00,0x0B,0x1C,0x0B,0x66},
-    (void*)((u8*)lbl_8015FF48),
-    (void*)((u8*)lbl_8015FF64),
+    (char*)((u8*)lbl_8015FF48),
+    (char*)((u8*)lbl_8015FF64),
     {0x0B,0x6F,0x0B,0xE0},
-    (void*)((u8*)lbl_8015FF84),
-    (void*)((u8*)lbl_8015FF9C),
+    (char*)((u8*)lbl_8015FF84),
+    (char*)((u8*)lbl_8015FF9C),
     {0x0B,0xE5,0x0C,0x06},
-    (void*)((u8*)lbl_8029F61C),
+    (char*)((u8*)lbl_8029F61C),
     {0x00,0x00,0x00,0x00,0x0C,0x15,0x0C,0x36},
-    (void*)((u8*)lbl_8015FFBC),
+    (char*)((u8*)lbl_8015FFBC),
     {0x00,0x00,0x00,0x00,0x0C,0x3C,0x0C,0x7C},
-    (void*)((u8*)lbl_8015FFD0),
+    (char*)((u8*)lbl_8015FFD0),
     {0x00,0x00,0x00,0x00,0x0C,0x85,0x0C,0xB9},
-    (void*)((u8*)lbl_8015FFE0),
+    (char*)((u8*)lbl_8015FFE0),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
+    char* text14;
     u8 b15[8];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
-    void* p27;
+    char* text26;
+    char* text27;
     u8 b28[4];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
+    char* text31;
     u8 b32[8];
-    void* p33;
+    char* text33;
     u8 b34[8];
-    void* p35;
-    void* p36;
+    char* text35;
+    char* text36;
     u8 b37[4];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
-    void* p42;
+    char* text41;
+    char* text42;
     u8 b43[4];
-    void* p44;
-    void* p45;
+    char* text44;
+    char* text45;
     u8 b46[4];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
-    void* p50;
+    char* text49;
+    char* text50;
     u8 b51[4];
-    void* p52;
-    void* p53;
+    char* text52;
+    char* text53;
     u8 b54[4];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
-    void* p66;
+    char* text65;
+    char* text66;
     u8 b67[4];
-    void* p68;
+    char* text68;
     u8 b69[8];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
     u8 b72[4];
-    void* p73;
-    void* p74;
+    char* text73;
+    char* text74;
     u8 b75[4];
-    void* p76;
+    char* text76;
     u8 b77[8];
-    void* p78;
-    void* p79;
+    char* text78;
+    char* text79;
     u8 b80[4];
-    void* p81;
+    char* text81;
     u8 b82[8];
-    void* p83;
+    char* text83;
     u8 b84[8];
-    void* p85;
-    void* p86;
+    char* text85;
+    char* text86;
     u8 b87[4];
-    void* p88;
-    void* p89;
+    char* text88;
+    char* text89;
     u8 b90[4];
-    void* p91;
+    char* text91;
     u8 b92[8];
-    void* p93;
-    void* p94;
+    char* text93;
+    char* text94;
     u8 b95[4];
-    void* p96;
-    void* p97;
+    char* text96;
+    char* text97;
     u8 b98[4];
-    void* p99;
-    void* p100;
+    char* text99;
+    char* text100;
     u8 b101[4];
-    void* p102;
-    void* p103;
+    char* text102;
+    char* text103;
     u8 b104[4];
-    void* p105;
+    char* text105;
     u8 b106[8];
-    void* p107;
+    char* text107;
     u8 b108[8];
-    void* p109;
+    char* text109;
     u8 b110[8];
-    void* p111;
+    char* text111;
     u8 b112[8];
-    void* p113;
+    char* text113;
     u8 b114[8];
-    void* p115;
+    char* text115;
     u8 b116[8];
-    void* p117;
-    void* p118;
+    char* text117;
+    char* text118;
     u8 b119[4];
-    void* p120;
-    void* p121;
+    char* text120;
+    char* text121;
     u8 b122[4];
-    void* p123;
+    char* text123;
     u8 b124[8];
-    void* p125;
-    void* p126;
+    char* text125;
+    char* text126;
 } lbl_80255B18 = {
     {0x01,0x42,0x01,0x77},
-    (void*)((u8*)lbl_8015FFFC),
+    (char*)((u8*)lbl_8015FFFC),
     {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0},
-    (void*)((u8*)lbl_80160010),
-    (void*)((u8*)lbl_80160030),
+    (char*)((u8*)lbl_80160010),
+    (char*)((u8*)lbl_80160030),
     {0x01,0xC7,0x01,0xF4},
-    (void*)((u8*)lbl_8016003C),
+    (char*)((u8*)lbl_8016003C),
     {0x00,0x00,0x00,0x00,0x01,0xFA,0x02,0x58},
-    (void*)((u8*)lbl_8015DEC8),
-    (void*)((u8*)lbl_8015DEEC),
+    (char*)((u8*)lbl_8015DEC8),
+    (char*)((u8*)lbl_8015DEEC),
     {0x02,0x6F,0x02,0xAD},
-    (void*)((u8*)lbl_8015DF0C),
+    (char*)((u8*)lbl_8015DF0C),
     {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xFA},
-    (void*)((u8*)lbl_8016005C),
+    (char*)((u8*)lbl_8016005C),
     {0x00,0x00,0x00,0x00,0x02,0xFD,0x03,0x39},
-    (void*)((u8*)lbl_80160084),
-    (void*)((u8*)lbl_80160094),
+    (char*)((u8*)lbl_80160084),
+    (char*)((u8*)lbl_80160094),
     {0x03,0x3D,0x03,0x6A},
-    (void*)((u8*)lbl_801600C0),
-    (void*)((u8*)lbl_801600E0),
+    (char*)((u8*)lbl_801600C0),
+    (char*)((u8*)lbl_801600E0),
     {0x03,0x70,0x03,0x98},
-    (void*)((u8*)lbl_8015DFA8),
+    (char*)((u8*)lbl_8015DFA8),
     {0x00,0x00,0x00,0x00,0x03,0xA5,0x03,0xCD},
-    (void*)((u8*)lbl_8015DFB4),
+    (char*)((u8*)lbl_8015DFB4),
     {0x00,0x00,0x00,0x00,0x03,0xE0,0x04,0x37},
-    (void*)((u8*)lbl_801600F0),
-    (void*)((u8*)lbl_80160108),
+    (char*)((u8*)lbl_801600F0),
+    (char*)((u8*)lbl_80160108),
     {0x04,0x3A,0x04,0x60},
-    (void*)((u8*)lbl_8016011C),
+    (char*)((u8*)lbl_8016011C),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0x9C},
-    (void*)((u8*)lbl_80160138),
+    (char*)((u8*)lbl_80160138),
     {0x00,0x00,0x00,0x00,0x04,0xD2,0x05,0x18},
-    (void*)((u8*)lbl_80160148),
+    (char*)((u8*)lbl_80160148),
     {0x00,0x00,0x00,0x00,0x05,0x55,0x05,0xC3},
-    (void*)((u8*)lbl_80160170),
-    (void*)((u8*)lbl_8016019C),
+    (char*)((u8*)lbl_80160170),
+    (char*)((u8*)lbl_8016019C),
     {0x05,0xC9,0x06,0x20},
-    (void*)((u8*)lbl_801601BC),
-    (void*)((u8*)lbl_801601E4),
+    (char*)((u8*)lbl_801601BC),
+    (char*)((u8*)lbl_801601E4),
     {0x06,0x23,0x06,0x74},
-    (void*)((u8*)lbl_801601F8),
-    (void*)((u8*)lbl_80160220),
+    (char*)((u8*)lbl_801601F8),
+    (char*)((u8*)lbl_80160220),
     {0x06,0x80,0x06,0xE3},
-    (void*)((u8*)lbl_80160240),
-    (void*)((u8*)lbl_80160264),
+    (char*)((u8*)lbl_80160240),
+    (char*)((u8*)lbl_80160264),
     {0x08,0xC1,0x08,0xE9},
-    (void*)((u8*)lbl_8015FAE8),
+    (char*)((u8*)lbl_8015FAE8),
     {0x00,0x00,0x00,0x00,0x08,0xEE,0x09,0x7A},
-    (void*)((u8*)lbl_80160278),
-    (void*)((u8*)lbl_801602A0),
+    (char*)((u8*)lbl_80160278),
+    (char*)((u8*)lbl_801602A0),
     {0x09,0x7E,0x09,0xF6},
-    (void*)((u8*)lbl_801602C0),
-    (void*)((u8*)lbl_801602D8),
+    (char*)((u8*)lbl_801602C0),
+    (char*)((u8*)lbl_801602D8),
     {0x0A,0x46,0x0A,0xD3},
-    (void*)((u8*)lbl_801602F8),
-    (void*)((u8*)lbl_8016031C),
+    (char*)((u8*)lbl_801602F8),
+    (char*)((u8*)lbl_8016031C),
     {0x0A,0xEB,0x0B,0x5E},
-    (void*)((u8*)lbl_80160344),
-    (void*)((u8*)lbl_8016035C),
+    (char*)((u8*)lbl_80160344),
+    (char*)((u8*)lbl_8016035C),
     {0x0B,0x75,0x0B,0x98},
-    (void*)((u8*)lbl_80160384),
+    (char*)((u8*)lbl_80160384),
     {0x00,0x00,0x00,0x00,0x0B,0xBF,0x0B,0xE1},
-    (void*)((u8*)lbl_80160390),
+    (char*)((u8*)lbl_80160390),
     {0x00,0x00,0x00,0x00,0x0B,0xE6,0x0C,0x5E},
-    (void*)((u8*)lbl_801603B0),
-    (void*)((u8*)lbl_801603D8),
+    (char*)((u8*)lbl_801603B0),
+    (char*)((u8*)lbl_801603D8),
     {0x0C,0x5E,0x0C,0xA6},
-    (void*)((u8*)lbl_801603F0),
+    (char*)((u8*)lbl_801603F0),
     {0x00,0x00,0x00,0x00,0x0C,0xB3,0x0D,0x15},
-    (void*)((u8*)lbl_80160414),
-    (void*)((u8*)lbl_80160434),
+    (char*)((u8*)lbl_80160414),
+    (char*)((u8*)lbl_80160434),
     {0x0D,0x30,0x0D,0x93},
-    (void*)((u8*)lbl_80160450),
-    (void*)((u8*)lbl_80160470),
+    (char*)((u8*)lbl_80160450),
+    (char*)((u8*)lbl_80160470),
     {0x0D,0xA0,0x0D,0xE2},
-    (void*)((u8*)lbl_80160490),
+    (char*)((u8*)lbl_80160490),
     {0x00,0x00,0x00,0x00,0x0D,0xE7,0x0E,0x30},
-    (void*)((u8*)lbl_801604B8),
-    (void*)((u8*)lbl_801604D0),
+    (char*)((u8*)lbl_801604B8),
+    (char*)((u8*)lbl_801604D0),
     {0x0E,0x3A,0x0E,0x55},
-    (void*)((u8*)lbl_801604F4),
+    (char*)((u8*)lbl_801604F4),
     {0x00,0x00,0x00,0x00,0x0E,0x55,0x0E,0x6E},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x0E,0x71,0x0E,0xC0},
-    (void*)((u8*)lbl_80160508),
-    (void*)((u8*)lbl_80160524),
+    (char*)((u8*)lbl_80160508),
+    (char*)((u8*)lbl_80160524),
     {0x0E,0xD5,0x0F,0x1D},
-    (void*)((u8*)lbl_80160540),
-    (void*)((u8*)lbl_8029F624),
+    (char*)((u8*)lbl_80160540),
+    (char*)((u8*)lbl_8029F624),
     {0x0F,0x31,0x0F,0x90},
-    (void*)((u8*)lbl_80160564),
+    (char*)((u8*)lbl_80160564),
     {0x00,0x00,0x00,0x00,0x0F,0x93,0x0F,0xF4},
-    (void*)((u8*)lbl_80160584),
-    (void*)((u8*)lbl_80160598),
+    (char*)((u8*)lbl_80160584),
+    (char*)((u8*)lbl_80160598),
     {0x0F,0xF7,0x10,0x37},
-    (void*)((u8*)lbl_801605C0),
-    (void*)((u8*)lbl_801605E0),
+    (char*)((u8*)lbl_801605C0),
+    (char*)((u8*)lbl_801605E0),
     {0x10,0x38,0x10,0x6C},
-    (void*)((u8*)lbl_801605F8),
-    (void*)((u8*)lbl_80160610),
+    (char*)((u8*)lbl_801605F8),
+    (char*)((u8*)lbl_80160610),
     {0x10,0x6F,0x10,0xFE},
-    (void*)((u8*)lbl_8016062C),
-    (void*)((u8*)lbl_8016064C),
+    (char*)((u8*)lbl_8016062C),
+    (char*)((u8*)lbl_8016064C),
     {0x11,0x03,0x11,0x31},
-    (void*)((u8*)lbl_8016066C),
+    (char*)((u8*)lbl_8016066C),
     {0x00,0x00,0x00,0x00,0x11,0x37,0x11,0x72},
-    (void*)((u8*)lbl_8016068C),
+    (char*)((u8*)lbl_8016068C),
     {0x00,0x00,0x00,0x00,0x11,0x78,0x11,0x90},
-    (void*)((u8*)lbl_8029F62C),
+    (char*)((u8*)lbl_8029F62C),
     {0x00,0x00,0x00,0x00,0x11,0x94,0x11,0xC4},
-    (void*)((u8*)lbl_801606AC),
+    (char*)((u8*)lbl_801606AC),
     {0x00,0x00,0x00,0x00,0x11,0xDC,0x12,0x02},
-    (void*)((u8*)lbl_801606CC),
+    (char*)((u8*)lbl_801606CC),
     {0x00,0x00,0x00,0x00,0x12,0x43,0x12,0x81},
-    (void*)((u8*)lbl_801606E0),
+    (char*)((u8*)lbl_801606E0),
     {0x00,0x00,0x00,0x00,0x13,0x30,0x13,0x76},
-    (void*)((u8*)lbl_801606F4),
-    (void*)((u8*)lbl_8016070C),
+    (char*)((u8*)lbl_801606F4),
+    (char*)((u8*)lbl_8016070C),
     {0x13,0x7A,0x13,0xD3},
-    (void*)((u8*)lbl_80160724),
-    (void*)((u8*)lbl_8016073C),
+    (char*)((u8*)lbl_80160724),
+    (char*)((u8*)lbl_8016073C),
     {0x13,0xE1,0x14,0x00},
-    (void*)((u8*)lbl_80160750),
+    (char*)((u8*)lbl_80160750),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
-    void* p29;
+    char* text28;
+    char* text29;
     u8 b30[4];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
+    char* text37;
     u8 b38[8];
-    void* p39;
-    void* p40;
+    char* text39;
+    char* text40;
     u8 b41[4];
-    void* p42;
+    char* text42;
     u8 b43[8];
-    void* p44;
+    char* text44;
     u8 b45[8];
-    void* p46;
-    void* p47;
+    char* text46;
+    char* text47;
     u8 b48[4];
-    void* p49;
-    void* p50;
+    char* text49;
+    char* text50;
     u8 b51[4];
-    void* p52;
+    char* text52;
     u8 b53[8];
-    void* p54;
+    char* text54;
     u8 b55[8];
-    void* p56;
+    char* text56;
     u8 b57[8];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
-    void* p62;
+    char* text61;
+    char* text62;
     u8 b63[4];
-    void* p64;
+    char* text64;
     u8 b65[8];
-    void* p66;
+    char* text66;
     u8 b67[8];
-    void* p68;
-    void* p69;
+    char* text68;
+    char* text69;
 } lbl_80255D70 = {
     {0x00,0x21,0x00,0x46},
     {
-        { (void*)((u8*)lbl_8016075C), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
-        { (void*)((u8*)lbl_8016077C), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
-        { (void*)((u8*)lbl_80160794), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
+        { (char*)((u8*)lbl_8016075C), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
+        { (char*)((u8*)lbl_8016077C), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
+        { (char*)((u8*)lbl_80160794), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
     },
-    (void*)((u8*)lbl_801607A8),
-    (void*)((u8*)lbl_801607C8),
+    (char*)((u8*)lbl_801607A8),
+    (char*)((u8*)lbl_801607C8),
     {0x01,0x6F,0x01,0x9C},
-    (void*)((u8*)lbl_801607F0),
+    (char*)((u8*)lbl_801607F0),
     {0x00,0x00,0x00,0x00,0x01,0xA9,0x01,0xFB},
-    (void*)((u8*)lbl_80160808),
-    (void*)((u8*)lbl_80160824),
+    (char*)((u8*)lbl_80160808),
+    (char*)((u8*)lbl_80160824),
     {0x02,0x0D,0x02,0x58},
-    (void*)((u8*)lbl_80160834),
-    (void*)((u8*)lbl_80160840),
+    (char*)((u8*)lbl_80160834),
+    (char*)((u8*)lbl_80160840),
     {0x02,0x65,0x02,0xA9},
-    (void*)((u8*)lbl_80160868),
-    (void*)((u8*)lbl_8016088C),
+    (char*)((u8*)lbl_80160868),
+    (char*)((u8*)lbl_8016088C),
     {0x02,0xAF,0x02,0xF4},
-    (void*)((u8*)lbl_801608AC),
+    (char*)((u8*)lbl_801608AC),
     {0x00,0x00,0x00,0x00,0x03,0x12,0x03,0x3C},
-    (void*)((u8*)lbl_801608BC),
+    (char*)((u8*)lbl_801608BC),
     {0x00,0x00,0x00,0x00,0x03,0x8D,0x03,0xB2},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x03,0xB9,0x04,0x13},
-    (void*)((u8*)lbl_801608D4),
-    (void*)((u8*)lbl_801608F0),
+    (char*)((u8*)lbl_801608D4),
+    (char*)((u8*)lbl_801608F0),
     {0x04,0x1C,0x04,0x81},
-    (void*)((u8*)lbl_80160918),
-    (void*)((u8*)lbl_80160934),
+    (char*)((u8*)lbl_80160918),
+    (char*)((u8*)lbl_80160934),
     {0x04,0xE6,0x05,0x1E},
-    (void*)((u8*)lbl_80160958),
-    (void*)((u8*)lbl_80160964),
+    (char*)((u8*)lbl_80160958),
+    (char*)((u8*)lbl_80160964),
     {0x05,0x23,0x05,0x3F},
-    (void*)((u8*)lbl_8029F5AC),
+    (char*)((u8*)lbl_8029F5AC),
     {0x00,0x00,0x00,0x00,0x05,0x49,0x05,0xB2},
-    (void*)((u8*)lbl_80160980),
-    (void*)((u8*)lbl_801609A4),
+    (char*)((u8*)lbl_80160980),
+    (char*)((u8*)lbl_801609A4),
     {0x05,0xCB,0x05,0xE7},
-    (void*)((u8*)lbl_8029F634),
+    (char*)((u8*)lbl_8029F634),
     {0x00,0x00,0x00,0x00,0x05,0xEF,0x06,0x15},
-    (void*)((u8*)lbl_801609D0),
+    (char*)((u8*)lbl_801609D0),
     {0x00,0x00,0x00,0x00,0x06,0x38,0x06,0x94},
-    (void*)((u8*)lbl_801609E8),
-    (void*)((u8*)lbl_80160964),
+    (char*)((u8*)lbl_801609E8),
+    (char*)((u8*)lbl_80160964),
     {0x06,0xBC,0x07,0x1F},
-    (void*)((u8*)lbl_80160A00),
-    (void*)((u8*)lbl_80160A20),
+    (char*)((u8*)lbl_80160A00),
+    (char*)((u8*)lbl_80160A20),
     {0x07,0x3C,0x07,0x61},
-    (void*)((u8*)lbl_80160A4C),
+    (char*)((u8*)lbl_80160A4C),
     {0x00,0x00,0x00,0x00,0x07,0x64,0x07,0x7C},
-    (void*)((u8*)lbl_80160A64),
+    (char*)((u8*)lbl_80160A64),
     {0x00,0x00,0x00,0x00,0x08,0xF0,0x09,0x2E},
-    (void*)((u8*)lbl_80160A70),
+    (char*)((u8*)lbl_80160A70),
     {0x00,0x00,0x00,0x00,0x09,0x3E,0x09,0x7F},
-    (void*)((u8*)lbl_80160A88),
-    (void*)((u8*)lbl_80160AA0),
+    (char*)((u8*)lbl_80160A88),
+    (char*)((u8*)lbl_80160AA0),
     {0x09,0x8E,0x0A,0x06},
-    (void*)((u8*)lbl_80160AC4),
-    (void*)((u8*)lbl_80160AE4),
+    (char*)((u8*)lbl_80160AC4),
+    (char*)((u8*)lbl_80160AE4),
     {0x0A,0x30,0x0A,0xC2},
-    (void*)((u8*)lbl_80160B0C),
+    (char*)((u8*)lbl_80160B0C),
     {0x00,0x00,0x00,0x00,0x0A,0xD7,0x0A,0xF8},
-    (void*)((u8*)lbl_80160B2C),
+    (char*)((u8*)lbl_80160B2C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
 } lbl_80255EC0 = {
     {0x00,0x46,0x00,0x86},
-    (void*)((u8*)lbl_80160B40),
+    (char*)((u8*)lbl_80160B40),
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
-    (void*)((u8*)lbl_80160B60),
+    (char*)((u8*)lbl_80160B60),
     {0x00,0x00,0x00,0x00,0x01,0x12,0x01,0x57},
-    (void*)((u8*)lbl_80160B74),
-    (void*)((u8*)lbl_80160B84),
+    (char*)((u8*)lbl_80160B74),
+    (char*)((u8*)lbl_80160B84),
     {0x01,0x71,0x01,0xC0},
-    (void*)((u8*)lbl_80160BA0),
-    (void*)((u8*)lbl_80160BB0),
+    (char*)((u8*)lbl_80160BA0),
+    (char*)((u8*)lbl_80160BB0),
     {0x02,0x40,0x02,0x81},
-    (void*)((u8*)lbl_80160BCC),
+    (char*)((u8*)lbl_80160BCC),
     {0x00,0x00,0x00,0x00,0x02,0x84,0x02,0xE8},
-    (void*)((u8*)lbl_80160BF4),
-    (void*)((u8*)lbl_80160C20),
+    (char*)((u8*)lbl_80160BF4),
+    (char*)((u8*)lbl_80160C20),
     {0x03,0x1B,0x03,0x48},
-    (void*)((u8*)lbl_80160C44),
+    (char*)((u8*)lbl_80160C44),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
+    char* text32;
     u8 b33[8];
-    void* p34;
-    void* p35;
+    char* text34;
+    char* text35;
     u8 b36[4];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
+    char* text40;
     u8 b41[8];
-    void* p42;
+    char* text42;
     u8 b43[8];
-    void* p44;
-    void* p45;
+    char* text44;
+    char* text45;
     u8 b46[4];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
+    char* text49;
     u8 b50[8];
-    void* p51;
-    void* p52;
+    char* text51;
+    char* text52;
     u8 b53[4];
-    void* p54;
-    void* p55;
+    char* text54;
+    char* text55;
     u8 b56[4];
-    void* p57;
+    char* text57;
     u8 b58[8];
-    void* p59;
+    char* text59;
     u8 b60[8];
-    void* p61;
-    void* p62;
+    char* text61;
+    char* text62;
     u8 b63[4];
-    void* p64;
+    char* text64;
     u8 b65[8];
-    void* p66;
-    void* p67;
+    char* text66;
+    char* text67;
     u8 b68[4];
-    void* p69;
-    void* p70;
+    char* text69;
+    char* text70;
     u8 b71[4];
-    void* p72;
-    void* p73;
+    char* text72;
+    char* text73;
     u8 b74[4];
-    void* p75;
+    char* text75;
     u8 b76[8];
-    void* p77;
-    void* p78;
+    char* text77;
+    char* text78;
     u8 b79[4];
-    void* p80;
-    void* p81;
+    char* text80;
+    char* text81;
     u8 b82[4];
-    void* p83;
-    void* p84;
+    char* text83;
+    char* text84;
     u8 b85[4];
-    void* p86;
+    char* text86;
     u8 b87[8];
-    void* p88;
+    char* text88;
     u8 b89[8];
-    void* p90;
-    void* p91;
+    char* text90;
+    char* text91;
     u8 b92[4];
-    void* p93;
+    char* text93;
     u8 b94[8];
-    void* p95;
+    char* text95;
     u8 b96[8];
-    void* p97;
-    void* p98;
+    char* text97;
+    char* text98;
     u8 b99[4];
-    void* p100;
+    char* text100;
     u8 b101[8];
-    void* p102;
+    char* text102;
     u8 b103[8];
-    void* p104;
-    void* p105;
+    char* text104;
+    char* text105;
     u8 b106[4];
-    void* p107;
+    char* text107;
     u8 b108[8];
-    void* p109;
+    char* text109;
     u8 b110[8];
-    void* p111;
-    void* p112;
+    char* text111;
+    char* text112;
     u8 b113[4];
-    void* p114;
-    void* p115;
+    char* text114;
+    char* text115;
 } lbl_80255F20 = {
     {0x01,0x39,0x01,0x74},
     {
-        { (void*)((u8*)lbl_80160C6C), {0x00,0x00,0x00,0x00,0x01,0x7F,0x01,0xB3} },
-        { (void*)((u8*)lbl_80160C7C), {0x00,0x00,0x00,0x00,0x01,0xBD,0x01,0xEF} },
-        { (void*)((u8*)lbl_80160C98), {0x00,0x00,0x00,0x00,0x01,0xF5,0x02,0x58} },
+        { (char*)((u8*)lbl_80160C6C), {0x00,0x00,0x00,0x00,0x01,0x7F,0x01,0xB3} },
+        { (char*)((u8*)lbl_80160C7C), {0x00,0x00,0x00,0x00,0x01,0xBD,0x01,0xEF} },
+        { (char*)((u8*)lbl_80160C98), {0x00,0x00,0x00,0x00,0x01,0xF5,0x02,0x58} },
     },
-    (void*)((u8*)lbl_80160CB4),
-    (void*)((u8*)lbl_80160CD0),
+    (char*)((u8*)lbl_80160CB4),
+    (char*)((u8*)lbl_80160CD0),
     {0x02,0x6D,0x02,0xAA},
-    (void*)((u8*)lbl_80160CF0),
+    (char*)((u8*)lbl_80160CF0),
     {0x00,0x00,0x00,0x00,0x02,0xB9,0x03,0x13},
-    (void*)((u8*)lbl_80160D08),
-    (void*)((u8*)lbl_80160D20),
+    (char*)((u8*)lbl_80160D08),
+    (char*)((u8*)lbl_80160D20),
     {0x03,0x16,0x03,0x4D},
-    (void*)((u8*)lbl_80160D34),
+    (char*)((u8*)lbl_80160D34),
     {0x00,0x00,0x00,0x00,0x03,0x51,0x03,0x74},
-    (void*)((u8*)lbl_80160D50),
+    (char*)((u8*)lbl_80160D50),
     {0x00,0x00,0x00,0x00,0x03,0x76,0x03,0x90},
-    (void*)((u8*)lbl_80160D70),
+    (char*)((u8*)lbl_80160D70),
     {0x00,0x00,0x00,0x00,0x03,0xA3,0x03,0xCB},
-    (void*)((u8*)lbl_80160D7C),
+    (char*)((u8*)lbl_80160D7C),
     {0x00,0x00,0x00,0x00,0x03,0xE2,0x04,0x1F},
-    (void*)((u8*)lbl_80160D98),
+    (char*)((u8*)lbl_80160D98),
     {0x00,0x00,0x00,0x00,0x04,0x25,0x04,0x71},
-    (void*)((u8*)lbl_80160DB8),
+    (char*)((u8*)lbl_80160DB8),
     {0x00,0x00,0x00,0x00,0x04,0x7C,0x04,0x8F},
-    (void*)((u8*)lbl_8029F63C),
+    (char*)((u8*)lbl_8029F63C),
     {0x00,0x00,0x00,0x00,0x04,0x94,0x04,0xE5},
-    (void*)((u8*)lbl_80160DDC),
+    (char*)((u8*)lbl_80160DDC),
     {0x00,0x00,0x00,0x00,0x05,0x21,0x05,0x3A},
-    (void*)((u8*)lbl_8029F644),
+    (char*)((u8*)lbl_8029F644),
     {0x00,0x00,0x00,0x00,0x05,0x4B,0x05,0x98},
-    (void*)((u8*)lbl_80160E00),
-    (void*)((u8*)lbl_80160E1C),
+    (char*)((u8*)lbl_80160E00),
+    (char*)((u8*)lbl_80160E1C),
     {0x05,0xA9,0x06,0x15},
-    (void*)((u8*)lbl_80160E34),
-    (void*)((u8*)lbl_80160E4C),
+    (char*)((u8*)lbl_80160E34),
+    (char*)((u8*)lbl_80160E4C),
     {0x06,0x39,0x06,0x4B},
-    (void*)((u8*)lbl_8029F648),
+    (char*)((u8*)lbl_8029F648),
     {0x00,0x00,0x00,0x00,0x06,0x4E,0x06,0x89},
-    (void*)((u8*)lbl_80160E60),
+    (char*)((u8*)lbl_80160E60),
     {0x00,0x00,0x00,0x00,0x07,0x3B,0x07,0x95},
-    (void*)((u8*)lbl_80160E7C),
-    (void*)((u8*)lbl_80160E88),
+    (char*)((u8*)lbl_80160E7C),
+    (char*)((u8*)lbl_80160E88),
     {0x07,0x9C,0x07,0xB3},
-    (void*)((u8*)lbl_8029F650),
+    (char*)((u8*)lbl_8029F650),
     {0x00,0x00,0x00,0x00,0x07,0xC5,0x08,0x03},
-    (void*)((u8*)lbl_80160EA8),
+    (char*)((u8*)lbl_80160EA8),
     {0x00,0x00,0x00,0x00,0x08,0x5E,0x08,0xBA},
-    (void*)((u8*)lbl_80160EC0),
-    (void*)((u8*)lbl_80160ED0),
+    (char*)((u8*)lbl_80160EC0),
+    (char*)((u8*)lbl_80160ED0),
     {0x08,0xC8,0x09,0x09},
-    (void*)((u8*)lbl_80160EF0),
-    (void*)((u8*)lbl_80160F08),
+    (char*)((u8*)lbl_80160EF0),
+    (char*)((u8*)lbl_80160F08),
     {0x09,0x11,0x09,0x5A},
-    (void*)((u8*)lbl_80160F1C),
+    (char*)((u8*)lbl_80160F1C),
     {0x00,0x00,0x00,0x00,0x09,0x6D,0x09,0xA2},
-    (void*)((u8*)lbl_80160F30),
+    (char*)((u8*)lbl_80160F30),
     {0x00,0x00,0x00,0x00,0x09,0xA5,0x09,0xD8},
-    (void*)((u8*)lbl_80160F4C),
-    (void*)((u8*)lbl_80160F68),
+    (char*)((u8*)lbl_80160F4C),
+    (char*)((u8*)lbl_80160F68),
     {0x09,0xDD,0x0A,0x28},
-    (void*)((u8*)lbl_80160F78),
+    (char*)((u8*)lbl_80160F78),
     {0x00,0x00,0x00,0x00,0x0A,0x3F,0x0A,0x91},
-    (void*)((u8*)lbl_80160F9C),
-    (void*)((u8*)lbl_80160FB8),
+    (char*)((u8*)lbl_80160F9C),
+    (char*)((u8*)lbl_80160FB8),
     {0x0A,0xB1,0x0B,0x1D},
-    (void*)((u8*)lbl_80160FD4),
-    (void*)((u8*)lbl_80160FE8),
+    (char*)((u8*)lbl_80160FD4),
+    (char*)((u8*)lbl_80160FE8),
     {0x0B,0x1D,0x0B,0x3F},
-    (void*)((u8*)lbl_80160FFC),
-    (void*)((u8*)lbl_8016101C),
+    (char*)((u8*)lbl_80160FFC),
+    (char*)((u8*)lbl_8016101C),
     {0x0B,0x47,0x0B,0x5C},
-    (void*)((u8*)lbl_8029F658),
+    (char*)((u8*)lbl_8029F658),
     {0x00,0x00,0x00,0x00,0x0B,0xEC,0x0C,0x40},
-    (void*)((u8*)lbl_8016102C),
-    (void*)((u8*)lbl_80161044),
+    (char*)((u8*)lbl_8016102C),
+    (char*)((u8*)lbl_80161044),
     {0x0C,0x4C,0x0C,0x85},
-    (void*)((u8*)lbl_8029F660),
-    (void*)((u8*)lbl_80161058),
+    (char*)((u8*)lbl_8029F660),
+    (char*)((u8*)lbl_80161058),
     {0x0C,0xB7,0x0D,0x02},
-    (void*)((u8*)lbl_8016107C),
-    (void*)((u8*)lbl_8016108C),
+    (char*)((u8*)lbl_8016107C),
+    (char*)((u8*)lbl_8016108C),
     {0x0D,0x14,0x0D,0x38},
-    (void*)((u8*)lbl_801610AC),
+    (char*)((u8*)lbl_801610AC),
     {0x00,0x00,0x00,0x00,0x0D,0x4E,0x0D,0x98},
-    (void*)((u8*)lbl_801610BC),
+    (char*)((u8*)lbl_801610BC),
     {0x00,0x00,0x00,0x00,0x0D,0xA1,0x0D,0xFA},
-    (void*)((u8*)lbl_801610DC),
-    (void*)((u8*)lbl_801610F4),
+    (char*)((u8*)lbl_801610DC),
+    (char*)((u8*)lbl_801610F4),
     {0x0E,0x08,0x0E,0x4D},
-    (void*)((u8*)lbl_80161110),
+    (char*)((u8*)lbl_80161110),
     {0x00,0x00,0x00,0x00,0x0E,0x60,0x0E,0x81},
-    (void*)((u8*)lbl_80161128),
+    (char*)((u8*)lbl_80161128),
     {0x00,0x00,0x00,0x00,0x0E,0x86,0x0E,0xFB},
-    (void*)((u8*)lbl_80161138),
-    (void*)((u8*)lbl_80161158),
+    (char*)((u8*)lbl_80161138),
+    (char*)((u8*)lbl_80161158),
     {0x0E,0xFF,0x0F,0x23},
-    (void*)((u8*)lbl_80161174),
+    (char*)((u8*)lbl_80161174),
     {0x00,0x00,0x00,0x00,0x0F,0x3A,0x0F,0x50},
-    (void*)((u8*)lbl_80161188),
+    (char*)((u8*)lbl_80161188),
     {0x00,0x00,0x00,0x00,0x10,0xDB,0x11,0x29},
-    (void*)((u8*)lbl_8029F668),
-    (void*)((u8*)lbl_80161194),
+    (char*)((u8*)lbl_8029F668),
+    (char*)((u8*)lbl_80161194),
     {0x11,0x62,0x11,0x80},
-    (void*)((u8*)lbl_8029F670),
+    (char*)((u8*)lbl_8029F670),
     {0x00,0x00,0x00,0x00,0x11,0xD4,0x11,0xEF},
-    (void*)((u8*)lbl_801611B4),
+    (char*)((u8*)lbl_801611B4),
     {0x00,0x00,0x00,0x00,0x11,0xF7,0x12,0x32},
-    (void*)((u8*)lbl_801611C4),
-    (void*)((u8*)lbl_801611E0),
+    (char*)((u8*)lbl_801611C4),
+    (char*)((u8*)lbl_801611E0),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
     u8 b33[4];
-    void* p34;
+    char* text34;
     u8 b35[8];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
 } lbl_80256160 = {
     {0x00,0x2C,0x00,0x51},
     {
-        { (void*)((u8*)lbl_801611B4), {0x00,0x00,0x00,0x00,0x00,0x58,0x00,0x8D} },
-        { (void*)((u8*)lbl_801611F8), {0x00,0x00,0x00,0x00,0x00,0x94,0x00,0xF0} },
-        { (void*)((u8*)lbl_80161210), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x3D} },
+        { (char*)((u8*)lbl_801611B4), {0x00,0x00,0x00,0x00,0x00,0x58,0x00,0x8D} },
+        { (char*)((u8*)lbl_801611F8), {0x00,0x00,0x00,0x00,0x00,0x94,0x00,0xF0} },
+        { (char*)((u8*)lbl_80161210), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x3D} },
     },
-    (void*)((u8*)lbl_8016122C),
-    (void*)((u8*)lbl_80161238),
+    (char*)((u8*)lbl_8016122C),
+    (char*)((u8*)lbl_80161238),
     {0x01,0x50,0x01,0xA0},
-    (void*)((u8*)lbl_80161260),
+    (char*)((u8*)lbl_80161260),
     {0x00,0x00,0x00,0x00,0x01,0xA4,0x01,0xC5},
-    (void*)((u8*)lbl_80161284),
+    (char*)((u8*)lbl_80161284),
     {0x00,0x00,0x00,0x00,0x01,0xCB,0x01,0xFD},
-    (void*)((u8*)lbl_80161290),
+    (char*)((u8*)lbl_80161290),
     {0x00,0x00,0x00,0x00,0x02,0x07,0x02,0x28},
-    (void*)((u8*)lbl_801612B8),
+    (char*)((u8*)lbl_801612B8),
     {0x00,0x00,0x00,0x00,0x02,0x32,0x02,0x4A},
-    (void*)((u8*)lbl_801612CC),
+    (char*)((u8*)lbl_801612CC),
     {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0xA6},
-    (void*)((u8*)lbl_801612D8),
+    (char*)((u8*)lbl_801612D8),
     {0x00,0x00,0x00,0x00,0x02,0xAA,0x02,0xCF},
-    (void*)((u8*)lbl_801612F8),
+    (char*)((u8*)lbl_801612F8),
     {0x00,0x00,0x00,0x00,0x02,0xCF,0x02,0xEA},
-    (void*)((u8*)lbl_80161308),
+    (char*)((u8*)lbl_80161308),
     {0x00,0x00,0x00,0x00,0x02,0xEE,0x03,0x18},
-    (void*)((u8*)lbl_8016131C),
+    (char*)((u8*)lbl_8016131C),
     {0x00,0x00,0x00,0x00,0x03,0x28,0x03,0x46},
-    (void*)((u8*)lbl_8016132C),
+    (char*)((u8*)lbl_8016132C),
     {0x00,0x00,0x00,0x00,0x03,0x51,0x03,0x85},
-    (void*)((u8*)lbl_80161348),
-    (void*)((u8*)lbl_8016135C),
+    (char*)((u8*)lbl_80161348),
+    (char*)((u8*)lbl_8016135C),
     {0x03,0x8D,0x03,0xA3},
-    (void*)((u8*)lbl_8029F42C),
+    (char*)((u8*)lbl_8029F42C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
-    void* p10;
+    char* text9;
+    char* text10;
     u8 b11[4];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
-    void* p33;
+    char* text32;
+    char* text33;
     u8 b34[4];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
     u8 b39[4];
-    void* p40;
-    void* p41;
+    char* text40;
+    char* text41;
     u8 b42[4];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
+    char* text45;
     u8 b46[8];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
+    char* text49;
     u8 b50[8];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
-    void* p54;
+    char* text53;
+    char* text54;
     u8 b55[4];
-    void* p56;
+    char* text56;
     u8 b57[8];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
+    char* text69;
     u8 b70[8];
-    void* p71;
+    char* text71;
     u8 b72[8];
-    void* p73;
+    char* text73;
     u8 b74[8];
-    void* p75;
+    char* text75;
     u8 b76[8];
-    void* p77;
+    char* text77;
     u8 b78[8];
-    void* p79;
-    void* p80;
+    char* text79;
+    char* text80;
     u8 b81[4];
-    void* p82;
+    char* text82;
     u8 b83[8];
-    void* p84;
+    char* text84;
     u8 b85[8];
-    void* p86;
+    char* text86;
     u8 b87[8];
-    void* p88;
+    char* text88;
     u8 b89[8];
-    void* p90;
+    char* text90;
     u8 b91[8];
-    void* p92;
+    char* text92;
     u8 b93[8];
-    void* p94;
+    char* text94;
     u8 b95[8];
-    void* p96;
+    char* text96;
     u8 b97[8];
-    void* p98;
-    void* p99;
+    char* text98;
+    char* text99;
 } lbl_8025622C = {
     {0x00,0x23,0x00,0x5A},
-    (void*)((u8*)lbl_80161374),
+    (char*)((u8*)lbl_80161374),
     {0x00,0x00,0x00,0x00,0x00,0x62,0x00,0x7F},
-    (void*)((u8*)lbl_8015B71C),
+    (char*)((u8*)lbl_8015B71C),
     {0x00,0x00,0x00,0x00,0x00,0x84,0x00,0xD8},
-    (void*)((u8*)lbl_80161384),
-    (void*)((u8*)lbl_8016139C),
+    (char*)((u8*)lbl_80161384),
+    (char*)((u8*)lbl_8016139C),
     {0x00,0xE8,0x01,0x0C},
-    (void*)((u8*)lbl_801613B4),
-    (void*)((u8*)lbl_8029F678),
+    (char*)((u8*)lbl_801613B4),
+    (char*)((u8*)lbl_8029F678),
     {0x01,0x25,0x01,0x8F},
-    (void*)((u8*)lbl_801613C4),
-    (void*)((u8*)lbl_801613E0),
+    (char*)((u8*)lbl_801613C4),
+    (char*)((u8*)lbl_801613E0),
     {0x01,0x93,0x01,0xB1},
-    (void*)((u8*)lbl_801613FC),
+    (char*)((u8*)lbl_801613FC),
     {0x00,0x00,0x00,0x00,0x01,0xD0,0x02,0x14},
-    (void*)((u8*)lbl_80161408),
+    (char*)((u8*)lbl_80161408),
     {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x45},
-    (void*)((u8*)lbl_80161428),
+    (char*)((u8*)lbl_80161428),
     {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0xB2},
-    (void*)((u8*)lbl_80161434),
-    (void*)((u8*)lbl_80161454),
+    (char*)((u8*)lbl_80161434),
+    (char*)((u8*)lbl_80161454),
     {0x02,0xD2,0x02,0xFC},
-    (void*)((u8*)lbl_80161464),
+    (char*)((u8*)lbl_80161464),
     {0x00,0x00,0x00,0x00,0x03,0x02,0x03,0x22},
-    (void*)((u8*)lbl_8029F680),
+    (char*)((u8*)lbl_8029F680),
     {0x00,0x00,0x00,0x00,0x03,0x9F,0x03,0xCC},
-    (void*)((u8*)lbl_8016147C),
+    (char*)((u8*)lbl_8016147C),
     {0x00,0x00,0x00,0x00,0x04,0x4E,0x04,0x86},
-    (void*)((u8*)lbl_80161488),
+    (char*)((u8*)lbl_80161488),
     {0x00,0x00,0x00,0x00,0x04,0x95,0x05,0x04},
-    (void*)((u8*)lbl_8016149C),
-    (void*)((u8*)lbl_801614AC),
+    (char*)((u8*)lbl_8016149C),
+    (char*)((u8*)lbl_801614AC),
     {0x05,0x13,0x05,0x34},
-    (void*)((u8*)lbl_801614CC),
+    (char*)((u8*)lbl_801614CC),
     {0x00,0x00,0x00,0x00,0x05,0x46,0x05,0xB6},
-    (void*)((u8*)lbl_801614DC),
-    (void*)((u8*)lbl_801614F8),
+    (char*)((u8*)lbl_801614DC),
+    (char*)((u8*)lbl_801614F8),
     {0x06,0x15,0x06,0x5F},
-    (void*)((u8*)lbl_8029F688),
-    (void*)((u8*)lbl_80161518),
+    (char*)((u8*)lbl_8029F688),
+    (char*)((u8*)lbl_80161518),
     {0x06,0x69,0x06,0xFD},
-    (void*)((u8*)lbl_8016153C),
+    (char*)((u8*)lbl_8016153C),
     {0x00,0x00,0x00,0x00,0x07,0xCC,0x08,0x08},
-    (void*)((u8*)lbl_80161548),
+    (char*)((u8*)lbl_80161548),
     {0x00,0x00,0x00,0x00,0x08,0x1F,0x08,0x39},
-    (void*)((u8*)lbl_8029F68C),
+    (char*)((u8*)lbl_8029F68C),
     {0x00,0x00,0x00,0x00,0x08,0x4F,0x08,0x85},
-    (void*)((u8*)lbl_80161568),
+    (char*)((u8*)lbl_80161568),
     {0x00,0x00,0x00,0x00,0x08,0x9C,0x08,0xD5},
-    (void*)((u8*)lbl_80161580),
+    (char*)((u8*)lbl_80161580),
     {0x00,0x00,0x00,0x00,0x08,0xE0,0x09,0x1E},
-    (void*)((u8*)lbl_8016158C),
-    (void*)((u8*)lbl_801615A4),
+    (char*)((u8*)lbl_8016158C),
+    (char*)((u8*)lbl_801615A4),
     {0x09,0x1E,0x09,0x69},
-    (void*)((u8*)lbl_801615BC),
+    (char*)((u8*)lbl_801615BC),
     {0x00,0x00,0x00,0x00,0x09,0x85,0x09,0xF3},
-    (void*)((u8*)lbl_801615E4),
-    (void*)((u8*)lbl_801615F8),
+    (char*)((u8*)lbl_801615E4),
+    (char*)((u8*)lbl_801615F8),
     {0x0A,0x00,0x0A,0x38},
-    (void*)((u8*)lbl_80161620),
+    (char*)((u8*)lbl_80161620),
     {0x00,0x00,0x00,0x00,0x0A,0x3E,0x0A,0x70},
-    (void*)((u8*)lbl_8016163C),
+    (char*)((u8*)lbl_8016163C),
     {0x00,0x00,0x00,0x00,0x0A,0xA5,0x0A,0xCA},
-    (void*)((u8*)lbl_80161650),
+    (char*)((u8*)lbl_80161650),
     {0x00,0x00,0x00,0x00,0x0A,0xD0,0x0A,0xEE},
-    (void*)((u8*)lbl_80161660),
+    (char*)((u8*)lbl_80161660),
     {0x00,0x00,0x00,0x00,0x0A,0xF1,0x0B,0x1B},
-    (void*)((u8*)lbl_8016166C),
+    (char*)((u8*)lbl_8016166C),
     {0x00,0x00,0x00,0x00,0x0B,0x22,0x0B,0x4F},
-    (void*)((u8*)lbl_80161680),
+    (char*)((u8*)lbl_80161680),
     {0x00,0x00,0x00,0x00,0x0B,0x82,0x0B,0x9D},
-    (void*)((u8*)lbl_8029F694),
+    (char*)((u8*)lbl_8029F694),
     {0x00,0x00,0x00,0x00,0x0B,0xAF,0x0B,0xD4},
-    (void*)((u8*)lbl_8016169C),
+    (char*)((u8*)lbl_8016169C),
     {0x00,0x00,0x00,0x00,0x0B,0xDC,0x0B,0xFE},
-    (void*)((u8*)lbl_801616B4),
+    (char*)((u8*)lbl_801616B4),
     {0x00,0x00,0x00,0x00,0x0C,0x0D,0x0C,0x42},
-    (void*)((u8*)lbl_801616C4),
-    (void*)((u8*)lbl_801616D4),
+    (char*)((u8*)lbl_801616C4),
+    (char*)((u8*)lbl_801616D4),
     {0x0C,0x48,0x0C,0x76},
-    (void*)((u8*)lbl_801616F0),
+    (char*)((u8*)lbl_801616F0),
     {0x00,0x00,0x00,0x00,0x0C,0x8A,0x0C,0xAC},
-    (void*)((u8*)lbl_80161708),
+    (char*)((u8*)lbl_80161708),
     {0x00,0x00,0x00,0x00,0x0C,0xB2,0x0C,0xDF},
-    (void*)((u8*)lbl_8029F69C),
+    (char*)((u8*)lbl_8029F69C),
     {0x00,0x00,0x00,0x00,0x0D,0x11,0x0D,0x4C},
-    (void*)((u8*)lbl_8016171C),
+    (char*)((u8*)lbl_8016171C),
     {0x00,0x00,0x00,0x00,0x0D,0x50,0x0D,0x91},
-    (void*)((u8*)lbl_80161738),
+    (char*)((u8*)lbl_80161738),
     {0x00,0x00,0x00,0x00,0x0D,0x99,0x0D,0xD1},
-    (void*)((u8*)lbl_8016174C),
+    (char*)((u8*)lbl_8016174C),
     {0x00,0x00,0x00,0x00,0x0D,0xE6,0x0E,0x16},
-    (void*)((u8*)lbl_80161764),
+    (char*)((u8*)lbl_80161764),
     {0x00,0x00,0x00,0x00,0x0E,0x32,0x0E,0x63},
-    (void*)((u8*)lbl_80161778),
+    (char*)((u8*)lbl_80161778),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[9];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
 } lbl_8025643C = {
     {0x01,0x39,0x01,0x4D},
     {
-        { (void*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xB1} },
-        { (void*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x01,0xC8,0x01,0xF7} },
-        { (void*)((u8*)lbl_80161790), {0x00,0x00,0x00,0x00,0x02,0x17,0x02,0x28} },
-        { (void*)((u8*)lbl_8029F6A4), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
-        { (void*)((u8*)lbl_801617AC), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
-        { (void*)((u8*)lbl_8029F6AC), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
-        { (void*)((u8*)lbl_801617C8), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
-        { (void*)((u8*)lbl_801617EC), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
-        { (void*)((u8*)lbl_801617F8), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xB1} },
+        { (char*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x01,0xC8,0x01,0xF7} },
+        { (char*)((u8*)lbl_80161790), {0x00,0x00,0x00,0x00,0x02,0x17,0x02,0x28} },
+        { (char*)((u8*)lbl_8029F6A4), {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x90} },
+        { (char*)((u8*)lbl_801617AC), {0x00,0x00,0x00,0x00,0x02,0xB0,0x02,0xCA} },
+        { (char*)((u8*)lbl_8029F6AC), {0x00,0x00,0x00,0x00,0x02,0xE8,0x03,0x1B} },
+        { (char*)((u8*)lbl_801617C8), {0x00,0x00,0x00,0x00,0x03,0x53,0x03,0x70} },
+        { (char*)((u8*)lbl_801617EC), {0x00,0x00,0x00,0x00,0x03,0x99,0x03,0xCC} },
+        { (char*)((u8*)lbl_801617F8), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
+    char* text7;
     u8 b8[8];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
 } lbl_802564B4 = {
     {0x01,0x3D,0x01,0x54},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x01,0xA3,0x01,0xF7},
-    (void*)((u8*)lbl_80161808),
-    (void*)((u8*)lbl_80161814),
+    (char*)((u8*)lbl_80161808),
+    (char*)((u8*)lbl_80161814),
     {0x02,0x70,0x02,0xA5},
-    (void*)((u8*)lbl_80161830),
+    (char*)((u8*)lbl_80161830),
     {0x00,0x00,0x00,0x00,0x02,0xB4,0x02,0xD1},
-    (void*)((u8*)lbl_80161848),
+    (char*)((u8*)lbl_80161848),
     {0x00,0x00,0x00,0x00,0x02,0xE1,0x03,0x08},
-    (void*)((u8*)lbl_8016185C),
+    (char*)((u8*)lbl_8016185C),
     {0x00,0x00,0x00,0x00,0x03,0xC8,0x03,0xDE},
-    (void*)((u8*)lbl_8029F688),
+    (char*)((u8*)lbl_8029F688),
     {0x00,0x00,0x00,0x00,0x04,0x07,0x04,0x26},
-    (void*)((u8*)lbl_8016186C),
+    (char*)((u8*)lbl_8016186C),
     {0x00,0x00,0x00,0x00,0x04,0x4A,0x04,0x77},
-    (void*)((u8*)lbl_8016187C),
+    (char*)((u8*)lbl_8016187C),
     {0x00,0x00,0x00,0x00,0x04,0x87,0x04,0xA6},
-    (void*)((u8*)lbl_80161890),
+    (char*)((u8*)lbl_80161890),
     {0x00,0x00,0x00,0x00,0x04,0xCF,0x04,0xED},
-    (void*)((u8*)lbl_8016189C),
+    (char*)((u8*)lbl_8016189C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
-    void* p12;
+    char* text11;
+    char* text12;
     u8 b13[4];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
     u8 b16[4];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
     u8 b21[4];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
 } lbl_80256538 = {
     {0x01,0x89,0x01,0xBD},
     {
-        { (void*)((u8*)lbl_801618A8), {0x00,0x00,0x00,0x00,0x01,0xDE,0x01,0xFE} },
-        { (void*)((u8*)lbl_801618C4), {0x00,0x00,0x00,0x00,0x02,0x20,0x02,0x39} },
-        { (void*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x02,0x85,0x02,0xC2} },
+        { (char*)((u8*)lbl_801618A8), {0x00,0x00,0x00,0x00,0x01,0xDE,0x01,0xFE} },
+        { (char*)((u8*)lbl_801618C4), {0x00,0x00,0x00,0x00,0x02,0x20,0x02,0x39} },
+        { (char*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x02,0x85,0x02,0xC2} },
     },
-    (void*)((u8*)lbl_801618DC),
-    (void*)((u8*)lbl_801618F8),
+    (char*)((u8*)lbl_801618DC),
+    (char*)((u8*)lbl_801618F8),
     {0x02,0xDD,0x03,0x11},
-    (void*)((u8*)lbl_80161904),
-    (void*)((u8*)lbl_8016191C),
+    (char*)((u8*)lbl_80161904),
+    (char*)((u8*)lbl_8016191C),
     {0x03,0x1B,0x03,0x90},
-    (void*)((u8*)lbl_80161930),
-    (void*)((u8*)lbl_80161958),
+    (char*)((u8*)lbl_80161930),
+    (char*)((u8*)lbl_80161958),
     {0x03,0xA3,0x03,0xD3},
-    (void*)((u8*)lbl_80161970),
+    (char*)((u8*)lbl_80161970),
     {0x00,0x00,0x00,0x00,0x03,0xE4,0x04,0x1B},
-    (void*)((u8*)lbl_80161988),
-    (void*)((u8*)lbl_801619A8),
+    (char*)((u8*)lbl_80161988),
+    (char*)((u8*)lbl_801619A8),
     {0x04,0x1B,0x04,0x43},
-    (void*)((u8*)lbl_801619B8),
+    (char*)((u8*)lbl_801619B8),
     {0x00,0x00,0x00,0x00,0x04,0x58,0x04,0x8B},
-    (void*)((u8*)lbl_801619CC),
+    (char*)((u8*)lbl_801619CC),
     {0x00,0x00,0x00,0x00,0x04,0x8F,0x04,0xC6},
-    (void*)((u8*)lbl_801619E0),
+    (char*)((u8*)lbl_801619E0),
     {0x00,0x00,0x00,0x00,0x04,0xF6,0x05,0x38},
-    (void*)((u8*)lbl_80161A04),
+    (char*)((u8*)lbl_80161A04),
     {0x00,0x00,0x00,0x00,0x05,0x87,0x05,0xD0},
-    (void*)((u8*)lbl_8029F6B4),
-    (void*)((u8*)lbl_80161A10),
+    (char*)((u8*)lbl_8029F6B4),
+    (char*)((u8*)lbl_80161A10),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
+    char* text22;
     u8 b23[8];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
-    void* p27;
+    char* text26;
+    char* text27;
 } lbl_802565E0 = {
     {0x01,0x43,0x01,0x62},
     {
-        { (void*)((u8*)lbl_8029F6BC), {0x00,0x00,0x00,0x00,0x01,0x7B,0x01,0x98} },
-        { (void*)((u8*)lbl_801618C4), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xCB} },
-        { (void*)((u8*)lbl_80161A30), {0x00,0x00,0x00,0x00,0x02,0x13,0x02,0x59} },
+        { (char*)((u8*)lbl_8029F6BC), {0x00,0x00,0x00,0x00,0x01,0x7B,0x01,0x98} },
+        { (char*)((u8*)lbl_801618C4), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xCB} },
+        { (char*)((u8*)lbl_80161A30), {0x00,0x00,0x00,0x00,0x02,0x13,0x02,0x59} },
     },
-    (void*)((u8*)lbl_80161A44),
-    (void*)((u8*)lbl_80161A58),
+    (char*)((u8*)lbl_80161A44),
+    (char*)((u8*)lbl_80161A58),
     {0x02,0x67,0x02,0xA4},
-    (void*)((u8*)lbl_80161A70),
+    (char*)((u8*)lbl_80161A70),
     {0x00,0x00,0x00,0x00,0x02,0xAF,0x02,0xE5},
-    (void*)((u8*)lbl_80161A84),
+    (char*)((u8*)lbl_80161A84),
     {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x45},
-    (void*)((u8*)lbl_80161AA4),
+    (char*)((u8*)lbl_80161AA4),
     {0x00,0x00,0x00,0x00,0x03,0x4C,0x03,0x9D},
-    (void*)((u8*)lbl_80161AB4),
-    (void*)((u8*)lbl_80161ACC),
+    (char*)((u8*)lbl_80161AB4),
+    (char*)((u8*)lbl_80161ACC),
     {0x03,0xBC,0x03,0xE1},
-    (void*)((u8*)lbl_80161AD8),
+    (char*)((u8*)lbl_80161AD8),
     {0x00,0x00,0x00,0x00,0x04,0x1F,0x04,0x45},
-    (void*)((u8*)lbl_80161AEC),
+    (char*)((u8*)lbl_80161AEC),
     {0x00,0x00,0x00,0x00,0x04,0x48,0x04,0x88},
-    (void*)((u8*)lbl_80161B04),
+    (char*)((u8*)lbl_80161B04),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[9];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
 } lbl_80256670 = {
     {0x01,0x36,0x01,0x4F},
     {
-        { (void*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x68,0x01,0xA0} },
-        { (void*)((u8*)lbl_80161B24), {0x00,0x00,0x00,0x00,0x01,0xB3,0x01,0xCF} },
-        { (void*)((u8*)lbl_8029F6C4), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
-        { (void*)((u8*)lbl_80161B38), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
-        { (void*)((u8*)lbl_80161B5C), {0x00,0x00,0x00,0x00,0x02,0x95,0x02,0xAD} },
-        { (void*)((u8*)lbl_8029F6CC), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
-        { (void*)((u8*)lbl_80161B7C), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
-        { (void*)((u8*)lbl_80161B8C), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
-        { (void*)((u8*)lbl_80161BA0), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x68,0x01,0xA0} },
+        { (char*)((u8*)lbl_80161B24), {0x00,0x00,0x00,0x00,0x01,0xB3,0x01,0xCF} },
+        { (char*)((u8*)lbl_8029F6C4), {0x00,0x00,0x00,0x00,0x01,0xD8,0x02,0x1D} },
+        { (char*)((u8*)lbl_80161B38), {0x00,0x00,0x00,0x00,0x02,0x39,0x02,0x73} },
+        { (char*)((u8*)lbl_80161B5C), {0x00,0x00,0x00,0x00,0x02,0x95,0x02,0xAD} },
+        { (char*)((u8*)lbl_8029F6CC), {0x00,0x00,0x00,0x00,0x02,0xBE,0x02,0xF8} },
+        { (char*)((u8*)lbl_80161B7C), {0x00,0x00,0x00,0x00,0x03,0x4A,0x03,0x8A} },
+        { (char*)((u8*)lbl_80161B8C), {0x00,0x00,0x00,0x00,0x04,0x54,0x04,0x84} },
+        { (char*)((u8*)lbl_80161BA0), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
     u8 b22[4];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
+    char* text33;
     u8 b34[8];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
-    void* p38;
+    char* text37;
+    char* text38;
 } lbl_802566E8 = {
     {0x01,0x39,0x01,0x51},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x01,0x74,0x01,0x99},
-    (void*)((u8*)lbl_80161BC4),
+    (char*)((u8*)lbl_80161BC4),
     {0x00,0x00,0x00,0x00,0x01,0xAB,0x01,0xEF},
-    (void*)((u8*)lbl_8029F6D0),
-    (void*)((u8*)lbl_80161BD4),
+    (char*)((u8*)lbl_8029F6D0),
+    (char*)((u8*)lbl_80161BD4),
     {0x01,0xF9,0x02,0x10},
-    (void*)((u8*)lbl_8029F63C),
+    (char*)((u8*)lbl_8029F63C),
     {0x00,0x00,0x00,0x00,0x02,0x21,0x02,0x3C},
-    (void*)((u8*)lbl_80161BF4),
+    (char*)((u8*)lbl_80161BF4),
     {0x00,0x00,0x00,0x00,0x02,0x3F,0x02,0x54},
-    (void*)((u8*)lbl_8029F6CC),
+    (char*)((u8*)lbl_8029F6CC),
     {0x00,0x00,0x00,0x00,0x02,0x57,0x02,0x90},
-    (void*)((u8*)lbl_80161C04),
+    (char*)((u8*)lbl_80161C04),
     {0x00,0x00,0x00,0x00,0x02,0x90,0x02,0xED},
-    (void*)((u8*)lbl_80161C2C),
-    (void*)((u8*)lbl_80161C54),
+    (char*)((u8*)lbl_80161C2C),
+    (char*)((u8*)lbl_80161C54),
     {0x02,0xF0,0x03,0x5C},
-    (void*)((u8*)lbl_80161C6C),
-    (void*)((u8*)lbl_80161C8C),
+    (char*)((u8*)lbl_80161C6C),
+    (char*)((u8*)lbl_80161C8C),
     {0x03,0x65,0x03,0xBA},
-    (void*)((u8*)lbl_80161CA4),
-    (void*)((u8*)lbl_80161CBC),
+    (char*)((u8*)lbl_80161CA4),
+    (char*)((u8*)lbl_80161CBC),
     {0x03,0xCE,0x04,0x0C},
-    (void*)((u8*)lbl_80161CDC),
+    (char*)((u8*)lbl_80161CDC),
     {0x00,0x00,0x00,0x00,0x04,0x17,0x04,0x39},
-    (void*)((u8*)lbl_80161CF4),
+    (char*)((u8*)lbl_80161CF4),
     {0x00,0x00,0x00,0x00,0x04,0x51,0x04,0x70},
-    (void*)((u8*)lbl_8029F6D8),
-    (void*)((u8*)lbl_80161D0C),
+    (char*)((u8*)lbl_8029F6D8),
+    (char*)((u8*)lbl_80161D0C),
     {0x04,0x9B,0x04,0xBB},
-    (void*)((u8*)lbl_80161D18),
+    (char*)((u8*)lbl_80161D18),
     {0x00,0x00,0x00,0x00,0x04,0xBE,0x04,0xE6},
-    (void*)((u8*)lbl_80161D24),
+    (char*)((u8*)lbl_80161D24),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[6];
-    void* p14;
-    void* p15;
+    char* text14;
+    char* text15;
 } lbl_802567A8 = {
     {0x01,0x45,0x01,0x5E},
     {
-        { (void*)((u8*)lbl_8029F6CC), {0x00,0x00,0x00,0x00,0x01,0x81,0x01,0xA2} },
-        { (void*)((u8*)lbl_80161D3C), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
-        { (void*)((u8*)lbl_80161D54), {0x00,0x00,0x00,0x00,0x01,0xEF,0x02,0x0C} },
-        { (void*)((u8*)lbl_8029F6E0), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
-        { (void*)((u8*)lbl_80161D64), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
-        { (void*)((u8*)lbl_80161D78), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F6CC), {0x00,0x00,0x00,0x00,0x01,0x81,0x01,0xA2} },
+        { (char*)((u8*)lbl_80161D3C), {0x00,0x00,0x00,0x00,0x01,0xA5,0x01,0xCD} },
+        { (char*)((u8*)lbl_80161D54), {0x00,0x00,0x00,0x00,0x01,0xEF,0x02,0x0C} },
+        { (char*)((u8*)lbl_8029F6E0), {0x00,0x00,0x00,0x00,0x02,0x5C,0x02,0x80} },
+        { (char*)((u8*)lbl_80161D64), {0x00,0x00,0x00,0x00,0x02,0x93,0x02,0xAF} },
+        { (char*)((u8*)lbl_80161D78), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[5];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
 } lbl_802567FC = {
     {0x01,0x46,0x01,0x63},
     {
-        { (void*)((u8*)lbl_8029F6E0), {0x00,0x00,0x00,0x00,0x01,0x82,0x01,0xAA} },
-        { (void*)((u8*)lbl_80161D3C), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
-        { (void*)((u8*)lbl_80161D88), {0x00,0x00,0x00,0x00,0x02,0x3A,0x02,0x5B} },
-        { (void*)((u8*)lbl_8029F660), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
-        { (void*)((u8*)lbl_80161DAC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
+        { (char*)((u8*)lbl_8029F6E0), {0x00,0x00,0x00,0x00,0x01,0x82,0x01,0xAA} },
+        { (char*)((u8*)lbl_80161D3C), {0x00,0x00,0x00,0x00,0x01,0xC8,0x02,0x11} },
+        { (char*)((u8*)lbl_80161D88), {0x00,0x00,0x00,0x00,0x02,0x3A,0x02,0x5B} },
+        { (char*)((u8*)lbl_8029F660), {0x00,0x00,0x00,0x00,0x02,0x68,0x02,0xC0} },
+        { (char*)((u8*)lbl_80161DAC), {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F} },
     },
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
+    char* text10;
     u8 b11[8];
-    void* p12;
+    char* text12;
     u8 b13[8];
-    void* p14;
+    char* text14;
     u8 b15[8];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
-    void* p20;
+    char* text19;
+    char* text20;
 } lbl_80256844 = {
     {0x02,0x26,0x02,0x47},
-    (void*)((u8*)lbl_80161DC8),
+    (char*)((u8*)lbl_80161DC8),
     {0x00,0x00,0x00,0x00,0x02,0x50,0x02,0x91},
-    (void*)((u8*)lbl_80161DD4),
-    (void*)((u8*)lbl_80161DE0),
+    (char*)((u8*)lbl_80161DD4),
+    (char*)((u8*)lbl_80161DE0),
     {0x02,0xB6,0x02,0xE8},
-    (void*)((u8*)lbl_80161DFC),
-    (void*)((u8*)lbl_80161E0C),
+    (char*)((u8*)lbl_80161DFC),
+    (char*)((u8*)lbl_80161E0C),
     {0x02,0xFC,0x03,0x21},
-    (void*)((u8*)lbl_80161E24),
+    (char*)((u8*)lbl_80161E24),
     {0x00,0x00,0x00,0x00,0x03,0x64,0x03,0x8A},
-    (void*)((u8*)lbl_80161E34),
+    (char*)((u8*)lbl_80161E34),
     {0x00,0x00,0x00,0x00,0x03,0x8E,0x03,0xB3},
-    (void*)((u8*)lbl_80161E44),
+    (char*)((u8*)lbl_80161E44),
     {0x00,0x00,0x00,0x00,0x03,0xC0,0x03,0xE4},
-    (void*)((u8*)lbl_8029F6E8),
-    (void*)((u8*)lbl_80161E60),
+    (char*)((u8*)lbl_8029F6E8),
+    (char*)((u8*)lbl_80161E60),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
-    void* p21;
+    char* text20;
+    char* text21;
     u8 b22[4];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
 } lbl_802568A4 = {
     {0x01,0x59,0x01,0x73},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x02,0x34,0x02,0x62},
-    (void*)((u8*)lbl_80161E7C),
+    (char*)((u8*)lbl_80161E7C),
     {0x00,0x00,0x00,0x00,0x02,0x76,0x02,0xD0},
-    (void*)((u8*)lbl_80161E94),
-    (void*)((u8*)lbl_80161EA0),
+    (char*)((u8*)lbl_80161E94),
+    (char*)((u8*)lbl_80161EA0),
     {0x02,0xEC,0x03,0x24},
-    (void*)((u8*)lbl_80161EC0),
+    (char*)((u8*)lbl_80161EC0),
     {0x00,0x00,0x00,0x00,0x03,0x2D,0x03,0x57},
-    (void*)((u8*)lbl_80161ED8),
+    (char*)((u8*)lbl_80161ED8),
     {0x00,0x00,0x00,0x00,0x03,0x6A,0x03,0xAD},
-    (void*)((u8*)lbl_80161EEC),
+    (char*)((u8*)lbl_80161EEC),
     {0x00,0x00,0x00,0x00,0x03,0xE3,0x04,0x08},
-    (void*)((u8*)lbl_8029F45C),
+    (char*)((u8*)lbl_8029F45C),
     {0x00,0x00,0x00,0x00,0x04,0x13,0x04,0x6A},
-    (void*)((u8*)lbl_80161F04),
-    (void*)((u8*)lbl_80161F14),
+    (char*)((u8*)lbl_80161F04),
+    (char*)((u8*)lbl_80161F14),
     {0x04,0x78,0x04,0xCD},
-    (void*)((u8*)lbl_80161F2C),
-    (void*)((u8*)lbl_80161F44),
+    (char*)((u8*)lbl_80161F2C),
+    (char*)((u8*)lbl_80161F44),
     {0x05,0x15,0x05,0x61},
-    (void*)((u8*)lbl_80161F54),
-    (void*)((u8*)lbl_80161F60),
+    (char*)((u8*)lbl_80161F54),
+    (char*)((u8*)lbl_80161F60),
     {0x05,0x67,0x05,0x97},
-    (void*)((u8*)lbl_80161F84),
+    (char*)((u8*)lbl_80161F84),
     {0x00,0x00,0x00,0x00,0x05,0xA1,0x05,0xD3},
-    (void*)((u8*)lbl_80161F9C),
+    (char*)((u8*)lbl_80161F9C),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[10];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
-    void* p33;
+    char* text32;
+    char* text33;
     u8 b34[4];
-    void* p35;
+    char* text35;
     u8 b36[8];
-    void* p37;
+    char* text37;
     u8 b38[8];
-    void* p39;
+    char* text39;
     u8 b40[8];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
 } lbl_80256940 = {
     {0x01,0x4A,0x01,0x63},
     {
-        { (void*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xE0} },
-        { (void*)((u8*)lbl_80161FB8), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
-        { (void*)((u8*)lbl_8029F6F0), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
-        { (void*)((u8*)lbl_80161FD8), {0x00,0x00,0x00,0x00,0x02,0x7F,0x02,0xA2} },
-        { (void*)((u8*)lbl_80162000), {0x00,0x00,0x00,0x00,0x02,0xA4,0x02,0xBE} },
-        { (void*)((u8*)lbl_8029F6F8), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
-        { (void*)((u8*)lbl_80162010), {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x32} },
-        { (void*)((u8*)lbl_80162034), {0x00,0x00,0x00,0x00,0x03,0x3C,0x03,0x7B} },
-        { (void*)((u8*)lbl_80162044), {0x00,0x00,0x00,0x00,0x03,0x7F,0x03,0xB1} },
-        { (void*)((u8*)lbl_80162064), {0x00,0x00,0x00,0x00,0x03,0xBC,0x04,0x25} },
+        { (char*)((u8*)lbl_8029F45C), {0x00,0x00,0x00,0x00,0x01,0x9B,0x01,0xE0} },
+        { (char*)((u8*)lbl_80161FB8), {0x00,0x00,0x00,0x00,0x01,0xEC,0x02,0x15} },
+        { (char*)((u8*)lbl_8029F6F0), {0x00,0x00,0x00,0x00,0x02,0x1F,0x02,0x59} },
+        { (char*)((u8*)lbl_80161FD8), {0x00,0x00,0x00,0x00,0x02,0x7F,0x02,0xA2} },
+        { (char*)((u8*)lbl_80162000), {0x00,0x00,0x00,0x00,0x02,0xA4,0x02,0xBE} },
+        { (char*)((u8*)lbl_8029F6F8), {0x00,0x00,0x00,0x00,0x02,0xC6,0x02,0xFA} },
+        { (char*)((u8*)lbl_80162010), {0x00,0x00,0x00,0x00,0x03,0x00,0x03,0x32} },
+        { (char*)((u8*)lbl_80162034), {0x00,0x00,0x00,0x00,0x03,0x3C,0x03,0x7B} },
+        { (char*)((u8*)lbl_80162044), {0x00,0x00,0x00,0x00,0x03,0x7F,0x03,0xB1} },
+        { (char*)((u8*)lbl_80162064), {0x00,0x00,0x00,0x00,0x03,0xBC,0x04,0x25} },
     },
-    (void*)((u8*)lbl_8016208C),
-    (void*)((u8*)lbl_801620B4),
+    (char*)((u8*)lbl_8016208C),
+    (char*)((u8*)lbl_801620B4),
     {0x04,0x2A,0x04,0x54},
-    (void*)((u8*)lbl_801620CC),
+    (char*)((u8*)lbl_801620CC),
     {0x00,0x00,0x00,0x00,0x04,0x6A,0x04,0xB0},
-    (void*)((u8*)lbl_801620E8),
-    (void*)((u8*)lbl_80162108),
+    (char*)((u8*)lbl_801620E8),
+    (char*)((u8*)lbl_80162108),
     {0x04,0xB9,0x05,0x0A},
-    (void*)((u8*)lbl_80162128),
+    (char*)((u8*)lbl_80162128),
     {0x00,0x00,0x00,0x00,0x05,0x23,0x05,0x75},
-    (void*)((u8*)lbl_80162140),
-    (void*)((u8*)lbl_80162158),
+    (char*)((u8*)lbl_80162140),
+    (char*)((u8*)lbl_80162158),
     {0x05,0x79,0x05,0xA5},
-    (void*)((u8*)lbl_80162174),
+    (char*)((u8*)lbl_80162174),
     {0x00,0x00,0x00,0x00,0x05,0xC4,0x06,0x12},
-    (void*)((u8*)lbl_80162194),
+    (char*)((u8*)lbl_80162194),
     {0x00,0x00,0x00,0x00,0x06,0x15,0x06,0x2E},
-    (void*)((u8*)lbl_8029F618),
+    (char*)((u8*)lbl_8029F618),
     {0x00,0x00,0x00,0x00,0x06,0xBB,0x06,0xF0},
-    (void*)((u8*)lbl_801621B8),
+    (char*)((u8*)lbl_801621B8),
     {0x00,0x00,0x00,0x00,0x07,0x0E,0x07,0x53},
-    (void*)((u8*)lbl_801621CC),
+    (char*)((u8*)lbl_801621CC),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
-    void* p5;
+    char* text4;
+    char* text5;
     u8 b6[4];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
+    char* text10;
     u8 b11[8];
-    void* p12;
-    void* p13;
+    char* text12;
+    char* text13;
     u8 b14[4];
-    void* p15;
-    void* p16;
+    char* text15;
+    char* text16;
     u8 b17[4];
-    void* p18;
+    char* text18;
     u8 b19[8];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
+    char* text27;
     u8 b28[8];
-    void* p29;
+    char* text29;
     u8 b30[8];
-    void* p31;
-    void* p32;
+    char* text31;
+    char* text32;
 } lbl_80256A3C = {
     {0x01,0x56,0x01,0x75},
-    (void*)((u8*)lbl_801621EC),
+    (char*)((u8*)lbl_801621EC),
     {0x00,0x00,0x00,0x00,0x01,0x7D,0x01,0xC4},
-    (void*)((u8*)lbl_801621F8),
-    (void*)((u8*)lbl_80162214),
+    (char*)((u8*)lbl_801621F8),
+    (char*)((u8*)lbl_80162214),
     {0x01,0xD4,0x02,0x2D},
-    (void*)((u8*)lbl_80162228),
-    (void*)((u8*)lbl_80162248),
+    (char*)((u8*)lbl_80162228),
+    (char*)((u8*)lbl_80162248),
     {0x02,0x32,0x02,0x66},
-    (void*)((u8*)lbl_80162270),
+    (char*)((u8*)lbl_80162270),
     {0x00,0x00,0x00,0x00,0x02,0x6A,0x02,0xB3},
-    (void*)((u8*)lbl_80162290),
-    (void*)((u8*)lbl_801622A4),
+    (char*)((u8*)lbl_80162290),
+    (char*)((u8*)lbl_801622A4),
     {0x02,0xC4,0x03,0x2C},
-    (void*)((u8*)lbl_801622C4),
-    (void*)((u8*)lbl_801622E8),
+    (char*)((u8*)lbl_801622C4),
+    (char*)((u8*)lbl_801622E8),
     {0x03,0x30,0x03,0x5D},
-    (void*)((u8*)lbl_80162300),
+    (char*)((u8*)lbl_80162300),
     {0x00,0x00,0x00,0x00,0x03,0x60,0x03,0xB3},
-    (void*)((u8*)lbl_8016231C),
+    (char*)((u8*)lbl_8016231C),
     {0x00,0x00,0x00,0x00,0x04,0x19,0x04,0x50},
-    (void*)((u8*)lbl_8016233C),
-    (void*)((u8*)lbl_80162358),
+    (char*)((u8*)lbl_8016233C),
+    (char*)((u8*)lbl_80162358),
     {0x04,0x5F,0x04,0x77},
-    (void*)((u8*)lbl_8029F618),
+    (char*)((u8*)lbl_8029F618),
     {0x00,0x00,0x00,0x00,0x04,0xEB,0x05,0x12},
-    (void*)((u8*)lbl_8016237C),
+    (char*)((u8*)lbl_8016237C),
     {0x00,0x00,0x00,0x00,0x05,0x1E,0x05,0x41},
-    (void*)((u8*)lbl_80162390),
+    (char*)((u8*)lbl_80162390),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
 } lbl_80256AD8 = {
     {0x01,0x35,0x01,0x53},
     {
-        { (void*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x02,0x52,0x02,0x8B} },
-        { (void*)((u8*)lbl_801623A0), {0x00,0x00,0x00,0x00,0x02,0xEA,0x03,0x01} },
-        { (void*)((u8*)lbl_8029F700), {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC} },
-        { (void*)((u8*)lbl_801623B8), {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A} },
+        { (char*)((u8*)lbl_8029F618), {0x00,0x00,0x00,0x00,0x02,0x52,0x02,0x8B} },
+        { (char*)((u8*)lbl_801623A0), {0x00,0x00,0x00,0x00,0x02,0xEA,0x03,0x01} },
+        { (char*)((u8*)lbl_8029F700), {0x00,0x00,0x00,0x00,0x03,0x6F,0x03,0xAC} },
+        { (char*)((u8*)lbl_801623B8), {0x00,0x00,0x00,0x00,0x05,0x43,0x05,0x8A} },
     },
-    (void*)((u8*)lbl_801623D0),
-    (void*)((u8*)lbl_801623E8),
+    (char*)((u8*)lbl_801623D0),
+    (char*)((u8*)lbl_801623E8),
     {0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
 } lbl_80256B20 = {
     {0x01,0x35,0x01,0x50},
-    (void*)((u8*)lbl_8029F618),
+    (char*)((u8*)lbl_8029F618),
     {0x00,0x00,0x00,0x00,0x01,0xE0,0x02,0x1C},
-    (void*)((u8*)lbl_80162404),
+    (char*)((u8*)lbl_80162404),
     {0x00,0x00,0x00,0x00,0x02,0x1C,0x02,0x89},
-    (void*)((u8*)lbl_80162424),
-    (void*)((u8*)lbl_80162444),
+    (char*)((u8*)lbl_80162424),
+    (char*)((u8*)lbl_80162444),
     {0x02,0xD0,0x02,0xF8},
-    (void*)((u8*)lbl_8016245C),
+    (char*)((u8*)lbl_8016245C),
     {0x00,0x00,0x00,0x00,0x04,0xFC,0x05,0x3C},
-    (void*)((u8*)lbl_80162470),
+    (char*)((u8*)lbl_80162470),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
-    void* p3;
+    char* text2;
+    char* text3;
     u8 b4[4];
-    void* p5;
+    char* text5;
     u8 b6[8];
-    void* p7;
-    void* p8;
+    char* text7;
+    char* text8;
     u8 b9[4];
-    void* p10;
-    void* p11;
+    char* text10;
+    char* text11;
     u8 b12[4];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
+    char* text17;
     u8 b18[8];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
-    void* p22;
+    char* text21;
+    char* text22;
     u8 b23[4];
-    void* p24;
+    char* text24;
     u8 b25[8];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
+    char* text32;
     u8 b33[8];
-    void* p34;
+    char* text34;
     u8 b35[8];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
     u8 b38[4];
-    void* p39;
+    char* text39;
     u8 b40[8];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
+    char* text48;
     u8 b49[8];
-    void* p50;
+    char* text50;
     u8 b51[8];
-    void* p52;
+    char* text52;
     u8 b53[8];
-    void* p54;
-    void* p55;
+    char* text54;
+    char* text55;
     u8 b56[4];
-    void* p57;
-    void* p58;
+    char* text57;
+    char* text58;
     u8 b59[4];
-    void* p60;
+    char* text60;
     u8 b61[8];
-    void* p62;
-    void* p63;
+    char* text62;
+    char* text63;
     u8 b64[4];
-    void* p65;
+    char* text65;
     u8 b66[8];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
+    char* text69;
     u8 b70[8];
-    void* p71;
+    char* text71;
     u8 b72[8];
-    void* p73;
+    char* text73;
     u8 b74[8];
-    void* p75;
+    char* text75;
     u8 b76[8];
-    void* p77;
-    void* p78;
+    char* text77;
+    char* text78;
 } lbl_80256B68 = {
     {0x00,0x46,0x00,0x98},
-    (void*)((u8*)lbl_80162494),
-    (void*)((u8*)lbl_801624A4),
+    (char*)((u8*)lbl_80162494),
+    (char*)((u8*)lbl_801624A4),
     {0x00,0xAF,0x00,0xF3},
-    (void*)((u8*)lbl_801624C0),
+    (char*)((u8*)lbl_801624C0),
     {0x00,0x00,0x00,0x00,0x01,0x02,0x01,0x79},
-    (void*)((u8*)lbl_801624DC),
-    (void*)((u8*)lbl_801624F8),
+    (char*)((u8*)lbl_801624DC),
+    (char*)((u8*)lbl_801624F8),
     {0x01,0x9A,0x02,0x08},
-    (void*)((u8*)lbl_80162518),
-    (void*)((u8*)lbl_8016252C),
+    (char*)((u8*)lbl_80162518),
+    (char*)((u8*)lbl_8016252C),
     {0x02,0x2D,0x02,0x5C},
-    (void*)((u8*)lbl_80162540),
+    (char*)((u8*)lbl_80162540),
     {0x00,0x00,0x00,0x00,0x02,0x5F,0x02,0x91},
-    (void*)((u8*)lbl_80162554),
+    (char*)((u8*)lbl_80162554),
     {0x00,0x00,0x00,0x00,0x02,0xA7,0x02,0xE3},
-    (void*)((u8*)lbl_8016256C),
+    (char*)((u8*)lbl_8016256C),
     {0x00,0x00,0x00,0x00,0x02,0xEC,0x03,0x1C},
-    (void*)((u8*)lbl_80162590),
+    (char*)((u8*)lbl_80162590),
     {0x00,0x00,0x00,0x00,0x03,0x34,0x03,0xA1},
-    (void*)((u8*)lbl_801625AC),
-    (void*)((u8*)lbl_801625D0),
+    (char*)((u8*)lbl_801625AC),
+    (char*)((u8*)lbl_801625D0),
     {0x03,0xA8,0x03,0xCE},
-    (void*)((u8*)lbl_801625EC),
+    (char*)((u8*)lbl_801625EC),
     {0x00,0x00,0x00,0x00,0x03,0xEA,0x04,0x21},
-    (void*)((u8*)lbl_80162608),
+    (char*)((u8*)lbl_80162608),
     {0x00,0x00,0x00,0x00,0x04,0x2D,0x04,0x4F},
-    (void*)((u8*)lbl_80162614),
+    (char*)((u8*)lbl_80162614),
     {0x00,0x00,0x00,0x00,0x04,0x53,0x04,0x68},
-    (void*)((u8*)lbl_8029F6CC),
+    (char*)((u8*)lbl_8029F6CC),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0xA5},
-    (void*)((u8*)lbl_80162624),
+    (char*)((u8*)lbl_80162624),
     {0x00,0x00,0x00,0x00,0x05,0xB2,0x05,0xD3},
-    (void*)((u8*)lbl_8029F688),
+    (char*)((u8*)lbl_8029F688),
     {0x00,0x00,0x00,0x00,0x05,0xE8,0x06,0x39},
-    (void*)((u8*)lbl_80162638),
-    (void*)((u8*)lbl_80162654),
+    (char*)((u8*)lbl_80162638),
+    (char*)((u8*)lbl_80162654),
     {0x06,0x45,0x06,0x85},
-    (void*)((u8*)lbl_80162678),
+    (char*)((u8*)lbl_80162678),
     {0x00,0x00,0x00,0x00,0x06,0x8B,0x06,0xB5},
-    (void*)((u8*)lbl_80162694),
+    (char*)((u8*)lbl_80162694),
     {0x00,0x00,0x00,0x00,0x07,0x11,0x07,0x35},
-    (void*)((u8*)lbl_801626B4),
+    (char*)((u8*)lbl_801626B4),
     {0x00,0x00,0x00,0x00,0x07,0x41,0x07,0x92},
-    (void*)((u8*)lbl_801626C8),
-    (void*)((u8*)lbl_801626E0),
+    (char*)((u8*)lbl_801626C8),
+    (char*)((u8*)lbl_801626E0),
     {0x07,0xC3,0x07,0xDA},
-    (void*)((u8*)lbl_8029F704),
+    (char*)((u8*)lbl_8029F704),
     {0x00,0x00,0x00,0x00,0x08,0x43,0x08,0x76},
-    (void*)((u8*)lbl_80162700),
+    (char*)((u8*)lbl_80162700),
     {0x00,0x00,0x00,0x00,0x08,0x8B,0x08,0xBA},
-    (void*)((u8*)lbl_80162714),
+    (char*)((u8*)lbl_80162714),
     {0x00,0x00,0x00,0x00,0x08,0xCE,0x09,0x15},
-    (void*)((u8*)lbl_80162724),
-    (void*)((u8*)lbl_8016274C),
+    (char*)((u8*)lbl_80162724),
+    (char*)((u8*)lbl_8016274C),
     {0x09,0x1D,0x09,0xB3},
-    (void*)((u8*)lbl_80162764),
-    (void*)((u8*)lbl_80162788),
+    (char*)((u8*)lbl_80162764),
+    (char*)((u8*)lbl_80162788),
     {0x09,0xB4,0x09,0xE6},
-    (void*)((u8*)lbl_801627A0),
+    (char*)((u8*)lbl_801627A0),
     {0x00,0x00,0x00,0x00,0x09,0xF6,0x0A,0x51},
-    (void*)((u8*)lbl_801627C0),
-    (void*)((u8*)lbl_801627E0),
+    (char*)((u8*)lbl_801627C0),
+    (char*)((u8*)lbl_801627E0),
     {0x0A,0x5D,0x0A,0xC0},
-    (void*)((u8*)lbl_801627FC),
+    (char*)((u8*)lbl_801627FC),
     {0x00,0x00,0x00,0x00,0x0A,0xC8,0x0A,0xE8},
-    (void*)((u8*)lbl_8029F70C),
+    (char*)((u8*)lbl_8029F70C),
     {0x00,0x00,0x00,0x00,0x0B,0x14,0x0B,0x3A},
-    (void*)((u8*)lbl_80162824),
+    (char*)((u8*)lbl_80162824),
     {0x00,0x00,0x00,0x00,0x0B,0x5B,0x0B,0x7A},
-    (void*)((u8*)lbl_8029F6E0),
+    (char*)((u8*)lbl_8029F6E0),
     {0x00,0x00,0x00,0x00,0x0B,0x92,0x0B,0xB5},
-    (void*)((u8*)lbl_80162830),
+    (char*)((u8*)lbl_80162830),
     {0x00,0x00,0x00,0x00,0x0B,0xBE,0x0B,0xD9},
-    (void*)((u8*)lbl_8029F6CC),
+    (char*)((u8*)lbl_8029F6CC),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
+    char* text13;
     u8 b14[8];
-    void* p15;
+    char* text15;
     u8 b16[8];
-    void* p17;
-    void* p18;
+    char* text17;
+    char* text18;
     u8 b19[4];
-    void* p20;
+    char* text20;
     u8 b21[8];
-    void* p22;
-    void* p23;
+    char* text22;
+    char* text23;
     u8 b24[4];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
+    char* text30;
     u8 b31[8];
-    void* p32;
-    void* p33;
+    char* text32;
+    char* text33;
     u8 b34[4];
-    void* p35;
-    void* p36;
+    char* text35;
+    char* text36;
     u8 b37[4];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
-    void* p42;
+    char* text41;
+    char* text42;
     u8 b43[4];
-    void* p44;
-    void* p45;
+    char* text44;
+    char* text45;
     u8 b46[4];
-    void* p47;
+    char* text47;
     u8 b48[8];
-    void* p49;
-    void* p50;
+    char* text49;
+    char* text50;
     u8 b51[4];
-    void* p52;
+    char* text52;
     u8 b53[8];
-    void* p54;
+    char* text54;
     u8 b55[8];
-    void* p56;
+    char* text56;
     u8 b57[8];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
+    char* text63;
     u8 b64[8];
-    void* p65;
-    void* p66;
+    char* text65;
+    char* text66;
     u8 b67[4];
-    void* p68;
+    char* text68;
     u8 b69[8];
-    void* p70;
-    void* p71;
+    char* text70;
+    char* text71;
     u8 b72[4];
-    void* p73;
-    void* p74;
+    char* text73;
+    char* text74;
     u8 b75[4];
-    void* p76;
+    char* text76;
     u8 b77[8];
-    void* p78;
+    char* text78;
     u8 b79[8];
-    void* p80;
+    char* text80;
     u8 b81[8];
-    void* p82;
+    char* text82;
     u8 b83[8];
-    void* p84;
-    void* p85;
+    char* text84;
+    char* text85;
 } lbl_80256D00 = {
     {0x00,0x3A,0x00,0x52},
-    (void*)((u8*)lbl_8029F670),
+    (char*)((u8*)lbl_8029F670),
     {0x00,0x00,0x00,0x00,0x00,0x6F,0x00,0x97},
-    (void*)((u8*)lbl_8029F714),
+    (char*)((u8*)lbl_8029F714),
     {0x00,0x00,0x00,0x00,0x00,0xC6,0x01,0x21},
-    (void*)((u8*)lbl_8016283C),
-    (void*)((u8*)lbl_80162854),
+    (char*)((u8*)lbl_8016283C),
+    (char*)((u8*)lbl_80162854),
     {0x01,0x2F,0x01,0x62},
-    (void*)((u8*)lbl_80162860),
+    (char*)((u8*)lbl_80162860),
     {0x00,0x00,0x00,0x00,0x01,0x84,0x01,0xD7},
-    (void*)((u8*)lbl_8016287C),
+    (char*)((u8*)lbl_8016287C),
     {0x00,0x00,0x00,0x00,0x01,0xFB,0x02,0x28},
-    (void*)((u8*)lbl_80162898),
+    (char*)((u8*)lbl_80162898),
     {0x00,0x00,0x00,0x00,0x02,0x31,0x02,0x57},
-    (void*)((u8*)lbl_801628A4),
+    (char*)((u8*)lbl_801628A4),
     {0x00,0x00,0x00,0x00,0x02,0x73,0x02,0xE4},
-    (void*)((u8*)lbl_801628B4),
-    (void*)((u8*)lbl_801628C8),
+    (char*)((u8*)lbl_801628B4),
+    (char*)((u8*)lbl_801628C8),
     {0x02,0xEC,0x03,0x15},
-    (void*)((u8*)lbl_801628E4),
+    (char*)((u8*)lbl_801628E4),
     {0x00,0x00,0x00,0x00,0x03,0x25,0x03,0x75},
-    (void*)((u8*)lbl_801628F4),
-    (void*)((u8*)lbl_80162910),
+    (char*)((u8*)lbl_801628F4),
+    (char*)((u8*)lbl_80162910),
     {0x03,0xA3,0x03,0xCD},
-    (void*)((u8*)lbl_80162924),
+    (char*)((u8*)lbl_80162924),
     {0x00,0x00,0x00,0x00,0x03,0xDB,0x04,0x45},
-    (void*)((u8*)lbl_80162930),
-    (void*)((u8*)lbl_80162950),
+    (char*)((u8*)lbl_80162930),
+    (char*)((u8*)lbl_80162950),
     {0x04,0x77,0x04,0xBC},
-    (void*)((u8*)lbl_80162968),
+    (char*)((u8*)lbl_80162968),
     {0x00,0x00,0x00,0x00,0x04,0xC9,0x05,0x40},
-    (void*)((u8*)lbl_80162988),
-    (void*)((u8*)lbl_801629B4),
+    (char*)((u8*)lbl_80162988),
+    (char*)((u8*)lbl_801629B4),
     {0x05,0x46,0x05,0xBB},
-    (void*)((u8*)lbl_801629D4),
-    (void*)((u8*)lbl_801629FC),
+    (char*)((u8*)lbl_801629D4),
+    (char*)((u8*)lbl_801629FC),
     {0x05,0xBF,0x06,0x29},
-    (void*)((u8*)lbl_80162A0C),
-    (void*)((u8*)lbl_80162A2C),
+    (char*)((u8*)lbl_80162A0C),
+    (char*)((u8*)lbl_80162A2C),
     {0x06,0x2E,0x06,0xA4},
-    (void*)((u8*)lbl_80162A54),
-    (void*)((u8*)lbl_80162A7C),
+    (char*)((u8*)lbl_80162A54),
+    (char*)((u8*)lbl_80162A7C),
     {0x06,0xAA,0x07,0x27},
-    (void*)((u8*)lbl_80162AA0),
-    (void*)((u8*)lbl_80162AB4),
+    (char*)((u8*)lbl_80162AA0),
+    (char*)((u8*)lbl_80162AB4),
     {0x07,0x33,0x07,0x58},
-    (void*)((u8*)lbl_80162ADC),
+    (char*)((u8*)lbl_80162ADC),
     {0x00,0x00,0x00,0x00,0x07,0x5D,0x07,0xCF},
-    (void*)((u8*)lbl_80162AF0),
-    (void*)((u8*)lbl_80162B14),
+    (char*)((u8*)lbl_80162AF0),
+    (char*)((u8*)lbl_80162B14),
     {0x08,0x56,0x08,0x76},
-    (void*)((u8*)lbl_8029F71C),
+    (char*)((u8*)lbl_8029F71C),
     {0x00,0x00,0x00,0x00,0x08,0x7D,0x08,0xBC},
-    (void*)((u8*)lbl_80162B3C),
+    (char*)((u8*)lbl_80162B3C),
     {0x00,0x00,0x00,0x00,0x08,0xD9,0x08,0xFC},
-    (void*)((u8*)lbl_8029F724),
+    (char*)((u8*)lbl_8029F724),
     {0x00,0x00,0x00,0x00,0x08,0xFF,0x09,0x94},
-    (void*)((u8*)lbl_80162B64),
-    (void*)((u8*)lbl_80162B8C),
+    (char*)((u8*)lbl_80162B64),
+    (char*)((u8*)lbl_80162B8C),
     {0x09,0x97,0x0A,0x02},
-    (void*)((u8*)lbl_80162BB4),
+    (char*)((u8*)lbl_80162BB4),
     {0x00,0x00,0x00,0x00,0x0A,0x25,0x0A,0x5A},
-    (void*)((u8*)lbl_80162BD8),
+    (char*)((u8*)lbl_80162BD8),
     {0x00,0x00,0x00,0x00,0x0A,0x5F,0x0A,0xE2},
-    (void*)((u8*)lbl_80162BF8),
-    (void*)((u8*)lbl_80162C18),
+    (char*)((u8*)lbl_80162BF8),
+    (char*)((u8*)lbl_80162C18),
     {0x0A,0xEE,0x0B,0x18},
-    (void*)((u8*)lbl_80162C38),
+    (char*)((u8*)lbl_80162C38),
     {0x00,0x00,0x00,0x00,0x0B,0x1C,0x0B,0x66},
-    (void*)((u8*)lbl_80162C48),
-    (void*)((u8*)lbl_80162C68),
+    (char*)((u8*)lbl_80162C48),
+    (char*)((u8*)lbl_80162C68),
     {0x0B,0x6F,0x0B,0xE0},
-    (void*)((u8*)lbl_80162C90),
-    (void*)((u8*)lbl_80162CAC),
+    (char*)((u8*)lbl_80162C90),
+    (char*)((u8*)lbl_80162CAC),
     {0x0B,0xE5,0x0C,0x06},
-    (void*)((u8*)lbl_80162CC0),
+    (char*)((u8*)lbl_80162CC0),
     {0x00,0x00,0x00,0x00,0x0C,0x15,0x0C,0x36},
-    (void*)((u8*)lbl_80162CCC),
+    (char*)((u8*)lbl_80162CCC),
     {0x00,0x00,0x00,0x00,0x0C,0x3C,0x0C,0x7C},
-    (void*)((u8*)lbl_80162CDC),
+    (char*)((u8*)lbl_80162CDC),
     {0x00,0x00,0x00,0x00,0x0C,0x85,0x0C,0xB9},
-    (void*)((u8*)lbl_80162CEC),
+    (char*)((u8*)lbl_80162CEC),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
-    void* p17;
+    char* text16;
+    char* text17;
     u8 b18[4];
-    void* p19;
+    char* text19;
     u8 b20[8];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
-    void* p24;
+    char* text23;
+    char* text24;
     u8 b25[4];
-    void* p26;
+    char* text26;
     u8 b27[8];
-    void* p28;
+    char* text28;
     u8 b29[8];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
-    void* p37;
+    char* text36;
+    char* text37;
     u8 b38[4];
-    void* p39;
-    void* p40;
+    char* text39;
+    char* text40;
     u8 b41[4];
-    void* p42;
-    void* p43;
+    char* text42;
+    char* text43;
     u8 b44[4];
-    void* p45;
+    char* text45;
     u8 b46[8];
-    void* p47;
-    void* p48;
+    char* text47;
+    char* text48;
     u8 b49[4];
-    void* p50;
-    void* p51;
+    char* text50;
+    char* text51;
     u8 b52[4];
-    void* p53;
-    void* p54;
+    char* text53;
+    char* text54;
     u8 b55[4];
-    void* p56;
-    void* p57;
+    char* text56;
+    char* text57;
     u8 b58[4];
-    void* p59;
+    char* text59;
     u8 b60[8];
-    void* p61;
+    char* text61;
     u8 b62[8];
-    void* p63;
-    void* p64;
+    char* text63;
+    char* text64;
     u8 b65[4];
-    void* p66;
+    char* text66;
     u8 b67[8];
-    void* p68;
-    void* p69;
+    char* text68;
+    char* text69;
     u8 b70[4];
-    void* p71;
-    void* p72;
+    char* text71;
+    char* text72;
     u8 b73[4];
-    void* p74;
-    void* p75;
+    char* text74;
+    char* text75;
     u8 b76[4];
-    void* p77;
-    void* p78;
+    char* text77;
+    char* text78;
     u8 b79[4];
-    void* p80;
+    char* text80;
     u8 b81[8];
-    void* p82;
+    char* text82;
     u8 b83[8];
-    void* p84;
-    void* p85;
+    char* text84;
+    char* text85;
     u8 b86[4];
-    void* p87;
-    void* p88;
+    char* text87;
+    char* text88;
     u8 b89[4];
-    void* p90;
+    char* text90;
     u8 b91[8];
-    void* p92;
-    void* p93;
+    char* text92;
+    char* text93;
     u8 b94[4];
-    void* p95;
-    void* p96;
+    char* text95;
+    char* text96;
     u8 b97[4];
-    void* p98;
-    void* p99;
+    char* text98;
+    char* text99;
     u8 b100[4];
-    void* p101;
+    char* text101;
     u8 b102[8];
-    void* p103;
+    char* text103;
     u8 b104[8];
-    void* p105;
+    char* text105;
     u8 b106[8];
-    void* p107;
+    char* text107;
     u8 b108[8];
-    void* p109;
+    char* text109;
     u8 b110[8];
-    void* p111;
+    char* text111;
     u8 b112[8];
-    void* p113;
+    char* text113;
     u8 b114[8];
-    void* p115;
-    void* p116;
+    char* text115;
+    char* text116;
     u8 b117[4];
-    void* p118;
+    char* text118;
     u8 b119[8];
-    void* p120;
+    char* text120;
     u8 b121[8];
-    void* p122;
-    void* p123;
+    char* text122;
+    char* text123;
 } lbl_80256EA4 = {
     {0x01,0x42,0x01,0x77},
     {
-        { (void*)((u8*)lbl_80160C6C), {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0} },
-        { (void*)((u8*)lbl_80160C7C), {0x00,0x00,0x00,0x00,0x01,0xC7,0x01,0xF4} },
-        { (void*)((u8*)lbl_80160C98), {0x00,0x00,0x00,0x00,0x01,0xFA,0x02,0x58} },
+        { (char*)((u8*)lbl_80160C6C), {0x00,0x00,0x00,0x00,0x01,0x86,0x01,0xB0} },
+        { (char*)((u8*)lbl_80160C7C), {0x00,0x00,0x00,0x00,0x01,0xC7,0x01,0xF4} },
+        { (char*)((u8*)lbl_80160C98), {0x00,0x00,0x00,0x00,0x01,0xFA,0x02,0x58} },
     },
-    (void*)((u8*)lbl_80160CB4),
-    (void*)((u8*)lbl_80160CD0),
+    (char*)((u8*)lbl_80160CB4),
+    (char*)((u8*)lbl_80160CD0),
     {0x02,0x6F,0x02,0xAD},
-    (void*)((u8*)lbl_80160CF0),
+    (char*)((u8*)lbl_80160CF0),
     {0x00,0x00,0x00,0x00,0x02,0xBE,0x03,0x39},
-    (void*)((u8*)lbl_80162D08),
-    (void*)((u8*)lbl_80162D34),
+    (char*)((u8*)lbl_80162D08),
+    (char*)((u8*)lbl_80162D34),
     {0x03,0x3D,0x03,0x6A},
-    (void*)((u8*)lbl_80162D58),
-    (void*)((u8*)lbl_80162D70),
+    (char*)((u8*)lbl_80162D58),
+    (char*)((u8*)lbl_80162D70),
     {0x03,0x70,0x03,0x98},
-    (void*)((u8*)lbl_80160D70),
+    (char*)((u8*)lbl_80160D70),
     {0x00,0x00,0x00,0x00,0x03,0xA5,0x03,0xCD},
-    (void*)((u8*)lbl_80162D7C),
+    (char*)((u8*)lbl_80162D7C),
     {0x00,0x00,0x00,0x00,0x03,0xE0,0x04,0x37},
-    (void*)((u8*)lbl_80162D9C),
-    (void*)((u8*)lbl_80162DC0),
+    (char*)((u8*)lbl_80162D9C),
+    (char*)((u8*)lbl_80162DC0),
     {0x04,0x3A,0x04,0x60},
-    (void*)((u8*)lbl_80162DD4),
+    (char*)((u8*)lbl_80162DD4),
     {0x00,0x00,0x00,0x00,0x04,0x74,0x04,0x9C},
-    (void*)((u8*)lbl_80162DFC),
+    (char*)((u8*)lbl_80162DFC),
     {0x00,0x00,0x00,0x00,0x04,0xD2,0x05,0x18},
-    (void*)((u8*)lbl_80162E0C),
-    (void*)((u8*)lbl_80162E2C),
+    (char*)((u8*)lbl_80162E0C),
+    (char*)((u8*)lbl_80162E2C),
     {0x05,0x55,0x05,0xC3},
-    (void*)((u8*)lbl_80162E3C),
-    (void*)((u8*)lbl_80162E64),
+    (char*)((u8*)lbl_80162E3C),
+    (char*)((u8*)lbl_80162E64),
     {0x05,0xC9,0x06,0x20},
-    (void*)((u8*)lbl_80162E80),
-    (void*)((u8*)lbl_80162EA4),
+    (char*)((u8*)lbl_80162E80),
+    (char*)((u8*)lbl_80162EA4),
     {0x06,0x23,0x06,0x74},
-    (void*)((u8*)lbl_80162ECC),
-    (void*)((u8*)lbl_80162EE8),
+    (char*)((u8*)lbl_80162ECC),
+    (char*)((u8*)lbl_80162EE8),
     {0x06,0x80,0x06,0xE3},
-    (void*)((u8*)lbl_80162F04),
-    (void*)((u8*)lbl_80162F20),
+    (char*)((u8*)lbl_80162F04),
+    (char*)((u8*)lbl_80162F20),
     {0x08,0xC1,0x08,0xE9},
-    (void*)((u8*)lbl_8029F70C),
+    (char*)((u8*)lbl_8029F70C),
     {0x00,0x00,0x00,0x00,0x08,0xEE,0x09,0x7A},
-    (void*)((u8*)lbl_80162F38),
-    (void*)((u8*)lbl_80162F60),
+    (char*)((u8*)lbl_80162F38),
+    (char*)((u8*)lbl_80162F60),
     {0x09,0x7E,0x09,0xF6},
-    (void*)((u8*)lbl_80162F78),
-    (void*)((u8*)lbl_80162F94),
+    (char*)((u8*)lbl_80162F78),
+    (char*)((u8*)lbl_80162F94),
     {0x0A,0x46,0x0A,0xD3},
-    (void*)((u8*)lbl_80162FAC),
-    (void*)((u8*)lbl_80162FD4),
+    (char*)((u8*)lbl_80162FAC),
+    (char*)((u8*)lbl_80162FD4),
     {0x0A,0xEB,0x0B,0x5E},
-    (void*)((u8*)lbl_80162FF0),
-    (void*)((u8*)lbl_80163018),
+    (char*)((u8*)lbl_80162FF0),
+    (char*)((u8*)lbl_80163018),
     {0x0B,0x75,0x0B,0x98},
-    (void*)((u8*)lbl_8029F72C),
+    (char*)((u8*)lbl_8029F72C),
     {0x00,0x00,0x00,0x00,0x0B,0xBF,0x0B,0xE1},
-    (void*)((u8*)lbl_8016303C),
+    (char*)((u8*)lbl_8016303C),
     {0x00,0x00,0x00,0x00,0x0B,0xE6,0x0C,0x5E},
-    (void*)((u8*)lbl_80163058),
-    (void*)((u8*)lbl_80163074),
+    (char*)((u8*)lbl_80163058),
+    (char*)((u8*)lbl_80163074),
     {0x0C,0x5E,0x0C,0xA6},
-    (void*)((u8*)lbl_80163090),
+    (char*)((u8*)lbl_80163090),
     {0x00,0x00,0x00,0x00,0x0C,0xB3,0x0D,0x15},
-    (void*)((u8*)lbl_801630B0),
-    (void*)((u8*)lbl_801630D0),
+    (char*)((u8*)lbl_801630B0),
+    (char*)((u8*)lbl_801630D0),
     {0x0D,0x30,0x0D,0x93},
-    (void*)((u8*)lbl_801630E4),
-    (void*)((u8*)lbl_801630F0),
+    (char*)((u8*)lbl_801630E4),
+    (char*)((u8*)lbl_801630F0),
     {0x0D,0xA0,0x0D,0xE2},
-    (void*)((u8*)lbl_8016311C),
-    (void*)((u8*)lbl_8016313C),
+    (char*)((u8*)lbl_8016311C),
+    (char*)((u8*)lbl_8016313C),
     {0x0D,0xE7,0x0E,0x30},
-    (void*)((u8*)lbl_8016314C),
-    (void*)((u8*)lbl_80163170),
+    (char*)((u8*)lbl_8016314C),
+    (char*)((u8*)lbl_80163170),
     {0x0E,0x3A,0x0E,0x55},
-    (void*)((u8*)lbl_80163188),
+    (char*)((u8*)lbl_80163188),
     {0x00,0x00,0x00,0x00,0x0E,0x55,0x0E,0x6E},
-    (void*)((u8*)lbl_8029F734),
+    (char*)((u8*)lbl_8029F734),
     {0x00,0x00,0x00,0x00,0x0E,0x71,0x0E,0xC0},
-    (void*)((u8*)lbl_8016319C),
-    (void*)((u8*)lbl_801631C0),
+    (char*)((u8*)lbl_8016319C),
+    (char*)((u8*)lbl_801631C0),
     {0x0E,0xD5,0x0F,0x1D},
-    (void*)((u8*)lbl_801631D4),
-    (void*)((u8*)lbl_8029F73C),
+    (char*)((u8*)lbl_801631D4),
+    (char*)((u8*)lbl_8029F73C),
     {0x0F,0x31,0x0F,0x90},
-    (void*)((u8*)lbl_801631FC),
+    (char*)((u8*)lbl_801631FC),
     {0x00,0x00,0x00,0x00,0x0F,0x93,0x0F,0xF4},
-    (void*)((u8*)lbl_80163220),
-    (void*)((u8*)lbl_8016323C),
+    (char*)((u8*)lbl_80163220),
+    (char*)((u8*)lbl_8016323C),
     {0x0F,0xFD,0x10,0x6C},
-    (void*)((u8*)lbl_80163250),
-    (void*)((u8*)lbl_80163278),
+    (char*)((u8*)lbl_80163250),
+    (char*)((u8*)lbl_80163278),
     {0x10,0x6F,0x10,0xFE},
-    (void*)((u8*)lbl_801632A0),
-    (void*)((u8*)lbl_801632C4),
+    (char*)((u8*)lbl_801632A0),
+    (char*)((u8*)lbl_801632C4),
     {0x11,0x03,0x11,0x31},
-    (void*)((u8*)lbl_801632EC),
+    (char*)((u8*)lbl_801632EC),
     {0x00,0x00,0x00,0x00,0x11,0x37,0x11,0x72},
-    (void*)((u8*)lbl_8016330C),
+    (char*)((u8*)lbl_8016330C),
     {0x00,0x00,0x00,0x00,0x11,0x78,0x11,0x90},
-    (void*)((u8*)lbl_80161660),
+    (char*)((u8*)lbl_80161660),
     {0x00,0x00,0x00,0x00,0x11,0x94,0x11,0xC4},
-    (void*)((u8*)lbl_80163334),
+    (char*)((u8*)lbl_80163334),
     {0x00,0x00,0x00,0x00,0x11,0xDC,0x12,0x02},
-    (void*)((u8*)lbl_80163350),
+    (char*)((u8*)lbl_80163350),
     {0x00,0x00,0x00,0x00,0x12,0x19,0x12,0x36},
-    (void*)((u8*)lbl_8029F688),
+    (char*)((u8*)lbl_8029F688),
     {0x00,0x00,0x00,0x00,0x12,0x43,0x12,0x81},
-    (void*)((u8*)lbl_80163364),
+    (char*)((u8*)lbl_80163364),
     {0x00,0x00,0x00,0x00,0x13,0x30,0x13,0x76},
-    (void*)((u8*)lbl_80163378),
-    (void*)((u8*)lbl_801633A4),
+    (char*)((u8*)lbl_80163378),
+    (char*)((u8*)lbl_801633A4),
     {0x13,0x7A,0x13,0xD3},
-    (void*)((u8*)lbl_801633B0),
+    (char*)((u8*)lbl_801633B0),
     {0x00,0x00,0x00,0x00,0x13,0xE1,0x14,0x00},
-    (void*)((u8*)lbl_801633D0),
+    (char*)((u8*)lbl_801633D0),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
+        char* text0;
         u8 data1[8];
     } entries[3];
-    void* p8;
-    void* p9;
+    char* text8;
+    char* text9;
     u8 b10[4];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
     u8 b20[4];
-    void* p21;
+    char* text21;
     u8 b22[8];
-    void* p23;
+    char* text23;
     u8 b24[8];
-    void* p25;
+    char* text25;
     u8 b26[8];
-    void* p27;
-    void* p28;
+    char* text27;
+    char* text28;
     u8 b29[4];
-    void* p30;
-    void* p31;
+    char* text30;
+    char* text31;
     u8 b32[4];
-    void* p33;
-    void* p34;
+    char* text33;
+    char* text34;
     u8 b35[4];
-    void* p36;
+    char* text36;
     u8 b37[8];
-    void* p38;
-    void* p39;
+    char* text38;
+    char* text39;
     u8 b40[4];
-    void* p41;
+    char* text41;
     u8 b42[8];
-    void* p43;
+    char* text43;
     u8 b44[8];
-    void* p45;
-    void* p46;
+    char* text45;
+    char* text46;
     u8 b47[4];
-    void* p48;
-    void* p49;
+    char* text48;
+    char* text49;
     u8 b50[4];
-    void* p51;
+    char* text51;
     u8 b52[8];
-    void* p53;
+    char* text53;
     u8 b54[8];
-    void* p55;
-    void* p56;
+    char* text55;
+    char* text56;
     u8 b57[4];
-    void* p58;
-    void* p59;
+    char* text58;
+    char* text59;
     u8 b60[4];
-    void* p61;
-    void* p62;
+    char* text61;
+    char* text62;
     u8 b63[4];
-    void* p64;
-    void* p65;
+    char* text64;
+    char* text65;
     u8 b66[4];
-    void* p67;
+    char* text67;
     u8 b68[8];
-    void* p69;
-    void* p70;
+    char* text69;
+    char* text70;
 } lbl_802570F0 = {
     {0x00,0x21,0x00,0x46},
     {
-        { (void*)((u8*)lbl_801633DC), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
-        { (void*)((u8*)lbl_801633F8), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
-        { (void*)((u8*)lbl_8016340C), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
+        { (char*)((u8*)lbl_801633DC), {0x00,0x00,0x00,0x00,0x00,0x56,0x00,0x7A} },
+        { (char*)((u8*)lbl_801633F8), {0x00,0x00,0x00,0x00,0x00,0xA8,0x00,0xEA} },
+        { (char*)((u8*)lbl_8016340C), {0x00,0x00,0x00,0x00,0x00,0xF9,0x01,0x65} },
     },
-    (void*)((u8*)lbl_80163424),
-    (void*)((u8*)lbl_80163450),
+    (char*)((u8*)lbl_80163424),
+    (char*)((u8*)lbl_80163450),
     {0x01,0x6F,0x01,0x9C},
-    (void*)((u8*)lbl_80163468),
+    (char*)((u8*)lbl_80163468),
     {0x00,0x00,0x00,0x00,0x01,0xA9,0x01,0xFB},
-    (void*)((u8*)lbl_80163480),
-    (void*)((u8*)lbl_8016349C),
+    (char*)((u8*)lbl_80163480),
+    (char*)((u8*)lbl_8016349C),
     {0x02,0x0D,0x02,0x58},
-    (void*)((u8*)lbl_801634B4),
+    (char*)((u8*)lbl_801634B4),
     {0x00,0x00,0x00,0x00,0x02,0x65,0x02,0xA9},
-    (void*)((u8*)lbl_801634CC),
-    (void*)((u8*)lbl_801634E4),
+    (char*)((u8*)lbl_801634CC),
+    (char*)((u8*)lbl_801634E4),
     {0x02,0xAF,0x02,0xF4},
-    (void*)((u8*)lbl_80163500),
+    (char*)((u8*)lbl_80163500),
     {0x00,0x00,0x00,0x00,0x03,0x12,0x03,0x3C},
-    (void*)((u8*)lbl_80163510),
+    (char*)((u8*)lbl_80163510),
     {0x00,0x00,0x00,0x00,0x03,0x8D,0x03,0xB2},
-    (void*)((u8*)lbl_8029F63C),
+    (char*)((u8*)lbl_8029F63C),
     {0x00,0x00,0x00,0x00,0x03,0xB9,0x04,0x13},
-    (void*)((u8*)lbl_80163524),
-    (void*)((u8*)lbl_80163544),
+    (char*)((u8*)lbl_80163524),
+    (char*)((u8*)lbl_80163544),
     {0x04,0x1C,0x04,0x81},
-    (void*)((u8*)lbl_8016355C),
-    (void*)((u8*)lbl_8016357C),
+    (char*)((u8*)lbl_8016355C),
+    (char*)((u8*)lbl_8016357C),
     {0x04,0xE6,0x05,0x1E},
-    (void*)((u8*)lbl_801635A0),
-    (void*)((u8*)lbl_801635B0),
+    (char*)((u8*)lbl_801635A0),
+    (char*)((u8*)lbl_801635B0),
     {0x05,0x23,0x05,0x3F},
-    (void*)((u8*)lbl_8029F63C),
+    (char*)((u8*)lbl_8029F63C),
     {0x00,0x00,0x00,0x00,0x05,0x49,0x05,0xB2},
-    (void*)((u8*)lbl_801635D0),
-    (void*)((u8*)lbl_801635F0),
+    (char*)((u8*)lbl_801635D0),
+    (char*)((u8*)lbl_801635F0),
     {0x05,0xCB,0x05,0xE7},
-    (void*)((u8*)lbl_80163610),
+    (char*)((u8*)lbl_80163610),
     {0x00,0x00,0x00,0x00,0x05,0xEF,0x06,0x15},
-    (void*)((u8*)lbl_8016361C),
+    (char*)((u8*)lbl_8016361C),
     {0x00,0x00,0x00,0x00,0x06,0x38,0x06,0x94},
-    (void*)((u8*)lbl_80163634),
-    (void*)((u8*)lbl_80163644),
+    (char*)((u8*)lbl_80163634),
+    (char*)((u8*)lbl_80163644),
     {0x06,0xBC,0x07,0x1F},
-    (void*)((u8*)lbl_80163664),
-    (void*)((u8*)lbl_80163680),
+    (char*)((u8*)lbl_80163664),
+    (char*)((u8*)lbl_80163680),
     {0x07,0x3C,0x07,0x61},
-    (void*)((u8*)lbl_801636AC),
+    (char*)((u8*)lbl_801636AC),
     {0x00,0x00,0x00,0x00,0x07,0x64,0x07,0x7C},
-    (void*)((u8*)lbl_801636C0),
+    (char*)((u8*)lbl_801636C0),
     {0x00,0x00,0x00,0x00,0x08,0xF0,0x09,0x2E},
-    (void*)((u8*)lbl_801636CC),
-    (void*)((u8*)lbl_801636E0),
+    (char*)((u8*)lbl_801636CC),
+    (char*)((u8*)lbl_801636E0),
     {0x09,0x3E,0x09,0x7F},
-    (void*)((u8*)lbl_80163700),
-    (void*)((u8*)lbl_80163714),
+    (char*)((u8*)lbl_80163700),
+    (char*)((u8*)lbl_80163714),
     {0x09,0x8E,0x0A,0x06},
-    (void*)((u8*)lbl_80163734),
-    (void*)((u8*)lbl_80163758),
+    (char*)((u8*)lbl_80163734),
+    (char*)((u8*)lbl_80163758),
     {0x0A,0x30,0x0A,0xC2},
-    (void*)((u8*)lbl_80163770),
-    (void*)((u8*)lbl_8016378C),
+    (char*)((u8*)lbl_80163770),
+    (char*)((u8*)lbl_8016378C),
     {0x0A,0xD7,0x0A,0xF8},
-    (void*)((u8*)lbl_801637A0),
+    (char*)((u8*)lbl_801637A0),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420),
 };
 
 struct {
     u8 b1[4];
-    void* p2;
+    char* text2;
     u8 b3[8];
-    void* p4;
+    char* text4;
     u8 b5[8];
-    void* p6;
-    void* p7;
+    char* text6;
+    char* text7;
     u8 b8[4];
-    void* p9;
+    char* text9;
     u8 b10[8];
-    void* p11;
+    char* text11;
     u8 b12[8];
-    void* p13;
-    void* p14;
+    char* text13;
+    char* text14;
     u8 b15[4];
-    void* p16;
+    char* text16;
     u8 b17[8];
-    void* p18;
-    void* p19;
+    char* text18;
+    char* text19;
 } lbl_80257240 = {
     {0x00,0x46,0x00,0x86},
-    (void*)((u8*)lbl_801637B4),
+    (char*)((u8*)lbl_801637B4),
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
-    (void*)((u8*)lbl_801637D0),
+    (char*)((u8*)lbl_801637D0),
     {0x00,0x00,0x00,0x00,0x01,0x12,0x01,0x57},
-    (void*)((u8*)lbl_801637E0),
-    (void*)((u8*)lbl_801637F0),
+    (char*)((u8*)lbl_801637E0),
+    (char*)((u8*)lbl_801637F0),
     {0x01,0x71,0x01,0xC0},
-    (void*)((u8*)lbl_80163808),
+    (char*)((u8*)lbl_80163808),
     {0x00,0x00,0x00,0x00,0x02,0x40,0x02,0x81},
-    (void*)((u8*)lbl_8016382C),
+    (char*)((u8*)lbl_8016382C),
     {0x00,0x00,0x00,0x00,0x02,0x84,0x02,0xE8},
-    (void*)((u8*)lbl_80163850),
-    (void*)((u8*)lbl_80163878),
+    (char*)((u8*)lbl_80163850),
+    (char*)((u8*)lbl_80163878),
     {0x03,0x1B,0x03,0x48},
-    (void*)((u8*)lbl_80163894),
+    (char*)((u8*)lbl_80163894),
     {0x00,0x00,0x00,0x00,0x27,0x0F,0x27,0x0F},
-    (void*)((u8*)lbl_8029F420),
-    (void*)((u8*)lbl_8029F420)
+    (char*)((u8*)lbl_8029F420),
+    (char*)((u8*)lbl_8029F420)
 };
 
+/* FIELD-NAMING PASS EVIDENCE: this is the only symbol in this entire
+   0x802530E8..0x80257520 file that ANY code in the retail binary actually
+   dereferences - confirmed exhaustively via
+   `tools.elfutil.find_address_taken_refs` scanning the WHOLE retail .text
+   section (every lis/addis+addi/ori pair, all 0x13DF24 bytes) against every
+   word address in this file's range: the ONLY hit is a single
+   `lis r4,lbl_802572A0@ha` / `addi r4,r4,lbl_802572A0@l` pair at
+   0x800CEC90/0x800CECA0, inside the real, already-named function
+   MaybeCreateTextWindow (0x800CEC48, extern-declared in
+   game/GetGlobalStateField.c). That function computes
+   `entries[arg0].langSlotPtr[arg1-2]` (verified by working the real
+   instructions backward: `mulli r3,r25,0x14` is `arg0*sizeof(entries[0])`,
+   `slwi r0,r26,2` is `arg1*sizeof(void*)`, and the final `lwz r0,-4(r3)`
+   shifts the sum back by exactly one slot - algebraically this can only
+   land on a `langSlotPtr[k]` word when `arg1 == k+2`) and stores the raw
+   pointer, undereferenced, into offset 0x8 of a freshly
+   GameHeapAlloc'd 0x334-byte buffer (further consumer not chased - out of
+   scope here). All 3 real call sites of MaybeCreateTextWindow
+   (game/GetGlobalStateField.c:219, and two not-yet-decompiled sites at
+   0x80045100 and 0x800C5F58) pass `MaybeGetLanguage()` as that `arg1` -
+   i.e. `langSlotPtr[k]` is a genuine per-language resource-pointer slot
+   table, k = language_id - 2. Since g_gameSettings.language only ever
+   takes the values 1 or 2 in retail (game/GetLanguage.c,
+   game/OptionsLanguageSetting.c), only langSlotPtr[0] (language id 2) is
+   ever reached by any confirmed code path; slots 1-3 (would-be language
+   ids 3-5) exist in every record with the same shape but are never
+   selected by anything decompiled or found via the .text scan above -
+   consistent with game/OptionsLanguageSetting.c's own note that the
+   game's assets carry a full 5-language string table the shipped build
+   never fully exercises. `defaultLangSlotPtr[4]` below is the same
+   4-slot layout for one extra, past-the-end 22nd record (confirmed by the
+   same index arithmetic: entries[21].langSlotPtr[0] computes to exactly
+   this field's own address) - left as separate trailing fields rather
+   than folded into `entries[22]` since that would be a real shape change
+   and the byte layout is already unambiguous either way.
+
+   Every OTHER struct in this file (all "leaf" records from lbl_802530E8
+   through lbl_80257240) is referenced ONLY as one of these
+   `langSlotPtr`/`defaultLangSlotPtr` opaque starting addresses - the same
+   whole-.text scan found no lis/addis+addi/ori pair anywhere that targets
+   any address inside any leaf struct's own body (only its very first
+   byte, taken here). No decompiled or undecompiled CODE has been found
+   that dereferences an inner field of any leaf struct - that part of the
+   search is real and exhausted, not an unlooked-at gap. Their `void*
+   textN` fields (formerly `ptr0`/`pN`) were still named with real
+   evidence, just of a different kind - see the file's own top-of-file
+   FIELD-NAMING PASS comment for the data-to-data technique (every one of
+   those fields' real target bytes decodes to a printable string) used
+   there instead. Only the byte-blob `dataN[..]`/`bN[..]` fields alongside
+   them remain generic, for lack of ANY evidence (code or data) about
+   their meaning beyond an ascending-numeric-pair pattern. */
 struct {
     u8 b1[4];
     struct {
-        void* ptr0;
-        void* ptr1;
-        void* ptr2;
-        void* ptr3;
-        u8 data4[4];
+        void* langSlotPtr[4];
+        u8 data4[4]; /* always 0 in every record; incidentally the value
+                        MaybeCreateTextWindow reads for language id 1 (see
+                        above: k=1-2=-1 wraps into THIS field of the
+                        previous entries[] row), which is how language id 1
+                        ends up with a null resource pointer - real
+                        behavior, but the byte content itself still has no
+                        further confirmed meaning. */
     } entries[21];
-    void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
+    void* defaultLangSlotPtr[4];
     u8 b111[200];
 } lbl_802572A0 = {
     {0x00,0x00,0x00,0x00},
     {
-        { (void*)((u8*)lbl_80252860), (void*)((u8*)&lbl_80253BD4), (void*)((u8*)&lbl_80254D5C), (void*)((u8*)&lbl_80255F20), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252B6C), (void*)((u8*)&lbl_80253EBC), (void*)((u8*)&lbl_80255050), (void*)((u8*)&lbl_8025622C), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252AA0), (void*)((u8*)&lbl_80253DFC), (void*)((u8*)&lbl_80254F90), (void*)((u8*)&lbl_80256160), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252D7C), (void*)((u8*)&lbl_802540A8), (void*)((u8*)&lbl_8025523C), (void*)((u8*)&lbl_8025643C), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252DF4), (void*)((u8*)&lbl_802540FC), (void*)((u8*)&lbl_802552B4), (void*)((u8*)&lbl_802564B4), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252FB0), (void*)((u8*)&lbl_8025427C), (void*)((u8*)&lbl_80255434), (void*)((u8*)&lbl_80256670), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80253028), (void*)((u8*)&lbl_802542DC), (void*)((u8*)&lbl_80255488), (void*)((u8*)&lbl_802566E8), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_802530E8), (void*)((u8*)&lbl_80254378), (void*)((u8*)&lbl_80255524), (void*)((u8*)&lbl_802567A8), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_8025313C), (void*)((u8*)&lbl_802543B4), (void*)((u8*)&lbl_80255560), (void*)((u8*)&lbl_802567FC), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252E78), (void*)((u8*)&lbl_80254168), (void*)((u8*)&lbl_80255320), (void*)((u8*)&lbl_80256538), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)lbl_80252F20), (void*)((u8*)&lbl_802541F8), (void*)((u8*)&lbl_802553B0), (void*)((u8*)&lbl_802565E0), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253184), (void*)((u8*)&lbl_802543E4), (void*)((u8*)&lbl_80255590), (void*)((u8*)&lbl_80256844), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_802531E4), (void*)((u8*)&lbl_80254444), (void*)((u8*)&lbl_802555F0), (void*)((u8*)&lbl_802568A4), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253280), (void*)((u8*)&lbl_802544C8), (void*)((u8*)&lbl_80255674), (void*)((u8*)&lbl_80256940), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_8025337C), (void*)((u8*)&lbl_80254588), (void*)((u8*)&lbl_80255734), (void*)((u8*)&lbl_80256A3C), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253418), (void*)((u8*)&lbl_80254618), (void*)((u8*)&lbl_802557C4), (void*)((u8*)&lbl_80256AD8), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253460), (void*)((u8*)&lbl_80254648), (void*)((u8*)&lbl_802557F4), (void*)((u8*)&lbl_80256B20), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_802534A8), (void*)((u8*)&lbl_80254684), (void*)((u8*)&lbl_8025583C), (void*)((u8*)&lbl_80256B68), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_802537D8), (void*)((u8*)&lbl_8025496C), (void*)((u8*)&lbl_80255B18), (void*)((u8*)&lbl_80256EA4), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253A24), (void*)((u8*)&lbl_80254BAC), (void*)((u8*)&lbl_80255D70), (void*)((u8*)&lbl_802570F0), {0x00,0x00,0x00,0x00} },
-        { (void*)((u8*)&lbl_80253640), (void*)((u8*)&lbl_802547E0), (void*)((u8*)&lbl_80255998), (void*)((u8*)&lbl_80256D00), {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252860), (void*)((u8*)&lbl_80253BD4), (void*)((u8*)&lbl_80254D5C), (void*)((u8*)&lbl_80255F20) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252B6C), (void*)((u8*)&lbl_80253EBC), (void*)((u8*)&lbl_80255050), (void*)((u8*)&lbl_8025622C) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252AA0), (void*)((u8*)&lbl_80253DFC), (void*)((u8*)&lbl_80254F90), (void*)((u8*)&lbl_80256160) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252D7C), (void*)((u8*)&lbl_802540A8), (void*)((u8*)&lbl_8025523C), (void*)((u8*)&lbl_8025643C) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252DF4), (void*)((u8*)&lbl_802540FC), (void*)((u8*)&lbl_802552B4), (void*)((u8*)&lbl_802564B4) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252FB0), (void*)((u8*)&lbl_8025427C), (void*)((u8*)&lbl_80255434), (void*)((u8*)&lbl_80256670) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80253028), (void*)((u8*)&lbl_802542DC), (void*)((u8*)&lbl_80255488), (void*)((u8*)&lbl_802566E8) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_802530E8), (void*)((u8*)&lbl_80254378), (void*)((u8*)&lbl_80255524), (void*)((u8*)&lbl_802567A8) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_8025313C), (void*)((u8*)&lbl_802543B4), (void*)((u8*)&lbl_80255560), (void*)((u8*)&lbl_802567FC) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252E78), (void*)((u8*)&lbl_80254168), (void*)((u8*)&lbl_80255320), (void*)((u8*)&lbl_80256538) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)lbl_80252F20), (void*)((u8*)&lbl_802541F8), (void*)((u8*)&lbl_802553B0), (void*)((u8*)&lbl_802565E0) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253184), (void*)((u8*)&lbl_802543E4), (void*)((u8*)&lbl_80255590), (void*)((u8*)&lbl_80256844) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_802531E4), (void*)((u8*)&lbl_80254444), (void*)((u8*)&lbl_802555F0), (void*)((u8*)&lbl_802568A4) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253280), (void*)((u8*)&lbl_802544C8), (void*)((u8*)&lbl_80255674), (void*)((u8*)&lbl_80256940) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_8025337C), (void*)((u8*)&lbl_80254588), (void*)((u8*)&lbl_80255734), (void*)((u8*)&lbl_80256A3C) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253418), (void*)((u8*)&lbl_80254618), (void*)((u8*)&lbl_802557C4), (void*)((u8*)&lbl_80256AD8) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253460), (void*)((u8*)&lbl_80254648), (void*)((u8*)&lbl_802557F4), (void*)((u8*)&lbl_80256B20) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_802534A8), (void*)((u8*)&lbl_80254684), (void*)((u8*)&lbl_8025583C), (void*)((u8*)&lbl_80256B68) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_802537D8), (void*)((u8*)&lbl_8025496C), (void*)((u8*)&lbl_80255B18), (void*)((u8*)&lbl_80256EA4) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253A24), (void*)((u8*)&lbl_80254BAC), (void*)((u8*)&lbl_80255D70), (void*)((u8*)&lbl_802570F0) }, {0x00,0x00,0x00,0x00} },
+        { { (void*)((u8*)&lbl_80253640), (void*)((u8*)&lbl_802547E0), (void*)((u8*)&lbl_80255998), (void*)((u8*)&lbl_80256D00) }, {0x00,0x00,0x00,0x00} },
     },
-    (void*)((u8*)&lbl_80253B74),
-    (void*)((u8*)&lbl_80254CFC),
-    (void*)((u8*)&lbl_80255EC0),
-    (void*)((u8*)&lbl_80257240),
+    { (void*)((u8*)&lbl_80253B74), (void*)((u8*)&lbl_80254CFC), (void*)((u8*)&lbl_80255EC0), (void*)((u8*)&lbl_80257240) },
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
 };
