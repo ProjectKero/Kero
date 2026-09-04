@@ -4,10 +4,13 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawGradientQuad.h"
+#include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800ACD78.h"
 #include "game/fn_8013FD1C.h"
 #include "game/fn_8013F0F0.h"
+#include "game/fn_80065680.h"
+#include "game/ShopGridBadgeDraw.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -32,9 +35,11 @@
  * real per-frame DRAW: resets/binds text render state, paints a solid
  * fullscreen overlay quad (`MaybeDrawFullscreenGradientQuad` called with
  * the SAME color for both arguments, so not really a gradient here),
- * calls 2 further large, still-unclaimed draw helpers
- * (`fn_80065680`/`fn_8006631C`, both take just `ctx` - out of scope this
- * pass, see their own comments below), forwards 2 UI text/icon events
+ * calls 2 further draw helpers, both taking just `ctx` - `fn_80065680`
+ * (game/fn_80065680.c, a bundle of highlight-glow panels + 2 numeric HUD
+ * readouts, left unnamed - see that file's own comment) and
+ * `MaybeDrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
+ * notification badges) - forwards 2 UI text/icon events
  * (`MaybeForwardSimpleEvent1`, whose own file - game/ForwardSimpleEvent1.c
  * - only types 1 of its real args since it's a raw-register `asm`
  * tail-forwarder; THIS call site is the first real evidence of its full
@@ -65,10 +70,8 @@ void MaybeUpdateShopState(s32 arg) {
     extern void *g_actorManager;
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
     extern void *lbl_8029BD20; /* purpose unconfirmed - pointer to an opaque table, indexed below by a per-item "tab" byte * 8 */
-    extern u8 lbl_8016B75C[0x350]; /* .data, 0x35 x 0x10-byte records - real per-field meaning unconfirmed, only used opaquely below */
+    extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
-    extern void fn_80065680(void *ctx); /* large (0xC9C bytes), still-unclaimed Shop draw helper - out of scope this pass */
-    extern void fn_8006631C(void *ctx); /* still-unclaimed (0x1CC bytes) Shop draw helper - out of scope this pass */
     extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature - see this file's own comment; game/ForwardSimpleEvent1.c's own `asm` definition only types 1 of these (a raw-register tail-forwarder to fn_800A5F68) */
     extern void Thunk_800A52D8(void); /* real 0-arg signature, TRUE 100% - see game/SetTevPresetA.c */
     extern void MaybeSetTevPresetB(s32 flush);
@@ -96,7 +99,7 @@ void MaybeUpdateShopState(s32 arg) {
         MaybeSetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
         fn_80065680(ctx);
-        fn_8006631C(ctx);
+        MaybeDrawShopGridBadges(ctx);
 
         /* SetFontAtlas's own real signature is 1-arg (game/Message.h) -
          * `item` below is a real, but DEAD, 2nd argument at this call
@@ -144,7 +147,7 @@ void MaybeUpdateShopState(s32 arg) {
             f32 tilt = M2C_FIELD(ctx, f32 *, 0xAC);
             f32 tiltMinus = tilt - sinScaled;
             f32 tiltPlus = tilt + sinScaled;
-            void *entry = &lbl_8016B75C[(M2C_FIELD(ctx, u8 *, 0xA5) + 0x23) * 0x10]; /* 0x10-byte stride, see this file's own comment on lbl_8016B75C */
+            void *entry = &lbl_8016B75C[M2C_FIELD(ctx, u8 *, 0xA5) + 0x23]; /* see this file's own comment on lbl_8016B75C */
 
             fn_800A4DDC(entry,
                         (s32) (sumB - sinScaled), (s32) (tiltPlus - cosScaled),
