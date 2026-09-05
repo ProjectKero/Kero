@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
+#include <dolphin/vec.h>
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannelState.h"
@@ -67,7 +68,7 @@ u8 lbl_80264280[0x418];
 u32 g_maybeDvdDriverState[0x10CA];
 u8 lbl_802689C0[0x68];
 u8 lbl_80268A28[0x318];
-u8 lbl_80268D40[0xC00];
+Vec lbl_80268D40[0x100]; /* real type confirmed via game/fn_8012B604.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 u8 lbl_80269990[0x70];

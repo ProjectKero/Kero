@@ -2555,6 +2555,9 @@ game/sweep/sweep_8012B5A8.c:
 game/GetIndirectArrayWord.c:
 	.text       start:0x8012B5B0 end:0x8012B5C0
 
+game/fn_8012B604.c:
+	.text       start:0x8012B604 end:0x8012B7E4
+
 game/fn_8012BF64.c:
 	.text       start:0x8012BF64 end:0x8012C180
 

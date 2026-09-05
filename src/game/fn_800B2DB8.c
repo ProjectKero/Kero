@@ -1,14 +1,13 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include "game/TransformPoints.h"
 #include "game/fn_800B2AEC.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
 #include "game/fn_8012A03C.h"
 
-extern u8 lbl_80268D40[];
-
-/* see game/fn_800B2928.c's own comment - same unclear-signature extern. */
-/* real signature/purpose unconfirmed - not independently landed. */
+extern Vec lbl_80268D40[]; /* see game/fn_800B2928.c's own comment - real
+ * type confirmed via game/fn_8012B604.c's own decompilation. */
 
 /**
  * @note Address: 0x800B2DB8
@@ -26,8 +25,10 @@ extern u8 lbl_80268D40[];
  * byte-for-byte structural detail, uses the straightforward version.
  *
  * NonMatching (raw_bytes_match: retail 444 bytes vs our 440, 67/118
- * instructions differ): fn_800B2AEC and fn_8012B604/fn_8012BDC0 are not
- * independently landed, so no byte-match attempted. Real logic and
+ * instructions differ): fn_800B2AEC and fn_8012BDC0 are not independently
+ * landed, and fn_8012B604 (now landed, see game/fn_8012B604.c) is a
+ * plain-scalar-C rewrite of dense paired-single SIMD rather than a
+ * byte-match, so no byte-match was attempted here either. Real logic and
  * control flow confirmed correct via full instruction cross-check against
  * ground-truth disasm. Same 2 residuals as game/fn_800B2928.c: retail
  * hoists a raw walking pointer for `entry`'s record array once before the

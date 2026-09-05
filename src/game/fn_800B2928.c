@@ -1,16 +1,16 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include "game/TransformPoints.h"
 #include "game/fn_800B2AEC.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
 #include "game/fn_8012A03C.h"
 
-extern u8 lbl_80268D40[];
+extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
+ * fills, real type confirmed via that function's own decompilation -
+ * NOT a "shared lookup table" as this file previously guessed before
+ * fn_8012B604 was decompiled. */
 
-/* args: entry->0x20-based "self" record, out 6-float bounds buffer, a shared
- * lookup table (only ever called here with &lbl_80268D40) - real signature
- * beyond that is unconfirmed, not independently landed. */
-/* real signature/purpose unconfirmed - not independently landed. */
 /* game/fn_800B2AEC.c - tests `a` against the face `cur` describes, using
  * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
 
@@ -27,14 +27,20 @@ extern u8 lbl_80268D40[];
  *
  * `entry` is a small header: u16 count @+2, array of u16-count `record`
  * pointers @+4 (4-byte stride). For each record whose `+0xc` flag byte has
- * bit 0 set, `self` = record+0x20 (fields: u16 @0/@2 = sub-array start/span
- * indices, u16 @4 = inner-record count, u16 @8 = dual-purpose nonzero-flag/
- * offset). If `self->8` is nonzero, fn_8012B604 resolves per-record bounds
- * into a local 6-float buffer (min/max-ish per axis) via a shared table
- * (`lbl_80268D40`) and `arrBase` becomes that same table's address; otherwise
- * `arrBase` = self+0x10 (a direct direction-vector sub-field) and the bounds
- * buffer is left holding whatever fn_8012B604 last wrote on an earlier
- * iteration (see note below).
+ * bit 0 set, `self` = record+0x20 (fields, now confirmed via
+ * game/fn_8012B604.c's own decompilation: u16 @0 = skin-point count N,
+ * Vec[N] @0x10 = rest-pose local positions, u16 @8 = byte length of the
+ * variable-length blend-weight stream that follows the point array -
+ * doubling as the nonzero flag selecting which branch below runs). If
+ * `self->8` is nonzero, fn_8012B604 skins `self`'s N points (weighted
+ * multi-bone blend, see that file's own comment) into `lbl_80268D40`
+ * (confirmed real type `Vec[]`, NOT a lookup table - this file's own
+ * previous guess before fn_8012B604 was decompiled) and computes their
+ * AABB into a local 6-float buffer (min/max-ish per axis); `arrBase`
+ * becomes `lbl_80268D40`'s address, i.e. the just-skinned points. Otherwise
+ * `arrBase` = self+0x10 (the raw rest-pose Vec[] itself, used unskinned)
+ * and the bounds buffer is left holding whatever fn_8012B604 last wrote on
+ * an earlier iteration (see note below).
  *
  * The 6-float bounds buffer is then used for an unusual short-circuit
  * overlap test against `a`'s transformed/margin-expanded position - not a
@@ -51,10 +57,13 @@ extern u8 lbl_80268D40[];
  * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
  *
  * NonMatching (raw_bytes_match: ~77 real diffs, retail 452 bytes vs our 440):
- * fn_800B2AEC and fn_8012B604/fn_8012BDC0 are not independently landed (real
- * logic here calls into them as opaque externs only), so no byte-match
- * attempted. Control flow and every field offset are fully confirmed
- * correct via full instruction cross-check against ground-truth disasm.
+ * fn_800B2AEC and fn_8012BDC0 are not independently landed (real logic here
+ * calls into them as opaque externs only), and fn_8012B604 (now landed,
+ * see game/fn_8012B604.c) is itself a plain-scalar-C rewrite of dense
+ * paired-single SIMD rather than a byte-match, so no byte-match was
+ * attempted here either. Control flow and every field offset are fully
+ * confirmed correct via full instruction cross-check against ground-truth
+ * disasm.
  * Two real residuals even in isolation: (1) retail hoists `entry`'s count
  * field and a raw walking pointer (`entry+4`, +=4 per iteration) once
  * before the loop and keeps them live in r30/r31 for its whole duration,
