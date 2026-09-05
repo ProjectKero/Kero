@@ -26,11 +26,11 @@ extern TRKExceptionStatus gTRKExceptionStatus;
 extern u8 gTRKCPUState[0x430];
 
 /**
- * Documented partial - 288/292 real bytes now (was 684, see below).
- * Running this through m2c (per this project's standing rule - should
- * have been step one, not a hand-disasm-first guess) confirmed the real
- * control flow has NO loop at all: direct gTRKMemMap[0] access. But
- * writing it that way self-recursively inlined under -O4's default
+ * CLOSED 2026-09-05: true 100% (raw_bytes_match confirmed, full DOL link
+ * verified). Running this through m2c (per this project's standing rule
+ * - should have been step one, not a hand-disasm-first guess) confirmed
+ * the real control flow has NO loop at all: direct gTRKMemMap[0] access.
+ * But writing it that way self-recursively inlined under -O4's default
  * inlining heuristics (ballooning to 1176 bytes) since a small loopless
  * self-recursive function reads as trivially inlinable; `#pragma
  * dont_inline on` (this project's existing fix for the same class of
@@ -39,9 +39,23 @@ extern u8 gTRKCPUState[0x430];
  * compiles closer to real (288 vs the loop-free version's 240, which
  * over-eagerly constant-folds away the readable/writeable checks since
  * gTRKMemMap[0]'s fields are compile-time-known TRUE/TRUE - the loop
- * form defeats that fold). Remaining 4-byte/cosmetic gap is
- * relocation-half (@ha/@l) ordering and one enum-compare instruction
- * form (byte-truncate-test vs word-compare) - not chased further.
+ * form defeats that fold). The final remaining 48-raw-diff gap (a single
+ * `clrlwi`/`cmplwi` byte-mask instruction-selection asymmetry between the
+ * 2 halves of the OR'd readWriteable condition) was fixed by an explicit
+ * `(u8) readWriteable` cast at EACH comparison site, not by changing the
+ * parameter's own declared type - an earlier attempt had tried declaring
+ * the whole parameter `u8` instead of `ValidMemoryOptions` and found no
+ * change, which is a genuinely different, weaker lever: with `-enum int`
+ * project-wide, a `u8`-typed parameter still arrives sign/zero-extended
+ * into a full register with no narrower storage to force a real load-and-
+ * mask, so nothing forces MWCC to emit a mask when it can prove the
+ * comparison is safe on the full word. An explicit per-comparison cast
+ * instead tells MWCC the COMPARISON itself must observe only the low
+ * byte, which is what actually forces the real `clrlwi`/`cmplwi` byte-
+ * truncate-then-compare shape retail has (and retail's asymmetry - a
+ * combined record-form `clrlwi.`+`bne` for the first comparison, a
+ * separate `clrlwi`+`cmplwi`+`bne` for the second - falls out naturally
+ * once both are truncate-compared, no manual asymmetry needed in C).
  */
 #pragma dont_inline on
 DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable) {
@@ -58,8 +72,8 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
 
     for (i = 0; (i < (s32)(sizeof(gTRKMemMap) / sizeof(memRange))); i++) {
         if ((start <= (const u8 *)gTRKMemMap[i].end) && (end >= (const u8 *)gTRKMemMap[i].start)) {
-            if (((readWriteable == VALIDMEM_Readable) && !gTRKMemMap[i].readable)
-                || ((readWriteable == VALIDMEM_Writeable) && !gTRKMemMap[i].writeable)) {
+            if ((((u8) readWriteable == VALIDMEM_Readable) && !gTRKMemMap[i].readable)
+                || (((u8) readWriteable == VALIDMEM_Writeable) && !gTRKMemMap[i].writeable)) {
                 err = DS_InvalidMemory;
             } else {
                 err = DS_NoError;
