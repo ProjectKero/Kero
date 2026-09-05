@@ -25,6 +25,21 @@ extern f32 lbl_8029ED20;
  * between). */
 extern void fn_800C98C0(s32 ctx, s32 count, f32 *corners, void *vertexBuf);
 
+/* Real disasm uses `ps_abs` (not the scalar `fabs` opcode) for this
+ * comparison - MWCC's own `__fabsf` intrinsic (confirmed real via
+ * pikmin2's own include/stl/math.h) compiles to plain scalar `fabs`
+ * here instead, so the abs itself is a small hand-written asm island
+ * rather than reproduced from unassisted C. */
+static f32 PsAbs(register f32 x) {
+    register f32 result;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        ps_abs result, x
+    }
+#endif // clang-format on
+    return result;
+}
+
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
@@ -87,54 +102,74 @@ extern void fn_800C98C0(s32 ctx, s32 count, f32 *corners, void *vertexBuf);
  *    where `step = lbl_8029ED20 / scale`, computed once before the
  *    drain loop.
  *
- * NonMatching: this function's own control flow, callees, and field
- * offsets are confirmed correct via m2c + disasm cross-check (kind
- * 3/4 dispatch, GXBegin primitive/count selection, the corner-then-
- * tessellate-then-drain shape). The corner-list and per-vertex fade
- * math above are a hand-derived reconstruction of retail's real
- * paired-single dot-product idiom (ps_madd/ps_sum0 chains), written
- * here as plain scalar C rather than reproduced instruction-for-
- * instruction - MWCC's -O4 auto-vectorizer does not reliably
- * reproduce the exact same ps_ scheduling from this source shape.
- * Additionally, the exact per-vertex GX_VTXFMT7 attribute meaning for
- * the 3 raw shorts is unconfirmed, and the corner-to-draw-command
- * tessellation itself happens inside still-undecompiled fn_800C7AFC,
- * not here - both left as accepted, documented residuals, same class
- * as game/InitActorManager.c's own.
+ * NonMatching: 44.1% fuzzy match, 193 raw_bytes_match diffs (down from
+ * an initial 214 after 3 real fixes: using a hand-written `ps_abs` asm
+ * island instead of a ternary/`__fabsf` for the orientation compare -
+ * retail's own disasm uses `ps_abs`, not the scalar `fabs` opcode
+ * MWCC's `__fabsf` intrinsic compiles to here; re-reading `node`'s own
+ * +0x38/+0x3c/+0x40 fields fresh at each use site instead of caching
+ * them in function-scope locals, matching retail's own real re-load-
+ * from-`node`-each-time shape in both the corner-list and per-vertex
+ * code; and removing an extra locally-cached `node` byte-pointer that
+ * cost this function a whole extra saved float register pair
+ * (f28/f29) it doesn't actually need). This function's own control
+ * flow, callees, and field offsets are confirmed correct via m2c +
+ * disasm cross-check (kind 3/4 dispatch, GXBegin primitive/count
+ * selection, the corner-then-tessellate-then-drain shape). Remaining
+ * gaps, all accepted residuals:
+ * 1. Retail's own prologue uses a DYNAMICALLY-aligned stack frame
+ *    (`clrlwi`/`subfic`/`stwux`, real frame size 0x120) vs this
+ *    function's plain `stwu` with a fixed 0xb0 frame - retail's real
+ *    source evidently needs more/differently-aligned stack-resident
+ *    data than this reconstruction uses; not chased further (would
+ *    likely require correctly guessing the exact real corner/vertex
+ *    staging buffer shape and size).
+ * 2. `vertexBuf`/`node` (this function's own 1st/2nd parameters) land
+ *    in r28/r27 here vs retail's r27/r30 - a
+ *    kero_register_tiebreak_playbook-class tie, likely downstream of
+ *    residual 1's different overall register budget; not chased
+ *    further.
+ * 3. The corner-list and per-vertex fade math are a hand-derived
+ *    reconstruction of retail's real paired-single dot-product idiom
+ *    (ps_madd/ps_sum0 chains), written here as plain scalar C rather
+ *    than reproduced instruction-for-instruction - MWCC's -O4 auto-
+ *    vectorizer does not reliably reproduce the exact same ps_
+ *    scheduling from this source shape.
+ * 4. The exact per-vertex GX_VTXFMT7 attribute meaning for the 3 raw
+ *    shorts is unconfirmed (no other GX_VTXFMT7 caller exists project-
+ *    wide to cross-check against), and the corner-to-draw-command
+ *    tessellation itself happens inside still-undecompiled
+ *    fn_800C7AFC, not here.
+ * Same accepted-residual class as game/InitActorManager.c's own.
  */
 void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
-    u8 *n = (u8 *) node;
     f32 a[3];
     f32 b[3];
     f32 corners[10];
-    f32 rightX = *(f32 *) (n + 0x38);
-    f32 rightY = *(f32 *) (n + 0x3c);
-    f32 up = *(f32 *) (n + 0x40);
     f32 dotA, dotB;
 
     if (*(s32 *) ((u8 *) g_actorManager + 0x1c) == 0) {
         return;
     }
 
-    if ((*(f32 *) (n + 0x54) < 0 ? -*(f32 *) (n + 0x54) : *(f32 *) (n + 0x54)) >=
-        (*(f32 *) (n + 0x60) < 0 ? -*(f32 *) (n + 0x60) : *(f32 *) (n + 0x60))) {
-        a[0] = *(f32 *) (n + 0x5c);
+    if (PsAbs(*(f32 *) ((u8 *) node + 0x54)) >= PsAbs(*(f32 *) ((u8 *) node + 0x60))) {
+        a[0] = *(f32 *) ((u8 *) node + 0x5c);
         a[1] = lbl_8029ED18;
-        a[2] = *(f32 *) (n + 0x64);
+        a[2] = *(f32 *) ((u8 *) node + 0x64);
     } else {
-        a[0] = *(f32 *) (n + 0x50);
+        a[0] = *(f32 *) ((u8 *) node + 0x50);
         a[1] = lbl_8029ED18;
-        a[2] = *(f32 *) (n + 0x58);
+        a[2] = *(f32 *) ((u8 *) node + 0x58);
     }
-    b[0] = *(f32 *) (n + 0x44);
+    b[0] = *(f32 *) ((u8 *) node + 0x44);
     b[1] = lbl_8029ED18;
-    b[2] = *(f32 *) (n + 0x4c);
+    b[2] = *(f32 *) ((u8 *) node + 0x4c);
 
     fn_80140E6C(a);
     fn_80140E6C(b);
 
-    dotA = a[0] * rightX + a[1] * rightY + a[2] * up;
-    dotB = b[0] * rightX + b[1] * rightY + b[2] * up;
+    dotA = a[0] * *(f32 *) ((u8 *) node + 0x38) + a[1] * *(f32 *) ((u8 *) node + 0x3c) + a[2] * *(f32 *) ((u8 *) node + 0x40);
+    dotB = b[0] * *(f32 *) ((u8 *) node + 0x38) + b[1] * *(f32 *) ((u8 *) node + 0x3c) + b[2] * *(f32 *) ((u8 *) node + 0x40);
 
     corners[0] = -a[0];
     corners[1] = scale + dotA;
@@ -145,7 +180,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
     corners[6] = b[0];
     corners[7] = scale - dotB;
     corners[8] = lbl_8029ED18;
-    corners[9] = scale - (lbl_8029ED18 * (up + rightX) + lbl_8029ED1C * rightY);
+    corners[9] = scale - (lbl_8029ED18 * (*(f32 *) ((u8 *) node + 0x40) + *(f32 *) ((u8 *) node + 0x38)) + lbl_8029ED1C * *(f32 *) ((u8 *) node + 0x3c));
 
     *(s32 *) ((u8 *) vertexBuf + 8) = 0;
     fn_800C98C0(*(s32 *) ((u8 *) g_actorManager + 0x1c), 5, corners, vertexBuf);
@@ -190,9 +225,9 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
 
                     p += 0x14;
 
-                    relX = vx - rightX;
-                    relY = vy - rightY;
-                    relZ = vz - up;
+                    relX = vx - *(f32 *) ((u8 *) node + 0x38);
+                    relY = vy - *(f32 *) ((u8 *) node + 0x3c);
+                    relZ = vz - *(f32 *) ((u8 *) node + 0x40);
 
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
