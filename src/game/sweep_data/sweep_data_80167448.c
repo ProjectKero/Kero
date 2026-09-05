@@ -41,7 +41,7 @@ extern void fn_80043EB4(void);
 extern void fn_80044B74(void);
 extern void fn_80044F3C(void);
 extern void fn_800451CC(void);
-extern void fn_800451D4(void);
+extern void MaybeUpdateCourseSelectSelection(void);
 extern void fn_800459BC(void);
 extern void fn_80045E18(void);
 extern void fn_80046140(void);
@@ -1553,7 +1553,7 @@ void *lbl_8016850C[15] = {
     (void*)fn_80045E18,
     (void*)fn_800459BC,
     (void*)fn_800459BC,
-    (void*)fn_800451D4,
+    (void*)MaybeUpdateCourseSelectSelection,
     (void*)fn_800451CC,
     (void*)fn_80043EB4,
     (void*)fn_80044F3C,

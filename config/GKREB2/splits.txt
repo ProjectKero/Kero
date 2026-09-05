@@ -671,6 +671,18 @@ game/GetGlobalStateField.c:
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
 
+game/MaybeUpdateCourseSelectSelection.c:
+	.text       start:0x800451D4 end:0x8004588C
+
+game/CourseSelectStateUpdate.c:
+	.text       start:0x80046A8C end:0x80046F3C
+
+game/CourseSelectStateExit.c:
+	.text       start:0x80046F3C end:0x80047010
+
+game/CourseSelectStateInit.c:
+	.text       start:0x80047010 end:0x80047698
+
 game/Nop_80047698.c:
 	.text       start:0x80047698 end:0x8004769C
 
