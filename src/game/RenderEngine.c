@@ -42,32 +42,33 @@ extern u8 lbl_8029A810[0x1420];
  * between (see its own comment for how the names/addresses were confirmed).
  * Declared in GXFrameBuf.h. */
 
-extern u8 g_videoInitialized;
+extern s8 g_videoInitialized;
 extern u8 g_pendingUnblack;
 
 extern f32 lbl_8029FDC0; /* 0.0f */
 extern f32 lbl_8029FDC8; /* 1.0f */
 
+/* Both viewport-rect copies below are raw 32-bit word copies (6 contiguous
+ * f32 fields = 24 bytes), not per-field f32 assignments and not a real
+ * memcpy() call - confirmed via real disasm, which moves each field with
+ * plain lwz/stw (integer load/store) rather than lfs/stfs (a genuine
+ * per-field float assignment) or a `bl memcpy` (this project's compiler
+ * config doesn't inline a 24-byte memcpy - it just calls the real libc
+ * function, which retail's disasm does not do here). */
+typedef struct ViewportWords {
+    u32 w[6];
+} ViewportWords;
+
 void MaybeGetViewportRect(f32 *dst) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
-    dst[0] = rs->viewportX;
-    dst[1] = rs->viewportY;
-    dst[2] = rs->viewportWidth;
-    dst[3] = rs->viewportHeight;
-    dst[4] = rs->viewportNear;
-    dst[5] = rs->viewportFar;
+    *(ViewportWords *) dst = *(ViewportWords *) &rs->viewportX;
 }
 
 void MaybeSetViewportRect(f32 *rect, s32 apply) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
-    rs->viewportX = rect[0];
-    rs->viewportY = rect[1];
-    rs->viewportWidth = rect[2];
-    rs->viewportHeight = rect[3];
-    rs->viewportNear = rect[4];
-    rs->viewportFar = rect[5];
+    *(ViewportWords *) &rs->viewportX = *(ViewportWords *) rect;
 
     if (apply) {
         GXSetViewport(rect[0], rect[1], rect[2], rect[3], rect[4], rect[5]);
@@ -83,21 +84,68 @@ void MaybeSetViewportRect(f32 *rect, s32 apply) {
  * GP FIFO + double-buffered framebuffers out of the game heap, selects a
  * real SDK render-mode table by TV format, adjusts it for overscan, and
  * runs the standard GX display-copy/viewport/scissor setup before showing
- * the first frame. */
+ * the first frame.
+ *
+ * BYTE-LEVEL PASS (2026-09-05, via tools/elfutil.py diff_symbol/
+ * raw_bytes_match against the real extracted object - the first one this
+ * function has ever had): fuzzy match 65.1% -> 83.7%, raw_bytes_match diff
+ * count 310 -> 149 words, real/ours length gap 100 -> 16 bytes. Concrete
+ * fixes landed along the way:
+ *   - g_videoInitialized is signed (s8) - real disasm sign-extends it
+ *     (`extsb.`) rather than zero-extending, for the init-guard check.
+ *   - No `oldFbCount` local - real re-reads rs->xfbCount fresh as the
+ *     xfbList-clear loop's own bound each iteration instead of hoisting it.
+ *   - `base`/`rs` are NOT computed eagerly at function entry - real only
+ *     materializes lbl_8029A810's address the first time it's actually
+ *     needed (right after the g_videoInitialized early-return check, and
+ *     again fresh at several later points) rather than caching it in one
+ *     register across the whole function; most single-use raw casts below
+ *     reference the global directly rather than through a hoisted `base`.
+ *   - The xfbList null check compares as a pointer (`(void*)*fb != NULL`,
+ *     -> cmplwi) not a signed int (`*fb != 0` -> cmpwi).
+ *   - REAL BUG (was gated on rm->field_rendering): the pixel-format
+ *     selection actually reads rm->aa (absolute offset 0x161, not 0x160) -
+ *     confirmed via pikmin2's JFWDisplay::preGX, which picks the same
+ *     GX_PF_RGB565_Z16/GX_PF_RGB8_Z24 pair by `isAntiAliasing()`.
+ *   - REAL BUG: the clear-state guard compared rs->clearZValue against
+ *     0x00FEFFFF but the assignment 3 lines below sets it to 0x00FFFFFF -
+ *     the guard's constant was simply wrong; fixed to match.
+ *   - Both viewport-rect writes call this file's own MaybeSetViewportRect
+ *     (rather than duplicating its 6 field writes + GXSetViewport call
+ *     inline) - matches real disasm exactly for the first occurrence.
+ *
+ * Residual (149 mismatched words, all register/scheduling permutations,
+ * no more identified logic differences): real disasm folds
+ * rm (GXRenderModeObjKero*, = lbl_8029A810+0x148) field reads through
+ * whichever register already holds `rs` (rs+0x14c == rm->fbWidth, etc.)
+ * at many call sites, and independently recomputes lbl_8029A810's address
+ * fresh (rather than reusing an already-live register) at several other
+ * points (the GXCopyDisp/VISetNextFrameBuffer area, the final clearMode
+ * check). This looks like a register-pressure-driven rematerialization
+ * decision specific to MWCC's allocator for this exact 90-line function
+ * shape; every plausible source restructuring tried here (deferring rm's
+ * derivation to rs instead of a separate cast, folding vs. not folding)
+ * shifted registers without closing the gap, and reproducing it exactly
+ * would need either a shared RenderPipelineState.h change (nesting a real
+ * GXRenderModeObjKero member into RenderState) or continued trial-and-
+ * error - left as an honest open residual rather than force-fit further. */
 void RenderEngine_init(void) {
-    u8 *base = lbl_8029A810;
     /* xfbList/curXfb/xfbCount/xfbIndex/wideScreen/viewport fields
      * below are RenderState's own confirmed fields (see this file's top
      * comment) - accessed via a local RenderState* cast, not a global
      * retype, matching this project's established convention for reusing
      * RenderState from a file that doesn't declare lbl_8029A810 itself as
      * that type (see kero_message_channel_params memory on why the GLOBAL
-     * stays u8[0x1420] everywhere). */
-    RenderState *rs = (RenderState *) base;
+     * stays u8[0x1420] everywhere). Deliberately re-cast from the global
+     * at each of the few points below rather than threaded through one
+     * hoisted variable - matches retail's own disasm, which recomputes
+     * lbl_8029A810's SDA-relative address fresh at nearly every site
+     * instead of pinning it in a nonvolatile register across calls. */
+    RenderState *rs;
     GXRenderModeObjKero *srcMode;
     GXRenderModeObjKero palMode;
     GXRenderModeObjKero *rm;
-    s32 oldFbCount;
+    f32 rect[6];
     s32 fbSize;
     s32 i;
 
@@ -105,9 +153,10 @@ void RenderEngine_init(void) {
         return;
     }
 
-    memset(base, 0, 0x1420);
-    *(void **) (base + 0x140) = GameHeapAlloc(0x40000);
-    *(void **) (base + 0x144) = GXInit(*(void **) (base + 0x140), 0x40000);
+    memset(lbl_8029A810, 0, 0x1420);
+    *(void **) (lbl_8029A810 + 0x140) = GameHeapAlloc(0x40000);
+    *(void **) (lbl_8029A810 + 0x144) =
+        GXInit(*(void **) (lbl_8029A810 + 0x140), 0x40000);
 
     switch (VIGetTvFormat()) {
     case 0: /* VI_NTSC */
@@ -127,10 +176,10 @@ void RenderEngine_init(void) {
         return;
     }
 
-    oldFbCount = rs->xfbCount;
-    for (i = 0; i < oldFbCount; i++) {
+    rs = (RenderState *) lbl_8029A810;
+    for (i = 0; i < rs->xfbCount; i++) {
         s32 *fb = &rs->xfbList[i];
-        if (*fb != 0) {
+        if ((void *) *fb != NULL) {
             GameHeapFree((void *) *fb);
         }
         *fb = 0;
@@ -138,7 +187,7 @@ void RenderEngine_init(void) {
     rs->xfbIndex = 0;
     rs->curXfb = 0;
 
-    rm = (GXRenderModeObjKero *) (base + 0x148);
+    rm = (GXRenderModeObjKero *) (lbl_8029A810 + 0x148);
     GXAdjustForOverscan(srcMode, rm, 0, 0);
     rs->xfbCount = 2;
 
@@ -151,14 +200,21 @@ void RenderEngine_init(void) {
 
     VIConfigure(rm);
 
-    rs->viewportX = lbl_8029FDC0;
-    rs->viewportY = lbl_8029FDC0;
-    rs->viewportWidth = (f32) rm->fbWidth;
-    rs->viewportHeight = (f32) rm->xfbHeight;
-    rs->viewportNear = lbl_8029FDC0;
-    rs->viewportFar = lbl_8029FDC8;
-    GXSetViewport(lbl_8029FDC0, lbl_8029FDC0, (f32) rm->fbWidth,
-                  (f32) rm->xfbHeight, lbl_8029FDC0, lbl_8029FDC8);
+    /* Both viewport-rect writes below build a real stack rect[6] array and
+     * hand it to this file's own MaybeSetViewportRect (apply=GX_TRUE)
+     * rather than writing straight into RenderState's fields and
+     * GXSetViewport's argument registers from freshly-computed values -
+     * real disasm stages the 6 floats through stack slots and copies them
+     * into RenderState with plain word copies (see MaybeSetViewportRect's
+     * own comment), exactly like reading back a real rect[] array. */
+    rect[0] = lbl_8029FDC0;
+    rect[1] = lbl_8029FDC0;
+    rect[2] = (f32) rm->fbWidth;
+    rect[3] = (f32) rm->xfbHeight;
+    rect[4] = lbl_8029FDC0;
+    rect[5] = lbl_8029FDC8;
+    MaybeSetViewportRect(rect, GX_TRUE);
+
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
     GXGetYScaleFactor(rm->efbHeight, rm->xfbHeight);
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
@@ -169,21 +225,25 @@ void RenderEngine_init(void) {
      * than reusing the values above) since VIConfigure may have mutated
      * them in place; matches the real disasm's redundant-looking re-read. */
     if (rs->wideScreen) {
-        rs->viewportX = lbl_8029FDC0;
-        rs->viewportY = lbl_8029FDC0;
-        rs->viewportWidth = (f32) rm->fbWidth;
-        rs->viewportHeight = (f32) rm->xfbHeight;
-        rs->viewportNear = lbl_8029FDC0;
-        rs->viewportFar = lbl_8029FDC8;
-        GXSetViewport(lbl_8029FDC0, lbl_8029FDC0, (f32) rm->fbWidth,
-                      (f32) rm->xfbHeight, lbl_8029FDC0, lbl_8029FDC8);
+        rect[0] = lbl_8029FDC0;
+        rect[1] = lbl_8029FDC0;
+        rect[2] = (f32) rm->fbWidth;
+        rect[3] = (f32) rm->xfbHeight;
+        rect[4] = lbl_8029FDC0;
+        rect[5] = lbl_8029FDC8;
+        MaybeSetViewportRect(rect, GX_TRUE);
         GXSetDispCopyYScale(lbl_8029FDC8);
     }
 
-    /* pixel format codes 2/0 - not yet confirmed against named GX_PF_*
-     * constants (none landed in the GX headers yet), kept as the real raw
-     * values from disasm. */
-    if (rm->field_rendering) {
+    /* RESOLVED (was gated on the wrong field, rm->field_rendering): real
+     * disasm reads absolute offset 0x161 here, i.e. rm->aa, not
+     * rm->field_rendering (0x160) - confirmed both by the offset itself and
+     * by pikmin2's own JFWDisplay::preGX, which selects the exact same pair
+     * of pixel formats (GX_PF_RGB565_Z16 / GX_PF_RGB8_Z24, values 2/0) by
+     * `isAntiAliasing()`, not a field-rendering flag. Pixel format codes 2/0
+     * kept as the real raw values from disasm since GX_PF_* constants
+     * haven't landed in the GX headers yet. */
+    if (rm->aa) {
         GXSetPixelFmt(2, 0);
     } else {
         GXSetPixelFmt(0, 0);
@@ -200,11 +260,11 @@ void RenderEngine_init(void) {
         VIWaitForRetrace();
     }
 
-    *(s8 *) (base + 0x6C5) = 1;
-    memset(base + 0x6F4, 0xFF, 0x400);
-    memset(base + 0xB14, 0xFF, 0x20);
+    *(s8 *) (lbl_8029A810 + 0x6C5) = 1;
+    memset(lbl_8029A810 + 0x6F4, 0xFF, 0x400);
+    memset(lbl_8029A810 + 0xB14, 0xFF, 0x20);
     for (i = 0; i < 2; i++) {
-        u8 *rec = base + i * 0x200;
+        u8 *rec = lbl_8029A810 + i * 0x200;
         rec[0x708] = 0;
         rec[0x70C] = 0;
         rec[0x70D] = 0;
@@ -242,7 +302,7 @@ void RenderEngine_init(void) {
      * issued later by MaybeFinishFrameCopy once the pending flag is
      * seen, not here. */
     if ((rs->clearMode != 3) || (rs->clearColor != 0) ||
-        ((s32) rs->clearZValue != 0x00FEFFFF)) {
+        ((s32) rs->clearZValue != 0x00FFFFFF)) {
         rs->clearMode = 0x83;
         rs->clearColor = 0;
         rs->clearZValue = 0xFFFFFF;
