@@ -19,29 +19,27 @@
  * (0x801171C4, 0x801173BC), neither yet identified. Real struct/field
  * names unconfirmed.
  *
- * raw_bytes_match: IMPROVED 2026-09-04 from 4/29 to 3/29 words differ
- * by swapping the "+1" carry path's addition operand order to match
- * retail's read order (`(delta>>16) + whole + 1` instead of
- * `whole + (delta>>16) + 1`) - this fixed the `lwz`-before-`srwi`
- * instruction-order half of the gap. Remaining 3-word gap is a
- * constant-folding/reassociation choice, not an operand-order one:
- * retail computes `(delta>>16 + whole)` first via `add`, then `+1` via
- * a trailing `addi`; this compile's -O4 backend instead reassociates
- * to compute `(whole+1)` first via `addi`, then adds `delta>>16` via
- * `add` - same value, different grouping, confirmed NOT influenced by
- * source-level parenthesization (tried an explicit intermediate `sum`
- * local forcing the `(delta>>16 + whole)` grouping as its own
- * statement - identical codegen, backend still reassociates around the
- * literal `1`). Ran the permuter dedicated to just this residual
- * (~2100 iterations, base score 205) - never found anything below the
- * base score, consistent with this being an addition-reassociation
- * decision made independently of the AST shape (same class of gap as
- * MaybeSendQueueMessage, game/SendQueueMessage.c). Accepted as a
- * documented NonMatching plateau.
+ * TRUE 100% (raw_bytes_match, 0/29 mismatches) - found via a dedicated
+ * permuter run (base score 205 at the previous 3/29-word plateau, zero
+ * score at iteration 197). The earlier plateau's "explicit intermediate
+ * `sum` local" attempt failed because it computed the grouped value in
+ * ONE statement (`sum = (delta>>16) + whole;`); the real fix needs the
+ * add split across TWO statements that both target the SAME already-
+ * live local (`fracBefore`, reused here purely as scratch once its own
+ * earlier value is dead): first a plain copy (`fracBefore = whole;`),
+ * then the add (`fracBefore = (delta>>16) + fracBefore;`) - this,
+ * still under the exact retail read order established by the earlier
+ * 2026-09-04 fix, is what makes MWCC's register allocator reproduce
+ * retail's real `lwz r4,0xd8`/`srwi r0,r5,16`/`add r4,r0,r4`/
+ * `addi r0,r4,0x1` sequence exactly, including register numbers -
+ * confirmed the single-statement grouping (identical value) instead
+ * left a 2-register tie-break (r0/r4 swapped) even with the same
+ * overall instruction order/count.
  */
 void MaybeAdvanceAnimationTimer(void *ctx) {
     u32 delta;
     u32 fracBefore;
+    s32 whole;
 
     if (*(u32 *) ((u8 *) ctx + 0x8C) != 0) {
         return;
@@ -57,7 +55,10 @@ void MaybeAdvanceAnimationTimer(void *ctx) {
     *(u32 *) ((u8 *) ctx + 0xDC) = fracBefore + (delta << 16);
 
     if (fracBefore > *(u32 *) ((u8 *) ctx + 0xDC)) {
-        *(s32 *) ((u8 *) ctx + 0xD8) = (s32) (delta >> 16) + *(s32 *) ((u8 *) ctx + 0xD8) + 1;
+        whole = *(s32 *) ((u8 *) ctx + 0xD8);
+        fracBefore = whole;
+        fracBefore = (s32) (delta >> 16) + fracBefore;
+        *(s32 *) ((u8 *) ctx + 0xD8) = fracBefore + 1;
         return;
     }
     *(s32 *) ((u8 *) ctx + 0xD8) = *(s32 *) ((u8 *) ctx + 0xD8) + (s32) (delta >> 16);
