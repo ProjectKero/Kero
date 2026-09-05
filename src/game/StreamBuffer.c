@@ -3,33 +3,30 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
-#include "game/fn_800D84E0.h"
-#include "game/fn_800D85D0.h"
 #include "game/StreamBuffer.h"
 
-extern BOOL g_useSyncDvdRead; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed */
+extern BOOL g_useSyncDvdRead; /* selects sync (DVDReadPrio) vs async (DVDReadAsyncPrio) DVD read path */
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
-/* 2026-09-04: the old "skips r6...likely an unmodeled 4th param" comment
- * was right - fn_800D85D0's real signature is 5-arg
- * (block, addr, length, offset, prio), matching fn_800D84E0's own shape,
- * not the 4-arg (block, addr, length, prio) it was declared with. The
- * missing 4th arg is `self->writePos` - confirmed via retail loading it
- * (lwz r6, 0x40(self)) UNCONDITIONALLY right after the g_useSyncDvdRead
- * check, before branching, even though only the fn_800D85D0 arm reads
- * it - reproduced by hoisting it into a named `offset` local declared
- * outside the if/else. This closed the missing-argument bug (confirmed
- * via all 3 real call sites, 2 more in game/fn_8012E88C.c) and got the
- * block order right (fn_800D85D0 first/inline, matching retail's own
- * placement), but real residuals remain: retail keeps `offset`'s
- * register (r6) reserved through the async arm too (which never reads
- * it) forcing its own offset=0/prio=2 literals into r7/r8 instead of
- * reusing r6, our compile reuses r6 there since it correctly sees
- * `offset` is dead in that branch; plus a DVD_STATE_END branch-merge gap
- * (same class as OpFindNthActorByTypeField0x16's, not yet re-applied
- * here) and a small tail-block placement gap. raw_bytes_match 61/91
- * words (was un-fixable-by-construction before, since the call itself
- * was missing a real argument). Not chased further this pass. */
+/* UPDATED 2026-09-05: fn_800D84E0/fn_800D85D0 are now landed as the real
+ * dolphin/dvd/dvdfs.c DVDReadAsyncPrio/DVDReadPrio (see
+ * dolphin/dvd/dvdfs_2.c, confirmed via m2c + cross-referenced against
+ * pikmin2's own dvdfs.c/dvd.h - exact size match, identical embedded
+ * OSErrorLine line numbers/strings, identical DVDFileInfo field offsets).
+ * DVDReadAsyncPrio's real signature is 6-arg
+ * (fileInfo, addr, length, offset, callback, prio), NOT the 5-arg
+ * (block, addr, length, prio)-shaped guess this file used before - the
+ * previous "skips r6...likely an unmodeled 4th param" fix correctly found
+ * that `offset` is `self->writePos` (loaded unconditionally via
+ * `lwz r6, 0x40(self)` right after the g_useSyncDvdRead check, before
+ * branching) but missed that retail's async arm reuses that SAME already-
+ * loaded r6 as its own real `offset` argument too (not 0) - confirmed via
+ * direct disasm of this function's own real bytes at 0x8012e5a0: the async
+ * branch only overwrites r7 (`li r7, 0`, the real callback arg, genuinely
+ * NULL) and r8 (`li r8, 2`, prio), leaving r6 untouched. Fixed both here.
+ * Remaining residuals not yet re-verified against retail after this fix:
+ * a DVD_STATE_END branch-merge gap (same class as
+ * OpFindNthActorByTypeField0x16's) and a small tail-block placement gap. */
 int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
 {
     int total = 0;
@@ -64,9 +61,9 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
         u32 offset = self->writePos;
 
         if (g_useSyncDvdRead) {
-            status = fn_800D85D0(&self->block, dst, remaining, offset, 2);
+            status = DVDReadPrio((DVDFileInfo *) self, dst, remaining, offset, 2);
         } else {
-            fn_800D84E0(&self->block, dst, remaining, 0, 2);
+            DVDReadAsyncPrio((DVDFileInfo *) self, dst, remaining, offset, NULL, 2);
             for (;;) {
                 status = DVDGetCommandBlockStatus(&self->block);
                 if (status == DVD_STATE_END) {
