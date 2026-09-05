@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include <game/ActorEventRecord.h>
+#include "game/GameState.h"
 #include "game/SoundEngineState.h"
 #include "game/NewGameSetup.h"
 #include "game/fn_80094AD0.h"
@@ -81,27 +83,204 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  *
  * Entry 459 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Left as an empty stub: this is a
- * large (0x284-byte) level-transition state initializer, not a small
- * field setter like its siblings. Disasm shows: stores `list[-1]`
- * (byte) to `lbl_8029C156`, zeroes a 0x90-byte block of
- * `g_levelTransitionParams` via `memset`, computes
- * `lbl_8029C090 = (list[-1] in [1,10]) ? 2 : 0`, then (if `list[-1] <=
- * 10`) dispatches through an 11-entry jump table
- * (`jumptable_80167D18`) where each of the 11 cases just writes 2
- * small constants (`g_levelTransitionParams+0x94/+0x95`) and a local
- * flag - fully mappable (values transcribed by hand from disasm but
- * not yet cross-checked). The shared tail after the switch then does a
- * large double-buffered struct init on
- * `g_levelTransitionParams+(flag?0:1)*0x24` (~25 field writes,
- * including a `g_soundEngineState->0xc8` read) plus the same
- * `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
- * OpRequestEndingTransition.c. Real field names/semantics for
- * `g_levelTransitionParams`'s struct are not established anywhere else
- * in the codebase yet - hand-writing ~40 raw-offset stores here without
- * that foundation risks a wrong transcription; not guessed.
+ * table-bytes scan of the retail DOL. `record` is dead. Real logic first
+ * decompiled this pass (m2c against the ground-truth disasm, then hand-
+ * verified instruction-by-instruction): a "start a Champion/Stroke-Play
+ * run via a special preset" initializer that routes THROUGH the
+ * Logo-state router (see game/LogoState.c/HubTransition.c): stores
+ * `ARG(s32,1)` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
+ * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
+ * block via `memset`, then sets `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 :
+ * 0` (LogoState.c's own Sudden-Death/Stroke-Play/Champion selector - 2 =
+ * Stroke Play). If `lbl_8029C156 <= 10`, dispatches through an 11-entry
+ * jump table (`jumptable_80167D18`, 0..10 - the real named data symbol,
+ * already claimed/verified in game/sweep_data/sweep_data_80167448.c) that
+ * just picks +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
+ * for cases 8-10) - +0x95 is always 2 regardless of case. `flag` is left
+ * genuinely uninitialized (a stale caller-saved r31) when
+ * `lbl_8029C156 > 10` - a real retail quirk, not an m2c artifact, kept
+ * faithfully. The shared tail then inits 2 of `g_levelTransitionParams`'
+ * own 0x24-strided per-player sub-records (see game/LevelStateExit.c's own
+ * +0..+0x24 array, whose +0x10/+0x18.."+0x24 fields are independently
+ * confirmed - this function's own +0x4/+0x6/+0x7/+0x8/+0xC sub-fields are
+ * NOT yet cross-confirmed elsewhere): the `!flag` slot gets marked
+ * "active" (+4/+6/+7=1, +8=5, +0xC=-1), the `flag` slot gets cleared
+ * (+4/+6/+0xC=0). Then sets several more +0..+0x34/+0xA8..+0xAB header
+ * fields (`+0x1`=`lbl_8029C070`=0x1D, `+0x0`=7 - matching
+ * LevelStateExit.c's own "`g_levelTransitionParams[0] == 7`" exit-reason
+ * check), copies `g_soundEngineState`'s own +0xC8 byte into 2 places
+ * (+0x32/+0xE) and clears its own +0x41 byte, and finally requests the
+ * same `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
+ * OpRequestEndingTransition.c - to `GAME_STATE_LOGO` (1), which reads
+ * `lbl_8029C070`/`lbl_8029C090` right back to pick the REAL destination
+ * (Stroke Play or Champion, since 0x1D=29 falls in LogoState's
+ * `lbl_8029C090`-switch range - see HubTransition.c's own writeup of this
+ * exact routing idiom).
+ *
+ * NonMatching: raw_bytes_match confirms 69/0xA1 real word-level
+ * differences (640 compiled vs retail's real 644 bytes) - LOGIC is fully
+ * correct and every instruction from the memset call through all 11
+ * switch cases is now byte-identical to retail (confirmed via
+ * `elfutil.py diff --full`), closed via 2 real fixes: (1) a `(u32)`
+ * pointer round-trip cast on the first `g_levelTransitionParams+4`
+ * computation to stop MWCC from CSE-ing it with the same expression's
+ * later, textually-identical reuse in the tail (which was otherwise
+ * hoisting it into the PROLOGUE in a 4th callee-saved register, r28 -
+ * a real extra-register-spill residual, not present in retail); (2)
+ * naming every literal reused 2+ times in the shared tail
+ * (`stateId`/`one`/`negOne`/`five`/`zero`) as its own local, declared in
+ * the same order retail's disasm shows each value first computed, which
+ * closed the 11 switch cases' own `flag`-register mismatch outright.
+ * Remaining gap is 2 known, accepted residual classes: the switch's own
+ * jump table compiles as an anonymous local symbol (`@39`) instead of
+ * reusing the real named `jumptable_80167D18` - same class already
+ * documented in game/RemapExtendedCharCode.c/GameBoot.c, not
+ * source-fixable (MWCC always synthesizes its own switch table); and a
+ * wholesale register-color swap through the entire shared tail (same
+ * instruction shape/order throughout, only physical register numbers
+ * differ) rooted in retail using a 3rd callee-saved register (r29, for
+ * `g_soundEngineState`) that this compile's allocator doesn't reach for -
+ * tried reordering every plausible local declaration/statement position
+ * (including forcing extra register pressure) without closing it; a
+ * strong future permuter candidate.
  */
 void fn_8002A3EC(ActorEventRecord *record, void *list) {
+    extern u8 lbl_8029C156;
+    extern u8 lbl_8029C090;
+    extern s16 lbl_8029C070; /* shared "pending state param" - see LogoState.c/NewGameSetup.c */
+    extern void *g_soundEngineState;
+    s32 flag;
+    u8 soundByte;
+
+    lbl_8029C156 = (u8) ARG(s32, 1);
+    *(u16 *) (g_levelTransitionParams + 0x96) = 1;
+    g_levelTransitionParams[0x2] = 2;
+    memset(g_levelTransitionParams + 4, 0, 0x90);
+
+    lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0;
+
+    if (lbl_8029C156 <= 10) {
+        switch (lbl_8029C156) {
+        case 0:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 1:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 2:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 3:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 4:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 1;
+            break;
+        case 5:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 6:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 7:
+            flag = 1;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 8:
+            flag = 0;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        case 9:
+            flag = 0;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 1;
+            break;
+        case 10:
+            flag = 0;
+            g_levelTransitionParams[0x95] = 2;
+            g_levelTransitionParams[0x94] = 0;
+            break;
+        }
+    }
+
+    {
+        s32 activeOffset = (flag ^ 1) * 0x24;
+        s32 stateId = 0x1D;
+        u8 *base = g_levelTransitionParams;
+        s32 one;
+        void *soundState;
+        u8 *p4;
+        u8 *p6;
+        u8 *pC;
+        s32 negOne;
+        u8 *active;
+        s32 clearOffset;
+        s32 five;
+        s32 zero;
+
+        lbl_8029C070 = (s16) stateId;
+        one = 1; /* reused below both as the "active" per-player flag value
+                   * and as GAME_STATE_LOGO (1) for g_nextGameStateIndex -
+                   * retail keeps this literal live in one register across
+                   * the whole tail, confirmed via disasm (same register
+                   * reused at both the flag stores and the final
+                   * g_nextGameStateIndex store). */
+        soundState = g_soundEngineState;
+        p4 = (u8 *) ((u32) base + 4);
+        p6 = base + 6;
+        p4[activeOffset] = (u8) one;
+        pC = base + 0xC;
+        negOne = -1;
+        active = base + activeOffset;
+        p6[activeOffset] = (u8) one;
+        clearOffset = flag * 0x24;
+        pC[activeOffset] = (u8) negOne;
+        five = 5;
+        active[7] = (u8) one;
+        active[8] = (u8) five;
+        zero = 0;
+
+        p4[clearOffset] = (u8) zero;
+        p6[clearOffset] = (u8) zero;
+        pC[clearOffset] = (u8) zero;
+
+        base[0x29] = (u8) zero;
+        base[0x5] = (u8) zero;
+        base[0x31] = (u8) zero;
+        base[0xD] = (u8) zero;
+        *(s32 *) (base + 0x34) = zero;
+        *(s32 *) (base + 0x10) = zero;
+        base[0xAB] = (u8) negOne;
+        base[0xAA] = (u8) negOne;
+        base[0xA9] = (u8) negOne;
+        base[0xA8] = (u8) negOne;
+        base[0x1] = (u8) stateId;
+        base[0x0] = 7;
+
+        soundByte = *((u8 *) soundState + 0xC8);
+        base[0x32] = soundByte;
+        base[0xE] = soundByte;
+        *((u8 *) soundState + 0x41) = (u8) zero;
+
+        g_nextGameStateIndex = (s16) one;
+        g_gameStateFlags |= 0x1000;
+    }
 }
 
 /**
