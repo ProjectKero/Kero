@@ -8491,6 +8491,43 @@ struct {
    than folded into `entries[22]` since that would be a real shape change
    and the byte layout is already unambiguous either way.
 
+   ADDENDUM (2026-09-05, follow-up on the survey pass that flagged this
+   table): traced `MaybeCreateTextWindow`'s `arg0` (the `entries[]` index)
+   back one more hop through its 3rd, previously-uninvestigated real call
+   site - game/GetGlobalStateField.c's own `fn_80043D68(arg0)` (called at
+   line 219 as `MaybeCreateTextWindow(arg0, MaybeGetLanguage(), ...)`, so
+   `fn_80043D68`'s own parameter IS the entries[] index). `fn_80043D68`
+   itself is reached from exactly one place:
+   game/ActorEventHandlerCluster_80027300.c's `MaybeForwardActorInitValue3`
+   (0x8002731C, `void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
+   fn_80043D68(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
+   through the project-wide 508-entry `g_actorInitValueHandlers` dispatch
+   table (see kero_update_actor_event_records_dispatcher /
+   kero_actor_op_naming_convention memories) - i.e. the index selecting
+   which of these 21 banter-set rows plays is a per-ACTOR-INSTANCE init
+   value baked into that actor's own placement data, not a bare numeric
+   "course ID" read off a level/state struct. In practice this likely still
+   works out to "one NPC-opponent actor per course" (21 rows is a plausible
+   course/opponent count), but the mechanism is genuinely "whichever banter
+   set this specific placed NPC actor was configured with," which is a
+   more precise (and more general - it would support more than one banter
+   NPC per course) description than "course-id indexed." Left as an actor
+   init-value index rather than renamed to a course-id field, since no
+   evidence ties it to a literal course number rather than an opponent/NPC
+   identity. Sample real banter content spot-checked from a leaf struct in
+   this file's own leaf-string pool (game/sweep_data/sweep_data_80143640.c,
+   French, starting at lbl_8015C614): "Ca gaze ?" / "Ne te prends pas pour notre pote," / "La
+   derni\350re fois, on s'est embrouill\351s" / "et on a fait une petite
+   erreur." / "C'est tr\350s rare que \347a nous arrive." / "Mais
+   maintenant tu vas voir" / "le Super coup pour de vrai !" / "Bon !
+   Regarde bien" / "et inspire-toi des ma\356tres." / "Allez Sparky !" /
+   "Montre-nous ton Super coup !" / "Tu viens de battre le Super boss !" -
+   confirms this is genuine mid-match trash-talk/commentary banter tied to
+   real gameplay events (using the "Super Shot" special move, beating a
+   boss), referencing the playable character "Sparky" by name (Sparky &
+   Whoosh, one of the 8 confirmed playables) - consistent with NPC/rival
+   banter triggered during actual course play, not a static bio/menu text.
+
    Every OTHER struct in this file (all "leaf" records from lbl_802530E8
    through lbl_80257240) is referenced ONLY as one of these
    `langSlotPtr`/`defaultLangSlotPtr` opaque starting addresses - the same

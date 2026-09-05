@@ -165,6 +165,18 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (8 -> `fn_800A0318`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
+ * `fn_800A0318` itself (investigated 2026-09-05, still raw asm) is a
+ * Champion-mode name-banner drawer: it calls MaybeGetLanguage() and indexes
+ * the real NPC/rival roster table `lbl_80169974[lang][idx]` (see
+ * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
+ * roster-content writeup) TWICE per call at 2 different struct-relative
+ * indices, feeding each localized name string into a scrolling-text draw
+ * call (0x8009a59c) with its own independent float scroll-offset animation
+ * - i.e. it draws 2 simultaneous animated name banners (a tournament-bracket
+ * "vs" style display). Not ported to C in this pass (~1092 bytes/273
+ * instructions of scroll-animation float math plus 2 draw-call sites - a
+ * real future decompile target).
+ *
  * That "else" draw path's trail block hand-transcribes retail's own
  * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
  * `kero_ps_math_asm_blocks` memory): `fn_80140FC4` fills a 4-float output
