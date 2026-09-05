@@ -17,6 +17,27 @@ extern u8 lbl_80264280[0x418];
  * reconciled. */
 extern s32 lbl_8029C03C;
 
+/* This function's own 4 confirmed sub-struct fields (+0x3E/+0xB6/+0xB7/
+ * +0xC8), given real names/types instead of raw offset casts - purely a
+ * local convenience type for this file (mirrors AllocSpawnRangesFromTemplate.c's
+ * own local MinMaxPair/SpawnRanges convention), NOT the project-wide
+ * g_soundEngineState type: include/game/SoundEngineState.h's own comment
+ * lists several more confirmed fields from OTHER files (+0x41, +4/+6,
+ * +0x7C, +0x1D..0x22) that are too sparse/non-contiguous to be worth a
+ * single shared struct yet, so g_soundEngineState itself stays declared
+ * `void*` there. Field offsets/types confirmed by this function's own
+ * disasm (a u16 flags word, 2 u8 volume levels, 1 u8 controller-type
+ * byte - see this function's own top comment). */
+typedef struct SoundEngineInitFields {
+    u8 pad00[0x3E];
+    u16 flags; /* seeded from GameSettings.soundModeOffset, OR'd with bit0 if OSGetSoundMode() reports a non-default mode */
+    u8 pad40[0xB6 - 0x40];
+    u8 bgmVolume;
+    u8 seVolume;
+    u8 padB8[0xC8 - 0xB8];
+    u8 controllerType;
+} SoundEngineInitFields;
+
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
@@ -31,10 +52,14 @@ extern s32 lbl_8029C03C;
  * sub-struct fields (+0xB6/+0xB7/+0xC8) - see include/game/GameSettings.h
  * for how those 3 fields map to a real Options-screen screenshot. The
  * final 3-field-copy block is now TRUE 100% (raw_bytes_match) using plain
- * `g_gameSettings.field` reads and direct `((u8*)g_soundEngineState)[N]` stores -
- * no local re-caching `g_soundEngineState` across statements, matching the
- * "always re-fetch a nested pointer field" convention documented on
- * SoundEngineState.h/game/LevelState.c. Retyping
+ * `g_gameSettings.field` reads and direct
+ * `((SoundEngineInitFields*)g_soundEngineState)->field` stores (this
+ * file's own local struct, see its own top comment) - no local re-caching
+ * `g_soundEngineState` across statements, matching the "always re-fetch a
+ * nested pointer field" convention documented on SoundEngineState.h/
+ * game/LevelState.c; re-verified byte-for-byte identical via
+ * raw_bytes_match after converting the raw offset casts to real
+ * SoundEngineInitFields field accesses. Retyping
  * GameSettings.soundModeOffset from `s16` to `u16` (this function's own
  * read is the only load site; MainLoop.c's write always goes through an
  * explicit `*(s16*)&`/local-s16 cast so its store codegen is unaffected)
@@ -50,19 +75,19 @@ extern s32 lbl_8029C03C;
  * chased further.
  */
 void MaybeInitSoundEngineState(void) {
-    u8 *state;
+    SoundEngineInitFields *state;
 
     memset(lbl_80264280, 0, 0x418);
     lbl_8029C03C = 0;
-    state = lbl_80264280 + 0x18;
+    state = (SoundEngineInitFields *) (lbl_80264280 + 0x18);
     g_soundEngineState = state;
-    *(u16 *) (state + 0x3E) = g_gameSettings.soundModeOffset;
+    state->flags = g_gameSettings.soundModeOffset;
 
     if (OSGetSoundMode() != 0) {
-        *(u16 *) ((u8 *) g_soundEngineState + 0x3E) |= 1;
+        ((SoundEngineInitFields *) g_soundEngineState)->flags |= 1;
     }
 
-    ((u8 *) g_soundEngineState)[0xB6] = g_gameSettings.bgmVolume;
-    ((u8 *) g_soundEngineState)[0xB7] = g_gameSettings.seVolume;
-    ((u8 *) g_soundEngineState)[0xC8] = g_gameSettings.controllerType;
+    ((SoundEngineInitFields *) g_soundEngineState)->bgmVolume = g_gameSettings.bgmVolume;
+    ((SoundEngineInitFields *) g_soundEngineState)->seVolume = g_gameSettings.seVolume;
+    ((SoundEngineInitFields *) g_soundEngineState)->controllerType = g_gameSettings.controllerType;
 }
