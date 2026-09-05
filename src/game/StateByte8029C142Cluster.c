@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateByte8029C142Cluster.h"
 
 extern s8 lbl_8029C142;
 
@@ -26,7 +27,7 @@ u8 fn_80094BD0(void) {
  * current value - a small state-reset bundle around lbl_8029C142. No
  * confirmed caller found yet. True 100%.
  */
-void fn_80094BD8(s8 arg0) {
+void fn_80094BD8(s32 arg0) {
     extern f32 lbl_8029C150;
     extern s8 lbl_8029C154;
     extern s8 lbl_8029C155;
@@ -46,7 +47,7 @@ void fn_80094BD8(s8 arg0) {
  * DIFFERENT global (lbl_8029C148) - unrelated to lbl_8029C142 beyond
  * address proximity. No confirmed caller found yet. True 100%.
  */
-void fn_80094BF4(s8 arg0) {
+void fn_80094BF4(s32 arg0) {
     extern s8 lbl_8029C148;
     lbl_8029C148 = arg0;
 }

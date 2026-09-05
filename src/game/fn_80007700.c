@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <game/GameState.h>
+#include "game/Mtx44Identity.h"
+#include "game/SetChannelMtx.h"
+#include "game/TevStageSetters.h"
 
-extern void Mtx44Identity(register Mtx44 dst);
-extern s32 SetChannelMtx(s32 chan, Mtx44 mtx);
-extern void SetTexCoordGenValue(s32 slot, s32 value);
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
  * (MaybeSetChannelParams) and kero_message_channel_params memory. */

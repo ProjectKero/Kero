@@ -8,7 +8,20 @@
  * since verified: switching MaybeForwardValueToDestField0x10_6's call
  * site to the real header type regresses it from 100% to 91.9% fuzzy
  * match (raw_bytes_match confirmed via report.json diff before/after). */
-extern s32 MaybeGetActorExtraDataShortField0x20(s32 arg);
+/* MaybeGetActorExtraDataShortField0x20's param CAN safely be the real
+ * `void *actor` here (verified: doesn't affect this function's own
+ * match - pointer vs s32 is the same 32-bit register value either
+ * way). Only the RETURN type is a genuine, unfixable dual-prototype
+ * mismatch: the real function returns `u16` (game/
+ * GetActorExtraDataShortField0x20.h), but this call site's own
+ * compiled bytes treat the result as a full, already-clean s32 (no
+ * zero-extend) - switching to `u16` here regresses this function from
+ * 100% to 91.9% fuzzy match (raw_bytes_match confirmed via report.json
+ * diff before/after), same as this project's other narrow-return
+ * cases (see game/ActorEventHandlerCluster_8002D488.c's own comment on
+ * MaybeGetActorSubStateFlagByte for the same class, precisely
+ * isolated to return type there too). */
+extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
 #include "game/fn_8008647C.h"
 #include "game/fn_80086658.h"
 
@@ -61,7 +74,7 @@ void fn_8002F210(ActorEventRecord *record, void *list) {
  * out of the sweep pile.
  */
 void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorExtraDataShortField0x20(list[-1]);
+    dest->result = MaybeGetActorExtraDataShortField0x20((void *) list[-1]);
 }
 
 /**

@@ -4,8 +4,9 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep_80060BAC.h"
 
-void fn_80060BAC(void *arg0, u8 arg1) {
+void fn_80060BAC(void *arg0, s32 arg1) {
     struct _struct_lbl_8016B398_0x8 {
     
         /* 0x0 */ s16 unk0;                             /* inferred */

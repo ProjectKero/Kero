@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 
 /**
  * @note Address: 0x8006279C
@@ -24,7 +25,7 @@ BOOL MaybeIsActorCounterByte0x1EZero(void *actor) {
  * Reached only through g_actorInitValueHandlers via
  * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31. True 100%.
  */
-void MaybeSetActorExtraDataShortField0x1C(void *actor, s16 value) {
+void MaybeSetActorExtraDataShortField0x1C(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s16 *) ((u8 *) extraData + 0x1C) = value;
 }

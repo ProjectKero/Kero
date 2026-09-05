@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/GameHeap.h"
 
-extern void GameHeapFree(void *ptr);
 
 /**
  * @note Address: 0x800101E4

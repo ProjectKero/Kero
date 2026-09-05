@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
+#include "game/SetActorExtraDataByteField0x27.h"
 
 extern void *g_actorManager;
 /* fn_800C6F68's real body only ever reads r3 (poolCtx), r4 (ctx) and f1
@@ -21,7 +22,7 @@ extern void fn_800C6F68(s32 poolCtx, void *ctx, void *extraData, f32 value);
  * through g_actorInitValueHandlers. Real field meaning unconfirmed
  * beyond the offset/width. True 100%. Graduated out of the sweep pile.
  */
-void MaybeSetActorExtraDataByteField0x27(void *actor, s8 value) {
+void MaybeSetActorExtraDataByteField0x27(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s8 *) ((u8 *) extraData + 0x27) = value;
 }

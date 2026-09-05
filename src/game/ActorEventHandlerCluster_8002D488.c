@@ -6,28 +6,23 @@
 #include "game/Nop_8007D640.h"
 #include "game/GetActorExtraDataFloatField0x2C.h"
 
-/* MaybeGetActorSubStateFlagByte's real signature (void *ctx) is narrower
- * than this file's own original (s32 arg) shape - kept local since
- * verified: switching MaybeForwardValueToDestField0x10_14's call site to
- * the real (void *) header type regresses it from 100% to 91.9% fuzzy
- * match (raw_bytes_match confirmed via report.json diff before/after). */
-extern s32 MaybeGetActorSubStateFlagByte(s32 arg);
+/* MaybeGetActorSubStateFlagByte's param type CAN safely be the header's
+ * real `void *ctx` here (verified: doesn't affect this function's own
+ * match - pointer vs s32 is the same 32-bit register value either way).
+ * Only the RETURN type is a genuine, unfixable dual-prototype
+ * mismatch: pinned down precisely this pass (previously just blamed on
+ * "the (void*) header type" broadly) - switching to the header's real
+ * `s8` return here forces MWCC to insert an extra sign-extend at this
+ * call site (91.9% fuzzy, matching the old documented number exactly),
+ * while the callee's OWN body (game/GetActorSubStateFlagByte.c)
+ * independently regresses to 97.5% if ITS OWN declared return type is
+ * widened to s32 instead. Two real, separately-compiled retail
+ * translation units each need a different return-type belief for this
+ * one function - not reconcilable onto a single header without
+ * diverging from retail on one side or the other. */
+extern s32 MaybeGetActorSubStateFlagByte(void *ctx);
 
-/* MaybeGetActorExtraDataIntField0x28's real signature (void *actor) IS
- * safe to use here (verified: report.json shows 100% before/after) -
- * only its GetActorExtraDataIntField0x28.h sibling
- * MaybeSetActorExtraDataFields0x34And0x38 is the one that regresses (see
- * below), so this header isn't included wholesale to avoid also pulling
- * in that sibling's real (narrower) prototype. */
-extern s32 MaybeGetActorExtraDataIntField0x28(void *arg);
-
-/* MaybeSetActorExtraDataFields0x34And0x38's real signature
- * (void *actor, s16 shortValue, f32 floatValue) is narrower than this
- * file's own original (s32,s32,f32) shape - kept local since verified:
- * switching MaybeForwardParams3_5's call site to the real header types
- * regresses it from 100% to 81.9% fuzzy match (raw_bytes_match
- * confirmed via report.json diff before/after). */
-extern void MaybeSetActorExtraDataFields0x34And0x38(s32 a, s32 b, f32 c);
+#include "game/GetActorExtraDataIntField0x28.h"
 #include "game/fn_8007764C.h"
 #include "game/fn_8007767C.h"
 #include "game/fn_80077EBC.h"
@@ -160,7 +155,7 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *list) {
  * True 100%. Graduated out of the sweep pile.
  */
 void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorSubStateFlagByte(list[-1]);
+    dest->result = MaybeGetActorSubStateFlagByte((void *) list[-1]);
 }
 
 /**
@@ -372,10 +367,10 @@ void MaybeForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataFields0x34And0x38
- * (game/GetActorExtraDataIntField0x28.c), no result stored.
+ * (game/ClassifySlotHeight.c), no result stored.
  */
 void MaybeForwardParams3_5(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataFields0x34And0x38(list[-3], list[-2], *(f32 *) &list[-1]);
+    MaybeSetActorExtraDataFields0x34And0x38((void *) list[-3], list[-2], *(f32 *) &list[-1]);
 }
 
 /**

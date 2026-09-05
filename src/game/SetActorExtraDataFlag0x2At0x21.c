@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetActorExtraDataFlag0x2At0x21.h"
 
 /**
  * @note Address: 0x800798BC
@@ -25,7 +26,7 @@ void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
  * at +0x60. Confirmed caller is OpForwardParams3_3 (game/
  * ForwardIndexToHelper.c). True 100%.
  */
-void MaybeSetActorExtraDataFields0x22And0x60(void *actor, s16 shortValue, f32 floatValue) {
+void MaybeSetActorExtraDataFields0x22And0x60(void *actor, s32 shortValue, f32 floatValue) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s16 *) ((u8 *) extraData + 0x22) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x60) = floatValue;

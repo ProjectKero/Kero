@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetActorExtraDataByteField0x25.h"
 
 /**
  * @note Address: 0x80063114
@@ -10,7 +11,7 @@
  * through g_actorInitValueHandlers. Real field meaning unconfirmed
  * beyond the offset/width. True 100%. Graduated out of the sweep pile.
  */
-void MaybeSetActorExtraDataByteField0x25(void *actor, s8 value) {
+void MaybeSetActorExtraDataByteField0x25(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s8 *) ((u8 *) extraData + 0x25) = value;
 }

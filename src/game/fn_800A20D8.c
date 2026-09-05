@@ -49,6 +49,7 @@
  * 25 entries, so the capacity check never actually trips there). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_800A20D8.h"
 
 BOOL MaybeAppendCurveSampleRef(void *dest, void *src) {
     u16 count = M2C_FIELD(dest, u16 *, 0x1A);

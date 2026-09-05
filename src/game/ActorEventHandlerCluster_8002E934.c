@@ -24,13 +24,16 @@
 
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
-/* MaybeGetActorExtraDataShortField0x2E's real signature (void *actor,
- * returning u16) is narrower than this file's own original (s32 return,
- * s32 arg) shape - kept local since verified: switching
- * MaybeForwardValueToDestField0x10_15's call site to the real header
- * types regresses it from 100% to 91.9% fuzzy match (raw_bytes_match
- * confirmed via report.json diff before/after). */
-extern s32 MaybeGetActorExtraDataShortField0x2E(s32 arg);
+/* MaybeGetActorExtraDataShortField0x2E's param CAN safely be the real
+ * `void *actor` here (verified: doesn't affect this function's own
+ * match - pointer vs s32 is the same 32-bit register value either
+ * way). Only the RETURN type is a genuine, unfixable dual-prototype
+ * mismatch (real return is u16) - same class as game/
+ * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte;
+ * switching to u16 here regresses this function from 100% to 91.9%
+ * fuzzy match (raw_bytes_match confirmed via report.json diff
+ * before/after). */
+extern s32 MaybeGetActorExtraDataShortField0x2E(void *arg);
 
 extern s32 lbl_80262AD8[];
 extern f32 lbl_8029CFE0;
@@ -559,5 +562,5 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
  * the sweep pile.
  */
 void MaybeForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorExtraDataShortField0x2E(list[-1]);
+    dest->result = MaybeGetActorExtraDataShortField0x2E((void *) list[-1]);
 }

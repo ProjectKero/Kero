@@ -110,7 +110,7 @@ extern u32 g_printedDebugPalCaution; /* one-shot guard for the caution message b
 /* real SDK name, verbatim (projectPiki/pikmin2) - was `static` in vi.c since
  * VIConfigure (this file) is its only other real caller besides __VIInit;
  * promoted to non-static there so this TU can reach it. */
-extern VITiming *getTiming(s32 mode);
+extern VITiming *getTiming(VITVMode mode);
 
 #define VI_TOP_FIELD_BASE_LEFT (14)
 #define VI_TOP_FIELD_BASE_LEFT_U (15)

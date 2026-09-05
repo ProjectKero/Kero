@@ -74,6 +74,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GetLanguage.h"
+#include "game/fn_800A20D8.h"
 
 extern const f32 kScaleOne;
 extern const f32 lbl_8029EC68;
@@ -99,8 +100,8 @@ extern f32 lbl_8014C9A0[12];
  * dest's own capped pointer array at +0x20 if dest's count (+0x1A) is
  * still below its capacity (+0x18, always 0x19==25 here), returns
  * TRUE/FALSE accordingly. Every call site below discards the return
- * value - none of these per-(type,language) lists ever reach 25 entries. */
-extern BOOL MaybeAppendCurveSampleRef(void *dest, void *src);
+ * value - none of these per-(type,language) lists ever reach 25 entries.
+ * Real declaration: game/fn_800A20D8.h. */
 
 void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
     /* real ground-truth disasm: one lis/addi pair materializes row0's
