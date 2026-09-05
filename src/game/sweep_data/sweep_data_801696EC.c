@@ -622,8 +622,25 @@ void *lbl_801696EC[6] = {
  * The Japanese slot 0 (`lbl_80169704[0]` = `lbl_80144580`) is this
  * project's own earlier-decoded Shift-JIS palm-forest/animal-species
  * planet description - this table confirms it is world index 0
- * (Ribbetopia), matching the English text above almost word-for-word. */
-void *lbl_80169704[5] = {
+ * (Ribbetopia), matching the English text above almost word-for-word.
+ *
+ * Real shape: a genuine JAGGED array-of-pointers-to-arrays, NOT a flat
+ * `[6][5]` - each of the 6 rows below (`lbl_80169704`..`lbl_80169768`)
+ * is its own separately-linked object, and `lbl_8016977C[6]` is a
+ * DISTINCT, separately-linked outer object whose 6 elements are real
+ * stored addresses of those rows (confirmed via dtk's own relocations
+ * against these exact symbols) - collapsing this into one flat `[6][5]`
+ * declaration would drop that real outer indirection object and change
+ * retail's actual byte layout (see this file's own `lbl_8016A0E8`
+ * comment below for a real example of a table that LOOKED similarly
+ * mergeable by address alone but turned out to need 6 separate symbols
+ * for a real reason - always verify, don't assume from shape alone).
+ * `PlanetNameRow` below documents each row's real fixed shape (5 world
+ * name+description pointers) without misrepresenting the outer jagged
+ * structure or changing a single byte of retail's layout. */
+typedef void* PlanetNameRow[5];
+
+PlanetNameRow lbl_80169704 = {
     (void*)lbl_80144580,
     (void*)lbl_801445C4,
     (void*)lbl_80144608,
@@ -631,7 +648,7 @@ void *lbl_80169704[5] = {
     (void*)lbl_80144694,
 };
 
-void *lbl_80169718[5] = {
+PlanetNameRow lbl_80169718 = {
     (void*)lbl_801446E0,
     (void*)lbl_80144734,
     (void*)lbl_8014479C,
@@ -639,7 +656,7 @@ void *lbl_80169718[5] = {
     (void*)lbl_8014484C,
 };
 
-void *lbl_8016972C[5] = {
+PlanetNameRow lbl_8016972C = {
     (void*)lbl_80144894,
     (void*)lbl_801448E0,
     (void*)lbl_80144944,
@@ -647,7 +664,7 @@ void *lbl_8016972C[5] = {
     (void*)lbl_801449EC,
 };
 
-void *lbl_80169740[5] = {
+PlanetNameRow lbl_80169740 = {
     (void*)lbl_80144A38,
     (void*)lbl_80144A94,
     (void*)lbl_80144AF0,
@@ -655,7 +672,7 @@ void *lbl_80169740[5] = {
     (void*)lbl_80144B94,
 };
 
-void *lbl_80169754[5] = {
+PlanetNameRow lbl_80169754 = {
     (void*)lbl_80144BF0,
     (void*)lbl_80144C48,
     (void*)lbl_80144CAC,
@@ -663,7 +680,7 @@ void *lbl_80169754[5] = {
     (void*)lbl_80144D64,
 };
 
-void *lbl_80169768[5] = {
+PlanetNameRow lbl_80169768 = {
     (void*)lbl_80144DC4,
     (void*)lbl_80144E14,
     (void*)lbl_80144E7C,
@@ -1475,6 +1492,33 @@ void *lbl_8016A0A0[18] = {
     (void*)lbl_8029D7BC,
 };
 
+/* Real per-language VS-setup UI string table, 24 entries: 6 top-level
+ * globals below (`lbl_8016A0E8` JP / `lbl_8016A148` EN / `lbl_8016A1A8`
+ * ES / `lbl_8016A208` FR / `lbl_8016A268` DE / `lbl_8016A2C8` IT), each
+ * independently selected by the real per-language switch
+ * MaybeSetLanguageStringTables (0x800CE0F0, game/sweep_data/
+ * sweep_data_8024B138.c's own Bottle-Cap top comment has the full
+ * writeup) - confirmed via that function's own real disasm
+ * (build/GKREB2/asm/auto_01_800CDE34_text.s, 0x800CE130-0x800CE244):
+ * each of the 6 cases does an independent `lis`/`addi` pair loading
+ * ONE of these 6 symbol addresses by name into r0, then
+ * `stw r0, lbl_8029BDF0@sda21(r0)`.
+ *
+ * IMPORTANT: even though these 6 arrays happen to sit byte-contiguous
+ * in this file (each exactly 24*sizeof(void*)=0x60 bytes apart, zero
+ * gaps, 0x8016A0E8..0x8016A328) - do NOT collapse them into one flat
+ * `[6][24]` 2D array. A first attempt at exactly that merge was tried
+ * and reverted this session: it built fine at the C level but FAILED
+ * TO LINK, because MaybeSetLanguageStringTables' real compiled code
+ * references each of the 6 row addresses by its own separate symbol
+ * name (proven above), not via a computed `table[lang]` index -
+ * collapsing them removes those 5 non-slot-0 symbols entirely.
+ * Contiguity in this file is a source-order accident (this whole file
+ * is a mechanical claim of one giant unclaimed .data span), NOT
+ * evidence of a real flat 2D declaration - always check real accessing
+ * code (or a real link failure, as here) before merging tables that
+ * merely look adjacent. Sibling of the 3 other parallel per-language
+ * families this same switch drives - see sweep_data_8024B138.c. */
 void *lbl_8016A0E8[24] = {
     (void*)lbl_801482FC,
     (void*)lbl_80147B44,
