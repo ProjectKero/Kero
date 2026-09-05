@@ -63,7 +63,7 @@
  * Tested by game/ActorEventHandlerCluster_80026A30.c's
  * OpTestBottleCapUnlocked (g_actorInitValueHandlers entry 429) and the
  * real Bottle Cap gallery screen itself (game/BocapState.c's
- * MaybeInitBocapState + the still-undecompiled fn_8008BEFC); set by that
+ * MaybeInitBottleCapState + the still-undecompiled fn_8008BEFC); set by that
  * same file's OpUnlockBottleCapAndAdvanceMilestone (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
  * script driven, zero direct .text callers); cleared by

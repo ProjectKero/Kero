@@ -4023,12 +4023,12 @@ u8 gap_05_8025112C_data[0x4] = {
    {name, locked-tagline, description} string-pointer triples, one
    entry per collectible "#1".."#50" slot shown in the in-game Bottle
    Cap gallery (internal state name "Bocap", game state 15 - see
-   game/BocapState.c). Confirmed by: (1) a raw pointer-value scan of
+   game/BottleCapState.c). Confirmed by: (1) a raw pointer-value scan of
    .data found all 50 of this table's own `str1`/`str4`/`str7`/...
    (every 3rd field, stride 0xC) pointing at the exact 50 "#N  <Name>"
    strings in this same file (e.g. `str1` = lbl_801506F8 = "#1  Scooter");
    (2) the real gallery-screen code (fn_8008BA30/fn_8008BEFC, called from
-   game/BocapState_2.c's MaybeUpdateBocapState) indexes this exact table
+   game/BottleCapState_2.c's MaybeUpdateBottleCapState) indexes this exact table
    (via the language-selected pointer below) with a 0xC-byte stride and a
    50-iteration loop (`cmpwi r28/r26, 0x32`) to draw each slot's name (if
    unlocked, table[id].str1) or locked tagline (if locked, table[id].str2,

@@ -56,7 +56,7 @@ typedef enum GameStateIndex {
     GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
     GAME_STATE_VS_SETUP = 13,         /* VS mode setup (loads vsset.db) - moderate confidence */
     GAME_STATE_CHARACTER_SELECT = 14, /* character select */
-    GAME_STATE_BOCAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
+    GAME_STATE_BOTTLE_CAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
     GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
                                        * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
                                        * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive

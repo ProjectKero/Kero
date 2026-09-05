@@ -221,7 +221,7 @@ extern void MaybeGetSoundEngineField(ActorEventRecord *record, void *list);
 extern void MaybeIncrementCounterByte0x141(ActorEventRecord *record, void *list);
 extern void MaybeQueueActorSpawnA(ActorEventRecord *record, void *list);
 extern void MaybeQueueActorSpawnB(ActorEventRecord *record, void *list);
-extern void MaybeRequestBocapTransition(ActorEventRecord *record, void *list);
+extern void MaybeRequestBottleCapTransition(ActorEventRecord *record, void *list);
 extern void MaybeRequestGashaponTransition(ActorEventRecord *record, void *list);
 extern void MaybeRequestPicwickTransition(ActorEventRecord *record, void *list);
 extern void MaybeRequestScorecardTransition(ActorEventRecord *record, void *list);
@@ -989,7 +989,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardConditionalCall3, /* 445 */
     OpTrySpendClampedCounterField0x13D8, /* 446 */
     MaybeForwardActorInitValue, /* 447 */
-    MaybeRequestBocapTransition, /* 448 */
+    MaybeRequestBottleCapTransition, /* 448 */
     OpOrChainElementFieldAlt, /* 449 */
     OpOrChainElementField, /* 450 */
     OpForwardFlagsToChain, /* 451 */

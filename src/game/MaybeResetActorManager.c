@@ -60,7 +60,7 @@ extern f32 lbl_8029ED00;
  *
  * Called `fn_800AD6DC(g_actorManager)` from every top-level game state's
  * own exit routine (LevelStateExit.c, LevelState.c, PicwickState.c,
- * ShopState.c, ScorecardState.c, BocapState.c, EndingState.c,
+ * ShopState.c, ScorecardState.c, BottleCapState.c, EndingState.c,
  * HolePreviewState.c, SoundTestState.c) - a shared "reset the actor
  * manager back to a clean baseline" teardown step, hence the descriptive
  * name (real retail name unconfirmed).

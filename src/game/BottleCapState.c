@@ -5,7 +5,7 @@
 
 /* Exit handler for game state 15 (bocap). Real logic confirmed via disasm;
  * init/update not yet ported to real C. */
-void MaybeExitBocapState(void) {
+void MaybeExitBottleCapState(void) {
     M2C_UNK MaybeResetActorManager(s32);                           /* static */
 
     extern s32 g_actorManager;

@@ -191,7 +191,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * CONFIRMED (2026-09) to be the real "is Bottle Cap #N unlocked?" test -
  * part of the collectible "Bottle Cap" encyclopedia/gallery system (the
  * user-visible in-game name; internal state naming is "Bocap", see
- * game/BocapState.c). `g_soundEngineState`'s own +0x32 byte array is a
+ * game/BottleCapState.c). `g_soundEngineState`'s own +0x32 byte array is a
  * 50-bit (7-byte, ceil(50/8)) bitmask, one bit per Bottle Cap ID
  * (0-based, IDs 0-49 correspond to the in-game "#1".."#50" labels found
  * in the 5-language, 50-entry x {name,tagline,description} string table
@@ -201,8 +201,8 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * #1-50 identity list and the language-select mechanism
  * (MaybeSetLanguageStringTables) that picks one of these 5 tables into
  * lbl_8029BD70). This SAME bit array is read directly (inline, not via
- * this Op) by the real gallery screen itself: game/BocapState.c's
- * MaybeInitBocapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
+ * this Op) by the real gallery screen itself: game/BottleCapState.c's
+ * MaybeInitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
  * flag at init) and the still-undecompiled fn_8008BEFC (0x8008C0C0, tests
  * the currently-selected slot's bit to decide whether to show the cap's
  * real name or its locked-state tagline). See

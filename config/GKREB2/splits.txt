@@ -419,7 +419,7 @@ game/StoreEventStateByte.c:
 game/ActorEventHandlerCluster_8002A358.c:
 	.text       start:0x8002A358 end:0x8002A718
 
-game/RequestBocapTransition.c:
+game/RequestBottleCapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
 
 game/ActorEventHandlerCluster_8002A730.c:
@@ -1004,10 +1004,10 @@ game/SetSoundSourceEnableState.c:
 game/ConditionalHeapFree.c:
 	.text       start:0x8008AEBC end:0x8008AEE4
 
-game/BocapState_2.c:
+game/BottleCapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C
 
-game/BocapState.c:
+game/BottleCapState.c:
 	.text       start:0x8008C378 end:0x8008C3C0
 
 game/sweep/sweep_8008C654.c:

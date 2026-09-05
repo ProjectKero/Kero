@@ -17,7 +17,7 @@
  * siblings at different target indices (see game/RequestVsSetupTransition.c
  * and friends).
  */
-void MaybeRequestBocapTransition(void) {
+void MaybeRequestBottleCapTransition(void) {
     g_gameStateFlags |= 0x1000;
-    g_nextGameStateIndex = GAME_STATE_BOCAP;
+    g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
 }

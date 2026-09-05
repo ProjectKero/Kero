@@ -5,12 +5,12 @@
  * @note Address: 0x8002AE5C
  * @note Size: 0x18
  *
- * true 100% - see game/RequestBocapTransition.c for why the flags-OR
+ * true 100% - see game/RequestBottleCapTransition.c for why the flags-OR
  * must come before the index store (a register-allocation tie-break,
  * not a logic difference).
  * Requests a transition to game state 5 (item Shop, per
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
- * MaybeRequestBocapTransition (game/RequestBocapTransition.c).
+ * MaybeRequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void MaybeRequestShopTransition(void) {
     g_gameStateFlags |= 0x1000;
