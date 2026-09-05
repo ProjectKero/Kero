@@ -7524,7 +7524,12 @@ char lbl_80151E5C[10] =
 char lbl_80151E66[2] = 
     "\000\000";
 
-char lbl_80151E68[46] = 
+/* CONFIRMED (2026-09-05, user): the King's own bio-card "catchphrase"
+ * field, deliberately phrased as a save-game prompt - an in-character
+ * joke, since saving the game is done by calling the King on your
+ * in-game phone. Still an unusually meta line for a bio card, but not a
+ * random non-sequitur once you know that mechanic. */
+char lbl_80151E68[46] =
     "Do you want to save the history of your life\?\000";
 
 char lbl_80151E96[2] = 
