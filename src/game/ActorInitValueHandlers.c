@@ -470,7 +470,7 @@ extern void fn_8002A850(ActorEventRecord *record, void *list);
 extern void fn_8002A9B4(ActorEventRecord *record, void *list);
 extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void fn_8002AC14(ActorEventRecord *record, void *list);
-extern void fn_8002AE94(ActorEventRecord *record, void *list);
+extern void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list);
 extern void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list);
 extern void MaybeSpawnActorExtended2(ActorEventRecord *record, void *list);
 extern void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *list);
@@ -792,7 +792,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardTableLookupScaledFloat7, /* 248 */
     fn_8002E400, /* 249 */
     OpForwardThreeValuesOneFloat1, /* 250 */
-    fn_8002AE94, /* 251 */
+    OpSetActorManagerPositionFromRotatedOffset, /* 251 */
     OpForwardTableLookupThreeVectors, /* 252 */
     MaybeForwardParams3_2, /* 253 */
     MaybeRequestPicwickTransition, /* 254 */

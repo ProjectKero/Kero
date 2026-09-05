@@ -53,7 +53,7 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  * rotX/rotZ intermediate chain, not a logic difference. Tried several
  * statement-order/variable-reuse variants; this is the closest found.
  */
-void fn_8002AE94(ActorEventRecord *record, void *list) {
+void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     f32 *dest = *(f32 **) ((u8 *) g_actorManager + 0xC);
     u8 *base = (u8 *) args[-4];
