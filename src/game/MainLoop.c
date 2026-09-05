@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include <dolphin/pad.h>
 #include <dolphin/vi.h>
 #include <string.h>
 #include "game/game.h"
@@ -150,7 +151,8 @@ void MainLoop(void) {
         padStatus = UpdatePadSystem(0);
         g_padStatus = padStatus;
 
-        if ((padStatus->held & 0x1600) == 0x1600) {
+        if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
+            == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
             if (g_gameStateIndex != GAME_STATE_LOADING && g_gameStateIndex != GAME_STATE_CHAMPION) {
                 lbl_8029C078 += elapsed;
                 if (lbl_8029C078 >= 0x1E) {
