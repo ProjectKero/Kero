@@ -145,23 +145,63 @@ extern void fn_800B1C58(void);
  * game (see game/GameSystem.c's own `ClearPadSlotFlags`'s 4-iteration
  * loop for the same "4 of something" shape elsewhere in this project).
  *
- * NonMatching: 85/174 instructions differ (elfutil.py diff_symbol). Every
- * call/global/field-offset present and in the right order (confirmed via
- * the field-by-field cross-reference above and by matching
+ * NonMatching: was 85/174 instructions differing (elfutil.py diff_symbol).
+ * Every call/global/field-offset present and in the right order (confirmed
+ * via the field-by-field cross-reference above and by matching
  * MaybeResetActorManager's own already-validated tail section
- * instruction-for-instruction). The residual is register allocation
- * (`am` lands in r31 here vs retail's r30, cascading into `sub` too) plus
- * -O4 instruction scheduling: retail hoists the fn_8012CEC0 Vec-by-value
- * setup (the `lbl_8014C9D0`/`lbl_8014C9DC` load-and-copy block) up before
- * the `memset(sub, 0, 0x3A0)`/`MaybeGetViewportRect` calls that
- * textually precede it in this source, since those stack slots don't
- * overlap - not reproduced by just following the C-level call order.
- * Not chased further this pass (structural/naming pass, not a
- * matching-percentage one) - a good decomp-permuter candidate.
+ * instruction-for-instruction). Two named residuals:
+ *
+ * 1. REGISTER TIE-BREAK (`am`/`sub` swap r30<->r31) - FIXED 2026-09-05.
+ *    Declaring `sub` before `am` (zero other changes) flips MWCC's saved-
+ *    register assignment to match retail exactly (`am`->r30, `sub`->r31) -
+ *    the standard "declaration order controls register assignment"
+ *    lever. Closed 85->49/174 instructions, verified via raw_bytes_match
+ *    (92->62 raw diffs, all of the register-swap class gone).
+ *
+ * 2. -O4 INSTRUCTION SCHEDULING (remaining 49/174) - attempted, not closed.
+ *    Retail hoists the ENTIRE fn_8012CEC0 Vec-by-value argument setup (load
+ *    lbl_8014C9D0/lbl_8014C9DC's 6 words, stage them at r1+0x8..0x1c) to
+ *    run immediately after `sub` is computed (right after `*(am+0xC) =
+ *    am+0x70`), BEFORE the `memset(sub, 0, 0x3A0)` and
+ *    `MaybeGetViewportRect(rect)` calls that textually precede it in this
+ *    source and in the real fn_8012CEC0 call's own position - a genuine
+ *    cross-call global list-scheduling hoist (the staged stack slots don't
+ *    alias anything memset/MaybeGetViewportRect touch, so the scheduler is
+ *    free to move the independent loads/stores earlier, without moving the
+ *    actual `bl fn_8012CEC0` call itself). Two classes of attempt, neither
+ *    reproduced it:
+ *    - Manual: introducing local `Vec` temps (`zero = lbl_8014C9D0; up =
+ *      lbl_8014C9DC;`) assigned right after computing `sub` (mirroring the
+ *      textual-earlier hint) added a real extra by-value copy instead of
+ *      hoisting the existing one - regressed to 97/172 (664 vs retail's
+ *      620 bytes). The same temps assigned immediately before the
+ *      fn_8012CEC0 call (no textual move) compiled byte-identical to the
+ *      bare-global form - confirms MWCC ties this specific load-and-stage
+ *      sequence to the call site itself here, not to source position of a
+ *      plain assignment statement. (Sibling MaybeResetActorManager.c hit
+ *      the same family of issue from the opposite direction: hoisting its
+ *      own zero/up locals to function-top made things worse, and
+ *      scoping them back down to right-before-use is what fixed THAT
+ *      function - scoping later, not earlier, was the right lever there.)
+ *    - decomp-permuter (single-function base.c, ~23,700 iterations across
+ *      2 runs, 12-20 threads): the only candidates scoring below the 3535
+ *      base (2400, 2520, 2975, 3390, 3400, 3405, 3530) all worked by
+ *      relocating the actual `fn_8012CEC0(...)` CALL STATEMENT itself
+ *      earlier in the function (in the 2400/2520 cases, even before `sub`
+ *      is assigned - reading it uninitialized) rather than just the
+ *      independent load/stage sequence - a real call-order/UB change the
+ *      permuter's difflib-based scorer can't distinguish from a legitimate
+ *      reorder (it charges a moved statement a flat "reorder" cost
+ *      regardless of what it dragged along), not a real fix. Rejected all
+ *      of them - this file's own call order was independently confirmed
+ *      correct via ground-truth disasm (see field-by-field table above).
+ *    Genuine -O4 cross-call scheduling gap, not a source-shape bug -
+ *    left as the accepted residual, same class as
+ *    MaybeResetActorManager.c's own un-chased tail-section gap.
  */
 void *InitActorManager(void) {
-    u8 *am = (u8 *) GameHeapAlloc(0xEF0);
     void *sub;
+    u8 *am = (u8 *) GameHeapAlloc(0xEF0);
     f32 rect[6];
 
     if (am != NULL) {
