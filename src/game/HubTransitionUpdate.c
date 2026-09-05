@@ -122,6 +122,19 @@ typedef struct HubRect {
  * ps0 slot across both lanes) - m2c can't decode ps_* math (see
  * kero_ps_math_asm_blocks memory), hand-transcribed directly from disasm,
  * not derived from the plain-scalar C shape below.
+ *
+ * game/DrawText.c's own scale-about-pivot transform uses this exact same
+ * `ps_sub`+`ps_madds0` formula (per-point `(p-pivot)*scale+pivot`), but
+ * CONFIRMED NOT extractable into one shared callable function: factoring
+ * just the 2-instruction single-point core out of this box's own 2-point
+ * batch (tested directly via a real MWCC compile+rebuild+raw_bytes_match
+ * pass) changes this function's own compiled instruction stream at this
+ * exact call site even with the helper marked `static inline`/`-inline
+ * auto` - MWCC does not reproduce the identical inlined shape once the
+ * math is behind a separate function boundary, even a trivial 5-instruction
+ * one. Kept as 2 independent, hand-transcribed asm islands per file
+ * (matching each file's own real retail instruction order) rather than
+ * risk a byte regression for the sake of tidiness.
  */
 static inline void ScaleBoxAboutCenterAndDraw(void *srcBox, f32 scale) {
     HubRect box = *(HubRect *) srcBox;
