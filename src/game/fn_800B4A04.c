@@ -27,7 +27,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
 
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
- * game/fn_80025B9C.c) reuses the pre-normalize magnitude retail leaves
+ * game/OpSpawnActorFromDirectionVector.c) reuses the pre-normalize magnitude retail leaves
  * sitting in f1 right before the real `blr`, hence the `f32`-returning
  * extern here instead of the real `void` signature. */
 
@@ -68,7 +68,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    *previous* position onto `other`'s own (normalized, Y-flattened)
  *    facing/velocity direction - `fn_80140E6C` doubles as both the
  *    normalize and, via its documented leftover-register convention (see
- *    game/fn_80025B9C.c), the pre-normalize magnitude of that direction -
+ *    game/OpSpawnActorFromDirectionVector.c), the pre-normalize magnitude of that direction -
  *    then measures the perpendicular residual via fn_80140F5C and solves
  *    the standard swept-circle-vs-point "half-chord" for how far along
  *    that direction the shape's radius is crossed, giving a

@@ -416,15 +416,15 @@ extern void Thunk_8002D9B4(ActorEventRecord *record, void *list);
 extern void Thunk_8002DC04(ActorEventRecord *record, void *list);
 extern void Thunk_8002E28C(ActorEventRecord *record, void *list);
 extern void Thunk_8002E5C8(ActorEventRecord *record, void *list);
-extern void fn_80025B9C(ActorEventRecord *record, void *list);
-extern void fn_80026590(ActorEventRecord *record, void *list);
+extern void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list);
+extern void OpForwardVec3FromLevelData(ActorEventRecord *record, void *list);
 extern void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
-extern void fn_80026A8C(ActorEventRecord *record, void *list);
+extern void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list);
 extern void OpTestSoundEngineBit(ActorEventRecord *record, void *list);
-extern void fn_80026F34(ActorEventRecord *record, void *list);
-extern void fn_80027038(ActorEventRecord *record, void *list);
-extern void fn_8002713C(ActorEventRecord *record, void *list);
-extern void fn_800271E0(ActorEventRecord *record, void *list);
+extern void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
+extern void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
+extern void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list);
+extern void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list);
 extern void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
 extern void fn_800273E4(ActorEventRecord *record, void *list);
 extern void fn_80027464(ActorEventRecord *record, void *list);
@@ -448,7 +448,7 @@ extern void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *li
 extern void fn_800291F4(ActorEventRecord *record, void *list);
 extern void fn_800292A8(ActorEventRecord *record, void *list);
 extern void fn_80029454(ActorEventRecord *record, void *list);
-extern void fn_800294B4(ActorEventRecord *record, void *list);
+extern void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list);
 extern void fn_800295D8(ActorEventRecord *record, void *list);
 extern void fn_800296E8(ActorEventRecord *record, void *list);
 extern void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list);
@@ -466,8 +466,8 @@ extern void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *li
 extern void MaybeInitSecondGrowState(ActorEventRecord *record, void *list);
 extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void fn_8002A3EC(ActorEventRecord *record, void *list);
-extern void fn_8002A850(ActorEventRecord *record, void *list);
-extern void fn_8002A9B4(ActorEventRecord *record, void *list);
+extern void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list);
+extern void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void fn_8002AC14(ActorEventRecord *record, void *list);
 extern void fn_8002AE94(ActorEventRecord *record, void *list);
@@ -571,7 +571,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpSetActorFieldBitsAndRegisterRenderSlotHandle, /* 27 */
     MaybeForwardActorField0x1ABits, /* 28 */
     MaybeSetActorSubStateByte0x4, /* 29 */
-    fn_800294B4, /* 30 */
+    OpSetInnerRecordCallbacksAndClearField0x8, /* 30 */
     MaybeSetActorSubStateWord0x0, /* 31 */
     fn_80029454, /* 32 */
     OpRelinkActorPoolNode, /* 33 */
@@ -845,7 +845,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardActorInitValue8, /* 301 */
     MaybeForwardValueToDestField0x10_9, /* 302 */
     MaybeForwardValueToDestField0x10_10, /* 303 */
-    fn_800271E0, /* 304 */
+    OpRecordLevelTransitionValueSlot, /* 304 */
     MaybeForwardValueToDestField0x10_11, /* 305 */
     fn_8002EC60, /* 306 */
     fn_8002EC18, /* 307 */
@@ -892,7 +892,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     Thunk_8002D6E0, /* 348 */
     MaybeForwardValueToDestField0x10_12, /* 349 */
     MaybeForwardValueToDestField0x10_13, /* 350 */
-    fn_8002A9B4, /* 351 */
+    OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 351 */
     Thunk_8002D68C, /* 352 */
     OpForwardTableLookupByCode, /* 353 */
     OpForwardTwoValues24, /* 354 */
@@ -955,7 +955,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardExtraDataFloatField0x2C, /* 411 */
     fn_8002CF18, /* 412 */
     MaybeForwardValueToDestField0x10_16, /* 413 */
-    fn_8002713C, /* 414 */
+    OpForwardValueAndRouteResolvedSoundSource, /* 414 */
     MaybeForwardValueToDestField0x10_17, /* 415 */
     MaybeForwardActorInitValue2, /* 416 */
     MaybeForwardLevelTransitionFlagBits0x96, /* 417 */
@@ -973,7 +973,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpTestSoundEngineBit, /* 429 */
     OpOrSoundEngineField, /* 430 */
     MaybeGetIndirectU16ArrayField0x94, /* 431 */
-    fn_80026A8C, /* 432 */
+    OpSetMessageTexCacheSlotField0x8, /* 432 */
     OpForwardIntTwoFloats2, /* 433 */
     MaybeForwardIntThreeFloats2, /* 434 */
     Nop_8013615C, /* 435 */
@@ -998,7 +998,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardTwoValues34, /* 454 */
     MaybeSetUnlockRecordFlag1, /* 455 */
     MaybeSetUnlockRecordFlag3, /* 456 */
-    fn_8002A850, /* 457 */
+    OpAdvanceSoundEngineByteCountersAndNotify, /* 457 */
     MaybeForwardStartNewGameSetupWithSeed, /* 458 */
     fn_8002A3EC, /* 459 */
     MaybeForwardStartNewGameSetup, /* 460 */
@@ -1017,7 +1017,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardLevelDataParams1, /* 473 */
     MaybeForwardLevelDataParams2, /* 474 */
     MaybeForwardLevelDataParams3, /* 475 */
-    fn_80026590, /* 476 */
+    OpForwardVec3FromLevelData, /* 476 */
     OpSetLevelTransitionByte, /* 477 */
     MaybeForwardActorField0x16, /* 478 */
     MaybeForwardActorField0x17, /* 479 */
@@ -1042,11 +1042,11 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardEndingStateByte, /* 498 */
     MaybeForwardPrevGameStateIndex, /* 499 */
     OpForwardThreeValues, /* 500 */
-    fn_80025B9C, /* 501 */
+    OpSpawnActorFromDirectionVector, /* 501 */
     OpForwardTwoValues36, /* 502 */
     MaybeForwardExtraDataStateByte0x7A, /* 503 */
     OpForwardTwoValues37, /* 504 */
-    fn_80027038, /* 505 */
-    fn_80026F34, /* 506 */
+    OpForwardValueAndRouteLanguageIndexedSoundSource, /* 505 */
+    OpPlayUISoundAndRouteLanguageIndexedSoundSource, /* 506 */
     MaybeForwardLanguageToDestField0x10, /* 507 */
 };

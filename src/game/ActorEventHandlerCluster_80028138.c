@@ -294,7 +294,7 @@ void fn_8002840C(ActorEventRecord *record, void *list) {
  * MaybeForwardActorPoolValue). Forwards g_actorManager's own +0xC actor
  * pointer (twice) plus that actor+0x304 and a fixed table entry
  * (lbl_80166450+0xC) to fn_8012CEC0 - same 4-arg call shape used in
- * game/fn_80025B9C.c's alloc path.
+ * game/OpSpawnActorFromDirectionVector.c's alloc path.
  */
 void OpForwardActorPair(ActorEventRecord *record, void *list) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
@@ -312,7 +312,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *list) {
  * (see game/fn_800282F4.c/fn_80028398.c). Builds a local Vec3 from
  * `list[-3..-1]` and forwards the actor pointer (twice), that vec, and
  * `lbl_80166450 + 0xC` to fn_8012CEC0 (same 4-pointer helper as
- * game/fn_80025B9C.c's tail call, not independently landed).
+ * game/OpSpawnActorFromDirectionVector.c's tail call, not independently landed).
  */
 void fn_80028484(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;

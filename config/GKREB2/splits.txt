@@ -272,7 +272,7 @@ game/ForwardExtraDataStateByte0x7A.c:
 game/OpForwardTwoValues36.c:
 	.text       start:0x80025B74 end:0x80025B9C
 
-game/fn_80025B9C.c:
+game/OpSpawnActorFromDirectionVector.c:
 	.text       start:0x80025B9C end:0x80025D38
 
 game/OpForwardThreeValues.c:
@@ -299,7 +299,7 @@ game/ForwardLevelDataParams.c:
 game/OpDispatchLevelDataField.c:
 	.text       start:0x80025F50 end:0x80026590
 
-game/fn_80026590.c:
+game/OpForwardVec3FromLevelData.c:
 	.text       start:0x80026590 end:0x800265D8
 
 game/OpForwardVec3.c:
@@ -386,7 +386,7 @@ game/ActorEventHandlerCluster_80029198.c:
 game/SetActorSubStateWord0x0.c:
 	.text       start:0x800294A0 end:0x800294B4
 
-game/fn_800294B4.c:
+game/OpSetInnerRecordCallbacksAndClearField0x8.c:
 	.text       start:0x800294B4 end:0x80029550
 
 game/AllocRenderSlotEntry.c:
@@ -434,7 +434,7 @@ game/OpRequestScorecardTransition.c:
 game/RequestScorecardTransition.c:
 	.text       start:0x8002A838 end:0x8002A850
 
-game/fn_8002A850.c:
+game/OpAdvanceSoundEngineByteCountersAndNotify.c:
 	.text       start:0x8002A850 end:0x8002A984
 
 game/SetUnlockRecordFlag3.c:

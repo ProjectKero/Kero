@@ -23,7 +23,7 @@ extern f32 lbl_8029CFB4;
  * 60) with no improvement either - a genuine MWCC -O4 scheduling choice
  * not reachable from source, not chased further.
  */
-void fn_80026590(ActorEventRecord *record, void *list) {
+void OpForwardVec3FromLevelData(ActorEventRecord *record, void *list) {
     f32 vec[3];
 
     vec[0] = *(f32 *) ((u8 *) g_levelData + 0x2DC);

@@ -60,7 +60,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
  * a pointer to the real destination, one more indirection than
  * OpOrChainElementField's plain element write).
  */
-void fn_80026A8C(ActorEventRecord *record, void *list) {
+void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *a = (u8 *) listI[-4];
     u8 *table = *(u8 **) (a + 0x74);
