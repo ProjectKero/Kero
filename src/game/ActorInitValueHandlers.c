@@ -418,14 +418,14 @@ extern void Thunk_8002E28C(ActorEventRecord *record, void *list);
 extern void Thunk_8002E5C8(ActorEventRecord *record, void *list);
 extern void fn_80025B9C(ActorEventRecord *record, void *list);
 extern void fn_80026590(ActorEventRecord *record, void *list);
-extern void fn_80026A30(ActorEventRecord *record, void *list);
+extern void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
 extern void fn_80026A8C(ActorEventRecord *record, void *list);
 extern void OpTestSoundEngineBit(ActorEventRecord *record, void *list);
 extern void fn_80026F34(ActorEventRecord *record, void *list);
 extern void fn_80027038(ActorEventRecord *record, void *list);
 extern void fn_8002713C(ActorEventRecord *record, void *list);
 extern void fn_800271E0(ActorEventRecord *record, void *list);
-extern void fn_800273A0(ActorEventRecord *record, void *list);
+extern void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
 extern void fn_800273E4(ActorEventRecord *record, void *list);
 extern void fn_80027464(ActorEventRecord *record, void *list);
 extern void fn_80027828(ActorEventRecord *record, void *list);
@@ -468,7 +468,7 @@ extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void fn_8002A3EC(ActorEventRecord *record, void *list);
 extern void fn_8002A850(ActorEventRecord *record, void *list);
 extern void fn_8002A9B4(ActorEventRecord *record, void *list);
-extern void fn_8002AAF4(ActorEventRecord *record, void *list);
+extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void fn_8002AC14(ActorEventRecord *record, void *list);
 extern void fn_8002AE94(ActorEventRecord *record, void *list);
 extern void fn_8002AF60(ActorEventRecord *record, void *list);
@@ -873,9 +873,9 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_8002AC14, /* 329 */
     Thunk_8002ABF4, /* 330 */
     fn_8002DAEC, /* 331 */
-    fn_800273A0, /* 332 */
+    OpAdvanceStateByteAndStorePayload0x150, /* 332 */
     MaybeForwardArraySlotField0x94, /* 333 */
-    fn_8002AAF4, /* 334 */
+    OpIncrementSoundCategoryCounter, /* 334 */
     fn_8002D9FC, /* 335 */
     Thunk_8002D9B4, /* 336 */
     fn_8002D948, /* 337 */
@@ -987,7 +987,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpAndcActorExtraDataFlagBits, /* 443 */
     MaybeSetGlobalStateFlagByte, /* 444 */
     OpForwardConditionalCall3, /* 445 */
-    fn_80026A30, /* 446 */
+    OpTrySpendClampedCounterField0x13D8, /* 446 */
     MaybeForwardActorInitValue, /* 447 */
     MaybeRequestBocapTransition, /* 448 */
     OpOrChainElementFieldAlt, /* 449 */

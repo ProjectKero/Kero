@@ -16,11 +16,11 @@ extern void *g_soundEngineState;
  * (game/GameState.h, confirmed `g_levelData+0` stride 0xA0) and the
  * already-documented `g_soundEngineState+0x1D..0x22` per-category
  * counter mechanism (see game/SoundEngineState.h, discovered via this
- * exact function and sibling fn_8002AAF4).
+ * exact function and sibling OpIncrementSoundCategoryCounter).
  *
  * `itemId = list[-1]` (one-based category id, skip entirely if 0). If
  * `g_levelData` is NULL (no level loaded), just bumps the per-category
- * overflow counter exactly like fn_8002AAF4 below. Otherwise: counts how
+ * overflow counter exactly like OpIncrementSoundCategoryCounter below. Otherwise: counts how
  * many of the 5 counters at `g_soundEngineState+0x1E..0x22` already equal
  * `itemId`, then scans `g_levelData[list[-2]]` (the player record
  * selected by `list[-2]`)'s own `field0x85..field0x89` 5-byte slot array
@@ -32,7 +32,7 @@ extern void *g_soundEngineState;
  * different reuse of the same physical byte `PlayerRecord`'s own doc
  * comment already names for an unrelated exit-time purpose - real
  * retail byte-level reuse, not a naming conflict), falls back to the
- * same plain overflow-counter increment as fn_8002AAF4/the NULL branch.
+ * same plain overflow-counter increment as OpIncrementSoundCategoryCounter/the NULL branch.
  * Real-world reading: "collecting a 6th copy of a category's item once
  * this player's own 5 on-screen slots are full just bumps the overall
  * counter instead."
@@ -92,7 +92,7 @@ void fn_8002A9B4(ActorEventRecord *record, void *list) {
  * this call site); if the result is less than 99, increments the byte
  * counter at g_soundEngineState[list[-1]]+0x1D.
  */
-void fn_8002AAF4(ActorEventRecord *record, void *list) {
+void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *state = (u8 *) g_soundEngineState;
     s32 index = args[-1];
