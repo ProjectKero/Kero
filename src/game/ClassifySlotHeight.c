@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GetActorExtraDataIntField0x28.h"
 
 /* Real .sdata2 float constant, value 9.0f - threshold unconfirmed. */
 extern const f32 kSlotHeightThreshold;
@@ -49,7 +50,7 @@ s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
  * at +0x38. No decompiled `bl` caller found yet. True 100%.
  */
-void MaybeSetActorExtraDataFields0x34And0x38(void *actor, s16 shortValue, f32 floatValue) {
+void MaybeSetActorExtraDataFields0x34And0x38(void *actor, s32 shortValue, f32 floatValue) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s16 *) ((u8 *) extraData + 0x34) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x38) = floatValue;

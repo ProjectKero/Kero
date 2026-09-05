@@ -20,14 +20,7 @@
 #include "game/GetActorExtraDataIntField0x24.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataIntField0x28.h"
-
-/* MaybeSetActorExtraDataShortField0x28's real signature (void *actor,
- * s16 value) is narrower than this file's own original (s32, s32)
- * shape - kept local since verified: switching OpForwardTwoValues2's
- * call site to the real header types regresses it from 100% to 88.8%
- * fuzzy match (raw_bytes_match confirmed via report.json diff
- * before/after). */
-extern void MaybeSetActorExtraDataShortField0x28(s32 actor, s32 value);
+#include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F4D0.h"
 #include "game/fn_8002F544.h"
 #include "game/fn_8002F628.h"
@@ -249,7 +242,7 @@ void MaybeForwardValueToDestField0x10_2(ActorEventRecord *dest, s32 *list) {
  * MaybeSetActorExtraDataShortField0x28 (formerly fn_8002F538).
  */
 void OpForwardTwoValues2(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortField0x28(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetActorExtraDataShortField0x28(ARG(void *, 2), ARG(s32, 1));
 }
 
 /**

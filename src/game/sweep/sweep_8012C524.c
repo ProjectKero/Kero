@@ -4,10 +4,11 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8012C524.h"
 
-void fn_8012C524(s32 *arg0, s32 arg1) {
+void fn_8012C524(s32 *poolFirstField, s32 wordArrayPtr) {
 
-    *arg0 = arg1;
+    *poolFirstField = wordArrayPtr;
 
 }
 

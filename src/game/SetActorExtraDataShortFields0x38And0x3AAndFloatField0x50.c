@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 
 /**
  * @note Address: 0x8005AC10
@@ -12,7 +13,7 @@
  * values plus a trailing float - real field meaning unconfirmed beyond
  * offsets/widths. True 100%. Graduated out of the sweep pile.
  */
-void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s16 a, s16 b, f32 c) {
+void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s16 *) ((u8 *) extraData + 0x38) = a;
     *(s16 *) ((u8 *) extraData + 0x3A) = b;

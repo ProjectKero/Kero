@@ -8,16 +8,8 @@
 #include "game/fn_8005AD8C.h"
 #include "game/fn_8005ADF4.h"
 #include "game/fn_8006312C.h"
-
-/* MaybeSetActorExtraDataByteField0x25/
- * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50's real
- * signatures use void* /s8/s16 params narrower than this file's own
- * original all-s32 shapes - kept local since verified: switching
- * OpForwardTwoValues25/OpForwardThreeValuesOneFloat1's call sites to the
- * real header types regresses them from 100% to 88.8%/81.7% fuzzy match
- * (raw_bytes_match confirmed via report.json diff before/after). */
-extern void MaybeSetActorExtraDataByteField0x25(s32 a, s32 b);
-extern void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(s32 a, s32 b, s32 c, f32 d);
+#include "game/SetActorExtraDataByteField0x25.h"
+#include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 
 extern s32 lbl_80262AD8[];
 extern f32 kOneThirtieth;
@@ -33,12 +25,10 @@ extern f32 kOneThirtieth;
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is now landed as game/
- * SetActorExtraDataByteField0x25.c's MaybeSetActorExtraDataByteField0x25
- * (real signature (void *actor, s8 value) - declared here with 2 s32
- * params matching this call site's own codegen).
+ * SetActorExtraDataByteField0x25.c's MaybeSetActorExtraDataByteField0x25.
  */
 void OpForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataByteField0x25(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetActorExtraDataByteField0x25(ARG(void *, 2), ARG(s32, 1));
 }
 
 /**
@@ -115,7 +105,7 @@ void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
  * (formerly fn_8005AC10).
  */
 void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ARG(s32, 4), ARG(s32, 3), ARG(s32, 2), ARG(f32, 1));
+    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ARG(void *, 4), ARG(s32, 3), ARG(s32, 2), ARG(f32, 1));
 }
 
 /**

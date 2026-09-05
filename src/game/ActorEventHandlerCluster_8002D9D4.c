@@ -4,39 +4,26 @@
 #include "game/fn_800798E0.h"
 #include "game/sweep_800776DC.h"
 #include "game/SetActorExtraDataIntField0x74.h"
+#include "game/SetActorExtraDataFlag0x2At0x21.h"
+#include "game/SetActorExtraDataByteField0x27.h"
+#include "game/SetCurrentActorContext.h"
 
-/* MaybeSetActorExtraDataFlag0x2At0x21's real signature (void *actor) IS
- * safe here (verified: report.json shows 100% before/after) - only its
- * sibling MaybeSetActorExtraDataFields0x22And0x60 (declared in the same
- * real header, SetActorExtraDataFlag0x2At0x21.h) regresses (see below),
- * so that header isn't included wholesale. */
-extern void MaybeSetActorExtraDataFlag0x2At0x21(void *actor);
-
-/* MaybeSetActorExtraDataFields0x22And0x60/MaybeSetActorExtraDataByteField0x27's
- * real signatures use void* /s16/s8 params narrower than this file's own
- * original all-s32 shapes - kept local since verified: switching
- * OpForwardParams3_3/OpForwardTwoValues33's call sites to the real
- * header types regresses them from 100% to 81.9%/88.8% fuzzy match
- * (raw_bytes_match confirmed via report.json diff before/after). */
-extern void MaybeSetActorExtraDataFields0x22And0x60(s32 a, s32 b, f32 c);
-extern void MaybeSetActorExtraDataByteField0x27(s32 a, s32 b);
-
-/* MaybeSetCurrentActorContext's real signature (void *actor) IS safe
- * here (verified: report.json shows 100% before/after) - only its
- * siblings below (also declared in SetCurrentActorContext.h) regress,
- * so that header isn't included wholesale. */
-extern void MaybeSetCurrentActorContext(void *actor);
-
-/* MaybeSetCurrentActorExtraDataShortField0x1C/
- * MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26's real signatures
- * (s16 value) / (void *dest, s16 value) are narrower than this file's
- * own original all-s32 shapes - kept local since verified: switching
- * EITHER call site alone in OpDispatchActorExtraDataField0x1C to its
- * real header type regresses that function from 100% to 94.2%/93.8%
- * fuzzy match (each tested independently via report.json diff
- * before/after). */
-extern void MaybeSetCurrentActorExtraDataShortField0x1C(s32 a);
-extern void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(s32 a, s32 b);
+/* MaybeSetActorExtraDataFields0x22And0x60/MaybeSetActorExtraDataByteField0x27
+ * used to be declared with narrower s16/s8 2nd params here (matching an
+ * earlier, too-narrow version of their real headers) because switching
+ * straight to that narrower type at OpForwardParams3_3/
+ * OpForwardTwoValues33's call sites regressed them from 100% to
+ * 81.9%/88.8% fuzzy match - a real extra truncate instruction retail's
+ * own bytes don't have (independently re-verified 2026-09 by trying the
+ * narrow-cast version directly: same exact 81.916664% number). Root
+ * cause: both real bodies only ever STORE this argument into a
+ * narrower field (`*(s16/s8 *)(extraData+offset) = value`), which
+ * truncates identically via `sth`/`stb` no matter how wide the
+ * incoming C parameter is declared - so the real fix is widening the
+ * HEADER's parameter to s32 (see SetActorExtraDataFlag0x2At0x21.h/
+ * SetActorExtraDataByteField0x27.h's own comments), not narrowing this
+ * caller. Both ends verified 100%/100% fuzzy-matched with the headers
+ * now included directly, no local override needed. */
 
 extern s32 lbl_80262AD8[];
 
@@ -109,7 +96,7 @@ void OpForwardTwoValues14(ActorEventRecord *dest, s32 *list) {
  * (void *actor, s16 shortValue, f32 floatValue)), no result stored.
  */
 void OpForwardParams3_3(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataFields0x22And0x60(ARG(s32, 3), ARG(s32, 2), ARG(f32, 1));
+    MaybeSetActorExtraDataFields0x22And0x60(ARG(void *, 3), ARG(s32, 2), ARG(f32, 1));
 }
 
 /**
@@ -147,7 +134,7 @@ void fn_8002DAEC(ActorEventRecord *record, void *list) {
  * SetActorExtraDataByteField0x27.c's MaybeSetActorExtraDataByteField0x27.
  */
 void OpForwardTwoValues33(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataByteField0x27(ARG(s32, 2), ARG(s32, 1));
+    MaybeSetActorExtraDataByteField0x27(ARG(void *, 2), ARG(s32, 1));
 }
 
 /**
@@ -156,11 +143,10 @@ void OpForwardTwoValues33(ActorEventRecord *dest, s32 *list) {
  *
  * Tests `list[0]` itself (the forward argSlot right after this call's
  * base, not a `list[-N]` backward index) - 1 forwards list[-1] to the
- * already-named MaybeSetCurrentActorExtraDataShortField0x1C (real 1-arg
- * `(s16 value)` signature - this call site passes it as a full s32
- * without truncating, a historical prototype mismatch of the same kind
- * documented on several sibling files); 2 forwards list[-2],list[-1] to
- * the already-named MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26
+ * already-named MaybeSetCurrentActorExtraDataShortField0x1C (see game/
+ * SetCurrentActorContext.h's own comment for why its `value` param is
+ * s32, not s16); 2 forwards list[-2],list[-1] to the already-named
+ * MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26
  * (game/SetCurrentActorContext.c); any other value is a no-op. No
  * result stored. Written as if/else-if (not switch) to match retail's
  * real compare order (tests ==1 before ==2 - a `switch` here compiles
@@ -172,7 +158,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
     if (args[0] == 1) {
         MaybeSetCurrentActorExtraDataShortField0x1C(args[-1]);
     } else if (args[0] == 2) {
-        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(args[-2], args[-1]);
+        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26((void *) args[-2], args[-1]);
     }
 }
 

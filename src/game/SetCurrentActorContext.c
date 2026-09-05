@@ -42,7 +42,7 @@ void MaybeSetCurrentActorContext(void *actor) {
  * Forwards `value` to MaybeSetActorExtraDataShortField0x1C for whichever
  * actor MaybeSetCurrentActorContext above most recently set. True 100%.
  */
-void MaybeSetCurrentActorExtraDataShortField0x1C(s16 value) {
+void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
     extern void *lbl_8029C0EC;
 
     MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
@@ -70,7 +70,7 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s16 value) {
  * game/ForwardActorResultFromGameStateResults.c's own comment). True
  * 100%.
  */
-void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(void *dest, s16 value) {
+void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(void *dest, s32 value) {
     extern void *lbl_8029C0EC;
 
     void *extraData = *(void **) ((u8 *) dest + 0x74);
