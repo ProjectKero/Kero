@@ -1203,7 +1203,16 @@ game/MaybeResetActorManager.c:
 	.text       start:0x800AD6DC end:0x800AD8F8
 
 game/InitActorManager.c:
-	.text       start:0x800AD8F8 end:0x800AE1AC
+	.text       start:0x800AD8F8 end:0x800ADB64
+
+game/MaybeDrawActorMarkerGeometry.c:
+	.text       start:0x800ADB64 end:0x800ADFC4
+
+game/MaybeFlushActorMarkerQueue.c:
+	.text       start:0x800ADFC4 end:0x800AE184
+
+game/MaybeQueueActorMarkerNode.c:
+	.text       start:0x800AE184 end:0x800AE1AC
 
 game/sweep/sweep_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8

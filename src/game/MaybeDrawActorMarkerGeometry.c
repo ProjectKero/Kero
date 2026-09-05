@@ -1,0 +1,204 @@
+#include <dolphin/types.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/gx/GXGeometry.h>
+#include "game/Vec3NormalizeH.h"
+#include "game/SetChannelMtx.h"
+#include "game/Mtx44Identity.h"
+#include "game/DrawEngineFlush.h"
+
+extern void *g_actorManager;
+extern f32 lbl_8029ED18;
+extern f32 lbl_8029ED1C;
+extern f32 lbl_8029ED20;
+
+/* Real signature unconfirmed beyond arg count/types (derived from this
+ * function's own call site: 4 live registers - r3/r4/r5/r6 - none
+ * reloaded between setup and the `bl`). fn_800C98C0 itself is a tiny,
+ * already-independently-decompiled-elsewhere GQR6-setup-then-forward
+ * wrapper that touches only r3/LR (see this file's own top comment) -
+ * it transparently forwards every argument to still-undecompiled
+ * fn_800C7AFC, so the REAL argument count/types belong to that
+ * function, not this one. Presumed to tessellate the 5 (x,y) corner
+ * points into `vertexBuf`'s own vertex-record list (it's the only
+ * thing that could plausibly explain `vertexBuf->unk8`/`unk14` being
+ * populated immediately after this call with no other write in
+ * between). */
+extern void fn_800C98C0(s32 ctx, s32 count, f32 *corners, void *vertexBuf);
+
+/**
+ * @note Address: 0x800ADB64
+ * @note Size: 0x460
+ *
+ * First-time decompile (m2c + hand-disasm). Address-contiguous gap
+ * right after game/InitActorManager.c, previously wrongly swept into
+ * that file's own claimed range at 0% match. Sole caller is
+ * game/MaybeFlushActorMarkerQueue.c's own MaybeFlushActorMarkerQueue (confirmed via elfutil.py
+ * find_bl_callers - only 1 hit).
+ *
+ * No-ops if g_actorManager->0x1c is NULL. Otherwise:
+ *
+ * 1. Picks 2 unit-length 3D direction vectors A/B (both with a forced-
+ *    zero-ish middle component, `lbl_8029ED18` - effectively XZ-plane
+ *    directions) from `node`'s own float fields, via the same
+ *    fn_80140E6C in-place normalizer game/InitActorManager.c/
+ *    MaybeResetActorManager.c both already use:
+ *      A = normalize(|node->0x54| >= |node->0x60|
+ *                     ? (node->0x5c, ED18, node->0x64)
+ *                     : (node->0x50, ED18, node->0x58))
+ *      B = normalize(node->0x44, ED18, node->0x4c)
+ * 2. Builds a local list of 5 (x,y) "corner" points from A/B and
+ *    `node`'s own +0x38 (Vec2 "right") / +0x40 (scalar "up") fields,
+ *    using `scale` (this function's own 3rd argument) as a radius -
+ *    hand-derived from the real disasm's dot-product idiom
+ *    (`ps_madd`+`ps_sum0` computing `DOT(A-or-B, (right.x,right.y,up))`
+ *    lane-by-lane - see this function's own git history for the full
+ *    per-instruction derivation):
+ *      R = (right.x, right.y, up)
+ *      corner[0] = (-A.x, scale + DOT(A,R))
+ *      corner[1] = (-B.x, scale + DOT(B,R))
+ *      corner[2] = ( A.x, scale - DOT(A,R))
+ *      corner[3] = ( B.x, scale - DOT(B,R))
+ *      corner[4] = (ED18, scale - (ED18*(up+right.x) + ED1C*right.y))
+ * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5
+ *    corners to fn_800C98C0 (see that extern's own comment - real
+ *    argument count/types belong to still-undecompiled fn_800C7AFC,
+ *    which this transparently forwards to) along with `g_actorManager
+ *    ->0x1c` and `vertexBuf` itself; presumed to tessellate the
+ *    corners into concrete draw commands appended to `vertexBuf`'s own
+ *    +0x14 list and `vertexBuf`'s own +8 count (in WORDS, not shape
+ *    count - confirmed by the draw loop's own word-based bookkeeping
+ *    below).
+ * 4. If that produced any words, sets up a default channel matrix/TEV
+ *    state (Mtx44Identity + SetChannelMtx(0, ...), then 3 TEV stage-7
+ *    params + MaybeFlushChannelState - the same DrawEngineFlush.h
+ *    calls used project-wide) and drains `vertexBuf`'s own +0x14 list:
+ *    each entry is a kind word (3=triangle, 4=quad) followed by that
+ *    many 0x14-byte vertex records (3 f32 position + 3 raw s16
+ *    attributes, real per-attribute meaning unconfirmed - no other
+ *    GX_VTXFMT7 caller exists project-wide to cross-check against),
+ *    streamed straight to the GX FIFO via GXBegin(GX_TRIANGLES/
+ *    GX_QUADS, GX_VTXFMT7, ...). Per vertex, 2 more f32 values are
+ *    computed and appended after the position/attribute writes - a
+ *    radial fade/gradient value along each of the 2 basis directions
+ *    (hand-derived the same way as step 2's dot products):
+ *      rel = (record.x - right.x, record.y - right.y, record.z - up)
+ *      out_A = lbl_8029ED20 - step * DOT(rel, A)
+ *      out_B = lbl_8029ED20 - step * DOT(rel, B)
+ *    where `step = lbl_8029ED20 / scale`, computed once before the
+ *    drain loop.
+ *
+ * NonMatching: this function's own control flow, callees, and field
+ * offsets are confirmed correct via m2c + disasm cross-check (kind
+ * 3/4 dispatch, GXBegin primitive/count selection, the corner-then-
+ * tessellate-then-drain shape). The corner-list and per-vertex fade
+ * math above are a hand-derived reconstruction of retail's real
+ * paired-single dot-product idiom (ps_madd/ps_sum0 chains), written
+ * here as plain scalar C rather than reproduced instruction-for-
+ * instruction - MWCC's -O4 auto-vectorizer does not reliably
+ * reproduce the exact same ps_ scheduling from this source shape.
+ * Additionally, the exact per-vertex GX_VTXFMT7 attribute meaning for
+ * the 3 raw shorts is unconfirmed, and the corner-to-draw-command
+ * tessellation itself happens inside still-undecompiled fn_800C7AFC,
+ * not here - both left as accepted, documented residuals, same class
+ * as game/InitActorManager.c's own.
+ */
+void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
+    u8 *n = (u8 *) node;
+    f32 a[3];
+    f32 b[3];
+    f32 corners[10];
+    f32 rightX = *(f32 *) (n + 0x38);
+    f32 rightY = *(f32 *) (n + 0x3c);
+    f32 up = *(f32 *) (n + 0x40);
+    f32 dotA, dotB;
+
+    if (*(s32 *) ((u8 *) g_actorManager + 0x1c) == 0) {
+        return;
+    }
+
+    if ((*(f32 *) (n + 0x54) < 0 ? -*(f32 *) (n + 0x54) : *(f32 *) (n + 0x54)) >=
+        (*(f32 *) (n + 0x60) < 0 ? -*(f32 *) (n + 0x60) : *(f32 *) (n + 0x60))) {
+        a[0] = *(f32 *) (n + 0x5c);
+        a[1] = lbl_8029ED18;
+        a[2] = *(f32 *) (n + 0x64);
+    } else {
+        a[0] = *(f32 *) (n + 0x50);
+        a[1] = lbl_8029ED18;
+        a[2] = *(f32 *) (n + 0x58);
+    }
+    b[0] = *(f32 *) (n + 0x44);
+    b[1] = lbl_8029ED18;
+    b[2] = *(f32 *) (n + 0x4c);
+
+    fn_80140E6C(a);
+    fn_80140E6C(b);
+
+    dotA = a[0] * rightX + a[1] * rightY + a[2] * up;
+    dotB = b[0] * rightX + b[1] * rightY + b[2] * up;
+
+    corners[0] = -a[0];
+    corners[1] = scale + dotA;
+    corners[2] = -b[0];
+    corners[3] = scale + dotB;
+    corners[4] = a[0];
+    corners[5] = scale - dotA;
+    corners[6] = b[0];
+    corners[7] = scale - dotB;
+    corners[8] = lbl_8029ED18;
+    corners[9] = scale - (lbl_8029ED18 * (up + rightX) + lbl_8029ED1C * rightY);
+
+    *(s32 *) ((u8 *) vertexBuf + 8) = 0;
+    fn_800C98C0(*(s32 *) ((u8 *) g_actorManager + 0x1c), 5, corners, vertexBuf);
+
+    if (*(s32 *) ((u8 *) vertexBuf + 8) > 0) {
+        s32 wordsTotal = *(s32 *) ((u8 *) vertexBuf + 8);
+        u8 *p = *(u8 **) ((u8 *) vertexBuf + 0x14);
+        s32 wordsConsumed = 0;
+        f32 step;
+        Mtx44 identity;
+
+        Mtx44Identity(identity);
+        SetChannelMtx(0, identity);
+        MaybeResetTevStage(7);
+        MaybeSetTevStageParam(7, 9, 1, 1, 4, 0);
+        MaybeSetTevStageParam(7, 0xA, 1, 0, 3, 0);
+        MaybeSetTevStageParam(7, 0xD, 1, 1, 4, 0);
+        MaybeFlushChannelState();
+
+        step = lbl_8029ED20 / scale;
+
+        while (wordsConsumed < wordsTotal) {
+            s32 kind = *(s32 *) p;
+            s32 i;
+
+            p += 4;
+            if (kind == 3 || kind == 4) {
+                GXBegin(kind == 3 ? GX_TRIANGLES : GX_QUADS, GX_VTXFMT7, (u16) kind);
+                for (i = 0; i < kind; i++) {
+                    f32 vx = *(f32 *) (p + 0x0);
+                    f32 vy = *(f32 *) (p + 0x4);
+                    f32 vz = *(f32 *) (p + 0x8);
+                    s16 vu = *(s16 *) (p + 0xC);
+                    s16 vv = *(s16 *) (p + 0xE);
+                    s16 vw = *(s16 *) (p + 0x10);
+                    f32 relX, relY, relZ;
+
+                    GXPosition3f32(vx, vy, vz);
+                    GXWGFifo.s16 = vu;
+                    GXWGFifo.s16 = vv;
+                    GXWGFifo.s16 = vw;
+
+                    p += 0x14;
+
+                    relX = vx - rightX;
+                    relY = vy - rightY;
+                    relZ = vz - up;
+
+                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
+                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
+                }
+            }
+            wordsConsumed += (kind * 0x14 >> 2) + 1;
+        }
+    }
+}
