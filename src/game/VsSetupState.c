@@ -3,7 +3,7 @@
 #include "game/fn_8007F544.h"
 
 
-extern s32 lbl_8029C048;
+extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C100;
 
 /**
@@ -23,7 +23,7 @@ void MaybeUpdateVsSetupState(s32 arg) {
     s32 stateId = lbl_8029C100;
 
     fn_8007F544(lbl_8029C100, arg);
-    if (lbl_8029C048 == 0) {
+    if (g_frameUpdateSuspended == 0) {
         fn_8007D718(stateId);
     }
 }

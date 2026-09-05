@@ -31,26 +31,41 @@ extern BOOL g_resetHandled;
  /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
 extern PadSlot* g_padStatus;
-extern void* lbl_8029C03C; /* real role unconfirmed - InitSoundEngineState.c's own comment guesses "counter/flag", but this file's later `!= NULL` check + `+0x78` dereference looks like a genuine, unrelated pointer; not reconciled */
-extern s32 lbl_8029C044;
-extern s32 lbl_8029C048;
+/* real role still unconfirmed. InitSoundEngineState.c zeroes this alongside
+ * g_soundEngineState at sound-engine init; game/sweep/sweep_8009C48C.c's own
+ * fn_8009C48C (a still-unnamed per-pad-slot "first touch" handler) later
+ * publishes it as `lbl_8029C03C = g_soundEngineState;` - i.e. it's a second,
+ * conditionally-set alias of the live g_soundEngineState pointer, NULL until
+ * some pad slot's own sound state is first touched. Here it gates a real
+ * per-frame tick: while non-NULL, accumulates `elapsed` VI-retrace ticks and,
+ * once >= 1 second's worth have built up, increments a counter at the
+ * pointed-to struct's own +0x78 field roughly once per elapsed real second
+ * (an 8-at-a-time unrolled loop) - looks like a music/sound-engine tick or
+ * "seconds played" counter that only starts once the sound engine is
+ * genuinely active, but the +0x78 field itself and the exact reason for a
+ * separate alias (instead of just checking g_soundEngineState directly)
+ * remain unconfirmed. */
+extern void* lbl_8029C03C;
+extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own MaybeSetTextTarget(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
+extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). Named for this CONFIRMED common effect (frame update+draw suspended); the exact trigger/setter is not yet found in any decompiled function, so whether it's specifically disc-error-driven or a broader "system suspended" condition remains open - see this file's own investigation. */
 extern s32 g_useSyncDvdRead;
-extern s32 lbl_8029C06C;
+extern s32 g_use60HzUpdate; /* CONFIRMED via game/HubTransitionUpdate.c's own delta-time select (`(g_use60HzUpdate != 0) ? 1/60 : 1/30`): 0 = 30Hz update (also here: waits for the correct VI field via VIWaitForRetrace before swapping), non-zero = 60Hz update (skips that field-wait). Also selects which of the 2 call shapes below g_gameStates[].update is invoked with; which shape corresponds to which rate, and where this flag is ever set non-zero, are still unconfirmed. */
 extern s32 g_actorManager;
-extern u32 lbl_8029C078;
-extern s8 lbl_8029C07C;
-extern s8 lbl_8029C07D;
-extern s8 lbl_8029C07E;
-extern f32 lbl_8029C8AC;
+extern u32 g_resetComboHoldCounter; /* frames the reset pad-combo (held & 0x1600) has been continuously held this run; forces g_resetButtonPressed once it reaches 30. Resets to 0 whenever the combo isn't fully held. */
+extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
+extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
+extern s8 g_frameTimeNeedsReset; /* "elapsed needs clamping" flag: set to 1 here at boot and by game/LevelState.c's own per-level init (right before the level actually starts running). Whenever set (or `elapsed` exceeds 10 VI ticks, e.g. after a load-time stall), MainLoop clears it and forces that frame's `elapsed` to exactly 1, re-baselining the frame timer after a boot/level-load gap. */
+extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC, see game/GameBoot.c's own comment). MaybeSetTextTarget's `b` arg: multiplied by lbl_8029FDF4 (an unnamed .sdata2 float, likely the max/far Z value) to produce g_renderState.clearZValue - i.e. a depth-clear scale fraction, always 1.0 (full/far) at every call site in this file and game/GameBoot.c. game/main.c/game/DiscErrorMessage.c use a different constant (lbl_8029ED30) in this same argument slot for their own reset/disc-error text draws. */
 
 /* Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
  * state's `update` function pointer is called once per real frame (the
  * two different call shapes below - (elapsed, self) vs (avg, byteOffset,
- * signBit, elapsed+1) - are both confirmed via disasm, but their real
- * purpose/whichever field selects between them (lbl_8029C06C) is not yet
- * understood). Re-verified byte-for-byte against retail disasm 2026-09-04:
- * the else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
+ * signBit, elapsed+1) - are both confirmed via disasm, and g_use60HzUpdate
+ * is now confirmed to select between them - see that global's own comment
+ * above - but WHICH shape corresponds to 30Hz vs 60Hz is still unconfirmed).
+ * Re-verified byte-for-byte against retail disasm 2026-09-04: the
+ * else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
  * GameStateEntry)` (a `mulli`), NOT a pointer-subtraction from a shared
  * `stateEntry` local - retail recomputes `&g_gameStates[g_gameStateIndex]`
  * independently in each branch/call site (own `lis`/`addi` pair each time,
@@ -85,8 +100,8 @@ void MainLoop(void) {
 
     fn_800CCF94();
     g_useSyncDvdRead = 0;
-    lbl_8029C048 = 0;
-    lbl_8029C06C = 0;
+    g_frameUpdateSuspended = 0;
+    g_use60HzUpdate = 0;
     lbl_8029C03C = NULL;
     g_soundEngineState = 0;
     memset(g_levelTransitionParams, 0, 0xAC);
@@ -99,14 +114,14 @@ void MainLoop(void) {
     g_retraceCount = 0;
     g_frameStartRetraceCount = 0;
     accumTicks = 0;
-    lbl_8029C07E = 1;
-    lbl_8029C044 = 0;
+    g_frameTimeNeedsReset = 1;
+    g_textClearColor = 0;
     lbl_8029C07C = 0;
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
     g_gameStateIndex = GAME_STATE_LOADING;
     ((void (*)(void*, s32, s32, s32)) g_gameStates[g_gameStateIndex].init)(&g_gameStates[0], -1, 1, g_gameStateIndex);
-    lbl_8029C078 = 0;
+    g_resetComboHoldCounter = 0;
 
     for (;;) {
         if (g_resetButtonPressed) {
@@ -120,8 +135,8 @@ void MainLoop(void) {
             g_resetButtonPressed = 1;
         }
 
-        if (lbl_8029C048 == 0) {
-            MaybeSetTextTarget(3, lbl_8029C8AC, lbl_8029C044);
+        if (g_frameUpdateSuspended == 0) {
+            MaybeSetTextTarget(3, kTextClearDepthScale, g_textClearColor);
         }
 
         MTRandomSmall();
@@ -149,8 +164,8 @@ void MainLoop(void) {
             }
         }
 
-        if (elapsed > 0xA || lbl_8029C07E) {
-            lbl_8029C07E = 0;
+        if (elapsed > 0xA || g_frameTimeNeedsReset) {
+            g_frameTimeNeedsReset = 0;
             elapsed = 1;
         }
         g_frameStartRetraceCount = g_retraceCount;
@@ -161,17 +176,17 @@ void MainLoop(void) {
         if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
             == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
             if (g_gameStateIndex != GAME_STATE_LOADING && g_gameStateIndex != GAME_STATE_CHAMPION) {
-                lbl_8029C078 += elapsed;
-                if (lbl_8029C078 >= 0x1E) {
+                g_resetComboHoldCounter += elapsed;
+                if (g_resetComboHoldCounter >= 0x1E) {
                     g_resetButtonPressed = 1;
                 }
             }
         } else {
-            lbl_8029C078 = 0;
+            g_resetComboHoldCounter = 0;
         }
 
-        if (lbl_8029C048 == 0) {
-            if (lbl_8029C06C != 0) {
+        if (g_frameUpdateSuspended == 0) {
+            if (g_use60HzUpdate != 0) {
                 ((void (*)(s32, void*)) g_gameStates[g_gameStateIndex].update)(elapsed, &g_gameStates[g_gameStateIndex]);
             } else {
                 signBit = ((u32) elapsed + 1) >> 31;
@@ -193,8 +208,8 @@ void MainLoop(void) {
             }
         }
 
-        if (lbl_8029C048 == 0) {
-            if (lbl_8029C06C == 0 && VIGetNextField() == 1) {
+        if (g_frameUpdateSuspended == 0) {
+            if (g_use60HzUpdate == 0 && VIGetNextField() == 1) {
                 VIWaitForRetrace();
             }
             do {

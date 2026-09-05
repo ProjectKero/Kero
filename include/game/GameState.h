@@ -18,12 +18,12 @@ typedef void (*GameStateFunc)(void);
  * an unclaimed function) - not a real state. Call signatures are NOT
  * confirmed to be uniform across states
  * (MainLoop calls the same update slot with 2 different argument shapes
- * depending on a still-unnamed flag, lbl_8029C06C), so these stay
- * untyped/opaque function pointers (GameStateFunc, not void*, since object
- * pointer <-> function pointer conversion isn't guaranteed by the language
- * even on this ABI) cast to whatever real signature each call site needs
- * rather than a single typed signature - same convention as GXInit.h's
- * other opaque dispatch tables. */
+ * depending on g_use60HzUpdate - which shape maps to which rate is still
+ * unconfirmed), so these stay untyped/opaque function pointers
+ * (GameStateFunc, not void*, since object pointer <-> function pointer
+ * conversion isn't guaranteed by the language even on this ABI) cast to
+ * whatever real signature each call site needs rather than a single typed
+ * signature - same convention as GXInit.h's other opaque dispatch tables. */
 typedef struct GameStateEntry {
     GameStateFunc init;
     GameStateFunc update;

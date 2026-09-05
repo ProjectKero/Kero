@@ -31,7 +31,7 @@
  * exact "state-block + caller's own arg" forwarding convention
  * MaybeUpdatePicwickState already uses for `fn_8005B4A8`.
  *
- * After the grid update, if `lbl_8029C048` (a real, project-wide
+ * After the grid update, if `g_frameUpdateSuspended` (a real, project-wide
  * "hide/suppress this frame's own draw" gate - purpose beyond that
  * unconfirmed) is zero, this function ALSO does the Shop screen's own
  * real per-frame DRAW: resets/binds text render state, paints a solid
@@ -68,7 +68,7 @@
  */
 void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
-    extern s32 lbl_8029C048;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
+    extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern void *g_actorManager;
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
     extern void *lbl_8029BD20; /* purpose unconfirmed - pointer to an opaque table, indexed below by a per-item "tab" byte * 8 */
@@ -87,7 +87,7 @@ void MaybeUpdateShopState(s32 arg) {
 
     MaybeUpdateShopMenuGrid(ctx, arg);
 
-    if (lbl_8029C048 == 0) {
+    if (g_frameUpdateSuspended == 0) {
         f32 sinRaw, cosRaw;
         u8 tab, itemTabByte;
         u8 *tableEntry;

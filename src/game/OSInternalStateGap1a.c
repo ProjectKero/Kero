@@ -23,14 +23,14 @@
 
 GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */
 u8 lbl_8029C068[0x4];
-u8 lbl_8029C06C[0x4];
+u8 g_use60HzUpdate[0x4];
 u8 lbl_8029C070[0x2];
 static u8 gap1_0_8029C072_bss[0x2];
 u8 g_actorManager[0x4];
-u8 lbl_8029C078[0x4];
+u8 g_resetComboHoldCounter[0x4];
 u8 lbl_8029C07C[0x1];
 u8 lbl_8029C07D[0x1];
-u8 lbl_8029C07E[0x1];
+u8 g_frameTimeNeedsReset[0x1];
 static u8 gap1_1_8029C07F_bss[0x1];
 u8 g_retraceCount[0x4];  /* was lbl_8029C080 */
 u8 g_frameStartRetraceCount[0x4];  /* was lbl_8029C084 */

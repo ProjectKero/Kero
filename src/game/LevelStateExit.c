@@ -17,7 +17,7 @@
 
 extern s32 g_actorManager;
 
-extern s32 lbl_8029C044;
+extern s32 g_textClearColor;
 extern s32 lbl_8029C068;
 
 /**
@@ -73,7 +73,7 @@ extern s32 lbl_8029C068;
  * see game/fn_800CC804.h - game/AmbientSoundChannel_2.c's own verified-
  * matching 0-arg caller gets the real arg "for free" via register reuse
  * instead), and finally frees `g_levelData` itself and clears
- * `g_levelData`/`lbl_8029C044`.
+ * `g_levelData`/`g_textClearColor`.
  *
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
  * src/ ours): 148 real word-level differences out of 168 words (0x2A0
@@ -224,5 +224,5 @@ void MaybeExitLevelState(void) {
 
     GameHeapFree(ctx);
     g_levelData = NULL;
-    lbl_8029C044 = 0;
+    g_textClearColor = 0;
 }

@@ -3,7 +3,7 @@
 #include "game/fn_8008BA30.h"
 
 
-extern s32 lbl_8029C048;
+extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C138;
 
 /**
@@ -21,7 +21,7 @@ void MaybeUpdateBocapState(s32 arg) {
     s32 stateId = lbl_8029C138;
 
     fn_8008AF9C(lbl_8029C138, arg);
-    if (lbl_8029C048 == 0) {
+    if (g_frameUpdateSuspended == 0) {
         fn_8008BA30(stateId);
     }
 }
