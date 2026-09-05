@@ -176,6 +176,9 @@ game/fn_80007700.c:
 game/SetLevelSubState.c:
 	.text       start:0x800085AC end:0x800085E0
 
+game/fn_800085E0.c:
+	.text       start:0x800085E0 end:0x800086E4
+
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
@@ -1102,6 +1105,9 @@ game/LoadDvdAssetEntry.c:
 
 game/MaybeInitObjectPoolNodes.c:
 	.text       start:0x800A14D4 end:0x800A150C
+
+game/fn_800A1E9C.c:
+	.text       start:0x800A1E9C end:0x800A1F4C
 
 game/AccumulateOptionalFloat.c:
 	.text       start:0x800A20B4 end:0x800A20D8
