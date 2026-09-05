@@ -5,7 +5,7 @@
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 
 /**
  * @note Address: 0x8006631C
@@ -27,10 +27,10 @@
  *     indicator, since `ctx->0xA4` mirrors game/ShopStateUpdate.c's own
  *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
  *     the rotating background quad's own tab lookup).
- *  2. Loops 3 times over `g_soundEngineState[0x1E..0x20]` (the SAME 3
+ *  2. Loops 3 times over `g_currentSaveSlot[0x1E..0x20]` (the SAME 3
  *     per-category "items collected" counters game/fn_80065680.c's own
  *     second HUD readout draws as 2-digit numbers - see that file's own
- *     comment and include/game/SoundEngineState.h for the confirmed
+ *     comment and include/game/SaveSlotState.h for the confirmed
  *     writer/reader mechanism - here used purely as nonzero boolean
  *     gates instead), drawing a small marker quad from
  *     `lbl_8016B75C[i+0x23]` at a position taken from 2 parallel
@@ -38,7 +38,7 @@
  *     Reads as "3 tab notification badges" (you have >=1 of this
  *     category) given the shop context, real-world category label still
  *     not confirmed.
- *  3. Loops 5 times over `g_soundEngineState[0x19..0x1D]` (5 more bytes,
+ *  3. Loops 5 times over `g_currentSaveSlot[0x19..0x1D]` (5 more bytes,
  *     distinct from step 2's range), drawing a marker quad from
  *     `lbl_8016B75C[badge+0x22]` (the byte VALUE selects which icon
  *     variant, not just a boolean - so this isn't a plain flag) at a
@@ -77,7 +77,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
                       (s32) M2C_FIELD(ctx, f32 *, 0xA0));
 
     for (i = 0; i < 3; i++) {
-        if (((u8 *) g_soundEngineState)[0x1E + i] != 0) {
+        if (((u8 *) g_currentSaveSlot)[0x1E + i] != 0) {
             f32 yBaseline = (f32) (0x4C + i * 0x61);
             f32 itemX = ((f32 *) ((u8 *) ctx + 0x70))[i];
             f32 itemY = ((f32 *) ((u8 *) ctx + 0x90))[i];
@@ -88,7 +88,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
     }
 
     for (i = 0; i < 5; i++) {
-        u8 badge = ((u8 *) g_soundEngineState)[0x19 + i];
+        u8 badge = ((u8 *) g_currentSaveSlot)[0x19 + i];
         if (badge != 0) {
             f32 yBaseline = (f32) (0x42 + i * 0x3D);
             f32 itemX = ((f32 *) ((u8 *) ctx + 0x5C))[i];

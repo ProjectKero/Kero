@@ -39,8 +39,8 @@
  * either a fresh or existing save-file id), fn_8009C48C (entry 3, the
  * biggest entry - the actual "pick/create a save slot" handler: cycles
  * a 0-3 slot cursor on d-pad input, and on confirm points the global
- * `g_soundEngineState` (game/SoundEngineState.h) at the chosen slot's
- * own sub-block of the shared 4-slot lbl_80264280 buffer, seeding a
+ * `g_currentSaveSlot` (game/SaveSlotState.h) at the chosen slot's
+ * own sub-block of the shared 4-slot g_saveDataBuffer buffer, seeding a
  * fresh RTC-based random state via MTRandom()/OSGetTime() the first
  * time any slot is touched), fn_8009B8C4 (entry 4, a near-twin of
  * fn_8009BC80/entry 5's own widget-config-plus-completion-poll shape,
@@ -74,7 +74,7 @@
  * registers at several call sites - a real, repeatable m2c misread
  * class for already-landed zero-arg externs, not a signature
  * discrepancy. include/game/GameSettings.h's real `GameSettings` struct
- * and include/game/SoundEngineState.h's `g_soundEngineState` (both
+ * and include/game/SaveSlotState.h's `g_currentSaveSlot` (both
  * pre-existing, real headers) turned out to already cover every field
  * this whole cluster touches. */
 s32 fn_8009AA3C(void) {

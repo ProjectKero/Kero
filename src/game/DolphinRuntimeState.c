@@ -12,7 +12,7 @@
  * g_ambientSoundChannelState game/AmbientSoundChannel.c,
  * g_maybeDvdDriverState game/DiscErrorMessage.c/main.c, DriveInfo/
  * DriveBlock src/dolphin/os/OS.c, __OSErrorTable
- * include/dolphin/os/OSError.h, lbl_80264280 game/InitSoundEngineState.c,
+ * include/dolphin/os/OSError.h, g_saveDataBuffer game/InitSoundEngineState.c,
  * g_fontAtlas0/g_fontAtlas1 game/Message.c).
  * Claiming the range here (matching those existing declared types
  * exactly) doesn't change any behavior, just gives dtk a real owner for
@@ -64,7 +64,7 @@ u8 lbl_80263F10[0x238];
 u8 lbl_80264148[0x78];
 u8 lbl_802641C0[0x18];
 u8 lbl_802641D8[0xA8];
-u8 lbl_80264280[0x418];
+u8 g_saveDataBuffer[0x418];
 u32 g_maybeDvdDriverState[0x10CA];
 u8 lbl_802689C0[0x68];
 u8 lbl_80268A28[0x318];

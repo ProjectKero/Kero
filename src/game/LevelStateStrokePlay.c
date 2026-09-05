@@ -3,7 +3,7 @@
 #include "game/game.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
@@ -92,7 +92,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
- * 3) Propagates `g_soundEngineState->0xC8` into TWO `g_levelTransitionParams`
+ * 3) Propagates `g_currentSaveSlot->0xC8` into TWO `g_levelTransitionParams`
  *    byte fields (`+0xE` and `+0x32`) right after the zone-descriptor copy -
  *    not present in Sudden Death's init at all.
  *
@@ -215,7 +215,7 @@ void MaybeInitLevelStateStrokePlay(void) {
     }
 
     {
-        u8 soundByte = *(u8 *) ((u8 *) g_soundEngineState + 0xC8);
+        u8 soundByte = *(u8 *) ((u8 *) g_currentSaveSlot + 0xC8);
         g_levelTransitionParams[0xE] = soundByte;
         g_levelTransitionParams[0x32] = soundByte;
     }

@@ -6,20 +6,20 @@
  * handler.
  *
  * Real behavior, confirmed via disasm + the already-real
- * game/GameSettings.h / game/SoundEngineState.h headers: arg1's own
+ * game/GameSettings.h / game/SaveSlotState.h headers: arg1's own
  * +8 bitfield carries a D-pad-style left/right (bits 0x400001/0x800002)
  * that cycles arg0's own "selected slot" byte (+3) through 0-3, and a
  * "confirm" bit (0x100) that - once arg1's +4 "busy" bit (0x400) and a
  * separate "cancel" bit (+8's 0x200) are both clear - repoints the
- * global `g_soundEngineState` (game/SoundEngineState.h) at slot N's own
- * sub-block of the shared lbl_80264280 4-slot save-data buffer
- * (`lbl_80264280 + N*0x100 + 0x18`, same slot layout fn_8009C960
+ * global `g_currentSaveSlot` (game/SaveSlotState.h) at slot N's own
+ * sub-block of the shared g_saveDataBuffer 4-slot save-data buffer
+ * (`g_saveDataBuffer + N*0x100 + 0x18`, same slot layout fn_8009C960
  * validates). If the selected slot's own "KD" magic bit isn't already
- * set in lbl_80264280+0x11, it zero-initializes that slot's 0x100-byte
+ * set in g_saveDataBuffer+0x11, it zero-initializes that slot's 0x100-byte
  * block with real GameSettings field values (soundModeOffset/bgmVolume/
  * seVolume/controllerType copied straight from the live g_gameSettings
  * global) and a "KD" magic word (0x4B44) + fixed size fields; either way
- * it also seeds a fresh RTC-based random state (`lbl_80264280+4` via
+ * it also seeds a fresh RTC-based random state (`g_saveDataBuffer+4` via
  * MTRandom(), `+8`/`+0xC` via a 64-bit `OSGetTime() / (hwreg>>2)`
  * conversion through the runtime's own `__div2i` helper) the FIRST time
  * any slot is ever touched (arg0's own +0x6A "first touch" flag). Ends
@@ -82,7 +82,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/MTRandom.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/os/OSRtc.h"
@@ -90,7 +90,7 @@
 void MaybePlayUISound(s32 soundId);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 s64 __div2i(s64 a, s64 b);
-extern u8 lbl_80264280[0x418];
+extern u8 g_saveDataBuffer[0x418];
 extern void *lbl_8029C03C;
 
 s32 fn_8009C48C(void *arg0, void *arg1) {
@@ -191,12 +191,12 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
         s32 temp_r29;
 
         temp_r29 = M2C_FIELD(arg0, u8 *, 3);
-        g_soundEngineState = lbl_80264280 + (temp_r29 << 8) + 0x18;
+        g_currentSaveSlot = g_saveDataBuffer + (temp_r29 << 8) + 0x18;
         if (M2C_FIELD(arg0, u8 *, 0x68) != 1) {
             M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
         }
         if (M2C_FIELD(arg0, u8 *, 0x60) != 0) {
-            if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << M2C_FIELD(arg0, u8 *, 3)))) {
+            if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << M2C_FIELD(arg0, u8 *, 3)))) {
                 MaybePlayUISound(0x179);
                 return 0xC;
             }
@@ -204,45 +204,45 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
             return -1;
         }
         if (M2C_FIELD(arg0, u8 *, 0x6A) != 0) {
-            memset(lbl_80264280, 0, 0x418);
+            memset(g_saveDataBuffer, 0, 0x418);
             temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
-            M2C_FIELD(lbl_80264280, u32 *, 0xC) = (u32) temp_ret;
-            M2C_FIELD(lbl_80264280, u32 *, 8) = (u32) (temp_ret >> 32);
-            M2C_FIELD(lbl_80264280, s32 *, 4) = MTRandom();
+            M2C_FIELD(g_saveDataBuffer, u32 *, 0xC) = (u32) temp_ret;
+            M2C_FIELD(g_saveDataBuffer, u32 *, 8) = (u32) (temp_ret >> 32);
+            M2C_FIELD(g_saveDataBuffer, s32 *, 4) = MTRandom();
         }
-        if (!(M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << temp_r29))) {
-            memset(g_soundEngineState, 0, 0x100);
-            M2C_FIELD(g_soundEngineState, s8 *, 4) = 0;
-            M2C_FIELD(g_soundEngineState, s8 *, 6) = 1;
-            M2C_FIELD(g_soundEngineState, s16 *, 0) = 0x4B44;
-            M2C_FIELD(g_soundEngineState, s16 *, 2) = 0x104;
-            M2C_FIELD(g_soundEngineState, s32 *, 0x70) = 0x7D0;
-            M2C_FIELD(g_soundEngineState, s16 *, 0x44) = 3;
-            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = g_gameSettings.soundModeOffset;
-            M2C_FIELD(g_soundEngineState, u8 *, 0xB6) = g_gameSettings.bgmVolume;
-            M2C_FIELD(g_soundEngineState, u8 *, 0xB7) = g_gameSettings.seVolume;
-            M2C_FIELD(g_soundEngineState, u8 *, 0xC8) = g_gameSettings.controllerType;
-            M2C_FIELD(g_soundEngineState, s32 *, 0x78) = 0;
+        if (!(M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << temp_r29))) {
+            memset(g_currentSaveSlot, 0, 0x100);
+            M2C_FIELD(g_currentSaveSlot, s8 *, 4) = 0;
+            M2C_FIELD(g_currentSaveSlot, s8 *, 6) = 1;
+            M2C_FIELD(g_currentSaveSlot, s16 *, 0) = 0x4B44;
+            M2C_FIELD(g_currentSaveSlot, s16 *, 2) = 0x104;
+            M2C_FIELD(g_currentSaveSlot, s32 *, 0x70) = 0x7D0;
+            M2C_FIELD(g_currentSaveSlot, s16 *, 0x44) = 3;
+            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = g_gameSettings.soundModeOffset;
+            M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) = g_gameSettings.bgmVolume;
+            M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7) = g_gameSettings.seVolume;
+            M2C_FIELD(g_currentSaveSlot, u8 *, 0xC8) = g_gameSettings.controllerType;
+            M2C_FIELD(g_currentSaveSlot, s32 *, 0x78) = 0;
             M2C_FIELD(arg0, s8 *, 0x6E) = 1;
         } else {
             M2C_FIELD(arg0, u8 *, 0x6A) = 0U;
         }
         MaybePlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
-            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) | 1;
+            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) | 1;
         } else {
-            M2C_FIELD(g_soundEngineState, u16 *, 0x3E) = M2C_FIELD(g_soundEngineState, u16 *, 0x3E) & ~1;
+            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & ~1;
         }
-        M2C_FIELD(lbl_80264280, u8 *, 0x11) = M2C_FIELD(lbl_80264280, u8 *, 0x11) | (1 << temp_r29);
-        M2C_FIELD(lbl_80264280, u8 *, 0x12) = temp_r29;
-        M2C_FIELD(lbl_80264280, u8 *, 0x10) = g_gameSettings.language;
-        lbl_8029C03C = g_soundEngineState;
+        M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) = M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) | (1 << temp_r29);
+        M2C_FIELD(g_saveDataBuffer, u8 *, 0x12) = temp_r29;
+        M2C_FIELD(g_saveDataBuffer, u8 *, 0x10) = g_gameSettings.language;
+        lbl_8029C03C = g_currentSaveSlot;
         temp_r5_2 = M2C_FIELD(arg0, u8 *, 0x6A);
         if ((temp_r5_2 == 0) && (M2C_FIELD(arg0, u8 *, 0x68) == 1)) {
-            M2C_FIELD(lbl_80264280, u8 *, 0x13) = 0U;
+            M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = 0U;
             return 2;
         }
-        M2C_FIELD(lbl_80264280, u8 *, 0x13) = temp_r5_2;
+        M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = temp_r5_2;
         if ((M2C_FIELD(arg0, s32 *, 4) & 0x1F0000) || (M2C_FIELD(arg0, u8 *, 0x68) != 1)) {
             return 0xF;
         }

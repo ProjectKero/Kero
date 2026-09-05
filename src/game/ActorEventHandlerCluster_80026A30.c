@@ -7,7 +7,7 @@
 #include "game/fn_8006F690.h"
 #include "game/GetMessageTexCacheSlot.h"
 
-extern void *g_soundEngineState;
+extern void *g_currentSaveSlot;
 extern u8 *lbl_8029C0D8;
 extern u8 lbl_8029A810[0x1420];
  /* still undecompiled */
@@ -19,7 +19,7 @@ extern u8 lbl_8029A810[0x1420];
  *
  * Entry 446 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if g_soundEngineState's own +0x70 field plus
+ * via ground-truth disasm: if g_currentSaveSlot's own +0x70 field plus
  * lbl_8029C0D8's own +0x13D8 field is less than `list[-1]`, dest->result
  * is 0. Otherwise stores `(lbl_8029C0D8's own +0x13D8) - list[-1]` into
  * lbl_8029C0D8's own +0x13E0 field, clamps it to 999999 if it exceeds
@@ -27,7 +27,7 @@ extern u8 lbl_8029A810[0x1420];
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
-    u32 total = *(u32 *) ((u8 *) g_soundEngineState + 0x70) + *(u32 *) (lbl_8029C0D8 + 0x13D8);
+    u32 total = *(u32 *) ((u8 *) g_currentSaveSlot + 0x70) + *(u32 *) (lbl_8029C0D8 + 0x13D8);
     u32 arg = (u32) listI[-1];
 
     if (total >= arg) {
@@ -148,8 +148,8 @@ void OpForwardFourValues1(ActorEventRecord *dest, s32 *list) {
  * (index+74)*2 + 0`, remainder 0).
  */
 void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
-    if (g_soundEngineState != NULL) {
-        u16 *arr = (u16 *) g_soundEngineState;
+    if (g_currentSaveSlot != NULL) {
+        u16 *arr = (u16 *) g_currentSaveSlot;
         dest->result = arr[list[-1] + 74];
     } else {
         dest->result = 0;
@@ -162,16 +162,16 @@ void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 430 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
- * g_soundEngineState-indirect-u16-array shape as
+ * g_currentSaveSlot-indirect-u16-array shape as
  * MaybeGetIndirectU16ArrayField0x94 above, but OR-in-place: if
- * g_soundEngineState is non-NULL, ORs `list[-1]` into its own element at
+ * g_currentSaveSlot is non-NULL, ORs `list[-1]` into its own element at
  * `list[-2]`'s own +0x94 u16 (index `list[-2]+74`), then writes the
  * combined value to dest->result; otherwise dest->result is 0.
  */
 void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
 
-    if (g_soundEngineState != NULL) {
-        u8 *elemBase = (u8 *) g_soundEngineState + ARG(s32, 2) * 2;
+    if (g_currentSaveSlot != NULL) {
+        u8 *elemBase = (u8 *) g_currentSaveSlot + ARG(s32, 2) * 2;
         s32 val = *(u16 *) (elemBase + 0x94) | ARG(s32, 1);
 
         *(u16 *) (elemBase + 0x94) = (u16) val;
@@ -191,7 +191,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * CONFIRMED (2026-09) to be the real "is Bottle Cap #N unlocked?" test -
  * part of the collectible "Bottle Cap" encyclopedia/gallery system (the
  * user-visible in-game name; internal state naming is "Bocap", see
- * game/BocapState.c). `g_soundEngineState`'s own +0x32 byte array is a
+ * game/BocapState.c). `g_currentSaveSlot`'s own +0x32 byte array is a
  * 50-bit (7-byte, ceil(50/8)) bitmask, one bit per Bottle Cap ID
  * (0-based, IDs 0-49 correspond to the in-game "#1".."#50" labels found
  * in the 5-language, 50-entry x {name,tagline,description} string table
@@ -212,13 +212,13 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
  * (bit `list[-1] & 7` of byte `list[-1] >> 3`), but a pure test - writes
  * 1 or 0 to dest->result depending on whether the bit is set, or 0 if
- * g_soundEngineState is NULL. NonMatching: correct control flow/values,
+ * g_currentSaveSlot is NULL. NonMatching: correct control flow/values,
  * but a residual register-allocation gap remains in the bit-test/select
  * codegen.
  */
 void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
-    u8 *snd = (u8 *) g_soundEngineState;
+    u8 *snd = (u8 *) g_currentSaveSlot;
 
     if (snd != NULL) {
         s32 result = 1;
@@ -238,17 +238,17 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
  *
  * Entry 428 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap
- * `list[-1]` (clears its bit in g_soundEngineState's own +0x32 50-bit
+ * `list[-1]` (clears its bit in g_currentSaveSlot's own +0x32 50-bit
  * unlock bitmask) - see OpTestBottleCapUnlocked above for the full
  * identification writeup (table/gallery/language-table cross-references).
- * If g_soundEngineState is non-NULL, clears bit `list[-1] & 7` of byte
- * g_soundEngineState[(list[-1]>>3) + 0x32]. No dest->result write. No
+ * If g_currentSaveSlot is non-NULL, clears bit `list[-1] & 7` of byte
+ * g_currentSaveSlot[(list[-1]>>3) + 0x32]. No dest->result write. No
  * confirmed caller found yet (debug/cheat-menu "reset a cap" utility?).
  */
 void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
 
-    if (g_soundEngineState != NULL) {
-        u8 *bits = (u8 *) g_soundEngineState;
+    if (g_currentSaveSlot != NULL) {
+        u8 *bits = (u8 *) g_currentSaveSlot;
         s32 idx = ARG(s32, 1);
 
         bits[(idx >> 3) + 0x32] &= ~(1 << (idx & 7));
@@ -270,7 +270,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * objects/creatures/items, is documented at the top of
  * game/sweep_data/sweep_data_8024B138.c next to the real 5-language
  * string table it indexes). Sets bit `idx & 7` of byte
- * g_soundEngineState[(idx>>3)+0x32] - see OpTestBottleCapUnlocked above
+ * g_currentSaveSlot[(idx>>3)+0x32] - see OpTestBottleCapUnlocked above
  * for the full cross-reference writeup (gallery screen, string table,
  * language tables). This is ONLY reached through the 508-entry dispatch
  * table (find_bl_callers against 0x80026CC0 found zero direct `bl`
@@ -285,26 +285,26 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * C tables yet (a separate, larger reverse-engineering task).
  *
  * Bonus confirmed behavior: also drives a SEPARATE small "how many caps
- * unlocked so far" milestone tracker at g_soundEngineState's own +0xF8
+ * unlocked so far" milestone tracker at g_currentSaveSlot's own +0xF8
  * u16 counter (capped at 30, incremented once per NEWLY-unlocked cap -
  * already-unlocked caps take the early return above and don't
  * increment it) - crossing 10/20/30 fires MaybeSetUnlockFlag(1)/(4)/(6)
  * respectively (a genuinely different, unrelated 8-flag byte-array at
- * g_soundEngineState+0xF0/+0xF1, confirmed via that function's own
+ * g_currentSaveSlot+0xF0/+0xF1, confirmed via that function's own
  * disasm - NOT the same mechanism as the 50-bit Bottle Cap array despite
- * the similar bit-test/set shape). g_soundEngineState is deliberately
+ * the similar bit-test/set shape). g_currentSaveSlot is deliberately
  * re-read fresh at each step (never cached across calls), matching
  * retail's own repeated sda21 reloads.
  *
  * (The task memory's original SetUnlockRecordFlag1/3 lead -
- * game/SetUnlockRecordFlag3.c's `g_soundEngineState[dynamicIdx+9] = 1/3`
+ * game/SetUnlockRecordFlag3.c's `g_currentSaveSlot[dynamicIdx+9] = 1/3`
  * - was checked and RULED OUT as the Bottle Cap mechanism: it writes a
  * plain byte VALUE at a different offset with no bit-shift at all, a
  * structurally different and unrelated flag scheme.)
  *
  * TRUE 100% (raw_bytes_match 47/47). Two independent register-allocation
  * fixes were needed: declaring `idx`/`mask` BEFORE the cached
- * `g_soundEngineState` pointer local (declaration order, not fill
+ * `g_currentSaveSlot` pointer local (declaration order, not fill
  * order - same class as game/ActorEventHandlerCluster_8002E2AC.c) closed
  * 7 of 8 diffs; the last (a pure `and r0,r3,r4` vs `and r0,r4,r3`
  * operand-order tie-break) needed reading the bitmask byte into its own
@@ -314,7 +314,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
 void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
     s32 idx;
     s32 mask;
-    u8 *snd = (u8 *) g_soundEngineState;
+    u8 *snd = (u8 *) g_currentSaveSlot;
 
     if (snd == NULL) {
         return;
@@ -332,20 +332,20 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
         snd[(idx >> 3) + 0x32] |= mask;
     }
 
-    *((u8 *) g_soundEngineState + 0x6E) = 1;
+    *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (*(u16 *) ((u8 *) g_soundEngineState + 0xF8) >= 0x1E) {
+    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x1E) {
         return;
     }
-    (*(u16 *) ((u8 *) g_soundEngineState + 0xF8))++;
+    (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8))++;
 
-    if (*(u16 *) ((u8 *) g_soundEngineState + 0xF8) >= 0xA) {
+    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0xA) {
         MaybeSetUnlockFlag(1);
     }
-    if (*(u16 *) ((u8 *) g_soundEngineState + 0xF8) >= 0x14) {
+    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x14) {
         MaybeSetUnlockFlag(4);
     }
-    if (*(u16 *) ((u8 *) g_soundEngineState + 0xF8) >= 0x1E) {
+    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x1E) {
         MaybeSetUnlockFlag(6);
     }
 }

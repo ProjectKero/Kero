@@ -153,7 +153,7 @@ typedef enum GameStateIndex {
                                        * sibling of Sudden Death's own init, with 6 confirmed real differences
                                        * (a UI-rect setup call, `fn_80134AC8`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
-                                       * at INIT time, not just exit; a `g_soundEngineState->0xC8` propagation into
+                                       * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
                                        * table, `lbl_80167778`, from the one used for per-player costume claiming,
                                        * `lbl_801677F8` - Sudden Death's own init uses ONE table for both; no

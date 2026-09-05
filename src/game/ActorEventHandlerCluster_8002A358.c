@@ -2,7 +2,7 @@
 #include <string.h>
 #include <game/ActorEventRecord.h>
 #include "game/GameState.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/NewGameSetup.h"
 #include "game/fn_80094AD0.h"
 #include "game/StateByte8029C142Cluster.h"
@@ -108,7 +108,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * (+4/+6/+0xC=0). Then sets several more +0..+0x34/+0xA8..+0xAB header
  * fields (`+0x1`=`lbl_8029C070`=0x1D, `+0x0`=7 - matching
  * LevelStateExit.c's own "`g_levelTransitionParams[0] == 7`" exit-reason
- * check), copies `g_soundEngineState`'s own +0xC8 byte into 2 places
+ * check), copies `g_currentSaveSlot`'s own +0xC8 byte into 2 places
  * (+0x32/+0xE) and clears its own +0x41 byte, and finally requests the
  * same `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
  * OpRequestEndingTransition.c - to `GAME_STATE_LOGO` (1), which reads
@@ -139,7 +139,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * wholesale register-color swap through the entire shared tail (same
  * instruction shape/order throughout, only physical register numbers
  * differ) rooted in retail using a 3rd callee-saved register (r29, for
- * `g_soundEngineState`) that this compile's allocator doesn't reach for -
+ * `g_currentSaveSlot`) that this compile's allocator doesn't reach for -
  * tried reordering every plausible local declaration/statement position
  * (including forcing extra register pressure) without closing it; a
  * strong future permuter candidate.
@@ -148,7 +148,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     extern u8 lbl_8029C156;
     extern u8 lbl_8029C090;
     extern s16 lbl_8029C070; /* shared "pending state param" - see LogoState.c/NewGameSetup.c */
-    extern void *g_soundEngineState;
+    extern void *g_currentSaveSlot;
     s32 flag;
     u8 soundByte;
 
@@ -224,7 +224,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
         s32 stateId = 0x1D;
         u8 *base = g_levelTransitionParams;
         s32 one;
-        void *soundState;
+        void *saveSlot;
         u8 *p4;
         u8 *p6;
         u8 *pC;
@@ -241,7 +241,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
                    * the whole tail, confirmed via disasm (same register
                    * reused at both the flag stores and the final
                    * g_nextGameStateIndex store). */
-        soundState = g_soundEngineState;
+        saveSlot = g_currentSaveSlot;
         p4 = (u8 *) ((u32) base + 4);
         p6 = base + 6;
         p4[activeOffset] = (u8) one;
@@ -273,10 +273,10 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
         base[0x1] = (u8) stateId;
         base[0x0] = 7;
 
-        soundByte = *((u8 *) soundState + 0xC8);
+        soundByte = *((u8 *) saveSlot + 0xC8);
         base[0x32] = soundByte;
         base[0xE] = soundByte;
-        *((u8 *) soundState + 0x41) = (u8) zero;
+        *((u8 *) saveSlot + 0x41) = (u8) zero;
 
         g_nextGameStateIndex = (s16) one;
         g_gameStateFlags |= 0x1000;
@@ -336,13 +336,13 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x1C
  *
  * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards a boolean (g_soundEngineState's own +0xB6 byte
- * non-zero) into dest->result - g_soundEngineState is the same
+ * `list` use). Forwards a boolean (g_currentSaveSlot's own +0xB6 byte
+ * non-zero) into dest->result - g_currentSaveSlot is the same
  * already-confirmed struct game/GetSoundEngineField.c/
  * game/ApplyUnlockMask.c operate on (a different field, +0xB6 vs +0x7C).
  * Graduated out of the sweep pile - real meaning of the +0xB6 flag
  * unconfirmed.
  */
 void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
-    dest->result = (*((u8 *) g_soundEngineState + 0xB6) != 0);
+    dest->result = (*((u8 *) g_currentSaveSlot + 0xB6) != 0);
 }
