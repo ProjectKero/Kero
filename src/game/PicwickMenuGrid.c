@@ -1,0 +1,1005 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "m2c_macros.h"
+#include "game/GameState.h"
+#include "game/GameSystem.h"
+#include "game/SaveSlotState.h"
+#include "game/PlayUISound.h"
+#include "game/MaybeSetBgmVolume.h"
+#include "game/MaybeSetSeVolume.h"
+#include "game/PicwickMenuGrid.h"
+
+/* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
+ * PAD_BUTTON_X - gates which state PAD_BUTTON_B returns to below (back to
+ * the Shop vs back to the course/hub screen). */
+extern s8 lbl_8029C0C4;
+
+extern s32 g_gameStateFlags;
+extern s16 g_nextGameStateIndex;
+
+/* Real 0xC4-byte table (u16[0x62]) - see game/PicwickState.c's own
+ * MaybeInitPicwickState, which already independently confirmed this
+ * type/size via game/PicwickState.c's own real disasm. Read here as
+ * several small parallel {x, y} u16 pairs at fixed byte offsets, each
+ * indexed by a per-tab list cursor - same access shape as
+ * MaybeInitPicwickState's own "table-driven overrides" section. */
+extern u16 lbl_8016A868[0x62];
+
+/* Thunk_800CC608's real signature is void(void) (game/StereoMonoModeThunk.c,
+ * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
+ * function's own 2 call sites (li r3,0/1 then bl, matching
+ * game/OptionsMenu.c's own identical documented case). Declared locally
+ * with the dead 1-arg shape to match retail's real bytes at the call site. */
+extern void Thunk_800CC608(s32 unused);
+
+/* Widget-highlight animation rate/position constants - same shared-constant
+ * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
+ * of f32 statics reused across many widgets' rate/threshold fields). */
+extern f32 lbl_8029DB9C;  /* highlight-move animation rate */
+extern f32 lbl_8029DBA0;  /* "reset to origin" target x */
+extern f32 lbl_8029DBA4;  /* "reset to origin" rate */
+extern f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
+extern f32 lbl_8029DBAC;  /* idle-flash target */
+extern f32 lbl_8029DBB0;  /* idle timer reset value */
+extern f64 lbl_8029DBB8;  /* idle timer reset value (double) */
+
+/**
+ * @note Address: 0x8005B898
+ * @note Size: 0x249C
+ *
+ * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
+ * include/game/GameState.h - the hub-world companion character
+ * "Basket-kun"/"Picwick", a 3-tab FROGS/ITEMS/OPTIONS management menu)
+ * real per-catch-up-frame state machine. Found via a fresh full-blob
+ * candidate sweep (tools/m2c_sweep.py's find_candidates(), which lists
+ * every STT_FUNC symbol living in dtk's auto_*.o passthrough objects -
+ * i.e. every function with genuinely zero Object() claim) ranked by size
+ * - the winner, 9372 bytes (~2340 instructions), the largest remaining
+ * unclaimed function in the game at the time.
+ *
+ * NOT a fresh, unidentified function: game/sweep_data/sweep_data_8016A5F8.c's
+ * own `jumptable_8016B37C` comment already named this address ("the same
+ * large fn_8005B898/fn_8005DD34-area 'Picwick' state functions") while
+ * documenting a DIFFERENT table, and game/PicwickState_2.c's
+ * `MaybeUpdatePicwickState` independently confirms the call chain: it
+ * forwards to `fn_8005B4A8(lbl_8029C0C0, arg)` (game/fn_8005B4A8.h, still
+ * itself unclaimed - the outer per-catch-up-frame pad-polling loop), which
+ * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
+ * function. `pad` is therefore always player 0's own cached PadSlot
+ * (refreshed once per frame by the outer loop, matching
+ * game/ShopMenuGrid.c's identical "player 0 uses the cached g_padStatus"
+ * convention).
+ *
+ * Dispatches on `state`'s own mode byte (+0x7DF, set to 1 by
+ * game/PicwickState.c's MaybeInitPicwickState) through the SAME real
+ * 7-entry jump table (`jumptable_8016B37C`, already independently landed
+ * in game/sweep_data/sweep_data_8016A5F8.c) that function's own comment
+ * names: mode 0 is idle (jump target is literally this function's own
+ * shared "do nothing, return" tail - confirmed via the jump table's own
+ * `fn_8005B898 + 0x247C` entry landing exactly on that block), mode 1 is
+ * the top-level tab bar (PAD_BUTTON_LEFT/RIGHT move a 0-2 tab highlight
+ * cursor at +0x7DE, PAD_BUTTON_A commits it into the active tab byte at
+ * +0x7DD, PAD_BUTTON_DOWN drills into whichever tab is committed: 0 =
+ * FROGS -> mode 4, 1 = ITEMS -> mode 2 or 3, 2 = OPTIONS -> mode 6), modes
+ * 2/3 are the ITEMS tab's browsing/pick-and-place sub-modes (a "pick an
+ * item into a loadout" list-shift over `saveSlot`'s own +0x19/+0x1A/+0x1E
+ * per-category counters - the SAME fields include/game/SaveSlotState.h's
+ * own header comment already documents as "per-category Shop
+ * item-collection counters"), modes 4/5 are the FROGS tab's equivalent
+ * pick/browse sub-modes, and mode 6 is the OPTIONS tab - its own inner
+ * switch on a 0-4 row cursor (+0x7E5) is independently confirmed via
+ * game/OptionsMenu.c's `MaybeUpdateSoundOptionsMenu`, which edits the SAME
+ * fields with the SAME row order (0 = stereo/mono via `Thunk_800CC608`,
+ * toggling `saveSlot+0x3E` bit 0; 1 = BGM volume 0-3 at `saveSlot+0xB6`
+ * via MaybeSetBgmVolume; 2 = SE volume 0-3 at `saveSlot+0xB7` via
+ * MaybeSetSeVolume; 3 = a 2nd on/off toggle at `saveSlot+0x3E` bit 2,
+ * matching include/game/GameSettings.h's own "likely Vibration" note; 4 =
+ * a 0-2 setting at `saveSlot+0xC8`, i.e. Controller Type) - this function
+ * edits the live save-slot fields directly rather than going through
+ * MaybeUpdateSoundOptionsMenu's own buffered `OptionsMenuState`, so it's a
+ * separate, simpler settings editor embedded in Picwick's own OPTIONS tab
+ * rather than a literal call into that other menu.
+ *
+ * Every mode shares the same PAD_BUTTON_B handling: play sound 0x188, set
+ * mode 0 (idle), and request a transition back to whichever screen we
+ * came from - GAME_STATE_SHOP if `lbl_8029C0C4` (set by
+ * game/ShopMenuGrid.c when it sent us here) is non-zero, else
+ * GAME_STATE_COURSE_SELECT. Every mode also gates ALL of its own input
+ * handling behind `xHeld` (+0x7DC, recomputed fresh every mode from
+ * `pad->held & PAD_BUTTON_X`) - the exact same "holding X suppresses menu
+ * input" idiom game/OptionsMenu.c's own `menuState->xHeld` already
+ * documents.
+ *
+ * The widget-highlight-move idiom seen throughout (`state+0xD0`/`+0xD4`
+ * and `+0xE0`/`+0xE4`, always written together as a {newTargetX, rate}
+ * pair) is the SAME `{current, target, rate, threshold}` 4-float
+ * "approach-integrator" struct include/game/UpdateVsArenaSetupState.h's
+ * own `VsArenaWidget` already establishes for a different screen (`current`
+ * lives 4 bytes earlier, at +0xCC/+0xDC respectively, matching
+ * MaybeInitPicwickState's own init pattern of writing +0xD0 and +0xCC to
+ * the same value together, i.e. `current = target` for a no-animation
+ * snap) - not modeled as a named struct here, kept as raw offsets to match
+ * game/PicwickState.c's own established "opaque pointer, field layout not
+ * fully confirmed" convention for this exact state block.
+ *
+ * NonMatching, honest first cut for a function this size: real control
+ * flow, mode dispatch, and field offsets cross-checked against direct
+ * disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s) plus the jump table's
+ * own already-confirmed real target offsets. 1 real m2c bug fixed
+ * throughout: every `MaybePlayUISound` call site was mis-decompiled with
+ * 2-6 bogus extra arguments (m2c unifying this function's ~30 call sites
+ * under one over-permissive inferred signature) - the REAL signature
+ * (`void MaybePlayUISound(s32 soundId)`, already confirmed elsewhere, see
+ * include/game/PlayUISound.h) takes exactly 1 argument; every other
+ * "argument" m2c printed was a leftover/dead register value from
+ * whichever earlier field read happened to still occupy that register,
+ * not a real parameter (same dead-argument class as game/OptionsMenu.c's
+ * own documented Thunk_800CC608 case). The 2 "reset N widgets to their
+ * neutral position" blocks (17 slots from `+0x5F0`, 13 slots from
+ * `+0x710`) are written as clean `for` loops rather than m2c's raw
+ * unrolled-plus-remainder shape, matching game/PicwickState.c's own
+ * documented convention of letting MWCC reproduce -O4's real unroll shape
+ * from a compile-time-bounded loop rather than hand-unrolling. The exact
+ * on-screen meaning of each tab's own list-scroll/pick sub-modes (2-5)
+ * beyond "browses/reassigns a saveSlot-backed collection list" is not
+ * independently confirmed from a screenshot this pass (unlike the OPTIONS
+ * tab, which cross-checks cleanly against game/OptionsMenu.c) - left with
+ * generic offset-based comments rather than guessed field names, matching
+ * this project's own established tolerance for partially-understood state
+ * blobs (see include/game/UpdateVsArenaSetupState.h's own extensive
+ * `unkXX` usage).
+ */
+void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
+    u32 held;
+    s32 inputBits;
+    void *saveSlot;
+    s32 x, y;
+    u8 mode;
+    u8 xHeld;
+
+    held = pad->held;
+    saveSlot = g_currentSaveSlot;
+    inputBits = pad->trg;
+
+    if ((s8) pad->prevStickX < -0x1E) {
+        if (M2C_FIELD(state, s32 *, 0x14) == 0) {
+            inputBits |= PAD_BUTTON_LEFT;
+        }
+        M2C_FIELD(state, s32 *, 0x14) = (s8) pad->prevStickX + M2C_FIELD(state, s32 *, 0x14) + 0x1E;
+    } else if ((s8) pad->prevStickX > 0x1E) {
+        if (M2C_FIELD(state, s32 *, 0x14) == 0) {
+            inputBits |= PAD_BUTTON_RIGHT;
+        }
+        M2C_FIELD(state, s32 *, 0x14) = ((s8) pad->prevStickX + M2C_FIELD(state, s32 *, 0x14)) - 0x1E;
+    } else {
+        M2C_FIELD(state, s32 *, 0x14) = 0;
+    }
+
+    if ((s8) pad->prevStickY < -0x1E) {
+        if (M2C_FIELD(state, s32 *, 0x18) == 0) {
+            inputBits |= PAD_BUTTON_DOWN;
+        }
+        M2C_FIELD(state, s32 *, 0x18) = (s8) pad->prevStickY + M2C_FIELD(state, s32 *, 0x18) + 0x1E;
+    } else if ((s8) pad->prevStickY > 0x1E) {
+        if (M2C_FIELD(state, s32 *, 0x18) == 0) {
+            inputBits |= PAD_BUTTON_UP;
+        }
+        M2C_FIELD(state, s32 *, 0x18) = ((s8) pad->prevStickY + M2C_FIELD(state, s32 *, 0x18)) - 0x1E;
+    } else {
+        M2C_FIELD(state, s32 *, 0x18) = 0;
+    }
+
+    x = M2C_FIELD(state, s32 *, 0x14);
+    if (x < -0x1F4) {
+        inputBits |= PAD_BUTTON_LEFT;
+        M2C_FIELD(state, s32 *, 0x14) = x + 0xC8;
+    } else if (x > 0x1F4) {
+        inputBits |= PAD_BUTTON_RIGHT;
+        M2C_FIELD(state, s32 *, 0x14) = x - 0xC8;
+    }
+    y = M2C_FIELD(state, s32 *, 0x18);
+    if (y < -0x1F4) {
+        inputBits |= PAD_BUTTON_DOWN;
+        M2C_FIELD(state, s32 *, 0x18) = y + 0xC8;
+    } else if (y > 0x1F4) {
+        inputBits |= PAD_BUTTON_UP;
+        M2C_FIELD(state, s32 *, 0x18) = y - 0xC8;
+    }
+
+    mode = M2C_FIELD(state, u8 *, 0x7DF);
+    switch (mode) {
+    case 0: /* idle - PAD_BUTTON_B (below) is what leaves this state */
+        break;
+
+    case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if (inputBits & PAD_BUTTON_A) {
+                M2C_FIELD(state, u8 *, 0x7DD) = M2C_FIELD(state, u8 *, 0x7DE);
+                MaybePlayUISound(0x178);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_DOWN) {
+                u8 tab = M2C_FIELD(state, u8 *, 0x7DD);
+                switch (tab) {
+                case 0: { /* FROGS */
+                    u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
+                    u8 anchor = M2C_FIELD(state, u8 *, 0x7E3);
+                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
+                    M2C_FIELD(state, u8 *, 0x7DF) = 4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    M2C_FIELD((u8 *) state + anchor * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + anchor * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    break;
+                }
+                case 1: /* ITEMS */
+                    if (M2C_FIELD(state, u8 *, 0x7E6) != 0) {
+                        u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
+                        M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                        M2C_FIELD(state, u8 *, 0x7DF) = 2;
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    } else {
+                        u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                        M2C_FIELD(state, u8 *, 0x7DF) = 3;
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                        M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    }
+                    break;
+                case 2: /* OPTIONS */
+                    M2C_FIELD(state, u8 *, 0x7DF) = 6;
+                    break;
+                }
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7DE);
+                if (idx != 0) {
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7DE) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x177);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_RIGHT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7DE);
+                if (idx < 2) {
+                    idx += 1;
+                    M2C_FIELD(state, u8 *, 0x7DE) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x177);
+                    return;
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+        }
+        break;
+
+    case 2: /* ITEMS: pick an item from the STOCKED-style list into a loadout */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if (inputBits & PAD_BUTTON_UP) {
+                u8 idx = 1;
+                M2C_FIELD(state, u8 *, 0x7DF) = 1;
+                M2C_FIELD(state, u8 *, 0x7DE) = idx;
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5C) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_DOWN) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                M2C_FIELD(state, u8 *, 0x7DF) = 3;
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_A) {
+                /* Shift saveSlot's own per-item "recently picked" list up by
+                 * 1 (freeing the slot at the current cursor), then place the
+                 * picked item's own {x, y} table position into either the
+                 * "active" record (+0x230/+0x4A0) if it still has stock
+                 * left (saveSlot+idx+0x1E != 0) or the "depleted" record
+                 * (+0x110/+0x380) otherwise, bump its own stock counter
+                 * (capped at 0x63), and re-target the highlight widget to
+                 * either the new list end (no items left) or the current
+                 * cursor's own new item. */
+                u8 count = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
+                u8 cursor = M2C_FIELD(state, u8 *, 0x7E0);
+                u8 pickedIdx = (u8) (M2C_FIELD((u8 *) saveSlot + cursor, u8 *, 0x19) - 1);
+                u8 *entry = (u8 *) lbl_8016A868 + cursor * 4;
+                u8 *rec = (u8 *) state + cursor * 0x10;
+                u8 *pickedRecord;
+                u8 stock;
+
+                M2C_FIELD(state, u8 *, 0x7E6) = count;
+                while (cursor < count) {
+                    u8 *item = (u8 *) saveSlot + cursor;
+                    u8 next = M2C_FIELD(item, u8 *, 0x1A);
+                    cursor += 1;
+                    M2C_FIELD(item, u8 *, 0x19) = next;
+                    M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(entry, u16 *, 0x4C);
+                    M2C_FIELD(rec, f32 *, 0x22C) = (f32) M2C_FIELD(entry, u16 *, 0x4C);
+                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(entry, u16 *, 0x4E);
+                    M2C_FIELD(rec, f32 *, 0x49C) = (f32) M2C_FIELD(entry, u16 *, 0x4E);
+                    M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(entry, u16 *, 0x48);
+                    M2C_FIELD(rec, f32 *, 0x234) = lbl_8029DB9C;
+                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(entry, u16 *, 0x4A);
+                    M2C_FIELD(rec, f32 *, 0x4A4) = lbl_8029DB9C;
+                    entry += 4;
+                    rec += 0x10;
+                }
+
+                pickedRecord = (u8 *) saveSlot + pickedIdx;
+                if (M2C_FIELD(pickedRecord, u8 *, 0x1E) != 0) {
+                    u8 *itemEntry = (u8 *) lbl_8016A868 + cursor * 4;
+                    u8 *dst = (u8 *) state + cursor * 0x10;
+                    M2C_FIELD((u8 *) state + cursor, s8 *, 0x7E8) = (s8) (pickedIdx + 1);
+                    M2C_FIELD(dst, f32 *, 0x230) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
+                    M2C_FIELD(dst, f32 *, 0x22C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
+                    M2C_FIELD(dst, f32 *, 0x4A0) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
+                    M2C_FIELD(dst, f32 *, 0x49C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
+                    M2C_FIELD(dst, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, pickedIdx * 4);
+                    M2C_FIELD(dst, f32 *, 0x234) = lbl_8029DB9C;
+                    M2C_FIELD(dst, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, pickedIdx * 4 + 2);
+                    M2C_FIELD(dst, f32 *, 0x4A4) = lbl_8029DB9C;
+                } else {
+                    u8 *itemEntry = (u8 *) lbl_8016A868 + cursor * 4;
+                    u8 *dst = (u8 *) state + pickedIdx * 0x10;
+                    M2C_FIELD((u8 *) state + cursor, s8 *, 0x7E8) = 0;
+                    M2C_FIELD(dst, f32 *, 0x110) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
+                    M2C_FIELD(dst, f32 *, 0x10C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
+                    M2C_FIELD(dst, f32 *, 0x380) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
+                    M2C_FIELD(dst, f32 *, 0x37C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
+                    M2C_FIELD(dst, f32 *, 0x110) = (f32) M2C_FIELD(lbl_8016A868, u16 *, pickedIdx * 4);
+                    M2C_FIELD(dst, f32 *, 0x114) = lbl_8029DB9C;
+                    M2C_FIELD(dst, f32 *, 0x380) = (f32) M2C_FIELD(lbl_8016A868, u16 *, pickedIdx * 4 + 2);
+                    M2C_FIELD(dst, f32 *, 0x384) = lbl_8029DB9C;
+                }
+
+                M2C_FIELD((u8 *) saveSlot + M2C_FIELD(state, u8 *, 0x7E6), s8 *, 0x19) = 0;
+                stock = M2C_FIELD(pickedRecord, u8 *, 0x1E);
+                if (stock < 0x63) {
+                    M2C_FIELD(pickedRecord, u8 *, 0x1E) = (u8) (stock + 1);
+                }
+
+                if (M2C_FIELD(state, u8 *, 0x7E6) == 0) {
+                    u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                    M2C_FIELD(state, u8 *, 0x7DF) = 3;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    MaybePlayUISound(0x184);
+                } else if (M2C_FIELD(state, u8 *, 0x7E0) >= M2C_FIELD(state, u8 *, 0x7E6)) {
+                    u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E0) - 1);
+                    M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                }
+                MaybePlayUISound(0x178);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E0);
+                if (idx != 0) {
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_RIGHT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E0);
+                if ((s32) idx < (s32) (M2C_FIELD(state, u8 *, 0x7E6) - 1)) {
+                    idx += 1;
+                    M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                    return;
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+        }
+        break;
+
+    case 3: /* ITEMS: browse the empty/default list state */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E1) < 0x11) {
+                /* Reset all 17 ITEMS-list widgets to their neutral origin,
+                 * matching game/PicwickState.c's own "reset a run of
+                 * VsArenaWidget-style records" idiom. */
+                u32 i;
+                for (i = 0; i < 17; i++) {
+                    u8 *rec = (u8 *) state + 0x100 + i * 0x10;
+                    M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(rec, f32 *, 0x5F4) = lbl_8029DB9C;
+                }
+                {
+                    u8 idx = M2C_FIELD(state, u8 *, 0x7E6);
+                    if (idx != 0) {
+                        idx -= 1;
+                        M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                        M2C_FIELD(state, u8 *, 0x7DF) = 2;
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    } else {
+                        M2C_FIELD(state, u8 *, 0x7DF) = 1;
+                        M2C_FIELD(state, u8 *, 0x7DE) = 1;
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 1 * 4 + 0x5C) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 1 * 4 + 0x5E) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    }
+                }
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_A) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                if (idx <= 0x10) {
+                    u8 count = M2C_FIELD(state, u8 *, 0x7E6);
+                    if (count < 5 && M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) != 0) {
+                        u8 *item = (u8 *) saveSlot + idx;
+                        u16 x = (u16) M2C_FIELD(lbl_8016A868, u16 *, idx * 4);
+                        u16 y = M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2);
+                        u8 *rec = (u8 *) state + count * 0x10;
+                        M2C_FIELD((u8 *) saveSlot + count, s8 *, 0x19) = (s8) (idx + 1);
+                        M2C_FIELD(item, u8 *, 0x1E) = (u8) (M2C_FIELD(item, u8 *, 0x1E) - 1);
+                        M2C_FIELD(rec, f32 *, 0x230) = (f32) x;
+                        M2C_FIELD(rec, f32 *, 0x22C) = (f32) x;
+                        M2C_FIELD(rec, f32 *, 0x4A0) = (f32) y;
+                        M2C_FIELD(rec, f32 *, 0x49C) = (f32) y;
+                        M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4);
+                        M2C_FIELD(rec, f32 *, 0x234) = lbl_8029DB9C;
+                        M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 2);
+                        M2C_FIELD(rec, f32 *, 0x4A4) = lbl_8029DB9C;
+                        M2C_FIELD(state, u8 *, 0x7E6) = (u8) (count + 1);
+                        MaybePlayUISound(0x178);
+                        return;
+                    }
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                if (idx != 0) {
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_RIGHT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                if (idx < 0x11) {
+                    idx += 1;
+                    M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                    return;
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+        }
+        break;
+
+    case 4: /* FROGS: browse/pick sub-mode */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if (inputBits & PAD_BUTTON_A) {
+                if (M2C_FIELD(state, u8 *, 0x7E7) > 1) {
+                    u8 anchor = M2C_FIELD(state, u8 *, 0x7E2);
+                    u8 last = (u8) (M2C_FIELD((u8 *) saveSlot + anchor, u8 *, 6) - 1);
+                    u8 *entry = (u8 *) lbl_8016A868 + anchor * 4;
+                    u8 *rec = (u8 *) state + anchor * 0x10;
+                    u8 count;
+
+                    M2C_FIELD((u8 *) saveSlot + last, s8 *, 9) = 3;
+                    M2C_FIELD(state, u8 *, 0x7E7) = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
+                    count = M2C_FIELD(state, u8 *, 0x7E7);
+
+                    while (anchor < count) {
+                        u8 *item = (u8 *) saveSlot + anchor;
+                        u8 next = M2C_FIELD(item, u8 *, 7);
+                        anchor += 1;
+                        M2C_FIELD(item, u8 *, 6) = next;
+                        M2C_FIELD(rec, f32 *, 0x350) = (f32) M2C_FIELD(entry, u16 *, 0x6C);
+                        M2C_FIELD(rec, f32 *, 0x34C) = (f32) M2C_FIELD(entry, u16 *, 0x6C);
+                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(entry, u16 *, 0x6E);
+                        M2C_FIELD(rec, f32 *, 0x5BC) = (f32) M2C_FIELD(entry, u16 *, 0x6E);
+                        M2C_FIELD(rec, f32 *, 0x350) = (f32) M2C_FIELD(entry, u16 *, 0x68);
+                        M2C_FIELD(rec, f32 *, 0x354) = lbl_8029DB9C;
+                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(entry, u16 *, 0x6A);
+                        M2C_FIELD(rec, f32 *, 0x5C4) = lbl_8029DB9C;
+                        entry += 4;
+                        rec += 0x10;
+                    }
+
+                    {
+                        u8 *lastEntryX = (u8 *) lbl_8016A868 + 0x68;
+                        u8 *lastEntryY = (u8 *) lbl_8016A868 + 0x6A;
+                        u8 cursor = M2C_FIELD(state, u8 *, 0x7E2);
+                        u8 *dst = (u8 *) state + last * 0x10;
+                        u8 *entry2 = (u8 *) lbl_8016A868 + last * 4;
+
+                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(lastEntryX, u16 *, cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x27C) = (f32) M2C_FIELD(lastEntryX, u16 *, cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(lastEntryY, u16 *, cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4EC) = (f32) M2C_FIELD(lastEntryY, u16 *, cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(entry2, u16 *, 0x74);
+                        M2C_FIELD(dst, f32 *, 0x284) = lbl_8029DB9C;
+                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(entry2, u16 *, 0x76);
+                        M2C_FIELD(dst, f32 *, 0x4F4) = lbl_8029DB9C;
+                        M2C_FIELD((u8 *) saveSlot + anchor, s8 *, 6) = 0;
+                        MaybePlayUISound(0x178);
+
+                        if (cursor >= M2C_FIELD(state, u8 *, 0x7E7)) {
+                            cursor -= 1;
+                            M2C_FIELD(state, u8 *, 0x7E2) = cursor;
+                            M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lastEntryX, u16 *, cursor * 4) + 0x1A);
+                            M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                            M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lastEntryY, u16 *, cursor * 4) + 0x10);
+                            M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                    }
+                } else {
+                    MaybePlayUISound(0x17C);
+                    return;
+                }
+            } else if (inputBits & PAD_BUTTON_DOWN) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
+                M2C_FIELD(state, u8 *, 0x7DF) = 1;
+                M2C_FIELD(state, u8 *, 0x7DE) = 0;
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 0) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                MaybePlayUISound(0x184);
+                (void) idx;
+                return;
+            } else if (inputBits & PAD_BUTTON_UP) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                M2C_FIELD(state, u8 *, 0x7DF) = 5;
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                MaybePlayUISound(0x184);
+                return;
+            } else if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
+                if (idx != 0) {
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_RIGHT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
+                if ((s32) idx < (s32) (M2C_FIELD(state, u8 *, 0x7E7) - 1)) {
+                    idx += 1;
+                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                    return;
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+        }
+        break;
+
+    case 5: /* FROGS: browse the empty/default list state */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E3) < 5) {
+                /* Reset all 13 FROGS-list widgets to their neutral origin. */
+                u32 i;
+                for (i = 0; i < 13; i++) {
+                    u8 *rec = (u8 *) state + 0xC0 + i * 0x10;
+                    M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(rec, f32 *, 0x5F4) = lbl_8029DB9C;
+                }
+                {
+                    u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
+                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
+                    M2C_FIELD(state, u8 *, 0x7DF) = 4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                }
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_A) {
+                u8 count = M2C_FIELD(state, u8 *, 0x7E7);
+                if (count < 3) {
+                    u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                    if (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 9) > 2) {
+                        u8 *item = (u8 *) saveSlot + idx;
+                        u8 *entry = (u8 *) lbl_8016A868 + idx * 4;
+                        u8 *rec = (u8 *) state + count * 0x10;
+                        u16 x = M2C_FIELD(entry, u16 *, 0);
+                        u16 y = M2C_FIELD(entry, u16 *, 2);
+
+                        M2C_FIELD((u8 *) saveSlot + count, s8 *, 6) = (s8) (idx + 1);
+                        M2C_FIELD(item, s8 *, 9) = 0;
+                        M2C_FIELD(rec, f32 *, 0x350) = (f32) x;
+                        M2C_FIELD(rec, f32 *, 0x34C) = (f32) x;
+                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) y;
+                        M2C_FIELD(rec, f32 *, 0x5BC) = (f32) y;
+                        M2C_FIELD(rec, f32 *, 0x350) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 0x68);
+                        M2C_FIELD(rec, f32 *, 0x354) = lbl_8029DB9C;
+                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 0x6A);
+                        M2C_FIELD(rec, f32 *, 0x5C4) = lbl_8029DB9C;
+                        M2C_FIELD(state, u8 *, 0x7E7) = (u8) (count + 1);
+                        MaybePlayUISound(0x178);
+                        return;
+                    }
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                if (idx != 0) {
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_DOWN) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                if (idx < 8) {
+                    idx += 5;
+                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_RIGHT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                if (idx < 0xC) {
+                    idx += 1;
+                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                    return;
+                }
+                MaybePlayUISound(0x17C);
+                return;
+            }
+        }
+        break;
+
+    case 6: /* OPTIONS - see game/OptionsMenu.c's own MaybeUpdateSoundOptionsMenu
+             * for the SAME row layout, independently confirmed. */
+        xHeld = (u8) ((held >> 0xA) & 1);
+        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
+        if (!xHeld) {
+            if (inputBits & PAD_BUTTON_B) {
+                MaybePlayUISound(0x188);
+                M2C_FIELD(state, u8 *, 0x7DF) = 0;
+                if (lbl_8029C0C4 != 0) {
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
+                } else {
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                }
+                g_gameStateFlags |= 0x1000;
+                return;
+            }
+            if ((inputBits & PAD_BUTTON_A) && M2C_FIELD(state, u8 *, 0x7E4) == 0) {
+                M2C_FIELD(state, u8 *, 0x7DF) = 1;
+                MaybePlayUISound(0x184);
+                return;
+            }
+            if (inputBits & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+                if (inputBits & PAD_BUTTON_LEFT) {
+                    u8 row = M2C_FIELD(state, u8 *, 0x7E5);
+                    if (row != 0) {
+                        row -= 1;
+                        M2C_FIELD(state, u8 *, 0x7E5) = row;
+                        MaybePlayUISound(0x184);
+                        M2C_FIELD(state, f32 *, 0xF0) = lbl_8029DBAC;
+                        M2C_FIELD(state, f32 *, 0xF4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0x100) = (f32) ((row << 5) + 0xB9);
+                        M2C_FIELD(state, f32 *, 0x104) = lbl_8029DB9C;
+                        M2C_FIELD(state, s8 *, 0x7E4) = 1;
+                        M2C_FIELD(state, f32 *, 0x7F0) = lbl_8029DBB0;
+                    } else {
+                        MaybePlayUISound(0x17C);
+                    }
+                }
+                if (inputBits & PAD_BUTTON_RIGHT) {
+                    u8 row = M2C_FIELD(state, u8 *, 0x7E5);
+                    if (row < 4) {
+                        row += 1;
+                        M2C_FIELD(state, u8 *, 0x7E5) = row;
+                        MaybePlayUISound(0x184);
+                        M2C_FIELD(state, f32 *, 0xF0) = lbl_8029DBAC;
+                        M2C_FIELD(state, f32 *, 0xF4) = lbl_8029DB9C;
+                        M2C_FIELD(state, f32 *, 0x100) = (f32) ((row << 5) + 0xB9);
+                        M2C_FIELD(state, f32 *, 0x104) = lbl_8029DB9C;
+                        M2C_FIELD(state, s8 *, 0x7E4) = 1;
+                        M2C_FIELD(state, f32 *, 0x7F0) = lbl_8029DBB0;
+                        return;
+                    }
+                    MaybePlayUISound(0x17C);
+                    return;
+                }
+            } else {
+                u8 row = M2C_FIELD(state, u8 *, 0x7E5);
+                switch (row) {
+                case 0: /* Sound (stereo/mono) */
+                    if (inputBits & PAD_BUTTON_LEFT) {
+                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        if (!(flags & 1)) {
+                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 1);
+                            Thunk_800CC608(0);
+                            MaybePlayUISound(0x184);
+                        } else {
+                            MaybePlayUISound(0x17C);
+                        }
+                    }
+                    if (inputBits & PAD_BUTTON_RIGHT) {
+                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        if (flags & 1) {
+                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~1);
+                            Thunk_800CC608(1);
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                        MaybePlayUISound(0x17C);
+                        return;
+                    }
+                    break;
+                case 1: /* BGM Volume */
+                    if (inputBits & PAD_BUTTON_LEFT) {
+                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB6);
+                        if (volume != 0) {
+                            volume -= 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
+                            if (volume != 0) {
+                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
+                            } else {
+                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
+                            }
+                            MaybeSetBgmVolume(volume);
+                            MaybePlayUISound(0x184);
+                        } else {
+                            MaybePlayUISound(0x17C);
+                        }
+                    }
+                    if (inputBits & PAD_BUTTON_RIGHT) {
+                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB6);
+                        if (volume < 3) {
+                            volume += 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
+                            if (volume != 0) {
+                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
+                            } else {
+                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
+                            }
+                            MaybeSetBgmVolume(volume);
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                        MaybePlayUISound(0x17C);
+                        return;
+                    }
+                    break;
+                case 2: /* SE Volume */
+                    if (inputBits & PAD_BUTTON_LEFT) {
+                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB7);
+                        if (volume != 0) {
+                            volume -= 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
+                            MaybeSetSeVolume(volume);
+                            MaybePlayUISound(0x184);
+                        } else {
+                            MaybePlayUISound(0x17C);
+                        }
+                    }
+                    if (inputBits & PAD_BUTTON_RIGHT) {
+                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB7);
+                        if (volume < 3) {
+                            volume += 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
+                            MaybeSetSeVolume(volume);
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                        MaybePlayUISound(0x17C);
+                        return;
+                    }
+                    break;
+                case 3: /* 2nd on/off toggle - likely Vibration, see include/game/GameSettings.h */
+                    if (inputBits & PAD_BUTTON_LEFT) {
+                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        if (!(flags & 4)) {
+                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 4);
+                            MaybePlayUISound(0x184);
+                        } else {
+                            MaybePlayUISound(0x17C);
+                        }
+                    }
+                    if (inputBits & PAD_BUTTON_RIGHT) {
+                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        if (flags & 4) {
+                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~4);
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                        MaybePlayUISound(0x17C);
+                        return;
+                    }
+                    break;
+                case 4: /* Controller Type */
+                    if (inputBits & PAD_BUTTON_LEFT) {
+                        u8 controllerType = M2C_FIELD(saveSlot, u8 *, 0xC8);
+                        if (controllerType != 0) {
+                            controllerType -= 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
+                            MaybePlayUISound(0x184);
+                        } else {
+                            MaybePlayUISound(0x17C);
+                        }
+                    }
+                    if (inputBits & PAD_BUTTON_RIGHT) {
+                        u8 controllerType = M2C_FIELD(saveSlot, u8 *, 0xC8);
+                        if (controllerType < 2) {
+                            controllerType += 1;
+                            M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
+                            MaybePlayUISound(0x184);
+                            return;
+                        }
+                        MaybePlayUISound(0x17C);
+                    }
+                    break;
+                }
+            }
+        }
+        break;
+    }
+}

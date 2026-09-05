@@ -338,7 +338,7 @@ extern u8 lbl_8014C778[];
 extern void fn_800596A4(void);
 extern void fn_800599EC(void);
 extern void fn_80059C44(void);
-extern void fn_8005B898(void);
+extern void MaybeUpdatePicwickMenuGrid(void);
 extern void fn_8005FCD8(void);
 extern void fn_800628AC(void);
 extern void fn_80067A94(void);
@@ -807,13 +807,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_8016B37C = {
-    (void*)((u8*)fn_8005B898 + 0x247C),
-    (void*)((u8*)fn_8005B898 + 0x190),
-    (void*)((u8*)fn_8005B898 + 0x590),
-    (void*)((u8*)fn_8005B898 + 0xC4C),
-    (void*)((u8*)fn_8005B898 + 0x1410),
-    (void*)((u8*)fn_8005B898 + 0x1968),
-    (void*)((u8*)fn_8005B898 + 0x2040)
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x247C),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x190),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x590),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0xC4C),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x1410),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x1968),
+    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x2040)
 };
 
 /* struct { s16 value; u8 pad[6]; }[2]: field-level shape RECOVERED via
