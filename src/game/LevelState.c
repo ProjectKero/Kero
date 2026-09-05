@@ -64,7 +64,14 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * game/LoadDvdAssetEntry.c) - if the just-selected course index (offset 0x85F0)
  * is 0x1C or 0x1D, index 0 or 4 of `lbl_80167518`'s own sub-table is
  * used instead of the direct linear mapping (a real special-case, not a
- * guess - confirmed by the 2 `cmpwi`+`beq` checks in the raw disasm), and
+ * guess - confirmed by the 2 `cmpwi`+`beq` checks in the raw disasm) -
+ * CONFIRMED 2026-09-05: course index 0x1D (29) is the game's tutorial
+ * course (`g_levelAssetTable`/lbl_80167448 index 29 = "tutorial%s.db",
+ * see game/ActorEventHandlerCluster_8002A358.c's own
+ * `OpStartChampionOrStrokePlayPreset`, which is the only confirmed
+ * source of courseIndex==29 anywhere in this project); 0x1C (28) is a
+ * 2nd, still-unidentified special course whose own `g_levelAssetTable`
+ * slot is NULL (no DVD content of its own - background-only), and
  * if that load fails, falls back to `lbl_80167518[6]` unconditionally
  * (matches retail's real fallthrough, not modeled as a loop). Also sets
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by

@@ -88,6 +88,34 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * verified instruction-by-instruction): a "start a Champion/Stroke-Play
  * run via a special preset" initializer that routes THROUGH the
  * Logo-state router (see game/LogoState.c/HubTransition.c): stores
+ *
+ * CONFIRMED 2026-09-05 (session-crossed with game/LevelState.c's own
+ * course-index special-case and game/ResultsStateExit.c's own
+ * `case 29: group = 0` course-group mapping): the hardcoded `stateId =
+ * 0x1D` (29) below is the SAME 29 that indexes `g_levelAssetTable`
+ * (lbl_80167448, game/sweep_data/sweep_data_80167448.c) to
+ * `"tutorial%s.db"` - the game's one and only tutorial DVD asset. Since
+ * this function ALWAYS writes 29 into both `lbl_8029C070` and
+ * `g_levelTransitionParams[1]` regardless of the caller's `lbl_8029C156`
+ * preset id (0-10 only pick Champion-vs-Stroke-Play and a couple of
+ * per-player defaults - the course index itself never varies), THIS is
+ * the game's real "start the tutorial" entry point: whatever actor
+ * event triggers it (still not traced to a specific NPC/menu - see
+ * game/OSInternalStateGap1a.c's own comment) always loads
+ * `tutorial%s.db` as the course content through the completely normal
+ * Champion/Stroke-Play game-state machine, not a separate tutorial game
+ * state. `g_levelTransitionParams[0] = 7` (the exit-reason byte this
+ * function also sets) is a dedicated "this was the tutorial preset"
+ * marker read back by game/LevelStateExit.c (simplified rank/time
+ * output, no finish-order sort) and by game/ResultsStateExit.c (which
+ * ORs a dedicated bit 0x80 into `g_currentSaveSlot+0x42` - separate from
+ * that byte's 5 "world cleared" bits - the real persistent "tutorial
+ * completed" save flag; no code anywhere reads that bit back yet, so
+ * whether/how it gates a later skip is unconfirmed). Tutorials are
+ * therefore special-cased CONTENT within the normal Champion/Stroke-Play
+ * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
+ * `lbl_8029C070` values 1-6 (LogoState.c's own router) are unrelated,
+ * this path only ever produces 29. Stores
  * `ARG(s32,1)` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
  * block via `memset`, then sets `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 :
