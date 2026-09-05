@@ -45,10 +45,20 @@ void ReserveEXI2Port(void) {
  * dolphin_trk_impl.c's own documented lc_base gap). */
 extern u8 lbl_8026D808[0x111C];
 extern u8 lbl_8026E924[0x110C];
-#define gWritePos (*(s32 *) (lbl_8026D808 + 0x0))
-#define gReadPos (*(s32 *) (lbl_8026D808 + 0x4))
-#define gReadCount (*(s32 *) (lbl_8026D808 + 0x8))
-#define gReadBuf (lbl_8026D808 + 0x10)
+
+/* real struct overlay for lbl_8026D808, so a single base-pointer local can
+ * be computed once per function (matching retail's real r30/r31 shape,
+ * which computes this blob's address exactly once per function and reuses
+ * it for every field - see TRKReadUARTPoll/WriteUARTFlush's own comments)
+ * instead of each field-access macro re-deriving lis/addi independently. */
+typedef struct TRKUartRxState {
+    s32 writePos;
+    s32 readPos;
+    s32 readCount;
+    s32 unk0xC; /* unconfirmed, likely ac-decomp's _MetroTRK_Has_Framing */
+    u8 readBuf[0x110C];
+} TRKUartRxState;
+
 #define gWriteBuf lbl_8026E924
 
 /**
@@ -74,38 +84,43 @@ extern u8 lbl_8026E924[0x110C];
  * keeping named typedefs, same simplification already used throughout
  * dolphin_trk_glue_3.c's own InitMetroTRKCommTable assignments).
  *
- * NonMatching: real logic 100% confirmed correct via direct disasm cross-
- * check (every field offset, branch, and the read_func call's argument
- * shape all verified against retail byte-for-byte) - 42 raw diffs remain
- * (raw_bytes_match), all a single root cause: retail assigns the
- * lbl_8026D808 base pointer to r30 and the `arg0` parameter to r31, our
- * compile assigns the opposite (r31=base, r30=arg0) - a genuine MWCC -O4
- * register-allocation tie-break (same class extensively documented
- * elsewhere in this project, e.g. dolphin/os/OS.c's ClearArena), not a
- * source-shape bug. Tried: hoisting `gReadPos` into an explicit local
- * before the final `*arg0 = gReadBuf[gReadPos++]` (to match retail's
- * "compute new pos, store it, then use old pos" instruction order) - no
- * change. Not chased further past this.
+ * CLOSED 2026-09-04: true 100% (raw_bytes_match confirmed). The prior
+ * 42-raw-diff gap (retail assigns the lbl_8026D808 base pointer to r30 and
+ * `arg0` to r31, our compile picked the opposite) was NOT a real MWCC -O4
+ * tie-break - it was this file's own per-field `#define gReadPos (*(s32*)
+ * (lbl_8026D808+0x4))`-style macros defeating the optimizer's ability to
+ * recognize repeated field accesses as the SAME base pointer: each macro
+ * expansion re-derives its own fresh `lis/addi`, so MWCC never gets the
+ * chance to notice retail's real shape (one base-pointer computed ONCE and
+ * reused for every field, matching a genuine struct). Replacing the
+ * per-field macros with a single `TRKUartRxState *rx = (TRKUartRxState *)
+ * lbl_8026D808;` cast at function entry, then accessing fields via
+ * `rx->field`, reproduced retail's exact r30-reuse shape and closed this
+ * function outright with zero other changes - confirming retail's real
+ * source genuinely treats this blob as one struct, not 4 separate raw
+ * offsets (same "codegen-SHAPE fix reveals real source type" lesson as
+ * elsewhere in this project's register-tiebreak playbook).
  */
 UARTError TRKReadUARTPoll(u8 *arg0) {
+    TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;
     UARTError readErr = 4;
     s32 cnt;
 
-    if (gReadPos >= gReadCount) {
-        gReadPos = 0;
-        cnt = gReadCount = ((s32 (*)(void)) gDBCommTable.poll_func)();
+    if (rx->readPos >= rx->readCount) {
+        rx->readPos = 0;
+        cnt = rx->readCount = ((s32 (*)(void)) gDBCommTable.poll_func)();
         if (cnt > 0) {
             if (cnt > 0x110A) {
-                gReadCount = 0x110A;
+                rx->readCount = 0x110A;
             }
-            readErr = ((s32 (*)(void *, u32)) gDBCommTable.read_func)(gReadBuf, gReadCount) == 0 ? 0 : -1;
+            readErr = ((s32 (*)(void *, u32)) gDBCommTable.read_func)(rx->readBuf, rx->readCount) == 0 ? 0 : -1;
             if (readErr != 0) {
-                gReadCount = 0;
+                rx->readCount = 0;
             }
         }
     }
-    if (gReadPos < gReadCount) {
-        *arg0 = gReadBuf[gReadPos++];
+    if (rx->readPos < rx->readCount) {
+        *arg0 = rx->readBuf[rx->readPos++];
         readErr = 0;
     }
 
@@ -121,7 +136,8 @@ UARTError TRKReadUARTPoll(u8 *arg0) {
  * order).
  */
 UARTError WriteUART1(u8 data) {
-    gWriteBuf[gWritePos++] = data;
+    TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;
+    gWriteBuf[rx->writePos++] = data;
     return 0;
 }
 
@@ -133,32 +149,53 @@ UARTError WriteUART1(u8 data) {
  * TRKWriteUARTN pattern as TRKReadUARTPoll's inline TRKReadUARTN above -
  * no standalone symbol exists for it either.
  *
- * NonMatching: real logic 100% confirmed correct via direct disasm
- * cross-check - 38 raw diffs remain (raw_bytes_match), dominant cause is
- * retail's real 8x-unrolled zero-fill loop (mtctr/bdnz idiom over the
- * `while (gWritePos < 0x800) gWriteBuf[gWritePos++] = 0;` zero-fill) not
- * reproduced from the identical literal source - same well-established
- * "MWCC auto-unroller doesn't trigger the same way from a fresh
- * single-file compile" class documented extensively elsewhere in this
- * project (e.g. game/AllocTask.c, game/SongBankTable.c). Tried an
- * equivalent `for (; gWritePos < 0x800; gWritePos++)` rewrite (the style
- * that DOES trigger the unroller for game/DrawUnrolledDescendingTriStream.c's
- * counted loop) - no change here, since this loop's bound is a global's
- * current runtime value compared to a constant, not a simple `for(i=0;
- * i<count;i++)` shape. Same register-allocation tie-break as
- * TRKReadUARTPoll (r30/r31 swapped vs retail) also present underneath the
- * unroll gap. Not chased further past this.
+ * CLOSED 2026-09-04: true 100% (raw_bytes_match confirmed), in 3 stacked
+ * fixes on top of TRKReadUARTPoll's struct-overlay fix above:
+ * 1. Same per-field-macro-defeats-CSE root cause as TRKReadUARTPoll -
+ *    switching to the `TRKUartRxState *rx` struct overlay let MWCC
+ *    recognize `gWriteBuf[gWritePos] = 0; gWritePos++;` as a real
+ *    register-promotable induction variable, which in turn (unexpectedly)
+ *    unlocked the exact 8x-unrolled mtctr/bdnz zero-fill idiom retail has -
+ *    the "auto-unroller doesn't trigger" symptom documented elsewhere in
+ *    this project (AllocTask.c/SongBankTable.c) was actually a downstream
+ *    SYMPTOM of the aliasing-through-a-raw-macro problem here, not an
+ *    independent unroller limitation: once `pos` is a plain register-local
+ *    induction variable (hoisted via `s32 pos = rx->writePos;` before the
+ *    loop, written back via `rx->writePos = pos;` after), the unroller
+ *    engages on its own, no pragma/attribute needed.
+ * 2. The post-loop writeback and the post-`gDBCommTable.write_func()` call
+ *    reset both need a FRESH `(TRKUartRxState *) lbl_8026D808` cast (or
+ *    the even plainer `*(s32 *) lbl_8026D808 = 0`) rather than reusing the
+ *    entry-computed `rx` pointer - MWCC's CSE will otherwise keep the
+ *    whole struct pointer alive in a callee-saved register across the
+ *    `gDBCommTable.write_func` indirect call just to save re-deriving it
+ *    (address values survive any call, so this is legal, just not what
+ *    retail's compile chose) or across the unroll loop's own body,
+ *    costing exactly the same "wrong-register-alive-across-a-gap" shape
+ *    as [[kero_register_tiebreak_playbook]]'s general call-arg/gap lever.
+ * 3. Once the shape matched, only a genuine call-argument/statement-order
+ *    tie remained in the trailing `(writeErr==0)?0:-1` idiom shared with
+ *    `gWritePos=0` - capturing the call's result into its own named
+ *    `writeErr` local FIRST, computing `readErr` from it SECOND, and only
+ *    THEN resetting `gWritePos` (moving the reset to be the LAST statement
+ *    instead of the middle one) matched retail's real instruction order
+ *    exactly. This project's declaration/statement-order levers apply to
+ *    inlined-callee code exactly as they do to hand-written code.
  */
 UARTError WriteUARTFlush(void) {
+    TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;
     UARTError readErr = 0;
+    s32 pos = rx->writePos;
 
-    while (gWritePos < 0x800) {
-        gWriteBuf[gWritePos] = 0;
-        gWritePos++;
+    while (pos < 0x800) {
+        gWriteBuf[pos] = 0;
+        pos++;
     }
-    if (gWritePos != 0) {
-        readErr = ((s32 (*)(void *, u32)) gDBCommTable.write_func)(gWriteBuf, gWritePos) == 0 ? 0 : -1;
-        gWritePos = 0;
+    ((TRKUartRxState *) lbl_8026D808)->writePos = pos;
+    if (pos != 0) {
+        s32 writeErr = ((s32 (*)(void *, u32)) gDBCommTable.write_func)(gWriteBuf, pos);
+        readErr = writeErr == 0 ? 0 : -1;
+        *(s32 *) lbl_8026D808 = 0;
     }
 
     return readErr;
