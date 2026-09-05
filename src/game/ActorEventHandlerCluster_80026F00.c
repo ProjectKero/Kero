@@ -36,13 +36,13 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
  * Entry 506 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: caches MaybeGetLanguage()'s result; if
- * `list[-6] > 0`, plays a UI sound. If g_gameStateIndex==7 and a fresh
+ * `list[-6] > 0`, plays a UI sound. If g_gameStateIndex==GAME_STATE_RESULTS and a fresh
  * MaybeGetLanguage() call returns 1 and `list[-6] != 0`, returns early.
- * Otherwise, if g_gameStateIndex==7, looks up `list[lbl_8029BC80[lang]
+ * Otherwise, if g_gameStateIndex==GAME_STATE_RESULTS, looks up `list[lbl_8029BC80[lang]
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
  * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
- * MaybeConfigureSoundSource. If instead g_gameStateIndex==0xA, same
+ * MaybeConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_MOVIE, same
  * lookup/resolve shape but forwards to MaybeInitMovieSoundSource.
  * g_gameStateIndex is re-read fresh at each check (never cached).
  */
@@ -54,13 +54,13 @@ void fn_80026F34(ActorEventRecord *record, void *list) {
         MaybePlayUISound(listI[-6]);
     }
 
-    if (g_gameStateIndex == 7) {
+    if (g_gameStateIndex == GAME_STATE_RESULTS) {
         if (MaybeGetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }
 
-    if (g_gameStateIndex == 7) {
+    if (g_gameStateIndex == GAME_STATE_RESULTS) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
@@ -68,7 +68,7 @@ void fn_80026F34(ActorEventRecord *record, void *list) {
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == 0xA) {
+    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
@@ -96,13 +96,13 @@ void fn_80027038(ActorEventRecord *record, void *list) {
         fn_800CC4C8(listI[-6]);
     }
 
-    if (g_gameStateIndex == 7) {
+    if (g_gameStateIndex == GAME_STATE_RESULTS) {
         if (MaybeGetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }
 
-    if (g_gameStateIndex == 7) {
+    if (g_gameStateIndex == GAME_STATE_RESULTS) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
@@ -110,7 +110,7 @@ void fn_80027038(ActorEventRecord *record, void *list) {
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == 0xA) {
+    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
@@ -129,7 +129,7 @@ void fn_80027038(ActorEventRecord *record, void *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
  * fn_80026F34/fn_80027038 above (no language-table lookup): if
  * `list[-2] > 0`, forwards it to fn_800CC4C8. Then, if g_gameStateIndex
- * is 7 or 0xA, forwards `list[-1]` (0 directly, or resolved via
+ * is GAME_STATE_RESULTS or GAME_STATE_MOVIE, forwards `list[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
  * MaybeConfigureSoundSource / MaybeInitMovieSoundSource respectively.
  */
@@ -140,7 +140,7 @@ void fn_8002713C(ActorEventRecord *record, void *list) {
         fn_800CC4C8(listI[-2]);
     }
 
-    if (g_gameStateIndex == 7) {
+    if (g_gameStateIndex == GAME_STATE_RESULTS) {
         s32 val = listI[-1];
 
         if (val == 0) {
@@ -148,7 +148,7 @@ void fn_8002713C(ActorEventRecord *record, void *list) {
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == 0xA) {
+    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
         s32 val = listI[-1];
 
         if (val == 0) {
