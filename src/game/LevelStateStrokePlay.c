@@ -1,0 +1,352 @@
+#include <dolphin/types.h>
+#include <string.h>
+#include "game/game.h"
+#include "game/GameState.h"
+#include "game/GameHeap.h"
+#include "game/SoundEngineState.h"
+#include "game/ConditionalHeapFree2.h"
+#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/MaybeResetActorManager.h"
+#include "game/AllocActor.h"
+#include "game/fn_800AD458.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
+#include "game/fn_800BDC60.h"
+#include "game/fn_80134D70.h"
+#include "game/fn_801400A0.h"
+#include "game/SetTaskManagerSlot.h"
+#include "game/WorkerThread.h"
+
+extern s32 g_actorManager;
+extern s32 g_frameTimeNeedsReset;
+extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorInitValueHandlers) */
+extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Sudden Death's kRoundDataField0x3CZero) */
+extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Sudden Death's own init uses lbl_801677F8 for BOTH) */
+extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateSuddenDeath.c's own comment */
+extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Sudden Death's init uses for its own per-player costume claim */
+extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
+extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget, see game/LevelState.c's own use */
+extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
+extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateSuddenDeath.c's own lbl_8014C810 */
+extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateSuddenDeath.c's own lbl_8014C820 */
+extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Sudden Death's lbl_8029E9E0 */
+extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Sudden Death's lbl_8029E9F4 */
+extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 */
+
+/**
+ * @note Address: 0x800945BC
+ * @note Size: 0x514
+ *
+ * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
+ * sibling of game/LevelStateSuddenDeath.c's own MaybeInitLevelStateSuddenDeath
+ * (itself a sibling of Champion mode's MaybeInitLevelState): allocates and
+ * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
+ * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
+ * index, `+0x85F1`=mode byte), streams the course's asset table
+ * synchronously via `fn_800AD458` (no DVD-streaming state machine, exactly
+ * like Sudden Death's own init - no `LoadDvdAssetEntry`/`SetAsyncDvdRead`/
+ * worker-thread creation anywhere in this function either), and performs the
+ * same per-player registration / zone-descriptor copy / entity-template
+ * spawn / per-player costume-claim sequence.
+ *
+ * This state is reached as a genuine, DELIBERATE alternative to Champion
+ * mode - NOT an accident of course-index arithmetic the way Sudden Death is.
+ * `game/LogoState.c`'s own real `MaybeUpdateLogoState` switches on
+ * `lbl_8029C090` (0 = Champion, 1 = Sudden Death, 2 = Stroke Play) to pick
+ * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
+ * own `fn_8002A3EC` (a real, already-decompiled entry of the
+ * `g_actorInitValueHandlers` 508-entry table) explicitly sets
+ * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - i.e. some real, scripted
+ * in-game trigger (an actor-event record, not yet traced to a specific
+ * NPC/menu) deliberately chooses between starting a Champion run or a
+ * Stroke Play run via a single parameter. This is the strongest evidence in
+ * the project that GAME_STATE_STROKE_PLAY is a real, intentionally
+ * implemented alternate ruleset, not leftover/misassigned content.
+ *
+ * 6 confirmed real structural differences from Sudden Death's own init
+ * (itself already a documented sibling of Champion's, see that file's own
+ * top comment for the shared baseline):
+ *
+ * 1) A UI-rect setup call with NO parallel anywhere else in the project:
+ *    `fn_80134AC8(g_actorManager->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
+ *    `fn_80134AC8`'s ONLY call site in the entire retail binary (confirmed
+ *    via a whole-.text `bl fn_80134AC8` search). `fn_80134AC8` itself
+ *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
+ *    `base + index*8 + 0x4EC` - `g_actorManager->0x44` is the SAME
+ *    per-actor-manager sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
+ *    shape already reads elsewhere (see game/FinishHitReaction.c/
+ *    game/MaybeUpdateWobbleSpring.c), allocated via
+ *    game/AllocCounted1068ByteArray.c's own 0x530-byte header + N*0x42C
+ *    per-actor records - so this writes into a small fixed slot table
+ *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
+ *    well before the per-actor records start at `+0x530`). Real semantic
+ *    meaning of the 4 values (0xDD, 0x2B, 0x13, 4) is unconfirmed (a
+ *    plausible small UI rect/threshold), but the STRUCTURAL fact - a
+ *    dedicated one-shot setup call unique to this state - is real.
+ *
+ * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
+ *    (`do { fn_800CC804(i); } while (i-- >= 4)`, i starting at 7) -
+ *    confirmed via disasm. Sudden Death (and Champion) only run this exact
+ *    sweep at EXIT time (see game/LevelStateExitSuddenDeath.c's own top
+ *    comment) - StrokePlay's init runs it a SECOND time, immediately after
+ *    copying the course/mode byte pair, before touching DVD state at all.
+ *
+ * 3) Propagates `g_soundEngineState->0xC8` into TWO `g_levelTransitionParams`
+ *    byte fields (`+0xE` and `+0x32`) right after the zone-descriptor copy -
+ *    not present in Sudden Death's init at all.
+ *
+ * 4) The entity-template spawn loop indexes a DIFFERENT table
+ *    (`lbl_80167778`, this state's own 32-entry alternating
+ *    record/data-slot pointer array) than the LATER per-player
+ *    costume-claim loop (`lbl_801677F8`, the SAME table Sudden Death's own
+ *    init uses for both purposes) - confirmed via disasm (2 separate
+ *    `lis`/`addi` base materializations, 0x80 bytes apart). Every other
+ *    field-level access shape inside the spawn loop itself (per-entity
+ *    `obj->0x17/0x10/0x18/0x1A/0x74/0x38/0x3C/0x40`, the 8-float
+ *    `memcpy`-shaped block from `tmpl+0x18`, `lbl_80262AD8` render-slot
+ *    registration) is otherwise byte-identical to Sudden Death's own loop.
+ *
+ * 5) No "already-shuffled round-data" special case: Sudden Death's own init
+ *    has an extra block (gated on `lbl_8029BD80`) that feeds a pre-shuffled
+ *    `NewGameSetup.c` course-table entry into the newly spawned main actor's
+ *    height/pitch fields when this level was entered via the "Start a game"
+ *    flow. StrokePlay's init has NO such block anywhere - it goes straight
+ *    from the per-player registration loop into the entity-spawn loop.
+ *
+ * 6) Calls `MaybeCreateFadeTask()` (game/CreateFadeTask.c, already landed)
+ *    and stores its result at `ctx+0x2A4`, immediately after `fn_80050788()`
+ *    is stored at `ctx+0x2A0` - registers a real fade-out countdown task on
+ *    entry. Not present in Sudden Death's init. Also zeroes a 2nd field,
+ *    `ctx+0x11C` (real semantic unconfirmed, kept as a raw offset store),
+ *    alongside the usual `ctx+0x7C` clear at the very end.
+ *
+ * Also confirmed IDENTICAL to Sudden Death's init: the `fn_80134D70`
+ * dispatch call shape (`fn_80134D70(g_actorManager->0x44,
+ * *(s16*)(lbl_80262718+0x6A), NULL, ctx->0xF)`, gated on that same u16 being
+ * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
+ * SAME known "wrong call argument" class this project has hit before;
+ * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
+ * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
+ * `fn_80007C20`/`fn_8006D57C`/`fn_800BDC60`/`AllocScaleRecord`/
+ * `fn_801400A0` tail sequence, and the shared progress-bar widget
+ * (`lbl_80262520`) setup. One real ORDERING difference from Sudden Death:
+ * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
+ * `ctx[0]=0` here (confirmed via disasm), whereas Sudden Death's own init
+ * runs it BEFORE the alloc.
+ *
+ * Unlike Sudden Death's init, this function never calls `fn_800063B4` or
+ * touches `g_textClearColor` at all - no course-based background-color
+ * palette switch anywhere in this function (confirmed: no such call
+ * anywhere in the disassembly).
+ *
+ * NOT YET raw_bytes_match-verified byte-exact (large function, several
+ * still-unnamed `fn_` callees, at least one genuinely under-determined
+ * stack-local layout in the entity-spawn loop, same caveics as Sudden
+ * Death's own init) - real control flow/field offsets/call shapes above are
+ * all confirmed via m2c + ground-truth disasm cross-check where explicitly
+ * noted, not guessed.
+ */
+void MaybeInitLevelStateStrokePlay(void) {
+    extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
+    extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
+    extern s32 fn_80050788(void);
+    extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only (same target Sudden Death's init passes) */
+    extern void fn_8006D57C(void *ctx);
+    extern void fn_80066F10(void *ctx);
+    extern void fn_8006E3AC(void);
+    extern s32 fn_800CCDE4(s32 a);
+    extern void fn_800CC770(s32 a, s32 b);
+    extern void fn_800CC804(s32 channel);
+    extern void fn_80010238(void *ctx);
+    extern void fn_800B1B38(void *entity);
+    extern void fn_801420F8(f32 *out, void *a, s32 b);
+    extern void fn_80007C20(void *ctx, s32 a, s32 flags, void *actorObj);
+    extern void fn_80134AC8(void *base, s32 index, s16 a, s16 b, s16 c, s16 d);
+    extern void *fn_800ABFE0(void *unused, void *b, void *c); /* real signature, game/fn_800ABFE0.c (no shared header) */
+
+    u8 *ctx;
+    s32 i;
+    s32 channel;
+    s32 rectA[4] __attribute__((aligned(16)));
+    s32 rectB[4] __attribute__((aligned(16)));
+
+    lbl_8029C142 = 0;
+
+    ctx = (u8 *) GameHeapAlloc(0x86B0);
+    g_levelData = ctx;
+    memset(ctx, 0, 0x86B0);
+    ctx[0] = 0;
+
+    MaybeResetActorManager((void *) g_actorManager);
+    MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
+    ResetFontAtlases();
+    fn_800BB260();
+    fn_800BC7EC();
+
+    fn_80134AC8((void *) (*(s32 *) ((u8 *) g_actorManager + 0x44)), 0, 0xDD, 0x2B, 0x13, 4);
+
+    ctx[0x85F0] = g_levelTransitionParams[1];
+    ctx[0x85F1] = g_levelTransitionParams[0];
+
+    for (channel = 7; channel >= 4; channel--) {
+        fn_800CC804(channel);
+    }
+
+    SetDvdReadMode(1);
+    fn_800AD458((void *) g_actorManager, &lbl_80167448[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
+    MaybeInitObjectPoolNodes(g_actorManager, ctx + 0x1164, 0);
+
+    {
+        /* 2 environment "zone" descriptor copies (3 words each) picked by
+         * `ctx+0x2CE`/`ctx+0x2CF` from a 0xC-stride table at
+         * `lbl_80262718+0x15C` - byte-identical shape to Sudden Death's own
+         * init. */
+        u8 *table = lbl_80262718 + 0x15C;
+        s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
+        s32 *zoneB = (s32 *) (table + ctx[0x2CF] * 0xC);
+
+        *(s32 *) (ctx + 0x2D0) = zoneA[0];
+        *(s32 *) (ctx + 0x2D4) = zoneA[1];
+        *(s32 *) (ctx + 0x2D8) = zoneA[2];
+        *(s32 *) (ctx + 0x2DC) = zoneB[0];
+        *(s32 *) (ctx + 0x2E0) = zoneB[1];
+        *(s32 *) (ctx + 0x2E4) = zoneB[2];
+    }
+
+    {
+        u8 soundByte = *(u8 *) ((u8 *) g_soundEngineState + 0xC8);
+        g_levelTransitionParams[0xE] = soundByte;
+        g_levelTransitionParams[0x32] = soundByte;
+    }
+
+    ctx[0xC] = 0;
+    {
+        extern void fn_80008058(void *ctx, s32 playerIndex, void *record);
+        u8 *record = g_levelTransitionParams;
+
+        for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
+            fn_80008058(ctx, i, record + 4);
+            record += 0x24;
+            ctx[0xC] = (u8) (ctx[0xC] + 1);
+        }
+    }
+
+    /* Entity-template spawn loop - indexes THIS state's own lbl_80167778
+     * table (not lbl_801677F8, see this function's own top comment). Every
+     * per-entity field shape below is otherwise identical to Sudden Death's
+     * own equivalent loop. */
+    for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
+        u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
+        u8 kind = tmpl[0];
+        void *obj = fn_800ABFE0((void *) g_actorManager, (u8 *) lbl_80167778 + (kind - 1) * 8,
+            (void *) *(s32 *) ((u8 *) lbl_80167778 + kind * 8 - 4));
+
+        if (obj != NULL) {
+            void *sub = *(void **) ((u8 *) obj + 0x74);
+            s32 flags;
+            u16 field2 = *(u16 *) (tmpl + 2);
+            f32 spawn[3];
+            f32 out[9];
+
+            *(u8 *) ((u8 *) obj + 0x17) = tmpl[1];
+            flags = *(s32 *) ((u8 *) obj + 0x10) | *(s32 *) (tmpl + 4);
+            *(s32 *) ((u8 *) obj + 0x10) = flags;
+            *(u16 *) ((u8 *) obj + 0x18) = *(u16 *) (tmpl + 6);
+            if ((s16) *(u16 *) ((u8 *) obj + 0x18) >= 0) {
+                *(s32 *) ((u8 *) obj + 0x10) |= 0x800000;
+            }
+            if (field2 != 0) {
+                u16 v = *(u16 *) ((u8 *) obj + 0x1A);
+                *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
+                if (field2 <= 0x280) {
+                    lbl_80262AD8[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
+                }
+            }
+
+            *(f32 *) ((u8 *) sub + 0x18) = lbl_8029E8B4;
+            *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
+            fn_801420F8(spawn, sub, *(s32 *) (tmpl + 0x14));
+
+            out[0] = spawn[0];
+            memcpy(out + 1, tmpl + 0x18, sizeof(f32) * 8);
+
+            *(f32 *) ((u8 *) obj + 0x44) = out[0];
+            memcpy((u8 *) obj + 0x48, out + 1, sizeof(f32) * 8);
+
+            *(f32 *) ((u8 *) obj + 0x38) = *(f32 *) (tmpl + 8);
+            *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
+            *(f32 *) ((u8 *) obj + 0x40) = *(f32 *) (tmpl + 0x10);
+
+            fn_800B1B38(obj);
+
+            {
+                s32 slotIndex = *(s32 *) (ctx + 0x714);
+                *(void **) (ctx + 0x718 + slotIndex * 4) = obj;
+                *(s32 *) (ctx + 0x714) = slotIndex + 1;
+            }
+        }
+    }
+
+    fn_80010238(ctx);
+    SetSyncDvdRead();
+
+    /* Per-player character/costume claim - back to lbl_801677F8, the SAME
+     * table Sudden Death's own init uses (see this function's own top
+     * comment). */
+    for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
+        u8 pick = lbl_8016E4A8[g_levelTransitionParams[4 + i]];
+        if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
+            fn_800CC770(i + 4, pick);
+        }
+    }
+
+    ctx[0x2A0] = (u8) fn_80050788();
+    *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
+
+    {
+        void *actorObj;
+        s32 flags;
+
+        actorObj = AllocActor(3, 0, -1);
+        *(void **) (ctx + 0x298) = actorObj;
+        flags = *(s32 *) ((u8 *) actorObj + 0x10) | 0x20000000 | 0x40;
+        *(s32 *) ((u8 *) actorObj + 0x10) = flags;
+        *(s32 *) (ctx + 0x29C) = -1;
+        ctx[0xD] = 0;
+        ctx[0xE] = 0;
+        fn_80007C20(ctx, -1, flags, actorObj);
+    }
+
+    *(s16 *) (ctx + 0x2CC) = 0x5DC;
+    fn_8006D57C(ctx + 0x808);
+    *(s32 *) (*(u8 **) ((u8 *) g_actorManager + 0xC) + 0x2F0) = 1;
+    fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC), ctx + 0x18, kStateFieldC150Zero,
+        lbl_8029E8B4, kStateFieldC150Zero);
+    *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
+    fn_80066F10(ctx + 0x10000);
+    fn_8006E3AC();
+    *(void **) (ctx + 0x85F4) = AllocScaleRecord();
+
+    if ((s16) *(u16 *) (lbl_80262718 + 0x6A) != 0) {
+        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
+    }
+
+    rectA[0] = (s32) lbl_8014C7E0[0];
+    rectA[1] = (s32) lbl_8014C7E0[1];
+    rectA[2] = (s32) lbl_8014C7E0[2];
+    rectA[3] = (s32) lbl_8014C7E0[3];
+    rectB[0] = (s32) lbl_8014C7F0[0];
+    rectB[1] = (s32) lbl_8014C7F0[1];
+    rectB[2] = (s32) lbl_8014C7F0[2];
+    rectB[3] = (s32) lbl_8014C7F0[3];
+    fn_801400A0(lbl_80262520, 1, rectA, rectB,
+        (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], rectB,
+        lbl_8029E8B4, lbl_8029E8B8);
+
+    lbl_80262520[3] |= 1;
+    *(s32 *) (ctx + 0x11C) = 0;
+    *(s32 *) (ctx + 0x7C) = 0;
+
+    g_frameTimeNeedsReset = 1;
+}
