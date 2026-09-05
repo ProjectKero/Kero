@@ -32,7 +32,7 @@ int SetDVDCallback(int enable);
 void MaybeStopControllerMotors(int enable);
 void MaybeFlushControllerFlags(void);
 
-void MaybeSetSlotOption(s32 slot, s32 code, s32 value);
+s32 MaybeSetSlotOption(s32 slot, s32 code, u32 value);
 
 /* g_useSyncDvdRead (0x8029C054) selects between ServiceStreamBuffer's sync
  * vs async DVD read path (see game/StreamBuffer.c) - both true 100%
