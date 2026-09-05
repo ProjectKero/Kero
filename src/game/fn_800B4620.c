@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -163,9 +164,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
             ps_sub   ps_3, ps_3, ps_0
             psq_l    ps_0, 8(pv), 1, 0
             ps_sub   ps_1, ps_1, ps_0
-            ps_mul   ps_0, ps_3, ps_4
-            ps_madd  ps_1, ps_1, ps_2, ps_0
-            ps_sum0  ps_0, ps_1, ps_0, ps_0
+            PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
         }
 #endif // clang-format on
         dotA = ps_0;
@@ -195,9 +194,7 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
             ps_sub   ps_3, ps_3, ps_0
             psq_l    ps_0, 8(pv), 1, 0
             ps_sub   ps_1, ps_1, ps_0
-            ps_mul   ps_0, ps_3, ps_4
-            ps_madd  ps_1, ps_1, ps_2, ps_0
-            ps_sum0  ps_0, ps_1, ps_0, ps_0
+            PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
         }
 #endif // clang-format on
         dotB = ps_0;

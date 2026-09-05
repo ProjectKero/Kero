@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -50,8 +51,7 @@ s32 MaybeSegmentIntersect2D(register void *a, register void *b, register void *c
             ps_mul   ps_4, ps_4, ps_3
             psq_l    ps_2, 8(a), 1, 0
             lfs      ps_0, 0(pThresh1)
-            ps_madd  ps_1, ps_1, ps_2, ps_4
-            ps_sum0  ps_4, ps_1, ps_4, ps_4
+            PS_DOT_MADD_SUM0(ps_4, ps_1, ps_4, ps_1, ps_2)
             ps_abs   ps_1, ps_4
             fcmpo    cr0, ps_1, ps_0
             bge      pass_lower_bound
@@ -78,8 +78,7 @@ s32 MaybeSegmentIntersect2D(register void *a, register void *b, register void *c
             psq_l    ps_5, 8(b), 1, 0
             ps_mul   ps_6, ps_6, ps_3
             lfs      ps_0, 0xc(a)
-            ps_madd  ps_5, ps_5, ps_2, ps_6
-            ps_sum0  ps_6, ps_5, ps_6, ps_6
+            PS_DOT_MADD_SUM0(ps_6, ps_5, ps_6, ps_5, ps_2)
             fadds    ps_0, ps_0, ps_6
             fneg     ps_0, ps_0
             fdivs    ps_7, ps_0, ps_4
