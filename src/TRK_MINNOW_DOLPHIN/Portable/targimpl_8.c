@@ -32,6 +32,12 @@ extern TRKState gTRKCPUState;
  * documented below. HandleOpenFileSupportRequest/HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/TRKSuppAccessFile are not
  * independently decompiled - referenced by address only per this
  * project's convention for functions outside the current worklist scope.
+ *
+ * CLOSED 2026-09-05: true 100% (raw_bytes_match confirmed, full DOL link
+ * verified). The final 4-raw-diff gap was a call-argument evaluation-
+ * order tie in the TRKSuppAccessFile branch below - see that call's own
+ * comment for the fix (an inline assignment-expression as the 3rd
+ * argument, not a separate statement before the call).
  */
 DSError TRKTargetSupportRequest(void) {
     DSError error;
@@ -74,8 +80,14 @@ DSError TRKTargetSupportRequest(void) {
         gTRKCPUState.gpr[3] = ioResult;
         *(u32 *) gTRKCPUState.gpr[5] = position;
     } else {
-        length = (u32 *) gTRKCPUState.gpr[5];
-        error = TRKSuppAccessFile((u8) gTRKCPUState.gpr[4], (u8 *) gTRKCPUState.gpr[6], length, &ioResult, TRUE, commandId == DSMSG_ReadFile);
+        /* the `length = ...` assignment MUST be inline as this 3rd call
+         * argument, not a separate statement before the call - retail's
+         * real compile evaluates GPR[4] (arg 1) before GPR[5] (this
+         * arg), and only an inline assignment-expression here (not a
+         * preceding `length = ...;` statement, which schedules its own
+         * load wherever a plain earlier statement naturally lands)
+         * reproduces that real argument-evaluation order byte-exactly. */
+        error = TRKSuppAccessFile((u8) gTRKCPUState.gpr[4], (u8 *) gTRKCPUState.gpr[6], length = (u32 *) gTRKCPUState.gpr[5], &ioResult, TRUE, commandId == DSMSG_ReadFile);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
