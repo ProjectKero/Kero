@@ -3444,7 +3444,21 @@ TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
    above (see that table's own comment): slot 8 (0-based) is again the one
    independently confirmed entry, this kind's own MaybeTryClaimFlaggedSlot2
    (s32 (void*)). The other 9 slots are unresolved fn_ addresses; left
-   `void*`-typed for the same reason. */
+   `void*`-typed for the same reason.
+
+   This is THE table game/LevelStateUpdateSuddenDeath.c's own
+   MaybeUpdateLevelStateSuddenDeath dispatches through every elapsed frame
+   (its own `lbl_8016E77C` extern, called with the `(ctx, activePad, dt)`
+   shape documented there) - RESOLVED 2026-09-05: a project investigation
+   into whether Sudden Death's real hole-by-hole win-tracking rule
+   ("first player to win one hole wins the game") hides in this table's 10
+   entries found NO such logic anywhere in them (ground-truth disasm of all
+   10 real targets) - every entry is this same generic per-"kind"
+   claim/aim/resolve mini state machine, not match-level scoring. See
+   game/LevelStateUpdateSuddenDeath.c's own updated extern comment and
+   include/game/GameState.h's GAME_STATE_SUDDEN_DEATH enum comment for the
+   full per-slot writeup (slot 7/0x80069BE0's 14-way caption+SFX outcome
+   dispatch, slot 4/0x80095B94's StartNewGameSetup re-invocation, etc). */
 struct {
     void* p1;
     void* p2;
