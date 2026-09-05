@@ -47,15 +47,29 @@ extern u8 lbl_8029BD50[];
  * (matches game/ShopStateUpdate.c's own local extern comment). */
 extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color);
 
-/* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target
- * (game/ForwardSimpleEvent1.c's own `asm` tail-forwarder bl's straight
- * into it, forwarding every live register unchanged) - called DIRECTLY
- * here, bypassing the wrapper, with one extra trailing arg (r10) live at
- * this specific call site. This is therefore a real, wider slice of its
- * own true ABI, not a made-up shape - just not yet given a shared header
- * (same "local per-call-site shape" convention as game/PicwickMenuGrid.c's
- * own Thunk_800CC608 extern). Not itself decompiled here (out of this
- * function's own scope). */
+/* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target -
+ * CORRECTED description (2026-09-05, user caught an earlier wrong
+ * "tail-forwarder" claim here): game/ForwardSimpleEvent1.c's own `asm`
+ * function is a REAL `bl` with its own prologue/epilogue (stwu/mflr/stw
+ * ... lwz/mtlr/blr), not a tail call, and it takes exactly ONE parameter
+ * - it does NOT "forward every live register". It does emit a `mr r10,
+ * r3` right before the `bl` (that file's own comment calls this "a dead
+ * register copy, never read again" WITHIN THE WRAPPER's own visible
+ * code - it says nothing about whether fn_800A5F68 itself reads r10).
+ * The actual evidence for an 8-arg call is independent of that wrapper:
+ * ground-truth disasm at THIS file's own 2 call sites
+ * (build/GKREB2/asm/auto_*_8005DD34_text.s / direct retail DOL bytes)
+ * shows `li r10, 0x41` immediately before each `bl 0x800a5f68` - a real,
+ * disasm-confirmed 8th argument at these specific sites, not inferred
+ * from the wrapper's behavior. (The wrapper's own otherwise-inexplicable
+ * dead r10 write is itself a 3rd data point consistent with the same
+ * 8-arg ABI - most likely its original C source passed the same value
+ * for both the 1st and 8th argument, which is why copying r3 into r10
+ * "does nothing new" and reads as dead code once decompiled - but this
+ * remains circumstantial until fn_800A5F68 itself is decompiled.) Not
+ * itself decompiled here (out of this function's own scope), so not yet
+ * given a shared header (same "local per-call-site shape" convention as
+ * game/PicwickMenuGrid.c's own Thunk_800CC608 extern). */
 extern void fn_800A5F68(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color, s32 extra);
 
 /* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
