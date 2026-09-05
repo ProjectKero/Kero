@@ -601,7 +601,7 @@ void OpForwardPtrIntFloat1(ActorEventRecord *dest, s32 *list) {
  * same result; the real source struct's field layout for this block
  * isn't recoverable from this call site alone.
  */
-void fn_8002C630(ActorEventRecord *record, void *list) {
+void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *base = (u8 *) args[-4];
     s32 index = args[-3];
@@ -731,10 +731,10 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, s32 *list) {
  * statement's constant (`li r0,0x10`) far ahead of its actual use,
  * interleaved between the two k1/k2 sda21 loads; this compile keeps it
  * at its natural position right before the eventual store - see
- * fn_8002CA48.c's own comment for the fuller writeup of what was tried
+ * OpAllocTaskAndApplyExtendedSpawnFields2.c's own comment for the fuller writeup of what was tried
  * on this exact residual (same shape, not chased further here either).
  */
-void fn_8002C82C(ActorEventRecord *record, void *list) {
+void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *base = (u8 *) args[-5];
     s32 index = args[-4];
@@ -883,7 +883,7 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
  * this window (base/floor score 60, no improvement) - genuine
  * scheduler-heuristic plateau, not chased further this pass.
  */
-void fn_8002CA48(ActorEventRecord *record, void *list) {
+void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *base = (u8 *) args[-5];
     s32 index = args[-4];
