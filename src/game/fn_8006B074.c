@@ -30,7 +30,7 @@ typedef void (*ThrowMarkerDrawFn)(void *ctx, void *slot, f32 a, f32 b, f32 c);
  * @note Size: 0xBDC
  *
  * Sudden Death's own per-frame "throw marker board" draw helper - called
- * from game/LevelStateUpdateSuddenDeath.c's own MaybeUpdateLevelStateSuddenDeath
+ * from game/LevelStateUpdateSuddenDeath.c's own UpdateLevelStateSuddenDeath
  * only while the active player's sub-state is 7 (`ctx[0] == 7`), i.e.
  * while the throw-result caption/animation this file's sibling
  * fn_80069BE0 drives is on screen. Draws:

@@ -105,7 +105,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
- * MaybeUpdateBottleCapState (game/BottleCapState_2.c) whenever frame
+ * UpdateBottleCapState (game/BottleCapState_2.c) whenever frame
  * updates aren't suspended. Ground-truth disasm confirmed
  * (build/GKREB2/asm/auto_01_8008AF9C_text.s):
  *

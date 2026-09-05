@@ -92,7 +92,7 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
  * routine). Called from game/DrawEngineFlush.c's MaybeFlushChannelState
  * as fn_8014257C(viewMtx, base + 0x80) to build the camera view matrix
  * from the camera's world transform. Also called from
- * game/LevelStateUpdate.c's MaybeUpdateLevelState (billboard-camera-rect
+ * game/LevelStateUpdate.c's UpdateLevelState (billboard-camera-rect
  * block) as fn_8014257C(invCameraMtx, cameraMtx) - confirmed via the real
  * retail `bl` at that exact call site. TRUE 100% match.
  */

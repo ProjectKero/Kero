@@ -39,8 +39,8 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * @note Size: 0x514
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of game/LevelStateSuddenDeath.c's own MaybeInitLevelStateSuddenDeath
- * (itself a sibling of Champion mode's MaybeInitLevelState): allocates and
+ * sibling of game/LevelStateSuddenDeath.c's own InitLevelStateSuddenDeath
+ * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
  * index, `+0x85F1`=mode byte), streams the course's asset table
@@ -148,7 +148,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * all confirmed via m2c + ground-truth disasm cross-check where explicitly
  * noted, not guessed.
  */
-void MaybeInitLevelStateStrokePlay(void) {
+void InitLevelStateStrokePlay(void) {
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
     extern s32 fn_80050788(void);

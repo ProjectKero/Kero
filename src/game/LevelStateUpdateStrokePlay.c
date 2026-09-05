@@ -164,7 +164,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
- * `MaybeUpdateLevelState` (game/LevelStateUpdate.c), not a simplified
+ * `UpdateLevelState` (game/LevelStateUpdate.c), not a simplified
  * "bumper screen" clone like Sudden Death's own update:
  *
  * 1) Has the SAME "message pending" branch Champion's own update has
@@ -230,7 +230,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  */
-void MaybeUpdateLevelStateStrokePlay(s32 elapsedFrames) {
+void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     extern s32 MaybeGetLevelStateByte(void);
     extern void Nop_8000B67C(PadSlot *pad);
     extern void Nop_8000B678(PadSlot *pad);

@@ -25,7 +25,7 @@ extern s32 lbl_8029C068;
  * @note Size: 0x2A8
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
- * read (matches the sibling `MaybeInitLevelState`'s own `void` signature).
+ * read (matches the sibling `InitLevelState`'s own `void` signature).
  *
  * First saves each player's final placement into the persistent
  * `g_levelTransitionParams` block (see `include/game/GameState.h`'s own
@@ -64,10 +64,10 @@ extern s32 lbl_8029C068;
  * branch, so it IS the real argument, not a dropped one - confirmed via
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
  * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(lbl_8029C068)`,
- * `fn_800BB260`/`fn_800BC7EC` (the same pair `MaybeInitLevelState` calls
+ * `fn_800BB260`/`fn_800BC7EC` (the same pair `InitLevelState` calls
  * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
  * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
- * `MaybeInitLevelState`), a `fn_800CC804` sweep from channel 7 down to 2
+ * `InitLevelState`), a `fn_800CC804` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `fn_800CC804`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
  * see game/fn_800CC804.h - game/AmbientSoundChannel_2.c's own verified-
@@ -97,7 +97,7 @@ extern s32 lbl_8029C068;
  * struct's own header comment). Several still-unnamed callees remain as
  * `fn_` extern placeholders.
  */
-void MaybeExitLevelState(void) {
+void ExitLevelState(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;

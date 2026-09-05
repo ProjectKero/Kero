@@ -15,7 +15,7 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 */
  * +0x0. This is a DIFFERENT field than the main game state machine's own
  * g_gameStateIndex/g_nextGameStateIndex/g_prevGameStateIndex (see
  * game/GameState.h) - it lives inside the level-session blob
- * (g_levelData) that game/LevelState.c's MaybeInitLevelState allocates
+ * (g_levelData) that game/LevelState.c's InitLevelState allocates
  * and directly seeds with the literal values 8/9 (bypassing this setter
  * for that initial entry, consistent with there being no "previous
  * sub-state"/timer to reset yet). Confirmed via ground-truth disasm

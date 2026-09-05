@@ -4028,7 +4028,7 @@ u8 gap_05_8025112C_data[0x4] = {
    (every 3rd field, stride 0xC) pointing at the exact 50 "#N  <Name>"
    strings in this same file (e.g. `str1` = lbl_801506F8 = "#1  Scooter");
    (2) the real gallery-screen code (MaybeUpdateBottleCapGallery/MaybeDrawBottleCapGalleryPanel, called from
-   game/BottleCapState_2.c's MaybeUpdateBottleCapState) indexes this exact table
+   game/BottleCapState_2.c's UpdateBottleCapState) indexes this exact table
    (via the language-selected pointer below) with a 0xC-byte stride and a
    50-iteration loop (`cmpwi r28/r26, 0x32`) to draw each slot's name (if
    unlocked, table[id].str1) or locked tagline (if locked, table[id].str2,

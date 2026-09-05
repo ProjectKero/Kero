@@ -9,7 +9,7 @@
  *
  * Transparent void(void) forwarder to the confirmed
  * MaybeSetDebugFlagByte0x4. Confirmed callers are
- * MaybeExitLevelState (game/LevelStateExit.c) and game/SoundTestState.c.
+ * ExitLevelState (game/LevelStateExit.c) and game/SoundTestState.c.
  * True 100%. Graduated out of the sweep pile.
  */
 void Thunk_800CC500(void) {

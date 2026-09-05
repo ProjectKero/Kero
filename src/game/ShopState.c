@@ -30,7 +30,7 @@
  * completely unclaimed gap before this pass. Takes NO real arguments
  * (confirmed via disasm: the huge `clrlwi/subfic/stwux` dynamic-size
  * prologue never reads r3/r4 before overwriting them), same convention
- * as MaybeInitPicwickState/MaybeInitLevelState.
+ * as MaybeInitPicwickState/InitLevelState.
  *
  * Allocates+zeroes the 0x77C0-byte shop state block (`lbl_8029C0D0`,
  * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the

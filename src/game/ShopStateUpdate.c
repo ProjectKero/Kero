@@ -23,13 +23,13 @@
  * completely unclaimed gap (no splits.txt/configure.py entry at all)
  * before this pass; split into its own file (address non-contiguous with
  * MaybeInitShopState/MaybeExitShopState, game/ShopState.c) - same
- * convention as game/PicwickState_2.c's own MaybeUpdatePicwickState.
+ * convention as game/PicwickState_2.c's own UpdatePicwickState.
  *
  * `arg` is forwarded UNCHANGED to `MaybeUpdateShopMenuGrid(lbl_8029C0D0,
  * arg)` (game/ShopMenuGrid.c/game/ShopMenuGrid.h) - confirmed via direct
  * disasm (`mr r4, r3` happens before anything else touches r3/r4), the
  * exact "state-block + caller's own arg" forwarding convention
- * MaybeUpdatePicwickState already uses for `fn_8005B4A8`.
+ * UpdatePicwickState already uses for `fn_8005B4A8`.
  *
  * After the grid update, if `g_frameUpdateSuspended` (a real, project-wide
  * "hide/suppress this frame's own draw" gate - purpose beyond that

@@ -116,7 +116,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * game/VsSetupState.c's own top comment for the full trace confirming this,
  * and include/game/MaybeUpdateVsSetupWizard.h for the sibling "update half"
  * whose own struct this function shares (same `a` value, forwarded by
- * game/VsSetupState.c's MaybeUpdateVsSetupState with the PRE-update state
+ * game/VsSetupState.c's UpdateVsSetupState with the PRE-update state
  * id, though this function's own body never actually reads that state id
  * argument - dead-code-only, confirmed via disasm. Kept as a parameter only
  * to match the real ABI/call site).

@@ -9,7 +9,7 @@ extern s32 lbl_8029C0B4;
  *
  * Resets 2 s32 globals (lbl_8029C0B4/lbl_8029C0B0) to 0. Sole
  * confirmed caller is fn_80042700 (game/ResetLevelExitGlobals.c),
- * called unconditionally as the first step of MaybeExitLevelState
+ * called unconditionally as the first step of ExitLevelState
  * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile (split from the former
  * sweep_8004DB48.c - its unrelated sibling

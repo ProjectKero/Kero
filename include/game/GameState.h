@@ -44,7 +44,7 @@ extern GameStateEntry g_gameStates[23];
 typedef enum GameStateIndex {
     GAME_STATE_LOADING = 0,           /* loading screen / boot progress-bar widget, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
-    GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - MaybeInit/Update/ExitLevelState */
+    GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_COURSE_SELECT = 3,     /* course/stage select menu */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
@@ -152,7 +152,7 @@ typedef enum GameStateIndex {
                                        * 0x8002A7E8), which is wired as ActorEvent opcode 369
                                        * (ActorInitValueHandlers.c) - i.e. fired from the SELECT MODE screen's own
                                        * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
-                                       * call site. Per-frame update is MaybeUpdateVsSetupState
+                                       * call site. Per-frame update is UpdateVsSetupState
                                        * (game/VsSetupState.c, 0x8007D6CC, true 100%), which for each active
                                        * player calls MaybeUpdateVsSetupWizard (0x8007F544, see that function's
                                        * own header comment for the full real state-machine breakdown) - a single
@@ -164,8 +164,9 @@ typedef enum GameStateIndex {
                                        * address/size/behavior confirmed via m2c + ground-truth disasm only - an
                                        * honest partial landing given the function's size, ~7KB with dozens of
                                        * still-unnamed struct fields). */
-    GAME_STATE_CHARACTER_SELECT = 14, /* RESOLVED 2026-09-05 (decompiled MaybeInit/Update/
-                                       * ExitCharacterSelectState, game/CharacterSelectState.c,
+    GAME_STATE_CHARACTER_SELECT = 14, /* RESOLVED 2026-09-05 (decompiled InitCharacterSelectState,
+                                       * UpdateCharacterSelectState, ExitCharacterSelectState,
+                                       * game/CharacterSelectState.c,
                                        * 63/76/57% fuzzy respectively): CONFIRMED via real code
                                        * (not assumed) to be Champion mode's own single-player
                                        * character-selection screen - a SEPARATE implementation
@@ -178,7 +179,7 @@ typedef enum GameStateIndex {
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update
                                        * through a real, tiny 2-entry function-pointer table
-                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main carousel, 0x620
+                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main selection screen, 0x620
                                        * bytes; [1]=fn_80084260 a much smaller confirm/exit screen,
                                        * 0x110 bytes - neither independently decompiled), not VS's
                                        * own inline cursor/exclusion-bitmask switch. `init`
@@ -186,8 +187,8 @@ typedef enum GameStateIndex {
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
                                        * seeds a progress-bar widget via fn_801400A0. `update`
-                                       * advances a wrapping "carousel angle" float by real elapsed
-                                       * time (not a catch-up-tick count), polls up to 4 controllers
+                                       * advances a wrapping highlight-pulse phase float by real
+                                       * elapsed time (not a catch-up-tick count), polls up to 4 controllers
                                        * per catch-up tick, ORs every active player's own `trg`
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
                                        * player array) into the input the phase table receives,
@@ -205,7 +206,8 @@ typedef enum GameStateIndex {
                                        * Setup's own wizard hands off to this state on completion,
                                        * per that header's own real-relocation scan). */
     GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/MaybeUpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/MaybeDrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
-    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
+    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled InitLevelStateSuddenDeath,
+                                       * UpdateLevelStateSuddenDeath, ExitLevelStateSuddenDeath,
                                        * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
                                        * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive
                                        * Sudden Death tie-breaker" - kept the enum name (still widely referenced,
@@ -279,7 +281,8 @@ typedef enum GameStateIndex {
                                        * LevelStateExitStrokePlay.c). "Skippable preview, not real competitive
                                        * Sudden Death" is the CLOSED conclusion for THIS state (0x10); state 17's
                                        * own, separate conclusion is written on its own enum entry below. */
-    GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateStrokePlay,
+    GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled InitLevelStateStrokePlay,
+                                       * UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay,
                                        * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
                                        * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
@@ -310,7 +313,7 @@ typedef enum GameStateIndex {
                                        *
                                        * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
                                        * match anywhere in the project to Champion mode's own real
-                                       * `MaybeUpdateLevelState` - it has the SAME "message pending" branch
+                                       * `UpdateLevelState` - it has the SAME "message pending" branch
                                        * Champion has (Sudden Death's own update has none at all), and the
                                        * "should this frame's dispatch run" decision (Champion's own inlined
                                        * reset-combo/terminal-state check) is factored into a real shared helper,
@@ -438,12 +441,12 @@ extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern s16 g_prevGameStateIndex;
 
-/* Level/gameplay session data (state 2's own state, MaybeInitLevelState /
- * MaybeUpdateLevelState / MaybeExitLevelState in game/LevelState.c): a
+/* Level/gameplay session data (state 2's own state, InitLevelState /
+ * UpdateLevelState / ExitLevelState in game/LevelState.c): a
  * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
  * each, up to the count at g_levelData[0xC]) plus camera/render/audio
- * scratch fields - allocated in MaybeInitLevelState, freed in
- * MaybeExitLevelState. Confirmed via MWCC's addressing-mode codegen (a
+ * scratch fields - allocated in InitLevelState, freed in
+ * ExitLevelState. Confirmed via MWCC's addressing-mode codegen (a
  * struct-typed array subscript is what makes indexed accesses match
  * retail's plain immediate-offset load/store - see
  * kero_indexed_load_store_plateau memory) that the per-player array
@@ -453,24 +456,24 @@ extern s16 g_prevGameStateIndex;
  * resolved).
  *
  * Fields below +0x15..+0x94 confirmed via game/LevelStateUpdate.c
- * (MaybeUpdateLevelState) and game/LevelStateExit.c (MaybeExitLevelState)
+ * (UpdateLevelState) and game/LevelStateExit.c (ExitLevelState)
  * disasm cross-check: +0x15/+0x16 are a pair of per-player flags gating
- * the "draw other players" visibility loop (MaybeUpdateLevelState checks
+ * the "draw other players" visibility loop (UpdateLevelState checks
  * `field0x15 != 0 && field0x16 == 0` before calling fn_80088198 for a
  * non-active player); +0x17 is a small placement/rank byte copied into
  * g_levelTransitionParams on exit; +0x24 is a pointer to that player's
  * actor object (its own +0x10 field holds a bitflag word, bit 0x40
  * checked by the same visibility loop); +0x7C is an s32 (likely a score
  * or elapsed-time value - copied into g_levelTransitionParams by BOTH of
- * MaybeExitLevelState's finisher-list and exit-reason-7 branches, and
+ * ExitLevelState's finisher-list and exit-reason-7 branches, and
  * also into the "same address every retry" fallback loop, real semantic
  * meaning not independently confirmed); +0x85..+0x89 are 5 more bytes
  * (customization/appearance indices?) also copied out on exit; +0x91 is
- * the per-player pad-slot index MaybeUpdateLevelState uses to look up
+ * the per-player pad-slot index UpdateLevelState uses to look up
  * that player's live PadSlot* in g_levelData+0x2BC..0x2C8 (-1 = no pad
  * assigned).
  *
- * IMPORTANT CAVEAT: MaybeExitLevelState's unconditional per-player copy
+ * IMPORTANT CAVEAT: ExitLevelState's unconditional per-player copy
  * ALSO reads +0xA4/+0xA8 (f32 x2), +0xAC/+0xAE/+0xB0 (s16 x3) from each
  * `player` pointer (`ctx + j*0xA0`) - these offsets are PAST this
  * struct's own confirmed 0xA0-byte stride, meaning they either spill into
@@ -478,7 +481,7 @@ extern s16 g_prevGameStateIndex;
  * than 0xA0 for some purposes. Deliberately NOT added as struct fields
  * here (unlike +0x15..+0x94 above) to avoid baking in a wrong stride
  * assumption that would silently corrupt every other `PlayerRecord[]`
- * indexed access in this file and MaybeUpdateLevelState - left as raw
+ * indexed access in this file and UpdateLevelState - left as raw
  * offset casts at their own call sites, flagged honestly, same open
  * question as the header/array relationship above. */
 typedef struct PlayerRecord {
@@ -497,7 +500,7 @@ typedef struct PlayerRecord {
     u8 field0x88;
     u8 field0x89;
     u8 pad_0x8A[0x91 - 0x8A];
-    s8 field0x91;   /* pad-slot index for this player, -1 = none (see MaybeUpdateLevelState) */
+    s8 field0x91;   /* pad-slot index for this player, -1 = none (see UpdateLevelState) */
     u8 field0x92;
     u8 pad_0x93[0x94 - 0x92 - 1];
     u8 field0x94;
@@ -509,8 +512,8 @@ typedef struct PlayerRecord {
 extern void* g_levelData;
 
 /* Small persistent struct carrying stage-select input into
- * MaybeInitLevelState (bytes 0/1) and receiving each player's final
- * position/rotation/customization + placement once MaybeExitLevelState
+ * InitLevelState (bytes 0/1) and receiving each player's final
+ * position/rotation/customization + placement once ExitLevelState
  * tears the level down - a level-transition parameter/results block shared
  * across state transitions, not itself part of g_levelData's blob. */
 extern u8 g_levelTransitionParams[0xAC];

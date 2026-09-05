@@ -6,7 +6,7 @@
 
 /* The Picwick screen's (game state 4, see GAME_STATE_PICWICK) real
  * per-catch-up-frame state-machine body - called once per frame from
- * fn_8005B4A8 (game/PicwickState_2.c's MaybeUpdatePicwickState forwards
+ * fn_8005B4A8 (game/PicwickState_2.c's UpdatePicwickState forwards
  * to this via fn_8005B4A8, the outer pad-polling loop) as
  * `fn_8005B898(state, state->pad0)`, i.e. `MaybeUpdatePicwickMenuGrid(state,
  * state's own cached PadSlot *)`. See src/game/PicwickMenuGrid.c for the

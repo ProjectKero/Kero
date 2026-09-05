@@ -10,7 +10,7 @@
  * Real per-frame update for the ENTIRE VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13, "VS SETTINGS" - see GameState.h's own
  * comment). Called once per active player slot (loop 0..b-1) by
- * MaybeUpdateVsSetupState (game/VsSetupState.c), which passes the
+ * UpdateVsSetupState (game/VsSetupState.c), which passes the
  * shared wizard-state id as `a` (currently typed s32 for ABI purposes
  * only - real ground-truth disasm/m2c output treats it as a pointer to
  * one large per-wizard record; the true struct type hasn't been landed

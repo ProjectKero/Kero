@@ -71,8 +71,8 @@ extern void MaybeFinishFrameCopy(void);
  * from `lbl_801486C8`'s own Stroke Play rule text) and `ctx+0x18==2` reads
  * like "the head-to-head/2-player scorecard view is selected". This is
  * the ONLY place found anywhere in this investigation (across
- * MaybeInit/Update/ExitLevelState{,SuddenDeath,StrokePlay} and
- * MaybeInit/Update/ExitResultsState) where two players' own score/time
+ * the MaybeInit/Update/Exit trios for LevelState, LevelStateSuddenDeath, and
+ * LevelStateStrokePlay, plus MaybeInit/Update/ExitResultsState) where two players' own score/time
  * totals are read back and compared against EACH OTHER - i.e. this really
  * does look like the Scorecard screen's own "players 1 and 2 are tied"
  * indicator, gated on having reached (or being at) hole/round 4. It is

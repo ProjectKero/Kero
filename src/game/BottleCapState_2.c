@@ -14,10 +14,10 @@ extern s32 lbl_8029C138;
  * Per-frame update for game state 15 (bocap) - sibling of
  * MaybeExitBottleCapState (game/BottleCapState.c), split into this file since the
  * 2 real addresses aren't contiguous. Same shape as
- * MaybeUpdatePicwickState/MaybeUpdateVsSetupState - see that file's own
+ * UpdatePicwickState/UpdateVsSetupState - see that file's own
  * comment. True 100%.
  */
-void MaybeUpdateBottleCapState(s32 arg) {
+void UpdateBottleCapState(s32 arg) {
     s32 stateId = lbl_8029C138;
 
     fn_8008AF9C(lbl_8029C138, arg);

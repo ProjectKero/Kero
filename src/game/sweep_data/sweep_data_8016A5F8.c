@@ -95,7 +95,7 @@
    opaque - callee fn_800A5E64 isn't decompiled) via fn_80088198's own
    `mulli r4,r0,0x18` index math; lbl_8016C458/lbl_8016E4A8 are a shared
    byte-remap-table family (confirmed via MaybeInitResultsState/
-   MaybeInitLevelStateStrokePlay, both indexing the same external
+   InitLevelStateStrokePlay, both indexing the same external
    stride-8 table at 0x801677F8); lbl_8016E4E4/lbl_8016E7A4 are a shared
    u8[4][3] row/column matrix family feeding
    game/ResolveRelOffsetEntry.c's real resolver (confirmed via
@@ -3020,7 +3020,7 @@ u8 gap_05_8016E4A4_data[0x4] = {
 
 /* 20-entry flat byte lookup: field-level role RECOVERED via a fresh
  * full-.text accessor search - game/GameStates.c's
- * MaybeInitLevelStateStrokePlay (still asm, real symbols.txt name)
+ * InitLevelStateStrokePlay (still asm, real symbols.txt name)
  * materializes this object's address into r25 (0x800948f8-0x80094908),
  * then does `lbzx r31,r25,r0` (byte-indexed, stride 1) to remap a
  * per-"kind" state byte, and shifts the result left 3 (`slwi r0,r31,3`)
@@ -3447,7 +3447,7 @@ TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
    `void*`-typed for the same reason.
 
    This is THE table game/LevelStateUpdateSuddenDeath.c's own
-   MaybeUpdateLevelStateSuddenDeath dispatches through every elapsed frame
+   UpdateLevelStateSuddenDeath dispatches through every elapsed frame
    (its own `lbl_8016E77C` extern, called with the `(ctx, activePad, dt)`
    shape documented there) - RESOLVED 2026-09-05: a project investigation
    into whether Sudden Death's real hole-by-hole win-tracking rule

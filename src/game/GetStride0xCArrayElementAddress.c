@@ -8,7 +8,7 @@ extern s32 lbl_8029C17C;
  *
  * Computes the address of a 0xC-byte-stride array element:
  * `lbl_8029C17C + index*0xC` (lbl_8029C17C is presumably the array's
- * own base address/pointer). Confirmed caller is MaybeInitLevelState
+ * own base address/pointer). Confirmed caller is InitLevelState
  * (game/LevelState.c), which calls this with a constant index of 1.
  * Real array/struct meaning unconfirmed. True 100%. Graduated out of
  * the sweep pile.

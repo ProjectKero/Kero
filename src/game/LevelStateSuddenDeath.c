@@ -44,7 +44,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * @note Size: 0x5B4
  *
  * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `init` - a real sibling of
- * game/LevelState.c's MaybeInitLevelState: allocates and zeroes the SAME
+ * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
  * 0x86B0-byte `g_levelData` blob, copies the same course/mode byte pair
  * out of `g_levelTransitionParams` (`+0x85F0`=course index, `+0x85F1`=
  * mode byte), and sets up the same shared progress-bar widget
@@ -113,7 +113,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * offsets/call shapes above are all confirmed via m2c + ground-truth
  * disasm cross-check where explicitly noted, not guessed wholesale.
  */
-void MaybeInitLevelStateSuddenDeath(void) {
+void InitLevelStateSuddenDeath(void) {
     extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c */
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only */

@@ -60,7 +60,7 @@ extern void fn_8013F0F0(void);
  * For each of `elapsedFrames` ticks: refreshes this frame's 4 `PadSlot*`
  * pointers at `ctx+0x70..0x7C` (port 0 reuses the already-current-frame
  * `g_padStatus` on the FIRST tick only, exactly the same idiom
- * `MaybeUpdateLevelState` uses for `g_levelData+0x2BC`), dispatches to
+ * `UpdateLevelState` uses for `g_levelData+0x2BC`), dispatches to
  * this screen's own current substate handler via `lbl_8016C46C[ctx[0]]`
  * (passing `ctx`, the port-0 pad, and this state's own delta-time) and, if
  * that handler returns a new state index different from `ctx[0]`, latches
