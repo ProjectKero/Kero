@@ -1,0 +1,210 @@
+#include <dolphin/types.h>
+#include "game/SaveSlotState.h"
+#include "game/DrawQuad.h"
+#include "game/DrawColoredQuadAtCorners.h"
+#include "game/SetTevPresetA.h"
+#include "game/Message.h"
+#include "game/MaybeDrawPicwickFrogsTab.h"
+
+extern void *g_actorManager;
+
+/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
+ * own extern comment for the full identity writeup. */
+extern s32 lbl_80262AD8[640];
+
+/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+ * index actually lands on the NEXT slot's own first field - same
+ * struct-array-subscript trick used throughout this project (e.g.
+ * game/fn_800B5B54.c's own identically-named/shaped TableEntry8). */
+typedef struct {
+    s32 field0;
+    u8 pad[4];
+} TableEntry8;
+
+/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
+ * game/sweep_data/sweep_data_8016A5F8.c's own top comments (this
+ * function is one of the real callers that survey found: BindTextTexture,
+ * DrawColoredQuad(Offset)/DrawQuadOffsetXY, MaybeSetTevPresetA,
+ * Thunk_800A52D8, fn_800A4CAC = DrawColoredQuadAtCorners). No consistent
+ * single-record shape recovered for either - left opaque per that file's
+ * own writeup. */
+extern u8 lbl_8016A92C[0x660];
+extern u8 lbl_8016AF8C[0x2D0];
+
+/* The real 15-frog name/bio table - see game/fn_8006B074.c's own extern
+ * comment for the full identity writeup (8 bytes/entry: {char *name,
+ * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
+ * comment for the parent table's full identity list. This is the
+ * FROGS-tab's own "player picks/browses an owned frog and sees its
+ * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
+ * exact "STOCKED" grid + name/description readout) - the primary
+ * consumer this table was always missing until now (the only other
+ * confirmed reader, game/fn_8006B074.c's Sudden Death throw-marker
+ * overlay, is a minor secondary user of the same data). */
+extern u8 lbl_8029BD50[];
+
+/* Real 7-arg signature - see game/fn_8006B074.c's own extern comment
+ * (matches game/ShopStateUpdate.c's own local extern comment). */
+extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color);
+
+/* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target
+ * (game/ForwardSimpleEvent1.c's own `asm` tail-forwarder bl's straight
+ * into it, forwarding every live register unchanged) - called DIRECTLY
+ * here, bypassing the wrapper, with one extra trailing arg (r10) live at
+ * this specific call site. This is therefore a real, wider slice of its
+ * own true ABI, not a made-up shape - just not yet given a shared header
+ * (same "local per-call-site shape" convention as game/PicwickMenuGrid.c's
+ * own Thunk_800CC608 extern). Not itself decompiled here (out of this
+ * function's own scope). */
+extern void fn_800A5F68(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color, s32 extra);
+
+/* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
+ * string byte by byte, accumulating each glyph's own advance width from
+ * the current font's glyph-width table (a small per-glyph-range lookup
+ * gated on a font-state global at -0x7370(r13), returning 0 if that
+ * global is NULL) - i.e. "this string's own total on-screen pixel
+ * width". Its own return value here feeds the bio text draw's own first
+ * argument (`+0x55`), i.e. the bio is positioned relative to how wide the
+ * name string rendered. Not itself decompiled here (out of this
+ * function's own scope, a separate text/font-metrics subsystem). */
+extern s32 fn_801378AC(u8 *str);
+
+/**
+ * @note Address: 0x8005E73C
+ * @note Size: 0x2E8
+ *
+ * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
+ * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
+ * comment for the full screen writeup). Called from fn_8005DD34 (the
+ * screen's own top-level draw dispatcher, still undecompiled) only while
+ * `state+0x20` (a per-tab crossfade byte, reused below to build this
+ * function's own text colors) is nonzero - the same "gate a screen panel
+ * behind its own fade byte/timer" idiom documented in
+ * game/MaybeDrawVsSetupWizard.c's own top comment, just a plain byte
+ * here instead of a float timer.
+ *
+ * Draws, every call:
+ *  1. Two translucent white backdrop quads (`lbl_8016AF8C+0x40`/`+0x270`,
+ *     alpha from `state+0x1C`), each preceded by the same
+ *     "BindSlotMessageTexture"-style idiom already established in
+ *     game/MaybeDrawVsSetupWizard.c: resolve `lbl_80262AD8[5]`/`[4]`'s own
+ *     render-slot handle to a message-texture id via
+ *     `g_actorManager->unk4c`'s 8-byte-stride table, then
+ *     `Thunk_800A52D8`/`BindTextTexture`/`MaybeSetTevPresetA`.
+ *  2. A per-frog "owned" highlight-glow quad for each of the 13 FROGS-tab
+ *     list slots whose own `g_currentSaveSlot[i+9]` byte is nonzero (the
+ *     SAME per-slot byte range game/PicwickMenuGrid.c's own mode 4/5
+ *     dispatch reads/shifts as a "recently picked" list - real meaning of
+ *     the value itself, beyond "nonzero = owned", not confirmed), sized
+ *     from that slot's own per-widget position/rate fields (`+0x27C`/
+ *     `+0x4EC`/`+0x70C`, same fields game/PicwickMenuGrid.c's own mode
+ *     4/5 handlers animate) and picking a style rect from `lbl_8016A92C`
+ *     via `slot + (count-1)*15 + 3` - real meaning of `count` (read as
+ *     the gate itself) beyond "a style-rect selector" not confirmed.
+ *  3. While in mode 4 (`state+0x7DF==4`, PicwickMenuGrid.c's own "FROGS:
+ *     browse/pick sub-mode"): if the cursor's own reordered slot
+ *     (`g_currentSaveSlot[cursor+6]`, the SAME "anchor" field that file's
+ *     own mode-4 handler shifts/reassigns) names a nonzero frog id, draws
+ *     that frog's name (`MaybeForwardSimpleEvent1`, `lbl_8029BD50`'s own
+ *     field0 at `(id-1)*8`) then its bio (`fn_800A5F68` direct, field1 at
+ *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
+ *     `fn_801378AC`).
+ *  4. While in mode 5 (`state+0x7DF==5`, that file's own "FROGS: browse
+ *     the empty/default list state"): the same name+bio draw, but keyed
+ *     directly off the cursor byte at `state+0x7E3` (no anchor
+ *     indirection - gated on that SAME slot's own `g_currentSaveSlot[
+ *     cursor+9]` "owned" byte from step 2, not a saved frog id).
+ *
+ * THE primary "select a frog, see its name+bio" screen this table was
+ * always missing a proven direct consumer for (see game/fn_8006B074.c's
+ * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
+ * against `lbl_8029BD50`'s own real address, then ground-truth disasm +
+ * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
+ * body. `g_actorManager`'s own struct shape and the various small
+ * per-index tables above are NOT independently confirmed - kept as raw
+ * offset casts, same convention as game/LevelStateUpdateSuddenDeath.c's
+ * own top comment.
+ *
+ * NonMatching (first cut) - real control flow/field offsets/call shapes
+ * all confirmed via m2c + ground-truth disasm cross-check, not guessed;
+ * not yet chased to byte-exact.
+ */
+void MaybeDrawPicwickFrogsTab(void *state) {
+    u8 *saveSlot = (u8 *) g_currentSaveSlot;
+    u32 backdropColor;
+    s32 i;
+    u8 cursor;
+    u8 frogId;
+
+    {
+        u8 *slot = (u8 *) lbl_80262AD8[5];
+        u16 idx = *(u16 *) (slot + 0x14);
+        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+
+        backdropColor = ((u8) (s32) (255.0f * *(f32 *) ((u8 *) state + 0x1C))) | 0xFFFF0000 | 0xFF00;
+
+        Thunk_800A52D8();
+        BindTextTexture(*(u16 *) (entry + 0x2E));
+        MaybeSetTevPresetA(1);
+        DrawColoredQuad((TexturedRect *) (lbl_8016AF8C + 0x40), 1, backdropColor);
+        DrawColoredQuad((TexturedRect *) (lbl_8016AF8C + 0x270), 1, backdropColor);
+    }
+
+    {
+        u8 *slot = (u8 *) lbl_80262AD8[4];
+        u16 idx = *(u16 *) (slot + 0x14);
+        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+
+        Thunk_800A52D8();
+        BindTextTexture(*(u16 *) (entry + 0x2E));
+        MaybeSetTevPresetA(1);
+    }
+
+    for (i = 0; i < 0xD; i++) {
+        u8 count = saveSlot[i + 9];
+
+        if (count != 0) {
+            u8 *rec = (u8 *) state + i * 0x10;
+            f32 rate = *(f32 *) (rec + 0x70C);
+            f32 cxF = 28.0f + *(f32 *) (rec + 0x27C);
+            f32 cyF = 24.0f + *(f32 *) (rec + 0x4EC);
+            s32 cx = (s32) cxF;
+            s32 cy = (s32) cyF;
+            s32 hw = (s32) (28.0f * rate);
+            s32 hh = (s32) (24.0f * rate);
+            s32 rectIdx = i + (count - 1) * 0xF + 3;
+
+            DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016A92C + rectIdx * 0x10), 1, backdropColor,
+                cx - hw, cy - hh, cx + hw, cy + hh);
+        }
+    }
+
+    SetFontAtlas(0);
+
+    cursor = *((u8 *) state + 0x7E2);
+    if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
+        u8 fadeByte = *((u8 *) state + 0x20);
+        u8 *entry = lbl_8029BD50 + (frogId - 1) * 8;
+        void *namePtr = *(void **) entry;
+        void *bioPtr = *(void **) (entry + 4);
+
+        MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
+        fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1, bioPtr, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+    }
+
+    if (*((u8 *) state + 0x7DF) == 5) {
+        u8 idx5 = *((u8 *) state + 0x7E3);
+
+        if (saveSlot[idx5 + 9] != 0) {
+            u8 fadeByte = *((u8 *) state + 0x20);
+            u8 *entry = lbl_8029BD50 + idx5 * 8;
+            void *namePtr = *(void **) entry;
+            void *bioPtr = *(void **) (entry + 4);
+
+            MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
+            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1, bioPtr, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+        }
+    }
+}
