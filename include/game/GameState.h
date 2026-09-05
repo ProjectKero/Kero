@@ -319,8 +319,25 @@ typedef enum GameStateIndex {
                                        * anywhere) favors it over Match Play, even though neither ruleset's own
                                        * explicit win-check was located. */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
-    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - CONFIRMED 2026-09-05 via a real screenshot: an aerial course-layout map labeled "<World> / Hole N" (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course, before the "Now Loading" screen */
-    GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a landed decompile (game/UpdateVsArenaSetupState.c, 75.7% fuzzy). Open question: appears to overlap with GAME_STATE_VS_SETUP's own wizard (state 13) covering the same screens via a completely different state machine - relationship not yet resolved, see that file's own comment. */
+    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - CONFIRMED 2026-09-05 via a
+                                       * real screenshot: an aerial course-layout map labeled "<World> / Hole N"
+                                       * (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course,
+                                       * before the "Now Loading" screen. Also CONFIRMED as the real trigger into
+                                       * GAME_STATE_VS_ARENA (20): its own real update (MaybeUpdateHolePreviewState,
+                                       * 0x800C5ABC, still undecompiled) calls fn_800C6080, whose per-slot "mode"
+                                       * byte dispatch is the ONLY place in the whole retail binary that stores
+                                       * literal 20 into g_nextGameStateIndex - see
+                                       * include/game/MaybeUpdateVsSetupWizard.h's own comment for the full
+                                       * evidence chain (also confirmed from the reverse direction: state 20's
+                                       * own ENTRY screen returns here on cancel). */
+    GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready
+                                       * item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a
+                                       * landed decompile (game/UpdateVsArenaSetupState.c, 75.7% fuzzy). Its
+                                       * RELATIONSHIP to GAME_STATE_VS_SETUP (13) is RESOLVED: sequential stages
+                                       * of one VS Mode session, not duplicates/dead-code/different modes. 13 is
+                                       * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
+                                       * the recurring per-hole re-setup reached only via this state (19)'s own
+                                       * dispatch - see include/game/MaybeUpdateVsSetupWizard.h for the evidence. */
     GAME_STATE_MOVIE2_ALIAS = 21,     /* alias of GAME_STATE_MOVIE2 - byte-identical init/update/exit pointers, confirmed via raw g_gameStates table dump */
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;

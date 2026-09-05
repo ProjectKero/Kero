@@ -69,7 +69,20 @@ extern s32 fn_800699A8(f32 *approach);                      /* confirmed real si
  * computed catch-up frame count). Runs VS Mode's player-setup wizard:
  * ENTRY -> ASSIGN PLAYERS -> SELECT A CHARACTER AND FROG -> GET READY (per
  * player) -> gameplay. See game/UpdateVsArenaSetupState.h for the full
- * description and the VsArenaSetupState/VsArenaWidget layout. */
+ * description and the VsArenaSetupState/VsArenaWidget layout.
+ *
+ * RELATIONSHIP TO GAME_STATE_VS_SETUP (13) RESOLVED 2026-09-05 - see
+ * include/game/MaybeUpdateVsSetupWizard.h's own comment for the full
+ * evidence chain. Short version: these are sequential stages of one VS Mode
+ * session, not duplicates. State 13's wizard (MaybeUpdateVsSetupWizard) is
+ * the ONE-TIME initial ruleset+setup run from the main menu's SELECT MODE
+ * screen; this function is the RECURRING per-hole re-setup, reached only via
+ * GAME_STATE_HOLE_PREVIEW's own real update (fn_800C6080, called from
+ * MaybeUpdateHolePreviewState at 0x800C5ABC - the ONLY place in the whole
+ * retail binary that stores literal 20/GAME_STATE_VS_ARENA into
+ * g_nextGameStateIndex). This function's own ENTRY case (below,
+ * `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` on B-press) is the
+ * confirmed reverse edge of that same 19<->20 link. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u8 *base = (u8 *) state;
     s32 catchUpIndex;
