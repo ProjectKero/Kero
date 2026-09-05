@@ -725,6 +725,9 @@ game/fn_8005128C.c:
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
 
+game/fn_80052ED0.c:
+	.text       start:0x80052ED0 end:0x80052F14
+
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 
