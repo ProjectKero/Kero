@@ -36,10 +36,11 @@ extern GameStateEntry g_gameStates[23];
  * 22 = the sentinel entry documented above). Full identification writeup
  * (DVD asset string per state's init, the language-string mode-name table,
  * states 11/21's shared function-pointer identity) lives in the
- * kero_mainloop_exoskeleton memory - not repeated here. States 9/12/13/15/
- * 19/20 have real supporting evidence but only moderate confidence in their
- * exact framing per that memory's own per-state basis; kept as named below,
- * revisit if new evidence surfaces. */
+ * kero_mainloop_exoskeleton memory - not repeated here. States 9/13/15/19/20
+ * were confirmed 2026-09-05 via real screenshots and/or decompiled scoring
+ * logic (see each state's own comment below) - only state 12 (Slideshow)
+ * still carries genuine "moderate confidence" framing; revisit if new
+ * evidence surfaces. */
 typedef enum GameStateIndex {
     GAME_STATE_LOADING = 0,           /* loading screen / boot progress-bar widget, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
@@ -153,7 +154,7 @@ typedef enum GameStateIndex {
                                        * honest partial landing given the function's size, ~7KB with dozens of
                                        * still-unnamed struct fields). */
     GAME_STATE_CHARACTER_SELECT = 14, /* character select */
-    GAME_STATE_BOTTLE_CAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c. */
     GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
                                        * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
                                        * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive
@@ -318,8 +319,8 @@ typedef enum GameStateIndex {
                                        * anywhere) favors it over Match Play, even though neither ruleset's own
                                        * explicit win-check was located. */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
-    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - moderate confidence */
-    GAME_STATE_VS_ARENA = 20,         /* VS arena/effect screen (loads vsset2%s.db) - moderate confidence */
+    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - CONFIRMED 2026-09-05 via a real screenshot: an aerial course-layout map labeled "<World> / Hole N" (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course, before the "Now Loading" screen */
+    GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a landed decompile (game/UpdateVsArenaSetupState.c, 75.7% fuzzy). Open question: appears to overlap with GAME_STATE_VS_SETUP's own wizard (state 13) covering the same screens via a completely different state machine - relationship not yet resolved, see that file's own comment. */
     GAME_STATE_MOVIE2_ALIAS = 21,     /* alias of GAME_STATE_MOVIE2 - byte-identical init/update/exit pointers, confirmed via raw g_gameStates table dump */
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;
