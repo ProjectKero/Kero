@@ -5,28 +5,36 @@
 #include "game/game.h"
 #include "game/StreamBuffer.h"
 
-extern BOOL g_useSyncDvdRead; /* selects sync (DVDReadPrio) vs async (DVDReadAsyncPrio) DVD read path */
+/* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async
+ * (DVDReadAsyncPrio) DVD read path - but INVERTED from what the name
+ * suggests: confirmed via direct disasm of all 3 real call sites (this
+ * file + 2 in game/fn_8012E88C.c) that retail takes the ASYNC path when
+ * this flag is NONZERO and the SYNC path when it's zero. game/DvdReadMode.c
+ * (SetAsyncDvdRead/SetDvdReadMode) was never cross-checked against this
+ * disasm when written and may itself be using the wrong sense - not yet
+ * re-investigated, out of scope here since both its own setters are pure
+ * passthrough stores, agnostic to which polarity is "true". */
+extern BOOL g_useSyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
-/* UPDATED 2026-09-05: fn_800D84E0/fn_800D85D0 are now landed as the real
- * dolphin/dvd/dvdfs.c DVDReadAsyncPrio/DVDReadPrio (see
- * dolphin/dvd/dvdfs_2.c, confirmed via m2c + cross-referenced against
- * pikmin2's own dvdfs.c/dvd.h - exact size match, identical embedded
- * OSErrorLine line numbers/strings, identical DVDFileInfo field offsets).
- * DVDReadAsyncPrio's real signature is 6-arg
- * (fileInfo, addr, length, offset, callback, prio), NOT the 5-arg
- * (block, addr, length, prio)-shaped guess this file used before - the
- * previous "skips r6...likely an unmodeled 4th param" fix correctly found
- * that `offset` is `self->writePos` (loaded unconditionally via
- * `lwz r6, 0x40(self)` right after the g_useSyncDvdRead check, before
- * branching) but missed that retail's async arm reuses that SAME already-
- * loaded r6 as its own real `offset` argument too (not 0) - confirmed via
- * direct disasm of this function's own real bytes at 0x8012e5a0: the async
- * branch only overwrites r7 (`li r7, 0`, the real callback arg, genuinely
- * NULL) and r8 (`li r8, 2`, prio), leaving r6 untouched. Fixed both here.
- * Remaining residuals not yet re-verified against retail after this fix:
- * a DVD_STATE_END branch-merge gap (same class as
- * OpFindNthActorByTypeField0x16's) and a small tail-block placement gap. */
+/* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
+ * on top of the 2026-09-04 DVDReadAsyncPrio 6th-arg/offset-reuse fix:
+ * (1) single-trailing-return restructure - retail funnels every non-error
+ * exit through ONE shared tail (`mr r3, r30` + epilogue), not a separate
+ * `return total;` at each early-out, so the early-outs became nested
+ * `if (total < size) { ... if (remaining > 0) { ... } }` guards instead;
+ * (2) a genuine logic gap - on a negative DVD status, retail returns the
+ * raw status code directly (`if (status < 0) return status;`), not
+ * `total`; the update-and-fold-into-total step only runs for status >= 0;
+ * (3) g_useSyncDvdRead's branch polarity is inverted from its name (see
+ * its own extern comment above) - fixed via `if (!g_useSyncDvdRead)`;
+ * (4) the async status-polling loop's DVD_STATE_END check needed an
+ * if/else shape (`if (status != DVD_STATE_END) { ...range-check... } else
+ * { status = remaining; break; }`, not a leading `if (status ==
+ * DVD_STATE_END) { ...; break; }`) to match retail's block layout, and the
+ * `status < 0 || status >= 0xC` OR needed splitting into 2 separate `if`s
+ * to close the final 2-word branch-polarity diff (register-tiebreak
+ * playbook's positive-condition-nesting/OR-split lever). */
 int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
 {
     int total = 0;
@@ -42,47 +50,50 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
         self->cachedAvail -= total;
     }
 
-    if (total >= size) {
-        return total;
-    }
+    if (total < size) {
+        remaining = size - total;
+        avail = self->limit - self->writePos;
+        if (remaining > avail) {
+            remaining = avail;
+        }
+        if (remaining > 0) {
+            self->flag = 0;
 
-    remaining = size - total;
-    avail = self->limit - self->writePos;
-    if (remaining > avail) {
-        remaining = avail;
-    }
-    if (remaining <= 0) {
-        return total;
-    }
+            {
+                u32 offset = self->writePos;
 
-    self->flag = 0;
-
-    {
-        u32 offset = self->writePos;
-
-        if (g_useSyncDvdRead) {
-            status = DVDReadPrio((DVDFileInfo *) self, dst, remaining, offset, 2);
-        } else {
-            DVDReadAsyncPrio((DVDFileInfo *) self, dst, remaining, offset, NULL, 2);
-            for (;;) {
-                status = DVDGetCommandBlockStatus(&self->block);
-                if (status == DVD_STATE_END) {
-                    status = remaining;
-                    break;
-                }
-                if (status < 0 || status >= 0xC) {
-                    continue;
-                }
-                if (g_dvdStreamStatusCallback) {
-                    g_dvdStreamStatusCallback(status);
+                if (!g_useSyncDvdRead) {
+                    status = DVDReadPrio((DVDFileInfo *) self, dst, remaining, offset, 2);
+                } else {
+                    DVDReadAsyncPrio((DVDFileInfo *) self, dst, remaining, offset, NULL, 2);
+                    for (;;) {
+                        status = DVDGetCommandBlockStatus(&self->block);
+                        if (status != DVD_STATE_END) {
+                            if (status < 0) {
+                                continue;
+                            }
+                            if (status >= 0xC) {
+                                continue;
+                            }
+                        } else {
+                            status = remaining;
+                            break;
+                        }
+                        if (g_dvdStreamStatusCallback) {
+                            g_dvdStreamStatusCallback(status);
+                        }
+                    }
                 }
             }
-        }
-    }
 
-    if (status > 0) {
-        self->writePos += status;
-        total += status;
+            if (status < 0) {
+                return status;
+            }
+            if (status > 0) {
+                self->writePos += status;
+                total += status;
+            }
+        }
     }
     return total;
 }
