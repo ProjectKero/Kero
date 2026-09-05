@@ -99,11 +99,18 @@ typedef enum GameStateIndex {
                                        * (substep 4, 83.3%), and MaybeUpdateCourseSelectPlanetTilt
                                        * (substeps 5 AND 6 share one function, 71.5% - its
                                        * psq_l/psq_st prologue turned out to be a plain register
-                                       * spill, not real paired-single math). Only substep 0
-                                       * (fn_800464E8) remains undecompiled - genuine inlined
-                                       * paired-single dot-product/distance math (a stick-direction
-                                       * planet-picking hit test) plus an undecompiled helper
-                                       * (fn_800467F4), left for a future pass. */
+                                       * spill, not real paired-single math). UPDATE 2026-09-05:
+                                       * substep 0 (game/MaybeUpdateCourseSelectIdle.c, was
+                                       * fn_800464E8 82.0% fuzzy + static helper
+                                       * UpdateCourseSelectPickerHighlight, was fn_800467F4, 80.5%
+                                       * fuzzy) also landed - the "idle/browse" phase: a stick-driven
+                                       * picker-highlight pulse, a separate blink-clip pulse, and the
+                                       * real genuine inlined paired-single dot-product/distance math
+                                       * (a stick-direction planet-picking hit test), hand-
+                                       * transcribed as asm after confirming plain C compiles to
+                                       * scalar code instead. All 8
+                                       * of substeps 0-7 are now decompiled; phases 8-11 remain
+                                       * unclaimed. */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
                                        * DVD filename, per this project's usual convention. A real screenshot

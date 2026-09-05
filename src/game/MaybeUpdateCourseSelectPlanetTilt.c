@@ -60,8 +60,9 @@ extern void fn_800482D4(void *handle, s32 index);
  * and `state->cursorCourseIndex` to 0 (the world/course navigation is
  * finished by this point - real, deliberate cleanup, not a bug), plays UI
  * sound 0x4D, and calls `fn_800478EC`/`fn_800482D4` on `state`'s own
- * +0x1EC/+0x1CC fields (2 more not-yet-decompiled `phase 0` (fn_800464E8)
- * setup fields - see that substep's own eventual writeup). Sub-state 1
+ * +0x1EC/+0x1CC fields (field0x1EC/field0x1CC - see game/
+ * MaybeUpdateCourseSelectIdle.c, phase 0, for their real one-time setup:
+ * `field0x1CC = field0x1C`, `field0x1EC = planetActors[1]`). Sub-state 1
  * advances `orientationBlend` toward `lbl_8029D384` each frame, fading
  * `worldSlots[currentWorldIndex]+8`'s own highlight float (the SAME field
  * game/MaybeUpdateCourseSelectSelection.c uses during a world-switch) up
