@@ -10,25 +10,75 @@ extern void *g_soundEngineState;
  * @note Size: 0x140
  *
  * Entry 351 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Left as an empty stub: disasm
- * shows an item/inventory-slot handler keyed by `itemId = list[-1]`
- * (skips entirely if 0). If `g_levelData` is NULL, it just bumps a
- * per-item overflow counter (`g_soundEngineState[itemId]->unk1d`) via
- * `fn_8006E3DC(g_soundEngineState, itemId-1)` gated `< 0x63`(99).
- * Otherwise it scans `g_soundEngineState`'s own `unk1e..unk22` (5
- * bytes) counting how many equal `itemId`, then scans a per-level
- * 5-slot table at `g_levelData[list[-2]]->unk14->unk71..unk75` for an
- * empty (0) slot to place `itemId` into (with the same
- * fn_8006E3DC-gated overflow-counter bump first); if all 5 slots are
- * full and a `+0x14->unk3` "full" flag isn't set, falls back to the
- * same overflow-counter bump. Plausible real-world reading: "have you
- * collected N copies of item `itemId` on this level, cap at 99, track
- * per-level occupied slots" - but `g_levelData`'s struct isn't
- * established elsewhere in the codebase and `fn_8006E3DC`'s real
- * return-value meaning is unconfirmed, so this isn't guessed into code.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
+ * against the retail disasm (no unknown instructions) - real logic now
+ * fully confirmed, using the already-established `PlayerRecord` array
+ * (game/GameState.h, confirmed `g_levelData+0` stride 0xA0) and the
+ * already-documented `g_soundEngineState+0x1D..0x22` per-category
+ * counter mechanism (see game/SoundEngineState.h, discovered via this
+ * exact function and sibling OpIncrementSoundCategoryCounter).
+ *
+ * `itemId = list[-1]` (one-based category id, skip entirely if 0). If
+ * `g_levelData` is NULL (no level loaded), just bumps the per-category
+ * overflow counter exactly like OpIncrementSoundCategoryCounter below. Otherwise: counts how
+ * many of the 5 counters at `g_soundEngineState+0x1E..0x22` already equal
+ * `itemId`, then scans `g_levelData[list[-2]]` (the player record
+ * selected by `list[-2]`)'s own `field0x85..field0x89` 5-byte slot array
+ * for an empty (0) slot. On the first empty slot found: clamps the
+ * counter to `0x63-count` (a SET, not an increment - only fires if the
+ * raw counter read via `fn_8006E3DC` would otherwise exceed that cap),
+ * records `itemId` into the slot, and returns. If all 5 slots are
+ * already occupied, and the player's own `field0x17` byte is 0 (a
+ * different reuse of the same physical byte `PlayerRecord`'s own doc
+ * comment already names for an unrelated exit-time purpose - real
+ * retail byte-level reuse, not a naming conflict), falls back to the
+ * same plain overflow-counter increment as OpIncrementSoundCategoryCounter/the NULL branch.
+ * Real-world reading: "collecting a 6th copy of a category's item once
+ * this player's own 5 on-screen slots are full just bumps the overall
+ * counter instead."
  */
 void fn_8002A9B4(ActorEventRecord *record, void *list) {
+    s32 *args = (s32 *) list;
+    u8 *state = (u8 *) g_soundEngineState;
+    s32 itemId = args[-1];
+
+    if (itemId == 0) {
+        return;
+    }
+
+    if (g_levelData == NULL) {
+        if (fn_8006E3DC(state, itemId - 1) < 0x63) {
+            state[itemId + 0x1D]++;
+        }
+    } else {
+        PlayerRecord *player = &((PlayerRecord *) g_levelData)[args[-2]];
+        u8 *slots = &player->field0x85;
+        s32 count = 0;
+        s32 i = 0;
+
+        do {
+            if (state[i + 0x1E] == itemId) {
+                count++;
+            }
+            i++;
+        } while (i < 5);
+
+        for (i = 0; i < 5; i++) {
+            if (slots[i] == 0) {
+                s32 remaining = 0x63 - count;
+
+                if (fn_8006E3DC(state, itemId - 1) > remaining) {
+                    state[itemId + 0x1D] = (u8) remaining;
+                }
+                slots[i] = (u8) itemId;
+                return;
+            }
+        }
+
+        if (player->field0x17 == 0 && fn_8006E3DC(state, itemId - 1) < 0x63) {
+            state[itemId + 0x1D]++;
+        }
+    }
 }
 
 /**
@@ -42,7 +92,7 @@ void fn_8002A9B4(ActorEventRecord *record, void *list) {
  * this call site); if the result is less than 99, increments the byte
  * counter at g_soundEngineState[list[-1]]+0x1D.
  */
-void fn_8002AAF4(ActorEventRecord *record, void *list) {
+void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *state = (u8 *) g_soundEngineState;
     s32 index = args[-1];

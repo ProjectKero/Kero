@@ -13,7 +13,7 @@ extern f32 lbl_8029ED5C;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as fn_80028E9C.c/fn_800B5B54.c. */
+ * struct-array-subscript trick as OpCopyActorManagerLookupFieldsToExtraData.c/fn_800B5B54.c. */
 typedef struct {
     s32 field0;
     u8 pad[4];

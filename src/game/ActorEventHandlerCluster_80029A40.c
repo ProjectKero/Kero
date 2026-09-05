@@ -98,11 +98,11 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 17 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. The read-counterpart of fn_80029964.c's write:
+ * ground-truth disasm. The read-counterpart of OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
  * `record->result = (list[-1] <= 0x280) ? lbl_80262AD8[list[-1] - 1]
  * : 0`. True 100%.
  */
-void fn_80029ACC(ActorEventRecord *record, void *list) {
+void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     if ((u32) args[-1] <= 0x280) {
@@ -123,7 +123,7 @@ void fn_80029ACC(ActorEventRecord *record, void *list) {
  * read one slot past the resolved index, same trick as
  * GetArrayElementField0xC.c. True 100%.
  */
-void fn_80029B00(ActorEventRecord *record, void *list) {
+void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-2]);
     s32 *arr = (s32 *) resolved;
@@ -141,7 +141,7 @@ void fn_80029B00(ActorEventRecord *record, void *list) {
  * `list[-1]` is non-zero, calls `fn_8012ED64(1, 0xF0000F, 0xA, 5)`;
  * otherwise calls `ClearPadSlotFlags(1)`. True 100%.
  */
-void fn_80029B54(ActorEventRecord *record, void *list) {
+void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     if (args[-1] != 0) {

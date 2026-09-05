@@ -418,14 +418,14 @@ extern void Thunk_8002E28C(ActorEventRecord *record, void *list);
 extern void Thunk_8002E5C8(ActorEventRecord *record, void *list);
 extern void fn_80025B9C(ActorEventRecord *record, void *list);
 extern void fn_80026590(ActorEventRecord *record, void *list);
-extern void fn_80026A30(ActorEventRecord *record, void *list);
+extern void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
 extern void fn_80026A8C(ActorEventRecord *record, void *list);
-extern void fn_80026C40(ActorEventRecord *record, void *list);
+extern void OpTestSoundEngineBit(ActorEventRecord *record, void *list);
 extern void fn_80026F34(ActorEventRecord *record, void *list);
 extern void fn_80027038(ActorEventRecord *record, void *list);
 extern void fn_8002713C(ActorEventRecord *record, void *list);
 extern void fn_800271E0(ActorEventRecord *record, void *list);
-extern void fn_800273A0(ActorEventRecord *record, void *list);
+extern void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
 extern void fn_800273E4(ActorEventRecord *record, void *list);
 extern void fn_80027464(ActorEventRecord *record, void *list);
 extern void fn_80027828(ActorEventRecord *record, void *list);
@@ -438,48 +438,48 @@ extern void fn_80028398(ActorEventRecord *record, void *list);
 extern void fn_8002840C(ActorEventRecord *record, void *list);
 extern void fn_80028484(ActorEventRecord *record, void *list);
 extern void fn_80028A88(ActorEventRecord *record, void *list);
-extern void fn_80028B24(ActorEventRecord *record, void *list);
-extern void fn_80028B58(ActorEventRecord *record, void *list);
-extern void fn_80028DB0(ActorEventRecord *record, void *list);
+extern void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list);
+extern void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list);
+extern void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list);
 extern void fn_80028E24(ActorEventRecord *record, void *list);
-extern void fn_80028E9C(ActorEventRecord *record, void *list);
+extern void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list);
 extern void fn_80028EE0(ActorEventRecord *record, void *list);
-extern void fn_8002905C(ActorEventRecord *record, void *list);
+extern void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list);
 extern void fn_800291F4(ActorEventRecord *record, void *list);
 extern void fn_800292A8(ActorEventRecord *record, void *list);
 extern void fn_80029454(ActorEventRecord *record, void *list);
 extern void fn_800294B4(ActorEventRecord *record, void *list);
 extern void fn_800295D8(ActorEventRecord *record, void *list);
 extern void fn_800296E8(ActorEventRecord *record, void *list);
-extern void fn_8002973C(ActorEventRecord *record, void *list);
-extern void fn_80029760(ActorEventRecord *record, void *list);
-extern void fn_80029818(ActorEventRecord *record, void *list);
-extern void fn_80029868(ActorEventRecord *record, void *list);
-extern void fn_80029964(ActorEventRecord *record, void *list);
-extern void fn_80029ACC(ActorEventRecord *record, void *list);
-extern void fn_80029B00(ActorEventRecord *record, void *list);
-extern void fn_80029B54(ActorEventRecord *record, void *list);
+extern void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list);
+extern void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list);
+extern void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
+extern void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
+extern void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *list);
+extern void OpGetRenderSlotHandle(ActorEventRecord *record, void *list);
+extern void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list);
+extern void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list);
 extern void fn_80029D6C(ActorEventRecord *record, void *list);
 extern void fn_80029EC4(ActorEventRecord *record, void *list);
 extern void fn_80029F14(ActorEventRecord *record, void *list);
-extern void fn_80029FFC(ActorEventRecord *record, void *list);
-extern void fn_8002A078(ActorEventRecord *record, void *list);
+extern void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list);
+extern void MaybeInitSecondGrowState(ActorEventRecord *record, void *list);
 extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void fn_8002A3EC(ActorEventRecord *record, void *list);
 extern void fn_8002A850(ActorEventRecord *record, void *list);
 extern void fn_8002A9B4(ActorEventRecord *record, void *list);
-extern void fn_8002AAF4(ActorEventRecord *record, void *list);
+extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void fn_8002AC14(ActorEventRecord *record, void *list);
 extern void fn_8002AE94(ActorEventRecord *record, void *list);
 extern void fn_8002AF60(ActorEventRecord *record, void *list);
 extern void fn_8002B0D8(ActorEventRecord *record, void *list);
 extern void fn_8002B178(ActorEventRecord *record, void *list);
-extern void fn_8002B200(ActorEventRecord *record, void *list);
-extern void fn_8002B280(ActorEventRecord *record, void *list);
-extern void fn_8002B2FC(ActorEventRecord *record, void *list);
-extern void fn_8002B384(ActorEventRecord *record, void *list);
-extern void fn_8002B6F4(ActorEventRecord *record, void *list);
-extern void fn_8002BE24(ActorEventRecord *record, void *list);
+extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *list);
+extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *list);
+extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *list);
+extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *list);
+extern void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *list);
+extern void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *list);
 extern void fn_8002C088(ActorEventRecord *record, void *list);
 extern void fn_8002C218(ActorEventRecord *record, void *list);
 extern void fn_8002C33C(ActorEventRecord *record, void *list);
@@ -487,20 +487,20 @@ extern void fn_8002C3EC(ActorEventRecord *record, void *list);
 extern void fn_8002C454(ActorEventRecord *record, void *list);
 extern void fn_8002C4E8(ActorEventRecord *record, void *list);
 extern void fn_8002C5C0(ActorEventRecord *record, void *list);
-extern void fn_8002C630(ActorEventRecord *record, void *list);
-extern void fn_8002C82C(ActorEventRecord *record, void *list);
-extern void fn_8002CA48(ActorEventRecord *record, void *list);
+extern void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *list);
+extern void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *list);
+extern void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *list);
 extern void fn_8002CB9C(ActorEventRecord *record, void *list);
-extern void fn_8002CC58(ActorEventRecord *record, void *list);
+extern void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *list);
 extern void fn_8002CCA4(ActorEventRecord *record, void *list);
-extern void fn_8002CD18(ActorEventRecord *record, void *list);
+extern void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *list);
 extern void fn_8002CD78(ActorEventRecord *record, void *list);
 extern void fn_8002CDD0(ActorEventRecord *record, void *list);
 extern void fn_8002CF18(ActorEventRecord *record, void *list);
 extern void fn_8002CFA8(ActorEventRecord *record, void *list);
 extern void fn_8002CFF4(ActorEventRecord *record, void *list);
 extern void fn_8002D034(ActorEventRecord *record, void *list);
-extern void fn_8002D350(ActorEventRecord *record, void *list);
+extern void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void *list);
 extern void fn_8002D3EC(ActorEventRecord *record, void *list);
 extern void fn_8002D488(ActorEventRecord *record, void *list);
 extern void fn_8002D778(ActorEventRecord *record, void *list);
@@ -558,7 +558,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_80029EC4, /* 14 */
     MaybeForwardThreeValuesWithSelf, /* 15 */
     MaybeCheckOwnerArrayElementFieldZero, /* 16 */
-    fn_80029ACC, /* 17 */
+    OpGetRenderSlotHandle, /* 17 */
     MaybeCopyIndirectFieldOrZero1, /* 18 */
     MaybeSetBitFlagOnIndirectPtr1, /* 19 */
     MaybeClearBitFlagOnIndirectPtr1, /* 20 */
@@ -568,7 +568,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeSetIndirectFloatField0x40, /* 24 */
     MaybeForwardAllocActor, /* 25 */
     MaybeForwardPoolFieldToReleaseNode, /* 26 */
-    fn_80029964, /* 27 */
+    OpSetActorFieldBitsAndRegisterRenderSlotHandle, /* 27 */
     MaybeForwardActorField0x1ABits, /* 28 */
     MaybeSetActorSubStateByte0x4, /* 29 */
     fn_800294B4, /* 30 */
@@ -586,12 +586,12 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardExtraDataClearFlags0x6, /* 42 */
     OpSetActorExtraDataFourFloatField0x10, /* 43 */
     OpSetActorExtraDataFourFloatField0x20, /* 44 */
-    fn_8002905C, /* 45 */
+    OpTransformActorExtraDataVec3Pair, /* 45 */
     OpSetActorMessageTexCacheSlot, /* 46 */
     MaybeSpawnActorFromList, /* 47 */
     OpSetActorExtraDataFloatField0xC, /* 48 */
     fn_80028EE0, /* 49 */
-    fn_80028E9C, /* 50 */
+    OpCopyActorManagerLookupFieldsToExtraData, /* 50 */
     MaybeForwardExtraDataField0x6Bit, /* 51 */
     fn_80028E24, /* 52 */
     OpForwardPtrTwoValues1, /* 53 */
@@ -670,7 +670,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardActorInitValue16, /* 126 */
     MaybeForwardActorInitValue15, /* 127 */
     OpCopyArgsAndInvokeHandler, /* 128 */
-    fn_80029B54, /* 129 */
+    OpConfigurePadRepeatOrClear, /* 129 */
     fn_80029D6C, /* 130 */
     MaybeForwardActorInitValue30, /* 131 */
     MaybeForwardActorInitValue29, /* 132 */
@@ -682,7 +682,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardActorInitValue19, /* 138 */
     Thunk_8002770C, /* 139 */
     fn_8002CB9C, /* 140 */
-    fn_80029B00, /* 141 */
+    OpGetResolvedOffsetArrayElementPlusOne, /* 141 */
     MaybeForwardPoolFieldToReleaseNodeChain, /* 142 */
     MaybeForwardSpawnParams5, /* 143 */
     MaybeForwardActorInitValue14, /* 144 */
@@ -712,8 +712,8 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardTwoValues13, /* 168 */
     fn_8002E934, /* 169 */
     Nop_8013615C, /* 170 */
-    fn_8002CA48, /* 171 */
-    fn_8002C82C, /* 172 */
+    OpAllocTaskAndApplyExtendedSpawnFields2, /* 171 */
+    OpAllocTaskAndApplyExtendedSpawnFields1, /* 172 */
     OpSetChannelBitField0x102, /* 173 */
     OpAddToLevelTally, /* 174 */
     OpSetChannelFloatField0x50Conditional, /* 175 */
@@ -729,7 +729,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardActorPoolValue, /* 185 */
     OpForwardGlobalTwoValues1, /* 186 */
     fn_800282F4, /* 187 */
-    fn_80029868, /* 188 */
+    OpClearActorExtraDataFlagBit0x40000000, /* 188 */
     OpSetActorExtraDataIntFieldWithSignFlag0xC0, /* 189 */
     MaybeGetActorExtraDataField2, /* 190 */
     MaybeGetActorExtraDataField, /* 191 */
@@ -747,7 +747,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpSpawnTaskWithResolvedOffset, /* 203 */
     MaybeForwardThreeValues1, /* 204 */
     OpSetIndexedChannelFloatField0x4C, /* 205 */
-    fn_80028DB0, /* 206 */
+    OpSetActorExtraDataVec3AndAngleField0x1C, /* 206 */
     MaybeForwardConditionalCall2, /* 207 */
     MaybeForwardConditionalCall1, /* 208 */
     Thunk_80027670, /* 209 */
@@ -755,10 +755,10 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardPtrIntFloat1, /* 211 */
     MaybeForwardValueToDestField0x10_4, /* 212 */
     MaybeSetLevelDataFlagByte, /* 213 */
-    fn_80029FFC, /* 214 */
+    MaybeGetGrowStateProgressComplete, /* 214 */
     Nop_8002E668, /* 215 */
-    fn_8002B384, /* 216 */
-    fn_8002B2FC, /* 217 */
+    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2, /* 216 */
+    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2, /* 217 */
     MaybeForwardSoundParams1, /* 218 */
     fn_8002B178, /* 219 */
     OpForwardIntTwoFloats4, /* 220 */
@@ -782,7 +782,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_8002C33C, /* 238 */
     OpForwardIndexToHelper, /* 239 */
     OpToggleGameSystemFlag0x400, /* 240 */
-    fn_8002C630, /* 241 */
+    OpAllocTaskWithRateBlockAndSpawnTemplate, /* 241 */
     Nop_8013615C, /* 242 */
     MaybeForwardSpawnEffectParams, /* 243 */
     OpForwardTwoValues16, /* 244 */
@@ -797,7 +797,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardParams3_2, /* 253 */
     MaybeRequestPicwickTransition, /* 254 */
     MaybeQueueActorSpawnB, /* 255 */
-    fn_80028B58, /* 256 */
+    OpSetActorExtraDataField0x1CPacked, /* 256 */
     Thunk_8002E28C, /* 257 */
     MaybeForwardTableLookupScaledFloat4, /* 258 */
     MaybeForwardTableLookupScaledFloat3, /* 259 */
@@ -850,9 +850,9 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_8002EC60, /* 306 */
     fn_8002EC18, /* 307 */
     fn_8002EBD0, /* 308 */
-    fn_8002B6F4, /* 309 */
-    fn_8002B280, /* 310 */
-    fn_8002B200, /* 311 */
+    OpForwardActorExtraDataFloatField0x68, /* 309 */
+    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, /* 310 */
+    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1, /* 311 */
     MaybeForwardSoundParams2, /* 312 */
     fn_8002B0D8, /* 313 */
     MaybeForwardSoundParams3, /* 314 */
@@ -873,9 +873,9 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_8002AC14, /* 329 */
     Thunk_8002ABF4, /* 330 */
     fn_8002DAEC, /* 331 */
-    fn_800273A0, /* 332 */
+    OpAdvanceStateByteAndStorePayload0x150, /* 332 */
     MaybeForwardArraySlotField0x94, /* 333 */
-    fn_8002AAF4, /* 334 */
+    OpIncrementSoundCategoryCounter, /* 334 */
     fn_8002D9FC, /* 335 */
     Thunk_8002D9B4, /* 336 */
     fn_8002D948, /* 337 */
@@ -905,7 +905,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardParams3_5, /* 361 */
     Nop_8013615C, /* 362 */
     fn_8002D488, /* 363 */
-    fn_8002CD18, /* 364 */
+    OpGetActorManagerElementField0x70Component, /* 364 */
     MaybeForwardActorInitValue3, /* 365 */
     fn_8002CDD0, /* 366 */
     MaybeForwardParams3_6, /* 367 */
@@ -922,7 +922,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardSpawnParams, /* 378 */
     fn_80028290, /* 379 */
     MaybeSetLevelDataField0x85F8, /* 380 */
-    fn_80028B24, /* 381 */
+    OpSetActorManagerSlotAndMaskField0x10, /* 381 */
     OpForwardTwoValues29, /* 382 */
     MaybeForwardIntEvent6, /* 383 */
     MaybeForwardIntEvent5, /* 384 */
@@ -931,7 +931,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardTwoValues30, /* 387 */
     MaybeForwardActorInitValue31, /* 388 */
     MaybeConfigureRenderSlotFromCtx, /* 389 */
-    fn_8002BE24, /* 390 */
+    OpForwardActorExtraDataFloatField0x78, /* 390 */
     MaybeForwardSoundParams5, /* 391 */
     MaybeForwardActorInitValue6, /* 392 */
     MaybeForwardActorInitValue35, /* 393 */
@@ -941,7 +941,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     fn_8002D3EC, /* 397 */
     OpForwardTwoValues32, /* 398 */
     fn_80028A88, /* 399 */
-    fn_8002D350, /* 400 */
+    OpSetTaskAngleField0x78AndCallbackField0x14, /* 400 */
     fn_8002D034, /* 401 */
     fn_8002D9D4, /* 402 */
     OpSetActorExtraDataBitFlag0x1F, /* 403 */
@@ -964,13 +964,13 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardValueToDestField0x10_18, /* 420 */
     OpReadTableField, /* 421 */
     MaybeForwardConditionalExtraDataField0x78, /* 422 */
-    fn_80029818, /* 423 */
+    OpSetActorExtraDataFlagBit0x40000000, /* 423 */
     MaybeForwardGlobalThreeValues2, /* 424 */
     OpForwardGlobalThreeValues1, /* 425 */
     Nop_8013615C, /* 426 */
     OpMarkSoundEventFlagAndAdvanceUnlock, /* 427 */
     OpClearSoundEngineBit, /* 428 */
-    fn_80026C40, /* 429 */
+    OpTestSoundEngineBit, /* 429 */
     OpOrSoundEngineField, /* 430 */
     MaybeGetIndirectU16ArrayField0x94, /* 431 */
     fn_80026A8C, /* 432 */
@@ -981,19 +981,19 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     OpForwardFourValues1, /* 437 */
     OpForwardActorInitValueWithResolvedOffsetAlt, /* 438 */
     OpForwardActorInitValueWithResolvedOffset, /* 439 */
-    fn_8002A078, /* 440 */
+    MaybeInitSecondGrowState, /* 440 */
     fn_800281D8, /* 441 */
-    fn_80029760, /* 442 */
-    fn_8002973C, /* 443 */
+    OpOrActorExtraDataFlagBits, /* 442 */
+    OpAndcActorExtraDataFlagBits, /* 443 */
     MaybeSetGlobalStateFlagByte, /* 444 */
     OpForwardConditionalCall3, /* 445 */
-    fn_80026A30, /* 446 */
+    OpTrySpendClampedCounterField0x13D8, /* 446 */
     MaybeForwardActorInitValue, /* 447 */
     MaybeRequestBocapTransition, /* 448 */
     OpOrChainElementFieldAlt, /* 449 */
     OpOrChainElementField, /* 450 */
     OpForwardFlagsToChain, /* 451 */
-    fn_8002CC58, /* 452 */
+    OpAccumulateVec3Field0x38, /* 452 */
     MaybeForwardUnlockRecordFlagCheck, /* 453 */
     OpForwardTwoValues34, /* 454 */
     MaybeSetUnlockRecordFlag1, /* 455 */

@@ -45,7 +45,7 @@ extern u8 lbl_8029C141;
  * (tried both a direct boolean assignment and explicit if/else-with-
  * return); not chased further.
  */
-void fn_80029FFC(ActorEventRecord *record, void *list) {
+void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
     if (lbl_80262520[0] != 0) {
         if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
             record->result = 1;
@@ -78,7 +78,7 @@ void fn_80029FFC(ActorEventRecord *record, void *list) {
  * If `lbl_802624E0`'s active flag came back exactly 1, also sets bit 0
  * of its own `unk3` byte. True 100%.
  */
-void fn_8002A078(ActorEventRecord *record, void *list) {
+void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     lbl_80262520[0] = 0;

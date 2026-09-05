@@ -264,7 +264,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  * every other instruction (including the hand-transcribed ps_add loop)
  * matches byte-for-byte.
  */
-void fn_8002B200(ActorEventRecord *record, void *list) {
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *iter = (void *) args[-6];
     f32 vec[3];
@@ -305,7 +305,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  *
  * Entry in the g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/fn_8002B200.c: builds a Vec3 from list[-4]/list[-3]/list[-2],
+ * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c: builds a Vec3 from list[-4]/list[-3]/list[-2],
  * walks a singly-linked list starting at list[-5] (next pointer at
  * each node's own +0x0), accumulating each node's own Vec3 at
  * +0x38/+0x3C/+0x40 into it (real Gekko paired-single add - see
@@ -313,7 +313,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  * disasm). Finally forwards the accumulated Vec3 (plus list[-6],
  * list[-1]) to MaybeInvokeMarkerCallbackB.
  */
-void fn_8002B280(ActorEventRecord *record, void *list) {
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *iter = (void *) args[-5];
     f32 vec[3];
@@ -354,7 +354,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  *
  * Entry in the g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/fn_8002B200.c, except the starting Vec3 is a fixed constant
+ * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c, except the starting Vec3 is a fixed constant
  * (lbl_80144574) rather than argSlots values: walks a singly-linked
  * list starting at list[-3] (next pointer at each node's own +0x0),
  * accumulating each node's own Vec3 at +0x38/+0x3C/+0x40 into it (real
@@ -369,7 +369,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  * other instruction (including the whole-struct constant copy and the
  * hand-transcribed ps_add loop) matches byte-for-byte.
  */
-void fn_8002B2FC(ActorEventRecord *record, void *list) {
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *iter = (void *) args[-3];
     Vec vec = lbl_80144574;
@@ -406,7 +406,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  *
  * Entry in the g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/fn_8002B2FC.c, except the starting Vec3 constant is
+ * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2.c, except the starting Vec3 constant is
  * lbl_80144568 and the target is MaybeInvokeMarkerCallbackB: walks a
  * singly-linked list starting at list[-2] (next pointer at each node's
  * own +0x0), accumulating each node's own Vec3 at +0x38/+0x3C/+0x40
@@ -415,7 +415,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  * the accumulated Vec3 (plus list[-3], list[-1]) to
  * MaybeInvokeMarkerCallbackB.
  */
-void fn_8002B384(ActorEventRecord *record, void *list) {
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *iter = (void *) args[-2];
     Vec vec = lbl_80144568;

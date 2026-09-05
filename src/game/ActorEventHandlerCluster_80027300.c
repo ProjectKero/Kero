@@ -89,7 +89,7 @@ void OpForwardTwoValues23(ActorEventRecord *dest, s32 *list) {
  * byte into its own +0x1, writes the new state into +0x0, and clears
  * its own +0x2 byte. Real struct/field names unconfirmed.
  */
-void fn_800273A0(ActorEventRecord *record, void *list) {
+void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *obj = lbl_8029C0A8;
     s32 newState = (listI[-2] != 0) ? 5 : 6;

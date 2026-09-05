@@ -60,7 +60,7 @@ void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
  * MaybeSetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
  * this is that function's previously-unidentified caller.
  */
-void fn_8002BE24(ActorEventRecord *record, void *list) {
+void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     MaybeSetActorExtraDataFloatField0x78((void *) args[-2], *(f32 *) &args[-1]);

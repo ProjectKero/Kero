@@ -25,7 +25,7 @@ extern u8 lbl_8029A810[0x1420];
  * lbl_8029C0D8's own +0x13E0 field, clamps it to 999999 if it exceeds
  * that, and dest->result is 1. Real struct/field names unconfirmed.
  */
-void fn_80026A30(ActorEventRecord *record, void *list) {
+void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u32 total = *(u32 *) ((u8 *) g_soundEngineState + 0x70) + *(u32 *) (lbl_8029C0D8 + 0x13D8);
     u32 arg = (u32) listI[-1];
@@ -195,7 +195,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * control flow/values, but a residual register-allocation gap remains
  * in the bit-test/select codegen.
  */
-void fn_80026C40(ActorEventRecord *record, void *list) {
+void OpTestSoundEngineBit(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *snd = (u8 *) g_soundEngineState;
 
