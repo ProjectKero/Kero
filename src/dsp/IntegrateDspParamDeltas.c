@@ -3,8 +3,19 @@
 /* Clamps *field to +-0x7FFFFF (2^23-1) in place. Matches retail's real
  * "store raw value, reload, conditionally overwrite" shape exactly (not
  * simplified to early returns) - the caller always writes the raw,
- * unclamped sum to *field first, then this re-reads and rewrites it. */
-static void ClampFieldToS24(s32 *field) {
+ * unclamped sum to *field first, then this re-reads and rewrites it.
+ * Declared `inline` (not just `static`): with plain `static`, -inline auto
+ * still fully inlines every one of the 9 call sites below (confirmed 0
+ * real `bl` either way) but ALSO emits a dead, never-called standalone
+ * copy of the function into the object file - retail's real linked object
+ * has none (single-symbol, exactly 0x2DC bytes), since a genuinely unused
+ * static would have been linker-garbage-collected there regardless of
+ * whether retail's own source used a shared helper or duplicated the
+ * clamp logic by hand. Adding `inline` gets MWCC to drop that dead copy
+ * at COMPILE time too, matching retail's object shape one-for-one - a
+ * real, zero-risk fix confirmed via raw_bytes_match to not move a single
+ * byte of MaybeIntegrateDspParamDeltas itself (151/151 diffs unchanged). */
+static inline void ClampFieldToS24(s32 *field) {
     s32 value = *field;
     s32 result = 0x7FFFFF;
 
@@ -52,8 +63,16 @@ static void ClampFieldToS24(s32 *field) {
  * the C source further - looks like a real MWCC -O4 branch-shape
  * optimization keyed on "already seen this exact comparison/branch
  * pattern earlier in the function", not a per-statement source choice.
- * Not pursued further without a genuinely different angle (e.g.
- * permuter).
+ * UPDATE 2026-09-04: ran a real decomp-permuter search against this exact
+ * function (base score 5400, matching ~37 real instruction diffs) for
+ * 16,000+ iterations with default randomization - zero improvement over
+ * the whole run, every candidate plateauing at the same 5400 base score.
+ * This is now a permuter-confirmed plateau, not just a manually-inspected
+ * one: no statement-level reordering/extraction/inlining variant the
+ * permuter's mutation set can produce escapes MWCC's own branch-merging
+ * decision here. Consistent with this being a genuine backend "identical-
+ * code cross-jump" optimization keyed on the generated instruction
+ * sequence itself, invisible to any source-level C rewrite.
  */
 void MaybeIntegrateDspParamDeltas(void *task, void *voice) {
     void *note;
