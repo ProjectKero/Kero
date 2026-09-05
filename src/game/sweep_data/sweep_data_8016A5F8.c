@@ -110,6 +110,7 @@
 #include <dolphin/gx.h>
 #include "game/DrawQuad.h"
 #include "game/ShopMenuGrid.h"
+#include "game/MaybeUpdateSuddenDeathThrowResult.h"
 
 extern u8 lbl_8029DC98[];
 extern u8 lbl_80149F00[];
@@ -354,7 +355,6 @@ extern void fn_8006BD1C(void);
 extern void fn_8006BD98(void);
 extern void fn_8006C144(void);
 extern void fn_8006BC50(void);
-extern void fn_80069BE0(void);
 extern void fn_80071020(void);
 extern void fn_80070E3C(void);
 extern void fn_80070D68(void);
@@ -1502,20 +1502,20 @@ struct {
     void* p13;
     void* p14;
 } jumptable_8016C2D8 = {
-    (void*)((u8*)fn_80069BE0 + 0xCE8),
-    (void*)((u8*)fn_80069BE0 + 0xCDC),
-    (void*)((u8*)fn_80069BE0 + 0xCE8),
-    (void*)((u8*)fn_80069BE0 + 0xCD0),
-    (void*)((u8*)fn_80069BE0 + 0xCE8),
-    (void*)((u8*)fn_80069BE0 + 0xCD0),
-    (void*)((u8*)fn_80069BE0 + 0xCDC),
-    (void*)((u8*)fn_80069BE0 + 0xCDC),
-    (void*)((u8*)fn_80069BE0 + 0xCD0),
-    (void*)((u8*)fn_80069BE0 + 0xCD0),
-    (void*)((u8*)fn_80069BE0 + 0xCDC),
-    (void*)((u8*)fn_80069BE0 + 0xCF4),
-    (void*)((u8*)fn_80069BE0 + 0xCD0),
-    (void*)((u8*)fn_80069BE0 + 0xCDC)
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCF4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC)
 };
 
 struct {
@@ -1534,20 +1534,20 @@ struct {
     void* p13;
     void* p14;
 } jumptable_8016C310 = {
-    (void*)((u8*)fn_80069BE0 + 0xBFC),
-    (void*)((u8*)fn_80069BE0 + 0xBF0),
-    (void*)((u8*)fn_80069BE0 + 0xBFC),
-    (void*)((u8*)fn_80069BE0 + 0xBE4),
-    (void*)((u8*)fn_80069BE0 + 0xBFC),
-    (void*)((u8*)fn_80069BE0 + 0xBE4),
-    (void*)((u8*)fn_80069BE0 + 0xBF0),
-    (void*)((u8*)fn_80069BE0 + 0xBF0),
-    (void*)((u8*)fn_80069BE0 + 0xBE4),
-    (void*)((u8*)fn_80069BE0 + 0xBE4),
-    (void*)((u8*)fn_80069BE0 + 0xBF0),
-    (void*)((u8*)fn_80069BE0 + 0xC08),
-    (void*)((u8*)fn_80069BE0 + 0xBE4),
-    (void*)((u8*)fn_80069BE0 + 0xBF0)
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xC08),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0)
 };
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
@@ -3478,7 +3478,7 @@ struct {
     (void*)((u8*)fn_80095B94),
     (void*)((u8*)fn_80095194),
     (void*)((u8*)fn_80094F40),
-    (void*)((u8*)fn_80069BE0),
+    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult),
     (void*)((u8*)MaybeTryClaimFlaggedSlot2),
     (void*)((u8*)fn_80094BFC)
 };

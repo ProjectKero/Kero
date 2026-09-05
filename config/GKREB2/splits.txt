@@ -161,11 +161,17 @@ game/fn_800063B4.c:
 game/SetCurrentSlotFlag0x92.c:
 	.text       start:0x800063F8 end:0x80006414
 
+game/fn_80006414.c:
+	.text       start:0x80006414 end:0x800065CC
+
 game/MaybeIncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 
 game/AddPlayerSlotFloatDelta.c:
 	.text       start:0x800069F4 end:0x80006AA4
+
+game/fn_80006AA4.c:
+	.text       start:0x80006AA4 end:0x80006F3C
 
 game/MaybeRecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
@@ -833,8 +839,20 @@ game/Mtx44Mtx33Convert.c:
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
+game/MaybeUpdateSuddenDeathThrowResult.c:
+	.text       start:0x80069BE0 end:0x8006B074
+
+game/fn_8006B074.c:
+	.text       start:0x8006B074 end:0x8006BC50
+
 game/MaybeTickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
+
+game/fn_8006CE34.c:
+	.text       start:0x8006CE34 end:0x8006D15C
+
+game/fn_8006D15C.c:
+	.text       start:0x8006D15C end:0x8006D49C
 
 game/MaybeResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78

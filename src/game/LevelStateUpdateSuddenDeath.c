@@ -91,12 +91,21 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * `lbl_8016E4BC`/`lbl_8016C458` table family, confirmed shared with
  * Champion mode's own per-item dispatch) - slot 8 (the already-landed
  * `MaybeTryClaimFlaggedSlot2`) is the generic "claim this target" step;
- * slot 7 (0x80069BE0, by far the largest entry at 0x1494 bytes) computes a
- * per-throw score/combo value and picks one of 14 caption+SFX id pairs via
- * an internal jump table keyed on a small "outcome kind" byte - real
- * per-throw feedback, not a match-level win check; slot 9 (0x80094BFC)
- * waits for the throw to land then picks the next per-kind table via the
- * shared `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
+ * slot 7 (real name `MaybeUpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
+ * by far the largest entry at 0x1494 bytes - see game/
+ * MaybeUpdateSuddenDeathThrowResult.c's own top comment for the full
+ * writeup) computes a per-throw outcome/proximity code (4-17, read from
+ * the active player's own throw-record array, NOT a character selector)
+ * and picks one of only 4 shared SFX ids via 2 identical internal jump
+ * tables - real per-throw feedback, not a match-level win check. The
+ * actual on-screen CAPTION text is not composed there either: its own
+ * `fn_80006AA4` callee just re-points the live caption Actor at one of 14
+ * pre-existing, pre-composed per-outcome caption Actors
+ * (`lbl_80262AD8[code+0x12A]`) - the literal caption strings could not be
+ * recovered from static analysis alone (see fn_80006AA4.c's own comment
+ * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
+ * throw to land then picks the next per-kind table via the shared
+ * `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
  * `StartNewGameSetup` and on failure sets the real global transition bits
  * (`g_gameStateFlags |= 0x1000`, `g_nextGameStateIndex = GAME_STATE_LOADING`)
  * to bail back to the loading screen - the mechanism that lets this
@@ -104,11 +113,11 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * input, reinforcing the "skippable bumper screen" conclusion in
  * include/game/GameState.h's own enum comment rather than undermining it.
  * No per-player win counter, no "first to N" comparison, and no call into
- * the results/scorecard states was found in any of the 10 entries. Left
- * as raw `fn_`-addressed opaque function pointers here (not independently
- * decompiled into real named .c files - out of scope for the question this
- * investigation was answering), matching this table family's existing
- * documented convention. */
+ * the results/scorecard states was found in any of the 10 entries. The
+ * other 8 slots are left as raw `fn_`-addressed opaque function pointers
+ * here (not independently decompiled into real named .c files - out of
+ * scope for the question this investigation was answering), matching
+ * this table family's existing documented convention. */
 typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 
 /**

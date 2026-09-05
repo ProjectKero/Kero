@@ -28,6 +28,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameBoot.h"
+#include "game/MaybeUpdateSuddenDeathThrowResult.h"
 
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
@@ -54,7 +55,6 @@ extern void fn_80022B8C(void);
 extern void fn_8002F8D8(void);
 extern void fn_8003E518(void);
 extern void fn_80052798(void);
-extern void fn_80069BE0(void);
 extern void fn_800A075C(void);
 extern void fn_800A0870(void);
 extern void fn_800CC2D4(void);
@@ -104,7 +104,7 @@ void *lbl_80164760[17] = {
     (void*)fn_80009F24,
     (void*)fn_80008C5C,
     (void*)fn_80008A8C,
-    (void*)fn_80069BE0,
+    (void*)MaybeUpdateSuddenDeathThrowResult,
     (void*)fn_800A0870,
     (void*)fn_800A075C,
     (void*)fn_800086E4,
