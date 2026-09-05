@@ -7281,10 +7281,14 @@ char lbl_80151674[87] =
 char lbl_801516CB[1] = 
     "\000";
 
-char lbl_801516CC[12] = 
+char lbl_801516CC[12] =
     "#29  Woolly\000";
 
-char lbl_801516D8[16] = 
+/* CONFIRMED (2026-09-05, user screenshot of the real in-game Bottle Cap
+ * gallery): Woolly is an elephant-shaped ancient creature/course hazard -
+ * this "catchphrase" is simply a trumpeting roar, not a verbal quip (the
+ * only bio card in the 50-entry roster that isn't). */
+char lbl_801516D8[16] =
     "PRRRAAAAHHHHHH!\000";
 
 char lbl_801516E8[86] = 
