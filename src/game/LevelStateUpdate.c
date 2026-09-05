@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
@@ -122,8 +123,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * Reads the active player's slot (`g_levelData[g_levelData[0xE]*0xA0+0x91]`,
  * a per-player field not yet added to `PlayerRecord`) and, when no
  * message is pending, checks that player's pad for the reset combo
- * (`held & 0x1600 == 0x1600`, same mask MainLoop's own reset-button check
- * uses) or an already-terminal state (5/7/8/9/0xA) to decide whether to
+ * (`held & 0x1600 == 0x1600`, i.e. PAD_BUTTON_START | PAD_BUTTON_X |
+ * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
+ * already-terminal state (5/7/8/9/0xA) to decide whether to
  * skip the per-state dispatch this frame. Otherwise dispatches through
  * the `LevelSubStateFn` table above by the current state byte, applies
  * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
@@ -247,7 +249,9 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
             if (activeSlot == -1) {
                 skipDispatch = FALSE;
-            } else if ((((*(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC))->held) & 0x1600) == 0x1600) {
+            } else if ((((*(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC))->held)
+                        & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
+                       == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
                 skipDispatch = FALSE;
                 g_resetButtonPressed = TRUE;
             } else {
