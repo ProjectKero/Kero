@@ -289,7 +289,15 @@ def process_one(item):
                 compile_errors[variant] = "timeout"
                 continue
             if rc != 0 or not os.path.exists(out_o):
-                compile_errors[variant] = cerr.decode("utf-8", "replace")[-500:]
+                # MWCC prints its real diagnostic (e.g. "illegal type") to
+                # stdout, not stderr - stderr alone often shows only a
+                # generic "User break, cancelled" abort notice from its own
+                # -maxerrors 1 handling, which looks like an externally-
+                # killed process but isn't (see
+                # kero_m2c_sweep_user_break_root_cause memory). Combine both
+                # so the real error survives into results.jsonl.
+                combined_err = (cout.decode("utf-8", "replace") + cerr.decode("utf-8", "replace")).strip()
+                compile_errors[variant] = combined_err[-500:]
                 continue
             diff = _diff_pct(obj_path, out_o, symbol)
             if diff is None:
