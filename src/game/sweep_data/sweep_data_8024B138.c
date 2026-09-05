@@ -4090,7 +4090,10 @@ u8 gap_05_8025112C_data[0x4] = {
      - r13-0x7f20 (lbl_8029BD20) = the STOCKED-item family, this same
        file's own confirmed `lbl_80251E28` cluster below
        (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=lbl_8016B698)
-     - r13-0x7ef0 (lbl_8029BD50) = a 3rd family, still unidentified
+     - r13-0x7ef0 (lbl_8029BD50) = the 15-frog name/bio table (CONFIRMED
+       2026-09-05 via game/fn_8006B074.c's Sudden Death overlay and
+       game/MaybeDrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
+       the frog-select roster, user-confirmed against the shipped game)
        (802520F8/80252170/802521E8/80252080/80252008, JP=lbl_8016C938)
      - r13-0x7e50 (lbl_8029BDF0) = a 4th family, the 24-entry per-language
        VS-setup UI string table in game/sweep_data/sweep_data_801696EC.c
