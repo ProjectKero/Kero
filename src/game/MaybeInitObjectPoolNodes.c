@@ -16,9 +16,9 @@
  * file's own header). Real per-field meaning of node+0x3C4/+0x3C8 and
  * fn_8006E440's own body are unconfirmed - out of scope this pass.
  *
- * NonMatching, honest first-cut: control flow/field-offsets/call-args
- * confirmed via direct disasm, exact -O4 instruction scheduling not yet
- * chased.
+ * TRUE 100% (raw_bytes_match-confirmed via tools/elfutil.py rawdiff against
+ * the retail obj split; configure.py already declared this Matching -
+ * this header's own "NonMatching, not yet chased" wording was stale).
  */
 s32 MaybeInitObjectPoolNodes(s32 actorManager, void *node, s32 count) {
 
