@@ -2,8 +2,43 @@
 #include "m2c_macros.h"
 #include "game/fn_800C5A74.h"
 
+extern f32 lbl_8029EF60;
 extern f32 lbl_8029EF64;
 extern f32 lbl_8029EF68;
+
+/**
+ * @note Address: 0x800C5A2C
+ * @note Size: 0x48
+ *
+ * The "fade DOWN" mirror of fn_800C5A74 below (found while ground-truth-
+ * disassembling that function's own callers, e.g. game/fn_8005B4A8.c's
+ * real body - address-contiguous, immediately precedes it, and shares
+ * its exact instruction shape with the add/max clamp swapped for a
+ * subtract/min clamp): decrements a float accumulator at `dst+0x0` by
+ * `value` (floored at lbl_8029EF60, the min-clamp sibling of
+ * fn_800C5A74's own lbl_8029EF68), then re-derives the SAME scaled byte
+ * at `dst+0x4` via the SAME lbl_8029EF64 scale constant - the two
+ * functions are genuinely a matched up/down pair over one shared
+ * accumulator+derived-byte record, confirmed via game/fn_8005B4A8.c's
+ * own real body, which calls one or the other on the SAME `dst` address
+ * depending on which direction a given crossfade/highlight widget should
+ * be animating that frame.
+ *
+ * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s
+ * shows this address as the real callee at every `dst+=value` site).
+ * NonMatching, same accepted instruction-scheduling residual class as
+ * fn_800C5A74 below (real logic/operands confirmed, load-ordering not
+ * chased further).
+ */
+void fn_800C5A2C(void *dst, f32 value) {
+    f32 minVal = lbl_8029EF60;
+
+    M2C_FIELD(dst, f32 *, 0) = (f32) (M2C_FIELD(dst, f32 *, 0) - value);
+    if (M2C_FIELD(dst, f32 *, 0) < minVal) {
+        M2C_FIELD(dst, f32 *, 0) = minVal;
+    }
+    M2C_FIELD(dst, s8 *, 4) = (s8) (lbl_8029EF64 * M2C_FIELD(dst, f32 *, 0));
+}
 
 /**
  * @note Address: 0x800C5A74
@@ -16,7 +51,8 @@ extern f32 lbl_8029EF68;
  * +0x24/+0x3C/+0x4C sub-records, each time with `value` = lbl_8029DBA8 -
  * looks like a shared "fade-in progress"/"counter tick" helper for those
  * 3 slots, but real struct/field semantics beyond this are not
- * independently confirmed.
+ * independently confirmed. See fn_800C5A2C above for its "fade DOWN"
+ * mirror, address-contiguous and fused into this same file.
  *
  * Confirmed via m2c + ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_800C0294_text.s): real 2-arg signature - a

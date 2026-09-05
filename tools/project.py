@@ -521,6 +521,19 @@ def generate_build_ninja(
                 pool="cargo",
                 depfile=Path("$target") / "release" / "$bin.d",
                 deps="gcc",
+                # restat: cargo touches its output binary's mtime on every
+                # invocation even when nothing actually changed (a no-op
+                # incremental build still re-links/re-stamps the binary).
+                # Without restat, that spurious mtime bump cascades through
+                # every downstream edge (dtk split -> config.json -> the
+                # self-regenerating build.ninja itself), which can make
+                # ninja's own manifest-reload loop never converge ("manifest
+                # 'build.ninja' still dirty after 100 tries") on a machine
+                # fast enough to run cargo+split+configure.py within the
+                # same filesystem mtime tick. restat makes ninja re-check
+                # the real output mtime after the command runs instead of
+                # assuming it changed just because the rule executed.
+                restat=True,
             )
             cargo_rule_written = True
 
@@ -1536,6 +1549,13 @@ def generate_build_ninja(
         description="SPLIT $in",
         depfile="$out_dir/dep",
         deps="gcc",
+        # restat: config.json's content is deterministic for unchanged
+        # inputs (confirmed byte-identical across repeated runs) - without
+        # restat, a spurious upstream mtime bump (e.g. dtk.exe itself, see
+        # the cargo rule's own restat comment above) cascades through this
+        # edge into the self-regenerating build.ninja edge below, which can
+        # make ninja's manifest-reload loop never converge.
+        restat=True,
     )
     n.build(
         inputs=config.config_path,

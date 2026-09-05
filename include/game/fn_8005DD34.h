@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void fn_8005DD34(s32 a);
+/* Picwick's own (game state 4) real top-level per-frame draw dispatcher -
+ * called once per frame from game/PicwickState_2.c's UpdatePicwickState.
+ * See src/game/fn_8005DD34.c for the full writeup. */
+void fn_8005DD34(void *state);
 
 #endif

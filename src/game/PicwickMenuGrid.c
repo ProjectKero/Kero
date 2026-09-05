@@ -68,8 +68,8 @@ extern f64 lbl_8029DBB8;
  * large fn_8005B898/fn_8005DD34-area 'Picwick' state functions") while
  * documenting a DIFFERENT table, and game/PicwickState_2.c's
  * `UpdatePicwickState` independently confirms the call chain: it
- * forwards to `fn_8005B4A8(lbl_8029C0C0, arg)` (game/fn_8005B4A8.h, still
- * itself unclaimed - the outer per-catch-up-frame pad-polling loop), which
+ * forwards to `fn_8005B4A8(lbl_8029C0C0, arg)` (game/fn_8005B4A8.c, now
+ * decompiled - the real outer per-catch-up-frame pad-polling loop), which
  * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
  * function. `pad` is therefore always player 0's own cached PadSlot
  * (refreshed once per frame by the outer loop, matching
