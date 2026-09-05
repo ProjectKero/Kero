@@ -22,9 +22,15 @@
  * This means the record family's real role, at least via this call path,
  * is to be REFERENCED - collected into a small per-(record-type,language)
  * candidate list of up to 25 pointers - not copied or evaluated at this
- * point; whatever later code walks dest's pointer array (still
- * unidentified - not found anywhere else in retail's .text, see below) is
- * the actual consumer of each record's valueA/valueB/key/flags. Notably,
+ * point. UPDATE (found in a later session): the real code that walks
+ * dest's pointer array afterward IS identified now - game/fn_800A1E9C.c
+ * (logic 100% confirmed, NonMatching by a pure 2-register tie-break),
+ * reached via game/fn_800085E0.c (one of the level's
+ * per-frame `LevelSubStateFn` handlers). It reads 5 signed 16-bit fields
+ * per referenced record as a timed-schedule/milestone gate (an elapsed-
+ * frame-count comparison), not floats/colors - see that file's own header
+ * for the full writeup, including an open discrepancy against
+ * SweepCurveSample's currently declared field layout. Notably,
  * `dest` itself has NO vertex-buffer or color-buffer shape: besides the
  * capped pointer array, its only other fields (set by fn_800A2114, not by
  * this function) are two f32 "scale" values at +0x4/+0x8 (seeded with a
