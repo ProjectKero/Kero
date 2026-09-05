@@ -220,10 +220,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -315,10 +316,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if (inputBits & PAD_BUTTON_UP) {
@@ -475,10 +477,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E1) < 5) {
@@ -587,10 +590,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -718,10 +722,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E3) < 5) {
@@ -834,10 +839,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
+                    g_gameStateFlags |= 0x1000;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                    g_gameStateFlags |= 0x1000;
                 }
-                g_gameStateFlags |= 0x1000;
                 return;
             }
             if ((inputBits & PAD_BUTTON_A) && M2C_FIELD(state, u8 *, 0x7E4) == 0) {
