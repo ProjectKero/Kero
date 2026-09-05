@@ -968,11 +968,23 @@ game/fn_80088680.c:
 game/fn_80088B04.c:
 	.text       start:0x80088B04 end:0x80088B64
 
+game/fn_80088ED8.c:
+	.text       start:0x80088ED8 end:0x80088F08
+
+game/fn_80089390.c:
+	.text       start:0x80089390 end:0x800893C0
+
 game/fn_80089840.c:
 	.text       start:0x80089840 end:0x80089870
 
 game/fn_80089CF4.c:
 	.text       start:0x80089CF4 end:0x80089D24
+
+game/fn_8008A130.c:
+	.text       start:0x8008A130 end:0x8008A15C
+
+game/fn_8008A4CC.c:
+	.text       start:0x8008A4CC end:0x8008A4F8
 
 game/InterpolateEasedValue.c:
 	.text       start:0x8008A840 end:0x8008A8B4
@@ -1565,6 +1577,12 @@ game/DrawTextGlyphs.c:
 
 game/sweep/sweep_800BC148.c:
 	.text       start:0x800BC148 end:0x800BC168
+
+game/fn_800BCBF8.c:
+	.text       start:0x800BCBF8 end:0x800BCC38
+
+game/fn_800BDA6C.c:
+	.text       start:0x800BDA6C end:0x800BDAA8
 
 game/sweep/sweep_800BDC50.c:
 	.text       start:0x800BDC50 end:0x800BDC60
@@ -2590,6 +2608,9 @@ dolphin/mtx/mtx44.c:
 
 game/SetVec3Fields.c:
 	.text       start:0x8012D274 end:0x8012D284
+
+game/fn_8012D284.c:
+	.text       start:0x8012D284 end:0x8012D2B4
 
 game/fn_8012D2B4.c:
 	.text       start:0x8012D2B4 end:0x8012D48C
