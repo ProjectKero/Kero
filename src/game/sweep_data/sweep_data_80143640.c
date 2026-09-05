@@ -109,11 +109,54 @@
       lbl_8016977C[language][planetIndex] (sweep_data_801696EC.c) points at -
       see the course-select lookup finding below for the confirmed reader
       code.
-   2. lbl_80145094, lines ~1749-1908 (HIGH): character/opponent roster short
-      names x 5-6 languages - "Pan-Pan 2", "Princess Tippi", "Princess Tippi
-      2", "Pepe Pappy Papoo", "Sir Waddlelot", "Sparky&Whoosh", "Gumbah-Goo",
-      "King Hippity-Hop", "Captain Oinka". Likely a character-select or bio
-      menu list; not yet cross-referenced to a pointer table.
+   2. lbl_80145094, lines ~1749-1908 (RESOLVED 2026-09-05, was HIGH-confidence
+      recon): character/opponent roster short names x 6 languages - NOT the
+      confirmed 8-playable-character roster (kero_character_roster_and_trophy_list:
+      Scooter/Picwick/Pan-Pan/Princess Tippi/Kosmo/Sir Waddlelot/Sparky &
+      Whoosh/Lunk) and NOT the 15-frog roster either, though it DOES reuse 4
+      of the playable names with a bare " 2" suffix (recolor/alternate-form
+      convention, like a second costume) alongside wholly new NPC-only names:
+      "Pan-Pan 2", "Princess Tippi"/"Princess Tippi 2", "Pepe Pappy Papoo",
+      "Sir Waddlelot"/"Sir Waddlelot 2", "Sparky&Whoosh"/"Sparky&Whoosh 2",
+      "Gumbah-Goo", "King Hippity-Hop", "Captain Oinka". The real Japanese
+      base names (lbl_80144F80-lbl_80145088, just above, direct DOL Shift-JIS
+      read) are: puripuri/basuketto-kun/nurupon/pei-pei(+2)/daru-hime(+2)/
+      gorugonzo-ra(+2)/goo-choki-pa/pengin-robo(+2)/pochi+tama(+2)/adamusuki
+      (+2)/gashapon-mukku/ousama("King")/buuchin - 19 base identities, several
+      with a "2" variant, i.e. an NPC/rival cast layered ON TOP of the
+      playable roster, not a duplicate of it. The REAL parent "table of
+      tables" was found: `lbl_80169974[6]` in
+      game/sweep_data/sweep_data_801696EC.c (one pointer per language, same
+      6-language order as the neighboring `lbl_8016977C` planet table) ->
+      each points at a 20-entry `void*[20]` per-language roster
+      (lbl_80169794 JP / lbl_801697E4 EN / lbl_80169834 ES / lbl_80169884 FR
+      / lbl_801698D4 DE / lbl_80169924 IT) mixing these 19 static name
+      strings with 9 (10 in the French row) runtime .bss buffer pointers
+      (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
+      human-player-entered name slots for local multiplayer). REAL
+      CONNECTING CODE found (both still undecompiled asm, not yet ported):
+      `fn_80043EB4` (0x80043EB4, one of MaybeUpdateCourseSelectState's own
+      per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
+      "COURSE-SELECT" writeup below) reads `lbl_80169974[MaybeGetLanguage()]
+      [charIndex]` per roster row to build on-screen tournament-bracket
+      entries; `fn_800A0318` (0x800A0318, already extern-declared and called
+      from game/LevelStateUpdate.c's state-byte==8 draw case - see that
+      file's own comment) does the identical MaybeGetLanguage() ->
+      lbl_80169974[lang][idx] lookup twice per call (2 different struct
+      offsets/scroll-animation instances) and feeds each result into a
+      scrolling-text draw call (0x8009a59c) - i.e. this draws an animated,
+      per-language scrolling NAME BANNER for 2 on-screen entities at once,
+      consistent with a Champion-mode "vs" or tournament-bracket display.
+      Neither function has been ported to C in this pass (fn_800A0318 alone
+      is ~1092 bytes/273 instructions with float scroll-offset math and 2
+      draw-call sites - a real future decompile target, not attempted here);
+      the data-side finding (real table + real 2 call sites) is what's new.
+      The sibling `u32 lbl_8016998C[6]` (one word per language, right after
+      `lbl_80169974` in that file) is a real, still-unexplained per-language
+      4-byte-per-language sequence (raw bytes 00 00 06 00 / 00 06 06 07 /
+      07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for JP/EN/ES/FR/
+      DE/IT) - no accessing code or confirmed pattern found for it, left
+      unnamed/unclaimed rather than guessed.
    3. lbl_8014AA20, lines ~4272-8841 (VERY HIGH): a 50-entry numbered
       name+catchphrase+flavor-text bio-card list, repeated in FULL for SIX
       languages back to back - Japanese (~4272-4791), Italian ("#1 Scooter"

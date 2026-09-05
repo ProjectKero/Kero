@@ -697,6 +697,63 @@ void *lbl_8016977C[6] = {
     (void*)lbl_80169768,
 };
 
+/* NPC/opponent roster name table (investigated 2026-09-05, following up a
+ * survey-pass flag on sweep_data_80143640.c's own lbl_80145094 string data -
+ * see that file's own top comment, item 2, for the full string-content
+ * writeup and Japanese-name decode). `lbl_80169974[6]` below (one entry per
+ * language, JP/EN/ES/FR/DE/IT - the SAME 6-language order as the
+ * neighboring `lbl_8016977C` planet-name table above) is the real "table of
+ * tables": each points at one of these six 20-entry `void*[20]` rows
+ * (lbl_80169794 JP, lbl_801697E4 EN, lbl_80169834 ES, lbl_80169884 FR,
+ * lbl_801698D4 DE, lbl_80169924 IT). Every row has the IDENTICAL slot
+ * shape: 9 slots (10 in the FR row, which substitutes lbl_8029D640 for
+ * lbl_8029D628 at slot 9) are runtime .bss buffer pointers
+ * (lbl_8029D5F8..lbl_8029D640, 8 bytes apart, past-DOL/no static content -
+ * plausible human-player-entered name buffers for local multiplayer
+ * Champion-mode slots), and the other 11 slots are static localized-name
+ * strings identifying a specific character - some shared byte-for-byte
+ * across every language (proper nouns never translated: "Sparky&Whoosh"/
+ * "Sparky&Whoosh 2"/"Gumbah-Goo" always point at the same English-language
+ * bytes even in the JP/ES/FR/DE/IT rows), others genuinely localized per
+ * row (e.g. "Princess Tippi"/"Prinzessin Tippi"/"Principessa Tippi").
+ * 4 of the 8 confirmed-playable characters' own names reappear here with a
+ * bare " 2" suffix (Pan-Pan 2, Princess Tippi 2, Sir Waddlelot 2,
+ * Sparky&Whoosh 2) - a recolor/alternate-costume convention - alongside
+ * wholly NPC-only identities (Pepe Pappy Papoo, Gumbah-Goo, King
+ * Hippity-Hop, Captain Oinka) not present in either confirmed roster
+ * (kero_character_roster_and_trophy_list's 8 playables or the 15-frog
+ * roster). This is a THIRD, distinct roster: NPC/rival opponent portraits,
+ * layered on top of the playable cast rather than duplicating it.
+ *
+ * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
+ *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's
+ *     own per-frame dispatch table `lbl_8016850C` - see
+ *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
+ *     `lbl_80169974[MaybeGetLanguage()][charIndex]` (confirmed via
+ *     tools/elfutil.py find_address_taken_refs against the whole retail
+ *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
+ *     per tournament-bracket entry to fetch that entry's localized name.
+ *   - `fn_800A0318` (0x800A0318, already extern-declared and dispatched from
+ *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
+ *     file's own comment) does the identical MaybeGetLanguage() ->
+ *     lbl_80169974[lang][idx] lookup TWICE per call (2 real hit addresses,
+ *     0x800a05f4 and 0x800a068c, at 2 different struct-relative indices),
+ *     each result fed into a scrolling-text draw call (0x8009a59c) with its
+ *     own independent float scroll-offset animation - i.e. this draws 2
+ *     simultaneous animated per-language name banners, consistent with a
+ *     Champion-mode "vs" or bracket-progression screen. Neither function
+ *     was ported to C in this pass (fn_800A0318 alone is ~1092 bytes/273
+ *     instructions of scroll-animation float math plus 2 draw-call sites -
+ *     a real future decompile target); this pass's contribution is finding
+ *     the real table shape and both real consumers via a genuine
+ *     project-wide reference scan, not guessing at either.
+ *
+ * `u32 lbl_8016998C[6]` immediately below `lbl_80169974` is a real,
+ * still-unexplained per-language 4-byte sequence (raw bytes 00 00 06 00 /
+ * 00 06 06 07 / 07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for
+ * JP/EN/ES/FR/DE/IT respectively) - no accessing code or confirmed
+ * data-relationship was found for it in this pass, so it keeps its generic
+ * name rather than a guessed one. */
 void *lbl_80169794[20] = {
     (void*)lbl_80144F80,
     (void*)lbl_80144F8C,
