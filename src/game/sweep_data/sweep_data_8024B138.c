@@ -1671,7 +1671,7 @@ extern void fn_800831D0(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
 extern void fn_800BFC14(void);
-extern void fn_800C09CC(void);
+extern void UpdateVsArenaSetupState(void);
 extern void MaybeUpdateMusicStreamState(void);
 
 SweepPairKeyEntry lbl_8024B138[4] = {
@@ -3758,17 +3758,17 @@ struct {
     void* p10;
     void* p11;
 } jumptable_80250D78 = {
-    (void*)((u8*)fn_800C09CC + 0x2C8),
-    (void*)((u8*)fn_800C09CC + 0x604),
-    (void*)((u8*)fn_800C09CC + 0x94C),
-    (void*)((u8*)fn_800C09CC + 0xD28),
-    (void*)((u8*)fn_800C09CC + 0xF64),
-    (void*)((u8*)fn_800C09CC + 0x11B8),
-    (void*)((u8*)fn_800C09CC + 0x11F8),
-    (void*)((u8*)fn_800C09CC + 0x11F8),
-    (void*)((u8*)fn_800C09CC + 0x11F8),
-    (void*)((u8*)fn_800C09CC + 0x11F8),
-    (void*)((u8*)fn_800C09CC + 0x2214)
+    (void*)((u8*)UpdateVsArenaSetupState + 0x2C8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x604),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x94C),
+    (void*)((u8*)UpdateVsArenaSetupState + 0xD28),
+    (void*)((u8*)UpdateVsArenaSetupState + 0xF64),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x11B8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x11F8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x11F8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x11F8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x11F8),
+    (void*)((u8*)UpdateVsArenaSetupState + 0x2214)
 };
 
 u8 gap_05_80250DA4_data[0x4] = {
