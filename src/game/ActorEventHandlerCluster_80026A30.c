@@ -213,9 +213,26 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
  * (bit `list[-1] & 7` of byte `list[-1] >> 3`), but a pure test - writes
  * 1 or 0 to dest->result depending on whether the bit is set, or 0 if
- * g_currentSaveSlot is NULL. NonMatching: correct control flow/values,
- * but a residual register-allocation gap remains in the bit-test/select
- * codegen.
+ * g_currentSaveSlot is NULL.
+ *
+ * NonMatching, improved 2026-09-05 from 14/20 to 11/20 raw instruction
+ * diffs (permuter, ~18000 iterations, isolated single-function base.c):
+ * aliasing the second `list[-1]` read through its own `idx` local (same
+ * value, different access path) nudges the register allocator enough to
+ * close 4 of the diffs. Remaining gap is a genuine structural residual,
+ * NOT a register tie-break: retail's real bit-test/branch is compiled as
+ * `beq set_zero; b store` (an extra unconditional jump skipping the
+ * zero-set code on the taken path) where every semantically-equivalent
+ * C shape tried here - the original `if (!cond) result = 0;`, an
+ * explicit `if/else` assigning both arms, an empty-true-branch
+ * `if (cond) {} else {...}`, an explicit `== 0` comparison, and a
+ * `goto`-based skip - all get canonicalized by MWCC -O4 to the more
+ * efficient `bne store` (no extra jump) instead. The permuter did find
+ * one candidate matching retail's exact `beq/b` shape by making
+ * `result` alias the raw loaded byte instead of the boolean 0/1 this
+ * function's own contract documents above - rejected as a real
+ * behavioral change (any caller doing `result == 1` rather than a
+ * truthy check would break), not landed. Not chased further.
  */
 void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
@@ -223,8 +240,9 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
 
     if (snd != NULL) {
         s32 result = 1;
+        s32 idx = -1;
 
-        if (!(snd[(listI[-1] >> 3) + 0x32] & (1 << (listI[-1] & 7)))) {
+        if (!(snd[(listI[-1] >> 3) + 0x32] & (1 << (listI[idx] & 7)))) {
             result = 0;
         }
         record->result = result;
