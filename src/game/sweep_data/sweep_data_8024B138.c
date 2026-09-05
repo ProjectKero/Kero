@@ -4077,14 +4077,30 @@ u8 gap_05_8025112C_data[0x4] = {
    (80251838), 3=French(80251A90), 4=German(80251388), 5=Italian(80251130)
    - a separate, un-selected Japanese block also exists earlier in this
    file (lbl_8014AA20's own "#1" entry) but is NOT one of this table's 5
-   language slots; not yet traced to its own selection mechanism. This
-   SAME function simultaneously sets 2 sibling .sbss globals to the
-   language-matched member of the lbl_80251CE8 family (r13-0x7f20 =
-   lbl_8029BD20) and the lbl_80252008 family (r13-0x7ef0 = lbl_8029BD50) -
-   i.e. these 3 families of 5 are 3 parallel per-language string tables
-   selected together by one language index (the other 2 families are a
-   SEPARATE table, not yet identified - not confirmed to be Bottle-Cap
-   related). Fields retyped `const char*` (from `void*`) only where
+   language slots; not yet traced to its own selection mechanism.
+
+   UPDATE (2026-09, full disasm of MaybeSetLanguageStringTables read):
+   the function actually handles a real 6th case too (`language`==0,
+   JAPANESE - contra the "0=unhandled/other-blob default" note above),
+   and drives FOUR parallel .sbss globals per case, not the 2 previously
+   guessed - i.e. 4 parallel per-language table families selected
+   together by one language index, not 3:
+     - r13-0x7ed0 (lbl_8029BD70) = THIS Bottle-Cap family
+       (lbl_802515E0/80251838/80251A90/80251388/80251130, JP=lbl_8016E208)
+     - r13-0x7f20 (lbl_8029BD20) = the STOCKED-item family, this same
+       file's own confirmed `lbl_80251E28` cluster below
+       (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=lbl_8016B698)
+     - r13-0x7ef0 (lbl_8029BD50) = a 3rd family, still unidentified
+       (802520F8/80252170/802521E8/80252080/80252008, JP=lbl_8016C938)
+     - r13-0x7e50 (lbl_8029BDF0) = a 4th family, the 24-entry per-language
+       VS-setup UI string table in game/sweep_data/sweep_data_801696EC.c
+       (`lbl_8016A148`/`lbl_8016A1A8`/.../`lbl_8016A2C8` - see that
+       array's own top comment) - CONFIRMED genuinely separate (not a
+       real 2D array) by this exact same real switch, not just
+       address-gap inference.
+   All 4 families are set via the identical pattern: one `lis`/`addi`
+   pair per family per case (24 total for 6 cases x 4 families),
+   0x800CE124-0x800CE258. Fields retyped `const char*` (from `void*`) only where
    dtk's own relocation-based string detector flagged the target symbol
    `data:string` in symbols.txt - a real, mechanical, per-slot check (not
    assumed uniformly); slots that stayed `void*` point at non-string
