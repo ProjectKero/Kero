@@ -49,7 +49,15 @@ extern f32 lbl_8029C8AC;
  * two different call shapes below - (elapsed, self) vs (avg, byteOffset,
  * signBit, elapsed+1) - are both confirmed via disasm, but their real
  * purpose/whichever field selects between them (lbl_8029C06C) is not yet
- * understood). A state requests a transition by setting bit 0x1000 of
+ * understood). Re-verified byte-for-byte against retail disasm 2026-09-04:
+ * the else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
+ * GameStateEntry)` (a `mulli`), NOT a pointer-subtraction from a shared
+ * `stateEntry` local - retail recomputes `&g_gameStates[g_gameStateIndex]`
+ * independently in each branch/call site (own `lis`/`addi` pair each time,
+ * confirmed via separate relocation entries at each site), so there is no
+ * real cached `stateEntry` variable in the source at all; each of the 4
+ * call sites (`init` x2, `update` x2, `exit`) writes out its own array
+ * subscript inline. A state requests a transition by setting bit 0x1000 of
  * g_gameStateFlags; MainLoop then calls the old state's `exit`, advances
  * g_gameStateIndex to g_nextGameStateIndex, and calls the new state's
  * `init`. */
@@ -63,7 +71,6 @@ void MainLoop(void) {
     u32 signBit;
     u32 byteOffset;
     PadSlot* padStatus;
-    void* stateEntry;
 
     g_resetInProgress = 0;
     g_resetButtonPressed = 0;
@@ -164,12 +171,11 @@ void MainLoop(void) {
         }
 
         if (lbl_8029C048 == 0) {
-            stateEntry = &g_gameStates[g_gameStateIndex];
             if (lbl_8029C06C != 0) {
-                ((void (*)(s32, void*)) g_gameStates[g_gameStateIndex].update)(elapsed, stateEntry);
+                ((void (*)(s32, void*)) g_gameStates[g_gameStateIndex].update)(elapsed, &g_gameStates[g_gameStateIndex]);
             } else {
-                byteOffset = (u8*) stateEntry - (u8*) g_gameStates;
                 signBit = ((u32) elapsed + 1) >> 31;
+                byteOffset = g_gameStateIndex * sizeof(GameStateEntry);
                 ((void (*)(s32, u32, u32, u32)) g_gameStates[g_gameStateIndex].update)(
                     (s32) (signBit + elapsed + 1) >> 1, byteOffset, signBit, elapsed + 1);
             }
