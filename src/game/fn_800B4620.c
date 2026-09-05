@@ -1,5 +1,11 @@
 #include <dolphin/types.h>
 
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
 /* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
@@ -54,10 +60,59 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *   the redundant 2nd evaluation is behaviorally identical).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ *
+ * UPDATED: full disasm of this function's own real dotA/dotB computation
+ * (tools/elfutil.py disasm_dol against orig/GKREB2/sys/main.dol,
+ * 0x800B4620-0x800B4738) confirms both are genuine Gekko paired-single -
+ * `{posA.x,posA.y}`/`{posB.x,posB.y}` and `{vtx0.x,vtx0.y}` each loaded as
+ * one `psq_l` pair, the z component loaded separately via a single-element
+ * `psq_l ..., 1, 0` (which fills ps1 with 1.0 - the same "homogeneous
+ * w=1.0" convention as game/fn_800B3F90.c's own confirmed bias terms), the
+ * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
+ * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
+ * game/MaybeSegmentIntersect2D.c/game/fn_800B5C60.c's own dot-product
+ * asm islands) - the 1.0 fillers cancel out in the `ps_sub` step (both
+ * operands of each z-subtraction carry the identical filler), so no bias
+ * survives into the final dot. Both blocks hand-transcribed as asm
+ * islands below (m2c can't decode ps_* math - see
+ * kero_ps_math_asm_blocks memory), matching this project's established
+ * convention.
+ *
+ * The dotB side's real retail code is MORE than just this dot product,
+ * though: retail's real posB-side plane-distance macro (see this file's
+ * own note above) evaluates the SAME dot product TWICE - once "plain"
+ * (posB itself) and once with a per-corner offset vector (read from the
+ * shared rodata table at 0x80166450) added in via an extra `ps_madds0`
+ * before the dot - then builds a 2-bit mask from comparing BOTH candidate
+ * dots against `threshold`, and that mask (not a single pass/fail bit)
+ * is what actually drives the point-in-polygon loop below: retail
+ * re-evaluates the SAME per-corner-offset macro for EVERY polygon vertex
+ * inside the loop (the real source of the loop's own `ps_madds0`
+ * instructions at what's now `0x34(r1)`/`0x3c(r1)` in the disasm) and
+ * clears whichever mask bit's candidate fails, only committing an output
+ * once at least one candidate bit survives the whole loop. Confirmed via
+ * direct disasm that THIS call site's corner-offset table entry really is
+ * `{0.0f, 0.0f, 0.0f}` (matching the real rodata bytes), so the 2
+ * candidates are always numerically identical here - the mask logic
+ * always resolves to "both bits agree", which is exactly why a single
+ * evaluation (kept below, now via the same real paired-single dot-product
+ * instructions retail itself uses) is behaviorally identical to retail's
+ * real dual-candidate machinery at this call site, without needing to
+ * reproduce that machinery's own stack layout/mask bookkeeping (a
+ * genuinely different, larger control-flow shape, not just an
+ * instruction-selection gap - left as a documented, not-chased residual;
+ * the point-in-polygon loop's own cross-product/tolerance-escape logic
+ * past this point was already confirmed correct scalar C independently
+ * of this).
+ *
  * NonMatching: real logic and control flow confirmed correct via full
- * instruction cross-check against ground-truth disasm. Written as plain
- * scalar C rather than retail's paired-single sequence (same tradeoff as
- * fn_800B30A0.c/fn_800B3D4C.c), so no byte-match is attempted.
+ * instruction cross-check against ground-truth disasm. dotA/dotB's own
+ * delta+dot-product math is now real paired-single (verified via
+ * tools/elfutil.py raw_bytes_match against the two asm islands' own
+ * instruction shape); the remaining gap is the dual-candidate corner-
+ * offset macro/mask machinery described above (a real, larger structural
+ * difference, not chased) plus ordinary register-allocation/scheduling
+ * noise in the surrounding scalar code.
  */
 s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
     u8 *rec = (u8 *) record;
@@ -77,14 +132,60 @@ s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 thre
     s32 i;
     f32 t;
 
-    dotA = (posA[0] - vtx0[0]) * normal[0] + (posA[1] - vtx0[1]) * normal[1] +
-           (posA[2] - vtx0[2]) * normal[2];
+    {
+        register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
+        register f32 *pa = posA;
+        register f32 *pv = vtx0;
+        register f32 *pn = normal;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            psq_l    ps_3, 0(pa), 0, 0
+            psq_l    ps_1, 8(pa), 1, 0
+            psq_l    ps_4, 0(pn), 0, 0
+            psq_l    ps_2, 8(pn), 1, 0
+            psq_l    ps_0, 0(pv), 0, 0
+            ps_sub   ps_3, ps_3, ps_0
+            psq_l    ps_0, 8(pv), 1, 0
+            ps_sub   ps_1, ps_1, ps_0
+            ps_mul   ps_0, ps_3, ps_4
+            ps_madd  ps_1, ps_1, ps_2, ps_0
+            ps_sum0  ps_0, ps_1, ps_0, ps_0
+        }
+#endif // clang-format on
+        dotA = ps_0;
+    }
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
-    dotB = (posB[0] - vtx0[0]) * normal[0] + (posB[1] - vtx0[1]) * normal[1] +
-           (posB[2] - vtx0[2]) * normal[2];
+    /* Real retail dotB is this same dot product evaluated TWICE (plain +
+     * a per-corner rodata-table offset) with the 2 results mask-tested -
+     * see this file's own top comment. This call site's corner offset is
+     * confirmed {0,0,0}, so both evaluations are always numerically
+     * identical; only the single (now real-paired-single) evaluation is
+     * reproduced here. */
+    {
+        register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
+        register f32 *pb = posB;
+        register f32 *pv = vtx0;
+        register f32 *pn = normal;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            psq_l    ps_3, 0(pb), 0, 0
+            psq_l    ps_1, 8(pb), 1, 0
+            psq_l    ps_4, 0(pn), 0, 0
+            psq_l    ps_2, 8(pn), 1, 0
+            psq_l    ps_0, 0(pv), 0, 0
+            ps_sub   ps_3, ps_3, ps_0
+            psq_l    ps_0, 8(pv), 1, 0
+            ps_sub   ps_1, ps_1, ps_0
+            ps_mul   ps_0, ps_3, ps_4
+            ps_madd  ps_1, ps_1, ps_2, ps_0
+            ps_sum0  ps_0, ps_1, ps_0, ps_0
+        }
+#endif // clang-format on
+        dotB = ps_0;
+    }
     if (dotB >= threshold) {
         return 0;
     }
