@@ -70,24 +70,60 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
  * setting up the shared progress-bar widget (`lbl_80262520`, the SAME
  * one `game/GameBoot.c`'s own boot sequence uses) via `fn_801400A0` with
- * 2 real rect constants (`lbl_80143650`/`lbl_80143660`) - retail copies
- * both rects onto its own stack first and passes those copies as the
- * 3rd/4th args (simplified here to pass the real globals directly,
- * behaviorally identical since they're read-only inputs, but a real
- * simplification worth knowing about if chasing byte-exactness later).
- * raw_bytes_match 125/154 words differ as of 2026-09-02 - every real
- * call/global reference is present in the correct order (confirmed via
- * the relocation list, not just plausible), the gap is retail's
- * dynamic-stack-alignment prologue (`clrlwi`/`subfic`/`stwux`, vs this
- * compile's plain fixed-size `stwu`) plus the un-reproduced rect
- * stack-copies noted above - a structural difference from this
- * function's own local-variable shape, not a logic error. UPDATED
- * 2026-09-04: this comment's "several still-unnamed callees" list was
- * stale - re-checked every one against configure.py's own Object()
- * entries: `MaybeResetActorManager` (was fn_800AD6DC) and `fn_800B9B10`
- * (now `GetStride0xCArrayElementAddress`, Matching) both already had
- * real Object()s; `fn_800A4AD8` is `AllocScaleRecord` (Matching);
- * `fn_800A0C2C`/`fn_800A0BF0` are `MaybeCreateWorkerThread`/
+ * 2 real rect constants (`lbl_80143650`/`lbl_80143660`).
+ *
+ * UPDATED 2026-09-05: closed both structural gaps this comment used to
+ * describe as "not yet seriously attempted." (1) Retail's dynamic-
+ * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is now reproduced
+ * exactly: this project's established `__attribute__((aligned(16)))`-
+ * local convention (see e.g. game/DrawItemListSetup.c) applies here too
+ * - `rectA`/`rectB` below are real 16-byte-aligned stack locals, and
+ * declaring them forces MWCC to emit the same dynamic realignment
+ * retail has, byte-for-byte through the whole prologue (`clrlwi r11,r1,
+ * 0x1c` / `subfic r11,r11,-0x50` / `stwux r1,r1,r11` / `mflr` / both
+ * `stw`s). (2) The "un-reproduced rect stack-copies" are now real: retail
+ * copies each of `lbl_80143650`/`lbl_80143660`'s 4 words onto its own
+ * stack (at `r1+0x30`/`r1+0x20`) via plain word loads/stores - calling
+ * `memcpy()` instead compiled to real `bl memcpy` calls (wrong shape);
+ * writing it as 8 explicit `rectN[i] = lbl_..[i];` word assignments (in
+ * `rectB` before `rectA` - matches retail's own load/store interleaving,
+ * confirmed by trying both orders) gets MWCC to inline the copy as
+ * loads/stores and reuse the SAME loaded registers for the `a`/`b`/`c`/`d`
+ * call arguments below (`lbl_80143660[2]`/`[1]`/`[0]`/itself) exactly like
+ * retail's real register-starved reuse. `fn_801400A0` is now called with
+ * the local stack copies (`rectA`/`rectB`) as the 3rd/4th args, not the
+ * raw globals. raw_bytes_match improved from 125/154 to 78/144 words
+ * differing (object size now matches retail exactly, 576 bytes both
+ * sides - it no longer even reports a length mismatch).
+ *
+ * The remaining 78-word gap is TWO newly-exposed, smaller, and DIFFERENT
+ * residuals from the ones above (both real attempts, both reverted after
+ * verifying no improvement):
+ * (a) retail's `if (ctx[0]==8) {...}`/`if (ctx[0]==9) {...}` pair
+ * compiles as a single combined `cmpwi r0,9`/`cmpwi r0,8` dispatch that
+ * jumps DIRECTLY into the 2nd block's body when `ctx[0]` was already 9 on
+ * entry (skipping a redundant re-test) - tried restructuring the source
+ * with an explicit `goto` (checking `==9` first, falling into a shared
+ * label placed right after `ctx[0] = 9;`) to force that exact control
+ * flow; this changed the emitted instruction COUNT (not just order),
+ * reintroducing the whole-function 4-byte size mismatch and regressing
+ * to 80 diffs - reverted, kept as plain sequential `if`s.
+ * (b) `tableIndex` lands in `r0` in retail vs `r4` here (tried swapping
+ * local declaration order with `courseIndex` - no effect, still 78), and
+ * retail's rect-copy tail uses only plain `lwz`/`stw`, while this compile
+ * opportunistically emits one `lwzu` (load-with-update) for `rectA`'s
+ * sequential reads (tried filling `rectA` in descending index order to
+ * disrupt the auto-increment recognition - regressed to 89 diffs,
+ * reverted). Both (a) and (b) are genuine register/instruction-selection
+ * tie-breaks, not logic errors - a permuter run scoped to just this
+ * function is the next reasonable step, not further hand permutation.
+ *
+ * UPDATED 2026-09-04: this comment's "several still-unnamed callees"
+ * list was stale - re-checked every one against configure.py's own
+ * Object() entries: `MaybeResetActorManager` (was fn_800AD6DC) and
+ * `fn_800B9B10` (now `GetStride0xCArrayElementAddress`, Matching) both
+ * already had real Object()s; `fn_800A4AD8` is `AllocScaleRecord`
+ * (Matching); `fn_800A0C2C`/`fn_800A0BF0` are `MaybeCreateWorkerThread`/
  * `MaybeResumeWorkerThread` (game/WorkerThread.c, both Matching - this
  * file previously called them via 2 stale placeholder-named local
  * headers instead of the real shared one, a real latent link-time bug
@@ -104,6 +140,8 @@ void MaybeInitLevelState(void) {
     s32 courseIndex;
     s32 tableIndex;
     s32 sp10;
+    s32 rectA[4] __attribute__((aligned(16)));
+    s32 rectB[4] __attribute__((aligned(16)));
 
     MaybeResetActorManager((void *) g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
@@ -157,7 +195,15 @@ void MaybeInitLevelState(void) {
     *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
     MaybeResumeWorkerThread(ctx);
 
-    fn_801400A0(lbl_80262520, 1, lbl_80143650, lbl_80143660,
+    rectB[0] = lbl_80143660[0];
+    rectB[1] = lbl_80143660[1];
+    rectB[2] = lbl_80143660[2];
+    rectB[3] = lbl_80143660[3];
+    rectA[0] = lbl_80143650[0];
+    rectA[1] = lbl_80143650[1];
+    rectA[2] = lbl_80143650[2];
+    rectA[3] = lbl_80143650[3];
+    fn_801400A0(lbl_80262520, 1, rectA, rectB,
                 lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],
                 lbl_80143660, lbl_8029C8DC, lbl_8029C8C8);
 
