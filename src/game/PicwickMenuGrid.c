@@ -481,13 +481,19 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 g_gameStateFlags |= 0x1000;
                 return;
             }
-            if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E1) < 0x11) {
+            if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E1) < 5) {
                 /* Reset all 17 ITEMS-list widgets to their neutral origin,
                  * matching game/PicwickState.c's own "reset a run of
-                 * VsArenaWidget-style records" idiom. */
+                 * VsArenaWidget-style records" idiom. Confirmed via real
+                 * disasm (build/GKREB2/obj/game/PicwickMenuGrid.o): the
+                 * guard threshold is 5 (not 0x11 - that was a stale guess),
+                 * and the 17 records live at state+0x5F0 directly (NOT
+                 * +0x100 - that extra base offset was a real bug), 0x10
+                 * bytes apart, compiled as 16 unrolled stores plus a real
+                 * 1-iteration tail loop for the 17th (index 16). */
                 u32 i;
                 for (i = 0; i < 17; i++) {
-                    u8 *rec = (u8 *) state + 0x100 + i * 0x10;
+                    u8 *rec = (u8 *) state + i * 0x10;
                     M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
                     M2C_FIELD(rec, f32 *, 0x5F4) = lbl_8029DB9C;
                 }
@@ -719,10 +725,15 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 return;
             }
             if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E3) < 5) {
-                /* Reset all 13 FROGS-list widgets to their neutral origin. */
+                /* Reset all 13 FROGS-list widgets to their neutral origin.
+                 * Confirmed via real disasm: same state+0x5F0 base as the
+                 * ITEMS tab's own 17-record reset above (a shared scratch
+                 * area reused by whichever tab is active) - NOT +0xC0, that
+                 * was a stale guess. Compiled as 12 unrolled stores plus a
+                 * real 1-iteration tail loop for the 13th (index 12). */
                 u32 i;
                 for (i = 0; i < 13; i++) {
-                    u8 *rec = (u8 *) state + 0xC0 + i * 0x10;
+                    u8 *rec = (u8 *) state + i * 0x10;
                     M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
                     M2C_FIELD(rec, f32 *, 0x5F4) = lbl_8029DB9C;
                 }
