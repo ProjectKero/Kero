@@ -52,10 +52,16 @@ typedef void (*ThrowMarkerDrawFn)(void *ctx, void *slot, f32 a, f32 b, f32 c);
  *     texture via `g_levelData + (temp_r24_2+0xC)*0xC + 0x488` - a small
  *     per-index texture-handle table, real shape unconfirmed).
  *  5. `MaybeForwardSimpleEvent1` calls that draw hole-number/par-style
- *     small overlay glyphs via `SetFontAtlas(0)`, keyed off `ctx->unkA`
- *     (1 or 2 select a different pair of per-player stat arrays,
- *     `lbl_8029BD20`/`lbl_8029BD50`) - exact real-world meaning of these
- *     2 arrays not confirmed.
+ *     small overlay glyphs via `SetFontAtlas(0)`, keyed off `ctx->unkA`:
+ *     case 1 looks up an item ID (0-16) into `lbl_8029BD20`, the
+ *     language-selected copy of the "STOCKED" item {name,desc} table
+ *     (see game/sweep_data/sweep_data_8024B138.c's `lbl_80251E28`
+ *     family's own comment - same table ShopStateUpdate.c reads for the
+ *     Shop screen); case 2 looks up a frog ID (0-14) into `lbl_8029BD50`,
+ *     the language-selected copy of the 15-frog "select a frog" roster
+ *     (see that same file's `lbl_80252008` family's own comment). Both
+ *     draw the looked-up name then description as 2 stacked overlay
+ *     captions - CONFIRMED 2026-09 (previously flagged as unconfirmed).
  *  6. A final "shake"-style quad using the same `lbl_8029DF14..DF28`
  *     corner-offset constants as game/LevelStateUpdateSuddenDeath.c's own
  *     caption-quad draw.
@@ -227,7 +233,7 @@ void fn_8006B074(void *ctx) {
         s32 a = *(u8 *) (p2 + 0x8B) - 1;
         s32 b = *(u8 *) (p2 + slot + 0x85) - 1;
         s32 kind;
-        s32 par;
+        s32 itemId;
 
         SetFontAtlas(0);
         if (b < 0) {
@@ -243,9 +249,10 @@ void fn_8006B074(void *ctx) {
         }
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, *(void **) (lbl_8029BDF0 + kind * 4 + 0x34), 0xFFFF);
-        par = *(u8 *) (p2 + slot + 0x85) - 1;
-        if ((par >= 0) && (par <= 0x10)) {
-            u8 *e = lbl_8029BD20 + par * 8;
+        /* item ID (0-16) into the language-selected STOCKED item table. */
+        itemId = *(u8 *) (p2 + slot + 0x85) - 1;
+        if ((itemId >= 0) && (itemId <= 0x10)) {
+            u8 *e = lbl_8029BD20 + itemId * 8;
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
                 0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
@@ -257,14 +264,15 @@ void fn_8006B074(void *ctx) {
         u8 slot = *(u8 *) (c + 0xD);
         u8 par1 = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + 0x90);
         s32 dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
-        s32 par;
+        s32 frogId;
 
         SetFontAtlas(0);
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, *(void **) (lbl_8029BDF0 + (dir + 6) * 4 + 0x34), 0xFFFF);
-        par = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
-        if ((par >= 0) && (par <= 0xE)) {
-            u8 *e = lbl_8029BD50 + par * 8;
+        /* frog ID (0-14) into the language-selected 15-frog roster table. */
+        frogId = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
+        if ((frogId >= 0) && (frogId <= 0xE)) {
+            u8 *e = lbl_8029BD50 + frogId * 8;
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
                 0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,

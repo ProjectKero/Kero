@@ -6141,11 +6141,72 @@ struct {
     (const char*)lbl_80157024
 };
 
-/* Real per-language string table, sibling of the lbl_80251130/lbl_80251CE8
+/* CONFIRMED (2026-09) real identity: this is the "select a frog" roster
+   (15 playable frogs, name + one-line ability bio each) backing VS
+   Arena's per-player frog-select screen - game/UpdateVsArenaSetupState.c's
+   own `frogCursor[4]`/`availableFrogMask` fields cycle a per-player frog
+   ID with `% 15` arithmetic (that file's own comment), exactly this
+   table's real entry count. Real confirmed accessor: game/fn_8006B074.c's
+   Sudden Death "throw marker board" draw helper reads the
+   language-selected copy of this exact table through the .sbss global
+   lbl_8029BD50 (its `ctx->unkA == 2` case), indexing it `frogId * 8`
+   (8 bytes/entry = {name ptr, desc ptr}, frogId bounds-checked to 0-14)
+   to draw a per-throw-slot frog's name/description as an overlay caption
+   - the same {name, desc} pair layout confirmed here field-by-field, and
+   the same per-language-table convention as the sibling item table
+   (lbl_80251E28 family, this file's own comment above) whose analogous
+   `ctx->unkA == 1` case reads lbl_8029BD20 the same way. The VS Arena
+   frog-select screen's OWN draw call (presumably showing the same info
+   while the cursor cycles) has NOT been traced to a specific caller -
+   game/UpdateVsArenaSetupState.c's own still-undecompiled callees
+   (fn_800C2F80/fn_800C2F00/fn_800C2E80/fn_8007D718) are reasonable next
+   candidates, not confirmed.
+
+   11 of the 15 names live in a separate small .sdata2 pool (this file's
+   own extern block above, lbl_8029F2F0.. for the English instance) rather
+   than in the big string blob - same real, already byte-matched .rodata
+   split as the item table's own 5-name .sdata2 pool. Direct DOL string
+   reads confirm each language's pool mirrors the same untranslated
+   English proper nouns for most slots (Skitter/Slugger/Pouncer/Dipsy/
+   Binky/Shakey/Atom/Flippy/Scrappy), except slot 12 ("Fly Guy") and
+   slot 15 ("Pig Sty") which German/Spanish/French instead spell out as
+   ordinary in-blob text for at least one of those 2 slots (e.g. German
+   "Fliegentyp" for Fly Guy, German "Koben" replacing Pig Sty, Spanish
+   "Chico mosca" for Fly Guy) - a real per-language difference, not a
+   read error.
+
+   Full #1-15 identity list (English names + descriptions, address = the
+   *name* pointer's own label; each is immediately followed in this
+   struct by its description pointer):
+     1  Skitter      (lbl_8029F2F0) "Scooter's frog purchased during a bargain sale by the king."
+     2  Sebastian    (lbl_80157778) "A hand-crafted frog made of wicker."
+     3  Slugger      (lbl_8029F2F8) "Sluggy's frog hates water for some reason."
+     4  Pouncer      (lbl_8029F300) "Born in China, this frog loves bamboo leaves!"
+     5  Dipsy        (lbl_8029F308) "Don't be fooled by this frog. She'll swim laps around you!"
+     6  Li'l Lunk    (lbl_80157848) "This frog can handle lava with its tough exterior!"
+     7  Binky        (lbl_8029F310) "This frog is small, but it does wonders in the water."
+     8  Wadsworth    (lbl_801578C4) "This mechanical frog loves oil and electricity!"
+     9  Shakey       (lbl_8029F318) "This frog is a ghost, so lava won't affect it at all!"
+     10 Atom         (lbl_8029F320) "His antennas supposedly emit beams, but I have yet to see it."
+     11 Flippy       (lbl_8029F328) "A capsule frog! Find anything good inside?!"
+     12 Fly Guy      (lbl_8029F330) "A super frog! Better not run out of energy too fast!"
+     13 Scrappy      (lbl_8029F338) "A creepy looking frog... not very pleasing to look at."
+     14 King Croaky  (lbl_80157A20) "The king of frogs. 'Nuff said."
+     15 Pig Sty      (lbl_8029F340) "It's not a pig, it's not Oinka... What is it???"
+
+   NOT the same string instances as the item table's own #19-20 "pet frog"
+   pair (Sebastian/lbl_8015686C paired with "Picwick's frog"/lbl_80156878,
+   and Slugger/lbl_8029F1F0 paired with "Sluggy's frog"/lbl_80156888, 2
+   rows above in this file) - those describe the SAME 2 frog identities
+   (#1 Skitter is Scooter's frog too, #3 Slugger is Sluggy's frog) but via
+   independent, shorter owner-bio strings reused as items 19-20 of the
+   STOCKED item picker, not this roster's own longer ability-bio text.
+
+   Real per-language string table, sibling of the lbl_80251130/lbl_80251CE8
    families (selected together by the same MaybeSetLanguageStringTables
    call, into the r13-0x7ef0/lbl_8029BD50 global) - see lbl_80251130's own
-   top comment for the full evidence. This is the language-5 case
-   (0x800CE228-0x800CE258 sets this exact address). Fields retyped
+   top comment for the full mechanism evidence. This is the language-5
+   case (0x800CE228-0x800CE258 sets this exact address). Fields retyped
    const char* using the same per-slot dtk data:string check. The other 4
    language instances below (lbl_80252080/802520F8/80252170/802521E8)
    share this exact evidence - see this comment. */
