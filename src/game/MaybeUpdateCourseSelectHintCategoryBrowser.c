@@ -1,0 +1,94 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/CourseSelectState.h"
+#include "game/GameSystem.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/fn_800BFC14.h"
+#include "game/fn_800BC10C.h"
+#include "game/fn_800BC618.h"
+#include "game/fn_8012ED64.h"
+
+extern void *g_actorManager;
+extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
+extern void fn_80045F50(CourseSelectState *state); /* still-unclaimed neighbor immediately following this file's own substep-4 sibling (game/MaybeUpdateCourseSelectTransitionOut.c) in .text - real 1-arg (CourseSelectState*) signature confirmed via this file's own call site; return value (if any) discarded here */
+
+/**
+ * @note Address: 0x80046140
+ * @note Size: 0x170
+ *
+ * GAME_STATE_COURSE_SELECT (3)'s substep-3 handler (lbl_8016850C[3+3]) -
+ * was fn_80046140. Reached from game/MaybeUpdateCourseSelectHintMenu.c's
+ * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
+ * hint-menu family. Has its OWN internal `phaseEntered` sub-state machine
+ * (0/1/2, distinct from the substep-index itself):
+ *
+ * - 0: opens a 4-line "category" hint widget via
+ *   `fn_800BFC14(9, 0, fn_800B9B10(9))` (kind 9: see
+ *   game/fn_800BFC14.c's own kind switch - box (0x9C,0x98), `lbl_80169D30`
+ *   table, plus its own per-category "already seen" bit tests) into
+ *   `state->activePopupWidget`; advances its own sub-state to 1.
+ * - 1: polls that widget. Once a category line is chosen: if the result
+ *   is negative, closes the widget and returns to substep 1 (back up a
+ *   level in the hint menu). Otherwise opens a SECOND, detail-list widget
+ *   via `fn_800BFC14(10 + category, 0, fn_800B9B10(9))` - kinds 10-13 are
+ *   game/fn_800BFC14.c's own confirmed per-bit-range savedata "hints
+ *   seen" scan/list displays, one per category - clears bit 0x4000 of
+ *   that new widget's own +0x28 flags halfword (real per-bit meaning
+ *   unconfirmed), and advances its own sub-state to 2.
+ * - 2: polls the detail widget. Once finished: a result of exactly -1
+ *   closes it and resets the sub-state to 0 (back to the category list);
+ *   any other result instead calls `fn_80045F50(state)` (see this file's
+ *   own extern comment) and clears bit 0x8000 of the widget's own +0x28
+ *   flags halfword, staying on the detail widget.
+ *
+ * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
+ * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
+ *
+ * NonMatching: every field offset, widget kind, sub-state value, and flag
+ * bit confirmed via full ground-truth disasm cross-check; not byte-tuned
+ * against retail (honest first-cut landing, same bar as
+ * game/UpdateVsArenaSetupState.c).
+ */
+s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 actorFieldC = *(s32 *) ((u8 *) g_actorManager + 0xC);
+
+    fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
+
+    switch (state->phaseEntered) {
+    case 0:
+        state->activePopupWidget = fn_800BFC14(9, 0, (u32) fn_800B9B10(9));
+        fn_8012ED64(1, 0xF, 0xA, 5);
+        state->phaseEntered = 1;
+        return -1;
+
+    case 1:
+        if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
+            fn_800BC618(state->activePopupWidget);
+            if (result < 0) {
+                state->activePopupWidget = NULL;
+                ClearPadSlotFlags(1);
+                return 1;
+            }
+            state->activePopupWidget = fn_800BFC14(result + 0xA, 0, (u32) fn_800B9B10(9));
+            *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x4000;
+            state->phaseEntered = 2;
+        }
+        return -1;
+
+    case 2:
+        if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
+            if (result == -1) {
+                fn_800BC618(state->activePopupWidget);
+                state->phaseEntered = 0;
+            } else {
+                fn_80045F50(state);
+                *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x8000;
+            }
+        }
+        return -1;
+
+    default:
+        return -1;
+    }
+}
