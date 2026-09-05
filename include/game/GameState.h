@@ -268,8 +268,8 @@ typedef enum GameStateIndex {
                                        * Setup's own wizard hands off to this state on completion,
                                        * per that header's own real-relocation scan). */
     GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/MaybeUpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/MaybeDrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
-    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled InitLevelStateSuddenDeath,
-                                       * UpdateLevelStateSuddenDeath, ExitLevelStateSuddenDeath,
+    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInitLevelStateSuddenDeath,
+                                       * MaybeUpdateLevelStateSuddenDeath, MaybeExitLevelStateSuddenDeath,
                                        * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
                                        * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive
                                        * Sudden Death tie-breaker" - kept the enum name (still widely referenced,

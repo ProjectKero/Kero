@@ -33,7 +33,7 @@ extern s32 lbl_8029C068;
  * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
  * `MaybeResetActorManager`, the ambient-channel-7..4 sweep, `GameHeapFree`)
  * as Champion's own `ExitLevelState` and Sudden Death's own
- * `ExitLevelStateSuddenDeath`.
+ * `MaybeExitLevelStateSuddenDeath`.
  *
  * ONE confirmed real structural difference from BOTH of those siblings:
  * this function has NO finisher-list-driven rank copy at all. Champion's

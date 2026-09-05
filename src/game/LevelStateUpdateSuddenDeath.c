@@ -195,7 +195,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via m2c + ground-truth disasm
  * cross-check, not guessed.
  */
-void UpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
+void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;

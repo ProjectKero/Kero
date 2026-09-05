@@ -39,7 +39,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * @note Size: 0x514
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of game/LevelStateSuddenDeath.c's own InitLevelStateSuddenDeath
+ * sibling of game/LevelStateSuddenDeath.c's own MaybeInitLevelStateSuddenDeath
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course

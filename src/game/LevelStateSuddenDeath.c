@@ -113,7 +113,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * offsets/call shapes above are all confirmed via m2c + ground-truth
  * disasm cross-check where explicitly noted, not guessed wholesale.
  */
-void InitLevelStateSuddenDeath(void) {
+void MaybeInitLevelStateSuddenDeath(void) {
     extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c */
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only */

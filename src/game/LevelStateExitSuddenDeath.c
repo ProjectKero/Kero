@@ -52,7 +52,7 @@ extern s32 g_textClearColor;
  * offsets/call shapes above are all confirmed via m2c + ground-truth
  * disasm cross-check, not guessed.
  */
-void ExitLevelStateSuddenDeath(void) {
+void MaybeExitLevelStateSuddenDeath(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;

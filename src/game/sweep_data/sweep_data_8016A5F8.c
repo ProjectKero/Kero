@@ -3447,7 +3447,7 @@ TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
    `void*`-typed for the same reason.
 
    This is THE table game/LevelStateUpdateSuddenDeath.c's own
-   UpdateLevelStateSuddenDeath dispatches through every elapsed frame
+   MaybeUpdateLevelStateSuddenDeath dispatches through every elapsed frame
    (its own `lbl_8016E77C` extern, called with the `(ctx, activePad, dt)`
    shape documented there) - RESOLVED 2026-09-05: a project investigation
    into whether Sudden Death's real hole-by-hole win-tracking rule

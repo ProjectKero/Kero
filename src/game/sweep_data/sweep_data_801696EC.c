@@ -1504,6 +1504,16 @@ void *lbl_8016A028[12] = {
     (void*)lbl_8029D734,
 };
 
+/* CONFIRMED (2026-09-05, user screenshot of the real "PLAY WHICH GAME?"
+ * save-slot select screen, showing "Play Time"/elapsed-time + "Money"
+ * per slot): this "Play Time" stat-label table's real consumer IS
+ * decompiled-adjacent, not orphaned - a source-level grep across
+ * decompiled C found nothing because the consuming code is still raw
+ * asm. Ground-truth address-taken scan (tools/elfutil.py addrtaken)
+ * confirms 2 real lis/addi reference pairs at 0x8009b3c4/0x8009b444,
+ * both landing inside the still-fully-unclaimed fn_8009AFFC
+ * (0x8009AFFC, size 0x510) - almost certainly this save-slot screen's
+ * own draw/update code. */
 void *lbl_8016A058[12] = {
     (void*)lbl_80148020,
     (void*)lbl_8029D75C,
