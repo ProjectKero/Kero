@@ -1040,6 +1040,12 @@ game/ConditionalHeapFree.c:
 game/BottleCapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C
 
+game/MaybeUpdateBottleCapGallery.c:
+	.text       start:0x8008BA30 end:0x8008BEFC
+
+game/MaybeDrawBottleCapGalleryPanel.c:
+	.text       start:0x8008BEFC end:0x8008C378
+
 game/BottleCapState.c:
 	.text       start:0x8008C378 end:0x8008C3C0
 

@@ -203,9 +203,10 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * lbl_8029BD70). This SAME bit array is read directly (inline, not via
  * this Op) by the real gallery screen itself: game/BottleCapState.c's
  * MaybeInitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
- * flag at init) and the still-undecompiled fn_8008BEFC (0x8008C0C0, tests
- * the currently-selected slot's bit to decide whether to show the cap's
- * real name or its locked-state tagline). See
+ * flag at init) and game/MaybeDrawBottleCapGalleryPanel.c (0x8008BEFC, its
+ * own +0x1C4-byte-offset bit-test tests the currently-selected slot's bit
+ * to decide whether to show the cap's real name or its locked-state
+ * tagline - landed 2026-09-05 as a NonMatching first-cut). See
  * OpUnlockBottleCapAndAdvanceMilestone below for the real SET side.
  *
  * Real logic confirmed via ground-truth disasm: same bit-index shape as

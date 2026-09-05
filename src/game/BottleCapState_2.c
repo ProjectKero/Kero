@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8008AF9C.h"
-#include "game/fn_8008BA30.h"
+#include "game/MaybeUpdateBottleCapGallery.h"
 
 
 extern s32 g_frameUpdateSuspended;
@@ -22,6 +22,6 @@ void MaybeUpdateBottleCapState(s32 arg) {
 
     fn_8008AF9C(lbl_8029C138, arg);
     if (g_frameUpdateSuspended == 0) {
-        fn_8008BA30(stateId);
+        MaybeUpdateBottleCapGallery(stateId);
     }
 }

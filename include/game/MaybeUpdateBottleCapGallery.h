@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008BA30(s32 a);
+void MaybeUpdateBottleCapGallery(s32 a);
 
 #endif
