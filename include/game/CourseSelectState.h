@@ -48,7 +48,7 @@
  * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
  * swap. */
 typedef struct CourseSelectState {
-    u8 phase;         /* 0x00: dispatch index into lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself). Substeps 0-6 are now landed (see MaybeUpdateCourseSelectHintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c) plus the already-landed 7 (MaybeUpdateCourseSelectSelection.c); substep 0 (fn_800464E8, not yet landed) has a CONFIRMED real `return 0xb` path (ground-truth disasm) - since lbl_8016850C[15] has 2 more real entries past index 12 (fn_80044F3C/fn_80044B74 at table indices 13/14 = phase 10/11), this table is a real 12-entry (phase 0-11) dispatch, not the 10-entry (0-9) previously assumed - phases 10/11 are still unclaimed. */
+    u8 phase;         /* 0x00: dispatch index into lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself). All 8 of substeps 0-7 are now landed (see MaybeUpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c); substep 0 (game/MaybeUpdateCourseSelectIdle.c, was fn_800464E8) has a CONFIRMED real `return 0xb` path (ground-truth disasm) - since lbl_8016850C[15] has 2 more real entries past index 12 (fn_80044F3C/fn_80044B74 at table indices 13/14 = phase 10/11), this table is a real 12-entry (phase 0-11) dispatch, not the 10-entry (0-9) previously assumed - phases 10/11 are still unclaimed. */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseEntered;  /* 0x02: reset to 0 on every phase change; MaybeUpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
     u8 pendingTransitionKind; /* 0x03: read by MaybeUpdateCourseSelectTransitionOut (substep 4) to pick which real GAME_STATE g_nextGameStateIndex becomes once the shared fade widget (lbl_802624E0) finishes fading out: 0->GAME_STATE_LOGO, 1->GAME_STATE_MOVIE2, 2->GAME_STATE_MOVIE, 5->GAME_STATE_BOTTLE_CAP, any other value (including 4)->GAME_STATE_LOADING (value 3 is a real no-op: skips the whole dispatch that call). Only value CONFIRMED set within substeps 0-6 is 4, by MaybeUpdateCourseSelectHintSubmenu (substep 2)'s own "line 1" choice - the other values (0/1/2/5) must be set by whichever real trigger enters this onboarding/hint flow in the first place (not found in substeps 0-6 or substep 7; possibly substep 8/9 or an external caller) - unconfirmed. */
@@ -91,10 +91,29 @@ typedef struct CourseSelectState {
     void *field0x1B4; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState() */
     void *msgTexCacheSlot; /* 0x1B8: a GetMessageTexCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
     s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */
-    u8 pad1C0[0x1CC - 0x1C0]; /* 0x1C0: unconfirmed */
-    void *field0x1CC; /* 0x1CC: read by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c, was fn_800459BC) as a handle argument to fn_800482D4 during its own phase-5 one-time setup; substep 0 (fn_800464E8, not yet landed) appears to set this from field0x1C at its own phase-entry, per that substep's own raw m2c output - corroborating but NOT independently confirmed here (flagged, not assumed). */
-    u8 pad1D0[0x1EC - 0x1D0]; /* 0x1D0: unconfirmed */
-    void *field0x1EC; /* 0x1EC: a cached actor/UI-element handle whose own +0x10 is a bitflag word (bit 0x40 toggled by substep 5/6's own confirm/cancel transition) and which is passed directly to fn_800478EC - real identity unconfirmed, likely one of state->planetActors[] per substep 0's own raw m2c output (not yet landed, not assumed here). */
+    /* 0x1C0-0x1EC: 3 identical 0x10-byte "pulse animation" records (u8
+     * phase; pad[3]; f32 timer; f32 threshold; void *actorHandle) -
+     * CONFIRMED real shape via substep 0 (game/MaybeUpdateCourseSelectIdle.c,
+     * was fn_800464E8/fn_800467F4)'s own ground-truth disasm: only the
+     * FIRST (pickerXxx, @0x1C0) and THIRD (blinkXxx, @0x1E0) records are
+     * touched by that substep; the middle one (@0x1D0) is initialized
+     * identically but never read back by it - real consumer, if any, not
+     * found yet. */
+    u8 pickerPhase;    /* 0x1C0: substep 0's own local sub-state machine (0/1/4/5) for the stick-driven "planet picker" highlight-ring actor (field0x1CC) - advanced by that substep's own static helper from analog-stick deadzone input. */
+    u8 pad1C1[0x1C4 - 0x1C1]; /* 0x1C1: unconfirmed */
+    f32 pickerTimer;     /* 0x1C4: counts up by dt while pickerPhase==0/4, compared against pickerThreshold */
+    f32 pickerThreshold; /* 0x1C8: randomized (10*rand()+5 or 15*rand()+7.5, per substep 0's own ground-truth disasm) re-arm interval for pickerTimer */
+    void *field0x1CC; /* 0x1CC: CONFIRMED set from field0x1C at substep 0's own phase-entry (game/MaybeUpdateCourseSelectIdle.c) - the "planet picker" highlight-ring actor handle, also read by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c) as a handle argument to fn_800482D4 during its own phase-5 one-time setup. */
+    u8 field0x1D0;     /* 0x1D0: set to 0 at substep 0's own phase-entry, same shape as pickerPhase/blinkPhase - real consumer not found yet */
+    u8 pad1D1[0x1D4 - 0x1D1]; /* 0x1D1: unconfirmed */
+    f32 field0x1D4;    /* 0x1D4: set to 0.0 at substep 0's own phase-entry, same shape as pickerTimer/blinkTimer - real consumer not found yet */
+    f32 field0x1D8;    /* 0x1D8: set to 10.0 (lbl_8029D3E8) at substep 0's own phase-entry, same shape as pickerThreshold/blinkThreshold - real consumer not found yet */
+    void *field0x1DC;  /* 0x1DC: set from planetActors[0] at substep 0's own phase-entry, same shape as field0x1CC/field0x1EC - real consumer not found yet */
+    u8 blinkPhase;     /* 0x1E0: substep 0's own local sub-state machine (0/1/2) driving field0x1EC's own periodic "bob/blink" animation clip (fn_800478EC, random clip index 6-9) */
+    u8 pad1E1[0x1E4 - 0x1E1]; /* 0x1E1: unconfirmed */
+    f32 blinkTimer;    /* 0x1E4: counts up by dt while blinkPhase==0, compared against blinkThreshold */
+    f32 blinkThreshold; /* 0x1E8: randomized (10*rand()+10, per substep 0's own ground-truth disasm) re-arm interval for blinkTimer */
+    void *field0x1EC; /* 0x1EC: CONFIRMED set from planetActors[1] at substep 0's own phase-entry (game/MaybeUpdateCourseSelectIdle.c) - a cached actor/UI-element handle whose own +0x10 is a bitflag word (bit 0x40 toggled by substep 5/6's own confirm/cancel transition) and which is passed directly to fn_800478EC. */
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
@@ -115,6 +134,16 @@ typedef struct CourseSelectState {
 void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
 void MaybeUpdateCourseSelectState(s32 elapsedFrames);
 void MaybeExitCourseSelectState(void);
+
+/* Real substep-0 handler (lbl_8016850C[3+0], was fn_800464E8) - the
+ * confirmed "idle/browse" phase (see game/MaybeUpdateCourseSelectHintMenu.c's
+ * own extern comment, which already names substep 0 this way from the
+ * hint-menu family's own return-to-idle dispatch). See this function's own
+ * file for the full writeup, including the stick-direction "which planet
+ * is the player pointing at" hit-test loop and the pickerPhase/blinkPhase
+ * pulse-animation sub-state machines it introduces. Shares
+ * MaybeUpdateCourseSelectSelection's own real 3-arg substep signature. */
+s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt);
 
 /* Real substep-7 handler (was fn_800451D4) - the confirmed "look up this
  * world's localized name" AND "pad-driven world/course cursor + smoothed

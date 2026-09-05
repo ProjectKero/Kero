@@ -270,8 +270,12 @@
      this screen's own remaining lbl_8016850C substep handlers (indices
      1-6, substeps 5/6 sharing one function) also landed
      (MaybeUpdateCourseSelectHintMenu/HintSubmenu/HintCategoryBrowser/
-     TransitionOut/PlanetTilt.c) - only substep 0 (fn_800464E8, genuine
-     inlined paired-single math) remains undecompiled. */
+     TransitionOut/PlanetTilt.c). UPDATE 2026-09-05: the last remaining
+     substep, 0 (genuine inlined paired-single math), also landed as
+     game/MaybeUpdateCourseSelectIdle.c (was fn_800464E8) - all 12
+     lbl_8016850C[3..14] table slots now have a real C-source identity
+     (phases 8-11 still just an `extern` name, not independently
+     decompiled). */
 
 #include <dolphin/types.h>
 #include <dolphin/vec.h>

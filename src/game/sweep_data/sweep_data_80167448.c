@@ -47,7 +47,7 @@ extern void MaybeUpdateCourseSelectTransitionOut(void);
 extern void MaybeUpdateCourseSelectHintCategoryBrowser(void);
 extern void MaybeUpdateCourseSelectHintSubmenu(void);
 extern void MaybeUpdateCourseSelectHintMenu(void);
-extern void fn_800464E8(void);
+extern void MaybeUpdateCourseSelectIdle(void);
 extern void fn_80047750(void);
 extern void fn_800478EC(void);
 extern void fn_8004869C(void);
@@ -1546,7 +1546,7 @@ void *lbl_8016850C[15] = {
     (void*)0x3fd33333,
     (void*)0x3fd851ec,
     (void*)0xbec7ae14,
-    (void*)fn_800464E8,
+    (void*)MaybeUpdateCourseSelectIdle,
     (void*)MaybeUpdateCourseSelectHintMenu,
     (void*)MaybeUpdateCourseSelectHintSubmenu,
     (void*)MaybeUpdateCourseSelectHintCategoryBrowser,

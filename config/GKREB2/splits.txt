@@ -692,6 +692,9 @@ game/MaybeUpdateCourseSelectHintSubmenu.c:
 game/MaybeUpdateCourseSelectHintMenu.c:
 	.text       start:0x800463D4 end:0x800464E8
 
+game/MaybeUpdateCourseSelectIdle.c:
+	.text       start:0x800464E8 end:0x80046A8C
+
 game/CourseSelectStateUpdate.c:
 	.text       start:0x80046A8C end:0x80046F3C
 
