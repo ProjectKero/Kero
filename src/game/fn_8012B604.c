@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/fn_8012B604.h"
 
 /* .sdata f32[4]: raw bytes confirmed via orig/GKREB2/sys/main.dol
@@ -9,14 +10,13 @@
  * above any real value) - standard AABB-accumulation init pair. */
 extern f32 lbl_8029C004[4];
 
-/* 0x1000-byte table of sixty-four 0x40-byte (16-float) paired-single
- * "bone" matrices, indexed by the blend stream's u16 boneIndex * 0x40.
- * Same 8-psq_l/16-float row layout game/TransformPoints.c's own `mtx`
+/* 64 bone matrices, indexed by the blend stream's u16 boneIndex. Same
+ * 8-psq_l/16-float row layout game/TransformPoints.c's own `mtx`
  * argument uses (confirmed by this function reproducing that exact
  * row-vector transform inline, offsets 0x0/0x30/0x8/0x38/0x10/0x18/0x20/
- * 0x28). Not independently retyped here - out of scope for this pass,
- * currently declared `u8[0x1000]` in game/PersistentGameState.c. */
-extern u8 lbl_802975C0[];
+ * 0x28). RETYPED (was u8[0x1000]) in game/PersistentGameState.c - 0x40 =
+ * sizeof(Mtx44), 0x1000/0x40 = 64 entries exactly. */
+extern Mtx44 lbl_802975C0[64];
 
 /**
  * @note Address: 0x8012B604
@@ -91,7 +91,7 @@ void fn_8012B604(void *self, f32 *outBounds, Vec *positions) {
 
         for (j = 0; j < influenceCount; j++) {
             u16 boneIndex = *(u16 *) blend;
-            f32 *m = (f32 *) (lbl_802975C0 + boneIndex * 0x40);
+            f32 *m = (f32 *) lbl_802975C0[boneIndex];
             s16 rawWeight = *(s16 *) (blend + 2);
             f32 weight = (f32) rawWeight / 16384.0f;
             f32 tx = m[0] * lx + m[4] * ly + m[8] * lz + m[12];
