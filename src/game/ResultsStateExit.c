@@ -9,7 +9,7 @@
 #include "game/fn_800BC618.h"
 
 extern s32 g_actorManager;
-extern void *g_soundEngineState;
+extern void *g_currentSaveSlot;
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c */
 extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
 
@@ -27,12 +27,12 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * unlock flags, a persistent points/money total), NOT a per-hole score
  * comparison or win-condition check.
  *
- * First, if `g_soundEngineState+0xC9` is set, latches `+0x6F`. Then
+ * First, if `g_currentSaveSlot+0xC9` is set, latches `+0x6F`. Then
  * switches on the exit-reason byte `g_levelTransitionParams[0]`:
- *  - reason 0: bumps a "rounds played" counter at `g_soundEngineState+0x43`
+ *  - reason 0: bumps a "rounds played" counter at `g_currentSaveSlot+0x43`
  *    (capped at 10, firing achievement 0x28 the round it reaches the cap),
  *    then sets one bit of a 5-bit "course group cleared" field at
- *    `g_soundEngineState+0x74` (bit index derived from the course index at
+ *    `g_currentSaveSlot+0x74` (bit index derived from the course index at
  *    `g_levelTransitionParams[1]` via the SAME "0x1D/0x1C special-case,
  *    else (courseIndex-8)/4" mapping Champion/Sudden Death's own init use
  *    for course-group lookups) - firing achievement 0x2E once all 5 bits
@@ -43,16 +43,16 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  *    points delta (`lbl_8029C0D8+0x13E0` - see
  *    `game/ActorEventHandlerCluster_80026A30.c`'s own comment for how that
  *    delta itself is computed) into the persistent points/money total at
- *    `g_soundEngineState+0x70`, clamped to 999999. If `lbl_8029C040` is
+ *    `g_currentSaveSlot+0x70`, clamped to 999999. If `lbl_8029C040` is
  *    non-NULL and the exit reason is exactly 1, ORs a per-group unlock bit
  *    into `+0x40`/`+0x44`, bumps a per-item-kind "seen" counter at
- *    `g_soundEngineState + ((lbl_8029C040[3]>>3)&3)` (+0x3B bitfield,
+ *    `g_currentSaveSlot + ((lbl_8029C040[3]>>3)&3)` (+0x3B bitfield,
  *    +0x3A running count) and a per-kind play counter at
  *    `+0x46 + lbl_8029C040[0]*2`, firing `MaybeSetUnlockFlag(0)` once
  *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks every
  *    finisher in `g_levelTransitionParams` and, for each one whose own
  *    `+4` byte reads 1, sets a bit of a SEPARATE 5-bit field at
- *    `g_soundEngineState+0x42` the same course-group way as the reason-0
+ *    `g_currentSaveSlot+0x42` the same course-group way as the reason-0
  *    branch above (firing achievement 1 once all 5 bits are set); then
  *    bumps 2 more capped counters (`+0x88` up to 0x28, firing
  *    achievements 0x2B/0x2C at 0x28/0x14; `+0xF4` up to 10, firing
@@ -81,13 +81,13 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * achievement/unlock flags) - not determining that outcome.
  *
  * NonMatching, not yet built/diffed against retail. Real struct/field
- * names for `g_soundEngineState`/`lbl_8029C0D8`/`lbl_8029C040` beyond the
+ * names for `g_currentSaveSlot`/`lbl_8029C0D8`/`lbl_8029C040` beyond the
  * raw offsets cited above are unconfirmed; `fn_8006FA00`/`lbl_8029C040`'s
  * own real shape and 2 called-but-unresolved achievement helpers
  * (`MaybeSetUnlockFlag`/`fn_80026D7C`) are still undecompiled.
  */
 void MaybeExitResultsState(void) {
-    u8 *snd = (u8 *) g_soundEngineState;
+    u8 *snd = (u8 *) g_currentSaveSlot;
     u8 *ctx = (u8 *) lbl_8029C0D8;
     u8 reason = g_levelTransitionParams[0];
     s32 j;

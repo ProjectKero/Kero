@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/fn_80026D7C.h"
 
 
@@ -11,7 +11,7 @@
  * Entry 457 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record`/`list` are dead. Counts how many of
- * `g_soundEngineState`'s `unk6`/`unk7`/`unk8` bytes are non-zero, then
+ * `g_currentSaveSlot`'s `unk6`/`unk7`/`unk8` bytes are non-zero, then
  * for each of `unk9`..`unk23` (15 bytes): if the byte is 2 it becomes
  * 3, if it's 1 it becomes 2 (else unchanged), and each byte that ends
  * up > 2 also increments the count. If the final count reaches 12,
@@ -25,7 +25,7 @@
  * indexed_load_store_plateau codegen class - not chased further.
  */
 void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list) {
-    u8 *state = (u8 *) g_soundEngineState;
+    u8 *state = (u8 *) g_currentSaveSlot;
     s32 count = 0;
     s32 i;
 

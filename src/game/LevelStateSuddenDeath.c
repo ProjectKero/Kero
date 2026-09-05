@@ -3,7 +3,7 @@
 #include "game/game.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"

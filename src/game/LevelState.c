@@ -4,7 +4,7 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/Message.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -158,7 +158,7 @@ void MaybeInitLevelState(void) {
     ctx[0x85F1] = g_levelTransitionParams[0];
     *(s32 *) (ctx + 0x85F4) = fn_800A4AD8(ctx + 0x10000, g_levelTransitionParams);
 
-    if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_soundEngineState + 0x41) == 0) {
+    if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_currentSaveSlot + 0x41) == 0) {
         ctx[0] = 8;
     } else {
         ctx[0] = 9;

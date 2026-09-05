@@ -8,7 +8,7 @@
 #include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/GameState.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
 #include "game/GameBoot.h"
@@ -32,19 +32,18 @@ extern BOOL g_resetHandled;
 
 extern PadSlot* g_padStatus;
 /* real role still unconfirmed. InitSoundEngineState.c zeroes this alongside
- * g_soundEngineState at sound-engine init; game/sweep/sweep_8009C48C.c's own
- * fn_8009C48C (a still-unnamed per-pad-slot "first touch" handler) later
- * publishes it as `lbl_8029C03C = g_soundEngineState;` - i.e. it's a second,
- * conditionally-set alias of the live g_soundEngineState pointer, NULL until
- * some pad slot's own sound state is first touched. Here it gates a real
+ * g_currentSaveSlot at boot-time save-slot init; game/sweep/sweep_8009C48C.c's
+ * own fn_8009C48C (the real Memory Card slot-picker handler) later
+ * publishes it as `lbl_8029C03C = g_currentSaveSlot;` - i.e. it's a second,
+ * conditionally-set alias of the live g_currentSaveSlot pointer, NULL until
+ * a save slot has actually been picked/created. Here it gates a real
  * per-frame tick: while non-NULL, accumulates `elapsed` VI-retrace ticks and,
  * once >= 1 second's worth have built up, increments a counter at the
  * pointed-to struct's own +0x78 field roughly once per elapsed real second
- * (an 8-at-a-time unrolled loop) - looks like a music/sound-engine tick or
- * "seconds played" counter that only starts once the sound engine is
- * genuinely active, but the +0x78 field itself and the exact reason for a
- * separate alias (instead of just checking g_soundEngineState directly)
- * remain unconfirmed. */
+ * (an 8-at-a-time unrolled loop) - looks like a "seconds played" playtime
+ * counter that only starts once a save slot is genuinely active, but the
+ * +0x78 field itself and the exact reason for a separate alias (instead of
+ * just checking g_currentSaveSlot directly) remain unconfirmed. */
 extern void* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own MaybeSetTextTarget(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). Named for this CONFIRMED common effect (frame update+draw suspended); the exact trigger/setter is not yet found in any decompiled function, so whether it's specifically disc-error-driven or a broader "system suspended" condition remains open - see this file's own investigation. */
@@ -103,7 +102,7 @@ void MainLoop(void) {
     g_frameUpdateSuspended = 0;
     g_use60HzUpdate = 0;
     lbl_8029C03C = NULL;
-    g_soundEngineState = 0;
+    g_currentSaveSlot = 0;
     memset(g_levelTransitionParams, 0, 0xAC);
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();

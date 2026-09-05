@@ -24,7 +24,7 @@
  * with the table itself embedded in arg0 at +0x8C. It validates the
  * checksum of a 0x414-byte save-data block at arg0+0x2E3224 against a
  * stored checksum at arg0+0x2E3220 before trusting it (copied into the
- * global lbl_80264280 scratch buffer on success). That 0x418-byte buffer
+ * global g_saveDataBuffer scratch buffer on success). That 0x418-byte buffer
  * holds up to 4 "slot" sub-records (0x100 bytes apart, magic 0x4B44 =
  * "KD" at each slot's +0x18) - the slot-validity loop here (checking each
  * slot's magic + a bit in a shared flags byte at +0x11, clearing the
@@ -70,7 +70,7 @@ s32 fn_800AEDDC(s32, s32, void *);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 extern char lbl_8014C88C[0xB];
-extern u8 lbl_80264280[0x418];
+extern u8 g_saveDataBuffer[0x418];
 
 s32 fn_8009C960(void *arg0) {
     s32 temp_r3;
@@ -103,12 +103,12 @@ s32 fn_8009C960(void *arg0) {
         M2C_FIELD(arg0, u32 *, 0x78) = MaybeGetConfigField0x44();
         if ((M2C_FIELD(arg0, u32 *, 0x78) == M2C_FIELD(arg0, u32 *, 0x74))
             && (fn_800A1200((u8 *) arg0 + 0x8C, 0, (u8 *) arg0 + 0x2E3224, 0x414) == M2C_FIELD(arg0, u32 *, 0x2E3220))) {
-            memcpy(lbl_80264280, (u8 *) arg0 + 0x2E3220, 0x418);
+            memcpy(g_saveDataBuffer, (u8 *) arg0 + 0x2E3220, 0x418);
             M2C_FIELD(arg0, u8 *, 0x70) = 0U;
-            slotPtr = lbl_80264280 + 0x18;
+            slotPtr = g_saveDataBuffer + 0x18;
             for (j = 0; j < 4; j++) {
                 if (M2C_FIELD(slotPtr, u16 *, 0) == 0x4B44) {
-                    if (M2C_FIELD(lbl_80264280, u8 *, 0x11) & (1 << j)) {
+                    if (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << j)) {
                         M2C_FIELD(arg0, u8 *, 0x70) = (u8) (M2C_FIELD(arg0, u8 *, 0x70) + 1);
                     } else {
                         M2C_FIELD(slotPtr, u16 *, 0) = 0U;

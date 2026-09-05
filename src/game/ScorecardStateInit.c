@@ -13,7 +13,7 @@
 
 extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
-extern void *g_soundEngineState;
+extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
@@ -43,7 +43,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * ============================================================
  *
  * If `ctx+0x18 != 0` (the 2-player head-to-head/"Match Play" scorecard):
- * on the FIRST hole (`g_soundEngineState+0x41 == 0` - this byte reads
+ * on the FIRST hole (`g_currentSaveSlot+0x41 == 0` - this byte reads
  * like a 0-based "current hole index", consistent with its use just below
  * as a direct index into `g_levelTransitionParams`), resets 2 persistent
  * 4-byte per-hole result arrays living inside `g_levelTransitionParams`
@@ -55,7 +55,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]`, the SAME
  * 2 fields `game/ScorecardStateUpdate.c`'s own `MaybeUpdateScorecardState`
  * checks for equality) and stamps the CURRENT hole's own result slot
- * (indexed by `g_soundEngineState+0x41`) with +1/0/-1 (player 0 ahead/
+ * (indexed by `g_currentSaveSlot+0x41`) with +1/0/-1 (player 0 ahead/
  * tied/behind so far), the exact mirror image into player 1's own array.
  * The full 4-hole history (both players' arrays) is then copied into
  * `ctx+0x20..0x27` as 0/1/2 tile-grid icon indices (lose/tie/win) for
@@ -122,7 +122,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
 void MaybeInitScorecardState(void) {
     void *actorManager = (void *) g_actorManager;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
-    u8 *snd = (u8 *) g_soundEngineState;
+    u8 *snd = (u8 *) g_currentSaveSlot;
     s32 group;
     s32 i;
 

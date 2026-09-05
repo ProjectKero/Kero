@@ -4033,7 +4033,7 @@ u8 gap_05_8025112C_data[0x4] = {
    50-iteration loop (`cmpwi r28/r26, 0x32`) to draw each slot's name (if
    unlocked, table[id].str1) or locked tagline (if locked, table[id].str2,
    offset+4); (3) the real per-cap "unlocked" bit is a 50-bit array at
-   g_soundEngineState's own +0x32 byte offset, tested by
+   g_currentSaveSlot's own +0x32 byte offset, tested by
    game/ActorEventHandlerCluster_80026A30.c's OpTestBottleCapUnlocked and
    set by OpUnlockBottleCapAndAdvanceMilestone (g_actorInitValueHandlers
    entries 429/427) - see those functions' own comments for the full

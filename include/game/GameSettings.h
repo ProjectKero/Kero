@@ -8,7 +8,8 @@
  * every real reader/writer across the project:
  *  - soundModeOffset: MainLoop.c seeds it as `(OSGetSoundMode()!=0)+4`
  *    (so 4 or 5); game/InitSoundEngineState.c copies it verbatim into
- *    the sound engine's own +0x3E flags word, then separately ORs in
+ *    the active save slot's own +0x3E flags word (g_currentSaveSlot,
+ *    see include/game/SaveSlotState.h), then separately ORs in
  *    bit 0 there if OSGetSoundMode() is non-default - real, not
  *    guessed (both fields independently confirmed via disasm). Typed
  *    `u16` (not `s16`) because InitSoundEngineState.c's own read uses a
@@ -33,13 +34,13 @@
  *    which was this project's earlier (now superseded) guess for where
  *    that toggle lived.
  *  - bgmVolume/seVolume: MainLoop.c always seeds both to 3;
- *    game/InitSoundEngineState.c copies them into the sound engine's
- *    own +0xB6/+0xB7 fields respectively. Now independently confirmed
+ *    game/InitSoundEngineState.c copies them into the active save
+ *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
  *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
  *    push each change live via MaybeSetBgmVolume/MaybeSetSeVolume respectively.
- *  - controllerType: MainLoop.c seeds it to 0; copied into the sound
- *    engine's own +0xC8 field by game/InitSoundEngineState.c (which is
+ *  - controllerType: MainLoop.c seeds it to 0; copied into the active
+ *    save slot's own +0xC8 field by game/InitSoundEngineState.c (which is
  *    a little odd for a "controller type" value living inside sound
  *    init - not fully reconciled). Now independently confirmed the same
  *    way as bgmVolume/seVolume above, via game/OptionsMenu.c's row 4

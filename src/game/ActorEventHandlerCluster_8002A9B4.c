@@ -3,7 +3,7 @@
 #include <game/GameState.h>
 #include "game/fn_8006E3DC.h"
 
-extern void *g_soundEngineState;
+extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x8002A9B4
@@ -14,14 +14,14 @@ extern void *g_soundEngineState;
  * against the retail disasm (no unknown instructions) - real logic now
  * fully confirmed, using the already-established `PlayerRecord` array
  * (game/GameState.h, confirmed `g_levelData+0` stride 0xA0) and the
- * already-documented `g_soundEngineState+0x1D..0x22` per-category
- * counter mechanism (see game/SoundEngineState.h, discovered via this
+ * already-documented `g_currentSaveSlot+0x1D..0x22` per-category
+ * counter mechanism (see game/SaveSlotState.h, discovered via this
  * exact function and sibling OpIncrementSoundCategoryCounter).
  *
  * `itemId = list[-1]` (one-based category id, skip entirely if 0). If
  * `g_levelData` is NULL (no level loaded), just bumps the per-category
  * overflow counter exactly like OpIncrementSoundCategoryCounter below. Otherwise: counts how
- * many of the 5 counters at `g_soundEngineState+0x1E..0x22` already equal
+ * many of the 5 counters at `g_currentSaveSlot+0x1E..0x22` already equal
  * `itemId`, then scans `g_levelData[list[-2]]` (the player record
  * selected by `list[-2]`)'s own `field0x85..field0x89` 5-byte slot array
  * for an empty (0) slot. On the first empty slot found: clamps the
@@ -39,7 +39,7 @@ extern void *g_soundEngineState;
  */
 void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
-    u8 *state = (u8 *) g_soundEngineState;
+    u8 *state = (u8 *) g_currentSaveSlot;
     s32 itemId = args[-1];
 
     if (itemId == 0) {
@@ -87,14 +87,14 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
  *
  * Entry 334 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused. If
- * list[-1] is nonzero, calls fn_8006E3DC(g_soundEngineState, list[-1]-1)
+ * list[-1] is nonzero, calls fn_8006E3DC(g_currentSaveSlot, list[-1]-1)
  * (target not independently landed - signature is a working guess from
  * this call site); if the result is less than 99, increments the byte
- * counter at g_soundEngineState[list[-1]]+0x1D.
+ * counter at g_currentSaveSlot[list[-1]]+0x1D.
  */
 void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
-    u8 *state = (u8 *) g_soundEngineState;
+    u8 *state = (u8 *) g_currentSaveSlot;
     s32 index = args[-1];
 
     if (index != 0) {

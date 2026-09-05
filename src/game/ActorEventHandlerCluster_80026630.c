@@ -4,7 +4,7 @@
 #include "game/fn_8012A4B4.h"
 #include "game/ResolveRelOffsetEntry.h"
 
-extern void *g_soundEngineState;
+extern void *g_currentSaveSlot;
 extern void *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
 
@@ -15,13 +15,13 @@ extern u8 lbl_8029A810[0x1420];
  * Entry 483 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: dest->result defaults to 0; if
- * g_soundEngineState is non-NULL, a 5-way branch chain on `list[-1]`
- * (0..4) reads different g_soundEngineState fields - case 1 packs 3
+ * g_currentSaveSlot is non-NULL, a 5-way branch chain on `list[-1]`
+ * (0..4) reads different g_currentSaveSlot fields - case 1 packs 3
  * separate bytes (+0x3B/+0x3C/+0x3D) into one little-endian-style value
  * rather than a plain word read. Real struct/field names unconfirmed.
  */
 void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
-    u8 *snd = (u8 *) g_soundEngineState;
+    u8 *snd = (u8 *) g_currentSaveSlot;
 
     record->result = 0;
     if (snd == NULL) {
@@ -52,15 +52,15 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
  * @note Size: 0x30
  *
  * Real logic confirmed via ground-truth disasm. If the global table
- * g_soundEngineState is non-NULL, reads its own element at `list[-1]` (a
+ * g_currentSaveSlot is non-NULL, reads its own element at `list[-1]` (a
  * u16-stride array) offset +0x46 - re-derived as index+35's own
  * element (`index*2 + 0x46 == (index+35)*2 + 0`, remainder 0, same
  * technique as game/GetIndirectArrayField0x24.c) - into dest->result;
  * otherwise dest->result is 0. Real struct/field names unconfirmed.
  */
 void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
-    if (g_soundEngineState != NULL) {
-        u16 *arr = (u16 *) g_soundEngineState;
+    if (g_currentSaveSlot != NULL) {
+        u16 *arr = (u16 *) g_currentSaveSlot;
         dest->result = arr[ARG(s32, 1) + 35];
     } else {
         dest->result = 0;

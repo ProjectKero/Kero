@@ -4,7 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
 #include "game/GetLanguage.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/AdvanceGrowState.h"
 #include "game/GetEndingStateByte.h"
 #include "game/RenderEngine.h"
@@ -156,7 +156,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * up and `game/GameBoot.c` also drives.
  *
  * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
- * engine's own "sfx enabled" bit (`g_soundEngineState+0x3E` bit 2), sets
+ * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
  * the actor manager's `+0x28` field to the active player's own `+0x24`
  * field once the state has advanced past 0 (else 0), and - unless the
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
@@ -379,7 +379,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         fn_8013F894(lbl_8029C068, lbl_8029C9A0);
     }
 
-    fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_soundEngineState + 0x3E)) >> 2) & 1));
+    fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_currentSaveSlot + 0x3E)) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);

@@ -64,7 +64,7 @@ typedef enum GameStateIndex {
                                        * fade/progress-bar ticks) - no score/hole-count field anywhere. `exit`
                                        * is real post-round REWARD/unlock bookkeeping (course-completion
                                        * counters, sound-test/gallery unlock flags, a persistent points/money
-                                       * total on `g_soundEngineState+0x70`) gated on the already-known rank
+                                       * total on `g_currentSaveSlot+0x70`) gated on the already-known rank
                                        * byte - converts a known outcome into save-file rewards, doesn't
                                        * determine the outcome.
                                        *
@@ -104,7 +104,7 @@ typedef enum GameStateIndex {
                                        *   hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]` - the
                                        *   SAME 2 byte offsets, reused for a completely different purpose than
                                        *   the Stroke Play path above) and stamps the CURRENT hole (indexed by
-                                       *   `g_soundEngineState+0x41`, a 0-based current-hole counter) with a
+                                       *   `g_currentSaveSlot+0x41`, a 0-based current-hole counter) with a
                                        *   win/lose/tie marker into 2 persistent 4-byte per-hole history arrays
                                        *   living inside `g_levelTransitionParams` itself (`+0x14..0x17`/
                                        *   `+0x38..0x3B`). Those same 2 running-total fields are THEN
@@ -250,7 +250,7 @@ typedef enum GameStateIndex {
                                        * sibling of Sudden Death's own init, with 6 confirmed real differences
                                        * (a UI-rect setup call, `fn_80134AC8`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
-                                       * at INIT time, not just exit; a `g_soundEngineState->0xC8` propagation into
+                                       * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
                                        * table, `lbl_80167778`, from the one used for per-player costume claiming,
                                        * `lbl_801677F8` - Sudden Death's own init uses ONE table for both; no

@@ -66,7 +66,7 @@
  *       MaybeRequestPicwickTransition's own wrapper has zero real
  *       callers, see that file's own comment).
  *     - PAD_BUTTON_A -> attempts to buy the currently-selected grid item
- *       (checked against `g_soundEngineState+0x70`, a money/points
+ *       (checked against `g_currentSaveSlot+0x70`, a money/points
  *       total), advancing to mode 2 (a purchase-animation sequence) on
  *       success.
  *     - Otherwise, d-pad/phantom bits move the grid cursor
@@ -98,7 +98,7 @@
  * (fn_801402A8/Mtx44Identity - see game/DrawEngineFlush.c/game/AllocTask.c),
  * PLUS several more m2c argument-count misattributions found and fixed by
  * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
- * their real 1st arg, `g_soundEngineState`, silently reused from far
+ * their real 1st arg, `g_currentSaveSlot`, silently reused from far
  * earlier in the function (same class of bug as
  * game/OptionsLanguageSetting.c's documented fn_8012ED64 case);
  * fn_8012C2B0's call site guessed a bogus 5-arg signature (real signature
@@ -150,12 +150,12 @@
  *  1) The paired-single position-blend (see above) transcribed as a real
  *     `asm{}` block, which also fixed a genuine bogus-4th-field bug (see
  *     that block's own comment).
- *  2) `g_soundEngineState` was cached into one local (`soundState`) at
+ *  2) `g_currentSaveSlot` was cached into one local (`saveSlot`) at
  *     function entry and reused everywhere - real retail disasm shows it
  *     reloaded fresh via `@sda21` at multiple points through the function
  *     instead (confirmed via relocation-count diff: retail has 8 distinct
- *     `g_soundEngineState` relocations, the cached-local version only had
- *     1). Removed the local, every use now references `g_soundEngineState`
+ *     `g_currentSaveSlot` relocations, the cached-local version only had
+ *     1). Removed the local, every use now references `g_currentSaveSlot`
  *     directly - same bug class as this project's other "redundant reload,
  *     not shared cache" fixes this session (game/ShopStateUpdate.c's
  *     `MaybeForwardSimpleEvent1` note). NOTE: this compile now reloads it
@@ -168,7 +168,7 @@
  *     a prior guess assumed. Real disasm (0x80064b64-0x80064c2c) gates on
  *     `ctx->3 == 3` for the item->1=3 case, and its "else" side is itself
  *     split on `ctx->2` into 2 STATICALLY separate (byte-identical)
- *     `fn_8006E3DC(g_soundEngineState, item->0)`-then-threshold blocks -
+ *     `fn_8006E3DC(g_currentSaveSlot, item->0)`-then-threshold blocks -
  *     confirmed via `find_bl_callers`: this function has 5 real
  *     `fn_8006E3DC` call sites total, not 4 (the prior single-call-site
  *     version was missing one). `ctx->2` doesn't change the outcome (both
@@ -192,7 +192,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
     extern s16 g_nextGameStateIndex;
     extern s8 lbl_8029C0C4;
-    extern void *g_soundEngineState;
+    extern void *g_currentSaveSlot;
     extern void *g_actorManager;
     extern PadSlot *g_padStatus;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
@@ -313,7 +313,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 item = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8);
                 if (M2C_FIELD(item, u8 *, 9) == 0) {
                     u16 price = M2C_FIELD(item, u16 *, 0xE);
-                    M2C_FIELD(g_soundEngineState, u32 *, 0x70) = M2C_FIELD(g_soundEngineState, u32 *, 0x70) - price;
+                    M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) - price;
                     M2C_FIELD(arg0, u8 *, 0) = 2;
                     M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCE0;
                     M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCE4;
@@ -360,7 +360,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0x30C) > lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             } else {
-                u32 price = M2C_FIELD(g_soundEngineState, u32 *, 0x70);
+                u32 price = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70);
                 if (M2C_FIELD(arg0, u32 *, 4) > price) {
                     MaybePlayUISound(0x42);
                     M2C_FIELD(arg0, u32 *, 4) = M2C_FIELD(arg0, u32 *, 4) - 0x64;
@@ -487,39 +487,39 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                     u8 tab = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8), u8 *, 8);
                     s32 counterOff = tab + 0x1E;
                     void *slot = (u8 *) arg0 + tab * 4;
-                    if (M2C_FIELD(g_soundEngineState, u8 *, counterOff) != 0) {
+                    if (M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) != 0) {
                         M2C_FIELD(arg0, u8 *, 0xA4) = tab;
                         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (tab * 0x61 + 0x4C);
                         M2C_FIELD(arg0, f32 *, 0xA0) = lbl_8029DD64;
                     }
-                    M2C_FIELD(g_soundEngineState, u8 *, counterOff) = M2C_FIELD(g_soundEngineState, u8 *, counterOff) + 1;
+                    M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) = M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) + 1;
                     M2C_FIELD(arg0, f32 *, 0x300) = (f32) (tab * 0x61 + 0x5A);
                     M2C_FIELD(arg0, f32 *, 0x304) = lbl_8029DD68;
                     M2C_FIELD(slot, f32 *, 0x70) = (f32) (0x1E0 - (tab * 0x61 + 0x4C));
                     M2C_FIELD(slot, f32 *, 0x90) = lbl_8029DD6C;
                 } else {
                     s32 tab = -1;
-                    if (M2C_FIELD(g_soundEngineState, u8 *, 0x19) == 0) {
+                    if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x19) == 0) {
                         tab = 0;
-                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1A) == 0) {
+                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1A) == 0) {
                         tab = 1;
-                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1B) == 0) {
+                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1B) == 0) {
                         tab = 2;
-                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1C) == 0) {
+                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1C) == 0) {
                         tab = 3;
-                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1D) == 0) {
+                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1D) == 0) {
                         tab = 4;
                     }
                     M2C_FIELD(arg0, s32 *, 0x308) = tab;
-                    M2C_FIELD(g_soundEngineState, u8 *, tab + 0x19) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8) + 1;
+                    M2C_FIELD(g_currentSaveSlot, u8 *, tab + 0x19) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8) + 1;
                     M2C_FIELD(arg0, f32 *, 0x300) = (f32) (tab * 0x3D + 0x5A);
                     M2C_FIELD(arg0, f32 *, 0x304) = lbl_8029DD70;
                     M2C_FIELD((u8 *) arg0 + tab * 4, f32 *, 0x5C) = (f32) (0x1E0 - (tab * 0x3D + 0x42));
                     M2C_FIELD((u8 *) arg0 + tab * 4, f32 *, 0x7C) = lbl_8029DD74;
                 }
-                if (M2C_FIELD(g_soundEngineState, u16 *, 0x8A) < 0x32) {
-                    M2C_FIELD(g_soundEngineState, u16 *, 0x8A) = M2C_FIELD(g_soundEngineState, u16 *, 0x8A) + 1;
-                    if (M2C_FIELD(g_soundEngineState, u16 *, 0x8A) >= 0x32) {
+                if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) < 0x32) {
+                    M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) + 1;
+                    if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) >= 0x32) {
                         fn_80026D7C(0x2F);
                     }
                 }
@@ -544,19 +544,19 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 }
                 M2C_FIELD(arg0, s8 *, 8) = 1;
                 M2C_FIELD(arg0, s16 *, 0xE) = 0x3E8;
-                M2C_FIELD(arg0, u8 *, 0xB) = M2C_FIELD(g_soundEngineState, u8 *, 0x1F);
+                M2C_FIELD(arg0, u8 *, 0xB) = M2C_FIELD(g_currentSaveSlot, u8 *, 0x1F);
                 M2C_FIELD(arg0, s8 *, 0x10) = 0;
                 M2C_FIELD(arg0, s16 *, 0x16) = 0x1F4;
-                M2C_FIELD(arg0, u8 *, 0x13) = M2C_FIELD(g_soundEngineState, u8 *, 0x1E);
+                M2C_FIELD(arg0, u8 *, 0x13) = M2C_FIELD(g_currentSaveSlot, u8 *, 0x1E);
                 M2C_FIELD(arg0, s8 *, 0x18) = 2;
                 M2C_FIELD(arg0, s16 *, 0x1E) = 0x12C;
-                M2C_FIELD(arg0, u8 *, 0x1B) = M2C_FIELD(g_soundEngineState, u8 *, 0x20);
+                M2C_FIELD(arg0, u8 *, 0x1B) = M2C_FIELD(g_currentSaveSlot, u8 *, 0x20);
                 M2C_FIELD(arg0, u8 *, 3) = 0;
                 if (M2C_FIELD(arg0, u8 *, 0x31D) >= 5) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 1;
                     M2C_FIELD(arg0, u8 *, 2) = 1;
                 }
-                if (fn_8006E3DC(g_soundEngineState, 0) >= 0x63 && fn_8006E3DC(g_soundEngineState, 1) >= 0x63 && fn_8006E3DC(g_soundEngineState, 2) >= 0x63) {
+                if (fn_8006E3DC(g_currentSaveSlot, 0) >= 0x63 && fn_8006E3DC(g_currentSaveSlot, 1) >= 0x63 && fn_8006E3DC(g_currentSaveSlot, 2) >= 0x63) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 2;
                     M2C_FIELD(arg0, u8 *, 2) = 0;
                 }
@@ -569,7 +569,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
          * `if (ctx->3 != 3) { <call> } else { item->1 = 3; }` shape - the
          * real gate is `ctx->3 == 3` for the item->1=3 case, and the
          * "else" side is itself split on `ctx->2` into 2 STATICALLY
-         * separate, byte-identical `fn_8006E3DC(g_soundEngineState,
+         * separate, byte-identical `fn_8006E3DC(g_currentSaveSlot,
          * item->0)`-then-threshold blocks (2 real, distinct `bl
          * fn_8006E3DC` call sites, not 1 - confirmed via
          * find_bl_callers: this function has 5 real call sites total, not
@@ -581,17 +581,17 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
         if (M2C_FIELD(arg0, u8 *, 3) == 3) {
             M2C_FIELD(item, s8 *, 1) = 3;
         } else if (M2C_FIELD(arg0, u8 *, 2) != 0) {
-            if (fn_8006E3DC(g_soundEngineState, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+            if (fn_8006E3DC(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
-            } else if (M2C_FIELD(g_soundEngineState, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+            } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
             } else {
                 M2C_FIELD(item, s8 *, 1) = 0;
             }
         } else {
-            if (fn_8006E3DC(g_soundEngineState, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+            if (fn_8006E3DC(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
-            } else if (M2C_FIELD(g_soundEngineState, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+            } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
             } else {
                 M2C_FIELD(item, s8 *, 1) = 0;

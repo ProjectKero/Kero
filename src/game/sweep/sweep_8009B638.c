@@ -14,7 +14,7 @@
  * case 0), then an fn_800E66A8/fn_800BC10C completion poll identical in
  * shape to those same sibling entries' own case 1 - this poll's "confirm
  * erase" branch clears the selected slot's own "KD" magic bit in
- * lbl_80264280 (the same 4-slot save-data buffer sweep_8009C960.c/
+ * g_saveDataBuffer (the same 4-slot save-data buffer sweep_8009C960.c/
  * sweep_8009C48C.c validate and populate), i.e. this is the literal
  * "erase" action once the player confirms the prompt.
  *
@@ -75,7 +75,7 @@ void *fn_800BC6D0(void *, s32, void *);
 s32 fn_800E66A8(s32, s32 *, s32 *);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
-extern u8 lbl_80264280[0x418];
+extern u8 g_saveDataBuffer[0x418];
 extern f32 lbl_8029EAF0;
 
 s32 fn_8009B638(void *arg0) {
@@ -150,8 +150,8 @@ s32 fn_8009B638(void *arg0) {
         if (sp10 == 0) {
             temp_r4_2 = M2C_FIELD(arg0, u8 *, 3);
             var_r29 = 0xD;
-            M2C_FIELD(lbl_80264280, u8 *, 0x11) = M2C_FIELD(lbl_80264280, u8 *, 0x11) & ~(1 << temp_r4_2);
-            M2C_FIELD((lbl_80264280 + (temp_r4_2 << 8)), s16 *, 0x18) = 0;
+            M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) = M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & ~(1 << temp_r4_2);
+            M2C_FIELD((g_saveDataBuffer + (temp_r4_2 << 8)), s16 *, 0x18) = 0;
         } else {
             var_r29 = 0;
         }

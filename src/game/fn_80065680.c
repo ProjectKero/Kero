@@ -6,7 +6,7 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/Message.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/SetTevPresetA.h"
 
 /* Opaque-white overlay color whose ALPHA channel encodes a per-slot
@@ -68,12 +68,12 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     decimal number using per-digit icon quads from `lbl_8016B75C`
  *     (index `digit+0x19`) - almost certainly a money/price HUD readout,
  *     consistent with game/ShopMenuGrid.c's own confirmed
- *     `g_soundEngineState+0x70` "money/points total" and its
+ *     `g_currentSaveSlot+0x70` "money/points total" and its
  *     `ctx->unk4`-vs-`price` clamp logic (that file's own comment).
  *  5. Renders 3 MORE two-digit numbers, read directly from
- *     `g_soundEngineState[0x1E..0x20]` (3 raw bytes, each an independent
+ *     `g_currentSaveSlot[0x1E..0x20]` (3 raw bytes, each an independent
  *     0-99 value, NOT part of the 0x70 money total) - confirmed (see
- *     include/game/SoundEngineState.h's own comment) to be the first 3
+ *     include/game/SaveSlotState.h's own comment) to be the first 3
  *     of a base+1-indexed array of per-category "items collected"
  *     counters, incremented by the level-side actor-event handlers in
  *     game/ActorEventHandlerCluster_8002A9B4.c and read back via
@@ -250,16 +250,16 @@ void fn_80065680(void *ctx) {
     }
 
     /* Second HUD readout: 3 independent 2-digit numbers taken directly
-     * from g_soundEngineState[0x1E..0x20] - confirmed to be the first 3
+     * from g_currentSaveSlot[0x1E..0x20] - confirmed to be the first 3
      * of a per-category "items collected" counter array (0-99 each,
      * capped via fn_8006E3DC), NOT part of the money total; same 3
      * bytes are also used as plain nonzero gates for the tab badges in
-     * game/ShopGridBadgeDraw.c. See include/game/SoundEngineState.h for
+     * game/ShopGridBadgeDraw.c. See include/game/SaveSlotState.h for
      * the full disasm-verified writer/reader mechanism; the real-world
      * "category" label itself is still unconfirmed. */
     xPos = 0x79;
     for (i = 0; i < 3; i++) {
-        u8 raw = ((u8 *) g_soundEngineState)[0x1E + i];
+        u8 raw = ((u8 *) g_currentSaveSlot)[0x1E + i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
         if (tens != 0) {

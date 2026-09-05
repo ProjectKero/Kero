@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/GameState.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_8013F684.h"
@@ -166,9 +166,9 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
  * Entry 484 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `key = ARG(s32,1) + 1`. If `key` matches
- * `g_soundEngineState`'s own `unk6`/`unk7`/`unk8` byte (a small 3-slot
+ * `g_currentSaveSlot`'s own `unk6`/`unk7`/`unk8` byte (a small 3-slot
  * recently-used key cache), `dest->result = 3`; otherwise `dest->result
- * = g_soundEngineState[ARG(s32,1)]->unk9` (a byte, indexed by
+ * = g_currentSaveSlot[ARG(s32,1)]->unk9` (a byte, indexed by
  * ARG(s32,1) directly off the state base - likely a per-key data table
  * starting right after the 3-slot cache).
  *
@@ -181,7 +181,7 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
  * plain register choice rather than a commutative-op operand order.
  */
 void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *list) {
-    u8 *state = (u8 *) g_soundEngineState;
+    u8 *state = (u8 *) g_currentSaveSlot;
     s32 key;
     s32 raw = ARG(s32, 1);
     key = raw + 1;
@@ -219,7 +219,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002A2C0
  * @note Size: 0x40
  *
- * Event-forwarder shape: if g_soundEngineState's own +0xB6 flags byte
+ * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 flags byte
  * has bit 2 set, forwards `list[-1]` (the requested channel+1) to
  * MaybeSetAmbientSoundChannel; otherwise forwards 0 (stop). TRUE 100%
  * match, confirmed via ground-truth disasm
@@ -228,7 +228,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
 void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *list) {
     s32 channelPlusOne;
 
-    if (*(u8 *) ((u8 *) g_soundEngineState + 0xB6) & 2) {
+    if (*(u8 *) ((u8 *) g_currentSaveSlot + 0xB6) & 2) {
         channelPlusOne = ARG(s32, 1);
     } else {
         channelPlusOne = 0;

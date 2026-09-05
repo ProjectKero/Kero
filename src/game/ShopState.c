@@ -51,9 +51,9 @@
  * (`StoreFontAtlasFieldGlobal`'s own real return value, `&lbl_8016C378`
  * - NOT void despite that file's own C-level `void` signature; see this
  * file's own local extern comment) into TWO places in the state block
- * (`ctx+0x2A8.. `/`ctx+0x2CC..`), copies a 20-byte block of `soundState`
+ * (`ctx+0x2A8.. `/`ctx+0x2CC..`), copies a 20-byte block of `saveSlot`
  * fields into `ctx+0x31E..0x331` and a 5-byte "unlock streak" table from
- * `soundState+0x19..0x1D` into `ctx+0x318..0x31C` (counting non-zero
+ * `saveSlot+0x19..0x1D` into `ctx+0x318..0x31C` (counting non-zero
  * entries into `ctx+0x31D`), inits the camera-target 3x3 matrix at
  * `ctx+0x38` to identity, seeds `ctx->0x700`'s own camera-target fields
  * from `lbl_8016B738[1]` (the SAME per-tab table game/ShopMenuGrid.c's
@@ -80,7 +80,7 @@
  * aligned stack locals (`__attribute__((aligned(16)))`, this project's
  * established convention - see game/DrawItemListSetup.c) instead of plain
  * `s32[4]`s, which forces MWCC to emit retail's real dynamic realignment.
- * (2) The `memcpy()`-shaped 20-byte `soundState`-to-`ctx` copy (real
+ * (2) The `memcpy()`-shaped 20-byte `saveSlot`-to-`ctx` copy (real
  * retail size was 132 bytes SHORTER than this file's compiled size before
  * this pass, `bl memcpy` being the wrong shape entirely) is now a real
  * `for` loop over 2 local `u8 *` pointers, which MWCC fully unrolls to 20
@@ -138,7 +138,7 @@
  */
 void MaybeInitShopState(void) {
     extern void *g_actorManager;
-    extern void *g_soundEngineState;
+    extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
@@ -159,7 +159,7 @@ void MaybeInitShopState(void) {
     extern f32 lbl_8029DDBC, lbl_8029DDC0, lbl_8029DDC4, lbl_8029DDC8, lbl_8029DDCC, lbl_8029DDD0;
 
     void *actorManager = g_actorManager;
-    void *soundState = g_soundEngineState;
+    void *saveSlot = g_currentSaveSlot;
     void *ctx;
     void *renderCtx;
     s32 i;
@@ -229,7 +229,7 @@ void MaybeInitShopState(void) {
 
     {
         u8 *dst = (u8 *) ctx + 0x31E;
-        u8 *src = (u8 *) soundState + 0x1E;
+        u8 *src = (u8 *) saveSlot + 0x1E;
 
         for (i = 0; i < 20; i++) {
             dst[i] = src[i];
@@ -238,7 +238,7 @@ void MaybeInitShopState(void) {
 
     M2C_FIELD(ctx, u8 *, 0x31D) = 0;
     for (i = 0; i < 5; i++) {
-        u8 v = M2C_FIELD(soundState, u8 *, 0x19 + i);
+        u8 v = M2C_FIELD(saveSlot, u8 *, 0x19 + i);
 
         if (v != 0) {
             M2C_FIELD(ctx, u8 *, 0x318 + i) = v - 1;
@@ -288,16 +288,16 @@ void MaybeInitShopState(void) {
     M2C_FIELD(ctx, f32 *, 0x9C) = lbl_8029DD34;
     M2C_FIELD(ctx, f32 *, 0xB4) = lbl_8029DD60;
 
-    M2C_FIELD(ctx, s32 *, 4) = M2C_FIELD(soundState, s32 *, 0x70);
+    M2C_FIELD(ctx, s32 *, 4) = M2C_FIELD(saveSlot, s32 *, 0x70);
     M2C_FIELD(ctx, u8 *, 8) = 1;
     M2C_FIELD(ctx, s16 *, 0xE) = 0x3E8;
-    M2C_FIELD(ctx, u8 *, 0xB) = M2C_FIELD(soundState, u8 *, 0x1F);
+    M2C_FIELD(ctx, u8 *, 0xB) = M2C_FIELD(saveSlot, u8 *, 0x1F);
     M2C_FIELD(ctx, u8 *, 0x10) = 0;
     M2C_FIELD(ctx, s16 *, 0x16) = 0x1F4;
-    M2C_FIELD(ctx, u8 *, 0x13) = M2C_FIELD(soundState, u8 *, 0x1E);
+    M2C_FIELD(ctx, u8 *, 0x13) = M2C_FIELD(saveSlot, u8 *, 0x1E);
     M2C_FIELD(ctx, u8 *, 0x18) = 2;
     M2C_FIELD(ctx, s16 *, 0x1E) = 0x12C;
-    M2C_FIELD(ctx, u8 *, 0x1B) = M2C_FIELD(soundState, u8 *, 0x20);
+    M2C_FIELD(ctx, u8 *, 0x1B) = M2C_FIELD(saveSlot, u8 *, 0x20);
     M2C_FIELD(ctx, u8 *, 3) = 0;
 
     unlockStreak = M2C_FIELD(ctx, u8 *, 0x31D);
@@ -305,7 +305,7 @@ void MaybeInitShopState(void) {
         M2C_FIELD(ctx, u8 *, 3) = M2C_FIELD(ctx, u8 *, 3) | 1;
         M2C_FIELD(ctx, u8 *, 2) = 1;
     }
-    if (fn_8006E3DC(soundState, 0) >= 0x63 && fn_8006E3DC(soundState, 1) >= 0x63 && fn_8006E3DC(soundState, 2) >= 0x63) {
+    if (fn_8006E3DC(saveSlot, 0) >= 0x63 && fn_8006E3DC(saveSlot, 1) >= 0x63 && fn_8006E3DC(saveSlot, 2) >= 0x63) {
         M2C_FIELD(ctx, u8 *, 3) = M2C_FIELD(ctx, u8 *, 3) | 2;
         M2C_FIELD(ctx, u8 *, 2) = 0;
     }

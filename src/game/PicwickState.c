@@ -2,7 +2,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
-#include "game/SoundEngineState.h"
+#include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Message.h"
 #include "game/game.h"
@@ -32,13 +32,13 @@ void MaybeExitPicwickState(void) {
 
     extern void *lbl_8029C0C0;
 
-    M2C_FIELD(g_soundEngineState, s8 *, 4) = (s8) (M2C_FIELD(g_soundEngineState, u8 *, 6) - 1);
+    M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (M2C_FIELD(g_currentSaveSlot, u8 *, 6) - 1);
 
     ClearPadSlotFlags(1U);
 
     MaybeResetActorManager(g_actorManager);
 
-    fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_soundEngineState, u16 *, 0x3E) >> 2U) & 1);
+    fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
     GameHeapFree(lbl_8029C0C0);
 
@@ -54,7 +54,7 @@ void MaybeExitPicwickState(void) {
  * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and
  * zero-fills a 0x7F4-byte UI/gameplay-parameter block (stashed in
  * lbl_8029C0C0, freed by MaybeExitPicwickState), derives two small
- * course/save-data-driven selector values from g_soundEngineState's own
+ * course/save-data-driven selector values from g_currentSaveSlot's own
  * save-data flag bytes (+0x19..+0x1D picks 0-5, +6..+8 picks 0-3 - real
  * meaning of either selector not independently confirmed) and stores them
  * at +0x7E6/+0x7E7, then fills a large run of 4-float (likely Vec4)
@@ -152,7 +152,7 @@ void MaybeInitPicwickState(void) {
 
     void *actorManager;
     void *state;
-    void *soundState;
+    void *saveSlot;
     void *player;
     s32 courseVariant;
     s32 subVariant;
@@ -167,7 +167,7 @@ void MaybeInitPicwickState(void) {
     s32 rectB[4] __attribute__((aligned(16)));
 
     actorManager = g_actorManager;
-    soundState = g_soundEngineState;
+    saveSlot = g_currentSaveSlot;
 
     state = GameHeapAlloc(0x7F4);
     lbl_8029C0C0 = state;
@@ -178,15 +178,15 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(state, s8 *, 0x7DF) = 1;
 
     courseVariant = 0;
-    if (M2C_FIELD(soundState, u8 *, 0x19) != 0) {
+    if (M2C_FIELD(saveSlot, u8 *, 0x19) != 0) {
         courseVariant = 1;
-        if (M2C_FIELD(soundState, u8 *, 0x1A) != 0) {
+        if (M2C_FIELD(saveSlot, u8 *, 0x1A) != 0) {
             courseVariant = 2;
-            if (M2C_FIELD(soundState, u8 *, 0x1B) != 0) {
+            if (M2C_FIELD(saveSlot, u8 *, 0x1B) != 0) {
                 courseVariant = 3;
-                if (M2C_FIELD(soundState, u8 *, 0x1C) != 0) {
+                if (M2C_FIELD(saveSlot, u8 *, 0x1C) != 0) {
                     courseVariant = 4;
-                    if (M2C_FIELD(soundState, u8 *, 0x1D) != 0) {
+                    if (M2C_FIELD(saveSlot, u8 *, 0x1D) != 0) {
                         courseVariant = 5;
                     }
                 }
@@ -196,11 +196,11 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(state, s8 *, 0x7E6) = courseVariant;
 
     subVariant = 0;
-    if (M2C_FIELD(soundState, u8 *, 6) != 0) {
+    if (M2C_FIELD(saveSlot, u8 *, 6) != 0) {
         subVariant = 1;
-        if (M2C_FIELD(soundState, u8 *, 7) != 0) {
+        if (M2C_FIELD(saveSlot, u8 *, 7) != 0) {
             subVariant = 2;
-            if (M2C_FIELD(soundState, u8 *, 8) != 0) {
+            if (M2C_FIELD(saveSlot, u8 *, 8) != 0) {
                 subVariant = 3;
             }
         }
