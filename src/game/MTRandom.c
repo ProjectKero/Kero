@@ -21,7 +21,64 @@
  * ORIGINAL (pre-1999) MT reference implementation's simple seeding form
  * (`mt[0]=seed; mt[i]=mt[i-1]*69069`) and a fixed seed value (0x1105) -
  * only used as an internal safety-net default (see MTSeed below for the
- * real boot-time seed). */
+ * real boot-time seed).
+ *
+ * Retail genuinely duplicates BOTH the whole "regenerate mt[]" twist
+ * algorithm AND the final tempering step inline in each of MTRandomSmall/
+ * MTRandom - confirmed directly via disasm of both real functions (no `bl`
+ * anywhere in either; each has its own pair of twist loops and its own
+ * pair of temper+return sites, one per exit path). There is no shared
+ * `MTNext`/`MTTemper` helper in retail at all; an earlier version of this
+ * file factored the regen+temper logic into static helpers for DRY-ness,
+ * which is logically equivalent but never byte-matches retail's real
+ * (duplicated) layout.
+ *
+ * The twist loops use retail's real loop idiom - `for (count = N;
+ * --count;)` with the trip count pre-loaded to the iteration count PLUS
+ * ONE, not a plain `for (i = 0; i < N; i++)`. This isn't a stylistic
+ * choice: at this project's real `-O4,p` (speed) optimizer setting, MWCC
+ * auto-unrolls (and reassociates the LCG loops via precomputed powers of
+ * the multiplier) any plain ascending/descending counted `for`/`while`
+ * loop of this shape, producing retail-incorrect unrolled code no matter
+ * how the loop body itself is phrased. The `--count`-in-condition idiom
+ * is the one loop shape confirmed (via direct compiler experimentation,
+ * matching retail's exact byte sequence) to make MWCC's optimizer skip
+ * both the unroll and the reassociation while still emitting the real
+ * `addic./bf` decrement-and-branch retail uses (not an `mtctr`/`bdnz`
+ * count-register loop) - an empirically-confirmed compiler quirk, not a
+ * guess. All 4 twist loops (2 per output function) and both LCG reseed
+ * loops (MTSeed's own, and the identical fallback copy inlined in each
+ * output function) use this same idiom.
+ *
+ * Also fixed here: the previous DRY version's twist-loop `hi` computation
+ * had the UPPER_MASK/LOWER_MASK operands SWAPPED relative to both the
+ * real disasm and the standard MT19937 reference algorithm (which is
+ * `y = (mt[kk]&UPPER_MASK)|(mt[kk+1]&LOWER_MASK)` - UPPER from the word
+ * being consumed this step, LOWER from the next word). That was a genuine
+ * logic bug beyond the structural duplication issue, not just a
+ * register/codegen difference - it went unnoticed because the earlier
+ * "confirmed correct" check only verified N/M/the matrix constant/the 4
+ * tempering shifts, never the actual mask assignment. Fixed in all 3
+ * `hi` sites below (both loops' bodies plus the final wraparound step).
+ *
+ * Verified via `raw_bytes_match` (not just fuzzy_match_percent) against
+ * the real retail object: MTSeed is now a byte-for-byte IDENTICAL match
+ * (68/68 bytes) - the loop-idiom fix alone was sufficient there. Both
+ * output functions land the same structural shape (2 separately-inlined
+ * twist loops using pointer induction variables into `mt[]`, matching
+ * retail's real register roles, plus a duplicated temper+return at each
+ * of the 2 exit points) and are close in size (MTRandomSmall: 480/488
+ * bytes real, 72.4% fuzzy; MTRandom: 476/480 bytes real, 65.8% fuzzy) but
+ * are NOT byte-identical - a residual instruction-scheduling/register-
+ * allocation gap remains in the twist-loop bodies (same operations, same
+ * dependency graph, different order/register choices than retail's
+ * `-O4,p` scheduler picked). Several statement-order and declaration-
+ * order variants were tried by hand (see git history) without closing
+ * this gap; a real decomp-permuter run is the next thing to try, not
+ * hand-guessing further reorderings. This is a massive real improvement
+ * over the pre-restructure baseline (4.8% fuzzy, hundreds of bytes of
+ * spurious 8-way-unrolled LCG multiply code from the MWCC auto-unroller
+ * bug described above) even though it isn't a full 100%. */
 typedef struct MTState {
     u32 *next;
     s32 left;
@@ -30,7 +87,76 @@ typedef struct MTState {
 
 extern MTState g_mtState;
 
-static u32 MTTemper(u32 y) {
+/* Real 32-bit Mersenne Twister output (was fn_80141454, ~97 call sites
+ * project-wide). 476/480 bytes real (99.2% size, 65.8% fuzzy) - see the
+ * file's top comment for the verified-vs-residual breakdown. */
+u32 MTRandom(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        u32 *mt = g_mtState.mt;
+        u32 *dst;
+        u32 *src;
+        u32 *srcM;
+        u32 next;
+        s32 count;
+
+        if (g_mtState.left < -1) {
+            u32 seed = 0x1105;
+            u32 *p = &mt[1];
+
+            mt[0] = seed;
+            for (count = MT_N; --count;) {
+                seed *= 0x10DCD;
+                *p = seed;
+                p++;
+            }
+        }
+
+        g_mtState.left = MT_N - 1;
+        y = mt[0];
+        g_mtState.next = &mt[1];
+        next = mt[1];
+        dst = mt;
+        src = &mt[2];
+        srcM = &mt[MT_M];
+        for (count = MT_N - MT_M + 1; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
+        }
+        srcM = mt;
+        for (count = MT_M; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
+        }
+        {
+            u32 last = mt[0];
+            u32 hi = (y & MT_UPPER_MASK) | (last & MT_LOWER_MASK);
+            u32 bit = last & 1;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+
+            y = last;
+            y ^= y >> 11;
+            y ^= (y << 7) & 0x9D2C5680U;
+            y ^= (y << 15) & 0xEFC60000U;
+            y ^= y >> 18;
+            return y;
+        }
+    }
+
+    y = *g_mtState.next++;
     y ^= y >> 11;
     y ^= (y << 7) & 0x9D2C5680U;
     y ^= (y << 15) & 0xEFC60000U;
@@ -38,62 +164,85 @@ static u32 MTTemper(u32 y) {
     return y;
 }
 
-static u32 MTNext(void) {
+/* Same generator, output masked to [0, 0x7FFF] - matching the classic
+ * RAND_MAX=0x7FFF convention (was fn_8014126C, ~71 call sites
+ * project-wide). Shares the exact same state as MTRandom - calling either
+ * one advances the same underlying sequence. Genuinely its own full copy
+ * of the twist+temper logic in retail (see the file's top comment) - not
+ * a call to MTRandom followed by a mask. 480/488 bytes real (98.4% size,
+ * 72.4% fuzzy). */
+u32 MTRandomSmall(void) {
     u32 y;
 
     if (--g_mtState.left < 0) {
         u32 *mt = g_mtState.mt;
-        s32 kk;
+        u32 *dst;
+        u32 *src;
+        u32 *srcM;
+        u32 next;
+        s32 count;
 
         if (g_mtState.left < -1) {
             u32 seed = 0x1105;
+            u32 *p = &mt[1];
+
             mt[0] = seed;
-            for (kk = 1; kk < MT_N; kk++) {
+            for (count = MT_N; --count;) {
                 seed *= 0x10DCD;
-                mt[kk] = seed;
+                *p = seed;
+                p++;
             }
         }
 
         g_mtState.left = MT_N - 1;
         y = mt[0];
-        for (kk = 0; kk < MT_N - MT_M; kk++) {
-            u32 hi = (mt[kk + 1] & MT_UPPER_MASK) | (y & MT_LOWER_MASK);
-            y = mt[kk + 1];
-            mt[kk] = mt[kk + MT_M] ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) (y & 1));
+        g_mtState.next = &mt[1];
+        next = mt[1];
+        dst = mt;
+        src = &mt[2];
+        srcM = &mt[MT_M];
+        for (count = MT_N - MT_M + 1; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
         }
-        for (; kk < MT_N - 1; kk++) {
-            u32 hi = (mt[kk + 1] & MT_UPPER_MASK) | (y & MT_LOWER_MASK);
-            y = mt[kk + 1];
-            mt[kk] = mt[kk + (MT_M - MT_N)] ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) (y & 1));
+        srcM = mt;
+        for (count = MT_M; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
         }
         {
-            u32 hi = (mt[0] & MT_UPPER_MASK) | (y & MT_LOWER_MASK);
-            mt[MT_N - 1] = mt[MT_M - 1] ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) (y & 1));
-        }
+            u32 last = mt[0];
+            u32 hi = (y & MT_UPPER_MASK) | (last & MT_LOWER_MASK);
+            u32 bit = last & 1;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
 
-        g_mtState.next = mt;
+            y = last;
+            y ^= y >> 11;
+            y ^= (y << 7) & 0x9D2C5680U;
+            y ^= (y << 15) & 0xEFC60000U;
+            y ^= y >> 18;
+            return y & 0x7FFF;
+        }
     }
 
     y = *g_mtState.next++;
-    return MTTemper(y);
-}
-
-/* Same generator, output masked to [0, 0x7FFF] - matching the classic
- * RAND_MAX=0x7FFF convention (was fn_8014126C, ~71 call sites
- * project-wide). Shares the exact same state as MTRandom - calling either
- * one advances the same underlying sequence. Retail duplicates the whole
- * regen algorithm inline in both functions rather than sharing it via a
- * call - this DRY version shares it through a static helper instead, so
- * it won't byte-match retail even though the logic and output sequence
- * are identical. */
-u32 MTRandomSmall(void) {
-    return MTNext() & 0x7FFF;
-}
-
-/* Real 32-bit Mersenne Twister output (was fn_80141454, ~97 call sites
- * project-wide). */
-u32 MTRandom(void) {
-    return MTNext();
+    y ^= y >> 11;
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    y ^= y >> 18;
+    return y & 0x7FFF;
 }
 
 /* Real explicit seed-setter (was fn_80141634) - the actual `srand()`-alike
@@ -108,15 +257,19 @@ u32 MTRandom(void) {
  * MaybeSeedRandomState), with a hardcoded literal seed (0x12B9B0A1) - so
  * this RNG's sequence is fully deterministic from a fresh boot, not
  * time-randomized, unless something else reseeds or spins it forward
- * (see MaybeSeedNewGameRandomOrder, game/NewGameSetup.c). */
+ * (see MaybeSeedNewGameRandomOrder, game/NewGameSetup.c). TRUE 100%:
+ * byte-for-byte identical to retail (68/68 bytes), confirmed via
+ * `raw_bytes_match`. */
 void MTSeed(u32 seed) {
     u32 value = seed | 1;
-    s32 i;
+    u32 *p = &g_mtState.mt[1];
+    s32 count;
 
     g_mtState.left = 0;
     g_mtState.mt[0] = value;
-    for (i = 1; i < MT_N; i++) {
+    for (count = MT_N; --count;) {
         value *= 0x10DCD;
-        g_mtState.mt[i] = value;
+        *p = value;
+        p++;
     }
 }
