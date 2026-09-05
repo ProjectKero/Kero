@@ -1,0 +1,67 @@
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+#include "game/fn_801400A0.h"
+
+extern f32 lbl_8029FF4C;
+extern f32 lbl_8029FF50;
+
+typedef struct {
+    s32 a, b, c, d;
+} Quad;
+
+/**
+ * @note Address: 0x801400A0
+ * @note Size: 0x80
+ *
+ * Real body behind the widget setup call documented on this function's
+ * own header (game/fn_801400A0.h) - only 6 of its confirmed 10
+ * parameters are actually read here: `kind` (stored as the widget's own
+ * mode byte at +0x0, alongside a hardcoded +0x2=2/+0x1=0/+0x3=0 reset),
+ * `thresholdsA`/`thresholdsB` (each a 4-word/16-byte block, raw-copied
+ * into the widget at +0x10../+0x1C and +0x20../+0x2C respectively -
+ * matches the s32[4] `rectA`/`rectB` arrays MaybeInitPicwickState builds
+ * for its own call, game/PicwickState.c), and `e`/`f` (2 floats: `e`
+ * stored as-is at +0x8 alongside the shared constant lbl_8029FF4C at
+ * +0x4, `f` clamped up to lbl_8029FF50 whenever it's <= lbl_8029FF4C
+ * before being stored at +0x90). `a`/`b`/`c`/`d` are genuinely unused by
+ * this code path, consistent with the header's own note that one real
+ * call site (game/LevelStateUpdate.c) never even sets them up.
+ *
+ * Confirmed via m2c + ground-truth disasm
+ * (build/GKREB2/asm/auto_01_801400A0_text.s): m2c couldn't translate
+ * the real clamp condition's `cror eq, lt, eq` (a combined "less than or
+ * equal" flag merge) and mistranslated it as `==`; real condition is
+ * `f <= lbl_8029FF4C`, confirmed by the surrounding `fcmpo`/`bne` pair.
+ * Caching the repeated `lbl_8029FF4C` read into a local (`minVal`) and
+ * writing each 4-word threshold block as one real struct assignment
+ * (`Quad`, matching this project's established RawButtonPair-style
+ * struct-copy trick - see game/GameSystem_2.c's own UpdatePadSlot) took
+ * this from 42/53 to 4/34 real instruction differences.
+ *
+ * NonMatching (raw_bytes_match: 4 real word differences, all in the
+ * first 0x18 bytes): the widget's own `kind`/+2/+1 byte stores land in a
+ * different order/register (retail stores `kind` immediately off its
+ * incoming r4, then reuses r4 for the literal 2; our compile allocates
+ * a separate register for the literal 2 and defers the `kind` store) -
+ * a register-choice/scheduling tie-break, not a logic gap; every other
+ * store, the struct copies, and the clamp are byte-identical.
+ */
+void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
+    f32 minVal = lbl_8029FF4C;
+    f32 clamped = f;
+
+    M2C_FIELD(widget, s8 *, 0) = (s8) kind;
+    M2C_FIELD(widget, u8 *, 2) = 2;
+    M2C_FIELD(widget, u8 *, 1) = 0;
+    M2C_FIELD(widget, f32 *, 8) = e;
+    M2C_FIELD(widget, f32 *, 4) = minVal;
+
+    M2C_FIELD(widget, Quad *, 0x10) = *(Quad *) thresholdsA;
+    M2C_FIELD(widget, Quad *, 0x20) = *(Quad *) thresholdsB;
+
+    if (clamped <= minVal) {
+        clamped = lbl_8029FF50;
+    }
+    M2C_FIELD(widget, f32 *, 0x90) = clamped;
+    M2C_FIELD(widget, u8 *, 3) = 0;
+}
