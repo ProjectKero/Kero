@@ -59,11 +59,19 @@
  * what you'd expect if this is just a skippable "quick look at your
  * course" scene shown before real gameplay starts, not a distinct ruleset
  * variant needing its own separate mode-select entry - so no such
- * mode-select UI needs to exist elsewhere for this to make sense. (Kept as
- * a caveat: state 0x10's own separate 10-entry per-state dispatch table,
- * `lbl_8016E77C`, is not yet decoded - it's the one place real hole-by-hole
- * gameplay/scoring logic could still hide, so this conclusion isn't
- * airtight, just the best-supported reading of current evidence.) */
+ * mode-select UI needs to exist elsewhere for this to make sense.
+ *
+ * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
+ * dispatch table (`lbl_8016E77C`) has now been decoded enough (ground-truth
+ * disasm of all 10 real targets - see include/game/GameState.h's own
+ * updated enum comment for the full per-slot writeup) to confirm it does
+ * NOT hide real hole-by-hole scoring: every entry is the same generic
+ * "claim a lily-pad target, aim, resolve the throw's score/combo, show a
+ * caption+SFX pair" mini state machine already independently characterized
+ * elsewhere in this codebase (the `lbl_8016E4BC` table family in
+ * sweep_data_8016A5F8.c, shared with Champion mode's own per-item
+ * dispatch), not anything Sudden-Death-specific or match-level. This
+ * conclusion is now closed, not just the best-supported reading. */
 
 /* Phase 0 (`MaybeRunHubTransitionLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per

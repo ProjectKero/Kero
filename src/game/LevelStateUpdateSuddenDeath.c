@@ -78,9 +78,37 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * smaller table, and a SIMPLER call shape: confirmed via ground-truth
  * disasm that every entry is called with just `(ctx, activePad, dt)` (2
  * GPRs + 1 float register, activePad NULL when no pad slot is assigned) -
- * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape. None of the 10
- * entries are independently decompiled yet (still raw `fn_` addresses in
- * the table itself, not modeled here as a real array). */
+ * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape.
+ *
+ * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
+ * (fn_80096EE4/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
+ * 80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC, defined at .data:0x8016E77C
+ * in game/sweep_data/sweep_data_8016A5F8.c - see that file's own comment
+ * for the real struct-of-function-pointers initializer) answers the
+ * standing "does real hole-by-hole scoring hide here" question: NO. This
+ * is the SAME generic per-"kind" claim/aim/resolve mini state machine
+ * already independently found elsewhere in this codebase (the
+ * `lbl_8016E4BC`/`lbl_8016C458` table family, confirmed shared with
+ * Champion mode's own per-item dispatch) - slot 8 (the already-landed
+ * `MaybeTryClaimFlaggedSlot2`) is the generic "claim this target" step;
+ * slot 7 (0x80069BE0, by far the largest entry at 0x1494 bytes) computes a
+ * per-throw score/combo value and picks one of 14 caption+SFX id pairs via
+ * an internal jump table keyed on a small "outcome kind" byte - real
+ * per-throw feedback, not a match-level win check; slot 9 (0x80094BFC)
+ * waits for the throw to land then picks the next per-kind table via the
+ * shared `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
+ * `StartNewGameSetup` and on failure sets the real global transition bits
+ * (`g_gameStateFlags |= 0x1000`, `g_nextGameStateIndex = GAME_STATE_LOADING`)
+ * to bail back to the loading screen - the mechanism that lets this
+ * "preview" scene auto-cycle to another random course with zero player
+ * input, reinforcing the "skippable bumper screen" conclusion in
+ * include/game/GameState.h's own enum comment rather than undermining it.
+ * No per-player win counter, no "first to N" comparison, and no call into
+ * the results/scorecard states was found in any of the 10 entries. Left
+ * as raw `fn_`-addressed opaque function pointers here (not independently
+ * decompiled into real named .c files - out of scope for the question this
+ * investigation was answering), matching this table family's existing
+ * documented convention. */
 typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 
 /**

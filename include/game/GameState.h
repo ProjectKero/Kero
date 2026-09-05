@@ -82,13 +82,61 @@ typedef enum GameStateIndex {
                                        * also reconciles the "ordinary new-game start can randomly land here"
                                        * mystery flagged in game/HubTransition.c's own comment: that's completely
                                        * unremarkable if this state is just a skippable "quick look at your
-                                       * course" scene rather than an actual ruleset variant. CAVEAT: this state's
-                                       * own real gameplay logic (if any) could still live inside its separate,
-                                       * not-yet-decoded 10-entry per-state dispatch table (lbl_8016E77C) - the
-                                       * outer update loop being simpler than Champion's doesn't by itself prove
-                                       * there is no real hole-by-hole scoring machinery one level down. Treat
-                                       * "skippable preview, not real Sudden Death" as the best-supported
-                                       * conclusion from current evidence, not a fully closed case. */
+                                       * course" scene rather than an actual ruleset variant.
+                                       *
+                                       * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
+                                       * dispatch table (`lbl_8016E77C`, see game/LevelStateUpdateSuddenDeath.c's
+                                       * own extern comment and game/sweep_data/sweep_data_8016A5F8.c's own
+                                       * definition/comment for the full disasm writeup) is now decoded enough to
+                                       * answer the open question: NONE of its 10 entries implement hole-by-hole
+                                       * win detection or any player-vs-player score comparison. All 10 are the
+                                       * SAME generic "per-target-kind" claim/aim/resolve mini state machine
+                                       * already independently characterized elsewhere in this codebase (the
+                                       * `lbl_8016E4BC`/`lbl_8016C458` table family in sweep_data_8016A5F8.c,
+                                       * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
+                                       * generic "claim a lily-pad target, aim, resolve the throw's score/combo
+                                       * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
+                                       * not something Sudden-Death-specific. Ground-truth disasm of all 10 real
+                                       * targets (fn_80096EE4/800966BC/80096540/80095BFC/80095B94/80095194/
+                                       * 80094F40/80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC) found: slot 8
+                                       * (already-landed `MaybeTryClaimFlaggedSlot2`) is the generic slot-claim
+                                       * primitive; slot 7 (0x80069BE0, the largest at 0x1494 bytes) computes a
+                                       * per-throw score/combo value and picks one of 14 caption+SFX pairs via a
+                                       * jump table keyed off a small "outcome kind" byte - real per-throw
+                                       * scoring feedback, not match-level bookkeeping; slot 9 (0x80094BFC) is a
+                                       * "wait for the throw to land, then pick the next per-kind table via the
+                                       * shared `lbl_8016E7A4` row/col remap" step; slot 4 (0x80095B94) is
+                                       * genuinely interesting - it calls `StartNewGameSetup` (the SAME "Start a
+                                       * game" entry point game/HubTransition.c's own top comment traces from the
+                                       * main menu) again from INSIDE this state, and on failure directly sets the
+                                       * real global transition bits (`g_gameStateFlags |= 0x1000`,
+                                       * `g_nextGameStateIndex = GAME_STATE_LOADING`, `lbl_8029C070 = 0`) to bail
+                                       * back to the loading screen - i.e. this is the mechanism that lets the
+                                       * "quick look at your course" scene auto-cycle to another random preview
+                                       * (or bail out) entirely on its own, with no player input, reinforcing
+                                       * (not undermining) the "skippable preview/bumper, not real competitive
+                                       * play" conclusion above. No field resembling a per-player hole-win
+                                       * counter, no comparison against a small cap (e.g. "first to 1", "up to
+                                       * 4"), and no call into anything resembling the results/scorecard states
+                                       * (7/9) was found anywhere in this table. Also checked and ruled out as
+                                       * alternate homes for the real hole-scoring text: game/LevelStateSuddenDeath.c's
+                                       * own `init` (no win-tracking setup) and game/LevelStateExitSuddenDeath.c's
+                                       * own `exit` (a pure per-player placement/score COPY-OUT into
+                                       * `g_levelTransitionParams`, structurally identical to Champion's own exit
+                                       * - no player-vs-player comparison), and game/LogoState.c's own routing
+                                       * into this state (a random course-index check only, no win-count read).
+                                       * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
+                                       * "kind" dispatch-table family per sweep_data_8016A5F8.c's own comments -
+                                       * remains entirely undecompiled (still raw asm under its real symbols.txt
+                                       * names) and is the most plausible remaining home for a REAL "first to win
+                                       * N holes" match-level ruleset if one exists in code at all; this was not
+                                       * pursued further here (out of scope: decompiling all of Stroke Play is a
+                                       * separate, much larger undertaking). Equally plausible: the rule text is
+                                       * simply unused/vestigial - descriptive flavor text surviving in the
+                                       * DVD asset table for a simplified or cut ruleset that was never wired to
+                                       * any state's actual code. Either way: "skippable preview, not real
+                                       * competitive Sudden Death" is now the CLOSED conclusion for state 0x10
+                                       * itself - no further caveat remains for THIS state. */
     GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play multiplayer level-state variant */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
     GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - moderate confidence */
