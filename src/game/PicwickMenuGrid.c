@@ -41,7 +41,13 @@ extern f32 lbl_8029DBA4;  /* "reset to origin" rate */
 extern f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
 extern f32 lbl_8029DBAC;  /* idle-flash target */
 extern f32 lbl_8029DBB0;  /* idle timer reset value */
-extern f64 lbl_8029DBB8;  /* idle timer reset value (double) */
+/* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
+ * real disasm shows this loaded via `lfd` immediately before an
+ * `xoris rX, rX, 0x8000` + `fsubs` sequence, the standard PPC unsigned-
+ * int-to-double bias-constant trick; still unused in this file's own body
+ * (0 real references vs retail's 29) - see this function's own top comment
+ * "KNOWN OPEN GAP" section. */
+extern f64 lbl_8029DBB8;
 
 /**
  * @note Address: 0x8005B898
@@ -122,32 +128,65 @@ extern f64 lbl_8029DBB8;  /* idle timer reset value (double) */
  * game/PicwickState.c's own established "opaque pointer, field layout not
  * fully confirmed" convention for this exact state block.
  *
- * NonMatching, honest first cut for a function this size: real control
- * flow, mode dispatch, and field offsets cross-checked against direct
- * disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s) plus the jump table's
- * own already-confirmed real target offsets. 1 real m2c bug fixed
- * throughout: every `MaybePlayUISound` call site was mis-decompiled with
- * 2-6 bogus extra arguments (m2c unifying this function's ~30 call sites
- * under one over-permissive inferred signature) - the REAL signature
+ * NonMatching: real control flow, mode dispatch, and field offsets
+ * cross-checked against direct disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s
+ * for the dispatch tail, and build/GKREB2/obj/game/PicwickMenuGrid.o's own
+ * retail bytes/relocations directly for everything inside this function's
+ * own range, via tools/elfutil.py raw_symbol_bytes+disasm). 1 real m2c bug
+ * fixed throughout: every `MaybePlayUISound` call site was mis-decompiled
+ * with 2-6 bogus extra arguments (m2c unifying this function's ~30 call
+ * sites under one over-permissive inferred signature) - the REAL signature
  * (`void MaybePlayUISound(s32 soundId)`, already confirmed elsewhere, see
  * include/game/PlayUISound.h) takes exactly 1 argument; every other
  * "argument" m2c printed was a leftover/dead register value from
  * whichever earlier field read happened to still occupy that register,
  * not a real parameter (same dead-argument class as game/OptionsMenu.c's
  * own documented Thunk_800CC608 case). The 2 "reset N widgets to their
- * neutral position" blocks (17 slots from `+0x5F0`, 13 slots from
- * `+0x710`) are written as clean `for` loops rather than m2c's raw
- * unrolled-plus-remainder shape, matching game/PicwickState.c's own
- * documented convention of letting MWCC reproduce -O4's real unroll shape
- * from a compile-time-bounded loop rather than hand-unrolling. The exact
- * on-screen meaning of each tab's own list-scroll/pick sub-modes (2-5)
- * beyond "browses/reassigns a saveSlot-backed collection list" is not
- * independently confirmed from a screenshot this pass (unlike the OPTIONS
- * tab, which cross-checks cleanly against game/OptionsMenu.c) - left with
- * generic offset-based comments rather than guessed field names, matching
- * this project's own established tolerance for partially-understood state
- * blobs (see include/game/UpdateVsArenaSetupState.h's own extensive
- * `unkXX` usage).
+ * neutral position" blocks (17 slots AND 13 slots, both from `+0x5F0` - a
+ * single shared scratch area reused by whichever tab is active, NOT two
+ * separate `+0x5F0`/`+0x710` regions as an earlier pass guessed) are
+ * written as clean `for` loops rather than m2c's raw unrolled-plus-
+ * remainder shape, matching game/PicwickState.c's own documented
+ * convention of letting MWCC reproduce -O4's real unroll shape from a
+ * compile-time-bounded loop rather than hand-unrolling; confirmed via
+ * retail's own compiled shape (16-unrolled-plus-1-tail-loop for the
+ * 17-count, 12-plus-1 for the 13-count) and the reset guard's real
+ * threshold (5, not the list's own trip count - a separate precondition).
+ * The exact on-screen meaning of each tab's own list-scroll/pick sub-modes
+ * (2-5) beyond "browses/reassigns a saveSlot-backed collection list" is
+ * not independently confirmed from a screenshot this pass (unlike the
+ * OPTIONS tab, which cross-checks cleanly against game/OptionsMenu.c) -
+ * left with generic offset-based comments rather than guessed field names,
+ * matching this project's own established tolerance for partially-
+ * understood state blobs (see include/game/UpdateVsArenaSetupState.h's own
+ * extensive `unkXX` usage).
+ *
+ * KNOWN OPEN GAP (real, not yet chased further - confirmed via relocation-
+ * count cross-check between this file's compiled object and retail's):
+ * modes 2-5 (the ITEMS/FROGS pick/browse sub-modes) each independently
+ * force MWCC to allocate 2 MORE callee-saved registers than retail uses
+ * (retail: r28-r31 only; ours: r26-r31) - confirmed by selectively
+ * stubbing each mode's body and rebuilding, which shows ANY ONE of modes
+ * 2-5 present (regardless of the others) reproduces the wider `stmw r26`
+ * prologue, while stubbing all 4 restores retail's narrower one. This
+ * shifts every persistent-register reference (state/saveSlot/inputBits)
+ * throughout those 4 modes by a fixed 2-register offset, which is the
+ * dominant remaining source of raw-byte mismatch (the register-tiebreak
+ * playbook's usual per-site techniques don't apply until the ROOT
+ * register-pressure source within each mode's own locals is found and
+ * removed - not yet isolated below the whole-mode granularity). Separately,
+ * mode3/mode5's browse-view LEFT/RIGHT/A handlers are also confirmed (via
+ * the same relocation cross-check) to individually reset the widget being
+ * navigated AWAY FROM back to `lbl_8029DBA0`/`lbl_8029DBA4` (a "reset to
+ * origin" pair distinct from the bulk-reset loops' own `lbl_8029DBA8`/
+ * `lbl_8029DB9C` pair) at 4 more call sites per mode than are currently
+ * modeled here - real has 13 total `lbl_8029DBA0` references, this file
+ * has 5. A separate, still fully unexplained real reference (29x
+ * `lbl_8029DBB8`, an f64 in .sdata2, plus 7x a sibling `lbl_8029DBC0` not
+ * even declared here) appears throughout every mode including OPTIONS,
+ * tied to an unsigned-int-to-double bit-trick conversion sequence whose
+ * triggering C shape hasn't been identified yet - 0 references in this
+ * file's own compiled output.
  */
 void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
     u32 held;
