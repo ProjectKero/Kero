@@ -145,11 +145,11 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * `lbl_8029C090`-switch range - see HubTransition.c's own writeup of this
  * exact routing idiom).
  *
- * NonMatching: raw_bytes_match confirms 69/0xA1 real word-level
- * differences (640 compiled vs retail's real 644 bytes) - LOGIC is fully
- * correct and every instruction from the memset call through all 11
- * switch cases is now byte-identical to retail (confirmed via
- * `elfutil.py diff --full`), closed via 2 real fixes: (1) a `(u32)`
+ * NonMatching: raw_bytes_match confirms 65/0xA1 real word-level
+ * differences (640 compiled vs retail's real 644 bytes, fuzzy 96.66%) -
+ * LOGIC is fully correct and every instruction from the memset call
+ * through all 11 switch cases is byte-identical to retail (confirmed via
+ * `elfutil.py diff --full`), closed via 3 real fixes: (1) a `(u32)`
  * pointer round-trip cast on the first `g_levelTransitionParams+4`
  * computation to stop MWCC from CSE-ing it with the same expression's
  * later, textually-identical reuse in the tail (which was otherwise
@@ -158,19 +158,40 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * naming every literal reused 2+ times in the shared tail
  * (`stateId`/`one`/`negOne`/`five`/`zero`) as its own local, declared in
  * the same order retail's disasm shows each value first computed, which
- * closed the 11 switch cases' own `flag`-register mismatch outright.
- * Remaining gap is 2 known, accepted residual classes: the switch's own
- * jump table compiles as an anonymous local symbol (`@39`) instead of
- * reusing the real named `jumptable_80167D18` - same class already
- * documented in game/RemapExtendedCharCode.c/GameBoot.c, not
- * source-fixable (MWCC always synthesizes its own switch table); and a
- * wholesale register-color swap through the entire shared tail (same
- * instruction shape/order throughout, only physical register numbers
- * differ) rooted in retail using a 3rd callee-saved register (r29, for
- * `g_currentSaveSlot`) that this compile's allocator doesn't reach for -
- * tried reordering every plausible local declaration/statement position
- * (including forcing extra register pressure) without closing it; a
- * strong future permuter candidate.
+ * closed the 11 switch cases' own `flag`-register mismatch outright;
+ * (3) PERMUTER-FOUND 2026-09-05 (`tools/permuter_work/
+ * OpStartChampionOrStrokePlayPreset`, ~27,500 iterations, `-j 8
+ * --better-only --stop-on-zero`): hoisting the `flag * 0x24` product
+ * into its own temp (`unusedProduct`) computed right after `active =
+ * base + activeOffset` instead of inline at its original use site, plus
+ * an inert `if ((stateId && stateId) && stateId) {}` triple-check
+ * (semantically empty, no plausible source basis - a register-scheduling
+ * perturbation only, same class as this project's other PERMUTER-FOUND
+ * no-op checks) closed 4 more words (69->65). Both are load-bearing for
+ * the score - removing either regresses back to 69. Remaining gap is 2
+ * known, accepted residual classes: the switch's own jump table compiles
+ * as an anonymous local symbol (`@43`) instead of reusing the real named
+ * `jumptable_80167D18` - same class already documented in
+ * game/RemapExtendedCharCode.c/GameBoot.c, not source-fixable (MWCC
+ * always synthesizes its own switch table); and a wholesale
+ * register-color swap through the entire shared tail (same instruction
+ * shape/order throughout, only physical register numbers differ) rooted
+ * in retail using a 3rd callee-saved register (r29, for
+ * `g_currentSaveSlot`) that this compile's allocator doesn't reach for
+ * (frame size stays 0x20 vs retail's 0x10 - one fewer callee-saved
+ * register spilled). Exhaustively re-tried via permuter this session:
+ * every "better-scored" candidate below 315 (down to the coordinator's
+ * own reported best of 265) was manually verified and REJECTED as a
+ * false positive - all of them read `g_currentSaveSlot`'s cached local
+ * (`saveSlot`) through an uninitialized variable (the real `saveSlot =
+ * g_currentSaveSlot;` assignment statement deleted, not just moved) or
+ * silently corrupted a shared literal (e.g. reusing the `one` local,
+ * meant to stay `1` for the final `g_nextGameStateIndex` store, as a
+ * throwaway `0x41`/`0xA8`/etc. offset temp first) - real bugs the
+ * text-similarity scorer can't detect, not genuine fixes. 315 (this
+ * function's current state) is the best verified-correct score found;
+ * not chased further - a real plateau, not a false negative (see
+ * kero_permuter_playbook memory for the run-length bar this clears).
  */
 void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     extern u8 lbl_8029C156;
@@ -261,6 +282,9 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
         s32 clearOffset;
         s32 five;
         s32 zero;
+        long unusedProduct; /* PERMUTER-FOUND, register-tiebreak only, no
+                              * plausible source basis - see this function's
+                              * own top comment. */
 
         lbl_8029C070 = (s16) stateId;
         one = 1; /* reused below both as the "active" per-player flag value
@@ -275,9 +299,17 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
         p4[activeOffset] = (u8) one;
         pC = base + 0xC;
         negOne = -1;
+        if ((stateId && stateId) && stateId) {
+            /* PERMUTER-FOUND, semantically-empty perturbation (inert
+             * triple-check, no body) - see this function's own top
+             * comment. Load-bearing for the register-color match;
+             * removing it regresses the tail back to the pre-fix
+             * residual. */
+        }
         active = base + activeOffset;
+        unusedProduct = flag * 0x24;
         p6[activeOffset] = (u8) one;
-        clearOffset = flag * 0x24;
+        clearOffset = unusedProduct;
         pC[activeOffset] = (u8) negOne;
         five = 5;
         active[7] = (u8) one;
