@@ -254,15 +254,17 @@
        reads the selected planet index, calls MaybeGetLanguage (0x8002391C),
        then indexes lbl_8016977C[language][planetIndex] and passes the
        result to MaybeStoreDualSlotValue (0x800BA818).
-     - A second, not-yet-traced caller of the identical
+     - A second caller of the identical
        MaybeGetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
-       pattern exists in fn_80084370 (0x80084370, size 0x620, 3 sites at
-       .text:0x84418/0x84558/0x8466c) - its own caller table wasn't found in
-       this pass (its address isn't taken anywhere in .text, so it must live
-       in one of the other not-yet-fully-typed dispatch tables in these
-       sweep files - worth a follow-up).
+       pattern exists in MaybeCharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
+       .text:0x84418/0x84558/0x8466c) - LANDED 2026-09-05, see
+       game/CharacterSelectState.c. Its own caller table IS
+       lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
+       table, a completely different dispatch mechanism from this file's own
+       course-select lbl_8016850C table - not one of the sweep files'
+       not-yet-typed dispatch tables as originally guessed here).
      None of MaybeInitCourseSelectState / MaybeUpdateCourseSelectState /
-     fn_800451D4 / fn_80084370 have C source yet - all still raw asm in
+     fn_800451D4 have C source yet - all still raw asm in
      build/GKREB2/asm/auto_01_800451D4_text.s, referenced only via
      `extern void Maybe*CourseSelectState(void);` in src/game/GameStates.c. */
 

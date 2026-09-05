@@ -178,15 +178,19 @@ typedef enum GameStateIndex {
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update
                                        * through a real, tiny 2-entry function-pointer table
-                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main carousel, 0x620
-                                       * bytes; [1]=fn_80084260 a much smaller confirm/exit screen,
-                                       * 0x110 bytes - neither independently decompiled), not VS's
+                                       * (`lbl_8029BD58`: [0]=MaybeCharacterSelectPickPhase, the
+                                       * main flat 5-entry selection cursor (NOT a rotating
+                                       * carousel - see that function's own comment), 0x620 bytes;
+                                       * [1]=MaybeCharacterSelectConfirmPhase, the shared loading-
+                                       * bar "confirm and transition to GAME_STATE_LOGO" gate,
+                                       * 0x110 bytes - both landed 2026-09-05), not VS's
                                        * own inline cursor/exclusion-bitmask switch. `init`
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
                                        * seeds a progress-bar widget via fn_801400A0. `update`
-                                       * advances a wrapping "carousel angle" float by real elapsed
+                                       * advances a wrapping highlight-pulse-tint phase float (NOT a
+                                       * carousel angle - it only ever feeds a 2D color blend) by real elapsed
                                        * time (not a catch-up-tick count), polls up to 4 controllers
                                        * per catch-up tick, ORs every active player's own `trg`
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
