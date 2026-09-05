@@ -47,7 +47,18 @@ typedef enum GameStateIndex {
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - MaybeInit/Update/ExitLevelState */
     GAME_STATE_COURSE_SELECT = 3,     /* course/stage select menu */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
-    GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) */
+    GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
+                                       * DVD filename, per this project's usual convention. A real screenshot
+                                       * (PS2 version, not GC-confirmed - but PS2/GC menu screens have matched
+                                       * closely everywhere else checked this session) shows the actual on-screen
+                                       * title/background watermark reads "Vending Machine" instead, with a
+                                       * "Buy an item"/"Stock it"/"Open Picwick" UI - real confirmed item
+                                       * description shown ("Power-Fuel - Doubles the energy frogs get from
+                                       * Frog-Fuel.") matches this session's already-landed item table
+                                       * (sweep_data_8024B138.c's lbl_80251E28) word-for-word. Kept the enum
+                                       * name as-is (Shop/vending-machine are the same real concept, unlike the
+                                       * Bocap/Bottle-Cap case), but the real in-universe framing is a vending
+                                       * machine, not a staffed shop. */
     GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
     GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitResultsState,
                                        * see game/ResultsState.c/game/ResultsStateUpdate.c/
