@@ -60,7 +60,8 @@ extern const char* parse_format(const char* format_string, va_list* arg, print_f
  * throughout this project. */
 extern char* long2str(s32 num, char* buff, print_format format);
 extern char* longlong2str(s64 num, char* pBuf, print_format fmt);
-extern int wcstombs(char* dest, const wchar_t* src, size_t n);
+/* real declaration: <stdlib.h> (size_t return, not int - see that header's
+ * own comment on wcstombs) */
 
 int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg);
 

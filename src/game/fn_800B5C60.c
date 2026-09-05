@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8012A03C.h"
+#include "game/fn_8014038C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -7,8 +9,6 @@
 #endif
 
 extern void *g_actorManager;
-extern void fn_8012A03C(void *outMtx, void *a);
-extern void fn_8014038C(void *mtx, void *dst, void *src, s32 count);
 extern f32 fn_80140EE0(void *v); /* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
 extern void fn_80140B4C(void *outNormal, void *p0, void *p1, void *p2); /* still undecompiled: face normal from 3 verts */
 extern f32 lbl_8029ED60;

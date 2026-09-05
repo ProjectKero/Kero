@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern s32 MTRandomSmall(void);
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x80042AE8

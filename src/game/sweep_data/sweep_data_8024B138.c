@@ -49,6 +49,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/AllocActor.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1575,7 +1576,6 @@ extern void fn_8008C654(void);
 extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
 extern void fn_800AE8A4(void);
-extern void* AllocActor(s32, s32, s32);
 extern void fn_800B1C58(void);
 extern void* MaybeDrawUnrolledDoubledTriStream(GXVtxFmt, s32, u8*);
 extern void* MaybeDrawUnrolledTripledSmallTriStream2(GXVtxFmt, s32, u8*);

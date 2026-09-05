@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/SinCosPoly.h"
 
-extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
 extern void *g_actorManager;
 extern void *g_levelData;

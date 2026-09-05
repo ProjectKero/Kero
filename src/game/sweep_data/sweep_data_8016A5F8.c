@@ -109,6 +109,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/DrawQuad.h"
+#include "game/ShopMenuGrid.h"
 
 extern u8 lbl_8029DC98[];
 extern u8 lbl_80149F00[];
@@ -339,7 +340,6 @@ extern void fn_80059C44(void);
 extern void fn_8005B898(void);
 extern void fn_8005FCD8(void);
 extern void fn_800628AC(void);
-extern void MaybeUpdateShopMenuGrid(void*, s32);
 extern void fn_80067A94(void);
 extern void fn_8006CA88(void);
 extern void fn_8006CAF4(void);

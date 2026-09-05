@@ -18,6 +18,7 @@
  * accepted class as MSL/ansi_fp.c/frexp.c/ldexp.c/k_cos.c's pooled
  * constants. Not a real content difference; not chased further. */
 #include <MSL/ansi_files.h>
+#include <stdlib.h>
 #include <string.h>
 
 int wctomb(char* s, wchar_t wchar);

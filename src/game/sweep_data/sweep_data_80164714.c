@@ -27,9 +27,9 @@
  * below where one was found and retyped accordingly. */
 
 #include <dolphin/types.h>
+#include "game/GameBoot.h"
 
 extern void MaybeCheckObjectTrigger(void);
-extern void MaybeRunBootSequence(void);
 extern void fn_80006888(void);
 extern void fn_80006AA4(void);
 extern void fn_800085E0(void);

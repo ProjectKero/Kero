@@ -36,7 +36,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from scan_scattered_externs import (  # noqa: E402
     scan_headers, scan_definitions, scan_externs, classify,
-    is_at_address_pseudo_call,
+    is_at_address_pseudo_call, type_sig,
 )
 
 
@@ -97,10 +97,37 @@ def fix_duplicates(dry_run):
     externs = scan_externs()
     results = classify(externs, headers, defs)
 
+    # {header_path: {name: type_sig}} - every name that header declares,
+    # not just the one currently being considered. Needed for the
+    # wholesale-include-conflict check below: a header can carry several
+    # unrelated functions, and a caller may already have a local extern
+    # for one of THOSE siblings whose real header type would regress that
+    # caller (this project has several hand-documented cases of exactly
+    # this - e.g. game/ActorEventHandlerCluster_8002D9D4.c's own comment
+    # on MaybeSetActorExtraDataFlag0x2At0x21/MaybeSetActorExtraDataFields
+    # 0x22And0x60 sharing SetActorExtraDataFlag0x2At0x21.h). #include-ing
+    # the header to consolidate ONE name would silently pull in the
+    # OTHER name's real (and here, wrong-for-this-caller) prototype too,
+    # producing a hard MWCC redeclaration error - or worse, a silent
+    # regression if the two signatures happen to both compile.
+    header_all_decls = {}
+    for nm, hits in headers.items():
+        for hpath, hsig in hits:
+            header_all_decls.setdefault(hpath, {})[nm] = type_sig(hsig)
+
+    # {(cpath, name): type_sig} - every local extern's type signature, so
+    # the conflict check above can tell "no local extern for this sibling"
+    # apart from "local extern for this sibling, and it agrees anyway".
+    caller_extern_sig = {}
+    for nm, occs in externs.items():
+        for cpath, sig in occs:
+            caller_extern_sig.setdefault((cpath, nm), set()).add(type_sig(sig))
+
     changed_files = {}
     n_fixed = 0
     n_skipped = 0
     n_disagreement_skipped = 0
+    n_wholesale_conflict_skipped = 0
     for r in results:
         if r['category'] != 'DUPLICATE_OF_HEADER':
             continue
@@ -130,8 +157,31 @@ def fix_duplicates(dry_run):
             continue
         rel_include = header_include_path(header_path)
         name = r['name']
+        sibling_sigs = header_all_decls.get(header_path, {})
         pat = extern_match_re(name)
         for cpath in r['callers']:
+            # Wholesale-conflict guard: does this header declare any OTHER
+            # name for which THIS caller already has a local extern whose
+            # type signature disagrees with that other name's real header
+            # type? If so, #include-ing the header here would either hard
+            # error (MWCC redeclaration) or silently swap in a real
+            # signature this caller was deliberately avoiding. Skip this
+            # caller entirely rather than guess.
+            conflict = None
+            for other_name, other_hsig in sibling_sigs.items():
+                if other_name == name:
+                    continue
+                local_sigs = caller_extern_sig.get((cpath, other_name))
+                if local_sigs and other_hsig not in local_sigs:
+                    conflict = other_name
+                    break
+            if conflict:
+                print(f"SKIP {name} in {cpath}: including {header_path} "
+                      f"would also pull in sibling {conflict}'s real "
+                      f"signature, which this caller's own local extern "
+                      f"deliberately disagrees with")
+                n_wholesale_conflict_skipped += 1
+                continue
             text = changed_files.get(cpath)
             if text is None:
                 with open(cpath, encoding='utf-8') as f:
@@ -151,7 +201,9 @@ def fix_duplicates(dry_run):
     print(f'\n{n_fixed} extern-instance fixes across '
           f'{len(changed_files)} files ({n_skipped} names skipped as '
           f'ambiguous/dead-header, {n_disagreement_skipped} names skipped '
-          f'as real disagreements needing individual review)')
+          f'as real disagreements needing individual review, '
+          f'{n_wholesale_conflict_skipped} caller-instances skipped as '
+          f'wholesale-header sibling conflicts)')
 
     if not dry_run:
         for cpath, text in changed_files.items():

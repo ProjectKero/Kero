@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_8012C2B0.h"
 
-extern void fn_8012C2B0(void *a, s32 arg4); /* still undecompiled */
+/* still undecompiled */
 extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CAD4;
 
