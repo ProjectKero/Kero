@@ -248,7 +248,7 @@
        function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
        lines 1545-1561), indexed by a byte field at the state struct's
        offset 0.
-     - fn_800451D4 (0x800451D4, size 0x6B8, one of those 12 substep
+     - MaybeUpdateCourseSelectSelection (0x800451D4, size 0x6B8, one of those 12 substep
        handlers) is the real per-language planet name/description lookup -
        confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
        reads the selected planet index, calls MaybeGetLanguage (0x8002391C),
@@ -262,7 +262,7 @@
        in one of the other not-yet-fully-typed dispatch tables in these
        sweep files - worth a follow-up).
      None of MaybeInitCourseSelectState / MaybeUpdateCourseSelectState /
-     fn_800451D4 / fn_80084370 have C source yet - all still raw asm in
+     MaybeUpdateCourseSelectSelection / fn_80084370 have C source yet - all still raw asm in
      build/GKREB2/asm/auto_01_800451D4_text.s, referenced only via
      `extern void Maybe*CourseSelectState(void);` in src/game/GameStates.c. */
 

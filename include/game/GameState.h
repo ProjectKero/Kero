@@ -45,7 +45,51 @@ typedef enum GameStateIndex {
     GAME_STATE_LOADING = 0,           /* loading screen / boot progress-bar widget, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - MaybeInit/Update/ExitLevelState */
-    GAME_STATE_COURSE_SELECT = 3,     /* course/stage select menu */
+    GAME_STATE_COURSE_SELECT = 3,     /* RESOLVED 2026-09-05: the "pick a planet" world-select screen -
+                                       * CONFIRMED via a real screenshot (a rotating 3D "Ribbetopia"
+                                       * planet model with its name/description) and now backed by a
+                                       * real decompile of all 4 of its own functions
+                                       * (MaybeInit/Update/ExitCourseSelectState + the real substep-7
+                                       * handler MaybeUpdateCourseSelectSelection, was fn_800451D4 - see
+                                       * include/game/CourseSelectState.h for the full struct writeup).
+                                       *
+                                       * THE REAL 3D CAROUSEL ROTATION MECHANISM IS CONFIRMED, with
+                                       * concrete evidence (unlike GAME_STATE_CHARACTER_SELECT's own
+                                       * ruled-out "carousel" field, which only ever fed a 2D color-tint
+                                       * blend): MaybeInitCourseSelectState spawns one planet actor per
+                                       * course-template entry and builds each one's own Y-axis rotation
+                                       * SUBMATRIX by calling the already-landed
+                                       * game/BuildRotationMatrices.c's own `fn_801420F8` (a real
+                                       * Mtx44Identity + SinCosPoly rotation-matrix builder), copying the
+                                       * 9-float 3x3 result into the actor's own render-transform fields
+                                       * (+0x44..+0x64). MaybeUpdateCourseSelectSelection then re-builds
+                                       * that SAME field range on ONE specific render slot
+                                       * (`lbl_80262AD8[2]`, the current-selection highlight slot) every
+                                       * frame during a world-switch transition, blending the Y-axis
+                                       * angle between 2 of `lbl_80168548`'s 5 real carousel-slot angles
+                                       * ({pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108,
+                                       * 36, -36, -108, -180} degrees - 5 positions exactly 72 degrees
+                                       * apart around a full circle, the +-180 entries being the same
+                                       * physical spot mod 2*pi) via `GetHermiteWeight01` for the ease
+                                       * curve. This is a real, disasm-confirmed Mtx-based 3D transform
+                                       * driving the carousel, not a 2D sprite/color effect.
+                                       *
+                                       * Also confirmed: the previously-flagged "pick a planet" name
+                                       * lookup chain (MaybeGetLanguage() -> lbl_8016977C[lang][idx] ->
+                                       * MaybeStoreDualSlotValue, `lbl_8016977C` a real
+                                       * `PlanetNameRow[6]` i.e. 6 languages x 5 worlds) lives in
+                                       * MaybeUpdateCourseSelectSelection's own one-time phase-entry
+                                       * setup, exactly where this session's earlier investigation had
+                                       * already traced it (see
+                                       * game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT"
+                                       * writeup). Landed match quality: MaybeExitCourseSelectState TRUE
+                                       * 100%, MaybeInitCourseSelectState 76.8% fuzzy,
+                                       * MaybeUpdateCourseSelectSelection 50.5% fuzzy,
+                                       * MaybeUpdateCourseSelectState 44.3% fuzzy (all honest
+                                       * NonMatching first-cuts except Exit). This screen's own remaining
+                                       * 6 substep handlers (lbl_8016850C indices 0-6, including a
+                                       * QuatSlerp-based orientation blend at index 5/6) are NOT yet
+                                       * decompiled - a good next target for whoever picks this up. */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
                                        * DVD filename, per this project's usual convention. A real screenshot

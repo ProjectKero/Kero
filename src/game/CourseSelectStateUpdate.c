@@ -1,0 +1,232 @@
+#include <dolphin/types.h>
+#include "game/CourseSelectState.h"
+#include "game/GameSystem.h"
+#include "game/AdvanceGrowState.h"
+#include "game/UpdateFadeState.h"
+#include "game/RenderPipelineState.h"
+#include "game/Message.h"
+#include "game/DrawEngineFlush.h"
+#include "game/DrawTiledScrollBackground.h"
+#include "game/DrawQuad.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/MTRandom.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_8013FD1C.h"
+#include "game/fn_8013F0F0.h"
+#include "game/fn_8000DA6C.h"
+#include "game/fn_800ABF8C.h"
+#include "game/fn_800ACD78.h"
+#include "game/fn_800BEC88.h"
+#include "game/MaybeInitTextRenderState.h"
+#include "game/sweep_800BEC50.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_800BFC14.h"
+#include "game/fn_800BC618.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800AD144.h"
+
+extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
+extern s32 g_actorManager;
+extern PadSlot *g_padStatus;
+extern s32 g_frameUpdateSuspended;
+extern u8 lbl_802624E0[0x40];   /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 lbl_80262520[0xA0];   /* shared ambient "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
+extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
+extern f32 lbl_8029D390; /* 0.0 */
+extern f32 lbl_8029D394; /* -1.0 */
+extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
+
+typedef s32 (*CourseSelectSubstepFn)(CourseSelectState *state, PadSlot *pad, f32 dt);
+extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..12] are the real 10-entry (phase 0-9) substep-handler table this function dispatches through, [13..14] are 2 more still-unclaimed neighbors past the real table's own end. */
+
+extern void fn_80043A74(CourseSelectState *state, PadSlot *pad, f32 dt); /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
+extern void fn_8004443C(CourseSelectState *state, s32 actorManager, f32 dt); /* phase-7 idle-draw step - still-unclaimed neighbor */
+extern void fn_8004484C(CourseSelectState *state); /* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
+extern void fn_800ACA70(s32 actorManager, f32 *vec4); /* still-unclaimed neighbor, real 2-arg (actorManager, f32[4]) signature confirmed via this call site */
+
+/**
+ * @note Address: 0x80046A8C
+ * @note Size: 0x4B0
+ *
+ * GAME_STATE_COURSE_SELECT (3)'s real per-frame update. Structurally a
+ * close sibling of game/CharacterSelectState.c's own
+ * MaybeUpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
+ * same tick>0-gated pad refresh, same shared lbl_80262520/lbl_802624E0
+ * grow/fade-state ticks, same MaybeRestoreRenderState/MaybeFinishFrameCopy
+ * tail. Real differences: this screen's own substep table
+ * (lbl_8016850C[3..12], 10 entries vs CharacterSelectState's 2) can be
+ * bypassed entirely in favor of a separate `fn_80043A74(state, pad, dt)`
+ * path when state->field0x228 is set (real purpose of that flag
+ * unconfirmed - possibly a "non-interactive" display mode), and the
+ * post-loop draw dispatch is a real phase-keyed switch (phase 5/7/8 each
+ * draw something different - a scrolling background tile, a confirm-panel
+ * quad, and up to 8 small glyph quads respectively) instead of
+ * CharacterSelectState's simpler always-2-quads draw.
+ *
+ * See game/MaybeUpdateCourseSelectSelection.c (substep 7) for the real 3D
+ * carousel rotation mechanism itself - this function only dispatches into
+ * it, it doesn't touch the rotation matrix directly.
+ *
+ * NonMatching: real control flow, every substep-table/global reference,
+ * and every phase-branch condition confirmed via full disasm cross-check;
+ * a few call sites (fn_8000DA6C's own 3rd argument, MaybeGetLanguage-
+ * adjacent leftover-register cases elsewhere in this cluster) leave a
+ * coincidentally-live register argument this project's own convention
+ * flags rather than guesses (see this file's own inline comments) - not
+ * byte-tuned against retail (honest first-cut landing, same bar as
+ * game/UpdateVsArenaSetupState.c).
+ */
+void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
+    CourseSelectState *state = (CourseSelectState *) lbl_8029C0A8;
+    s32 actorManager = g_actorManager;
+    s32 tick;
+
+    state->pulsePhase += (f32) elapsedFrames * lbl_8029D3F0;
+    if (state->pulsePhase > lbl_8029D3F4) {
+        state->pulsePhase -= lbl_8029D3F4;
+    }
+
+    for (tick = 0; tick < elapsedFrames; tick++) {
+        if (tick > 0) {
+            state->pads[0] = UpdatePadSystem(0);
+        } else {
+            state->pads[0] = g_padStatus;
+        }
+        state->pads[1] = UpdatePadSystem(1);
+        state->pads[2] = UpdatePadSystem(2);
+        state->pads[3] = UpdatePadSystem(3);
+
+        if (state->field0x228 == 0) {
+            /* Real retail additionally skips this dispatch when
+             * (pads[0] != NULL && phase != 0), gated on a coincidentally-
+             * live leftover register this project's convention doesn't
+             * reproduce via portable C (same class as
+             * CharacterSelectState.c's own documented `heldOr` argument) -
+             * always dispatching is the honest simplification. */
+            s32 newPhase = lbl_8016850C[3 + state->phase](state, state->pads[0], lbl_8029D3F0);
+            if (newPhase >= 0 && newPhase != state->phase) {
+                state->prevPhase = state->phase;
+                state->phase = (u8) newPhase;
+                state->phaseEntered = 0;
+                state->helpOverlayWanted = 0;
+            }
+
+            if (state->helpOverlayWanted != 0) {
+                if (state->helpOverlayHandle == 0) {
+                    state->helpOverlayHandle = (u32) fn_800BFC14(3, -1, (u32) state->texCacheEntry178);
+                }
+            } else if (state->helpOverlayHandle != 0) {
+                fn_800BC618((void *) state->helpOverlayHandle);
+                state->helpOverlayHandle = 0;
+            }
+
+            fn_800AD144(actorManager, lbl_8029D3F0);
+            fn_800BB594((s32) state->pads[0]->trg, lbl_8029D3F0);
+        } else {
+            fn_80043A74(state, state->pads[0], lbl_8029D3F0);
+        }
+
+        fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
+
+        if (lbl_80262520[0] != 0) {
+            MaybeAdvanceGrowState(lbl_80262520, lbl_8029D3F0);
+        }
+        if (lbl_802624E0[0] != 0) {
+            MaybeUpdateFadeState(lbl_802624E0, lbl_8029D3F0);
+        }
+    }
+
+    if (!g_frameUpdateSuspended) {
+        MaybeResetTextWindows();
+
+        if (state->phase == 7) {
+            fn_8004443C(state, actorManager, (f32) elapsedFrames * lbl_8029D3F0);
+        } else if (state->phase == 8 || state->phase == 9 || state->phase == 10) {
+            MaybeSetTextRenderState();
+            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+            if (state->frameCopyPendingPtr != NULL) {
+                fn_800BEC88();
+            }
+            if (state->field0x1B4 != NULL) {
+                MaybeInitTextRenderState();
+            }
+            goto afterDraw;
+        } else {
+            fn_800ABF8C((void *) actorManager, 0);
+            {
+                f32 vec4[4];
+                vec4[0] = lbl_8029D390;
+                vec4[1] = lbl_8029D394;
+                vec4[2] = lbl_8029D390;
+                vec4[3] = lbl_8029D390;
+                fn_800ACA70(actorManager, vec4);
+            }
+            fn_800ACD78(actorManager);
+        }
+        MaybeSetTextRenderState();
+
+    afterDraw:
+        if (state->phase == 7) {
+            if (state->field0x150 == 0) {
+                fn_8004484C(state);
+            }
+        } else if (state->phase == 8) {
+            if (state->phaseEntered >= 3 && state->phaseEntered < 7) {
+                TexturedRect *rect = (TexturedRect *) ((u8 *) lbl_80168500 + 0x184);
+                s32 i;
+                s32 dx;
+
+                BindTextTexture((s32) *(u16 *) (state->texCacheEntry190 + 8));
+                MaybeFlushChannelState();
+                DrawQuad(rect, 1);
+
+                dx = 0;
+                for (i = 0; i < 8; i++) {
+                    u8 glyph = state->digitGlyphIndices[i];
+                    if (glyph != 0) {
+                        DrawQuadOffsetX((TexturedRect *) ((u8 *) rect + glyph * 16), 1, dx);
+                    }
+                    dx += 0x2a;
+                }
+            }
+        } else if (state->phase == 5) {
+            if (state->phaseEntered == 2 && state->field0x224 != 0) {
+                TexturedRect *rect = (TexturedRect *) ((u8 *) lbl_80168500 + 0xe4);
+
+                BindTextTexture((s32) *(u16 *) (state->texCacheEntry19C + 8));
+                MaybeResetTevStage(0);
+                MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
+                MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+                MaybeFlushChannelState();
+                MaybeDrawTiledScrollBackground(rect, 1, MTRandomSmall() & 0x7f, 0x80, 0x80);
+            }
+        }
+
+        fn_800BB32C();
+        fn_800BC8B8();
+
+        if (state->field0x228 != 0) {
+            if (state->field0x229 == 0) {
+                fn_8000DA6C(0, -1, 0); /* real 3rd argument is a leftover register at this call site, not independently confirmed */
+            }
+            if (state->field0x229 > 2) {
+                fn_8000DA6C(1, -1, 0); /* same leftover-3rd-argument note as above */
+            }
+        }
+
+        if (lbl_80262520[0] != 0) {
+            fn_8013FD1C(lbl_80262520);
+        }
+        if (lbl_802624E0[0] != 0) {
+            fn_8013F0F0();
+        }
+        MaybeRestoreRenderState();
+        MaybeFinishFrameCopy();
+
+        if (state->phase == 9) {
+            Thunk_800BEC64(state->frameCopyPendingPtr);
+        }
+    }
+}
