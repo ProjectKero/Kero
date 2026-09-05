@@ -219,7 +219,14 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * pointer's own +0x164 field to `(c1 * (actor->0x160 * list[-1])) /
  * c2`, then calls fn_8012D2B4(actor) (not independently landed).
  * NonMatching: correct control flow/values, but a residual instruction-
- * scheduling gap remains in the constant/global-load ordering.
+ * scheduling gap remains in the constant/global-load ordering (retail
+ * loads `lbl_8029CFC0` before dereferencing `g_actorManager`'s own +0xC
+ * field; this compile does the reverse - 4/18 words differ,
+ * raw_bytes_match-confirmed). decomp-permuter (`-j 8 --better-only
+ * --stop-on-zero`, real GC/2.7 flags incl. `-use_lmw_stmw on -lang=c`)
+ * ran 34,600+ iterations from an isolated single-function base and never
+ * beat the base score once - a genuine plateau, not a short-run false
+ * negative, not chased further.
  */
 void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
@@ -271,9 +278,11 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  * signature confirmed via its own disasm at build/GKREB2/asm/auto_01_
  * 800BDC60_text.s - stores srcVec + 3 floats into the actor's own
  * +0x300/+0x2F4/+0x2F8/+0x2FC fields, then derives +0x304/+0x30C from
- * them). NonMatching: 5-byte instruction-scheduling residual only (the
- * shared float constant's single lfs+fmr pair lands one instruction
- * later than retail); all operands/calls verified correct.
+ * them). TRUE 100% (raw_bytes_match confirmed against target.o extracted
+ * from the real DOL) - the previously-documented "5-byte instruction-
+ * scheduling residual" was stale; a from-scratch isolated permuter-setup
+ * compile with the file's real GC/2.7 flags (`-use_lmw_stmw on -lang=c`)
+ * reproduces retail byte-for-byte with zero diffs.
  */
 void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list) {
     fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC),
