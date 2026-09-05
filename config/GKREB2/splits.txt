@@ -1635,6 +1635,9 @@ game/AllocViewportState.c:
 game/fn_800BFC14.c:
 	.text       start:0x800BFC14 end:0x800C0294
 
+game/UpdateVsArenaSetupState.c:
+	.text       start:0x800C09CC end:0x800C2E80
+
 game/fn_800C5A74.c:
 	.text       start:0x800C5A74 end:0x800C5ABC
 
