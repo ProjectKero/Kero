@@ -1,0 +1,414 @@
+#include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/GameSystem.h"
+#include "game/RenderPipelineState.h"
+#include "game/SoundEngineState.h"
+#include "game/AdvanceGrowState.h"
+#include "game/AccumulateOptionalFloat.h"
+#include "game/FloatSplitUtil.h"
+#include "game/RenderEngine.h"
+#include "game/DrawQuad.h"
+#include "game/DrawQuadAtCorners.h"
+#include "game/SetTevPresetA.h"
+#include "game/Message.h"
+#include "game/fn_8000FF20.h"
+#include "game/fn_8000759C.h"
+#include "game/fn_80007B88.h"
+#include "game/fn_8000E3A4.h"
+#include "game/fn_80062460.h"
+#include "game/fn_80066AFC.h"
+#include "game/fn_80066D40.h"
+#include "game/fn_8006B074.h"
+#include "game/fn_8006DEA4.h"
+#include "game/fn_8006E1CC.h"
+#include "game/fn_8008A620.h"
+#include "game/fn_8008A758.h"
+#include "game/fn_800ACD78.h"
+#include "game/fn_800AD144.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_8003E8FC.h"
+#include "game/fn_8004E574.h"
+#include "game/fn_8012F588.h"
+#include "game/fn_80140A30.h"
+#include "game/fn_80140FC4.h"
+#include "game/fn_8013F7B8.h"
+#include "game/fn_8013F894.h"
+#include "game/fn_8013FD1C.h"
+#include "game/MaybeTickChannelApproachValues.h"
+
+extern PadSlot *g_padStatus;
+extern s32 g_actorManager;
+extern u8 lbl_8016E77C[0x28]; /* Sudden Death's own 10-entry per-state dispatch table, see typedef comment below */
+extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget, see game/LevelStateUpdate.c's own use */
+extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 lbl_8029C068;
+extern f32 g_colorQuantizeScale255[2];
+
+/* 800A4FA8 (`fn_800A4FA8`, real 6-arg signature) is the SAME already-landed
+ * DrawQuadAtCorners this call site's own m2c translation mis-rendered with
+ * a spurious 7th float argument (a live-but-unused f-register left over
+ * from the preceding screen-rect math, the same "wrong call argument"
+ * class this project has hit before) - confirmed via ground-truth disasm
+ * at this exact call site: only r3-r8 (6 GPRs) are set up before the
+ * `bl`. */
+
+extern f32 kRoundDataField0x3CZero;
+extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC */
+extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted */
+extern f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
+extern f32 lbl_8029EA74;   /* per-level-timer decrement, matches LevelStateUpdate.c's own lbl_8029C9A4 */
+extern f32 lbl_8029EA78;   /* fixed per-frame delta-time, matches LevelStateUpdate.c's own lbl_8029C9A0 */
+extern f32 lbl_8029EA7C;   /* loop-hoisted, feeds the lbl_8029BD84/lbl_8029BD88 "shake"-style pair below */
+extern f32 lbl_8029EA80;
+extern f32 lbl_8029EA84;
+extern f32 lbl_8029EA88;
+extern f32 lbl_8029EA8C;
+extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to fn_80140A30 every elapsed frame */
+extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
+extern f32 lbl_8029BD88;
+
+extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
+
+/* Sudden Death's own 10-entry per-state substate dispatch table
+ * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
+ * like Champion mode's own `lbl_80164760+0x14` table - but a SEPARATE,
+ * smaller table, and a SIMPLER call shape: confirmed via ground-truth
+ * disasm that every entry is called with just `(ctx, activePad, dt)` (2
+ * GPRs + 1 float register, activePad NULL when no pad slot is assigned) -
+ * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape. None of the 10
+ * entries are independently decompiled yet (still raw `fn_` addresses in
+ * the table itself, not modeled here as a real array). */
+typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
+
+/**
+ * @note Address: 0x800977A8
+ * @note Size: 0x664
+ *
+ * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `update` - real sibling of
+ * game/LevelStateUpdate.c's MaybeUpdateLevelState (same `g_levelData`
+ * blob, same per-elapsed-frame pad-polling/actor-manager-tick/draw
+ * structure), but substantially SIMPLER and structurally different in 3
+ * confirmed ways:
+ *
+ * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
+ *    anywhere in this function) - `fn_80066D40`/`fn_8006E1CC` run
+ *    unconditionally every elapsed frame, and the per-state dispatch
+ *    always uses the "full" path Champion mode only takes when no
+ *    message is pending.
+ *
+ * 2) The per-state dispatch goes through Sudden Death's OWN, separate,
+ *    smaller table (`lbl_8016E77C`, 10 entries, see the typedef comment
+ *    above) with a simpler 3-arg call shape - not champion's
+ *    `lbl_80164760+0x14` table.
+ *
+ * 3) A universal "any button exits" check, run for ALL 4 pad slots (not
+ *    just the active player) every single elapsed frame, independent of
+ *    the per-state dispatch's own return value: if a pad slot is
+ *    assigned (`g_levelData+0x2BC/0x2C0/0x2C4/0x2C8` non-NULL) and that
+ *    pad's `trg` (newly-pressed-this-frame buttons) has ANY of bits
+ *    0x1F70 set (A|B|X|Y|START|Z|R|L - every real button except the
+ *    D-pad and C-stick), this IMMEDIATELY sets
+ *    `g_nextGameStateIndex = GAME_STATE_LOADING` (0) and
+ *    `g_gameStateFlags |= 0x1000`, queuing an unconditional transition
+ *    back to the loading/hub screen - confirmed via ground-truth disasm
+ *    (4 copies of the identical `lwz`/`cmplwi`/`beq`/`lwz`/`andi. ,0x1f70`
+ *    sequence, one per pad slot). Champion mode has nothing resembling
+ *    this: its own "reset" check requires the SPECIFIC combo
+ *    START+B+X (mask 0x1600) held by the ACTIVE player only, and even
+ *    then just sets a flag (`g_resetButtonPressed`) rather than forcing
+ *    an immediate state transition. This is the single strongest piece
+ *    of evidence that this state is not real competitive "Sudden Death"
+ *    gameplay - see include/game/GameState.h's own enum comment and
+ *    game/HubTransition.c's own top comment for the full writeup this
+ *    finding feeds into.
+ *
+ * The live-gameplay tick (actor-manager ticks, per-level timer, "state 6"
+ * countdown, shadow-quantization) is otherwise structurally identical to
+ * Champion's own (see game/LevelStateUpdate.c's own top comment for the
+ * shared mechanics) - `fn_800BB594`/`fn_800BC998` are called with pad
+ * slot 0's own `trg` directly (confirmed via disasm - NOT an OR across
+ * all active players' pads like Champion's own equivalent block).
+ *
+ * The draw path runs unconditionally every call (no state 8/9 loading/
+ * movie sub-dispatch like Champion has): the same trail-quantization
+ * block (hand-transcribed `ps_mul` asm island, see
+ * kero_ps_math_asm_blocks memory) and the SAME `fn_8004E574`/
+ * `fn_8003E8FC` calls, but Champion's entire "draw other players"
+ * visibility loop and billboard-camera-invert-matrix block are both
+ * ABSENT here - replaced by 2 different, Sudden-Death-only calls
+ * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
+ * shape) and a conditional message/caption-quad draw (binds a texture via
+ * `Thunk_800A52D8`/`BindTextTexture` off a render-slot handle read from
+ * `lbl_80262AD8[0x256]` - the SAME 640-entry render-slot-handle array
+ * Champion's own code and game/ShopMenuGrid.c already use, just a
+ * different fixed index than Champion's own `[7]` "camera target" slot -
+ * then draws a screen-space quad at corners derived from
+ * `lbl_8029EA80..8029EA8C` and the "shake"-style `lbl_8029BD84`/
+ * `lbl_8029BD88` pair). Real struct shape of the render-slot's own
+ * pointed-to record (the `+0x14`/`+8`/`+0x2E` fields read here) is NOT
+ * independently confirmed - kept as raw offset casts rather than a
+ * guessed struct, honestly flagged rather than inventing wrong field
+ * names.
+ *
+ * NOT YET raw_bytes_match-verified byte-exact (large function, several
+ * still-unnamed `fn_` callees) - real control flow/field offsets/call
+ * shapes above are all confirmed via m2c + ground-truth disasm
+ * cross-check, not guessed.
+ */
+void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
+    u8 *ctx = (u8 *) g_levelData;
+    LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
+    s32 i;
+
+    for (i = 0; i < elapsedFrames; i++) {
+        s8 activeSlot;
+
+        if (i > 0) {
+            *(PadSlot **) (ctx + 0x2BC) = UpdatePadSystem(0);
+        } else {
+            *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
+        }
+        *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
+        fn_80066D40(0, 1, ctx);
+        fn_8006E1CC(0, 1, ctx);
+        *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
+        *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
+
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
+
+        {
+            PadSlot *activePad = (activeSlot == -1) ? NULL
+                : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
+            s32 newState = table[ctx[0]](ctx, activePad, lbl_8029EA78);
+
+            if (newState >= 0 && newState != ctx[0]) {
+                ctx[1] = ctx[0];
+                ctx[0] = (u8) newState;
+                *(s8 *) (ctx + 2) = 0;
+                *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+            }
+        }
+
+        fn_8000FF20(ctx + 0x460, lbl_8029EA78);
+
+        if (*(u32 *) (ctx + 4) & 0x40000000) {
+            f32 t = *(f32 *) (ctx + 0x384) - lbl_8029EA74;
+            *(f32 *) (ctx + 0x384) = t;
+            if (t < kRoundDataField0x3CZero) {
+                *(f32 *) (ctx + 0x384) = t + lbl_8029E9F4;
+            }
+        }
+
+        if (ctx[0x778] == 6) {
+            *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + lbl_8029EA78;
+            if (*(f32 *) (ctx + 0x8604) >= lbl_8029EA6C) {
+                ctx[0x778] = 0;
+            }
+        }
+
+        fn_800AD144(g_actorManager, lbl_8029EA78);
+        MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
+
+        {
+            /* Real disasm: BOTH calls read pad slot 0's own `trg` field
+             * directly - NOT an OR across every active player's pad like
+             * game/LevelStateUpdate.c's own equivalent block. */
+            s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
+            fn_800BB594(trg0, lbl_8029EA78);
+            fn_800BC998(trg0, lbl_8029EA78);
+        }
+
+        MaybeAdvanceGrowState(lbl_80262520, lbl_8029EA78);
+        MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029EA78);
+        fn_8008A758(ctx, g_actorManager);
+        fn_8013F894(lbl_8029C068, lbl_8029EA78);
+
+        lbl_8029C158 = lbl_8029C158 + lbl_8029E9FC;
+
+        /* Real call confirmed via ground-truth disasm (NOT m2c's own
+         * mis-rendering, which dropped the 2nd argument entirely and
+         * discarded the return value): `fn_80140A30`'s real header
+         * (game/fn_80140A30.h) is a confirmed 2-arg, f32-returning
+         * function - this call site only computes a fresh value for the
+         * 1st argument, leaving whatever value the preceding calls
+         * (MaybeAdvanceGrowState/MaybeAccumulateOptionalFloat/
+         * fn_8008A758/fn_8013F894) happened to leave in the 2nd float
+         * register - real retail behavior, not a bug introduced here, but
+         * the exact intended 2nd value is unconfirmed (kept as `dt`, a
+         * plausible incidental survivor). The return value feeds a real
+         * scalar "shake" computation (`lbl_8029E9F4 - lbl_8029EA7C *
+         * fabsf(result)`) stored into both `lbl_8029BD88`/`lbl_8029BD84` -
+         * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
+         * NOT the paired-single quantize-store class this project usually
+         * hand-transcribes as an asm island; plain C reproduces it here). */
+        {
+            f32 result = fn_80140A30(lbl_8029C158, lbl_8029EA78);
+            f32 shake = lbl_8029E9F4 - lbl_8029EA7C * __fabsf(result);
+            lbl_8029BD88 = shake;
+            lbl_8029BD84 = shake;
+        }
+
+        {
+            s32 intPart;
+            f32 shadow = *(f32 *) (u8 *) g_actorManager * *(f32 *) (ctx + 0x2F4);
+            *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
+        }
+
+        {
+            /* Universal "any button exits to the loading screen" check -
+             * see this function's own top comment. Runs for all 4 pad
+             * slots every elapsed frame, independent of the dispatch
+             * table's own return value above. */
+            s32 slotOffsets[4] = { 0x2BC, 0x2C0, 0x2C4, 0x2C8 };
+            s32 k;
+            for (k = 0; k < 4; k++) {
+                PadSlot *pad = *(PadSlot **) (ctx + slotOffsets[k]);
+                if (pad != NULL && (pad->trg & 0x1F70)) {
+                    g_nextGameStateIndex = GAME_STATE_LOADING;
+                    g_gameStateFlags |= 0x1000;
+                }
+            }
+        }
+    }
+
+    fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_soundEngineState + 0x3E)) >> 2) & 1));
+
+    if (ctx[0] >= 1 && ctx[0] < 5) {
+        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
+        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
+    } else {
+        *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
+    }
+
+    fn_80062460();
+    MaybeResetTextWindows();
+    fn_800ACD78(g_actorManager);
+    fn_8008A620(ctx, g_actorManager);
+    fn_80007B88(ctx, g_actorManager);
+
+    if (*(u32 *) (ctx + 4) & 0x40000000) {
+        void *trail = *(void **) (ctx + 0x480);
+        f32 t;
+
+        if (trail == NULL) {
+            trail = fn_8012F588(4, 0x200, 0x100);
+            *(void **) (ctx + 0x480) = trail;
+        } else {
+            *(s32 *) ((u8 *) trail + 8) = 0;
+        }
+
+        if (*(u32 *) (ctx + 4) & 3) {
+            t = *(f32 *) (ctx + 0x450);
+            if (t < lbl_8029E9F4) {
+                t = t + lbl_8029EA78;
+                if (t > lbl_8029E9F4) {
+                    t = lbl_8029E9F4;
+                }
+                *(f32 *) (ctx + 0x450) = t;
+            }
+
+            if (*(u32 *) (ctx + 4) & 2) {
+                *(f32 *) (ctx + 0x440) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x444) = kRoundDataField0x3CZero;
+                *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
+                *(f32 *) (ctx + 0x44C) = lbl_8029E9F4;
+            } else {
+                *(f32 *) (ctx + 0x440) = kRoundDataField0x3CZero;
+                *(f32 *) (ctx + 0x444) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
+                *(f32 *) (ctx + 0x44C) = lbl_8029E9F4;
+            }
+        } else {
+            t = *(f32 *) (ctx + 0x450);
+            if (t > kRoundDataField0x3CZero) {
+                t = t - lbl_8029EA78;
+                if (t < kRoundDataField0x3CZero) {
+                    t = kRoundDataField0x3CZero;
+                }
+                *(f32 *) (ctx + 0x450) = t;
+            }
+        }
+
+        {
+            s32 packed;
+
+            if (*(f32 *) (ctx + 0x450) > kRoundDataField0x3CZero) {
+                f32 in4[4];
+                f32 out4[4];
+
+                in4[0] = lbl_8029E9F4;
+                in4[1] = lbl_8029E9F4;
+                in4[2] = lbl_8029E9F4;
+                in4[3] = lbl_8029E9F4;
+                fn_80140FC4(out4, in4, ctx + 0x440);
+
+                {
+                    register f32 ps0, ps1, ps2;
+                    register f32 *outVec = out4;
+                    register f32 *scale = g_colorQuantizeScale255;
+                    register u8 *dst = (u8 *) &packed;
+                    asm {
+                        psq_l ps2, 0(outVec), 0, 0
+                        psq_l ps0, 0(scale), 0, 0
+                        psq_l ps1, 8(outVec), 0, 0
+                        ps_mul ps2, ps2, ps0
+                        ps_mul ps1, ps1, ps0
+                        psq_st ps2, 0(dst), 0, 2
+                        psq_st ps1, 2(dst), 0, 2
+                    }
+                }
+            } else {
+                packed = -1;
+            }
+
+            fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029E9F4);
+        }
+        fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+    }
+
+    fn_8000759C(ctx, g_actorManager);
+    MaybeSetTextRenderState();
+    fn_8000E3A4(ctx);
+    fn_80066AFC();
+    fn_8006DEA4();
+
+    if (ctx[0] == 7) {
+        fn_8006B074(ctx + 0x808);
+    }
+
+    {
+        /* Message/caption overlay - see this function's own top comment.
+         * `slotRec`'s own real struct isn't confirmed; raw offset casts
+         * flagged honestly rather than guessed field names. */
+        void *slotRec = (void *) lbl_80262AD8[0x958 / 4];
+
+        if (slotRec != NULL) {
+            u8 *entry = (u8 *) g_actorManager + 0x4C + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
+            u8 *sub = *(u8 **) (entry + 8);
+            f32 dx, dy;
+
+            Thunk_800A52D8();
+            BindTextTexture(*(u16 *) (sub + 0x2E));
+            MaybeSetTevPresetB(1);
+
+            dx = lbl_8029EA80 * lbl_8029BD88;
+            dy = lbl_8029EA84 * lbl_8029BD84;
+            DrawQuadAtCorners(&lbl_8016E76C, 1,
+                (s32) (lbl_8029EA88 - dy), (s32) (lbl_8029EA8C - dx),
+                (s32) (lbl_8029EA88 + dy), (s32) (lbl_8029EA8C + dx));
+        }
+    }
+
+    fn_800BB32C();
+    fn_800BC8B8();
+
+    if (lbl_80262520[0] != 0) {
+        fn_8013FD1C(lbl_80262520);
+    }
+
+    MaybeRestoreRenderState();
+    MaybeFinishFrameCopy();
+}

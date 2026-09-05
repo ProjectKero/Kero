@@ -40,17 +40,30 @@
  * `g_nextGameStateIndex = 1` - i.e. "Start a game" transitions THROUGH
  * state 1 (`LogoState`/the router in game/LogoState.c), which then reads
  * back the exact `lbl_8029C070`/`lbl_8029C090` this function just wrote to
- * pick the real destination. Open question worth chasing: with
- * `lbl_8029C090` hardcoded to 1 here, `MaybeUpdateLogoState`'s own switch
- * would route to state 0x10 (Sudden Death) whenever `lbl_8029C070`'s
- * random course index lands >=8 - surprising as a "Start a game" default
- * and not yet reconciled; may mean the Sudden Death state identification
- * needs revisiting, or that this is a "quick game" flow distinct from the
- * game's real Champion/Stroke Play/Match Play mode-select (not yet found -
- * `StartNewGameSetup` only runs once per menu confirm and doesn't
- * itself show a mode-select UI, so one may still exist elsewhere in the 4
- * of the loop's other lbl_8029BD80 ticks, or before this function ever
- * runs). */
+ * pick the real destination. With `lbl_8029C090` hardcoded to 1 here,
+ * `MaybeUpdateLogoState`'s own switch does indeed route to state 0x10
+ * (`GAME_STATE_SUDDEN_DEATH`) whenever `lbl_8029C070`'s random course
+ * index lands >=8.
+ *
+ * RESOLVED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath -
+ * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
+ * LevelStateExitSuddenDeath.c, and include/game/GameState.h's own updated
+ * enum comment for the full writeup): this is completely unremarkable once
+ * state 0x10's own real behavior is known. Its `update` adds one mechanism
+ * Champion mode has nothing like - every elapsed frame, on ANY of the 4 pad
+ * slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY queues an
+ * unconditional transition back to GAME_STATE_LOADING (confirmed via
+ * ground-truth disasm) - which reads as a short, universally-skippable
+ * course preview/bumper screen rather than real competitive "Sudden Death"
+ * gameplay. An ordinary "Start a game" landing here at random is exactly
+ * what you'd expect if this is just a skippable "quick look at your
+ * course" scene shown before real gameplay starts, not a distinct ruleset
+ * variant needing its own separate mode-select entry - so no such
+ * mode-select UI needs to exist elsewhere for this to make sense. (Kept as
+ * a caveat: state 0x10's own separate 10-entry per-state dispatch table,
+ * `lbl_8016E77C`, is not yet decoded - it's the one place real hole-by-hole
+ * gameplay/scoring logic could still hide, so this conclusion isn't
+ * airtight, just the best-supported reading of current evidence.) */
 
 /* Phase 0 (`MaybeRunHubTransitionLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per
