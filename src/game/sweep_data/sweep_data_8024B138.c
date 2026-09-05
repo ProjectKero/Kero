@@ -4018,7 +4018,51 @@ u8 gap_05_8025112C_data[0x4] = {
     0x00,0x00,0x00,0x00,
 };
 
-/* Real per-language string table, confirmed via a genuine indexed-load
+/* CONFIRMED (2026-09) real identity: this is the "Bottle Cap"
+   collectible encyclopedia/gallery table - a 50-entry array of
+   {name, locked-tagline, description} string-pointer triples, one
+   entry per collectible "#1".."#50" slot shown in the in-game Bottle
+   Cap gallery (internal state name "Bocap", game state 15 - see
+   game/BocapState.c). Confirmed by: (1) a raw pointer-value scan of
+   .data found all 50 of this table's own `str1`/`str4`/`str7`/...
+   (every 3rd field, stride 0xC) pointing at the exact 50 "#N  <Name>"
+   strings in this same file (e.g. `str1` = lbl_801506F8 = "#1  Scooter");
+   (2) the real gallery-screen code (fn_8008BA30/fn_8008BEFC, called from
+   game/BocapState_2.c's MaybeUpdateBocapState) indexes this exact table
+   (via the language-selected pointer below) with a 0xC-byte stride and a
+   50-iteration loop (`cmpwi r28/r26, 0x32`) to draw each slot's name (if
+   unlocked, table[id].str1) or locked tagline (if locked, table[id].str2,
+   offset+4); (3) the real per-cap "unlocked" bit is a 50-bit array at
+   g_soundEngineState's own +0x32 byte offset, tested by
+   game/ActorEventHandlerCluster_80026A30.c's OpTestBottleCapUnlocked and
+   set by OpUnlockBottleCapAndAdvanceMilestone (g_actorInitValueHandlers
+   entries 429/427) - see those functions' own comments for the full
+   mechanism writeup, including why call sites couldn't be
+   cross-referenced (data-driven actor-event script args, not literal
+   .text call arguments).
+
+   Full #1-50 identity list (English; #1-17 are playable characters,
+   #18-50 are environmental objects/creatures/items unlocked on first
+   encounter - ID = displayed number minus 1, e.g. "#1 Scooter" is bit 0):
+     1 Scooter            18 Bubble             35 Bubble Tower
+     2 Picwick            19 Fly                36 Cloud
+     3 Pan-Pan            20 Spider & Web       37 Frozo
+     4 Pan-Pan            21 Snake              38 Flying Whale
+     5 Princess Tippi     22 Dino-Bird          39 Bomb
+     6 Princess Tippi     23 Frog Launcher      40 Clod
+     7 Kosmo              24 Salamander         41 Sluggy
+     8 Kosmo              25 Blizzard Monster   42 King
+     9 Sir Waddlelot      26 Tiny Tees          43 Chamberlains
+    10 Sir Waddlelot      27 Chomp              44 Captain Oinka
+    11 Sparky & Whoosh    28 Black Hole         45 Snork
+    12 Sparky & Whoosh    29 Woolly             46 Skitter
+    13 Lunk               30 Slimies            47 Blaster II
+    14 Lunk               31 Dropsie            48 Vend-o-matic
+    15 Pappy              32 Bubble Ghost       49 FUV
+    16 Pepe, Pappy&Papoo  33 Smushy             50 The Frolf Cup
+    17 Gumbah-Goo         34 UFO
+
+   Real per-language string table, confirmed via a genuine indexed-load
    switch in MaybeSetLanguageStringTables (0x800CE0F0, size 0x16C, real
    function - not yet independently landed/renamed away from its own extern
    site but its own address/body is fully disassembled here): given a
@@ -4027,12 +4071,20 @@ u8 gap_05_8025112C_data[0x4] = {
    lbl_8029BD70) to `&lbl_802515E0`/`&lbl_80251838`/`&lbl_80251A90`/
    `&lbl_80251388`/`&lbl_80251130` for language 1/2/3/4/5 respectively
    (0x800CE158-0x800CE258, one `lis`/`addi` pair per case, each address
-   independently confirmed via find_address_taken_refs). This SAME function
-   simultaneously sets 2 sibling .sbss globals to the language-matched
-   member of the lbl_80251CE8 family (r13-0x7f20 = lbl_8029BD20) and the
-   lbl_80252008 family (r13-0x7ef0 = lbl_8029BD50) - i.e. these 3 families
-   of 5 are 3 parallel per-language string tables selected together by one
-   language index. Fields retyped `const char*` (from `void*`) only where
+   independently confirmed via find_address_taken_refs). CONFIRMED (2026-09,
+   via direct string-content read at each table's own base address) which
+   real language each slot is: language 1=English(802515E0), 2=Spanish
+   (80251838), 3=French(80251A90), 4=German(80251388), 5=Italian(80251130)
+   - a separate, un-selected Japanese block also exists earlier in this
+   file (lbl_8014AA20's own "#1" entry) but is NOT one of this table's 5
+   language slots; not yet traced to its own selection mechanism. This
+   SAME function simultaneously sets 2 sibling .sbss globals to the
+   language-matched member of the lbl_80251CE8 family (r13-0x7f20 =
+   lbl_8029BD20) and the lbl_80252008 family (r13-0x7ef0 = lbl_8029BD50) -
+   i.e. these 3 families of 5 are 3 parallel per-language string tables
+   selected together by one language index (the other 2 families are a
+   SEPARATE table, not yet identified - not confirmed to be Bottle-Cap
+   related). Fields retyped `const char*` (from `void*`) only where
    dtk's own relocation-based string detector flagged the target symbol
    `data:string` in symbols.txt - a real, mechanical, per-slot check (not
    assumed uniformly); slots that stayed `void*` point at non-string

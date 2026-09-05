@@ -186,16 +186,37 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * @note Size: 0x4C
  *
  * Entry 429 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: same bit-index shape as OpClearSoundEngineBit
- * below / game/ClearBitFlagInRecordArray1.c (g_soundEngineState's own
- * +0x32 byte array, bit `list[-1] & 7` of byte `list[-1] >> 3`), but a
- * pure test - writes 1 or 0 to dest->result depending on whether the
- * bit is set, or 0 if g_soundEngineState is NULL. NonMatching: correct
- * control flow/values, but a residual register-allocation gap remains
- * in the bit-test/select codegen.
+ * (.data:0x80166C58, see game/ActorEventRecord.h).
+ *
+ * CONFIRMED (2026-09) to be the real "is Bottle Cap #N unlocked?" test -
+ * part of the collectible "Bottle Cap" encyclopedia/gallery system (the
+ * user-visible in-game name; internal state naming is "Bocap", see
+ * game/BocapState.c). `g_soundEngineState`'s own +0x32 byte array is a
+ * 50-bit (7-byte, ceil(50/8)) bitmask, one bit per Bottle Cap ID
+ * (0-based, IDs 0-49 correspond to the in-game "#1".."#50" labels found
+ * in the 5-language, 50-entry x {name,tagline,description} string table
+ * at game/sweep_data/sweep_data_8024B138.c's lbl_802515E0 (English)/
+ * lbl_80251130 (Italian)/lbl_80251388 (German)/lbl_80251838 (Spanish)/
+ * lbl_80251A90 (French) - see that file's own top comment for the full
+ * #1-50 identity list and the language-select mechanism
+ * (MaybeSetLanguageStringTables) that picks one of these 5 tables into
+ * lbl_8029BD70). This SAME bit array is read directly (inline, not via
+ * this Op) by the real gallery screen itself: game/BocapState.c's
+ * MaybeInitBocapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
+ * flag at init) and the still-undecompiled fn_8008BEFC (0x8008C0C0, tests
+ * the currently-selected slot's bit to decide whether to show the cap's
+ * real name or its locked-state tagline). See
+ * OpUnlockBottleCapAndAdvanceMilestone below for the real SET side.
+ *
+ * Real logic confirmed via ground-truth disasm: same bit-index shape as
+ * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
+ * (bit `list[-1] & 7` of byte `list[-1] >> 3`), but a pure test - writes
+ * 1 or 0 to dest->result depending on whether the bit is set, or 0 if
+ * g_soundEngineState is NULL. NonMatching: correct control flow/values,
+ * but a residual register-allocation gap remains in the bit-test/select
+ * codegen.
  */
-void OpTestSoundEngineBit(ActorEventRecord *record, void *list) {
+void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *snd = (u8 *) g_soundEngineState;
 
@@ -216,13 +237,15 @@ void OpTestSoundEngineBit(ActorEventRecord *record, void *list) {
  * @note Size: 0x34
  *
  * Entry 428 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). If g_soundEngineState
- * is non-NULL, clears bit `list[-1] & 7` of byte
- * g_soundEngineState[(list[-1]>>3) + 0x32] - same bit-clear shape as
- * game/ClearBitFlagInRecordArray1.c but against g_soundEngineState's own
- * +0x32 byte array. No dest->result write.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap
+ * `list[-1]` (clears its bit in g_soundEngineState's own +0x32 50-bit
+ * unlock bitmask) - see OpTestBottleCapUnlocked above for the full
+ * identification writeup (table/gallery/language-table cross-references).
+ * If g_soundEngineState is non-NULL, clears bit `list[-1] & 7` of byte
+ * g_soundEngineState[(list[-1]>>3) + 0x32]. No dest->result write. No
+ * confirmed caller found yet (debug/cheat-menu "reset a cap" utility?).
  */
-void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
+void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
 
     if (g_soundEngineState != NULL) {
         u8 *bits = (u8 *) g_soundEngineState;
@@ -237,16 +260,47 @@ void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
  * @note Size: 0xBC
  *
  * Entry 427 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if g_soundEngineState is NULL, or bit
- * `ARG(s32,1) & 7` of its own +0x32 byte array (index `ARG(s32,1) >> 3`)
- * is already set, does nothing. Otherwise sets that bit, sets its own
- * +0x6E byte to 1, and (if its own +0xF8 u16 counter is below 30)
- * increments it, then calls MaybeSetUnlockFlag(1)/(4)/(6) once the
- * counter crosses 10/20/30 respectively - almost certainly a "sound
- * event heard N times" unlock-progress tracker. g_soundEngineState is
- * deliberately re-read fresh at each step (never cached across calls),
- * matching retail's own repeated sda21 reloads.
+ * (.data:0x80166C58, see game/ActorEventRecord.h).
+ *
+ * CONFIRMED (2026-09) to be the real, game-wide "unlock Bottle Cap #N"
+ * trigger - the single ROSETTA-STONE function the collectible "Bottle
+ * Cap" encyclopedia system hangs off of. `ARG(s32,1)` is the 0-based
+ * Bottle Cap ID (IDs 0-49 = in-game "#1".."#50"; the full 50-name list,
+ * covering #1-17 playable characters and #18-50 environmental
+ * objects/creatures/items, is documented at the top of
+ * game/sweep_data/sweep_data_8024B138.c next to the real 5-language
+ * string table it indexes). Sets bit `idx & 7` of byte
+ * g_soundEngineState[(idx>>3)+0x32] - see OpTestBottleCapUnlocked above
+ * for the full cross-reference writeup (gallery screen, string table,
+ * language tables). This is ONLY reached through the 508-entry dispatch
+ * table (find_bl_callers against 0x80026CC0 found zero direct `bl`
+ * callers project-wide) - i.e. every "you just discovered/unlocked
+ * Bottle Cap N" trigger in the game is a scripted actor-event record
+ * (entry 427 + a literal N argument) living in still-largely-opaque
+ * per-level actor/event script DATA, not a C call site with a visible
+ * literal argument. This means the "cross-reference every call site's
+ * literal ID to identify anonymous handlers" approach doesn't apply
+ * here as hoped - there is no in-.text caller to chase; the IDs are
+ * baked into level-script bytecode that hasn't been decoded into named
+ * C tables yet (a separate, larger reverse-engineering task).
+ *
+ * Bonus confirmed behavior: also drives a SEPARATE small "how many caps
+ * unlocked so far" milestone tracker at g_soundEngineState's own +0xF8
+ * u16 counter (capped at 30, incremented once per NEWLY-unlocked cap -
+ * already-unlocked caps take the early return above and don't
+ * increment it) - crossing 10/20/30 fires MaybeSetUnlockFlag(1)/(4)/(6)
+ * respectively (a genuinely different, unrelated 8-flag byte-array at
+ * g_soundEngineState+0xF0/+0xF1, confirmed via that function's own
+ * disasm - NOT the same mechanism as the 50-bit Bottle Cap array despite
+ * the similar bit-test/set shape). g_soundEngineState is deliberately
+ * re-read fresh at each step (never cached across calls), matching
+ * retail's own repeated sda21 reloads.
+ *
+ * (The task memory's original SetUnlockRecordFlag1/3 lead -
+ * game/SetUnlockRecordFlag3.c's `g_soundEngineState[dynamicIdx+9] = 1/3`
+ * - was checked and RULED OUT as the Bottle Cap mechanism: it writes a
+ * plain byte VALUE at a different offset with no bit-shift at all, a
+ * structurally different and unrelated flag scheme.)
  *
  * TRUE 100% (raw_bytes_match 47/47). Two independent register-allocation
  * fixes were needed: declaring `idx`/`mask` BEFORE the cached
@@ -257,7 +311,7 @@ void OpClearSoundEngineBit(ActorEventRecord *record, void *list) {
  * temp BEFORE computing `mask` - permuter-found insight, applied here
  * in clean form rather than its raw messy diff.
  */
-void OpMarkSoundEventFlagAndAdvanceUnlock(ActorEventRecord *dest, s32 *list) {
+void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
     s32 idx;
     s32 mask;
     u8 *snd = (u8 *) g_soundEngineState;

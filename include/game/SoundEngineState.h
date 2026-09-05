@@ -53,7 +53,27 @@
  * MECHANISM above is disasm-verified. Categories 4/5 (+0x21/+0x22) are
  * only ever touched by the level-side actor-event handlers above; no
  * Shop-side code reads them, so they may back some other (non-Shop)
- * on-screen counter not yet located. */
+ * on-screen counter not yet located.
+ *
+ * CONFIRMED (2026-09): +0x32 is a 50-bit (7-byte, ceil(50/8)) "Bottle Cap"
+ * collectible-unlock bitmask, one bit per Bottle Cap ID (0-based, IDs
+ * 0-49 = in-game "#1".."#50" - see game/sweep_data/sweep_data_8024B138.c's
+ * top comment for the full identity list and cross-referenced gallery-
+ * screen/string-table evidence). Bit `id & 7` of byte `(id >> 3) + 0x32`.
+ * Tested by game/ActorEventHandlerCluster_80026A30.c's
+ * OpTestBottleCapUnlocked (g_actorInitValueHandlers entry 429) and the
+ * real Bottle Cap gallery screen itself (game/BocapState.c's
+ * MaybeInitBocapState + the still-undecompiled fn_8008BEFC); set by that
+ * same file's OpUnlockBottleCapAndAdvanceMilestone (entry 427, the real
+ * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
+ * script driven, zero direct .text callers); cleared by
+ * OpClearBottleCapUnlocked (entry 428, no confirmed caller). A SEPARATE,
+ * unrelated 8-bit flag byte-array lives at +0xF0/+0xF1 (game/
+ * MaybeSetUnlockFlag.h) with its own +0xF8 u16 "how many caps unlocked so
+ * far" milestone counter (capped at 30, crossing 10/20/30 fires
+ * MaybeSetUnlockFlag(1)/(4)/(6)) - do not conflate the two bit arrays
+ * despite the identical bit-test/set shape.
+ */
 extern void *g_soundEngineState;
 
 #endif

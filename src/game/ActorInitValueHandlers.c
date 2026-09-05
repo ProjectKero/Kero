@@ -268,7 +268,7 @@ extern void OpAddToLevelTally(ActorEventRecord *record, void *list);
 extern void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list);
 extern void OpCheckSoundEngineKeyCache(ActorEventRecord *record, void *list);
 extern void OpClearBitFlagInRecordArray1(ActorEventRecord *record, void *list);
-extern void OpClearSoundEngineBit(ActorEventRecord *record, void *list);
+extern void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list);
 extern void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list);
 extern void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list);
 extern void OpDispatchLevelDataField(ActorEventRecord *record, void *list);
@@ -361,7 +361,7 @@ extern void OpGetIndirectU16ArrayField0x46(ActorEventRecord *record, void *list)
 extern void OpGetSlotByteField0x84(ActorEventRecord *record, void *list);
 extern void OpInitActorExtraDataPositionFields(ActorEventRecord *record, void *list);
 extern void OpInstallEasedValueInterpolator(ActorEventRecord *record, void *list);
-extern void OpMarkSoundEventFlagAndAdvanceUnlock(ActorEventRecord *record, void *list);
+extern void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *record, void *list);
 extern void OpOrChainElementField(ActorEventRecord *record, void *list);
 extern void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list);
 extern void OpOrSoundEngineField(ActorEventRecord *record, void *list);
@@ -420,7 +420,7 @@ extern void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list
 extern void OpForwardVec3FromLevelData(ActorEventRecord *record, void *list);
 extern void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
 extern void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list);
-extern void OpTestSoundEngineBit(ActorEventRecord *record, void *list);
+extern void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list);
 extern void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
 extern void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
 extern void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list);
@@ -968,9 +968,9 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardGlobalThreeValues2, /* 424 */
     OpForwardGlobalThreeValues1, /* 425 */
     Nop_8013615C, /* 426 */
-    OpMarkSoundEventFlagAndAdvanceUnlock, /* 427 */
-    OpClearSoundEngineBit, /* 428 */
-    OpTestSoundEngineBit, /* 429 */
+    OpUnlockBottleCapAndAdvanceMilestone, /* 427 */
+    OpClearBottleCapUnlocked, /* 428 */
+    OpTestBottleCapUnlocked, /* 429 */
     OpOrSoundEngineField, /* 430 */
     MaybeGetIndirectU16ArrayField0x94, /* 431 */
     OpSetMessageTexCacheSlotField0x8, /* 432 */
