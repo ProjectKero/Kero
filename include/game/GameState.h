@@ -126,18 +126,91 @@ typedef enum GameStateIndex {
                                        * - no player-vs-player comparison), and game/LogoState.c's own routing
                                        * into this state (a random course-index check only, no win-count read).
                                        * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
-                                       * "kind" dispatch-table family per sweep_data_8016A5F8.c's own comments -
-                                       * remains entirely undecompiled (still raw asm under its real symbols.txt
-                                       * names) and is the most plausible remaining home for a REAL "first to win
-                                       * N holes" match-level ruleset if one exists in code at all; this was not
-                                       * pursued further here (out of scope: decompiling all of Stroke Play is a
-                                       * separate, much larger undertaking). Equally plausible: the rule text is
-                                       * simply unused/vestigial - descriptive flavor text surviving in the
-                                       * DVD asset table for a simplified or cut ruleset that was never wired to
-                                       * any state's actual code. Either way: "skippable preview, not real
-                                       * competitive Sudden Death" is now the CLOSED conclusion for state 0x10
-                                       * itself - no further caveat remains for THIS state. */
-    GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play multiplayer level-state variant */
+                                       * "kind" dispatch-table family - has now ALSO been decompiled (2026-09-05,
+                                       * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
+                                       * LevelStateExitStrokePlay.c). "Skippable preview, not real competitive
+                                       * Sudden Death" is the CLOSED conclusion for THIS state (0x10); state 17's
+                                       * own, separate conclusion is written on its own enum entry below. */
+    GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateStrokePlay,
+                                       * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
+                                       * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
+                                       * correct, not "Match Play" - real, strong evidence this is a deliberately
+                                       * selectable alternate mode, not misassigned/cut content:
+                                       * game/LogoState.c's own real `MaybeUpdateLogoState` explicitly
+                                       * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Sudden Death, 2 = Stroke
+                                       * Play) to pick `g_nextGameStateIndex`, and
+                                       * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
+                                       * `fn_8002A3EC` (a real `g_actorInitValueHandlers` entry, i.e. genuine
+                                       * scripted in-game trigger content, not test/debug code) explicitly sets
+                                       * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - choosing between starting a
+                                       * Champion run or a Stroke Play run via one parameter. This is a single
+                                       * binary mode selector (Champion vs Stroke Play), not anything requiring a
+                                       * 2-player-only comparison - which is one real piece of evidence against
+                                       * "Match Play" (`lbl_80148718`'s own 2-player-only wording) being the
+                                       * better name here.
+                                       *
+                                       * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
+                                       * sibling of Sudden Death's own init, with 6 confirmed real differences
+                                       * (a UI-rect setup call, `fn_80134AC8`, that is its ONLY call site in the
+                                       * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
+                                       * at INIT time, not just exit; a `g_soundEngineState->0xC8` propagation into
+                                       * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
+                                       * table, `lbl_80167778`, from the one used for per-player costume claiming,
+                                       * `lbl_801677F8` - Sudden Death's own init uses ONE table for both; no
+                                       * "already-shuffled round-data" special case; and a `MaybeCreateFadeTask()`
+                                       * registration) - see that file's own top comment for the full writeup.
+                                       *
+                                       * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
+                                       * match anywhere in the project to Champion mode's own real
+                                       * `MaybeUpdateLevelState` - it has the SAME "message pending" branch
+                                       * Champion has (Sudden Death's own update has none at all), and the
+                                       * "should this frame's dispatch run" decision (Champion's own inlined
+                                       * reset-combo/terminal-state check) is factored into a real shared helper,
+                                       * `fn_800062DC` (same reset-combo mask 0x1600, same 5 terminal states -
+                                       * now decompiled, in that same file). There is NO universal "any button
+                                       * exits to the loading screen" mechanic anywhere (confirmed: no
+                                       * `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
+                                       * function) - unlike Sudden Death, this state does NOT auto-bail on input,
+                                       * i.e. it runs real, played-out gameplay rather than a skippable preview.
+                                       * The per-frame substate dispatch goes through `lbl_8016E4BC`, the SAME
+                                       * generic "claim a lily-pad target, aim, resolve the throw's score/combo,
+                                       * show a caption+SFX pair" mini state machine family Sudden Death's own
+                                       * separate `lbl_8016E77C` table is a documented sibling of - i.e. the
+                                       * actual per-throw gameplay tick is the SAME shared mechanic every mode
+                                       * uses, not something StrokePlay-specific.
+                                       *
+                                       * `exit` (game/LevelStateExitStrokePlay.c) is EVEN MORE stripped down than
+                                       * Sudden Death's own exit: it has NO finisher-list-driven rank copy at all
+                                       * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere, confirmed via disasm) -
+                                       * only the generic "same address every retry" fallback loop, bounded by the
+                                       * plain player count. Despite `update` being the closest-to-Champion
+                                       * gameplay tick found anywhere in this investigation, `exit` carries LESS
+                                       * per-hole bookkeeping than even Sudden Death's.
+                                       *
+                                       * THE SPECIFIC QUESTION THIS INVESTIGATION SET OUT TO ANSWER: does state 17
+                                       * implement EITHER remaining unimplemented string-table ruleset - Stroke
+                                       * Play's own "highest total score after 4 holes wins" (`lbl_801486C8`) or
+                                       * Match Play's "2-player, most holes won" (`lbl_80148718`)? NEITHER was
+                                       * found in these 3 functions: no per-player running-total-score field, no
+                                       * "have we played 4 holes yet" check, no highest-score/most-holes-won
+                                       * comparison, and no 2-player-only gating anywhere in init/update/exit.
+                                       * The per-throw dispatch table (`lbl_8016E4BC`) was independently confirmed
+                                       * (same method as Sudden Death's own `lbl_8016E77C`) to hold only the
+                                       * generic per-throw scoring/feedback mini state machine, not match-level
+                                       * bookkeeping. Best-supported conclusion: whatever real per-hole win/total
+                                       * tallying exists for ANY mode (Champion included - Champion's own exit,
+                                       * game/LevelStateExit.c, has real finisher-list copy-out but likewise no
+                                       * cross-hole total/comparison logic) most plausibly lives in shared,
+                                       * outside-the-3-functions bookkeeping - the prime remaining candidates being
+                                       * GAME_STATE_RESULTS (7) and GAME_STATE_SCORECARD (9), both still
+                                       * substantially undecompiled (only game/ScorecardState.c's tiny exit handler
+                                       * is landed for state 9; state 7 has no decompiled functions at all) - a
+                                       * good next target for whoever picks this up, not pursued further here per
+                                       * this investigation's own scope/time budget. The enum name "Stroke Play" is
+                                       * kept (not renamed to "Match Play"): every piece of real evidence found
+                                       * (the single Champion-vs-StrokePlay selector, no 2-player-only logic
+                                       * anywhere) favors it over Match Play, even though neither ruleset's own
+                                       * explicit win-check was located. */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
     GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - moderate confidence */
     GAME_STATE_VS_ARENA = 20,         /* VS arena/effect screen (loads vsset2%s.db) - moderate confidence */
