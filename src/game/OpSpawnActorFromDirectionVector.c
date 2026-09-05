@@ -62,7 +62,7 @@ extern u8 lbl_80166450[];
  * around the dir[]-vector build and the ps_madds0 block - not chased
  * further given 37 other functions in this batch.
  */
-void fn_80025B9C(ActorEventRecord *record, void *list) {
+void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *obj1 = (u8 *) listI[-2];
     void *pool = g_actorManager;

@@ -46,7 +46,7 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
  * lookup/resolve shape but forwards to MaybeInitMovieSoundSource.
  * g_gameStateIndex is re-read fresh at each check (never cached).
  */
-void fn_80026F34(ActorEventRecord *record, void *list) {
+void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     s32 language = MaybeGetLanguage();
 
@@ -85,10 +85,10 @@ void fn_80026F34(ActorEventRecord *record, void *list) {
  *
  * Entry 505 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * fn_80026F34 above, but forwards `list[-6]` to fn_800CC4C8 instead of
- * MaybePlayUISound.
+ * OpPlayUISoundAndRouteLanguageIndexedSoundSource above, but forwards
+ * `list[-6]` to fn_800CC4C8 instead of MaybePlayUISound.
  */
-void fn_80027038(ActorEventRecord *record, void *list) {
+void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     s32 language = MaybeGetLanguage();
 
@@ -127,13 +127,15 @@ void fn_80027038(ActorEventRecord *record, void *list) {
  *
  * Entry 414 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
- * fn_80026F34/fn_80027038 above (no language-table lookup): if
- * `list[-2] > 0`, forwards it to fn_800CC4C8. Then, if g_gameStateIndex
- * is GAME_STATE_RESULTS or GAME_STATE_MOVIE, forwards `list[-1]` (0 directly, or resolved via
+ * OpPlayUISoundAndRouteLanguageIndexedSoundSource/
+ * OpForwardValueAndRouteLanguageIndexedSoundSource above (no
+ * language-table lookup): if `list[-2] > 0`, forwards it to fn_800CC4C8.
+ * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_MOVIE,
+ * forwards `list[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
  * MaybeConfigureSoundSource / MaybeInitMovieSoundSource respectively.
  */
-void fn_8002713C(ActorEventRecord *record, void *list) {
+void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
 
     if (listI[-2] > 0) {
@@ -185,7 +187,7 @@ void fn_8002713C(ActorEventRecord *record, void *list) {
  * found a marginal improvement (125) but nowhere near 0 - not
  * chased further.
  */
-void fn_800271E0(ActorEventRecord *record, void *list) {
+void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
 
     record->result = -1;

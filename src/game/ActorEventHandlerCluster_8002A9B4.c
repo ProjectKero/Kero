@@ -32,12 +32,12 @@ extern void *g_soundEngineState;
  * different reuse of the same physical byte `PlayerRecord`'s own doc
  * comment already names for an unrelated exit-time purpose - real
  * retail byte-level reuse, not a naming conflict), falls back to the
- * same plain overflow-counter increment as OpIncrementSoundCategoryCounter/the NULL branch.
+ * same plain overflow-counter increment as OpIncrementSoundCategoryCounter below/the NULL branch.
  * Real-world reading: "collecting a 6th copy of a category's item once
  * this player's own 5 on-screen slots are full just bumps the overall
  * counter instead."
  */
-void fn_8002A9B4(ActorEventRecord *record, void *list) {
+void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *state = (u8 *) g_soundEngineState;
     s32 itemId = args[-1];

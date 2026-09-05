@@ -13,7 +13,8 @@
  * left as an opaque pointer with raw-offset access at each site.
  *
  * +0x1D..0x22 (confirmed via direct disasm of
- * ActorEventHandlerCluster_8002A9B4.c's OpIncrementSoundCategoryCounter/fn_8002A9B4, entries
+ * ActorEventHandlerCluster_8002A9B4.c's OpIncrementSoundCategoryCounter/
+ * OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, entries
  * 334/351 of g_actorInitValueHandlers): a base+1-indexed array of (at
  * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
  * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),

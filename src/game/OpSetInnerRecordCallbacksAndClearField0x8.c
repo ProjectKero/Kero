@@ -18,7 +18,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * arg)`, `list[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
  * Finally zeroes `inner->unk8`. True 100%.
  */
-void fn_800294B4(ActorEventRecord *record, void *list) {
+void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-3] + 0x74);
     void *arg;

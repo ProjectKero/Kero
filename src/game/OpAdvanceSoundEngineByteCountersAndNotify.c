@@ -24,7 +24,7 @@
  * incrementing byte pointer instead - the project's known
  * indexed_load_store_plateau codegen class - not chased further.
  */
-void fn_8002A850(ActorEventRecord *record, void *list) {
+void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list) {
     u8 *state = (u8 *) g_soundEngineState;
     s32 count = 0;
     s32 i;

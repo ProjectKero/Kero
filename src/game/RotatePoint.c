@@ -18,7 +18,7 @@
  * directly from disasm matching this project's existing asm-block idiom.
  *
  * Confirmed 3-arg (dst, src, mtx) signature via its call site (game/
- * fn_80025B9C.c, already landed, declaring this exact signature as an
+ * OpSpawnActorFromDirectionVector.c, already landed, declaring this exact signature as an
  * extern). Part of the same small matrix-transform utility cluster at
  * 0x8014038C-0x80140570 as game/TransformPoints.c/
  * game/TransformAndNormalizeVectors.c/game/RotateVectors.c/
