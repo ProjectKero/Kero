@@ -866,14 +866,29 @@ game/ConfigureSoundSource.c:
 game/sweep/sweep_80070E3C.c:
 	.text       start:0x80070E3C end:0x80070E44
 
+game/ResultsStateUpdate.c:
+	.text       start:0x800710A4 end:0x800712F0
+
+game/ResultsStateExit.c:
+	.text       start:0x800712F0 end:0x8007177C
+
+game/ResultsState.c:
+	.text       start:0x8007177C end:0x80071B94
+
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
 
 game/SetActorExtraDataByteField0x27.c:
 	.text       start:0x8007494C end:0x800749B0
 
+game/ScorecardStateUpdate.c:
+	.text       start:0x800749B0 end:0x80074C78
+
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
+
+game/ScorecardStateInit.c:
+	.text       start:0x80075FB0 end:0x800767B8
 
 game/sweep/sweep_80076B48.c:
 	.text       start:0x80076B48 end:0x80076B50
