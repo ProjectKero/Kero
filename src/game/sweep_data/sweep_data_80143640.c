@@ -4934,7 +4934,11 @@ char lbl_8014C4D0[96] =
     "\203\211\203r\203b\203g\202\250\202\244\202\252\202\251\202\301\202\304\202\255\202\352\202\275\015\203P\203\215\203t\203Z\203b\203g\202\311\202\315\202\242\202\301\202"
     "\304\202\242\202\275\203J\203G\203\213\015\202\313\202\276\202\361\202\315\202\275\202\251\202\242\202\331\202\244\202\251\202\347\202W\202\316\202\361\202\337\201B\000\000\000\000";
 
-char lbl_8014C530[24] = 
+/* CONFIRMED (2026-09-05, user): the Japanese name here (Shift-JIS,
+ * romanizes to "Woopee (Mk-II)") is the original working title -
+ * localized to "Blaster II" everywhere else (see e.g. lbl_80152154
+ * below) because "Woopee" reads oddly as an English spaceship name. */
+char lbl_8014C530[24] =
     "#47  \203E\201[\203s\201[\201iMk-II\201j\000\000";
 
 char lbl_8014C548[56] = 
@@ -9379,13 +9383,18 @@ char lbl_80156533[1] =
 char lbl_80156534[48] = 
     "Doubles the \015energy frogs \012get \015from Frog-Fuel.\000";
 
-char lbl_80156564[14] = 
+/* CONFIRMED (2026-09-05, user): "Beta-Ribbotin" is a pun on "beta-
+ * carotene" (a real vitamin associated with energy/vitality) - fits the
+ * item's own effect below (restores tired frogs) and the same joke
+ * pattern as this shop's other puns (Frog-Fuel, Jump-Pump), not leftover
+ * dev/placeholder naming. */
+char lbl_80156564[14] =
     "Beta-Ribbotin\000";
 
-char lbl_80156572[2] = 
+char lbl_80156572[2] =
     "\000\000";
 
-char lbl_80156574[33] = 
+char lbl_80156574[33] =
     "Returns tired \015frogs \012to normal.\000";
 
 char lbl_80156595[3] = 
