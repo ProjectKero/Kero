@@ -42,11 +42,11 @@ extern f32 lbl_8029E54C; /* 1.0 */
 extern f32 lbl_8029E55C; /* value unconfirmed, shared with lbl_8029E560 group */
 extern f32 lbl_8029E560; /* -1.0 */
 extern f32 lbl_8029E564; /* 0.033333335, 1/30 */
-extern f32 lbl_8029E568; /* 37.699112, 12*pi - carouselAngle wrap bound */
+extern f32 lbl_8029E568; /* 37.699112, 12*pi - highlightPulsePhase wrap bound */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=fn_80084370 (main carousel, 0x80084370, size 0x620), [1]=fn_80084260 (a much smaller confirm/exit screen, 0x80084260, size 0x110) - both confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58), neither independently decompiled (out of this pass's scope) */
+extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=fn_80084370 (main selection screen, 0x80084370, size 0x620), [1]=fn_80084260 (a much smaller confirm/exit screen, 0x80084260, size 0x110) - both confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58), neither independently decompiled (out of this pass's scope). NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real visual behavior is UNCONFIRMED until it's actually decompiled, don't assume a rotating/carousel UI. */
 extern void fn_80083E94(CharacterSelectState *state, s32 actorManager, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/MaybeLoadSongBank.c's lbl_8029BC7C, same neighborhood) */
@@ -55,7 +55,7 @@ extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_802624E0[0x40];
 extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget */
-extern TexturedRect lbl_8016D8E0[4]; /* main-carousel highlight quad set (0x40 bytes / sizeof(TexturedRect) == 4) */
+extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8014A9A0[4]; /* real rodata source array for fn_801400A0's own 2nd threshold-group argument */
@@ -157,9 +157,9 @@ void MaybeUpdateCharacterSelectState(s32 elapsedFrames) {
     s32 tick;
     s32 newPhase;
 
-    state->carouselAngle += (f32) elapsedFrames * lbl_8029E564;
-    if (state->carouselAngle > lbl_8029E568) {
-        state->carouselAngle -= lbl_8029E568;
+    state->highlightPulsePhase += (f32) elapsedFrames * lbl_8029E564;
+    if (state->highlightPulsePhase > lbl_8029E568) {
+        state->highlightPulsePhase -= lbl_8029E568;
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
@@ -238,7 +238,7 @@ void MaybeUpdateCharacterSelectState(s32 elapsedFrames) {
     MaybeSetTextRenderState();
 
     {
-        f32 blend = (lbl_8029E540 * fn_80140A30(lbl_8029E544 * state->carouselAngle, lbl_8029E564)) + lbl_8029E540;
+        f32 blend = (lbl_8029E540 * fn_80140A30(lbl_8029E544 * state->highlightPulsePhase, lbl_8029E564)) + lbl_8029E540;
         u32 tint = ((u32) (s32) (lbl_8029E548 * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texId174);
