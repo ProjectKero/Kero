@@ -13,7 +13,7 @@
  * an unclaimed function) - not a real state. Call signatures are NOT
  * confirmed to be uniform across states
  * (MainLoop calls the same update slot with 2 different argument shapes
- * depending on a still-unnamed flag, lbl_8029C06C), so these stay
+ * depending on a still-unnamed flag, g_use60HzUpdate), so these stay
  * untyped/opaque function pointers cast at each real call site rather than
  * a single typed signature - same convention as GXInit.h's other opaque
  * dispatch tables. */

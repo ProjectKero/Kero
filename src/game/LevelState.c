@@ -42,9 +42,9 @@
  * call alone. */
 extern s32 lbl_80167518[7];
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
-extern s32 lbl_8029C044;
+extern s32 g_textClearColor;
 extern s32 g_actorManager;
-extern s8 lbl_8029C07E;
+extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
 extern s32 lbl_80143650[4]; /* a real rect (matches the shape fn_801400A0 expects) */
@@ -161,7 +161,7 @@ void MaybeInitLevelState(void) {
                 lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],
                 lbl_80143660, lbl_8029C8DC, lbl_8029C8C8);
 
-    lbl_8029C044 = 0;
+    g_textClearColor = 0;
     lbl_80262520[3] |= 1;
-    lbl_8029C07E = 1;
+    g_frameTimeNeedsReset = 1;
 }

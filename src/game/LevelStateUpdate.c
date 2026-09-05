@@ -69,7 +69,7 @@ extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
 extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
-extern s32 lbl_8029C048;
+extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
  * words): {255.0, 255.0}. This resolves the earlier "quantized-normal/
@@ -156,8 +156,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
  * engine's own "sfx enabled" bit (`g_soundEngineState+0x3E` bit 2), sets
  * the actor manager's `+0x28` field to the active player's own `+0x24`
- * field once the state has advanced past 0 (else 0), and - unless a
- * still-unnamed global pause flag (`lbl_8029C048`) is set - runs the draw
+ * field once the state has advanced past 0 (else 0), and - unless the
+ * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
+ * game/MainLoop.c's own comment) is set - runs the draw
  * path: `MaybeResetTextWindows`, then a 3-way dispatch on the state byte
  * (8 -> `fn_800A0318`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
@@ -385,7 +386,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
     fn_80062460();
 
-    if (lbl_8029C048 == 0) {
+    if (g_frameUpdateSuspended == 0) {
         MaybeResetTextWindows();
 
         if (ctx[0] == 8) {

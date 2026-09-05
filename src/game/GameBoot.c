@@ -76,15 +76,18 @@ extern PadSlot* g_padStatus;
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
 extern u8 lbl_80262520[0xC];
 
-/* Real "suppress in-game text/pad rendering" guard flag - same global
- * game/MainLoop.c's own `if (lbl_8029C048 == 0)` checks (confirmed via
- * relocation ground truth: this file's own 2 guard checks resolve to
- * lbl_8029C048, NOT lbl_8029C068 - a real bug, conflating it with the
- * unrelated global below, that raw_bytes_match's relocation-aware diff
- * caught after a naive mnemonic-only diff missed it entirely). */
-extern s32 lbl_8029C048;
+/* Real "suppress in-game text/pad rendering, per-state update, and normal
+ * VI frame-swap" guard flag (named g_frameUpdateSuspended - see
+ * game/MainLoop.c's own comment for the full cross-file confirmation) -
+ * same global game/MainLoop.c's own `if (g_frameUpdateSuspended == 0)`
+ * checks (confirmed via relocation ground truth: this file's own 2 guard
+ * checks resolve to g_frameUpdateSuspended, NOT lbl_8029C068 - a real bug,
+ * conflating it with the unrelated global below, that raw_bytes_match's
+ * relocation-aware diff caught after a naive mnemonic-only diff missed it
+ * entirely). */
+extern s32 g_frameUpdateSuspended;
 /* Real per-loading-stage-machine result cache for fn_8013FCA0 - a genuinely
- * separate global from lbl_8029C048 above, confirmed via the same
+ * separate global from g_frameUpdateSuspended above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
 extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
@@ -100,7 +103,7 @@ extern s32 lbl_8029C068;
 extern u16 g_bootLanguageConfirmMessageIds;
 extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sdata2:0x8029C8A4) - initial value for elapsedAccum, the stage-0 splash hold-timer accumulator */
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
-extern f32 lbl_8029C8AC;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument; that argument's own real role isn't independently confirmed beyond the value itself */
+extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetTextTarget body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
 extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/lbl_80262520's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
 
@@ -127,11 +130,11 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *   zero args, but retail's disasm shows both real (empty, see
  *   game/Message.c) bodies still get sp18/spC passed as dead arguments at
  *   this call site.
- * - MaybeSetTextTarget(3, 0, lbl_8029C8AC) had its 2nd/3rd arguments
+ * - MaybeSetTextTarget(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
  *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
  *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
- *   MaybeSetTextTarget(3, lbl_8029C8AC, 0), matching every other call site
+ *   MaybeSetTextTarget(3, kTextClearDepthScale, 0), matching every other call site
  *   of this function project-wide (game/MainLoop.c, src/main.c,
  *   game/DiscErrorMessage.c).
  * - This file's two `if (X == 0)` render-suppression guards, and the case-2
@@ -141,7 +144,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *   the compiler otherwise emitted for the switch).
  * - The guard checks were conflated with an unrelated global: confirmed via
  *   relocation ground truth (raw_bytes_match, not the mnemonic-only diff
- *   that missed this) that they resolve to lbl_8029C048 - the same global
+ *   that missed this) that they resolve to g_frameUpdateSuspended - the same global
  *   game/MainLoop.c's own identical guard uses - not lbl_8029C068, which is
  *   a genuinely separate fn_8013FCA0 result cache only case 8 touches.
  * - `scratch`'s +0xD byte is a real signed (s8) sentinel reset to -1, not
@@ -265,8 +268,8 @@ void MaybeRunBootSequence(void) {
             g_resetButtonPressed = 1;
         }
 
-        if (lbl_8029C048 == 0) {
-            MaybeSetTextTarget(3, lbl_8029C8AC, 0);
+        if (g_frameUpdateSuspended == 0) {
+            MaybeSetTextTarget(3, kTextClearDepthScale, 0);
         }
 
         pad = UpdatePadSystem(0);
@@ -349,7 +352,7 @@ void MaybeRunBootSequence(void) {
                 break;
         }
 
-        if (lbl_8029C048 == 0) {
+        if (g_frameUpdateSuspended == 0) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             if (tableOffset == 0) {

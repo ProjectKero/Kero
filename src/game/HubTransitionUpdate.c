@@ -30,11 +30,11 @@ extern f32 g_menuHighlightScaleSpeed;
 
 extern f32 lbl_8029CBE4; /* 0.5f - box-center-average constant, also used by game/MainMenuState.c's own grow/shrink clamp */
 extern f32 lbl_8029CBFC; /* 0.05f - the title/press-start pulse's amplitude */
-extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when lbl_8029C06C==0 */
-extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when lbl_8029C06C!=0 */
+extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when g_use60HzUpdate==0 */
+extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 */
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
-extern s32 lbl_8029C06C;
+extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
 extern u8 lbl_80262520[0xC]; /* generic progress-bar/growth widget, shared across several phases (see game/HubTransitionAwaitMovieState.c) */
 extern u8 lbl_802624E0;      /* generic fade-widget enable byte, shared likewise */
@@ -416,7 +416,7 @@ static void DrawHubPhase(HubItem *item, s32 phase, s32 cursor) {
 void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
     HubItem *item = lbl_8029C098;
-    f32 delta = (lbl_8029C06C != 0) ? lbl_8029CC14 : lbl_8029CC10;
+    f32 delta = (g_use60HzUpdate != 0) ? lbl_8029CC14 : lbl_8029CC10;
     s32 i;
     s32 phase;
 
