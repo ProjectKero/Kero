@@ -112,7 +112,7 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *list)
  * independently landed.
  */
 void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *list) {
-    fn_8005128C(list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+    fn_8005128C((void *) list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
 }
 
 /**
