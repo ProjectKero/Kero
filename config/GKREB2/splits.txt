@@ -1677,9 +1677,11 @@ dolphin/base/PPCArch.c:
 dolphin/os/OS.c:
 	.text       start:0x800CEF08 end:0x800CF9C8
 	.data       start:0x80257520 end:0x80257718
+	.sdata      start:0x8029BDF8 end:0x8029BDFC
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
+	.data       start:0x80257718 end:0x80257728
 	.sbss       start:0x8029C200 end:0x8029C208
 
 game/OSInternalStateGap1b.c:
@@ -1709,9 +1711,6 @@ dolphin/os/OSContext.c:
 	.text       start:0x800D0CBC end:0x800D155C
 	.data       start:0x802579D8 end:0x80257BB0
 
-game/sweep_data/sweep_data_80257ED0.c:
-	.data       start:0x80257ED0 end:0x80258A10
-
 dolphin/os/OSReport.c:
 	.text       start:0x800D155C end:0x800D15DC
 
@@ -1720,6 +1719,10 @@ dolphin/os/OSPanic.c:
 
 dolphin/os/OSError.c:
 	.text       start:0x800D1708 end:0x800D1C08
+	.data       start:0x80257E8C end:0x80257ED0
+
+game/sweep_data/sweep_data_80257ED0.c:
+	.data       start:0x80257ED0 end:0x80258A10
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800D32E4 end:0x800D3B50
@@ -1827,6 +1830,7 @@ dolphin/dvd/dvd.c:
 
 dolphin/dvd/dvd_2.c:
 	.text       start:0x800D97A8 end:0x800D9DDC
+	.data       start:0x80258EB0 end:0x80258EF0
 
 dolphin/dvd/dvd_5.c:
 	.text       start:0x800DA4F0 end:0x800DA694
@@ -1850,6 +1854,7 @@ dolphin/dvd/fstload.c:
 
 dolphin/vi/vi.c:
 	.text       start:0x800DB8D0 end:0x800DC32C
+	.data       start:0x80259604 end:0x802597C4
 	.bss        start:0x8026AE68 end:0x8026AFB0
 	.sbss       start:0x8029C3BC end:0x8029C3C0
 
@@ -1867,6 +1872,7 @@ dolphin/vi/vi_3.c:
 
 dolphin/vi/vi_6.c:
 	.text       start:0x800DD754 end:0x800DD7BC
+	.data       start:0x802597C4 end:0x802597E0
 
 dolphin/vi/vi_7.c:
 	.text       start:0x800DD9D8 end:0x800DDA38
@@ -1936,6 +1942,7 @@ dolphin/gx/GXInit.c:
 	.text       start:0x800E9588 end:0x800EA658
 	.data       start:0x80259CE0 end:0x80259F1C
 	.bss        start:0x8026B240 end:0x8026B870
+	.sdata      start:0x8029BEE0 end:0x8029BEE8
 
 dolphin/gx/GXFifo.c:
 	.text       start:0x800EA78C end:0x800EAD90
@@ -1946,10 +1953,12 @@ game/OSInternalStateGap5.c:
 
 dolphin/gx/GXAttr.c:
 	.text       start:0x800EAD90 end:0x800EB470
+	.data       start:0x80259F1C end:0x80259FCC
 	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
 	.text       start:0x800EB6F0 end:0x800EC30C
+	.data       start:0x8025A010 end:0x8025A080
 
 dolphin/gx/GXGeometry.c:
 	.text       start:0x800EC30C end:0x800EC648
@@ -1968,6 +1977,7 @@ dolphin/gx/GXFrameBuf.c:
 
 dolphin/gx/GXLight.c:
 	.text       start:0x800ED328 end:0x800EDA14
+	.data       start:0x8025A170 end:0x8025A190
 
 dolphin/gx/GXTexture_3.c:
 	.text       start:0x800EDEA8 end:0x800EE128
@@ -2000,6 +2010,7 @@ dolphin/gx/GXTransform.c:
 
 dolphin/gx/GXPerf.c:
 	.text       start:0x800F0058 end:0x800F08B0
+	.data       start:0x8025A358 end:0x8025A448
 
 TRK_MINNOW_DOLPHIN/Portable/mainloop.c:
 	.text       start:0x800F08B0 end:0x800F09A8
@@ -2142,6 +2153,7 @@ MSL/ansi_files.c:
 
 MSL/ansi_fp.c:
 	.text       start:0x800F84C8 end:0x800F90E0
+	.data       start:0x8025A6D8 end:0x8025A800
 
 MSL/buffer_io.c:
 	.text       start:0x800F90E0 end:0x800F91D8
@@ -2177,9 +2189,6 @@ MSL/printf_2.c:
 MSL/parse_format.c:
 	.text       start:0x800FBA3C end:0x800FBF40
 	.data       start:0x8025AB08 end:0x8025AC2C
-
-dolphin/ax/DSPCode.c:
-	.data       start:0x8025C9E0 end:0x8025E3C0
 
 MSL/qsort.c:
 	.text       start:0x800FBF40 end:0x800FC0B0
@@ -2371,6 +2380,10 @@ game/ResetDebugMarkerEventState.c:
 
 game/RemapExtendedCharCode.c:
 	.text       start:0x8011CE30 end:0x8011CEA0
+	.data       start:0x8025C170 end:0x8025C194
+
+dolphin/ax/DSPCode.c:
+	.data       start:0x8025C9E0 end:0x8025E3C0
 
 game/SoundRandom.c:
 	.text       start:0x8011D180 end:0x8011D19C
@@ -2652,6 +2665,7 @@ game/TevStageSetters.c:
 
 game/MaybeSetSlotOption.c:
 	.text       start:0x801328AC end:0x80133018
+	.data       start:0x8025ED58 end:0x8025EDD8
 
 game/TevStagePresets.c:
 	.text       start:0x80133018 end:0x8013331C
@@ -2745,15 +2759,18 @@ zlib/inftrees.c:
 
 zlib/inflate.c:
 	.text       start:0x8013C3DC end:0x8013CC04
+	.data       start:0x802619F8 end:0x80261A30
 
 zlib/inffast.c:
 	.text       start:0x8013CC04 end:0x8013D198
 
 zlib/infcodes.c:
 	.text       start:0x8013D198 end:0x8013DB84
+	.data       start:0x80261A30 end:0x80261A58
 
 zlib/infblock.c:
 	.text       start:0x8013DB84 end:0x8013EC98
+	.data       start:0x80261A58 end:0x80261A80
 
 zlib/infutil.c:
 	.text       start:0x8013EC98 end:0x8013EE18

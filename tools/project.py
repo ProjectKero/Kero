@@ -148,6 +148,8 @@ class ProjectConfig:
         self.binutils_path: Optional[Path] = None  # If None, download
         self.dtk_tag: Optional[str] = None  # Git tag
         self.dtk_path: Optional[Path] = None  # If None, download
+        self.dtk_git_repo: Optional[str] = None  # Pin dtk to a commit ahead of a tagged release
+        self.dtk_git_rev: Optional[str] = None  # Commit sha for dtk_git_repo
         self.compilers_tag: Optional[str] = None  # 1
         self.compilers_path: Optional[Path] = None  # If None, download
         self.wibo_tag: Optional[str] = None  # Git tag
@@ -532,6 +534,45 @@ def generate_build_ninja(
             rule="cargo",
             inputs=config.dtk_path / "Cargo.toml",
             implicit=config.dtk_path / "Cargo.lock",
+            variables={
+                "bin": "dtk",
+                "target": build_tools_path,
+            },
+        )
+    elif config.dtk_git_repo and config.dtk_git_rev:
+        # Pin dtk to a specific fix commit ahead of its next tagged release
+        # (see fetch_git_source.py) - a reproducible alternative to pointing
+        # --dtk at a personal local checkout, so every worktree/session on
+        # this machine builds the same fix without manual setup.
+        fetch_git_source = config.tools_dir / "fetch_git_source.py"
+        dtk_src = build_tools_path / "dtk-src"
+        n.rule(
+            name="fetch_git_source",
+            command=f"$python {fetch_git_source} $repo $rev $dir",
+            description="FETCH $dir",
+        )
+        n.build(
+            # Cargo.toml/Cargo.lock are declared explicitly (not just the
+            # containing directory) so the cargo build edge below can use
+            # them as plain ninja inputs even before the first fetch runs.
+            # (The command only takes the directory - see the $dir variable
+            # below - since fetch_git_source.py takes a single output dir.)
+            outputs=[dtk_src, dtk_src / "Cargo.toml", dtk_src / "Cargo.lock"],
+            rule="fetch_git_source",
+            implicit=fetch_git_source,
+            variables={
+                "repo": config.dtk_git_repo,
+                "rev": config.dtk_git_rev,
+                "dir": dtk_src,
+            },
+        )
+        dtk = build_tools_path / "release" / f"dtk{EXE}"
+        write_cargo_rule()
+        n.build(
+            outputs=dtk,
+            rule="cargo",
+            inputs=dtk_src / "Cargo.toml",
+            implicit=[dtk_src, dtk_src / "Cargo.lock"],
             variables={
                 "bin": "dtk",
                 "target": build_tools_path,
