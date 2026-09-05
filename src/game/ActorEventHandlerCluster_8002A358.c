@@ -3,19 +3,7 @@
 #include "game/SoundEngineState.h"
 #include "game/NewGameSetup.h"
 #include "game/fn_80094AD0.h"
-
-/* fn_80094BD0/fn_80094BD8's real signatures (game/StateByte8029C142Cluster.c)
- * are u8(void)/void(s8) - kept local with this file's own original,
- * looser (s32 return / s32 arg) shapes since matching the real header's
- * narrower types changes these already-matched functions' generated
- * code (register allocation is sensitive to the exact declared types
- * here). */
-/* fn_80094BD8's real signature (s8 value) is narrower than this file's
- * own original (s32) shape - kept local since verified: switching
- * MaybeForwardActorInitValue5's call site to the real header type
- * regresses it from 100% to 88.3% fuzzy match (raw_bytes_match
- * confirmed via report.json diff before/after). */
-extern void fn_80094BD8(s32 value);
+#include "game/StateByte8029C142Cluster.h"
 #include "game/InitTargetLockState.h"
 
 
@@ -45,12 +33,13 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
  * fn_80094BD0's return value instead. True 100%.
  */
 void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
-    /* fn_80094BD0's real return type (u8) is narrower than this call
-     * site's own original (s32) shape - kept local since verified:
-     * switching to the real header type regresses
-     * MaybeForwardValueToDestField0x10_21 from 100% to 91.25% fuzzy
-     * match (raw_bytes_match confirmed via report.json diff
-     * before/after). */
+    /* fn_80094BD0's real return type (u8) is a genuine, unfixable
+     * dual-prototype mismatch, same class as game/
+     * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte
+     * - independently re-verified this pass (switching just the return
+     * type to u8 here reproduces the documented 91.25% fuzzy match
+     * exactly, a real extra zero-extend this call site's own bytes
+     * don't have). */
     extern s32 fn_80094BD0(void);
 
     dest->result = fn_80094BD0();

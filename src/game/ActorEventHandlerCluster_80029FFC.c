@@ -7,16 +7,15 @@
 #include "game/fn_8013F684.h"
 #include "game/fn_8013F718.h"
 #include "game/sweep_8013F710.h"
+#include "game/StateByte8029C142Cluster.h"
 
-/* MaybeGetEndingStateByte/fn_80094BF4's real signatures (u8 return /
- * s8 arg) are narrower than this file's own original (s32 return / s32
- * arg) shapes - kept local since verified: switching
- * MaybeForwardEndingStateByte/MaybeForwardActorInitValue4's call sites
- * to the real header types regresses them from 100% to 91.25%/88.3%
- * fuzzy match (raw_bytes_match confirmed via report.json diff
- * before/after). */
+/* MaybeGetEndingStateByte's real return type (u8) is a genuine,
+ * unfixable dual-prototype mismatch, same class as game/
+ * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte -
+ * independently re-verified this pass (switching just the return type
+ * to u8 here reproduces the documented 91.25% fuzzy match exactly, a
+ * real extra zero-extend this call site's own bytes don't have). */
 extern s32 MaybeGetEndingStateByte(void);
-extern void fn_80094BF4(s32 value);
 
 extern u8 lbl_80262520[0xa0];
 extern u8 lbl_802624E0[0x40];
