@@ -85,10 +85,22 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
  * - every instruction, operand shape, and byte outside those 2
  * registers is identical, and the function is the same length as
  * retail. Tried and rejected: swapping fieldOffset/recordOffset
- * declaration order (no change), and a further ~1400-iteration permuter
+ * declaration order (no change); a further ~1400-iteration permuter
  * randomization pass from this improved base (found nothing below the
- * current score) - a genuine -O4 register-allocation tie-break, not a
- * source structure issue.
+ * current score); and a much longer follow-up permuter run (2026-09-05,
+ * ~22,450 more iterations on top of the earlier ~1400, `-j 8
+ * --better-only --stop-on-zero`, real GC/2.7 compiler config verified
+ * against `ninja -t commands` first) - one candidate DID score better
+ * (50 vs base 60) by changing the loop's real `= 0` zero-stores at
+ * `record+0x24`/`record+0x34` to `= recordOffset`, but manual review
+ * (and a genuine, correctness-relevant difference, not just a byte
+ * count) confirmed this is semantically broken - it would zero SlotRecord
+ * fields with garbage offsets instead of 0 - and was rejected without
+ * landing; no other candidate beat base score across the whole run. A
+ * confirmed, thoroughly-searched -O4 register-allocation tie-break, not
+ * a source structure issue - don't re-run the permuter here again
+ * without a genuinely new structural angle (see this project's own
+ * permuter playbook).
  */
 void MaybeRunDebugMarkerCallback(void) {
     u8 slotIndex;
