@@ -122,8 +122,27 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * sequential reads (tried filling `rectA` in descending index order to
  * disrupt the auto-increment recognition - regressed to 89 diffs,
  * reverted). Both (a) and (b) are genuine register/instruction-selection
- * tie-breaks, not logic errors - a permuter run scoped to just this
- * function is the next reasonable step, not further hand permutation.
+ * tie-breaks, not logic errors.
+ *
+ * UPDATED 2026-09-05: ran the decomp-permuter scoped to just this
+ * function (isolated single-function base.c, real GC/2.7 flags incl.
+ * `-use_lmw_stmw on`/`-lang=c` cross-checked against `ninja -t commands`)
+ * for 85,000+ iterations (`-j 8 --better-only --stop-on-zero`, well past
+ * this project's 5,000-10,000-iteration minimum) - never found a
+ * score-0 (perfect) candidate, confirmed via `tools/elfutil.py
+ * permcheck`. It DID find several lower-scored "better" candidates
+ * (down to base score 2980 -> 2185), but every one was manually
+ * verified to be a false positive of the difflib-based text-similarity
+ * scorer (see kero_permuter_playbook memory), not a real improvement:
+ * the best (2185) silently DELETES the `if (ctx[0] == 9)` guard around
+ * the fallback `LoadDvdAssetEntry` call (a genuine logic bug, not a
+ * tie-break), and the next-best (2440) moves one of the two `sp10 = 0;`
+ * initializations into only the `courseIndex == 0x1C` sub-branch,
+ * changing behavior for the `0x1D`/default cases. Both rejected.
+ * Genuine plateau: (a)/(b) above remain the accepted residual class,
+ * same as this project's other documented register-allocation/
+ * instruction-selection tie-breaks (see kero_register_tiebreak_playbook
+ * memory) - not chased further.
  *
  * UPDATED 2026-09-04: this comment's "several still-unnamed callees"
  * list was stale - re-checked every one against configure.py's own
