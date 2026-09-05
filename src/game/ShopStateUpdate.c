@@ -47,24 +47,95 @@
  * tail-forwarder; THIS call site is the first real evidence of its full
  * 7-register signature), rebinds a texture via `Thunk_800A52D8`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
- * the still-unclaimed `fn_800A4DDC` (11-arg signature confirmed via this
- * call site, real per-arg meaning beyond "8 SinCosPoly-rotated corner
- * coordinates + a scale + 2 more floats" not chased - out of scope this
- * pass).
+ * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
+ * + 8 SinCosPoly-rotated corner coordinates + 1 scale float - see that
+ * file's own header for the correction from an earlier "11-arg" guess).
  *
- * NonMatching, honest first-cut: control flow/field-offsets/call-args
- * cross-checked against direct disasm
- * (build/GKREB2/asm/auto_01_80063A08_text.s); 2 real m2c call-site
- * misattributions found and fixed by hand: `SetFontAtlas` guessed a
- * bogus 2nd arg (real signature is 1-arg, `game/Message.h` - the 2nd
- * register m2c grabbed is just a leftover live value, never read by the
- * real function); `Thunk_800A52D8` guessed 2 bogus args (real signature
- * is 0-arg, TRUE 100% elsewhere - see game/SetTevPresetA.c - the 2
- * registers m2c grabbed are only used to compute `BindTextTexture`'s own
- * real argument, unrelated to this call). `fn_8012BF64`-class
- * ps_sub/ps_muls0/ps_add paired-single math is NOT present in this
- * function (SinCosPoly + fctiwz-based float-to-int here decode cleanly
- * via m2c, unlike game/ShopMenuGrid.c's inline blend).
+ * NonMatching, control flow/field-offsets/call-args cross-checked against
+ * direct disasm (build/GKREB2/asm/auto_01_80063A08_text.s). 2 real m2c
+ * call-site misattributions found and fixed by hand in the honest-first-cut
+ * pass: `SetFontAtlas` guessed a bogus 2nd arg (real signature is 1-arg,
+ * `game/Message.h` - the 2nd register m2c grabbed is just a leftover live
+ * value, never read by the real function); `Thunk_800A52D8` guessed 2
+ * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
+ * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
+ * compute `BindTextTexture`'s own real argument, unrelated to this call).
+ * `fn_8012BF64`-class ps_sub/ps_muls0/ps_add paired-single math is NOT
+ * present in this function (SinCosPoly + fctiwz-based float-to-int here
+ * decode cleanly via m2c, unlike game/ShopMenuGrid.c's inline blend).
+ *
+ * UPDATED 2026-09-05, pushed toward byte-exactness (raw_bytes_match went
+ * from 127 to 26 real word-diffs; object size now matches retail exactly,
+ * 632 bytes both sides - it no longer reports a length mismatch). 4 real
+ * bugs found and fixed, in order of impact:
+ * (1) `fn_800A4DDC`'s call site was missing an 8th int corner argument -
+ * real disasm has exactly 8 `fctiwz` int conversions (the 8th spills to
+ * the caller's own outgoing-arg stack slot at r1+0x8, since only 8 GPRs -
+ * r3..r10 - cover the entry pointer + first 7), not 7; the missing 8th is
+ * `cosScaled + tiltMinus`, the natural 4th corner pairing with the
+ * existing `sumA + sinScaled`/`tiltMinus - cosScaled` combos already
+ * present. The call's 3 trailing "extra" float args (a prior pass's
+ * `sinScaled`/`sumA`/`tiltPlus`) were themselves a 3rd, previously
+ * undocumented m2c misattribution of the SAME class as the 2 above - real
+ * retail sets up NO float registers beyond `f1` (the scale) before the
+ * `bl`, so those 3 were just live-but-unread leftover registers, not real
+ * arguments. Net effect: same 11 total non-entry-pointer args before and
+ * after, just a 7-int/4-float split corrected to the real 8-int/1-float
+ * one.
+ * (2) Retail scales `sinRaw`/`cosRaw` (SinCosPoly's own address-taken
+ * outputs) IN PLACE (`stfs` back to the exact same stack slots) rather
+ * than into separate `sinScaled`/`cosScaled` locals - the same
+ * address-taken-local-reuse convention already established in
+ * game/LevelState.c's own comment. Removing the separate locals and
+ * mutating `sinRaw`/`cosRaw` directly reproduces this exactly, and also
+ * closed the whole-function stack-frame size gap (0x60 vs retail's real
+ * 0x70) that this reuse was hiding.
+ * (3) The 2 `MaybeForwardSimpleEvent1` calls do NOT share one cached
+ * `tableEntry` pointer - retail reloads `lbl_8029BD20` fresh and
+ * re-derives the index address independently for EACH call (2 separate
+ * `lwz ...,lbl_8029BD20@sda21`, confirmed via disasm). Recomputing the
+ * address inline at each call site instead of caching it in a shared local
+ * reproduces that redundant-load shape - this alone closed the bulk of the
+ * remaining gap (127 -> 41 word-diffs).
+ * (4) `lbl_802624E0` was declared as a lone `u8`, but its real symbol size
+ * is 0x40 (config/GKREB2/symbols.txt) - the undersized declaration made
+ * MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where
+ * retail's real (non-SDA, too-big-for-sdata) symbol uses full `lis`/`lbzu`
+ * addressing. Re-declaring it `u8[0x40]` fixed the addressing AND closed
+ * the function's remaining 4-byte length mismatch in one step (41 -> 26
+ * word-diffs).
+ *
+ * The remaining 26-word gap is 3 SEPARATE, already-diagnosed residuals, all
+ * the same 2 tie-break classes documented project-wide (see the
+ * Register-tiebreak playbook) - none are logic/structure bugs:
+ * (a) THREE call sites (the `tab`/`itemTabByte` byte lookup near the top,
+ * the 2nd `MaybeForwardSimpleEvent1`'s data pointer, and the
+ * `itemField8`/`BindTextTexture` double-indirection near
+ * `Thunk_800A52D8`) all derive a pointer as `base + scaledIndex` and then
+ * dereference it at a small nonzero constant offset. Retail materializes a
+ * real intermediate pointer (`add rX,base,idx`) and does a plain
+ * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
+ * the constant offset into the index register and emits a combined
+ * indexed load (`lwzx`/`lbzx`). Tried: introducing a real named
+ * intermediate pointer local for each (matches source shape already used
+ * for 2 of the 3) - MWCC still folds it once the pointer has no OTHER use
+ * after the dereference, so this is a genuine value-forwarding
+ * optimization tie-break, not a source-shape issue. NOT tried: passing
+ * `item` as a real (if dead) 2nd arg to `SetFontAtlas` to force it to
+ * survive to a real call boundary - this WOULD very likely close residual
+ * (a)'s first instance (it's exactly why the 2nd-arg-guess existed before
+ * being corrected to the real 1-arg signature), but would misrepresent
+ * `SetFontAtlas`'s own real prototype for a byte-match; left as the
+ * documented honesty/byte-match trade-off, not reverted.
+ * (b) The `sinRaw`/`cosRaw` reload right after `SinCosPoly` returns lands
+ * in `f0`/`f2` swapped from retail (`f2`/`f0`) despite identical stack
+ * offsets and identical subsequent evaluation order - tried swapping the
+ * local declaration order (fixed the STACK OFFSETS, a real, kept win) and
+ * swapping the 2 scaling statements' order (changed the downstream
+ * register shape for the worse, reverted) - a genuine register-allocation
+ * tie-break, not chased further by hand.
+ * A permuter run scoped to just this function is the reasonable next step
+ * for (a)/(b), not further hand permutation.
  */
 void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
@@ -76,21 +147,19 @@ void MaybeUpdateShopState(s32 arg) {
 
     extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature - see this file's own comment; game/ForwardSimpleEvent1.c's own `asm` definition only types 1 of these (a raw-register tail-forwarder to fn_800A5F68) */
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
-    extern u8 lbl_802624E0;
+    extern u8 lbl_802624E0[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - the undersized `u8` declaration this pass replaced made MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where retail's real (non-SDA, too-big) symbol uses full lis/lbzu addressing */
 
     extern f32 lbl_8029DCD0, lbl_8029DCD4, lbl_8029DCD8, lbl_8029DCDC;
 
     void *ctx = lbl_8029C0D0;
     f32 angleScale;
-    f32 sinScaled, cosScaled;
     f32 sumA, sumB;
 
     MaybeUpdateShopMenuGrid(ctx, arg);
 
     if (g_frameUpdateSuspended == 0) {
-        f32 sinRaw, cosRaw;
+        f32 cosRaw, sinRaw;
         u8 tab, itemTabByte;
-        u8 *tableEntry;
         void *item;
         void *itemField8;
 
@@ -109,12 +178,17 @@ void MaybeUpdateShopState(s32 arg) {
         itemTabByte = M2C_FIELD(item, u8 *, 8);
         SetFontAtlas(0);
 
-        tableEntry = (u8 *) lbl_8029BD20 + itemTabByte * 8;
+        /* Retail does NOT cache a single `tableEntry` pointer across both
+         * calls below - it reloads `lbl_8029BD20` fresh and re-derives the
+         * index address independently for EACH forward call (confirmed via
+         * disasm: 2 separate `lwz ...,lbl_8029BD20@sda21` instructions, one
+         * per call site). Recomputing the address inline at each call site
+         * (instead of a shared local) reproduces that redundant-load shape. */
         MaybeForwardSimpleEvent1(0x36, 0x170, 0x12, 0x14, 0,
-                                  M2C_FIELD(tableEntry, void **, 0),
+                                  M2C_FIELD((u8 *) lbl_8029BD20 + itemTabByte * 8, void **, 0),
                                   0xE758A5FF);
         MaybeForwardSimpleEvent1(0x36, 0x185, 0x12, 0x15, 1,
-                                  M2C_FIELD(tableEntry, void **, 4),
+                                  M2C_FIELD((u8 *) lbl_8029BD20 + itemTabByte * 8, void **, 4),
                                   0x5757FF);
         MaybeRestoreRenderState();
         fn_800ACD78((s32) g_actorManager);
@@ -138,28 +212,33 @@ void MaybeUpdateShopState(s32 arg) {
 
         angleScale = (M2C_FIELD(ctx, u8 *, 0) < 5) ? lbl_8029DCD0 : lbl_8029DCD4;
         SinCosPoly(&sinRaw, &cosRaw, M2C_FIELD(ctx, f32 *, 0xA8));
-        sinScaled = sinRaw * lbl_8029DCD8;
-        cosScaled = cosRaw * lbl_8029DCD8;
-        sumA = lbl_8029DCDC + cosScaled; /* == cosScaled's "outer" corner */
-        sumB = lbl_8029DCDC - cosScaled; /* == cosScaled's "inner" corner */
+        /* Retail scales sinRaw/cosRaw IN PLACE (stfs back to the exact same
+         * stack slots SinCosPoly wrote its outputs to) rather than into
+         * separate "scaled" locals - matches this project's established
+         * address-taken-local-reuse convention (see game/LevelState.c's own
+         * comment). */
+        sinRaw *= lbl_8029DCD8;
+        cosRaw *= lbl_8029DCD8;
+        sumA = lbl_8029DCDC + cosRaw; /* == cosScaled's "outer" corner */
+        sumB = lbl_8029DCDC - cosRaw; /* == cosScaled's "inner" corner */
         {
             f32 tilt = M2C_FIELD(ctx, f32 *, 0xAC);
-            f32 tiltMinus = tilt - sinScaled;
-            f32 tiltPlus = tilt + sinScaled;
+            f32 tiltMinus = tilt - sinRaw;
+            f32 tiltPlus = tilt + sinRaw;
             void *entry = &lbl_8016B75C[M2C_FIELD(ctx, u8 *, 0xA5) + 0x23]; /* see this file's own comment on lbl_8016B75C */
 
             fn_800A4DDC(entry,
-                        (s32) (sumB - sinScaled), (s32) (tiltPlus - cosScaled),
-                        (s32) (sumA - sinScaled), (s32) (tiltMinus - cosScaled),
-                        (s32) (sumB + sinScaled), (s32) (cosScaled + tiltPlus),
-                        (s32) (sumA + sinScaled),
-                        angleScale, sinScaled, sumA, tiltPlus);
+                        (s32) (sumB - sinRaw), (s32) (tiltPlus - cosRaw),
+                        (s32) (sumA - sinRaw), (s32) (tiltMinus - cosRaw),
+                        (s32) (sumB + sinRaw), (s32) (cosRaw + tiltPlus),
+                        (s32) (sumA + sinRaw), (s32) (cosRaw + tiltMinus),
+                        angleScale);
         }
 
         if (lbl_80262520[0] != 0) {
             fn_8013FD1C(lbl_80262520);
         }
-        if (lbl_802624E0 != 0) {
+        if (lbl_802624E0[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

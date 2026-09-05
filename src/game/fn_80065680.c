@@ -30,7 +30,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * The Shop screen's (game state 5) second per-frame draw helper - called
  * from MaybeUpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
  * right after the fullscreen gradient overlay and right before
- * fn_8006631C (game/ShopGridBadgeDraw.c), `ctx` being the same shop state
+ * MaybeDrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
  * block (lbl_8029C0D0) used throughout this whole subsystem. Was a
  * completely unclaimed 0xC9C-byte gap before this pass. Real structure
  * confirmed via direct disasm (build/GKREB2/asm/auto_01_80065680_text.s)
