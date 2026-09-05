@@ -230,7 +230,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
  * vs array-index loop-shape variants tried, not chased further given
  * batch size.
  */
-void fn_80029D6C(ActorEventRecord *record, void *list) {
+void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 arg2 = args[-2];
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-1]);
@@ -345,7 +345,7 @@ void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
  * source, no exact zero found. The remaining rotation isn't reachable
  * from either axis alone; not chased further.
  */
-void fn_80029EC4(ActorEventRecord *record, void *list) {
+void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list) {
     s32 result = 0;
     s32 i = 0;
     s32 held = (s32) g_padStatus->held;
@@ -367,15 +367,17 @@ void fn_80029EC4(ActorEventRecord *record, void *list) {
  *
  * Entry 13 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. Identical to fn_80029EC4.c but walks
- * `g_padStatus->trg` (newly-pressed bits) instead of `->held`.
+ * ground-truth disasm. Identical to OpGetMappedHeldButtonValue above
+ * (formerly fn_80029EC4) but walks `g_padStatus->trg` (newly-pressed
+ * bits) instead of `->held`.
  *
  * NonMatching, improved to 11/0x50 (was 13/0x50) via the same
- * `result, i, held`-style declaration-order fix as fn_80029EC4.c
- * (there confirmed exhaustively via decomp-permuter that no further
- * reordering closes the remaining register-rotation residual).
+ * `result, i, held`-style declaration-order fix as
+ * OpGetMappedHeldButtonValue above (there confirmed exhaustively via
+ * decomp-permuter that no further reordering closes the remaining
+ * register-rotation residual).
  */
-void fn_80029F14(ActorEventRecord *record, void *list) {
+void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list) {
     s32 result = 0;
     s32 i = 0;
     s32 trg = (s32) g_padStatus->trg;

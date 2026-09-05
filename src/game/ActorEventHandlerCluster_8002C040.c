@@ -142,7 +142,7 @@ void MaybeForwardActorInitValue30(s32 unused, void *ctx) {
  * guess from this call site), and stores the returned value into
  * record->result.
  */
-void fn_8002C088(ActorEventRecord *record, void *list) {
+void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = (s32) fn_80037AC4(
@@ -255,7 +255,7 @@ void OpForwardTwoValues2(ActorEventRecord *dest, s32 *list) {
  * (float), and list[-1] to fn_8002F544 (target not independently
  * landed - signature a working guess from this call site).
  */
-void fn_8002C218(ActorEventRecord *record, void *list) {
+void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_8002F544(args[-4], *(u16 *) ((u8 *) args[-3] + 0x14), *(f32 *) &args[-2], args[-1]);
@@ -351,7 +351,7 @@ void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, s32 *list) {
  * bits are stored and extra-data +0x1F's bit 0 is also set; otherwise
  * the full value is stored as-is.
  */
-void fn_8002C33C(ActorEventRecord *record, void *list) {
+void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *actor = (void *) args[-2];
     s32 flags;
@@ -407,7 +407,7 @@ void OpForwardTwoValues26(ActorEventRecord *dest, s32 *list) {
  * after them - a pure MWCC -O4 load-scheduling tie-break, not a logic
  * difference; every other instruction matches byte-for-byte.
  */
-void fn_8002C3EC(ActorEventRecord *record, void *list) {
+void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec pos;
     f32 b = *(f32 *) &args[-5];
@@ -438,7 +438,7 @@ void fn_8002C3EC(ActorEventRecord *record, void *list) {
  * -O4 load-scheduling tie-break, not a logic difference; every other
  * instruction matches byte-for-byte.
  */
-void fn_8002C454(ActorEventRecord *record, void *list) {
+void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *list) {
     f32 y = lbl_8029CFE0;
     s32 *args = (s32 *) list;
     Vec pos;
@@ -473,7 +473,7 @@ void MaybeForwardConfigureRenderSlot(ActorEventRecord *dest, s32 *list) {
  * list[-5]/list[-4] to fn_8008C890 (target not independently landed -
  * signature a working guess from this call site).
  */
-void fn_8002C4E8(ActorEventRecord *record, void *list) {
+void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec pos;
 
@@ -537,7 +537,7 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, s32 *list) {
  * list[-3..-1] (3 floats) to fn_800A60C0 (target not independently
  * landed - signature a working guess from this call site).
  */
-void fn_8002C5C0(ActorEventRecord *record, void *list) {
+void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_800A60C0(*(s32 *) ((u8 *) g_actorManager + 0x58), args[-4], *(f32 *) &args[-3], *(f32 *) &args[-2],
@@ -947,7 +947,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *lis
  * by actor's own +0x14, stride 8) into the task's own +0x8. Finally
  * sets +0xC to a fixed 0xF constant.
  */
-void fn_8002CB9C(ActorEventRecord *record, void *list) {
+void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *base = (u8 *) args[-5];
     s32 index = args[-4];
@@ -1011,7 +1011,7 @@ void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *list) {
  * list[-4] to fn_8008F338 (target not independently landed - signature
  * a working guess from this call site).
  */
-void fn_8002CCA4(ActorEventRecord *record, void *list) {
+void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec pos;
 
@@ -1075,7 +1075,7 @@ void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *
  * independently landed - signature a working guess from this call
  * site).
  */
-void fn_8002CD78(ActorEventRecord *record, void *list) {
+void OpForwardValueAndFloat1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_8008E9C0(args[-2], *(f32 *) &args[-1]);
@@ -1104,7 +1104,7 @@ void MaybeForwardParams3_6(ActorEventRecord *dest, s32 *list) {
  * guess from this call site) and stores the returned value into
  * record->result.
  */
-void fn_8002CDD0(ActorEventRecord *record, void *list) {
+void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_8008EA6C(args[-4], *(f32 *) &args[-3], args[-2], args[-1]);
@@ -1194,7 +1194,7 @@ void MaybeForwardValueToDestField0x10_16(ActorEventRecord *dest, s32 *list) {
  * list[-7] to fn_8008319C (target not independently landed - signature
  * a working guess from this call site).
  */
-void fn_8002CF18(ActorEventRecord *record, void *list) {
+void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec v1, v2;
 
@@ -1233,7 +1233,7 @@ void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *dest, s32 *list) {
  * independently landed - signature a working guess from this call
  * site).
  */
-void fn_8002CFA8(ActorEventRecord *record, void *list) {
+void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80083540(*(s32 *) ((u8 *) g_actorManager + 0xC), args[-8], args[-7], *(f32 *) &args[-6],
@@ -1250,7 +1250,7 @@ void fn_8002CFA8(ActorEventRecord *record, void *list) {
  * list[-3..-1] (3 floats) to fn_80083B50 (target not independently
  * landed - signature a working guess from this call site).
  */
-void fn_8002CFF4(ActorEventRecord *record, void *list) {
+void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80083B50(*(s32 *) ((u8 *) g_actorManager + 0xC), args[-5], args[-4], *(f32 *) &args[-3],
@@ -1316,7 +1316,7 @@ void fn_8002CFF4(ActorEventRecord *record, void *list) {
  * none closed it fully) plus a still-unexplained 4-byte length
  * difference - not chased further this pass.
  */
-void fn_8002D034(ActorEventRecord *record, void *list) {
+void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *iterBase = (u8 *) args[-6];
     u8 *axisBase = (u8 *) args[-5];
@@ -1488,7 +1488,7 @@ void OpForwardTwoValues32(ActorEventRecord *dest, s32 *list) {
  * (target not independently landed - signature a working guess from
  * this call site).
  */
-void fn_8002D3EC(ActorEventRecord *record, void *list) {
+void OpForwardFourValues3(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80088098(args[-4], args[-3], args[-2], args[-1]);

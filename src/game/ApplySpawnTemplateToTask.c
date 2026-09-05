@@ -8,8 +8,8 @@
  * Populates a freshly-allocated spawn task's fields from a resolved
  * spawn-template resource entry. Confirmed via full ground-truth disasm
  * of both real bl callers (0x8002C6A0 inside OpAllocTaskWithRateBlockAndSpawnTemplate, 0x8002CC08
- * inside fn_8002CB9C, both still-undecompiled functions in the actor
- * spawn-queue region near game/ActorSpawnQueue.c):
+ * inside OpAllocTaskAndApplySpawnTemplate (game/ActorEventHandlerCluster_8002C040.c),
+ * both in the actor spawn-queue region near game/ActorSpawnQueue.c):
  *  - `task` is always the return value of the project's own AllocTask
  *    (game/AllocTask.c), called immediately beforehand with `stride=0x70`
  *    - the exact stride AllocTask's own comment documents as triggering
