@@ -61,6 +61,20 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  *    at 10, firing achievement 0x2A at the cap) and resets `+0xF4` to 0.
  *  - reason 7 additionally always ORs bit 0x80 into `+0x42`.
  *
+ * Reason 7 is the "tutorial preset" exit reason set by game/
+ * ActorEventHandlerCluster_8002A358.c's own `OpStartChampionOrStrokePlayPreset`
+ * (which always drives Champion/Stroke-Play with course index 29 =
+ * `g_levelAssetTable`'s "tutorial%s.db" entry - see that function's own
+ * updated comment). `+0x42` bit 0x80 (separate from that same byte's 5
+ * "world cleared" bits, set only in the reason-1 branch below) is
+ * therefore the real persistent "tutorial completed" save flag; no code
+ * found this pass reads it back. `case 29: group = 0` immediately below
+ * (and its reason-1-branch twin) is the SAME course-index special case
+ * as game/LevelState.c's own `courseIndex == 0x1D` background-asset
+ * branch - tutorial rounds are folded into course-group 0 (the "green
+ * world" slot) for achievement/unlock bookkeeping purposes, reusing that
+ * slot rather than getting a dedicated 6th group bit.
+ *
  * Then, unconditionally: ticks 4 ambient sound channels down
  * (`fn_800CC804(7)`..`fn_800CC804(4)`), frees the results screen's own 4
  * per-player `ScaleRecord*` widgets (`lbl_8029C0D8+0x13BC..0x13C8`) and its
