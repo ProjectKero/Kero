@@ -69,9 +69,72 @@
  * 5-arg signature (3 unrelated leftover live registers), same class of
  * bug already documented+fixed in game/ShopMenuGrid.c's own call to the
  * same function (real 2-arg signature independently confirmed by 4 other
- * project-wide callers). The 2 repeating byte-copy loops (soundState's
- * own +0x1E../+0x19.. fields) are reproduced as plain loops/`memcpy`
- * rather than the exact retail unrolled-by-2/unrolled-by-1 shape.
+ * project-wide callers).
+ *
+ * UPDATED 2026-09-05: applied the 2 techniques that just closed
+ * game/LevelState.c's own equivalent gaps (see that file's own comment/git
+ * history for the general writeup). (1) Retail's dynamic-stack-alignment
+ * prologue (`clrlwi`/`subfic`/`stwux`, vs this compile's plain `stwu`) is
+ * now reproduced exactly: `thresholdsA`/`thresholdsB` below (the 2 rects
+ * passed to the tail `fn_801400A0` call) are declared as real 16-byte-
+ * aligned stack locals (`__attribute__((aligned(16)))`, this project's
+ * established convention - see game/DrawItemListSetup.c) instead of plain
+ * `s32[4]`s, which forces MWCC to emit retail's real dynamic realignment.
+ * (2) The `memcpy()`-shaped 20-byte `soundState`-to-`ctx` copy (real
+ * retail size was 132 bytes SHORTER than this file's compiled size before
+ * this pass, `bl memcpy` being the wrong shape entirely) is now a real
+ * `for` loop over 2 local `u8 *` pointers, which MWCC fully unrolls to 20
+ * inline `lbz`/`stb` pairs - closer in raw bytes than the `memcpy` call,
+ * though NOT retail's own exact shape (see below).
+ *
+ * raw_bytes_match improved from 331 to 308 real word-diffs (independently
+ * re-verified via raw_bytes_match, not just fuzzy_match_percent - see
+ * below for why fuzzy_match_percent alone would be misleading here); this
+ * compile's own size closed from 132 bytes SHORT of retail's real 1468
+ * bytes to only 24 bytes LONG (1492).
+ *
+ * fuzzy_match_percent regressed (63.1% -> 53.0%) despite this real
+ * raw_bytes_match improvement - re-verified this is the SAME objdiff-cli
+ * branch/instruction-alignment display artifact already documented in
+ * tools/elfutil.py's own raw_bytes_match() docstring (intra-function
+ * branch targets can show as "different" between two unlinked .o's even
+ * when the underlying bytes are identical): unrolling the memcpy loop
+ * shifts many relative branch offsets throughout the rest of the
+ * function, which the FUZZY diff mode (unlike raw_bytes_match) doesn't
+ * correct for. Confirmed by isolating each fix independently: the
+ * alignment fix ALONE improves both metrics (331->327 raw diffs, 63.1%->
+ * 64.2% fuzzy); it's specifically the memcpy->loop rewrite that trades a
+ * fuzzy-percent regression for a real raw_bytes_match improvement. Kept
+ * per this project's own stated verification policy (raw_bytes_match is
+ * ground truth, fuzzy_match_percent is not) - a future session should NOT
+ * revert this pair back to `memcpy()` just because the tracked percentage
+ * looks worse.
+ *
+ * 2 remaining structural gaps, both real attempts, neither improved
+ * on the above (kept as documented, not further chased):
+ * (a) retail's 20-byte copy is NOT this file's plain unrolled loop -
+ * it's a real `mtctr`/`bdnz`-counted loop (outer trip count 2) with a
+ * 10x-unrolled body using register-indexed `lbzx`/`stbx` off a
+ * loop-carried base register (`r9`), i.e. retail's own compile chose
+ * partial unrolling with runtime index arithmetic where this compile's
+ * chooses full static unrolling with immediate offsets for the exact same
+ * 20-iteration `for` loop shape. Tried: (i) an explicit outer-2/inner-10
+ * nested loop hand-modeling retail's own partial-unroll shape - both
+ * loops fully unrolled anyway, worse (337 raw diffs); (ii) a `while
+ * (count-- > 0) *dst++ = *src++;` pointer-decrement form hoping to hit
+ * MWCC's recognized-memcpy-loop codegen path - also fully unrolled, worse
+ * (348 raw diffs). This looks like the same class of not-fixable-by-
+ * source-restructuring compiler-idiom plateau as
+ * game/SetCurrentSlotFlag0x92.c's own documented indexed-store residual -
+ * a permuter run scoped to just this loop's shape is the next reasonable
+ * step, not further hand permutation.
+ * (b) the font-atlas 8-word copy (`fontGlobal` -> `ctx+0x2A8`/`ctx+0x2CC`)
+ * retail loads the SAME source word twice (once per destination, i.e. 2
+ * independent reloads of `fontGlobal[i]`) rather than loading once and
+ * storing to both; tried splitting this file's single combined loop into
+ * 2 independent per-destination loops to match that reload pattern -
+ * regressed (330 raw diffs, worse unroll-factor shape), reverted. Kept as
+ * the single combined load-once/store-twice loop.
  */
 void MaybeInitShopState(void) {
     extern void *g_actorManager;
@@ -145,7 +208,13 @@ void MaybeInitShopState(void) {
          * local extern comment on StoreFontAtlasFieldGlobal. */
         void *fontGlobal = StoreFontAtlasFieldGlobal();
 
-        /* Same 8 words copied to 2 separate destinations in ctx. */
+        /* Same 8 words copied to 2 separate destinations in ctx. Retail
+         * reloads fontGlobal a 2nd time for the 2nd destination instead of
+         * reusing one load for both stores (tried splitting into 2
+         * independent per-destination loops to match that reload pattern -
+         * regressed from 296/446 to 318/446 real diffs, reverted); kept as
+         * the single combined loop, which is closer despite this remaining
+         * reload-shape gap. */
         for (i = 0; i < 8; i++) {
             s32 word = M2C_FIELD(fontGlobal, s32 *, i * 4);
 
@@ -158,7 +227,14 @@ void MaybeInitShopState(void) {
         M2C_FIELD(ctx, s32 *, 0x2E4) = 0xAFAFFF;
     }
 
-    memcpy((u8 *) ctx + 0x31E, (u8 *) soundState + 0x1E, 20);
+    {
+        u8 *dst = (u8 *) ctx + 0x31E;
+        u8 *src = (u8 *) soundState + 0x1E;
+
+        for (i = 0; i < 20; i++) {
+            dst[i] = src[i];
+        }
+    }
 
     M2C_FIELD(ctx, u8 *, 0x31D) = 0;
     for (i = 0; i < 5; i++) {
@@ -255,8 +331,8 @@ void MaybeInitShopState(void) {
     SetSyncDvdRead();
 
     {
-        s32 thresholdsA[4];
-        s32 thresholdsB[4];
+        s32 thresholdsA[4] __attribute__((aligned(16)));
+        s32 thresholdsB[4] __attribute__((aligned(16)));
 
         for (i = 0; i < 4; i++) {
             thresholdsA[i] = lbl_8014A290[i];
