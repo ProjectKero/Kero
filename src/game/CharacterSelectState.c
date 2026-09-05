@@ -30,23 +30,29 @@
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/GetLanguage.h"
+#include "game/fn_800BAFC4.h"
+#include "game/SetProgressBarWidgetMode.h"
+#include "game/SaveSlotState.h"
 #include "m2c_macros.h"
 
 extern void fn_80043F9C(void *state, void *actorManager, void *slotRec, f32 a, f32 b); /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
+extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern f32 lbl_8029E540; /* 0.5 */
 extern f32 lbl_8029E544; /* 8.0 */
 extern f32 lbl_8029E548; /* 255.0 */
 extern f32 lbl_8029E54C; /* 1.0 */
-extern f32 lbl_8029E55C; /* value unconfirmed, shared with lbl_8029E560 group */
+extern f32 lbl_8029E558; /* 0.1 */
+extern f32 lbl_8029E55C; /* 0.0 - MaybeCharacterSelectPickPhase's own transitionBlend "idle" midpoint */
 extern f32 lbl_8029E560; /* -1.0 */
 extern f32 lbl_8029E564; /* 0.033333335, 1/30 */
 extern f32 lbl_8029E568; /* 37.699112, 12*pi - highlightPulsePhase wrap bound */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=fn_80084370 (main selection screen, 0x80084370, size 0x620), [1]=fn_80084260 (a much smaller confirm/exit screen, 0x80084260, size 0x110) - both confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58), neither independently decompiled (out of this pass's scope); phase 0's real visual behavior is otherwise unconfirmed (see highlightPulsePhase's own struct-field comment for why it's NOT a rotating carousel). */
+extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=MaybeCharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=MaybeCharacterSelectConfirmPhase (the shared loading-bar "confirm and transition to GAME_STATE_LOGO" gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling MaybeCharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
 extern void fn_80083E94(CharacterSelectState *state, s32 actorManager, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/MaybeLoadSongBank.c's lbl_8029BC7C, same neighborhood) */
@@ -71,6 +77,335 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for fn_801400A0's own 1s
  * than changing the shared header (which would need re-verifying every
  * other already-landed caller). */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags);
+
+/* Real per-call-site 4-word rodata source pair for
+ * MaybeCharacterSelectConfirmPhase's own fn_801400A0 setup call - CONFIRMED
+ * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
+ * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
+ * game/HubTransitionAwaitMovieState.c's own lbl_801436A0/lbl_801436B0 pair
+ * for the SAME fn_801400A0(widget, 2, ...) "kind 2 = non-visual completion
+ * gate" call. */
+extern s32 lbl_8014A9C0[4];
+extern s32 lbl_8014A9D0[4];
+
+/**
+ * @note Address: 0x80084260
+ * @note Size: 0x110
+ *
+ * lbl_8029BD58 phase-handler table entry 1 - runs once
+ * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
+ * 1. Real behavior: the exact same fn_801400A0/fn_80140098 "loading-bar
+ * completion gate" idiom as game/HubTransitionAwaitMovieState.c's own
+ * MaybeHubTransitionAwaitMovieState (identical lbl_80262520 widget,
+ * identical kind=2 call shape, identical ">=" progress-fill test). On its
+ * own first tick (state->unk2==0, reset by the phase change into here) it
+ * sets up the shared progress-bar widget once; every tick after that it
+ * checks whether the bar has filled, and once it has, queues the actual
+ * game-state transition (`g_nextGameStateIndex = GAME_STATE_LOGO`,
+ * `g_gameStateFlags |= 0x1000`) and leaves this whole state entirely via
+ * MainLoop's own pending-transition mechanism - NOT via this handler's own
+ * return value, which always stays -1 (this phase never advances
+ * lbl_8029BD58's own index again). This is the exact GAME_STATE_LOGO
+ * transition site include/game/MaybeUpdateVsSetupWizard.h's own top comment
+ * already found via an exhaustive scan and flagged as consistent-with but
+ * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
+ *
+ * NonMatching, not yet byte-diffed against retail.
+ */
+s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+    if (state->unk2 == 0) {
+        s32 thresholdsA[4];
+        s32 thresholdsB[4];
+
+        thresholdsA[0] = lbl_8014A9C0[0];
+        thresholdsA[1] = lbl_8014A9C0[1];
+        thresholdsA[2] = lbl_8014A9C0[2];
+        thresholdsA[3] = lbl_8014A9C0[3];
+        thresholdsB[0] = lbl_8014A9D0[0];
+        thresholdsB[1] = lbl_8014A9D0[1];
+        thresholdsB[2] = lbl_8014A9D0[2];
+        thresholdsB[3] = lbl_8014A9D0[3];
+        fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
+            lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
+            lbl_8029E54C, lbl_8029E558);
+        fn_80140098(lbl_80262520, 1);
+        state->unk2 = 1;
+    }
+
+    if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
+        g_nextGameStateIndex = GAME_STATE_LOGO;
+        g_gameStateFlags |= 0x1000;
+    }
+
+    return -1;
+}
+
+extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see game/fn_8006F690.c's own identical local extern; include/game/fn_800BB0F4.h's shared header instead types it s32, a separate-compilation historical mismatch this project already tolerates rather than reconciling */
+extern void fn_800BAF34(void *widget, s16 a, s16 b); /* see game/DrawableQuadSetters.c's own real definition */
+extern void fn_800BA768(void *widget); /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
+extern void fn_8004588C(s8 fromIndex, s8 toIndex, f32 blend); /* real 3-arg signature confirmed via this call site only - no other known caller yet */
+extern void MaybeStoreDualSlotValue(void *ctx, u32 value); /* see game/StoreDualSlotValue.c */
+extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by MaybeCharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
+extern u8 lbl_80169560[6][2]; /* CONFIRMED via direct DOL byte read: {{0,1},{0,2},{1,0},{1,2},{2,0},{2,1}} - a 6-row table of distinct-pair byte values, indexed by a RANDOM 0-5 roll (see MaybeCharacterSelectPickPhase's own confirm-branch comment); real meaning of the pair itself unconfirmed */
+extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
+extern u8 *lbl_8029C040; /* see game/ResultsStateExit.c's own declaration */
+extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param", here set to the same per-opponent character value as g_levelTransitionParams[1] */
+
+/**
+ * @note Address: 0x80084370
+ * @note Size: 0x620
+ *
+ * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
+ * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
+ * a rotating 3D carousel (the earlier "carousel" naming for this whole
+ * state was based only on the unrelated highlightPulsePhase field - see
+ * that field's own comment - and did not survive decompiling this
+ * function's own real disasm).
+ *
+ * On phase 0's own first tick (state->unk2==0, reset by any phase change
+ * into here) it one-time-allocates a UI widget (state->widget,
+ * fn_800BB0F4), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
+ * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
+ * fetches the current language via MaybeGetLanguage and stores index 0's own
+ * per-language value (lbl_8016977C[lang][0]) into it via
+ * MaybeStoreDualSlotValue, resets selectedIndex/targetIndex to 0, and seeds
+ * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
+ * Init-time zero-fill).
+ *
+ * Every tick: `heldOr & PAD_BUTTON_X` requests the help overlay
+ * (state->unk154 = 1, early return -1) - otherwise state->unk154 is cleared.
+ * If selectedIndex != targetIndex, a move is already in progress: eases
+ * transitionBlend by +=/-= dt away from 0.0 toward whichever of +-1.0
+ * matches the move's own direction, calls fn_8004588C(selectedIndex,
+ * targetIndex, transitionBlend) every tick (real purpose unconfirmed - no
+ * other caller yet), and crossfades slots[selectedIndex].highlight down /
+ * slots[targetIndex].highlight up by dt each tick. Once transitionBlend
+ * reaches/passes +-1.0 the move COMMITS: both slots snap to their final
+ * 0.0/1.0 values, selectedIndex := targetIndex, transitionBlend resets to
+ * 0.0, and (unless the newly-committed index is a locked one - index 4
+ * gated on `g_currentSaveSlot+0x4E`, index 2 gated on `g_currentSaveSlot+0x5C`
+ * (both real u16 fields, not-yet-named save-slot unlock flags - see
+ * include/game/SaveSlotState.h's own updated comment) the widget's
+ * name/portrait label is refreshed the same way as the initial setup.
+ *
+ * If idle (selectedIndex == targetIndex) instead: `trgOr & PAD_BUTTON_A`
+ * attempts to CONFIRM the current pick. If the pick is locked (same +0x4E/
+ * +0x5C gate as above), plays an error sound (0x17C) and returns -1
+ * (stays). Otherwise: frees state->widget, then builds a real "pending
+ * round setup" descriptor at the shared `lbl_802625C0` blob (the exact same
+ * one game/ResultsStateExit.c's own lbl_8029C040 alias reads back after the
+ * round to grant rewards) - byte 3's top 3 bits latch selectedIndex itself
+ * (the "unlock group" ResultsStateExit.c's comment already documents from
+ * the read side), then 4 loop iterations assign each of up to 4
+ * opponents/holes a DISTINCT randomly-shuffled course index in the range
+ * `selectedIndex*4+8 .. +11` (bytes 4/6/8/0xA) plus an independent
+ * MTRandomSmall()%6 byte (bytes 5/7/9/0xB) each - the SAME
+ * `(courseIndex-8)/4` course-group-of-4 layout game/ResultsStateExit.c's own
+ * comment already documents from the opposite (reward-time) side. This
+ * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
+ * the 5 groups ResultsStateExit.c already names) alongside whatever
+ * character/name identity lbl_8016977C's own per-index value represents -
+ * this screen picks BOTH at once, not just a character portrait.
+ * lbl_8029C040 is then pointed at this freshly-filled descriptor,
+ * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
+ * `lbl_8029C070` both get the first opponent's own assigned course index,
+ * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
+ * `lbl_80169560` (meaning beyond "a distinct byte pair" unconfirmed), a
+ * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
+ * the function returns 1 - advancing lbl_8029BD58's own phase index to
+ * MaybeCharacterSelectConfirmPhase.
+ *
+ * If NOT confirming: `heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)`
+ * starts a move to selectedIndex+1 (wrapping 5->0); `heldOr &
+ * (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)` starts a move to
+ * selectedIndex-1 (wrapping -1->4) - NOTE these 2 checks use `heldOr`
+ * (held, not just-pressed), unlike every other bit test in this function -
+ * either way only `targetIndex` changes this tick, so the "in progress"
+ * branch above picks it up next tick. Then,
+ * independently of any move: `trgOr & (PAD_SYNTH_STICK_UP|PAD_BUTTON_UP)`
+ * clears bit 0 of `g_levelTransitionParams[0x96]`, `trgOr &
+ * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
+ * bit game/CharacterSelectState.c's own MaybeUpdateCharacterSelectState
+ * already reads to pick which of the 2 highlight-pulse quad pairs
+ * (lbl_8016D8E0[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
+ * a second on-screen panel. Either the tab toggle OR a just-started move
+ * plays UI sound 0x177 (fn_800BA768(state->widget) also runs on a
+ * just-started move, real purpose unconfirmed).
+ *
+ * NonMatching, not yet byte-diffed against retail.
+ */
+s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+    if (state->unk2 == 0) {
+        state->widget = fn_800BB0F4(0x4A, 0x13C, 0xE, 5);
+        if (state->widget != NULL) {
+            *(u16 *) ((u8 *) state->widget + 0x20) &= ~0x2000;
+            *(u16 *) ((u8 *) state->widget + 0x20) |= 0x8C20;
+            *(u8 *) ((u8 *) state->widget + 0x1C) = 8;
+            *(u8 *) ((u8 *) state->widget + 0x1D) = 8;
+            *(s32 *) ((u8 *) state->widget + 0x38) = -1;
+            fn_800BAF34(state->widget, 0x12, 0x18);
+        }
+
+        {
+            s32 lang = MaybeGetLanguage(0);
+            MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+        }
+
+        state->selectedIndex = 0;
+        state->targetIndex = 0;
+        state->slots[0].highlight = lbl_8029E54C;
+        state->unk2 = 1;
+    }
+
+    if (heldOr & PAD_BUTTON_X) {
+        state->unk154 = 1;
+        return -1;
+    }
+    state->unk154 = 0;
+
+    if (state->selectedIndex != state->targetIndex) {
+        if (state->transitionBlend > lbl_8029E55C) {
+            state->transitionBlend += dt;
+            fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            if (state->transitionBlend >= lbl_8029E54C) {
+                state->slots[state->selectedIndex].highlight = lbl_8029E55C;
+                state->slots[state->targetIndex].highlight = lbl_8029E54C;
+                state->selectedIndex = state->targetIndex;
+                state->transitionBlend = lbl_8029E55C;
+
+                if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
+                    (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
+                    s32 lang = MaybeGetLanguage(0);
+                    MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                }
+            } else {
+                state->slots[state->selectedIndex].highlight -= dt;
+                state->slots[state->targetIndex].highlight += dt;
+            }
+        } else if (state->transitionBlend < lbl_8029E55C) {
+            state->transitionBlend -= dt;
+            fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            if (state->transitionBlend <= lbl_8029E560) {
+                state->slots[state->selectedIndex].highlight = lbl_8029E55C;
+                state->slots[state->targetIndex].highlight = lbl_8029E54C;
+                state->selectedIndex = state->targetIndex;
+                state->transitionBlend = lbl_8029E55C;
+
+                if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
+                    (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
+                    s32 lang = MaybeGetLanguage(0);
+                    MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                }
+            } else {
+                state->slots[state->selectedIndex].highlight -= dt;
+                state->slots[state->targetIndex].highlight += dt;
+            }
+        }
+        return -1;
+    }
+
+    {
+        s32 soundId = -1;
+        u8 oldTarget = state->targetIndex;
+
+        if (trgOr & PAD_BUTTON_A) {
+            if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) == 0 && (s8) oldTarget == 2) ||
+                (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) == 0 && (s8) oldTarget == 4)) {
+                MaybePlayUISound(0x17C);
+                return -1;
+            }
+
+            if (state->widget != NULL) {
+                fn_800BAFC4(state->widget);
+                state->widget = NULL;
+            }
+
+            {
+                s32 usedMask = 0;
+                s32 i;
+
+                lbl_802625C0[0] = g_levelTransitionParams[4];
+                lbl_802625C0[1] = (u8) -1;
+                lbl_802625C0[2] = 0;
+                lbl_802625C0[3] = (u8) ((lbl_802625C0[3] & ~0xE0) | ((state->targetIndex << 5) & 0xE0));
+
+                /* CONFIRMED via real disasm: `draw` is reused BOTH as the
+                 * bit-exclusion test AND as the assigned course offset -
+                 * a single-random-source reject-and-retry technique that
+                 * collectively assigns a random PERMUTATION of {0,1,2,3}
+                 * across the 4 iterations, not 2 independent draws. */
+                for (i = 0; i < 4; i++) {
+                    s32 draw;
+                    s32 bit;
+                    do {
+                        draw = MTRandomSmall() & 3;
+                        bit = 1 << draw;
+                    } while (usedMask & bit);
+                    usedMask |= bit;
+                    lbl_802625C0[4 + i * 2] = (u8) (draw + ((s8) state->targetIndex * 4 + 8));
+                    lbl_802625C0[5 + i * 2] = (u8) (MTRandomSmall() % 6);
+                }
+
+                lbl_8029C040 = lbl_802625C0;
+                *(s32 *) (g_levelTransitionParams + 0x10) = 0;
+                g_levelTransitionParams[0xD] = 0;
+                g_levelTransitionParams[5] = 0;
+                *(s32 *) (g_levelTransitionParams + 0x34) = 0;
+                g_levelTransitionParams[0x31] = 0;
+                g_levelTransitionParams[0x29] = 0;
+                *(s32 *) (g_levelTransitionParams + 0x58) = 0;
+                g_levelTransitionParams[0x55] = 0;
+                g_levelTransitionParams[0x4D] = 0;
+                *(s32 *) (g_levelTransitionParams + 0x7C) = 0;
+                g_levelTransitionParams[0x79] = 0;
+                g_levelTransitionParams[0x71] = 0;
+                g_levelTransitionParams[1] = lbl_802625C0[4];
+                lbl_8029C070 = (s16) lbl_802625C0[4];
+                g_levelTransitionParams[0x94] = lbl_80169560[lbl_802625C0[5]][0];
+                g_levelTransitionParams[0x95] = lbl_80169560[lbl_802625C0[5]][1];
+                ((u8 *) g_currentSaveSlot)[0x41] = 0;
+            }
+
+            MaybePlayUISound(0x179);
+            return 1;
+        }
+
+        if (heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
+            state->transitionBlend += dt;
+            state->targetIndex = state->selectedIndex + 1;
+            if ((s8) state->targetIndex >= 5) {
+                state->targetIndex = 0;
+            }
+        } else if (heldOr & (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)) {
+            state->transitionBlend -= dt;
+            state->targetIndex = state->selectedIndex - 1;
+            if ((s8) state->targetIndex < 0) {
+                state->targetIndex = 4;
+            }
+        }
+
+        if (*(u16 *) (g_levelTransitionParams + 0x96) & 1) {
+            if (trgOr & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
+                soundId = 0x177;
+                *(u16 *) (g_levelTransitionParams + 0x96) &= ~1;
+            }
+        } else if (trgOr & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
+            soundId = 0x177;
+            *(u16 *) (g_levelTransitionParams + 0x96) |= 1;
+        }
+
+        if (state->selectedIndex != state->targetIndex) {
+            soundId = 0x177;
+            fn_800BA768(state->widget);
+        }
+
+        if (soundId != -1) {
+            MaybePlayUISound(soundId);
+        }
+    }
+
+    return -1;
+}
 
 /* See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence. */
@@ -195,16 +530,14 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             rec += 0x24;
         }
 
-        /* Real 3rd argument here is `heldOr` - a genuinely dead-but-still-
-         * resident register value (r5, last written by the loop above)
-         * that retail's own compile happens to leave live across this
-         * indirect call, NOT a table-pointer as a naive reading of the
-         * call site might suggest. Neither phase handler (fn_80084370/
-         * fn_80084260) is independently decompiled, so whether they
-         * actually consume it is unconfirmed - kept faithful to the real
-         * register content regardless, per this project's own convention
-         * for coincidentally-live argument registers (see
-         * game/fn_80140A30.h's own comment for the same class of finding). */
+        /* The 3rd argument here is `heldOr` - CONFIRMED (2026-09-05, after
+         * decompiling both phase handlers) to be a real, meaningfully-
+         * consumed argument, NOT a coincidentally-live register as this
+         * comment originally speculated before either target was
+         * decompiled: MaybeCharacterSelectPickPhase (phase 0) tests it
+         * directly for PAD_BUTTON_X (help overlay) and the synthesized-
+         * stick-or-dpad left/right move bits. MaybeCharacterSelectConfirmPhase
+         * (phase 1) ignores both trg and held entirely. */
         newPhase = lbl_8029BD58[state->phase](state, input, heldOr, lbl_8029E564);
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;

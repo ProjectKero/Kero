@@ -136,29 +136,33 @@
  * per-hole re-setup (state 20, run from the between-holes HOLE_PREVIEW
  * dispatch) - not dead code and not two unrelated modes.
  *
- * The 14->19 link itself remains INFERRED, not directly observed, even after
- * decompiling CHARACTER_SELECT's own init/update/exit AND both of its own
- * per-tick phase handlers' addresses: an exhaustive scan of every
- * `sth ...,g_nextGameStateIndex@sda21` in CharacterSelectState's ENTIRE
- * containing auto-blob (0x80083CC0-0x800850D0 - covers fn_80084370/
- * fn_80084260, the 2 real phase-table targets `lbl_8029BD58` dispatches to,
- * neither independently decompiled) found exactly ONE such store, and it
- * sets nextState to 1 (GAME_STATE_LOGO), not 19 - gated on a
- * `lbl_80262520`-based progress/threshold check (the same shared "grow
- * state"/progress-bar widget used project-wide, e.g. game/GameBoot.c's own
- * loading-bar fill). This is consistent with (not contradicting) the 14->19
- * link: this project has ALREADY independently established that starting a
- * Champion/Stroke-Play/tutorial run routes THROUGH GAME_STATE_LOGO's own
- * central router first (see game/ActorEventHandlerCluster_8002A358.c's own
+ * The 14->1(LOGO) edge itself is now CONFIRMED, not just inferred - both of
+ * CharacterSelectState's own per-tick phase handlers are landed
+ * (game/CharacterSelectState.c's MaybeCharacterSelectPickPhase, 0x80084370,
+ * and MaybeCharacterSelectConfirmPhase, 0x80084260). MaybeCharacterSelectConfirmPhase
+ * IS the exact store an earlier exhaustive
+ * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
+ * already found (nextState = 1 = GAME_STATE_LOGO, gated on the same shared
+ * `lbl_80262520` progress-bar-widget completion check used project-wide,
+ * e.g. game/GameBoot.c's own loading-bar fill) - confirmed via real disasm,
+ * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
+ * STILL INFERRED, not directly observed: this project has already
+ * independently established that starting a Champion/Stroke-Play/tutorial
+ * run routes THROUGH GAME_STATE_LOGO's own central router first (see
+ * game/ActorEventHandlerCluster_8002A358.c's own
  * `OpStartChampionOrStrokePlayPreset` comment and game/LogoState.c) rather
- * than jumping directly to gameplay - so CHARACTER_SELECT's own real "done
- * picking, continue" edge most plausibly ALSO routes back through LOGO (1)
- * as the same shared entry point, which then picks the actual next state
- * (eventually HOLE_PREVIEW) via its own already-documented
- * `lbl_8029C070`/`lbl_8029C090` dispatch - not a direct 14->19 literal store.
- * Confirming that exact indirection chain is left for a future session that
- * decompiles fn_80084370/fn_80084260 and traces LOGO's own router for this
- * specific entry path.
+ * than jumping directly to gameplay - so CHARACTER_SELECT's own confirmed
+ * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues
+ * on to HOLE_PREVIEW via LOGO's own already-documented
+ * `lbl_8029C070`/`lbl_8029C090` dispatch, exactly like the
+ * Champion/Stroke-Play/tutorial paths do - but that specific
+ * LOGO-router-continuation step for THIS entry path has not been separately
+ * traced. Also newly confirmed by decompiling MaybeCharacterSelectPickPhase:
+ * the screen's own selection index doubles as a course-GROUP selector
+ * (0-4), matching game/ResultsStateExit.c's own 5-group course layout - so
+ * this screen picks both a character and, implicitly, which of the 5
+ * course groups the round will draw its 4 (randomly order-shuffled)
+ * courses from.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b);
 

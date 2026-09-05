@@ -254,17 +254,21 @@
        reads the selected planet index, calls MaybeGetLanguage (0x8002391C),
        then indexes lbl_8016977C[language][planetIndex] and passes the
        result to MaybeStoreDualSlotValue (0x800BA818).
-     - A second, not-yet-traced caller of the identical
+     - A second caller of the identical
        MaybeGetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
-       pattern exists in fn_80084370 (0x80084370, size 0x620, 3 sites at
-       .text:0x84418/0x84558/0x8466c) - its own caller table wasn't found in
-       this pass (its address isn't taken anywhere in .text, so it must live
-       in one of the other not-yet-fully-typed dispatch tables in these
-       sweep files - worth a follow-up).
-     None of MaybeInitCourseSelectState / MaybeUpdateCourseSelectState /
-     MaybeUpdateCourseSelectSelection / fn_80084370 have C source yet - all still raw asm in
-     build/GKREB2/asm/auto_01_800451D4_text.s, referenced only via
-     `extern void Maybe*CourseSelectState(void);` in src/game/GameStates.c. */
+       pattern exists in MaybeCharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
+       .text:0x84418/0x84558/0x8466c). Its own caller table IS
+       lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
+       table, a completely different dispatch mechanism from this file's own
+       course-select lbl_8016850C table - not one of the sweep files'
+       not-yet-typed dispatch tables as originally guessed here).
+     UPDATE 2026-09-05: all of these now have real C source - MaybeInit/
+     Update/ExitCourseSelectState + MaybeUpdateCourseSelectSelection landed
+     in game/CourseSelectStateInit.c/Update.c/Exit.c/MaybeUpdateCourseSelectSelection.c,
+     and MaybeCharacterSelectPickPhase/MaybeCharacterSelectConfirmPhase
+     landed in game/CharacterSelectState.c - none raw asm any more. This
+     screen's own remaining 6 lbl_8016850C substep handlers (indices 0-6)
+     are still undecompiled. */
 
 #include <dolphin/types.h>
 #include <dolphin/vec.h>

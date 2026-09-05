@@ -1005,7 +1005,8 @@ game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
 
 game/CharacterSelectState.c:
-	.text       start:0x80084990 end:0x80085054
+	.text       start:0x80084260 end:0x80085054
+	.sdata      start:0x8029BD58 end:0x8029BD60
 
 game/sweep/sweep_800850D0.c:
 	.text       start:0x800850D0 end:0x800850E0
