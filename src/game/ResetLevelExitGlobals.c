@@ -12,7 +12,7 @@ extern const f32 kMtxExpandOne;
  *
  * Calls fn_80086624 (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
  * globals) then fn_8004DB48 (game/ResetLevelExitGlobalsGroupB.c,
- * resets 2 more). Sole caller is MaybeExitLevelState
+ * resets 2 more). Sole caller is ExitLevelState
  * (game/LevelStateExit.c), called unconditionally as its very first
  * step. True 100%. Graduated out of the sweep pile.
  */

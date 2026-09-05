@@ -25,7 +25,7 @@
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `MaybeUpdateShopState` (game/ShopStateUpdate.c) as
  * `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
- * "state-block + caller's own arg" convention `MaybeUpdatePicwickState`
+ * "state-block + caller's own arg" convention `UpdatePicwickState`
  * uses to forward to its own real update function (`fn_8005B4A8`) - see
  * game/PicwickState_2.c. CONFIRMED (not just guessed) once
  * MaybeUpdateShopState itself was decompiled this pass: its own real

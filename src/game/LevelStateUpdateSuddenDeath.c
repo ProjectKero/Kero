@@ -125,7 +125,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * @note Size: 0x664
  *
  * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `update` - real sibling of
- * game/LevelStateUpdate.c's MaybeUpdateLevelState (same `g_levelData`
+ * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
  * blob, same per-elapsed-frame pad-polling/actor-manager-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
  * confirmed ways:
@@ -195,7 +195,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via m2c + ground-truth disasm
  * cross-check, not guessed.
  */
-void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
+void UpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;

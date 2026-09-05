@@ -7,7 +7,7 @@
 /* Real per-frame state for GAME_STATE_CHARACTER_SELECT (14) - see
  * include/game/GameState.h's own enum comment for the full 13->14->19->20
  * VS-mode chain evidence. Allocated (GameHeapAlloc(0x230), zeroed) by
- * MaybeInitCharacterSelectState and pointed to by the real global
+ * InitCharacterSelectState and pointed to by the real global
  * `lbl_8029C0A8` (see game/OSInternalStateGap1a.c's own placeholder `u8
  * lbl_8029C0A8[0x8]` reservation - like HolePreviewState's own
  * lbl_8029C1A0, that reservation only covers the leading bytes; the real
@@ -19,7 +19,7 @@ typedef struct CharacterSelectState {
     u8 prevPhase;  /* 0x01: previous phase, latched whenever phase changes */
     u8 unk2;       /* 0x02: cleared alongside phase/prevPhase on a phase change */
     u8 pad3[8 - 3]; /* 0x03: unconfirmed */
-    f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, lbl_8029E568), and feeds a periodic blend (via fn_80140A30) into a pulsing red-tinted TEV color applied to a single BindTextTexture'd 2D quad - a highlight-glow pulse effect, NOT a 3D rotating carousel (that reading doesn't fit: TexturedRect is a flat 2D screen-space quad type project-wide, the wrap bound is 12*pi not 2*pi, and the value only ever feeds a color blend, never a transform/rotation matrix). Corrected 2026-09-05 after the user questioned the original "carousel" naming. */
+    f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, lbl_8029E568), and feeds a periodic blend (via fn_80140A30) into a pulsing red-tinted TEV color applied to a single BindTextTexture'd 2D quad - a highlight-glow pulse effect, NOT a 3D rotating carousel (TexturedRect is a flat 2D screen-space quad type project-wide, the wrap bound is 12*pi not 2*pi, and the value only ever feeds a color blend, never a transform/rotation matrix). */
     u8 pad0C[0x14 - 0xC]; /* 0x0C: unconfirmed */
     u32 helpOverlayHandle; /* 0x14: an fn_800BFC14-allocated handle, freed via fn_800BC618 when state->unk154 becomes 0 */
     u8 pad18[0x38 - 0x18]; /* 0x18: unconfirmed */
@@ -46,8 +46,8 @@ typedef struct CharacterSelectState {
  * cursor/exclusion-bitmask state machine there) and a completely
  * different struct layout/size (0x230 bytes here vs VsArenaSetupState's
  * much larger blob) - not shared code, not a duplicate. */
-void MaybeInitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
-void MaybeUpdateCharacterSelectState(s32 elapsedFrames);
-void MaybeExitCharacterSelectState(void);
+void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
+void UpdateCharacterSelectState(s32 elapsedFrames);
+void ExitCharacterSelectState(void);
 
 #endif

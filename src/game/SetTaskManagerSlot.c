@@ -27,7 +27,7 @@ extern void *lbl_8029C888;
  * see this file's own top comment). A no-op if the manager hasn't been
  * allocated yet. TRUE 100% (raw_bytes_match, 7/7 instructions).
  * 4 `bl` callers found (0x8000D2BC inside game/LevelState.c's
- * MaybeInitLevelState - `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`,
+ * InitLevelState - `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`,
  * plus 0x80047048/0x80094628/0x80098058, all 3 still-unclaimed raw
  * blobs that repeat the EXACT same idiom: MaybeResetActorManager, then
  * `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`, then ResetFontAtlases/

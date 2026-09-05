@@ -23,7 +23,7 @@ extern s32 g_textClearColor;
  * @note Size: 0x20C
  *
  * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `exit` - a near-verbatim
- * sibling of game/LevelStateExit.c's MaybeExitLevelState, confirmed via
+ * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via
  * m2c + disasm cross-check. Copies each player's final position/rotation/
  * customization out of `g_levelData` into `g_levelTransitionParams`
  * (same field offsets Champion's own exit uses), tears the level down,
@@ -52,7 +52,7 @@ extern s32 g_textClearColor;
  * offsets/call shapes above are all confirmed via m2c + ground-truth
  * disasm cross-check, not guessed.
  */
-void MaybeExitLevelStateSuddenDeath(void) {
+void ExitLevelStateSuddenDeath(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;

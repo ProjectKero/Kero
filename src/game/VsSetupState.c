@@ -12,11 +12,11 @@ extern s32 lbl_8029C100;
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8007D644_text.s).
  * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db) -
- * real state index now CONFIRMED (see GameState.h's own comment for the
+ * real state index CONFIRMED (see GameState.h's own comment for the
  * full trace: MaybeRequestVsSetupTransition, the ActorEvent-op-369
  * handler fired when "VS Mode" is confirmed on the SELECT MODE screen,
  * sets g_nextGameStateIndex to this same state). Same shape as
- * MaybeUpdatePicwickState/MaybeUpdateBottleCapState - see
+ * UpdatePicwickState/UpdateBottleCapState - see
  * game/PicwickState_2.c's own comment. The matching exit handler for
  * this state hasn't been found/landed yet, so unlike its 2 siblings
  * this file has no existing counterpart (though a MaybeInitVsSetupState
@@ -33,13 +33,13 @@ extern s32 lbl_8029C100;
  * game/MaybeDrawVsSetupWizard.c) is called right after with the
  * PRE-update state id - CONFIRMED to be this wizard's drawing half (same
  * "per-mode function called only while frame update isn't suspended"
- * shape as MaybeUpdatePicwickState's own 2nd call). Its own body doesn't
+ * shape as UpdatePicwickState's own 2nd call). Its own body doesn't
  * actually switch on the passed-in state id though - every one of its
  * ~8 screen panels is independently gated by its own fade-in/transition
  * timer float read off the SAME wizard record, so multiple panels can be
  * mid-crossfade at once during a state transition.
  */
-void MaybeUpdateVsSetupState(s32 arg) {
+void UpdateVsSetupState(s32 arg) {
     s32 stateId = lbl_8029C100;
 
     MaybeUpdateVsSetupWizard(lbl_8029C100, arg);

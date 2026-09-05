@@ -46,7 +46,7 @@ extern f32 lbl_8029E568; /* 37.699112, 12*pi - highlightPulsePhase wrap bound */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=fn_80084370 (main selection screen, 0x80084370, size 0x620), [1]=fn_80084260 (a much smaller confirm/exit screen, 0x80084260, size 0x110) - both confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58), neither independently decompiled (out of this pass's scope). NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real visual behavior is UNCONFIRMED until it's actually decompiled, don't assume a rotating/carousel UI. */
+extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=fn_80084370 (main selection screen, 0x80084370, size 0x620), [1]=fn_80084260 (a much smaller confirm/exit screen, 0x80084260, size 0x110) - both confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58), neither independently decompiled (out of this pass's scope); phase 0's real visual behavior is otherwise unconfirmed (see highlightPulsePhase's own struct-field comment for why it's NOT a rotating carousel). */
 extern void fn_80083E94(CharacterSelectState *state, s32 actorManager, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/MaybeLoadSongBank.c's lbl_8029BC7C, same neighborhood) */
@@ -62,7 +62,7 @@ extern s32 lbl_8014A9A0[4]; /* real rodata source array for fn_801400A0's own 2n
 extern s32 lbl_8014A9B0[4]; /* real rodata source array for fn_801400A0's own 1st threshold-group argument */
 
 /* Real per-call-site 4-arg shape of MaybeFlushMessageTextureCacheEntry, as
- * used by MaybeInitCharacterSelectState below - differs from
+ * used by InitCharacterSelectState below - differs from
  * include/game/FlushMessageTextureCacheEntry.h's own established 3-arg
  * (entry, value, flags) signature used by every OTHER known caller; ground-
  * truth disasm here confirms a real 4th argument (a byte COUNT computed as
@@ -74,7 +74,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 cou
 
 /* See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence. */
-void MaybeInitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
+void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
     s32 actorManager = g_actorManager;
     CharacterSelectState *state;
     s32 sizeOut;
@@ -151,7 +151,7 @@ void MaybeInitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag
 }
 
 /* See game/CharacterSelectState.h for the full writeup. */
-void MaybeUpdateCharacterSelectState(s32 elapsedFrames) {
+void UpdateCharacterSelectState(s32 elapsedFrames) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
     s32 actorManager = g_actorManager;
     s32 tick;
@@ -280,7 +280,7 @@ void MaybeUpdateCharacterSelectState(s32 elapsedFrames) {
 }
 
 /* See game/CharacterSelectState.h for the full writeup. */
-void MaybeExitCharacterSelectState(void) {
+void ExitCharacterSelectState(void) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
 
     MaybeSetAmbientSoundChannel(0, 0);

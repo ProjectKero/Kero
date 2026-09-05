@@ -45,7 +45,8 @@
  * (`GAME_STATE_SUDDEN_DEATH`) whenever `lbl_8029C070`'s random course
  * index lands >=8.
  *
- * RESOLVED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath -
+ * RESOLVED 2026-09-05 (decompiled InitLevelStateSuddenDeath,
+ * UpdateLevelStateSuddenDeath, ExitLevelStateSuddenDeath -
  * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
  * LevelStateExitSuddenDeath.c, and include/game/GameState.h's own updated
  * enum comment for the full writeup): this is completely unremarkable once

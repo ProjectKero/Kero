@@ -79,16 +79,15 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * one `game/GameBoot.c`'s own boot sequence uses) via `fn_801400A0` with
  * 2 real rect constants (`lbl_80143650`/`lbl_80143660`).
  *
- * UPDATED 2026-09-05: closed both structural gaps this comment used to
- * describe as "not yet seriously attempted." (1) Retail's dynamic-
- * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is now reproduced
+ * (1) Retail's dynamic-
+ * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is reproduced
  * exactly: this project's established `__attribute__((aligned(16)))`-
  * local convention (see e.g. game/DrawItemListSetup.c) applies here too
  * - `rectA`/`rectB` below are real 16-byte-aligned stack locals, and
  * declaring them forces MWCC to emit the same dynamic realignment
  * retail has, byte-for-byte through the whole prologue (`clrlwi r11,r1,
  * 0x1c` / `subfic r11,r11,-0x50` / `stwux r1,r1,r11` / `mflr` / both
- * `stw`s). (2) The "un-reproduced rect stack-copies" are now real: retail
+ * `stw`s). (2) The rect stack-copies are real: retail
  * copies each of `lbl_80143650`/`lbl_80143660`'s 4 words onto its own
  * stack (at `r1+0x30`/`r1+0x20`) via plain word loads/stores - calling
  * `memcpy()` instead compiled to real `bl memcpy` calls (wrong shape);
@@ -125,24 +124,15 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * tie-breaks, not logic errors - a permuter run scoped to just this
  * function is the next reasonable step, not further hand permutation.
  *
- * UPDATED 2026-09-04: this comment's "several still-unnamed callees"
- * list was stale - re-checked every one against configure.py's own
- * Object() entries: `MaybeResetActorManager` (was fn_800AD6DC) and
- * `fn_800B9B10` (now `GetStride0xCArrayElementAddress`, Matching) both
- * already had real Object()s; `fn_800A4AD8` is `AllocScaleRecord`
- * (Matching); `fn_800A0C2C`/`fn_800A0BF0` are `MaybeCreateWorkerThread`/
- * `MaybeResumeWorkerThread` (game/WorkerThread.c, both Matching - this
- * file previously called them via 2 stale placeholder-named local
- * headers instead of the real shared one, a real latent link-time bug
- * masked only by this file's own NonMatching status; fixed 2026-09-04)
- * - only `fn_80136160` was genuinely still a bare extern with
- * no Object() of its own; now decompiled as `MaybeSetTaskManagerSlot`
- * (see game/SetTaskManagerSlot.c, which also covers its 2 address-
- * contiguous blob-mates `MaybeGetTaskManagerSlotId`/
- * `MaybeFreeTaskFromPool`). No remaining bare-extern callees in this
- * function.
+ * No remaining bare-extern callees in this function: `MaybeResetActorManager`,
+ * `GetStride0xCArrayElementAddress` (`fn_800B9B10`), `AllocScaleRecord`
+ * (`fn_800A4AD8`), and `MaybeCreateWorkerThread`/`MaybeResumeWorkerThread`
+ * (game/WorkerThread.c) are all real, Matching Object()s; `MaybeSetTaskManagerSlot`
+ * (game/SetTaskManagerSlot.c, which also covers its 2 address-contiguous
+ * blob-mates `MaybeGetTaskManagerSlotId`/`MaybeFreeTaskFromPool`) covers the
+ * last one.
  */
-void MaybeInitLevelState(void) {
+void InitLevelState(void) {
     u8 *ctx;
     s32 courseIndex;
     s32 tableIndex;

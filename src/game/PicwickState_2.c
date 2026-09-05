@@ -18,14 +18,14 @@ extern s32 lbl_8029C0C0;
  * Sibling of
  * MaybeExitPicwickState (game/PicwickState.c), split into this file
  * since the 2 real addresses aren't contiguous. Same shape as
- * MaybeUpdateVsSetupState/MaybeUpdateBottleCapState: forwards to a real update
+ * UpdateVsSetupState/UpdateBottleCapState: forwards to a real update
  * function with the mode's own state-ID global (lbl_8029C0C0) plus the
  * caller's arg, then - only while g_frameUpdateSuspended (the project-wide
  * frame-update-suspend flag, see game/MainLoop.c's own comment for the
  * cross-file confirmation of its effect) is 0 - calls a 2nd per-mode
  * function with the (pre-update) state-ID value. True 100%.
  */
-void MaybeUpdatePicwickState(s32 arg) {
+void UpdatePicwickState(s32 arg) {
     s32 stateId = lbl_8029C0C0;
 
     fn_8005B4A8(lbl_8029C0C0, arg);

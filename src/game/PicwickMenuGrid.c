@@ -67,7 +67,7 @@ extern f64 lbl_8029DBB8;
  * own `jumptable_8016B37C` comment already named this address ("the same
  * large fn_8005B898/fn_8005DD34-area 'Picwick' state functions") while
  * documenting a DIFFERENT table, and game/PicwickState_2.c's
- * `MaybeUpdatePicwickState` independently confirms the call chain: it
+ * `UpdatePicwickState` independently confirms the call chain: it
  * forwards to `fn_8005B4A8(lbl_8029C0C0, arg)` (game/fn_8005B4A8.h, still
  * itself unclaimed - the outer per-catch-up-frame pad-polling loop), which
  * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this

@@ -32,8 +32,8 @@ extern s32 lbl_8029C068;
  * `MaybeConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
  * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
  * `MaybeResetActorManager`, the ambient-channel-7..4 sweep, `GameHeapFree`)
- * as Champion's own `MaybeExitLevelState` and Sudden Death's own
- * `MaybeExitLevelStateSuddenDeath`.
+ * as Champion's own `ExitLevelState` and Sudden Death's own
+ * `ExitLevelStateSuddenDeath`.
  *
  * ONE confirmed real structural difference from BOTH of those siblings:
  * this function has NO finisher-list-driven rank copy at all. Champion's
@@ -65,7 +65,7 @@ extern s32 lbl_8029C068;
  *
  * NOT YET raw_bytes_match-verified byte-exact.
  */
-void MaybeExitLevelStateStrokePlay(void) {
+void ExitLevelStateStrokePlay(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;

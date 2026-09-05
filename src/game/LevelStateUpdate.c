@@ -152,7 +152,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * active player's record has bit 0x1000 set in its own `+8` word and the
  * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
  * and reconfigures the shared progress-bar widget (`lbl_80262520`) via
- * `fn_801400A0`/`fn_80140098` - the SAME widget `MaybeInitLevelState` sets
+ * `fn_801400A0`/`fn_80140098` - the SAME widget `InitLevelState` sets
  * up and `game/GameBoot.c` also drives.
  *
  * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
@@ -231,7 +231,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `+0x16`/`+0x24` fields used above are now added to that struct in
  * `include/game/GameState.h`.
  */
-void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
+void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFn *table = (LevelSubStateFn *) (lbl_80164760 + 0x14);
     s32 i;

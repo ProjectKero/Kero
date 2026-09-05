@@ -68,7 +68,7 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
  * `fn_800A2114`/`MaybeAppendCurveSampleRef` descriptor family (see
  * `fn_800A1E9C`'s own header for the full writeup) - and once it reports
  * TRUE, OR-s `0x10000000` into `ctx+4` and returns 0; otherwise returns
- * -1. Per `MaybeUpdateLevelState`'s own dispatch code, a non-negative,
+ * -1. Per `UpdateLevelState`'s own dispatch code, a non-negative,
  * different-from-current return value would drive a sub-state
  * transition - but 0 here is LESS than every real state value this
  * table's `ctx[0]==0` branch would ever hold except state 0 itself, and
