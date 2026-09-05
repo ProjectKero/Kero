@@ -3,6 +3,11 @@
 
 #include <dolphin/types.h>
 
+/* Opaque function-pointer type for g_gameStates' entries: storage-only, cast
+ * to whatever real signature each call site needs (see below) - never
+ * called through this type directly. */
+typedef void (*GameStateFunc)(void);
+
 /* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
  * entries * 0xC bytes), confirmed via disasm of MainLoop/MaybeRunBootSequence
  * (the latter formerly fn_800059C0, the two adjacent functions this table
@@ -14,13 +19,15 @@
  * confirmed to be uniform across states
  * (MainLoop calls the same update slot with 2 different argument shapes
  * depending on a still-unnamed flag, lbl_8029C06C), so these stay
- * untyped/opaque function pointers cast at each real call site rather than
- * a single typed signature - same convention as GXInit.h's other opaque
- * dispatch tables. */
+ * untyped/opaque function pointers (GameStateFunc, not void*, since object
+ * pointer <-> function pointer conversion isn't guaranteed by the language
+ * even on this ABI) cast to whatever real signature each call site needs
+ * rather than a single typed signature - same convention as GXInit.h's
+ * other opaque dispatch tables. */
 typedef struct GameStateEntry {
-    void* init;
-    void* update;
-    void* exit;
+    GameStateFunc init;
+    GameStateFunc update;
+    GameStateFunc exit;
 } GameStateEntry;
 
 extern GameStateEntry g_gameStates[23];

@@ -96,27 +96,27 @@ extern void MaybeExitVsArenaState(void);
 extern void Nop_80006238(void);
 
 GameStateEntry g_gameStates[23] = {
-    {(void*) MaybeInitLoadingScreenState, (void*) MaybeUpdateLoadingScreenState, (void*) MaybeExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
-    {(void*) MaybeInitLogoState, (void*) MaybeUpdateLogoState, (void*) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
-    {(void*) MaybeInitLevelState, (void*) MaybeUpdateLevelState, (void*) MaybeExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {(void*) MaybeInitCourseSelectState, (void*) MaybeUpdateCourseSelectState, (void*) MaybeExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
-    {(void*) MaybeInitPicwickState, (void*) MaybeUpdatePicwickState, (void*) MaybeExitPicwickState}, /* 4 GAME_STATE_PICWICK */
-    {(void*) MaybeInitShopState, (void*) MaybeUpdateShopState, (void*) MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
-    {(void*) MaybeInitSoundTestState, (void*) MaybeUpdateSoundTestState, (void*) MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
-    {(void*) MaybeInitResultsState, (void*) MaybeUpdateResultsState, (void*) MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
-    {(void*) MaybeInitGashaponState, (void*) MaybeUpdateGashaponState, (void*) MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
-    {(void*) MaybeInitScorecardState, (void*) MaybeUpdateScorecardState, (void*) MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
-    {(void*) MaybeInitMovieState, (void*) MaybeUpdateMovieState, (void*) MaybeExitMovieState}, /* 10 GAME_STATE_MOVIE */
-    {(void*) MaybeInitMovieState2, (void*) MaybeUpdateMovieState2, (void*) MaybeExitMovieState2}, /* 11 GAME_STATE_MOVIE2 */
-    {(void*) MaybeInitSlideshowState, (void*) MaybeUpdateSlideshowState, (void*) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
-    {(void*) MaybeInitVsSetupState, (void*) MaybeUpdateVsSetupState, (void*) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
-    {(void*) MaybeInitCharacterSelectState, (void*) MaybeUpdateCharacterSelectState, (void*) MaybeExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
-    {(void*) MaybeInitBocapState, (void*) MaybeUpdateBocapState, (void*) MaybeExitBocapState}, /* 15 GAME_STATE_BOCAP */
-    {(void*) MaybeInitLevelStateSuddenDeath, (void*) MaybeUpdateLevelStateSuddenDeath, (void*) MaybeExitLevelStateSuddenDeath}, /* 16 GAME_STATE_SUDDEN_DEATH */
-    {(void*) MaybeInitLevelStateStrokePlay, (void*) MaybeUpdateLevelStateStrokePlay, (void*) MaybeExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
-    {(void*) MaybeInitEndingState, (void*) MaybeUpdateEndingState, (void*) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
-    {(void*) MaybeInitHolePreviewState, (void*) MaybeUpdateHolePreviewState, (void*) MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
-    {(void*) MaybeInitVsArenaState, (void*) MaybeUpdateVsArenaState, (void*) MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
-    {(void*) MaybeInitMovieState2, (void*) MaybeUpdateMovieState2, (void*) MaybeExitMovieState2}, /* 21 GAME_STATE_MOVIE2_ALIAS */
-    {(void*) Nop_80006238, (void*) Nop_80006238, (void*) Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
+    {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) MaybeExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
+    {(GameStateFunc) MaybeInitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
+    {(GameStateFunc) MaybeInitLevelState, (GameStateFunc) MaybeUpdateLevelState, (GameStateFunc) MaybeExitLevelState}, /* 2 GAME_STATE_CHAMPION */
+    {(GameStateFunc) MaybeInitCourseSelectState, (GameStateFunc) MaybeUpdateCourseSelectState, (GameStateFunc) MaybeExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
+    {(GameStateFunc) MaybeInitPicwickState, (GameStateFunc) MaybeUpdatePicwickState, (GameStateFunc) MaybeExitPicwickState}, /* 4 GAME_STATE_PICWICK */
+    {(GameStateFunc) MaybeInitShopState, (GameStateFunc) MaybeUpdateShopState, (GameStateFunc) MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
+    {(GameStateFunc) MaybeInitSoundTestState, (GameStateFunc) MaybeUpdateSoundTestState, (GameStateFunc) MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
+    {(GameStateFunc) MaybeInitResultsState, (GameStateFunc) MaybeUpdateResultsState, (GameStateFunc) MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
+    {(GameStateFunc) MaybeInitGashaponState, (GameStateFunc) MaybeUpdateGashaponState, (GameStateFunc) MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
+    {(GameStateFunc) MaybeInitScorecardState, (GameStateFunc) MaybeUpdateScorecardState, (GameStateFunc) MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
+    {(GameStateFunc) MaybeInitMovieState, (GameStateFunc) MaybeUpdateMovieState, (GameStateFunc) MaybeExitMovieState}, /* 10 GAME_STATE_MOVIE */
+    {(GameStateFunc) MaybeInitMovieState2, (GameStateFunc) MaybeUpdateMovieState2, (GameStateFunc) MaybeExitMovieState2}, /* 11 GAME_STATE_MOVIE2 */
+    {(GameStateFunc) MaybeInitSlideshowState, (GameStateFunc) MaybeUpdateSlideshowState, (GameStateFunc) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
+    {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) MaybeUpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
+    {(GameStateFunc) MaybeInitCharacterSelectState, (GameStateFunc) MaybeUpdateCharacterSelectState, (GameStateFunc) MaybeExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
+    {(GameStateFunc) MaybeInitBocapState, (GameStateFunc) MaybeUpdateBocapState, (GameStateFunc) MaybeExitBocapState}, /* 15 GAME_STATE_BOCAP */
+    {(GameStateFunc) MaybeInitLevelStateSuddenDeath, (GameStateFunc) MaybeUpdateLevelStateSuddenDeath, (GameStateFunc) MaybeExitLevelStateSuddenDeath}, /* 16 GAME_STATE_SUDDEN_DEATH */
+    {(GameStateFunc) MaybeInitLevelStateStrokePlay, (GameStateFunc) MaybeUpdateLevelStateStrokePlay, (GameStateFunc) MaybeExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
+    {(GameStateFunc) MaybeInitEndingState, (GameStateFunc) MaybeUpdateEndingState, (GameStateFunc) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
+    {(GameStateFunc) MaybeInitHolePreviewState, (GameStateFunc) MaybeUpdateHolePreviewState, (GameStateFunc) MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
+    {(GameStateFunc) MaybeInitVsArenaState, (GameStateFunc) MaybeUpdateVsArenaState, (GameStateFunc) MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
+    {(GameStateFunc) MaybeInitMovieState2, (GameStateFunc) MaybeUpdateMovieState2, (GameStateFunc) MaybeExitMovieState2}, /* 21 GAME_STATE_MOVIE2_ALIAS */
+    {(GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
