@@ -1855,6 +1855,9 @@ dolphin/dvd/dvdlow_2.c:
 dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D7EDC
 
+dolphin/dvd/dvdfs_2.c:
+	.text       start:0x800D84E0 end:0x800D870C
+
 game/Nop_800D8828.c:
 	.text       start:0x800D8828 end:0x800D882C
 

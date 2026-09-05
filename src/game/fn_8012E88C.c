@@ -3,11 +3,9 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
-#include "game/fn_800D84E0.h"
-#include "game/fn_800D85D0.h"
 #include "game/StreamBuffer.h"
 
-extern BOOL g_useSyncDvdRead; /* selects sync (fn_800D85D0) vs async (fn_800D84E0) DVD read path; role understood, exact SDK name unconfirmed - see game/StreamBuffer.c */
+extern BOOL g_useSyncDvdRead; /* selects sync (DVDReadPrio) vs async (DVDReadAsyncPrio) DVD read path */
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**
@@ -26,20 +24,31 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * does one more DVD read into the stream's own internal buffer and
  * memcpy's the needed tail out of it (exactly ServiceStreamBuffer's own
  * single-block behavior) so the leftover stays cached for the next call.
- * Both DVD-read call sites reproduce the exact same real "skips r6"
- * calling-convention quirk ServiceStreamBuffer's own already-landed
- * calls to fn_800D84E0/fn_800D85D0 have (see that file's own comment) -
- * not independently resolved here either. On a negative DVD status,
- * returns however many bytes were already consumed rather than erroring
- * out (matches every early-return path here breaking straight out
- * without touching `total` further).
+ * Both DVD-read call sites reuse `stream->writePos`, already loaded into
+ * r6, as DVDReadAsyncPrio's own `offset` argument too (real retail leaves
+ * that load in place across the sync/async branch and simply never
+ * overwrites it in the async arm - confirmed via direct disasm of this
+ * function's own real bytes at 0x8012e88c, same pattern as
+ * game/StreamBuffer.c's ServiceStreamBuffer) - NOT 0 as an earlier pass
+ * here assumed; the async call's real 5th argument (callback) is a
+ * genuine NULL, confirmed the same way (`li r7, 0`). On a negative DVD
+ * status, returns however many bytes were already consumed rather than
+ * erroring out (matches every early-return path here breaking straight
+ * out without touching `total` further).
  *
  * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
  * verified FALSE (116/162 raw diffs via elfutil.py against the real
  * retail object). Logic below is NOT confirmed correct, needs
- * re-investigation - possibly does inherit ServiceStreamBuffer's own
- * unresolved "skips r6" DVD-read-argument residual (see
- * game/StreamBuffer.c's comment) after all. No confirmed caller yet.
+ * re-investigation.
+ *
+ * UPDATED 2026-09-05: fn_800D84E0/fn_800D85D0 are now landed as the real
+ * dolphin/dvd/dvdfs.c DVDReadAsyncPrio/DVDReadPrio (see
+ * dolphin/dvd/dvdfs_2.c) - DVDReadAsyncPrio's real signature takes a
+ * DVDCallback 5th argument (this file's own is genuinely NULL, not
+ * omitted) and both calls' `offset` argument is `stream->writePos`, not
+ * 0 - fixed at both call sites below via direct disasm cross-check. The
+ * file's own deeper structural issues (116/162 raw diffs) are still not
+ * re-investigated.
  */
 s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
     s32 transferSize = elemSize * count;
@@ -67,9 +76,9 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
         stream->flag = 0;
 
         if (g_useSyncDvdRead) {
-            status = fn_800D85D0(&stream->block, dst, chunkSize, stream->writePos, 2);
+            status = DVDReadPrio((DVDFileInfo *) stream, dst, chunkSize, stream->writePos, 2);
         } else {
-            fn_800D84E0(&stream->block, dst, chunkSize, 0, 2);
+            DVDReadAsyncPrio((DVDFileInfo *) stream, dst, chunkSize, stream->writePos, NULL, 2);
             for (;;) {
                 status = DVDGetCommandBlockStatus(&stream->block);
                 if (status == DVD_STATE_END) {
@@ -106,9 +115,9 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
         }
 
         if (g_useSyncDvdRead) {
-            status = fn_800D85D0(&stream->block, stream->data, tailSize, stream->writePos, 2);
+            status = DVDReadPrio((DVDFileInfo *) stream, stream->data, tailSize, stream->writePos, 2);
         } else {
-            fn_800D84E0(&stream->block, stream->data, tailSize, 0, 2);
+            DVDReadAsyncPrio((DVDFileInfo *) stream, stream->data, tailSize, stream->writePos, NULL, 2);
             for (;;) {
                 status = DVDGetCommandBlockStatus(&stream->block);
                 if (status == DVD_STATE_END) {
