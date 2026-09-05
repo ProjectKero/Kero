@@ -41,7 +41,7 @@ extern u8 lbl_8029A810[0x1420];
  * word down to just 2 bits (0x20000040). `list[-1]` is re-read fresh
  * from memory for the second use rather than cached. True 100%.
  */
-void fn_80028B24(ActorEventRecord *record, void *list) {
+void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     ((void **) ((u8 *) g_actorManager + 0x2c))[args[-2]] = (void *) args[-1];
@@ -64,7 +64,7 @@ void fn_80028B24(ActorEventRecord *record, void *list) {
  * `actor->unk74` is re-read fresh from memory for each use, never
  * cached. True 100%.
  */
-void fn_80028B58(ActorEventRecord *record, void *list) {
+void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *actor = (void *) args[-2];
 
@@ -232,7 +232,7 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
  * list[-1]) / kHalfCircleDegrees` into `inner->unk1c` - the same
  * angle/scale-ratio formula used by ForwardLevelDataParams.c. True 100%.
  */
-void fn_80028DB0(ActorEventRecord *record, void *list) {
+void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *outer = (void *) args[-5];
     u8 *inner = (u8 *) *(void **) ((u8 *) outer + 0x74);
@@ -310,7 +310,7 @@ typedef struct {
  * and `list[-1]->unk14` (both u16 indices) and stores each looked-up
  * entry's field into `inner->unk10`/`inner->unk14`. True 100%.
  */
-void fn_80028E9C(ActorEventRecord *record, void *list) {
+void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
     u16 idx1 = *(u16 *) ((u8 *) (void *) args[-2] + 0x14);
@@ -335,7 +335,7 @@ void fn_80028E9C(ActorEventRecord *record, void *list) {
  * unk74`. Builds a rotation matrix via AxisAngleToMtx44 from a fixed
  * axis table (`lbl_80166450`, indexed by `list[-2]`) and an angle
  * `(kPi * list[-1]) / kHalfCircleDegrees` (the same ratio formula
- * used by ForwardLevelDataParams.c/fn_80028DB0.c), then scatters the
+ * used by ForwardLevelDataParams.c/OpSetActorExtraDataVec3AndAngleField0x1C.c), then scatters the
  * 3x3 rotation submatrix into `inner`'s own +0x24 nested struct -
  * identical flattening to ForwardAxisAngleToActorManagerRotation.c.
  *
@@ -451,7 +451,7 @@ void OpSetActorMessageTexCacheSlot(void *owner, void *list) {
  * `inner+0x10` and once with `inner+0x20`, copying each result back
  * into `inner+0x10..0x18` / `inner+0x20..0x28` respectively. True 100%.
  */
-void fn_8002905C(ActorEventRecord *record, void *list) {
+void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-1] + 0x74);
     f32 vec[3] __attribute__((aligned(16)));

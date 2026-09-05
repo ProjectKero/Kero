@@ -171,7 +171,7 @@ void fn_800296E8(ActorEventRecord *record, void *list) {
  * unk74`; if non-NULL, clears the bits of `list[-1]` from `inner`'s own
  * first word. True 100%.
  */
-void fn_8002973C(ActorEventRecord *record, void *list) {
+void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
@@ -190,9 +190,9 @@ void fn_8002973C(ActorEventRecord *record, void *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `inner = ((void*)list[-2])->
  * unk74`; if non-NULL, ORs the bits of `list[-1]` into `inner`'s own
- * first word - the OR-counterpart of fn_8002973C.c's ANDC. True 100%.
+ * first word - the OR-counterpart of OpAndcActorExtraDataFlagBits.c's ANDC. True 100%.
  */
-void fn_80029760(ActorEventRecord *record, void *list) {
+void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
@@ -298,7 +298,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *li
  * scheduler tie-break not resolved by any statement-order variant
  * tried, not chased further.
  */
-void fn_80029818(ActorEventRecord *record, void *list) {
+void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
@@ -320,13 +320,13 @@ void fn_80029818(ActorEventRecord *record, void *list) {
  *
  * Entry 188 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. Identical to fn_80029818.c except the final op
+ * ground-truth disasm. Identical to OpSetActorExtraDataFlagBit0x40000000.c except the final op
  * clears bit 0x40000000 of `inner->unk0` instead of setting it.
  *
  * NonMatching, extremely close (2/0x50 bytes) - same `li r0,-1` vs
- * `lbl_8029CFB4` scheduler tie-break as fn_80029818.c.
+ * `lbl_8029CFB4` scheduler tie-break as OpSetActorExtraDataFlagBit0x40000000.c.
  */
-void fn_80029868(ActorEventRecord *record, void *list) {
+void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
 
@@ -449,7 +449,7 @@ void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
  * `list[-2]` (re-read fresh) into `lbl_80262AD8[list[-1] - 1]`.
  * True 100%.
  */
-void fn_80029964(ActorEventRecord *record, void *list) {
+void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 base = args[-2];
 
