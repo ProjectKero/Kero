@@ -6,15 +6,20 @@
 #include "game/StreamBuffer.h"
 
 /* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async
- * (DVDReadAsyncPrio) DVD read path - but INVERTED from what the name
- * suggests: confirmed via direct disasm of all 3 real call sites (this
- * file + 2 in game/fn_8012E88C.c) that retail takes the ASYNC path when
- * this flag is NONZERO and the SYNC path when it's zero. game/DvdReadMode.c
- * (SetAsyncDvdRead/SetDvdReadMode) was never cross-checked against this
- * disasm when written and may itself be using the wrong sense - not yet
- * re-investigated, out of scope here since both its own setters are pure
- * passthrough stores, agnostic to which polarity is "true". */
-extern BOOL g_useSyncDvdRead;
+ * (DVDReadAsyncPrio) DVD read path: confirmed via direct disasm of all 3
+ * real call sites (this file + 2 in game/fn_8012E88C.c) that retail takes
+ * the ASYNC path when this flag is NONZERO and the SYNC path when it's
+ * zero - hence the name (was g_useSyncDvdRead, backwards from this
+ * confirmed polarity, renamed 2026-09-05). RESOLVED: game/DvdReadMode.c's
+ * SetSyncDvdRead/SetDvdReadMode (formerly SetAsyncDvdRead/SetDvdReadMode)
+ * were cross-checked against this disasm and are consistent, not
+ * conflicting - see that file's own extern comment for the full evidence
+ * chain (every real caller of SetDvdReadMode(1) wants the async+polling
+ * path specifically because the polling loop below services
+ * g_dvdStreamStatusCallback, letting a lengthy loading-screen read detect a
+ * disc error while it waits; SetSyncDvdRead() restores the plain-sync
+ * default afterward). */
+extern BOOL g_useAsyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
@@ -26,8 +31,9 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * (2) a genuine logic gap - on a negative DVD status, retail returns the
  * raw status code directly (`if (status < 0) return status;`), not
  * `total`; the update-and-fold-into-total step only runs for status >= 0;
- * (3) g_useSyncDvdRead's branch polarity is inverted from its name (see
- * its own extern comment above) - fixed via `if (!g_useSyncDvdRead)`;
+ * (3) the sync/async branch selects on `!g_useAsyncDvdRead` (see its own
+ * extern comment above for the confirmed polarity) - fixed via
+ * `if (!g_useAsyncDvdRead)`;
  * (4) the async status-polling loop's DVD_STATE_END check needed an
  * if/else shape (`if (status != DVD_STATE_END) { ...range-check... } else
  * { status = remaining; break; }`, not a leading `if (status ==
@@ -62,7 +68,7 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
             {
                 u32 offset = self->writePos;
 
-                if (!g_useSyncDvdRead) {
+                if (!g_useAsyncDvdRead) {
                     status = DVDReadPrio((DVDFileInfo *) self, dst, remaining, offset, 2);
                 } else {
                     DVDReadAsyncPrio((DVDFileInfo *) self, dst, remaining, offset, NULL, 2);

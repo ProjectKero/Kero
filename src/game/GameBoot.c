@@ -304,6 +304,12 @@ void MaybeRunBootSequence(void) {
                     } else {
                         fn_800238CC(*(u8*) (0x2E31F0 + (u32) scratch));
                     }
+                    /* switches to the async DVD-read+disc-error-polling
+                     * mode (see game/DvdReadMode.c's own extern comment)
+                     * for the rest of the boot sequence's own loading work
+                     * below (stages 3-9, including MaybeLoadSongBank());
+                     * restored to the plain-sync default once stage 10's
+                     * own progress bar completes. */
                     SetDvdReadMode(1);
                     tableOffset++;
                 }
@@ -347,7 +353,7 @@ void MaybeRunBootSequence(void) {
                 MaybeAdvanceGrowState(lbl_80262520, elapsedSeconds);
                 if (*(f32*) (lbl_80262520 + 4) >= *(f32*) (lbl_80262520 + 8)) {
                     done = TRUE;
-                    SetAsyncDvdRead();
+                    SetSyncDvdRead();
                 }
                 break;
         }

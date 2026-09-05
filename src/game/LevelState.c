@@ -19,7 +19,7 @@
  * `void *MaybeCreateWorkerThread(s32 arg)` and
  * `s32 MaybeResumeWorkerThread(void *ctx)`, declared via the real shared
  * game/WorkerThread.h header (included above) rather than a local extern.
- * SetDvdReadMode/SetAsyncDvdRead are likewise declared via game/game.h
+ * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
  * (also included above) rather than local externs. */
 #include "game/fn_801400A0.h"
 
@@ -67,7 +67,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * guess - confirmed by the 2 `cmpwi`+`beq` checks in the raw disasm), and
  * if that load fails, falls back to `lbl_80167518[6]` unconditionally
  * (matches retail's real fallthrough, not modeled as a loop). Also sets
- * `SetDvdReadMode`/`SetAsyncDvdRead` around the load, and finishes by
+ * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
  * setting up the shared progress-bar widget (`lbl_80262520`, the SAME
  * one `game/GameBoot.c`'s own boot sequence uses) via `fn_801400A0` with
  * 2 real rect constants (`lbl_80143650`/`lbl_80143660`) - retail copies
@@ -153,7 +153,7 @@ void MaybeInitLevelState(void) {
         *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&lbl_80167518[6], &sp10);
     }
 
-    SetAsyncDvdRead();
+    SetSyncDvdRead();
     *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
     MaybeResumeWorkerThread(ctx);
 

@@ -34,7 +34,11 @@
  *
  * Allocates+zeroes the 0x77C0-byte shop state block (`lbl_8029C0D0`,
  * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the
- * actor manager and font atlases, kicks off a synchronous DVD read mode,
+ * actor manager and font atlases, switches to the async DVD-read+disc-
+ * error-polling mode for its own asset load (`SetDvdReadMode(1)`/
+ * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
+ * confirmed polarity: this is NOT "sync mode", the old function names had
+ * it backwards),
  * initializes a per-state object-node pool (`MaybeInitObjectPoolNodes`,
  * paired with `MaybeExitShopState`'s own `MaybeReleaseObjectPoolNodes`
  * call at the SAME `ctx+0x334` offset - see that function's own header),
@@ -248,7 +252,7 @@ void MaybeInitShopState(void) {
         M2C_FIELD(sub, f32 *, 0x2C) = lbl_8029DCD4;
     }
 
-    SetAsyncDvdRead();
+    SetSyncDvdRead();
 
     {
         s32 thresholdsA[4];

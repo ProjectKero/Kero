@@ -63,8 +63,11 @@ void MaybeExitPicwickState(void) {
  * per-slot float values pulled from a real course/item table
  * (lbl_8016A868, a real 0xC4-byte .data object - exact field layout not
  * independently confirmed) on top of parts of that same block. Finishes
- * by resetting the actor manager/font atlases, forcing a synchronous DVD
- * read followed by re-enabling async reads, priming the first actor's
+ * by resetting the actor manager/font atlases, switching to the async
+ * DVD-read+disc-error-polling mode for its own asset load (via
+ * SetDvdReadMode(1)/SetSyncDvdRead - see game/DvdReadMode.c's own extern
+ * comment for the confirmed polarity: this is NOT "force sync", the old
+ * function names had it backwards), priming the first actor's
  * (`g_actorManager`'s own `+0xC` sub-object) render/sound parameters, and
  * driving the shared progress-bar widget (lbl_80262520, see
  * game/SetProgressBarWidgetMode.c) through fn_801400A0/fn_80140098 into
@@ -303,7 +306,7 @@ void MaybeInitPicwickState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, lbl_80167448 + 4, 0, 0);
-    SetAsyncDvdRead();
+    SetSyncDvdRead();
 
     player = M2C_FIELD(actorManager, void **, 0xC);
     M2C_FIELD(player, s8 *, 0x2F0) = 0;

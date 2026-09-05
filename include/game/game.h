@@ -34,10 +34,20 @@ void MaybeFlushControllerFlags(void);
 
 s32 MaybeSetSlotOption(s32 slot, s32 code, u32 value);
 
-/* g_useSyncDvdRead (0x8029C054) selects between ServiceStreamBuffer's sync
- * vs async DVD read path (see game/StreamBuffer.c) - both true 100%
- * (game/DvdReadMode.c). */
-void SetAsyncDvdRead(void);
-void SetDvdReadMode(s32 useSync);
+/* g_useAsyncDvdRead (0x8029C054, was misnamed g_useSyncDvdRead) selects
+ * between ServiceStreamBuffer's/fn_8012E88C's sync vs async DVD read path -
+ * nonzero = async (DVDReadAsyncPrio + status-polling loop, which services
+ * g_dvdStreamStatusCallback so a lengthy loading-screen read can detect a
+ * disc error while it waits), zero = plain sync (DVDReadPrio, the default).
+ * All 3 true 100% (game/StreamBuffer.c, game/fn_8012E88C.c x2), both
+ * setters below true 100% too (game/DvdReadMode.c). SetSyncDvdRead (was
+ * misnamed SetAsyncDvdRead) forces the plain-sync default; SetDvdReadMode's
+ * `useAsync` is a raw passthrough store - every known real caller passes 1
+ * (confirmed via direct DOL bytes) to switch to the async+polling path for
+ * the duration of its own DVD asset-loading phase, then calls
+ * SetSyncDvdRead() afterward to restore the default. See
+ * game/DvdReadMode.c's own extern comment for the full resolved evidence. */
+void SetSyncDvdRead(void);
+void SetDvdReadMode(s32 useAsync);
 
 #endif

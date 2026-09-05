@@ -5,11 +5,10 @@
 #include "game/game.h"
 #include "game/StreamBuffer.h"
 
-/* See game/StreamBuffer.c's own extern comment - this flag's branch
- * polarity is inverted from its name (confirmed at both this file's real
- * call sites too): retail takes the ASYNC path when nonzero, SYNC when
- * zero. */
-extern BOOL g_useSyncDvdRead;
+/* See game/StreamBuffer.c's own extern comment for the full resolved
+ * evidence chain - confirmed at both this file's own real call sites too:
+ * retail takes the ASYNC path when nonzero, SYNC when zero. */
+extern BOOL g_useAsyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**
@@ -35,8 +34,9 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  *
  * Landed via the same fix family as ServiceStreamBuffer applied at both
  * read call sites (single-trailing-return restructure, the negative-
- * status-returns-raw-status fix, g_useSyncDvdRead's inverted polarity, the
- * DVD_STATE_END if/else shape + OR-split for the polling loop, and a
+ * status-returns-raw-status fix, the `!g_useAsyncDvdRead` sync/async branch
+ * selection, the DVD_STATE_END if/else shape + OR-split for the polling
+ * loop, and a
  * `u32 offset = stream->writePos;` local reused for both branches' offset
  * arg), plus 2 fixes specific to this file:
  * - `numBlocks` is `(transferSize - total) / 0x800` (real division, not
@@ -81,7 +81,7 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
             {
                 u32 offset = stream->writePos;
 
-                if (!g_useSyncDvdRead) {
+                if (!g_useAsyncDvdRead) {
                     status = DVDReadPrio((DVDFileInfo *) stream, dst, numBlocks << 11, offset, 2);
                 } else {
                     s32 chunkSize = numBlocks << 11;
@@ -123,7 +123,7 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
                 tailSize = (avail + 0x1F) & ~0x1F;
             }
 
-            if (!g_useSyncDvdRead) {
+            if (!g_useAsyncDvdRead) {
                 status = DVDReadPrio((DVDFileInfo *) stream, stream->data, tailSize, offset, 2);
             } else {
                 DVDReadAsyncPrio((DVDFileInfo *) stream, stream->data, tailSize, offset, NULL, 2);

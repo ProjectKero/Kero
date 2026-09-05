@@ -48,7 +48,7 @@ extern PadSlot* g_padStatus;
 extern void* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own MaybeSetTextTarget(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). Named for this CONFIRMED common effect (frame update+draw suspended); the exact trigger/setter is not yet found in any decompiled function, so whether it's specifically disc-error-driven or a broader "system suspended" condition remains open - see this file's own investigation. */
-extern s32 g_useSyncDvdRead;
+extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before MaybeRunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
 extern s32 g_use60HzUpdate; /* CONFIRMED via game/HubTransitionUpdate.c's own delta-time select (`(g_use60HzUpdate != 0) ? 1/60 : 1/30`): 0 = 30Hz update (also here: waits for the correct VI field via VIWaitForRetrace before swapping), non-zero = 60Hz update (skips that field-wait). Also selects which of the 2 call shapes below g_gameStates[].update is invoked with; which shape corresponds to which rate, and where this flag is ever set non-zero, are still unconfirmed. */
 extern s32 g_actorManager;
 extern u32 g_resetComboHoldCounter; /* frames the reset pad-combo (held & 0x1600) has been continuously held this run; forces g_resetButtonPressed once it reaches 30. Resets to 0 whenever the combo isn't fully held. */
@@ -99,7 +99,7 @@ void MainLoop(void) {
     MaybeResetLanguageToDefault();
 
     fn_800CCF94();
-    g_useSyncDvdRead = 0;
+    g_useAsyncDvdRead = 0;
     g_frameUpdateSuspended = 0;
     g_use60HzUpdate = 0;
     lbl_8029C03C = NULL;

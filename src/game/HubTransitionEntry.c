@@ -54,7 +54,7 @@ extern char *g_titleCatPath;
  * THIS IS THE MISSING TITLE-SCREEN ASSET LOADER (see the long-open
  * "where's the title screen" investigation in kero_mainloop_exoskeleton
  * memory). It loads `title%s.cat` (via the same generic
- * SetDvdReadMode/LoadDvdAssetEntry/SetAsyncDvdRead LZ-asset-load sequence used
+ * SetDvdReadMode/LoadDvdAssetEntry/SetSyncDvdRead LZ-asset-load sequence used
  * throughout this project) and, if the load succeeds, splits the
  * decompressed archive into 5 sub-images by reading 6 consecutive u32
  * offsets packed at the start of the buffer (buf[1..6], i.e. a tiny
@@ -113,7 +113,7 @@ s32 MaybeHubTransitionEntry(HubItem *item) {
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
-    SetAsyncDvdRead();
+    SetSyncDvdRead();
 
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
