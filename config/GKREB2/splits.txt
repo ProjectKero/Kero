@@ -806,8 +806,14 @@ game/ClearActorExtraDataFlag0x2At0x22.c:
 game/PicwickState_2.c:
 	.text       start:0x8005B45C end:0x8005B4A8
 
+game/fn_8005B4A8.c:
+	.text       start:0x8005B4A8 end:0x8005B898
+
 game/PicwickMenuGrid.c:
 	.text       start:0x8005B898 end:0x8005DD34
+
+game/fn_8005DD34.c:
+	.text       start:0x8005DD34 end:0x8005E0DC
 
 game/MaybeDrawPicwickFrogsTab.c:
 	.text       start:0x8005E73C end:0x8005EA24
@@ -1721,7 +1727,7 @@ game/UpdateVsArenaSetupState.c:
 	.text       start:0x800C09CC end:0x800C2E80
 
 game/fn_800C5A74.c:
-	.text       start:0x800C5A74 end:0x800C5ABC
+	.text       start:0x800C5A2C end:0x800C5ABC
 
 game/MaybeUpdateHolePreviewState.c:
 	.text       start:0x800C5ABC end:0x800C5E5C

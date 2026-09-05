@@ -28,8 +28,8 @@ extern s32 lbl_8029C0C0;
 void UpdatePicwickState(s32 arg) {
     s32 stateId = lbl_8029C0C0;
 
-    fn_8005B4A8(lbl_8029C0C0, arg);
+    fn_8005B4A8((void *) lbl_8029C0C0, arg);
     if (g_frameUpdateSuspended == 0) {
-        fn_8005DD34(stateId);
+        fn_8005DD34((void *) stateId);
     }
 }

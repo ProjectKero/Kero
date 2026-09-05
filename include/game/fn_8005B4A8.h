@@ -3,6 +3,10 @@
 
 #include <dolphin/types.h>
 
-void fn_8005B4A8(s32 a, s32 b);
+/* The Picwick screen's (game state 4) real outer per-catch-up-frame loop
+ * - called once per frame from game/PicwickState_2.c's UpdatePicwickState
+ * as `fn_8005B4A8(lbl_8029C0C0, arg)`. See src/game/fn_8005B4A8.c for the
+ * full writeup. */
+void fn_8005B4A8(void *state, s32 frames);
 
 #endif

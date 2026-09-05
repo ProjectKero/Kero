@@ -74,11 +74,11 @@ extern s32 fn_801378AC(u8 *str);
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
- * comment for the full screen writeup). Called from fn_8005DD34 (the
- * screen's own top-level draw dispatcher, still undecompiled) only while
- * `state+0x20` (a per-tab crossfade byte, reused below to build this
- * function's own text colors) is nonzero - the same "gate a screen panel
- * behind its own fade byte/timer" idiom documented in
+ * comment for the full screen writeup). Called from fn_8005DD34 (game/
+ * fn_8005DD34.c, now decompiled - the screen's own top-level draw
+ * dispatcher) only while `state+0x20` (a per-tab crossfade byte, reused
+ * below to build this function's own text colors) is nonzero - the same
+ * "gate a screen panel behind its own fade byte/timer" idiom documented in
  * game/MaybeDrawVsSetupWizard.c's own top comment, just a plain byte
  * here instead of a float timer.
  *
