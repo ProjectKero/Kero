@@ -138,11 +138,57 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
  * bogus 4-arg guess; DrawQuad's own confirmed 2-arg shape - m2c attached
  * spurious trailing selection-mask registers left live from the
  * immediately preceding computation at several call sites, the same
- * dead-register class this project has hit many times before). Not yet
- * raw_bytes_match-diffed.
+ * dead-register class this project has hit many times before).
+ *
+ * UPDATED - first real byte-level (raw_bytes_match/diff_symbol) pass done.
+ * Call sequence is now confirmed 100% correct (all 50 `bl` targets, in
+ * order, byte-for-byte identical relocations vs retail - verified via a
+ * direct relocation-table walk, not just objdiff-cli's display). 3 real
+ * bugs found and fixed:
+ * (1) OptionsMenuState.scrollPhase was s16, compiling to `lha`; retail's
+ *     real load is `lhz` (zero-extend) - now u16 (see include/game/
+ *     OptionsMenu.h), matching HubItem.scrollPhase's already-correct type.
+ * (2) The controller-icon block's iconIndices/positions/icon-quad-base
+ *     offsets (0x570/0x584/0x4F0) were wrongly modeled as relative to
+ *     `atlas` (g_hubTransitionHandlers+0x1E0); retail computes them
+ *     straight off the raw g_hubTransitionHandlers base instead - the old
+ *     atlas-relative math would have read 0x1E0 bytes past where retail
+ *     actually reads, silently past this array's own documented 0x59C-byte
+ *     bound. Fixed.
+ * (3) Both DrawTextGlyphs call sites were missing a dead-but-materialized
+ *     6th "styleId" argument (retail still loads `li r5, 0x12` before the
+ *     call even though the callee never reads it) - restored via a
+ *     6-argument function-pointer cast so the real prototype elsewhere
+ *     stays accurate.
+ *
+ * One real structural fix landed: removed the single function-wide
+ * `atlas` local (was cached in a register across the whole function and
+ * all its calls); every site now recomputes `g_hubTransitionHandlers +
+ * 0x1E0 + N` from a plain cached `hubBase` pointer, matching retail's own
+ * per-call-site `addi r3,r31,0x1e0` + `addi r3,r3,N` shape instead of
+ * folding straight to one `addi`.
+ *
+ * Remaining gap (raw_bytes_match: still NOT identical, ~398 raw word
+ * diffs, our compiled size 0x66c vs retail's real 0x718 - 172 bytes
+ * short): for roughly three dozen of the address computations above
+ * (mostly the ones with NO runtime-computed mask, e.g. plain `atlas +
+ * 0x40`), MWCC folds `hubBase + 0x1E0 + N` into a single immediate
+ * (`addi r3,r31,0x220`) the same way in every isolated/small-scale
+ * compile test tried (plain inline arithmetic, a `static` helper under
+ * `-inline auto`, a real struct-field+array-index expression, 20+ uses of
+ * the identical subexpression in one function - all still fold to one
+ * instruction), yet retail's real, much larger/higher-register-pressure
+ * function keeps them as two separate adds throughout. Same effect
+ * observed on the prologue's register-save shape (retail: 4 individual
+ * `stw` for r28-r31; ours: one `stmw r27,0xc(r1)` saving 5 registers,
+ * r27 extra) - both read as one MWCC -O4 optimizer/register-allocator
+ * budget difference that only manifests at this function's real size and
+ * complexity, not reproducible in a smaller test file. Not chased
+ * further this pass; a permuter run against the full function is the
+ * next thing to try.
  */
 void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
-    u8 *atlas = g_hubTransitionHandlers + 0x1E0;
+    u8 *hubBase = g_hubTransitionHandlers;
     s32 i;
     s32 offset;
     u32 helpLine0;
@@ -156,31 +202,31 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    MaybeDrawTiledScrollBackground((TexturedRect *) atlas, 1, menuState->scrollPhase, 0x80, 0x40);
-    DrawQuad((TexturedRect *) (atlas + 0x10), 1);
+    MaybeDrawTiledScrollBackground((TexturedRect *) (hubBase + 0x1E0), 1, menuState->scrollPhase, 0x80, 0x40);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x10), 1);
 
     offset = 0;
     for (i = 0; i < 5; i++) {
         u8 cursor = menuState->cursor;
         s32 selectMask = (s32) ~((cursor - i) | (i - cursor)) >> 0x1F;
-        DrawQuadOffsetY((TexturedRect *) (atlas + (selectMask + 0x25) * 0x10), 0x708, offset);
+        DrawQuadOffsetY((TexturedRect *) (hubBase + 0x1E0 + (selectMask + 0x25) * 0x10), 0x708, offset);
         offset += 0x30;
     }
 
-    DrawQuad((TexturedRect *) (atlas + 0x40), 0x640);
-    DrawQuad((TexturedRect *) (atlas + 0x50), 0x640);
-    DrawQuad((TexturedRect *) (atlas + 0x60), 0x640);
-    DrawQuad((TexturedRect *) (atlas + 0x70), 0x640);
-    DrawQuad((TexturedRect *) (atlas + 0x80), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x40), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x50), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x60), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x70), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x80), 0x640);
 
     {
         s32 stereoMono = menuState->stereoMono;
         s32 isSet = (s32) (-(s32) stereoMono | stereoMono) >> 0x1F;
         s32 isClear = -((menuState->stereoMono == 0) & 1);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isSet + 0x27) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isClear + 0x27) * 0x10), 0x708, 0x80);
-        DrawQuad((TexturedRect *) (atlas + (isSet + 0xE) * 0x10), 0x640);
-        DrawQuad((TexturedRect *) (atlas + (isClear + 0x10) * 0x10), 0x640);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x27) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x27) * 0x10), 0x708, 0x80);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0xE) * 0x10), 0x640);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x10) * 0x10), 0x640);
     }
 
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
@@ -189,12 +235,12 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     {
         u8 cursor = menuState->cursor;
         s32 isRow1 = (s32) ~((cursor - 1) | (1 - cursor)) >> 0x1F;
-        DrawQuad((TexturedRect *) (atlas + (isRow1 + 0xA) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isRow1 + 0xA) * 0x10), 0x708);
     }
     {
         u8 cursor = menuState->cursor;
         s32 isRow2 = (s32) ~((cursor - 2) | (2 - cursor)) >> 0x1F;
-        DrawQuad((TexturedRect *) (atlas + (isRow2 + 0xC) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isRow2 + 0xC) * 0x10), 0x708);
     }
 
     offset = 0;
@@ -203,8 +249,8 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         u8 seVolume = menuState->seVolume;
         s32 bgmMask = (s32) ~((i - bgmVolume) | (bgmVolume - i)) >> 0x1F;
         s32 seMask = (s32) ~((i - seVolume) | (seVolume - i)) >> 0x1F;
-        DrawQuadOffsetX((TexturedRect *) (atlas + (bgmMask + 0x12) * 0x10), 0x640, offset);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (seMask + 0x14) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (bgmMask + 0x12) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (seMask + 0x14) * 0x10), 0x640, offset);
         offset += 0x43;
     }
 
@@ -212,10 +258,10 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         s32 toggle28 = menuState->toggle28;
         s32 isSet = (s32) (-(s32) toggle28 | toggle28) >> 0x1F;
         s32 isClear = -((menuState->toggle28 == 0) & 1);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isSet + 0x29) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isClear + 0x29) * 0x10), 0x708, 0x80);
-        DrawQuad((TexturedRect *) (atlas + (isSet + 0x16) * 0x10), 0x640);
-        DrawQuad((TexturedRect *) (atlas + (isClear + 0x18) * 0x10), 0x640);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x29) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x29) * 0x10), 0x708, 0x80);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x16) * 0x10), 0x640);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x18) * 0x10), 0x640);
     }
 
     {
@@ -224,31 +270,39 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         s32 isB = (s32) ~((controllerType - 1) | (1 - controllerType)) >> 0x1F;
         s32 isC = (s32) ~((controllerType - 2) | (2 - controllerType)) >> 0x1F;
 
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isA + 0x2B) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isB + 0x2B) * 0x10), 0x708, 0x56);
-        DrawQuadOffsetX((TexturedRect *) (atlas + (isC + 0x2B) * 0x10), 0x708, 0xAC);
-        DrawQuad((TexturedRect *) (atlas + (isA + 0x1A) * 0x10), 0x708);
-        DrawQuad((TexturedRect *) (atlas + (isB + 0x1C) * 0x10), 0x708);
-        DrawQuad((TexturedRect *) (atlas + (isC + 0x1E) * 0x10), 0x708);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isA + 0x2B) * 0x10), 0x708, 0);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isB + 0x2B) * 0x10), 0x708, 0x56);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isC + 0x2B) * 0x10), 0x708, 0xAC);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isA + 0x1A) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isB + 0x1C) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isC + 0x1E) * 0x10), 0x708);
     }
 
-    DrawQuad((TexturedRect *) (atlas + 0x2C0), 0x708);
-    DrawQuad((TexturedRect *) (atlas + 0x2D0), 0x708);
-    DrawQuad((TexturedRect *) (atlas + 0x220), 0x708);
-    DrawQuad((TexturedRect *) (atlas + 0x230), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2C0), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2D0), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x220), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x230), 0x708);
 
     if (menuState->cursor == 4) {
         /* Controller Type row: draw 6 small per-choice decoration quads
-         * (icons?) instead of the per-language help text below. */
-        u8 *iconIndices = atlas + 0x570 + menuState->controllerType * 6;
-        s16 *positions = (s16 *) (atlas + 0x584);
+         * (icons?) instead of the per-language help text below. CONFIRMED
+         * via a real byte-level diff pass that iconIndices/positions/the
+         * icon quad base below are relative to plain g_hubTransitionHandlers
+         * itself, NOT to the +0x1E0 "atlas" base every other offset in this
+         * function uses (retail computes these 3 via `addi rX, r31, N`
+         * straight off the raw base register, never adding 0x1E0 first) -
+         * the previous atlas-relative guess would have overflowed this
+         * array's own documented 0x59C-byte bound (see extern declaration
+         * comment above), a real prior bug this pass fixed. */
+        u8 *iconIndices = hubBase + 0x570 + menuState->controllerType * 6;
+        s16 *positions = (s16 *) (hubBase + 0x584);
 
-        DrawQuad((TexturedRect *) (atlas + 0x2E0), 0x640);
-        DrawQuad((TexturedRect *) (atlas + 0x2F0), 0x640);
-        DrawQuad((TexturedRect *) (atlas + 0x300), 0x640);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2E0), 0x640);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2F0), 0x640);
+        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x300), 0x640);
 
         for (i = 0; i < 6; i++) {
-            DrawQuadOffsetXY((TexturedRect *) (atlas + 0x4F0 + iconIndices[i] * 0x10), 0x640,
+            DrawQuadOffsetXY((TexturedRect *) (hubBase + 0x4F0 + iconIndices[i] * 0x10), 0x640,
                 positions[i * 2], positions[i * 2 + 1]);
         }
         return;
@@ -286,10 +340,21 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
 
+    /* Retail's own compiled call sites here still load a dead 6th "styleId"
+     * literal (always 0x12) into r5 before calling, even though
+     * DrawTextGlyphs's own real, landed 5-argument body (game/
+     * DrawTextGlyphs.c, TRUE 100%) never reads a 6th argument - confirmed
+     * via a direct byte-level diff pass. Called through a 6-argument
+     * function-pointer cast (rather than widening the real prototype,
+     * which stays accurate everywhere else it's declared) so this dead
+     * load is reproduced byte-for-byte; same class of retail-keeps-a-
+     * dead-argument-materialized bug as elsewhere in this project. */
     if (helpLine0 != 0) {
-        DrawTextGlyphs(0x1E6173FF, (char *) helpLine0, lbl_8029CBD0, lbl_8029CBD4, g_menuCursorScaleMax);
+        ((void (*)(u32, char *, f32, f32, f32, s32)) DrawTextGlyphs)(
+            0x1E6173FF, (char *) helpLine0, lbl_8029CBD0, lbl_8029CBD4, g_menuCursorScaleMax, 0x12);
     }
     if (helpLine1 != 0) {
-        DrawTextGlyphs(0x1E6173FF, (char *) helpLine1, lbl_8029CBD0, lbl_8029CBDC, g_menuCursorScaleMax);
+        ((void (*)(u32, char *, f32, f32, f32, s32)) DrawTextGlyphs)(
+            0x1E6173FF, (char *) helpLine1, lbl_8029CBD0, lbl_8029CBDC, g_menuCursorScaleMax, 0x12);
     }
 }
