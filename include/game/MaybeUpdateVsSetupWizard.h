@@ -93,16 +93,20 @@
  *
  *   - The literal store `g_nextGameStateIndex = 20` (`li r0,0x14` @
  *     0x800C6320 into 0x8029C028) exists in exactly ONE place in the ENTIRE
- *     retail binary: inside `fn_800C6080` (still undecompiled, symbol table
- *     only), a per-active-slot loop that reads pad state and a per-slot
- *     "mode" byte at its own state's +0x22, dispatching mode 1 -> nextState
- *     20 (VS_ARENA), mode 2 -> nextState 0 (LOADING), mode 0 -> (nested
- *     checks, falls back to nextState 3/COURSE_SELECT), mode 3 -> no-op.
- *     `find_bl_callers` shows fn_800C6080 is called from exactly one place:
- *     0x800C5AF4, inside MaybeUpdateHolePreviewState (0x800C5ABC,
- *     GAME_STATE_HOLE_PREVIEW = 19's own real per-frame update, itself still
- *     undecompiled). So the REAL forward trigger into GAME_STATE_VS_ARENA is
- *     GAME_STATE_HOLE_PREVIEW, not GAME_STATE_VS_SETUP directly.
+ *     retail binary: inside `MaybeUpdateHolePreviewLogic` (was `fn_800C6080`,
+ *     now DECOMPILED 2026-09-05, 91.1% fuzzy - see
+ *     game/MaybeUpdateHolePreviewLogic.c), a per-catch-up-tick loop that
+ *     reads pad state and a per-tick "mode" byte at its own state's +0x22,
+ *     dispatching mode 1 -> nextState 20 (VS_ARENA), mode 2 -> nextState 0
+ *     (LOADING), mode 0 -> (nested checks against the active save slot's
+ *     own world-cleared/tutorial-gate fields, falls back to nextState
+ *     3/COURSE_SELECT), mode 3 -> no-op. `find_bl_callers` shows this
+ *     function is called from exactly one place: 0x800C5AF4, inside
+ *     MaybeUpdateHolePreviewState (0x800C5ABC, GAME_STATE_HOLE_PREVIEW = 19's
+ *     own real per-frame update, now ALSO decompiled, 97.5% fuzzy - see
+ *     game/MaybeUpdateHolePreviewState.c). So the REAL forward trigger into
+ *     GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not GAME_STATE_VS_SETUP
+ *     directly.
  *
  *   - This is independently confirmed from the OTHER direction by code
  *     already landed: UpdateVsArenaSetupState's own ENTRY state (case 0,
@@ -115,9 +119,12 @@
  *
  * Real flow (per this evidence): SELECT MODE "VS Mode" -> GAME_STATE_VS_SETUP
  * (13, this wizard: ruleset picker + one-time initial Assign/Character+Frog/
- * Get Ready) -> GAME_STATE_CHARACTER_SELECT (14, not yet decompiled) ->
+ * Get Ready) -> GAME_STATE_CHARACTER_SELECT (14, now DECOMPILED 2026-09-05 -
+ * see game/CharacterSelectState.c/include/game/CharacterSelectState.h,
+ * CONFIRMED to be Champion mode's own single-player character-select screen,
+ * a separate implementation/struct from this wizard's own state 4) ->
  * eventually GAME_STATE_HOLE_PREVIEW (19, shown between holes for multiple
- * modes per its own enum comment) -> when that hole's per-slot "mode" byte
+ * modes per its own enum comment) -> when that hole's per-tick "mode" byte
  * says VS, GAME_STATE_VS_ARENA (20, UpdateVsArenaSetupState's OWN
  * Entry/Assign/Character+Frog/Get Ready, presumably the PER-HOLE re-setup:
  * confirm controllers/COM, optionally reselect character+frog, and shop
@@ -127,14 +134,31 @@
  * TWICE: once as this wizard's one-time initial setup (state 13, run once
  * from the main menu), and again as UpdateVsArenaSetupState's recurring
  * per-hole re-setup (state 20, run from the between-holes HOLE_PREVIEW
- * dispatch) - not dead code and not two unrelated modes. The exact real-world
- * meaning of HOLE_PREVIEW's "mode" byte (why a VS round needs a full
- * Assign/Character+Frog/Get Ready redo every hole rather than just Get
- * Ready) and the 14->19 link (CHARACTER_SELECT's own real update/exit isn't
- * decompiled yet, so the literal handoff into HOLE_PREVIEW wasn't directly
- * observed, only inferred from HOLE_PREVIEW's already-documented generic
- * between-holes role) remain open for a future session that decompiles
- * MaybeUpdateHolePreviewState/fn_800C6080/MaybeUpdateCharacterSelectState.
+ * dispatch) - not dead code and not two unrelated modes.
+ *
+ * The 14->19 link itself remains INFERRED, not directly observed, even after
+ * decompiling CHARACTER_SELECT's own init/update/exit AND both of its own
+ * per-tick phase handlers' addresses: an exhaustive scan of every
+ * `sth ...,g_nextGameStateIndex@sda21` in CharacterSelectState's ENTIRE
+ * containing auto-blob (0x80083CC0-0x800850D0 - covers fn_80084370/
+ * fn_80084260, the 2 real phase-table targets `lbl_8029BD58` dispatches to,
+ * neither independently decompiled) found exactly ONE such store, and it
+ * sets nextState to 1 (GAME_STATE_LOGO), not 19 - gated on a
+ * `lbl_80262520`-based progress/threshold check (the same shared "grow
+ * state"/progress-bar widget used project-wide, e.g. game/GameBoot.c's own
+ * loading-bar fill). This is consistent with (not contradicting) the 14->19
+ * link: this project has ALREADY independently established that starting a
+ * Champion/Stroke-Play/tutorial run routes THROUGH GAME_STATE_LOGO's own
+ * central router first (see game/ActorEventHandlerCluster_8002A358.c's own
+ * `OpStartChampionOrStrokePlayPreset` comment and game/LogoState.c) rather
+ * than jumping directly to gameplay - so CHARACTER_SELECT's own real "done
+ * picking, continue" edge most plausibly ALSO routes back through LOGO (1)
+ * as the same shared entry point, which then picks the actual next state
+ * (eventually HOLE_PREVIEW) via its own already-documented
+ * `lbl_8029C070`/`lbl_8029C090` dispatch - not a direct 14->19 literal store.
+ * Confirming that exact indirection chain is left for a future session that
+ * decompiles fn_80084370/fn_80084260 and traces LOGO's own router for this
+ * specific entry path.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b);
 

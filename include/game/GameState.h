@@ -153,7 +153,46 @@ typedef enum GameStateIndex {
                                        * address/size/behavior confirmed via m2c + ground-truth disasm only - an
                                        * honest partial landing given the function's size, ~7KB with dozens of
                                        * still-unnamed struct fields). */
-    GAME_STATE_CHARACTER_SELECT = 14, /* character select */
+    GAME_STATE_CHARACTER_SELECT = 14, /* RESOLVED 2026-09-05 (decompiled MaybeInit/Update/
+                                       * ExitCharacterSelectState, game/CharacterSelectState.c,
+                                       * 63/76/57% fuzzy respectively): CONFIRMED via real code
+                                       * (not assumed) to be Champion mode's own single-player
+                                       * character-selection screen - a SEPARATE implementation
+                                       * from VS Mode's own "SELECT A CHARACTER AND FROG" screen
+                                       * (game/UpdateVsArenaSetupState.c / GAME_STATE_VS_SETUP's
+                                       * own MaybeUpdateVsSetupWizard). Real evidence for "separate,
+                                       * not shared": a completely different struct (0x230-byte
+                                       * CharacterSelectState blob at global `lbl_8029C0A8`, vs
+                                       * VsArenaSetupState's own much larger/differently-shaped
+                                       * blob) and a completely different state-machine mechanism -
+                                       * this screen dispatches every per-catch-up-tick pad update
+                                       * through a real, tiny 2-entry function-pointer table
+                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main carousel, 0x620
+                                       * bytes; [1]=fn_80084260 a much smaller confirm/exit screen,
+                                       * 0x110 bytes - neither independently decompiled), not VS's
+                                       * own inline cursor/exclusion-bitmask switch. `init`
+                                       * allocates/zeroes the blob, resets the actor manager/font
+                                       * atlases, loads this screen's own DVD asset
+                                       * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
+                                       * seeds a progress-bar widget via fn_801400A0. `update`
+                                       * advances a wrapping "carousel angle" float by real elapsed
+                                       * time (not a catch-up-tick count), polls up to 4 controllers
+                                       * per catch-up tick, ORs every active player's own `trg`
+                                       * (from `g_levelTransitionParams`' own stride-0x24 per-
+                                       * player array) into the input the phase table receives,
+                                       * lazily allocates/frees a help-overlay handle (fn_800BFC14/
+                                       * fn_800BC618) gated on a `state->unk154` flag the phase
+                                       * handlers themselves control, then draws 2 texture-bound
+                                       * quad groups (a highlight-glow crossfade pair and a single
+                                       * confirm-panel quad) each frame. `exit` tears the blob back
+                                       * down (ambient sound channel reset, help-overlay/DVD-asset
+                                       * free, actor manager reset). See
+                                       * include/game/CharacterSelectState.h for the full field-by-
+                                       * field struct writeup and include/game/
+                                       * MaybeUpdateVsSetupWizard.h for the full 13->14->19->20
+                                       * chain evidence this confirms from the OTHER direction (VS
+                                       * Setup's own wizard hands off to this state on completion,
+                                       * per that header's own real-relocation scan). */
     GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c. */
     GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
                                        * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
@@ -322,14 +361,35 @@ typedef enum GameStateIndex {
     GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - CONFIRMED 2026-09-05 via a
                                        * real screenshot: an aerial course-layout map labeled "<World> / Hole N"
                                        * (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course,
-                                       * before the "Now Loading" screen. Also CONFIRMED as the real trigger into
-                                       * GAME_STATE_VS_ARENA (20): its own real update (MaybeUpdateHolePreviewState,
-                                       * 0x800C5ABC, still undecompiled) calls fn_800C6080, whose per-slot "mode"
+                                       * before the "Now Loading" screen. DECOMPILED 2026-09-05
+                                       * (MaybeUpdateHolePreviewState, 0x800C5ABC, 97.5% fuzzy, and its own real
+                                       * per-catch-up-tick driver MaybeUpdateHolePreviewLogic - was fn_800C6080,
+                                       * 0x800C6080, 91.1% fuzzy - see game/MaybeUpdateHolePreviewState.c/
+                                       * game/MaybeUpdateHolePreviewLogic.c and include/game/HolePreviewState.h for
+                                       * the full struct/mechanism writeup). CONFIRMED as the real trigger into
+                                       * GAME_STATE_VS_ARENA (20): MaybeUpdateHolePreviewLogic's per-tick "mode"
                                        * byte dispatch is the ONLY place in the whole retail binary that stores
-                                       * literal 20 into g_nextGameStateIndex - see
-                                       * include/game/MaybeUpdateVsSetupWizard.h's own comment for the full
-                                       * evidence chain (also confirmed from the reverse direction: state 20's
-                                       * own ENTRY screen returns here on cancel). */
+                                       * literal 20 into g_nextGameStateIndex (mode 1's A-button confirm branch) -
+                                       * see include/game/MaybeUpdateVsSetupWizard.h's own comment for the full
+                                       * evidence chain (also confirmed from the reverse direction: state 20's own
+                                       * ENTRY screen returns here on cancel). The same "mode" byte is a simple
+                                       * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
+                                       * Select" choice (confirm inspects the active save slot's own world-cleared
+                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_COURSE_SELECT,
+                                       * or setting an internal one-shot "not ready yet" flag when no world is
+                                       * cleared yet or the tutorial still needs nudging), mode 1 is the "VS Arena"
+                                       * choice (confirms straight to state 20) - i.e. THIS is the real "which mode
+                                       * to enter/continue" chooser between holes, not a VS-only screen; a fresh
+                                       * B press unconditionally requests nextState 11 (GAME_STATE_MOVIE2, a
+                                       * transition/fade bridge rather than literally "play a movie"). The aerial
+                                       * map overlay itself is drawn ONLY while PAD_BUTTON_X is held on pad 0 -
+                                       * confirmed via the exact bit this session's disasm decoded (bit 21 MSB-
+                                       * numbering = 0x400 = PAD_BUTTON_X) gating a 15-quad UV atlas draw
+                                       * (`lbl_80250E68`, a real `TexturedRect[18]`) plus the active player's own
+                                       * render-slot portrait texture and a "Hole N" text label - i.e. holding X
+                                       * reveals the map, releasing it shows the mode-choice UI instead (2 crossfade-
+                                       * animated panels, one per mode, ticked every catch-up frame regardless of
+                                       * which is currently visible). */
     GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready
                                        * item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a
                                        * landed decompile (game/UpdateVsArenaSetupState.c, 75.7% fuzzy). Its

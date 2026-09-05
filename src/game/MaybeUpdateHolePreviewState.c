@@ -1,0 +1,137 @@
+#include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/HolePreviewState.h"
+#include "game/RenderPipelineState.h"
+#include "game/DrawGradientQuad.h"
+#include "game/DrawQuadAtCorners.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/SetTevPresetA.h"
+#include "game/Message.h"
+#include "game/fn_800BEC88.h"
+#include "game/MaybeInitTextRenderState.h"
+#include "game/sweep_800BEC50.h"
+#include "game/fn_8013FD1C.h"
+#include "game/fn_8013F0F0.h"
+#include "m2c_macros.h"
+
+extern void fn_800C5E5C(HolePreviewState *state, PadSlot *pad, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x800C5E5C) - real 3-arg signature confirmed via this function's own call site, not decompiled here per this project's single-function scope */
+extern void fn_800C64B8(HolePreviewState *state); /* still-unclaimed neighbor (0x800C64B8) - draws the "Hole N" text banner content; real 1-arg signature confirmed via this call site */
+extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature, see game/ScorecardStateUpdate.c's own comment */
+
+extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
+extern s32 g_actorManager;
+extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern void *lbl_8029BDF0; /* real shape unconfirmed - only specific fields are read at each call site, see game/ScorecardStateUpdate.c's own comment */
+extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
+extern s32 g_frameUpdateSuspended;
+extern PadSlot *g_padStatus;
+extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget, see game/HubTransitionUpdate.c's own extern comment */
+extern u8 lbl_802624E0[0x40];
+extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
+
+/* GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
+ * include/game/GameState.h's own enum comment and
+ * include/game/HolePreviewState.h for the full evidence trail this pass
+ * confirmed. `elapsedFrames` is the standard GameStateFunc update shape's
+ * first argument (`&g_gameStates[19]` itself, the 2nd MainLoop argument,
+ * is never read here).
+ *
+ * Gated on `lbl_8029C1A0->pendingAction` (see HolePreviewState.h): while
+ * clear, this runs the NORMAL per-frame path - ticks
+ * MaybeUpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
+ * fn_800C6080) once per catch-up frame, then, when frame updates aren't
+ * suspended, draws a fullscreen gradient backdrop, the "Hole N" banner
+ * content (fn_800C64B8), and - ONLY while X is held on pad 0
+ * (state->xHeld) - the full 15-quad aerial course-layout map atlas
+ * (lbl_80250E68) plus the active player's own render-slot portrait
+ * texture and a "Hole N" text label. Once `pendingAction` becomes nonzero
+ * (MaybeUpdateHolePreviewLogic's own mode-0-confirm special cases), this
+ * instead runs the alternate per-catch-up-frame branch (fn_800C5E5C, a
+ * still-unclaimed neighbor) with a much simpler draw/text-window
+ * teardown tail - presumably a one-shot "not ready yet" bounce/fade
+ * before falling back to Course Select. */
+void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
+    HolePreviewState *state = (HolePreviewState *) lbl_8029C1A0;
+    s32 tick;
+
+    if (state->pendingAction == 0) {
+        MaybeUpdateHolePreviewLogic(state, elapsedFrames);
+
+        if (g_frameUpdateSuspended == 0) {
+            MaybeResetTextWindows();
+            MaybeSetTextRenderState();
+            MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
+            fn_800C64B8(state);
+
+            if (state->xHeld != 0) {
+                /* Active player's own render-slot portrait, same
+                 * lbl_80262AD8[7] "camera target" slot Champion mode and
+                 * game/LevelStateUpdateSuddenDeath.c's own analogous
+                 * message-overlay block already use - real slotRec/entry
+                 * struct shapes not independently confirmed, raw offset
+                 * casts flagged honestly rather than guessed field names
+                 * (same precedent as that file's own comment). */
+                u8 *slotRec = (u8 *) lbl_80262AD8[7];
+                u8 *entry = (u8 *) g_actorManager + 0x4C + (*(s16 *) (slotRec + 0x14) * 8);
+                u8 *sub = *(u8 **) (entry + 8);
+
+                Thunk_800A52D8();
+                BindTextTexture(*(u16 *) (sub + 0x2E));
+                MaybeSetTevPresetB(1);
+
+                DrawQuadOffsetXY(&lbl_80250E68[0], 1, 0xC8, 0x96);
+                DrawQuadAtCorners(&lbl_80250E68[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
+                DrawQuadOffsetXY(&lbl_80250E68[2], 1, 0xC8, 0x106);
+                DrawQuadAtCorners(&lbl_80250E68[3], 1, 0xE8, 0x96, 0x190, 0xCE);
+                DrawQuadAtCorners(&lbl_80250E68[4], 1, 0xE8, 0xCE, 0x190, 0x106);
+                DrawQuadAtCorners(&lbl_80250E68[5], 1, 0xE8, 0x106, 0x190, 0x126);
+                DrawQuadOffsetXY(&lbl_80250E68[6], 1, 0x190, 0x96);
+                DrawQuadAtCorners(&lbl_80250E68[7], 1, 0x190, 0xCE, 0x1B0, 0x106);
+                DrawQuadOffsetXY(&lbl_80250E68[8], 1, 0x190, 0x106);
+                DrawQuadOffsetXY(&lbl_80250E68[9], 1, 0x11E, 0x9C);
+                DrawQuadOffsetXY(&lbl_80250E68[10], 1, 0xF7, 0x9A);
+                DrawQuadOffsetXY(&lbl_80250E68[10], 1, 0x164, 0x9A);
+                DrawQuadOffsetXY(&lbl_80250E68[11], 1, 0xE0, 0xA1);
+                DrawQuadOffsetXY(&lbl_80250E68[11], 1, 0x181, 0xA1);
+                DrawQuadOffsetXY(&lbl_80250E68[12], 1, 0xEB, 0xC9);
+                DrawQuadOffsetXY(&lbl_80250E68[13], 1, 0xEB, 0xE1);
+                DrawQuadOffsetXY(&lbl_80250E68[14], 1, 0xEB, 0xF9);
+
+                SetFontAtlas(0);
+                MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1,
+                    *(void **) ((u8 *) lbl_8029BDF0 + 0x5C), 0x1E6173FF);
+            }
+
+            if (lbl_80262520[0] != 0) {
+                fn_8013FD1C(lbl_80262520);
+            }
+            if (lbl_802624E0 != 0) {
+                fn_8013F0F0();
+            }
+
+            MaybeRestoreRenderState();
+            MaybeFinishFrameCopy();
+        }
+    } else {
+        for (tick = 0; tick < elapsedFrames; tick++) {
+            if (tick > 0) {
+                g_padStatus = UpdatePadSystem(0);
+            }
+            fn_800C5E5C(state, g_padStatus, lbl_8029EF70);
+        }
+
+        MaybeResetTextWindows();
+        MaybeSetTextRenderState();
+        if (state->frameCopyPendingPtr != 0) {
+            fn_800BEC88();
+        }
+        if (state->needsInitTextRenderState != 0) {
+            MaybeInitTextRenderState();
+        }
+        MaybeRestoreRenderState();
+        MaybeFinishFrameCopy();
+        if (state->frameCopyPendingPtr != 0) {
+            Thunk_800BEC64(state->frameCopyPendingPtr);
+        }
+    }
+}

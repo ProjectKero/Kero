@@ -980,6 +980,9 @@ game/SetSharedFloatField0x8.c:
 game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
 
+game/CharacterSelectState.c:
+	.text       start:0x80084990 end:0x80085054
+
 game/sweep/sweep_800850D0.c:
 	.text       start:0x800850D0 end:0x800850E0
 
@@ -1673,6 +1676,12 @@ game/UpdateVsArenaSetupState.c:
 
 game/fn_800C5A74.c:
 	.text       start:0x800C5A74 end:0x800C5ABC
+
+game/MaybeUpdateHolePreviewState.c:
+	.text       start:0x800C5ABC end:0x800C5E5C
+
+game/MaybeUpdateHolePreviewLogic.c:
+	.text       start:0x800C6080 end:0x800C64B8
 
 game/HolePreviewState.c:
 	.text       start:0x800C66CC end:0x800C6708
