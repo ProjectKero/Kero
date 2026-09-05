@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/MaybeSetUnlockFlag.h"
 
-extern void *g_currentSaveSlot;
+#include "game/SaveSlotState.h"
 
 /**
  * @note Address: 0x80025DC0
@@ -20,8 +20,8 @@ extern void *g_currentSaveSlot;
  */
 void MaybeApplyUnlockMask(void *ctx, u8 *end) {
     if (g_currentSaveSlot != NULL) {
-        *(s32 *) ((u8 *) g_currentSaveSlot + 0x7C) |= *(s32 *) (end - 4);
-        *(s32 *) ((u8 *) ctx + 0x10) = *(s32 *) ((u8 *) g_currentSaveSlot + 0x7C);
+        ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);
+        *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
         if (*(s32 *) (end - 4) & 0x10) {
             MaybeSetUnlockFlag(8);
         }

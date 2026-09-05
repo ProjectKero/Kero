@@ -379,7 +379,7 @@ void MaybeUpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         fn_8013F894(lbl_8029C068, lbl_8029C9A0);
     }
 
-    fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_currentSaveSlot + 0x3E)) >> 2) & 1));
+    fn_8013F7B8(lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
