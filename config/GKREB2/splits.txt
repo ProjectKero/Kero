@@ -1169,6 +1169,9 @@ game/fn_800ABFE0.c:
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
 
+game/fn_800AD458.c:
+	.text       start:0x800AD458 end:0x800AD6DC
+
 game/MaybeResetActorManager.c:
 	.text       start:0x800AD6DC end:0x800AD8F8
 
@@ -1571,6 +1574,9 @@ game/AllocViewportState.c:
 
 game/fn_800BFC14.c:
 	.text       start:0x800BFC14 end:0x800C0294
+
+game/fn_800C5A74.c:
+	.text       start:0x800C5A74 end:0x800C5ABC
 
 game/HolePreviewState.c:
 	.text       start:0x800C66CC end:0x800C6708
@@ -2554,6 +2560,9 @@ dolphin/mtx/mtx44.c:
 game/SetVec3Fields.c:
 	.text       start:0x8012D274 end:0x8012D284
 
+game/fn_8012D2B4.c:
+	.text       start:0x8012D2B4 end:0x8012D48C
+
 game/sweep/sweep_8012D48C.c:
 	.text       start:0x8012D48C end:0x8012D4A0
 
@@ -2613,6 +2622,9 @@ game/fn_8012EBD4.c:
 
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012ED64
+
+game/fn_8012ED64.c:
+	.text       start:0x8012ED64 end:0x8012EE24
 
 game/GameSystem_2.c:
 	.text       start:0x8012EE24 end:0x8012F170
@@ -2782,6 +2794,9 @@ game/AdvanceGrowState.c:
 
 game/SetProgressBarWidgetMode.c:
 	.text       start:0x80140098 end:0x801400A0
+
+game/fn_801400A0.c:
+	.text       start:0x801400A0 end:0x80140120
 
 game/MtxTranspose44.c:
 	.text       start:0x801401E0 end:0x80140244
