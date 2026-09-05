@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_8012A03C.h"
 #include "game/fn_8014038C.h"
+#include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -194,8 +195,7 @@ s32 fn_800B5C60(void *a, void *b) {
                 ps_mul   ps_3, ps_3, ps_0
                 psq_l    ps_0, 8(pNormal), 1, 0
                 lfs      ps_2, 4(pNormal)
-                ps_madd  ps_1, ps_1, ps_0, ps_3
-                ps_sum0  ps_3, ps_1, ps_3, ps_3
+                PS_DOT_MADD_SUM0(ps_3, ps_1, ps_3, ps_1, ps_0)
                 fneg     ps_3, ps_3
             }
 #endif // clang-format on
