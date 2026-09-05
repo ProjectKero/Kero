@@ -52,7 +52,13 @@ extern FontAtlasContext *g_activeFontAtlas;
  *     lanes) - m2c can't decode ps_* math (see kero_ps_math_asm_blocks
  *     memory), hand-transcribed directly from disasm as an asm block
  *     (established convention, most recently game/HubTransitionUpdate.c's
- *     ScaleBoxAboutCenterAndDraw). Retail hoists the pivot-pair `psq_l`
+ *     ScaleBoxAboutCenterAndDraw, which uses this exact same `ps_sub`+
+ *     `ps_madds0` formula but was CONFIRMED NOT mergeable with this file
+ *     into one shared function - see that function's own comment for the
+ *     real MWCC compile+rebuild test showing that factoring the shared
+ *     math out changes -inline auto's compiled shape at the call site even
+ *     for a trivial helper, so both stay independent asm islands).
+ *     Retail hoists the pivot-pair `psq_l`
  *     out of the per-glyph loop (loaded once, kept live in a register
  *     across every iteration); this port's asm block reloads it every
  *     iteration instead (a real, accepted residual - MWCC's own inline-asm

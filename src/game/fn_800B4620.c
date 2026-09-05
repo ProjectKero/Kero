@@ -78,6 +78,22 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * kero_ps_math_asm_blocks memory), matching this project's established
  * convention.
  *
+ * The "fold idiom" shared with those 2 files is specifically the minimal
+ * 3-instruction `ps_mul`+`ps_madd`+`ps_sum0` horizontal-dot core, not the
+ * full delta+dot block above: direct disasm cross-check (tools/elfutil.py
+ * disasm_dol) confirms MaybeSegmentIntersect2D.c/fn_800B5C60.c's own dot
+ * instances dot 2 ALREADY-AVAILABLE vectors directly (no preceding
+ * `ps_sub` delta step), while both of THIS function's dot blocks compute
+ * `dot(pos-vtx0, normal)` (2 `ps_sub`s first) - and this function's own
+ * dotA delta is additionally kept live and reused by dotB's corner-offset
+ * macro (see above), a cross-block register dependency a real standalone
+ * shared function call couldn't reproduce. Confirmed NOT one common
+ * callable function across the 3 files: left as 3 separate hand-
+ * transcribed asm islands, each matching its own file's real instruction
+ * order exactly (see game/HubTransitionUpdate.c's ScaleBoxAboutCenterAndDraw
+ * comment for a directly-tested example of this same class of "looks
+ * shareable, isn't" gotcha with a real MWCC compile+rebuild).
+ *
  * The dotB side's real retail code is MORE than just this dot product,
  * though: retail's real posB-side plane-distance macro (see this file's
  * own note above) evaluates the SAME dot product TWICE - once "plain"
