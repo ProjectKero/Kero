@@ -5866,17 +5866,21 @@ struct {
      19 Sebastian     (lbl_8015686C) - "Picwick's frog" (lbl_80156878), a bio not a desc
      20 Slugger       (lbl_8029F1F0) - "Sluggy's frog" (lbl_80156888), a bio not a desc
 
-   Cross-reference attempted against game/UpdateVsArenaSetupState.c's
+   CONFIRMED 2026-09-05 via a real user screenshot + direct gameplay
+   knowledge: item #18 "Big 10 Bang" is NOT a per-match STOCKED/consumable
+   slot - the user's save has every other item stocked with a real count,
+   but Big 10 Bang shows no stock count at all. Per the user: it unlocks
+   after a specific story beat and is "just a story only gimmick" (all 17
+   others are normal stockable/usable items) - a one-time story-progression
+   unlock, not something bought/restocked like the other 17. This exactly
+   matches `game/UpdateVsArenaSetupState.c`'s
    `state->stockedItemCounts[0x11]` (17 bytes, copied from lbl_802502B0+0x28,
-   see that file's own struct comment) - the byte count (17) is one short of
-   this table's 18 real items, so either item #18 "Big 10 Bang" is NOT a
-   per-match STOCKED/consumable slot (plausible: a "make items bigger"
-   effect reads more like a standing perk than a limited-use pickup) or the
-   count/name-table item-ID spaces are offset by one somewhere not yet
-   found - NOT confirmed either way, flagging honestly rather than forcing
-   a fit. No evidence found (in current source) of the 5 shop-counter
+   see that file's own struct comment) being one short of this table's 18
+   real entries - the 17-slot count array covers items #1-17 only; Big 10
+   Bang is real, confirmed, real-item content, just never a stockpileable
+   consumable. No evidence found (in current source) of the 5 shop-counter
    "categories" this session's task described mapping onto groups of these
-   18 items - `stockedItemCounts` is a single flat 17/18-slot count array,
+   18 items - `stockedItemCounts` is a single flat 17-slot count array,
    not visibly split into 5 sub-ranges; that specific claim is NOT
    confirmed and may not exist. */
 struct {
