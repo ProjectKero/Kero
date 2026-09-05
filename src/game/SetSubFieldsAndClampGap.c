@@ -12,7 +12,7 @@ extern const f32 kMinGapValue;
  * threshold (kGapEpsilon), in which case +0x30 becomes
  * `kMinGapValue + x` instead - a minimum-gap clamp between the two
  * float values. Real struct/field names unconfirmed; sole confirmed
- * caller fn_8002E054 (still unclaimed itself).
+ * caller OpForwardThreeValuesTwoFloats1 (game/ActorEventHandlerCluster_8002DC24.c, was fn_8002E054).
  *
  * TRUE 100% (raw_bytes_match 12/12), but with an honest caveat: the
  * f0/f3 register tie-break between `gap`/`threshold` was NOT closed by

@@ -53,7 +53,7 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  * rotX/rotZ intermediate chain, not a logic difference. Tried several
  * statement-order/variable-reuse variants; this is the closest found.
  */
-void fn_8002AE94(ActorEventRecord *record, void *list) {
+void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     f32 *dest = *(f32 **) ((u8 *) g_actorManager + 0xC);
     u8 *base = (u8 *) args[-4];
@@ -91,7 +91,7 @@ void fn_8002AE94(ActorEventRecord *record, void *list) {
  * the returned pointer and list[-1]. Stores the returned pointer into
  * record->result.
  */
-void fn_8002AF60(ActorEventRecord *record, void *list) {
+void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list) {
     extern void Nop_800CBA50(void *a, f32 b);
 
     s32 *args = (s32 *) list;
@@ -176,10 +176,10 @@ void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *list) {
  * Entry in the g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards 8 argSlots
  * values (2 int, 4 float, 2 int, in that order) to fn_800CBDD4 (see
- * game/fn_8002AF60.c for the same target) and stores the returned
+ * game/MaybeSpawnActorExtended1.c for the same target) and stores the returned
  * pointer into record->result.
  */
-void fn_8002B0D8(ActorEventRecord *record, void *list) {
+void MaybeSpawnActorExtended2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = (s32) fn_800CBDD4(args[-8], args[-7], *(f32 *) &args[-6], *(f32 *) &args[-5],
@@ -212,7 +212,7 @@ void MaybeForwardSoundParams2(ActorEventRecord *dest, s32 *list) {
  * not independently landed - signature a working guess from this call
  * site) and stores the returned pointer into record->result.
  */
-void fn_8002B178(ActorEventRecord *record, void *list) {
+void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *list) {
     extern void *fn_800CBF34(s32 a, s32 b, f32 c, s32 d, s32 e);
 
     s32 *args = (s32 *) list;
