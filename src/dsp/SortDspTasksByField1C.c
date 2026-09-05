@@ -29,14 +29,38 @@
  * priority/deadline value at +0x1C before building the DSP command
  * buffer. Real struct/field names not confirmed, hence the Maybe prefix
  * and raw offset cast.
+ *
+ * UPDATE 2026-09-04: 2 real fixes stacked on top of the existing
+ * `-use_lmw_stmw off` fix, closing 80/604 raw diffs down to 34/600 (the
+ * previously-documented 4-byte length mismatch vs retail is now fully
+ * gone - this compiles to exactly retail's real 0x258/600 bytes):
+ * (1) local declaration order (an exhaustive 720-permutation search over
+ * all 6 locals' declaration order alone got 80 diffs down to 74, with
+ * `store` moved after `innerStoreL`/`i`/`tmp`/`mid` - MWCC's register
+ * allocator visibly keys off declaration order, not just use order, same
+ * lever already catalogued project-wide); (2) the left/right inner-
+ * partition's 2 store-index locals (`innerStoreL`/`innerStoreR` before
+ * this fix) are a real `s32 innerStore[2]` ARRAY, not 2 independent
+ * scalars - a decomp-permuter run (16,000+ iterations, base score 1010)
+ * found this shape directly (score 205, confirmed via raw_bytes_match:
+ * 74 -> 34 real diffs) and it's later re-confirmed as this file's own new
+ * declaration-order floor too (a fresh exhaustive search over the 5
+ * remaining locals with the array in place found no ordering beats 34).
+ * This fits the project's established "a codegen-SHAPE fix is evidence of
+ * retail's real type" pattern: the left partition writes/reads only
+ * `innerStore[0]` and the right only `innerStore[1]`, never crossing, so
+ * this remains semantically identical to 2 independent scalars but gives
+ * MWCC's allocator the same 2 stack slots retail's own array apparently
+ * used. Residual 34 diffs are still the same class as before - pure
+ * register-number rotation (e.g. r10 vs r12, r7 vs r9) across the same 4
+ * near-duplicate partition blocks, not chased further this session.
  */
 void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
-    s32 store;
     s32 mid;
     s32 i;
     void *tmp;
-    s32 innerStoreL;
-    s32 innerStoreR;
+    s32 innerStore[2];
+    s32 store;
 
     if (lo >= hi) {
         return;
@@ -66,21 +90,21 @@ void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
         arr[lo] = arr[mid];
         arr[mid] = tmp;
 
-        innerStoreL = lo;
+        innerStore[0] = lo;
         for (i = lo + 1; i <= store - 1; i++) {
             if (*(u32 *) ((u8 *) arr[i] + 0x1C) < *(u32 *) ((u8 *) arr[lo] + 0x1C)) {
-                innerStoreL++;
-                tmp = arr[innerStoreL];
-                arr[innerStoreL] = arr[i];
+                innerStore[0]++;
+                tmp = arr[innerStore[0]];
+                arr[innerStore[0]] = arr[i];
                 arr[i] = tmp;
             }
         }
         tmp = arr[lo];
-        arr[lo] = arr[innerStoreL];
-        arr[innerStoreL] = tmp;
+        arr[lo] = arr[innerStore[0]];
+        arr[innerStore[0]] = tmp;
 
-        MaybeSortDspTasksByField1C(arr, lo, innerStoreL - 1);
-        MaybeSortDspTasksByField1C(arr, innerStoreL + 1, store - 1);
+        MaybeSortDspTasksByField1C(arr, lo, innerStore[0] - 1);
+        MaybeSortDspTasksByField1C(arr, innerStore[0] + 1, store - 1);
     }
 
     if (store + 1 < hi) {
@@ -89,20 +113,20 @@ void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
         arr[store + 1] = arr[mid];
         arr[mid] = tmp;
 
-        innerStoreR = store + 1;
+        innerStore[1] = store + 1;
         for (i = store + 2; i <= hi; i++) {
             if (*(u32 *) ((u8 *) arr[i] + 0x1C) < *(u32 *) ((u8 *) arr[store + 1] + 0x1C)) {
-                innerStoreR++;
-                tmp = arr[innerStoreR];
-                arr[innerStoreR] = arr[i];
+                innerStore[1]++;
+                tmp = arr[innerStore[1]];
+                arr[innerStore[1]] = arr[i];
                 arr[i] = tmp;
             }
         }
         tmp = arr[store + 1];
-        arr[store + 1] = arr[innerStoreR];
-        arr[innerStoreR] = tmp;
+        arr[store + 1] = arr[innerStore[1]];
+        arr[innerStore[1]] = tmp;
 
-        MaybeSortDspTasksByField1C(arr, store + 1, innerStoreR - 1);
-        MaybeSortDspTasksByField1C(arr, innerStoreR + 1, hi);
+        MaybeSortDspTasksByField1C(arr, store + 1, innerStore[1] - 1);
+        MaybeSortDspTasksByField1C(arr, innerStore[1] + 1, hi);
     }
 }
