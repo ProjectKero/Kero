@@ -101,7 +101,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
  * `-use_lmw_stmw on -lang=c`) without finding anything below the
  * current score. Not chased further.
  */
-void fn_800291F4(ActorEventRecord *record, void *list) {
+void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *base = (void *) args[-6];
     void *hdr = *(void **) ((u8 *) base + 0x0);
@@ -155,7 +155,7 @@ void fn_800291F4(ActorEventRecord *record, void *list) {
  * the intervening calls - a real CSE difference this specific
  * source shape doesn't reproduce; not chased further.
  */
-void fn_800292A8(ActorEventRecord *record, void *list) {
+void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *base = (void *) args[-4];
     void *hdr = *(void **) ((u8 *) base + 0x0);
@@ -265,7 +265,7 @@ void OpRelinkActorPoolNode(void *owner, void *list) {
  * a scheduling tie-break not resolved by the constant-load-position
  * variants tried, not chased further.
  */
-void fn_80029454(ActorEventRecord *record, void *list) {
+void MaybeSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *renderState = *(u8 **) ((u8 *) g_actorManager + 0xc);
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-5] + 0x74);

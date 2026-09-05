@@ -263,7 +263,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *list) {
  * to fn_80074248, storing its return into record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
  */
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -349,7 +349,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *list) {
  * fn_80049ED0, storing its return into record->result.
  *
  * NOT byte-matched (17 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
  */
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

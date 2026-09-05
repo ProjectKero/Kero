@@ -30,7 +30,7 @@
 #include "game/SongBank.h"
 
 extern void OpDispatchLevelDataField(void);
-extern void fn_8002A3EC(void);
+extern void OpStartChampionOrStrokePlayPreset(void);
 extern void fn_8002F8D8(void);
 extern void fn_80035650(void);
 extern void fn_8003E43C(void);
@@ -1029,17 +1029,17 @@ u32 gap_05_80167D14_data[1] = {
 };
 
 void *jumptable_80167D18[11] = {
-    (void*)((u8*)fn_8002A3EC + 0x84),
-    (void*)((u8*)fn_8002A3EC + 0xa0),
-    (void*)((u8*)fn_8002A3EC + 0xbc),
-    (void*)((u8*)fn_8002A3EC + 0xd8),
-    (void*)((u8*)fn_8002A3EC + 0xf4),
-    (void*)((u8*)fn_8002A3EC + 0x110),
-    (void*)((u8*)fn_8002A3EC + 0x12c),
-    (void*)((u8*)fn_8002A3EC + 0x148),
-    (void*)((u8*)fn_8002A3EC + 0x164),
-    (void*)((u8*)fn_8002A3EC + 0x180),
-    (void*)((u8*)fn_8002A3EC + 0x19c),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x84),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0xa0),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0xbc),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0xd8),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0xf4),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x110),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x12c),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x148),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x164),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x180),
+    (void*)((u8*)OpStartChampionOrStrokePlayPreset + 0x19c),
 };
 
 u32 gap_05_80167D44_data[1] = {
@@ -1807,12 +1807,12 @@ u32 lbl_8016900C[8] = {
 };
 
 /* Real s16[48][7] table, stride 0xE bytes (see
- * game/ActorEventHandlerCluster_80027300.c's fn_80027464: `entry =
+ * game/ActorEventHandlerCluster_80027300.c's MaybeUpdateLevelTallySoundAndCounter: `entry =
  * lbl_8016902C + listI[-2]*0xE`, then read as `(s16*)entry`). Field 0
  * looks like a packed bit-flag/counter word (values like 0x100/0x300/0x700);
  * fields 1-6 look like a graduated score/bonus scale (negative-to-positive
  * s16 deltas, e.g. -50/-30/-10/5/10/30/50/70/100/150/200) consistent with
- * fn_80027464's own "pick sound + scale result by table value" logic.
+ * MaybeUpdateLevelTallySoundAndCounter's own "pick sound + scale result by table value" logic.
  * Retyped here from a generic u32[168] once the existing extern/accessor
  * was found. */
 s16 lbl_8016902C[48][7] = {

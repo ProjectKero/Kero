@@ -38,7 +38,7 @@ void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
  * game/OpClearBitFlagInRecordArray1.c's OpClearBitFlagInRecordArray1,
  * this sibling never writes back to bitFieldArray.
  */
-void fn_80135250(ActorEventRecord *record, void *list) {
+void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *bits = (u8 *) record->bitFieldArray;
     s32 idx = args[-1];
@@ -93,7 +93,7 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
  * both the +0x20 write and the call closed the remaining register-
  * allocation residual, matching retail's own caching.
  */
-void fn_801352A8(ActorEventRecord *record, void *list) {
+void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *owner = (u8 *) record->ownerPtr;
     u32 *slot = (u32 *) (owner + 0x4D8);

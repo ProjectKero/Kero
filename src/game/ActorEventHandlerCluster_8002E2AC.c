@@ -115,7 +115,7 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *list) {
  * Forwards lbl_80262AD8[list[-1]-1] to fn_8005AC24, storing its return
  * into record->result.
  */
-void fn_8002E400(ActorEventRecord *record, void *list) {
+void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_8005AC24(lbl_80262AD8[args[-1] - 1]);

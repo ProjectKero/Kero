@@ -257,7 +257,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *li
  * list[-1]) + 4` as the second argument to `fn_801396C0(inner+0x10,
  * arg2)`, else passes NULL. Finally zeroes `inner->unk8`. True 100%.
  */
-void fn_80028E24(ActorEventRecord *record, void *list) {
+void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) args[-2] + 0x74);
     void *arg2;
@@ -353,7 +353,7 @@ void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *l
  * (~2700 iterations, real GC/2.7 flags) with no improvement. Not
  * chased further.
  */
-void fn_80028EE0(ActorEventRecord *record, void *list) {
+void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     f32 *axis = (f32 *) &lbl_80166450[args[-2]];
     f32 angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;

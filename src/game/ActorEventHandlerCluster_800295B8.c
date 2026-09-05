@@ -73,10 +73,10 @@ void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
  *
  * NonMatching, extremely close (6/0x88 bytes) - same
- * kPi-vs-lbl_80166450 scheduler tie-break as fn_80028EE0.c,
+ * kPi-vs-lbl_80166450 scheduler tie-break as OpSetActorExtraDataRotationMatrix3x3Fields.c,
  * not chased further.
  */
-void fn_800295D8(ActorEventRecord *record, void *list) {
+void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     f32 angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
     u8 *base = (u8 *) args[-3];
@@ -150,7 +150,7 @@ void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
  * elsewhere in this cluster, here at a constant index rather than one
  * selected by an argSlot. True 100%.
  */
-void fn_800296E8(ActorEventRecord *record, void *list) {
+void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u8 *base = (u8 *) args[-4];
     f32 vec3[3];

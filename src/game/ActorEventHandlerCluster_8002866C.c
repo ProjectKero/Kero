@@ -337,7 +337,7 @@ void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *list) {
  * more indirection out), `list[-3]`, `list[-2]` and `list[-1]` (as a
  * float) straight through to fn_80030964. True 100%.
  */
-void fn_80028A88(ActorEventRecord *record, void *list) {
+void MaybeForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     void *base = (void *) args[-4];
 

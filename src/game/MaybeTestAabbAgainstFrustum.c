@@ -34,7 +34,7 @@ extern CullPlane lbl_8024FDA0[6];
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
  * produces. True 100%. Needed `mtx` 16-byte aligned (matching the
  * project's existing `Mtx44 __attribute__((aligned(16)))` convention,
- * e.g. game/fn_800295D8.c) to get retail's dynamic stack-realignment
+ * e.g. game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.c) to get retail's dynamic stack-realignment
  * prologue - without it MWCC uses a plain static frame and the whole
  * function diffs.
  */

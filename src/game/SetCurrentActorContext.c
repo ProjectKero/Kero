@@ -2,7 +2,7 @@
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 
 
-/* Both handlers below are called only from fn_8002DB84/fn_8002DBCC (still
+/* Both handlers below are called only from fn_8002DB84/OpForwardLookupToSetCurrentActorContext (still
  * undecompiled), themselves confirmed g_actorInitValueHandlers dispatch
  * table members (table indices 326/325 respectively, found via raw
  * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset

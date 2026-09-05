@@ -35,7 +35,7 @@ extern s32 lbl_80262AD8[];
  * conversion, same idiom as game/ActorEventHandlerCluster_8002DC24.c) to
  * fn_800776DC. No result stored.
  */
-void fn_8002D9D4(ActorEventRecord *record, void *list) {
+void OpForwardPtrFloat1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_800776DC((void *) args[-2], *(f32 *) &args[-1]);
@@ -48,7 +48,7 @@ void fn_8002D9D4(ActorEventRecord *record, void *list) {
  * Looks up 6 consecutive table entries lbl_80262AD8[list[-N]-1] for
  * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
  */
-void fn_8002D9FC(ActorEventRecord *record, void *list) {
+void OpForwardSixLookups1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_800776E8(lbl_80262AD8[args[-6] - 1], lbl_80262AD8[args[-5] - 1], lbl_80262AD8[args[-4] - 1],
@@ -113,7 +113,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, s32 *list) {
  * directly into r3 up front instead - same residual class as
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void fn_8002DAEC(ActorEventRecord *record, void *list) {
+void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_800798E0(lbl_80262AD8[args[-4] - 1], lbl_80262AD8[args[-3] - 1],
@@ -170,7 +170,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
  * MaybeSetCurrentActorContext (game/SetCurrentActorContext.c, real
  * `(void *actor)` signature). No result stored. True 100%.
  */
-void fn_8002DBCC(ActorEventRecord *record, void *list) {
+void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     MaybeSetCurrentActorContext((void *) lbl_80262AD8[args[-1] - 1]);

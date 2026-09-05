@@ -114,7 +114,7 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list
  * instead of `list[-3]` directly: if non-NULL, forwards it plus
  * `list[-2]`/`list[-1]` to fn_8012C390.
  */
-void fn_800273E4(ActorEventRecord *record, void *list) {
+void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     void **arr = (void **) lbl_8029C0A8;
     void *a = arr[listI[-3] + 7];
@@ -160,7 +160,7 @@ void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
  * +1/+0 bytes: resets g_levelData->0x77B to 0, or increments it
  * (capped at 3).
  */
-void fn_80027464(ActorEventRecord *record, void *list) {
+void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *entry = lbl_8016902C + listI[-2] * 0xE;
     s16 *row = (s16 *) entry;

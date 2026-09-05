@@ -144,7 +144,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * (including forcing extra register pressure) without closing it; a
  * strong future permuter candidate.
  */
-void fn_8002A3EC(ActorEventRecord *record, void *list) {
+void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     extern u8 lbl_8029C156;
     extern u8 lbl_8029C090;
     extern s16 lbl_8029C070; /* shared "pending state param" - see LogoState.c/NewGameSetup.c */

@@ -204,7 +204,7 @@ void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *list) {
  * plus ResolveRelOffsetEntry(record->ownerPtr, list[-1]) + 4 to
  * fn_8003B620 (not independently landed).
  */
-void fn_80027828(ActorEventRecord *record, void *list) {
+void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     void *a = (void *) listI[-4];
     void *b = (void *) listI[-3];
@@ -645,7 +645,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 202 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
- * template-copy shape as fn_80027F54 below (AllocTask(list[-3],
+ * template-copy shape as OpAllocTaskAndApplySpawnTemplateInline1 below (AllocTask(list[-3],
  * list[-5]+0x38, NULL, 0, 0x70), stored into list[-5]'s own
  * `list[-4]`-indexed +0x68 table slot; template resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, list[-2])), but with a
@@ -665,7 +665,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  * remains in the simple field-copy loop (f0 vs f3) and the constant
  * pointer's materialization timing.
  */
-void fn_80027DFC(ActorEventRecord *record, void *list) {
+void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *owner = (u8 *) listI[-5];
     s32 slotIdx = listI[-4];
@@ -755,7 +755,7 @@ void fn_80027DFC(ActorEventRecord *record, void *list) {
  * code for this caller has the copies inline, not a `bl`), then stores
  * `list[-4]` into the new task's own +0x0 back-pointer field.
  */
-void fn_80027F54(ActorEventRecord *record, void *list) {
+void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *owner = (u8 *) listI[-4];
     s32 slotIdx = listI[-3];

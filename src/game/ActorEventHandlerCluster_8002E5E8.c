@@ -12,7 +12,7 @@
  * Forwards list[-2] and list[-1]-as-float to fn_8005B3BC. No result
  * stored.
  */
-void fn_8002E5E8(ActorEventRecord *record, void *list) {
+void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_8005B3BC(args[-2], *(f32 *) &args[-1]);

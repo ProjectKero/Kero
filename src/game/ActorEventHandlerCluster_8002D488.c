@@ -55,7 +55,7 @@ extern f32 kOneThirtieth;
  * (3 floats) to fn_80083E58 (target not independently landed -
  * signature a working guess from this call site).
  */
-void fn_8002D488(ActorEventRecord *record, void *list) {
+void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80083E58(*(s32 *) ((u8 *) g_actorManager + 0xC), args[-4], *(f32 *) &args[-3], *(f32 *) &args[-2],
@@ -316,7 +316,7 @@ void OpForwardTwoValues17(ActorEventRecord *dest, s32 *list) {
  * guess from this call site), storing the returned value into
  * record->result.
  */
-void fn_8002D778(ActorEventRecord *record, void *list) {
+void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec pos;
 
@@ -394,7 +394,7 @@ void MaybeForwardParams3_5(ActorEventRecord *dest, s32 *list) {
  * logic/values are correct; not chased further, same class as other
  * -O4 register-scheduling residuals in this project.
  */
-void fn_8002D880(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *list) {
     extern s32 lbl_80262AD8[];
 
     s32 *args = (s32 *) list;
@@ -418,7 +418,7 @@ void fn_8002D880(ActorEventRecord *record, void *list) {
  * until just before its first use - same residual class as
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void fn_8002D8DC(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *list) {
     extern s32 lbl_80262AD8[];
 
     s32 *args = (s32 *) list;
@@ -434,7 +434,7 @@ void fn_8002D8DC(ActorEventRecord *record, void *list) {
  * fn_8007767C instead. Same NOT-byte-matched scheduling residual as
  * that file.
  */
-void fn_8002D948(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *list) {
     extern s32 lbl_80262AD8[];
 
     s32 *args = (s32 *) list;
