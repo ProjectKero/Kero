@@ -84,6 +84,145 @@
    read the real dialogue/filenames directly out of the source rather than a
    hex dump. */
 
+/* SURVEY PASS (2026-09-05): structured-table candidates found while
+   systematically scanning this whole span plus two sibling unclaimed-.data
+   spans (the former "auto_05_80164714_data" span covering
+   sweep_data_80164714.c/80166828.c/80167448.c/801696EC.c/8016A354.c, and the
+   0x8016A5F8-0x80258A10 span covering sweep_data_8016A5F8.c through
+   sweep_data_80257ED0.c). This followed up on 3 tables already found and
+   named in an earlier pass (lbl_8016A148 24-entry golf-mode-name+description
+   table and lbl_8016977C 5-entry "pick a planet" table, both in
+   sweep_data_801696EC.c; the 50-entry numbered "Bottle Cap" list in
+   sweep_data_8024B138.c). Each candidate below is flagged for a FUTURE pass
+   to actually decompile/name/type - none of these are landed yet, this is
+   recon only. Locations/line numbers are as of this commit; re-grep the
+   symbol name if the file has since been edited.
+
+   IN THIS FILE (sweep_data_80143640.c):
+
+   1. lbl_801446E0, ~lines 1560-1692 (HIGH confidence): the REAL underlying
+      "pick a planet" name+description string data - 5 planet entries
+      ("Ribbetopia", "Planet Lavatron", "Planet Techtron", "Planet
+      Frosticle", "Hypnotron") x 6 languages (English at lbl_801446E0, then
+      Spanish lbl_80144894, French lbl_80144A38, German lbl_80144BF0, Italian
+      lbl_80144DC4, plus a Japanese copy). These are the actual strings that
+      lbl_8016977C[language][planetIndex] (sweep_data_801696EC.c) points at -
+      see the course-select lookup finding below for the confirmed reader
+      code.
+   2. lbl_80145094, lines ~1749-1908 (HIGH): character/opponent roster short
+      names x 5-6 languages - "Pan-Pan 2", "Princess Tippi", "Princess Tippi
+      2", "Pepe Pappy Papoo", "Sir Waddlelot", "Sparky&Whoosh", "Gumbah-Goo",
+      "King Hippity-Hop", "Captain Oinka". Likely a character-select or bio
+      menu list; not yet cross-referenced to a pointer table.
+   3. lbl_8014AA20, lines ~4272-8841 (VERY HIGH): a 50-entry numbered
+      name+catchphrase+flavor-text bio-card list, repeated in FULL for SIX
+      languages back to back - Japanese (~4272-4791), Italian ("#1 Scooter"
+      .. "#50 La coppa di Ranolf", ~5101-5867), German (~5867-6608), English
+      ("#1 Scooter" .. "#50 The Frolf Cup", ~6608-7486), Spanish
+      (~7486-8163), French (~8163-8841). Overlaps in name content with the
+      already-found "Bottle Cap" numbered list in sweep_data_8024B138.c
+      (e.g. "Scooter") - reconcile these two before deep-diving: this may be
+      the real source string pool that the Bottle Cap pointer table in the
+      other span indexes into, or a related-but-distinct roster.
+   4. lbl_80155CC0 / lbl_80155D64, lines ~8843-9937 (HIGH): an in-game
+      item/power-up shop name+one-line-effect-description list, ~20 items x
+      5 languages - "Jump-Pump", "Frog-Guard", "Slo-Mo Maker", "Super-Spring",
+      "Insta-Ice", "Scuba-Frog", "De-Bouncer", "Power-Star", "Lucky Plaque",
+      "Big 10 Bang" (English); Italian equivalents include "Pompa da salto",
+      "Acchiappamosche", "Rallentatore", "Ghiaccio sprint".
+   5. lbl_801560D4 area, lines ~9937-10158 (HIGH): a playable-frog roster
+      name+short-bio table x multiple languages, distinct from #2 and #3 -
+      "Sebastian", "Wadsworth", "Li'l Lunk"/"Piccolo Lunk", "King
+      Croaky"/"Re Gracida".
+
+   (Everything else in this file - lines ~1-1540 asset filenames, ~2648-4260
+   scattered short Japanese UI/menu strings, and ~10160-18091 plain
+   sequential per-language cutscene dialogue script - was checked and does
+   NOT show this list/table shape; already covered by this file's main
+   header comment above.)
+
+   IN THE "auto_05_80164714_data" SPAN (sweep_data_801696EC.c /
+   sweep_data_8016A354.c):
+
+   6. A previously-unflagged 6-language family sitting right next to the
+      already-named lbl_8016A148: lbl_8016A0E8 (Japanese, sweep_data_801696EC.c
+      lines 1478-1503), lbl_8016A148 (English, already named, lines
+      1505-1530), lbl_8016A1A8 (Spanish, 1532-1557), lbl_8016A208 (French,
+      1559-1584), lbl_8016A268 (German, 1586-1611), lbl_8016A2C8 (Italian,
+      1613-1638). All share lbl_8016A148's exact 24-entry shape (options-menu
+      button labels - "Select"/"Add/Remove"/"Return" - plus per-golf-mode
+      rule-description help text like "The player with the highest total
+      score after 4 holes wins."). HIGH confidence, byte-verified against the
+      real char[] definitions in this file (sweep_data_80143640.c).
+      NOTE: no "table of tables" indexing lbl_8016A148 and lbl_8016977C
+      together was found - they are ~0x9B4 bytes apart with unrelated data
+      between them and are consumed independently.
+   7. lbl_8016A0A0[18], sweep_data_801696EC.c:1457-1476 (HIGH): "analog
+      controller disconnected" system warning, 3-line message x languages.
+   8. lbl_8016A058[12], sweep_data_801696EC.c:1433-1446 (HIGH): "Play Time"
+      stat label, [text-ptr, runtime-buffer-ptr] pairs x 6 languages.
+   9. lbl_8016A088[6], sweep_data_801696EC.c:1448-1455 (MEDIUM): likely a
+      sibling stat label to #8; only the Japanese slot is a static string,
+      others are runtime-buffer placeholders - needs translation to confirm.
+   10. lbl_8016A384[6], sweep_data_8016A354.c:62-69 (MEDIUM): "Information"
+       tab-label table (JP/EN "Information"/ES "Información"/IT
+       "Informazioni"; FR/DE slots look like placeholders, worth a second
+       look).
+   11. lbl_80167448 (g_levelAssetTable), sweep_data_80167448.c:433-486, plus
+       15 sibling arrays lbl_80167518..lbl_80169560 at lines 488-1916: CONFIRMED
+       structure - each slot is either a pointer to a DVD-asset filename
+       format string in this file (e.g. "basket%s.db", "shop%s.db",
+       "gashpong%s.db", "bocap%s.db", "awardtex%s.cat", "g_intro%s.cat" /
+       "f_intro%s.cat" / "c_intro%s.cat" / "i_intro%s.cat"), a paired
+       runtime-buffer pointer (lbl_8029CCxx, past-DOL .bss), or an occasional
+       literal 0/float constant. Matches the g_levelAssetTable name already
+       used as an extern in ShopState.c/LevelState.c/ResultsState.c - only
+       the defining file itself hasn't been renamed from lbl_80167448 yet.
+
+   IN THE 0x8016A5F8-0x80258A10 SPAN:
+
+   12. lbl_802572A0, sweep_data_802530E8.c lines 50-108 (top comment) and
+       8458-8523 (struct+data) (HIGH, already self-documented in that file):
+       a genuine "table of tables" - entries[21].langSlotPtr[4] +
+       defaultLangSlotPtr[4], each pointing at one of ~90 leaf structs
+       (lbl_802530E8..lbl_80257240) holding 1786 char* fields - a
+       course-id x language-id indexed NPC/opponent banter table, already
+       confirmed via MaybeCreateTextWindow (0x800CEC48). No raw string bytes
+       live anywhere else in this 32-file span - every string-shaped
+       reference here is an `extern u8 lbl_ADDR[]` pointing back into
+       sweep_data_80143640.c, so no further un-flagged tables were found in
+       this span itself.
+
+   COURSE-SELECT "PICK A PLANET" LOOKUP CODE - FOUND (follow-up on an
+   earlier-flagged open thread; GAME_STATE_COURSE_SELECT's own
+   Maybe{Init,Update,Exit}CourseSelectState bodies in src/game/GameStates.c
+   don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
+     - MaybeInitCourseSelectState (0x80047010, still undecompiled asm)
+       references g_levelAssetTable/lbl_80167448 directly at .text:0x80047088
+       (two back-to-back asset-preload calls via fn_800AD458, second one
+       passing lbl_80167548 = g_levelAssetTable+0x100).
+     - MaybeUpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
+       function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
+       lines 1545-1561), indexed by a byte field at the state struct's
+       offset 0.
+     - fn_800451D4 (0x800451D4, size 0x6B8, one of those 12 substep
+       handlers) is the real per-language planet name/description lookup -
+       confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
+       reads the selected planet index, calls MaybeGetLanguage (0x8002391C),
+       then indexes lbl_8016977C[language][planetIndex] and passes the
+       result to MaybeStoreDualSlotValue (0x800BA818).
+     - A second, not-yet-traced caller of the identical
+       MaybeGetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
+       pattern exists in fn_80084370 (0x80084370, size 0x620, 3 sites at
+       .text:0x84418/0x84558/0x8466c) - its own caller table wasn't found in
+       this pass (its address isn't taken anywhere in .text, so it must live
+       in one of the other not-yet-fully-typed dispatch tables in these
+       sweep files - worth a follow-up).
+     None of MaybeInitCourseSelectState / MaybeUpdateCourseSelectState /
+     fn_800451D4 / fn_80084370 have C source yet - all still raw asm in
+     build/GKREB2/asm/auto_01_800451D4_text.s, referenced only via
+     `extern void Maybe*CourseSelectState(void);` in src/game/GameStates.c. */
+
 #include <dolphin/types.h>
 #include <dolphin/vec.h>
 
