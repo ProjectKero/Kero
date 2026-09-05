@@ -5,7 +5,7 @@
 #include "game/Mtx44Identity.h"
 
 extern void *lbl_8029C888;
-extern f32 lbl_8029FDF8;
+extern const f32 lbl_8029FDF8;
 
 /**
  * @note Address: 0x80136270
@@ -30,9 +30,9 @@ extern f32 lbl_8029FDF8;
  * stores `count` at +0xE and `stride` at +0x1A; only when `stride` is
  * EXACTLY 0x70 does it also default-initialize a `count`-element array
  * of floats (stride 0x70, based at +0x110 - i.e. right after the
- * header) to the constant lbl_8029FDF8 (retail does this with an
- * unrolled-by-8 loop; this is a plain loop here, a known first-pass
- * simplification, not yet byte-diffed). Finishes with
+ * header) to the constant lbl_8029FDF8 via a plain `for` loop that MWCC
+ * itself auto-unrolls by 8 (see the UPDATE below - this now reproduces
+ * retail's real unrolled+remainder shape exactly). Finishes with
  * Mtx44Identity(body + 0xA0) (real name/signature confirmed - it
  * writes a 4x4 identity matrix, see game/Mtx44Identity.c) before
  * storing the body pointer (or
@@ -40,69 +40,106 @@ extern f32 lbl_8029FDF8;
  * whatever ended up there. Confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_80136160_text.s). Called from
  * game/CreateFadeTask.c (now byte-exact against this function's real
- * name/signature). raw_bytes_match: 101/127 mismatches - logic
- * confirmed correct, but retail's real free-slot scan uses a
- * pointer-walking loop reading r3+0x44 directly while this plain
- * index-based C loop compiles to a different (also correct) addressing
- * shape, and the unrolled-by-8 array-fill loop isn't reproduced
- * (documented above as a known first-pass simplification).
+ * name/signature).
+ *
+ * UPDATE 2026-09-05: closed the structural half of the previously-
+ * documented 101/127-word gap. 3 real fixes, found via tools/elfutil.py
+ * raw_symbol_bytes/disasm on the real retail object (not just
+ * fuzzy_match_percent):
+ * (1) The `lbl_8029FDF8` extern was missing `const` - a bare (non-const)
+ * extern read of a global float inside the fill loop's body doesn't get
+ * hoisted the way retail's real read does, so every one of the 8
+ * unrolled `stfs` stores in the main loop (and the remainder loop's own
+ * store) independently reloaded it via its own `lfs f0,0(0)`, inflating
+ * the loop's real size. Retail's real fill loop IS MWCC's own automatic
+ * "unroll a runtime-count ascending for-loop by 8 + 1-at-a-time
+ * remainder" transform (same class as game/SongBankTable.c's
+ * MaybeInitSongBankTable, and a different idiom from game/MTRandom.c's
+ * `for(count=N;--count;)` trick, which is for a compile-time-constant
+ * trip count) - `const`-qualifying the extern was the only change
+ * needed for MWCC to load the constant once per loop (matching retail
+ * exactly) instead of once per store.
+ * (2) Restructured from "collect the manager-null/no-free-slot cases
+ * into 2 separate early `return NULL;`, do the alloc work after the
+ * scan loop with an explicit `if (index < maxSlots)` guard" into a
+ * single trailing `return NULL;` with the ENTIRE allocation block moved
+ * inline into the scan loop's own `if (slots[index] == NULL)` body,
+ * ending in a direct `return slots[index];`. This matches retail's real
+ * control-flow topology exactly: retail's free-slot scan is a genuine
+ * `mtctr`/`bdnz` counted loop with NO separate post-loop
+ * "did we find one" comparison at all - the "found" path falls straight
+ * from the loop's own `if` into the alloc code (physically the
+ * fallthrough of "slot occupied, continue scanning" NOT being taken),
+ * and the "exhausted every slot" path falls through the loop's `bdnz`
+ * directly into the same `li r3,0` the manager-null case also shares.
+ * Both `if (manager == NULL) return NULL;`-style early-outs had to
+ * become nested `if`s for this shared tail to reappear.
+ * Combined, raw_bytes_match's overall LENGTH is now byte-IDENTICAL to
+ * retail (408/408 bytes, was 452) and every remaining instruction is at
+ * the exact same address as retail's real disasm, same mnemonics, same
+ * branch targets - confirmed via a direct side-by-side disasm dump, not
+ * just the diff count. The remaining 85/102 raw_bytes_match word-diffs
+ * are a pure register-NUMBERING permutation, not a structural gap: e.g.
+ * retail assigns `count` to r29 and the final `body` pointer to r27,
+ * this version assigns them r27/r29 (swapped), and `stride`/the
+ * alloc-size temp are similarly swapped (r26/r28 vs r28/r26) - same
+ * roles, same live ranges, different specific saved-register numbers.
+ * Tried and found no effect: reordering the `maxSlots`/`slots`/`index`
+ * local declarations, and hoisting `body`'s declaration to function
+ * scope instead of the innermost `if` block. Not chased further -
+ * parameter order can't be permuted (fixed by the real call sites), and
+ * every declaration-order variant tried gave identical or worse codegen.
  */
 void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, s32 stride) {
     void *manager = lbl_8029C888;
     s32 maxSlots;
     void **slots;
     s32 index;
-    void *body = NULL;
 
-    if (manager == NULL) {
-        return NULL;
-    }
+    if (manager != NULL) {
+        maxSlots = *(s32 *) ((u8 *) manager + 0x40);
+        slots = (void **) ((u8 *) manager + 0x44);
 
-    maxSlots = *(s32 *) ((u8 *) manager + 0x40);
-    slots = (void **) ((u8 *) manager + 0x44);
+        for (index = 0; index < maxSlots; index++) {
+            if (slots[index] == NULL) {
+                void *body = GameHeapAlloc(count * stride + 0x110);
 
-    for (index = 0; index < maxSlots; index++) {
-        if (slots[index] == NULL) {
-            break;
-        }
-    }
+                if (body != NULL) {
+                    memset(body, 0, count * stride + 0x110);
+                    *(s32 *) ((u8 *) body + 0x4) = -1;
+                    *(s32 (**)(void *, f32)) ((u8 *) body + 0x10) = tick;
+                    *(s32 *) ((u8 *) body + 0x14) = userData;
 
-    if (index >= maxSlots) {
-        return NULL;
-    }
+                    if (initVec != NULL) {
+                        s32 *src = (s32 *) initVec;
+                        s32 *dst = (s32 *) ((u8 *) body + 0x88);
 
-    body = GameHeapAlloc(count * stride + 0x110);
-    if (body != NULL) {
-        memset(body, 0, count * stride + 0x110);
-        *(s32 *) ((u8 *) body + 0x4) = -1;
-        *(s32 (**)(void *, f32)) ((u8 *) body + 0x10) = tick;
-        *(s32 *) ((u8 *) body + 0x14) = userData;
+                        dst[0] = src[0];
+                        dst[1] = src[1];
+                        dst[2] = src[2];
+                        *(s32 *) ((u8 *) body + 0x7C) = dst[0];
+                        *(s32 *) ((u8 *) body + 0x80) = dst[1];
+                        *(s32 *) ((u8 *) body + 0x84) = dst[2];
+                    }
 
-        if (initVec != NULL) {
-            s32 *src = (s32 *) initVec;
-            s32 *dst = (s32 *) ((u8 *) body + 0x88);
+                    *(u16 *) ((u8 *) body + 0xE) = (u16) count;
+                    *(u16 *) ((u8 *) body + 0x1A) = (u16) stride;
 
-            dst[0] = src[0];
-            dst[1] = src[1];
-            dst[2] = src[2];
-            *(s32 *) ((u8 *) body + 0x7C) = dst[0];
-            *(s32 *) ((u8 *) body + 0x80) = dst[1];
-            *(s32 *) ((u8 *) body + 0x84) = dst[2];
-        }
+                    if (stride == 0x70) {
+                        s32 i;
+                        for (i = 0; i < count; i++) {
+                            *(f32 *) ((u8 *) body + 0x110 + i * 0x70) = lbl_8029FDF8;
+                        }
+                    }
 
-        *(u16 *) ((u8 *) body + 0xE) = (u16) count;
-        *(u16 *) ((u8 *) body + 0x1A) = (u16) stride;
+                    Mtx44Identity((f32 (*)[4]) ((u8 *) body + 0xA0));
+                }
+                slots[index] = body;
 
-        if (stride == 0x70) {
-            s32 i;
-            for (i = 0; i < count; i++) {
-                *(f32 *) ((u8 *) body + 0x110 + i * 0x70) = lbl_8029FDF8;
+                return slots[index];
             }
         }
-
-        Mtx44Identity((f32 (*)[4]) ((u8 *) body + 0xA0));
     }
-    slots[index] = body;
 
-    return slots[index];
+    return NULL;
 }
