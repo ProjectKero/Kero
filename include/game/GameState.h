@@ -178,15 +178,19 @@ typedef enum GameStateIndex {
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update
                                        * through a real, tiny 2-entry function-pointer table
-                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main carousel, 0x620
-                                       * bytes; [1]=fn_80084260 a much smaller confirm/exit screen,
+                                       * (`lbl_8029BD58`: [0]=fn_80084370 the main selection screen
+                                       * (NOT a 3D carousel - see CharacterSelectState.h's
+                                       * highlightPulsePhase field comment for why that earlier
+                                       * reading was wrong), 0x620 bytes; [1]=fn_80084260 a much
+                                       * smaller confirm/exit screen,
                                        * 0x110 bytes - neither independently decompiled), not VS's
                                        * own inline cursor/exclusion-bitmask switch. `init`
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
                                        * seeds a progress-bar widget via fn_801400A0. `update`
-                                       * advances a wrapping "carousel angle" float by real elapsed
+                                       * advances a wrapping `highlightPulsePhase` float (a 2D
+                                       * highlight-glow pulse, not a rotation angle) by real elapsed
                                        * time (not a catch-up-tick count), polls up to 4 controllers
                                        * per catch-up tick, ORs every active player's own `trg`
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
