@@ -48,9 +48,87 @@ typedef enum GameStateIndex {
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) */
     GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
-    GAME_STATE_RESULTS = 7,           /* results/ranking screen */
+    GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitResultsState,
+                                       * see game/ResultsState.c/game/ResultsStateUpdate.c/
+                                       * game/ResultsStateExit.c): results/ranking screen, but NOT where the
+                                       * real hole-by-hole win-condition logic lives - all 3 confirmed real,
+                                       * NonMatching landings (71%/88%/67% fuzzy match).
+                                       *
+                                       * `init` allocates the results-screen context blob and builds the
+                                       * podium/trophy 3D scene from the course's own scenery data, positioning
+                                       * per-player UI records via ALREADY-COMPUTED rank/score bytes read
+                                       * straight out of `g_levelTransitionParams` (`[0xA8+i]`/`+4+i*0x24`) -
+                                       * it never computes a ranking itself, only displays one. `update` is a
+                                       * pure per-frame UI tick (pad input routed through this screen's own
+                                       * `lbl_8016C46C` substate dispatch table, widget animation, shared
+                                       * fade/progress-bar ticks) - no score/hole-count field anywhere. `exit`
+                                       * is real post-round REWARD/unlock bookkeeping (course-completion
+                                       * counters, sound-test/gallery unlock flags, a persistent points/money
+                                       * total on `g_soundEngineState+0x70`) gated on the already-known rank
+                                       * byte - converts a known outcome into save-file rewards, doesn't
+                                       * determine the outcome.
+                                       *
+                                       * THE REAL ANSWER: see GAME_STATE_SCORECARD (9) below - the actual
+                                       * "highest total wins" / "most holes won" win-condition computations
+                                       * were found there, not here. This state is purely a results/rewards
+                                       * DISPLAY screen. */
     GAME_STATE_GASHAPON = 8,          /* Gashapon capsule-toy minigame (loads gashpong%s.db) */
-    GAME_STATE_SCORECARD = 9,         /* golf scorecard/round-summary (9-column tile grid) - moderate confidence */
+    GAME_STATE_SCORECARD = 9,         /* RESOLVED 2026-09-05 (decompiled MaybeUpdateScorecardState/
+                                       * MaybeInitScorecardState, see game/ScorecardStateUpdate.c/
+                                       * game/ScorecardStateInit.c - MaybeExitScorecardState was already landed
+                                       * in game/ScorecardState.c): golf scorecard/round-summary (9-row x
+                                       * 6-column tile grid, confirmed via `update`'s own draw loop) - THIS IS
+                                       * WHERE THE REAL HOLE-BY-HOLE WIN-CONDITION LOGIC LIVES, for BOTH
+                                       * remaining string-table rulesets. Both functions are real, honest
+                                       * NonMatching landings (45%/47% fuzzy match - lower than most of this
+                                       * project's landings; several field names are working guesses, see each
+                                       * file's own comment) but the CONTROL FLOW and every global/field this
+                                       * writeup cites is confirmed via direct disasm, not guessed.
+                                       *
+                                       * `init`'s exit-reason byte (`g_levelTransitionParams[0]`) selects one of
+                                       * 2 completely different code paths depending on whether this is a
+                                       * 2-player head-to-head round (reason 4 or 5) or a normal round (Champion
+                                       * or Stroke Play):
+                                       *
+                                       * - STROKE PLAY ranking ("highest total after 4 holes wins",
+                                       *   `lbl_801486C8`): the normal-round path runs a real descending
+                                       *   SELECTION SORT of every player by their own `+0x10` field (the same
+                                       *   `field0x7C` "score/time value" `game/LevelStateExit.c`'s own
+                                       *   per-player copy-out already writes), correctly giving tied scores the
+                                       *   SAME rank number (only advancing the rank counter when the running
+                                       *   best value actually changes between picks) - a genuine "who has the
+                                       *   higher total" computation, not just a display copy.
+                                       *
+                                       * - MATCH PLAY tally ("most holes won, 2-player", `lbl_80148718`): the
+                                       *   head-to-head path compares the 2 players' own RUNNING CUMULATIVE
+                                       *   hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]` - the
+                                       *   SAME 2 byte offsets, reused for a completely different purpose than
+                                       *   the Stroke Play path above) and stamps the CURRENT hole (indexed by
+                                       *   `g_soundEngineState+0x41`, a 0-based current-hole counter) with a
+                                       *   win/lose/tie marker into 2 persistent 4-byte per-hole history arrays
+                                       *   living inside `g_levelTransitionParams` itself (`+0x14..0x17`/
+                                       *   `+0x38..0x3B`). Those same 2 running-total fields are THEN
+                                       *   RECOMPUTED later in the SAME function from that 4-hole history
+                                       *   (counting actual wins so far) - i.e. `MaybeInitScorecardState` is
+                                       *   both the reader and the writer of the real cumulative tally, called
+                                       *   once each time the scorecard is shown between holes.
+                                       *
+                                       * `update` independently confirms the SAME 2 fields are live match-state:
+                                       * it checks `g_levelTransitionParams[0x10] == [0x34]` (an exact tie) and,
+                                       * gated on the current hole/round reaching 4, draws a highlight quad and
+                                       * fires an event (`MaybeForwardSimpleEvent1(0x56, ...)`) - a "the match is
+                                       * tied" banner. This is the ONLY place found anywhere in this whole
+                                       * investigation (across every LevelState/LevelStateSuddenDeath/
+                                       * LevelStateStrokePlay/ResultsState function) where 2 players' own
+                                       * totals are read back and compared against EACH OTHER.
+                                       *
+                                       * Both computations consume values `game/LevelStateExit.c`'s own
+                                       * per-player copy-out already produces (`field0x7C`) - neither is a NEW
+                                       * raw-throw-scoring computation - but this is where those values are
+                                       * actually turned into a WIN DETERMINATION (a sorted placement, or a
+                                       * head-to-head ahead/behind/tied comparison), closing the open question
+                                       * both GAME_STATE_SUDDEN_DEATH (16) and GAME_STATE_STROKE_PLAY (17)'s own
+                                       * enum comments left open. */
     GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
     GAME_STATE_MOVIE2 = 11,           /* movie playback #2 - real duplicate of GAME_STATE_MOVIE2_ALIAS's function pointers */
     GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
@@ -206,7 +284,16 @@ typedef enum GameStateIndex {
                                        * substantially undecompiled (only game/ScorecardState.c's tiny exit handler
                                        * is landed for state 9; state 7 has no decompiled functions at all) - a
                                        * good next target for whoever picks this up, not pursued further here per
-                                       * this investigation's own scope/time budget. The enum name "Stroke Play" is
+                                       * this investigation's own scope/time budget.
+                                       *
+                                       * RESOLVED 2026-09-05: GAME_STATE_RESULTS (7) is a pure results/rewards
+                                       * DISPLAY screen (no win computation - see its own enum comment).
+                                       * GAME_STATE_SCORECARD (9)'s own `init` IS where both remaining rulesets'
+                                       * real win-condition logic lives - a descending selection-sort-by-score
+                                       * for Stroke Play's "highest total wins", and a running cumulative
+                                       * hole-win-count comparison (`g_levelTransitionParams[0x10]` vs `[0x34]`)
+                                       * for Match Play's "most holes won" - see that enum entry's own detailed
+                                       * writeup for the full disasm-confirmed mechanism. The enum name "Stroke Play" is
                                        * kept (not renamed to "Match Play"): every piece of real evidence found
                                        * (the single Champion-vs-StrokePlay selector, no 2-player-only logic
                                        * anywhere) favors it over Match Play, even though neither ruleset's own
