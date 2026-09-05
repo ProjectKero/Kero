@@ -85,7 +85,16 @@ void MaybeExitPicwickState(void) {
  * shape (7x16 + remainder for the first array, 2x6 + remainder for the
  * third) was not reproduced instruction-for-instruction this pass -
  * logic and addressing confirmed correct via disasm, not the codegen
- * shape.
+ * shape. UPDATE: caching the first array's 2 repeating float constants
+ * into locals (`k1`/`k2` at this loop's own top) got MWCC to emit a
+ * real hardware `mtctr`-based loop here too (previously fully unrolled,
+ * reloading both globals from sda21 at almost every store) - real
+ * retail uses a 0xE-count ctr loop, ours compiles to a 0x7-count one
+ * (a different internal unroll factor, with the 2 constants' f0/f1
+ * register roles swapped), so the shape still isn't byte-identical, but
+ * this raised the file's own raw_bytes_match from 52.3% to 61.9% fuzzy
+ * - a real, if partial, win. Not chased further to find the exact
+ * retail unroll factor/register assignment this pass.
  */
 void MaybeInitPicwickState(void) {
 
@@ -164,12 +173,17 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(state, s8 *, 0x7E7) = subVariant;
 
     /* 0x71 (113) repeating 4-float records at +0xCC..+0x7DC: {K1, K1, K1, K2}. */
-    for (i = 0; i < 0x71; i++) {
-        rec = (f32 *) ((u8 *) state + 0xD0 + i * 0x10);
-        rec[-1] = lbl_8029DBB0;
-        rec[0] = lbl_8029DBB0;
-        rec[1] = lbl_8029DBB0;
-        rec[2] = lbl_8029DBD4;
+    {
+        f32 k1 = lbl_8029DBB0;
+        f32 k2 = lbl_8029DBD4;
+
+        for (i = 0; i < 0x71; i++) {
+            rec = (f32 *) ((u8 *) state + 0xD0 + i * 0x10);
+            rec[-1] = k1;
+            rec[0] = k1;
+            rec[1] = k1;
+            rec[2] = k2;
+        }
     }
 
     /* Table-driven overrides on top of the first 2 records above. */
