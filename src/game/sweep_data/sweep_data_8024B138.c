@@ -5809,11 +5809,76 @@ struct {
     (const char*)lbl_801564DC
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* CONFIRMED (2026-09) real identity: this is the "STOCKED" item
+   name+description table for the per-player item-loadout picker shown on
+   the VS Mode "GET READY" screen (GAME_STATE_VS_SETUP's wizard, see
+   include/game/GameState.h's state-13 comment and
+   include/game/MaybeUpdateVsSetupWizard.h) - the grid a user screenshot
+   this session showed with ~13 owned items + quantity badges and a
+   one-line description of whichever item is highlighted (confirmed
+   example seen on-screen: "Heals frogs and makes them fly farther.",
+   which is exactly this table's own English item #1 description below).
+
+   One of the 5 language instances selected by MaybeSetLanguageStringTables
    (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
    lbl_80251130's own top comment for the full evidence (this is the
    1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the same
-   per-slot dtk data:string check. */
+   per-slot dtk data:string check. Confirmed real accessor:
+   game/ShopStateUpdate.c's MaybeUpdateShopState reads the language-selected
+   copy of this exact table through the .sbss global lbl_8029BD20 (see that
+   file's own comment on lbl_8029BD20), indexing it `itemTabByte * 8`
+   (8 bytes/entry = {name ptr, desc ptr}) to draw the highlighted item's
+   name and description at 2 fixed screen positions on the Shop menu - the
+   same {name, desc} pair layout confirmed here field-by-field.
+
+   20 entries (40 fields, 2 each): entries 1-18 are real stocked items,
+   entries 19-20 are a pair of named-character "pet frog" bios (not items -
+   paired as {frog name, "<Rival>'s frog"} exactly matching the Bottle Cap
+   roster's Picwick/#2 and Sluggy/#41, see this file's own Bottle Cap
+   comment above). 5 of the 18 item names live in a separate small
+   .sdata2 pool (lbl_8029F1xx, cross-language-confirmed via direct DOL
+   string reads, e.g. German lbl_8029F1B0="Frakete" wortplay confirms
+   English item #12 "Frocket" = Frog+Rocket) rather than in this file's own
+   big string blob - both pools are still the same real, already
+   byte-matched .rodata (this Object's own byte-exact claim covers both).
+
+   Full #1-18 identity list (English names + descriptions, address =
+   the *name* pointer's own label; each is immediately followed in this
+   struct by its description pointer):
+     1  Frog-Fuel     (lbl_801564F0) "Heals frogs and makes them fly farther."
+     2  Power-Fuel    (lbl_80156528) "Doubles the energy frogs get from Frog-Fuel."
+     3  Beta-Ribbotin (lbl_80156564) "Returns tired frogs to normal."
+     4  Jump-Pump     (lbl_80156598) "Makes frogs fly further but feel tired afterward."
+     5  Wing          (lbl_8029F1C8) "Makes a curve tighter than usual."
+     6  FlyDar        (lbl_8029F1D0) "Allows frogs to eat a faraway fly."
+     7  Frog-Guard    (lbl_8015662C) "Protects frogs from impact shock."
+     8  Slo-Mo Maker  (lbl_80156660) "Slows down the speed gauge."
+     9  Super-Spring  (lbl_80156690) "Makes frogs hop further after landing."
+     10 Insta-Ice     (lbl_801566CC) "Allows frogs to swim in lava."
+     11 Fly-Bye       (lbl_8029F1D8) "Keeps frogs from eating flies."
+     12 Frocket       (lbl_8029F1E0) "Makes frogs fly further but feel dizzy afterward."
+     13 Scuba-Frog    (lbl_80156754) "Allows frogs to dive in rivers and lakes."
+     14 De-Bouncer    (lbl_80156790) "Makes frogs hop less after landing."
+     15 Power-Star    (lbl_801567C4) "Makes frogs invincible."
+     16 Rock          (lbl_8029F1E8) "Makes frogs so heavy they don't slip."
+     17 Lucky Plaque  (lbl_80156818) "Makes frogs luckier."
+     18 Big 10 Bang   (lbl_80156840) "Makes items 10 times bigger."
+     19 Sebastian     (lbl_8015686C) - "Picwick's frog" (lbl_80156878), a bio not a desc
+     20 Slugger       (lbl_8029F1F0) - "Sluggy's frog" (lbl_80156888), a bio not a desc
+
+   Cross-reference attempted against game/UpdateVsArenaSetupState.c's
+   `state->stockedItemCounts[0x11]` (17 bytes, copied from lbl_802502B0+0x28,
+   see that file's own struct comment) - the byte count (17) is one short of
+   this table's 18 real items, so either item #18 "Big 10 Bang" is NOT a
+   per-match STOCKED/consumable slot (plausible: a "make items bigger"
+   effect reads more like a standing perk than a limited-use pickup) or the
+   count/name-table item-ID spaces are offset by one somewhere not yet
+   found - NOT confirmed either way, flagging honestly rather than forcing
+   a fit. No evidence found (in current source) of the 5 shop-counter
+   "categories" this session's task described mapping onto groups of these
+   18 items - `stockedItemCounts` is a single flat 17/18-slot count array,
+   not visibly split into 5 sub-ranges; that specific claim is NOT
+   confirmed and may not exist. */
 struct {
     const char* str1;
     const char* str2;
