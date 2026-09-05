@@ -42,7 +42,19 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * and picks 4 DISTINCT random slots in [0,39] into `lbl_8029C15C`, used one
  * per tick as the random course-table index for `StartNewGameSetup`.
  * Called once when "Start a game" is confirmed on the real main menu (see
- * game/HubTransition.c's own comment for the full traced chain). */
+ * game/HubTransition.c's own comment for the full traced chain).
+ *
+ * The real index formula below, `(seed % 5) * 8 + slot` (seed%5 in
+ * [0,4], slot in [0,7] via rejection sampling of `MTRandom() & 7`), is
+ * CONFIRMED ground truth that the game has EXACTLY 5 worlds of 8 courses
+ * each (5*8 = 40, matching `lbl_8016E850`'s own real 40-entry/0x2C-stride
+ * size exactly) - not 4 worlds as the DVD-asset-filename table alone
+ * suggests (game/sweep_data/sweep_data_80167448.c's `green/fire/city/
+ * space1..4.db` groups). The 5th world is "Planet Frosticle" (an ice/
+ * snow planet) - see game/sweep_data/sweep_data_801696EC.c's own
+ * `lbl_80169704`/`80169718`/etc. doc comment for the real localized
+ * per-world name+description table (5 entries per language, one per
+ * world here, not per individual course). */
 void SeedNewGameRandomOrder(void) {
     u16 seed;
     s64 time;

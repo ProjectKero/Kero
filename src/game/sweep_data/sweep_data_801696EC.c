@@ -574,6 +574,55 @@ void *lbl_801696EC[6] = {
     (void*)lbl_801696AC,
 };
 
+/* Real localized "pick a planet" world name+description table:
+ * `lbl_8016977C[6]` (defined further below) is 6 language-slot pointers,
+ * each into one of the 6 five-entry sub-arrays immediately below
+ * (`lbl_80169704`/`80169718`/`8016972C`/`80169740`/`80169754`/`80169768`),
+ * in the same JP/EN/ES/FR/DE/IT order already established by this same
+ * file's own `lbl_801696EC[6]` banner-text table (see
+ * game/BannerLocalizedText.c's doc comment) - CONFIRMED by literal string
+ * content, not guessed. Each 5-entry sub-array is one pointer per WORLD
+ * (not per individual course/hole) - confirmed both by there being
+ * exactly 5 entries per language here, AND independently by
+ * game/NewGameSetup.c's `SeedNewGameRandomOrder`, whose real formula
+ * `lbl_8029C15C[i] = (seed % 5) * 8 + slot` proves the game has EXACTLY
+ * 5 worlds of 8 courses each (5*8=40, matching `lbl_8016E850`'s own
+ * real 40-entry size exactly).
+ *
+ * Each string is `<name>\r\r<2-3 line flavor text>\0`. The 5 real English
+ * (`lbl_80169718`) world names/blurbs, byte-exact from the retail DOL:
+ *   0: "Ribbetopia" - "A planet covered with a forest of palms. Home to
+ *      many animal species." (thematically the "green" world - see
+ *      game/sweep_data/sweep_data_80167448.c's own `green1..4.db` DVD
+ *      filenames at g_levelAssetTable[8..11])
+ *   1: "Planet Lavatron" - "A rocky planet with lots of hot lava. It can
+ *      be scary. You might run into a ghost." ("fire" world,
+ *      `fire1..4.db` at g_levelAssetTable[12..15])
+ *   2: "Planet Techtron" - "A planet run by machines. It's full of
+ *      buildings and factories." ("city" world, `city1/5/3/4.db` at
+ *      g_levelAssetTable[16..19])
+ *   3: "Planet Frosticle" - "A snowy, icy planet. It's very slippery - a
+ *      tough place to get around." (the "ice" world implied by
+ *      `ic_award.db` at g_levelAssetTable[35] alongside `fr_award.db`
+ *      (fire)/`ct_award.db` (city)/`sp_award.db` (space) - but its
+ *      per-course `.db` DVD filenames were NOT found at the expected
+ *      g_levelAssetTable[20..23] slot: those 4 relocation targets
+ *      (lbl_8029CC30/38/40/48) are addresses PAST the end of every static
+ *      DOL section (checked against the real DOL header's own bss
+ *      address+size field, 0x80190FE0+0x3DBD4 = end 0x801CEBB4, well
+ *      below 0x8029CC30) - i.e. not compile-time string data at all,
+ *      most likely dynamically-allocated runtime/heap addresses; also
+ *      independently confirmed as a
+ *      real in-game planet by the bestiary text in this same source
+ *      file, e.g. "A giant from Planet Frosticle." and "Have you been to
+ *      top of Planet Frosticle's mountain?")
+ *   4: "Hypnotron" - "A galaxy of stars. You may encounter something
+ *      amazing here." ("space" world, `space1..4.db` at
+ *      g_levelAssetTable[24..27])
+ * The Japanese slot 0 (`lbl_80169704[0]` = `lbl_80144580`) is this
+ * project's own earlier-decoded Shift-JIS palm-forest/animal-species
+ * planet description - this table confirms it is world index 0
+ * (Ribbetopia), matching the English text above almost word-for-word. */
 void *lbl_80169704[5] = {
     (void*)lbl_80144580,
     (void*)lbl_801445C4,
