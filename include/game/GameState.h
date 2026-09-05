@@ -132,7 +132,26 @@ typedef enum GameStateIndex {
     GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
     GAME_STATE_MOVIE2 = 11,           /* movie playback #2 - real duplicate of GAME_STATE_MOVIE2_ALIAS's function pointers */
     GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
-    GAME_STATE_VS_SETUP = 13,         /* VS mode setup (loads vsset.db) - moderate confidence */
+    GAME_STATE_VS_SETUP = 13,         /* CONFIRMED 2026-09-05 - this IS the real "VS SETTINGS" ruleset-picker
+                                       * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
+                                       * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real
+                                       * screenshot walkthrough of the shipped game. Loads vsset.db. Reached via
+                                       * MaybeRequestVsSetupTransition (game/RequestVsSetupTransition.c,
+                                       * 0x8002A7E8), which is wired as ActorEvent opcode 369
+                                       * (ActorInitValueHandlers.c) - i.e. fired from the SELECT MODE screen's own
+                                       * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
+                                       * call site. Per-frame update is MaybeUpdateVsSetupState
+                                       * (game/VsSetupState.c, 0x8007D6CC, true 100%), which for each active
+                                       * player calls MaybeUpdateVsSetupWizard (0x8007F544, see that function's
+                                       * own header comment for the full real state-machine breakdown) - a single
+                                       * state byte at +0x30 there drives not just the VS SETTINGS ruleset picker
+                                       * itself (states 1/2, confirmed via the exact real Stroke/Match Play rule
+                                       * description strings lbl_801486C8/lbl_80148718) but the entire rest of the
+                                       * VS setup flow after it too (Assign Players/Character+Frog select/Get
+                                       * Ready item shop - states 3-6). Not yet decompiled byte-for-byte (real
+                                       * address/size/behavior confirmed via m2c + ground-truth disasm only - an
+                                       * honest partial landing given the function's size, ~7KB with dozens of
+                                       * still-unnamed struct fields). */
     GAME_STATE_CHARACTER_SELECT = 14, /* character select */
     GAME_STATE_BOTTLE_CAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
     GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
