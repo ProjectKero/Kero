@@ -88,16 +88,48 @@ void MaybeExitPicwickState(void) {
  * shape (7x16 + remainder for the first array, 2x6 + remainder for the
  * third) was not reproduced instruction-for-instruction this pass -
  * logic and addressing confirmed correct via disasm, not the codegen
- * shape. UPDATE: caching the first array's 2 repeating float constants
- * into locals (`k1`/`k2` at this loop's own top) got MWCC to emit a
- * real hardware `mtctr`-based loop here too (previously fully unrolled,
- * reloading both globals from sda21 at almost every store) - real
- * retail uses a 0xE-count ctr loop, ours compiles to a 0x7-count one
- * (a different internal unroll factor, with the 2 constants' f0/f1
- * register roles swapped), so the shape still isn't byte-identical, but
- * this raised the file's own raw_bytes_match from 52.3% to 61.9% fuzzy
- * - a real, if partial, win. Not chased further to find the exact
- * retail unroll factor/register assignment this pass.
+ * shape. UPDATE 2026-09-05: the first array's mtctr-count claim above was
+ * WRONG - re-verified via a real side-by-side disasm (tools/elfutil.py's
+ * diff_symbol/raw_bytes_match, not fuzzy_match_percent), both real retail
+ * AND this file's own prior compile already used the SAME mtctr(7)/
+ * 16-unrolled-body/1-record-tail shape (the earlier "0xE-count ctr loop"
+ * note was a misread, not a real measurement). The 2 real remaining gaps
+ * closed this pass, found by comparing raw instruction addresses word-
+ * for-word: (1) the loop's own body stored `rec[-1]` before `rec[0]`
+ * (matching this file's source statement order) where retail stores
+ * `rec[0]` first - reordering the 4 per-record assignments so the "main"
+ * slot (`rec[0]`) is written before the `-1`/`+1`/`+2` neighbors, AND
+ * swapping which of the 2 cached constants (`k1`/`k2`) is declared first
+ * (`k2` before `k1`), now reproduces retail's exact per-record store
+ * order AND its f0/f1 register roles simultaneously - both were coupled
+ * to the same 2 source-order choices, not independent tie-breaks.
+ * (2) A more consequential structural bug: this loop's index (`i`, `s32`)
+ * being SIGNED made MWCC emit an extra, unnecessary `cmpwi`/`bge` guard
+ * before the main 7x16 loop that real retail does NOT have (retail's
+ * mtctr(7) main loop runs unconditionally - only its 1-record tail loop
+ * is runtime-guarded, since the tail's remaining count is a real
+ * register value, not a compile-time constant, even though the main
+ * loop's own trip count IS one). Declaring the loop index `u32` (a
+ * loop-local `j`, since the shared function-top `i` is still `s32` and
+ * reused by 2 unrelated loops below) removes that extra guard entirely -
+ * MWCC can prove an unsigned literal-bounded loop's main-unrolled portion
+ * always runs without a runtime check, the same way it already could for
+ * retail's own (evidently also `u32`-indexed) real loop. Combined,
+ * raw_bytes_match went from 455 to 388 real word-diffs (fuzzy_match_percent
+ * 60.5%->62.2%, no display-artifact discrepancy this time - both metrics
+ * agree). The loop's own compiled bytes (mtctr setup through the 1-record
+ * tail) are now BYTE-IDENTICAL to retail; the remaining diffs are 2 small,
+ * separate, pre-existing residuals - a `subVariant` register tie-break
+ * (retail keeps it in r4, this compile reuses r3 right after
+ * `courseVariant`'s own r3 lifetime ends; tried `u32`-typing and
+ * reordering its declaration relative to `courseVariant`, neither moved
+ * it - a genuine tie-break, not chased further) and everything from the
+ * table-driven-overrides section onward (the "2x6 + remainder for the
+ * third [array]" 13-slot loop below still fully unrolls regardless of
+ * `u32`-typing its own index - tried, zero byte change, reverted to keep
+ * the source minimal). A future pass should try the SAME "unsigned
+ * literal-bounded loop index" lever on that 13-slot loop's real blocker
+ * once its own guard/shape is disassembled the same way this one was.
  */
 void MaybeInitPicwickState(void) {
 
@@ -177,13 +209,14 @@ void MaybeInitPicwickState(void) {
 
     /* 0x71 (113) repeating 4-float records at +0xCC..+0x7DC: {K1, K1, K1, K2}. */
     {
-        f32 k1 = lbl_8029DBB0;
         f32 k2 = lbl_8029DBD4;
+        f32 k1 = lbl_8029DBB0;
+        u32 j;
 
-        for (i = 0; i < 0x71; i++) {
-            rec = (f32 *) ((u8 *) state + 0xD0 + i * 0x10);
-            rec[-1] = k1;
+        for (j = 0; j < 0x71; j++) {
+            rec = (f32 *) ((u8 *) state + 0xD0 + j * 0x10);
             rec[0] = k1;
+            rec[-1] = k1;
             rec[1] = k1;
             rec[2] = k2;
         }
