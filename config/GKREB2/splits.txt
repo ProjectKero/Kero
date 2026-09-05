@@ -2384,6 +2384,9 @@ game/UnlinkTaskFromChannelList.c:
 game/GetMarkerStateBit.c:
 	.text       start:0x801196F8 end:0x80119718
 
+game/fn_80119B10.c:
+	.text       start:0x80119B10 end:0x80119B68
+
 game/UnlinkDebugMarkerEventNode.c:
 	.text       start:0x80119BCC end:0x80119C74
 
