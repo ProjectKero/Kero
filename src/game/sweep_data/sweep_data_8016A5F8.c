@@ -370,7 +370,7 @@ extern void fn_80076B50(void);
 extern void fn_80078E10(void);
 extern void fn_800794F0(void);
 extern void fn_8007CD00(void);
-extern void fn_8007F544(void);
+extern void MaybeUpdateVsSetupWizard(void);
 extern void fn_80082840(void);
 extern void fn_80082730(void);
 extern void fn_80082584(void);
@@ -2311,13 +2311,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_8016D660 = {
-    (void*)((u8*)fn_8007F544 + 0x1B04),
-    (void*)((u8*)fn_8007F544 + 0x178),
-    (void*)((u8*)fn_8007F544 + 0x3DC),
-    (void*)((u8*)fn_8007F544 + 0x6EC),
-    (void*)((u8*)fn_8007F544 + 0xB20),
-    (void*)((u8*)fn_8007F544 + 0xF14),
-    (void*)((u8*)fn_8007F544 + 0x109C)
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x1B04),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x178),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x3DC),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x6EC),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0xB20),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0xF14),
+    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x109C)
 };
 
 u8 gap_05_8016D67C_data[0x4] = {
