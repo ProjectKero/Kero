@@ -70,15 +70,71 @@
  *     "You have 99 of these items and can't hold anymore." purchase-
  *     limit strings it's built around (lbl_801487B4/lbl_801487C4).
  *
- * This is a DIFFERENT, apparently independent implementation from the
- * already-landed UpdateVsArenaSetupState.c (0x800C09CC,
- * GAME_STATE_VS_ARENA state 20's own MaybeUpdateVsArenaState), which
- * covers what looks like the same Entry/Assign/Character+Frog/Get Ready
- * screen set through a completely different state byte (+0x55) and
- * struct shape - real relationship between the two (e.g. one might be
- * an earlier/unused code path, or the two might serve genuinely
- * different entry points into VS mode) is an OPEN QUESTION for a future
- * session, not resolved here.
+ * RELATIONSHIP TO UpdateVsArenaSetupState.c RESOLVED 2026-09-05: this is a
+ * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState.c
+ * (0x800C09CC, GAME_STATE_VS_ARENA state 20's own MaybeUpdateVsArenaState),
+ * which covers what looks like the same Entry/Assign/Character+Frog/Get
+ * Ready screen set through a completely different state byte (+0x55) and
+ * struct shape - but the two are SEQUENTIAL STAGES of one VS Mode session,
+ * not duplicates, dead code, or unrelated modes. Evidence (a project-wide
+ * scan of every real `li rX,<imm>` feeding a `sth`/`stw` to
+ * g_nextGameStateIndex's own SDA offset across the whole retail
+ * orig/GKREB2/sys/main.dol .text, cross-checked against find_bl_callers):
+ *
+ *   - This wizard's own compiled body (the full 0x1BAC bytes at 0x8007F544)
+ *     contains exactly 2 literal transition stores, BOTH to
+ *     GAME_STATE_CHARACTER_SELECT (14, at 0x800805D0 and 0x80080744) -
+ *     matching state 5's documented "moves to state 6, or bails to
+ *     GAME_STATE_CHARACTER_SELECT" behavior above. It NEVER stores 19
+ *     (GAME_STATE_HOLE_PREVIEW) or 20 (GAME_STATE_VS_ARENA) anywhere in its
+ *     own body - so this wizard cannot itself hand off directly into state
+ *     20; every real exit from GAME_STATE_VS_SETUP goes through
+ *     GAME_STATE_CHARACTER_SELECT (14) first.
+ *
+ *   - The literal store `g_nextGameStateIndex = 20` (`li r0,0x14` @
+ *     0x800C6320 into 0x8029C028) exists in exactly ONE place in the ENTIRE
+ *     retail binary: inside `fn_800C6080` (still undecompiled, symbol table
+ *     only), a per-active-slot loop that reads pad state and a per-slot
+ *     "mode" byte at its own state's +0x22, dispatching mode 1 -> nextState
+ *     20 (VS_ARENA), mode 2 -> nextState 0 (LOADING), mode 0 -> (nested
+ *     checks, falls back to nextState 3/COURSE_SELECT), mode 3 -> no-op.
+ *     `find_bl_callers` shows fn_800C6080 is called from exactly one place:
+ *     0x800C5AF4, inside MaybeUpdateHolePreviewState (0x800C5ABC,
+ *     GAME_STATE_HOLE_PREVIEW = 19's own real per-frame update, itself still
+ *     undecompiled). So the REAL forward trigger into GAME_STATE_VS_ARENA is
+ *     GAME_STATE_HOLE_PREVIEW, not GAME_STATE_VS_SETUP directly.
+ *
+ *   - This is independently confirmed from the OTHER direction by code
+ *     already landed: UpdateVsArenaSetupState's own ENTRY state (case 0,
+ *     game/UpdateVsArenaSetupState.c) sets
+ *     `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` when the player backs
+ *     out (B pressed) - i.e. state 20's own real "cancel" target is exactly
+ *     the same state (19) that fn_800C6080 forward-transitions FROM. Forward
+ *     (19->20 for "VS round, arena mode") and backward (20->19 on cancel)
+ *     agree on the same edge.
+ *
+ * Real flow (per this evidence): SELECT MODE "VS Mode" -> GAME_STATE_VS_SETUP
+ * (13, this wizard: ruleset picker + one-time initial Assign/Character+Frog/
+ * Get Ready) -> GAME_STATE_CHARACTER_SELECT (14, not yet decompiled) ->
+ * eventually GAME_STATE_HOLE_PREVIEW (19, shown between holes for multiple
+ * modes per its own enum comment) -> when that hole's per-slot "mode" byte
+ * says VS, GAME_STATE_VS_ARENA (20, UpdateVsArenaSetupState's OWN
+ * Entry/Assign/Character+Frog/Get Ready, presumably the PER-HOLE re-setup:
+ * confirm controllers/COM, optionally reselect character+frog, and shop
+ * again) -> back to gameplay, with state 20's own cancel path returning to
+ * 19. The apparent duplication (both implement Assign Players/Character+Frog
+ * select/Get Ready) is because the same UI concept is genuinely implemented
+ * TWICE: once as this wizard's one-time initial setup (state 13, run once
+ * from the main menu), and again as UpdateVsArenaSetupState's recurring
+ * per-hole re-setup (state 20, run from the between-holes HOLE_PREVIEW
+ * dispatch) - not dead code and not two unrelated modes. The exact real-world
+ * meaning of HOLE_PREVIEW's "mode" byte (why a VS round needs a full
+ * Assign/Character+Frog/Get Ready redo every hole rather than just Get
+ * Ready) and the 14->19 link (CHARACTER_SELECT's own real update/exit isn't
+ * decompiled yet, so the literal handoff into HOLE_PREVIEW wasn't directly
+ * observed, only inferred from HOLE_PREVIEW's already-documented generic
+ * between-holes role) remain open for a future session that decompiles
+ * MaybeUpdateHolePreviewState/fn_800C6080/MaybeUpdateCharacterSelectState.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b);
 
