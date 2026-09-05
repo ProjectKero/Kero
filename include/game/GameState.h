@@ -57,7 +57,38 @@ typedef enum GameStateIndex {
     GAME_STATE_VS_SETUP = 13,         /* VS mode setup (loads vsset.db) - moderate confidence */
     GAME_STATE_CHARACTER_SELECT = 14, /* character select */
     GAME_STATE_BOCAP = 15,            /* "bocap" feature (loads bocap%s.db, real meaning never found) - moderate confidence */
-    GAME_STATE_SUDDEN_DEATH = 16,     /* Sudden Death multiplayer level-state variant */
+    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitLevelStateSuddenDeath,
+                                       * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
+                                       * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive
+                                       * Sudden Death tie-breaker" - kept the enum name (still widely referenced,
+                                       * and no confirmed better name exists yet) but the framing was wrong. This
+                                       * state's `init`/`exit` are near-verbatim siblings of Champion mode's own
+                                       * (game/LevelState.c/LevelStateExit.c) - same g_levelData blob, same
+                                       * per-player copy-out on exit, keyed to the SAME 40-course pool (its own
+                                       * background color is picked via the identical "0x1D/0x1C special-case,
+                                       * else (courseIndex-8)/4" mapping Champion's DVD-asset-table indexing
+                                       * uses) - but its `update` adds a mechanism Champion mode has nothing like:
+                                       * every single elapsed frame, for ALL 4 pad slots (not just the active
+                                       * player), if that pad has ANY of A/B/X/Y/START/Z/R/L newly pressed
+                                       * (mask 0x1F70 - everything except the D-pad), this INSTANTLY queues an
+                                       * unconditional transition back to GAME_STATE_LOADING (state 0) -
+                                       * confirmed via ground-truth disasm, not a guess. Champion's own analogous
+                                       * "reset" check requires a SPECIFIC held combo (START+B+X) by the ACTIVE
+                                       * player only, and even then just sets a flag rather than forcing an
+                                       * immediate exit. This "press almost any button to instantly bail to the
+                                       * loading screen, checked unconditionally regardless of what's happening
+                                       * on screen" behavior reads as a short, universally-skippable course
+                                       * preview/bumper screen, not real head-to-head competitive gameplay - which
+                                       * also reconciles the "ordinary new-game start can randomly land here"
+                                       * mystery flagged in game/HubTransition.c's own comment: that's completely
+                                       * unremarkable if this state is just a skippable "quick look at your
+                                       * course" scene rather than an actual ruleset variant. CAVEAT: this state's
+                                       * own real gameplay logic (if any) could still live inside its separate,
+                                       * not-yet-decoded 10-entry per-state dispatch table (lbl_8016E77C) - the
+                                       * outer update loop being simpler than Champion's doesn't by itself prove
+                                       * there is no real hole-by-hole scoring machinery one level down. Treat
+                                       * "skippable preview, not real Sudden Death" as the best-supported
+                                       * conclusion from current evidence, not a fully closed case. */
     GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play multiplayer level-state variant */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
     GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - moderate confidence */
