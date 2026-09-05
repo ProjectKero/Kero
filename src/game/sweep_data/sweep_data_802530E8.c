@@ -8522,11 +8522,18 @@ struct {
    maintenant tu vas voir" / "le Super coup pour de vrai !" / "Bon !
    Regarde bien" / "et inspire-toi des ma\356tres." / "Allez Sparky !" /
    "Montre-nous ton Super coup !" / "Tu viens de battre le Super boss !" -
-   confirms this is genuine mid-match trash-talk/commentary banter tied to
-   real gameplay events (using the "Super Shot" special move, beating a
-   boss), referencing the playable character "Sparky" by name (Sparky &
-   Whoosh, one of the 8 confirmed playables) - consistent with NPC/rival
-   banter triggered during actual course play, not a static bio/menu text.
+   confirms this is genuine mid-match commentary/banter tied to real
+   gameplay events (using the "Super Shot" special move, beating a boss),
+   referencing the playable character "Sparky" by name (Sparky & Whoosh,
+   one of the 8 confirmed playables) - consistent with NPC/rival banter
+   triggered during actual course play, not a static bio/menu text.
+   CORRECTED tone description 2026-09-05 (user pushback on an earlier
+   overstated "trash-talk" characterization): the actual full line reads as
+   good-natured rival ribbing followed by genuine encouragement/cheering
+   ("Go Sparky! Show us your Super Move!... You just beat the Super
+   boss!"), not aggressive insults - a family-friendly game's competitive-
+   but-friendly rival commentary, not "trash talk" in the harsher sense of
+   that phrase.
 
    Every OTHER struct in this file (all "leaf" records from lbl_802530E8
    through lbl_80257240) is referenced ONLY as one of these
