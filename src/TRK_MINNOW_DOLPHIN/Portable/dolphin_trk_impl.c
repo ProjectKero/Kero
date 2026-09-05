@@ -21,7 +21,23 @@
  * architectural constraint of this project's link order, not a stale
  * comment - reverted to extern, kept the sda21-relative address (no
  * -sdata0/-sdata2 fix possible without the real symbol claim). Same
- * safe fallback as __piReg/__cpReg elsewhere. */
+ * safe fallback as __piReg/__cpReg elsewhere.
+ *
+ * RE-CONFIRMED 2026-09-05 with a fresh full-DOL link attempt (adding
+ * `extra_cflags=["-sdata 0", "-sdata2 0"]` to this file's Object() while
+ * keeping `lc_base` a plain extern, no splits.txt change): mwldeppc
+ * fails with `undefined: 'lc_base'` referenced from both
+ * TRKInitializeTarget and TRKTargetTranslate - confirming far/ADDR16
+ * relocations genuinely need a real defined symbol in some input
+ * object's symtab, unlike sda21 (EMB_SDA21) which resolves fine purely
+ * from a symbols.txt address hint with no owning object. BUILD-CACHING
+ * GOTCHA hit while re-checking this: a `ninja build/GKREB2/main.dol` run
+ * immediately after only editing configure.py (no source edit) can
+ * silently relink using a STALE already-compiled .o from before the
+ * cflags change if ninja doesn't detect the compile command changed,
+ * giving a false "link succeeded" result - always force a real recompile
+ * of the specific .o (e.g. delete it, or touch the .c file) before
+ * trusting a link-success verdict on a cflags-only change. */
 extern u32 lc_base;
 
 /* real pikmin2 source is TRK_MINNOW_DOLPHIN/dolphin_trk.c - landed here
@@ -88,7 +104,16 @@ DSError TRKInitializeTarget(void) {
  * structural simplification in this retail build, not an omission. The
  * "[36]" raw-index flag check pikmin2 leaves unnamed (not the real MSR
  * field - see targimpl_6.c) is at gTRKCPUState+0x238, confirmed via
- * disasm. */
+ * disasm.
+ *
+ * CORRECTED 2026-09-05: an earlier comment on this Object() claimed this
+ * function was "true 100%", but raw_bytes_match shows 15 real raw diffs
+ * once linked into the full project - it references `lc_base` twice, so
+ * it inherits TRKInitializeTarget's own lc_base small-vs-far addressing
+ * gap (an isolated single-function check apparently missed this). Same
+ * genuine, already-investigated cyclic link-order constraint documented
+ * on `lc_base`'s own declaration above - re-confirmed this session (see
+ * that comment for a build-caching gotcha hit while re-checking it). */
 u32 TRKTargetTranslate(u32 val) {
     if (val >= lc_base && val < lc_base + 0x4000) {
         if (*(u32 *)(gTRKCPUState + 0x238) & 3) {
