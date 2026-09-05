@@ -364,13 +364,13 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x1C
  *
  * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards a boolean (g_currentSaveSlot's own +0xB6 byte
- * non-zero) into dest->result - g_currentSaveSlot is the same
- * already-confirmed struct game/GetSoundEngineField.c/
- * game/ApplyUnlockMask.c operate on (a different field, +0xB6 vs +0x7C).
- * Graduated out of the sweep pile - real meaning of the +0xB6 flag
- * unconfirmed.
+ * `list` use). Forwards a boolean (g_currentSaveSlot's own +0xB6
+ * bgmVolume field, include/game/GameSettings.h/SaveSlotState.h, tested
+ * nonzero rather than compared to a specific level) into dest->result -
+ * g_currentSaveSlot is the same already-confirmed struct
+ * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
+ * different field, +0xB6 vs +0x7C). Graduated out of the sweep pile.
  */
 void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
-    dest->result = (*((u8 *) g_currentSaveSlot + 0xB6) != 0);
+    dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
 }

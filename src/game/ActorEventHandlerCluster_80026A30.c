@@ -7,7 +7,7 @@
 #include "game/fn_8006F690.h"
 #include "game/GetMessageTexCacheSlot.h"
 
-extern void *g_currentSaveSlot;
+#include "game/SaveSlotState.h"
 extern u8 *lbl_8029C0D8;
 extern u8 lbl_8029A810[0x1420];
  /* still undecompiled */
@@ -27,7 +27,7 @@ extern u8 lbl_8029A810[0x1420];
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
-    u32 total = *(u32 *) ((u8 *) g_currentSaveSlot + 0x70) + *(u32 *) (lbl_8029C0D8 + 0x13D8);
+    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + *(u32 *) (lbl_8029C0D8 + 0x13D8);
     u32 arg = (u32) listI[-1];
 
     if (total >= arg) {
@@ -334,18 +334,18 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
 
     *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x1E) {
+    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
         return;
     }
-    (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8))++;
+    (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount)++;
 
-    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0xA) {
+    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0xA) {
         MaybeSetUnlockFlag(1);
     }
-    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x14) {
+    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x14) {
         MaybeSetUnlockFlag(4);
     }
-    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF8) >= 0x1E) {
+    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
         MaybeSetUnlockFlag(6);
     }
 }

@@ -5,7 +5,7 @@
 #include "game/fn_800BC53C.h"
 
 extern s32 MaybeGetLanguage(void);
-extern void *g_currentSaveSlot;
+#include "game/SaveSlotState.h"
 
 /* Real callees, all shared with the sibling `fn_800BC6D0`-based UI-widget
  * cluster in src/game/sweep/sweep_8009B*.c (same allocator/positioner/line-
@@ -161,8 +161,8 @@ shared_b:
         *(s8 *) ((u8 *) node + 0xE) = 3;
         recordCursor = 0;
         {
-            u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-            u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+            u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+            u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
             u64 mask64 = ((u64) hi << 32) | lo;
 
             if ((mask64 & 0x3FFFFFFFFULL) == 0) {
@@ -179,8 +179,8 @@ shared_b:
         *(s8 *) ((u8 *) node + 0xE) = 4;
         goto shared_loop;
     case 9: {
-        u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-        u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+        u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+        u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
         u64 mask64 = ((u64) hi << 32) | lo;
 
         *(s8 *) ((u8 *) node + 0xE) = 5;
@@ -210,8 +210,8 @@ shared_b:
         boxX = 0x7C;
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
-            u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-            u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+            u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+            u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << i) & (((u64) hi << 32) | lo)) != 0) {
                 fn_800BC53C(node, i, *table, 8 & -((matched == 0) & 1));
@@ -230,8 +230,8 @@ shared_b:
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
             s32 bit = i + 0xA;
-            u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-            u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+            u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+            u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
                 fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));
@@ -250,8 +250,8 @@ shared_b:
         boxY = 0x80;
         for (i = 0; i < 6; i++) {
             s32 bit = i + 0x14;
-            u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-            u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+            u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+            u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
                 fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));
@@ -270,8 +270,8 @@ shared_b:
         boxY = 0x68;
         for (i = 0; i < 8; i++) {
             s32 bit = i + 0x1A;
-            u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xB8);
-            u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xBC);
+            u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
+            u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
                 fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));

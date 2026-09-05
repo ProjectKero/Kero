@@ -146,4 +146,62 @@
  */
 extern void *g_currentSaveSlot;
 
+/* Shared struct for the subset of the above fields that are BOTH confirmed
+ * AND touched by more than one call site with a single, unambiguous
+ * meaning - deliberately NOT the same type as game/InitSoundEngineState.c's
+ * own local SaveSlotInitFields (that file's own top comment explains why:
+ * this struct didn't exist yet when it was written, and that file is
+ * already a delicate byte-exact match not worth touching just to switch
+ * struct types). Every other confirmed-but-sparser/dynamically-indexed/
+ * still-unconfirmed field documented above (the +0x1D..0x22 category
+ * counters, the +0x32 Bottle Cap bitmask, +0x41/+0x46/+0x6E/+0x78/+0x8A/
+ * +0x94, the +6/+7/+8 key cache, the +9..0x17 per-key table) is left as a
+ * raw offset cast at each call site on purpose - either genuinely
+ * array-shaped (an index, not a fixed field), or the offset's semantics
+ * are contested/only partially pinned down, per this header's own comment
+ * above. As with SaveSlotInitFields, callers must keep re-casting
+ * `g_currentSaveSlot` fresh at each use (`((SaveSlotData*)g_currentSaveSlot)->field`)
+ * rather than caching a typed pointer in a local - see
+ * SaveSlotState.h/game/LevelState.c's own "always re-fetch a nested
+ * pointer field" convention note; caching one has been shown to regress
+ * an otherwise-Matching function's codegen elsewhere in this codebase. */
+typedef struct SaveSlotData {
+    u8 pad00[0x3E];
+    u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
+                * game/LevelStateUpdate.c and its StrokePlay/SuddenDeath
+                * siblings); seeded from GameSettings.soundModeOffset at
+                * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
+    u8 pad40[0x70 - 0x40];
+    s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
+                * fresh-slot creation; see game/ShopMenuGrid.c's own
+                * comment. */
+    u8 pad74[0x7C - 0x74];
+    s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
+                      * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
+                      * Bits 0x10/0x20 also fire
+                      * MaybeSetUnlockFlag(8)/(7). */
+    u8 pad80[0xB6 - 0x80];
+    u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
+                    * a bitmask/nonzero-boolean by a couple of actor-event
+                    * handlers (game/ActorEventHandlerCluster_80029FFC.c's
+                    * OpForwardAmbientSoundChannelIfEnabled,
+                    * game/ActorEventHandlerCluster_8002A358.c's
+                    * MaybeForwardUnlockRecordFlagCheck) - same physical
+                    * field, just bit-tested instead of compared as a
+                    * level. */
+    u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
+    u32 hintSeenHi; /* +0xB8 - hi word of the 64-bit "hint/tutorial line
+                      * already shown" bitmask; see game/fn_800BFC14.c. */
+    u32 hintSeenLo; /* +0xBC - lo word of the same bitmask. */
+    u8 padC0[0xC8 - 0xC0];
+    u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
+    u8 padC9[0xF8 - 0xC9];
+    u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
+                                   * so far" milestone counter, capped at
+                                   * 30; crossing 10/20/30 fires
+                                   * MaybeSetUnlockFlag(1)/(4)/(6). See
+                                   * game/ActorEventHandlerCluster_80026A30.c. */
+    u8 padFA[0x100 - 0xFA];
+} SaveSlotData;
+
 #endif

@@ -37,7 +37,6 @@
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
-extern void *g_currentSaveSlot;
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget, see game/LevelStateUpdate.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
@@ -360,7 +359,7 @@ void MaybeUpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
     }
 
-    fn_8013F7B8(lbl_8029C068, (((*(u16 *) ((u8 *) g_currentSaveSlot + 0x3E)) >> 2) & 1));
+    fn_8013F7B8(lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);

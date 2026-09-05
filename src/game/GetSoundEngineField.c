@@ -13,7 +13,7 @@
  */
 void MaybeGetSoundEngineField(void *ctx) {
     if (g_currentSaveSlot != NULL) {
-        *(s32 *) ((u8 *) ctx + 0x10) = *(s32 *) ((u8 *) g_currentSaveSlot + 0x7C);
+        *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
     } else {
         *(s32 *) ((u8 *) ctx + 0x10) = 0;
     }

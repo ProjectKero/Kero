@@ -92,9 +92,10 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
- * 3) Propagates `g_currentSaveSlot->0xC8` into TWO `g_levelTransitionParams`
- *    byte fields (`+0xE` and `+0x32`) right after the zone-descriptor copy -
- *    not present in Sudden Death's init at all.
+ * 3) Propagates `g_currentSaveSlot`'s own +0xC8 controllerType field
+ *    (include/game/GameSettings.h/SaveSlotState.h) into TWO
+ *    `g_levelTransitionParams` byte fields (`+0xE` and `+0x32`) right after
+ *    the zone-descriptor copy - not present in Sudden Death's init at all.
  *
  * 4) The entity-template spawn loop indexes a DIFFERENT table
  *    (`lbl_80167778`, this state's own 32-entry alternating
@@ -215,9 +216,9 @@ void MaybeInitLevelStateStrokePlay(void) {
     }
 
     {
-        u8 soundByte = *(u8 *) ((u8 *) g_currentSaveSlot + 0xC8);
-        g_levelTransitionParams[0xE] = soundByte;
-        g_levelTransitionParams[0x32] = soundByte;
+        u8 controllerType = ((SaveSlotData *) g_currentSaveSlot)->controllerType;
+        g_levelTransitionParams[0xE] = controllerType;
+        g_levelTransitionParams[0x32] = controllerType;
     }
 
     ctx[0xC] = 0;
