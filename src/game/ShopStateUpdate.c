@@ -13,6 +13,7 @@
 #include "game/ShopGridBadgeDraw.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_800A4DDC.h"
+#include "game/ForwardSimpleEvent1.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -42,10 +43,9 @@
  * readouts, left unnamed - see that file's own comment) and
  * `MaybeDrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
  * notification badges) - forwards 2 UI text/icon events
- * (`MaybeForwardSimpleEvent1`, whose own file - game/ForwardSimpleEvent1.c
- * - only types 1 of its real args since it's a raw-register `asm`
- * tail-forwarder; THIS call site is the first real evidence of its full
- * 7-register signature), rebinds a texture via `Thunk_800A52D8`/
+ * (`MaybeForwardSimpleEvent1`, now a real plain-C 7-arg function - see
+ * game/ForwardSimpleEvent1.c's own top comment), rebinds a texture via
+ * `Thunk_800A52D8`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
  * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
  * + 8 SinCosPoly-rotated corner coordinates + 1 scale float - see that
@@ -145,7 +145,6 @@ void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029BD20; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of lbl_80251E28 (English)/lbl_80251EC8 (Spanish)/lbl_80251F68 (French)/lbl_80251D88 (German)/lbl_80251CE8 (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte * 8 (8 bytes/entry = {name ptr, desc ptr}) to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
-    extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature - see this file's own comment; game/ForwardSimpleEvent1.c's own `asm` definition only types 1 of these (a raw-register tail-forwarder to fn_800A5F68) */
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_802624E0[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - the undersized `u8` declaration this pass replaced made MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where retail's real (non-SDA, too-big) symbol uses full lis/lbzu addressing */
 

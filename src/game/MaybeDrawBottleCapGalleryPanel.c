@@ -7,6 +7,7 @@
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_80140A30.h"
+#include "game/ForwardSimpleEvent1.h"
 
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
@@ -32,7 +33,6 @@ extern void *lbl_8029BD70;
  * table game/ScorecardStateUpdate.c reads its own +0x58 field from. */
 extern void *lbl_8029BDF0;
 
-extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature - see game/ScorecardStateUpdate.c's own comment */
 
 /* -5.0f threshold shared with MaybeUpdateBottleCapGallery */
 extern f32 lbl_8029E790; /* 0.35f */

@@ -6,6 +6,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawColoredQuadAtCorners.h"
+#include "game/ForwardSimpleEvent1.h"
 
 extern s32 g_actorManager;
 extern s32 g_frameUpdateSuspended;
@@ -16,7 +17,6 @@ extern u8 lbl_802624E0[0x40];  /* shared fade widget */
 extern void *lbl_8029BDF0;     /* real shape unconfirmed - only its own +0x58 field is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
-extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature confirmed by game/ShopStateUpdate.c's own comment */
 extern void MaybeSetTexturedBlendState(void); /* game/SetTevPresetA.c, no header export yet */
 extern void fn_80074C78(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075208(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */

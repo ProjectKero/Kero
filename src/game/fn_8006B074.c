@@ -10,6 +10,7 @@
 #include "game/Message.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_8012D7E0.h"
+#include "game/ForwardSimpleEvent1.h"
 
 extern void *g_actorManager;
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
@@ -21,7 +22,6 @@ extern f32 lbl_8029DF10, lbl_8029DF14, lbl_8029DF18, lbl_8029DF1C, lbl_8029DF20,
 
 /* Real 7-arg signature, matching game/ShopStateUpdate.c's own local
  * extern comment - not yet given a shared header. */
-extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color);
 
 typedef void (*ThrowMarkerDrawFn)(void *ctx, void *slot, f32 a, f32 b, f32 c);
 

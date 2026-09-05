@@ -13,10 +13,10 @@
 #include "game/fn_8013FD1C.h"
 #include "game/fn_8013F0F0.h"
 #include "m2c_macros.h"
+#include "game/ForwardSimpleEvent1.h"
 
 extern void fn_800C5E5C(HolePreviewState *state, PadSlot *pad, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x800C5E5C) - real 3-arg signature confirmed via this function's own call site, not decompiled here per this project's single-function scope */
 extern void fn_800C64B8(HolePreviewState *state); /* still-unclaimed neighbor (0x800C64B8) - draws the "Hole N" text banner content; real 1-arg signature confirmed via this call site */
-extern void MaybeForwardSimpleEvent1(s32 eventId, s32 x, s32 y, s32 z, s32 flag, void *data, u32 color); /* real 7-arg signature, see game/ScorecardStateUpdate.c's own comment */
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
 extern s32 g_actorManager;
