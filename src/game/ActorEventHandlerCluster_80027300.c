@@ -48,7 +48,7 @@ void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
  * via ground-truth disasm: if `lbl_80167448[list[-1]]` is non-NULL,
  * stashes `list[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
  * transition bit (0x1000, see include/game/GameState.h), and requests a
- * transition to game state index 1 via g_nextGameStateIndex. Real
+ * transition to GAME_STATE_LOGO via g_nextGameStateIndex. Real
  * table/global names unconfirmed.
  */
 void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
@@ -57,7 +57,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
     if (lbl_80167448[idx] != NULL) {
         lbl_8029C070 = (u16) idx;
         g_gameStateFlags |= 0x1000;
-        g_nextGameStateIndex = 1;
+        g_nextGameStateIndex = GAME_STATE_LOGO;
     }
 }
 
