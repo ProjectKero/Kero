@@ -31,10 +31,10 @@
  * src/game/GameHeap.c. Calls real OSGetArenaLo/OSGetArenaHi/OSSetArenaLo
  * (clamping the usable arena to 24MB = 0x1800000 if larger), then
  * initializes a custom free-list heap object and calls the real OSInitMutex
- * on a shared mutex (was misidentified as game-specific "InitLockObject"
- * until its lock/unlock pair - see GameHeapAlloc below - matched pikmin2's
- * OSMutex.c byte-for-byte; OSInitMutex is now independently landed too, see
- * dolphin/os/OSMutex.c). Declared in game/GameHeap.h. */
+ * on a shared mutex (confirmed via GameHeapAlloc's own lock/unlock pair
+ * matching pikmin2's OSMutex.c byte-for-byte; OSInitMutex is now
+ * independently landed too, see dolphin/os/OSMutex.c). Declared in
+ * game/GameHeap.h. */
 
 /* GameHeapAlloc: real address 0x80128028, size 0x10C, now independently
  * landed (real logic/struct layout confirmed via disasm, not yet true

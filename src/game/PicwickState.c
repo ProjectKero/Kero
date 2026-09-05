@@ -17,10 +17,8 @@
 /* Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
  * (English localization: Picwick, whose avatar appears in the screen's
- * own corner) - CORRECTED, was misidentified as a "basketball minigame"
- * from the basket%s.db asset filename alone; confirmed via a real
- * screenshot of the menu. Real logic confirmed via disasm; init not
- * yet ported to real C. */
+ * own corner), confirmed via a real screenshot of the menu. Real logic
+ * confirmed via disasm; init not yet ported to real C. */
 void MaybeExitPicwickState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 

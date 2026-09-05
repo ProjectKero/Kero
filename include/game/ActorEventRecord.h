@@ -12,10 +12,9 @@
  * bounds confirmed via a raw table-bytes scan: entries 0-54 are real
  * code pointers, entry 55 is a null terminator/sentinel) with `dest`
  * only (no `list`) - this is what game/DecrementActorEventArgSlotIndex.c
- * (index 28) and game/SetActorEventFlag0x80.c (index 46) actually are;
- * CORRECTING an earlier pass's mislabeling of both as "the 508-entry
- * g_actorInitValueHandlers table" (wrong table entirely, right function
- * addresses). If code>=0x100, it calls
+ * (index 28) and game/SetActorEventFlag0x80.c (index 46) actually are -
+ * NOT entries of the 508-entry g_actorInitValueHandlers table below,
+ * despite their function addresses being real. If code>=0x100, it calls
  * g_actorInitValueHandlers[code-0x100](record, &record->argSlots[argSlotIndex])
  * - g_actorInitValueHandlers is the REAL 508-entry table, confirmed via
  * disasm at .data:0x80166C58 (`lis r4,g_actorInitValueHandlers@ha` /

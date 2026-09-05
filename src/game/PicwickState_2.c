@@ -14,9 +14,8 @@ extern s32 lbl_8029C0C0;
  * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS
  * management screen shown by the hub-world companion character
  * "Basket-kun" (English localization: Picwick, whose avatar appears in
- * the screen's own corner) - CORRECTED, was misidentified as a
- * "basketball minigame" from the basket%s.db asset filename alone;
- * confirmed via a real screenshot of the menu. Sibling of
+ * the screen's own corner), confirmed via a real screenshot of the menu.
+ * Sibling of
  * MaybeExitPicwickState (game/PicwickState.c), split into this file
  * since the 2 real addresses aren't contiguous. Same shape as
  * MaybeUpdateVsSetupState/MaybeUpdateBottleCapState: forwards to a real update

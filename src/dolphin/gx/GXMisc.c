@@ -218,19 +218,16 @@ void GXSetTexCoordGen2(GXTexCoordID slot, GXTexGenType compCode, GXTexGenSrc sha
     __GXSetMatrixIndex(slot + 1);
 }
 
-/* GXSetNumTexGens: RENAMED from an earlier session's "GXSetNumTevStages" -
- * same address (0x800EBAA8), but that name was wrong. Confirmed via direct
- * disasm while landing GXInit.c/__GXInitGX (see tools/pikmin2_worklist.txt
- * session notes): this function stores the raw count (not count-1) into
- * genMode's LOW NIBBLE (rlwimi ...,0,0x1c,0x1f) and ALSO writes XF register
- * 0x103F with the raw count - that XF write plus the "raw count, not
- * count-1" pattern matches pikmin2's real GXSetNumTexGens (GXAttr.c, 0x3C
- * bytes - matches this function's real size exactly) far better than
- * pikmin2's real GXSetNumTevStages (GXTev.c, 0x28 bytes, count-1 into bits
- * 18-21, NO xf write - that function is instead fn_800EF49C, now correctly
- * named GXSetNumTevStages (dolphin/gx/GXTev.c, a separate file, not below
- * in this one). __GXInitGX calls this one (not the other)
- * at the position matching pikmin2's `GXSetNumTexGens(1);`. */
+/* GXSetNumTexGens (0x800EBAA8): confirmed via direct disasm while landing
+ * GXInit.c/__GXInitGX - this function stores the raw count (not count-1)
+ * into genMode's LOW NIBBLE (rlwimi ...,0,0x1c,0x1f) and ALSO writes XF
+ * register 0x103F with the raw count - that XF write plus the "raw count,
+ * not count-1" pattern matches pikmin2's real GXSetNumTexGens (GXAttr.c,
+ * 0x3C bytes - matches this function's real size exactly), not pikmin2's
+ * GXSetNumTevStages (GXTev.c, 0x28 bytes, count-1 into bits 18-21, NO xf
+ * write - that function is fn_800EF49C here, correctly named
+ * GXSetNumTevStages in dolphin/gx/GXTev.c). __GXInitGX calls this one at
+ * the position matching pikmin2's `GXSetNumTexGens(1);`. */
 void GXSetNumTexGens(u8 count) {
     GX_SET_REG(__GXData->genMode, count, 28, 31);
     GX_XF_LOAD_REG(0x103F, count);
