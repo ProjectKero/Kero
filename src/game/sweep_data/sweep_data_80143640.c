@@ -266,9 +266,12 @@
      Update/ExitCourseSelectState + MaybeUpdateCourseSelectSelection landed
      in game/CourseSelectStateInit.c/Update.c/Exit.c/MaybeUpdateCourseSelectSelection.c,
      and MaybeCharacterSelectPickPhase/MaybeCharacterSelectConfirmPhase
-     landed in game/CharacterSelectState.c - none raw asm any more. This
-     screen's own remaining 6 lbl_8016850C substep handlers (indices 0-6)
-     are still undecompiled. */
+     landed in game/CharacterSelectState.c - none raw asm any more. 5 of
+     this screen's own remaining lbl_8016850C substep handlers (indices
+     1-6, substeps 5/6 sharing one function) also landed
+     (MaybeUpdateCourseSelectHintMenu/HintSubmenu/HintCategoryBrowser/
+     TransitionOut/PlanetTilt.c) - only substep 0 (fn_800464E8, genuine
+     inlined paired-single math) remains undecompiled. */
 
 #include <dolphin/types.h>
 #include <dolphin/vec.h>

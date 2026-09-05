@@ -86,10 +86,24 @@ typedef enum GameStateIndex {
                                        * 100%, MaybeInitCourseSelectState 76.8% fuzzy,
                                        * MaybeUpdateCourseSelectSelection 50.5% fuzzy,
                                        * MaybeUpdateCourseSelectState 44.3% fuzzy (all honest
-                                       * NonMatching first-cuts except Exit). This screen's own remaining
-                                       * 6 substep handlers (lbl_8016850C indices 0-6, including a
-                                       * QuatSlerp-based orientation blend at index 5/6) are NOT yet
-                                       * decompiled - a good next target for whoever picks this up. */
+                                       * NonMatching first-cuts except Exit).
+                                       *
+                                       * UPDATE 2026-09-05: `lbl_8016850C` is really a 12-entry
+                                       * (phase 0-11) table, not 10 as first assumed - substep 0's
+                                       * own ground-truth-confirmed `return 0xb` path proves it.
+                                       * 5 of its remaining substep handlers are now also
+                                       * decompiled: MaybeUpdateCourseSelectHintMenu (substep 1,
+                                       * 84.6% fuzzy), MaybeUpdateCourseSelectHintSubmenu (substep
+                                       * 2, 97.8%), MaybeUpdateCourseSelectHintCategoryBrowser
+                                       * (substep 3, 95.3%), MaybeUpdateCourseSelectTransitionOut
+                                       * (substep 4, 83.3%), and MaybeUpdateCourseSelectPlanetTilt
+                                       * (substeps 5 AND 6 share one function, 71.5% - its
+                                       * psq_l/psq_st prologue turned out to be a plain register
+                                       * spill, not real paired-single math). Only substep 0
+                                       * (fn_800464E8) remains undecompiled - genuine inlined
+                                       * paired-single dot-product/distance math (a stick-direction
+                                       * planet-picking hit test) plus an undecompiled helper
+                                       * (fn_800467F4), left for a future pass. */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
                                        * DVD filename, per this project's usual convention. A real screenshot

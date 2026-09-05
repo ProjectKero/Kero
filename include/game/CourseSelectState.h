@@ -48,19 +48,24 @@
  * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
  * swap. */
 typedef struct CourseSelectState {
-    u8 phase;         /* 0x00: dispatch index into the real 10-entry (0-9) substep table lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself) */
+    u8 phase;         /* 0x00: dispatch index into lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself). Substeps 0-6 are now landed (see MaybeUpdateCourseSelectHintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c) plus the already-landed 7 (MaybeUpdateCourseSelectSelection.c); substep 0 (fn_800464E8, not yet landed) has a CONFIRMED real `return 0xb` path (ground-truth disasm) - since lbl_8016850C[15] has 2 more real entries past index 12 (fn_80044F3C/fn_80044B74 at table indices 13/14 = phase 10/11), this table is a real 12-entry (phase 0-11) dispatch, not the 10-entry (0-9) previously assumed - phases 10/11 are still unclaimed. */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseEntered;  /* 0x02: reset to 0 on every phase change; MaybeUpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
-    u8 pad03[8 - 3];  /* 0x03: unconfirmed */
-    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*lbl_8029D3F0 each Update call and wraps at lbl_8029D3F4 - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase; NOT read anywhere in Init/Update/Exit/MaybeUpdateCourseSelectSelection, so its real consumer is one of this screen's own 6 not-yet-decompiled substep handlers (lbl_8016850C indices 0-6) - left unconfirmed rather than assumed either way */
+    u8 pendingTransitionKind; /* 0x03: read by MaybeUpdateCourseSelectTransitionOut (substep 4) to pick which real GAME_STATE g_nextGameStateIndex becomes once the shared fade widget (lbl_802624E0) finishes fading out: 0->GAME_STATE_LOGO, 1->GAME_STATE_MOVIE2, 2->GAME_STATE_MOVIE, 5->GAME_STATE_BOTTLE_CAP, any other value (including 4)->GAME_STATE_LOADING (value 3 is a real no-op: skips the whole dispatch that call). Only value CONFIRMED set within substeps 0-6 is 4, by MaybeUpdateCourseSelectHintSubmenu (substep 2)'s own "line 1" choice - the other values (0/1/2/5) must be set by whichever real trigger enters this onboarding/hint flow in the first place (not found in substeps 0-6 or substep 7; possibly substep 8/9 or an external caller) - unconfirmed. */
+    u8 pad04[8 - 4];  /* 0x04: unconfirmed */
+    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*lbl_8029D3F0 each Update call and wraps at lbl_8029D3F4 - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by MaybeUpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
     void *cursorWidget; /* 0x0C: an fn_800BB0F4-allocated list/cursor widget handle, opened by MaybeUpdateCourseSelectSelection's phase-entry setup, closed via fn_800BAF34/fn_800BAFC4/fn_800BA768 */
-    u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
+    void *activePopupWidget; /* 0x10: a SECOND, DIFFERENT fn_800BFC14-allocated hint/message-box widget (own real "kind" argument confirmed per-substep: 7 in substep 1, 8 in substep 2, 9 then dynamically 0xA+choice in substep 3 - see game/fn_800BFC14.c's own already-decompiled kind switch for what each kind's box position/line table/language table really is) - polled to completion via fn_800BC10C(widget,&result), closed via fn_800BC618. Distinct from cursorWidget (0x0C, substep 7's own list-cursor) and helpOverlayHandle (0x14, the X-button help overlay) - all 3 widget slots are independent and can be live at different phases. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an fn_800BFC14-allocated handle, freed via fn_800BC618 when helpOverlayWanted becomes 0 */
     s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
     void *field0x1C;  /* 0x1C: scratch actor pointer used transiently while spawning the primary/first planet actor in Init; real persistent meaning past that point unconfirmed */
     void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per lbl_80262718+0x180 course-template entry (bounded by lbl_80262718's own +0x54 count byte, empirically <=6 here since state->pads immediately follows at 0x38) */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
-    u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
+    u8 pad48[0x4C - 0x48]; /* 0x48: unconfirmed */
+    s32 field0x4C; /* 0x4C: an index into the shared message-texture-cache base (lbl_8029A810+0x1168, via GetMessageTexCacheSlot) - read (never written) by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c); a negative value skips that substep's own label-fade-in effect entirely. Real setter not found yet (likely substep 0's own Init-adjacent setup). */
+    u8 pad50[0x5C - 0x50]; /* 0x50: unconfirmed */
+    f32 orientationBlend; /* 0x5C: substep 5/6's own (game/MaybeUpdateCourseSelectPlanetTilt.c, was fn_800459BC) 0..lbl_8029D384 progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation - see that file's own writeup. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
+    u8 pad60[0xA0 - 0x60]; /* 0x60: 4 real 0x10-byte quaternion scratch buffers (+0x60/+0x70 "ambient" from/to, +0x80/+0x90 "render-slot" from/to) confirmed via game/MaybeUpdateCourseSelectPlanetTilt.c's own fn_80142CB4/fn_80143340/QuatSlerp call shapes - kept as one raw block rather than 4 named f32[4] fields since only that one function touches them so far. */
     f32 worldTransitionBlend; /* 0xA0: 0..1-ish progress accumulator (advances by elapsed deltaTime while targetWorldIndex != currentWorldIndex) driving the Hermite-eased Y-axis rotation blend between the old and new world's carousel angle */
     s8 targetWorldIndex;  /* 0xA4: world slot the pad is currently steering toward (wraps 0..4 - 5 visible carousel slots) */
     s8 currentWorldIndex; /* 0xA5: world slot actually displayed/committed; snapped to targetWorldIndex once worldTransitionBlend crosses its threshold */
@@ -86,7 +91,10 @@ typedef struct CourseSelectState {
     void *field0x1B4; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState() */
     void *msgTexCacheSlot; /* 0x1B8: a GetMessageTexCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
     s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */
-    u8 pad1C0[0x1F0 - 0x1C0]; /* 0x1C0: unconfirmed */
+    u8 pad1C0[0x1CC - 0x1C0]; /* 0x1C0: unconfirmed */
+    void *field0x1CC; /* 0x1CC: read by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c, was fn_800459BC) as a handle argument to fn_800482D4 during its own phase-5 one-time setup; substep 0 (fn_800464E8, not yet landed) appears to set this from field0x1C at its own phase-entry, per that substep's own raw m2c output - corroborating but NOT independently confirmed here (flagged, not assumed). */
+    u8 pad1D0[0x1EC - 0x1D0]; /* 0x1D0: unconfirmed */
+    void *field0x1EC; /* 0x1EC: a cached actor/UI-element handle whose own +0x10 is a bitflag word (bit 0x40 toggled by substep 5/6's own confirm/cancel transition) and which is passed directly to fn_800478EC - real identity unconfirmed, likely one of state->planetActors[] per substep 0's own raw m2c output (not yet landed, not assumed here). */
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
@@ -118,5 +126,31 @@ void MaybeExitCourseSelectState(void);
  * argument), `dt` is a small pooled elapsed-time constant (lbl_8029D3F0),
  * NOT the real elapsedFrames value. */
 s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt);
+
+/* Real substep 1/2/3 handlers (lbl_8016850C[3+1..3]) - a 3-tier hint/
+ * tutorial menu tree reachable from this screen (exact real trigger/on-
+ * screen text not identified - only the widget plumbing, dispatch values,
+ * and shared state fields are confirmed via ground-truth disasm). See
+ * each function's own file for the full writeup. All 3 share
+ * MaybeUpdateCourseSelectSelection's own real 3-arg substep signature,
+ * even though `pad` goes unused by all 3 (same "real shared function-
+ * pointer-table signature" convention as that sibling). */
+s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt);
+
+/* Real substep-4 handler (lbl_8016850C[3+4]) - the transition-out step
+ * this hint-menu family funnels into: fades the shared lbl_802624E0
+ * widget, then jumps to a real GAME_STATE based on
+ * state->pendingTransitionKind. See this function's own file for the full
+ * writeup. */
+s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt);
+
+/* Real substep 5 AND 6 handler (lbl_8016850C[3+5] AND [3+6] both point
+ * here) - the confirm ("5") / cancel ("6") planet-tilt animation. See this
+ * function's own file for the full writeup, including the real
+ * `orientationBlend` field (+0x5C) and quaternion scratch buffers
+ * (+0x60/+0x70/+0x80/+0x90) it introduces. */
+s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt);
 
 #endif

@@ -42,11 +42,11 @@ extern void fn_80044B74(void);
 extern void fn_80044F3C(void);
 extern void fn_800451CC(void);
 extern void MaybeUpdateCourseSelectSelection(void);
-extern void fn_800459BC(void);
-extern void fn_80045E18(void);
-extern void fn_80046140(void);
-extern void fn_800462B0(void);
-extern void fn_800463D4(void);
+extern void MaybeUpdateCourseSelectPlanetTilt(void);
+extern void MaybeUpdateCourseSelectTransitionOut(void);
+extern void MaybeUpdateCourseSelectHintCategoryBrowser(void);
+extern void MaybeUpdateCourseSelectHintSubmenu(void);
+extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void fn_800464E8(void);
 extern void fn_80047750(void);
 extern void fn_800478EC(void);
@@ -1547,12 +1547,12 @@ void *lbl_8016850C[15] = {
     (void*)0x3fd851ec,
     (void*)0xbec7ae14,
     (void*)fn_800464E8,
-    (void*)fn_800463D4,
-    (void*)fn_800462B0,
-    (void*)fn_80046140,
-    (void*)fn_80045E18,
-    (void*)fn_800459BC,
-    (void*)fn_800459BC,
+    (void*)MaybeUpdateCourseSelectHintMenu,
+    (void*)MaybeUpdateCourseSelectHintSubmenu,
+    (void*)MaybeUpdateCourseSelectHintCategoryBrowser,
+    (void*)MaybeUpdateCourseSelectTransitionOut,
+    (void*)MaybeUpdateCourseSelectPlanetTilt,
+    (void*)MaybeUpdateCourseSelectPlanetTilt,
     (void*)MaybeUpdateCourseSelectSelection,
     (void*)fn_800451CC,
     (void*)fn_80043EB4,
