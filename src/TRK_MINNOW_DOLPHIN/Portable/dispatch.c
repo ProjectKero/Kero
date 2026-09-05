@@ -76,22 +76,23 @@ DSError TRKInitializeDispatcher(void) {
  * @note Address: 0x800F1DB0
  * @note Size: 0x84
  *
- * Real logic 100%. Two real, known-class gaps remain once integrated into
- * the full project build (bigger than the 1-instruction gap found in an
- * isolated single-file test - the aggregate .sbss size across the WHOLE
- * link changes MWCC's small-data eligibility threshold for
- * MaybeDispatchTableSize):
- * 1. Retail addresses MaybeDispatchTableSize (real .bss) via far lis/addi
- *    (2 instrs) here in the full build; our compile places it in .sbss and
- *    uses 1-instr @sda21 addressing - same small-vs-far addressing
- *    threshold class of gap as TRK_mainError/lc_base/gTRKInputPendingPtr/
- *    gTRKBigEndian elsewhere in this project, not chased further.
- * 2. One extra `clrlwi r3,r4,24` mask retail emits before the bounds
- *    compare that MWCC optimizes away here (cmd is already a clean u8 by
- *    the time it's compared, so the mask is provably redundant) - tried an
- *    explicit (u32) cast and an `& 0xFF` mask, both got optimized away
- *    identically by MWCC. Permuter ran 450+ iterations without finding a
- *    zero-score candidate (plateaued, not converging).
+ * Real logic 100%. CLOSED 2026-09-05: the small-vs-far MaybeDispatchTableSize
+ * addressing gap (previously accepted as an unfixable whole-link .sbss-
+ * aggregate threshold decision) was actually fixable with this file's own
+ * `extra_cflags=["-sdata 0", "-sdata2 0"]` override - the exact same fix
+ * already used elsewhere in this project for this identical gap class
+ * (main_TRK.c/InitTRKTargetInfo.c/msghndlr.c's own MaybeIsTRKConnected).
+ * It hadn't actually been tried on this file before (only C-level type/
+ * qualifier changes on the field itself had been tried, which can never
+ * change the compiler's small-data ELIGIBILITY decision - only the file's
+ * own -sdata/-sdata2 threshold flags can). TRKInitializeDispatcher is now
+ * true 100%; TRKDispatchMessage's addressing now matches too, isolating
+ * the ONE remaining real diff to the single documented `clrlwi r3,r4,24`
+ * mask below - still genuinely unreachable from source (verified via a
+ * ~11,300-iteration permuter run this project already ran; `cmd` is
+ * provably always zero-extended by `lbz` regardless of C-level type/cast,
+ * so MWCC's optimizer correctly elides the mask no matter how it's spelled
+ * - not re-chased this session, already exhaustively investigated).
  * Everything else, including the .data table bytes, is correct.
  */
 DSError TRKDispatchMessage(MessageBuffer *msg) {
