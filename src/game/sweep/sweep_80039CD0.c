@@ -13,9 +13,10 @@
  * +0x78 field right after allocation, i.e. it's a default/no-op
  * CALLBACK FIELD INITIALIZER on a freshly-allocated actor (some
  * per-actor function-pointer slot, defaulted to "do nothing" for this
- * particular actor type). Not graduated: the actor type and the +0x78
- * callback's real role (update hook? event hook?) aren't confirmed -
- * the allocating function itself is still undecompiled. */
+ * particular actor type). The allocating function is now decompiled -
+ * see game/MaybeSpawnMeshParticleBurstActor.c - but the +0x78 callback's
+ * real role (update hook? event hook?) is still unconfirmed, so this
+ * stays un-graduated. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 

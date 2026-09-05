@@ -635,6 +635,9 @@ game/SetMessageBlendState.c:
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
 
+game/MaybeSpawnMeshParticleBurstActor.c:
+	.text       start:0x80039F0C end:0x8003B5FC
+
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
