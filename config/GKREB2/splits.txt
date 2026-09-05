@@ -980,6 +980,9 @@ game/VsSetupState.c:
 game/MaybeDrawVsSetupWizard.c:
 	.text       start:0x8007D718 end:0x8007E94C
 
+game/MaybeUpdateVsSetupWizard.c:
+	.text       start:0x8007F544 end:0x800810F0
+
 game/SetSharedFloatField0x8.c:
 	.text       start:0x80083178 end:0x8008319C
 
