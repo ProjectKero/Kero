@@ -37,19 +37,12 @@ s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
  * fn_80022460/fn_80134D70's own semantics are still unconfirmed.
  *
  * Sets sub->0x20 = 1, sub->0x24 = kHitReactionTimerZero (a real 0.0f
- * .sdata2 constant, was lbl_8029DB5C - CORRECTED: an earlier pass here
- * declared it as plain `extern f32 lbl_8029DB5C` and found the load
- * rescheduled 6 instructions later than a bare 0.0f literal, concluding
- * the anonymous-vs-named relocation gap had to be accepted; re-tried with
- * this project's actual established convention for a pooled read-only
- * constant - `extern const f32`, plus a real descriptive name instead of
- * the raw `lbl_` address - and it closes clean with ZERO scheduling
- * change, TRUE 100% via rawdiff. The missing `const` qualifier was the
- * real cause of the earlier false "strictly worse" conclusion, not some
- * inherent conflict - always try the full real convention, not just a
- * bare `extern`, before accepting an anonymous-vs-named gap as permanent).
- * If ctx->0x10 bit 0x800000 is set, dispatches via fn_80134D70 and stores
- * its result into
+ * .sdata2 constant, .data address lbl_8029DB5C - declared as `extern
+ * const f32` with a descriptive name rather than a bare non-const
+ * `extern f32 lbl_8029DB5C`, which is what gives zero load-scheduling
+ * change and TRUE 100%; the missing `const` is what causes MWCC to
+ * reschedule the load). If ctx->0x10 bit 0x800000 is set, dispatches via
+ * fn_80134D70 and stores its result into
  * sub->0x2C. Always sets sub->0x1C = kind (arg1), calls
  * fn_80022460(kind, -1, 1), then ORs bit 0x1 into sub->0x22.
  */

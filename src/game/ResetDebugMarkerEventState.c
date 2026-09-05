@@ -18,8 +18,7 @@
  *    and calls the project's own already-landed
  *    game/DebugMarker.c:MaybeStartDebugMarker(&that buffer) - i.e. this
  *    whole call chain is genuinely part of the debug-marker system, not
- *    the sound engine as an earlier pass's address-proximity guess
- *    suggested.
+ *    the sound engine.
  *  - Only if MaybeStartDebugMarker returns nonzero (marker armed
  *    successfully) does it go on to: zero lbl_8029C678 (via
  *    game/sweep/sweep_8011467C-style fn_8011467C), call fn_8010CED4,
