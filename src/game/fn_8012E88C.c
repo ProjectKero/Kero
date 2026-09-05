@@ -5,12 +5,18 @@
 #include "game/game.h"
 #include "game/StreamBuffer.h"
 
-extern BOOL g_useSyncDvdRead; /* selects sync (DVDReadPrio) vs async (DVDReadAsyncPrio) DVD read path */
+/* See game/StreamBuffer.c's own extern comment - this flag's branch
+ * polarity is inverted from its name (confirmed at both this file's real
+ * call sites too): retail takes the ASYNC path when nonzero, SYNC when
+ * zero. */
+extern BOOL g_useSyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**
  * @note Address: 0x8012E88C
  * @note Size: 0x24C
+ *
+ * TRUE 100% (raw_bytes_match: IDENTICAL).
  *
  * A bigger-transfer sibling of game/StreamBuffer.c's own
  * ServiceStreamBuffer, over the same kind of stream-buffer struct
@@ -24,37 +30,38 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * does one more DVD read into the stream's own internal buffer and
  * memcpy's the needed tail out of it (exactly ServiceStreamBuffer's own
  * single-block behavior) so the leftover stays cached for the next call.
- * Both DVD-read call sites reuse `stream->writePos`, already loaded into
- * r6, as DVDReadAsyncPrio's own `offset` argument too (real retail leaves
- * that load in place across the sync/async branch and simply never
- * overwrites it in the async arm - confirmed via direct disasm of this
- * function's own real bytes at 0x8012e88c, same pattern as
- * game/StreamBuffer.c's ServiceStreamBuffer) - NOT 0 as an earlier pass
- * here assumed; the async call's real 5th argument (callback) is a
- * genuine NULL, confirmed the same way (`li r7, 0`). On a negative DVD
- * status, returns however many bytes were already consumed rather than
- * erroring out (matches every early-return path here breaking straight
- * out without touching `total` further).
+ * On a negative DVD status, returns the raw status code directly rather
+ * than `total` (same real bug/behavior as ServiceStreamBuffer).
  *
- * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
- * verified FALSE (116/162 raw diffs via elfutil.py against the real
- * retail object). Logic below is NOT confirmed correct, needs
- * re-investigation.
- *
- * UPDATED 2026-09-05: fn_800D84E0/fn_800D85D0 are now landed as the real
- * dolphin/dvd/dvdfs.c DVDReadAsyncPrio/DVDReadPrio (see
- * dolphin/dvd/dvdfs_2.c) - DVDReadAsyncPrio's real signature takes a
- * DVDCallback 5th argument (this file's own is genuinely NULL, not
- * omitted) and both calls' `offset` argument is `stream->writePos`, not
- * 0 - fixed at both call sites below via direct disasm cross-check. The
- * file's own deeper structural issues (116/162 raw diffs) are still not
- * re-investigated.
+ * Landed via the same fix family as ServiceStreamBuffer applied at both
+ * read call sites (single-trailing-return restructure, the negative-
+ * status-returns-raw-status fix, g_useSyncDvdRead's inverted polarity, the
+ * DVD_STATE_END if/else shape + OR-split for the polling loop, and a
+ * `u32 offset = stream->writePos;` local reused for both branches' offset
+ * arg), plus 2 fixes specific to this file:
+ * - `numBlocks` is `(transferSize - total) / 0x800` (real division, not
+ *   `>> 11`) - retail's `srawi`+`addze.` is the signed-division-by-
+ *   power-of-2 rounding correction a plain shift never emits. The
+ *   resulting `numBlocks << 11` byte count is passed inline as the sync
+ *   call's length argument (no named local - that branch never needs the
+ *   value again), while the async branch DOES need a named `chunkSize`
+ *   local, since the polling loop's DVD_STATE_END case reuses it
+ *   (`status = chunkSize`) after the value must survive past the call.
+ * - The tail block's finalChunk/cachedAvail computation genuinely
+ *   round-trips the DVD status through `stream->flag` (retail `sth`-
+ *   stores `status` there, then re-`lhz`-loads it 3 separate times)
+ *   rather than through a local variable - confirmed via direct disasm,
+ *   not a stylistic choice. `stream->flag`'s real purpose here is
+ *   evidently a transient last-read-size scratch field, distinct from the
+ *   boolean-looking `self->flag = 0` role it plays in ServiceStreamBuffer;
+ *   not renamed here since StreamBuffer.h's `flag` name is otherwise
+ *   5-copy-consistent across every StreamBuffer-shaped file and a rename
+ *   would need cross-checking all of them first.
  */
 s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
     s32 transferSize = elemSize * count;
     s32 total = 0;
     s32 numBlocks;
-    s32 chunkSize;
     s32 status;
     s32 remaining;
 
@@ -66,86 +73,94 @@ s32 fn_8012E88C(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
         stream->cachedAvail -= total;
     }
 
-    if (total >= transferSize) {
-        return total;
-    }
+    if (total < transferSize) {
+        numBlocks = (transferSize - total) / 0x800;
+        if (numBlocks > 0) {
+            stream->flag = 0;
 
-    numBlocks = (transferSize - total) >> 11;
-    if (numBlocks > 0) {
-        chunkSize = numBlocks << 11;
-        stream->flag = 0;
+            {
+                u32 offset = stream->writePos;
 
-        if (g_useSyncDvdRead) {
-            status = DVDReadPrio((DVDFileInfo *) stream, dst, chunkSize, stream->writePos, 2);
-        } else {
-            DVDReadAsyncPrio((DVDFileInfo *) stream, dst, chunkSize, stream->writePos, NULL, 2);
-            for (;;) {
-                status = DVDGetCommandBlockStatus(&stream->block);
-                if (status == DVD_STATE_END) {
-                    status = chunkSize;
-                    break;
-                }
-                if (status < 0 || status >= 0xC) {
-                    continue;
-                }
-                if (g_dvdStreamStatusCallback) {
-                    g_dvdStreamStatusCallback(status);
-                }
-            }
-        }
-
-        if (status < 0) {
-            return total;
-        }
-        stream->writePos += status;
-        dst = (u8 *) dst + status;
-        total += status;
-    }
-
-    remaining = transferSize - total;
-    if (remaining <= 0) {
-        return total;
-    }
-
-    {
-        s32 tailSize = 0x800;
-        s32 avail = stream->limit - stream->writePos;
-        if (avail <= 0x800) {
-            tailSize = (avail + 0x1F) & ~0x1F;
-        }
-
-        if (g_useSyncDvdRead) {
-            status = DVDReadPrio((DVDFileInfo *) stream, stream->data, tailSize, stream->writePos, 2);
-        } else {
-            DVDReadAsyncPrio((DVDFileInfo *) stream, stream->data, tailSize, stream->writePos, NULL, 2);
-            for (;;) {
-                status = DVDGetCommandBlockStatus(&stream->block);
-                if (status == DVD_STATE_END) {
-                    status = tailSize;
-                    break;
-                }
-                if (status < 0 || status >= 0xC) {
-                    continue;
-                }
-                if (g_dvdStreamStatusCallback) {
-                    g_dvdStreamStatusCallback(status);
+                if (!g_useSyncDvdRead) {
+                    status = DVDReadPrio((DVDFileInfo *) stream, dst, numBlocks << 11, offset, 2);
+                } else {
+                    s32 chunkSize = numBlocks << 11;
+                    DVDReadAsyncPrio((DVDFileInfo *) stream, dst, chunkSize, offset, NULL, 2);
+                    for (;;) {
+                        status = DVDGetCommandBlockStatus(&stream->block);
+                        if (status != DVD_STATE_END) {
+                            if (status < 0) {
+                                continue;
+                            }
+                            if (status >= 0xC) {
+                                continue;
+                            }
+                        } else {
+                            status = chunkSize;
+                            break;
+                        }
+                        if (g_dvdStreamStatusCallback) {
+                            g_dvdStreamStatusCallback(status);
+                        }
+                    }
                 }
             }
+
+            if (status < 0) {
+                return status;
+            }
+            total += status;
+            dst = (u8 *) dst + status;
+            stream->writePos += status;
         }
 
-        if (status < 0) {
-            return total;
-        }
+        remaining = transferSize - total;
+        if (remaining > 0) {
+            s32 tailSize = 0x800;
+            u32 offset = stream->writePos;
+            s32 avail = stream->limit - offset;
+            if (avail <= 0x800) {
+                tailSize = (avail + 0x1F) & ~0x1F;
+            }
 
-        stream->writePos += status;
-        stream->cachedReadPtr = stream->data;
+            if (!g_useSyncDvdRead) {
+                status = DVDReadPrio((DVDFileInfo *) stream, stream->data, tailSize, offset, 2);
+            } else {
+                DVDReadAsyncPrio((DVDFileInfo *) stream, stream->data, tailSize, offset, NULL, 2);
+                for (;;) {
+                    status = DVDGetCommandBlockStatus(&stream->block);
+                    if (status != DVD_STATE_END) {
+                        if (status < 0) {
+                            continue;
+                        }
+                        if (status >= 0xC) {
+                            continue;
+                        }
+                    } else {
+                        status = tailSize;
+                        break;
+                    }
+                    if (g_dvdStreamStatusCallback) {
+                        g_dvdStreamStatusCallback(status);
+                    }
+                }
+            }
 
-        {
-            s32 finalChunk = (status < remaining) ? status : remaining;
-            memcpy(dst, stream->cachedReadPtr, finalChunk);
-            stream->cachedReadPtr += finalChunk;
-            total += finalChunk;
-            stream->cachedAvail = status - finalChunk;
+            if (status < 0) {
+                return status;
+            }
+
+            stream->flag = status;
+            stream->writePos += stream->flag;
+            stream->cachedReadPtr = stream->data;
+
+            {
+                s32 finalChunk = (stream->flag < remaining) ? stream->flag : remaining;
+                memcpy(dst, stream->cachedReadPtr, finalChunk);
+                stream->cachedReadPtr += finalChunk;
+                total += finalChunk;
+                stream->cachedAvail = stream->flag - finalChunk;
+            }
         }
     }
 
