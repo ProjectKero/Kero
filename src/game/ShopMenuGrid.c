@@ -73,14 +73,23 @@
  *       (`ctx+0x1`=row, `ctx+0x2`=column-ish flag) with a real bought/
  *       cooldown gate (`ctx+0x3`) before allowing further movement.
  *  - Per-item cursor-highlight easing (`ctx+0xE4..0xE9` etc, scaled by
- *    `lbl_8029DD88`) and a real inline paired-single position-blend
- *    (m2c can't decode the ps_sub/ps_muls0/ps_add lerp - see
- *    kero_ps_math_asm_blocks memory; reproduced here as plain scalar
- *    float math, semantically equivalent but not proven byte-identical),
- *    followed by a call into `fn_8012BF64` (confirmed via direct disasm
- *    to be a SEPARATE, genuinely 2-arg call - `ctx`/`lbl_8029DD88` -
- *    not part of the blend itself; see that function's own header for
- *    what's confirmed of its body).
+ *    `lbl_8029DD88`) and a real inline paired-single position-blend,
+ *    hand-transcribed as an `asm{}` block (m2c can't decode ps_sub/
+ *    ps_muls0/ps_add - kero_ps_math_asm_blocks memory; established
+ *    convention, see game/HubTransitionUpdate.c's own
+ *    ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
+ *    transform) directly from disasm at 0x800655A4-0x800655F0, followed
+ *    by a call into `fn_8012BF64` (confirmed via direct disasm to be a
+ *    SEPARATE, genuinely 2-arg call - `ctx`/`lbl_8029DD88` - not part of
+ *    the blend itself; see that function's own header for what's
+ *    confirmed of its body). CONFIRMED REAL BUG found via this
+ *    transcription: a prior scalar port blended a bogus 4TH field
+ *    (renderCtx+0x44, sourced from target+0xC) that doesn't exist -
+ *    retail's real Vec3 blend only ever touches renderCtx+0x38/+0x3C/
+ *    +0x40 against `lbl_8016B738`'s own real 3-float (0xC-byte) per-tab
+ *    record; `target+0xC` was actually reading/writing the NEXT tab's
+ *    own first field. See the blend's own inline comment for the full
+ *    writeup.
  *
  * NonMatching, honest first-cut: real control flow, field offsets, and
  * call arguments cross-checked against direct disasm
@@ -132,6 +141,52 @@
  * ShopStateUpdate.c still use the old `extern void *lbl_80262AD8` local
  * declaration and haven't been re-checked against the array type this
  * pass.
+ *
+ * UPDATED (byte-level pass via tools/elfutil.py diff_symbol/raw_bytes_match,
+ * ground truth over fuzzy_match_percent throughout): 52.68% -> 58.10%
+ * fuzzy, object size 0x1330 vs retail's real 0x16FC (still NonMatching,
+ * this function is too large for one pass to close fully). 3 real,
+ * confirmed fixes landed:
+ *  1) The paired-single position-blend (see above) transcribed as a real
+ *     `asm{}` block, which also fixed a genuine bogus-4th-field bug (see
+ *     that block's own comment).
+ *  2) `g_soundEngineState` was cached into one local (`soundState`) at
+ *     function entry and reused everywhere - real retail disasm shows it
+ *     reloaded fresh via `@sda21` at multiple points through the function
+ *     instead (confirmed via relocation-count diff: retail has 8 distinct
+ *     `g_soundEngineState` relocations, the cached-local version only had
+ *     1). Removed the local, every use now references `g_soundEngineState`
+ *     directly - same bug class as this project's other "redundant reload,
+ *     not shared cache" fixes this session (game/ShopStateUpdate.c's
+ *     `MaybeForwardSimpleEvent1` note). NOTE: this compile now reloads it
+ *     18 times (more than retail's 8) - closer to retail's real
+ *     non-cached shape than the single-cache version, but not yet an exact
+ *     match; the remaining gap is register-allocation/scheduling policy
+ *     (accepted residual, not chased further).
+ *  3) The post-switch "item price/afford state" block was NOT the single
+ *     `if (ctx->3 != 3) { <fn_8006E3DC-gated 3-way> } else { item->1=3; }`
+ *     a prior guess assumed. Real disasm (0x80064b64-0x80064c2c) gates on
+ *     `ctx->3 == 3` for the item->1=3 case, and its "else" side is itself
+ *     split on `ctx->2` into 2 STATICALLY separate (byte-identical)
+ *     `fn_8006E3DC(g_soundEngineState, item->0)`-then-threshold blocks -
+ *     confirmed via `find_bl_callers`: this function has 5 real
+ *     `fn_8006E3DC` call sites total, not 4 (the prior single-call-site
+ *     version was missing one). `ctx->2` doesn't change the outcome (both
+ *     branches compute the same result) but is reproduced verbatim since
+ *     retail's own compiled code genuinely branches on it rather than
+ *     folding the duplicate away.
+ * Remaining gap is large-scale register-allocation/frame-layout
+ * divergence present from the function's very first instruction (retail's
+ * real prologue uses dynamic 16-byte stack realignment - `clrlwi/subfic/
+ * stwux` - for a larger frame than this compile currently needs; not yet
+ * root-caused) plus the `jumptable_8016BBCC` vs an anonymous
+ * compiler-local jump-table symbol naming difference (same class of
+ * objdiff-cli symbol-identity false-positive documented in
+ * kero_worktree_process_safety_playbook's sibling verification-discipline
+ * memory - the real jump table's own byte content, game/sweep_data/
+ * sweep_data_8016A5F8.c's `jumptable_8016BBCC`, was independently
+ * confirmed correct in an earlier pass and not re-chased here) - both out
+ * of scope for a single pass on a function this size.
  */
 void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
@@ -175,7 +230,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     u8 mode;
     s32 i;
     void *item;
-    void *soundState;
 
     /* Local Mtx44/quaternion-ish scratch used only by mode 6's camera-pan
      * animation below - real per-field layout not independently resolved. */
@@ -183,8 +237,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     u8 tmp1[0x40];
     u8 tmp2[0x40];
     u8 tmp3[0x40];
-
-    soundState = g_soundEngineState;
 
     for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
         if (playerIndex > 0) {
@@ -261,7 +313,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 item = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8);
                 if (M2C_FIELD(item, u8 *, 9) == 0) {
                     u16 price = M2C_FIELD(item, u16 *, 0xE);
-                    M2C_FIELD(soundState, u32 *, 0x70) = M2C_FIELD(soundState, u32 *, 0x70) - price;
+                    M2C_FIELD(g_soundEngineState, u32 *, 0x70) = M2C_FIELD(g_soundEngineState, u32 *, 0x70) - price;
                     M2C_FIELD(arg0, u8 *, 0) = 2;
                     M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCE0;
                     M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCE4;
@@ -308,7 +360,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0x30C) > lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             } else {
-                u32 price = M2C_FIELD(soundState, u32 *, 0x70);
+                u32 price = M2C_FIELD(g_soundEngineState, u32 *, 0x70);
                 if (M2C_FIELD(arg0, u32 *, 4) > price) {
                     MaybePlayUISound(0x42);
                     M2C_FIELD(arg0, u32 *, 4) = M2C_FIELD(arg0, u32 *, 4) - 0x64;
@@ -435,39 +487,39 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                     u8 tab = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8), u8 *, 8);
                     s32 counterOff = tab + 0x1E;
                     void *slot = (u8 *) arg0 + tab * 4;
-                    if (M2C_FIELD(soundState, u8 *, counterOff) != 0) {
+                    if (M2C_FIELD(g_soundEngineState, u8 *, counterOff) != 0) {
                         M2C_FIELD(arg0, u8 *, 0xA4) = tab;
                         M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (tab * 0x61 + 0x4C);
                         M2C_FIELD(arg0, f32 *, 0xA0) = lbl_8029DD64;
                     }
-                    M2C_FIELD(soundState, u8 *, counterOff) = M2C_FIELD(soundState, u8 *, counterOff) + 1;
+                    M2C_FIELD(g_soundEngineState, u8 *, counterOff) = M2C_FIELD(g_soundEngineState, u8 *, counterOff) + 1;
                     M2C_FIELD(arg0, f32 *, 0x300) = (f32) (tab * 0x61 + 0x5A);
                     M2C_FIELD(arg0, f32 *, 0x304) = lbl_8029DD68;
                     M2C_FIELD(slot, f32 *, 0x70) = (f32) (0x1E0 - (tab * 0x61 + 0x4C));
                     M2C_FIELD(slot, f32 *, 0x90) = lbl_8029DD6C;
                 } else {
                     s32 tab = -1;
-                    if (M2C_FIELD(soundState, u8 *, 0x19) == 0) {
+                    if (M2C_FIELD(g_soundEngineState, u8 *, 0x19) == 0) {
                         tab = 0;
-                    } else if (M2C_FIELD(soundState, u8 *, 0x1A) == 0) {
+                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1A) == 0) {
                         tab = 1;
-                    } else if (M2C_FIELD(soundState, u8 *, 0x1B) == 0) {
+                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1B) == 0) {
                         tab = 2;
-                    } else if (M2C_FIELD(soundState, u8 *, 0x1C) == 0) {
+                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1C) == 0) {
                         tab = 3;
-                    } else if (M2C_FIELD(soundState, u8 *, 0x1D) == 0) {
+                    } else if (M2C_FIELD(g_soundEngineState, u8 *, 0x1D) == 0) {
                         tab = 4;
                     }
                     M2C_FIELD(arg0, s32 *, 0x308) = tab;
-                    M2C_FIELD(soundState, u8 *, tab + 0x19) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8) + 1;
+                    M2C_FIELD(g_soundEngineState, u8 *, tab + 0x19) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8) + 1;
                     M2C_FIELD(arg0, f32 *, 0x300) = (f32) (tab * 0x3D + 0x5A);
                     M2C_FIELD(arg0, f32 *, 0x304) = lbl_8029DD70;
                     M2C_FIELD((u8 *) arg0 + tab * 4, f32 *, 0x5C) = (f32) (0x1E0 - (tab * 0x3D + 0x42));
                     M2C_FIELD((u8 *) arg0 + tab * 4, f32 *, 0x7C) = lbl_8029DD74;
                 }
-                if (M2C_FIELD(soundState, u16 *, 0x8A) < 0x32) {
-                    M2C_FIELD(soundState, u16 *, 0x8A) = M2C_FIELD(soundState, u16 *, 0x8A) + 1;
-                    if (M2C_FIELD(soundState, u16 *, 0x8A) >= 0x32) {
+                if (M2C_FIELD(g_soundEngineState, u16 *, 0x8A) < 0x32) {
+                    M2C_FIELD(g_soundEngineState, u16 *, 0x8A) = M2C_FIELD(g_soundEngineState, u16 *, 0x8A) + 1;
+                    if (M2C_FIELD(g_soundEngineState, u16 *, 0x8A) >= 0x32) {
                         fn_80026D7C(0x2F);
                     }
                 }
@@ -492,19 +544,19 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 }
                 M2C_FIELD(arg0, s8 *, 8) = 1;
                 M2C_FIELD(arg0, s16 *, 0xE) = 0x3E8;
-                M2C_FIELD(arg0, u8 *, 0xB) = M2C_FIELD(soundState, u8 *, 0x1F);
+                M2C_FIELD(arg0, u8 *, 0xB) = M2C_FIELD(g_soundEngineState, u8 *, 0x1F);
                 M2C_FIELD(arg0, s8 *, 0x10) = 0;
                 M2C_FIELD(arg0, s16 *, 0x16) = 0x1F4;
-                M2C_FIELD(arg0, u8 *, 0x13) = M2C_FIELD(soundState, u8 *, 0x1E);
+                M2C_FIELD(arg0, u8 *, 0x13) = M2C_FIELD(g_soundEngineState, u8 *, 0x1E);
                 M2C_FIELD(arg0, s8 *, 0x18) = 2;
                 M2C_FIELD(arg0, s16 *, 0x1E) = 0x12C;
-                M2C_FIELD(arg0, u8 *, 0x1B) = M2C_FIELD(soundState, u8 *, 0x20);
+                M2C_FIELD(arg0, u8 *, 0x1B) = M2C_FIELD(g_soundEngineState, u8 *, 0x20);
                 M2C_FIELD(arg0, u8 *, 3) = 0;
                 if (M2C_FIELD(arg0, u8 *, 0x31D) >= 5) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 1;
                     M2C_FIELD(arg0, u8 *, 2) = 1;
                 }
-                if (fn_8006E3DC(soundState, 0) >= 0x63 && fn_8006E3DC(soundState, 1) >= 0x63 && fn_8006E3DC(soundState, 2) >= 0x63) {
+                if (fn_8006E3DC(g_soundEngineState, 0) >= 0x63 && fn_8006E3DC(g_soundEngineState, 1) >= 0x63 && fn_8006E3DC(g_soundEngineState, 2) >= 0x63) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 2;
                     M2C_FIELD(arg0, u8 *, 2) = 0;
                 }
@@ -513,17 +565,37 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             break;
         }
 
+        /* Real disasm at 0x80064b64-0x80064c2c: this is NOT a single
+         * `if (ctx->3 != 3) { <call> } else { item->1 = 3; }` shape - the
+         * real gate is `ctx->3 == 3` for the item->1=3 case, and the
+         * "else" side is itself split on `ctx->2` into 2 STATICALLY
+         * separate, byte-identical `fn_8006E3DC(g_soundEngineState,
+         * item->0)`-then-threshold blocks (2 real, distinct `bl
+         * fn_8006E3DC` call sites, not 1 - confirmed via
+         * find_bl_callers: this function has 5 real call sites total, not
+         * 4, the 4th/5th being exactly this duplicated pair). `ctx->2`
+         * doesn't change the OUTCOME here (both branches compute the
+         * exact same thing) - reproduced verbatim anyway since retail's
+         * own compiled code genuinely does this, not simplified away. */
         item = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8) + 8;
-        if (M2C_FIELD(arg0, u8 *, 3) != 3) {
-            if (fn_8006E3DC(soundState, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+        if (M2C_FIELD(arg0, u8 *, 3) == 3) {
+            M2C_FIELD(item, s8 *, 1) = 3;
+        } else if (M2C_FIELD(arg0, u8 *, 2) != 0) {
+            if (fn_8006E3DC(g_soundEngineState, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
-            } else if (M2C_FIELD(soundState, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+            } else if (M2C_FIELD(g_soundEngineState, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
             } else {
                 M2C_FIELD(item, s8 *, 1) = 0;
             }
         } else {
-            M2C_FIELD(item, s8 *, 1) = 3;
+            if (fn_8006E3DC(g_soundEngineState, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+                M2C_FIELD(item, s8 *, 1) = 2;
+            } else if (M2C_FIELD(g_soundEngineState, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+                M2C_FIELD(item, s8 *, 1) = 1;
+            } else {
+                M2C_FIELD(item, s8 *, 1) = 0;
+            }
         }
 
         if (M2C_FIELD(arg0, u8 *, 0) == 0) {
@@ -642,21 +714,52 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x98) = -((factor * M2C_FIELD(arg0, f32 *, 0x98)) - M2C_FIELD(arg0, f32 *, 0x98));
         }
 
-        /* Real inline paired-single position-blend (m2c can't decode the
-         * real ps_sub/ps_muls0/ps_add lerp - kero_ps_math_asm_blocks
-         * memory; reproduced as equivalent plain scalar float math, not
-         * proven byte-identical to retail's paired-single codegen) -
-         * CONFIRMED via direct disasm at 0x800655A4-0x800655F0 to be
-         * genuinely separate, inline code in THIS function, not part of
-         * fn_8012BF64's own body. */
+        /* Real inline paired-single position-blend - CONFIRMED via direct
+         * disasm at 0x800655A4-0x800655F0 to be genuinely separate,
+         * inline code in THIS function, not part of fn_8012BF64's own
+         * body. Real Gekko paired-single (psq_l/ps_sub/ps_muls0/ps_add) -
+         * m2c can't decode ps_* math (kero_ps_math_asm_blocks memory) -
+         * hand-transcribed directly from disasm below, established
+         * convention (game/HubTransitionUpdate.c's own
+         * ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
+         * transform). CONFIRMED REAL BUG fixed by this transcription: a
+         * prior scalar port here blended a bogus 4TH field
+         * (renderCtx+0x44, sourced from target+0xC) that doesn't exist -
+         * retail's real disasm only ever touches renderCtx+0x38/+0x3C
+         * (one paired-single vec2, `psq_l/psq_st ...(r3), 0, 0`) and
+         * +0x40 (a lone scalar loaded/stored via the single-element `, 1,
+         * 0` qs form) against target's own real 3-float (0xC-byte)
+         * record - `target+0xC` doesn't exist (0xC is the record's own
+         * full size), so the removed 4th line was actually reading/
+         * writing the FIRST field of the NEXT tab's own record, not a
+         * real 4th component of this one. This also matches
+         * lbl_8016B738's own already-documented "3 x 0xC-byte per-tab
+         * camera-target records" comment (3 f32 = 0xC bytes each, no 4th
+         * field). */
         {
             void *renderCtx = M2C_FIELD(arg0, void **, 0x700);
             u8 *target = lbl_8016B738 + M2C_FIELD(arg0, u8 *, 1) * 0xC;
 
-            M2C_FIELD(renderCtx, f32 *, 0x38) = M2C_FIELD(renderCtx, f32 *, 0x38) + (M2C_FIELD(target, f32 *, 0x0) - M2C_FIELD(renderCtx, f32 *, 0x38)) * lbl_8029DD8C;
-            M2C_FIELD(renderCtx, f32 *, 0x3C) = M2C_FIELD(renderCtx, f32 *, 0x3C) + (M2C_FIELD(target, f32 *, 0x4) - M2C_FIELD(renderCtx, f32 *, 0x3C)) * lbl_8029DD8C;
-            M2C_FIELD(renderCtx, f32 *, 0x40) = M2C_FIELD(renderCtx, f32 *, 0x40) + (M2C_FIELD(target, f32 *, 0x8) - M2C_FIELD(renderCtx, f32 *, 0x40)) * lbl_8029DD8C;
-            M2C_FIELD(renderCtx, f32 *, 0x44) = M2C_FIELD(renderCtx, f32 *, 0x44) + (M2C_FIELD(target, f32 *, 0xC) - M2C_FIELD(renderCtx, f32 *, 0x44)) * lbl_8029DD8C;
+            {
+                register u8 *rc = renderCtx;
+                register u8 *tgt = target;
+                register f32 factor = lbl_8029DD8C;
+                register f32 p0, p1, d0, d1;
+                asm {
+                    psq_l p0, 0x38(rc), 0, 0
+                    psq_l p1, 0x40(rc), 1, 0
+                    psq_l d0, 0(tgt), 0, 0
+                    psq_l d1, 8(tgt), 1, 0
+                    ps_sub d0, d0, p0
+                    ps_sub d1, d1, p1
+                    ps_muls0 d0, d0, factor
+                    ps_muls0 d1, d1, factor
+                    ps_add p0, p0, d0
+                    ps_add p1, p1, d1
+                    psq_st p0, 0x38(rc), 0, 0
+                    psq_st p1, 0x40(rc), 1, 0
+                }
+            }
 
             /* Real disasm shows NO fresh register load right before this
              * `bl` - f1 is still resident from the highlight-quantize
