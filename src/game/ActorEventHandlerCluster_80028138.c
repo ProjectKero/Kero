@@ -88,7 +88,7 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
  * as explicit locals in various declaration positions made no further
  * difference, not chased further.
  */
-void fn_800281D8(ActorEventRecord *record, void *list) {
+void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     Mtx44 mtx __attribute__((aligned(16)));
     f32 c2 = kHalfCircleDegrees;
@@ -123,7 +123,7 @@ void fn_800281D8(ActorEventRecord *record, void *list) {
  * computes a dead intermediate pointer to the array's own +0xC offset
  * that we couldn't reproduce the exact effect of).
  */
-void fn_80028290(ActorEventRecord *record, void *list) {
+void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     f32 vec[6];
     void *mgr;
@@ -153,7 +153,7 @@ void fn_80028290(ActorEventRecord *record, void *list) {
  * NonMatching: correct control flow/values, but a residual instruction-
  * scheduling gap remains in the constant/global-load ordering.
  */
-void fn_800282F4(ActorEventRecord *record, void *list) {
+void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     f32 c1 = kPi;
     f32 c2 = kHalfCircleDegrees;
@@ -195,7 +195,7 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * forwarded on, read one level down by fn_8012E70C).
  * Not called via any direct `bl` in this binary - referenced only
  * through a real function-pointer table at g_actorInitValueHandlers (0x80166C58, 508 entries) (a big
- * per-actor-type dispatch table; immediate neighbors fn_800282F4/28398/
+ * per-actor-type dispatch table; immediate neighbors OpForwardActorTwoScaledFloatsOneFloat1/28398/
  * 2840C/28448/28484 in that same table remain unclaimed and may still be
  * near-identical wrappers, but 4 others originally lumped in with them
  * turned out to be independently-landed, behaviorally distinct functions,
@@ -221,7 +221,7 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * NonMatching: correct control flow/values, but a residual instruction-
  * scheduling gap remains in the constant/global-load ordering.
  */
-void fn_80028398(ActorEventRecord *record, void *list) {
+void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     f32 c1 = kPi;
     f32 c2 = lbl_8029CFC0;
@@ -275,7 +275,7 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  * shared float constant's single lfs+fmr pair lands one instruction
  * later than retail); all operands/calls verified correct.
  */
-void fn_8002840C(ActorEventRecord *record, void *list) {
+void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list) {
     fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC),
                 *(void **) ((u8 *) list - 8),
                 kActorEventFloatZero,
@@ -309,12 +309,12 @@ void OpForwardActorPair(ActorEventRecord *record, void *list) {
  * Entry 180 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Another g_actorManager->0xC cluster sibling
- * (see game/fn_800282F4.c/fn_80028398.c). Builds a local Vec3 from
+ * (see game/OpForwardActorTwoScaledFloatsOneFloat1.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from
  * `list[-3..-1]` and forwards the actor pointer (twice), that vec, and
  * `lbl_80166450 + 0xC` to fn_8012CEC0 (same 4-pointer helper as
  * game/fn_80025B9C.c's tail call, not independently landed).
  */
-void fn_80028484(ActorEventRecord *record, void *list) {
+void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     f32 vec[3];
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);

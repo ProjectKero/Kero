@@ -60,7 +60,7 @@ void MaybeForwardSpawnParams8(ActorEventRecord *dest, s32 *list) {
  * to fn_80074920; case 1 forwards the same pair to fn_800748F0; any
  * other value is a no-op. No result stored.
  */
-void fn_8002DC58(ActorEventRecord *record, void *list) {
+void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     switch (args[-3]) {
@@ -227,7 +227,7 @@ void OpForwardTwoValues18(ActorEventRecord *dest, s32 *list) {
  * Forwards lbl_80262AD8[list[-1]-1] to fn_800675CC, storing its return
  * into record->result.
  */
-void fn_8002DE24(ActorEventRecord *record, void *list) {
+void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_800675CC(lbl_80262AD8[args[-1] - 1]);
@@ -248,7 +248,7 @@ void fn_8002DE24(ActorEventRecord *record, void *list) {
  * source statement order (tried hoisting both into named locals first,
  * no change) - same scheduling-residual class as game/ActorEventHandlerCluster_8002D488.c.
  */
-void fn_8002DE6C(ActorEventRecord *record, void *list) {
+void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80068DA4(lbl_8029CFE8 * *(f32 *) &args[-5] / lbl_8029CFEC, *(f32 *) &args[-4],
@@ -267,7 +267,7 @@ void fn_8002DE6C(ActorEventRecord *record, void *list) {
  * r4=table[list[-0xF]-1], r5=table[list[-0x10]-1], r6..r10 then
  * descending, remaining 9 args passed on the stack). No result stored.
  */
-void fn_8002DEB8(ActorEventRecord *record, void *list) {
+void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80068DC0(lbl_80262AD8[args[-0x11] - 1], lbl_80262AD8[args[-0xF] - 1], lbl_80262AD8[args[-0x10] - 1],
@@ -325,7 +325,7 @@ void OpForwardIntEvent4(void *owner, void *list) {
  * Forwards list[-5], list[-4], list[-3] (raw) and list[-2], list[-1]
  * (reinterpreted as floats) to fn_80060B64. No result stored.
  */
-void fn_8002E054(ActorEventRecord *record, void *list) {
+void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_80060B64(args[-5], args[-4], args[-3], *(f32 *) &args[-2], *(f32 *) &args[-1]);
@@ -350,7 +350,7 @@ void OpForwardThreeFloats1(ActorEventRecord *dest, s32 *list) {
  * Forwards lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-1]-1] to
  * fn_80060BEC, storing its return into record->result.
  */
-void fn_8002E0B8(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_80060BEC(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);

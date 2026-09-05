@@ -60,7 +60,7 @@ extern f32 lbl_8029CFEC;
  * on several sibling files in this project. No result stored. True
  * 100%.
  */
-void fn_8002E934(ActorEventRecord *record, void *list) {
+void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *list) {
     extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
     s32 *args = (s32 *) list;
 
@@ -89,7 +89,7 @@ void fn_8002E934(ActorEventRecord *record, void *list) {
  * alone isn't sufficient evidence elsewhere in this project); this one
  * is a confirmed real plateau, not just an under-tested one.
  */
-void fn_8002E974(ActorEventRecord *record, void *list) {
+void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     fn_8004EA90(lbl_80262AD8[args[-7] - 1], lbl_80262AD8[args[-6] - 1], lbl_80262AD8[args[-4] - 1],
@@ -111,7 +111,7 @@ void fn_8002E974(ActorEventRecord *record, void *list) {
  * layout heuristic, not a source-level phrasing issue). Logic/values
  * are correct.
  */
-void fn_8002E9E8(ActorEventRecord *record, void *list) {
+void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
 
@@ -127,7 +127,7 @@ void fn_8002E9E8(ActorEventRecord *record, void *list) {
  * exact same handler logic. Same NOT-byte-matched register/branch-
  * scheduling residual as that file.
  */
-void fn_8002EA5C(ActorEventRecord *record, void *list) {
+void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
 
@@ -224,7 +224,7 @@ void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *list) {
  * Forwards list[-5], a Vec3 built from list[-4..-2], and list[-1] as a
  * float to fn_80074188. No result stored.
  */
-void fn_8002EBD0(ActorEventRecord *record, void *list) {
+void OpForwardIntVec3Float1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 a = args[-5];
     Vec v;
@@ -243,7 +243,7 @@ void fn_8002EBD0(ActorEventRecord *record, void *list) {
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
  * fn_800741E8 instead.
  */
-void fn_8002EC18(ActorEventRecord *record, void *list) {
+void OpForwardIntVec3Float2(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 a = args[-5];
     Vec v;
@@ -265,7 +265,7 @@ void fn_8002EC18(ActorEventRecord *record, void *list) {
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
  */
-void fn_8002EC60(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_80074248(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1] + 0x38);
@@ -313,7 +313,7 @@ void OpForwardTwoValues4(ActorEventRecord *dest, s32 *list) {
  * Same shape as game/ActorEventHandlerCluster_8002E934.c (list[-5], Vec3 from list[-4..-2],
  * list[-1] as float), forwarding to fn_80049DC0 instead.
  */
-void fn_8002ED0C(ActorEventRecord *record, void *list) {
+void OpForwardIntVec3Float3(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec v;
 
@@ -330,7 +330,7 @@ void fn_8002ED0C(ActorEventRecord *record, void *list) {
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to fn_80049E48 instead.
  */
-void fn_8002ED54(ActorEventRecord *record, void *list) {
+void OpForwardIntVec3Float4(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     Vec v;
 
@@ -351,7 +351,7 @@ void fn_8002ED54(ActorEventRecord *record, void *list) {
  * NOT byte-matched (17 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/fn_8002DAEC.c.
  */
-void fn_8002ED9C(ActorEventRecord *record, void *list) {
+void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     record->result = fn_80049ED0(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);
@@ -384,7 +384,7 @@ void fn_8002ED9C(ActorEventRecord *record, void *list) {
  * carry-mask idiom in retail that this plain ternary does not
  * reproduce instruction-for-instruction; logic is believed correct.
  */
-void fn_8002EDF4(ActorEventRecord *record, void *list) {
+void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     if (args[-3] >= 0) {
@@ -435,7 +435,7 @@ void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *list) {
  * +0x60 and +0x64, the second at +0x62, and 3 (a mode/state flag) at
  * +0x72. `record` and its own fields are never touched.
  */
-void fn_8002EF84(ActorEventRecord *record, void *list) {
+void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u16 kindA = *(u16 *) ((u8 *) lbl_80262AD8[args[-2] - 1] + 0x14);
 
@@ -468,7 +468,7 @@ void fn_8002EF84(ActorEventRecord *record, void *list) {
  * scheduling around the two global-base computations, same residual
  * class as game/ActorEventHandlerCluster_8002D488.c.
  */
-void fn_8002EFD0(ActorEventRecord *record, void *list) {
+void OpAppendTrailBufferEntry(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x70);
     u8 *ptr = (u8 *) lbl_80262AD8[args[-2] - 1];
@@ -503,7 +503,7 @@ void fn_8002EFD0(ActorEventRecord *record, void *list) {
  * fresh at each use per EABI, correct but differently scheduled).
  * Logic/values believed correct; exact residual not chased further.
  */
-void fn_8002F050(ActorEventRecord *record, void *list) {
+void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list) {
     memset(lbl_802639C0, 0, sizeof(lbl_802639C0));
     fn_80140690(lbl_8029D004);
     fn_80140A30(lbl_8029D004, lbl_8029D008);
@@ -520,7 +520,7 @@ void fn_8002F050(ActorEventRecord *record, void *list) {
  * list[-1]) to the already-named MaybeSetActorExtraDataVec3Field0x54
  * (game/SetActorExtraDataVec3Field0x54.c). True 100%.
  */
-void fn_8002F0A4(ActorEventRecord *record, void *list) {
+void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
     s32 obj = fn_8004CF58(lbl_80262AD8[args[-4] - 1], lbl_80262AD8[args[-3] - 1]);
     Vec v;
