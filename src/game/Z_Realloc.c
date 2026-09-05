@@ -56,35 +56,172 @@
  * the mutex locked forever on that one failure path in retail itself.
  *
  * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
- * that claim was verified FALSE (166/227 raw diffs via elfutil.py
- * against the real retail object, independently cross-checked against
- * raw DOL bytes directly at 0x80127D5C to rule out a stale-extraction
- * false positive). The control flow diverges immediately after the
- * size-rounding prologue (a `bge`/opposite-branch-target mismatch, not
- * a register/scheduling residual) - the logic below is NOT confirmed
- * correct and needs real re-investigation, not just a codegen fix.
- * Despite looking, on paper, more convoluted than GameHeapAlloc's own
- * simple search-loop shape (that one keeps a single cursor; this
- * function's real disasm appeared to keep a second lagging register
- * tracking "the node currently being tested"), MWCC's own -O4 loop
- * restructuring reproduces retail's exact shape from the plain while-loop
- * written below - no manual restructuring needed. Confirmed sole caller:
- * game/ShrinkIndexedElementArray.c's MaybeShrinkIndexedElementArray, for
- * the shrink case only (own comment notes no bl caller independently
- * found for that file either, but this function itself handles grow too
- * - see the case-3 free-list search above).
+ * that claim was verified FALSE (166/227 mismatches via objdiff-cli,
+ * 168/227 real raw_bytes_match diffs against the real retail object).
+ * RE-INVESTIGATED 2026-09-05, from scratch, via elfutil.py raw_symbol_bytes
+ * + capstone disasm of the real retail .o (not just objdiff-cli's display)
+ * to trace every real branch target address by hand. Found and fixed 2
+ * genuine control-flow/structure bugs (not codegen tie-breaks):
+ * (1) case 1 (shrink-split) was written as the FIRST `if` in source, but
+ *     retail's real branch target (`bge`, jumping past a huge amount of
+ *     code all the way to the end of the function, right before the
+ *     shared epilogue) shows it's actually the compiler's ELSE-branch
+ *     layout for an `if (block->size < newAligned+0x80) {...} else
+ *     {case1}` - i.e. case 1 needed to be the textual `else`, not the
+ *     first `if`, for MWCC's -O4 block-layout to place it out-of-line the
+ *     way retail's own compile did. Fixed by swapping the whole
+ *     if/else's polarity (case 2+3 now the `if` body, case 1 the `else`).
+ * (2) the case-3 "no free block found" check was written as an early
+ *     `if (cur == NULL) { report; return NULL; }` BEFORE the
+ *     split/mark-busy/unlock logic - but retail's real bytes show the
+ *     not-found path jumps PAST all of that logic straight to a SHARED
+ *     merge point that tests the computed `result` pointer instead (i.e.
+ *     `if (found) { ...split/mark-busy/unlock...; result = data ptr; }
+ *     else { result = NULL; } if (result == NULL) { report; return
+ *     NULL; }` - confirmed via retail's own `li r3,0; b 0x11c` jumping
+ *     directly into the middle of the merged `addi r3,r30,0x20 /
+ *     cmplwi r3,0` sequence, skipping the split logic entirely on the
+ *     not-found path). Fixed by moving the split/busy/unlock logic and
+ *     `cur==NULL` test into an if/else that both assign a shared
+ *     `result` local, checked once afterward.
+ * These 2 fixes take raw_bytes_match from 168 down to 130 real diffs, and
+ * make the function's total compiled SIZE byte-for-byte identical to
+ * retail's real 0x2CC (was 0x2C / 44 bytes short before). Every remaining
+ * diff was manually cross-checked instruction-by-instruction against a
+ * fresh retail disasm and is ONLY a register-number/instruction-scheduling
+ * tie-break (our compile keeps 6 callee-saved regs r26-r31 across the
+ * function; retail keeps only 5, r27-r31, by leaving `&g_gameHeap->sentinel`
+ * in a plain volatile register for the search loop's duration since the
+ * loop itself makes no calls) - same accepted-residual class as
+ * GameHeapAlloc's own documented register-allocation gap in this same
+ * file cluster. Several source variants were tried to close this (moving
+ * `needed`/`sentinel`/`newBlock` declarations before/after the
+ * OSLockMutex call, an equivalent redundant-recompute expression for
+ * `needed`, an explicit `goto`-based merge instead of if/else) - none
+ * changed the register count; not chased further. Despite looking, on
+ * paper, more convoluted than GameHeapAlloc's own simple search-loop shape
+ * (that one keeps a single cursor; this function's real disasm keeps a
+ * second lagging register tracking "the node currently being tested"),
+ * MWCC's own -O4 loop restructuring reproduces retail's exact loop shape
+ * from the plain while-loop written below - no manual restructuring
+ * needed there. Confirmed sole caller: game/ShrinkIndexedElementArray.c's
+ * MaybeShrinkIndexedElementArray, for the shrink case only (own comment
+ * notes no bl caller independently found for that file either, but this
+ * function itself handles grow too - see the case-3 free-list search
+ * above).
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     GameHeapBlock *block = (GameHeapBlock *) ((u8 *) ptr - 0x20);
     u32 newAligned = (newSize + 0x1F) & ~0x1F;
 
-    if (block->size >= newAligned + 0x80) {
-        u32 needed = newAligned + 0x20;
-        GameHeapBlock *newBlock = (GameHeapBlock *) ((u8 *) ptr + newAligned);
+    if (block->size < newAligned + 0x80) {
+        if (newAligned < block->size) {
+            return ptr;
+        }
+
+        {
+            u32 needed = newAligned + 0x20;
+            GameHeapBlock *sentinel = &g_gameHeap->sentinel;
+            GameHeapBlock *cur = sentinel->next;
+            void *result;
+
+            OSLockMutex(&g_gameHeapMutex);
+
+            while (TRUE) {
+                if (cur == sentinel) {
+                    cur = NULL;
+                    break;
+                }
+                if (cur->flag != 0) {
+                    cur = cur->next;
+                    continue;
+                }
+                if (cur->size < needed) {
+                    cur = cur->next;
+                    continue;
+                }
+                break;
+            }
+
+            if (cur == NULL) {
+                result = NULL;
+            } else {
+                {
+                    u32 leftover = cur->size - needed;
+                    if (leftover > 0x40) {
+                        GameHeapBlock *splitBlock = (GameHeapBlock *) ((u8 *) cur + newAligned + 0x20);
+                        splitBlock->size = leftover;
+                        splitBlock->flag = 0;
+                        splitBlock->magic = 0x3A94;
+                        splitBlock->prev = cur;
+                        splitBlock->next = cur->next;
+                        splitBlock->next->prev = splitBlock;
+                        cur->next = splitBlock;
+                        cur->size = needed;
+                    }
+                }
+
+                cur->flag = 1;
+                cur->magic = 0x3A94;
+                g_gameHeap->firstFreeBlock = cur->next;
+                OSUnlockMutex(&g_gameHeapMutex);
+                result = (u8 *) cur + 0x20;
+            }
+
+            if (result == NULL) {
+                /* Real retail bug: no OSUnlockMutex on this path - see the
+                 * doc comment above. */
+                OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
+                return NULL;
+            }
+
+            memcpy(result, ptr, block->size);
+
+            if (block->magic != 0x3A94) {
+                OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
+                return result;
+            }
+
+            OSLockMutex(&g_gameHeapMutex);
+            block->flag = 0;
+            {
+                GameHeapBlock *prev = block->prev;
+                if (prev->flag == 0) {
+                    /* Coalesce backward: prev absorbs block. */
+                    prev->size += block->size;
+                    prev->next = block->next;
+                    prev->next->prev = prev;
+                    if (block == g_gameHeap->firstFreeBlock) {
+                        g_gameHeap->firstFreeBlock = prev;
+                    }
+                    block = prev;
+                }
+            }
+            {
+                GameHeapBlock *next = block->next;
+                if (next->flag == 0) {
+                    /* Coalesce forward: block absorbs next. */
+                    block->size += next->size;
+                    block->next = next->next;
+                    block->next->prev = block;
+                    if (next == g_gameHeap->firstFreeBlock) {
+                        g_gameHeap->firstFreeBlock = block;
+                    }
+                }
+            }
+            OSUnlockMutex(&g_gameHeapMutex);
+
+            return result;
+        }
+    } else {
+        u32 needed;
+        GameHeapBlock *newBlock;
         GameHeapBlock *oldNext;
 
         OSLockMutex(&g_gameHeapMutex);
 
+        needed = newAligned + 0x20;
+        newBlock = (GameHeapBlock *) ((u8 *) ptr + newAligned);
         newBlock->size = block->size - needed;
         block->size = needed;
         newBlock->flag = 0;
@@ -105,100 +242,5 @@ void *Z_Realloc(void *ptr, s32 newSize) {
 
         OSUnlockMutex(&g_gameHeapMutex);
         return ptr;
-    }
-
-    if (newAligned < block->size) {
-        return ptr;
-    }
-
-    {
-        u32 needed = newAligned + 0x20;
-        GameHeapBlock *sentinel = &g_gameHeap->sentinel;
-        GameHeapBlock *cur = sentinel->next;
-        void *result;
-
-        OSLockMutex(&g_gameHeapMutex);
-
-        while (TRUE) {
-            if (cur == sentinel) {
-                cur = NULL;
-                break;
-            }
-            if (cur->flag != 0) {
-                cur = cur->next;
-                continue;
-            }
-            if (cur->size < needed) {
-                cur = cur->next;
-                continue;
-            }
-            break;
-        }
-
-        if (cur == NULL) {
-            /* Real retail bug: no OSUnlockMutex on this path - see the
-             * doc comment above. */
-            OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
-            return NULL;
-        }
-
-        {
-            u32 leftover = cur->size - needed;
-            if (leftover > 0x40) {
-                GameHeapBlock *splitBlock = (GameHeapBlock *) ((u8 *) cur + newAligned + 0x20);
-                splitBlock->size = leftover;
-                splitBlock->flag = 0;
-                splitBlock->magic = 0x3A94;
-                splitBlock->prev = cur;
-                splitBlock->next = cur->next;
-                splitBlock->next->prev = splitBlock;
-                cur->next = splitBlock;
-                cur->size = needed;
-            }
-        }
-
-        cur->flag = 1;
-        cur->magic = 0x3A94;
-        g_gameHeap->firstFreeBlock = cur->next;
-        OSUnlockMutex(&g_gameHeapMutex);
-        result = (u8 *) cur + 0x20;
-
-        memcpy(result, ptr, block->size);
-
-        if (block->magic != 0x3A94) {
-            OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
-            return result;
-        }
-
-        OSLockMutex(&g_gameHeapMutex);
-        block->flag = 0;
-        {
-            GameHeapBlock *prev = block->prev;
-            if (prev->flag == 0) {
-                /* Coalesce backward: prev absorbs block. */
-                prev->size += block->size;
-                prev->next = block->next;
-                prev->next->prev = prev;
-                if (block == g_gameHeap->firstFreeBlock) {
-                    g_gameHeap->firstFreeBlock = prev;
-                }
-                block = prev;
-            }
-        }
-        {
-            GameHeapBlock *next = block->next;
-            if (next->flag == 0) {
-                /* Coalesce forward: block absorbs next. */
-                block->size += next->size;
-                block->next = next->next;
-                block->next->prev = block;
-                if (next == g_gameHeap->firstFreeBlock) {
-                    g_gameHeap->firstFreeBlock = block;
-                }
-            }
-        }
-        OSUnlockMutex(&g_gameHeapMutex);
-
-        return result;
     }
 }
