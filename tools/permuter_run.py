@@ -46,12 +46,33 @@ wrapper, not forwarded to permuter.py.
 """
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import time
 
 LOCK_NAME = ".permuter.lock"
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+
+# decomp-permuter's own preprocess() shells out to a bare "cpp" (see
+# tools/permuter/src/preprocess.py) - on Windows that's WinLibs' MinGW-w64
+# GCC, not on PATH by default. Without this, every run fails with
+# FileNotFoundError the instant a fresh shell (no manual `export PATH=...`)
+# launches this wrapper - confirmed real recurring friction, not hypothetical.
+WINLIBS_BIN = (
+    r"C:\Users\user\AppData\Local\Microsoft\WinGet\Packages"
+    r"\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    r"\mingw64\bin"
+)
+
+
+def _env_with_cpp_on_path():
+    env = os.environ.copy()
+    if shutil.which("cpp"):
+        return env  # already resolvable, don't touch PATH
+    if os.path.isdir(WINLIBS_BIN):
+        env["PATH"] = env.get("PATH", "") + os.pathsep + WINLIBS_BIN
+    return env
 DEFAULT_STALL_TIMEOUT = 900
 POLL_INTERVAL = 10
 
@@ -186,7 +207,10 @@ def main():
     proc = None
     try:
         permuter_py = os.path.join(os.path.dirname(__file__), "permuter", "permuter.py")
-        proc = subprocess.Popen([sys.executable, permuter_py] + passthrough_argv)
+        proc = subprocess.Popen(
+            [sys.executable, permuter_py] + passthrough_argv,
+            env=_env_with_cpp_on_path(),
+        )
 
         last_progress = time.time()
         stalled = False
