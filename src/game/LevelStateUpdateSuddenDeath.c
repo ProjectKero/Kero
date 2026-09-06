@@ -47,21 +47,26 @@ extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
 
-/* 800A4FA8 (`fn_800A4FA8`, real 6-arg signature) is the SAME already-landed
- * DrawQuadAtCorners this call site's own m2c translation mis-rendered with
- * a spurious 7th float argument (a live-but-unused f-register left over
- * from the preceding screen-rect math, the same "wrong call argument"
- * class this project has hit before) - confirmed via ground-truth disasm
- * at this exact call site: only r3-r8 (6 GPRs) are set up before the
- * `bl`. */
+/* 0x800A4FA8 is the SAME already-landed DrawQuadAtCorners this call site's
+ * own m2c translation mis-rendered with a spurious 7th float argument (a
+ * live-but-unused f-register left over from the preceding screen-rect
+ * math, the same "wrong call argument" class this project has hit before)
+ * - confirmed via ground-truth disasm at this exact call site: only r3-r8
+ * (6 GPRs) are set up before the `bl`. UPDATED 2026-09-05: symbols.txt
+ * still had the OLD `fn_800A4FA8` name for this address even though
+ * game/DrawQuadAtCorners.c's own rename to the real name had already
+ * landed - a real, if purely cosmetic, "relocation differs" false
+ * positive on every rawdiff/diff_symbol call against this function until
+ * fixed (see kero_sda_base_and_dol_byte_trap-style renamed-symbol-not-
+ * updated-in-symbols.txt class of bug). */
 
 extern f32 kRoundDataField0x3CZero;
-extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC */
-extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted */
+extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC - hoisted into a local (kOne) at function entry below, matching retail's own real prologue float-preload (see this function's own doc comment) */
+extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted into a local (accumStep) below */
 extern f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
 extern f32 lbl_8029EA74;   /* per-level-timer decrement, matches LevelStateUpdate.c's own lbl_8029C9A4 */
 extern f32 lbl_8029EA78;   /* fixed per-frame delta-time, matches LevelStateUpdate.c's own lbl_8029C9A0 */
-extern f32 lbl_8029EA7C;   /* loop-hoisted, feeds the lbl_8029BD84/lbl_8029BD88 "shake"-style pair below */
+extern f32 lbl_8029EA7C;   /* loop-hoisted into a local (shakeScale) below, feeds the lbl_8029BD84/lbl_8029BD88 "shake"-style pair */
 extern f32 lbl_8029EA80;
 extern f32 lbl_8029EA84;
 extern f32 lbl_8029EA88;
@@ -194,11 +199,43 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * still-unnamed `fn_` callees) - real control flow/field offsets/call
  * shapes above are all confirmed via m2c + ground-truth disasm
  * cross-check, not guessed.
+ *
+ * UPDATED 2026-09-05, 73.3% -> 77.7% fuzzy_match_percent:
+ *   - fixed a real symbols.txt gap: `DrawQuadAtCorners` (game/
+ *     DrawQuadAtCorners.c) had been renamed from `fn_800A4FA8` in its own
+ *     .c file, but symbols.txt was never updated to match - dtk's own
+ *     retail-side disasm kept generating the OLD name for that address,
+ *     making every rawdiff/diff_symbol run against THIS function report a
+ *     spurious "relocation differs" at that call site even though both
+ *     sides genuinely called the same real address. Fixed by renaming the
+ *     symbols.txt entry to match (see this file's own extern comment
+ *     above for the full history).
+ *   - hoisted `lbl_8029E9FC`/`lbl_8029EA7C`/`lbl_8029E9F4` into local
+ *     variables (`accumStep`/`shakeScale`/`kOne`) read once at function
+ *     entry: ground-truth disasm of retail's own prologue shows all 3
+ *     pre-loaded into callee-saved float registers (f28/f29/f30) BEFORE
+ *     the per-elapsed-frame loop even starts, not re-read fresh at each
+ *     use the way this file's OWN doc comment already flagged 2 of the 3
+ *     as "loop-hoisted" - reading the bare globals let MWCC decide for
+ *     itself whether to keep them resident, which it wasn't doing.
+ *     Confirmed via the relocation-SET-comparison technique (every
+ *     symbol retail's disasm references vs every one this compile's own
+ *     object references): the 3 constants now appear correctly hoisted
+ *     into callee-saved float registers on both sides, just under
+ *     different physical register NUMBERS (f31/f30/f29 here vs f28/f29/
+ *     f30 in retail) - a remaining register-tiebreak, not a missing
+ *     hoist, and retail's prologue still saves one more float register
+ *     (f28-adjacent) than this compile does (real size 1636 vs this
+ *     compile's 1604 bytes) - a genuine, still-open, small register-
+ *     count gap for a future pass.
  */
 void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;
+    f32 accumStep = lbl_8029E9FC;
+    f32 shakeScale = lbl_8029EA7C;
+    f32 kOne = lbl_8029E9F4;
 
     for (i = 0; i < elapsedFrames; i++) {
         s8 activeSlot;
@@ -235,7 +272,7 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
             f32 t = *(f32 *) (ctx + 0x384) - lbl_8029EA74;
             *(f32 *) (ctx + 0x384) = t;
             if (t < kRoundDataField0x3CZero) {
-                *(f32 *) (ctx + 0x384) = t + lbl_8029E9F4;
+                *(f32 *) (ctx + 0x384) = t + kOne;
             }
         }
 
@@ -263,7 +300,7 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894(lbl_8029C068, lbl_8029EA78);
 
-        lbl_8029C158 = lbl_8029C158 + lbl_8029E9FC;
+        lbl_8029C158 = lbl_8029C158 + accumStep;
 
         /* Real call confirmed via ground-truth disasm (NOT m2c's own
          * mis-rendering, which dropped the 2nd argument entirely and
@@ -276,14 +313,14 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
          * register - real retail behavior, not a bug introduced here, but
          * the exact intended 2nd value is unconfirmed (kept as `dt`, a
          * plausible incidental survivor). The return value feeds a real
-         * scalar "shake" computation (`lbl_8029E9F4 - lbl_8029EA7C *
+         * scalar "shake" computation (`kOne - shakeScale *
          * fabsf(result)`) stored into both `lbl_8029BD88`/`lbl_8029BD84` -
          * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
          * NOT the paired-single quantize-store class this project usually
          * hand-transcribes as an asm island; plain C reproduces it here). */
         {
             f32 result = fn_80140A30(lbl_8029C158, lbl_8029EA78);
-            f32 shake = lbl_8029E9F4 - lbl_8029EA7C * __fabsf(result);
+            f32 shake = kOne - shakeScale * __fabsf(result);
             lbl_8029BD88 = shake;
             lbl_8029BD84 = shake;
         }
@@ -339,24 +376,24 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
 
         if (*(u32 *) (ctx + 4) & 3) {
             t = *(f32 *) (ctx + 0x450);
-            if (t < lbl_8029E9F4) {
+            if (t < kOne) {
                 t = t + lbl_8029EA78;
-                if (t > lbl_8029E9F4) {
-                    t = lbl_8029E9F4;
+                if (t > kOne) {
+                    t = kOne;
                 }
                 *(f32 *) (ctx + 0x450) = t;
             }
 
             if (*(u32 *) (ctx + 4) & 2) {
-                *(f32 *) (ctx + 0x440) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x440) = kOne;
                 *(f32 *) (ctx + 0x444) = kRoundDataField0x3CZero;
                 *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x44C) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x44C) = kOne;
             } else {
                 *(f32 *) (ctx + 0x440) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x444) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x444) = kOne;
                 *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x44C) = lbl_8029E9F4;
+                *(f32 *) (ctx + 0x44C) = kOne;
             }
         } else {
             t = *(f32 *) (ctx + 0x450);
@@ -376,10 +413,10 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
                 f32 in4[4];
                 f32 out4[4];
 
-                in4[0] = lbl_8029E9F4;
-                in4[1] = lbl_8029E9F4;
-                in4[2] = lbl_8029E9F4;
-                in4[3] = lbl_8029E9F4;
+                in4[0] = kOne;
+                in4[1] = kOne;
+                in4[2] = kOne;
+                in4[3] = kOne;
                 fn_80140FC4(out4, in4, ctx + 0x440);
 
                 {
@@ -401,7 +438,7 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
                 packed = -1;
             }
 
-            fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029E9F4);
+            fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, kOne);
         }
         fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
