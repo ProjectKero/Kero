@@ -71,7 +71,7 @@ def unlink_junctions(worktree_path: str, dry_run: bool = False):
     return junctions
 
 
-def remove_worktree(path: str, delete_branch: bool = False, dry_run: bool = False):
+def remove_worktree(path: str, delete_branch: bool = False, dry_run: bool = False, force: bool = False):
     path = os.path.abspath(path)
     if not os.path.isdir(path):
         print(f"error: {path} is not a directory (already removed?)")
@@ -93,7 +93,18 @@ def remove_worktree(path: str, delete_branch: bool = False, dry_run: bool = Fals
     if dry_run:
         return True
 
-    result = subprocess.run(["git", "worktree", "remove", path], capture_output=True, text=True)
+    cmd = ["git", "worktree", "remove", path]
+    if force:
+        # --force --force: also override a stale "claude agent" lock left
+        # behind after a dispatched agent completes (a known harness gotcha -
+        # the lock isn't evidence of an active agent, see
+        # kero_worktree_process_safety_playbook's process-kill section).
+        # Only pass this after already confirming (git log/status, done by
+        # the caller) that the branch is merged and the tree is clean -
+        # this flag does NOT bypass the junction-unlink safety above, which
+        # always runs first regardless.
+        cmd += ["--force", "--force"]
+    result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         print(f"FAILED: git worktree remove {path}\n{result.stderr}")
         return False
@@ -126,15 +137,18 @@ def list_worktrees():
     return entries
 
 
-def all_merged(delete_branch: bool, dry_run: bool, into: str = "main"):
+def all_merged(delete_branch: bool, dry_run: bool, force_locked: bool, into: str = "main"):
     merged_raw = subprocess.run(["git", "branch", "--merged", into], capture_output=True, text=True).stdout
     merged = {b.strip().lstrip("+ ").strip() for b in merged_raw.splitlines()} - {into}
 
     ok, fail = 0, 0
     for branch, path, locked in list_worktrees():
-        if branch == into or branch not in merged or locked:
+        if branch == into or branch not in merged:
             continue
-        if remove_worktree(path, delete_branch=delete_branch, dry_run=dry_run):
+        if locked and not force_locked:
+            print(f"skip (locked - pass --force-locked once you've confirmed it's stale): {path}")
+            continue
+        if remove_worktree(path, delete_branch=delete_branch, dry_run=dry_run, force=locked):
             ok += 1
         else:
             fail += 1
@@ -147,12 +161,14 @@ def main():
     ap.add_argument("--all-merged", action="store_true", help="remove every merged, unlocked worktree")
     ap.add_argument("--delete-branch", action="store_true", help="also delete the worktree's branch (git branch -d, refuses if unmerged)")
     ap.add_argument("--dry-run", action="store_true", help="show what would happen, change nothing")
+    ap.add_argument("--force", action="store_true", help="single worktree: override a stale lock (git worktree remove --force --force). Only use after confirming via git log/status the branch is merged and the tree is clean.")
+    ap.add_argument("--force-locked", action="store_true", help="--all-merged: also remove merged worktrees that are still locked (a completed agent's lock often isn't released - see kero_worktree_process_safety_playbook). Merged-into-main is already confirmed for these by definition; only overrides the lock, not the junction-unlink safety.")
     args = ap.parse_args()
 
     if args.all_merged:
-        all_merged(args.delete_branch, args.dry_run)
+        all_merged(args.delete_branch, args.dry_run, args.force_locked)
     elif args.worktree_path:
-        ok = remove_worktree(args.worktree_path, delete_branch=args.delete_branch, dry_run=args.dry_run)
+        ok = remove_worktree(args.worktree_path, delete_branch=args.delete_branch, dry_run=args.dry_run, force=args.force)
         sys.exit(0 if ok else 1)
     else:
         ap.print_help()
