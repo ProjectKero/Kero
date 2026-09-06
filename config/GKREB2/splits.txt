@@ -1191,6 +1191,9 @@ game/StateByte8029C142Cluster.c:
 game/TryClaimFlaggedSlot2.c:
 	.text       start:0x80094F14 end:0x80094F40
 
+game/fn_800966BC.c:
+	.text       start:0x800966BC end:0x80096EE4
+
 game/LevelStateUpdateSuddenDeath.c:
 	.text       start:0x800977A8 end:0x80097E0C
 
