@@ -68,23 +68,57 @@ extern FontAtlasContext *g_activeFontAtlas;
  *     un-split loop body).
  *
  * UPDATED (this pass): went from 32.4% fuzzy / always-wrong-formula to
- * 41.8% fuzzy, verified via tools/elfutil.py diff_symbol/raw_bytes_match
- * against the real DOL (build/GKREB2/asm/game/DrawText.s), with 3 real,
- * confirmed logic fixes landed (not just instruction-selection tweaks):
- * the missing MaybeFlushChannelState() call, the corrected uRight formula
- * (`params.unk8`, not `scale`), and the real per-vertex scale-about-pivot
- * transform for `scale != 1.0f` (previously not implemented at all - every
- * call was silently treated as the unscaled case). Object size is now
- * exactly retail's own instruction count in the scale!=1.0f path's core
- * math; still NonMatching overall. Confirmed-remaining, not-yet-chased
- * residuals, all register-allocation/scheduling class, none logic:
+ * 41.8% fuzzy in a prior pass (3 logic fixes: the missing
+ * MaybeFlushChannelState() call, the corrected uRight formula (`params.unk8`,
+ * not `scale`), and the real per-vertex scale-about-pivot transform for
+ * `scale != 1.0f`).
+ *
+ * THIS PASS found one more real structural bug, not just a register
+ * tie-break: retail computes `x`/`pivot[0]`/`pivot[1]` UNCONDITIONALLY right
+ * after the `LayoutTextLine` call, and only checks `count <= 0` and returns
+ * AFTER that computation - immediately before loading the r/g/b color bytes
+ * and calling `MaybeFlushChannelState`/`GXBegin` (confirmed directly from
+ * disasm: retail's `ble <epilogue>` guard sits well after the `fctiwz`/
+ * `fadds`/`stfs` sequence that produces `x`/`pivot[1]`, not right after the
+ * `bl LayoutTextLine`). The previous port checked `count <= 0` and returned
+ * immediately after the call, before ever computing `x`/`pivot` - behaviorally
+ * identical (the early-out path never uses those values either way) but a
+ * real, closeable ordering mismatch, not a hypothetical one - fixing it
+ * (moving the check to after the x/pivot computation) raised fuzzy match
+ * from 41.8% to 45.8% (raw_bytes_match: 226 -> 225 real differences - the
+ * ordering fix's real effect is concentrated in the instruction-count/
+ * scheduling shape captured by fuzzy_match_percent, not the flagged-word
+ * count, since most of both functions' bodies still differ word-by-word on
+ * register-allocation grounds even where the underlying value is correct).
+ * Also swapped the scale-comparison operand order (`lbl_8029EAF0 != scale`,
+ * not `scale != lbl_8029EAF0`) to match retail's `fcmpu cr0, f0, f30`
+ * (constant loaded into f0 compared first) instead of the reverse.
+ *
+ * Still NonMatching overall. Confirmed-remaining, not-yet-chased residuals,
+ * all register-allocation/scheduling class, none logic (re-verified against
+ * fresh disasm this pass, not just carried over from before):
  *   1) retail saves/restores r27-r31 as one `stmw`/`lmw` (5 registers);
  *      this port only needs r28-r31 (4), so MWCC emits individual
  *      `stw`/`lwz` instead - one fewer live callee-saved GPR than retail's
- *      real allocation.
+ *      real allocation. Tried explicitly caching all 3 color bytes plus
+ *      count plus x with no register-count change; not a source-level fix,
+ *      genuinely a register-pressure artifact elsewhere in the function.
  *   2) the scale!=1.0f path's asm block reloads the pivot pair every
  *      iteration (see above) instead of retail's hoisted single load.
- *   3) the scale==1.0f path's int-to-float conversions (x/nextX/yBottom)
+ *   3) retail hoists 4 pieces of setup (the &glyphs[0] pointer, the
+ *      int-to-float magic-double constant, and the GX write-gather-pipe's
+ *      high address half) ABOVE the `if (scale != 1.0f)` branch entirely,
+ *      shared by BOTH the scale!=1.0f and scale==1.0f loops; this port
+ *      recomputes each independently inside its own loop since the 2 loops
+ *      are written as separate C statements with no shared expression for
+ *      MWCC's CSE to recognize across the branch. Tried explicitly caching
+ *      `uRight`/`nextX` OUT of local variables (recomputing them inline at
+ *      each GX call site instead, per this project's usual "don't cache,
+ *      re-derive fresh" lever) for the scale==1.0f loop specifically - this
+ *      made the match measurably WORSE (254/308 mismatches vs 247/297
+ *      before), confirming this loop's locals ARE genuinely load-bearing
+ *      here, unlike the usual pattern; reverted.
+ *   4) the scale==1.0f path's int-to-float conversions (x/nextX/yBottom)
  *      schedule differently than retail's own magic-number-double
  *      (0x4330000080000000, lbl_8029EAF8) trick - same values, different
  *      instruction interleaving, not hand-matched instruction-for-
@@ -109,6 +143,11 @@ s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y
     color.i = colorArg;
 
     count = LayoutTextLine(text, glyphs, &params, &width);
+
+    x = (s32) (centerX - (f32) (width / 2));
+    pivot[0] = centerX;
+    pivot[1] = y + (f32) (atlas->measureCellHeight / 2);
+
     if (count <= 0) {
         return count;
     }
@@ -117,14 +156,10 @@ s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y
     g = color.b[1];
     b = color.b[2];
 
-    x = (s32) (centerX - (f32) (width / 2));
-    pivot[0] = centerX;
-    pivot[1] = y + (f32) (atlas->measureCellHeight / 2);
-
     MaybeFlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
 
-    if (scale != lbl_8029EAF0) {
+    if (lbl_8029EAF0 != scale) {
         for (i = 0; i < count; i++) {
             s32 nextX = x + glyphs[i].advance;
             s16 uRight = (s16) (glyphs[i].unk0 + glyphs[i].advance * params.unk8);
