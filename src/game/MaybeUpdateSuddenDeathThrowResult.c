@@ -76,6 +76,48 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`,
  * game/sweep_data/sweep_data_8016A5F8.c); NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
+ *
+ * INVESTIGATED 2026-09-05 (relocation-SET comparison of retail's real
+ * disasm vs this compile's own object, same technique used to land real
+ * fixes on the other LevelStateUpdate* siblings this pass): confirmed 2
+ * distinct residual classes here, NEITHER a quick win given this
+ * function's size (0x1494 bytes):
+ *   1) `jumptable_8016C2D8`/`jumptable_8016C310` show as "missing" from
+ *      this compile's own relocations, but they are NOT actually missing
+ *      - this file's own switch statements for the 2 identical 4-way
+ *      sound-group dispatches (grouping confirmed correct: {7,9,12,13,16}/
+ *      {5,10,11,14,17}/{4,6,8}/{15}, matching both real tables' own
+ *      14-entry contents index-for-index) DO compile to real jump tables,
+ *      just MWCC's own per-object anonymous pool labels (`@267`/`@268`)
+ *      instead of the specific named symbols dtk assigns retail's already-
+ *      linked copy - the accepted "static/compiler-synthesized data with
+ *      no symbols.txt entry" residual class (see
+ *      kero_raw_bytes_match_two_bugs_fixed memory), not a real bug.
+ *   2) A genuine, NOT-yet-fixed structural gap: retail caches roughly a
+ *      dozen of this file's own `lbl_8029DE88`..`lbl_8029DEFC`-range pooled
+ *      float constants into PERSISTENT callee-saved float registers
+ *      (f24-f31) ONCE per case block and reuses them across every one of
+ *      that block's many field-store statements; this file's current C
+ *      (a direct, honest transcription - each field write reads its own
+ *      global fresh) lets MWCC re-load the same constant fresh via `f0`
+ *      before every single store instead, cascading into a difference at
+ *      nearly every store in the function. Also found while comparing:
+ *      `lbl_8029DF00`/`lbl_8029DF08` (real `double`s, exactly 2^52 and
+ *      2^52+2^31 - the classic "magic-double integer-to-float" bias
+ *      constants, same mechanism as this project's other confirmed
+ *      magic-double sites) are genuinely used by retail's own `MTRandom()
+ *      & 0x7FFF` -> float conversions inside the per-slot init loops
+ *      (case 0/1's `for (i = 0; i < 5; i++)` blocks) - this file's current
+ *      plain `(f32) (MTRandom() & 0x7FFF)` cast is semantically correct
+ *      but MWCC doesn't reach for the identical instruction sequence
+ *      retail's own compile does at these specific call sites. Fixing
+ *      this properly means restructuring most of the function's field-
+ *      init blocks to cache each reused constant into a local variable at
+ *      the top of its own scope (mirroring retail's real register
+ *      lifetime) - a substantial, mechanical but large rewrite, out of
+ *      scope for this pass given the size and the risk of a partial/
+ *      unverified rewrite; a real, concrete lead for a future dedicated
+ *      pass, not a vague "too big to chase" dismissal.
  */
 s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
     u8 *c = (u8 *) ctx;
