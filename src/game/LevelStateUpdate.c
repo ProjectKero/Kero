@@ -33,7 +33,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_80088198.h"
 #include "game/fn_8008A620.h"
 #include "game/fn_8008A758.h"
-#include "game/fn_800A0318.h"
+#include "game/MaybeDrawScrollingNameBannerPair.h"
 #include "game/fn_800ACD78.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_800BB32C.h"
@@ -162,10 +162,10 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
  * game/MainLoop.c's own comment) is set - runs the draw
  * path: `MaybeResetTextWindows`, then a 3-way dispatch on the state byte
- * (8 -> `fn_800A0318`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
+ * (8 -> `MaybeDrawScrollingNameBannerPair`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
- * `fn_800A0318` itself (investigated 2026-09-05, still raw asm) is a
+ * `MaybeDrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
  * Champion-mode name-banner drawer: it calls MaybeGetLanguage() and indexes
  * the real NPC/rival roster table `lbl_80169974[lang][idx]` (see
  * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
@@ -415,7 +415,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
         if (ctx[0] == 8) {
             MaybeSetTextRenderState();
-            fn_800A0318(ctx);
+            MaybeDrawScrollingNameBannerPair(ctx);
         } else if (ctx[0] == 9) {
             MaybeSetTextRenderState();
             MaybeDrawBoundTextureQuad(ctx);
@@ -430,7 +430,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             for (j = 0; j < (s32) ctx[0xC]; j++) {
                 if ((s32) ctx[0xE] != j && player->field0x15 != 0 && player->field0x16 == 0
                         && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
-                    fn_80088198(ctx, j);
+                    fn_80088198(ctx, player->field0x24, j);
                 }
                 player++;
             }

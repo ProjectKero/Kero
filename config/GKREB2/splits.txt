@@ -929,6 +929,12 @@ game/MaybeResetActorExtraDataGroup0x38.c:
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
+game/fn_8006DEA4.c:
+	.text       start:0x8006DEA4 end:0x8006E1CC
+
+game/fn_8006E1CC.c:
+	.text       start:0x8006E1CC end:0x8006E288
+
 game/fn_8006E288.c:
 	.text       start:0x8006E288 end:0x8006E2F4
 
@@ -1074,6 +1080,9 @@ game/SetActorExtraDataFloats0x1C0x200x24.c:
 game/MaybeInitActorSubStateType3.c:
 	.text       start:0x80087844 end:0x8008787C
 
+game/fn_80088198.c:
+	.text       start:0x80088198 end:0x80088300
+
 game/fn_80088680.c:
 	.text       start:0x80088680 end:0x800886E0
 
@@ -1097,6 +1106,12 @@ game/fn_8008A130.c:
 
 game/fn_8008A4CC.c:
 	.text       start:0x8008A4CC end:0x8008A4F8
+
+game/fn_8008A620.c:
+	.text       start:0x8008A620 end:0x8008A758
+
+game/fn_8008A758.c:
+	.text       start:0x8008A758 end:0x8008A7D0
 
 game/InterpolateEasedValue.c:
 	.text       start:0x8008A840 end:0x8008A8B4
@@ -1257,6 +1272,9 @@ game/EndingState.c:
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
 
+game/MaybeDrawScrollingNameBannerPair.c:
+	.text       start:0x800A0318 end:0x800A075C
+
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
 
@@ -1334,6 +1352,12 @@ game/fn_800ABFE0.c:
 
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
+
+game/fn_800ACD78.c:
+	.text       start:0x800ACD78 end:0x800AD144
+
+game/fn_800AD144.c:
+	.text       start:0x800AD144 end:0x800AD1C4
 
 game/fn_800AD458.c:
 	.text       start:0x800AD458 end:0x800AD6DC

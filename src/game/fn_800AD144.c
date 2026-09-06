@@ -1,0 +1,62 @@
+#include <dolphin/types.h>
+#include "game/fn_800AD144.h"
+
+extern s32 UpdateActorEventRecords(void *owner);
+extern void fn_800CBD58(void *arg0); /* real signature, game/ActorInitValueSecondHopTargets.c */
+extern void fn_80022718(s32 actorManager);
+extern void fn_800BDD28(s32 actorManager);
+extern void fn_800A6118(s32 a, f32 dt);
+
+/**
+ * @note Address: 0x800AD144
+ * @note Size: 0x80
+ *
+ * Champion mode's actor-manager per-frame TICK helper (paired with the
+ * "draw" sibling fn_800ACD78 - both called back-to-back from
+ * LevelStateUpdate.c's own per-frame update). Stores `dt` into
+ * `actorManager+0x4`, accumulates it into a running total at
+ * `actorManager+0x0`, clears `actorManager+0x28` (the same "node/scratch"
+ * flag fn_800ACD78's own draw half reads), then - if `actorManager+0x44`
+ * is set - forwards that field's own VALUE (not the actorManager pointer
+ * itself) to the already-landed `UpdateActorEventRecords` as its real
+ * `owner` argument (confirmed via ground-truth disasm: r3 is never
+ * reloaded between the null check and the call, so the value already in
+ * r3 - `actorManager->0x44` - is what gets passed). Always ticks
+ * `fn_800CBD58` (real signature already landed, game/
+ * ActorInitValueSecondHopTargets.c), conditionally `fn_80022718` if
+ * `actorManager+0x10` is set, always `fn_800BDD28`, and finally
+ * `fn_800A6118(actorManager->0x58, dt)`.
+ *
+ * Confirmed via m2c + full ground-truth disasm cross-check
+ * (build/GKREB2/asm/auto_01_800AD144_text.s) - every field offset/call arg
+ * matches exactly. NonMatching, 99.69% fuzzy match (report.json) after
+ * fixing 2 real gaps found via rawdiff: the `owner != 0` check needs to be
+ * an unsigned compare (retail's `cmplwi`, not a signed `cmpwi` - fixed by
+ * typing `owner` as `u32`) and the earlier `s32 actorManager` param type
+ * for `owner`'s source field. Sole remaining residual (2 raw words) is a
+ * register tie-break (r0 vs r4) on the `actorManager+0x10` flag check -
+ * tried several local-variable restructurings, none moved it, not chased
+ * further.
+ */
+void fn_800AD144(s32 actorManager, f32 dt) {
+    u8 *am = (u8 *) actorManager;
+    u32 owner;
+
+    *(f32 *) (am + 4) = dt;
+    *(f32 *) (am + 0) = *(f32 *) (am + 0) + dt;
+    *(s32 *) (am + 0x28) = 0;
+
+    owner = *(u32 *) (am + 0x44);
+    if (owner != 0U) {
+        UpdateActorEventRecords((void *) owner);
+    }
+
+    fn_800CBD58((void *) am);
+
+    if (*(u32 *) (am + 0x10) != 0U) {
+        fn_80022718(actorManager);
+    }
+
+    fn_800BDD28(actorManager);
+    fn_800A6118(*(s32 *) (am + 0x58), *(f32 *) (am + 4));
+}

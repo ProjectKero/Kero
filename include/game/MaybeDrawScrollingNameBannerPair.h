@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800A0318(void *ctx);
+void MaybeDrawScrollingNameBannerPair(void *ctx);
 
 #endif
