@@ -239,6 +239,32 @@
  * while the 3 floats above are `.sdata2` CONSTANTS with no aliasing risk
  * at all - the two cases are not analogous despite both appearing
  * "preloaded at entry" in retail's own prologue.
+ * UPDATED 2026-09-06 (session 3): found 2 more real redundant-reload
+ * bugs via the same static per-symbol usage-count audit technique -
+ * case 2's `else if (ctx->0x310 < lbl_8029DCF0) {...}` branch reloaded
+ * `lbl_8029DCF4` separately for its 2 stores (fixed with a local
+ * `delta`, matching the earlier `one`/`easeFactor`/`wrapDelta` pattern);
+ * more subtly, `lbl_8029DCF0` ITSELF was reloaded a 3rd time in the
+ * final `else` branch's own 2 uses, even though retail's disasm shows
+ * it's loaded exactly ONCE, for the `else if` condition test, with that
+ * same register (f6) surviving untouched all the way into the `else`
+ * branch (nothing between the test and the `else` body clobbers it).
+ * Fixed by restructuring `if/else-if/else` into a nested `if { } else {
+ * threshold = ...; if { } else { } }` - not just a `retail=1,ours=1`
+ * local-cache-in-place fix, since the LIVE RANGE (and thus the load's
+ * conditional timing) needed to span both the condition test and the
+ * final `else` branch, not just the `else if` body. Same 3 identical
+ * symbols (`lbl_8029DCF0`/`lbl_8029DCF4`) closed to their exact real
+ * retail counts (1/1) with this pair of fixes; case 3's sibling `else if`
+ * does NOT need the same treatment (its own `else` branch never
+ * references the loop's shared constant at all, confirmed via the same
+ * audit - a real, not just apparent, structural difference between the
+ * two cases). fuzzy_match_percent essentially unchanged (77.06% ->
+ * 77.00%, within the usual branch-offset-shift noise for a size-neutral
+ * register-count fix) but the object's real relocations now match
+ * retail's exact symbol-usage counts for both constants - a genuine
+ * correctness improvement raw_bytes_match/fuzzy_match_percent alone
+ * can't fully capture at this function's size.
  * Remaining ~84-byte gap: small residual one-sided disasm chunks (an
  * indexed-vs-immediate-offset addressing choice in case 8's counter-
  * increment block, and `selected` re-derived fresh vs reused from its own
