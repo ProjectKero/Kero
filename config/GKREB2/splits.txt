@@ -908,6 +908,12 @@ game/MaybeResetActorExtraDataGroup0x38.c:
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
+game/fn_8006DEA4.c:
+	.text       start:0x8006DEA4 end:0x8006E1CC
+
+game/fn_8006E1CC.c:
+	.text       start:0x8006E1CC end:0x8006E288
+
 game/fn_8006E288.c:
 	.text       start:0x8006E288 end:0x8006E2F4
 
