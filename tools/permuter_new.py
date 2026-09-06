@@ -123,6 +123,44 @@ def extract_target_s(func_name: str, asm_file: str) -> str:
     return "".join(header) + "\n" + "".join(lines[start:end + 1]) + "\n"
 
 
+def _wrap_asm_blocks_in_perm_ignore(base_c_path: str) -> int:
+    """decomp-permuter's own vendored pycparser fork (tools/permuter/
+    perm_pycparser) only implements GNU-style `asm("...")` syntax - MWCC's
+    real `asm { psq_l ..., ... }` bare-mnemonic block syntax is a completely
+    different grammar it has no path to parse, so a base.c containing one
+    hard-fails with "Syntax error in base.c" before permuter can even start.
+    decomp-permuter's README documents the sanctioned fix for exactly this
+    ("non-standard C... GCC extensions"): wrap the offending text in
+    PERM_IGNORE(...), which base64-encodes it into a `#pragma _permuter
+    b64literal` line before pycparser ever sees it, then splices the
+    original raw text back in verbatim when generating the real candidate
+    to compile (see tools/permuter/src/perm/perm.py's IgnorePerm and
+    tools/permuter/src/ast_util.py's b64decode) - so the exact real asm
+    survives untouched, permuter just can't restructure code *inside* it
+    (never desirable anyway - it's raw retail-matching machine code, not
+    something to permute)."""
+    with open(base_c_path, encoding="utf-8") as f:
+        text = f.read()
+
+    matches = list(re.finditer(r"\basm\s*\{", text))
+    for m in reversed(matches):
+        depth = 1
+        i = m.end()
+        while depth > 0:
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+            i += 1
+        span = text[m.start():i]
+        text = text[: m.start()] + "PERM_IGNORE(" + span + ")" + text[i:]
+
+    if matches:
+        with open(base_c_path, "w", encoding="utf-8") as f:
+            f.write(text)
+    return len(matches)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("func_name")
@@ -195,6 +233,7 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
     with open(os.path.join(args.dest_dir, "settings.toml"), "w", encoding="utf-8") as f:
         f.write(settings)
 
+    n_wrapped = 0
     if args.base:
         # Run through decompctx.py rather than a raw copy: this project's
         # real headers (dolphin/types.h, game/*.h, m2c_macros.h) have live
@@ -214,17 +253,33 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
         # VERSION_GKREB2` into base.c's own text, which then collides with
         # compile.sh's real "-DVERSION_GKREB2" cflag ("macro redefined").
         decompctx_py = os.path.join(ROOT, "tools", "decompctx.py")
+        base_c_path = os.path.abspath(os.path.join(args.dest_dir, "base.c"))
         subprocess.run([
             sys.executable, decompctx_py, os.path.abspath(args.base),
             "-I", "include", "-I", os.path.join("build", "GKREB2", "include"),
-            "-o", os.path.abspath(os.path.join(args.dest_dir, "base.c")),
+            "-o", base_c_path,
         ], check=True, cwd=ROOT)
         print(f"generated base.c from {args.base} via decompctx.py (all #includes inlined)")
+
+        n_wrapped = _wrap_asm_blocks_in_perm_ignore(base_c_path)
+        if n_wrapped:
+            print(f"wrapped {n_wrapped} MWCC asm{{}} block(s) in PERM_IGNORE() "
+                  f"(decomp-permuter's own pycparser fork only understands GNU "
+                  f"asm(\"...\") syntax, not MWCC's bare-mnemonic asm{{}} blocks - "
+                  f"see tools/permuter/README.md's PERM_IGNORE docs)")
     else:
         print("NOTE: no --base given, write base.c by hand before running the permuter")
 
     print(f"MWCC version used: GC/{real_version}" + ("" if args.src_path else " -- UNVERIFIED, pass --src-path!"))
-    print(f"Done. Next: bash {args.dest_dir}/compile.sh {args.dest_dir}/base.c -o /tmp/t.o  (sanity check)")
+    if n_wrapped:
+        print("NOTE: base.c contains PERM_IGNORE(...)-wrapped asm{} blocks - "
+              "a direct `bash compile.sh base.c` sanity check will now FAIL "
+              "(PERM_IGNORE isn't real C, it's only stripped by permuter's own "
+              "pipeline before compiling a real candidate) - that's expected, "
+              "not a regression. Skip straight to running the permuter itself "
+              "to verify: a real `base score = N` line means it worked.")
+    else:
+        print(f"Done. Next: bash {args.dest_dir}/compile.sh {args.dest_dir}/base.c -o /tmp/t.o  (sanity check)")
     print(f"Then: python tools/permuter/permuter.py {args.dest_dir} --debug")
 
 
