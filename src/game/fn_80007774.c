@@ -135,6 +135,7 @@ void fn_80007774(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, 
     GXColor4u8(0, 0xFF, 0, 0xFF);
     GXPosition3f32(points[3][0], points[3][1], points[3][2]);
     GXColor4u8(0, 0xFF, 0xFF, 0xFF);
+    GXEnd();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);

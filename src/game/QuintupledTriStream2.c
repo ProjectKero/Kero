@@ -34,5 +34,6 @@ void *MaybeDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
         GXColor1x16(*(u16 *) (data + 4));
         data += 6;
     }
+    GXEnd();
     return data;
 }

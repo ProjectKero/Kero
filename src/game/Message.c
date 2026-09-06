@@ -55,6 +55,7 @@ static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams*
 
         curX = nextX;
     }
+    GXEnd();
 }
 
 void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {

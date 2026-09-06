@@ -37,5 +37,6 @@ void *MaybeDrawSparseQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
         GXTexCoord1x16(*(u16 *) (data + 0xE));
         data += 0x10;
     }
+    GXEnd();
     return data;
 }

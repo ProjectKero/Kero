@@ -31,5 +31,6 @@ void *MaybeDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *da
         GXColor1x16(*(u16 *) (data + 4));
         data += 6;
     }
+    GXEnd();
     return data;
 }

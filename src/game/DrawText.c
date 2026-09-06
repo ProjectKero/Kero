@@ -235,5 +235,6 @@ s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y
             x = nextX;
         }
     }
+    GXEnd();
     return count;
 }

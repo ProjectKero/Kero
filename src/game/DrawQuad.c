@@ -75,6 +75,7 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
     GXPosition3s16(rect->x0, rect->y1, depth);
     GXColor4u8(r, g, b, a);
     GXTexCoord2s16(rect->u0, (unsigned long) rect->v1);
+    GXEnd();
 }
 
 /**
@@ -106,4 +107,5 @@ void DrawQuad(TexturedRect *rect, s16 depth) {
 
     GXPosition3s16(rect->x0, rect->y1 & 0xFFFFu, depth);
     GXTexCoord2s16(rect->u0, rect->v1);
+    GXEnd();
 }

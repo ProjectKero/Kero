@@ -68,6 +68,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
     GXPosition3s16(r.x0, r.y1, depth);
     GXColor4u8(red, green, blue, alpha);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
 
 /**
@@ -109,6 +110,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
 
 /**
@@ -146,6 +148,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
 
 /**
@@ -187,6 +190,7 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
 
 /**
@@ -224,6 +228,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
 
 /**
@@ -279,4 +284,5 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }

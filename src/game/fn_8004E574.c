@@ -335,6 +335,7 @@ void fn_8004E574(void *widget, void *a, void *b, void *c, s32 packed, f32 scale)
                     vert += 0x14;
                     n--;
                 } while (n != 0);
+                GXEnd();
 
                 list = vert;
             }

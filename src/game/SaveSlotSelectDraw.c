@@ -216,6 +216,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
     GXPosition3s16(0, 0x1E0, 1);
     GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
+    GXEnd();
 
     BindTextTexture(state->bgTextureCacheIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);

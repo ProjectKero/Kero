@@ -40,5 +40,6 @@ void *MaybeDrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
         GXTexCoord1x16(*(u16 *) (data + 6));
         data += 8;
     }
+    GXEnd();
     return data;
 }

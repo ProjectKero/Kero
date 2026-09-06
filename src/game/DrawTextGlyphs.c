@@ -77,6 +77,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 
         curX = nextX;
     }
+    GXEnd();
 }
 
 /**

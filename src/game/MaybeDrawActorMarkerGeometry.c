@@ -255,6 +255,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
                 }
+                GXEnd();
                 break;
             case 4:
                 GXBegin(GX_QUADS, GX_VTXFMT7, 4);
@@ -281,6 +282,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
                 }
+                GXEnd();
                 break;
             }
             wordsConsumed += (kind * 0x14 >> 2) + 1;

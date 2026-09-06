@@ -53,4 +53,5 @@ void DrawColoredQuadAtCorners(TexturedRect *uvRect, s16 depth, u32 color, s32 x0
     GXPosition3s16(r.x0, r.y1, depth);
     GXColor4u8(red, green, blue, alpha);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }

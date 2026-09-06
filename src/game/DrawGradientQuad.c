@@ -70,4 +70,5 @@ void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
     GXPosition3s16(0, 0x1E0, 1);
     GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+    GXEnd();
 }

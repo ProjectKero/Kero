@@ -51,4 +51,5 @@ void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, 
 
     GXPosition3s16(r.x0, r.y1, depth);
     GXTexCoord2s16(r.u0, r.v1);
+    GXEnd();
 }
