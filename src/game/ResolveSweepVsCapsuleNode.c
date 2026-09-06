@@ -91,14 +91,26 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * byte-match attempted given the inherent paired-single/scalar rewrite
  * gap (ComputeXZDistance/ComputeDistance3D are both now landed but not
  * themselves byte-matched - see their own file's doc comment).
+ *
+ * Improved 34.7% -> 44.2% fuzzy via 3 confirmed register-tiebreak levers
+ * (int register usage is now byte-identical to retail: r28-r31), all
+ * verified against ground-truth disasm: (1) `self->pos.x`/`pos.z` are read
+ * fresh at every use site instead of cached into locals (3 independent
+ * fresh reads each in retail); (2) `self->pos.y`/`rec->0x38` (otherY) are
+ * ALSO re-read fresh in the step-up branch rather than reusing the early-
+ * cached values from the initial Y-band check; (3) `shapeData` (the
+ * pointer) is computed before the `ComputeXZDistance` call as retail does,
+ * but the actual radius FIELD READ is deferred until after that call,
+ * matching retail's real instruction order exactly (`lwz r31,0x8(r4)`
+ * before the `bl`, `lfs f0,0x1c(r31)` after it). The remaining ~200-byte
+ * size gap (612 vs retail's 820) is the paired-single-vs-scalar structural
+ * difference already documented above, not a register-order residual.
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *nodeSelf = (CollisionNode *) self;
     u8 *rec = (u8 *) other;
-    f32 selfX = nodeSelf->pos.x;
-    f32 selfY = nodeSelf->pos.y;
-    f32 selfZ = nodeSelf->pos.z;
     f32 otherY = *(f32 *) (rec + 0x38);
+    f32 selfY = nodeSelf->pos.y;
     f32 delta1[3];
     void *shapeEntry;
     void *shapeData;
@@ -109,24 +121,45 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         return 0;
     }
 
+    /* shapeEntry/shapeData deliberately computed here, BEFORE the
+     * ComputeXZDistance call below, but the actual radius VALUE is
+     * deliberately read AFTER that call instead - retail keeps only the
+     * shapeData POINTER (not yet dereferenced) live across the call
+     * (confirmed via disasm: `lwz r31, 0x8(r4)` happens before `bl
+     * ComputeXZDistance`, but `lfs f0, 0x1c(r31)` - the actual radius
+     * field read - happens after it). */
     shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
                  (nodeSelf->shapeIndex * 8);
     shapeData = *(void **) ((u8 *) shapeEntry + 8);
-    radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
 
-    delta1[0] = *(f32 *) (rec + 0x34) - selfX;
+    /* selfX/selfZ deliberately re-read fresh here (not cached) - retail
+     * re-loads self->pos.x/pos.z from memory at every use site rather than
+     * keeping them live across this function's many calls (confirmed via
+     * disasm: 3 independent fresh reads each of self->0x38/self->0x40). */
+    delta1[0] = *(f32 *) (rec + 0x34) - nodeSelf->pos.x;
     delta1[1] = kSegmentIntersectZero;
-    delta1[2] = *(f32 *) (rec + 0x3c) - selfZ;
+    delta1[2] = *(f32 *) (rec + 0x3c) - nodeSelf->pos.z;
 
-    if (ComputeXZDistance(delta1) >= radius) {
-        return 0;
+    {
+        f32 dist = ComputeXZDistance(delta1);
+
+        radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
+        if (dist >= radius) {
+            return 0;
+        }
     }
 
     if (canStepUp != 0 && (nodeSelf->flags & 0x100)) {
-        f32 overlap = (selfY + nodeSelf->extentMax.y) - otherY;
+        /* selfY/otherY deliberately re-read fresh here too (not reusing the
+         * earlier locals) - retail re-loads both self->pos.y and rec->0x38
+         * again at this exact point (confirmed via disasm), same "always
+         * re-read, never cache across this stretch" pattern as selfX/selfZ
+         * above. */
+        f32 freshOtherY = *(f32 *) (rec + 0x38);
+        f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
 
         if (overlap < lbl_8029ED80) {
-            *(f32 *) (rec + 0x38) = otherY + overlap;
+            *(f32 *) (rec + 0x38) = freshOtherY + overlap;
             return 0;
         }
     }
@@ -141,9 +174,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         f32 chordHalf;
         f32 t;
 
-        delta2[0] = selfX - *(f32 *) (rec + 0x28);
+        delta2[0] = nodeSelf->pos.x - *(f32 *) (rec + 0x28);
         delta2[1] = kSegmentIntersectZero;
-        delta2[2] = selfZ - *(f32 *) (rec + 0x30);
+        delta2[2] = nodeSelf->pos.z - *(f32 *) (rec + 0x30);
 
         dir[0] = *(f32 *) (rec + 0x10);
         dir[1] = kSegmentIntersectZero;
@@ -162,9 +195,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         if (t < *(f32 *) (rec + 0xc)) {
             *(f32 *) (rec + 0xc) = t;
             *(void **) (rec + 8) = self;
-            *(f32 *) (rec + 0x154) = selfX + delta1[0];
+            *(f32 *) (rec + 0x154) = nodeSelf->pos.x + delta1[0];
             *(f32 *) (rec + 0x158) = *(f32 *) (rec + 0x38);
-            *(f32 *) (rec + 0x15c) = selfZ + delta1[2];
+            *(f32 *) (rec + 0x15c) = nodeSelf->pos.z + delta1[2];
             return 1;
         }
     }
