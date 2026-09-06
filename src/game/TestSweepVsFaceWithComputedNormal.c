@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80140B4C.h"
+#include "game/ComputeTriangleNormal.h"
 
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 extern const f32 kSegmentIntersectEpsilon;   /* small positive epsilon, 1e-7f */
@@ -19,12 +19,12 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
  * into `arrBase`'s 0xc-stride record array - same layout as
  * game/TestSweepVsFacePlaneAndPolygon.c's own `node`/`arrBase`, except here the face normal
  * isn't passed in - it's computed fresh from the face's first 3 listed
- * vertices via the not-independently-landed fn_80140B4C (presumably a
- * cross-product-from-3-points helper).
+ * vertices via the now-landed game/ComputeTriangleNormal.c (a real
+ * cross-product-from-3-points + normalize helper).
  *
  * `a` is the same shared struct as game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c/
  * game/TestSweepVsSkinnedMeshEntry.c (`a->4` = margin/threshold, `a->0xb8`/`a->0xc4` = the
- * 2 points game/TestSweepVsSkinnedMeshEntry.c's own fn_8014038C call transformed into it,
+ * 2 points game/TestSweepVsSkinnedMeshEntry.c's own TransformPoints call transformed into it,
  * `a->0xa0` = a "remaining sweep" output vector, same convention as
  * game/TestSweepVsFacePlaneAndPolygon.c's `record->0x10`). Tests `a->0xb8` against the new
  * face plane with a fixed epsilon front-face cull (reject if
@@ -39,8 +39,9 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
  * `normal * (margin - dot2)` to `a->0xa0`/`a->0xa8` and returns 1.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching: fn_80140B4C is not independently landed, so no byte-match
- * attempted regardless. Real logic and control flow confirmed correct via
+ * NonMatching: game/ComputeTriangleNormal.c is now landed but not yet
+ * byte-matched itself (see its own doc comment), so no byte-match
+ * attempted here either. Real logic and control flow confirmed correct via
  * full instruction cross-check against ground-truth disasm (every branch
  * condition, field offset, and the 3-term paired-single dot-product idiom,
  * same as game/fn_800B27CC.c/TestSweepVsFacePlaneAndPolygon.c's own use of it - verified by
@@ -72,7 +73,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 *lastVtx;
     s32 i;
 
-    fn_80140B4C(normal, v0, v1, v2);
+    ComputeTriangleNormal(normal, v0, v1, v2);
 
     dot1 = (p1[0] - v0[0]) * normal[0] + (p1[1] - v0[1]) * normal[1] +
            (p1[2] - v0[2]) * normal[2];
