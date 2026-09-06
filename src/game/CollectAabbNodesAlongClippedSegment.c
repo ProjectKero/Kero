@@ -4,8 +4,8 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
-extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
+extern const f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
+extern const f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each
@@ -66,13 +66,36 @@ extern f32 lbl_8024FE30[16];
  *    pass and continues. Accepted only if all 4 passes were counted.
  *
  * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h).
- * NonMatching: control flow and per-instruction math for the corner
- * build, min/max reduction, overlap test, and clip loop (including the
- * confirmed-but-unexplained single-plane-only clip behavior and the
- * homogeneous `+1.0` bias) cross-checked against ground-truth disasm.
- * Rewritten as plain scalar C (retail's paired-single register math
- * folded into named scalars) - no byte-match attempted, `BuildNodeLocalToWorldMtx`
- * dependency not independently landed either.
+ * NonMatching, improved 54.9% -> 55.9% fuzzy this pass: control flow and
+ * per-instruction math for the corner build, min/max reduction, overlap
+ * test, and clip loop (including the confirmed-but-unexplained single-
+ * plane-only clip behavior and the homogeneous `+1.0` bias) RE-confirmed
+ * correct via full instruction cross-check against ground-truth disasm
+ * AND independently via m2c (no logic bugs found this pass). Fixed a
+ * genuine register-tiebreak gap: `lbl_8029ED5C`/`lbl_8029ED58` are now
+ * `extern const` (matching this project's standing pooled-constant
+ * convention) - this alone let MWCC hoist both sentinel loads out of the
+ * per-node loop into persistent f30/f31 registers, matching retail's
+ * real stack frame size (0x1c0) exactly; the earlier non-`const` decls
+ * reloaded them from `@sda21` every node, needing 0x20 fewer frame bytes.
+ *
+ * Explicitly NOT attempted this pass, and NOT a quick win: retail's real
+ * code is paired-single (`ps_add`/`ps_sub`/`ps_sel`/`ps_mul`/`ps_madd`/
+ * `ps_sum0`) in THREE separate places this function's scalar C only
+ * approximates the RESULT of - (1) the no-rotation corner-building
+ * branch's min/max+position adds, (2) the 8-corner min/max reduction
+ * (a branchless `ps_sel`-based running min/max, compiled as a 2-
+ * iteration loop with the compiler's own 4x manual unroll baked in, not
+ * this function's own 8-iteration scalar loop shape), and (3) the clip
+ * loop's dot-product+bias (`ps_mul`+`ps_madd`+`ps_sum0`, not scalar
+ * `fmuls`/`fadds`). Rewritten as plain scalar C (retail's paired-single
+ * register math folded into named scalars) - no byte-match attempted.
+ * Per this session's 2 confirmed negative results on
+ * game/TestVerticalProbeVsCollisionNode.c (a piecemeal single-branch
+ * paired-single conversion regressed match% there), a real attempt here
+ * would need to convert all 3 sections in ONE complete pass, not one at
+ * a time - a substantial follow-up task, not undertaken this session.
+ * `BuildNodeLocalToWorldMtx` dependency also not independently landed.
  */
 s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
