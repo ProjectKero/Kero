@@ -47,7 +47,7 @@ extern f32 lbl_8029DBB0;  /* idle timer reset value */
  * int-to-double bias-constant trick; still unused in this file's own body
  * (0 real references vs retail's 29) - see this function's own top comment
  * "KNOWN OPEN GAP" section. */
-extern f64 lbl_8029DBB8;
+extern const f64 lbl_8029DBB8;
 
 /**
  * @note Address: 0x8005B898
@@ -650,7 +650,19 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                  * natural nested-if would. Confirmed via real disasm
                  * (a `bl MaybePlayUISound` this file's compiled output was
                  * missing outright, not just a register/branch-shape
-                 * residual). Matching that exact duplication here. */
+                 * residual). Matching that exact duplication here.
+                 *
+                 * The 2nd guard is a POSITIVE-sense nested if (success block
+                 * inside `if (count<5 && hasStock)`), not an early-return on
+                 * the failure condition - confirmed via a real ordered-call
+                 * cross-check (build/GKREB2/obj's own linear disasm): the
+                 * compiled `0x178`/`0x17C` MaybePlayUISound call SITES are
+                 * laid out in the OPPOSITE order from a naive early-return
+                 * guard clause (retail emits the SUCCESS block's own 0x178
+                 * call BEFORE the 2nd guard's 0x17C fail call in the
+                 * compiled instruction stream), which only happens when the
+                 * source nests the success path inside a positive `if`
+                 * rather than returning early on the negated condition. */
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                 u8 count;
                 if (idx > 0x10) {
@@ -658,11 +670,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     return;
                 }
                 count = M2C_FIELD(state, u8 *, 0x7E6);
-                if (count >= 5 || M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) == 0) {
-                    MaybePlayUISound(0x17C);
-                    return;
-                }
-                {
+                if (count < 5 && M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) != 0) {
                     u8 *item = (u8 *) saveSlot + idx;
                     u16 x = (u16) M2C_FIELD(lbl_8016A868, u16 *, idx * 4);
                     u16 y = M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2);
@@ -682,6 +690,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     MaybePlayUISound(0x178);
                     return;
                 }
+                MaybePlayUISound(0x17C);
+                return;
             }
             /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
              * re-decompile against a synthetic jumptable_8016B37C stand-in,
