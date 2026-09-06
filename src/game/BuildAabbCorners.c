@@ -53,7 +53,6 @@
  * unconfirmed.
  */
 void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
- /* was fn_8014038C, now landed - see game/TransformPoints.c */
 
     ((f32 *) dest)[0] = minVec[0];
     ((f32 *) dest)[1] = maxVec[1];

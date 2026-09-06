@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
-#include "game/fn_8012A03C.h"
-#include "game/fn_8014038C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/TransformPoints.h"
 #include "game/PSMathAsm.h"
+#include "game/ComputeTriangleNormal.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,6 @@
 
 extern void *g_actorManager;
 extern f32 fn_80140EE0(void *v); /* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
-extern void fn_80140B4C(void *outNormal, void *p0, void *p1, void *p2); /* still undecompiled: face normal from 3 verts */
 extern f32 lbl_8029ED60;
 extern f32 lbl_8029ED64;
 extern f32 lbl_8029ED6C;
@@ -60,7 +60,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * frame; radius from the SAME `g_actorManager+0x4c` table lookup as
  * game/TestPointWithinScaledRadiusOfAabb.c: `idx=a->0x14`, `entry=table[idx+1].field0`,
  * `radiusSq=(entry->0x1c)^2`). Builds a matrix from `a` via
- * fn_8012A03C, transforms `b`'s 8 points through it via fn_8014038C.
+ * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
  *
  * Loop 1 (12 iterations, `lbl_8024FE00`'s 12 cube edges): for each edge,
  * finds the closest point to the origin on segment [vtxA,vtxB] in the
@@ -70,7 +70,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * if any edge's closest-point distance-squared is under radiusSq.
  *
  * Loop 2 (6 iterations, `lbl_8024FE18`'s 6 cube faces): for each face,
- * builds its normal via the still-undecompiled fn_80140B4C, computes
+ * builds its normal via game/ComputeTriangleNormal.c, computes
  * the plane constant, guards against a near-zero Y-extent (skip if
  * `|normal.y * (a->0x30-a->0x24)| < lbl_8029ED60`), computes a
  * parametric Y-clip value and requires it strictly inside
@@ -109,8 +109,8 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     f32 pts[8][3] __attribute__((aligned(8)));
     s32 i;
 
-    fn_8012A03C(mtx, a1);
-    fn_8014038C(mtx, pts, b, 8);
+    BuildNodeWorldToLocalMtx(mtx, a1);
+    TransformPoints(mtx, pts, b, 8);
 
     for (i = 0; i < 12; i++) {
         register u8 *vtxA = (u8 *) pts[lbl_8024FE00[i].v0];
@@ -183,7 +183,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
         f32 boxHeight;
         f32 guard;
 
-        fn_80140B4C(normal, pv0, pv1, pv2);
+        ComputeTriangleNormal(normal, pv0, pv1, pv2);
 
         {
             register f32 ps_0, ps_1, ps_2, ps_3;

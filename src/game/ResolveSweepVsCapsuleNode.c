@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <math.h>
 #include "game/CollisionNode.h"
-#include "game/fn_80140F1C.h"
-#include "game/fn_80140F5C.h"
+#include "game/ComputeDistanceHelpers.h"
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void - it computes a magnitude into f1 without an explicit C `return`,
@@ -57,9 +56,15 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * 2. Looks up `self`'s shape entry (`g_actorManager->0x4c[self->
  *    shapeIndex]`, an 8-byte-stride table) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
- *    the not-independently-landed fn_80140F1C, gated by the shape's own
- *    radius field (`shapeData->0x1c`) plus `farg0` (`threshold`). No
- *    byte-match possible/attempted given that dependency.
+ *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
+ *    compared directly against the shape's own radius field
+ *    (`shapeData->0x1c`) plus `farg0` (`threshold`) at THIS call site -
+ *    CORRECTED a real bug found while landing that dependency: an earlier
+ *    pass's guess had passed `shapeEntry` as a 2nd argument (as if the
+ *    radius gating happened INSIDE the callee); ground-truth disasm of
+ *    ComputeXZDistance's own body proves it's a real 1-arg pure length
+ *    function (r4 never read) - the radius comparison has always
+ *    genuinely happened here, at the call site, not inside the callee.
  * 3. If `arg2` is set and `self`'s flags have bit 0x100 (a "steppable"
  *    flag, matching the same bit tested by other functions in this
  *    cluster), and `other` is close enough to `self`'s top to step onto
@@ -70,7 +75,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    facing/velocity direction - `fn_80140E6C` doubles as both the
  *    normalize and, via its documented leftover-register convention (see
  *    game/OpSpawnActorFromDirectionVector.c), the pre-normalize magnitude of that direction -
- *    then measures the perpendicular residual via fn_80140F5C and solves
+ *    then measures the perpendicular residual via ComputeDistance3D and solves
  *    the standard swept-circle-vs-point "half-chord" for how far along
  *    that direction the shape's radius is crossed, giving a
  *    time-of-impact fraction. Committed (`other->0xc` updated, `other->
@@ -79,13 +84,13 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    TestSweepVsFacePlaneAndPolygonWithThreshold.c's own accumulator pattern.
  *
  * `self` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
- * the exact fn_80140F1C call signature and the final contact-point
- * write-back formula are best-effort (both depend on an unlanded/opaque
- * callee) - see the inline comments at each site. NonMatching: written as
- * plain scalar C (incl. `sqrtf` in place of retail's inline
- * rsqrte+Newton-Raphson refine, same tradeoff as game/Vec3NormalizeH.c's
- * own callers), no byte-match attempted given the unlanded fn_80140F1C
- * dependency and the inherent paired-single/scalar rewrite gap.
+ * the final contact-point write-back formula is best-effort - see the
+ * inline comments at each site. NonMatching: written as plain scalar C
+ * (incl. `sqrtf` in place of retail's inline rsqrte+Newton-Raphson
+ * refine, same tradeoff as game/Vec3NormalizeH.c's own callers), no
+ * byte-match attempted given the inherent paired-single/scalar rewrite
+ * gap (ComputeXZDistance/ComputeDistance3D are both now landed but not
+ * themselves byte-matched - see their own file's doc comment).
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *nodeSelf = (CollisionNode *) self;
@@ -113,7 +118,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     delta1[1] = kSegmentIntersectZero;
     delta1[2] = *(f32 *) (rec + 0x3c) - selfZ;
 
-    if (fn_80140F1C(delta1, shapeEntry) >= radius) {
+    if (ComputeXZDistance(delta1) >= radius) {
         return 0;
     }
 
@@ -149,7 +154,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         perp[0] = delta2[0] - dir[0] * proj;
         perp[1] = kSegmentIntersectZero;
         perp[2] = delta2[2] - dir[2] * proj;
-        perpDist = fn_80140F5C(perp);
+        perpDist = ComputeDistance3D(perp);
 
         chordHalf = sqrtf(radius * radius - perpDist * perpDist);
         t = (chordHalf - proj) / mag;

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
-#include "game/fn_8012C8F4.h"
+#include "game/BuildNodeWorldAabbCorners.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne; /* small corner-push-scale constant, unconfirmed real value */
@@ -25,7 +25,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test, game/ResolveSweepVsCapsuleNode.c's capsule
  * test). Builds a 4-corner XZ footprint (plus a shared top-Y from the
  * first corner and a trailing bottom-Y float) via the not-independently-
- * landed fn_8012C8F4, then:
+ * landed BuildNodeWorldAabbCorners, then:
  *
  * 1. Early-out unless `pos` (the point being tested/pushed)'s Y overlaps
  *    the footprint's [bottomY, topY] band (plus `yPad` padding) - same
@@ -63,10 +63,10 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  *    immediately from inside the edge loop).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `fn_8012C8F4`'s exact output layout/scratch usage is best-effort.
+ * `BuildNodeWorldAabbCorners`'s exact output layout/scratch usage is best-effort.
  * NonMatching: written as plain scalar C (incl. `sqrtf` in place of
  * retail's inline rsqrte+Newton-Raphson refine), no byte-match attempted
- * given the unlanded fn_8012C8F4 dependency and the scalar/paired-single
+ * given the unlanded BuildNodeWorldAabbCorners dependency and the scalar/paired-single
  * rewrite gap.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
@@ -78,7 +78,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     f32 radiusSq = radius * radius;
     s32 i;
 
-    fn_8012C8F4(quad, node, scratch);
+    BuildNodeWorldAabbCorners(quad, node, scratch);
 
     if ((lbl_8029ED70 + posY) > *(f32 *) (quad + 4) ||
         (posY + yPad) < *(f32 *) (quad + 0x34)) {

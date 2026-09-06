@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
 #include "game/CollisionNode.h"
-#include "game/fn_8012A244.h"
+#include "game/BuildNodeLocalToWorldMtx.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
@@ -30,7 +30,7 @@ extern f32 lbl_8024FE30[16];
  * `+4` field used to walk the input list). Returns whether `outList`
  * ended up with anything in it.
  *
- * 1. Per node: re-derives its transform (`fn_8012A244`). If flag bit
+ * 1. Per node: re-derives its transform (`BuildNodeLocalToWorldMtx`). If flag bit
  *    `0x08000000` is set, builds its 8 world-space AABB corners via
  *    `BuildAabbCorners(node->0x20, node->0x2c, mtx)` (rotation-aware).
  *    Otherwise builds the same 8 corners directly from
@@ -71,7 +71,7 @@ extern f32 lbl_8024FE30[16];
  * confirmed-but-unexplained single-plane-only clip behavior and the
  * homogeneous `+1.0` bias) cross-checked against ground-truth disasm.
  * Rewritten as plain scalar C (retail's paired-single register math
- * folded into named scalars) - no byte-match attempted, `fn_8012A244`
+ * folded into named scalars) - no byte-match attempted, `BuildNodeLocalToWorldMtx`
  * dependency not independently landed either.
  */
 s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
@@ -86,7 +86,7 @@ s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA
         f32 boxMin[3], boxMax[3];
         s32 axis, i;
 
-        fn_8012A244(mtx, node);
+        BuildNodeLocalToWorldMtx(mtx, node);
 
         if (node->flags & 0x08000000) {
             BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx);

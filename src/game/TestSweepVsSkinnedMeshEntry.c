@@ -4,7 +4,7 @@
 #include "game/TestSweepVsFaceWithComputedNormal.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
-#include "game/fn_8012A03C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
 
 extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  * fills, real type confirmed via that function's own decompilation -
@@ -20,7 +20,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  *
  * Part of the same previously-unclaimed 33-function cluster (see
  * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the
- * fn_8012A03C/TransformPoints call pair with game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c
+ * BuildNodeWorldToLocalMtx/TransformPoints call pair with game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c
  * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
  * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always
  * caller-resolved (never NULL-looked-up like fn_800B3C44.c's own `entryIn`).
@@ -96,7 +96,7 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
     u16 count;
     s32 i;
 
-    fn_8012A03C(mtx, b);
+    BuildNodeWorldToLocalMtx(mtx, b);
     TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
     fn_8012BDC0(b, 0);
 

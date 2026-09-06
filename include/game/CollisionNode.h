@@ -63,11 +63,11 @@ typedef struct CollisionNode {
     /* +0x2c */ Vec extentMax; /* local-space AABB max */
     /* +0x38 */ Vec pos; /* world-space position */
     /* +0x44 */ Vec basisRow0; /* orientation basis, row 0 of the node's own rotation matrix -
-                                 * confirmed via fn_8012A03C's disasm (builds a world-to-local
+                                 * confirmed via BuildNodeWorldToLocalMtx's disasm (builds a world-to-local
                                  * matrix as this basis's TRANSPOSE, gated by flags&0x08000000) */
     /* +0x50 */ Vec basisRow1; /* orientation basis, row 1 */
     /* +0x5c */ Vec basisRow2; /* orientation basis, row 2 */
-    /* +0x68 */ Vec scale; /* per-axis scale, only applied by fn_8012A03C when flags&0x10000000 -
+    /* +0x68 */ Vec scale; /* per-axis scale, only applied by BuildNodeWorldToLocalMtx when flags&0x10000000 -
                              * TestPointVsCollisionNode reads just the X component as a uniform "scale factor"
                              * multiplied against a shape radius */
 } CollisionNode;
@@ -79,7 +79,8 @@ typedef struct CollisionNode {
 #define COLLISION_NODE_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsCollisionNode) */
 #define COLLISION_NODE_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsCollisionNode) */
 #define COLLISION_NODE_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
-#define COLLISION_NODE_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - fn_8012A03C/CollectAabbNodesAlongClippedSegment */
+#define COLLISION_NODE_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
+#define COLLISION_NODE_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define COLLISION_NODE_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
                                                   * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
 #define COLLISION_NODE_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */

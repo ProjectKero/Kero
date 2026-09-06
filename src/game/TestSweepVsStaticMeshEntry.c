@@ -4,7 +4,7 @@
 #include "game/TestSweepVsFaceWithComputedNormal.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
-#include "game/fn_8012A03C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
 
 extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
  * type confirmed via game/fn_8012B604.c's own decompilation. */
@@ -52,7 +52,7 @@ s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
     u16 count;
     s32 i;
 
-    fn_8012A03C(mtx, b);
+    BuildNodeWorldToLocalMtx(mtx, b);
     TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
     fn_8012BDC0(b, 0);
 
