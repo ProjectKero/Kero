@@ -82,7 +82,50 @@ extern s32 fn_800699A8(f32 *approach);                      /* confirmed real si
  * retail binary that stores literal 20/GAME_STATE_VS_ARENA into
  * g_nextGameStateIndex). This function's own ENTRY case (below,
  * `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` on B-press) is the
- * confirmed reverse edge of that same 19<->20 link. */
+ * confirmed reverse edge of that same 19<->20 link.
+ *
+ * MATCH-QUALITY NOTES (2026-09-05 pass): this function is still a large
+ * genuine gap (~76% fuzzy, raw bytes still mostly diverging), but 2 real
+ * confirmed structural bugs were found and fixed this pass, both instances
+ * of this project's established "don't cache a field/value across
+ * statements the way a human naturally would - retail's real -O4 output
+ * either re-reads a pointer field fresh at each use, or reuses a
+ * just-computed register directly instead of reloading from memory"
+ * pattern (see memory kero_register_tiebreak_playbook):
+ *   1. The per-player stick-tilt block used to cache `pad->prevStickX`/
+ *      `prevStickY` into local `prevX`/`prevY` scalars and reuse them for
+ *      both the deadzone comparison and the accumulator add. Retail
+ *      re-reads `pad->prevStickX`/`prevStickY` fresh (a second `lbz`+
+ *      `extsb`) at the accumulator-add site instead of reusing the
+ *      comparison's already-sign-extended register - removing the locals
+ *      and referencing `pad->prevStickX`/`prevStickY` directly at both
+ *      sites matches this.
+ *   2. Every `playerInput[playerIndex] |= BIT; anyInput |=
+ *      playerInput[playerIndex];` pair (8 sites, stick-tilt synth + the
+ *      +-500 wraparound clamp) used to redundantly reload the just-stored
+ *      value back from the stack array before OR-ing it into anyInput;
+ *      retail keeps the just-computed value live in its register and OR's
+ *      it directly. Fixed by computing the new value into an explicit
+ *      local once and reusing it for both the store-back and the
+ *      `anyInput |=`.
+ * Real remaining gap, NOT yet root-caused: near the very top of the
+ * function, retail hoists a bare `lbl_802502B0` base pointer into a single
+ * saved register (reused via small immediate displacements at every
+ * M2C_FIELD access throughout the whole function), while this compile
+ * instead hoists `lbl_802502B0 + 0x28` (folding in the STOCKED-counts
+ * memcpy's own offset) into that same register slot - a real MWCC
+ * loop-invariant-code-motion tie-break between 2 candidate invariants
+ * inside the whole-function catch-up loop, not something fixed by
+ * rewording the 2 `memcpy(..., lbl_802502B0 + 0x28, 0x11)` call sites
+ * (tried `&lbl_802502B0[0x28]` at one site - MWCC's CSE operates on the
+ * resulting address VALUE, not surface syntax, so it made no difference).
+ * This one 4-byte hoisted-constant choice cascades into a large fraction
+ * of the file's remaining raw-byte diff (every M2C_FIELD displacement
+ * downstream differs by a constant 0x28) and is the highest-value next
+ * lead - likely needs either a real permuter run scoped to just the
+ * function's opening block, or finding what retail's source did
+ * differently to keep the 2 memcpy sites from being seen as loop-invariant
+ * alongside the bare base. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u8 *base = (u8 *) state;
     s32 catchUpIndex;
@@ -95,8 +138,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u32 anyHeld;
     u32 anyInput;
     PadSlot *pad;
-    s32 prevX;
-    s32 prevY;
     u32 randBit;
     u32 realPlayer;
     u32 curInput;
@@ -124,59 +165,65 @@ loop_316:
             playerHeld[playerIndex] = 0;
             pad = fn_800C2F80(state, (s8) playerIndex);
             if (pad != NULL) {
-                prevX = pad->prevStickX;
                 playerHeld[playerIndex] = pad->held;
                 playerInput[playerIndex] = pad->trg;
                 anyHeld |= pad->held;
                 anyInput |= pad->trg;
-                if ((s8) prevX < -0x1E) {
+                if (pad->prevStickX < -0x1E) {
                     if (state->stickXAccum[playerIndex] == 0) {
-                        playerInput[playerIndex] |= 1;
-                        anyInput |= playerInput[playerIndex];
+                        u32 newInput = playerInput[playerIndex] | 1;
+                        playerInput[playerIndex] = newInput;
+                        anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = prevX + state->stickXAccum[playerIndex] + 0x1E;
-                } else if ((s8) prevX > 0x1E) {
+                    state->stickXAccum[playerIndex] = pad->prevStickX + state->stickXAccum[playerIndex] + 0x1E;
+                } else if (pad->prevStickX > 0x1E) {
                     if (state->stickXAccum[playerIndex] == 0) {
-                        playerInput[playerIndex] |= 2;
-                        anyInput |= playerInput[playerIndex];
+                        u32 newInput = playerInput[playerIndex] | 2;
+                        playerInput[playerIndex] = newInput;
+                        anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = (prevX + state->stickXAccum[playerIndex]) - 0x1E;
+                    state->stickXAccum[playerIndex] = (pad->prevStickX + state->stickXAccum[playerIndex]) - 0x1E;
                 } else {
                     state->stickXAccum[playerIndex] = 0;
                 }
-                prevY = pad->prevStickY;
-                if ((s8) prevY < -0x1E) {
+                if (pad->prevStickY < -0x1E) {
                     if (state->stickYAccum[playerIndex] == 0) {
-                        playerInput[playerIndex] |= 4;
-                        anyInput |= playerInput[playerIndex];
+                        u32 newInput = playerInput[playerIndex] | 4;
+                        playerInput[playerIndex] = newInput;
+                        anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = prevY + state->stickYAccum[playerIndex] + 0x1E;
-                } else if ((s8) prevY > 0x1E) {
+                    state->stickYAccum[playerIndex] = pad->prevStickY + state->stickYAccum[playerIndex] + 0x1E;
+                } else if (pad->prevStickY > 0x1E) {
                     if (state->stickYAccum[playerIndex] == 0) {
-                        playerInput[playerIndex] |= 8;
-                        anyInput |= playerInput[playerIndex];
+                        u32 newInput = playerInput[playerIndex] | 8;
+                        playerInput[playerIndex] = newInput;
+                        anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = (prevY + state->stickYAccum[playerIndex]) - 0x1E;
+                    state->stickYAccum[playerIndex] = (pad->prevStickY + state->stickYAccum[playerIndex]) - 0x1E;
                 } else {
                     state->stickYAccum[playerIndex] = 0;
                 }
                 if (state->stickXAccum[playerIndex] < -0x1F4) {
+                    u32 newInput = playerInput[playerIndex] | 1;
                     state->stickXAccum[playerIndex] += 0xC8;
-                    playerInput[playerIndex] |= 1;
-                    anyInput |= playerInput[playerIndex];
+                    playerInput[playerIndex] = newInput;
+                    anyInput |= newInput;
                 } else if (state->stickXAccum[playerIndex] > 0x1F4) {
+                    u32 newInput = playerInput[playerIndex] | 2;
                     state->stickXAccum[playerIndex] -= 0xC8;
-                    playerInput[playerIndex] |= 2;
-                    anyInput |= playerInput[playerIndex];
+                    playerInput[playerIndex] = newInput;
+                    anyInput |= newInput;
                 }
                 if (state->stickYAccum[playerIndex] < -0x1F4) {
+                    u32 newInput = playerInput[playerIndex] | 4;
                     state->stickYAccum[playerIndex] += 0xC8;
-                    playerInput[playerIndex] |= 4;
-                    anyInput |= playerInput[playerIndex];
+                    playerInput[playerIndex] = newInput;
+                    anyInput |= newInput;
                 } else if (state->stickYAccum[playerIndex] > 0x1F4) {
+                    u32 newInput = playerInput[playerIndex] | 8;
                     state->stickYAccum[playerIndex] -= 0xC8;
-                    playerInput[playerIndex] |= 8;
-                    anyInput |= playerInput[playerIndex];
+                    playerInput[playerIndex] = newInput;
+                    anyInput |= newInput;
                 }
             }
         }
@@ -193,17 +240,21 @@ loop_316:
                     MaybePlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->unk65 != 0) {
+                        f32 offTarget = lbl_8029EEB0;
+                        f32 offRate = lbl_8029EEB4;
+                        f32 onTarget = lbl_8029EEB8;
+                        f32 onRate = lbl_8029EEBC;
                         readyCount = 0;
                         slotIndex = 0;
-                        state->widgets[state->unk66].target = lbl_8029EEB0;
-                        state->widgets[state->unk66].rate = lbl_8029EEB4;
-                        state->widgets[state->unk66 + 4].target = lbl_8029EEB0;
-                        state->widgets[state->unk66 + 4].rate = lbl_8029EEB4;
+                        state->widgets[state->unk66].target = offTarget;
+                        state->widgets[state->unk66].rate = offRate;
+                        state->widgets[state->unk66 + 4].target = offTarget;
+                        state->widgets[state->unk66 + 4].rate = offRate;
                         state->unk66 = 1;
-                        state->widgets[state->unk66].target = lbl_8029EEB8;
-                        state->widgets[state->unk66].rate = lbl_8029EEBC;
-                        state->widgets[state->unk66 + 4].target = lbl_8029EEB8;
-                        state->widgets[state->unk66 + 4].rate = lbl_8029EEBC;
+                        state->widgets[state->unk66].target = onTarget;
+                        state->widgets[state->unk66].rate = onRate;
+                        state->widgets[state->unk66 + 4].target = onTarget;
+                        state->widgets[state->unk66 + 4].rate = onRate;
                     loop_45:
                         if (slotIndex < 5) {
                             if (readyCount < 2) {
@@ -305,15 +356,19 @@ loop_316:
                 } else {
                     if (anyInput & 8) {
                         if (state->unk66 != 0) {
-                            state->widgets[state->unk66].target = lbl_8029EEB0;
-                            state->widgets[state->unk66].rate = lbl_8029EEB4;
-                            state->widgets[state->unk66 + 4].target = lbl_8029EEB0;
-                            state->widgets[state->unk66 + 4].rate = lbl_8029EEB4;
+                            f32 offTarget = lbl_8029EEB0;
+                            f32 offRate = lbl_8029EEB4;
+                            f32 onTarget = lbl_8029EEB8;
+                            f32 onRate = lbl_8029EEBC;
+                            state->widgets[state->unk66].target = offTarget;
+                            state->widgets[state->unk66].rate = offRate;
+                            state->widgets[state->unk66 + 4].target = offTarget;
+                            state->widgets[state->unk66 + 4].rate = offRate;
                             state->unk66 -= 1;
-                            state->widgets[state->unk66].target = lbl_8029EEB8;
-                            state->widgets[state->unk66].rate = lbl_8029EEBC;
-                            state->widgets[state->unk66 + 4].target = lbl_8029EEB8;
-                            state->widgets[state->unk66 + 4].rate = lbl_8029EEBC;
+                            state->widgets[state->unk66].target = onTarget;
+                            state->widgets[state->unk66].rate = onRate;
+                            state->widgets[state->unk66 + 4].target = onTarget;
+                            state->widgets[state->unk66 + 4].rate = onRate;
                             MaybePlayUISound(0x177);
                         } else {
                             MaybePlayUISound(0x17C);
@@ -321,15 +376,19 @@ loop_316:
                     }
                     if (anyInput & 4) {
                         if (state->unk66 < 3) {
-                            state->widgets[state->unk66].target = lbl_8029EEB0;
-                            state->widgets[state->unk66].rate = lbl_8029EEB4;
-                            state->widgets[state->unk66 + 4].target = lbl_8029EEB0;
-                            state->widgets[state->unk66 + 4].rate = lbl_8029EEB4;
+                            f32 offTarget = lbl_8029EEB0;
+                            f32 offRate = lbl_8029EEB4;
+                            f32 onTarget = lbl_8029EEB8;
+                            f32 onRate = lbl_8029EEBC;
+                            state->widgets[state->unk66].target = offTarget;
+                            state->widgets[state->unk66].rate = offRate;
+                            state->widgets[state->unk66 + 4].target = offTarget;
+                            state->widgets[state->unk66 + 4].rate = offRate;
                             state->unk66 += 1;
-                            state->widgets[state->unk66].target = lbl_8029EEB8;
-                            state->widgets[state->unk66].rate = lbl_8029EEBC;
-                            state->widgets[state->unk66 + 4].target = lbl_8029EEB8;
-                            state->widgets[state->unk66 + 4].rate = lbl_8029EEBC;
+                            state->widgets[state->unk66].target = onTarget;
+                            state->widgets[state->unk66].rate = onRate;
+                            state->widgets[state->unk66 + 4].target = onTarget;
+                            state->widgets[state->unk66 + 4].rate = onRate;
                             MaybePlayUISound(0x177);
                         } else {
                             MaybePlayUISound(0x17C);
