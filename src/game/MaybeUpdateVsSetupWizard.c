@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, ~69.3% fuzzy - honest partial landing given this function's
+ * NonMatching, ~73.7% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -147,6 +147,27 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * `clrlwi` mask before their `(u8)`-cast call-argument use) was also tried
  * and did NOT help (regressed 1724 -> 1725/1727 in every combination
  * tried) - reverted, kept as `s32`.
+ *
+ * REAL BUG FOUND AND FIXED (2026-09-06, same pass): switch 2 case 2's 5
+ * highlight-widget-navigation branches (temp_r0_15/16/18/19/21/22/23/24/25,
+ * 11 call sites total) all compared `lbl_8029E4AC != M2C_FIELD(temp_r23,
+ * u8 *, offset)` - reading a SINGLE BYTE and implicitly promoting it to
+ * float for the comparison, immediately followed by the true store
+ * `M2C_FIELD(temp_r23, f32 *, offset) = ...;` at the SAME offset. Ground-
+ * truth disasm confirms retail's real comparison loads a genuine 4-byte
+ * float there directly (`lfsx`/`fcmpu`, no conversion) - retail has NO
+ * `lis r0, 0x4330`-style magic-constant int-to-float conversion sequence
+ * this translation's u8-vs-float compare was forcing MWCC to emit. Fixed
+ * by changing all 11 comparison casts from `u8 *` to `f32 *` to match the
+ * field's real type (already correctly typed `f32 *` in every store right
+ * next to it - only the READ for comparison had the wrong cast). This is
+ * a genuine correctness bug, not just a byte-match nicety: the buggy
+ * version was comparing 1 essentially-arbitrary byte of a widget's real
+ * float coordinate against a threshold instead of the coordinate itself.
+ * fuzzy_match_percent 69.31% -> 73.73% (raw diff count 1724 -> 1718 - a
+ * much bigger fuzzy-score win than raw-diff-count win, since removing the
+ * whole magic-constant conversion sequence collapses a large structural
+ * difference the fuzzy scorer weighs heavily).
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
@@ -914,7 +935,7 @@ loop_167:
                         if (temp_r3_18 == 0) {
                             M2C_FIELD(w, u8 *, 0x38) = 2U;
                             temp_r0_12 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                            if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_12)) {
+                            if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_12)) {
                                 M2C_FIELD(temp_r23, f32 *, temp_r0_12) = lbl_8029E4B4;
                                 M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                             }
@@ -933,7 +954,7 @@ loop_167:
                     } else if (var_r24 & 4) {
                         M2C_FIELD(w, u8 *, 0x38) = 2U;
                         temp_r0_13 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                        if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_13)) {
+                        if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_13)) {
                             M2C_FIELD(temp_r23, f32 *, temp_r0_13) = lbl_8029E4B4;
                             M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                         }
@@ -1005,13 +1026,13 @@ loop_167:
                             temp_r0_14 = M2C_FIELD(w, u8 *, 0x3A);
                             if (temp_r0_14 != 0) {
                                 temp_r0_15 = (temp_r0_14 * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_15)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_15)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_15) = lbl_8029E494;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
                                 M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) - 1);
                                 temp_r0_16 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_16)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_16)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_16) = lbl_8029E4B4;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
@@ -1025,13 +1046,13 @@ loop_167:
                             temp_r0_17 = M2C_FIELD(w, u8 *, 0x3A);
                             if (temp_r0_17 < 0x10U) {
                                 temp_r0_18 = (temp_r0_17 * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_18)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_18)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_18) = lbl_8029E494;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
                                 M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) + 1);
                                 temp_r0_19 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_19)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_19)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_19) = lbl_8029E4B4;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
@@ -1045,13 +1066,13 @@ loop_167:
                             temp_r0_20 = M2C_FIELD(w, u8 *, 0x3A);
                             if (temp_r0_20 < 0xCU) {
                                 temp_r0_21 = (temp_r0_20 * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_21)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_21)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_21) = lbl_8029E494;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
                                 M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) + 5);
                                 temp_r0_22 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_22)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_22)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_22) = lbl_8029E4B4;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
@@ -1066,7 +1087,7 @@ loop_167:
                             if (temp_r4_11 < 5U) {
                                 if ((u8) M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + 0x59)) != 0) {
                                     temp_r0_23 = (temp_r4_11 * 0x30) + 0x24;
-                                    if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_23)) {
+                                    if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_23)) {
                                         M2C_FIELD(temp_r23, f32 *, temp_r0_23) = lbl_8029E494;
                                         M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
                                     }
@@ -1079,13 +1100,13 @@ loop_167:
                                 }
                             } else {
                                 temp_r0_24 = (temp_r4_11 * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_24)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_24)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_24) = lbl_8029E494;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
                                 M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) - 5);
                                 temp_r0_25 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
-                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, u8 *, temp_r0_25)) {
+                                if (lbl_8029E4AC != M2C_FIELD(temp_r23, f32 *, temp_r0_25)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_25) = lbl_8029E4B4;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
