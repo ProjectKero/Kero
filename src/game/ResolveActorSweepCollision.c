@@ -145,6 +145,15 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     u8 initScratch[0x40];
     u8 mtx[0x40] __attribute__((aligned(16)));
     s32 result = 0;
+    /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
+     * the flag mask constant) exactly ONCE, before the retry loop even
+     * starts, and reuses them for the whole function rather than
+     * re-deriving `sweep + CONST` at every use - confirmed via disasm. */
+    u8 *selfPosPtr;
+    f32 *posA;
+    f32 *posB;
+    f32 *contact;
+    u32 skipMask;
 
     qMin[0] = selfRec->pos.x + selfRec->extentMin.x - lbl_8029ED88;
     qMin[1] = selfRec->pos.y + selfRec->extentMin.y - lbl_8029ED88;
@@ -176,12 +185,17 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     sentinel = lbl_8029ED5C;
 
     *(void **) (sweep + 0x00) = self;
+    selfPosPtr = sweep + 0x28;
+    posA = (f32 *) (sweep + 0xb8);
+    posB = (f32 *) (sweep + 0xc4);
+    contact = (f32 *) (sweep + 0x154);
+    skipMask = 0x400008;
     /* retail copies self's cached position as raw words (lwz/stw), not
      * through the FPU - a plain bit-for-bit copy, no arithmetic - so this
      * reproduces that with u32 loads/stores rather than f32 ones. */
-    *(u32 *) (sweep + 0x28) = *(u32 *) &selfRec->pos.x;
-    *(u32 *) (sweep + 0x2c) = *(u32 *) &selfRec->pos.y;
-    *(u32 *) (sweep + 0x30) = *(u32 *) &selfRec->pos.z;
+    *(u32 *) selfPosPtr = *(u32 *) &selfRec->pos.x;
+    *(u32 *) (selfPosPtr + 4) = *(u32 *) &selfRec->pos.y;
+    *(u32 *) (selfPosPtr + 8) = *(u32 *) &selfRec->pos.z;
 
     do {
     void *list = head;
@@ -228,7 +242,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
          * this function itself sets on commit, so a real node that won
          * pass N must be skipped on pass N+1 rather than re-tested against
          * the (now moved) `other` position. */
-        if (flags & 0x400008) {
+        if (flags & skipMask) {
             continue;
         }
 
@@ -240,7 +254,6 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             u8 *arrBase = entry + 0x30;
             u8 *faceNode = arrBase + *(u16 *) (entry + 0x20) * 0xc;
             u8 *cur = faceNode + *(u16 *) (entry + 0x22) * 0xc;
-            u16 faceCount = *(u16 *) (entry + 0x24);
             s32 anyFaceHit = 0;
             s32 i;
 
@@ -248,9 +261,12 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             /* count=0xa here vs fn_800B3C44.c's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
-            TransformPoints(mtx, sweep + 0xb8, sweep + 0x28, 0xa);
+            TransformPoints(mtx, posA, selfPosPtr, 0xa);
 
-            for (i = 0; i < faceCount; i++) {
+            /* retail re-reads `entry->0x24` (faceCount) fresh from memory
+             * every iteration of this loop condition rather than caching
+             * it into a local before the loop, confirmed via disasm. */
+            for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
                 u16 len;
 
                 if (TestSweepVsFacePlaneAndPolygonWithThreshold(sweep, arrBase, cur, (f32 *) faceNode, threshold) != 0) {
@@ -272,20 +288,21 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                  * just ps_add instead of ps_sub - confirmed via disasm. */
                 BuildNodeLocalToWorldMtx(mtx, node);
                 {
-                    register void *dst = sweep;
+                    register void *dst = posB;
+                    register void *delta = sweep + 0xa0;
 
                     ASM {
-                        psq_l f3, 0xc4(dst), 0, 0
-                        psq_l f1, 0xa0(dst), 0, 0
-                        psq_l f2, 0xcc(dst), 1, 0
-                        psq_l f0, 0xa8(dst), 1, 0
+                        psq_l f3, 0(dst), 0, 0
+                        psq_l f1, 0(delta), 0, 0
+                        psq_l f2, 8(dst), 1, 0
+                        psq_l f0, 8(delta), 1, 0
                         ps_add f3, f3, f1
                         ps_add f2, f2, f0
-                        psq_st f3, 0xc4(dst), 0, 0
-                        psq_st f2, 0xcc(dst), 1, 0
+                        psq_st f3, 0(dst), 0, 0
+                        psq_st f2, 8(dst), 1, 0
                     }
                 }
-                TransformPoint((f32 *) (sweep + 0x154), sweep + 0xc4, mtx);
+                TransformPoint(contact, posB, mtx);
             }
 
             continue;
