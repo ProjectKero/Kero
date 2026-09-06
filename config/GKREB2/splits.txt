@@ -1816,6 +1816,9 @@ game/HolePreviewState.c:
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6E0C
 
+game/ClassifyBoxVsPlanes.c:
+	.text       start:0x800C97C8 end:0x800C98C0
+
 game/CheckAabbOverlap.c:
 	.text       start:0x800CA1DC end:0x800CA24C
 
@@ -2822,6 +2825,9 @@ game/AllocCounted128ByteArray.c:
 
 dolphin/mtx/mtx44.c:
 	.text       start:0x8012CD60 end:0x8012CE6C
+
+game/ComputePointPlaneOutcode.c:
+	.text       start:0x8012CE6C end:0x8012CEC0
 
 game/SetVec3Fields.c:
 	.text       start:0x8012D274 end:0x8012D284

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
-#include "game/fn_8012CE6C.h"
+#include "game/PlaneOutcode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 
 
@@ -25,7 +25,7 @@ extern CullPlane lbl_8024FDA0[6];
  * patches against lbl_8024FDA0's real fixed normal directions) defines 6
  * half-space culling planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms 8 points read from `b` through it via TransformPoints, then
- * tests each transformed point against all 6 planes (fn_8012CE6C) and
+ * tests each transformed point against all 6 planes (ComputePointPlaneOutcode) and
  * AND-reduces the per-point "outside" bitmasks together - the classic
  * "AABB entirely outside a single plane" frustum-cull test. Returns 1
  * (potentially visible) if no single plane rejected every point, 0
@@ -56,7 +56,7 @@ s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
 
     mask = 0x3f;
     for (i = 0; i < 8; i++) {
-        mask &= fn_8012CE6C(pts[i], 6, lbl_8024FDA0);
+        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) lbl_8024FDA0);
     }
 
     return mask == 0;
