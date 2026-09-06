@@ -139,7 +139,7 @@
       per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
       "COURSE-SELECT" writeup below) reads `lbl_80169974[MaybeGetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
-      entries; `fn_800A0318` (0x800A0318, already extern-declared and called
+      entries; `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
       from game/LevelStateUpdate.c's state-byte==8 draw case - see that
       file's own comment) does the identical MaybeGetLanguage() ->
       lbl_80169974[lang][idx] lookup twice per call (2 different struct
@@ -147,7 +147,7 @@
       scrolling-text draw call (0x8009a59c) - i.e. this draws an animated,
       per-language scrolling NAME BANNER for 2 on-screen entities at once,
       consistent with a Champion-mode "vs" or tournament-bracket display.
-      Neither function has been ported to C in this pass (fn_800A0318 alone
+      Neither function has been ported to C in this pass (MaybeDrawScrollingNameBannerPair alone
       is ~1092 bytes/273 instructions with float scroll-offset math and 2
       draw-call sites - a real future decompile target, not attempted here);
       the data-side finding (real table + real 2 call sites) is what's new.

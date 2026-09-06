@@ -1251,6 +1251,9 @@ game/EndingState.c:
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
 
+game/MaybeDrawScrollingNameBannerPair.c:
+	.text       start:0x800A0318 end:0x800A075C
+
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
 

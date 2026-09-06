@@ -733,7 +733,7 @@ void *lbl_8016977C[6] = {
  *     tools/elfutil.py find_address_taken_refs against the whole retail
  *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
  *     per tournament-bracket entry to fetch that entry's localized name.
- *   - `fn_800A0318` (0x800A0318, already extern-declared and dispatched from
+ *   - `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
  *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
  *     file's own comment) does the identical MaybeGetLanguage() ->
  *     lbl_80169974[lang][idx] lookup TWICE per call (2 real hit addresses,
@@ -742,7 +742,7 @@ void *lbl_8016977C[6] = {
  *     own independent float scroll-offset animation - i.e. this draws 2
  *     simultaneous animated per-language name banners, consistent with a
  *     Champion-mode "vs" or bracket-progression screen. Neither function
- *     was ported to C in this pass (fn_800A0318 alone is ~1092 bytes/273
+ *     was ported to C in this pass (MaybeDrawScrollingNameBannerPair alone is ~1092 bytes/273
  *     instructions of scroll-animation float math plus 2 draw-call sites -
  *     a real future decompile target); this pass's contribution is finding
  *     the real table shape and both real consumers via a genuine
