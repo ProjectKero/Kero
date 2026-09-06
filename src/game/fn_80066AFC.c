@@ -31,17 +31,27 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
  * `lbl_80263D90`'s own `+0xC` field's bits 3-4 (a 2-bit `preset` code
  * remapped 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`.
+ *
+ * TRUE 100% (raw_bytes_match confirmed byte-identical, cross-checked
+ * against objdiff-cli - not just a rounded report.json percentage).
+ * Found via decomp-permuter: retail computes `entry = g_levelData +
+ * 0x500` BEFORE the `g_levelData == NULL` early-return check, not
+ * after it - a real instruction-scheduling choice (the computation has
+ * no side effects and doesn't depend on the branch, so MWCC hoisted it
+ * above the branch), not a logic difference (`entry` is still never
+ * read before that same check would have already returned).
  */
 void fn_80066AFC(void) {
     u8 *cfg;
     u8 *entry;
     s32 preset;
 
+    entry = (u8 *) g_levelData + 0x500;
+
     if (g_levelData == NULL) {
         return;
     }
     cfg = lbl_80263D90;
-    entry = (u8 *) g_levelData + 0x500;
 
     if (cfg[0] == 0) {
         return;
