@@ -44,10 +44,16 @@ extern void fn_80045F50(CourseSelectState *state); /* still-unclaimed neighbor i
  * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
  * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
  *
- * NonMatching: every field offset, widget kind, sub-state value, and flag
- * bit confirmed via full ground-truth disasm cross-check; not byte-tuned
- * against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
+ * NonMatching, 95.3% -> 97.6% fuzzy (2026-09-06, permuter-assisted):
+ * every field offset, widget kind, sub-state value, and flag bit
+ * confirmed via full ground-truth disasm cross-check. The permuter
+ * found retail's real switch control-flow shape - case 1's body ends
+ * with 2 real `return -1;` statements back to back (the 2nd otherwise
+ * unreachable dead code), while case 2's body has NO explicit trailing
+ * return at all, instead falling through into `default`'s own
+ * `return -1;` - both cases return -1 either way, so this is a pure
+ * control-flow-shape match, not a logic change. Verified via a real
+ * rebuild + report regen, not the permuter's own score alone.
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -76,6 +82,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
         }
         return -1;
 
+        return -1;
     case 2:
         if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
             if (result == -1) {
@@ -86,7 +93,6 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
                 *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x8000;
             }
         }
-        return -1;
 
     default:
         return -1;
