@@ -102,7 +102,11 @@ extern s32 lbl_80169DA8[8];
  * retail's mapping; a short decomp-permuter run (tools/permuter_work/
  * SetupHubTransitionHintWidget, GC/2.7 + `-use_lmw_stmw on`, confirmed byte-identical to
  * this project's own ninja build before permuting) got as low as ~8900/
- * 11475 score but did not reach 0 in the time budgeted here. Real
+ * 11475 score but did not reach 0 in the time budgeted here. Re-run
+ * independently in a later session (~5100 iterations, same flags) and
+ * plateaued at the identical 8900 score - reproducible, likely a genuine
+ * structural plateau rather than a short-run false negative, though not
+ * exhaustively confirmed unfixable. Real
  * struct/field names beyond the confirmed offsets are unconfirmed; no
  * `bl` caller other than game/HubTransitionUpdate.c's own
  * `SetupHubTransitionHintWidget(mask, -1, growAmount)` has been checked.

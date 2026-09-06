@@ -37,7 +37,11 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * there vs r26/r25/r24 here) - both register/loop-shape tie-breaks, not
  * logic gaps. Also same residual as game/TestSweepVsSkinnedMeshEntry.c: the 6-float
  * bounds buffer is never written on the `self->8 == 0` path - reproduced
- * as a plain uninitialized local to match retail's real behavior.
+ * as a plain uninitialized local to match retail's real behavior. A
+ * decomp-permuter run (~5300 iterations, -j 8, GC/2.7 + `-use_lmw_stmw
+ * on`) found an improved-but-nonzero score (1015 vs base 1540) without
+ * reaching an exact match - a real, not-yet-closed residual, not
+ * confirmed unfixable given the run length.
  */
 s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
     u8 *a1 = (u8 *) a;
