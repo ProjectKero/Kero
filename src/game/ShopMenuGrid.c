@@ -243,7 +243,20 @@
  * indexed-vs-immediate-offset addressing choice in case 8's counter-
  * increment block, and `selected` re-derived fresh vs reused from its own
  * cached local at one `if` check) - real register/addressing-mode
- * tie-breaks, not further chased this pass - plus the `jumptable_8016BBCC`
+ * tie-breaks, not further chased this pass. Also confirmed (via a static
+ * per-symbol usage-count audit, retail vs ours) 3 sites where this
+ * function's `(f32)(intExpr)` casts (the `tab*0x61+0x4C`-style
+ * s32-to-float conversions in case 7) resolve to an anonymous MWCC pool
+ * label (`@425`) instead of retail's real named `lbl_8029DD98` int-to-
+ * float magic-double bias constant - this is the SAME project-wide,
+ * already-investigated compiler-idiom class documented in
+ * game/FloatSplitUtil.c/game/DrawText.c's own comments: manually
+ * reconstructing retail's real union-based bit-trick to reference the
+ * named constant explicitly gets the STRUCTURE right but regresses the
+ * match (MWCC's fp_contract fusion of the double-subtract-then-narrow
+ * into one `fsubs` is sensitive to source shape in a way not reverse-
+ * engineered there) - not re-attempted here for the same documented
+ * reason, kept as the plain cast. Plus the `jumptable_8016BBCC`
  * vs an anonymous compiler-local jump-table symbol naming difference
  * (same class of objdiff-cli symbol-identity false-positive documented in
  * kero_worktree_process_safety_playbook's sibling verification-discipline
