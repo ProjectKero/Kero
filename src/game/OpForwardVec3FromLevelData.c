@@ -19,9 +19,12 @@ extern f32 lbl_8029CFB4;
  * retail); values/logic verified correct. 2026-09-04: tried a named
  * `offset` temp for `lbl_8029CFB4` and reordering vec[0]/vec[1] fill
  * order (regressed) with no improvement; ran the permuter (isolated
- * single-function base.c, ~5200 iterations across two runs, base score
- * 60) with no improvement either - a genuine MWCC -O4 scheduling choice
- * not reachable from source, not chased further.
+ * single-function base.c, base score 60) across 3 sessions now - an
+ * initial ~5200 iterations, then a 2026-09-06 re-run of 31,000+
+ * iterations specifically testing whether this was a false-negative
+ * short run like 2 other files that session - still zero improvement
+ * at any point. A genuine, thoroughly-confirmed MWCC -O4 scheduling
+ * choice not reachable from source.
  */
 void OpForwardVec3FromLevelData(ActorEventRecord *record, void *list) {
     f32 vec[3];
