@@ -130,10 +130,17 @@ extern f32 lbl_8029FEF4;
  * reloads) fixed the earlier mtctr-vs-plain-loop shape mismatch in pass
  * 2's inner loop. Tried a real decomp-permuter run (tools/permuter_work,
  * GC/2.7 + `-use_lmw_stmw on`, matching this file's own `ninja -t
- * commands` flags) - ~14000 iterations, best score 1185 vs a 1600
- * baseline (a genuine, not-fake, improvement bucket - see its own
- * `if ((0x60 & 0xFFFFFFFF))`-style no-op-mask perturbation) but plateaued
- * there with no further progress, never reaching 0; not chased further.
+ * commands` flags) twice now: an initial ~14000-iteration run found a
+ * score 1185 vs 1600 candidate previously (incorrectly) noted here as
+ * "genuine, not fake." UPDATE 2026-09-06: a longer ~26000-iteration
+ * re-run reconfirmed 1185 as the ceiling (never improved further), and
+ * this time the candidate was actually applied to real source, rebuilt,
+ * and checked against report.json - fuzzy_match_percent did NOT move at
+ * all (92.29% before and after), despite the permuter's own score
+ * improving and the compiled object genuinely differing byte-for-byte.
+ * A real instance of this project's documented scorer-vs-ground-truth
+ * gap (see kero_permuter_playbook's "never trust the printed score
+ * alone" rule) - reverted, not landed. Not chased further.
  * Real struct/field names beyond `g_renderState`'s 2 already-confirmed
  * fields are unconfirmed, and `fn_8012DA44`/`fn_8012D658`/`fn_8012C4F0`'s
  * own bodies are still opaque `extern` calls. Sole confirmed caller:
