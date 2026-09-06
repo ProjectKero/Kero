@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80105FEC(s32 arg0);
+void fn_80105FEC(s32 arg0);
 
 #endif
