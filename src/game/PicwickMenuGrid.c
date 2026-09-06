@@ -12,7 +12,7 @@
 /* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
  * PAD_BUTTON_X - gates which state PAD_BUTTON_B returns to below (back to
  * the Shop vs back to the course/hub screen). */
-extern s8 lbl_8029C0C4;
+extern u8 lbl_8029C0C4;
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
@@ -194,7 +194,6 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
     void *saveSlot;
     s32 x, y;
     u8 mode;
-    u8 xHeld;
 
     held = pad->held;
     saveSlot = g_currentSaveSlot;
@@ -251,9 +250,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         break;
 
     case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
@@ -347,9 +345,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         break;
 
     case 2: /* ITEMS: pick an item from the STOCKED-style list into a loadout */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
@@ -508,9 +505,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         break;
 
     case 3: /* ITEMS: browse the empty/default list state */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
@@ -588,11 +584,99 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 MaybePlayUISound(0x17C);
                 return;
             }
+            /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
+             * re-decompile against a synthetic jumptable_8016B37C stand-in,
+             * since that data is now claimed elsewhere as real C and no
+             * longer available as a raw auto-blob for m2c's usual cross-
+             * object jtbl lookup) - completely missing from this file
+             * before. UP is tested a SECOND time (independent of the
+             * bulk-reset block above, which only fires when idx<5): with
+             * idx>4, it "scroll up by one page of 5" (idx-5), snapping to
+             * 0xE specifically when idx was already at the max (0x11) -
+             * NOT idx-5=0xC, a genuine special-cased wrap value, not a
+             * plain modular subtraction. Every one of these page-scroll
+             * moves also resets the widget being navigated AWAY FROM back
+             * to lbl_8029DBA8/lbl_8029DB9C (the same "neutral origin" pair
+             * the bulk reset above uses) before setting the new position's
+             * own widget to lbl_8029DBA0/lbl_8029DBA4 (a distinct "reset to
+             * origin, about to animate in" pair) - this is the real source
+             * of the previously-documented "13 total lbl_8029DBA0
+             * references vs 5 modeled" gap, split across this handler,
+             * PAD_BUTTON_DOWN below (also previously entirely missing),
+             * and case 5's mirror-image FROGS list. */
+            if (inputBits & PAD_BUTTON_UP) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                if (idx > 4) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x5F4) = lbl_8029DB9C;
+                    idx = (idx < 0x11) ? (u8) (idx - 5) : 0xE;
+                    M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x5F4) = lbl_8029DBA4;
+                    }
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            /* PAD_BUTTON_DOWN: mirror image of the UP page-scroll above
+             * (idx+5), with the same kind of special-cased snap values near
+             * the top of the range (0xC->0x10, >0xC->0x11) rather than a
+             * plain +5 throughout - also entirely missing before. */
+            if (inputBits & PAD_BUTTON_DOWN) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
+                if (idx < 0xF) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x5F4) = lbl_8029DB9C;
+                    if (idx < 0xC) {
+                        idx = (u8) (idx + 5);
+                    } else if (idx == 0xC) {
+                        idx = 0x10;
+                    } else {
+                        idx = 0x11;
+                    }
+                    M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x5F4) = lbl_8029DBA4;
+                    }
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
             if (inputBits & PAD_BUTTON_LEFT) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                 if (idx != 0) {
+                    /* Reset the widget being navigated AWAY FROM back to
+                     * lbl_8029DBA8/lbl_8029DB9C before moving - see the
+                     * PAD_BUTTON_UP handler above for the fuller writeup;
+                     * this single-step LEFT/RIGHT case was ALSO missing
+                     * this reset before (previously only updated the D0-E4
+                     * highlight cursor, never the per-item widget). */
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x5F4) = lbl_8029DB9C;
                     idx -= 1;
                     M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x5F4) = lbl_8029DBA4;
+                    }
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
@@ -605,8 +689,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_RIGHT) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                 if (idx < 0x11) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x5F4) = lbl_8029DB9C;
                     idx += 1;
                     M2C_FIELD(state, u8 *, 0x7E1) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x5F4) = lbl_8029DBA4;
+                    }
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
@@ -621,9 +713,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         break;
 
     case 4: /* FROGS: browse/pick sub-mode */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
@@ -753,9 +844,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         break;
 
     case 5: /* FROGS: browse the empty/default list state */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
@@ -870,9 +960,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
 
     case 6: /* OPTIONS - see game/OptionsMenu.c's own MaybeUpdateSoundOptionsMenu
              * for the SAME row layout, independently confirmed. */
-        xHeld = (u8) ((held >> 0xA) & 1);
-        M2C_FIELD(state, u8 *, 0x7DC) = xHeld;
-        if (!xHeld) {
+        M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
+        if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
