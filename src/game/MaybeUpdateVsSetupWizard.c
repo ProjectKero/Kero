@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, ~73.7% fuzzy - honest partial landing given this function's
+ * NonMatching, ~74.6% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -168,6 +168,39 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * much bigger fuzzy-score win than raw-diff-count win, since removing the
  * whole magic-constant conversion sequence collapses a large structural
  * difference the fuzzy scorer weighs heavily).
+ *
+ * SECOND REAL BUG FOUND AND FIXED (2026-09-06, same pass): the GET READY
+ * item-shop panel-highlight table (`lbl_8016CF90+0x5C`, a per-index table
+ * of 2 u16 fields at +0x110/+0x112 within each 4-byte record, matching the
+ * already-correctly-typed sibling table read in switch 1's own loop_167 a
+ * few lines above) was read via `M2C_FIELD(..., f32 *, ...)` at 3 call
+ * sites (6 individual field reads: switch 2 case 1's 2 branches at what
+ * are now `temp_r6_11`/`temp_r7_3`, and switch 2 case 2's `temp_r4_9`) -
+ * a direct 4-byte float load instead of the real 2-byte u16 read + integer-
+ * to-float conversion retail's disasm actually performs (`lhz`/`lhzx` +
+ * `fsubs` against the `lbl_8029E4C0` magic-double constant). Fixed by
+ * changing all 6 to `u16 *`, matching the sibling that was already right.
+ * Confirmed via disasm: every remaining `lhz`/`lhzx` mismatch in the whole
+ * function is now purely the addressing-mode tie-break described above,
+ * not a missing/wrong conversion. fuzzy_match_percent 73.73% -> 74.55%
+ * (raw diff count actually rose slightly, 1718 -> 1725 - another confirmed
+ * case of fuzzy-score and raw-diff-count moving in opposite directions on
+ * a genuine correctness fix; kept because the fix is unambiguously correct
+ * per ground-truth disasm, not chosen by score).
+ *
+ * A separate, NOT-yet-fixed relocation-only residual: the `lbl_8029E4C0`
+ * magic-double bias constant these int-to-float conversions need is a REAL
+ * named `.sdata2` symbol in retail (confirmed present in symbols.txt) but
+ * compiles here as an anonymous MWCC pool label (`@458` etc) since nothing
+ * in this file's C source explicitly references it by name - it's entirely
+ * synthesized by MWCC's own `(f32)(u16_value)` cast implementation, unlike
+ * the ordinary named-vs-anonymous pooled-float cases elsewhere in this
+ * project (those involve a literal we write in source that can just be
+ * swapped for the named extern). Not attempted this pass - a possible
+ * future lead is manually hand-rolling the same bit-trick with an explicit
+ * `extern const double lbl_8029E4C0;` reference in place of the implicit
+ * cast, but this changes the source shape non-trivially for an uncertain,
+ * likely small (a handful of relocation-only diffs) payoff.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
@@ -900,10 +933,10 @@ loop_167:
                             temp_r6_11 = lbl_8016CF90 + 0x5C;
                             temp_r5_7 = temp_r6_11 + (temp_r5_6 * 4);
                             M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = 0;
-                            temp_f2 = (f32) M2C_FIELD(temp_r6_11, f32 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
+                            temp_f2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
                             M2C_FIELD(temp_r7_2, f32 *, 4) = temp_f2;
                             M2C_FIELD(temp_r7_2, f32 *, 0) = temp_f2;
-                            temp_f2_2 = (f32) M2C_FIELD(temp_r6_11, f32 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
+                            temp_f2_2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
                             M2C_FIELD(temp_r7_2, f32 *, 0x14) = temp_f2_2;
                             M2C_FIELD(temp_r7_2, f32 *, 0x10) = temp_f2_2;
                             M2C_FIELD(temp_r7_2, f32 *, 0x24) = (f32) lbl_8029E494;
@@ -916,10 +949,10 @@ loop_167:
                             temp_r7_3 = lbl_8016CF90 + 0x5C;
                             M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = temp_r5_6 + 1;
                             temp_r5_8 = temp_r7_3 + (temp_r5_6 * 4);
-                            temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, f32 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
+                            temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
                             M2C_FIELD(temp_r6_10, f32 *, 4) = temp_f2_3;
                             M2C_FIELD(temp_r6_10, f32 *, 0) = temp_f2_3;
-                            temp_f2_4 = (f32) M2C_FIELD(temp_r7_3, f32 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
+                            temp_f2_4 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
                             M2C_FIELD(temp_r6_10, f32 *, 0x14) = temp_f2_4;
                             M2C_FIELD(temp_r6_10, f32 *, 0x10) = temp_f2_4;
                             M2C_FIELD(temp_r6_10, f32 *, 0x24) = (f32) lbl_8029E494;
@@ -1001,9 +1034,9 @@ loop_167:
                                 temp_f1_3 = M2C_FIELD(temp_r6_12, f32 *, 0x20);
                                 M2C_FIELD(temp_r5_10, f32 *, 0x24) = temp_f1_3;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x20) = temp_f1_3;
-                                M2C_FIELD(temp_r5_10, f32 *, 4) = (f32) M2C_FIELD(temp_r4_9, f32 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x110));
+                                M2C_FIELD(temp_r5_10, f32 *, 4) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x110));
                                 M2C_FIELD(temp_r5_10, f32 *, 8) = (f32) lbl_8029E4A0;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r4_9, f32 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x112));
+                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x112));
                                 M2C_FIELD(temp_r5_10, f32 *, 0x18) = (f32) lbl_8029E4A0;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x24) = (f32) lbl_8029E494;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x28) = (f32) lbl_8029E4A0;
