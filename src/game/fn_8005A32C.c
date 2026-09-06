@@ -18,10 +18,13 @@ typedef void (*Callback)(void *);
  * mutating the parameter directly, and routing it through a
  * `static inline` helper (both known project tricks for this exact
  * class of gap) - `-inline auto`/-O4 folds the offset either way, so
- * this specific fold isn't source-controllable here. Also ran a fresh
- * decomp-permuter randomization pass (~4400 iterations, real GC/2.7
- * flags) that found nothing below the checked-in score. Logic/operands
- * otherwise fully confirmed correct via disasm.
+ * this specific fold isn't source-controllable here. Ran the permuter
+ * twice: an initial ~4400-iteration pass found nothing, and a longer
+ * ~24,000-iteration re-run (2026-09-06, testing whether this was a
+ * false-negative short run like 2 other files this session) also found
+ * ZERO improvement over the entire run - a genuinely confirmed plateau,
+ * not just an under-tested one. Logic/operands otherwise fully
+ * confirmed correct via disasm.
  */
 void fn_8005A32C(void *a, void *b) {
     u8 *base = (u8 *) b + 0x10;
