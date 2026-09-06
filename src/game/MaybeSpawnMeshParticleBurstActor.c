@@ -263,6 +263,7 @@ s32 MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, 
     u8 *var_r29;
     u8 *var_r30;
     u8 *var_r4;
+    u8 *new_var;
 
     {
         TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
@@ -333,6 +334,11 @@ loop_58:
         var_r30 = var_r27 + 8;
         var_r31 = 0;
         temp_r3_3 = temp_r0 & 1;
+        /* permuter-found: an inert alias of var_r30 used at exactly one
+         * write site below is load-bearing for register allocation - no
+         * confirmed basis in retail's real source, just an MWCC register-
+         * coloring perturbation (raw_bytes_match: 1397 -> 1389 diffs). */
+        new_var = var_r30;
         if ((temp_r3_3 == 0) || (temp_r0 & 0x80)) {
             temp_r24 = var_r26 + 0x30;
             temp_r29 = temp_r24 + (M2C_FIELD(var_r26, u16 *, 0x1C) * 0x14);
@@ -352,7 +358,7 @@ loop_13:
                     M2C_FIELD(var_r30, s16 *, 0x1E) = (s16) M2C_FIELD(temp_r3_4, s16 *, 0xE);
                     M2C_FIELD(var_r30, s16 *, 0x20) = (s16) M2C_FIELD(temp_r3_4, s16 *, 0x10);
                     temp_r3_5 = temp_r29 + (M2C_FIELD(var_r19, u16 *, 2) * 4);
-                    M2C_FIELD(var_r30, s16 *, 0x24) = (s16) M2C_FIELD(temp_r3_5, s16 *, 0);
+                    M2C_FIELD(new_var, s16 *, 0x24) = (s16) M2C_FIELD(temp_r3_5, s16 *, 0);
                     M2C_FIELD(var_r30, s16 *, 0x26) = (s16) M2C_FIELD(temp_r3_5, s16 *, 2);
                     temp_r3_6 = temp_r24 + (M2C_FIELD(var_r19, u16 *, 4) * 0x14);
                     M2C_FIELD(var_r30, f32 *, 0x28) = (f32) M2C_FIELD(temp_r3_6, f32 *, 0);
