@@ -47,16 +47,18 @@
  * way via the ABI-fixed r4/r5 assignment in ground-truth disasm. Fixed,
  * closing 2 of the previous 22 instruction mismatches.
  *
- * KNOWN RESIDUAL (20/157 instructions, raw_bytes_match-confirmed real):
- * the only remaining difference is a pure register-role swap, the same
- * class documented in sweep_8009BC80.c/sweep_8009BF64.c: retail keeps
- * the byte field (`temp_r29`) in r29 and the fn_800BC6D0 call's result
- * (`temp_3`) in r30; this compile picks the opposite for each. Tried:
- * every local declaration-order permutation available (no effect,
- * consistent with the sibling entries), and a fresh ~6000-iteration
- * decomp-permuter run (base score 130) - no improvement found, same
- * plateau as the identical residual elsewhere in this table, not
- * chased further this pass. */
+ * 2026-09-06: closed the register-role-swap residual above (was 20/157
+ * instructions) down to 1 raw byte, via the new opt-in decomp-permuter
+ * population/generation search mode (tools/patches/permuter/0002-*.patch):
+ * the case-0 `fn_800BC6D0(...)` result (was standalone `void *temp_r3`)
+ * and the `arg0+0x10` re-fetch just before it (was standalone `void
+ * *temp_r5`) needed to be modeled as ONE real 2-element array (`void
+ * *new_var[2]`, entries [1]/[0] respectively) instead of two independent
+ * scalar locals - same technique as sweep_8009BC80.c's own fix; MWCC's
+ * stack-slot allocator only overlaps their disjoint live ranges into the
+ * same 8-byte region when declared as a single array. Verified via a real
+ * rebuild + rawdiff, not the permuter's own score alone. Remaining 1-byte
+ * residual not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
@@ -87,9 +89,8 @@ s32 fn_8009B638(void *arg0) {
     s32 var_r29;
     s32 var_r3;
     u8 temp_r4_2;
-    void *temp_r3;
+    void *new_var[2];
     void *temp_r3_3;
-    void *temp_r5;
     s32 temp_r29;
     void *gameSettings;
     s32 temp_r4;
@@ -98,26 +99,26 @@ s32 fn_8009B638(void *arg0) {
         fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
         MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
                                  M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 0x2C));
-        temp_r5 = M2C_FIELD(arg0, void **, 0x10);
-        temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
+        new_var[0] = M2C_FIELD(arg0, void **, 0x10);
+        temp_r4 = M2C_FIELD(new_var[0], u16 *, 0x20) & ~4;
+        M2C_FIELD(new_var[0], u16 *, 0x20) = (u16) temp_r4;
         M2C_FIELD(arg0, s8 *, 0x6D) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~0xE;
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x30;
         gameSettings = &g_gameSettings;
         temp_r29 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+        if ((new_var[1] = fn_800BC6D0(gameSettings, temp_r4, new_var[0])) != NULL) {
             temp_r29_2 = temp_r29 * 8;
-            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0);
-            fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2 + 4), 8);
-            fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
-            fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
-            M2C_FIELD(temp_r3, u16 *, 0x28) = M2C_FIELD(temp_r3, u16 *, 0x28) & ~0x4005;
-            fn_800BC59C(temp_r3, &fn_8009A02C, 0x10, 0);
-            M2C_FIELD(temp_r3, f32 *, 0x20) = lbl_8029EAF0;
+            fn_800BC53C(new_var[1], 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0);
+            fn_800BC53C(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2 + 4), 8);
+            fn_800BC158(new_var[1], 0x1B3, 0x154, 1);
+            fn_800BC148(new_var[1], 0x1B3, 0x154, 1);
+            M2C_FIELD(new_var[1], u16 *, 0x28) = M2C_FIELD(new_var[1], u16 *, 0x28) & ~0x4005;
+            fn_800BC59C(new_var[1], &fn_8009A02C, 0x10, 0);
+            M2C_FIELD(new_var[1], f32 *, 0x20) = lbl_8029EAF0;
         }
-        M2C_FIELD(arg0, void **, 0x14) = temp_r3;
+        M2C_FIELD(arg0, void **, 0x14) = new_var[1];
         M2C_FIELD(arg0, s8 *, 0x6F) = 1;
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
