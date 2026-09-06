@@ -191,6 +191,9 @@ game/fn_800085E0.c:
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
+game/fn_8000BAFC.c:
+	.text       start:0x8000BAFC end:0x8000C508
+
 game/LevelStateUpdate.c:
 	.text       start:0x8000C508 end:0x8000CDA8
 
