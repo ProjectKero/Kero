@@ -57,16 +57,26 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
  * retail's own caching. Also matched declaration-order-driven instruction
  * scheduling (the loop counter's `i = 0` must be assigned before the
  * pointer local, not via the `for` statement's own init clause) to close
- * a further few words. Remaining 8-word gap (2 per loop) is a pure
- * register tie-break in the very first loop's acc/threshold register
- * assignment - tried reordering the initial assignments, made it worse,
- * reverted; not chased further.
+ * a further few words.
+ *
+ * TRUE 100% (confirmed via direct instruction-byte comparison). Two more
+ * register-tie-break fixes closed the remaining gap: (1) the outer
+ * `threshold`/`step`/`acc` locals are now declared in that order (not
+ * `acc`/`step`/`threshold`) - MWCC's register allocator keys the physical
+ * FPR assignment for the first loop off DECLARATION order, independent of
+ * the assignment-statement order below; (2) the 3rd block's step/threshold
+ * are their own fresh `blockStep`/`blockThreshold` locals rather than
+ * reusing the outer `step`/`threshold` - reusing the shared locals always
+ * put `step` in f31 and `threshold` in f30 regardless of statement order,
+ * while retail (and this block specifically) wants the opposite pairing
+ * (f30/f31); giving the 3rd block its own distinctly-named locals let
+ * MWCC assign them independently of the first two blocks' shared pair.
  */
 void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;
-    f32 acc;
-    f32 step;
     f32 threshold;
+    f32 step;
+    f32 acc;
 
     acc = dt;
     step = lbl_8029DF44;
@@ -103,9 +113,9 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
 
     {
         f32 scale = lbl_8029DEE8;
-        step = lbl_8029DF44;
-        threshold = lbl_8029DEB4;
-        while (dt > threshold) {
+        f32 blockStep = lbl_8029DF44;
+        f32 blockThreshold = lbl_8029DEB4;
+        while (dt > blockThreshold) {
             s32 i = 0;
             u8 *entry = base + 0x92C;
 
@@ -114,7 +124,7 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
                 base[0x928 + i] = (s8) (scale * *(f32 *) entry);
                 entry += 0x10;
             }
-            dt -= step;
+            dt -= blockStep;
         }
     }
 }
