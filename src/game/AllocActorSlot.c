@@ -43,7 +43,10 @@ extern f32 kZero;
  * randomization runs (an original short 180s pass, and a fresh
  * ~4300-iteration/300s run with real GC/2.7 flags for this near-100%
  * hunt pass) - neither found anything below the current score. Not
- * chased further.
+ * chased further. RE-RAN 2026-09-06 for ~30,200 iterations (testing for
+ * the false-negative-short-run pattern found elsewhere this session) -
+ * best score never left the base; reconfirms this is a genuine
+ * plateau.
  */
 void *AllocActorSlot(void *pool) {
     u8 *p = (u8 *) pool;
