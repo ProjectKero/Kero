@@ -34,8 +34,12 @@
  * dedicated decomp-permuter session against this exact residual
  * (tools/permuter_work/DrawGradientQuad, `-j 11 --stop-on-zero
  * --best-only`, ~17600 iterations / ~6 minutes) - stuck at the same
- * base score (285) for the entire run, no improvement found. Genuine
- * register-allocator plateau, not chased further.
+ * base score (285) for the entire run, no improvement found. RE-RAN
+ * 2026-09-06 for ~29,500 iterations - reconfirms the plateau; the only
+ * candidate below base (280) is semantically broken (reuses a color
+ * byte, `bottom[1]`, as a screen X-coordinate instead of the literal
+ * `0`) and was discarded without landing regardless of its score.
+ * Genuine register-allocator plateau, not chased further.
  */
 void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 *top = (u8 *) &colorTop;
