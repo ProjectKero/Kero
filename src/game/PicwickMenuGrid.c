@@ -255,6 +255,74 @@ extern const f64 lbl_8029DBB8;
  * folding picks it up, or check whether this is a `-pool`/cflags
  * difference per the compiler-config playbook rather than a C-source-
  * level fix at all.
+ *
+ * SESSION 2026-09-06 (3rd pass), continued - after root-causing the
+ * register-pressure gap above (61.09% -> 61.41%) and fixing a real
+ * inverted-condition branch-layout bug in case 3's PAD_BUTTON_A handler
+ * (the "success" 0x178 call was nested inside an early-return-on-fail
+ * guard clause instead of a positive `if`, which compiles retail's real
+ * 0x178/0x17C call sites in the OPPOSITE order - confirmed via ordered
+ * linear-disasm+relocation cross-check, not the aligned text diff; fixed,
+ * 61.41% -> 61.89%), this pass found ONE dominant remaining structural bug
+ * class, confirmed via a systematic read-count audit (a script counting
+ * every `lbz`/`lhz`/`lwz` off `r28` at each `state+0x7Dx`/`+0x7Ex` offset
+ * in both retail's and our own compiled object): **retail re-reads nearly
+ * every one of this function's own per-mode cursor/index/counter fields
+ * (+0x7DE list-highlight, +0x7E0/+0x7E1/+0x7E2/+0x7E3 per-tab cursors,
+ * +0x7E5 OPTIONS row, +0x7E6/+0x7E7 per-tab item counts) FRESH from memory
+ * at every point of use, rather than caching the value in a local after
+ * the initial read** - the same "don't cache, re-derive fresh" pattern
+ * this project has documented before for pointer fields, but recurring
+ * here at a much larger scale (retail had 36 MORE reads of `+0x7E1` alone,
+ * 31 more of `+0x7E3`, spread across nearly every mode's own LEFT/RIGHT/
+ * UP/DOWN navigation handler and the mode-1 tab-bar DOWN dispatch). Fixing
+ * this - removing the cached `idx`/`count`/`cursor`/`row` local from each
+ * handler and replacing every subsequent use (especially after a writeback
+ * to the SAME field) with a fresh `M2C_FIELD(state, u8*, offset)` read -
+ * closed the object's own real size gap from ~740 bytes short of retail's
+ * true 9372 bytes down to 4 bytes short, and raised this function's fuzzy
+ * match from 61.89% to 73.04% (raw word-diff count 2142 -> 2293... in an
+ * absolute sense the count didn't drop much, since realigning register
+ * numbers/instruction positions shifts WHICH words differ as much as it
+ * reduces how many do - the object SIZE gap closing from ~740 to 4 bytes
+ * is the more reliable signal of real progress here, not the raw diff
+ * count alone). The single most extreme instance: case 3's ITEMS "pick an
+ * item into a loadout" success block independently re-read `state+0x7E6`
+ * (or recomputed `saveSlot+idx`) fresh for EVERY ONE of its ~8 field
+ * stores plus the stock-decrement, never caching the `rec`/`item` pointer
+ * at all - the exact mirror-image block in case 5 (FROGS tab, `+0x7E7`)
+ * looks identical by inspection but did NOT respond the same way to the
+ * identical rewrite (it closed the read-count gap but *grew* the object
+ * past retail's real size and made the raw diff count measurably WORSE,
+ * confirmed via `rawdiff` before/after - reverted, left in its prior,
+ * partially-cached form) - a reminder that "looks like the same shape" is
+ * not sufficient without re-verifying via `rawdiff`/object size after
+ * every single instance, not just the first one that works.
+ *
+ * Also fixed along the way: `MaybeSetBgmVolume`/`MaybeSetSeVolume`'s own
+ * call argument, and the post-decrement/increment mute-flag recheck, were
+ * both being fed the cached `volume` local instead of a fresh
+ * `state+0xB6`/`+0xB7` re-read (same fresh-read pattern, applied to the
+ * OPTIONS tab).
+ *
+ * KNOWN REMAINING GAP, not yet root-caused: `saveSlot` and `inputBits`
+ * still occupy `r30`/`r31` instead of retail's real `r29`/`r30` (`state`
+ * itself IS correctly `r28`, confirmed byte-exact) - a pure register-
+ * NUMBERING shift, not the earlier register-COUNT/frame-width bug (both
+ * sides still use exactly 4 callee-saved GPRs, r28-r31). Bisection
+ * (stubbing each mode 2-5 individually, then all of them at once down to
+ * just mode 1 + mode 6) did NOT isolate a single culprit block the way
+ * the earlier register-COUNT bug did - every configuration tried still
+ * showed the same misalignment, including one where stubbing MORE code
+ * made `state` itself regress too, suggesting a more diffuse, function-
+ * wide register-allocation interaction rather than one fixable block. Left
+ * for a future pass - try the permuter (this file is single-function and
+ * has no raw `asm{}`, so it's a valid target, just a large/slow one given
+ * the function's size), or a fresh declaration-order sweep of the top-
+ * level locals against real ground truth. A second, smaller, pre-existing
+ * side effect also remains: the stack frame is still 0x20 bytes wider than
+ * retail's (`-0x60` vs `-0x40`) from the `lbl_8029DB9C` paired-single f31
+ * hoist noted earlier in this comment.
  */
 void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
     u32 held;
