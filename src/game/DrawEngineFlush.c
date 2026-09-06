@@ -138,16 +138,24 @@ void fn_8012F710(s32 *arg0) {
  * Clears one vertex-descriptor slot record (the table MaybeSetTevStageParam
  * writes into, consumed by MaybeFlushChannelState's own vtx-desc flush
  * loop) and marks the slot dirty so that flush re-runs GXClearVtxDesc for
- * it. Confirmed via disasm/m2c, first attempt, not yet diffed against
- * retail.
+ * it. TRUE 100% (raw_bytes_match) - 2 fixes from the initial 89.2% draft:
+ * (1) the record pointer needed a single combined `base + slot*sizeof +
+ * 0x50C` additive expression, not a cast-then-array-index
+ * (`(T*)(base+0x50C)) + slot`) - the cast-then-index form stopped MWCC
+ * from folding the whole address into one pointer with small field
+ * offsets, producing large literal offsets (0x50C/0x50E/0x510) at each
+ * access instead; (2) dropping the `(u8)` cast on the `1 << slot` OR
+ * operand (see kero_tevstage_setters memory - forces a defensive
+ * `clrlwi` retail never emits) and swapping `enableMask`/`dirtyMask`
+ * assignment order to match retail's real store scheduling.
  */
 void MaybeResetTevStage(s32 slot) {
-    VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + 0x50C) + slot;
+    VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + slot * sizeof(VtxDescRecord) + 0x50C);
 
-    record->dirtyMask = 0xFFF;
     record->enableMask = 0;
+    record->dirtyMask = 0xFFF;
     memset(record->attrs, 0, sizeof(record->attrs));
-    lbl_8029A810[0x6E3] |= (u8) (1 << slot);
+    lbl_8029A810[0x6E3] |= (1 << slot);
 }
 
 /**
@@ -158,15 +166,35 @@ void MaybeResetTevStage(s32 slot) {
  * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
  * MaybeResetTevStage's memset clears) - deduped like every
  * SetRenderOption case, only marks the slot dirty (bit `slot` of
- * lbl_8029A810+0x6E3) if any of the 4 values actually changed. Confirmed
- * via disasm/m2c, first attempt, not yet diffed against retail.
+ * lbl_8029A810+0x6E3) if any of the 4 values actually changed.
+ * 86.8% fuzzy / 29 raw-byte diffs left (up from an initial 66.4%/53
+ * diffs) - the `attrRecord` pointer needed the same progressive
+ * `p += ...; p += ...; attrRecord = (p += 0x510);` chained-update-form
+ * idiom as fn_80130614/MaybeResetTevStage (a single register walked
+ * forward via `lbzu`, not a folded `base+slot*sizeof+... +(attr-9)*4`
+ * expression, which compiles to an indexed `lbz`/`stwx` addressing mode
+ * instead). The remaining diffs are in the `record` (dirtyMask/
+ * enableMask) half: retail recomputes `lbl_8029A810`'s address FRESH a
+ * second time there (a separate `lis/addi`) while keeping only the
+ * `slot*sizeof(VtxDescRecord)` SCALAR offset alive across the whole
+ * function - our compile instead keeps the whole `base+slot*sizeof`
+ * POINTER alive in a spare register from the first computation. Tried
+ * several equivalent-C variants (a shared `slotBase`/`slotOffset`
+ * local, raw-offset-cast field writes instead of a `VtxDescRecord*`)
+ * and a bounded decomp-permuter run (best found 1030 vs base 1080,
+ * plateaued) - none beat this version; left open.
  */
 void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
-    VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + 0x50C) + slot;
-    VtxAttrRecord *attrRecord = &record->attrs[attr - 9];
+    u8 *p = lbl_8029A810;
+    VtxAttrRecord *attrRecord;
+
+    p += slot * sizeof(VtxDescRecord);
+    p += (attr - 9) * sizeof(VtxAttrRecord);
+    attrRecord = (VtxAttrRecord *) (p += 0x510);
 
     if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
         u16 bit = (u16) (1 << (attr - 9));
+        VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + slot * sizeof(VtxDescRecord) + 0x50C);
 
         record->dirtyMask |= bit;
         if (type == 0) {
@@ -178,7 +206,7 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
         attrRecord->compCnt = compCnt;
         attrRecord->compType = compType;
         attrRecord->frac = frac;
-        lbl_8029A810[0x6E3] |= (u8) (1 << slot);
+        lbl_8029A810[0x6E3] |= (1 << slot);
     }
 }
 
@@ -216,20 +244,50 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  * handle indirectly via GetTexCacheEntryPtr (its real 2-arg slot-pointer
  * signature, see this file's own extern comment) when
  * `texCacheIndex >= 0`, or clears the slot to 0 otherwise. Not yet
- * called from any landed file. raw_bytes_match 32/41 (real bug fixed:
- * GetTexCacheEntryPtr's own 2nd argument was missing entirely).
+ * called from any landed file. 99.1% fuzzy / 5 raw-byte diffs left (up
+ * from an initial 32/41-word gap) - the real bug from an earlier draft
+ * (GetTexCacheEntryPtr's own 2nd argument missing) was already fixed;
+ * most of the remaining gap was the same `lwzu`-style addressing idiom
+ * as fn_801305D8/SetTevSwapModeTable (see kero_tevstage_setters
+ * memory), but in 2 stages rather than 1: retail first materializes a
+ * PARTIAL address (`base + slot*4`, no +0x1170 yet) into its own
+ * register via a real `add`, then advances THAT register by +0x1170
+ * via an update-form load for the read, and reuses the same already-
+ * advanced register for the write with a plain immediate-offset store;
+ * the else branch reuses the same partial-address register for its own
+ * plain immediate-offset store, never folding +0x1170 into the index
+ * arithmetic up front the way a single `base + slot*4 + 0x1170` C
+ * expression does (which instead ropes both terms into one indexed
+ * `lwzx`/`stwx` addressing mode). The `addr += 0x1170` pre-increment-
+ * then-dereference idiom below is what convinces MWCC to emit the real
+ * update-form load. Also needed the usual materialize-
+ * lbl_8029A810-exactly-once fix (a single `u8 *base` local used for
+ * most accesses, matching retail's real single `lis/addi` at function
+ * entry kept live in r31) - re-deriving lbl_8029A810's address at each
+ * of the 3 access sites (texCacheBase, the if-branch pointer, the
+ * else-branch pointer) tripled the lis/addi pairs. The remaining 5
+ * diffs are pure register-number swaps (r3/r4 vs retail's r4/r5) on
+ * the `base[0x6E8] |=` line and the else-branch store - decomp-permuter
+ * found a same-shape candidate (score 30) that got a real 2-instruction
+ * shape fix (using `lbl_8029A810` directly instead of the cached
+ * `base` local at 2 sites) but plateaued there across 400+ further
+ * iterations; not fully closed.
  */
 void fn_80130614(s32 slot, s32 texCacheIndex) {
+    u8 *base = lbl_8029A810;
+
     if (texCacheIndex >= 0) {
         u32 handle = (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, texCacheIndex);
-        u8 *p = lbl_8029A810 + slot * 4;
+        u8 *addr = base + slot * 4;
+        u32 oldHandle = *(u32 *) (addr += 0x1170);
 
-        if (*(u32 *) (p + 0x1170) != handle) {
-            *(u32 *) (p + 0x1170) = handle;
-            lbl_8029A810[0x6E8] |= (u8) (1 << slot);
+        if (oldHandle != handle) {
+            *(u32 *) addr = handle;
+            base[0x6E8] |= (1 << slot);
         }
     } else {
-        *(u32 *) (lbl_8029A810 + slot * 4 + 0x1170) = 0;
+        u8 *addr = lbl_8029A810 + slot * 4;
+        *(u32 *) (addr += 0x1170) = 0;
     }
 }
 
