@@ -2638,6 +2638,9 @@ game/fn_80119B10.c:
 game/UnlinkDebugMarkerEventNode.c:
 	.text       start:0x80119BCC end:0x80119C74
 
+game/fn_8011A770.c:
+	.text       start:0x8011A770 end:0x8011AF9C
+
 game/ResetDebugMarkerEventState.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
 
@@ -3016,6 +3019,12 @@ game/LayoutTextLine.c:
 
 game/sweep/sweep_80137D7C.c:
 	.text       start:0x80137D7C end:0x80137D8C
+
+game/fn_80138024.c:
+	.text       start:0x80138024 end:0x80138B30
+
+game/fn_8013A8BC.c:
+	.text       start:0x8013A8BC end:0x8013AFCC
 
 game/sweep/sweep_8013AFCC.c:
 	.text       start:0x8013AFCC end:0x8013AFD4
