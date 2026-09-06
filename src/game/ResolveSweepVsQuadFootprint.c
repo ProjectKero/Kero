@@ -46,17 +46,22 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  *      `dist = dot(n, pos-corner)`, `proj = dot(n, refPos-corner)`,
  *      `*outT = (proj-radius)/(proj-dist)`, push = `n*(radius-dist)`.
  *    - Before-start/past-end (nearest corner `c` = start or end
- *      respectively): `*outT` uses the SAME edge-normal-projection
- *      formula as the interior case (not a corner-relative one - a real,
- *      slightly-inexact-near-corners choice retail actually makes), but
- *      the push direction/magnitude instead comes from the corner
+ *      respectively): `*outT` uses the SAME edge-unit-normal `n` as the
+ *      interior case (a genuine 2nd `1/sqrt(edgeLenSq)` computed
+ *      in parallel with the corner-distance one, NOT a corner-relative
+ *      normal) dotted against the SAME cur-relative `refOffX/refOffZ`/
+ *      `posOff` already computed once per edge above - retail never
+ *      recomputes a corner-relative reference offset even in the
+ *      past-end case. Only the push direction/magnitude uses the corner
  *      vector `d = pos-c`, scaled by `radius/|d| - kSegmentIntersectOne`
  *      (an extra small constant retail subtracts here that has no
  *      counterpart in the interior case).
  *    Retail computes both branches' reciprocal square roots via the
  *    standard Gekko rsqrte+3x-Newton-Raphson idiom (see
- *    game/Vec3NormalizeH.c); this rewrite uses `sqrtf` instead - same
- *    tradeoff already applied throughout this cluster.
+ *    game/Vec3NormalizeH.c) - the corner case genuinely runs 2 independent
+ *    refinement chains in parallel (one from edgeLenSq, one from distSq);
+ *    this rewrite uses `sqrtf` instead - same tradeoff already applied
+ *    throughout this cluster.
  * 4. Commits (`*outT`, `pos`'s push) only if the surviving edge/corner's
  *    squared distance is within `radius`; the first qualifying edge
  *    wins (no "closest of all 4" comparison - matches retail returning
@@ -64,6 +69,21 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed;
  * `BuildNodeWorldAabbCorners`'s exact output layout/scratch usage is best-effort.
+ *
+ * FIXED (this session): the before-start/past-end corner branch had 2 real
+ * bugs, found via a full instruction cross-check against ground-truth
+ * disasm (orig/GKREB2/sys/main.dol @ 0x800B4D38+0x158-0x214) - it used
+ * `invDist` (the corner-distance reciprocal) instead of `invLen` (the
+ * edge-length reciprocal) for the normal feeding `dist`/`projRef`/`*outT`,
+ * and it recomputed a corner-relative reference offset instead of reusing
+ * the cur-relative `refOffX`/`refOffZ` already computed per-edge. This is
+ * a real gameplay bug (wrong time-of-impact fraction and push direction
+ * whenever `pos` sweeps past a footprint corner, specifically the
+ * past-end case - the before-start case's corner-relative refOff
+ * coincidentally equaled the correct cur-relative one, masking half the
+ * bug there), not just a register/codegen residual - see the branch's own
+ * comment below for the exact fix.
+ *
  * NonMatching: written as plain scalar C (incl. `sqrtf` in place of
  * retail's inline rsqrte+Newton-Raphson refine), no byte-match attempted
  * given the unlanded BuildNodeWorldAabbCorners dependency and the scalar/paired-single
@@ -134,10 +154,29 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             }
         } else {
             /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
-             * corner=next): recompute pos-offset relative to that corner for
-             * the push, but keep using the edge normal (scaled by 1/|d|
-             * instead of 1/edgeLen - a real, confirmed retail quirk, not a
-             * simplification) for the time-of-impact projection. */
+             * corner=next): the push direction/magnitude is corner-relative
+             * (scaled by 1/|d| against the corner, radius*invDist minus the
+             * small constant), but the time-of-impact projection (*outT*)
+             * uses the SAME edge-unit-normal as the interior case (1/edgeLen,
+             * not 1/|d|) dotted against the ORIGINAL cur-relative
+             * refOffX/refOffZ/posOff - retail never recomputes a
+             * corner-relative refOff, it reuses the one already computed
+             * once per edge above.
+             *
+             * CORRECTED (this session, was a real bug): a full instruction
+             * cross-check against ground-truth disasm (0x800B4D38+0x158-
+             * 0x214) found this port had been using invDist (the
+             * corner-distance reciprocal) for nX/nZ here, AND recomputing
+             * refOffCX/refOffCZ relative to the dynamic corner (cX/cZ)
+             * instead of cur - both wrong. Retail literally computes TWO
+             * separate reciprocal-sqrts in this branch: one from edgeLenSq
+             * (for nX/nZ, feeding dist/projRef/outT) and one from distSq
+             * (for pushScale only) - confirmed via 2 independent parallel
+             * rsqrte+3x-Newton-Raphson refinement chains in the real disasm,
+             * one per input. This bug only produced a wrong result in the
+             * past-end case (corner=next) - in the before-start case
+             * (corner=cur) the corner-relative refOff coincidentally equaled
+             * the real cur-relative one, masking half the bug there. */
             f32 cX = (proj > edgeLenSq) ? next[0] : cur[0];
             f32 cZ = (proj > edgeLenSq) ? next[2] : cur[2];
             f32 dX = *(f32 *) (p + 0) - cX;
@@ -145,13 +184,12 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             f32 distSq = dX * dX + dZ * dZ;
 
             if (distSq < radiusSq) {
+                f32 invLen = 1.0f / sqrtf(edgeLenSq);
                 f32 invDist = 1.0f / sqrtf(distSq);
-                f32 nX = -edgeZ * invDist;
-                f32 nZ = edgeX * invDist;
+                f32 nX = -edgeZ * invLen;
+                f32 nZ = edgeX * invLen;
                 f32 pushScale = radius * invDist - kSegmentIntersectOne;
-                f32 refOffCX = *(f32 *) (ref + 0x38) - cX;
-                f32 refOffCZ = *(f32 *) (ref + 0x40) - cZ;
-                f32 projRef = nX * refOffCX + nZ * refOffCZ;
+                f32 projRef = nX * refOffX + nZ * refOffZ;
                 f32 dist = nX * dX + nZ * dZ;
 
                 *outT = (projRef - radius) / (projRef - dist);
