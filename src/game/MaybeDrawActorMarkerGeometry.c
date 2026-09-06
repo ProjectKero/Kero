@@ -102,21 +102,39 @@ static f32 PsAbs(register f32 x) {
  *    where `step = lbl_8029ED20 / scale`, computed once before the
  *    drain loop.
  *
- * NonMatching: 44.1% fuzzy match, 193 raw_bytes_match diffs (down from
- * an initial 214 after 3 real fixes: using a hand-written `ps_abs` asm
- * island instead of a ternary/`__fabsf` for the orientation compare -
- * retail's own disasm uses `ps_abs`, not the scalar `fabs` opcode
- * MWCC's `__fabsf` intrinsic compiles to here; re-reading `node`'s own
- * +0x38/+0x3c/+0x40 fields fresh at each use site instead of caching
- * them in function-scope locals, matching retail's own real re-load-
- * from-`node`-each-time shape in both the corner-list and per-vertex
- * code; and removing an extra locally-cached `node` byte-pointer that
- * cost this function a whole extra saved float register pair
- * (f28/f29) it doesn't actually need). This function's own control
- * flow, callees, and field offsets are confirmed correct via m2c +
- * disasm cross-check (kind 3/4 dispatch, GXBegin primitive/count
- * selection, the corner-then-tessellate-then-drain shape). Remaining
- * gaps, all accepted residuals:
+ * NonMatching: was 44.1% fuzzy / 193 raw_bytes_match diffs after 3 earlier
+ * fixes (using a hand-written `ps_abs` asm island instead of a ternary/
+ * `__fabsf` for the orientation compare - retail's own disasm uses `ps_abs`,
+ * not the scalar `fabs` opcode MWCC's `__fabsf` intrinsic compiles to here;
+ * re-reading `node`'s own +0x38/+0x3c/+0x40 fields fresh at each use site
+ * instead of caching them in function-scope locals; and removing an extra
+ * locally-cached `node` byte-pointer that cost this function a whole extra
+ * saved float register pair).
+ *
+ * THIS PASS found a real, previously-mischaracterized structural bug: the
+ * earlier "kind 3/4 dispatch...confirmed correct" claim above was wrong -
+ * retail does NOT share one runtime-parameterized loop for both primitive
+ * kinds. Real disasm shows a genuine `switch (kind) { case 3: ...; case 4:
+ * ...; }`-shaped branch-and-range-check chain (`cmpwi kind,4; beq quadCase;
+ * bge skip; cmpwi kind,3; bge triCase; b skip` - a dense small-switch lowering,
+ * not simple double-`beq` if/else), with the ENTIRE per-vertex tessellation
+ * loop body physically DUPLICATED once per case - separate `GXBegin` calls
+ * each with a compile-time LITERAL vertex count (`li r5,3`/`li r0,3` for the
+ * triangle case, `li r5,4`/`li r0,4` for the quad case), each its own
+ * `mtctr`+`bdnz` counted loop. The previous port used one shared block with
+ * a `kind == 3 ? GX_TRIANGLES : GX_QUADS` ternary and a runtime `(u16) kind`
+ * vertex count needing a `cmpwi/ble` zero-guard before `mtctr` - a real
+ * source-shape mismatch (see kero_register_tiebreak_playbook's "switch vs
+ * chained if/else" and "mtctr requires a compile-time literal bound" levers),
+ * not just a register tie-break. Splitting into a real `switch` with the
+ * loop body duplicated per case (matching retail exactly) fixed the branch
+ * chain and both `GXBegin` call shapes to byte-identical, raising fuzzy
+ * match to 47.1% (verified via fresh tools/elfutil.py diff - the branch
+ * chain, both `li r5,N`/`li r0,N`/`mtctr` triples, and both `GXBegin` calls
+ * are now confirmed instruction-for-instruction identical to retail).
+ *
+ * Remaining gaps, all accepted residuals (re-verified against fresh disasm
+ * this pass):
  * 1. Retail's own prologue uses a DYNAMICALLY-aligned stack frame
  *    (`clrlwi`/`subfic`/`stwux`, real frame size 0x120) vs this
  *    function's plain `stwu` with a fixed 0xb0 frame - retail's real
@@ -129,18 +147,22 @@ static f32 PsAbs(register f32 x) {
  *    kero_register_tiebreak_playbook-class tie, likely downstream of
  *    residual 1's different overall register budget; not chased
  *    further.
- * 3. The corner-list and per-vertex fade math are a hand-derived
- *    reconstruction of retail's real paired-single dot-product idiom
- *    (ps_madd/ps_sum0 chains), written here as plain scalar C rather
- *    than reproduced instruction-for-instruction - MWCC's -O4 auto-
- *    vectorizer does not reliably reproduce the exact same ps_
- *    scheduling from this source shape.
+ * 3. The corner-list and per-vertex fade math (now duplicated per-case,
+ *    matching retail's real shape) are a hand-derived reconstruction of
+ *    retail's real paired-single dot-product idiom (ps_madd/ps_sum0
+ *    chains, with the corner list even staged through a dedicated local
+ *    buffer read back via `psq_l`/stride-1 loads), written here as plain
+ *    scalar C rather than reproduced instruction-for-instruction - MWCC's
+ *    -O4 auto-vectorizer does not reliably reproduce the exact same ps_
+ *    scheduling from this source shape; a real hand-transcribed asm-block
+ *    port of the vectorized dot products (matching this project's existing
+ *    ps_madd/ps_sum0 asm-island convention elsewhere) is the plausible next
+ *    step here but was not attempted this pass.
  * 4. The exact per-vertex GX_VTXFMT7 attribute meaning for the 3 raw
  *    shorts is unconfirmed (no other GX_VTXFMT7 caller exists project-
  *    wide to cross-check against), and the corner-to-draw-command
  *    tessellation itself happens inside still-undecompiled
  *    fn_800C7AFC, not here.
- * Same accepted-residual class as game/InitActorManager.c's own.
  */
 void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
     f32 a[3];
@@ -207,9 +229,10 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
             s32 i;
 
             p += 4;
-            if (kind == 3 || kind == 4) {
-                GXBegin(kind == 3 ? GX_TRIANGLES : GX_QUADS, GX_VTXFMT7, (u16) kind);
-                for (i = 0; i < kind; i++) {
+            switch (kind) {
+            case 3:
+                GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
+                for (i = 0; i < 3; i++) {
                     f32 vx = *(f32 *) (p + 0x0);
                     f32 vy = *(f32 *) (p + 0x4);
                     f32 vz = *(f32 *) (p + 0x8);
@@ -232,6 +255,33 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
                     GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
                 }
+                break;
+            case 4:
+                GXBegin(GX_QUADS, GX_VTXFMT7, 4);
+                for (i = 0; i < 4; i++) {
+                    f32 vx = *(f32 *) (p + 0x0);
+                    f32 vy = *(f32 *) (p + 0x4);
+                    f32 vz = *(f32 *) (p + 0x8);
+                    s16 vu = *(s16 *) (p + 0xC);
+                    s16 vv = *(s16 *) (p + 0xE);
+                    s16 vw = *(s16 *) (p + 0x10);
+                    f32 relX, relY, relZ;
+
+                    GXPosition3f32(vx, vy, vz);
+                    GXWGFifo.s16 = vu;
+                    GXWGFifo.s16 = vv;
+                    GXWGFifo.s16 = vw;
+
+                    p += 0x14;
+
+                    relX = vx - *(f32 *) ((u8 *) node + 0x38);
+                    relY = vy - *(f32 *) ((u8 *) node + 0x3c);
+                    relZ = vz - *(f32 *) ((u8 *) node + 0x40);
+
+                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
+                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
+                }
+                break;
             }
             wordsConsumed += (kind * 0x14 >> 2) + 1;
         }
