@@ -914,27 +914,24 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
                 f32 rate = lbl_8029DB9C;
                 M2C_FIELD(state, u8 *, 0x7DF) = 5;
-                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4) + 0x1A);
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
-                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
-                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
                 MaybePlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
-                if (idx != 0) {
+                if (M2C_FIELD(state, u8 *, 0x7E2) != 0) {
                     f32 rate = lbl_8029DB9C;
-                    idx -= 1;
-                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E2) - 1);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                 } else {
@@ -942,14 +939,12 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
-                if ((s32) idx < (s32) (M2C_FIELD(state, u8 *, 0x7E7) - 1)) {
+                if ((s32) M2C_FIELD(state, u8 *, 0x7E2) < (s32) (M2C_FIELD(state, u8 *, 0x7E7) - 1)) {
                     f32 rate = lbl_8029DB9C;
-                    idx += 1;
-                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E2) + 1);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                     return;
@@ -1039,22 +1034,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
              * ends (this list only spans 0-0xC, so a plain idx-5/idx+5
              * never needs one). Was entirely missing before. */
             if (inputBits & PAD_BUTTON_UP) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
-                if (idx > 4) {
-                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                if (M2C_FIELD(state, u8 *, 0x7E3) > 4) {
                     f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
-                    M2C_FIELD(oldRec, f32 *, 0x714) = rate;
-                    idx = (u8) (idx - 5);
-                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
-                    {
-                        u8 *newRec = (u8 *) state + idx * 0x10;
-                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
-                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
-                    }
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
+                    M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 5);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                 } else {
@@ -1062,26 +1051,20 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_DOWN) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
-                if (idx < 8) {
+                if (M2C_FIELD(state, u8 *, 0x7E3) < 8) {
                     /* Reset the widget being navigated AWAY FROM - see case
                      * 3's PAD_BUTTON_UP doc comment. Missing before (this
                      * handler existed, but never reset the old position's
                      * own widget, only the D0-E4 highlight cursor). */
-                    u8 *oldRec = (u8 *) state + idx * 0x10;
                     f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
-                    M2C_FIELD(oldRec, f32 *, 0x714) = rate;
-                    idx += 5;
-                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
-                    {
-                        u8 *newRec = (u8 *) state + idx * 0x10;
-                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
-                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
-                    }
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
+                    M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 5);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                 } else {
@@ -1089,22 +1072,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_LEFT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
-                if (idx != 0) {
-                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                if (M2C_FIELD(state, u8 *, 0x7E3) != 0) {
                     f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
-                    M2C_FIELD(oldRec, f32 *, 0x714) = rate;
-                    idx -= 1;
-                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
-                    {
-                        u8 *newRec = (u8 *) state + idx * 0x10;
-                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
-                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
-                    }
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
+                    M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 1);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                 } else {
@@ -1112,22 +1089,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
-                if (idx < 0xC) {
-                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                if (M2C_FIELD(state, u8 *, 0x7E3) < 0xC) {
                     f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
-                    M2C_FIELD(oldRec, f32 *, 0x714) = rate;
-                    idx += 1;
-                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
-                    {
-                        u8 *newRec = (u8 *) state + idx * 0x10;
-                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
-                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
-                    }
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
+                    M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 1);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x184);
                     return;
