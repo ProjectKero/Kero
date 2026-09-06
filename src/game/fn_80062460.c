@@ -28,6 +28,12 @@ extern f32 lbl_8029C0C8; /* see game/OSInternalStateGap1a.c (declared u8[0x8] th
  * `g_actorManager` offset-0 f32 into `lbl_8029C0C8` (re-read fresh,
  * not cached from the multiply above - matches retail's own separate
  * `lwz`/`lfs`).
+ *
+ * TRUE 100% (decomp-permuter, base score 55 -> 0 at iteration 101): the
+ * `dst[2][0]`/`dst[2][1]` stamp is a single chained assignment
+ * (`dst[2][1] = (dst[2][0] = lbl_8029DC54);`) in the real source, not 2
+ * separate statements - MWCC reuses the one `lbl_8029DC54` load for both
+ * stores that way instead of re-reading it a 2nd time from .sdata2.
  */
 void fn_80062460(void) {
     f32 sinV;
@@ -40,8 +46,7 @@ void fn_80062460(void) {
     lbl_80263D50[0][1] = sinV;
     lbl_80263D50[1][0] = -sinV;
     lbl_80263D50[1][1] = cosV;
-    lbl_80263D50[2][0] = lbl_8029DC54;
-    lbl_80263D50[2][1] = lbl_8029DC54;
+    lbl_80263D50[2][1] = (lbl_80263D50[2][0] = lbl_8029DC54);
 
     lbl_8029C0C8 = *(f32 *) g_actorManager;
 }
