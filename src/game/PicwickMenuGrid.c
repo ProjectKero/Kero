@@ -161,20 +161,33 @@ extern f64 lbl_8029DBB8;
  * understood state blobs (see include/game/UpdateVsArenaSetupState.h's own
  * extensive `unkXX` usage).
  *
- * KNOWN OPEN GAP (real, not yet chased further - confirmed via relocation-
- * count cross-check between this file's compiled object and retail's):
- * modes 2-5 (the ITEMS/FROGS pick/browse sub-modes) each independently
- * force MWCC to allocate 2 MORE callee-saved registers than retail uses
- * (retail: r28-r31 only; ours: r26-r31) - confirmed by selectively
- * stubbing each mode's body and rebuilding, which shows ANY ONE of modes
- * 2-5 present (regardless of the others) reproduces the wider `stmw r26`
- * prologue, while stubbing all 4 restores retail's narrower one. This
- * shifts every persistent-register reference (state/saveSlot/inputBits)
- * throughout those 4 modes by a fixed 2-register offset, which is the
- * dominant remaining source of raw-byte mismatch (the register-tiebreak
- * playbook's usual per-site techniques don't apply until the ROOT
- * register-pressure source within each mode's own locals is found and
- * removed - not yet isolated below the whole-mode granularity).
+ * RESOLVED 2026-09-06 (3rd pass) - the "2 extra registers" whole-function
+ * register-pressure gap 2 earlier passes had left as an unisolated "modes
+ * 2-5, whole-mode granularity" open item was root-caused via systematic
+ * bisection (stub every mode/handler down to nothing, reintroduce one at a
+ * time, rebuild+check the prologue each step): it was NEVER modes 2/3/5 or
+ * even most of mode 4 - it was exactly ONE block, mode 4's own
+ * PAD_BUTTON_A handler's post-loop "commit the picked frog" block, which
+ * cached `lastEntryX`/`lastEntryY` (both `lbl_8016A868 + 0x68`/`+0x6A`) in
+ * named pointer locals reused both BEFORE and AFTER a `MaybePlayUISound`
+ * call - forcing MWCC to keep both resident in 2 more callee-saved GPRs
+ * across the call boundary (retail's real disasm confirms it does NOT do
+ * this: it re-derives both addresses fresh, via 2 more cheap SDA-relative
+ * `lis`/`addi` pairs, after the call instead of keeping them live across
+ * it). Removing just those 2 cached pointers - inlining the same
+ * `lbl_8016A868 + 0x68/0x6A + cursor*4` computation directly at each of
+ * the 2 (pre-call, post-call) use sites instead - restored retail's exact
+ * narrow `stw r28-r31` prologue with zero other changes, fixing every
+ * mode's persistent-register numbering at once (a cascading win: this
+ * single fix realigns register numbers throughout the ENTIRE function, not
+ * just mode 4, since the wide-vs-narrow frame choice is a single whole-
+ * function decision). One remaining, separate, minor side effect NOT yet
+ * chased further: the stack frame is still 0x20 bytes larger than retail's
+ * (`-0x60` vs `-0x40`) because of an unrelated `stfd f31`/`psq_st f31`
+ * pair - see the `lbl_8029DB9C` paired-single-hoisting note earlier in
+ * this comment, a pre-existing, independently-documented MWCC redundancy-
+ * elimination artifact from this SAME constant being referenced ~36 times
+ * across the function, not a new issue introduced by this fix.
  *
  * UPDATE 2026-09-06: 2 more real, fixed issues found this pass. (1) The 2
  * "shift list" loops (case 2 PAD_BUTTON_A, case 4 PAD_BUTTON_A) cached
@@ -250,9 +263,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
     s32 x, y;
     u8 mode;
 
-    held = pad->held;
     saveSlot = g_currentSaveSlot;
     inputBits = pad->trg;
+    held = pad->held;
 
     if ((s8) pad->prevStickX < -0x1E) {
         if (M2C_FIELD(state, s32 *, 0x14) == 0) {
@@ -846,17 +859,32 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     }
 
                     {
-                        u8 *lastEntryX = (u8 *) lbl_8016A868 + 0x68;
-                        u8 *lastEntryY = (u8 *) lbl_8016A868 + 0x6A;
+                        /* lastEntryX/lastEntryY (lbl_8016A868+0x68/+0x6A) are
+                         * NOT cached across the MaybePlayUISound(0x178) call
+                         * below - real disasm confirms retail re-derives both
+                         * addresses fresh after the call (a cheap SDA-
+                         * relative lis/addi each) rather than keeping them
+                         * resident in 2 more callee-saved registers across a
+                         * function call boundary. Caching them was the real
+                         * root cause of this function's whole-function
+                         * "2 extra registers" register-pressure gap (this
+                         * mode's own PAD_BUTTON_A handler is the ONLY one of
+                         * modes 2-5 that actually needs it - confirmed by
+                         * bisection: stubbing every other mode/handler still
+                         * reproduced the wide stmw r26 prologue as long as
+                         * this exact block was present, and removing only
+                         * this block's 2 cached pointers - keeping
+                         * everything else identical - restored retail's
+                         * narrow stw r28-r31 prologue outright). */
                         u8 cursor = M2C_FIELD(state, u8 *, 0x7E2);
                         u8 *dst = (u8 *) state + last * 0x10;
                         u8 *entry2 = (u8 *) lbl_8016A868 + last * 4;
                         f32 rate = lbl_8029DB9C;
 
-                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(lastEntryX, u16 *, cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x27C) = (f32) M2C_FIELD(lastEntryX, u16 *, cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(lastEntryY, u16 *, cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x4EC) = (f32) M2C_FIELD(lastEntryY, u16 *, cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x68 + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x27C) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x68 + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x6A + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4EC) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x6A + cursor * 4);
                         M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(entry2, u16 *, 0x74);
                         M2C_FIELD(dst, f32 *, 0x284) = rate;
                         M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(entry2, u16 *, 0x76);
@@ -867,9 +895,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (cursor >= M2C_FIELD(state, u8 *, 0x7E7)) {
                             cursor -= 1;
                             M2C_FIELD(state, u8 *, 0x7E2) = cursor;
-                            M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lastEntryX, u16 *, cursor * 4) + 0x1A);
+                            M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 0x68 + cursor * 4) + 0x1A);
                             M2C_FIELD(state, f32 *, 0xD4) = rate;
-                            M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lastEntryY, u16 *, cursor * 4) + 0x10);
+                            M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 0x6A + cursor * 4) + 0x10);
                             M2C_FIELD(state, f32 *, 0xE4) = rate;
                             MaybePlayUISound(0x184);
                             return;
