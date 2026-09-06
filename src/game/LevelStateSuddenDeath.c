@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
 #include "game/GameState.h"
@@ -14,6 +15,7 @@
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_80134D70.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
@@ -108,14 +110,51 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * here).
  *
  * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees, at least one genuinely under-determined
- * stack-local layout in the entity-spawn loop) - real control flow/field
- * offsets/call shapes above are all confirmed via m2c + ground-truth
- * disasm cross-check where explicitly noted, not guessed wholesale.
+ * still-unnamed `fn_` callees) - real control flow/field offsets/call
+ * shapes above are all confirmed via m2c + ground-truth disasm cross-check
+ * where explicitly noted, not guessed wholesale.
+ *
+ * 4 real bugs found+fixed 2026-09-06 (64.9% -> 71.7% fuzzy), confirmed via
+ * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
+ * 1) A whole call was MISSING: retail genuinely calls `MaybeCreateFadeTask()`
+ *    here (storing its result at `ctx+0x2A4`, right after `ctx+0x2A0`) - the
+ *    exact same fade-out-countdown-task registration
+ *    game/LevelStateStrokePlay.c's own init does. This CONTRADICTS this
+ *    file's own former claim (echoed in LevelStateStrokePlay.c's top
+ *    comment) that the call was "not present in Sudden Death's init at
+ *    all" - it is present, it was just never transcribed.
+ * 2) `ctx+0x2A0 = fn_80050788()` was a truncating byte store (`ctx[0x2A0] =
+ *    (u8) ...`) - ground truth shows `stw`, a full 32-bit word store.
+ * 3) The entity-spawn loop's rotation-matrix setup had the textually
+ *    IDENTICAL bug as game/LevelStateStrokePlay.c's own (see that file's
+ *    top comment for the full mechanism): `fn_801420F8` called with a bogus
+ *    3-arg m2c guess, then `memcpy`-ing 8 floats out of the per-entity
+ *    TEMPLATE record into the spawned object's rotation field instead of
+ *    building and copying a real rotation matrix. Fixed identically (a
+ *    local `Mtx44 rotMtx`, `fn_801420F8(rotMtx, *(f32*)(tmpl+0x14))`, then a
+ *    9-field 3x3 submatrix copy into `obj+0x44`).
+ * 4) `g_actorManager` is cached into a local at function entry (matching
+ *    retail's own r28 caching, confirmed via disasm - reused at
+ *    MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/
+ *    fn_800ABFE0/the 2 `->0xC` field reads; the `->0x44` field read
+ *    (fn_80134D70's arg) and the `fn_800CB8D8` call's own 1st arg both
+ *    re-read the raw global fresh in retail too, kept as literal
+ *    `g_actorManager` reads here).
+ *
+ * Remaining gap after these 4 fixes is the same class of register-
+ * allocation tie-break already documented in game/LevelStateStrokePlay.c's
+ * own comment (1 extra callee-saved register, r23-r31 vs retail's r24-r31,
+ * and a correspondingly bigger stack frame) - tried reordering the new
+ * `actorManager` local's declaration to the very top of the function (the
+ * usual first lever per kero_register_tiebreak_playbook), no change in
+ * either raw diff count or fuzzy match%, reverted. Not chased further this
+ * session given the identical, already-investigated residual in the
+ * sibling file.
  */
 void MaybeInitLevelStateSuddenDeath(void) {
     extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c */
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
+    extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
     extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only */
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
@@ -125,15 +164,25 @@ void MaybeInitLevelStateSuddenDeath(void) {
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);
-    extern void fn_801420F8(f32 *out, void *a, s32 b);
     extern void *fn_800ABFE0(void *unused, void *b, void *c); /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
     s32 i;
+    void *actorManager;
     s32 rectA[4] __attribute__((aligned(16)));
     s32 rectB[4] __attribute__((aligned(16)));
 
-    MaybeResetActorManager((void *) g_actorManager);
+    /* Cache g_actorManager into a local, matching retail's own register
+     * allocation: ground-truth disasm shows it read ONCE (into r28) right at
+     * function entry and reused across MaybeResetActorManager/fn_800AD458/
+     * MaybeInitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
+     * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
+     * fn_800CB8D8 call's own 1st arg re-read the raw global fresh - kept as
+     * literal g_actorManager reads at those 3 sites, same shape as the
+     * confirmed sibling fix in game/LevelStateStrokePlay.c. */
+    actorManager = (void *) g_actorManager;
+
+    MaybeResetActorManager(actorManager);
     lbl_8029C158 = kRoundDataField0x3CZero;
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
@@ -149,8 +198,8 @@ void MaybeInitLevelStateSuddenDeath(void) {
     ctx[0x85F1] = g_levelTransitionParams[0];
 
     SetDvdReadMode(1);
-    fn_800AD458((void *) g_actorManager, &lbl_80167448[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
-    MaybeInitObjectPoolNodes(g_actorManager, ctx + 0x1164, 0);
+    fn_800AD458(actorManager, &lbl_80167448[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
+    MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
@@ -207,15 +256,14 @@ void MaybeInitLevelStateSuddenDeath(void) {
     for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
         u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0((void *) g_actorManager, &lbl_801677F8[(kind - 1) * 8],
+        void *obj = fn_800ABFE0(actorManager, &lbl_801677F8[(kind - 1) * 8],
             (void *) *(s32 *) (lbl_801677F8 + kind * 8 - 4));
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
             s32 flags;
             u16 field2 = *(u16 *) (tmpl + 2);
-            f32 spawn[3];
-            f32 out[9];
+            Mtx44 rotMtx;
 
             *(u8 *) ((u8 *) obj + 0x17) = tmpl[1];
             flags = *(s32 *) ((u8 *) obj + 0x10) | *(s32 *) (tmpl + 4);
@@ -234,19 +282,32 @@ void MaybeInitLevelStateSuddenDeath(void) {
 
             *(f32 *) ((u8 *) sub + 0x18) = lbl_8029E9F4;
             *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
-            fn_801420F8(spawn, sub, *(s32 *) (tmpl + 0x14));
 
-            out[0] = spawn[0];
-            /* Remaining fields at obj+0x48..0x64 come from the SAME
-             * per-entity template block below +0x14 - real exact word
-             * layout not independently confirmed (m2c's own guess treated
-             * these as 8 discontiguous incoming stack "parameters", almost
-             * certainly a mis-decoded local block rather than real
-             * arguments - kept as a direct block copy here instead). */
-            memcpy(out + 1, tmpl + 0x18, sizeof(f32) * 8);
-
-            *(f32 *) ((u8 *) obj + 0x44) = out[0];
-            memcpy((u8 *) obj + 0x48, out + 1, sizeof(f32) * 8);
+            /* BUG FIX (identical to game/LevelStateStrokePlay.c's own fix):
+             * this was previously calling fn_801420F8 with a bogus 3-arg m2c
+             * guess (`fn_801420F8(spawn, sub, *(s32*)(tmpl+0x14))`) and then
+             * memcpy'ing 8 floats straight out of the template record
+             * (tmpl+0x18) into obj's own rotation field - reading
+             * uninitialized/wrong template bytes instead of a real rotation
+             * matrix. fn_801420F8's real, confirmed signature is `void *
+             * fn_801420F8(Mtx44 dst, f32 farg0)` (see
+             * game/BuildRotationMatrices.h). The real call builds a LOCAL
+             * Mtx44 from the per-course carousel angle at tmpl+0x14, then
+             * copies its 3x3 upper-left submatrix into obj's own +0x44
+             * field - matches the confirmed sibling spawn loop in
+             * game/CourseSelectStateInit.c exactly. `sub` is NOT one of
+             * fn_801420F8's arguments - the 2 sub-> stores just above are
+             * unrelated, separate field writes. */
+            fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));
+            *(f32 *) ((u8 *) obj + 0x44) = rotMtx[0][0];
+            *(f32 *) ((u8 *) obj + 0x48) = rotMtx[0][1];
+            *(f32 *) ((u8 *) obj + 0x4C) = rotMtx[0][2];
+            *(f32 *) ((u8 *) obj + 0x50) = rotMtx[1][0];
+            *(f32 *) ((u8 *) obj + 0x54) = rotMtx[1][1];
+            *(f32 *) ((u8 *) obj + 0x58) = rotMtx[1][2];
+            *(f32 *) ((u8 *) obj + 0x5C) = rotMtx[2][0];
+            *(f32 *) ((u8 *) obj + 0x60) = rotMtx[2][1];
+            *(f32 *) ((u8 *) obj + 0x64) = rotMtx[2][2];
 
             *(f32 *) ((u8 *) obj + 0x38) = *(f32 *) (tmpl + 8);
             *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
@@ -274,10 +335,19 @@ void MaybeInitLevelStateSuddenDeath(void) {
         }
     }
 
-    ctx[0x2A0] = (u8) fn_80050788();
+    *(s32 *) (ctx + 0x2A0) = fn_80050788();
     /* fn_80050788's real return type/shape is unconfirmed - kept as a
      * plain call here, matching m2c's own reconstruction; not
      * independently decompiled. */
+
+    /* BUG FIX: this call was previously MISSING entirely - ground-truth
+     * disasm confirms retail genuinely calls MaybeCreateFadeTask() here
+     * (immediately after ctx+0x2A0, storing into ctx+0x2A4), the exact same
+     * fade-out-countdown-task registration game/LevelStateStrokePlay.c's own
+     * init already does - contradicts this file's own former top-comment
+     * claim that StrokePlay's MaybeCreateFadeTask call was "not present in
+     * Sudden Death's init at all". */
+    *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
 
     {
         void *actorObj;
@@ -295,8 +365,8 @@ void MaybeInitLevelStateSuddenDeath(void) {
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) (*(u8 **) ((u8 *) g_actorManager + 0xC) + 0x2F0) = 1;
-    fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC), ctx + 0x18, kRoundDataField0x3CZero,
+    *(s32 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 1;
+    fn_800BDC60(*(void **) ((u8 *) actorManager + 0xC), ctx + 0x18, kRoundDataField0x3CZero,
         lbl_8029E9F4, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E9E0;
     fn_80066F10(ctx + 0x10000);
