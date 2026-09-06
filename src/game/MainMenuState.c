@@ -50,6 +50,12 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
  * retail's, which is the one still-open diff in this block, not
  * chased further this pass.
  *
+ * 2026-09-06: permuter closed 1 more diff (94.07% -> 95.77% fuzzy) -
+ * retail stores `xHeld = 0` right after `cursorScale[0] = max`, before
+ * `promptScale = minScale`, not after. Pure statement-reorder in a
+ * straight-line init block, verified via a real rebuild + report
+ * regen.
+ *
  * KNOWN RESIDUAL: the grow/shrink clamp loop's own register-role swap
  * (f0/f1 and r3/r4 swapped throughout) plus one extra branch, unrelated
  * to the init-block fix above - a good permuter candidate if revisited.
@@ -65,8 +71,8 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
     if (menuState->initialized == 0) {
         f32 minScale = g_menuCursorScaleMin;
         menuState->cursorScale[0] = g_menuCursorScaleMax;
-        menuState->promptScale = minScale;
         menuState->xHeld = 0;
+        menuState->promptScale = minScale;
         menuState->cursorScale[2] = minScale;
         menuState->cursorScale[1] = minScale;
         menuState->cursor = 0;
