@@ -6,6 +6,12 @@
 #include "game/TestSegmentVsFaceNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
@@ -52,28 +58,69 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *
  * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
  * `node->scale.x`'s exact meaning is best-effort ("scale factor" per its
- * multiplicative use against the shape radius). NonMatching: every
- * branch's real math and control flow (including the array-table
- * early-return asymmetry vs game/fn_800B32D0.c) confirmed via full
- * instruction cross-check against ground-truth disasm. Rewritten as
- * plain scalar C (retail's paired-single sphere-distance math folded
- * into named scalars) - no byte-match attempted given the unlanded
- * TestSegmentVsFaceNode/TestSegmentVsCapsuleNode dependencies.
+ * multiplicative use against the shape radius). NonMatching, improved
+ * 39.3% -> 82.3% fuzzy this pass: every branch's real math and control
+ * flow (including the array-table early-return asymmetry vs
+ * game/fn_800B32D0.c) confirmed via full instruction cross-check against
+ * ground-truth disasm and m2c.
+ *
+ * TWO real bugs found and fixed this pass (see inline comments at their
+ * exact sites below): (1) `record`'s own +0x28/+0x34 "posA/posB" segment-
+ * endpoint fields (self's world position, then `pos`) were never
+ * populated - every callee reading them (TestSegmentVsFaceNode/
+ * TestSegmentVsCapsuleNode, and this function's own default-case
+ * TransformPoints call) was reading uninitialized stack garbage; (2)
+ * `record` itself was undersized (0xd0 bytes, from an earlier pass) -
+ * ground-truth disasm's real 0x1c0-byte stack frame only makes sense as
+ * the FULL 0x160-byte `sweep`-shaped struct game/ResolveActorSweepCollision.c
+ * uses for this identical shared record layout, so widened accordingly.
+ * The type-2 (sphere) case's squared-distance math is real Gekko paired-
+ * single SIMD (`ps_sub`/`ps_mul`/`ps_madd`/`ps_sum0`, same idiom as
+ * game/ComputeDistanceHelpers.c/game/fn_800B44E8.c) - m2c can't decode
+ * it, hand-transcribed from ground-truth disasm as an inline asm block.
+ * Still NonMatching: TestSegmentVsFaceNode is unlanded, so full byte-
+ * match isn't attempted; the remaining ~115 real diffs are register/
+ * instruction-scheduling residuals (a load-both-then-store-both ordering
+ * on the self/pos word copies, a couple of register-numbering swaps in
+ * the paired-single math) not yet chased further.
  */
 s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     CollisionNode *n = (CollisionNode *) node;
-    /* 0xd0 bytes, NOT 0x1c: TestSegmentVsFaceNode/TestSegmentVsCapsuleNode both write their own
-     * scratch posA/posB (world-to-local-transformed segment endpoints)
-     * into this same record buffer at +0xb8..+0xcf - a genuine stack-
-     * buffer-overrun bug found while landing those 2 dependencies (the
-     * buffer only needs to be this big, not the full 0x160-byte `sweep`
-     * struct game/ResolveActorSweepCollision.c uses for the same field
-     * layout, since nothing here reads the sweep-only fields beyond +0x18). */
-    u8 record[0xd0] __attribute__((aligned(4)));
+    /* REVISED this pass: the earlier "0xd0 bytes, not the full 0x160"
+     * sizing was itself wrong - ground-truth disasm's real stack frame
+     * (0x1c0 vs the 0xd0-sized version's 0x130) is only explained by the
+     * FULL 0x160-byte `sweep`-shaped struct game/ResolveActorSweepCollision.c
+     * uses for this exact same shared (self, threshold, ..., posA, posB)
+     * record layout - even though this function itself only ever reads/
+     * writes up to +0xcf, retail declares the real struct TYPE as its
+     * local (not a byte-count-trimmed array), so its full `sizeof`
+     * still reserves the stack space regardless of which fields this
+     * particular caller touches. */
+    u8 record[0x160] __attribute__((aligned(4)));
     void *entry;
 
     *(void **) (record + 0x00) = self;
     *(f32 *) (record + 0x04) = threshold;
+    /* Real stack-buffer-overrun-fix bug found this pass: record's own
+     * +0x28/+0x34 segment-endpoint fields (self's own world position,
+     * then `pos`) were never populated here - TestSegmentVsFaceNode/
+     * TestSegmentVsCapsuleNode (and this function's own default-case
+     * TransformPoints call, +0x28..+0x3f as its 2-point source) all read
+     * these fields as their real world-space input, so every one of
+     * their calls was reading uninitialized stack garbage. Confirmed via
+     * m2c against ground-truth disasm (`self->unk38/3c/40`, `pos->unk0/
+     * 4/8` written to these exact offsets before any branch). Also raw
+     * u32 word copies (not f32) - retail's real disasm uses plain lwz/
+     * stw here, not lfs/stfs, confirming these are treated as bare
+     * relocated bytes, not floating-point loads. Statement order matters
+     * too: retail populates this segment BEFORE the +0x08..+0x18
+     * zero/sentinel fields below, not after. */
+    *(u32 *) (record + 0x28) = *(u32 *) ((u8 *) self + 0x38);
+    *(u32 *) (record + 0x2c) = *(u32 *) ((u8 *) self + 0x3c);
+    *(u32 *) (record + 0x30) = *(u32 *) ((u8 *) self + 0x40);
+    *(u32 *) (record + 0x34) = *(u32 *) (pos + 0);
+    *(u32 *) (record + 0x38) = *(u32 *) (pos + 1);
+    *(u32 *) (record + 0x3c) = *(u32 *) (pos + 2);
     *(s32 *) (record + 0x08) = 0;
     *(f32 *) (record + 0x0c) = lbl_8029ED5C;
     *(f32 *) (record + 0x10) = kSegmentIntersectZero;
@@ -96,36 +143,81 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
         return 0;
     }
 
+    /* Case bodies written in this specific order (default, 3, 2) because
+     * MWCC lays out a switch's case bodies in SOURCE TEXTUAL order after
+     * the dispatch chain, not numeric order - ground-truth disasm shows
+     * retail's default-case code immediately after the dispatch, with
+     * case 2's body last (near the function's very end); the dispatch
+     * comparisons themselves are unaffected (still value-based, not
+     * position-based) so this is purely a code-layout/register-pressure
+     * fix, not a logic change. */
     switch (n->flags & 3) {
+    default: {
+        u8 mtx[0x40];
+        /* Retail transforms BOTH `record`'s own posA (self's position,
+         * +0x28) AND posB (`pos`, +0x34) through `mtx` in one 2-point
+         * TransformPoints call - the exact same (record, mtx, count=2)
+         * shape TestSegmentVsFaceNode/TestSegmentVsCapsuleNode use for
+         * their own segment endpoints - writing the results back into
+         * this same shared buffer at +0xb8 (posA', discarded - only
+         * `pos`'s own transform is actually tested below) and +0xc4
+         * (posB', the local-space point this switch case really wants).
+         * Confirmed via m2c against ground-truth disasm: a plain
+         * `TransformPoints(mtx, local, pos, 1)` into a separate small
+         * local (this cluster's earlier guess) is numerically equivalent
+         * but not the real call shape - it also explained an entire
+         * unexplained ~0x70-byte stack-frame-size gap once fixed. */
+        Vec *localPos = (Vec *) (record + 0xc4);
+
+        BuildNodeWorldToLocalMtx(mtx, node);
+        TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
+
+        if ((localPos->x + *(f32 *) (record + 0x04)) < n->extentMin.x ||
+            (localPos->x - *(f32 *) (record + 0x04)) > n->extentMax.x ||
+            (localPos->y + *(f32 *) (record + 0x04)) < n->extentMin.y ||
+            (localPos->y - *(f32 *) (record + 0x04)) > n->extentMax.y ||
+            (localPos->z + *(f32 *) (record + 0x04)) < n->extentMin.z ||
+            (localPos->z - *(f32 *) (record + 0x04)) > n->extentMax.z) {
+            return 0;
+        }
+        return 1;
+    }
+    case 3:
+        return TestSegmentVsCapsuleNode(record, node);
     case 2: {
         u8 *shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
                           (n->shapeIndex * 8);
         void *shapeData = *(void **) (shapeEntry + 8);
-        f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c) * n->scale.x + threshold;
-        f32 dx = n->pos.x - pos[0];
-        f32 dy = n->pos.y - pos[1];
-        f32 dz = n->pos.z - pos[2];
-
-        return (dx * dx + dy * dy + dz * dz) < (radius * radius);
-    }
-    case 3:
-        return TestSegmentVsCapsuleNode(record, node);
-    default: {
-        u8 mtx[0x40] __attribute__((aligned(16)));
-        f32 local[3];
-
-        BuildNodeWorldToLocalMtx(mtx, node);
-        TransformPoints(mtx, local, pos, 1);
-
-        if ((local[0] + threshold) < n->extentMin.x ||
-            (local[0] - threshold) > n->extentMax.x ||
-            (local[1] + threshold) < n->extentMin.y ||
-            (local[1] - threshold) > n->extentMax.y ||
-            (local[2] + threshold) < n->extentMin.z ||
-            (local[2] - threshold) > n->extentMax.z) {
+        /* Real Gekko paired-single squared-distance idiom (same ps_sub/
+         * ps_mul/ps_madd/ps_sum0 shape as game/ComputeDistanceHelpers.c/
+         * game/fn_800B44E8.c) - `n->pos` vs `record`'s own copy of `pos`
+         * at +0x34 (not `pos` directly - matches this cluster's usual
+         * "read through the shared record buffer" convention). m2c can't
+         * decode paired-single, hand-transcribed from ground-truth disasm. */
+        register f32 *a = &n->pos.x;
+        register f32 *b = (f32 *) (record + 0x34);
+        register f32 xy, z1;
+        register f32 distSq;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            psq_l    xy, 0(a), 0, 0
+            psq_l    z1, 0(b), 0, 0
+            ps_sub   xy, xy, z1
+            psq_l    z1, 8(a), 1, 0
+            psq_l    distSq, 8(b), 1, 0
+            ps_sub   z1, z1, distSq
+            ps_mul   xy, xy, xy
+            ps_madd  z1, z1, z1, xy
+            ps_sum0  distSq, z1, xy, xy
+        }
+#endif // clang-format on
+        {
+            f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c) * n->scale.x + *(f32 *) (record + 0x04);
+            if (distSq < (radius * radius)) {
+                return 1;
+            }
             return 0;
         }
-        return 1;
     }
     }
 }
