@@ -2813,6 +2813,9 @@ game/sweep/sweep_8011F248.c:
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
 
+game/fn_80121400.c:
+	.text       start:0x80121400 end:0x80122E88
+
 game/ReadSignedNibbleFromStream.c:
 	.text       start:0x80127C90 end:0x80127D20
 
