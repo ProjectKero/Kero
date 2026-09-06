@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, 68.2% fuzzy - honest partial landing given this function's
+ * NonMatching, ~68.5% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -81,12 +81,35 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * real 7-entry jumptable_8016D660 (states 0-6, state 0 a no-op fallthrough
  * to the tail) - an explicit `case 0: break;` was needed to make MWCC
  * compile the switch to a real jump table instead of a compare chain,
- * confirmed via diff_symbol. The remaining gap is retail hoisting several
- * .sdata2 float constants into f0-f6 once and reusing them across multiple
- * stfsx stores, where this translation reloads/recomputes the same
- * M2C_FIELD address per store - a register-allocation/instruction-selection
- * tie-break, not a logic gap, the same accepted residual class documented
- * throughout this project's register-tiebreak playbook.
+ * confirmed via diff_symbol.
+ *
+ * MATCH-QUALITY NOTES (2026-09-05 pass): the dominant remaining gap really
+ * is retail hoisting a repeated .sdata2 float CONSTANT into one register and
+ * reusing it across 2+ stfsx stores within the same straight-line block,
+ * where this translation reloads the constant fresh each time - confirmed
+ * by caching one such repeat (case 1's ENTRY->ASSIGN transition, the
+ * `lbl_8029E498` rate value stored at both +0xA4C and +0xA8C, and again at
+ * case 2's temp_r0_3==0 branch's `lbl_8029E4A8` stored at both +0x99C and
+ * +0x9BC) into an explicit local `f32` and reusing it - measured via
+ * report.json's fuzzy_match_percent (68.2% -> 68.5%, small but real and
+ * repeatable). BUT this fix does NOT generalize safely to every repeated
+ * constant in this file - it was tried and reverted at 3 other structurally
+ * identical-looking repeats (case 2's temp_r0_3!=0 sibling branch's own
+ * `lbl_8029E4A8`, and 2 separate attempts at caching the repeated per-panel
+ * BYTE INDEX field `M2C_FIELD(w, u8*, 0x34)` rather than a float constant
+ * across the whole switch-1 case 1/case 2 body) - each of those measurably
+ * REGRESSED fuzzy_match_percent instead of improving it, despite being
+ * semantically identical rewrites. This function is unusually sensitive to
+ * this class of change: whether caching helps or hurts is NOT predictable
+ * from the source shape alone and must be verified via report.json after
+ * every single change, never assumed from the pattern matching a sibling
+ * fix elsewhere (including in other files - the naive "cache it, always
+ * helps" lesson from game/UpdateVsArenaSetupState.c does NOT transfer
+ * here 1:1). Remaining unexplored leads: the many other repeated-constant
+ * blocks throughout cases 3-6 and the nested switch 2 (states 1/2 of the
+ * GET READY item-shop sub-machine) were not yet attempted after this
+ * whack-a-mole result - a scoped permuter run may be more productive than
+ * further manual guessing given how unpredictable the wins/regressions are.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
@@ -258,10 +281,11 @@ loop_243:
                 MaybePlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
+                    f32 rate494_498 = lbl_8029E498;
                     M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = lbl_8029E494;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E498;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = rate494_498;
                     M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = lbl_8029E3F4;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = lbl_8029E498;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = rate494_498;
                     M2C_FIELD(w, u8 *, 0x34) = 1U;
                     M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = lbl_8029E49C;
                     M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E4A0;
@@ -335,14 +359,15 @@ loop_243:
             } else if (var_r24 & 0x100) {
                 temp_r0_3 = M2C_FIELD(w, u8 *, 0x34);
                 if (temp_r0_3 == 0) {
+                    f32 rate4A8 = lbl_8029E4A8;
                     M2C_FIELD(w, u8 *, 0x30) = 4U;
                     M2C_FIELD(w, u8 *, 0x31) = 0U;
                     M2C_FIELD(w, u8 *, 0x36) = 0U;
                     M2C_FIELD(w, u8 *, 0xB19) = 0U;
                     M2C_FIELD(w, f32 *, 0x998) = (f32) lbl_8029E3CC;
-                    M2C_FIELD(w, f32 *, 0x99C) = (f32) lbl_8029E4A8;
+                    M2C_FIELD(w, f32 *, 0x99C) = rate4A8;
                     M2C_FIELD(w, f32 *, 0x9B8) = (f32) lbl_8029E4AC;
-                    M2C_FIELD(w, f32 *, 0x9BC) = (f32) lbl_8029E4A8;
+                    M2C_FIELD(w, f32 *, 0x9BC) = rate4A8;
                 } else {
                     temp_r3_3 = M2C_FIELD(w, u8 *, 0x35);
                     if (temp_r3_3 > temp_r0_3) {
