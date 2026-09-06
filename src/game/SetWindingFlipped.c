@@ -35,7 +35,10 @@ extern u8 lbl_8029A810[0x1420];
  * by writing the *exact* retail control flow via explicit `goto`
  * (`if (0 <= flipped) goto body; goto end; body: ...`), which still
  * compiled back to the same inverted `blt`. Not reachable from any C
- * source under this compiler; not chased further.
+ * source under this compiler; not chased further. Ran decomp-permuter
+ * 2026-09-06 (~29,600 iterations, -j 10, GC/2.7 + `-use_lmw_stmw on`):
+ * best score never left the base (300) - reconfirms this is a genuine
+ * plateau, not just an under-tested one.
  */
 void SetWindingFlipped(s32 flipped) {
     if (lbl_8029A810[0x1164] != flipped) {
