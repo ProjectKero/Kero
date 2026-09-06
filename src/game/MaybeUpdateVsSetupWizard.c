@@ -9,8 +9,8 @@
 #include "m2c_macros.h"
 
 extern PadSlot *g_padStatus;
-extern u8 lbl_802624E0; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
-extern u8 lbl_80262520; /* shared progress-bar widget */
+extern u8 lbl_802624E0[0x40]; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
+extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
 
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, ~74.8% fuzzy - honest partial landing given this function's
+ * NonMatching, ~76.1% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -218,9 +218,40 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * and-branch in every one). fuzzy_match_percent 74.55% -> 74.76%; a
  * genuine structural/control-flow correctness fix (this is really how
  * retail's source expressed the loop), not chosen for the score alone.
+ *
+ * THIRD REAL BUG FOUND AND FIXED (2026-09-06, same pass): `lbl_80262520`/
+ * `lbl_802624E0` (the shared progress-bar/fade widgets checked at the very
+ * end of every per-frame tick) were declared as bare scalar `extern u8`
+ * here, but the sibling file `game/MaybeDrawVsSetupWizard.c` (which
+ * already names and comments them the same way) declares them correctly
+ * as `u8 lbl_80262520[0xA0]`/`u8 lbl_802624E0[0x40]` - confirmed against
+ * `symbols.txt` (`size:0xA0`/`size:0x40`). Harmless for THIS file's own
+ * runtime behavior (only byte 0 is ever read here), but a real type-
+ * declaration bug per this project's extern-correctness convention, and
+ * the actual root cause of a real codegen difference: a bare scalar u8
+ * global is small enough for MWCC's compact `li rD, sym@sda21` small-data
+ * addressing, while a 0x40/0xA0-byte array is not, so retail's real
+ * disasm takes their address via a full `lis`+`addi` pair, not sda21 -
+ * fixed by correcting both extern declarations to the real array size.
+ * Combined with hoisting `lbl_8016CF90`'s own repeated base pointer into
+ * one local `cf90` used throughout (matching retail's own persistent-
+ * register reuse of it, visible directly in the prologue - a case of the
+ * documented "hoist a function's own repeated base-address computation"
+ * exception, not the usual "don't cache a field" rule) - together these
+ * make the ENTIRE prologue's 4 address materializations (`lbl_8016CF90`,
+ * `g_levelTransitionParams`, `lbl_80262520`, `lbl_802624E0`) match retail
+ * instruction-for-instruction, closing what had been the single biggest
+ * remaining structural gap in the whole function. fuzzy_match_percent
+ * 74.76% -> 76.07%. (Tried also hoisting `g_levelTransitionParams` and/or
+ * `lbl_80262520`/`lbl_802624E0` into their own named locals the same way -
+ * every combination of that on top of the size fix REGRESSED relative to
+ * hoisting `cf90` alone; the register scheduler's independent-instruction
+ * reordering doesn't respond to source declaration order the way a
+ * dependency chain would, so more hoisting is not automatically better.)
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
+    u8 *cf90 = lbl_8016CF90;
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f1;
@@ -701,7 +732,7 @@ loop_84:
                         M2C_FIELD(w, u8 *, 0x30) = 5U;
                         M2C_FIELD(w, f32 *, 0xB14) = (f32) lbl_8029E494;
                     } else {
-                        M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(lbl_8016CF90, u8 *, 0x14 + *(w + (temp_r4_3 + 0x3F)));
+                        M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(cf90, u8 *, 0x14 + *(w + (temp_r4_3 + 0x3F)));
 loop_112:
                         temp_r6_3 = M2C_FIELD(w, u8 *, 0x36);
                         if (!(M2C_FIELD(w, s32 *, 0xB1C) & (1 << temp_r6_3))) {
@@ -713,7 +744,7 @@ loop_112:
                     }
                 } else {
                     M2C_FIELD(w, s32 *, 0xB1C) = (s32) (M2C_FIELD(w, s32 *, 0xB1C) & ~(1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40))));
-                    M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(lbl_8016CF90, u8 *, *(w + (M2C_FIELD(w, u8 *, 0xB19) + 0x40)));
+                    M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(cf90, u8 *, *(w + (M2C_FIELD(w, u8 *, 0xB19) + 0x40)));
 loop_116:
                     temp_r6_4 = M2C_FIELD(w, u8 *, 0x36);
                     if (!(M2C_FIELD(w, s32 *, 0xB20) & (1 << temp_r6_4))) {
@@ -797,7 +828,7 @@ loop_146:
                 if (var_r22 != 0) {
                     M2C_FIELD(w, u8 *, 0x30) = 6U;
                     M2C_FIELD(w, u8 *, 0x37) = (u8) var_r21;
-                    memcpy(w + 0x48, lbl_8016CF90 + 0x28, 0x11U);
+                    memcpy(w + 0x48, cf90 + 0x28, 0x11U);
                     M2C_FIELD(w, u8 *, 0x38) = 2U;
                     M2C_FIELD(w, u8 *, 0x3A) = 0U;
                     M2C_FIELD(w, u8 *, 0x39) = 0U;
@@ -852,7 +883,7 @@ loop_146:
                 if (var_r6 != 0) {
                     M2C_FIELD(w, u8 *, 0x30) = 6U;
                     M2C_FIELD(w, u8 *, 0x37) = (u8) var_r21_2;
-                    memcpy(w + 0x48, lbl_8016CF90 + 0x28, 0x11U);
+                    memcpy(w + 0x48, cf90 + 0x28, 0x11U);
                     M2C_FIELD(w, u8 *, 0x38) = 2U;
                     M2C_FIELD(w, u8 *, 0x3A) = 0U;
                     M2C_FIELD(w, u8 *, 0x39) = 0U;
@@ -880,7 +911,7 @@ loop_146:
                 case 1:                             /* switch 2 */
                     if (var_r24 & 0x100) {
                         var_r4_5 = M2C_FIELD(w, u8 *, 0x39);
-                        var_r3 = lbl_8016CF90 + 0x5C + ((var_r4_5 * 4) & 0x3FC);
+                        var_r3 = cf90 + 0x5C + ((var_r4_5 * 4) & 0x3FC);
                         temp_r5_6 = M2C_FIELD(w, u8 *, (temp_r6_9 + var_r4_5 + 0x59)) - 1;
                         temp_r6_10 = temp_r0_9 + ((M2C_FIELD(w, u8 *, 0x3B) - 1) * 0x30);
                         temp_r7_2 = temp_r23 + (temp_r5_6 * 0x30);
@@ -914,7 +945,7 @@ loop_167:
                         temp_r0_11 = temp_r5_6 + 0x48;
                         M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + temp_r11 + 0x58)) = 0;
                         if ((u8) M2C_FIELD(w, u8 *, temp_r0_11) == 0) {
-                            temp_r6_11 = lbl_8016CF90 + 0x5C;
+                            temp_r6_11 = cf90 + 0x5C;
                             temp_r5_7 = temp_r6_11 + (temp_r5_6 * 4);
                             M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = 0;
                             temp_f2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
@@ -930,7 +961,7 @@ loop_167:
                             M2C_FIELD(temp_r7_2, f32 *, 0x14) = (f32) M2C_FIELD(temp_r5_7, u16 *, 2);
                             M2C_FIELD(temp_r7_2, f32 *, 0x18) = (f32) lbl_8029E4A0;
                         } else {
-                            temp_r7_3 = lbl_8016CF90 + 0x5C;
+                            temp_r7_3 = cf90 + 0x5C;
                             M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = temp_r5_6 + 1;
                             temp_r5_8 = temp_r7_3 + (temp_r5_6 * 4);
                             temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
@@ -1006,7 +1037,7 @@ loop_167:
                         if (temp_r5_9 < 5U) {
                             temp_r4_8 = M2C_FIELD(w, u8 *, 0x3A);
                             if ((u8) M2C_FIELD(w, u8 *, (temp_r4_8 + 0x48)) != 0) {
-                                temp_r4_9 = lbl_8016CF90 + 0x5C;
+                                temp_r4_9 = cf90 + 0x5C;
                                 temp_r6_12 = temp_r23 + (temp_r4_8 * 0x30);
                                 temp_f1 = M2C_FIELD(temp_r6_12, f32 *, 0);
                                 temp_r5_10 = temp_r0_9 + (temp_r5_9 * 0x30);
@@ -1153,11 +1184,11 @@ loop_167:
             var_r20_2 += 1;
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);
-        if ((u8) lbl_80262520 != 0) {
-            MaybeAdvanceGrowState(&lbl_80262520, lbl_8029E4B0);
+        if ((u8) lbl_80262520[0] != 0) {
+            MaybeAdvanceGrowState(lbl_80262520, lbl_8029E4B0);
         }
-        if ((u8) lbl_802624E0 != 0) {
-            MaybeUpdateFadeState(&lbl_802624E0, lbl_8029E4B0);
+        if ((u8) lbl_802624E0[0] != 0) {
+            MaybeUpdateFadeState(lbl_802624E0, lbl_8029E4B0);
         }
         var_r31 += 1;
         goto loop_243;
