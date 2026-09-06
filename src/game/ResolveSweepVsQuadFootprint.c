@@ -70,8 +70,8 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  * rewrite gap.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
-    u8 quad[0x38]; /* 4x {x,y,z} corners (0x00-0x2f), pad (0x30), bottomY (0x34) */
-    u8 scratch[0x40];
+    u8 quad[0x38] __attribute__((aligned(16))); /* 4x {x,y,z} corners (0x00-0x2f), pad (0x30), bottomY (0x34) */
+    u8 scratch[0x40] __attribute__((aligned(16)));
     u8 *ref = (u8 *) refPos;
     u8 *p = (u8 *) pos;
     f32 posY = *(f32 *) (p + 4);

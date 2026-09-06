@@ -12,8 +12,8 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
-#include "game/fn_8012f6cc.h"
-#include "game/fn_80141188.h"
+#include "game/fn_8012F588.h"
+#include "game/fn_80141044.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -130,21 +130,43 @@ extern f32 fn_801405CC(f32 x);
  * control flow (cross-checked instruction-by-instruction against the raw
  * disasm), but not attempting to reproduce retail's exact instruction
  * scheduling/selection there, so still NonMatching at the byte level.
- * The repeated "delta vector + call a distance helper" cases share one
- * small real asm helper (this file, below) transcribed directly from
- * disasm since it's used 8x with only the source pointers and target
- * helper varying.
- */
+ * The repeated "delta vector + call a distance helper" cases use one of
+ * 2 real small asm helpers below, transcribed directly from disasm -
+ * CORRECTED from an earlier pass's single shared shape (which matched
+ * only the ComputeDistance3D-feeding sites): the 4 sites feeding
+ * ComputeXZDistance (cases 9/12/15/27) use a real, DIFFERENT instruction
+ * sequence that never loads or stores a real y component at all (both
+ * x and z are loaded via a W=1 single-element `psq_l`, and `ps_sub`ing
+ * two such W=1 loads cancels their 1.0 fillers to a real, if unused,
+ * 0.0 in the delta's y slot) - since ComputeXZDistance itself never
+ * reads delta[1]/y, retail's real source apparently used a genuinely
+ * different, y-skipping helper for these 4 sites rather than paying for
+ * a real y subtraction it would just discard. The 4 sites feeding
+ * ComputeDistance3D (cases 10/13/16/28) keep the original W=0-paired-xy
+ * + W=1-single-z shape below (real y needed, real y computed). */
 static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
-        psq_l f0, 0(a), 0, 0
+        psq_l f3, 0(a), 0, 0
         psq_l f1, 0(b), 0, 0
-        ps_sub f0, f0, f1
-        psq_st f0, 0(dst), 0, 0
-        psq_l f0, 8(a), 0, 0
-        psq_l f1, 8(b), 0, 0
-        ps_sub f0, f0, f1
-        psq_st f0, 8(dst), 0, 0
+        psq_l f2, 8(a), 1, 0
+        psq_l f0, 8(b), 1, 0
+        ps_sub f3, f3, f1
+        ps_sub f2, f2, f0
+        psq_st f3, 0(dst), 0, 0
+        psq_st f2, 8(dst), 1, 0
+    }
+}
+
+static void ComputeVec4DeltaXZ(register f32 *dst, register void *a, register void *b) {
+    ASM {
+        psq_l f3, 0(a), 1, 0
+        psq_l f1, 0(b), 1, 0
+        psq_l f2, 8(a), 1, 0
+        psq_l f0, 8(b), 1, 0
+        ps_sub f3, f3, f1
+        ps_sub f2, f2, f0
+        psq_st f3, 0(dst), 0, 0
+        psq_st f2, 8(dst), 1, 0
     }
 }
 
@@ -184,11 +206,19 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         ComputeNormalizedXZDelta(delta2, ctx + 0x18, ctx + 0x6C);
         dot = delta1[0] * delta2[0] + delta1[1] * delta2[1] + delta1[2] * delta2[2];
         if (dot < lbl_8029CFB4) {
-            /* real 2D cross-product sign test between the same two delta
-             * vectors' XZ components, determining which side of pointA's
-             * facing line pointB2 falls on - transcribed as scalar math,
-             * not retail's exact ps_merge/ps_msub sequence. */
-            f32 cross = delta1[0] * delta2[2] - delta1[2] * delta2[0];
+            /* CORRECTED a real logic bug (operands swapped, not a
+             * cosmetic tie-break): this is the Y component of the full
+             * 3D cross product `delta1 x delta2` (cross.y = A.z*B.x -
+             * A.x*B.z), which determines which side of pointA's facing
+             * line pointB2 falls on - NOT the X-Y-plane cross term the
+             * previous `delta1[0]*delta2[2] - delta1[2]*delta2[0]` form
+             * computed (that's the exact NEGATION of this, confirmed via
+             * full instruction-by-instruction ground-truth disasm trace
+             * of retail's real ps_merge10/ps_muls0/ps_msub/ps_merge01/
+             * ps_neg sequence) - the old form silently inverted every
+             * facing-side decision this case makes. Transcribed as
+             * scalar math, not retail's exact paired-single sequence. */
+            f32 cross = delta1[2] * delta2[0] - delta1[0] * delta2[2];
             if (cross < kActorEventFloatZero) {
                 sign = -1;
             }
@@ -232,7 +262,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 9: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, ctx + 0x18, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta, ctx + 0x18, ctx + 0x6C);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -248,7 +278,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 12: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta, ctx + 0x54, ctx + 0x18);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -263,7 +293,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 15: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x18);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -286,8 +316,14 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(s32 *) (level + 4) &= ~0x1000;
         return;
     case 21:
+        /* CORRECTED - a real wrong-callee bug (fn_8012f6cc has no other
+         * real caller anywhere in the project, the same misattribution
+         * class this file's earlier pass already fixed elsewhere; the
+         * real callee, fn_8012F588, is a genuinely-used function with
+         * real callers in game/LevelStateUpdate.c and siblings, confirmed
+         * via ground-truth disasm at this exact call site). */
         if (*(u32 *) (level + 0x378) == 0) {
-            *(void **) (level + 0x378) = fn_8012f6cc(0xC, 0x100, 0x40);
+            *(void **) (level + 0x378) = fn_8012F588(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC(level + 0x300, level + 0x354, 1) != 0) {
             fn_8003ED64(level + 0x300);
@@ -346,7 +382,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 27: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x6C);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -363,7 +399,12 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) (level + 0x710) = ARG(f32, 1);
         return;
     case 31:
-        *(f32 *) &record->result = fn_80141188();
+        /* CORRECTED - another wrong-callee bug, same misattribution class
+         * as case 21 above: fn_80141188 has no other real caller anywhere
+         * in the project, while fn_80141044 (zero-arg, f32-returning,
+         * same signature) has 4 genuine real callers elsewhere - confirmed
+         * via ground-truth disasm at this exact call site. */
+        *(f32 *) &record->result = fn_80141044();
         return;
     case 32:
         *(s8 *) (slot + 0x7F) = ARG(s8, 1);
