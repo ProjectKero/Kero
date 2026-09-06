@@ -44,7 +44,10 @@ extern f32 lbl_8029ED5C;
  * after the prologue, ahead of every other computation; this compile
  * loads them just before their first use - tried hoisting via explicit
  * `minSeed`/`maxSeed` locals with no effect, a real MWCC scheduling
- * tie-break, not chased further.
+ * tie-break. A decomp-permuter run (~5500 iterations, -j 8, GC/2.7 +
+ * `-use_lmw_stmw on`) found an improved-but-nonzero score (120 vs base
+ * 280) without reaching an exact match - a real, not-yet-closed
+ * residual, not confirmed unfixable given the run length.
  */
 s32 TestCollisionNodeAabbOverlap(void *node, void *boxMin, void *boxMax) {
     f32 minSeed = lbl_8029ED5C;

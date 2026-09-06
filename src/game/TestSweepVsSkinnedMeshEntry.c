@@ -81,7 +81,11 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  * output (or, on a first iteration whose first qualifying record takes
  * this path, genuinely uninitialized stack). Reproduced as a plain
  * uninitialized local to match retail's real (likely latent) behavior
- * rather than inventing a fabricated default.
+ * rather than inventing a fabricated default. A decomp-permuter run
+ * (~2800+ iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) found an
+ * improved-but-nonzero score (1575 vs base 2005) without reaching an
+ * exact match - a real, not-yet-closed residual, not confirmed
+ * unfixable given the run length.
  */
 s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
     u8 *a1 = (u8 *) a;

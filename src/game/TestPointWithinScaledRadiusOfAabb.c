@@ -42,7 +42,10 @@ typedef struct {
  * (a correctness-breaking mutation the difflib-based scorer can't see -
  * see kero_permuter_setup memory's AcquireResourceSlot precedent for the
  * same false-positive mechanism), so none are safe to port back. Real
- * logic/operand roles fully confirmed via disasm cross-check.
+ * logic/operand roles fully confirmed via disasm cross-check. Re-ran
+ * longer (~3200 iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) after the
+ * CollisionNode struct conversion - same pattern held, best score 1855
+ * vs base 2140, still no zero-score/safe candidate found.
  */
 s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
     CollisionNode *a1 = (CollisionNode *) a;
