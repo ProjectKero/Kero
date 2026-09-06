@@ -1,33 +1,38 @@
-From 90df4a3373b985e69470b2c24529593b34065016 Mon Sep 17 00:00:00 2001
+From 77a44991abc7b9457072515b0b7ef81173dd2073 Mon Sep 17 00:00:00 2001
 From: Project Kero <projectkero@protonmail.com>
-Date: Sun, 6 Sep 2026 08:45:37 -0400
+Date: Sun, 6 Sep 2026 09:03:14 -0400
 Subject: [PATCH] Kero-local patch: opt-in population/evolutionary search mode
 
-Adds --population-size/--generation-interval/--population-fresh-fraction,
-all opt-in and defaulting to fully preserve today's exact behavior (0 =
-off). When enabled, the coordinator tracks the top N candidates found so
-far per permuter (seeded with base.c, updated at the same point candidates
-are already written to output-N-M/) and periodically enqueues a Reseed
-control message per live local worker onto the shared task queue, splitting
-between resetting a worker to base.c (diversity) and branching it onto a
-random elite population member (compounding progress) -- instead of every
-worker being stuck with only its own --keep-prob random walk or a full
-reset. Permuter.reseed_from_source() re-points a worker's own
-_permutations/_cur_cand/_last_score without touching base_score/base_hash/
-hashes, so scores stay comparable across the whole run regardless of which
-generation a candidate came from.
+Adds --population-size/--generation-interval/--population-fresh-fraction
+(0 = off, byte-identical default behavior preserved). When enabled,
+tracks the top-N candidates per permuter (seeded from base.c, updated
+whenever a candidate is already written to output-N-M/) and every
+--generation-interval seconds enqueues one Reseed control message per
+live local worker, split between resetting to base.c (diversity) and
+branching onto a random elite population member (compounding
+progress) - addressing a real limitation of the default single
+continuous --keep-prob random walk, which has no way to escape a rut
+except a full restart back to base.c.
 
-Built and tested against real Kero decompilation targets: verified real
-match-percentage effect requires a rebuild + rawdiff, not just the
-permuter's own difflib score (which the tool never treats as ground truth
-by itself).
+Permuter.reseed_from_source() re-points only a workers trajectory
+(_permutations/_cur_cand/_last_score), never base_score/base_hash/
+hashes, so scores stay comparable across the whole run. Works because
+perm_parse auto-wraps any macro-free text (including a prior
+candidates fully-materialized source) in a RandomizerPerm.
+
+Generation-dispatch print statements use flush=True - without it,
+stdout redirected to a file (not a TTY) block-buffers the message,
+which can be lost entirely if the process is force-killed before a
+natural flush (exactly how a stalled run gets stopped by this
+projects own stall-timeout guardrail) - confirmed via a direct
+force-kill test.
 ---
- src/main.py     | 199 +++++++++++++++++++++++++++++++++++++++++++++++-
+ src/main.py     | 200 +++++++++++++++++++++++++++++++++++++++++++++++-
  src/permuter.py |  37 ++++++++-
- 2 files changed, 231 insertions(+), 5 deletions(-)
+ 2 files changed, 232 insertions(+), 5 deletions(-)
 
 diff --git a/src/main.py b/src/main.py
-index 73b7ea5..e3bca1c 100644
+index 73b7ea5..922d362 100644
 --- a/src/main.py
 +++ b/src/main.py
 @@ -5,6 +5,7 @@ import multiprocessing
@@ -175,7 +180,7 @@ index 73b7ea5..e3bca1c 100644
              permuter_index, seed = queue_item
              permuter = permuters[permuter_index]
  
-@@ -284,6 +370,53 @@ def multiprocess_worker(
+@@ -284,6 +370,54 @@ def multiprocess_worker(
          output_queue.cancel_join_thread()
  
  
@@ -221,7 +226,8 @@ index 73b7ea5..e3bca1c 100644
 +    print(
 +        f"\n[generation {context.generations_run}] reseeded {active_workers} "
 +        f"worker(s): {from_base} -> base.c, {from_pop} -> population member "
-+        f"(population sizes: {pop_sizes})"
++        f"(population sizes: {pop_sizes})",
++        flush=True,
 +    )
 +    return now
 +
@@ -229,7 +235,7 @@ index 73b7ea5..e3bca1c 100644
  def run(options: Options) -> List[int]:
      last_time = time.time()
      try:
-@@ -403,10 +536,23 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+@@ -403,10 +537,23 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
          print("No permuters!")
          return []
  
@@ -254,7 +260,7 @@ index 73b7ea5..e3bca1c 100644
  
      if options.debug_mode:
          print("End of Debug Mode... Exiting")
-@@ -423,7 +569,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+@@ -423,7 +570,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
              start = time.time()
  
              result = permuter.try_eval_candidate(seed)
@@ -263,7 +269,7 @@ index 73b7ea5..e3bca1c 100644
                  found_zero = True
                  if options.stop_on_zero:
                      break
-@@ -507,7 +653,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+@@ -507,7 +654,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
  
          def process_result(work: WorkDone, who: Optional[str]) -> bool:
              permuter = context.permuters[work.perm_index]
@@ -272,7 +278,7 @@ index 73b7ea5..e3bca1c 100644
  
          def get_task(perm_index: int) -> Optional[Tuple[int, int]]:
              nonlocal next_iterator_index, seed_iterators_remaining
-@@ -534,8 +680,12 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+@@ -534,8 +681,12 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
          # but workers can ask us to add more tasks into the system if they run
          # out of work. (This will happen e.g. at the very beginning, when the
          # queues are empty.)
@@ -285,7 +291,7 @@ index 73b7ea5..e3bca1c 100644
              feedback, source, who = feedback_queue.get()
              if isinstance(feedback, Finished):
                  process_finish(feedback, source)
-@@ -778,6 +928,44 @@ def main() -> None:
+@@ -778,6 +929,44 @@ def main() -> None:
          "Not recommended: it increases score volatility in combination "
          "with insertions/deletions.",
      )
@@ -330,7 +336,7 @@ index 73b7ea5..e3bca1c 100644
  
      args = parser.parse_args()
  
-@@ -808,6 +996,9 @@ def main() -> None:
+@@ -808,6 +997,9 @@ def main() -> None:
          debug_mode=args.debug_mode,
          speed=args.speed,
          ign_branch_targets=args.ign_branch_targets,
@@ -405,3 +411,5 @@ index 861efde..8528436 100644
 -- 
 2.53.0.windows.1
 
+running: bash -c git -C tools/permuter format-patch -1 HEAD --stdout
+ACL on tools/permuter: reapplied
