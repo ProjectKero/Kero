@@ -191,6 +191,9 @@ game/fn_800085E0.c:
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
+game/fn_8000BAFC.c:
+	.text       start:0x8000BAFC end:0x8000C508
+
 game/LevelStateUpdate.c:
 	.text       start:0x8000C508 end:0x8000CDA8
 
@@ -737,8 +740,14 @@ game/GetActorExtraDataIntField0x24.c:
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
+game/fn_8004ADBC.c:
+	.text       start:0x8004ADBC end:0x8004B898
+
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
+
+game/fn_8004C3F4.c:
+	.text       start:0x8004C3F4 end:0x8004CC7C
 
 game/fn_8004D254.c:
 	.text       start:0x8004D254 end:0x8004D280
@@ -1181,6 +1190,12 @@ game/StateByte8029C142Cluster.c:
 
 game/TryClaimFlaggedSlot2.c:
 	.text       start:0x80094F14 end:0x80094F40
+
+game/fn_800966BC.c:
+	.text       start:0x800966BC end:0x80096EE4
+
+game/fn_80096EE4.c:
+	.text       start:0x80096EE4 end:0x800977A8
 
 game/LevelStateUpdateSuddenDeath.c:
 	.text       start:0x800977A8 end:0x80097E0C
@@ -1788,6 +1803,9 @@ game/MaybeMarkSlotType2.c:
 
 game/AllocViewportState.c:
 	.text       start:0x800BF040 end:0x800BF0A8
+
+game/fn_800BF0FC.c:
+	.text       start:0x800BF0FC end:0x800BF94C
 
 game/SetupHubTransitionHintWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
