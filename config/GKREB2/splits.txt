@@ -1347,6 +1347,9 @@ game/AllocCountedArray.c:
 game/fn_800A63DC.c:
 	.text       start:0x800A63DC end:0x800A6F08
 
+game/fn_800A6F08.c:
+	.text       start:0x800A6F08 end:0x800A76FC
+
 game/fn_800AA7CC.c:
 	.text       start:0x800AA7CC end:0x800AA830
 
