@@ -1344,6 +1344,9 @@ game/sweep/sweep_800A636C.c:
 game/AllocCountedArray.c:
 	.text       start:0x800A6378 end:0x800A63DC
 
+game/fn_800A63DC.c:
+	.text       start:0x800A63DC end:0x800A6F08
+
 game/fn_800AA7CC.c:
 	.text       start:0x800AA7CC end:0x800AA830
 
