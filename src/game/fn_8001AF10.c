@@ -163,7 +163,18 @@ void fn_8001AF10(void *arg0, void *arg1, f32 farg0) {
         }
 
         if (bound > *(f32 *) (self + 0x3c) + *(f32 *) (self + 0x24)) {
+            /* Both sub-paths below fall through into the SAME "build and
+             * spawn the trail marker" tail (real disasm: the counter>4
+             * path's fn_800224DC(0xE) is immediately followed by an
+             * unconditional branch INTO the fn_80141044/marker-build
+             * code, not a separate exit) - only the extra 0x14D/0xF4
+             * events and the fn_80006F3C-vs-fn_801420F8 reflect step are
+             * skipped when the counter overflows. */
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
+            Mtx44 rotMtx;
+            f32 angle;
+            void *marker;
+
             *(u8 *) (obj + 0x7e) = counter;
 
             if (counter > 4U) {
@@ -172,10 +183,7 @@ void fn_8001AF10(void *arg0, void *arg1, f32 farg0) {
                 MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
                 fn_800224DC((s32) arg0, 0xE);
             } else {
-                Mtx44 rotMtx;
                 s32 vecOut[3];
-                f32 angle;
-                void *marker;
 
                 MaybeInvokeMarkerCallbackB(0x14D, self + 0x38);
                 MaybeInvokeMarkerCallbackB(0xF4, self + 0x38);
@@ -190,33 +198,33 @@ void fn_8001AF10(void *arg0, void *arg1, f32 farg0) {
                     fn_801420F8(rotMtx, lbl_8029CB7C * (fn_80141044() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                 }
+            }
 
-                angle = fn_80141044();
-                marker = *(void **) (obj + 0x110);
-                *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-                *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
-                *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
-                *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
-                *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-                *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) (self + 0x38);
-                *(s32 *) ((u8 *) marker + 0x1c) = *(s32 *) (self + 0x3c);
-                *(s32 *) ((u8 *) marker + 0x20) = *(s32 *) (self + 0x40);
-                *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
+            angle = fn_80141044();
+            marker = *(void **) (obj + 0x110);
+            *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
+            *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+            *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
+            *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
+            *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
+            *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) (self + 0x38);
+            *(s32 *) ((u8 *) marker + 0x1c) = *(s32 *) (self + 0x3c);
+            *(s32 *) ((u8 *) marker + 0x20) = *(s32 *) (self + 0x40);
+            *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
-                if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                    fn_8003ED64(marker);
-                    *(u16 *) ((u8 *) marker + 0x7e) = 0;
+            if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
+                fn_8003ED64(marker);
+                *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
-                    fn_800224DC((s32) arg0, 0xB);
-                    if ((s16) *(s16 *) (lbl_80262718 + 0x6A) != 0) {
-                        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6A), (void *) 8, 0);
-                    }
-                    {
-                        u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
-                        s8 idx = *(s8 *) (slot + 0x91);
-                        if (idx >= 0) {
-                            fn_8013F764(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
-                        }
+                fn_800224DC((s32) arg0, 0xB);
+                if ((s16) *(s16 *) (lbl_80262718 + 0x6A) != 0) {
+                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6A), (void *) 8, 0);
+                }
+                {
+                    u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                    s8 idx = *(s8 *) (slot + 0x91);
+                    if (idx >= 0) {
+                        fn_8013F764(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                     }
                 }
             }
