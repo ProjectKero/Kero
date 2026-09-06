@@ -1,22 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/BuildRotationMatrices.h"
 #include "game/CalcProjectileRange.h"
+#include "game/ComputeNormalizedXZDelta.h"
 #include "game/GetReflectionAngle.h"
+#include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8000942C.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_8012f6cc.h"
-#include "game/fn_80140670.h"
-#include "game/fn_801406e8.h"
-#include "game/fn_80140df8.h"
-#include "game/fn_80140fb0.h"
-#include "game/fn_80141060.h"
-#include "game/fn_801410a0.h"
 #include "game/fn_80141188.h"
-#include "game/fn_8014223c.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -24,23 +20,46 @@
 #define ASM
 #endif
 
-/* Real callees, address-confirmed via disasm at each individual call site
- * (not m2c's own symbolication, which mismatched several of these on a
- * first pass - see this file's own top comment). None has its own body
- * reversed yet; signatures are best-effort from call-site register shape
- * only, same convention as every other still-unclaimed neighbor declared
- * `extern` elsewhere in this project. */
- /* already landed, game/... */
- /* game/GetReflectionAngle.c - GetReflectionAngle, already landed */
- /* same delta-vector shape as MaybeComputeVec4Delta below, called directly by retail here rather than inlined */
- /* game/Vec3NormalizeH.c - Vec3NormalizeH, already landed */
- /* likely an inverse-trig/magnitude helper, feeds a signed-angle result */
- /* also called with just 1 arg at one site - real arg count/defaults unconfirmed */
-
 extern const f32 kActorEventFloatZero;
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
+extern const f32 kHalfPi;
 extern f32 lbl_8029CFB4;
+
+/* fn_801405A4 (game/GetReflectionAngle.c) is `kHalfPi - fn_801405CC(x)`, i.e.
+ * a real arccos(x) - see game/QuatSlerp.c's own confirmed writeup. Ground
+ * truth disasm at THIS file's own 2 angle-from-dot call sites (cases 0 and
+ * 23) confirmed retail calls fn_801405A4/fn_801405CC here too (an earlier
+ * pass's m2c-guessed `fn_801406e8` was simply the wrong callee - a real
+ * bug, not a tie-break). Calling the exposed fn_801405CC directly with an
+ * explicit `dot` argument (rather than relying on retail's own fragile
+ * "hidden f1 forward" bare fn_801405A4() idiom - fine for retail's own
+ * compile, but not guaranteed to keep `dot` sitting in f1 across this
+ * dispatcher's many other cases) - same local-extern convention
+ * game/QuatSlerp.c already established for this exact ABI mismatch. */
+extern f32 fn_801405CC(f32 x);
+
+/* fn_80140F1C/fn_80140F5C (build/GKREB2/asm/auto_01_80140EE0_text.s,
+ * 0x80140F1C/0x80140F5C, 0x40/0x44 bytes) are a real sibling pair of small
+ * homogeneous-magnitude helpers (same ps_rsqrte/ps_nmsub Newton-Raphson
+ * idiom as game/Vec3NormalizeH.c, confirmed via disasm): fn_80140F1C reads
+ * only a delta's x/z (`sqrt(x^2+z^2+1)`, a horizontal/XZ-plane distance,
+ * y ignored entirely), fn_80140F5C reads the full x/y/z
+ * (`sqrt(x^2+y^2+z^2+1)`, a real 3D distance). Ground-truth disasm at
+ * every one of this file's own 8 "delta + distance helper" call sites
+ * (cases 9/10/12/13/15/16/27/28) confirmed retail calls THESE two
+ * functions, not the previously-guessed `fn_80141060`/`fn_801410a0` (both
+ * addresses that turned out to have no other real caller anywhere in the
+ * project - a pure m2c misattribution, not a tie-break). fn_80140F1C
+ * already has an existing (different, still-unverified) 2-arg header used
+ * by game/fn_800B4A04.c - kept as a local 1-arg override here rather than
+ * touching that shared header, per this project's genuine-ABI-disagreement
+ * convention (see game/QuatSlerp.c); that other file's own signature looks
+ * newly suspect too (this is a real, single-pointer-argument body with no
+ * second parameter read anywhere in its 0x40 bytes) but fixing it is out
+ * of this file's own scope. */
+extern f32 fn_80140F1C(f32 *delta);
+extern f32 fn_80140F5C(f32 *delta);
 
 /**
  * @note Address: 0x80025F50
@@ -72,18 +91,51 @@ extern f32 lbl_8029CFB4;
  * silently emptied the whole case list. Fixed by synthesizing real labels
  * for these offsets before block-splitting.
  *
- * NonMatching, not chased to byte-parity - two cases (0 and 23) are real,
- * multi-step Gekko paired-single vector-angle computations (delta vector,
- * dot product via ps_mul/ps_madd/ps_sum0, a magnitude/angle helper call,
- * then a 2D cross-product sign test) that this file reproduces with
+ * NonMatching. UPDATED - a systematic sweep of this dispatcher's real
+ * callees (ground-truth disasm at every individual call site, not m2c's
+ * own symbolication) found and fixed 4 separate genuinely-wrong-callee
+ * bugs left by an earlier m2c-based pass (real logic bugs, not cosmetic
+ * register tie-breaks - each compiled fine and "looked plausible" since
+ * every guessed callee was itself a real, existing address, just the
+ * WRONG one for these call sites):
+ *   - case 0's delta computation was calling the raw, non-normalizing
+ *     `fn_80140df8`-style helper instead of the real
+ *     game/ComputeNormalizedXZDelta.c (a NEW decompile this pass, TRUE
+ *     100%) - retail normalizes both delta vectors before the dot/
+ *     cross-product angle test, this file's earlier version did not.
+ *   - cases 0 and 23's "angle from dot" call was `fn_801406e8` (an
+ *     address with no other real caller anywhere in the project - a pure
+ *     m2c misattribution) instead of the real arccos helper
+ *     (`fn_801405A4`/`fn_801405CC`, `kHalfPi - fn_801405CC(x)` - see
+ *     game/QuatSlerp.c's own confirmed writeup of this exact function).
+ *   - case 23's whole delta/dot construction was rebuilt from scratch:
+ *     retail computes a full 3D delta AND its own horizontal (XZ-plane,
+ *     y=0) projection, normalizes BOTH via the already-landed
+ *     game/Vec3NormalizeH.c (fn_80140E6C - NOT the earlier guess of
+ *     `fn_80140fb0`), then dots them to get the elevation angle between
+ *     two points - not a "repack, purpose unknown" as previously flagged.
+ *   - cases 9/10/12/13/15/16/27/28's "delta + distance helper" cluster
+ *     was calling `fn_80141060`/`fn_801410a0` (again, addresses with no
+ *     other real caller project-wide) instead of the real sibling pair
+ *     `fn_80140F1C` (horizontal/XZ distance) and `fn_80140F5C` (full 3D
+ *     distance) - see the extern comment above for the disasm detail.
+ *   - case 3/6 was calling `fn_8014223c`/`fn_80140670`/`fn_80140fb0`
+ *     (none ever really called here) instead of the real sequence: build
+ *     a Y-axis rotation matrix (already-landed game/BuildRotationMatrices.c,
+ *     fn_801420F8), apply it in place via the already-landed
+ *     game/RotatePoint.c, then re-normalize via fn_80140E6C.
+ *
+ * Two of the above (cases 0 and 23) are still real, multi-step Gekko
+ * paired-single vector-angle computations that this file reproduces with
  * ordinary scalar C float math instead of hand-transcribed paired-single
- * asm - functionally equivalent (same real callees, same real field
- * offsets, same real control flow, cross-checked instruction-by-instruction
- * against the raw disasm) but not attempting to reproduce retail's exact
- * instruction selection there. The repeated "delta vector + call a
- * distance helper" cases (9/10/12/13/15/16/27/28) share one small real
- * asm helper (this file, below) transcribed directly from disasm since
- * it's used 8x with only the source pointers and target helper varying.
+ * asm - now calling the CORRECT real callees with the CORRECT real
+ * control flow (cross-checked instruction-by-instruction against the raw
+ * disasm), but not attempting to reproduce retail's exact instruction
+ * scheduling/selection there, so still NonMatching at the byte level.
+ * The repeated "delta vector + call a distance helper" cases share one
+ * small real asm helper (this file, below) transcribed directly from
+ * disasm since it's used 8x with only the source pointers and target
+ * helper varying.
  */
 static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
@@ -116,15 +168,22 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) (ctx + 0xC) += (kPi * ARG(f32, 1)) / kHalfCircleDegrees;
         /* fallthrough */
     case 1:
-        record->result = (kHalfCircleDegrees * *(f32 *) (ctx + 0xC)) / kPi;
+        *(f32 *) &record->result = (kHalfCircleDegrees * *(f32 *) (ctx + 0xC)) / kPi;
         return;
     case 0: {
-        f32 delta1[4], delta2[4];
+        /* Real callee is ComputeNormalizedXZDelta (was misidentified as the
+         * raw, non-normalizing fn_80140df8 - a genuine logic bug, not a
+         * cosmetic gap: ground-truth disasm at this exact call site
+         * confirmed retail normalizes BOTH delta vectors before the dot/
+         * cross-product angle test below, see that function's own header
+         * comment). */
+        f32 delta1[4] __attribute__((aligned(16)));
+        f32 delta2[4] __attribute__((aligned(16)));
         f32 dot, mag;
         s32 sign = 1;
 
-        fn_80140df8(delta1, ctx + 0x18, ctx + 0x54);
-        fn_80140df8(delta2, ctx + 0x18, ctx + 0x6C);
+        ComputeNormalizedXZDelta(delta1, ctx + 0x18, ctx + 0x54);
+        ComputeNormalizedXZDelta(delta2, ctx + 0x18, ctx + 0x6C);
         dot = delta1[0] * delta2[0] + delta1[1] * delta2[1] + delta1[2] * delta2[2];
         if (dot < lbl_8029CFB4) {
             /* real 2D cross-product sign test between the same two delta
@@ -136,16 +195,26 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
                 sign = -1;
             }
         }
-        mag = fn_801406e8(dot);
-        record->result = (f32) sign * ((kHalfCircleDegrees * mag) / kPi);
+        mag = kHalfPi - fn_801405CC(dot);
+        *(f32 *) &record->result = (f32) sign * ((kHalfCircleDegrees * mag) / kPi);
         return;
     }
     case 3:
     case 6: {
-        f32 tmp[4];
-        fn_8014223c(tmp, (kPi * ARG(f32, 1)) / kHalfCircleDegrees);
-        fn_80140670(ctx + 0x24, ctx + 0x24, tmp);
-        fn_80140fb0(ctx + 0x24, (void *) 0, (void *) 0); /* real 2nd/3rd args unconfirmed here too */
+        /* CORRECTED (was calling 3 wrong callees - fn_8014223c/fn_80140670/
+         * fn_80140fb0 - none of which retail actually calls here, a real
+         * bug not a tie-break, confirmed via ground-truth disasm): builds
+         * a real Y-axis rotation matrix via the already-landed
+         * game/BuildRotationMatrices.c (fn_801420F8) for the converted
+         * angle, applies it to `ctx+0x24` in place via the already-landed
+         * game/RotatePoint.c, then re-normalizes it via
+         * game/Vec3NormalizeH.c (fn_80140E6C) - the same "rotate then
+         * re-normalize a direction vector" idiom used all over this
+         * codebase's course/actor-facing code. */
+        Mtx44 rotMtx;
+        fn_801420F8(rotMtx, (kPi * ARG(f32, 1)) / kHalfCircleDegrees);
+        RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
+        fn_80140E6C(ctx + 0x24);
         fn_8000942C(level, ctx);
         return;
     }
@@ -161,56 +230,56 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         }
         /* fallthrough */
     case 2:
-        record->result = *(f32 *) (level + 0x300);
+        *(f32 *) &record->result = *(f32 *) (level + 0x300);
         return;
     case 9: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x18, ctx + 0x6C);
-        record->result = fn_80141060(delta);
+        *(f32 *) &record->result = fn_80140F1C(delta);
         return;
     }
     case 10: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         void *p = *(void **) (slot + 0x10);
         MaybeComputeVec4Delta(delta, ctx + 0x6C, (u8 *) p + 0x38);
-        record->result = fn_801410a0(delta);
+        *(f32 *) &record->result = fn_80140F5C(delta);
         return;
     }
     case 11:
-        record->result = *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C);
+        *(f32 *) &record->result = *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C);
         return;
     case 12: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
-        record->result = fn_80141060(delta);
+        *(f32 *) &record->result = fn_80140F1C(delta);
         return;
     }
     case 13: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
-        record->result = fn_801410a0(delta);
+        *(f32 *) &record->result = fn_80140F5C(delta);
         return;
     }
     case 14:
-        record->result = *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C);
+        *(f32 *) &record->result = *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C);
         return;
     case 15: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
-        record->result = fn_80141060(delta);
+        *(f32 *) &record->result = fn_80140F1C(delta);
         return;
     }
     case 16: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
-        record->result = fn_801410a0(delta);
+        *(f32 *) &record->result = fn_80140F5C(delta);
         return;
     }
     case 17:
-        record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x1C);
+        *(f32 *) &record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x1C);
         return;
     case 18:
-        record->result = CalcProjectileRange(*(f32 *) (level + 0x300), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
+        *(f32 *) &record->result = CalcProjectileRange(*(f32 *) (level + 0x300), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
         return;
     case 19:
         *(s32 *) (level + 4) |= 0x1000;
@@ -230,56 +299,73 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) (ctx + 0) = fn_80041A14(ARG(f32, 1), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
         return;
     case 23: {
-        /* Real retail also repacks {delta.x, a pooled constant, delta.z}
-         * into a second 3-float struct and calls fn_80140fb0 twice (once
-         * on the raw 4-float delta, once on the repacked one) before the
-         * dot product below - purpose not understood yet, so this
-         * reproduces the delta/dot/angle math only, not that repacking
-         * step. Both fn_80140fb0 calls' real 2nd/3rd args are also
-         * unconfirmed (only ever seen called with implicit/absent extra
-         * args across this file's call sites). */
-        f32 delta[4];
-        f32 dot, mag, ratio;
+        /* Real elevation-angle computation - CORRECTED (an earlier pass's
+         * "repack + fn_80140fb0 x2, purpose not understood" guess was
+         * wrong on 2 counts, confirmed via ground-truth disasm): retail
+         * computes `delta = b - a` (full xyz, `b`=ctx+0x6C, `a`=ctx+0x18),
+         * builds a SECOND vector by reusing delta's own x/z components
+         * with y forced to 0 (delta's horizontal/XZ-plane projection, not
+         * a repacked call - the "pooled constant" was correctly guessed
+         * as the 0.0 fill, just not its real source), normalizes BOTH
+         * vectors in place via game/Vec3NormalizeH.c (fn_80140E6C) - NOT
+         * fn_80140fb0 - then dots them (`deltaHat . deltaHatXZ`) to get
+         * cos(elevation), feeds that through the real arccos
+         * (fn_801405A4/fn_801405CC, see this file's own top-of-file
+         * comment) to get the elevation angle in radians, and negates the
+         * final degrees-scaled ratio when delta.y > 0 (b sits above a -
+         * normalizing by a positive scale preserves y's sign, so testing
+         * the un-normalized delta.y first is equivalent to retail's own
+         * post-normalize test and lets this reuse a single `delta` local
+         * ARG(f32,1) is NOT used here - an earlier pass's guess). */
+        f32 delta[4] __attribute__((aligned(16)));
+        f32 deltaXZ[4] __attribute__((aligned(16)));
+        f32 dot, angle, ratio, rawDeltaY;
 
         MaybeComputeVec4Delta(delta, ctx + 0x6C, ctx + 0x18);
-        dot = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
-        mag = fn_801406e8(dot);
-        ratio = (kHalfCircleDegrees * mag) / kPi;
-        if (ARG(f32, 1) > kActorEventFloatZero) {
+        rawDeltaY = delta[1];
+        deltaXZ[0] = delta[0];
+        deltaXZ[1] = kActorEventFloatZero;
+        deltaXZ[2] = delta[2];
+        fn_80140E6C(delta);
+        fn_80140E6C(deltaXZ);
+        dot = delta[0] * deltaXZ[0] + delta[2] * deltaXZ[2];
+        angle = kHalfPi - fn_801405CC(dot);
+        ratio = (kHalfCircleDegrees * angle) / kPi;
+        if (rawDeltaY > kActorEventFloatZero) {
             ratio = -ratio;
         }
-        record->result = ratio;
+        *(f32 *) &record->result = ratio;
         return;
     }
     case 24:
         *(f32 *) (slot + 0x8C) = ARG(f32, 1);
         return;
     case 25:
-        record->result = *(f32 *) (level + ARG(s32, 1) * 0xA0 + 0xA0);
+        *(f32 *) &record->result = *(f32 *) (level + ARG(s32, 1) * 0xA0 + 0xA0);
         return;
     case 26:
-        record->result = *(f32 *) (slot + 0x8C);
+        *(f32 *) &record->result = *(f32 *) (slot + 0x8C);
         return;
     case 27: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
-        record->result = fn_80141060(delta);
+        *(f32 *) &record->result = fn_80140F1C(delta);
         return;
     }
     case 28: {
-        f32 delta[4];
+        f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
-        record->result = fn_801410a0(delta);
+        *(f32 *) &record->result = fn_80140F5C(delta);
         return;
     }
     case 29:
-        record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70);
+        *(f32 *) &record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70);
         return;
     case 30:
         *(f32 *) (level + 0x710) = ARG(f32, 1);
         return;
     case 31:
-        record->result = fn_80141188();
+        *(f32 *) &record->result = fn_80141188();
         return;
     case 32:
         *(s8 *) (slot + 0x7F) = ARG(s8, 1);
