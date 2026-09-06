@@ -758,6 +758,9 @@ game/ResetLevelExitGlobalsGroupB.c:
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
 
+game/fn_8004E574.c:
+	.text       start:0x8004E574 end:0x8004EA90
+
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
 
