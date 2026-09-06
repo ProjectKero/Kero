@@ -7,6 +7,19 @@ extern void *g_actorManager;
 extern f32 lbl_8029ED5C;
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
 
+/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
+ * every abs() in this function - same MWCC-intrinsic-vs-real-instruction
+ * gap and same fix as game/MaybeDrawActorMarkerGeometry.c's own `PsAbs`. */
+static f32 PsAbs(register f32 x) {
+    register f32 result;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        ps_abs result, x
+    }
+#endif // clang-format on
+    return result;
+}
+
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
@@ -29,16 +42,40 @@ extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
  *
  * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h)
  * rather than a raw offset-cast pointer.
- * NonMatching (raw_bytes_match: retail 540 bytes vs our 468): QueryCollisionTreeRange
- * (itself depending on the unlanded fn_8012C5C4) is not byte-matched, so
- * no byte-match attempted here either. Real logic and control flow
- * confirmed correct via full instruction cross-check against ground-
- * truth disasm, including the exact same-sign/opposite-sign branch
+ *
+ * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
+ * confirms the real function never reads it (immediately overwrites r3
+ * with `g_actorManager` before ever consulting it); the caller (fn_80010C58,
+ * @0x80010D48) passes its own first argument straight through. Confirmed
+ * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
+ * mr r5,...outValue; mr r6,...outNode`) that the true signature has this
+ * dead param FIRST, shifting pos/outValue/outNode one register right of
+ * what an m2c-inferred 4-argument signature would guess - a live instance
+ * of the "dead-first-register K&R shape" pattern.
+ *
+ * NonMatching, but improved 48.2% -> 88.5% fuzzy this session via 3 register-
+ * tiebreak fixes on top of the dead-param signature fix above: (1) every
+ * abs() is a real `PsAbs` (`ps_abs`) call, not a ternary - MWCC's `__fabsf`
+ * intrinsic compiles to scalar `fabs`, not `ps_abs`, same known gap as
+ * game/MaybeDrawActorMarkerGeometry.c; (2) each sign test reads the
+ * float's raw bit pattern as `s32` (`*(s32 *) &x < 0`) instead of a
+ * floating `>= 0.0f` compare - retail uses a plain integer `cmpwi`, not
+ * `fcmpo`, to test sign; (3) `qMax`/`qMin` locals declared in that order
+ * (not `qMin`/`qMax`) to match retail's real stack layout (qMin at the
+ * LOWER address despite `qMax` textually first in the declaration).
+ * QueryCollisionTreeRange (itself depending on the unlanded fn_8012C5C4)
+ * is not byte-matched, so full byte-match isn't attempted here either -
+ * the remaining ~100 real diffs are a genuine, not-yet-chased -O4
+ * instruction-scheduling residual (a few register-numbering swaps and one
+ * delayed-store reordering in the qMin/qMax setup) on top of that. Real
+ * logic and control flow confirmed correct via full instruction cross-
+ * check against ground-truth disasm (also cross-checked via m2c against
+ * the real target .s), including the exact same-sign/opposite-sign branch
  * structure and the always-true dead branch.
  */
-s32 FindNearestSteppableNodeY(void *arg1, f32 *outValue, void **outNode, f32 radius) {
+s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
-    f32 qMin[3], qMax[3];
+    f32 qMax[3], qMin[3];
     void *list;
     f32 best;
     f32 bestValue = 0.0f;
@@ -55,8 +92,8 @@ s32 FindNearestSteppableNodeY(void *arg1, f32 *outValue, void **outNode, f32 rad
         return 0;
     }
 
-    best = lbl_8029ED5C;
     *outNode = NULL;
+    best = lbl_8029ED5C;
 
     for (; list != NULL; list = (void *) ((CollisionNode *) list)->next) {
         CollisionNode *node = (CollisionNode *) list;
@@ -80,15 +117,17 @@ s32 FindNearestSteppableNodeY(void *arg1, f32 *outValue, void **outNode, f32 rad
 
         if (valid) {
             f32 d;
-            f32 absPosY = (pos[1] < 0.0f) ? -pos[1] : pos[1];
-            f32 absValue = (value < 0.0f) ? -value : value;
 
-            if ((value >= 0.0f) == (pos[1] >= 0.0f)) {
-                d = absPosY - absValue;
+            /* Retail tests each float's sign via a raw bit-pattern integer
+             * compare (`lwz`+`cmpwi`), not a floating-point `>= 0.0f`
+             * (`fcmpo`) - reinterpret each value's stack/memory word as
+             * `s32` directly, matching the real cheaper-than-FPU idiom. */
+            if ((*(s32 *) &value < 0 && *(s32 *) &pos[1] < 0) ||
+                (*(s32 *) &value >= 0 && *(s32 *) &pos[1] >= 0)) {
+                d = PsAbs(PsAbs(pos[1]) - PsAbs(value));
             } else {
-                d = absPosY + absValue;
+                d = PsAbs(PsAbs(pos[1]) + PsAbs(value));
             }
-            d = (d < 0.0f) ? -d : d;
 
             if (d < best) {
                 best = d;
