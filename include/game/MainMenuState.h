@@ -106,22 +106,45 @@ typedef struct MainMenuState {
  * game") BOTH go to phase 5 (MaybeHubTransitionAwaitMovieState, a loading-
  * bar gate that then queues g_gameStates index 11 or 21 based on this same
  * cursor byte - 0=state 11, 1=state 21). States 11/21 share byte-identical
- * init/update/exit function pointers (MaybeInitMovieState2/
- * MaybeUpdateMovieState2/MaybeExitMovieState2); MaybeInitMovieState2 itself
+ * init/update/exit function pointers (MaybeInitSaveSlotSelectState/
+ * MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState); MaybeInitSaveSlotSelectState itself
  * computes `isState21 = (g_gameStateIndex == 0x15)` into its own struct,
  * confirming the shared code branches internally on which of the two it
  * is - state 21 (from "Delete a saved game") is the real entry point into
- * a shared, table-driven, 18-phase Memory Card Manager widget (opened via
- * a single shared `bl` at .text:0x8009D6EC to .text:0x8009AA44, the ONLY
- * direct caller of that widget-open function found anywhere in the DOL).
- * That widget's own phase 12 init (.text:0x8009B638) is what loads and
- * displays the literal string "Erase Ribbit King save data?" (found by a
- * raw DOL string search at .rodata:0x80145B64, indexed as English message
- * 11 of a 4-language x 19-message table at .data:0x801699A4 via a 4-entry
- * per-language base-pointer table at .data:0x80169B4C, selected by the
- * current language returned from MaybeGetLanguage). No OTHER direct caller of
- * the widget-open function (.text:0x8009AA44) was found anywhere in the
- * DOL, so - as far as this investigation could trace via both `bl`-caller
+ * a shared, table-driven, 18-phase Memory Card Manager widget (game/
+ * sweep/sweep_8009AA3C.c's own 13-entry `MemoryCardConfigHandler` table at
+ * .data:0x8016F000, fn_8009C960/fn_8009C48C/etc). That widget's own phase
+ * 12 init (.text:0x8009B638) is what loads and displays the literal string
+ * "Erase Ribbit King save data?" (found by a raw DOL string search at
+ * .rodata:0x80145B64, indexed as English message 11 of a 4-language x
+ * 19-message table at .data:0x801699A4 via a 4-entry per-language
+ * base-pointer table at .data:0x80169B4C, selected by the current language
+ * returned from MaybeGetLanguage).
+ *
+ * CORRECTION 2026-09-05: an earlier pass of this same investigation
+ * mis-identified `.text:0x8009AA44` (the single `bl` target at
+ * .text:0x8009D6EC) as this Memory Card Manager widget's own "open"
+ * function, based on its address falling immediately after
+ * `sweep_8009AA3C.c`'s own table-entry-7 stub rather than on decompiled
+ * content. Ground-truth decompile (game/SaveSlotSelectDraw.c's
+ * MaybeDrawSaveSlotSelectScreen, formerly fn_8009AA44) shows this is
+ * unrelated: it's the save-slot-select SCREEN's own draw routine, called
+ * once per elapsed-frame batch by MaybeUpdateSaveSlotSelectState, and it
+ * never calls into the `MemoryCardConfigHandler` table or any of its 13
+ * entries anywhere in its body. The real connection between
+ * MaybeUpdateSaveSlotSelectState and the Memory Card Manager widget almost
+ * certainly runs through MaybeUpdateSaveSlotSelectState's OWN separate
+ * per-`phase`-byte dispatch table instead (`lbl_8016EFF0`, 18 real
+ * `void*` entries - see include/game/SaveSlotSelectState.h's own top
+ * comment) - not yet independently confirmed since neither
+ * MaybeUpdateSaveSlotSelectState nor that table's own 18 callees are
+ * decompiled yet. So the "ONLY direct caller found" claim below is now
+ * retracted specifically for 0x8009AA44 (which is NOT a caller of this
+ * widget at all); whether some OTHER, still-unfound caller reaches the
+ * widget directly remains exactly as open a question as it was before this
+ * correction.
+ *
+ * As far as this investigation could trace via both `bl`-caller
  * and raw-pointer-table scans - the "Erase Ribbit King save data?" screen
  * is reachable ONLY through this main-menu path (cursor 1 + confirm), not
  * via any separate direct-from-title-screen shortcut. The user's own

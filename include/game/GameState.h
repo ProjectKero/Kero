@@ -200,7 +200,27 @@ typedef enum GameStateIndex {
                                        * both GAME_STATE_SUDDEN_DEATH (16) and GAME_STATE_STROKE_PLAY (17)'s own
                                        * enum comments left open. */
     GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
-    GAME_STATE_MOVIE2 = 11,           /* movie playback #2 - real duplicate of GAME_STATE_MOVIE2_ALIAS's function pointers */
+    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name
+                                       * was never based on decompiled content, just a guessed label for "the
+                                       * other half of a byte-identical function-pointer pair" (see
+                                       * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
+                                       * cluster (game/SaveSlotSelectDraw.c's MaybeDrawSaveSlotSelectScreen/
+                                       * MaybeDrawSaveSlotBox, was fn_8009AA44/fn_8009AFFC) shows no movie/FMV
+                                       * playback anywhere - it reads g_saveDataBuffer's 4 real save-slot records
+                                       * directly and draws each one's localized "Play Time"/"Money"/"NEW" labels,
+                                       * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
+                                       * picker screen. Its own init/update/exit trio (MaybeInit/Update/
+                                       * ExitSaveSlotSelectState, still raw asm - see include/game/
+                                       * SaveSlotSelectState.h's own top comment) is reached from at least 3
+                                       * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
+                                       * (via g_hubTransitionHandlers phase 5, game/HubTransitionAwaitMovieState.c),
+                                       * MaybeUpdateHolePreviewLogic's own B-button "quit this round" path (game/
+                                       * MaybeUpdateHolePreviewLogic.c), and MaybeUpdateCourseSelectTransitionOut's
+                                       * own post-course "pendingTransitionKind == 1" dispatch (game/
+                                       * MaybeUpdateCourseSelectTransitionOut.c) - all 3 read as genuine "return to
+                                       * the top-level save/profile picker" exits, a coherent single role, not a
+                                       * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
+                                       * the shared-implementation "Delete a saved game" sibling. */
     GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
     GAME_STATE_VS_SETUP = 13,         /* CONFIRMED 2026-09-05 - this IS the real "VS SETTINGS" ruleset-picker
                                        * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
@@ -456,8 +476,11 @@ typedef enum GameStateIndex {
                                        * cleared yet or the tutorial still needs nudging), mode 1 is the "VS Arena"
                                        * choice (confirms straight to state 20) - i.e. THIS is the real "which mode
                                        * to enter/continue" chooser between holes, not a VS-only screen; a fresh
-                                       * B press unconditionally requests nextState 11 (GAME_STATE_MOVIE2, a
-                                       * transition/fade bridge rather than literally "play a movie"). The aerial
+                                       * B press unconditionally requests nextState 11 (GAME_STATE_SAVE_SLOT_SELECT -
+                                       * RESOLVED 2026-09-05: this is the real save-slot-select screen, not a
+                                       * generic transition/fade bridge - see that enum value's own updated
+                                       * comment; a mid-round "quit" naturally returns to the top-level save/
+                                       * profile picker). The aerial
                                        * map overlay itself is drawn ONLY while PAD_BUTTON_X is held on pad 0 -
                                        * confirmed via the exact bit this session's disasm decoded (bit 21 MSB-
                                        * numbering = 0x400 = PAD_BUTTON_X) gating a 15-quad UV atlas draw
@@ -474,7 +497,16 @@ typedef enum GameStateIndex {
                                        * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
                                        * the recurring per-hole re-setup reached only via this state (19)'s own
                                        * dispatch - see include/game/MaybeUpdateVsSetupWizard.h for the evidence. */
-    GAME_STATE_MOVIE2_ALIAS = 21,     /* alias of GAME_STATE_MOVIE2 - byte-identical init/update/exit pointers, confirmed via raw g_gameStates table dump */
+    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
+                                       * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
+                                       * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
+                                       * (see include/game/MainMenuState.h), this is the "Delete a saved game" main-
+                                       * menu entry's own destination, reusing the exact same save-slot-select
+                                       * screen/init/update/exit implementation as index 11. `SaveSlotSelectState.
+                                       * mode` (include/game/SaveSlotSelectState.h) is the strongest confirmed
+                                       * candidate for the field selecting which of these 2 flows is active -
+                                       * not yet 100% confirmed since MaybeInit/Update/ExitSaveSlotSelectState
+                                       * themselves aren't ported to C yet. */
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;
 

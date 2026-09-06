@@ -63,9 +63,9 @@ extern void MaybeExitScorecardState(void);
 extern void MaybeInitMovieState(void);
 extern void MaybeUpdateMovieState(void);
 extern void MaybeExitMovieState(void);
-extern void MaybeInitMovieState2(void);
-extern void MaybeUpdateMovieState2(void);
-extern void MaybeExitMovieState2(void);
+extern void MaybeInitSaveSlotSelectState(void);
+extern void MaybeUpdateSaveSlotSelectState(void);
+extern void MaybeExitSaveSlotSelectState(void);
 extern void MaybeInitSlideshowState(void);
 extern void MaybeUpdateSlideshowState(void);
 extern void MaybeExitSlideshowState(void);
@@ -107,7 +107,7 @@ GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitGashaponState, (GameStateFunc) MaybeUpdateGashaponState, (GameStateFunc) MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
     {(GameStateFunc) MaybeInitScorecardState, (GameStateFunc) MaybeUpdateScorecardState, (GameStateFunc) MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
     {(GameStateFunc) MaybeInitMovieState, (GameStateFunc) MaybeUpdateMovieState, (GameStateFunc) MaybeExitMovieState}, /* 10 GAME_STATE_MOVIE */
-    {(GameStateFunc) MaybeInitMovieState2, (GameStateFunc) MaybeUpdateMovieState2, (GameStateFunc) MaybeExitMovieState2}, /* 11 GAME_STATE_MOVIE2 */
+    {(GameStateFunc) MaybeInitSaveSlotSelectState, (GameStateFunc) MaybeUpdateSaveSlotSelectState, (GameStateFunc) MaybeExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
     {(GameStateFunc) MaybeInitSlideshowState, (GameStateFunc) MaybeUpdateSlideshowState, (GameStateFunc) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
     {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) UpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
     {(GameStateFunc) InitCharacterSelectState, (GameStateFunc) UpdateCharacterSelectState, (GameStateFunc) ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
@@ -117,6 +117,6 @@ GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitEndingState, (GameStateFunc) MaybeUpdateEndingState, (GameStateFunc) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
     {(GameStateFunc) MaybeInitHolePreviewState, (GameStateFunc) MaybeUpdateHolePreviewState, (GameStateFunc) MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
     {(GameStateFunc) MaybeInitVsArenaState, (GameStateFunc) MaybeUpdateVsArenaState, (GameStateFunc) MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
-    {(GameStateFunc) MaybeInitMovieState2, (GameStateFunc) MaybeUpdateMovieState2, (GameStateFunc) MaybeExitMovieState2}, /* 21 GAME_STATE_MOVIE2_ALIAS */
+    {(GameStateFunc) MaybeInitSaveSlotSelectState, (GameStateFunc) MaybeUpdateSaveSlotSelectState, (GameStateFunc) MaybeExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
     {(GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
 };

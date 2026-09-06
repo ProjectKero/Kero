@@ -146,15 +146,21 @@
  *
  * Phase 5 (`MaybeHubTransitionAwaitMovieState`,
  * game/HubTransitionAwaitMovieState.c) is a loading-bar completion gate - once its bar fills, it queues a transition to
- * `g_gameStates` index 11 or 21 (selected by the hub item's own byte 3;
+ * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/
+ * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the hub item's own byte 3;
  * both indices hold byte-identical init/update/exit function pointers -
- * `MaybeInitMovieState2`/`MaybeUpdateMovieState2`/`MaybeExitMovieState2`,
+ * `MaybeInitSaveSlotSelectState`/`MaybeUpdateSaveSlotSelectState`/`MaybeExitSaveSlotSelectState`,
  * confirmed via a raw dump of the g_gameStates table itself, not a name
- * coincidence) - i.e. this phase's whole job is "play a movie after this
- * load finishes". Not a title screen either (it's mid-game, gated behind
- * a real asset-streaming progress bar, using the same widget setup call
- * as game/OptionsLanguageSetting.c's phase 8). Like phase 1, no confirmed
- * entry point into this phase has been found yet. */
+ * coincidence) - RESOLVED 2026-09-05: this phase's real job is "show the
+ * PLAY WHICH GAME? save-slot-select screen after this load finishes", not
+ * playing a movie - see game/SaveSlotSelectDraw.c's own top comment
+ * (MaybeDrawSaveSlotSelectScreen/MaybeDrawSaveSlotBox, the real draw
+ * routines this state's own update function calls) and include/game/
+ * SaveSlotSelectState.h for the full writeup. Not a title screen either
+ * (it's mid-game, gated behind a real asset-streaming progress bar, using
+ * the same widget setup call as game/OptionsLanguageSetting.c's phase 8).
+ * Like phase 1, no confirmed entry point into this phase has been found
+ * yet. */
 
 /* Phase 9: an always-idle placeholder ("stay in place", never used as an
  * entry phase by anything found so far). */

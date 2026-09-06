@@ -38,7 +38,7 @@ extern f32 lbl_8029CC04;
  * shape), then waits for that bar to fill before queuing a transition to
  * g_gameStates index 11 or 21 depending on the hub item's own byte 3 - both
  * indices hold byte-identical init/update/exit function pointers
- * (MaybeInitMovieState2/MaybeUpdateMovieState2/MaybeExitMovieState2,
+ * (MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState,
  * confirmed via a raw dump of the g_gameStates table itself). Keeps
  * returning -1 (stay) throughout, including after queuing the transition -
  * the actual state change happens via MainLoop's own pending-transition
@@ -56,11 +56,11 @@ s32 MaybeHubTransitionAwaitMovieState(void *item) {
     if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
-            g_nextGameStateIndex = GAME_STATE_MOVIE2;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             g_gameStateFlags |= 0x1000;
             break;
         case 1:
-            g_nextGameStateIndex = GAME_STATE_MOVIE2_ALIAS;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_DELETE;
             g_gameStateFlags |= 0x1000;
             break;
         }

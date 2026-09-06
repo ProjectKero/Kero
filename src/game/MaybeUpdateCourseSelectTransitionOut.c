@@ -29,7 +29,7 @@ extern void fn_8013F718(void *ctx, s32 mode, f32 a, f32 b, f32 c, f32 d); /* alr
  * and, once true, reads `state->pendingTransitionKind` to pick the real
  * destination game state (value 3 is a genuine no-op here: the entire
  * dispatch below is skipped that frame, real retail dead-looking but
- * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_MOVIE2,
+ * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
  * 2 -> GAME_STATE_MOVIE, 5 -> GAME_STATE_BOTTLE_CAP, any other value
  * (including the one CONFIRMED real caller, 4) -> GAME_STATE_LOADING -
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
@@ -66,7 +66,7 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
                 g_gameStateFlags |= 0x1000;
                 break;
             case 1:
-                g_nextGameStateIndex = GAME_STATE_MOVIE2;
+                g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
                 g_gameStateFlags |= 0x1000;
                 break;
             case 2:

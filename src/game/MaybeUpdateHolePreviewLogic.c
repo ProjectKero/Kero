@@ -102,7 +102,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         state->xHeld = (u8) ((pad0->held & PAD_BUTTON_X) != 0);
         if (state->xHeld == 0) {
             if (input & PAD_BUTTON_B) {
-                g_nextGameStateIndex = GAME_STATE_MOVIE2;
+                g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
                 g_gameStateFlags |= 0x1000;
             } else if (input & PAD_BUTTON_A) {
                 MaybePlayUISound(0x178);
