@@ -789,7 +789,14 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     MaybePlayUISound(0x17C);
                     return;
                 }
-            } else if (inputBits & PAD_BUTTON_DOWN) {
+            }
+            if (inputBits & PAD_BUTTON_UP) {
+                /* UP/DOWN were SWAPPED here (a real inverted-condition bug,
+                 * confirmed via m2c re-decompile): UP commits to the tab
+                 * bar (mode 1, tab-highlight index 0), DOWN drills into the
+                 * ITEMS/OPTIONS-style "browse the empty FROGS list" mode 5 -
+                 * the OPPOSITE of what this file previously had each key
+                 * doing. */
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
                 M2C_FIELD(state, u8 *, 0x7DF) = 1;
                 M2C_FIELD(state, u8 *, 0x7DE) = 0;
@@ -800,7 +807,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 MaybePlayUISound(0x184);
                 (void) idx;
                 return;
-            } else if (inputBits & PAD_BUTTON_UP) {
+            }
+            if (inputBits & PAD_BUTTON_DOWN) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
                 M2C_FIELD(state, u8 *, 0x7DF) = 5;
                 M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
@@ -811,7 +819,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x714) = lbl_8029DBA4;
                 MaybePlayUISound(0x184);
                 return;
-            } else if (inputBits & PAD_BUTTON_LEFT) {
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E2);
                 if (idx != 0) {
                     idx -= 1;
@@ -912,11 +921,24 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 MaybePlayUISound(0x17C);
                 return;
             }
-            if (inputBits & PAD_BUTTON_LEFT) {
+            /* A 2nd, distinct PAD_BUTTON_UP handler - mirror-image of case
+             * 3's own (see its doc comment for the fuller writeup), but
+             * WITHOUT case 3's special-cased snap values near the range
+             * ends (this list only spans 0-0xC, so a plain idx-5/idx+5
+             * never needs one). Was entirely missing before. */
+            if (inputBits & PAD_BUTTON_UP) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
-                if (idx != 0) {
-                    idx -= 1;
+                if (idx > 4) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x714) = lbl_8029DB9C;
+                    idx = (u8) (idx - 5);
                     M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
+                    }
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
@@ -929,8 +951,42 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
                 if (idx < 8) {
+                    /* Reset the widget being navigated AWAY FROM - see case
+                     * 3's PAD_BUTTON_UP doc comment. Missing before (this
+                     * handler existed, but never reset the old position's
+                     * own widget, only the D0-E4 highlight cursor). */
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x714) = lbl_8029DB9C;
                     idx += 5;
                     M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
+                    }
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE4) = lbl_8029DB9C;
+                    MaybePlayUISound(0x184);
+                } else {
+                    MaybePlayUISound(0x17C);
+                }
+            }
+            if (inputBits & PAD_BUTTON_LEFT) {
+                u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
+                if (idx != 0) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x714) = lbl_8029DB9C;
+                    idx -= 1;
+                    M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
+                    }
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
@@ -943,8 +999,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_RIGHT) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
                 if (idx < 0xC) {
+                    u8 *oldRec = (u8 *) state + idx * 0x10;
+                    M2C_FIELD(oldRec, f32 *, 0x710) = lbl_8029DBA8;
+                    M2C_FIELD(oldRec, f32 *, 0x714) = lbl_8029DB9C;
                     idx += 1;
                     M2C_FIELD(state, u8 *, 0x7E3) = idx;
+                    {
+                        u8 *newRec = (u8 *) state + idx * 0x10;
+                        M2C_FIELD(newRec, f32 *, 0x710) = lbl_8029DBA0;
+                        M2C_FIELD(newRec, f32 *, 0x714) = lbl_8029DBA4;
+                    }
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = lbl_8029DB9C;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x76) + 0x10);
