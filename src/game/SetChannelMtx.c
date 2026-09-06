@@ -48,7 +48,15 @@ extern u8 lbl_8029A810[0x1420];
  * over 16 floats plus one `memcpy`, versus retail's real unrolled
  * word-by-word compare-and-copy sequence (508 bytes real vs 404 ours -
  * a real structural/scheduling difference, not chased further this
- * pass).
+ * pass). UPDATED 2026-09-06 (decomp-permuter): caching `wordSrc[7]`
+ * into a local ahead of the unrolled copy is a pure register-
+ * allocation nudge (no aliasing between `wordDst`/`wordSrc`, so the
+ * reorder is safe) - fuzzy_match 72.35% -> 77.43%. Rejected a lower-
+ * scoring (3310) candidate first: it moved the `mtx[2][2] -> unk1C4`
+ * store from the `chan==2` branch to the `chan==3` (`chan<4`) branch,
+ * which target.o's real disasm confirms is genuinely wrong (retail
+ * stores it at 0x60, inside the `chan==2` arm only) - a scorer-fooling
+ * logic bug, not landed.
  */
 /**
  * @note Address: 0x80132090
@@ -69,8 +77,23 @@ extern u8 lbl_8029A810[0x1420];
  * offsets 100% confirmed; the gap is the same register-scheduling
  * plateau as SetChannelMtx just above (see that function's own comment
  * and kero_setchannelmtx memory), not independently chased further here.
+ * UPDATED 2026-09-06 (decomp-permuter): same `wordSrc[8]`-caching
+ * register-allocation nudge as SetChannelMtx's own win, transplanted
+ * separately since the identical fix at a higher score (14840, and its
+ * neighbors up to 15325) did NOT reproduce here - those all landed a
+ * genuine REGRESSION (73.85% -> as low as 61.35%) once translated into
+ * this file's real RenderState-struct-cast style, despite scoring
+ * better in the permuter's raw-offset-cast scaffold; 14840 itself was
+ * separately rejected outright as a logic bug regardless (it moved the
+ * `unk1C4 + depthBiasRaw -> unkE8` store to fire unconditionally before
+ * `return 0`, which target.o's real disasm confirms retail never does -
+ * that store only exists inside the `chan==2 && depthBiasRaw != 0`
+ * block before `return 1`). Only the smaller, verified-safe 15490
+ * candidate (a single cached word, no branch restructuring) actually
+ * transferred: fuzzy_match 73.85% -> 75.41%.
  */
 s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
+    u32 word8;
     f32 *dst = NULL;
     s32 i;
 
@@ -105,13 +128,14 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
 
             wordDst[0] = wordSrc[0];
             wordDst[1] = wordSrc[1];
+            word8 = wordSrc[8];
             wordDst[2] = wordSrc[2];
             wordDst[3] = wordSrc[3];
             wordDst[4] = wordSrc[4];
             wordDst[5] = wordSrc[5];
             wordDst[6] = wordSrc[6];
             wordDst[7] = wordSrc[7];
-            wordDst[8] = wordSrc[8];
+            wordDst[8] = word8;
             wordDst[9] = wordSrc[9];
             wordDst[10] = wordSrc[10];
             wordDst[11] = wordSrc[11];
@@ -130,6 +154,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
 }
 
 s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
+    volatile u32 word7;
     f32 *dst = NULL;
     s32 i;
 
@@ -160,12 +185,13 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
 
             wordDst[0] = wordSrc[0];
             wordDst[1] = wordSrc[1];
+            word7 = wordSrc[7];
             wordDst[2] = wordSrc[2];
             wordDst[3] = wordSrc[3];
             wordDst[4] = wordSrc[4];
             wordDst[5] = wordSrc[5];
             wordDst[6] = wordSrc[6];
-            wordDst[7] = wordSrc[7];
+            wordDst[7] = word7;
             wordDst[8] = wordSrc[8];
             wordDst[9] = wordSrc[9];
             wordDst[10] = wordSrc[10];

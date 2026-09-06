@@ -38,11 +38,29 @@ u16 OSGetGbsMode(void) {
     return id;
 }
 
+/* Pure register-allocation artifact (decomp-permuter), not a real
+ * semantic helper - routing the mode-mask's u32 widen through a
+ * separate inline function nudges MWCC's -O4 codegen closer to
+ * retail's real instruction schedule in OSSetGbsMode below. */
+static inline u32 WidenU32(s32 value) {
+    return (u32) value;
+}
+
+/* UPDATED 2026-09-06 (decomp-permuter): hoisted `Scb.sram` and
+ * `mode & 0x7C00` into locals ahead of the mode-clearing guard - safe,
+ * since Scb.sram is never written before its second use below - and
+ * routed the `mode & 0xC0` widen through WidenU32(). fuzzy_match
+ * 55.33% -> 95.33%; a real register-scheduling gap in the interrupt-
+ * lock block remains (object 192 bytes vs retail's 184). */
 void OSSetGbsMode(u16 mode) {
     BOOL enabled;
     OSSramEx* sram;
+    s32 lockMask;
+    u8* sramBase;
 
-    if ((u32) (mode & 0x7C00) == 0x5000 || (u32) (mode & 0xC0) == 0xC0) {
+    lockMask = mode & 0x7C00;
+    sramBase = Scb.sram;
+    if ((u32) lockMask == 0x5000 || WidenU32(mode & 0xC0) == 0xC0) {
         mode = 0;
     }
 
@@ -53,7 +71,7 @@ void OSSetGbsMode(u16 mode) {
     } else {
         Scb.enabled = enabled;
         Scb.locked = TRUE;
-        sram = (OSSramEx*) (Scb.sram + sizeof(OSSram));
+        sram = (OSSramEx*) (sramBase + sizeof(OSSram));
     }
 
     if (mode == sram->gbs) {
