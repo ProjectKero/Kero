@@ -558,31 +558,44 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
+                /* Retail duplicates the "can't pick this item" fail sound
+                 * across 2 SEPARATE call sites - one for idx>0x10, one
+                 * shared by the count>=5/no-stock guard below - rather than
+                 * merging them into one shared trailing call the way a
+                 * natural nested-if would. Confirmed via real disasm
+                 * (a `bl MaybePlayUISound` this file's compiled output was
+                 * missing outright, not just a register/branch-shape
+                 * residual). Matching that exact duplication here. */
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
-                if (idx <= 0x10) {
-                    u8 count = M2C_FIELD(state, u8 *, 0x7E6);
-                    if (count < 5 && M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) != 0) {
-                        u8 *item = (u8 *) saveSlot + idx;
-                        u16 x = (u16) M2C_FIELD(lbl_8016A868, u16 *, idx * 4);
-                        u16 y = M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2);
-                        u8 *rec = (u8 *) state + count * 0x10;
-                        M2C_FIELD((u8 *) saveSlot + count, s8 *, 0x19) = (s8) (idx + 1);
-                        M2C_FIELD(item, u8 *, 0x1E) = (u8) (M2C_FIELD(item, u8 *, 0x1E) - 1);
-                        M2C_FIELD(rec, f32 *, 0x230) = (f32) x;
-                        M2C_FIELD(rec, f32 *, 0x22C) = (f32) x;
-                        M2C_FIELD(rec, f32 *, 0x4A0) = (f32) y;
-                        M2C_FIELD(rec, f32 *, 0x49C) = (f32) y;
-                        M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4);
-                        M2C_FIELD(rec, f32 *, 0x234) = lbl_8029DB9C;
-                        M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 2);
-                        M2C_FIELD(rec, f32 *, 0x4A4) = lbl_8029DB9C;
-                        M2C_FIELD(state, u8 *, 0x7E6) = (u8) (count + 1);
-                        MaybePlayUISound(0x178);
-                        return;
-                    }
+                u8 count;
+                if (idx > 0x10) {
+                    MaybePlayUISound(0x17C);
+                    return;
                 }
-                MaybePlayUISound(0x17C);
-                return;
+                count = M2C_FIELD(state, u8 *, 0x7E6);
+                if (count >= 5 || M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) == 0) {
+                    MaybePlayUISound(0x17C);
+                    return;
+                }
+                {
+                    u8 *item = (u8 *) saveSlot + idx;
+                    u16 x = (u16) M2C_FIELD(lbl_8016A868, u16 *, idx * 4);
+                    u16 y = M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2);
+                    u8 *rec = (u8 *) state + count * 0x10;
+                    M2C_FIELD((u8 *) saveSlot + count, s8 *, 0x19) = (s8) (idx + 1);
+                    M2C_FIELD(item, u8 *, 0x1E) = (u8) (M2C_FIELD(item, u8 *, 0x1E) - 1);
+                    M2C_FIELD(rec, f32 *, 0x230) = (f32) x;
+                    M2C_FIELD(rec, f32 *, 0x22C) = (f32) x;
+                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) y;
+                    M2C_FIELD(rec, f32 *, 0x49C) = (f32) y;
+                    M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4);
+                    M2C_FIELD(rec, f32 *, 0x234) = lbl_8029DB9C;
+                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 2);
+                    M2C_FIELD(rec, f32 *, 0x4A4) = lbl_8029DB9C;
+                    M2C_FIELD(state, u8 *, 0x7E6) = (u8) (count + 1);
+                    MaybePlayUISound(0x178);
+                    return;
+                }
             }
             /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
              * re-decompile against a synthetic jumptable_8016B37C stand-in,
@@ -1038,13 +1051,23 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
                 return;
             }
-            if ((inputBits & PAD_BUTTON_A) && M2C_FIELD(state, u8 *, 0x7E4) == 0) {
+            /* Real button mapping (confirmed via m2c re-decompile): UP/DOWN
+             * move the row cursor (0-4, Sound/BGM/SE/Vibration/Controller),
+             * and pressing UP while already on row 0 is what exits back to
+             * the tab bar - LEFT/RIGHT are reserved exclusively for
+             * adjusting the selected row's own value (matching the per-row
+             * switch below, which was already correct). This file
+             * previously had it backwards: LEFT/RIGHT drove row navigation
+             * and PAD_BUTTON_A (checking the wrong field, 0x7E4 instead of
+             * 0x7E5) drove the tab-bar exit - a real inverted-mapping bug,
+             * not a codegen artifact. */
+            if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E5) == 0) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 1;
                 MaybePlayUISound(0x184);
                 return;
             }
-            if (inputBits & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
-                if (inputBits & PAD_BUTTON_LEFT) {
+            if (inputBits & (PAD_BUTTON_UP | PAD_BUTTON_DOWN)) {
+                if (inputBits & PAD_BUTTON_UP) {
                     u8 row = M2C_FIELD(state, u8 *, 0x7E5);
                     if (row != 0) {
                         row -= 1;
@@ -1060,7 +1083,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         MaybePlayUISound(0x17C);
                     }
                 }
-                if (inputBits & PAD_BUTTON_RIGHT) {
+                if (inputBits & PAD_BUTTON_DOWN) {
                     u8 row = M2C_FIELD(state, u8 *, 0x7E5);
                     if (row < 4) {
                         row += 1;
