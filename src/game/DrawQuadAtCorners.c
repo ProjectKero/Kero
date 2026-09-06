@@ -23,7 +23,13 @@
  * mutate idiom as its DrawOffsetQuad.c siblings.
  *
  * NonMatching, first-cut (not yet raw_bytes_match-diffed) - real vertex
- * order/field usage confirmed via disasm.
+ * order/field usage confirmed via disasm. Ran the permuter 2026-09-06
+ * (~9500 iterations, -j 10, GC/2.7 + `-use_lmw_stmw on`): found a
+ * candidate scoring 190 vs base 235, but applying the EXACT diff
+ * structure (verified via `report.json`, not the permuter's own score)
+ * shows zero fuzzy_match_percent change (95.69% before and after) -
+ * another confirmed scorer-vs-ground-truth false positive, not a real
+ * fix. Reverted.
  */
 void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1) {
     TexturedRect r = *uvRect;
