@@ -124,7 +124,12 @@ typedef struct TevSwapModeRecord {
  * - a pure register-allocation preference. Tried a local dst pointer,
  * named temps for field0/field1 in both declaration orders - byte-
  * identical output regardless, so this isn't reachable via source
- * reordering. Not chased further.
+ * reordering. Also ran a real decomp-permuter search (2026-09-06,
+ * `-j 8 --stop-on-zero`, 700+ iterations) per this project's standing
+ * "never accept unfixable without a real permuter attempt" rule - best
+ * found was score 55 (still non-zero, real diffs remain), never closed
+ * the gap. Genuinely plateaued twice now by 2 different methods; not
+ * chased further.
  */
 void fn_8012F710(s32 *arg0) {
     *(s32 *) (lbl_8029A810 + 0x1410) = arg0[0];
