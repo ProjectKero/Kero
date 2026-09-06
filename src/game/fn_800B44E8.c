@@ -72,8 +72,18 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * instead of retail's f30/f31 (a non-volatile FP register-numbering
  * tie-break, same class as MaybeSegmentIntersect2D's/MaybeTestAabbAgainstFrustum's own
  * documented cases; declaration-order swaps that fixed those didn't move
- * this one, permuter setup hit a tooling snag on the aligned-array
- * declaration and wasn't worth fighting further for this residual).
+ * this one). Re-confirmed via a real decomp-permuter run (base score 3155,
+ * 10,285 iterations, -j 20, genetic mode - the earlier "tooling snag" no
+ * longer applies now that permuter_new.py auto-wraps this file's asm{}
+ * blocks): the ONLY score improvement found (2725, discovered 7 times
+ * independently) is a broken candidate that deletes `lo = *(f32*)(cand+0x3c);`
+ * and inlines the read into the `if` condition, leaving the later
+ * `hi = lo + ...` read an uninitialized `lo` - confirmed broken by
+ * inspection, not landed. The real gap is a 3-way cyclic rotation among
+ * x/y/pushFactor's non-volatile FPR assignment (retail: x=f30, y=f31,
+ * pushFactor=f29; ours: x=f29, y=f30, pushFactor=f31) - a coordinated
+ * multi-site register reassignment that random/genetic single-statement
+ * mutation can't reach; a genuine plateau, not a tooling gap.
  */
 void fn_800B44E8(s32 count, void *array, f32 x, f32 y, void *self, void *point) {
     void **arr = (void **) array;
