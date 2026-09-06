@@ -16,6 +16,14 @@
 #include "game/ForwardSimpleEvent1.h"
 
 extern void fn_800C5E5C(HolePreviewState *state, PadSlot *pad, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x800C5E5C) - real 3-arg signature confirmed via this function's own call site, not decompiled here per this project's single-function scope */
+
+/* permuter-found register-allocator perturbation (see this function's own
+ * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
+ * a different addressing strategy through this indirection than an
+ * inline addition does, even though the two are semantically identical. */
+static inline u8 *ActorManagerPlus4C(u8 *arg0) {
+    return arg0 + 0x4C;
+}
 extern void fn_800C64B8(HolePreviewState *state); /* still-unclaimed neighbor (0x800C64B8) - draws the "Hole N" text banner content; real 1-arg signature confirmed via this call site */
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
@@ -29,7 +37,16 @@ extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget
 extern u8 lbl_802624E0[0x40];
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 
-/* GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
+/* NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
+ * iteration 775: score 1170 -> 775, verified as a real object-code change
+ * via a real rebuild + report regen, not the raw score alone). The fix
+ * is the ActorManagerPlus4C() indirection above plus reordering the
+ * `state->xHeld` comparison operands - both semantically no-ops, but
+ * they perturb MWCC's addressing-mode choice for the render-slot-entry
+ * pointer computation below into retail's real form. Remaining gap not
+ * chased further this pass.
+ *
+ * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h for the full evidence trail this pass
  * confirmed. `elapsedFrames` is the standard GameStateFunc update shape's
@@ -63,7 +80,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             fn_800C64B8(state);
 
-            if (state->xHeld != 0) {
+            if (0 != state->xHeld) {
                 /* Active player's own render-slot portrait, same
                  * lbl_80262AD8[7] "camera target" slot Champion mode and
                  * game/LevelStateUpdateSuddenDeath.c's own analogous
@@ -72,7 +89,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                  * casts flagged honestly rather than guessed field names
                  * (same precedent as that file's own comment). */
                 u8 *slotRec = (u8 *) lbl_80262AD8[7];
-                u8 *entry = (u8 *) g_actorManager + 0x4C + (*(s16 *) (slotRec + 0x14) * 8);
+                u8 *entry = ActorManagerPlus4C((u8 *) g_actorManager) + (*(s16 *) (slotRec + 0x14) * 8);
                 u8 *sub = *(u8 **) (entry + 8);
 
                 Thunk_800A52D8();
