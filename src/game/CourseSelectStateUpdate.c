@@ -77,13 +77,72 @@ extern void fn_800ACA70(s32 actorManager, f32 *vec4); /* still-unclaimed neighbo
  * flags rather than guesses (see this file's own inline comments) - not
  * byte-tuned against retail (honest first-cut landing, same bar as
  * game/UpdateVsArenaSetupState.c).
+ *
+ * 3 real structural bugs found+fixed 2026-09-06 (44.3% -> 54.5% fuzzy),
+ * confirmed via ground-truth disasm cross-check, NOT register tie-breaks:
+ * 1) `(f32) elapsedFrames * lbl_8029D3F0` was recomputed a 2nd time at the
+ *    phase==7 draw call site - retail computes it ONCE at function entry
+ *    and holds it alive in a callee-saved FP register (f31, confirmed via
+ *    the prologue's own `stfd f31`/`psq_st f31` save and a later
+ *    `fmr f1, f31` reuse) for the whole function. Now a single `elapsedDt`
+ *    local, matching retail's shape exactly (fmuls/fadds as 2 separate
+ *    instructions, not the fmadds our old 2 separate recomputations forced
+ *    the compiler into).
+ * 2) The per-tick substep dispatch (`lbl_8016850C[3 + state->phase]`)
+ *    addressed the wrong (if numerically-equivalent) base symbol - retail's
+ *    real disasm computes this via `lbl_80168500 + 0x18 + phase*4` (the
+ *    SAME neighbor-symbol byte-arithmetic base this file's own
+ *    `lbl_80168500` extern comment already documents for 2 TexturedRect
+ *    literals further down) - held live in its own callee-saved register
+ *    (r31) for the whole function, not `lbl_8016850C` directly. Fixed by
+ *    hoisting a single `u8 *table = (u8*)lbl_80168500;` local, reused at
+ *    all 3 sites (the substep dispatch and both TexturedRect literals).
+ * 3) The post-loop phase==8/9/10 special-case check compiled as a
+ *    range-check (`(u8)(phase-8)<=1` plus a separate ==10 check) from an
+ *    ascending `state->phase == 8 || state->phase == 9 || state->phase ==
+ *    10` - retail's real disasm is 3 fully separate sequential
+ *    `cmplwi`/`beq` checks in the literal order 9, 8, 10 (confirmed via
+ *    disasm, not a guess) - MWCC only picks the range-check shape for an
+ *    ascending/contiguous evaluation order; reordering the literal `||`
+ *    operands to 9, 8, 10 (matching retail's real check order) reproduces
+ *    the exact same 3-way sequential-compare shape byte-for-byte at that
+ *    branch. A `switch` with the same case order was ALSO tried first and
+ *    rejected - MWCC lowers contiguous case labels to the same
+ *    range-check shape regardless of source declaration order, only a
+ *    literal `||` chain preserves the real evaluation order.
+ *
+ * Remaining gap is the same class of register-allocation tie-break already
+ * documented in game/LevelStateStrokePlay.c/LevelStateSuddenDeath.c (extra
+ * callee-saved registers vs retail), plus the already-documented
+ * leftover-register pad/phase skip condition above (genuinely
+ * UB-dependent, not reproducible via portable C) - not chased further this
+ * session.
  */
 void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     CourseSelectState *state = (CourseSelectState *) lbl_8029C0A8;
     s32 actorManager = g_actorManager;
     s32 tick;
+    /* BUG FIX: retail computes this base pointer ONCE, early (r31, held
+     * live for the whole function - confirmed via disasm), and reaches the
+     * substep table through IT (`lbl_80168500 + 0x18 + phase*4`), NOT
+     * through the separate `lbl_8016850C` symbol this code used to
+     * reference directly - the same "byte-arithmetic base into a neighbor
+     * symbol" addressing this file's own lbl_80168500 extern comment
+     * already documents for the 2 TexturedRect literals below. Using the
+     * wrong (if numerically-equivalent) base symbol here produced a real
+     * relocation mismatch plus a completely different register-allocation
+     * shape for the whole function. */
+    u8 *table = (u8 *) lbl_80168500;
+    /* BUG FIX: retail computes this ONCE and keeps it alive across the
+     * whole function in a callee-saved FP register (f31, confirmed via the
+     * prologue's own `stfd f31`/`psq_st f31` save and the later
+     * `fmr f1, f31` reuse at the phase==7 dt argument below) - the previous
+     * code recomputed the full int-to-float conversion + multiply a SECOND
+     * time at that call site instead of reusing the value, a real
+     * structural difference (extra code, not just a register tie-break). */
+    f32 elapsedDt = (f32) elapsedFrames * lbl_8029D3F0;
 
-    state->pulsePhase += (f32) elapsedFrames * lbl_8029D3F0;
+    state->pulsePhase += elapsedDt;
     if (state->pulsePhase > lbl_8029D3F4) {
         state->pulsePhase -= lbl_8029D3F4;
     }
@@ -105,7 +164,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
              * reproduce via portable C (same class as
              * CharacterSelectState.c's own documented `heldOr` argument) -
              * always dispatching is the honest simplification. */
-            s32 newPhase = lbl_8016850C[3 + state->phase](state, state->pads[0], lbl_8029D3F0);
+            s32 newPhase = ((CourseSelectSubstepFn *) (table + 0x18))[state->phase](state, state->pads[0], lbl_8029D3F0);
             if (newPhase >= 0 && newPhase != state->phase) {
                 state->prevPhase = state->phase;
                 state->phase = (u8) newPhase;
@@ -141,9 +200,13 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     if (!g_frameUpdateSuspended) {
         MaybeResetTextWindows();
 
-        if (state->phase == 7) {
-            fn_8004443C(state, actorManager, (f32) elapsedFrames * lbl_8029D3F0);
-        } else if (state->phase == 8 || state->phase == 9 || state->phase == 10) {
+        /* BUG FIX: retail's real disasm is 3 SEPARATE sequential
+         * cmplwi/beq checks against the same target, in the literal order
+         * 9, 8, 10 (not ascending) - matching this exact evaluation order
+         * in a plain `||` chain (rather than ascending 8,9,10, and rather
+         * than a `switch`, which MWCC lowers to a `(phase-8)<=2`-style
+         * range check for contiguous case labels, confirmed NOT to match). */
+        if (state->phase == 9 || state->phase == 8 || state->phase == 10) {
             MaybeSetTextRenderState();
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             if (state->frameCopyPendingPtr != NULL) {
@@ -153,6 +216,8 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 MaybeInitTextRenderState();
             }
             goto afterDraw;
+        } else if (state->phase == 7) {
+            fn_8004443C(state, actorManager, elapsedDt);
         } else {
             fn_800ABF8C((void *) actorManager, 0);
             {
@@ -174,7 +239,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         } else if (state->phase == 8) {
             if (state->phaseEntered >= 3 && state->phaseEntered < 7) {
-                TexturedRect *rect = (TexturedRect *) ((u8 *) lbl_80168500 + 0x184);
+                TexturedRect *rect = (TexturedRect *) (table + 0x184);
                 s32 i;
                 s32 dx;
 
@@ -193,7 +258,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         } else if (state->phase == 5) {
             if (state->phaseEntered == 2 && state->field0x224 != 0) {
-                TexturedRect *rect = (TexturedRect *) ((u8 *) lbl_80168500 + 0xe4);
+                TexturedRect *rect = (TexturedRect *) (table + 0xe4);
 
                 BindTextTexture((s32) *(u16 *) (state->texCacheEntry19C + 8));
                 MaybeResetTevStage(0);
