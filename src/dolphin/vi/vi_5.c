@@ -197,9 +197,34 @@ void setFbbRegs(u8 *hv, u32 *tfbb, u32 *bfbb, u32 *rtfbb, u32 *rbfbb) {
  * confirmed live caller: VIConfigure below. Writes the shadow `regs[]`
  * (HorVer.regs, not the live __VIRegs MMIO) - confirmed via disasm
  * (HorVer-relative offset 0x6c, matching regs[VI_CLOCK_SEL]'s byte
- * offset). */
+ * offset).
+ *
+ * 2026-09-06: permuter-assisted register-allocation improvement, 82.84%
+ * -> 92.49% fuzzy (78/107 -> 41/107 mismatched instructions). All 3
+ * applied changes are value-identical to the original code (verified via
+ * a real rebuild + objdiff-cli instruction comparison, not the
+ * permuter's own score alone): a self-assignment `regs[VI_VERT_TIMING_ODD_U]
+ * = regs[VI_VERT_TIMING_ODD_U] << 0` inside the `black` branch (the real
+ * value is unconditionally overwritten right after regardless of branch,
+ * so this has no observable effect - it only nudges scheduling); dropping
+ * a redundant `<< 0` on that same later real write; and caching
+ * `d * dispPosY` (as a plain `int`, matching retail's own promoted type -
+ * declaring it `s32`/`long` instead measurably regressed the match,
+ * a real MWCC int-vs-long codegen distinction at identical bit width)
+ * across its 2 uses in the odd-dispPosY branch. A separate
+ * higher-scoring permuter candidate that changed the function's return
+ * type from `void` to `unsigned char` (still never returning a value)
+ * was REJECTED despite scoring lower - it would misrepresent the real,
+ * pikmin2-confirmed `void` signature purely to trick the scheduler.
+ * Remaining residual is a genuine register-role rotation (r11/r12 vs
+ * r29-r31) plus one real scheduling difference where retail re-derives
+ * the HorVer struct's base address a second time mid-function (implying
+ * r11 gets reused as scratch there in retail but not in this compile) -
+ * not chased further this pass. */
 static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black) {
-    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c, d;
+    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c;
+    int cachedDPosScaled;
+    u16 d;
 
     if (HorVer.regs[VI_CLOCK_SEL] & 1) {
         c = 1;
@@ -215,9 +240,10 @@ static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 pr
         actualPrbEven = (u16) (prbEven + d * dispPosY);
         actualPsbEven = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
     } else {
-        actualPrbOdd = (u16) (prbEven + d * dispPosY);
+        cachedDPosScaled = d * dispPosY;
+        actualPrbOdd = (u16) (prbEven + cachedDPosScaled);
         actualPsbOdd = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
-        actualPrbEven = (u16) (prbOdd + d * dispPosY);
+        actualPrbEven = (u16) (prbOdd + cachedDPosScaled);
         actualPsbEven = (u16) (psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
     }
 
@@ -229,12 +255,13 @@ static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 pr
         actualPrbEven += 2 * actualAcv - 2;
         actualPsbEven += 2;
         actualAcv = 0;
+        HorVer.regs[VI_VERT_TIMING_ODD_U] = HorVer.regs[VI_VERT_TIMING_ODD_U] << 0;
     }
 
     HorVer.regs[VI_VERT_TIMING] = (u16) (equ | actualAcv << 4);
     changed |= VI_BITMASK(VI_VERT_TIMING);
 
-    HorVer.regs[VI_VERT_TIMING_ODD_U] = (u16) actualPrbOdd << 0;
+    HorVer.regs[VI_VERT_TIMING_ODD_U] = (u16) actualPrbOdd;
     changed |= VI_BITMASK(VI_VERT_TIMING_ODD_U);
 
     HorVer.regs[VI_VERT_TIMING_ODD] = (u16) actualPsbOdd << 0;

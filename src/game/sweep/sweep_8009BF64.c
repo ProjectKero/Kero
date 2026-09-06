@@ -27,14 +27,16 @@
  * ABI-fixed r4/r5 assignment at the call site in ground-truth disasm.
  * Fixed, closing 2 of the previous 15 instruction mismatches.
  *
- * KNOWN RESIDUAL (13/144 instructions, raw_bytes_match-confirmed real):
- * a pure register-role tie-break: retail keeps the g_gameSettings+5 byte
- * field in r28 and the fn_800BC6D0 call's pointer result in r29; this
- * compile picks the opposite for each. Reconfirmed via a fresh
- * ~7600-iteration decomp-permuter run (base score 95) plus a fresh
- * declaration-order-swap re-test this pass - no improvement found, same
- * plateau as the identical residual in siblings sweep_8009BC80.c/
- * sweep_8009B638.c/sweep_8009B8C4.c, not chased further this pass. */
+ * 2026-09-06: closed the register-role-swap residual above (was 13/144
+ * instructions, base score 95) down to 2/144 via decomp-permuter: routing
+ * the fn_800BC6D0(...) call through a same-signature `static inline`
+ * wrapper (fn_800BC6D0_wrapper, forwards its 3 args unchanged) nudges
+ * MWCC's register allocator into retail's own r28/r29 role assignment for
+ * the surrounding code - found at iteration 651 of a ~16,600-iteration
+ * run, score 95 -> 10, verified via a real rebuild (99.48% -> 99.93%
+ * fuzzy) not the permuter's own score alone. KNOWN RESIDUAL (2/144
+ * instructions): `add r5, r0, r28` vs retail's `add r5, r28, r0` -
+ * commutative operand-order tie, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
@@ -54,6 +56,10 @@ extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern f32 lbl_8029EAF0;
+
+static inline void *fn_800BC6D0_wrapper(void *arg0, s32 arg1, void *arg2) {
+    return fn_800BC6D0(arg0, arg1, arg2);
+}
 
 s32 fn_8009BF64(void *arg0) {
     s32 sp10;
@@ -83,7 +89,7 @@ s32 fn_8009BF64(void *arg0) {
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+        if ((temp_r3 = fn_800BC6D0_wrapper(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
             fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
