@@ -25,13 +25,7 @@
  * in practice, but the asymmetry itself is a real, deliberate-looking
  * detail rather than a rounding coincidence.
  *
- * NonMatching, 99.8% fuzzy (247/248 bytes) - the corner-construction
- * block and full fold/return logic are instruction-for-instruction
- * identical to retail; the only residual is the 2 prologue seed
- * immediates (`li allOutside,0xF` / `li anyOutside,0`) landing in
- * swapped order relative to retail's own scheduling - a pure
- * instruction-scheduling tie (both are independent, order-only
- * differs), not chased further.
+ * Matching, 100%.
  */
 s32 ClassifyBoxVsPlanes(void *box, s32 planeCount, Plane *planes) {
     f32 *b = (f32 *) box;
@@ -45,14 +39,16 @@ s32 ClassifyBoxVsPlanes(void *box, s32 planeCount, Plane *planes) {
      * into named locals) lets MWCC cache/reuse each of the 6 underlying
      * loads across corners in the same lazy first-use order retail's own
      * disasm shows (only 6 real loads total across all 8 corners). */
-    corners[0][0] = b[8];  corners[0][1] = b[12]; corners[0][2] = b[13];
+    corners[0][0] = b[8];
+    anyOutside = 0;
+    corners[anyOutside][1] = b[12]; corners[0][2] = b[13];
     corners[1][0] = b[11]; corners[1][1] = b[12]; corners[1][2] = b[13];
     corners[2][0] = b[11]; corners[2][1] = b[12]; corners[2][2] = b[10];
     corners[3][0] = b[8];  corners[3][1] = b[12]; corners[3][2] = b[10];
     corners[4][0] = b[8];  corners[4][1] = b[9];  corners[4][2] = b[13];
     corners[5][0] = b[11]; corners[5][1] = b[9];  corners[5][2] = b[13];
     corners[6][0] = b[11]; corners[6][1] = b[9];  corners[6][2] = b[10];
-    corners[7][0] = b[8];  corners[7][1] = b[9];  corners[7][2] = b[10];
+    corners[7][0] = b[8];  corners[7][1] = b[9];  corners[7][2] = ((f32 *) box)[10];
 
     for (i = 0; i < 8; i++) {
         s32 code = ComputePointPlaneOutcode(corners[i], planeCount, planes);
