@@ -136,17 +136,16 @@ typedef struct HubRect {
  * (matching each file's own real retail instruction order) rather than
  * risk a byte regression for the sake of tidiness.
  */
-static inline void ScaleBoxAboutCenterAndDraw(void *srcBox, f32 scale) {
-    HubRect box = *(HubRect *) srcBox;
-    f32 centerX = lbl_8029CBE4 * (box.x0 + box.x1);
-    f32 centerY = lbl_8029CBE4 * (box.y0 + box.y1);
+static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
+    f32 centerX = lbl_8029CBE4 * (box->x0 + box->x1);
+    f32 centerY = lbl_8029CBE4 * (box->y0 + box->y1);
     f32 center[2];
 
     center[0] = centerX;
     center[1] = centerY;
 
     {
-        register HubRect *b = &box;
+        register HubRect *b = box;
         register f32 *c = center;
         register f32 s = scale;
         register f32 p0, p1, pc;
@@ -163,7 +162,7 @@ static inline void ScaleBoxAboutCenterAndDraw(void *srcBox, f32 scale) {
         }
     }
 
-    fn_800A5E64(&box, g_menuCursorScaleMax);
+    fn_800A5E64(box, g_menuCursorScaleMax);
 }
 
 /**
@@ -178,7 +177,13 @@ static inline void ScaleBoxAboutCenterAndDraw(void *srcBox, f32 scale) {
  * picks up and freezes whatever pulse phase was left over rather than
  * animating further - see DrawMainMenuBackground below).
  */
-static inline void DrawPulsingTitleBox(HubItem *item, void *box) {
+static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
+    /* Real disasm copies this box to a stack-resident local FIRST, before
+     * even computing the pulse angle/scale - not lazily right before the
+     * scale-and-draw math like a naive "copy where it's used" port would.
+     * Hoisting the copy to this function's own top (instead of inside
+     * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
+    HubRect box = *(HubRect *) boxSrc;
     f32 angle = g_menuHighlightScaleSpeed * item->promptScale;
     f32 scale = lbl_8029CBFC * fn_80140A30(angle, 0.0f) + g_menuCursorScaleMax;
 
@@ -186,7 +191,7 @@ static inline void DrawPulsingTitleBox(HubItem *item, void *box) {
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
     MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
     MaybeFlushChannelState();
-    ScaleBoxAboutCenterAndDraw(box, scale);
+    ScaleBoxAboutCenterAndDraw(&box, scale);
 }
 
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
@@ -214,31 +219,43 @@ static inline void DrawSharedHubBackground(HubItem *item, u8 *base) {
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
  * itself (DrawQuadOffsetY, see game/DrawOffsetQuad.c) picked from a
  * highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon atlas
- * at g_hubTransitionHandlers+0x38) based on whether `cursor==index`, then
- * shifted down by `index*0x20` to reach that item's own row. */
-static inline void DrawMenuItemIcon(s32 cursor, s32 index, u8 *base) {
-    s32 selected = (cursor == index);
-    DrawQuadOffsetY((TexturedRect *) (base + 0x38 + (selected ? 3 : 2) * 0x10), 0x64, index * 0x20);
+ * at g_hubTransitionHandlers+0x38) based on whether `item->cursor==index`,
+ * then shifted down by `index*0x20` to reach that item's own row.
+ *
+ * Real disasm shows this is NOT a shared runtime-indexed helper at all -
+ * retail unrolls all 3 items (and all 3 highlight boxes below) as literal
+ * per-index code, each one re-reading `item->cursor` (offset 0x3) FRESH
+ * from memory rather than reusing a cached `cursor` value across the 6
+ * calls (see kero_branch_duplication_pattern / kero_dont_cache_pointer_fields
+ * memories) - this file's own helper functions stay parameterized by
+ * `index` for readability (they still fully inline to the same 3 literal
+ * call sites either way), but now take `HubItem *item` and read
+ * `item->cursor` themselves so each inlined instance re-derives it fresh,
+ * and the "selected" test is a direct arithmetic `2 + (cursor==index)`
+ * instead of a ternary - a ternary here compiles to an EXTRA
+ * `neg/or/srwi` re-normalization of the already-0/1 comparison result
+ * that retail's disasm doesn't have. */
+static inline void DrawMenuItemIcon(HubItem *item, s32 index, u8 *base) {
+    DrawQuadOffsetY((TexturedRect *) (base + 0x38 + (2 + (item->cursor == index)) * 0x10), 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad
  * (a different row pair per item, `4+2*index` vs `+1` when selected). */
-static inline void DrawMenuItemBox(s32 cursor, s32 index, u8 *base) {
-    s32 selected = (cursor == index);
-    DrawQuad((TexturedRect *) (base + 0x38 + (selected + 4 + 2 * index) * 0x10), 0x32);
+static inline void DrawMenuItemBox(HubItem *item, s32 index, u8 *base) {
+    DrawQuad((TexturedRect *) (base + 0x38 + (4 + 2 * index + (item->cursor == index)) * 0x10), 0x32);
 }
 
 /* The interactive 3-item cursor list itself - shared verbatim by phase 3
  * (the main menu) and phase 5 (movie-wait, when it was entered from the
  * main menu rather than the title screen - see DrawMovieWaitBackground). */
-static inline void DrawMenuItemList(s32 cursor, u8 *base) {
+static inline void DrawMenuItemList(HubItem *item, u8 *base) {
     DrawQuad((TexturedRect *) (base + 0x48), 0x64);
-    DrawMenuItemIcon(cursor, 0, base);
-    DrawMenuItemIcon(cursor, 1, base);
-    DrawMenuItemIcon(cursor, 2, base);
-    DrawMenuItemBox(cursor, 0, base);
-    DrawMenuItemBox(cursor, 1, base);
-    DrawMenuItemBox(cursor, 2, base);
+    DrawMenuItemIcon(item, 0, base);
+    DrawMenuItemIcon(item, 1, base);
+    DrawMenuItemIcon(item, 2, base);
+    DrawMenuItemBox(item, 0, base);
+    DrawMenuItemBox(item, 1, base);
+    DrawMenuItemBox(item, 2, base);
 }
 
 /* Phase 0 (MaybeRunHubTransitionLoadSequence) draw case - the genuine
@@ -249,15 +266,24 @@ static inline void DrawMenuItemList(s32 cursor, u8 *base) {
  * advances (MainMenuState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
 static inline void DrawLoadingScreenBackground(HubItem *item, u8 *base) {
-    s32 step = item->initialized;
-
-    if (step < 5) {
+    /* Real disasm re-reads `item->initialized` (the step counter) FRESH
+     * from memory at each of these checks rather than caching it into a
+     * local - matches the same "never cache" pattern already confirmed
+     * project-wide (see kero_dont_cache_pointer_fields memory).
+     *
+     * CONFIRMED REAL BUG, traced via exact branch-target address (real's
+     * `blt` here jumps straight to the SECOND check's own first
+     * instruction, skipping this call entirely when step<5): the
+     * fullscreen gradient quad draws during the LATER half of the loading
+     * sequence (step>=5, while entries[1]/steps 5-9's texture is bound),
+     * not the earlier half - the condition here was inverted. */
+    if (item->initialized >= 5) {
         MaybeDrawFullscreenGradientQuad(-1, -1);
     }
 
-    if (step < 5) {
+    if (item->initialized < 5) {
         BindTextTexture(item->entries[0].boundIndex);
-    } else if (step < 10) {
+    } else if (item->initialized < 10) {
         BindTextTexture(item->entries[1].boundIndex);
     }
 
@@ -266,7 +292,7 @@ static inline void DrawLoadingScreenBackground(HubItem *item, u8 *base) {
     MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
     MaybeFlushChannelState();
 
-    if (step < 5) {
+    if (item->initialized < 5) {
         DrawQuad((TexturedRect *) (base + 0xf0), 1);
     } else {
         DrawQuad((TexturedRect *) (base + 0x100), 1);
@@ -293,22 +319,33 @@ static inline void DrawTitleScreenBackground(HubItem *item, u8 *base) {
  * title screen and main menu render an identical background (the user's
  * own 2 screenshots) - they share the exact same background draw AND the
  * same mid-pulse decorative box, the menu just freezes it as-is. */
-static inline void DrawMainMenuBackground(HubItem *item, s32 cursor, u8 *base) {
+static inline void DrawMainMenuBackground(HubItem *item, u8 *base) {
+    /* Real disasm reads+reduces `item->initialized` to a plain 0/1 flag
+     * BEFORE calling DrawSharedHubBackground (kept live across that call
+     * in its own saved register), rather than re-reading the raw field at
+     * the branch point below - the opposite of this file's usual "never
+     * cache" rule, but confirmed here via the exact `neg/or/srwi`
+     * boolean-reduction sequence appearing right at entry. */
+    s32 initializedFlag = (item->initialized != 0);
+
     DrawSharedHubBackground(item, base);
 
-    if (item->initialized == 0) {
+    if (!initializedFlag) {
         DrawPulsingTitleBox(item, base + 0xd8);
     } else {
-        DrawMenuItemList(cursor, base);
+        DrawMenuItemList(item, base);
     }
 }
 
 /* Phase 4 (MaybeUpdateSoundOptionsMenu, game/OptionsMenu.c) draw case - on
- * entry only, draws the shared background + pulse box (same as phase 2/3
- * above, reusing the identical 3-call pattern); every frame after that
- * defers entirely to the Options menu's own real, already-landed draw
- * routine (MaybeDrawSoundOptionsMenu, game/SoundOptionsMenuDraw.c), which
- * draws its own independent background from the shared pool's 5th slot. */
+ * entry only, draws the shared background + the interactive 3-item menu
+ * list (CONFIRMED via direct disasm - NOT the pulsing title box; this
+ * differs from phase 3/main-menu's own entry-frame special case, which
+ * DOES show the pulsing box on its first frame - this phase never does);
+ * every frame after that defers entirely to the Options menu's own real,
+ * already-landed draw routine (MaybeDrawSoundOptionsMenu, game/
+ * SoundOptionsMenuDraw.c), which draws its own independent background
+ * from the shared pool's 5th slot. */
 static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
     if (item->initialized != 0) {
         MaybeDrawSoundOptionsMenu((OptionsMenuState *) item);
@@ -316,7 +353,7 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
     }
 
     DrawSharedHubBackground(item, base);
-    DrawPulsingTitleBox(item, base + 0xd8);
+    DrawMenuItemList(item, base);
 }
 
 /* Phase 5 (MaybeHubTransitionAwaitMovieState) draw case - a loading-bar-
@@ -352,7 +389,7 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
  * unreachable given the current known transition graph. Kept as-is
  * (matches retail's own compiled logic, dead branches included) rather
  * than simplified, per this project's decompile-exactly convention. */
-static inline void DrawMovieWaitBackground(HubItem *item, s32 cursor, u8 *base) {
+static inline void DrawMovieWaitBackground(HubItem *item, u8 *base) {
     u8 prevPhase = item->prevPhase;
 
     if (prevPhase == 0xa) {
@@ -361,10 +398,10 @@ static inline void DrawMovieWaitBackground(HubItem *item, s32 cursor, u8 *base) 
 
     DrawSharedHubBackground(item, base);
 
-    if (prevPhase == 2) {
-        DrawPulsingTitleBox(item, base + 0xd8);
+    if (prevPhase == 3) {
+        DrawMenuItemList(item, base);
     } else {
-        DrawMenuItemList(cursor, base);
+        DrawPulsingTitleBox(item, base + 0xd8);
     }
 }
 
@@ -525,6 +562,118 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      identical, register numbers included.
  * The remaining systematic 1-register-shift gap described above was NOT
  * resolved by either fix and is still the dominant remaining residual.
+ *
+ * MAJOR follow-up pass 2026-09-06 (61.84% -> 74.32% fuzzy, 8 more real bugs
+ * found via a full section-by-section ground-truth disasm comparison, not
+ * just the register-tiebreak polish the previous pass's comment implied
+ * was all that was left):
+ *   7) The draw-side switch was wrapped in a redundant `if (phase <= 8)`
+ *      guard - retail relies ENTIRELY on the switch's own generated bounds
+ *      check (a single `cmplwi r0,8; bgt <tail>`); the extra wrapping `if`
+ *      compiled to a genuinely duplicate 2nd bounds check retail doesn't
+ *      have. Removed - the plain `switch` alone reproduces retail's exact
+ *      single check.
+ *   8) `DrawMenuItemIcon`/`DrawMenuItemBox` (the interactive 3-item cursor
+ *      list's icon/highlight-box helpers) took a `cursor` parameter cached
+ *      ONCE by the caller from `item->cursor` - retail's real disasm
+ *      re-reads `item->cursor` (offset 0x3) FRESH at each of the 6 calls
+ *      (3 icons + 3 boxes), never caching it, and computes the offset as
+ *      a direct `2 + (cursor==index)` arithmetic expression rather than a
+ *      `selected ? 3 : 2` ternary (a ternary here compiles to an extra
+ *      `neg/or/srwi` re-normalization of the already-0/1 comparison result
+ *      that retail doesn't have). Fixed both: helpers now take `HubItem
+ *      *item` and read `item->cursor` themselves (a fresh read per
+ *      inlined instance), and the ternary was rewritten as direct
+ *      arithmetic.
+ *   9) `DrawOptionsBackground` (phase 4) was WRONG about what it draws on
+ *      entry: this file's own prior comment claimed it shows the shared
+ *      background + pulsing title box (like phase 2/3); real disasm shows
+ *      it draws the shared background + the interactive 3-item MENU LIST
+ *      instead - phase 4 never shows the pulsing box at all. Fixed the
+ *      call and the doc comment.
+ *  10) `DrawMovieWaitBackground` (phase 5) compared `prevPhase == 2` to
+ *      decide between the pulsing box and the menu list - the literal
+ *      constant was wrong, confirmed via the exact branch-target address
+ *      in retail's disasm (`cmplwi r24,3; beq <menu-list-body>`): it's
+ *      `prevPhase == 3`, not `2`. Since `prevPhase` is confirmed (this
+ *      file's own earlier exhaustive-enumeration paragraph above) to
+ *      always be exactly 3 whenever this handler runs, this had zero
+ *      *observable* behavioral effect (the "always menu list, box branch
+ *      dead" conclusion was accidentally still correct) but was the wrong
+ *      constant on its own terms - fixed to match retail exactly.
+ *  11) `ScaleBoxAboutCenterAndDraw` copied its `HubRect` argument
+ *      (`*(HubRect*)srcBox`) lazily, right where the copy was first used
+ *      inside the function - retail's real disasm performs this exact
+ *      24-byte raw copy (6 plain `lwz`/`stw` word pairs, NOT paired-single)
+ *      much EARLIER, immediately on entering `DrawPulsingTitleBox`, before
+ *      even computing the pulse angle/scale. Restructured: the copy now
+ *      happens at the top of `DrawPulsingTitleBox` itself, and
+ *      `ScaleBoxAboutCenterAndDraw` takes an already-materialized
+ *      `HubRect *` instead of copying internally. This one fix alone
+ *      closed the single largest remaining chunk of the gap (~8 points of
+ *      fuzzy%) - every one of this box's 3 real inlined call sites had
+ *      been affected.
+ *  12) `DrawLoadingScreenBackground`'s (phase 0) `step` local
+ *      (`item->initialized` used as an internal 0-14 counter) was BOTH
+ *      cached across 3 separate checks (retail re-reads
+ *      `item->initialized` fresh at each one - same "never cache" pattern
+ *      as elsewhere in this file) AND, separately, its very first check
+ *      (`step < 5` gating `MaybeDrawFullscreenGradientQuad`) had an
+ *      INVERTED condition - confirmed via the branch target address
+ *      (retail's `blt` jumps straight to the 2nd check's own first
+ *      instruction, i.e. it SKIPS the call when step<5): the real
+ *      condition is `step >= 5`, meaning the gradient quad only draws
+ *      during the LATER half of the loading sequence, not the earlier
+ *      half. Both fixed (removed the cached local entirely, flipped the
+ *      condition).
+ *  13) The per-tick update loop's own `phase = item->phase;` local, after
+ *      being used once to index `handlers[phase]`, was reused again for
+ *      the `result != phase` comparison and the `item->prevPhase = phase`
+ *      store - retail re-reads `item->phase` fresh for BOTH of those,
+ *      never reusing the earlier handler-table-index read. Fixed (index
+ *      lookup still uses the cached read, since retail does too; the
+ *      comparison/store now read `item->phase` directly). Also changed
+ *      `phase`'s own declared type from `s32` to `u8` - retail's `phase !=
+ *      6` check (a separate, later re-read of `item->phase`) uses
+ *      `cmplwi` (unsigned); the `s32` declaration made ours compile
+ *      `cmpwi` (signed) for that same otherwise-identical comparison.
+ *  14) `DrawMainMenuBackground` (phase 3) computed its
+ *      `item->initialized == 0` branch condition fresh at the branch
+ *      point, right before choosing between the pulsing box and the menu
+ *      list - retail's real disasm instead reads+reduces
+ *      `item->initialized` to a plain 0/1 flag (a `neg/or/srwi`
+ *      boolean-reduction sequence) immediately on ENTERING this function,
+ *      BEFORE even calling `DrawSharedHubBackground`, keeping that flag
+ *      alive in its own saved register across the intervening call. This
+ *      is the opposite of this file's usual "never cache" rule, confirmed
+ *      here specifically by the exact boolean-reduction instruction
+ *      sequence appearing at function entry rather than at the branch
+ *      point. Fixed by hoisting the flag computation to the top.
+ *
+ * Remaining ~26% gap after all of the above: (a) the same systematic
+ * 1-register-shift described above, now also affecting the newer code;
+ * (b) `DrawOptionsBackground`'s early-return guard clause
+ * (`MaybeDrawSoundOptionsMenu` + return) compiles as the NEAR/fall-through
+ * path with the main background+menu-list body pushed out as a far
+ * branch target, while retail's real layout is the reverse (main body
+ * near, the rare early-return call pushed to the far end, right before
+ * phase 8 begins) - tried several equivalent restatements (inverted
+ * condition, removing the early `return` in favor of a plain if/else,
+ * matching bodies) and NONE changed MWCC's chosen layout at all, so
+ * whatever heuristic controls this specific choice isn't reachable from
+ * simple source restructuring; (c) `DrawMenuItemIcon`/`DrawMenuItemBox`'s
+ * own `base + 0x38 + offset` address computation sometimes chains through
+ * a scratch register instead of recomputing directly from the persistent
+ * `base` register retail always uses - tried hoisting a `u8 *row = base +
+ * 0x38;` local, which is DIRECTLY CONFIRMED HARMFUL, not neutral: it pushed
+ * these two helpers over MWCC's `-inline auto` complexity threshold,
+ * un-inlining them into real separate `bl`s and collapsing the compiled
+ * function from 2892 down to 1656 bytes (52.2% fuzzy) - reverted
+ * immediately. Neither (b) nor (c) responded to any source-level technique
+ * tried this pass; a real permuter run isn't possible here (this file has
+ * a raw inline `asm{}` block embedded in `ScaleBoxAboutCenterAndDraw`,
+ * which decomp-permuter's parser can't handle at all - see
+ * kero_permuter_inline_asm_limitation memory).
  */
 void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
@@ -532,7 +681,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubItem *item = lbl_8029C098;
     u8 *base = (u8 *) handlers;
     s32 i;
-    s32 phase;
+    u8 phase;
 
     {
         f32 promptScale = item->promptScale;
@@ -558,8 +707,12 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         phase = item->phase;
         result = handlers[phase](item, (PadSlot *) g_padStatus, delta);
 
-        if (result >= 0 && result != phase) {
-            item->prevPhase = (u8) phase;
+        /* Real disasm re-reads `item->phase` fresh for both the comparison
+         * AND the prevPhase store below, rather than reusing the `phase`
+         * local read above for the handler-table index - same "never
+         * cache" pattern as elsewhere in this file. */
+        if (result >= 0 && result != item->phase) {
+            item->prevPhase = item->phase;
             item->phase = (u8) result;
             item->initialized = 0;
             item->xHeld = 0;
@@ -594,29 +747,33 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     MaybeSetTextRenderState();
 
     phase = item->phase;
-    if (phase <= 8) {
-        switch (phase) {
-        case 0:
-            DrawLoadingScreenBackground(item, base);
-            break;
-        case 2:
-            DrawTitleScreenBackground(item, base);
-            break;
-        case 3:
-            DrawMainMenuBackground(item, item->cursor, base);
-            break;
-        case 4:
-            DrawOptionsBackground(item, base);
-            break;
-        case 5:
-            DrawMovieWaitBackground(item, item->cursor, base);
-            break;
-        case 8:
-            DrawLanguageSelectBackground(item);
-            break;
-        default:
-            break;
-        }
+    switch (phase) {
+    case 0:
+        DrawLoadingScreenBackground(item, base);
+        break;
+    case 2:
+        DrawTitleScreenBackground(item, base);
+        break;
+    case 3:
+        DrawMainMenuBackground(item, base);
+        break;
+    case 4:
+        DrawOptionsBackground(item, base);
+        break;
+    /* Real disasm's jump-table entries resolve to case bodies laid out in
+     * this exact order (0, 2, 3, 4, 8, 5) - case 8's tiny body (just an
+     * addi/addi/bl) physically sits BETWEEN case 4's and case 5's, not
+     * after case 5 in source numeric order - so the switch's own case
+     * order here matches retail's real source order, not ascending value
+     * order. */
+    case 8:
+        DrawLanguageSelectBackground(item);
+        break;
+    case 5:
+        DrawMovieWaitBackground(item, base);
+        break;
+    default:
+        break;
     }
 
     fn_800BB32C();
