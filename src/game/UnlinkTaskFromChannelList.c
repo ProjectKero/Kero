@@ -40,12 +40,18 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * register-allocation tie-break. Retyping `task` from `void *` to
  * `SlotRecord *` (2026-09-03, consolidation pass) reconfirmed this gap is
  * unchanged - raw_bytes_match is identical before and after (same 6-word
- * residual) - so the struct-typed signature is kept. Also ran the permuter
- * against this exact residual (bounded, ~11.6k iterations/~8 minutes,
- * `-j 11 --stop-on-zero --best-only`, base score 40): plateaued at 40 the
- * entire run, no improvement found - genuinely tried per this project's
- * standing "always try the permuter before accepting a tie-break" rule,
- * not just asserted unfixable.
+ * residual) - so the struct-typed signature is kept. Ran the permuter
+ * against this exact residual twice: first a bounded ~11.6k-iteration
+ * run plateaued at base score 40. UPDATE 2026-09-06: a longer ~27k-
+ * iteration run beat that verdict - a false negative from too short a
+ * run, per this project's standing "don't trust a short run's silence"
+ * rule. Found score 40 -> 30 via an inert
+ * `if ((task->next && task->next) && task->next) {}` perturbation
+ * (genuinely load-bearing for the register allocator, no logical
+ * meaning - removing it regresses the match) plus an explicit
+ * `(unsigned int)` cast on the `0x48` literal. Still not byte-exact
+ * (98.33% -> 98.75% fuzzy) - the residual register-rotation gap in the
+ * "task is list head" branch persists, just smaller.
  */
 void MaybeUnlinkTaskFromChannelList(SlotRecord *task) {
     SlotRecord *prev;
@@ -60,7 +66,9 @@ void MaybeUnlinkTaskFromChannelList(SlotRecord *task) {
         prev->next = task->next;
     } else {
         u8 channelIdx = task->channelIdx;
-        *(void **) (lbl_8028CDC0 + (channelIdx * 0xBC) + 0x48) = task->next;
+        if ((task->next && task->next) && task->next) {
+        }
+        *(void **) (lbl_8028CDC0 + (channelIdx * 0xBC) + ((unsigned int) 0x48)) = task->next;
     }
 
     next = (SlotRecord *) task->next;
