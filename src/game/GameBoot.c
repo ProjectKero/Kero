@@ -161,12 +161,31 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  * These fixes took raw_bytes_match from 206 raw diffs (1092 vs retail's
  * 1084 bytes) down to 71 raw diffs at the CORRECT 1084 byte size - stmw/lmw
  * now save/restore the exact same r25-r31 range retail does (was r24-r31,
- * one register too many). The remaining 71-diff gap is a genuinely chased,
- * not-further-reducible register-allocation/scheduling residual, confirmed
- * via 2 full decomp-permuter runs (~28k combined iterations, -j 8
- * --stop-on-zero --best-only) that plateaued around a 595-730 permuter
- * score (never near 0) plus ~25 manual C-shape variants, breaking down
- * into 3 independent pieces:
+ * one register too many).
+ *
+ * UPDATED (decomp-permuter, fresh genetic-mode pass): moving `tableOffset`'s
+ * own declaration to the TOP of the locals list (before `saveBlob`) took
+ * fuzzy match 97.58% -> 97.88%, real object rebuild confirmed (not just the
+ * standalone permuter score - relocations differ between the two, so this
+ * was cross-checked via a real `ninja build/GKREB2/report.json` + register-
+ * range sanity check on the linked .o). This is a DIFFERENT declaration
+ * than the one point 1 below already ruled out (that testing only tried
+ * repositioning `scratch`'s own declaration, never `tableOffset`'s) - so
+ * the "not sensitive to declaration order" conclusion below is now known to
+ * be narrower than originally stated: true for `scratch`, not for
+ * `tableOffset`. The same permuter pass's genetic mode also produced a
+ * higher-scoring but INVALID candidate (aliased `scratch` into a new local
+ * across the whole switch body) that silently regressed stmw/lmw back to
+ * the wrong r24-r31 range - confirmed broken by direct register-range
+ * inspection of the standalone-compiled candidate, not landed.
+ *
+ * The remaining gap (down from 71 raw diffs before the tableOffset fix) is
+ * a genuinely chased, not-further-reducible register-allocation/scheduling
+ * residual, confirmed via 2 full decomp-permuter runs (~28k combined
+ * iterations, -j 8 --stop-on-zero --best-only, pre-dating this project's
+ * switch to genetic mode by default) that plateaued around a 595-730
+ * permuter score (never near 0) plus ~25 manual C-shape variants, breaking
+ * down into 3 independent pieces:
  * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
  *    already uses the exact same r25-r31 role set as retail (jump-table
  *    byte offset, scratch pointer, done flag, tableOffset, &lbl_80262520
@@ -174,12 +193,12 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *    the 0x4330 float-conversion constant) but with 4 of the 7 roles
  *    rotated onto different specific register numbers than retail (e.g.
  *    scratch in r27 here vs r26 in retail). Confirmed NOT sensitive to
- *    local-declaration textual order the way game/ReleaseAllPoolNodesInArray.c's
- *    tie was (tried moving the scratch-derived alias's declaration to every
- *    position in the locals list, and eliminating it entirely by typing
- *    `scratch` itself as `u8*` instead of `void*` - same rotation every
- *    time), so this is a genuine, deeper scheduling-order tie, not a simple
- *    declaration-order one.
+ *    `scratch`'s own local-declaration textual order the way
+ *    game/ReleaseAllPoolNodesInArray.c's tie was (tried moving the
+ *    scratch-derived alias's declaration to every position in the locals
+ *    list, and eliminating it entirely by typing `scratch` itself as `u8*`
+ *    instead of `void*` - same rotation every time) - see the update above
+ *    for the one declaration-order move (`tableOffset`) that DID help.
  * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`:
  *    retail's compile stores g_resetInProgress THEN reloads g_resetHandled
  *    (both through r0, store-then-reload); ours reloads g_resetHandled
@@ -216,13 +235,13 @@ void MaybeRunBootSequence(void) {
      * real void(void) declaration without conflicting with it. */
     extern void FlushTextRingSegment1(void *unused);
     extern void FlushTextRingSegment2(void *unused);
+    s32 tableOffset;
     void* saveBlob;
     u8* scratch;
     PadSlot* pad;
     u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu, both of which read a texture ID from its own +8 field */
     u8 spC[0xC];
     u16 languageCode;
-    s32 tableOffset;
     BOOL done;
     f32 elapsedAccum;
     f32 targetSeconds;
