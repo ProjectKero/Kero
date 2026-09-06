@@ -210,26 +210,34 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
  *
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
- * src/ ours): 549 real word-level differences out of 552 words (our
- * compile is 2248 bytes vs retail's real 2208/0x8A0) as of 2026-09-03 -
- * essentially the entire body, not a handful of register tie-breaks.
- * Root cause identified via direct disasm of both prologues: retail
+ * src/ ours): 549 real word-level differences (re-measured 2026-09-05 -
+ * the "2248 bytes"/"0xd0 frame" numbers this comment used to cite are
+ * stale; current real numbers are below) - essentially the entire body,
+ * not a handful of register tie-breaks. Root cause confirmed via direct
+ * disasm of both prologues, still real and still unfixed: retail
  * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
- * r25-r31) while this compile allocates a SMALLER one (`stwu
- * r1,-0xd0(r1)`, but saving MORE registers, r23-r31) - i.e. retail keeps
- * more live state on the stack across this function's many nested blocks
- * (the viewport-rect/trail-quantization locals especially) rather than
- * in registers, a real local-variable-scope/lifetime difference from
- * this file's own block-scoped locals, not chased further this pass
- * given the function's size. Every real call/global reference is still
- * confirmed present in the correct order (per the relocation-aware diff),
- * so this is a structural register/stack-allocation gap, not a logic
- * error - a valid candidate for a future dedicated pass (try hoisting the
- * viewport-rect block's locals to function scope, or permuter, once
- * time allows). Several still-unnamed callees remain as `fn_` extern
- * placeholders (see the list above). `PlayerRecord`'s `+0x91`/`+0x15`/
- * `+0x16`/`+0x24` fields used above are now added to that struct in
- * `include/game/GameState.h`.
+ * r25-r31) while this compile allocates an even BIGGER one
+ * (`stwu r1,-0x120(r1)`, saving MORE registers still, r23-r31) - i.e.
+ * this compile pushes MORE live state through callee-saved registers
+ * than retail does, needing more stack space for their own save slots
+ * despite retail keeping more state resident on the stack across this
+ * function's many nested blocks. Tried and confirmed NOT the fix this
+ * comment used to suggest: hoisting the viewport-rect block's locals
+ * (`savedViewport`/`cameraMtx`/`invCameraMtx`/`cameraOffset`/
+ * `billboardViewport`/`actorObj`) from their current block scope to
+ * function scope has ZERO effect on the compiled prologue or diff count
+ * (549 before and after, byte-identical rebuild) - their live range
+ * inside that one already-tight block was already the deciding factor,
+ * not their declaration scope. Every real call/global reference is still
+ * confirmed present in the correct order (per the relocation-aware diff,
+ * re-verified via a target/base relocation-set comparison - every
+ * symbol retail references also appears somewhere in this compile's own
+ * relocations, and vice versa), so this remains a structural register/
+ * stack-allocation gap, not a logic error - a genuine future permuter/
+ * structural-rewrite candidate, not a quick win. Several still-unnamed
+ * callees remain as `fn_` extern placeholders (see the list above).
+ * `PlayerRecord`'s `+0x91`/`+0x15`/`+0x16`/`+0x24` fields used above are
+ * now added to that struct in `include/game/GameState.h`.
  */
 void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
