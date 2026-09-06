@@ -787,14 +787,34 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *lis
  * @note Size: 0xB8
  *
  * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
- * file's header comment for the shared shape and the documented
- * one-instruction `-1` broadcast-path plateau) and sibling of
+ * file's header comment for the shared shape) and sibling of
  * game/ActorEventHandlerCluster_8002772C.c's bit-set variant, at a different
  * field (`+0x102` instead of `+0x18`), plus one extra guard: returns
  * immediately if `list[-3]` itself (the channel-array's owner) is
  * NULL, checked once up front before the usual per-channel NULL
- * checks. NOT byte-matched, same known gap (missing the 2nd pair's
- * real runtime `addi r3, r3, 8`).
+ * checks.
+ *
+ * NonMatching, 97.35% -> 97.87% fuzzy (2026-09-06, permuter-watcher pass):
+ * applied the same fix already used on this file's own siblings (see
+ * game/ActorEventHandlerCluster_8002772C.c's header comment) - a single
+ * `void **pair` MUTATED in place (`pair = (void **) ((u8 *) pair + 8)`)
+ * between the 1st and 2nd channel-pair reads, instead of 2 independently-
+ * computed `ChannelPair *` pointers - gets MWCC to finally emit the real
+ * runtime `addi` for the 2nd pair's base instead of folding it away,
+ * closing the structural byte-length gap. Tried and rejected: computing
+ * `pair1` as a single-constant `(ChannelPair *) (base + 0x70)` (folding
+ * 0x68+8 by hand) - this reproduces the `addi`'s immediate but regresses
+ * the match (95.28%), because retail's real shape reads the 2nd pair's
+ * *primary* field through the ORIGINAL base register at a `+0x70`
+ * immediate (not through the new pointer) and only uses the new pointer
+ * for the *secondary* field's `+4` offset - a scheduling nuance the
+ * mutated-`void**` form approximates better than either single-pointer
+ * phrasing. Remaining diffs are all register-allocation tie-breaks
+ * (DIFF_ARG_MISMATCH only, zero DIFF_DELETE/INSERT - confirmed via
+ * objdiff-cli) - the same class already tried via decomp-permuter
+ * (~3000 iterations, GC/2.7) on this file's siblings without finding
+ * anything better; not independently re-chased here given the same
+ * documented plateau class.
  */
 void OpSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
     u8 *base = (u8 *) ARG(s32, 3);
@@ -808,22 +828,24 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, s32 *list) {
     index = ARG(s32, 2);
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 3) + 8 + 0x68);
+        void **pair = (void **) (base + 0x68);
 
-        target = pair0->primary;
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x102) |= list[-1];
         }
-        target = pair0->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x102) |= list[-1];
         }
-        target = pair1->primary;
+
+        pair = (void **) ((u8 *) pair + 8);
+
+        target = pair[0];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x102) |= list[-1];
         }
-        target = pair1->secondary;
+        target = pair[1];
         if (target != NULL) {
             *(u16 *) ((u8 *) target + 0x102) |= list[-1];
         }
