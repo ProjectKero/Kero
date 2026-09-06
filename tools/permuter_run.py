@@ -56,9 +56,7 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 # decomp-permuter's own preprocess() shells out to a bare "cpp" (see
 # tools/permuter/src/preprocess.py) - on Windows that's WinLibs' MinGW-w64
-# GCC, not on PATH by default. Without this, every run fails with
-# FileNotFoundError the instant a fresh shell (no manual `export PATH=...`)
-# launches this wrapper - confirmed real recurring friction, not hypothetical.
+# GCC, not on PATH by default.
 WINLIBS_BIN = (
     r"C:\Users\user\AppData\Local\Microsoft\WinGet\Packages"
     r"\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe"
