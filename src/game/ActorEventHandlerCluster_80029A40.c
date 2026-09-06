@@ -21,19 +21,33 @@ extern u16 lbl_80167C78[12];
  * @note Address: 0x80029A40
  * @note Size: 0x28
  *
- * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
- * param) is never read; instead re-derives its own target pointer from
- * `list[-4]` (an argSlots-array value used as a raw pointer, not a
- * number), re-reading it fresh before each of the 3 stores rather than
- * caching it once (matches this project's established "retail often
- * re-reads a nested pointer field fresh each use" pattern). Writes 3
- * consecutive f32 fields (+0x38/+0x3C/+0x40, likely a Vec3) from
- * list[-3]/list[-2]/list[-1]. Batch-mined from g_actorInitValueHandlers.
+ * True 100%. `dest` (K&R dead first param) is never read; instead
+ * re-derives its own target pointer from `list[-4]` (an argSlots-array
+ * value used as a raw pointer, not a number), re-reading it fresh before
+ * each of the 3 stores rather than caching it once (matches this
+ * project's established "retail often re-reads a nested pointer field
+ * fresh each use" pattern). Writes 3 consecutive f32 fields (+0x38/+0x3C/
+ * +0x40, likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
+ * g_actorInitValueHandlers.
+ *
+ * The 3 argSlots values are raw IEEE-754 float bit patterns stored in the
+ * s32 argSlots array, not integers - retail loads them with a plain `lfs`
+ * (bit-for-bit), never converting. An earlier version of this function
+ * assigned `list[-N]` (s32) directly into the f32 destination, which is a
+ * real numeric int-to-float *conversion* in C, not a bit-reinterpret;
+ * that made MWCC emit its int-to-double magic-constant conversion
+ * sequence (lis 0x4330/xoris 0x8000/fsubs) at every store, 3x the real
+ * instruction count (0x74 vs retail's 0x28) with a spurious relocation to
+ * the generated `@10` double constant. Fixed by reinterpreting `list` as
+ * `f32 *` for the reads (`flist[-N]`), which reads the same 4 bytes as a
+ * float directly with no conversion, matching retail's `lfs`.
  */
 void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) ((u8 *) list[-4] + 0x38) = list[-3];
-    *(f32 *) ((u8 *) list[-4] + 0x3C) = list[-2];
-    *(f32 *) ((u8 *) list[-4] + 0x40) = list[-1];
+    f32 *flist = (f32 *) list;
+
+    *(f32 *) ((u8 *) list[-4] + 0x38) = flist[-3];
+    *(f32 *) ((u8 *) list[-4] + 0x3C) = flist[-2];
+    *(f32 *) ((u8 *) list[-4] + 0x40) = flist[-1];
 }
 
 /**

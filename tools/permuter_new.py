@@ -101,9 +101,15 @@ def main():
     version = guess_version(args.src_path) if args.src_path else "2.6 (NO --src-path GIVEN, UNVERIFIED)"
     real_version = version.split()[0]
 
+    # Use an absolute cd target rather than a relative "../.."-style
+    # climb: dest_dir's depth below ROOT varies by caller (a flat
+    # permuter_work/<Func> is 1 level deep, but earlier versions of this
+    # template assumed a fixed 3-level nesting and silently cd'd outside
+    # the repo for shallower dest_dirs, making mwcceppc.exe "not found").
+    root_posix = ROOT.replace("\\", "/")
     compile_sh = f"""#!/bin/bash
 set -e
-cd "$(dirname "$0")/../../.."
+cd "{root_posix}"
 MWCC="build/compilers/GC/{real_version}/mwcceppc.exe"
 IN="$1"
 shift
