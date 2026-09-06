@@ -130,21 +130,43 @@ extern f32 fn_801405CC(f32 x);
  * control flow (cross-checked instruction-by-instruction against the raw
  * disasm), but not attempting to reproduce retail's exact instruction
  * scheduling/selection there, so still NonMatching at the byte level.
- * The repeated "delta vector + call a distance helper" cases share one
- * small real asm helper (this file, below) transcribed directly from
- * disasm since it's used 8x with only the source pointers and target
- * helper varying.
- */
+ * The repeated "delta vector + call a distance helper" cases use one of
+ * 2 real small asm helpers below, transcribed directly from disasm -
+ * CORRECTED from an earlier pass's single shared shape (which matched
+ * only the ComputeDistance3D-feeding sites): the 4 sites feeding
+ * ComputeXZDistance (cases 9/12/15/27) use a real, DIFFERENT instruction
+ * sequence that never loads or stores a real y component at all (both
+ * x and z are loaded via a W=1 single-element `psq_l`, and `ps_sub`ing
+ * two such W=1 loads cancels their 1.0 fillers to a real, if unused,
+ * 0.0 in the delta's y slot) - since ComputeXZDistance itself never
+ * reads delta[1]/y, retail's real source apparently used a genuinely
+ * different, y-skipping helper for these 4 sites rather than paying for
+ * a real y subtraction it would just discard. The 4 sites feeding
+ * ComputeDistance3D (cases 10/13/16/28) keep the original W=0-paired-xy
+ * + W=1-single-z shape below (real y needed, real y computed). */
 static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
-        psq_l f0, 0(a), 0, 0
+        psq_l f3, 0(a), 0, 0
         psq_l f1, 0(b), 0, 0
-        ps_sub f0, f0, f1
-        psq_st f0, 0(dst), 0, 0
-        psq_l f0, 8(a), 0, 0
-        psq_l f1, 8(b), 0, 0
-        ps_sub f0, f0, f1
-        psq_st f0, 8(dst), 0, 0
+        psq_l f2, 8(a), 1, 0
+        psq_l f0, 8(b), 1, 0
+        ps_sub f3, f3, f1
+        ps_sub f2, f2, f0
+        psq_st f3, 0(dst), 0, 0
+        psq_st f2, 8(dst), 1, 0
+    }
+}
+
+static void ComputeVec4DeltaXZ(register f32 *dst, register void *a, register void *b) {
+    ASM {
+        psq_l f3, 0(a), 1, 0
+        psq_l f1, 0(b), 1, 0
+        psq_l f2, 8(a), 1, 0
+        psq_l f0, 8(b), 1, 0
+        ps_sub f3, f3, f1
+        ps_sub f2, f2, f0
+        psq_st f3, 0(dst), 0, 0
+        psq_st f2, 8(dst), 1, 0
     }
 }
 
@@ -240,7 +262,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 9: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, ctx + 0x18, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta, ctx + 0x18, ctx + 0x6C);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -256,7 +278,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 12: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta, ctx + 0x54, ctx + 0x18);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -271,7 +293,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 15: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x18);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
@@ -354,7 +376,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     case 27: {
         f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x6C);
         *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
