@@ -1359,7 +1359,18 @@ loop_90:
         }
         sp8 = var_r0;
         if ((s32) (sp8 + 0xA) != fn_800A210C(M2C_FIELD(ctx, s32 *, 0x85F4))) {
-            fn_800A2114(M2C_FIELD(ctx, s32 *, 0x85F4), M2C_FIELD(ctx, u8 *, 0x85F1) == 1, 0);
+            /* REAL BUG found 2026-09-06: this call's real 2nd/3rd args were
+             * swapped-and-wrong - ground truth disasm at 0x8000FD9C
+             * (func-relative 0x19f8/0x19fc) shows r4 (arg2/mode) still
+             * holds the just-computed `sp8 + 0xA` state-index (matching
+             * every OTHER fn_800A2114 call site in this file's own switch,
+             * which all pass their literal case number as mode - case 10's
+             * "logical case number" is this dynamic sp8+10), while r5
+             * (arg3/flag) holds the `ctx[0x85F1] == 1` boolean via a
+             * `subfic/cntlzw/srwi` idiom - NOT a hardcoded 0. The previous
+             * version had these reversed (boolean as mode, literal 0 as
+             * flag). */
+            fn_800A2114(M2C_FIELD(ctx, s32 *, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
                 var_r6 = widgetBase + 0xD28 + (MaybeGetLanguage(0) * 8);
             } else {
