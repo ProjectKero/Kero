@@ -1,31 +1,48 @@
-"""Hard guardrail against duplicate/stacked decomp-permuter coordinators on
-the same target directory.
+"""Hard guardrail against duplicate/stacked and orphaned/stalled
+decomp-permuter coordinators.
 
-WHY THIS EXISTS: launching `permuter.py <dir>` directly, especially via a
-backgrounded shell command, gives no protection against accidentally
-starting a SECOND coordinator on a directory that already has one running -
-confirmed real incident (2026-09-06): a nested `timeout N cmd & ` inside an
-already-backgrounded Bash call reported "completed" the instant the outer
-wrapper script launched its background job, not when the permuter run
-itself finished; treating that as a real completion signal and relaunching
-on the same target directory twice produced 5 concurrent coordinators
-across just 2 targets before being caught (see
-kero_nested_background_stacks_coordinators memory) - all silently competing
-for CPU and writing to the same output dir.
+WHY THIS EXISTS - duplicate coordinators: launching `permuter.py <dir>`
+directly, especially via a backgrounded shell command, gives no protection
+against accidentally starting a SECOND coordinator on a directory that
+already has one running - confirmed real incident (2026-09-06): a nested
+`timeout N cmd & ` inside an already-backgrounded Bash call reported
+"completed" the instant the outer wrapper script launched its background
+job, not when the permuter run itself finished; treating that as a real
+completion signal and relaunching on the same target directory twice
+produced 5 concurrent coordinators across just 2 targets before being
+caught (see kero_nested_background_stacks_coordinators memory) - all
+silently competing for CPU and writing to the same output dir.
+
+WHY THIS EXISTS - stalled/orphaned runs: a permuter run left running
+unattended for hours with zero progress is easy to lose track of (confirmed
+same session: 2 coordinators found still running 2-3 hours after being
+launched, having found precisely nothing the whole time). This wrapper
+tracks real progress the same way a human would verify it - a NEW
+`output-N-M/` directory appearing under the target (written whenever
+`--best-only` records a tie-or-better candidate) - and automatically kills
+the whole process tree (coordinator + its multiprocessing workers, which
+surviving-orphan incidents have shown do NOT die on their own when just the
+coordinator is killed) if no such directory has appeared within
+`--stall-timeout` seconds (default 900 = 15 minutes) of the run starting or
+of the last one appearing, whichever is later.
 
 This wrapper is now the ONLY sanctioned way to start a permuter run in this
-project. It takes a lock in the target directory (`.permuter.lock`,
+project. It also takes a lock in the target directory (`.permuter.lock`,
 containing the PID) before launching, refuses to start a second coordinator
 on the same directory while a live one holds the lock, and always cleans
-the lock up on exit (normal completion, crash, or Ctrl+C) via a
+the lock up on exit (normal completion, crash, stall-kill, or Ctrl+C) via a
 try/finally - a stale lock from a coordinator that's actually dead is
 detected via a real liveness check (not just presence-of-file) and
 reclaimed automatically, no manual cleanup needed.
 
 Usage: same as permuter.py, just call this instead:
     python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --stop-on-zero
-Multiple different target directories can still run concurrently - this
-only prevents two coordinators on the SAME directory.
+    python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --stall-timeout 600
+    python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --no-stall-timeout
+Multiple different target directories can still run concurrently - the
+duplicate-coordinator guardrail only prevents two coordinators on the SAME
+directory. `--stall-timeout`/`--no-stall-timeout` are consumed by this
+wrapper, not forwarded to permuter.py.
 """
 import ctypes
 import os
@@ -35,6 +52,8 @@ import time
 
 LOCK_NAME = ".permuter.lock"
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+DEFAULT_STALL_TIMEOUT = 900
+POLL_INTERVAL = 10
 
 
 def _pid_alive(pid: int) -> bool:
@@ -51,7 +70,22 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
-def _target_dirs(argv):
+def _kill_tree(pid: int):
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)],
+                        capture_output=True)
+    else:
+        import signal
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+def _parse_args(argv):
     # permuter.py's own positional "directory [directory ...]" args are
     # everything not starting with "-" and not consumed as an option's own
     # value (--algorithm/--keep-prob/-j/--priority/--only-if-below/--speed
@@ -59,25 +93,64 @@ def _target_dirs(argv):
     # call sites (always a single directory, no exotic flag combos).
     value_flags = {"--algorithm", "--keep-prob", "-j", "--priority", "--only-if-below", "--speed"}
     dirs = []
-    skip_next = False
-    for a in argv:
-        if skip_next:
-            skip_next = False
+    passthrough = []
+    stall_timeout = DEFAULT_STALL_TIMEOUT
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--stall-timeout":
+            if i + 1 >= len(argv):
+                print("error: --stall-timeout needs a SECONDS value")
+                sys.exit(1)
+            stall_timeout = int(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--stall-timeout="):
+            stall_timeout = int(a.split("=", 1)[1])
+            i += 1
+            continue
+        if a == "--no-stall-timeout":
+            stall_timeout = None
+            i += 1
             continue
         if a in value_flags:
-            skip_next = True
+            passthrough.append(a)
+            if i + 1 < len(argv):
+                passthrough.append(argv[i + 1])
+            i += 2
             continue
-        if a.startswith("-"):
+        if not a.startswith("-"):
+            dirs.append(a)
+        passthrough.append(a)
+        i += 1
+    return dirs, passthrough, stall_timeout
+
+
+def _latest_output_mtime(target_dir: str):
+    latest = None
+    try:
+        entries = os.listdir(target_dir)
+    except OSError:
+        return None
+    for name in entries:
+        if not name.startswith("output-"):
             continue
-        dirs.append(a)
-    return dirs
+        path = os.path.join(target_dir, name)
+        try:
+            mtime = os.path.getmtime(path)
+        except OSError:
+            continue
+        if latest is None or mtime > latest:
+            latest = mtime
+    return latest
 
 
 def main():
     argv = sys.argv[1:]
-    dirs = _target_dirs(argv)
+    dirs, passthrough_argv, stall_timeout = _parse_args(argv)
     if not dirs:
-        print("usage: python tools/permuter_run.py <directory> [permuter.py args...]")
+        print("usage: python tools/permuter_run.py <directory> [permuter.py args...] "
+              "[--stall-timeout SECONDS | --no-stall-timeout]")
         sys.exit(1)
 
     lock_paths = []
@@ -106,10 +179,36 @@ def main():
         with open(lock_path, "w", encoding="utf-8") as f:
             f.write(str(my_pid))
 
+    proc = None
     try:
         permuter_py = os.path.join(os.path.dirname(__file__), "permuter", "permuter.py")
-        result = subprocess.run([sys.executable, permuter_py] + argv)
-        sys.exit(result.returncode)
+        proc = subprocess.Popen([sys.executable, permuter_py] + passthrough_argv)
+
+        last_progress = time.time()
+        stalled = False
+        while True:
+            try:
+                proc.wait(timeout=POLL_INTERVAL)
+                break  # process exited on its own
+            except subprocess.TimeoutExpired:
+                pass
+
+            if stall_timeout is not None:
+                newest = max((m for m in (_latest_output_mtime(d) for d in dirs) if m is not None),
+                             default=None)
+                if newest is not None and newest > last_progress:
+                    last_progress = newest
+                idle = time.time() - last_progress
+                if idle > stall_timeout:
+                    print(f"\nno new output-*/ candidate in {int(idle)}s (limit {stall_timeout}s) - "
+                          f"stalled, stopping this run (pid {proc.pid} and its worker tree)")
+                    _kill_tree(proc.pid)
+                    stalled = True
+                    break
+
+        if stalled:
+            sys.exit(124)  # same convention as the shell `timeout` command
+        sys.exit(proc.returncode if proc.returncode is not None else 1)
     finally:
         for lock_path in lock_paths:
             try:
