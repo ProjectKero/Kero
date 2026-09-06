@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, ~74.6% fuzzy - honest partial landing given this function's
+ * NonMatching, ~74.8% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -201,6 +201,23 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * `extern const double lbl_8029E4C0;` reference in place of the implicit
  * cast, but this changes the source shape non-trivially for an uncertain,
  * likely small (a handful of relocation-only diffs) payoff.
+ *
+ * STRUCTURAL FIX (2026-09-06, same pass): case 3's 3 sibling "scan up to
+ * `unk34+1` consecutive slots for the first one whose byte != 4, clearing
+ * `unk B1B` and stopping if found" loops, plus case 6's plain "scan a
+ * range for the first slot < 4" loop, were each translated as a
+ * decrementing manual-counter goto-loop (a spare `var_ctr*` local counted
+ * down from `field+1` to 0, separate from the real index variable). Ground
+ * truth disasm showed retail compiles these as genuine `mtctr`/`bdnz`
+ * counted loops - or in this port, plain `cmpw`/`bne`, an entirely
+ * different loop-control mechanism. Rewrote all 4 as real C `for` loops
+ * (with an explicit `break` for the 3 early-exit ones) indexed directly by
+ * the real loop variable and bounded by the real field value, removing
+ * the redundant separate counter local entirely - this reproduced retail's
+ * exact `mtctr`/`bdnz` shape in all 4 loops (previously plain compare-
+ * and-branch in every one). fuzzy_match_percent 74.55% -> 74.76%; a
+ * genuine structural/control-flow correctness fix (this is really how
+ * retail's source expressed the loop), not chosen for the score alone.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
@@ -236,10 +253,6 @@ void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     s32 temp_r6;
     s32 temp_r6_2;
     s32 temp_r6_9;
-    s32 var_ctr;
-    s32 var_ctr_2;
-    s32 var_ctr_3;
-    s32 var_ctr_4;
     s32 var_r20;
     s32 var_r20_2;
     s32 var_r21;
@@ -543,20 +556,12 @@ loop_243:
             if ((temp_r3_8 != 4) && ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r3_8 * 4) & 0x3FC)), u8 *, 0x22) == -1)) {
                 M2C_FIELD(w, u8 *, 0x3F) = 4U;
             }
-            var_r4 = 0;
             M2C_FIELD(w, u8 *, 0xB1B) = 1U;
             temp_r3_9 = M2C_FIELD(w, u8 *, 0x34);
-            var_ctr = temp_r3_9 + 1;
-            if ((s32) temp_r3_9 >= 0) {
-loop_62:
+            for (var_r4 = 0; var_r4 <= (s32) temp_r3_9; var_r4++) {
                 if ((u8) M2C_FIELD(w, u8 *, (var_r4 + 0x3C)) != 4) {
                     M2C_FIELD(w, u8 *, 0xB1B) = 0U;
-                } else {
-                    var_r4 += 1;
-                    var_ctr -= 1;
-                    if (var_ctr != 0) {
-                        goto loop_62;
-                    }
+                    break;
                 }
             }
             if (var_r24 & 0x200) {
@@ -601,20 +606,12 @@ loop_76:
                         }
                     }
                     MaybePlayUISound(0x177);
-                    var_r4_2 = 0;
                     M2C_FIELD(w, u8 *, 0xB1B) = 1U;
                     temp_r3_10 = M2C_FIELD(w, u8 *, 0x34);
-                    var_ctr_2 = temp_r3_10 + 1;
-                    if ((s32) temp_r3_10 >= 0) {
-loop_79:
+                    for (var_r4_2 = 0; var_r4_2 <= (s32) temp_r3_10; var_r4_2++) {
                         if ((u8) M2C_FIELD(w, u8 *, (var_r4_2 + 0x3C)) != 4) {
                             M2C_FIELD(w, u8 *, 0xB1B) = 0U;
-                        } else {
-                            var_r4_2 += 1;
-                            var_ctr_2 -= 1;
-                            if (var_ctr_2 != 0) {
-                                goto loop_79;
-                            }
+                            break;
                         }
                     }
                 }
@@ -629,20 +626,12 @@ loop_84:
                         }
                     }
                     MaybePlayUISound(0x177);
-                    var_r4_3 = 0;
                     M2C_FIELD(w, u8 *, 0xB1B) = 1U;
                     temp_r3_11 = M2C_FIELD(w, u8 *, 0x34);
-                    var_ctr_3 = temp_r3_11 + 1;
-                    if ((s32) temp_r3_11 >= 0) {
-loop_87:
+                    for (var_r4_3 = 0; var_r4_3 <= (s32) temp_r3_11; var_r4_3++) {
                         if ((u8) M2C_FIELD(w, u8 *, (var_r4_3 + 0x3C)) != 4) {
                             M2C_FIELD(w, u8 *, 0xB1B) = 0U;
-                        } else {
-                            var_r4_3 += 1;
-                            var_ctr_3 -= 1;
-                            if (var_ctr_3 != 0) {
-                                goto loop_87;
-                            }
+                            break;
                         }
                     }
                 }
@@ -854,16 +843,11 @@ loop_146:
                 M2C_FIELD(temp_r4_5, u8 *, 0xA) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5C);
                 M2C_FIELD(temp_r4_5, u8 *, 0xB) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5D);
                 temp_r3_16 = M2C_FIELD(w, u8 *, 0xB19);
-                var_ctr_4 = temp_r3_16 - var_r5;
-                if (var_r5 < (s32) temp_r3_16) {
-                    do {
-                        if (((u8) M2C_FIELD(w, u8 *, (var_r5 + 0x3C)) < 4U) && (var_r6 == 0)) {
-                            var_r21_2 = var_r5;
-                            var_r6 = 1;
-                        }
-                        var_r5 += 1;
-                        var_ctr_4 -= 1;
-                    } while (var_ctr_4 != 0);
+                for (; var_r5 < (s32) temp_r3_16; var_r5++) {
+                    if (((u8) M2C_FIELD(w, u8 *, (var_r5 + 0x3C)) < 4U) && (var_r6 == 0)) {
+                        var_r21_2 = var_r5;
+                        var_r6 = 1;
+                    }
                 }
                 if (var_r6 != 0) {
                     M2C_FIELD(w, u8 *, 0x30) = 6U;
