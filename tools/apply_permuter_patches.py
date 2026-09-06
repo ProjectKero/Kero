@@ -2,9 +2,13 @@
 """
 tools/permuter is a machine-local clone of
 https://github.com/simonlindholm/decomp-permuter (gitignored - see
-.gitignore, never committed to this repo). We carry local patches on top of
-upstream main to make it run natively on Windows against this project's
-MWCC toolchain (see tools/patches/permuter/0001-windows-support.patch).
+.gitignore, never committed to this repo). We carry one local patch on top
+of upstream main, adding an opt-in population/evolutionary search mode
+(see tools/patches/permuter/0001-population-evolutionary-mode.patch).
+No preprocessing/include-path patch is needed - tools/permuter_new.py
+generates base.c via tools/decompctx.py, which inlines every #include
+before permuter's own `cpp` ever sees the file, so there's nothing left
+for it to resolve on any platform.
 Because the clone is gitignored, those patches vanish any time
 tools/permuter gets wiped and re-cloned - this script reapplies them.
 

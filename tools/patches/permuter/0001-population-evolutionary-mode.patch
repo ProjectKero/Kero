@@ -1,10 +1,13 @@
-From 77a44991abc7b9457072515b0b7ef81173dd2073 Mon Sep 17 00:00:00 2001
+From f1f84d1f6b702a3e710163e0a6a7d20a9361060f Mon Sep 17 00:00:00 2001
 From: Project Kero <projectkero@protonmail.com>
-Date: Sun, 6 Sep 2026 09:03:14 -0400
+Date: Sun, 6 Sep 2026 09:53:47 -0400
 Subject: [PATCH] Kero-local patch: opt-in population/evolutionary search mode
 
 Adds --population-size/--generation-interval/--population-fresh-fraction
-(0 = off, byte-identical default behavior preserved). When enabled,
+(0 = off, byte-identical default behavior preserved), plus a --genetic
+shorthand that turns on population mode with a reasonable default
+(--population-size 8) without spelling out --population-size yourself
+(an explicit --population-size still takes precedence). When enabled,
 tracks the top-N candidates per permuter (seeded from base.c, updated
 whenever a candidate is already written to output-N-M/) and every
 --generation-interval seconds enqueues one Reseed control message per
@@ -27,12 +30,12 @@ natural flush (exactly how a stalled run gets stopped by this
 projects own stall-timeout guardrail) - confirmed via a direct
 force-kill test.
 ---
- src/main.py     | 200 +++++++++++++++++++++++++++++++++++++++++++++++-
+ src/main.py     | 214 +++++++++++++++++++++++++++++++++++++++++++++++-
  src/permuter.py |  37 ++++++++-
- 2 files changed, 232 insertions(+), 5 deletions(-)
+ 2 files changed, 246 insertions(+), 5 deletions(-)
 
 diff --git a/src/main.py b/src/main.py
-index 73b7ea5..922d362 100644
+index 32965fc..08ecbe7 100644
 --- a/src/main.py
 +++ b/src/main.py
 @@ -5,6 +5,7 @@ import multiprocessing
@@ -291,7 +294,7 @@ index 73b7ea5..922d362 100644
              feedback, source, who = feedback_queue.get()
              if isinstance(feedback, Finished):
                  process_finish(feedback, source)
-@@ -778,6 +929,44 @@ def main() -> None:
+@@ -778,9 +929,61 @@ def main() -> None:
          "Not recommended: it increases score volatility in combination "
          "with insertions/deletions.",
      )
@@ -333,10 +336,27 @@ index 73b7ea5..922d362 100644
 +            progress). Only used when --population-size > 0. Default
 +            %(default)s.""",
 +    )
++    parser.add_argument(
++        "--genetic",
++        action="store_true",
++        help="""Shorthand for turning on population/evolutionary mode with
++            a reasonable default (--population-size 8), so you don't have
++            to spell out --population-size yourself. --generation-interval
++            and --population-fresh-fraction keep their own defaults either
++            way - pass them explicitly if you want something other than
++            the defaults. An explicit --population-size (any value,
++            including 0) always takes precedence over this.""",
++    )
  
      args = parser.parse_args()
  
-@@ -808,6 +997,9 @@ def main() -> None:
++    if args.genetic and args.population_size <= 0:
++        args.population_size = 8
++
+     threads = args.threads
+     if not threads and not args.use_network:
+         threads = 1
+@@ -808,6 +1011,9 @@ def main() -> None:
          debug_mode=args.debug_mode,
          speed=args.speed,
          ign_branch_targets=args.ign_branch_targets,
@@ -411,5 +431,3 @@ index 861efde..8528436 100644
 -- 
 2.53.0.windows.1
 
-running: bash -c git -C tools/permuter format-patch -1 HEAD --stdout
-ACL on tools/permuter: reapplied

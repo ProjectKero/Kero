@@ -16,7 +16,6 @@ otherwise a stub base.c (needing manual completion) is written.
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -197,8 +196,30 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
         f.write(settings)
 
     if args.base:
-        shutil.copy(args.base, os.path.join(args.dest_dir, "base.c"))
-        print(f"copied {args.base} -> base.c")
+        # Run through decompctx.py rather than a raw copy: this project's
+        # real headers (dolphin/types.h, game/*.h, m2c_macros.h) have live
+        # #include lines that a bare `cpp -P -nostdinc` (decomp-permuter's
+        # own preprocess() call, on ANY platform) has no search path for.
+        # decompctx.py textually inlines every #include's real content in
+        # place before permuter ever runs cpp, so nothing is left to
+        # resolve - this is the same tool/mechanism project.py's own
+        # "decompctx" ninja rule uses to generate each object's ctx.c for
+        # decomp.me (see build/GKREB2/src/**/*.ctx), just invoked directly
+        # here so it also works on a hand-trimmed single-function --base
+        # file that isn't the on-disk src/ file verbatim.
+        # No -D BUILD_VERSION/-D VERSION_GKREB2 here: decompctx.py's -D only
+        # affects its own include-guard bookkeeping, not #ifdef resolution
+        # (a real #ifdef VERSION_GKREB2 block passes through untouched into
+        # base.c) - passing them would bake a literal `#define
+        # VERSION_GKREB2` into base.c's own text, which then collides with
+        # compile.sh's real "-DVERSION_GKREB2" cflag ("macro redefined").
+        decompctx_py = os.path.join(ROOT, "tools", "decompctx.py")
+        subprocess.run([
+            sys.executable, decompctx_py, os.path.abspath(args.base),
+            "-I", "include", "-I", os.path.join("build", "GKREB2", "include"),
+            "-o", os.path.abspath(os.path.join(args.dest_dir, "base.c")),
+        ], check=True, cwd=ROOT)
+        print(f"generated base.c from {args.base} via decompctx.py (all #includes inlined)")
     else:
         print("NOTE: no --base given, write base.c by hand before running the permuter")
 
