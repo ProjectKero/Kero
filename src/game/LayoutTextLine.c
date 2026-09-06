@@ -33,17 +33,25 @@ extern FontAtlasContext *g_activeFontAtlas;
  * used before, reproduces the original close-to-exact bytes - a genuine,
  * surprising MWCC codegen sensitivity to the pointee type's completeness
  * on this specific loop shape, not a cast-style issue at each access
- * site). Tried and rejected recovering the exact match: caching `atlas`
- * at different points, initializing count/width at different points,
- * `c` as u8 vs s32, `glyphs[count]` vs `glyphs++`, and a for(;;)+break
- * loop restructuring in place of while() - none closed the remaining
- * gap. Kept the real, correct struct type regardless (worth the small
+ * site). Kept the real, correct struct type regardless (worth the small
  * regression for 3 files' worth of real structural correctness) - see
  * include/game/Message.h's FontAtlasContext comment and this project's
- * kero_raw_cast_to_struct_audit memory for the full rationale. */
+ * kero_raw_cast_to_struct_audit memory for the full rationale.
+ *
+ * UPDATED (decomp-permuter, confirmed against target.o disasm before
+ * landing): retail's real code has no NULL check on `widthOut` at all -
+ * it stores unconditionally right after the loop - so the `if (widthOut
+ * != NULL)` guard here was never real; removed it. Also widening `c`
+ * from u8 to s32 (still holds the same 0-255 byte value from `*text++`,
+ * so the printable-range comparisons are unaffected) changes the loop
+ * body's register allocation to more closely match retail. fuzzy_match
+ * improved 83.34% -> 91.22%; raw_bytes_match still shows 48 real
+ * differences and the object is 288 bytes vs retail's 292 (was 296
+ * before this fix) - the loop-body register-allocation residual
+ * described above is not fully closed, just smaller. */
 s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut) {
     FontAtlasContext *atlas = g_activeFontAtlas;
-    u8 c;
+    s32 c;
     s32 count;
     s32 width;
 
@@ -81,8 +89,6 @@ s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *
         }
     }
 
-    if (widthOut != NULL) {
-        *widthOut = width;
-    }
+    *widthOut = width;
     return count;
 }
