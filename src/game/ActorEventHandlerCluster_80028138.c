@@ -150,8 +150,21 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
  * via ground-truth disasm: forwards g_actorManager's own +0xC actor
  * pointer, `(list[-3]*c1)/c2`, `(list[-2]*c1)/c2` and `list[-1]`
  * directly (unscaled) to fn_800BD57C (not independently landed).
- * NonMatching: correct control flow/values, but a residual instruction-
- * scheduling gap remains in the constant/global-load ordering.
+ *
+ * TRUE 100% (raw_bytes_match confirmed byte-identical, cross-checked
+ * against objdiff-cli - not just a rounded report.json percentage).
+ * Found via decomp-permuter (genetic mode, 66 iterations, base score
+ * 30 -> 0): the first division reads `kHalfCircleDegrees` directly
+ * rather than through the cached `c2` local (the second division still
+ * goes through `c2`) - both read the exact same value, so this is
+ * behaviorally identical to using `c2` in both places, but it changes
+ * which register MWCC allocates for `kPi`'s own local (`c1`), letting
+ * it get reused for `arg` the way retail's own register program does.
+ * This asymmetric local-vs-global usage is very likely just a compiler
+ * codegen artifact (retail plausibly cached the global into a register
+ * once per division site rather than reusing one across both, same net
+ * effect) rather than evidence retail's source literally wrote it this
+ * inconsistently - not chased further to disambiguate.
  */
 void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
@@ -162,7 +175,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list
     f32 arg = listF[-1];
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
 
-    fn_800BD57C(actor, mulA / c2, mulB / c2, arg);
+    fn_800BD57C(actor, mulA / kHalfCircleDegrees, mulB / c2, arg);
 }
 
 /**

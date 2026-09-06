@@ -52,8 +52,14 @@ extern const f32 kFloatOne;
  * to 18 diffs/240 bytes, reverted) - the 2 forms are behaviorally
  * identical but different encodings, and the 2 subsequent `fdivs`/
  * `ps_muls0` register picks (f7 here vs retail's f8) are downstream of
- * that same difference. Not chased further given this function is
- * outside this session's primary scope.
+ * that same difference. RE-CONFIRMED 2026-09-06: a fresh decomp-
+ * permuter run (genetic mode, ~8,750 combined iterations across 2
+ * separate parallelism settings) never beat the base score of 215 -
+ * the large majority of candidates failed to even compile, since
+ * almost this whole function's real body is 4 PERM_IGNORE-wrapped
+ * `asm{}` blocks the permuter can't restructure, leaving only the 8
+ * local declarations as moveable surface (the same space already
+ * exhausted by hand, see above). Genuine plateau, not chased further.
  */
 void ComputeTriangleNormal(register void *outNormal, register void *p0, register void *p1, register void *p2) {
     f32 edgeBxy[2] __attribute__((aligned(8)));

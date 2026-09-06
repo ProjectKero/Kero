@@ -45,13 +45,17 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  * fn_8012D274 (Vec3 setter, see game/SetVec3Fields.c) into the
  * pointer stored at g_actorManager's own +0xC field.
  *
- * NOT byte-matched (8/49 words differ, same instruction count/shape):
- * every real operation and its scheduling matches retail exactly except
- * 4 `fmuls`/`fadds`/`fmsubs`/`fmadds` instructions use a different but
- * functionally-equivalent float register (f1/f2/f3 in retail vs f1/f2/
- * f4/f5 here) - a pure MWCC -O4 register-allocation tie-break for the
- * rotX/rotZ intermediate chain, not a logic difference. Tried several
- * statement-order/variable-reuse variants; this is the closest found.
+ * NOT byte-matched (7/51 real instructions differ per raw_bytes_match,
+ * improved from 8/49 via a decomp-permuter run, ~10,700 genetic-mode
+ * iterations, base score 65 -> 50): pre-computing `dz * sinVal` into
+ * `rotZ` as a scratch BEFORE `rotZ` is overwritten with its real value
+ * mirrors retail's own real register program, which computes that same
+ * product first (into what becomes retail's `f1`) so it's available as
+ * the subtrahend for a single `fmsubs` - MWCC's register allocator
+ * visibly keys off this decl/use order, not just final value, same
+ * lever already catalogued project-wide. Residual 7 diffs are pure
+ * register-number rotation (f1/f3/f4/f5) across the same
+ * rotX/rotZ/x/z chain, not chased further this session.
  */
 void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -68,7 +72,8 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
     radius = *(f32 *) &args[-2];
     x = *(f32 *) (base + 0x38);
     z = *(f32 *) (base + 0x40);
-    rotX = dx * cosVal - dz * sinVal;
+    rotZ = dz * sinVal;
+    rotX = dx * cosVal - rotZ;
     rotZ = dz * cosVal + dx * sinVal;
     y = *(f32 *) (base + 0x3C) + *(f32 *) &args[-1];
     rotX *= radius;
