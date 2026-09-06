@@ -8,6 +8,16 @@
 
 extern void *g_actorManager;
 
+/* Real named .sdata2 pooled constants (confirmed via m2c re-decompile
+ * against a fresh disasm of this function) - this file previously used
+ * bare `255.0f`/`28.0f`/`24.0f` literals, which compile to an anonymous
+ * MWCC pool label at the exact same instruction position rather than a
+ * relocation pointing at these real named symbols (the standing "always
+ * fix, never accept" anonymous-vs-named pooled constant rule). */
+extern const f32 kFrogGlowAlphaScale255; /* 255.0f - alpha scale for the translucent backdrop quads */
+extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad half-width/x-offset */
+extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad half-height/y-offset */
+
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
 extern s32 lbl_80262AD8[640];
@@ -141,7 +151,9 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        backdropColor = ((u8) (s32) (255.0f * *(f32 *) ((u8 *) state + 0x1C))) | 0xFFFF0000 | 0xFF00;
+        u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) ((u8 *) state + 0x1C));
+        backdropColor = alpha | 0xFFFF0000;
+        backdropColor |= 0xFF00;
 
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) (entry + 0x2E));
@@ -167,12 +179,12 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         if (count != 0) {
             u8 *rec = (u8 *) state + i * 0x10;
             f32 rate = *(f32 *) (rec + 0x70C);
-            f32 cxF = 28.0f + *(f32 *) (rec + 0x27C);
-            f32 cyF = 24.0f + *(f32 *) (rec + 0x4EC);
+            f32 cxF = kFrogGlowHalfWidth28 + *(f32 *) (rec + 0x27C);
+            f32 cyF = kFrogGlowHalfHeight24 + *(f32 *) (rec + 0x4EC);
             s32 cx = (s32) cxF;
             s32 cy = (s32) cyF;
-            s32 hw = (s32) (28.0f * rate);
-            s32 hh = (s32) (24.0f * rate);
+            s32 hw = (s32) (kFrogGlowHalfWidth28 * rate);
+            s32 hh = (s32) (kFrogGlowHalfHeight24 * rate);
             s32 rectIdx = i + (count - 1) * 0xF + 3;
 
             DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016A92C + rectIdx * 0x10), 1, backdropColor,
@@ -182,15 +194,21 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
     SetFontAtlas(0);
 
+    /* Both branches below re-read the frog-id byte (and the lbl_8029BD50
+     * table base pointer) a SECOND time from memory for the bio lookup,
+     * rather than reusing a cached pointer/index from the name lookup
+     * just above it - confirmed via m2c re-decompile (the same "retail
+     * often re-reads a field fresh rather than caching" idiom the
+     * register-tiebreak playbook already documents elsewhere in this
+     * project). Written to match that exact redundant re-read. */
     cursor = *((u8 *) state + 0x7E2);
     if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
         u8 fadeByte = *((u8 *) state + 0x20);
-        u8 *entry = lbl_8029BD50 + (frogId - 1) * 8;
-        void *namePtr = *(void **) entry;
-        void *bioPtr = *(void **) (entry + 4);
+        void *namePtr = *(void **) (lbl_8029BD50 + (frogId - 1) * 8);
 
         MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-        fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1, bioPtr, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+        fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+            *(void **) (lbl_8029BD50 + saveSlot[cursor + 6] * 8 - 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
     }
 
     if (*((u8 *) state + 0x7DF) == 5) {
@@ -198,12 +216,11 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
         if (saveSlot[idx5 + 9] != 0) {
             u8 fadeByte = *((u8 *) state + 0x20);
-            u8 *entry = lbl_8029BD50 + idx5 * 8;
-            void *namePtr = *(void **) entry;
-            void *bioPtr = *(void **) (entry + 4);
+            void *namePtr = *(void **) (lbl_8029BD50 + idx5 * 8);
 
             MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1, bioPtr, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+                *(void **) (lbl_8029BD50 + *((u8 *) state + 0x7E3) * 8 + 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 }
