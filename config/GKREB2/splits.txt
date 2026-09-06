@@ -1061,6 +1061,9 @@ game/VsSetupState.c:
 game/MaybeDrawVsSetupWizard.c:
 	.text       start:0x8007D718 end:0x8007E94C
 
+game/fn_8007E94C.c:
+	.text       start:0x8007E94C end:0x8007F544
+
 game/MaybeUpdateVsSetupWizard.c:
 	.text       start:0x8007F544 end:0x800810F0
 
