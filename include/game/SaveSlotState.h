@@ -74,10 +74,13 @@
  *     flag, unconfirmed.
  *   +0x70: s32 money/points total - see game/ShopMenuGrid.c's own
  *     comment; seeded to 0x7D0 (2000) at fresh-slot creation.
- *   +0x78: s32 "seconds played"-style counter, ticked once per real
- *     second while a second global alias (lbl_8029C03C, see
- *     game/MainLoop.c's own extern comment) is non-NULL - real semantics
- *     unconfirmed.
+ *   +0x78 (now a named field, `playSeconds` below): s32 "seconds played"
+ *     counter, ticked once per real second while a second global alias
+ *     (lbl_8029C03C, see game/MainLoop.c's own extern comment) is non-NULL.
+ *     CONFIRMED as the real source of the save-slot-select screen's own
+ *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
+ *     MaybeDrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
+ *     minutes, via sprintf format "%3d:%02d", lbl_8014C880).
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
  *     firing fn_80026D7C(0x2F) on reaching the cap.
  *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's
@@ -173,7 +176,13 @@ extern void *g_currentSaveSlot;
  * pointer field" convention note; caching one has been shown to regress
  * an otherwise-Matching function's codegen elsewhere in this codebase. */
 typedef struct SaveSlotData {
-    u8 pad00[0x3E];
+    u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
+                   * creation (game/sweep/sweep_8009C48C.c); the real
+                   * per-slot "this slot is populated" test, confirmed by
+                   * both fn_8009C960's own slot-scan loop and the save-
+                   * slot-select screen's own occupied/empty check (game/
+                   * SaveSlotSelectDraw.c's MaybeDrawSaveSlotBox). */
+    u8 pad02[0x3E - 0x2];
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
                 * game/LevelStateUpdate.c and its StrokePlay/SuddenDeath
                 * siblings); seeded from GameSettings.soundModeOffset at
@@ -182,7 +191,13 @@ typedef struct SaveSlotData {
     s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see game/ShopMenuGrid.c's own
                 * comment. */
-    u8 pad74[0x7C - 0x74];
+    u8 pad74[0x78 - 0x74];
+    s32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
+                * struct's own top comment); confirmed as the real source of
+                * the save-slot-select screen's "Play Time" HH:MM readout by
+                * game/SaveSlotSelectDraw.c's MaybeDrawSaveSlotBox
+                * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
+                * "%3d:%02d", lbl_8014C880). */
     s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
                       * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire

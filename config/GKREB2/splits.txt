@@ -1182,6 +1182,9 @@ game/InitSoundEngineState.c:
 game/sweep/sweep_8009AA3C.c:
 	.text       start:0x8009AA3C end:0x8009AA44
 
+game/SaveSlotSelectDraw.c:
+	.text       start:0x8009AA44 end:0x8009B50C
+
 game/sweep/sweep_8009B50C.c:
 	.text       start:0x8009B50C end:0x8009B51C
 

@@ -68,8 +68,10 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  *   mode 1 (VS Arena) - confirm unconditionally requests GAME_STATE_VS_ARENA
  *     (20) - THE confirmed 19->20 edge.
  *   A fresh B press unconditionally requests nextState 11
- *     (GAME_STATE_MOVIE2) regardless of mode (a transition/fade bridge,
- *     not literally "play a movie" - not independently confirmed which).
+ *     (GAME_STATE_SAVE_SLOT_SELECT) regardless of mode - RESOLVED 2026-09-05:
+ *     this is the real save-slot-select screen (see that enum value's own
+ *     updated comment in include/game/GameState.h), i.e. a mid-round B
+ *     press quits straight back to the top-level save/profile picker.
  *   A fresh X-hold-release edge does nothing extra here (xHeld is simply
  *     re-sampled every tick by the block above; it just gates the OTHER
  *     function's map-overlay draw).
