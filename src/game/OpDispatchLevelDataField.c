@@ -3,6 +3,7 @@
 #include <game/GameState.h>
 #include "game/BuildRotationMatrices.h"
 #include "game/CalcProjectileRange.h"
+#include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/GetReflectionAngle.h"
 #include "game/RotatePoint.h"
@@ -39,27 +40,24 @@ extern f32 lbl_8029CFB4;
  * game/QuatSlerp.c already established for this exact ABI mismatch. */
 extern f32 fn_801405CC(f32 x);
 
-/* fn_80140F1C/fn_80140F5C (build/GKREB2/asm/auto_01_80140EE0_text.s,
+/* ComputeXZDistance/ComputeDistance3D (game/ComputeDistanceHelpers.c,
  * 0x80140F1C/0x80140F5C, 0x40/0x44 bytes) are a real sibling pair of small
  * homogeneous-magnitude helpers (same ps_rsqrte/ps_nmsub Newton-Raphson
- * idiom as game/Vec3NormalizeH.c, confirmed via disasm): fn_80140F1C reads
- * only a delta's x/z (`sqrt(x^2+z^2+1)`, a horizontal/XZ-plane distance,
- * y ignored entirely), fn_80140F5C reads the full x/y/z
- * (`sqrt(x^2+y^2+z^2+1)`, a real 3D distance). Ground-truth disasm at
- * every one of this file's own 8 "delta + distance helper" call sites
- * (cases 9/10/12/13/15/16/27/28) confirmed retail calls THESE two
- * functions, not the previously-guessed `fn_80141060`/`fn_801410a0` (both
- * addresses that turned out to have no other real caller anywhere in the
- * project - a pure m2c misattribution, not a tie-break). fn_80140F1C
- * already has an existing (different, still-unverified) 2-arg header used
- * by game/fn_800B4A04.c - kept as a local 1-arg override here rather than
- * touching that shared header, per this project's genuine-ABI-disagreement
- * convention (see game/QuatSlerp.c); that other file's own signature looks
- * newly suspect too (this is a real, single-pointer-argument body with no
- * second parameter read anywhere in its 0x40 bytes) but fixing it is out
- * of this file's own scope. */
-extern f32 fn_80140F1C(f32 *delta);
-extern f32 fn_80140F5C(f32 *delta);
+ * idiom as game/Vec3NormalizeH.c, confirmed via disasm): ComputeXZDistance
+ * reads only a delta's x/z (a horizontal/XZ-plane distance, y ignored
+ * entirely), ComputeDistance3D reads the full x/y/z (a real 3D distance).
+ * CORRECTED a stale claim this comment used to make: ground-truth disasm
+ * confirms NEITHER function adds a "+1" bias to the sum-of-squares before
+ * rsqrt - the paired-single `ps_sum0`'s real semantics discard the
+ * leftover 1.0*1.0 filler term from the W=1 single-element `psq_l` loads
+ * entirely (see game/ComputeDistanceHelpers.c's own doc comment for the
+ * exact mechanism). Plain unbiased sqrt(x^2+z^2)/sqrt(x^2+y^2+z^2).
+ * Ground-truth disasm at every one of this file's own 8 "delta + distance
+ * helper" call sites (cases 9/10/12/13/15/16/27/28) confirmed retail calls
+ * THESE two functions, not the previously-guessed `fn_80141060`/
+ * `fn_801410a0` (both addresses that turned out to have no other real
+ * caller anywhere in the project - a pure m2c misattribution, not a
+ * tie-break). */
 
 /**
  * @note Address: 0x80025F50
@@ -117,7 +115,7 @@ extern f32 fn_80140F5C(f32 *delta);
  *   - cases 9/10/12/13/15/16/27/28's "delta + distance helper" cluster
  *     was calling `fn_80141060`/`fn_801410a0` (again, addresses with no
  *     other real caller project-wide) instead of the real sibling pair
- *     `fn_80140F1C` (horizontal/XZ distance) and `fn_80140F5C` (full 3D
+ *     `ComputeXZDistance` (horizontal/XZ distance) and `ComputeDistance3D` (full 3D
  *     distance) - see the extern comment above for the disasm detail.
  *   - case 3/6 was calling `fn_8014223c`/`fn_80140670`/`fn_80140fb0`
  *     (none ever really called here) instead of the real sequence: build
@@ -235,14 +233,14 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
     case 9: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x18, ctx + 0x6C);
-        *(f32 *) &record->result = fn_80140F1C(delta);
+        *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
     case 10: {
         f32 delta[4] __attribute__((aligned(16)));
         void *p = *(void **) (slot + 0x10);
         MaybeComputeVec4Delta(delta, ctx + 0x6C, (u8 *) p + 0x38);
-        *(f32 *) &record->result = fn_80140F5C(delta);
+        *(f32 *) &record->result = ComputeDistance3D(delta);
         return;
     }
     case 11:
@@ -251,13 +249,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
     case 12: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = fn_80140F1C(delta);
+        *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
     case 13: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = fn_80140F5C(delta);
+        *(f32 *) &record->result = ComputeDistance3D(delta);
         return;
     }
     case 14:
@@ -266,13 +264,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
     case 15: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = fn_80140F1C(delta);
+        *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
     case 16: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = fn_80140F5C(delta);
+        *(f32 *) &record->result = ComputeDistance3D(delta);
         return;
     }
     case 17:
@@ -349,13 +347,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
     case 27: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = fn_80140F1C(delta);
+        *(f32 *) &record->result = ComputeXZDistance(delta);
         return;
     }
     case 28: {
         f32 delta[4] __attribute__((aligned(16)));
         MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = fn_80140F5C(delta);
+        *(f32 *) &record->result = ComputeDistance3D(delta);
         return;
     }
     case 29:

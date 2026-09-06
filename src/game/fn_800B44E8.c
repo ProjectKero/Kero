@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80140F5C.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -60,7 +60,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * hold, pushes `point` away from the candidate along the XZ delta,
  * scaled by the overlap ratio (classic "resolve circle overlap" collision
  * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
- * distance call - fn_80140F5C is a generic 3D-distance helper, every
+ * distance call - ComputeDistance3D is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
  * MaybeSegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/MaybeTestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
@@ -107,7 +107,7 @@ void fn_800B44E8(s32 count, void *array, f32 x, f32 y, void *self, void *point) 
                 MaybeComputeDeltaXZ(delta, pt, cand + 0x38);
                 delta[1] = kSegmentIntersectZero;
 
-                dist = fn_80140F5C(delta);
+                dist = ComputeDistance3D(delta);
 
                 combined = *(f32 *) (nested + 0x80) + x;
                 if (dist < combined) {
