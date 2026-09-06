@@ -97,14 +97,46 @@ extern f32 lbl_8029CBF8;
  *
  * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_hubTransitionHandlers/
  * lbl_8029A810 sub-layouts are reconstructed from m2c's inference rather
- * than independent disasm confirmation - DrawColoredQuad's r/g/b/a args in
- * particular were reconstructed from a single merged m2c value (0xFF/0xFF/
- * 0xFF/computed, matching an "opaque white box, animated alpha" reading of
- * the visual behavior) since m2c collapsed the 4 separate byte-arg
- * registers into one expression, a known m2c call-arg-merging artifact
- * this project has hit before. MaybeDrawFullscreenGradientQuad and
- * MaybeBindTextRenderState (both called below) ARE independently disasm-
- * confirmed - see their own files.
+ * than independent disasm confirmation - DrawColoredQuad's own real
+ * signature is CONFIRMED as (rect, depth, u32 color) - a single packed
+ * color word, not 4 separate byte args (verified directly: every real call
+ * site here only ever sets up 3 argument registers - r3/r4/r5 - before its
+ * own `bl DrawColoredQuad`, matching this project's already-landed 3-arg
+ * declaration; the color word is built via a real bitwise OR against a
+ * 0xFFFFFF00-shaped mask, not 4 independent byte writes). MaybeDrawFullscreen
+ * GradientQuad and MaybeBindTextRenderState (both called below) ARE
+ * independently disasm-confirmed - see their own files.
+ *
+ * UPDATED (this pass): went from 60.6% to 67.1% fuzzy via 2 real structural
+ * fixes, both confirmed via fresh tools/elfutil.py diff against
+ * build/GKREB2/asm/game/LanguageSelectMenuDraw.s, not just register
+ * tie-breaks:
+ * 1) The 3 constants used inside the 2-iteration highlight loop
+ *    (lbl_8029CBE8/lbl_8029CBF0/lbl_8029CBEC) were re-loaded from their
+ *    `.sdata2` addresses fresh on every use - retail loads each ONCE before
+ *    the loop and keeps them alive in 3 callee-saved FP registers (f29/f30/
+ *    f31, confirmed via the prologue's own stfd/psq_st triple) for the
+ *    whole loop. Hoisting them into 3 locals declared just before the loop
+ *    (matching retail's real live range) reproduced this exactly.
+ * 2) Conversely, `scale = (&menuState->scale0)[i]` WAS being cached in a
+ *    local and reused for both DrawColoredQuad calls per iteration - retail
+ *    re-reads this field FRESH for the 2nd call instead of reusing the
+ *    value from the 1st (confirmed: `lfs f0, 0x4(r30)` appears twice in
+ *    retail's disasm for the same offset, once per call, with no
+ *    intervening store - the classic "retail re-reads a field fresh at each
+ *    use site rather than caching" shape this project's register-tiebreak
+ *    playbook already documents elsewhere). This was costing a whole extra
+ *    saved FP register (f28) to keep the cached value alive across the
+ *    intervening `bl DrawColoredQuad`; removing the cache and re-reading
+ *    the field at each use site fixed it.
+ * Also tried swapping the color-mask OR's operand order (`byte | 0xFFFFFF00u`
+ * vs `0xFFFFFF00u | byte`) to chase the remaining `clrlwi+oris+ori` vs
+ * `li+rlwimi` mask-construction shape difference - confirmed via rawdiff to
+ * make ZERO byte difference either way; reverted to the more readable
+ * constant-first form. That specific residual (and a handful of remaining
+ * register-role swaps r23/r25/r26 plus a 1-GPR-narrower stack frame, same
+ * class as game/DrawText.c's own accepted residual) is not yet chased
+ * further this pass.
  */
 void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) {
     s8 cursor = (s8) menuState->cursor;
@@ -137,20 +169,24 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     bgRects = (TexturedRect *) (g_hubTransitionHandlers + 0x110);
     choiceRects = (TexturedRect *) (g_hubTransitionHandlers + 0x170);
 
-    for (i = 0; i < 2; i++) {
-        f32 scale = (&menuState->scale0)[i];
+    {
+        f32 kBgAlphaScale = lbl_8029CBE8;
+        f32 kChoiceAlphaScale = lbl_8029CBF0;
+        f32 kChoiceAlphaBias = lbl_8029CBEC;
 
-        DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (lbl_8029CBE8 * scale));
-        DrawColoredQuad(&choiceRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) ((lbl_8029CBF0 * scale) + lbl_8029CBEC));
+        for (i = 0; i < 2; i++) {
+            DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (kBgAlphaScale * (&menuState->scale0)[i]));
+            DrawColoredQuad(&choiceRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) ((kChoiceAlphaScale * (&menuState->scale0)[i]) + kChoiceAlphaBias));
 
-        if (cursor == -1) {
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFFFFFFFFu);
-        } else {
-            u8 alpha = 0xFF;
-            if (i == cursor) {
-                alpha = (u8) (s32) (lbl_8029CBE8 * menuState->highlightScale);
+            if (cursor == -1) {
+                DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFFFFFFFFu);
+            } else {
+                u8 alpha = 0xFF;
+                if (i == cursor) {
+                    alpha = (u8) (s32) (kBgAlphaScale * menuState->highlightScale);
+                }
+                DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFFFFFF00u | alpha);
             }
-            DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFFFFFF00u | alpha);
         }
     }
 
