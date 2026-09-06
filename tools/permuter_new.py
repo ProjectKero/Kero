@@ -138,11 +138,25 @@ def _wrap_asm_blocks_in_perm_ignore(base_c_path: str) -> int:
     tools/permuter/src/ast_util.py's b64decode) - so the exact real asm
     survives untouched, permuter just can't restructure code *inside* it
     (never desirable anyway - it's raw retail-matching machine code, not
-    something to permute)."""
+    something to permute).
+
+    Also matches the project's own `#if defined(__MWERKS__) / #define ASM
+    asm / #else / #define ASM / #endif` guard-macro convention (uppercase
+    `ASM {...}` invocations, e.g. src/game/ComputeTriangleNormal.c,
+    src/game/fn_80092000.c) - confirmed real incident (2026-09-06): the
+    lowercase-only regex missed these, and decomp-permuter's own cpp
+    preprocessing pass (GNU cpp, never defines __MWERKS__) resolves the
+    guard to the empty `#define ASM` branch, silently blanking the asm
+    body out of base.c entirely before permuter ever sees it - making any
+    run on that target meaningless (no parse error to flag it either).
+    PERM_IGNORE's stringize-based capture preserves the literal `ASM`
+    token unexpanded, so splicing it back for the REAL MWCC compile still
+    works correctly there (MWCC defines __MWERKS__ itself, resolving the
+    guard to real `asm`)."""
     with open(base_c_path, encoding="utf-8") as f:
         text = f.read()
 
-    matches = list(re.finditer(r"\basm\s*\{", text))
+    matches = list(re.finditer(r"\b(?:asm|ASM)\s*\{", text))
     for m in reversed(matches):
         depth = 1
         i = m.end()
@@ -263,9 +277,11 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
 
         n_wrapped = _wrap_asm_blocks_in_perm_ignore(base_c_path)
         if n_wrapped:
-            print(f"wrapped {n_wrapped} MWCC asm{{}} block(s) in PERM_IGNORE() "
+            print(f"wrapped {n_wrapped} MWCC asm{{}}/ASM{{}} block(s) in PERM_IGNORE() "
                   f"(decomp-permuter's own pycparser fork only understands GNU "
-                  f"asm(\"...\") syntax, not MWCC's bare-mnemonic asm{{}} blocks - "
+                  f"asm(\"...\") syntax, not MWCC's bare-mnemonic asm{{}} blocks, and "
+                  f"the bare ASM{{}} form would otherwise get silently blanked by cpp's "
+                  f"own __MWERKS__-guarded macro resolution - "
                   f"see tools/permuter/README.md's PERM_IGNORE docs)")
     else:
         print("NOTE: no --base given, write base.c by hand before running the permuter")
