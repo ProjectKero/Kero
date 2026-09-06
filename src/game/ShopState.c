@@ -110,8 +110,61 @@
  * revert this pair back to `memcpy()` just because the tracked percentage
  * looks worse.
  *
- * 2 remaining structural gaps, both real attempts, neither improved
- * on the above (kept as documented, not further chased):
+ * UPDATED 2026-09-06 (session 2): found and fixed 1 real wrong-constant
+ * bug plus 4 real redundant-reload bugs (not register/codegen tie-breaks):
+ * (1) `ctx->0x2F8` (part of the tab-camera viewport-rect block seeded
+ * alongside 320.0/160.0/1.0 at 0x2F0/0x2F4/0x2FC) was sourced from
+ * `lbl_8029DCE4` (0.0f), but ground-truth disasm shows retail's real
+ * relocation there is `lbl_8029DD40` (0.2f) - a completely different
+ * value, confirmed by reading the raw .sdata2 float bytes directly from
+ * `orig/GKREB2/sys/main.dol` at both addresses. Fixed by
+ * declaring/using the real `lbl_8029DD40` constant - the relocation at
+ * that word is now the correct real symbol.
+ * (2)-(4) 3 separate blocks each repeat the SAME `extern f32` constant
+ * across several stores (`lbl_8029DDBC` x3 at ctx->0x700's +0x68/+0x6C/
+ * +0x70; `lbl_8029DD34` x3 at ctx->0xAC/0xA0/0x9C; `lbl_8029DCD4`/
+ * `lbl_8029DCE4` x9 total across the `sub`-block identity-matrix write) -
+ * a plain repeated `M2C_FIELD(...) = lbl_XXX;` per field compiles as one
+ * independent `lfs` reload EVERY store, but ground-truth disasm shows
+ * retail loads each constant into a register exactly ONCE per live-range
+ * (bounded by the nearest `bl`, which clobbers volatile FP regs) and
+ * reuses it for every store in that range. Fixed by caching each into a
+ * local `f32` once per range and storing from the local - directly
+ * disasm-confirmed to now match retail's exact load count at all 3 sites
+ * (only a register-NUMBER tie-break remains at 2 of the 3, not a load-
+ * count difference).
+ * (5) re-tried the font-atlas 8-word double-destination copy as 2
+ * independent per-destination loops (previously tried+reverted in
+ * session 1, when it regressed under the OLD baseline that still had
+ * bugs (1)-(4) unfixed) - this time it's a real net improvement, since
+ * fixes (2)-(4) removed the redundant reloads that were previously
+ * masking this fix's own true effect. Retail's own shape really does
+ * reload `fontGlobal` a 2nd, independent time for the 2nd destination.
+ *
+ * Combined effect of all 5 fixes: raw_bytes_match 308->321 real
+ * word-diffs (see note below on why this number alone is misleading
+ * here), this compile's own object size closed from 1492 bytes (24 bytes
+ * LONG) through several intermediate over/undershoots to 1444 bytes (24
+ * bytes SHORT of retail's real 1468) - every individually-touched block
+ * (verified via direct disasm, not just size arithmetic) now matches
+ * retail's real instruction sequence exactly modulo register-NUMBER
+ * tie-breaks, never a load-count or value difference. The raw_bytes_match
+ * word-diff COUNT going up (308->321) despite these being real, disasm-
+ * verified fixes is a known artifact of that tool's non-alignment-aware
+ * byte-offset comparison (see its own docstring) - once a function's
+ * total size changes, every instruction after the changed point shows as
+ * "different" purely from the position shift, independent of whether the
+ * underlying instructions actually converged. fuzzy_match_percent (which
+ * IS alignment-aware) moved the correct direction: 55.6% -> 59.1%.
+ * This class of bug (silently swapped-in wrong pooled constant, or a
+ * redundant per-store reload retail doesn't have) is worth specifically
+ * re-checking anywhere else this file uses an `lbl_8029DCxx`/
+ * `lbl_8029DDxx`-style anonymous float constant.
+ *
+ * 1 remaining structural gap, real attempts made, not improved on the
+ * above (kept as documented, not further chased) - the font-atlas
+ * 2-independent-loops fix from session 2 (see above) resolves the OTHER
+ * gap this section used to document:
  * (a) retail's 20-byte copy is NOT this file's plain unrolled loop -
  * it's a real `mtctr`/`bdnz`-counted loop (outer trip count 2) with a
  * 10x-unrolled body using register-indexed `lbzx`/`stbx` off a
@@ -128,13 +181,6 @@
  * game/SetCurrentSlotFlag0x92.c's own documented indexed-store residual -
  * a permuter run scoped to just this loop's shape is the next reasonable
  * step, not further hand permutation.
- * (b) the font-atlas 8-word copy (`fontGlobal` -> `ctx+0x2A8`/`ctx+0x2CC`)
- * retail loads the SAME source word twice (once per destination, i.e. 2
- * independent reloads of `fontGlobal[i]`) rather than loading once and
- * storing to both; tried splitting this file's single combined loop into
- * 2 independent per-destination loops to match that reload pattern -
- * regressed (330 raw diffs, worse unroll-factor shape), reverted. Kept as
- * the single combined load-once/store-twice loop.
  */
 void MaybeInitShopState(void) {
     extern void *g_actorManager;
@@ -143,7 +189,7 @@ void MaybeInitShopState(void) {
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
-    extern u8 lbl_802624E0;
+    extern u8 lbl_802624E0[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
     extern u8 lbl_80167448[0xD0]; /* .data, real g_levelAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
     extern s32 lbl_8014A290[4];   /* .rodata */
@@ -155,7 +201,7 @@ void MaybeInitShopState(void) {
 /* TRUE 100% elsewhere, see game/SetProgressBarWidgetMode.c */
 
     extern f32 lbl_8029DCD4, lbl_8029DCE4, lbl_8029DD84, lbl_8029DD88;
-    extern f32 lbl_8029DD34, lbl_8029DD60;
+    extern f32 lbl_8029DD34, lbl_8029DD40, lbl_8029DD60;
     extern f32 lbl_8029DDBC, lbl_8029DDC0, lbl_8029DDC4, lbl_8029DDC8, lbl_8029DDCC, lbl_8029DDD0;
 
     void *actorManager = g_actorManager;
@@ -176,9 +222,15 @@ void MaybeInitShopState(void) {
     MaybeInitObjectPoolNodes((s32) actorManager, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);
-    M2C_FIELD(renderCtx, f32 *, 0x68) = lbl_8029DDBC;
-    M2C_FIELD(renderCtx, f32 *, 0x6C) = lbl_8029DDBC;
-    M2C_FIELD(renderCtx, f32 *, 0x70) = lbl_8029DDBC;
+    {
+        /* retail loads lbl_8029DDBC ONCE and reuses the register for all
+         * 3 stores (disasm-confirmed - 1 lfs, not 3). */
+        f32 zero = lbl_8029DDBC;
+
+        M2C_FIELD(renderCtx, f32 *, 0x68) = zero;
+        M2C_FIELD(renderCtx, f32 *, 0x6C) = zero;
+        M2C_FIELD(renderCtx, f32 *, 0x70) = zero;
+    }
     M2C_FIELD(renderCtx, s32 *, 0x10) = M2C_FIELD(renderCtx, s32 *, 0x10) & 0x9FFFFFBF; /* dead - immediately overwritten below, kept for honest byte-for-byte parity with retail */
     M2C_FIELD(renderCtx, s32 *, 0x10) = 0x18000000;
     *M2C_FIELD(renderCtx, s32 **, 0x74) |= 0x40000000;
@@ -210,16 +262,16 @@ void MaybeInitShopState(void) {
 
         /* Same 8 words copied to 2 separate destinations in ctx. Retail
          * reloads fontGlobal a 2nd time for the 2nd destination instead of
-         * reusing one load for both stores (tried splitting into 2
-         * independent per-destination loops to match that reload pattern -
-         * regressed from 296/446 to 318/446 real diffs, reverted); kept as
-         * the single combined loop, which is closer despite this remaining
-         * reload-shape gap. */
+         * reusing one load for both stores - 2 independent per-destination
+         * loops, re-tried 2026-09-06 after fixing several other real
+         * redundant-reload bugs elsewhere in this function (see this
+         * file's own top comment) that were previously masking this exact
+         * fix's own true effect. */
         for (i = 0; i < 8; i++) {
-            s32 word = M2C_FIELD(fontGlobal, s32 *, i * 4);
-
-            M2C_FIELD(ctx, s32 *, 0x2A8 + i * 4) = word;
-            M2C_FIELD(ctx, s32 *, 0x2CC + i * 4) = word;
+            M2C_FIELD(ctx, s32 *, 0x2A8 + i * 4) = M2C_FIELD(fontGlobal, s32 *, i * 4);
+        }
+        for (i = 0; i < 8; i++) {
+            M2C_FIELD(ctx, s32 *, 0x2CC + i * 4) = M2C_FIELD(fontGlobal, s32 *, i * 4);
         }
         M2C_FIELD(ctx, void **, 0x2C8) = (u8 *) fontGlobal + 0x20;
         M2C_FIELD(ctx, void **, 0x2EC) = (u8 *) fontGlobal + 0x20;
@@ -248,16 +300,24 @@ void MaybeInitShopState(void) {
         }
     }
 
-    M2C_FIELD(ctx, f32 *, 0xBC) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xC0) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xC4) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xC8) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xCC) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xD0) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xD4) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xD8) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xDC) = lbl_8029DD84;
-    M2C_FIELD(ctx, f32 *, 0xE0) = lbl_8029DD84;
+    {
+        /* retail loads lbl_8029DD84 ONCE here and reuses the same register
+         * for all 10 stores (confirmed via disasm - only 1 lfs, not 10);
+         * a plain repeated `M2C_FIELD(...) = lbl_8029DD84;` per field
+         * compiles as 10 independent reloads instead. */
+        f32 zero = lbl_8029DD84;
+
+        M2C_FIELD(ctx, f32 *, 0xBC) = zero;
+        M2C_FIELD(ctx, f32 *, 0xC0) = zero;
+        M2C_FIELD(ctx, f32 *, 0xC4) = zero;
+        M2C_FIELD(ctx, f32 *, 0xC8) = zero;
+        M2C_FIELD(ctx, f32 *, 0xCC) = zero;
+        M2C_FIELD(ctx, f32 *, 0xD0) = zero;
+        M2C_FIELD(ctx, f32 *, 0xD4) = zero;
+        M2C_FIELD(ctx, f32 *, 0xD8) = zero;
+        M2C_FIELD(ctx, f32 *, 0xDC) = zero;
+        M2C_FIELD(ctx, f32 *, 0xE0) = zero;
+    }
 
     {
         f32 identity[4][4];
@@ -268,7 +328,7 @@ void MaybeInitShopState(void) {
 
     M2C_FIELD(ctx, f32 *, 0x2F0) = lbl_8029DDC4;
     M2C_FIELD(ctx, f32 *, 0x2F4) = lbl_8029DDC8;
-    M2C_FIELD(ctx, f32 *, 0x2F8) = lbl_8029DCE4;
+    M2C_FIELD(ctx, f32 *, 0x2F8) = lbl_8029DD40;
     M2C_FIELD(ctx, f32 *, 0x2FC) = lbl_8029DCD4;
     M2C_FIELD(ctx, u8 *, 1) = 1;
 
@@ -283,9 +343,15 @@ void MaybeInitShopState(void) {
 
     M2C_FIELD(ctx, s32 *, 0x34) = 0;
     M2C_FIELD(ctx, s32 *, 0x30) = 0;
-    M2C_FIELD(ctx, f32 *, 0xAC) = lbl_8029DD34;
-    M2C_FIELD(ctx, f32 *, 0xA0) = lbl_8029DD34;
-    M2C_FIELD(ctx, f32 *, 0x9C) = lbl_8029DD34;
+    {
+        /* retail loads lbl_8029DD34 ONCE and reuses the register for all
+         * 3 stores (disasm-confirmed - 1 lfs, not 3). */
+        f32 v = lbl_8029DD34;
+
+        M2C_FIELD(ctx, f32 *, 0xAC) = v;
+        M2C_FIELD(ctx, f32 *, 0xA0) = v;
+        M2C_FIELD(ctx, f32 *, 0x9C) = v;
+    }
     M2C_FIELD(ctx, f32 *, 0xB4) = lbl_8029DD60;
 
     M2C_FIELD(ctx, s32 *, 4) = M2C_FIELD(saveSlot, s32 *, 0x70);
@@ -317,15 +383,26 @@ void MaybeInitShopState(void) {
         fn_800BDC50(sub, lbl_8029DCE4, lbl_8029DD84, lbl_8029DDCC);
         M2C_FIELD(sub, f32 *, 0x164) = lbl_8029DDD0;
         fn_8012D2B4(sub);
-        M2C_FIELD(sub, f32 *, 0xC) = lbl_8029DCD4;
-        M2C_FIELD(sub, f32 *, 0x10) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x14) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x18) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x1C) = lbl_8029DCD4;
-        M2C_FIELD(sub, f32 *, 0x20) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x24) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x28) = lbl_8029DCE4;
-        M2C_FIELD(sub, f32 *, 0x2C) = lbl_8029DCD4;
+        {
+            /* retail reloads lbl_8029DCD4/lbl_8029DCE4 fresh here (the
+             * fn_800BDC50/fn_8012D2B4 calls above clobber volatile FP
+             * regs, so the earlier args' registers can't survive across
+             * them) but then caches each ONE load and reuses it for all 3
+             * (1.0) / 6 (0.0) stores of this identity-matrix-shaped block
+             * (disasm-confirmed - exactly 2 lfs here, not 9). */
+            f32 zero = lbl_8029DCE4;
+            f32 one = lbl_8029DCD4;
+
+            M2C_FIELD(sub, f32 *, 0xC) = one;
+            M2C_FIELD(sub, f32 *, 0x10) = zero;
+            M2C_FIELD(sub, f32 *, 0x14) = zero;
+            M2C_FIELD(sub, f32 *, 0x18) = zero;
+            M2C_FIELD(sub, f32 *, 0x1C) = one;
+            M2C_FIELD(sub, f32 *, 0x20) = zero;
+            M2C_FIELD(sub, f32 *, 0x24) = zero;
+            M2C_FIELD(sub, f32 *, 0x28) = zero;
+            M2C_FIELD(sub, f32 *, 0x2C) = one;
+        }
     }
 
     SetSyncDvdRead();
@@ -345,7 +422,7 @@ void MaybeInitShopState(void) {
     }
     M2C_FIELD(lbl_80262520, u8 *, 3) = M2C_FIELD(lbl_80262520, u8 *, 3) | 1;
     fn_80140098(lbl_80262520, 1);
-    lbl_802624E0 = 0;
+    lbl_802624E0[0] = 0;
     MaybeSetAmbientSoundChannel(0, 5);
 }
 
