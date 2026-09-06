@@ -14,6 +14,20 @@ extern const f32 kSegmentIntersectEpsilon;
  * caller's own paired-single delta computation feeding the call. */
 extern s32 fn_800B27CC(void *a, void *b, void *c);
 
+/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
+ * the per-axis normal-component abs below - same MWCC-intrinsic-vs-real-
+ * instruction gap and same fix as game/MaybeDrawActorMarkerGeometry.c/
+ * game/FindNearestSteppableNodeY.c. */
+static f32 PsAbs(register f32 x) {
+    register f32 result;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        ps_abs result, x
+    }
+#endif // clang-format on
+    return result;
+}
+
 typedef struct {
     s32 field0;
     u8 pad[4];
@@ -60,21 +74,34 @@ typedef struct {
  *     through every remaining face rather than returning early.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching first pass, written as scalar C rather than retail's real
- * paired-single instruction selection (m2c can't decode it) - control
- * flow, every field offset, and the shared axis-select/cross-product
- * idiom confirmed via full instruction cross-check against ground-truth
- * disasm.
+ * NonMatching, improved 42.9% -> 51.6% fuzzy this pass (bonus target
+ * beyond this session's original 3, picked because it unblocks
+ * game/TestPointVsCollisionNode.c's own real byte-match). Written as
+ * scalar C rather than retail's real paired-single instruction
+ * selection (m2c can't decode it) - control flow, every field offset,
+ * and the shared axis-select/cross-product idiom confirmed via full
+ * instruction cross-check against ground-truth disasm. Two register-
+ * tiebreak fixes applied: the per-axis normal-component abs (`ax`/`ay`/
+ * `az`) is a real `PsAbs` (`ps_abs`) helper call, not a ternary - same
+ * gap as game/FindNearestSteppableNodeY.c; and `posA`/`posB` are
+ * declared where first genuinely needed (right after
+ * `BuildNodeWorldToLocalMtx`/`TransformPoints` respectively), not
+ * hoisted to function top - retail computes both addresses fresh at
+ * that point rather than caching them across the whole function.
+ * Remaining gap is still substantial: retail's `posB - posA` delta and
+ * the corner/face math further down are real paired-single
+ * (`ps_sub`/`psq_l`/`psq_st`), not yet converted from this pass's scalar
+ * per-component form - a genuine follow-up, same class of work flagged
+ * on game/CollectAabbNodesAlongClippedSegment.c.
  */
 s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
     u8 mtx[0x40] __attribute__((aligned(16)));
-    f32 *posA = (f32 *) (rec + 0xb8);
-    f32 *posB = (f32 *) (rec + 0xc4);
     f32 threshold = *(f32 *) (rec + 4);
     u8 *tableEntry = (u8 *) entry;
     u8 *arrBase, *faceNode, *cur;
+    f32 *posA, *posB;
     u16 faceCount;
     s32 hit = 0;
     s32 i;
@@ -85,7 +112,9 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     }
 
     BuildNodeWorldToLocalMtx(mtx, node);
+    posA = (f32 *) (rec + 0xb8);
     TransformPoints(mtx, posA, rec + 0x28, 2);
+    posB = (f32 *) (rec + 0xc4);
     *(f32 *) (rec + 0xa0) = posB[0] - posA[0];
     *(f32 *) (rec + 0xa4) = posB[1] - posA[1];
     *(f32 *) (rec + 0xa8) = posB[2] - posA[2];
@@ -111,9 +140,9 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
             f32 dotB = (posB[0] - vtx0[0]) * normal[0] + (posB[1] - vtx0[1]) * normal[1] + (posB[2] - vtx0[2]) * normal[2];
 
             if (dotB <= threshold) {
-                f32 ax = (normal[0] < 0.0f) ? -normal[0] : normal[0];
-                f32 ay = (normal[1] < 0.0f) ? -normal[1] : normal[1];
-                f32 az = (normal[2] < 0.0f) ? -normal[2] : normal[2];
+                f32 ax = PsAbs(normal[0]);
+                f32 ay = PsAbs(normal[1]);
+                f32 az = PsAbs(normal[2]);
                 s32 axis, axisA, axisB;
                 f32 proj[3];
                 f32 lastA, lastB;
