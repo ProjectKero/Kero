@@ -73,8 +73,11 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * remaining residual is pure prologue/load-store scheduling noise (one
  * real bug found and fixed while chasing this: `c`'s Vec3 copy uses raw
  * 32-bit word loads/stores, not float loads, matching `b`'s own copy
- * style - same "bulk verbatim copy" idiom). A short permuter search
- * (best score 2155 vs base, ~5 min) didn't converge; not chased further.
+ * style - same "bulk verbatim copy" idiom). Re-ran longer after the
+ * CollisionNode struct conversion (~5800 iterations, -j 8, GC/2.7 +
+ * `-use_lmw_stmw on`): best score improved to 2115 vs base 2460, still
+ * did not reach 0 - a real, not-yet-closed residual, not confirmed
+ * unfixable given the run length.
  */
 s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32 e) {
     CollisionNode *a1 = (CollisionNode *) a;
