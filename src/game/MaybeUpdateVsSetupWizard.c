@@ -69,7 +69,7 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
- * NonMatching, ~68.5% fuzzy - honest partial landing given this function's
+ * NonMatching, ~69.3% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
@@ -83,33 +83,70 @@ extern void fn_80081414(void *wizard);             /* refreshes the GET READY sc
  * compile the switch to a real jump table instead of a compare chain,
  * confirmed via diff_symbol.
  *
- * MATCH-QUALITY NOTES (2026-09-05 pass): the dominant remaining gap really
- * is retail hoisting a repeated .sdata2 float CONSTANT into one register and
- * reusing it across 2+ stfsx stores within the same straight-line block,
- * where this translation reloads the constant fresh each time - confirmed
- * by caching one such repeat (case 1's ENTRY->ASSIGN transition, the
- * `lbl_8029E498` rate value stored at both +0xA4C and +0xA8C, and again at
- * case 2's temp_r0_3==0 branch's `lbl_8029E4A8` stored at both +0x99C and
- * +0x9BC) into an explicit local `f32` and reusing it - measured via
- * report.json's fuzzy_match_percent (68.2% -> 68.5%, small but real and
- * repeatable). BUT this fix does NOT generalize safely to every repeated
- * constant in this file - it was tried and reverted at 3 other structurally
- * identical-looking repeats (case 2's temp_r0_3!=0 sibling branch's own
- * `lbl_8029E4A8`, and 2 separate attempts at caching the repeated per-panel
- * BYTE INDEX field `M2C_FIELD(w, u8*, 0x34)` rather than a float constant
- * across the whole switch-1 case 1/case 2 body) - each of those measurably
- * REGRESSED fuzzy_match_percent instead of improving it, despite being
- * semantically identical rewrites. This function is unusually sensitive to
- * this class of change: whether caching helps or hurts is NOT predictable
- * from the source shape alone and must be verified via report.json after
- * every single change, never assumed from the pattern matching a sibling
- * fix elsewhere (including in other files - the naive "cache it, always
- * helps" lesson from game/UpdateVsArenaSetupState.c does NOT transfer
- * here 1:1). Remaining unexplored leads: the many other repeated-constant
- * blocks throughout cases 3-6 and the nested switch 2 (states 1/2 of the
- * GET READY item-shop sub-machine) were not yet attempted after this
- * whack-a-mole result - a scoped permuter run may be more productive than
- * further manual guessing given how unpredictable the wins/regressions are.
+ * MATCH-QUALITY NOTES (2026-09-06 full re-pass): re-verified via ground-truth
+ * `objdiff`/`rawdiff` from scratch (not assuming the earlier light pass had
+ * covered everything - it hadn't). Two real, confirmed fixes landed this
+ * pass, raw diff count 1748 -> 1724, fuzzy_match_percent 68.53% -> 69.31%:
+ *
+ * 1) Case 1's `var_r24 & 0x100`, `w->unk33 != 0` branch: retail's real
+ *    disasm loads ALL SEVEN distinct .sdata2 float constants referenced in
+ *    that block (`lbl_8029E494/98/8029E3F4/49C/4A0/4A4/4A8`) into 7 live
+ *    registers up front and reuses them across every store in the block
+ *    (both the pre- and post-`unk34=1U` halves, and the following
+ *    `unk35>unk34` sub-branch) - this translation was reloading each
+ *    constant fresh at every use. Fixed by declaring one local `f32` per
+ *    distinct constant (`c494`/`c498`/`c3F4`/`c49C`/`c4A0`/`c4A4`/`c4A8`)
+ *    at the top of the block and referencing those instead of the bare
+ *    externs. This generalizes the earlier single-constant `rate494_498`
+ *    finding - the earlier fix only caught 1 of the 7 real repeats.
+ *
+ * 2) Case 5's GET-READY-transition setup: `g_levelTransitionParams[0]` and
+ *    `[2]` were being written in program order (index 0 first) via the
+ *    raw global name while `var_r24_2` (a pointer already aliased to the
+ *    same address, used by the loop right after) was assigned but unused
+ *    for these first 2 writes - MWCC's optimizer noticed the coincidence
+ *    and folded the materialize-address-then-store-at-offset-0 sequence
+ *    into a `stbu` (store-byte-with-update) retail's own compile does NOT
+ *    use. Fixed by writing both through `var_r24_2[]` AND swapping which
+ *    index is written first (`[2]` then `[0]`) - this was the specific
+ *    combination that avoided the `stbu` fusion opportunity; writing
+ *    through `var_r24_2[]` in the ORIGINAL `[0]` then `[2]` order still
+ *    triggered it. The two stores now end up in the opposite order from
+ *    retail's own (a small residual byte-order-of-loads difference
+ *    remains), but this is a strict net improvement (1727 -> 1724 real
+ *    diffs) over both the raw-global version and the unswapped var_r24_2
+ *    version - kept as the best of the 3 variants tried, not a perfect fix.
+ *
+ * ADDRESSING-MODE FINDING (root cause of most of the REMAINING ~1724 diffs):
+ * the overwhelming majority of remaining differences are NOT logic bugs -
+ * they're one recurring instruction-SELECTION tie-break. For a
+ * `M2C_FIELD(w, T*, (dynamic_index_expr + COMPILE_TIME_CONST))` field
+ * access, retail's real compile computes `dynamic_index_expr + CONST` as
+ * ONE combined value in a GPR first, then does an INDEXED load/store
+ * (`lbzx`/`stfsx`/`stbx`) with the wizard pointer as the fixed base. This
+ * translation's identical-looking M2C_FIELD nesting instead gets associated
+ * the other way by MWCC (`base + dynamic_index_expr` first as a pointer,
+ * then a D-form load/store with CONST folded into the displacement) -
+ * mathematically identical address, different instruction FORM. Confirmed
+ * via isolated compile experiments (see this session's scratch tests) that
+ * this is genuinely difficult to force via source restructuring alone: a
+ * plain intermediate offset-variable does NOT change it; a separate
+ * `u8 *arr = w + CONST;` pointer variable DOES flip a float (`stfsx`) case
+ * to match retail's addressing form in isolation, but the same trick does
+ * NOT reproduce the indexed form for a plain byte load/store in isolation -
+ * the effect is real but not a single mechanical rule, and repeating this
+ * experiment for every one of the (very many) affected sites in this
+ * function was not attempted at full scale this pass given the effort-to-
+ * payoff ratio. This is the concrete next lead for a future pass: either a
+ * scoped permuter run (this residual is exactly the class of "logic
+ * correct, only register/instruction-form choice differs" tie-break the
+ * permuter is built for), or systematically retrying the `u8 *arr = base +
+ * CONST;` pointer-variable trick site-by-site with report.json verification
+ * after each one, the same way the 2 fixes above were found and verified.
+ * A `u8`-narrowed local for `var_r21`/`var_r21_2` (to remove an extra
+ * `clrlwi` mask before their `(u8)`-cast call-argument use) was also tried
+ * and did NOT help (regressed 1724 -> 1725/1727 in every combination
+ * tried) - reverted, kept as `s32`.
  */
 void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
     u8 *w = (u8 *) a;
@@ -281,29 +318,35 @@ loop_243:
                 MaybePlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
-                    f32 rate494_498 = lbl_8029E498;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = lbl_8029E494;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = rate494_498;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = lbl_8029E3F4;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = rate494_498;
+                    f32 c494 = lbl_8029E494;
+                    f32 c498 = lbl_8029E498;
+                    f32 c3F4 = lbl_8029E3F4;
+                    f32 c49C = lbl_8029E49C;
+                    f32 c4A0 = lbl_8029E4A0;
+                    f32 c4A4 = lbl_8029E4A4;
+                    f32 c4A8 = lbl_8029E4A8;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = c494;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = c498;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = c3F4;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = c498;
                     M2C_FIELD(w, u8 *, 0x34) = 1U;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = lbl_8029E49C;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E4A0;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = lbl_8029E4A4;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = lbl_8029E4A8;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = c49C;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = c4A0;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = c4A4;
+                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = c4A8;
                     temp_r3_2 = M2C_FIELD(w, u8 *, 0x35);
                     if (temp_r3_2 > (u8) M2C_FIELD(w, u8 *, 0x34)) {
-                        M2C_FIELD(w, f32 *, (((temp_r3_2 * 0x10) & 0xFF0) + 0xAC8)) = lbl_8029E494;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E498;
+                        M2C_FIELD(w, f32 *, (((temp_r3_2 * 0x10) & 0xFF0) + 0xAC8)) = c494;
+                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = c498;
                         M2C_FIELD(w, u8 *, 0x35) = (u8) M2C_FIELD(w, u8 *, 0x34);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = lbl_8029E49C;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
+                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = c49C;
+                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = c4A0;
                     }
                     M2C_FIELD(w, u8 *, 0x30) = 3U;
                     M2C_FIELD(w, f32 *, 0x988) = (f32) lbl_8029E3CC;
-                    M2C_FIELD(w, f32 *, 0x98C) = (f32) lbl_8029E498;
+                    M2C_FIELD(w, f32 *, 0x98C) = (f32) c498;
                     M2C_FIELD(w, f32 *, 0x9A8) = (f32) lbl_8029E4AC;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) lbl_8029E4A8;
+                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) c4A8;
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 2U;
                     M2C_FIELD(w, f32 *, 0x988) = (f32) lbl_8029E3CC;
@@ -683,8 +726,8 @@ loop_116:
                 }
                 var_r23_2 = 0;
                 var_r24_2 = g_levelTransitionParams;
-                M2C_FIELD(g_levelTransitionParams, u8 *, 0) = var_r4_4;
-                g_levelTransitionParams[2] = M2C_FIELD(w, u8 *, 0xB19);
+                var_r24_2[2] = M2C_FIELD(w, u8 *, 0xB19);
+                var_r24_2[0] = var_r4_4;
 loop_146:
                 if (var_r23_2 < (s32) M2C_FIELD(w, u8 *, 0xB19)) {
                     temp_r20 = w + var_r23_2;
