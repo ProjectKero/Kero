@@ -133,17 +133,26 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  *   - the ranking sort's `used[4]` marker array was a bare `{0,0,0,0}`
  *     literal (an anonymous MWCC pool constant); retail's real
  *     relocation points at the named `lbl_802A00C0` zero constant.
- * Remaining gap (~280 bytes, mostly in the descending-rank selection
- * sort's inner scan loop) not fully chased this pass - real
- * register/instruction-selection residue, not re-verified against
- * further structural hypotheses. `ctx`'s own field names beyond the
- * ones cited above, and the exact real-world meaning of each per-player
- * `+4` id field, are unconfirmed.
+ * decomp-permuter (72.6% -> 78.6%, score 16340 -> 16290) found one more
+ * real caching fact: `lbl_8029E1D8` (the `zeroFloat` local below) is
+ * loaded into ONE hoisted float register ONCE at function scope and
+ * reused at all ~25 of its uses across the panel loop and the
+ * fixed-offset viewport block, rather than re-loaded from .sdata at
+ * each site - real object-code change, verified via a `.o` byte-diff
+ * and report.json fuzzy-match check. Remaining gap (~156 bytes, mostly
+ * in the descending-rank selection sort's inner scan loop, plus this
+ * function still needing one more callee-saved register than retail's
+ * real 7) not fully chased this pass - real register/instruction-
+ * selection residue, not re-verified against further structural
+ * hypotheses. `ctx`'s own field names beyond the ones cited above, and
+ * the exact real-world meaning of each per-player `+4` id field, are
+ * unconfirmed.
  */
 void MaybeInitScorecardState(void) {
     void *actorManager = (void *) g_actorManager;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
     s32 group;
+    f32 zeroFloat;
     s32 i;
 
     lbl_8029C0F0 = ctx;
@@ -329,35 +338,43 @@ void MaybeInitScorecardState(void) {
      * completeness bug (the other 18 fields were left uninitialized
      * GameHeapAlloc garbage), not just a register-alloc gap. The real
      * pattern is 9 identical 4-float groups (3 groups of 3 repeated):
-     * 3 floats of lbl_8029E1D8 followed by a 4th that's lbl_8029E210
+     * 3 floats of zeroFloat followed by a 4th that's lbl_8029E210
      * except every 3rd group's 4th float, which is lbl_8029E238 -
      * written below in retail's own real execution order (confirmed via
      * ground-truth disasm: all 36 stores are straight-line, no inner
      * loop/branch - retail groups them by which of the 3 loop-hoisted
-     * float registers is being stored, not by ascending field index). */
+     * float registers is being stored, not by ascending field index).
+     * `zeroFloat` (permuter-found, score 16340 -> 16290, real object-
+     * code change): retail loads this shared constant into ONE float
+     * register ONCE at function scope and reuses it at every one of its
+     * ~25 uses across both this loop and the fixed-offset viewport
+     * block below, rather than re-loading it from .sdata at each use
+     * site - a real hoisted-shared-constant caching, not a register
+     * tie-break artifact. */
+    zeroFloat = lbl_8029E1D8;
     for (i = 0; i < 3; i++) {
         f32 *panel = (f32 *) (ctx + 0x30 + i * 0x90);
 
-        panel[1] = lbl_8029E1D8;  panel[0] = lbl_8029E1D8;
-        panel[5] = lbl_8029E1D8;  panel[4] = lbl_8029E1D8;
-        panel[9] = lbl_8029E1D8;  panel[8] = lbl_8029E1D8;
+        panel[1] = zeroFloat;  panel[0] = zeroFloat;
+        panel[5] = zeroFloat;  panel[4] = zeroFloat;
+        panel[9] = zeroFloat;  panel[8] = zeroFloat;
         panel[7] = lbl_8029E210;  panel[3] = lbl_8029E210;
         panel[0xB] = lbl_8029E238;
-        panel[0xA] = lbl_8029E1D8; panel[6] = lbl_8029E1D8; panel[2] = lbl_8029E1D8;
+        panel[0xA] = zeroFloat; panel[6] = zeroFloat; panel[2] = zeroFloat;
 
-        panel[0xD] = lbl_8029E1D8; panel[0xC] = lbl_8029E1D8;
-        panel[0x11] = lbl_8029E1D8; panel[0x10] = lbl_8029E1D8;
-        panel[0x15] = lbl_8029E1D8; panel[0x14] = lbl_8029E1D8;
+        panel[0xD] = zeroFloat; panel[0xC] = zeroFloat;
+        panel[0x11] = zeroFloat; panel[0x10] = zeroFloat;
+        panel[0x15] = zeroFloat; panel[0x14] = zeroFloat;
         panel[0x13] = lbl_8029E210; panel[0xF] = lbl_8029E210;
         panel[0x17] = lbl_8029E238;
-        panel[0x16] = lbl_8029E1D8; panel[0x12] = lbl_8029E1D8; panel[0xE] = lbl_8029E1D8;
+        panel[0x16] = zeroFloat; panel[0x12] = zeroFloat; panel[0xE] = zeroFloat;
 
-        panel[0x19] = lbl_8029E1D8; panel[0x18] = lbl_8029E1D8;
-        panel[0x1D] = lbl_8029E1D8; panel[0x1C] = lbl_8029E1D8;
-        panel[0x21] = lbl_8029E1D8; panel[0x20] = lbl_8029E1D8;
+        panel[0x19] = zeroFloat; panel[0x18] = zeroFloat;
+        panel[0x1D] = zeroFloat; panel[0x1C] = zeroFloat;
+        panel[0x21] = zeroFloat; panel[0x20] = zeroFloat;
         panel[0x1F] = lbl_8029E210; panel[0x1B] = lbl_8029E210;
         panel[0x23] = lbl_8029E238;
-        panel[0x22] = lbl_8029E1D8; panel[0x1E] = lbl_8029E1D8; panel[0x1A] = lbl_8029E1D8;
+        panel[0x22] = zeroFloat; panel[0x1E] = zeroFloat; panel[0x1A] = zeroFloat;
     }
 
     *(f32 *) (ctx + 0xF0) = lbl_8029E23C; *(f32 *) (ctx + 0xF4) = lbl_8029E23C;
@@ -365,13 +382,13 @@ void MaybeInitScorecardState(void) {
     *(f32 *) (ctx + 0x110) = lbl_8029E244; *(f32 *) (ctx + 0x114) = lbl_8029E244;
     *(f32 *) (ctx + 0x120) = lbl_8029E248; *(f32 *) (ctx + 0x124) = lbl_8029E248;
     *(f32 *) (ctx + 0x130) = lbl_8029E240; *(f32 *) (ctx + 0x134) = lbl_8029E240;
-    *(f32 *) (ctx + 0x150) = lbl_8029E1D8; *(f32 *) (ctx + 0x154) = lbl_8029E1D8;
+    *(f32 *) (ctx + 0x150) = zeroFloat; *(f32 *) (ctx + 0x154) = zeroFloat;
     *(f32 *) (ctx + 0x160) = lbl_8029E240; *(f32 *) (ctx + 0x164) = lbl_8029E240;
     *(f32 *) (ctx + 0x180) = lbl_8029E220; *(f32 *) (ctx + 0x184) = lbl_8029E220;
     *(f32 *) (ctx + 0x190) = lbl_8029E230; *(f32 *) (ctx + 0x194) = lbl_8029E230;
     *(f32 *) (ctx + 0x1B0) = lbl_8029E23C; *(f32 *) (ctx + 0x1B4) = lbl_8029E23C;
     *(f32 *) (ctx + 0x1C0) = lbl_8029E24C; *(f32 *) (ctx + 0x1C4) = lbl_8029E24C;
-    *(f32 *) (ctx + 0x1D0) = lbl_8029E1D8; *(f32 *) (ctx + 0x1D4) = lbl_8029E1D8;
+    *(f32 *) (ctx + 0x1D0) = zeroFloat; *(f32 *) (ctx + 0x1D4) = zeroFloat;
 
     {
         void *viewport = *(void **) ((u8 *) actorManager + 0xC);
@@ -384,15 +401,15 @@ void MaybeInitScorecardState(void) {
          * disasm confirmed: only r3 is freshly loaded right before this
          * `bl`), not real arguments - same class of artifact documented
          * in game/ResultsState.c's own top comment. */
-        fn_800BDC50(viewport, lbl_8029E1D8, lbl_8029E250, lbl_8029E254);
+        fn_800BDC50(viewport, zeroFloat, lbl_8029E250, lbl_8029E254);
         *(f32 *) ((u8 *) viewport + 0xC) = lbl_8029E210;
-        *(f32 *) ((u8 *) viewport + 0x10) = lbl_8029E1D8;
-        *(f32 *) ((u8 *) viewport + 0x14) = lbl_8029E1D8;
-        *(f32 *) ((u8 *) viewport + 0x18) = lbl_8029E1D8;
+        *(f32 *) ((u8 *) viewport + 0x10) = zeroFloat;
+        *(f32 *) ((u8 *) viewport + 0x14) = zeroFloat;
+        *(f32 *) ((u8 *) viewport + 0x18) = zeroFloat;
         *(f32 *) ((u8 *) viewport + 0x1C) = lbl_8029E210;
-        *(f32 *) ((u8 *) viewport + 0x20) = lbl_8029E1D8;
-        *(f32 *) ((u8 *) viewport + 0x24) = lbl_8029E1D8;
-        *(f32 *) ((u8 *) viewport + 0x28) = lbl_8029E1D8;
+        *(f32 *) ((u8 *) viewport + 0x20) = zeroFloat;
+        *(f32 *) ((u8 *) viewport + 0x24) = zeroFloat;
+        *(f32 *) ((u8 *) viewport + 0x28) = zeroFloat;
         *(f32 *) ((u8 *) viewport + 0x2C) = lbl_8029E210;
     }
 
