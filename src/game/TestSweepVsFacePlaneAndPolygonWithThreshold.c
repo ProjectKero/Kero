@@ -12,6 +12,17 @@
 extern u8 lbl_8029BDB8[8];
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 
+/* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
+ * game/ActorEventHandlerCluster_80028B24.c) for axis-angle rotation as
+ * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
+ * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
+ * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
+typedef struct {
+    f32 x, y, z;
+} Vec3Table;
+extern Vec3Table lbl_80166450[];
+extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL byte read @ 0x8029ED7C */
+
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
@@ -37,8 +48,48 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *   falls out naturally here too since axisA/axisB can never both be 1
  *   (they're the two axes NOT dropped, so if the dropped `axis` is 1
  *   neither can match and the escape is correctly never taken).
+ *
+ * CORRECTED FINDING (this file's own earlier analysis pass was wrong
+ * about this): retail's real posB-side plane-distance test is genuinely a
+ * DUAL-CANDIDATE check, not a same-value-twice redundancy. It evaluates
+ * `dot(posB - vtx0, normal)` twice - once "plain", and once with
+ * `lbl_80166450[1]` (the shared axis table's Y-axis unit vector, `{0,1,0}`
+ * - NOT the `{0,0,0}` this file previously claimed; re-verified via a
+ * direct byte read of the real retail DOL, see the table's own comment
+ * above) scaled by `kSweepCandidateOffsetScale` (1.53f, also independently
+ * confirmed via direct DOL byte read) added to the position before
+ * dotting. The two results are compared against `threshold` independently
+ * (a 2-bit pass/fail mask, not an AND/OR of one shared condition), and
+ * BOTH candidates that pass get their own full run through the
+ * point-in-polygon edge loop below (using a per-candidate position -
+ * `posB` for the plain candidate, `posB + {0, kSweepCandidateOffsetScale,
+ * 0}` for the 2nd - substituted everywhere the loop reads `posB[axisA]`/
+ * `posB[axisB]`), independently clearing that candidate's mask bit on the
+ * first edge it fails (not aborting the whole function). If the function
+ * still has zero surviving candidates after both runs, it returns 0; if
+ * exactly one survives, its own dot value is used for the final
+ * time-of-impact fraction; if BOTH survive, retail picks whichever of the
+ * two dot values is SMALLER (the earlier/more conservative time-of-impact)
+ * before computing the final fraction and output. This is a real,
+ * observable second collision candidate (effectively testing whether the
+ * segment's impact point, if considered ~1.53 units "higher" along the
+ * face's own Y-axis-table entry, would also register a valid hit) that
+ * this port previously dropped entirely - a genuine gameplay-affecting
+ * bug, not a redundant no-op. The dot-product math for the 2nd candidate
+ * also carries one more confirmed real quirk: retail's compiled
+ * paired-single code additionally leaks a stray `+kSweepCandidateOffsetScale`
+ * constant into the 2nd dot value (traced instruction-by-instruction: the
+ * corner-offset vector's own homogeneous-w=1.0 SIMD load filler, normally
+ * cancelled out when subtracting two matching position deltas, has no
+ * partner subtraction to cancel against here, so it survives into the
+ * final `ps_madd`+`ps_sum0` fold unchanged) - so the real 2nd dot is
+ * `dot(posB + {0,scale,0} - vtx0, normal) + scale`, not the "textbook"
+ * corner-offset dot a naive reading of the macro would produce. Confirmed
+ * via 2 independent re-derivations of the same real instruction sequence.
+ *
  * - On success, computes a time-of-impact fraction
- *   `t = (dotA - threshold) / (dotA - dotB)` and only commits it if it
+ *   `t = (dotA - threshold) / (dotA - dotB)` (using whichever candidate's
+ *   dot value survived/was selected above) and only commits it if it
  *   improves (`<`) a running best-so-far value kept in `record->0xc`
  *   (continuous-sweep "earliest hit" accumulator, presumably initialized
  *   by the caller before a batch of these calls) - unlike TestSweepVsFacePlaneAndPolygonAlt,
@@ -46,90 +97,39 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
  *   component forced to 0.0f (same ground-plane-only convention as
  *   fn_800B44E8.c/MaybeSegmentIntersect2D.c).
- * - Retail computes the posB-side plane distance via a shared paired-
- *   single macro parameterized by a per-corner offset vector read from a
- *   small rodata table at 0x80166450 - the macro is evaluated TWICE (once
- *   "plain", once with the corner offset added) and the result
- *   mask-tested per corner/candidate. This call site's corner offset is
- *   the table's {0.0f, 0.0f, 0.0f} entry (confirmed against the real
- *   rodata bytes), so both evaluations are always numerically identical -
- *   this rewrite computes the shared value once instead. Not a logic
- *   change: the retail redundancy is real but always a no-op at this
- *   call site (both mask bits always end up equal, so failing one
- *   candidate's polygon test always means the other identical candidate
- *   would fail too - returning 0 immediately here instead of finishing
- *   the redundant 2nd evaluation is behaviorally identical).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  *
- * UPDATED: full disasm of this function's own real dotA/dotB computation
+ * UPDATED: full disasm of this function's own real dotA computation
  * (tools/elfutil.py disasm_dol against orig/GKREB2/sys/main.dol,
- * 0x800B4620-0x800B4738) confirms both are genuine Gekko paired-single -
- * `{posA.x,posA.y}`/`{posB.x,posB.y}` and `{vtx0.x,vtx0.y}` each loaded as
- * one `psq_l` pair, the z component loaded separately via a single-element
- * `psq_l ..., 1, 0` (which fills ps1 with 1.0 - the same "homogeneous
- * w=1.0" convention as game/TestVerticalProbeVsCollisionNode.c's own confirmed bias terms), the
+ * 0x800B4620-0x800B4738) confirms it's genuine Gekko paired-single -
+ * `{posA.x,posA.y}`/`{vtx0.x,vtx0.y}` each loaded as one `psq_l` pair, the
+ * z component loaded separately via a single-element `psq_l ..., 1, 0`
+ * (which fills ps1 with 1.0 - the same "homogeneous w=1.0" convention as
+ * game/TestVerticalProbeVsCollisionNode.c's own confirmed bias terms), the
  * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
  * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
- * game/MaybeSegmentIntersect2D.c/game/TestSphereVsOrientedBoxNode.c's own dot-product
+ * game/MaybeSegmentIntersect2D.c/game/TestSphereVsOrientedBoxNode.c's own dot
  * asm islands) - the 1.0 fillers cancel out in the `ps_sub` step (both
  * operands of each z-subtraction carry the identical filler), so no bias
- * survives into the final dot. Both blocks hand-transcribed as asm
- * islands below (m2c can't decode ps_* math - see
- * kero_ps_math_asm_blocks memory), matching this project's established
- * convention.
- *
- * The "fold idiom" shared with those 2 files is specifically the minimal
- * 3-instruction `ps_mul`+`ps_madd`+`ps_sum0` horizontal-dot core, not the
- * full delta+dot block above: direct disasm cross-check (tools/elfutil.py
- * disasm_dol) confirms MaybeSegmentIntersect2D.c/TestSphereVsOrientedBoxNode.c's own dot
- * instances dot 2 ALREADY-AVAILABLE vectors directly (no preceding
- * `ps_sub` delta step), while both of THIS function's dot blocks compute
- * `dot(pos-vtx0, normal)` (2 `ps_sub`s first) - and this function's own
- * dotA delta is additionally kept live and reused by dotB's corner-offset
- * macro (see above), a cross-block register dependency a real standalone
- * shared function call couldn't reproduce. Confirmed NOT one common
- * callable function across the 3 files: left as 3 separate hand-
- * transcribed asm islands, each matching its own file's real instruction
- * order exactly (see game/HubTransitionUpdate.c's ScaleBoxAboutCenterAndDraw
- * comment for a directly-tested example of this same class of "looks
- * shareable, isn't" gotcha with a real MWCC compile+rebuild).
- *
- * The dotB side's real retail code is MORE than just this dot product,
- * though: retail's real posB-side plane-distance macro (see this file's
- * own note above) evaluates the SAME dot product TWICE - once "plain"
- * (posB itself) and once with a per-corner offset vector (read from the
- * shared rodata table at 0x80166450) added in via an extra `ps_madds0`
- * before the dot - then builds a 2-bit mask from comparing BOTH candidate
- * dots against `threshold`, and that mask (not a single pass/fail bit)
- * is what actually drives the point-in-polygon loop below: retail
- * re-evaluates the SAME per-corner-offset macro for EVERY polygon vertex
- * inside the loop (the real source of the loop's own `ps_madds0`
- * instructions at what's now `0x34(r1)`/`0x3c(r1)` in the disasm) and
- * clears whichever mask bit's candidate fails, only committing an output
- * once at least one candidate bit survives the whole loop. Confirmed via
- * direct disasm that THIS call site's corner-offset table entry really is
- * `{0.0f, 0.0f, 0.0f}` (matching the real rodata bytes), so the 2
- * candidates are always numerically identical here - the mask logic
- * always resolves to "both bits agree", which is exactly why a single
- * evaluation (kept below, now via the same real paired-single dot-product
- * instructions retail itself uses) is behaviorally identical to retail's
- * real dual-candidate machinery at this call site, without needing to
- * reproduce that machinery's own stack layout/mask bookkeeping (a
- * genuinely different, larger control-flow shape, not just an
- * instruction-selection gap - left as a documented, not-chased residual;
- * the point-in-polygon loop's own cross-product/tolerance-escape logic
- * past this point was already confirmed correct scalar C independently
- * of this).
+ * survives into the final dot. The "plain" dotB candidate is identical in
+ * shape (also hand-transcribed as an asm island below). The 2nd ("corner")
+ * candidate's math is scalar C here instead of asm, both because it's a
+ * genuinely different (non-shared) instruction sequence per-candidate (see
+ * the dual-candidate finding above) and because its own quirk (the leaked
+ * `+kSweepCandidateOffsetScale` constant) is far clearer written out
+ * explicitly than hand-transcribed as another bespoke asm island.
  *
  * NonMatching: real logic and control flow confirmed correct via full
- * instruction cross-check against ground-truth disasm. dotA/dotB's own
- * delta+dot-product math is now real paired-single (verified via
- * tools/elfutil.py raw_bytes_match against the two asm islands' own
- * instruction shape); the remaining gap is the dual-candidate corner-
- * offset macro/mask machinery described above (a real, larger structural
- * difference, not chased) plus ordinary register-allocation/scheduling
- * noise in the surrounding scalar code.
+ * instruction cross-check against ground-truth disasm, including the
+ * real dual-candidate posB-side test this port previously omitted
+ * entirely. dotA/dotB-plain's own delta+dot-product math is real
+ * paired-single (verified via tools/elfutil.py raw_bytes_match against
+ * the asm islands' own instruction shape); the remaining gap is
+ * ordinary register-allocation/scheduling noise plus the 2nd candidate's
+ * own scalar (not paired-single) computation shape - not chased to a
+ * byte match given the scale of the rewrite already involved in finding
+ * and fixing the real logic bug.
  */
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
     u8 *rec = (u8 *) record;
@@ -140,14 +140,15 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     f32 *vtx0 = (f32 *) (arr + idxArr[0] * 0xc);
     f32 *posA = (f32 *) (rec + 0xb8);
     f32 *posB = (f32 *) (rec + 0xc4);
-    f32 dotA, dotB;
+    f32 dotA, dotPlain, dotCorner, dotB;
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
-    f32 lastB, lastA;
     u16 lastIdx;
     f32 *lastVtx;
+    s32 mask;
     s32 i;
     f32 t;
+    f32 candPos[2][3];
 
     {
         register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
@@ -173,12 +174,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         return 0;
     }
 
-    /* Real retail dotB is this same dot product evaluated TWICE (plain +
-     * a per-corner rodata-table offset) with the 2 results mask-tested -
-     * see this file's own top comment. This call site's corner offset is
-     * confirmed {0,0,0}, so both evaluations are always numerically
-     * identical; only the single (now real-paired-single) evaluation is
-     * reproduced here. */
+    /* Candidate 0: plain posB. */
     {
         register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
         register f32 *pb = posB;
@@ -197,9 +193,24 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
             PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
         }
 #endif // clang-format on
-        dotB = ps_0;
+        dotPlain = ps_0;
     }
-    if (dotB >= threshold) {
+
+    /* Candidate 1: posB raised along lbl_80166450[1] (the shared axis
+     * table's Y-axis unit vector) by kSweepCandidateOffsetScale, plus the
+     * confirmed leaked constant term - see doc comment above. */
+    dotCorner = dotPlain
+              + lbl_80166450[1].y * kSweepCandidateOffsetScale * normal[1]
+              + kSweepCandidateOffsetScale;
+
+    mask = 0;
+    if (dotPlain < threshold) {
+        mask |= 1;
+    }
+    if (dotCorner < threshold) {
+        mask |= 2;
+    }
+    if (mask == 0) {
         return 0;
     }
 
@@ -225,37 +236,65 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
 
     lastIdx = idxArr[count - 1];
     lastVtx = (f32 *) (arr + lastIdx * 0xc);
-    lastB = lastVtx[axisB];
-    lastA = lastVtx[axisA];
 
-    for (i = 0; i < count; i++) {
-        f32 *vtx = (f32 *) (arr + idxArr[i] * 0xc);
-        f32 curB = vtx[axisB];
-        f32 curA = vtx[axisA];
-        f32 edgeB = curB - lastB;
-        f32 edgeA = curA - lastA;
-        f32 cross = edgeB * (posB[axisA] - lastA) - edgeA * (posB[axisB] - lastB);
+    candPos[0][0] = posB[0];
+    candPos[0][1] = posB[1];
+    candPos[0][2] = posB[2];
+    candPos[1][0] = posB[0] + lbl_80166450[1].x * kSweepCandidateOffsetScale;
+    candPos[1][1] = posB[1] + lbl_80166450[1].y * kSweepCandidateOffsetScale;
+    candPos[1][2] = posB[2] + lbl_80166450[1].z * kSweepCandidateOffsetScale;
 
-        if (cross > kSegmentIntersectZero) {
-            s32 ok = 0;
+    for (i = 0; i < 2; i++) {
+        f32 lastB, lastA;
+        s32 j;
 
-            if (axisB == 1 || axisA == 1) {
-                f32 aEdgeB = (edgeB < 0.0f) ? -edgeB : edgeB;
-                f32 aEdgeA = (edgeA < 0.0f) ? -edgeA : edgeA;
-                s32 aligned = (axisB == 1) ? (aEdgeB > aEdgeA) : (aEdgeA > aEdgeB);
+        if (!(mask & (1 << i))) {
+            continue;
+        }
 
-                if (aligned) {
-                    ok = (cross * cross) < (threshold * threshold * (edgeB * edgeB + edgeA * edgeA));
+        lastB = lastVtx[axisB];
+        lastA = lastVtx[axisA];
+
+        for (j = 0; j < count; j++) {
+            f32 *vtx = (f32 *) (arr + idxArr[j] * 0xc);
+            f32 curB = vtx[axisB];
+            f32 curA = vtx[axisA];
+            f32 edgeB = curB - lastB;
+            f32 edgeA = curA - lastA;
+            f32 cross = edgeB * (candPos[i][axisA] - lastA) - edgeA * (candPos[i][axisB] - lastB);
+
+            if (cross > kSegmentIntersectZero) {
+                s32 ok = 0;
+
+                if (axisB == 1 || axisA == 1) {
+                    f32 aEdgeB = (edgeB < 0.0f) ? -edgeB : edgeB;
+                    f32 aEdgeA = (edgeA < 0.0f) ? -edgeA : edgeA;
+                    s32 aligned = (axisB == 1) ? (aEdgeB > aEdgeA) : (aEdgeA > aEdgeB);
+
+                    if (aligned) {
+                        ok = (cross * cross) < (threshold * threshold * (edgeB * edgeB + edgeA * edgeA));
+                    }
+                }
+
+                if (!ok) {
+                    mask &= ~(1 << i);
+                    break;
                 }
             }
 
-            if (!ok) {
-                return 0;
-            }
+            lastB = curB;
+            lastA = curA;
         }
+    }
 
-        lastB = curB;
-        lastA = curA;
+    if (mask == 0) {
+        return 0;
+    }
+
+    if (mask == 3) {
+        dotB = (dotPlain < dotCorner) ? dotPlain : dotCorner;
+    } else {
+        dotB = (mask == 2) ? dotCorner : dotPlain;
     }
 
     t = (dotA - threshold) / (dotA - dotB);
