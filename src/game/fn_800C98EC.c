@@ -13,15 +13,18 @@ extern f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for th
 
 /* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
  * the magnitude compare below - same MWCC-intrinsic-vs-real-instruction
- * gap documented in game/FindNearestSteppableNodeY.c's own `PsAbs`. */
+ * gap documented in game/FindNearestSteppableNodeY.c's own `PsAbs`.
+ * Result is written back into the SAME register as the input (`ps_abs x,
+ * x`, not a separate `result` local) - retail computes the magnitude
+ * in-place, and a fresh destination register forces the caller's
+ * `dist`/`best` locals onto different physical registers than retail. */
 static f32 PsAbs(register f32 x) {
-    register f32 result;
 #ifdef __MWERKS__ // clang-format off
     asm {
-        ps_abs result, x
+        ps_abs x, x
     }
 #endif // clang-format on
-    return result;
+    return x;
 }
 
 /**
@@ -43,13 +46,9 @@ static f32 PsAbs(register f32 x) {
  * candidate was found (`best` ends up less than the sentinel); otherwise
  * returns NULL and leaves `arg0`'s cached record untouched.
  *
- * NonMatching, 5 real byte diffs (2 instructions): `PsAbs(dist)` computes
- * its result into a fresh register instead of retail's in-place reuse of
- * the register `dist` was copied into - the same class of unchased -O4
- * register-scheduling residual documented on game/FindNearestSteppableNodeY.c's
- * own `PsAbs` calls. Every field offset, branch, and the exact abs-compare
- * semantics confirmed correct via ground-truth disasm cross-check
- * (build/GKREB2/asm/auto_01_800C98C0_text.s).
+ * TRUE 100% match (confirmed via direct instruction-byte comparison, not
+ * just fuzzy %) - `PsAbs`'s in-place `ps_abs x, x` register reuse (see its
+ * own comment above) closed the last register-scheduling gap.
  */
 void *fn_800C98EC(void *arg0, void *arg1, void *arg2, f32 *outDist) {
     u8 *self = (u8 *) arg0;
