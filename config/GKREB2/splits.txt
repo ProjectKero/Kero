@@ -239,6 +239,9 @@ game/fn_8001149C.c:
 game/fn_80020134.c:
 	.text       start:0x80020134 end:0x80020874
 
+game/fn_80020874.c:
+	.text       start:0x80020874 end:0x80020F78
+
 game/fn_80022460.c:
 	.text       start:0x80022460 end:0x800224DC
 
