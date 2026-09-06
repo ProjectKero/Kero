@@ -94,10 +94,16 @@ extern void MaybeFinishFrameCopy(void);
  * old code drew the grid/portrait an extra, wrong time on every
  * `tab==0` frame. The tie-banner block is likewise duplicated (2
  * near-identical copies, one per `ctx+0x18==2`/else gating window), not
- * a single call site behind a ternary. Remaining ~40-byte gap (retail
- * needs only 5 callee-saved registers across the 2 duplicated
- * grid-draw blocks, this compile needs 8) is a real but not yet chased
- * register-allocation residue. `fn_80074C78`/`fn_80075208`/
+ * a single call site behind a ternary. decomp-permuter closed 4 more
+ * bytes (score 6560 -> 5245): the tab==0 branch's own `packed` local
+ * must be a dead, uninitialized declaration with `ctx[0x1E]` re-read
+ * fresh at each loop use (not cached at all), while the tab!=0
+ * branch's `packed` must be declared `unsigned int` rather than `u8`
+ * despite only ever holding a byte value - both landed via the exact
+ * permuter diff structure. Remaining ~36-byte gap (retail needs only 5
+ * callee-saved registers across the 2 duplicated grid-draw blocks,
+ * this compile needs 8) is a real but not yet chased register-
+ * allocation residue. `fn_80074C78`/`fn_80075208`/
  * `fn_80075838` (the per-tab draw helpers and the populate step that
  * fills `ctx`'s own dispatch fields) are still undecompiled; `ctx`'s
  * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
@@ -128,7 +134,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
-            u8 packed = ctx[0x1E];
+            unsigned int packed = ctx[0x1E];
             s32 row, col;
 
             Thunk_800A52D8();
@@ -173,7 +179,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
-            u8 packed = ctx[0x1E];
+            u8 packed;
             s32 row, col;
 
             Thunk_800A52D8();
@@ -182,8 +188,8 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {
-                    s32 dx = (packed & 0x7F) + ((col - 1) << 7);
-                    s32 dy = row * 0x40 - (packed & 0x3F);
+                    s32 dx = (ctx[0x1E] & 0x7F) + ((col - 1) << 7);
+                    s32 dy = row * 0x40 - (ctx[0x1E] & 0x3F);
 
                     DrawQuadOffsetXY((TexturedRect *) lbl_8016C9B0, 1, dx, dy);
                 }
