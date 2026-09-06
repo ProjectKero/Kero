@@ -110,8 +110,8 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * already-known outcome into persistent save-file rewards (currency,
  * achievement/unlock flags) - not determining that outcome.
  *
- * NonMatching, 99.59% fuzzy (up from an un-diffed first pass at 67.4%;
- * object size now byte-EXACT at 0x48C/1164). Real disasm confirmed this
+ * NonMatching, 99.73% fuzzy (up from an un-diffed first pass at 67.4%;
+ * object size byte-EXACT at 0x48C/1164). Real disasm confirmed this
  * function never caches `g_currentSaveSlot`/`lbl_8029C0D8` into a local at
  * all - every single field access re-derives the pointer fresh from its
  * real SDA symbol (see the `SAVE`/`CTX` macros above); it also never caches
@@ -126,10 +126,18 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * body); the "did we place 1st" rank-byte check needs a SIGNED comparison
  * (`(s8) ... == 0`, matching retail's `extsb.`) instead of an unsigned one;
  * and the reason-1 finisher-scan loop has the real `break`-after-first-hit
- * quirk described above. Remaining 16-byte gap (all within the `+0x3B`
- * per-item-kind "seen" bitmask block) is a pure register-allocation
- * tie-break - same instruction count/shape both sides, only register
- * numbers differ - not chased further with the permuter this pass.
+ * quirk described above. A decomp-permuter pass (2026-09-06) closed part
+ * of the former 16-byte `+0x3B` bitmask-block register-tie-break: the
+ * exit-reason check now goes through a real `reasonPtr` local (matches
+ * retail computing the SDA address once into a register before the byte
+ * load), the `kind & 7` mask inside the "seen" bitmask block now reads
+ * from a `kindMaskBits` local materialized right after the `+0x40` OR
+ * (matches retail keeping the constant 7 live in a register across that
+ * span) with the `bit` computation itself moved earlier (no data
+ * dependency on `countState`/`seenMask`, safe reorder), and the final
+ * `lbl_8029C0D8+0x14` non-NULL check dropped its explicit `!= 0` (retail
+ * uses the raw truthiness test). Remaining gap not chased further this
+ * pass.
  *
  * Real struct/field names for `g_currentSaveSlot`/`lbl_8029C0D8`/
  * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
@@ -139,12 +147,14 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  */
 void MaybeExitResultsState(void) {
     s32 j;
+    u8 *reasonPtr;
 
     if (SAVE[0xC9] != 0) {
         SAVE[0x6F] = 1;
     }
 
-    if (g_levelTransitionParams[0] == 0) {
+    reasonPtr = &g_levelTransitionParams[0];
+    if (*reasonPtr == 0) {
         u8 rounds = SAVE[0x43];
         s32 group;
 
@@ -186,13 +196,16 @@ void MaybeExitResultsState(void) {
             *(s32 *) (SAVE + 0x70) = total;
 
             if (lbl_8029C040 != NULL && g_levelTransitionParams[0] == 1) {
+                s32 kindMaskBits;
+
                 SAVE[0x40] = (u8) (SAVE[0x40] | (1 << ((lbl_8029C040[3] >> 5) & 7)));
+                kindMaskBits = 7;
                 *(u16 *) (SAVE + 0x44) = (u16) (*(u16 *) (SAVE + 0x44) | (1 << lbl_8029C040[0]));
                 if (lbl_8029C040[0] != 1) {
                     u8 kind = lbl_8029C040[3];
+                    s32 bit = 1 << (kind & kindMaskBits);
                     u8 *countState = SAVE + ((kind >> 3) & 3);
                     u8 seenMask = countState[0x3B];
-                    s32 bit = 1 << (kind & 7);
 
                     if (!(seenMask & bit)) {
                         countState[0x3B] = (u8) (seenMask | bit);
@@ -289,7 +302,7 @@ void MaybeExitResultsState(void) {
     MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C8));
     MaybeConditionalHeapFree(*(void **) (CTX + 0x13CC));
 
-    if (*(u32 *) (CTX + 0x14) != 0) {
+    if (*(u32 *) (CTX + 0x14)) {
         fn_800BC618(*(void **) (CTX + 0x14));
     }
 
