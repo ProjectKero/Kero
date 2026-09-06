@@ -26,8 +26,9 @@ typedef struct HolePreviewState {
     u8 useRandomRetarget; /* 0x21: alternates the timer's own re-arm value between a deterministic MTRandom-seeded curve and a plain MTRandomSmall() coin-flip */
     u8 mode;             /* 0x22: the real "mode" byte include/game/GameState.h's own enum comment already documented from the byte-relocation scan - a 2-choice (0/1) cursor moved by up/down, PLUS 2 internal-only sentinel values (2/3) MaybeUpdateHolePreviewLogic itself can set as a deferred/pending action */
     u8 xHeld;            /* 0x23: 1 while PAD_BUTTON_X is held on pad 0 this tick - gates whether MaybeUpdateHolePreviewState draws the aerial map overlay at all */
-    u8 pendingAction;    /* 0x24: 0 = normal per-frame draw; nonzero = a one-shot deferred action MaybeUpdateHolePreviewLogic queued (world-not-yet-cleared/tutorial-gate cases) - makes MaybeUpdateHolePreviewState take its alternate (fn_800C5E5C per-catch-up-tick) branch next call instead of the normal map draw */
-    u8 pad25[0x28 - 0x25]; /* 0x25: unconfirmed */
+    u8 pendingAction;    /* 0x24: 0 = normal per-frame draw; nonzero = a one-shot deferred action MaybeUpdateHolePreviewLogic queued (world-not-yet-cleared/tutorial-gate cases) - makes MaybeUpdateHolePreviewState take its alternate (AdvanceHolePreviewPendingAction per-catch-up-tick) branch next call instead of the normal map draw */
+    u8 promptPhase;      /* 0x25: AdvanceHolePreviewPendingAction's own 4-phase sub-state counter (0=arm, 1=alloc+create message text window, 2=wait for close then dispatch the real followup, 3+=done) - see that function's own header comment */
+    u8 pad26[0x28 - 0x26]; /* 0x26-0x27: unconfirmed */
     s32 *frameCopyPendingPtr; /* 0x28: nonzero -> MaybeUpdateHolePreviewState calls fn_800BEC88() then, later, passes this SAME pointer to Thunk_800BEC64 (real `s32*` signature per game/sweep_800BEC50.h, same shape as game/HubTransitionUpdate.c's own `&item->frameCopyPending` caller) */
     u32 needsInitTextRenderState; /* 0x2C: nonzero -> MaybeInitTextRenderState() runs this frame */
     u8 fadeA[8];         /* 0x30: opaque fade-counter blob passed to fn_800C5A74 (increment-and-ceiling-clamp)/fn_800C5A2C (decrement-and-floor-clamp) - real internal shape unconfirmed, size taken from the 0x30/0x38 stride */
@@ -80,5 +81,22 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * background ambient animation running while the player decides), and
  * ticks the actor manager via fn_800AD144. */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
+
+/* Real address 0x800C64B8, size 0x214 - GAME_STATE_HOLE_PREVIEW (19)'s
+ * "mode panel" content draw, called every normal-path frame by
+ * MaybeUpdateHolePreviewState once frame updates aren't suspended. See
+ * game/DrawHolePreviewModeSelector.c's own header comment for the full
+ * draw-order writeup. */
+void DrawHolePreviewModeSelector(HolePreviewState *state);
+
+/* Real address 0x800C5E5C, size 0x224 - the "not ready yet" one-shot
+ * deferred-action state machine MaybeUpdateHolePreviewState runs once
+ * per catch-up tick while state->pendingAction is nonzero, instead of
+ * the normal per-frame draw path. See game/AdvanceHolePreviewPendingAction.c's
+ * own header comment for the full phase-by-phase writeup. `pad`/`dt` are
+ * read by neither of this project's confirmed call sites (always
+ * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
+ * unconfirmed, flagged honestly rather than dropped from the signature. */
+s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt);
 
 #endif

@@ -84,11 +84,30 @@ extern void MaybeFinishFrameCopy(void);
  * restores render state/finishes the frame copy, the same closing
  * sequence every other top-level state's own `update` uses.
  *
- * NonMatching, not yet built/diffed against retail. `fn_80074C78`/
- * `fn_80075208`/`fn_80075838` (the per-tab draw helpers and the populate
- * step that fills `ctx`'s own dispatch fields) are still undecompiled;
- * `ctx`'s own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/
- * `+0x2C` cited above are unconfirmed.
+ * NonMatching, 44.9% -> 78.3% fuzzy this pass. Never diffed against
+ * retail before this pass; ground-truth disasm cross-check found a real
+ * over-eager-draw BUG, not just a register-alloc gap: the render-slot
+ * portrait lookup + 9x6 tile-grid draw was running UNCONDITIONALLY (fed
+ * by a ternary-selected quad source), when retail actually fully
+ * DUPLICATES that whole block once per tab branch and never runs it at
+ * all when `ctx+0x18==0`'s OWN copy hasn't been reached yet - i.e. the
+ * old code drew the grid/portrait an extra, wrong time on every
+ * `tab==0` frame. The tie-banner block is likewise duplicated (2
+ * near-identical copies, one per `ctx+0x18==2`/else gating window), not
+ * a single call site behind a ternary. decomp-permuter closed 4 more
+ * bytes (score 6560 -> 5245): the tab==0 branch's own `packed` local
+ * must be a dead, uninitialized declaration with `ctx[0x1E]` re-read
+ * fresh at each loop use (not cached at all), while the tab!=0
+ * branch's `packed` must be declared `unsigned int` rather than `u8`
+ * despite only ever holding a byte value - both landed via the exact
+ * permuter diff structure. Remaining ~36-byte gap (retail needs only 5
+ * callee-saved registers across the 2 duplicated grid-draw blocks,
+ * this compile needs 8) is a real but not yet chased register-
+ * allocation residue. `fn_80074C78`/`fn_80075208`/
+ * `fn_80075838` (the per-tab draw helpers and the populate step that
+ * fills `ctx`'s own dispatch fields) are still undecompiled; `ctx`'s
+ * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
+ * cited above are unconfirmed.
  */
 void MaybeUpdateScorecardState(s32 elapsedFrames) {
     u8 *ctx = (u8 *) lbl_8029C0F0;
@@ -96,53 +115,86 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
     fn_80075838(ctx, elapsedFrames, lbl_8016C9B0);
 
     if (g_frameUpdateSuspended == 0) {
-        u8 tab = ctx[0x18];
-        u8 packed = ctx[0x1E];
-        TexturedRect *gridQuad = (TexturedRect *) (tab != 0 ? lbl_8016C9B0 + 0x10 : lbl_8016C9B0);
-        s32 row, col;
-
         MaybeResetTextWindows();
         MaybeSetTextRenderState();
         MaybeDrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
 
-        {
+        /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
+         * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
+         * with a ternary-selected quad source - it's fully DUPLICATED,
+         * once per tab branch (tab!=0 draws from &lbl_8016C9B0[0x10] and
+         * calls fn_80075208 plus the tie banner below; tab==0 draws from
+         * &lbl_8016C9B0[0] and calls fn_80074C78 with no tie banner at
+         * all). The previous pass's single shared loop fed by a ternary
+         * quad pointer ran this whole block even when tab==0, a real
+         * over-eager-draw bug, not just a register-alloc gap. */
+        if (ctx[0x18] != 0) {
             void *countHolder = (void *) lbl_80262AD8[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            void *item = *(u8 **) ((u8 *) g_actorManager + 0x4C) + count * 8;
+            u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
+            void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
+            unsigned int packed = ctx[0x1E];
+            s32 row, col;
 
             Thunk_800A52D8();
             BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
             MaybeSetTevPresetB(1);
-        }
 
-        for (row = 0; row < 9; row++) {
-            for (col = 0; col < 6; col++) {
-                s32 dx = (packed & 0x7F) + ((col - 1) << 7);
-                s32 dy = row * 0x40 - (packed & 0x3F);
+            for (row = 0; row < 9; row++) {
+                for (col = 0; col < 6; col++) {
+                    s32 dx = (packed & 0x7F) + ((col - 1) << 7);
+                    s32 dy = row * 0x40 - (packed & 0x3F);
 
-                DrawQuadOffsetXY(gridQuad, 1, dx, dy);
+                    DrawQuadOffsetXY((TexturedRect *) (lbl_8016C9B0 + 0x10), 1, dx, dy);
+                }
             }
-        }
-
-        if (tab != 0) {
-            BOOL tied = *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34);
 
             fn_80075208(ctx);
 
-            /* Only reached when tab != 0 (the tab==0 branch below never
-             * shows this banner at all). tab==2 (the head-to-head/2-player
-             * view) checks the tie BEFORE hole/round 4; every other
-             * nonzero tab only checks it AT EXACTLY hole/round 4 - 2
-             * different gating windows for the SAME tie banner. */
-            if (tab == 2 ? (ctx[0x1F] < 4 && tied) : (ctx[0x1F] == 4 && tied)) {
-                MaybeSetTexturedBlendState();
-                MaybeSetTevPresetA(1);
-                DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
-                SetFontAtlas(0);
-                MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) lbl_8029BDF0 + 0x58), (u32) -1);
+            /* Also duplicated per retail's real structure (2 near-
+             * identical banner blocks, one per tab==2/else gating
+             * window), not a single shared call site behind a ternary
+             * condition. */
+            if (ctx[0x18] == 2) {
+                if (ctx[0x1F] < 4 && *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34)) {
+                    MaybeSetTexturedBlendState();
+                    MaybeSetTevPresetA(1);
+                    DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    SetFontAtlas(0);
+                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) lbl_8029BDF0 + 0x58), (u32) -1);
+                }
+            } else {
+                if (ctx[0x1F] == 4 && *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34)) {
+                    MaybeSetTexturedBlendState();
+                    MaybeSetTevPresetA(1);
+                    DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    SetFontAtlas(0);
+                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) lbl_8029BDF0 + 0x58), (u32) -1);
+                }
             }
         } else {
+            void *countHolder = (void *) lbl_80262AD8[6];
+            u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
+            u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
+            void *item = nested + count * 8;
+            void *itemField8 = *(void **) ((u8 *) item + 8);
+            u8 packed;
+            s32 row, col;
+
+            Thunk_800A52D8();
+            BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
+            MaybeSetTevPresetB(1);
+
+            for (row = 0; row < 9; row++) {
+                for (col = 0; col < 6; col++) {
+                    s32 dx = (ctx[0x1E] & 0x7F) + ((col - 1) << 7);
+                    s32 dy = row * 0x40 - (ctx[0x1E] & 0x3F);
+
+                    DrawQuadOffsetXY((TexturedRect *) lbl_8016C9B0, 1, dx, dy);
+                }
+            }
+
             fn_80074C78(ctx);
         }
 
