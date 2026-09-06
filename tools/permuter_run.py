@@ -43,6 +43,14 @@ Multiple different target directories can still run concurrently - the
 duplicate-coordinator guardrail only prevents two coordinators on the SAME
 directory. `--stall-timeout`/`--no-stall-timeout` are consumed by this
 wrapper, not forwarded to permuter.py.
+
+GENETIC MODE IS NOW THE DEFAULT (2026-09-06): this wrapper auto-adds
+`--genetic` unless the caller already passed `--genetic` or an explicit
+`--population-size`, or passed `--no-genetic` (consumed by this wrapper,
+not forwarded) to opt back into plain mode - e.g. for a future controlled
+A/B comparison. One clean A/B trial found genetic matched plain mode's best
+score using ~6x fewer iterations on its target; not conclusive on its own,
+but with CPU time free there's no cost to defaulting it on.
 """
 import ctypes
 import os
@@ -118,6 +126,7 @@ def _parse_args(argv):
     dirs = []
     passthrough = []
     stall_timeout = DEFAULT_STALL_TIMEOUT
+    no_genetic = False
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -136,6 +145,10 @@ def _parse_args(argv):
             stall_timeout = None
             i += 1
             continue
+        if a == "--no-genetic":
+            no_genetic = True
+            i += 1
+            continue
         if a in value_flags:
             passthrough.append(a)
             if i + 1 < len(argv):
@@ -146,6 +159,9 @@ def _parse_args(argv):
             dirs.append(a)
         passthrough.append(a)
         i += 1
+    if not no_genetic and "--genetic" not in passthrough and "--population-size" not in passthrough:
+        passthrough.append("--genetic")
+        print("note: defaulting to --genetic (population/evolutionary mode) - pass --no-genetic to opt out")
     return dirs, passthrough, stall_timeout
 
 
@@ -173,7 +189,7 @@ def main():
     dirs, passthrough_argv, stall_timeout = _parse_args(argv)
     if not dirs:
         print("usage: python tools/permuter_run.py <directory> [permuter.py args...] "
-              "[--stall-timeout SECONDS | --no-stall-timeout]")
+              "[--stall-timeout SECONDS | --no-stall-timeout] [--no-genetic]")
         sys.exit(1)
 
     lock_paths = []
