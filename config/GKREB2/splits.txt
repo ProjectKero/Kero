@@ -641,6 +641,9 @@ game/fn_80033380.c:
 game/sweep/sweep_800343F0.c:
 	.text       start:0x800343F0 end:0x800343F8
 
+game/fn_800343F8.c:
+	.text       start:0x800343F8 end:0x800353CC
+
 game/SetActorExtraDataFloatField0x78.c:
 	.text       start:0x800353CC end:0x800353D8
 
