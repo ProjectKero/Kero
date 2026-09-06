@@ -430,7 +430,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             for (j = 0; j < (s32) ctx[0xC]; j++) {
                 if ((s32) ctx[0xE] != j && player->field0x15 != 0 && player->field0x16 == 0
                         && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
-                    fn_80088198(ctx, j);
+                    fn_80088198(ctx, player->field0x24, j);
                 }
                 player++;
             }
