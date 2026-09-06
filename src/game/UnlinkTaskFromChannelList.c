@@ -25,53 +25,69 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * MaybeInvokeAnimCallback(task, 0) - "notify the callback this task is
  * done, then take it off the active list."
  *
- * NonMatching, 6/24 words differ (raw_bytes_match; corrected 2026-09-02 -
- * an earlier version of this comment had the gap backwards). Real gap:
- * retail actually RE-READS task->prev from memory for the final
- * "next->prev = prev" store instead of reusing the register `prev` was
- * already cached in - our compile was smarter and reused the live
- * register, which cost 4 bytes (92 vs retail's 96). Forcing the same
- * redundant re-read (`task->prev` instead of the `prev` local at the final
- * store) closed the whole tail (everything from the "channelIdx" branch's
- * join point onward is now byte-identical). Residual 6-word gap is
- * confined to the "task is list head" branch's own register rotation
- * (retail: channelIdx in r0, table base/accumulator in r4, next-pointer in
- * r5; ours: same 3 roles rotated onto r5/r4/r0 plus an extra r6) - a clean
- * register-allocation tie-break. Retyping `task` from `void *` to
- * `SlotRecord *` (2026-09-03, consolidation pass) reconfirmed this gap is
- * unchanged - raw_bytes_match is identical before and after (same 6-word
- * residual) - so the struct-typed signature is kept. Ran the permuter
- * against this exact residual twice: first a bounded ~11.6k-iteration
- * run plateaued at base score 40. UPDATE 2026-09-06: a longer ~27k-
- * iteration run beat that verdict - a false negative from too short a
- * run, per this project's standing "don't trust a short run's silence"
- * rule. Found score 40 -> 30 via an inert
+ * TRUE 100% (raw byte match, confirmed via objdump instruction-by-
+ * instruction comparison against build/GKREB2/obj/game/
+ * UnlinkTaskFromChannelList.o). History: originally 6/24 words differ
+ * (raw_bytes_match; corrected 2026-09-02 - an earlier version of this
+ * comment had the gap backwards). First fix: retail actually RE-READS
+ * task->prev from memory for the final "next->prev = prev" store instead
+ * of reusing the register `prev` was already cached in - our compile was
+ * smarter and reused the live register, which cost 4 bytes (92 vs
+ * retail's 96). Forcing the same redundant re-read (`task->prev` instead
+ * of the `prev` local at the final store) closed the whole tail
+ * (everything from the "channelIdx" branch's join point onward became
+ * byte-identical). Second fix (2026-09-06, decomp-permuter, ~27k-iteration
+ * genetic run beating 2 earlier shorter plateaus - a false negative from
+ * too short a run, per this project's standing "don't trust a short run's
+ * silence" rule): found score 40 -> 30 via an inert
  * `if ((task->next && task->next) && task->next) {}` perturbation
  * (genuinely load-bearing for the register allocator, no logical
  * meaning - removing it regresses the match) plus an explicit
- * `(unsigned int)` cast on the `0x48` literal. Still not byte-exact
- * (98.33% -> 98.75% fuzzy) - the residual register-rotation gap in the
- * "task is list head" branch persists, just smaller.
+ * `(unsigned int)` cast on the `0x48` literal. Third fix (same 2026-09-06
+ * permuter run, continued): the residual "task is list head" branch's
+ * register rotation closed via 3 more ARTIFICIAL PERTURBATIONS with no
+ * confirmed basis in real retail source - `nextField`/`channelRecord`/
+ * `nextVal` are register-allocator nudges, not real retail locals:
+ * (1) `nextField = &task->next` materialized once, near the top, and
+ * dereferenced for the final `next = *nextField` read instead of a second
+ * plain `task->next` field access - even though `task->next` is never
+ * mutated anywhere in this function (so both forms are logically
+ * identical); (2) splitting the channel-head store's address computation
+ * into a named `channelRecord` pointer local instead of one inline
+ * `lbl_8028CDC0 + channelIdx*0xBC + 0x48` expression; (3) capturing
+ * `task->next` into `nextVal` before the inert if-check instead of
+ * reading it fresh at the store. None of these change behavior (verified:
+ * removing any one of the 3 regresses the byte match, confirmed via
+ * direct compile+objdump comparisons of each variant against the retail
+ * reference), they are purely there to reproduce retail's exact
+ * register choices.
  */
 void MaybeUnlinkTaskFromChannelList(SlotRecord *task) {
     SlotRecord *prev;
     SlotRecord *next;
+    void **nextField;
+    u8 *channelRecord;
+    void *nextVal;
 
     if (task->linked == 0) {
         return;
     }
 
+    nextField = (void **) &task->next;
     prev = (SlotRecord *) task->prev;
     if (prev != NULL) {
         prev->next = task->next;
     } else {
         u8 channelIdx = task->channelIdx;
+        channelRecord = lbl_8028CDC0;
+        channelRecord = channelIdx * 0xBC + channelRecord;
+        nextVal = task->next;
         if ((task->next && task->next) && task->next) {
         }
-        *(void **) (lbl_8028CDC0 + (channelIdx * 0xBC) + ((unsigned int) 0x48)) = task->next;
+        *(void **) (channelRecord + (unsigned int) 0x48) = nextVal;
     }
 
-    next = (SlotRecord *) task->next;
+    next = (SlotRecord *) *nextField;
     if (next != NULL) {
         next->prev = task->prev;
     }
