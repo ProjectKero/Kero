@@ -821,8 +821,14 @@ game/SetActorField0x17AndExtraDataShortField0x56.c:
 game/RenderSlotMotion.c:
 	.text       start:0x8005426C end:0x8005435C
 
+game/fn_8005435C.c:
+	.text       start:0x8005435C end:0x80055010
+
 game/RenderSlotLink.c:
 	.text       start:0x80057150 end:0x80057210
+
+game/fn_8005731C.c:
+	.text       start:0x8005731C end:0x80057EF0
 
 game/RenderSlotItems.c:
 	.text       start:0x80057EF0 end:0x80058300
@@ -1081,6 +1087,9 @@ game/VsSetupState.c:
 
 game/MaybeDrawVsSetupWizard.c:
 	.text       start:0x8007D718 end:0x8007E94C
+
+game/fn_8007E94C.c:
+	.text       start:0x8007E94C end:0x8007F544
 
 game/MaybeUpdateVsSetupWizard.c:
 	.text       start:0x8007F544 end:0x800810F0
@@ -1367,6 +1376,15 @@ game/sweep/sweep_800A636C.c:
 
 game/AllocCountedArray.c:
 	.text       start:0x800A6378 end:0x800A63DC
+
+game/fn_800A63DC.c:
+	.text       start:0x800A63DC end:0x800A6F08
+
+game/fn_800A6F08.c:
+	.text       start:0x800A6F08 end:0x800A76FC
+
+game/fn_800A8390.c:
+	.text       start:0x800A8390 end:0x800A8E64
 
 game/fn_800AA7CC.c:
 	.text       start:0x800AA7CC end:0x800AA830
@@ -2211,6 +2229,9 @@ game/sweep/sweep_800E36FC.c:
 
 game/AcquireResourceSlot.c:
 	.text       start:0x800E373C end:0x800E37F4
+
+dolphin/card/CARDUnlock.c:
+	.text       start:0x800E3E88 end:0x800E49E0
 
 game/GetArrayField0xB8.c:
 	.text       start:0x800E4FF4 end:0x800E500C
