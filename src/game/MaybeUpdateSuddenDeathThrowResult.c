@@ -77,84 +77,94 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * game/sweep_data/sweep_data_8016A5F8.c); NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
  *
- * INVESTIGATED 2026-09-05 (relocation-SET comparison of retail's real
- * disasm vs this compile's own object, same technique used to land real
- * fixes on the other LevelStateUpdate* siblings this pass): confirmed 2
- * distinct residual classes here, NEITHER a quick win given this
- * function's size (0x1494 bytes):
- *   1) `jumptable_8016C2D8`/`jumptable_8016C310` show as "missing" from
- *      this compile's own relocations, but they are NOT actually missing
- *      - this file's own switch statements for the 2 identical 4-way
- *      sound-group dispatches (grouping confirmed correct: {7,9,12,13,16}/
- *      {5,10,11,14,17}/{4,6,8}/{15}, matching both real tables' own
- *      14-entry contents index-for-index) DO compile to real jump tables,
- *      just MWCC's own per-object anonymous pool labels (`@267`/`@268`)
- *      instead of the specific named symbols dtk assigns retail's already-
- *      linked copy - the accepted "static/compiler-synthesized data with
- *      no symbols.txt entry" residual class (see
- *      kero_raw_bytes_match_two_bugs_fixed memory), not a real bug.
- *   2) A genuine structural gap, confirmed and PARTIALLY closed
- *      2026-09-06: retail caches roughly a dozen of this file's own
- *      `lbl_8029DE88`..`lbl_8029DEFC`-range pooled float constants into
- *      persistent callee-saved float registers (f24-f31) once per case
- *      block and reuses them across every one of that block's many
- *      field-store statements, instead of re-reading each global fresh
- *      before every single store - same technique already landed on the
- *      sibling fn_8006D15C.c/fn_8006CE34.c. Ground-truth disasm confirmed
- *      and fixed this pattern (naming each 2+-use constant as a local,
- *      e.g. `kDE90`/`kDE9C`/`kDEAC`/`kDEB0`/`kDEB4`/`kDEB8`/`kDEC4`/
- *      `kDEF8`) in 5 of this function's blocks: case 0's B-button
- *      if-branch AND else-branch, case 1's B-button if-branch AND
- *      else-branch (which additionally needs the loop-persistent set to
- *      survive its own 2 `MTRandom()` calls per iteration, exactly
- *      mirroring fn_8006D15C's already-landed fix), and case 2's
- *      B-button reset block. Each fixed block's own instruction sequence
- *      now matches retail exactly at that address range (individually
- *      verified via direct disasm comparison, not just an aggregate
- *      score) - `lbl_8029DF00`/`lbl_8029DF08` (the magic-double
- *      MTRandom-conversion bias constants noted below) now also resolve
- *      to their real named symbols in these blocks instead of anonymous
- *      pool labels, as a direct consequence.
- *      NOT yet applied: case 1's `kind`-switch sub-blocks (0-3) and case
- *      2's up/down-button blocks - smaller blocks with only 2-3 reused
- *      constants each, lower priority than the 5 large blocks above.
- *      Because this fix is inherently mechanical-but-partial (fixing
- *      SOME of a function's blocks shifts every subsequent block's own
- *      register numbering, so `fuzzy_match_percent` does not move
- *      monotonically with real progress until every block needing this
- *      treatment is done - confirmed directly: the aggregate score sits
- *      roughly flat/slightly down through this pass despite every fixed
- *      block individually verified byte-correct), this is reported here
- *      as real per-block verified progress, not as a moved aggregate
- *      percentage. `lbl_8029DF00`/`lbl_8029DF08` (real `double`s, exactly
- *      2^52 and 2^52+2^31 - the classic "magic-double integer-to-float"
- *      bias constants) are used by retail's own `MTRandom() & 0x7FFF` ->
- *      float conversions inside the per-slot init loops and the
- *      `sub[0xB]*0x35`/`sub[0xC]*...`-style signed int-to-float
- *      conversions - a plain `(f32)(...)` cast already reaches for this
- *      same mechanism automatically once the surrounding block's other
- *      register pressure matches retail's own.
- *      NOTE: this pass could not run a full `ninja build/GKREB2/main.dol`
- *      to sanity-check the complete link - the shared `orig/GKREB2`
- *      checkout (the extracted retail disc image every worktree's dtk
- *      split depends on) was found wiped empty on the shared main
- *      checkout partway through this session, from a cause outside this
- *      worktree's own actions. `build/compilers` was found wiped
- *      alongside it and was successfully restored via this project's own
- *      `tools/download_tool.py` (a safe, official, purely-additive
- *      re-download); `orig/GKREB2` (the actual disc-extracted asset
- *      files) has no such automated restore and was NOT touched - it
- *      needs the user's own original disc image to re-extract. Every fix
- *      in this file was still verified via direct `mwcceppc.exe`
- *      compilation (bypassing ninja's now-broken reconfigure step) diffed
- *      against this worktree's own already-cached, pre-incident
- *      `build/GKREB2/obj/*.o` retail passthrough objects - a real,
- *      per-function verification, just not a full-project relink.
+ * INVESTIGATED 2026-09-05/06 (relocation-SET comparison of retail's real
+ * disasm vs this compile's own object): `jumptable_8016C2D8`/
+ * `jumptable_8016C310` show as "missing" from this compile's own
+ * relocations, but they are NOT actually missing - this file's own switch
+ * statements for the 2 identical 4-way sound-group dispatches (grouping
+ * confirmed correct: {7,9,12,13,16}/{5,10,11,14,17}/{4,6,8}/{15}, matching
+ * both real tables' own 14-entry contents index-for-index) DO compile to
+ * real jump tables, just MWCC's own per-object anonymous pool labels
+ * instead of the specific named symbols dtk assigns retail's already-
+ * linked copy - the accepted "static/compiler-synthesized data with no
+ * symbols.txt entry" residual class (see kero_raw_bytes_match_two_bugs_fixed
+ * memory), not a real bug.
+ *
+ * REINVESTIGATED 2026-09-06 with a real `rawdiff` cross-check (not just
+ * the fuzzy score): the earlier claim that 5 blocks were "individually
+ * byte-correct at their own address range" did NOT hold up - a genuine
+ * `tools/elfutil.py rawdiff` showed this compile's very first prologue
+ * instruction already differed (frame 0xE0 vs retail's real 0xA0), because
+ * those 5 blocks' fix had over-corrected: EVERY reused `.sdata2` constant
+ * in a block got promoted to a persistent local, even ones only read in
+ * that block's own pre-loop/pre-call straight-line setup section with no
+ * loop or call afterward to actually require a callee-saved register.
+ * Fixed by narrowing each such constant's C scope to a nested `{ }` block
+ * that closes before the next loop/call, so it only ever needs a plain
+ * volatile scratch FP register (matching retail's real choice) - applied
+ * to case 0's if-branch, case 1's if-branch, and case 2's B-button reset
+ * block (kDE94/kDE9C/kDEAC/kDEC4 in each, verified individually via
+ * `rawdiff` after each edit). Case 0's else-branch and case 1's
+ * else-branch already had no loop/call spanning their locals and needed
+ * no change.
+ *
+ * A second, more fundamental structural bug found the same way: the
+ * function-scope `u8 *c = (u8*)ctx;` local (used for `c[0xE]`-style active-
+ * player-index lookups in 9 separate spots throughout the function,
+ * including 3 spots reached only after multiple intervening
+ * `MaybePlayUISound`/`fn_80006AA4`/`MTRandom` calls) forced MWCC to keep it
+ * alive in a callee-saved GPR for the ENTIRE function just for those late
+ * reuses. Retail instead re-reads `g_levelData` (the real global backing
+ * this data, per this file's own top comment) FRESH at each of those
+ * sites - the same "don't cache across a scope boundary" default already
+ * used elsewhere in this cluster (see fn_8006D15C.c's own top comment,
+ * point 2). Replacing every `c[...]`/`c + ...` use with a fresh
+ * `(u8*)g_levelData + ...` re-read (dropping the `c` local; `ctx` itself
+ * is still used once, directly, for `sub = (u8*)ctx + 0x808`) freed 2 GPRs
+ * and 3 FPRs. Combined with the scope-narrowing fix above, this compile's
+ * prologue is now BYTE-IDENTICAL to retail's (same 0xA0 frame, same 4
+ * GPRs r28-r31, same 5 FPRs f27-f31, same save order) - confirmed via
+ * direct `rawdiff`, not just a fuzzy-percent guess. fuzzy_match_percent
+ * moved 70.82% -> 74.23% as a direct, verified result (raw word-diff count
+ * 1256 -> 1210).
+ *
+ * Remaining gap is real but NOT chased further this pass: past the
+ * prologue, several locals (e.g. `sub`/`player`/`mask` in the very first
+ * few statements) land in a correct SET of callee-saved registers but a
+ * different specific NUMBER than retail assigns them - a genuine register-
+ * rotation/tie-break residual (see kero_register_tiebreak_playbook
+ * memory), not a logic bug; every field/global/branch touched by this
+ * pass was independently verified correct via disasm. `tools/permuter_run.py`
+ * (PERM_LINESWAP-style search) is the recommended next tool for this
+ * specific residual class rather than further hand-tracing, given this
+ * function's size (0x1494 bytes). `lbl_8029DF00`/`lbl_8029DF08` (real
+ * `double`s, exactly 2^52 and 2^52+2^31 - the classic "magic-double
+ * integer-to-float" bias constants) are used by retail's own
+ * `MTRandom() & 0x7FFF` -> float conversions inside the per-slot init
+ * loops and the `sub[0xB]*0x35`/`sub[0xC]*...`-style signed int-to-float
+ * conversions - a plain `(f32)(...)` cast already reaches for this same
+ * mechanism automatically once the surrounding block's other register
+ * pressure matches retail's own (confirmed: these now resolve to their
+ * real named symbols in the 3 fixed blocks above instead of anonymous
+ * pool labels).
+ *
+ * NOTE: this pass could not run a full `ninja build/GKREB2/main.dol` to
+ * sanity-check the complete link - the shared `orig/GKREB2` checkout (the
+ * extracted retail disc image every worktree's dtk split depends on) was
+ * found wiped empty on the shared main checkout partway through the prior
+ * session, from a cause outside this worktree's own actions; this was
+ * fixed for this pass by the coordinator re-junctioning `orig`/
+ * `tools/m2c`/`tools/permuter` to the main checkout's shared copies. Every
+ * fix in this file was verified via a real per-function `ninja` build
+ * (`build/GKREB2/src/game/MaybeUpdateSuddenDeathThrowResult.o`) diffed
+ * against this worktree's own `build/GKREB2/obj/*.o` retail passthrough
+ * object via `tools/elfutil.py rawdiff`/`diff`, plus a full
+ * `ninja build/GKREB2/report.json` to confirm the real aggregate
+ * `fuzzy_match_percent` moved as expected.
  */
 s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
-    u8 *c = (u8 *) ctx;
-    u8 *sub = c + 0x808;
-    u8 *player = c + (c[0xE] * 0xA0) + 0x14;
+    u8 *sub = (u8 *) ctx + 0x808;
+    u8 *player = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x14;
     u32 mask = pad->trg;
     s8 stickX = pad->prevStickX;
     s8 stickY = pad->prevStickY;
@@ -210,7 +220,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
 
     case 0:
         if (mask & PAD_BUTTON_B) {
-            u8 *rec = c + (c[0xE] * 0xA0);
+            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             s32 i;
             u8 *e;
 
@@ -223,31 +233,46 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                  * every global fresh at every use, confirmed via
                  * ground-truth disasm - same pattern already fixed on
                  * the sibling fn_8006D15C.c. */
-                f32 kDE90 = lbl_8029DE90;
-                f32 kDE94 = lbl_8029DE94;
-                f32 kDE9C = lbl_8029DE9C;
-                f32 kDEAC = lbl_8029DEAC;
-                f32 kDEB0 = lbl_8029DEB0;
-                f32 kDEB4 = lbl_8029DEB4;
-                f32 kDEB8 = lbl_8029DEB8;
+                f32 kDE90;
+                f32 kDEB0;
+                f32 kDEB4;
+                f32 kDEB8;
 
                 e = sub + 0x558;
                 *(f32 *) (sub + 0x82C) = lbl_8029DE88;
                 *(f32 *) (sub + 0x83C) = lbl_8029DE8C;
+                kDE90 = lbl_8029DE90;
                 *(f32 *) (sub + 0x840) = kDE90;
                 *(f32 *) (sub + 0x830) = kDE90;
-                *(f32 *) (sub + 0x84C) = kDE94;
-                *(f32 *) (sub + 0x85C) = lbl_8029DE98;
-                *(f32 *) (sub + 0x860) = kDE9C;
-                *(f32 *) (sub + 0x850) = kDE9C;
-                *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
-                *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
-                *(f32 *) (sub + 0x8A0) = kDE9C;
-                *(f32 *) (sub + 0x890) = kDE9C;
-                *(f32 *) (sub + 0x8EC) = kDE94;
-                *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
-                *(f32 *) (sub + 0x900) = kDEAC;
-                *(f32 *) (sub + 0x8F0) = kDEAC;
+                /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
+                 * setup section (never inside the loop below) - scoping
+                 * them to their own nested block that closes before the
+                 * loop begins matches retail's real register choice: they
+                 * stay in plain volatile scratch FP registers instead of
+                 * being promoted to callee-saved ones like the 4 constants
+                 * above/below that must actually survive the loop's own
+                 * MTRandom() calls. */
+                {
+                    f32 kDE94 = lbl_8029DE94;
+                    f32 kDE9C = lbl_8029DE9C;
+                    f32 kDEAC = lbl_8029DEAC;
+
+                    *(f32 *) (sub + 0x84C) = kDE94;
+                    *(f32 *) (sub + 0x85C) = lbl_8029DE98;
+                    *(f32 *) (sub + 0x860) = kDE9C;
+                    *(f32 *) (sub + 0x850) = kDE9C;
+                    *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
+                    *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
+                    *(f32 *) (sub + 0x8A0) = kDE9C;
+                    *(f32 *) (sub + 0x890) = kDE9C;
+                    *(f32 *) (sub + 0x8EC) = kDE94;
+                    *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
+                    *(f32 *) (sub + 0x900) = kDEAC;
+                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                }
+                kDEB0 = lbl_8029DEB0;
+                kDEB4 = lbl_8029DEB4;
+                kDEB8 = lbl_8029DEB8;
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
@@ -328,7 +353,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
 
     case 1:
         if (mask & PAD_BUTTON_B) {
-            u8 *rec = c + (c[0xE] * 0xA0);
+            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
 
             if ((rec[0x14] != 0) || ((u8) (*g_levelTransitionParams - 4) <= 1U) || (*g_levelTransitionParams == 2)) {
                 /* Byte-identical block to case 0's own B-button
@@ -338,9 +363,6 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 u8 *e = sub + 0x558;
                 s32 i;
                 f32 kDE90 = lbl_8029DE90;
-                f32 kDE94 = lbl_8029DE94;
-                f32 kDE9C = lbl_8029DE9C;
-                f32 kDEAC = lbl_8029DEAC;
                 f32 kDEB0 = lbl_8029DEB0;
                 f32 kDEB4 = lbl_8029DEB4;
                 f32 kDEB8 = lbl_8029DEB8;
@@ -349,18 +371,27 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 *(f32 *) (sub + 0x83C) = lbl_8029DE8C;
                 *(f32 *) (sub + 0x840) = kDE90;
                 *(f32 *) (sub + 0x830) = kDE90;
-                *(f32 *) (sub + 0x84C) = kDE94;
-                *(f32 *) (sub + 0x85C) = lbl_8029DE98;
-                *(f32 *) (sub + 0x860) = kDE9C;
-                *(f32 *) (sub + 0x850) = kDE9C;
-                *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
-                *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
-                *(f32 *) (sub + 0x8A0) = kDE9C;
-                *(f32 *) (sub + 0x890) = kDE9C;
-                *(f32 *) (sub + 0x8EC) = kDE94;
-                *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
-                *(f32 *) (sub + 0x900) = kDEAC;
-                *(f32 *) (sub + 0x8F0) = kDEAC;
+                /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
+                 * setup section, same real gap (and same fix) as case 0's
+                 * own if-branch above. */
+                {
+                    f32 kDE94 = lbl_8029DE94;
+                    f32 kDE9C = lbl_8029DE9C;
+                    f32 kDEAC = lbl_8029DEAC;
+
+                    *(f32 *) (sub + 0x84C) = kDE94;
+                    *(f32 *) (sub + 0x85C) = lbl_8029DE98;
+                    *(f32 *) (sub + 0x860) = kDE9C;
+                    *(f32 *) (sub + 0x850) = kDE9C;
+                    *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
+                    *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
+                    *(f32 *) (sub + 0x8A0) = kDE9C;
+                    *(f32 *) (sub + 0x890) = kDE9C;
+                    *(f32 *) (sub + 0x8EC) = kDE94;
+                    *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
+                    *(f32 *) (sub + 0x900) = kDEAC;
+                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                }
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
@@ -382,16 +413,17 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 u8 *e = sub + 0x558;
                 s32 i;
 
-                /* Same constant-caching pattern as the if-branch above
-                 * - confirmed via ground-truth disasm: kDE90/kDE9C/
-                 * kDEC4/kDEAC stay live in scratch FP registers across
-                 * this whole straight-line block, and kDEB0/kDEB4/kDEB8
-                 * stay resident in real callee-saved registers across
-                 * the loop's own MTRandom() calls. */
+                /* Same constant-caching pattern as the if-branch above,
+                 * confirmed via ground-truth disasm - but same real gap
+                 * as case 0's if-branch had before its own fix: kDE9C/
+                 * kDEC4/kDEAC are only ever read in this pre-loop setup
+                 * section (never inside the loop), so they get their own
+                 * nested scope that closes before the loop begins,
+                 * matching retail's real choice of plain volatile scratch
+                 * FP registers for them - only kDE90/kDEB0/kDEB4/kDEB8
+                 * (which the loop's own MTRandom() calls require to
+                 * survive) stay resident in real callee-saved registers. */
                 f32 kDE90 = lbl_8029DE90;
-                f32 kDE9C = lbl_8029DE9C;
-                f32 kDEC4 = lbl_8029DEC4;
-                f32 kDEAC = lbl_8029DEAC;
                 f32 kDEB0 = lbl_8029DEB0;
                 f32 kDEB4 = lbl_8029DEB4;
                 f32 kDEB8 = lbl_8029DEB8;
@@ -402,25 +434,31 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 *(f32 *) (sub + 0x83C) = lbl_8029DED8;
                 *(f32 *) (sub + 0x840) = kDE90;
                 *(f32 *) (sub + 0x830) = kDE90;
-                *(f32 *) (sub + 0x84C) = kDEC4;
-                *(f32 *) (sub + 0x85C) = lbl_8029DEDC;
-                *(f32 *) (sub + 0x860) = kDE9C;
-                *(f32 *) (sub + 0x850) = kDE9C;
-                *(f32 *) (sub + 0x86C) = kDEC4;
-                *(f32 *) (sub + 0x87C) = lbl_8029DEE0;
-                *(f32 *) (sub + 0x880) = kDEAC;
-                *(f32 *) (sub + 0x870) = kDEAC;
-                *(f32 *) (sub + 0x7DC) = lbl_8029DEE4;
-                *(f32 *) (sub + 0x7EC) = lbl_8029DED4 + (f32) (sub[0xB] * 0x35);
-                *(f32 *) (sub + 0x81C) = lbl_8029DEE8;
-                *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
-                *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
-                *(f32 *) (sub + 0x8A0) = kDE9C;
-                *(f32 *) (sub + 0x890) = kDE9C;
-                *(f32 *) (sub + 0x8EC) = lbl_8029DE94;
-                *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
-                *(f32 *) (sub + 0x900) = kDEAC;
-                *(f32 *) (sub + 0x8F0) = kDEAC;
+                {
+                    f32 kDE9C = lbl_8029DE9C;
+                    f32 kDEC4 = lbl_8029DEC4;
+                    f32 kDEAC = lbl_8029DEAC;
+
+                    *(f32 *) (sub + 0x84C) = kDEC4;
+                    *(f32 *) (sub + 0x85C) = lbl_8029DEDC;
+                    *(f32 *) (sub + 0x860) = kDE9C;
+                    *(f32 *) (sub + 0x850) = kDE9C;
+                    *(f32 *) (sub + 0x86C) = kDEC4;
+                    *(f32 *) (sub + 0x87C) = lbl_8029DEE0;
+                    *(f32 *) (sub + 0x880) = kDEAC;
+                    *(f32 *) (sub + 0x870) = kDEAC;
+                    *(f32 *) (sub + 0x7DC) = lbl_8029DEE4;
+                    *(f32 *) (sub + 0x7EC) = lbl_8029DED4 + (f32) (sub[0xB] * 0x35);
+                    *(f32 *) (sub + 0x81C) = lbl_8029DEE8;
+                    *(f32 *) (sub + 0x88C) = lbl_8029DEA0;
+                    *(f32 *) (sub + 0x89C) = lbl_8029DEA4;
+                    *(f32 *) (sub + 0x8A0) = kDE9C;
+                    *(f32 *) (sub + 0x890) = kDE9C;
+                    *(f32 *) (sub + 0x8EC) = lbl_8029DE94;
+                    *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
+                    *(f32 *) (sub + 0x900) = kDEAC;
+                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                }
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
@@ -432,7 +470,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             }
         } else if (mask & PAD_BUTTON_A) {
             u8 slot = sub[0xC];
-            u8 *rec = c + (c[0xE] * 0xA0);
+            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             s32 remaining = rec[0x8B] - 1;
             s32 thisOne = (rec + slot)[0x85] - 1;
             s32 kind;
@@ -452,8 +490,8 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             switch (kind) {
             case 0: {
                 u8 idx = sub[0xC];
-                s32 pos = (idx * 0x43) + 0xB4;
-                u8 *e = sub + (idx * 0x50);
+                s32 pos;
+                u8 *e;
                 s32 i;
 
                 MaybePlayUISound(0x131);
@@ -464,6 +502,14 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     *(f32 *) (sub + 0x910) = lbl_8029DED0;
                 }
 
+                /* pos/e are only read/written inside the loop below - not
+                 * across the 2 calls above - so they're computed here
+                 * (matching retail's real choice of plain volatile
+                 * scratch registers for them) instead of upfront before
+                 * the calls, which would otherwise force them into
+                 * callee-saved registers for no reason. */
+                pos = (idx * 0x43) + 0xB4;
+                e = sub + (idx * 0x50);
                 for (i = idx; i < 4; i++) {
                     player[i + 0x71] = player[i + 0x72];
                     *(f32 *) (e + 0x55C) = (f32) pos;
@@ -488,8 +534,15 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     *(f32 *) (slotRec + 0x580) = lbl_8029DE9C;
 
                     curSlot = sub[0xC];
-                    remaining = rec[0x8B] - 1;
-                    thisOne = (rec + curSlot)[0x85] - 1;
+                    /* Re-reads g_levelData fresh here instead of reusing
+                     * the outer `rec` - same "don't cache across a scope
+                     * boundary" default as the rest of this file: `rec`
+                     * would otherwise need to survive the calls above,
+                     * costing a real callee-saved register it doesn't
+                     * need (confirmed via ground-truth disasm - retail
+                     * only needs 4 callee-saved GPRs total here). */
+                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind2 = 4;
                     } else if (thisOne < 3) {
@@ -578,7 +631,6 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 if (sub[0xC] != 0) {
                     s32 kind;
                     u8 curSlot;
-                    u8 *rec = c + (c[0xE] * 0xA0);
                     s32 remaining, thisOne;
                     u8 *e0 = sub + (sub[0xC] * 0x50);
 
@@ -591,8 +643,15 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEF0 + (f32) (sub[0xC] * 0x43);
 
                     curSlot = sub[0xC];
-                    remaining = rec[0x8B] - 1;
-                    thisOne = (rec + curSlot)[0x85] - 1;
+                    /* Re-reads g_levelData fresh here instead of reusing
+                     * the outer `rec` - same "don't cache across a scope
+                     * boundary" default as the rest of this file: `rec`
+                     * would otherwise need to survive the calls above,
+                     * costing a real callee-saved register it doesn't
+                     * need (confirmed via ground-truth disasm - retail
+                     * only needs 4 callee-saved GPRs total here). */
+                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
                     } else if (thisOne < 3) {
@@ -620,7 +679,6 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 if ((curIdx < 4U) && (player[curIdx + 0x72] != 0)) {
                     s32 kind;
                     u8 curSlot;
-                    u8 *rec = c + (c[0xE] * 0xA0);
                     s32 remaining, thisOne;
                     u8 *e0 = sub + (sub[0xC] * 0x50);
 
@@ -633,8 +691,15 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEF0 + (f32) (sub[0xC] * 0x43);
 
                     curSlot = sub[0xC];
-                    remaining = rec[0x8B] - 1;
-                    thisOne = (rec + curSlot)[0x85] - 1;
+                    /* Re-reads g_levelData fresh here instead of reusing
+                     * the outer `rec` - same "don't cache across a scope
+                     * boundary" default as the rest of this file: `rec`
+                     * would otherwise need to survive the calls above,
+                     * costing a real callee-saved register it doesn't
+                     * need (confirmed via ground-truth disasm - retail
+                     * only needs 4 callee-saved GPRs total here). */
+                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
                     } else if (thisOne < 3) {
@@ -667,44 +732,53 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             u32 r;
             f32 f2, f4;
 
-            /* Same constant-caching pattern established above - kDE90/
-             * kDE9C/kDEC4/kDEAC/kDEB4/kDEB8/kDEF8 each reused 2+ times
-             * across this whole straight-line block (confirmed via the
-             * same technique already verified on the analogous case 0/
-             * case 1 blocks above and on the sibling fn_8006CE34.c). */
-            f32 kDE90 = lbl_8029DE90;
-            f32 kDE9C = lbl_8029DE9C;
-            f32 kDEC4 = lbl_8029DEC4;
-            f32 kDEAC = lbl_8029DEAC;
-            f32 kDEB4 = lbl_8029DEB4;
-            f32 kDEB8 = lbl_8029DEB8;
-            f32 kDEF8 = lbl_8029DEF8;
+            /* Same constant-caching pattern established above. Only
+             * kDE90/kDEB4/kDEB8/kDEF8 truly need to survive across this
+             * block's own repeated MTRandom() calls below and so stay in
+             * real callee-saved registers; kDE9C/kDEC4/kDEAC are only
+             * referenced in the pre-MTRandom() setup section, so (same
+             * fix as case 0/case 1 above) they get their own nested scope
+             * that closes before the first MTRandom() call. */
+            f32 kDE90;
+            f32 kDEB4;
+            f32 kDEB8;
+            f32 kDEF8;
 
             MaybePlayUISound(0x17B);
             sub[9] = 0;
             *(f32 *) (sub + 0x82C) = lbl_8029DEBC;
             *(f32 *) (sub + 0x83C) = lbl_8029DED8;
+            kDE90 = lbl_8029DE90;
             *(f32 *) (sub + 0x840) = kDE90;
             *(f32 *) (sub + 0x830) = kDE90;
-            *(f32 *) (sub + 0x84C) = kDEC4;
-            *(f32 *) (sub + 0x85C) = lbl_8029DEDC;
-            *(f32 *) (sub + 0x860) = kDE9C;
-            *(f32 *) (sub + 0x850) = kDE9C;
-            *(f32 *) (sub + 0x86C) = kDEC4;
-            *(f32 *) (sub + 0x87C) = lbl_8029DEE0;
-            *(f32 *) (sub + 0x880) = kDEAC;
-            *(f32 *) (sub + 0x870) = kDEAC;
-            *(f32 *) (sub + 0x7DC) = lbl_8029DEE4;
-            *(f32 *) (sub + 0x7EC) = lbl_8029DED4 + (f32) (sub[0xB] * 0x35);
-            *(f32 *) (sub + 0x81C) = lbl_8029DEE8;
-            *(f32 *) (sub + 0x8AC) = lbl_8029DEF4;
-            *(f32 *) (sub + 0x8BC) = lbl_8029DEA4;
-            *(f32 *) (sub + 0x8C0) = kDE9C;
-            *(f32 *) (sub + 0x8B0) = kDE9C;
-            *(f32 *) (sub + 0x8EC) = lbl_8029DE94;
-            *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
-            *(f32 *) (sub + 0x900) = kDEAC;
-            *(f32 *) (sub + 0x8F0) = kDEAC;
+            {
+                f32 kDE9C = lbl_8029DE9C;
+                f32 kDEC4 = lbl_8029DEC4;
+                f32 kDEAC = lbl_8029DEAC;
+
+                *(f32 *) (sub + 0x84C) = kDEC4;
+                *(f32 *) (sub + 0x85C) = lbl_8029DEDC;
+                *(f32 *) (sub + 0x860) = kDE9C;
+                *(f32 *) (sub + 0x850) = kDE9C;
+                *(f32 *) (sub + 0x86C) = kDEC4;
+                *(f32 *) (sub + 0x87C) = lbl_8029DEE0;
+                *(f32 *) (sub + 0x880) = kDEAC;
+                *(f32 *) (sub + 0x870) = kDEAC;
+                *(f32 *) (sub + 0x7DC) = lbl_8029DEE4;
+                *(f32 *) (sub + 0x7EC) = lbl_8029DED4 + (f32) (sub[0xB] * 0x35);
+                *(f32 *) (sub + 0x81C) = lbl_8029DEE8;
+                *(f32 *) (sub + 0x8AC) = lbl_8029DEF4;
+                *(f32 *) (sub + 0x8BC) = lbl_8029DEA4;
+                *(f32 *) (sub + 0x8C0) = kDE9C;
+                *(f32 *) (sub + 0x8B0) = kDE9C;
+                *(f32 *) (sub + 0x8EC) = lbl_8029DE94;
+                *(f32 *) (sub + 0x8FC) = lbl_8029DEA8;
+                *(f32 *) (sub + 0x900) = kDEAC;
+                *(f32 *) (sub + 0x8F0) = kDEAC;
+            }
+            kDEB4 = lbl_8029DEB4;
+            kDEB8 = lbl_8029DEB8;
+            kDEF8 = lbl_8029DEF8;
             *(f32 *) (sub + 0x6FC) = kDEF8;
             *(f32 *) (sub + 0x70C) = kDEB4;
 
@@ -739,7 +813,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             (void) e;
             (void) i;
         } else if (mask & PAD_BUTTON_A) {
-            u8 *rec = c + (c[0xE] * 0xA0);
+            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             u8 slot = sub[0xD];
 
             if (slot != rec[0x7C]) {
@@ -751,7 +825,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 fn_80006414(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
                 *(f32 *) (sub + 0x8CC) = (f32) ((slot * 0x43) + 9);
                 *(f32 *) (sub + 0x8D0) = lbl_8029DED0;
-                if (slot == *(u8 *) (c + (c[0xE] * 0xA0) + 0x90)) {
+                if (slot == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
                     *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                     *(f32 *) (sub + 0x954) = lbl_8029DED0;
                 } else {
@@ -773,7 +847,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = lbl_8029DE9C;
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEFC + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == *(u8 *) (c + (c[0xE] * 0xA0) + 0x90)) {
+                    if (sub[0xD] == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
                         *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                         *(f32 *) (sub + 0x954) = lbl_8029DED0;
                     } else {
@@ -796,7 +870,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = lbl_8029DE9C;
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEFC + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == *(u8 *) (c + (c[0xE] * 0xA0) + 0x90)) {
+                    if (sub[0xD] == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
                         *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                         *(f32 *) (sub + 0x954) = lbl_8029DED0;
                     } else {
