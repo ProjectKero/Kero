@@ -95,10 +95,8 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *nodeSelf = (CollisionNode *) self;
     u8 *rec = (u8 *) other;
-    f32 selfX = nodeSelf->pos.x;
-    f32 selfY = nodeSelf->pos.y;
-    f32 selfZ = nodeSelf->pos.z;
     f32 otherY = *(f32 *) (rec + 0x38);
+    f32 selfY = nodeSelf->pos.y;
     f32 delta1[3];
     void *shapeEntry;
     void *shapeData;
@@ -114,9 +112,13 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     shapeData = *(void **) ((u8 *) shapeEntry + 8);
     radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
 
-    delta1[0] = *(f32 *) (rec + 0x34) - selfX;
+    /* selfX/selfZ deliberately re-read fresh here (not cached) - retail
+     * re-loads self->pos.x/pos.z from memory at every use site rather than
+     * keeping them live across this function's many calls (confirmed via
+     * disasm: 3 independent fresh reads each of self->0x38/self->0x40). */
+    delta1[0] = *(f32 *) (rec + 0x34) - nodeSelf->pos.x;
     delta1[1] = kSegmentIntersectZero;
-    delta1[2] = *(f32 *) (rec + 0x3c) - selfZ;
+    delta1[2] = *(f32 *) (rec + 0x3c) - nodeSelf->pos.z;
 
     if (ComputeXZDistance(delta1) >= radius) {
         return 0;
@@ -141,9 +143,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         f32 chordHalf;
         f32 t;
 
-        delta2[0] = selfX - *(f32 *) (rec + 0x28);
+        delta2[0] = nodeSelf->pos.x - *(f32 *) (rec + 0x28);
         delta2[1] = kSegmentIntersectZero;
-        delta2[2] = selfZ - *(f32 *) (rec + 0x30);
+        delta2[2] = nodeSelf->pos.z - *(f32 *) (rec + 0x30);
 
         dir[0] = *(f32 *) (rec + 0x10);
         dir[1] = kSegmentIntersectZero;
@@ -162,9 +164,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         if (t < *(f32 *) (rec + 0xc)) {
             *(f32 *) (rec + 0xc) = t;
             *(void **) (rec + 8) = self;
-            *(f32 *) (rec + 0x154) = selfX + delta1[0];
+            *(f32 *) (rec + 0x154) = nodeSelf->pos.x + delta1[0];
             *(f32 *) (rec + 0x158) = *(f32 *) (rec + 0x38);
-            *(f32 *) (rec + 0x15c) = selfZ + delta1[2];
+            *(f32 *) (rec + 0x15c) = nodeSelf->pos.z + delta1[2];
             return 1;
         }
     }
