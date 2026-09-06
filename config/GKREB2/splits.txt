@@ -260,6 +260,18 @@ game/fn_8001AF10.c:
 game/fn_8001B718.c:
 	.text       start:0x8001B718 end:0x8001C3B8
 
+game/fn_8001C7C8.c:
+	.text       start:0x8001C7C8 end:0x8001D348
+
+game/fn_8001D348.c:
+	.text       start:0x8001D348 end:0x8001E15C
+
+game/fn_8001E15C.c:
+	.text       start:0x8001E15C end:0x8001EF20
+
+game/fn_8001EF20.c:
+	.text       start:0x8001EF20 end:0x8001FA6C
+
 game/fn_80020134.c:
 	.text       start:0x80020134 end:0x80020874
 
@@ -1900,11 +1912,20 @@ game/SoundTestState.c:
 game/ClassifyBoxVsPlanes.c:
 	.text       start:0x800C97C8 end:0x800C98C0
 
+game/fn_800C98EC.c:
+	.text       start:0x800C98EC end:0x800C99F0
+
 game/CheckAabbOverlap.c:
 	.text       start:0x800CA1DC end:0x800CA24C
 
+game/fn_800CA24C.c:
+	.text       start:0x800CA24C end:0x800CA310
+
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
+
+game/fn_800CB860.c:
+	.text       start:0x800CB860 end:0x800CB8D8
 
 game/ForwardTwoValuesHandlerCluster_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54
@@ -1920,6 +1941,9 @@ game/ForwardTwoValues35Target.c:
 
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
+
+game/fn_800CC190.c:
+	.text       start:0x800CC190 end:0x800CC28C
 
 game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
