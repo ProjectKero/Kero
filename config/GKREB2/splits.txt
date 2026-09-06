@@ -239,6 +239,18 @@ game/SetActorExtraDataFields0x114And0x7E.c:
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
 
+game/fn_80013024.c:
+	.text       start:0x80013024 end:0x80013E44
+
+game/fn_80013E44.c:
+	.text       start:0x80013E44 end:0x80014928
+
+game/fn_80016ADC.c:
+	.text       start:0x80016ADC end:0x80018320
+
+game/fn_800191D4.c:
+	.text       start:0x800191D4 end:0x8001A7B8
+
 game/fn_8001A7B8.c:
 	.text       start:0x8001A7B8 end:0x8001AF10
 
