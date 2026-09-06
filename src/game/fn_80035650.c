@@ -1,0 +1,518 @@
+#include <dolphin/types.h>
+#include "m2c_macros.h"
+#include "game/SetActorExtraDataShortField0x28.h"
+#include "game/fn_8002F544.h"
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
+
+extern s32 MTRandom(void *rng);
+extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
+extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
+extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
+extern void fn_8002F588(void *a, void *b);
+extern s32 fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
+extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
+extern f32 fn_801409B0(f32 a, f32 b, f32 c);
+extern void fn_800363A8(void *actorState);
+extern void fn_800367B4(void *actorState);
+extern void fn_80036A24(void *actorState);
+extern void fn_80036C98(void *userdata);
+extern void *g_actorManager;
+extern void *g_levelData;
+
+/**
+ * 3-iteration Newton-Raphson-refined `sqrt(x)`, used by fn_80035650's own
+ * proximity-radius checks - a higher-precision variant of the
+ * single-iteration idiom in game/ComputeDistanceHelpers.c (same
+ * kRsqrtNRCoeffs {3.0f, 0.5f} pair, same fnmsubs/ps_muls1 shape run 3
+ * times instead of once). Real Gekko paired-single SIMD, m2c can't decode
+ * it - hand-transcribed directly from disasm (0x800358F0-0x8003592C and
+ * its 2 sibling occurrences at 0x80035D6C-0x80035DA4/0x80036008-0x80036040).
+ */
+static inline f32 RefineSqrt3(f32 xArg) {
+    register f32 x = xArg;
+    register f32 y, tmp, coef;
+    register const f32 *pCoef = &kRsqrtNRCoeffs;
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l    coef, 0(pCoef), 0, 0
+        ps_rsqrte y, x
+        fmuls    tmp, y, y
+        ps_muls1 y, y, coef
+        fnmsubs  tmp, tmp, x, coef
+        fmuls    y, tmp, y
+        fmuls    tmp, y, y
+        ps_muls1 y, y, coef
+        fnmsubs  tmp, tmp, x, coef
+        fmuls    y, tmp, y
+        fmuls    tmp, y, y
+        ps_muls1 y, y, coef
+        fnmsubs  tmp, tmp, x, coef
+        fmuls    tmp, tmp, y
+        fmuls    tmp, tmp, x
+    }
+#endif // clang-format on
+    return tmp;
+}
+
+/**
+ * @note Address: 0x80035650
+ * @note Size: 0xD58
+ *
+ * Per-frame update for one of `actor`'s own sub-states (a byte at
+ * actor+0x74+0x1C, gated by a "paused" flag at actor+0x74+0x1D): a
+ * ~20-case switch implementing a chase/attack-style state machine against
+ * the current hole's level object (g_levelData+0x294). Most cases count
+ * down a per-state timer (actor's own sub-state block, offset 0x20) by
+ * `tick`'s own delta value (tick+0x4), transition to the next sub-state
+ * once it expires or a proximity check against g_levelData's own actor
+ * (positions at +0x38/+0x3C/+0x40) passes, and forward the transition via
+ * fn_80134C74. 3 of the proximity checks use a real 3-iteration
+ * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
+ * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
+ * delegate to sibling not-yet-decompiled handlers (fn_80036A24/
+ * fn_800367B4/fn_800363A8) in the same original translation unit.
+ *
+ * fn_80022108/fn_8002F544/fn_8002F588/fn_800CB8D8/fn_80134C74/
+ * MaybeInvokeMarkerCallbackB/MaybeSetActorExtraDataShortField0x28 are
+ * likely animation/motion-blend and marker-callback helpers going by
+ * their established call shapes elsewhere in the project; fn_80022108's
+ * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
+ * of its call sites in this function, conflicting with game/
+ * fn_8004ADBC.c's own larger guess for the same still-undecompiled
+ * callee - left as an unresolved cross-file ambiguity, same class as
+ * fn_800CB8D8's already-documented one there. 2 call sites (one each for
+ * fn_80022108 and MaybeInvokeMarkerCallbackB) had extra bogus arguments
+ * in m2c's raw output (stale live registers from unrelated preceding
+ * scratch computations, not real call arguments) - removed after cross-
+ * checking the real disassembly.
+ *
+ * The real jump table (jumptable_80167DC8, game/sweep_data/
+ * sweep_data_80167448.c) covers case values 0-21 (22 entries); 3 of them
+ * (11, 15, 21) share the same "no-op, fall out of the switch" target as
+ * the implicit default and have no case body of their own - included here
+ * as empty `case` labels purely to reproduce the real 0-21 bounds check
+ * (a plain 20-label switch infers a narrower bound from its own case set).
+ *
+ * NonMatching first pass: control flow, field offsets, and the 3
+ * RefineSqrt3 call sites verified against the real disassembly; not yet
+ * chased to byte parity. Residual gaps are the same 2 accepted classes as
+ * fn_80033380/fn_800343F8 (an extra callee-saved GPR cascading into a
+ * register rotation) plus one specific to this function: our compile
+ * necessarily emits its own fresh switch jump table rather than reusing
+ * jumptable_80167DC8's real address, since that table is a separately-
+ * claimed data symbol in a different source file.
+ */
+s32 fn_80035650(void *tick, void *actor) {
+    f32 sp14;
+    f32 sp10;
+    f32 spC;
+    f32 sp8;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f0_3;
+    f32 temp_f1;
+    f32 temp_f1_2;
+    f32 temp_f1_3;
+    f32 temp_f1_4;
+    f32 temp_f1_8;
+    f32 temp_f1_9;
+    f32 temp_f2;
+    f32 temp_f2_2;
+    f32 temp_f30;
+    f32 temp_f3_4;
+    f32 temp_f3_5;
+    f32 temp_f3_6;
+    f32 temp_f4;
+    f32 temp_f4_2;
+    f32 temp_f4_3;
+    f32 temp_f5_2;
+    f32 temp_f6;
+    f32 temp_f6_3;
+    f32 var_f0;
+    f32 var_f0_2;
+    f32 var_f30;
+    f32 var_f31;
+    s32 temp_cr0_eq;
+    s32 temp_cr0_eq_2;
+    s32 var_r0;
+    s32 var_r0_2;
+    s32 var_r0_3;
+    s32 var_r0_4;
+    s32 var_r3;
+    u8 temp_r0;
+    u8 *temp_r28;
+    u8 *temp_r29;
+    u8 *temp_r30;
+    u8 *temp_r31;
+    u8 *temp_r31_2;
+    u8 *temp_r31_3;
+    u8 *temp_r31_4;
+    u8 *temp_r31_5;
+    u8 *temp_r31_6;
+    u8 *temp_r31_7;
+    u8 *temp_r3;
+    u8 *temp_r3_2;
+    u8 *temp_r3_3;
+    u8 *temp_r3_4;
+    u8 *temp_r3_5;
+    u8 *temp_r3_6;
+    u8 *temp_r3_7;
+    u8 *temp_r4;
+    u8 *temp_r4_2;
+    u8 *temp_r4_3;
+    u8 *temp_r4_4;
+    u8 *temp_r4_5;
+    u8 *temp_r4_6;
+    u8 *temp_r5;
+    u8 *temp_r5_2;
+    u8 *temp_r5_3;
+    u8 *temp_r6;
+
+    temp_r5 = M2C_FIELD(actor, void **, 0x74);
+    temp_r30 = (u8 *) temp_r5 + 0x1C;
+    if ((u8) M2C_FIELD(temp_r5, u8 *, 0x1D) == 0) {
+        temp_r0 = M2C_FIELD(temp_r5, u8 *, 0x1C);
+        switch (temp_r0) {
+        case 0:
+            fn_80036A24(temp_r30);
+            break;
+        case 1:
+            temp_r31 = M2C_FIELD(g_levelData, void **, 0x294);
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
+                M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
+                if (fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), temp_r31 + 0x38, &sp14, 0.0f, 0.0f) != 0) {
+                    M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
+                }
+                fn_80022108(temp_r31, 0, 2.0f, -1.0f);
+                temp_r31_2 = M2C_FIELD(temp_r30, void **, 0x68);
+                temp_r4 = M2C_FIELD(temp_r30, void **, 0x64);
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x15U;
+                M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
+                M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
+                fn_8002F588(temp_r31_2, temp_r4);
+                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.2f, 3);
+                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 0.1f, 3);
+                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 0.2f, 3);
+                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.0f, 3);
+                MaybeSetActorExtraDataShortField0x28(temp_r31_2, 1);
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
+                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 2);
+            } else {
+                temp_f0 = M2C_FIELD(temp_r30, f32 *, 0x44);
+                sp14 = temp_f0;
+                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (2.0f * (M2C_FIELD(temp_r30, f32 *, 0x60) * M2C_FIELD(temp_r30, f32 *, 0x20)));
+                M2C_FIELD(temp_r31, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31, f32 *, 0x3C) + (M2C_FIELD(temp_r30, f32 *, 0x44) - temp_f0));
+            }
+            break;
+        case 2:
+            temp_r3 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_cr0_eq = temp_r3 == NULL;
+            if (temp_cr0_eq != 0) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
+                temp_r4_2 = M2C_FIELD(temp_r30, void **, 0x64);
+                temp_r3_2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
+                M2C_FIELD(temp_r3_2, s32 *, 0xC8) = 0;
+                M2C_FIELD(temp_r3_2, s32 *, 0xCC) = 0;
+                M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) & 0xFFFFFFBF);
+                M2C_FIELD(temp_r4_2, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 0x10) | 0x40);
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x12);
+            } else {
+                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+                if (temp_cr0_eq != 0) {
+                    var_r0 = 0;
+                } else if (actor == NULL) {
+                    var_r0 = 0;
+                } else {
+                    temp_f1 = M2C_FIELD(temp_r3, f32 *, 0x40) - M2C_FIELD(actor, f32 *, 0x40);
+                    temp_f4 = M2C_FIELD(temp_r3, f32 *, 0x38) - M2C_FIELD(actor, f32 *, 0x38);
+                    temp_r3_3 = M2C_FIELD(actor, void **, 0x74);
+                    temp_f6 = (temp_f4 * temp_f4) + (temp_f1 * temp_f1);
+                    M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.2f;
+                    if (M2C_FIELD(temp_r3_3, f32 *, 0x7C) < 0.0f) {
+                        M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.0f;
+                    }
+                    var_r3 = 0;
+                    if (((M2C_FIELD(temp_r3, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C)) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
+                        var_r3 = 1;
+                    }
+                    var_r0 = var_r3 != 0;
+                }
+                if (var_r0 == 0) {
+                    M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
+                    M2C_FIELD(temp_r30, f32 *, 0x44) = 0.0f;
+                    M2C_FIELD(temp_r5, u8 *, 0x1C) = 3U;
+                    temp_r6 = M2C_FIELD(temp_r30, void **, 0x64);
+                    temp_r5_2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
+                    M2C_FIELD(temp_r5_2, s32 *, 0xC8) = 0;
+                    M2C_FIELD(temp_r5_2, s32 *, 0xCC) = 0;
+                    M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) & 0xFFFFFFBF);
+                    M2C_FIELD(temp_r6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r6, s32 *, 0x10) | 0x40);
+                    MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                    fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 3);
+                } else {
+                    temp_f0_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
+                    M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) -((0.2f * temp_f0_2) - temp_f0_2);
+                }
+            }
+            break;
+        case 3:
+            fn_800367B4(temp_r30);
+            break;
+        case 4:
+            temp_f0_3 = M2C_FIELD(tick, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
+            temp_r31_3 = M2C_FIELD(g_levelData, void **, 0x294);
+            sp10 = temp_f0_3;
+            temp_f1_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
+            temp_f2 = M2C_FIELD(temp_r30, f32 *, 0x60);
+            if ((temp_f0_3 + temp_f1_2) >= temp_f2) {
+                var_r0_2 = 1;
+                sp10 = temp_f2 - temp_f1_2;
+            } else {
+                var_r0_2 = 0;
+            }
+            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x44) + sp10);
+            M2C_FIELD(temp_r31_3, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_3, f32 *, 0x3C) - sp10);
+            if (var_r0_2 != 0) {
+                if (fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), temp_r31_3 + 0x38, &sp10, 0.0f, 0.0f) != 0) {
+                    M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
+                }
+                fn_80022108(temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
+                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+                M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
+                MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 5);
+            }
+            break;
+        case 5:
+            temp_f1_3 = M2C_FIELD(temp_r30, f32 *, 0x44);
+            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) -((0.3f * temp_f1_3) - temp_f1_3);
+            if (M2C_FIELD(temp_r30, f32 *, 0x44) < 0.01f) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 6U;
+                temp_r4_3 = M2C_FIELD(temp_r30, void **, 0x64);
+                temp_r3_4 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
+                M2C_FIELD(temp_r3_4, s32 *, 0xC8) = 0;
+                M2C_FIELD(temp_r3_4, s32 *, 0xCC) = 0;
+                M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) & 0xFFFFFFBF);
+                M2C_FIELD(temp_r4_3, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_3, s32 *, 0x10) | 0x40);
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 6);
+            }
+            break;
+        case 6:
+            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
+                temp_r4_4 = M2C_FIELD(temp_r30, void **, 0x64);
+                temp_r3_5 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
+                M2C_FIELD(temp_r3_5, s32 *, 0xC8) = 0;
+                M2C_FIELD(temp_r3_5, s32 *, 0xCC) = 0;
+                M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) & 0xFFFFFFBF);
+                M2C_FIELD(temp_r4_4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_4, s32 *, 0x10) | 0x40);
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x13);
+            } else {
+                fn_80036A24(temp_r30);
+            }
+            break;
+        case 7:
+            fn_800363A8(temp_r30);
+            break;
+        case 12:
+            temp_r4_5 = M2C_FIELD(g_levelData, void **, 0x294);
+            M2C_FIELD(temp_r4_5, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_5, s32 *, 0x10) | 0x40);
+            M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
+            M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xFU;
+            temp_r4_6 = M2C_FIELD(temp_r30, void **, 0x64);
+            temp_r28 = M2C_FIELD(temp_r30, void **, 0x68);
+            temp_r31_4 = M2C_FIELD(temp_r28, void **, 0x74);
+            M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
+            M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
+            fn_8002F588(temp_r28, temp_r4_6);
+            fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.033333335f, 3);
+            fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
+            M2C_FIELD(temp_r31_4, void (**)(void *), 0xC8) = fn_80036C98;
+            M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
+            MaybeSetActorExtraDataShortField0x28(temp_r28, 1);
+            break;
+        case 13:
+            temp_r31_5 = M2C_FIELD(g_levelData, void **, 0x294);
+            if (temp_r31_5 == NULL) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x14);
+            } else {
+                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
+                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C)) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * fn_801409B0(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))), 10.0f, 3.1415927f)))));
+                if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
+                    M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
+                    if (temp_r31_5 == NULL) {
+                        var_r0_3 = 0;
+                    } else if (actor == NULL) {
+                        var_r0_3 = 0;
+                    } else {
+                        temp_f1_4 = M2C_FIELD(temp_r31_5, f32 *, 0x40) - M2C_FIELD(actor, f32 *, 0x40);
+                        temp_f5_2 = M2C_FIELD(temp_r31_5, f32 *, 0x38) - M2C_FIELD(actor, f32 *, 0x38);
+                        temp_f30 = (temp_f5_2 * temp_f5_2) + (temp_f1_4 * temp_f1_4);
+                        temp_f2_2 = M2C_FIELD(temp_r31_5, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C);
+                        if (temp_f2_2 > 5.8f) {
+                            var_f0 = -0.0f;
+                        } else if (temp_f2_2 < 0.0f) {
+                            var_f0 = -0.0f;
+                        } else if (temp_f2_2 < 0.9f) {
+                            var_f0 = 0.45f;
+                        } else if (temp_f2_2 > 5.2f) {
+                            var_f0 = 0.95f - ((0.36f * (temp_f2_2 - 5.2f)) / 0.6f);
+                        } else if (temp_f2_2 > 3.7f) {
+                            var_f0 = 0.95f;
+                        } else {
+                            var_f0 = 0.45f + ((0.5f * (temp_f2_2 - 0.9f)) / 2.8f);
+                        }
+                        if ((RefineSqrt3(temp_f30) < var_f0)) {
+                            var_r0_3 = 1;
+                        } else {
+                            var_r0_3 = 0;
+                        }
+                    }
+                    if (var_r0_3 == 0) {
+                        M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xEU;
+                        fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 9);
+                    }
+                }
+            }
+            break;
+        case 14:
+            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x14);
+            } else {
+                fn_800363A8(temp_r30);
+            }
+            break;
+        case 8:
+            temp_r31_6 = M2C_FIELD(g_levelData, void **, 0x294);
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
+                temp_r5_3 = M2C_FIELD(M2C_FIELD(temp_r31_6, void **, 0x74), void **, 0x110);
+                M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
+                M2C_FIELD(temp_r5_3, f32 *, 0x24) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x24);
+                M2C_FIELD(temp_r5_3, f32 *, 0x2C) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x2C);
+                fn_80022108(temp_r31_6, 0, 2.0f, -0.7f);
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
+                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+                MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0xB);
+            }
+            temp_f3_4 = M2C_FIELD(temp_r30, f32 *, 0x44);
+            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (2.0f * (M2C_FIELD(temp_r30, f32 *, 0x60) * M2C_FIELD(temp_r30, f32 *, 0x20)));
+            M2C_FIELD(temp_r31_6, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_6, f32 *, 0x3C) + (M2C_FIELD(temp_r30, f32 *, 0x44) - temp_f3_4));
+            break;
+        case 9:
+            temp_r3_6 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_cr0_eq_2 = temp_r3_6 == NULL;
+            if (temp_cr0_eq_2 != 0) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x15);
+            } else {
+                if (temp_cr0_eq_2 != 0) {
+                    var_r0_4 = 0;
+                } else if (actor == NULL) {
+                    var_r0_4 = 0;
+                } else {
+                    temp_f1_8 = M2C_FIELD(temp_r3_6, f32 *, 0x40) - M2C_FIELD(actor, f32 *, 0x40);
+                    temp_f4_2 = M2C_FIELD(temp_r3_6, f32 *, 0x38) - M2C_FIELD(actor, f32 *, 0x38);
+                    temp_f6_3 = (temp_f4_2 * temp_f4_2) + (temp_f1_8 * temp_f1_8);
+                    temp_f3_5 = M2C_FIELD(temp_r3_6, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C);
+                    if (temp_f3_5 > 0.6f) {
+                        var_f0_2 = -0.0f;
+                    } else if (temp_f3_5 < 0.0f) {
+                        var_f0_2 = -0.0f;
+                    } else {
+                        var_f0_2 = 2.1f - ((1.5f * temp_f3_5) / 0.6f);
+                    }
+                    if ((RefineSqrt3(temp_f6_3) < var_f0_2)) {
+                        var_r0_4 = 1;
+                    } else {
+                        var_r0_4 = 0;
+                    }
+                }
+                if (var_r0_4 == 0) {
+                    M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xAU;
+                    fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0xC);
+                }
+            }
+            break;
+        case 10:
+            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x15);
+            } else {
+                fn_800363A8(temp_r30);
+            }
+            break;
+        case 16:
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 2.0f) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x11U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0xE);
+            }
+            break;
+        case 17:
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 1.0f) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x12U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0xF);
+            }
+            break;
+        case 18:
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 0.0f) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x13U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x10);
+            }
+            break;
+        case 19:
+            temp_r31_7 = M2C_FIELD(g_levelData, void **, 0x294);
+            M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x14U;
+            M2C_FIELD(temp_r31_7, f32 *, 0x3C) = (f32) (6.8f + M2C_FIELD(actor, f32 *, 0x3C));
+            M2C_FIELD(temp_r31_7, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r31_7, s32 *, 0x10) & 0xFFFFFFBF);
+            var_f30 = M2C_FIELD(temp_r30, f32 *, 0x10);
+            var_f31 = M2C_FIELD(temp_r30, f32 *, 0xC);
+            if ((u8) M2C_FIELD(temp_r30, u8 *, 3) != 0) {
+                temp_r3_7 = M2C_FIELD(temp_r31_7, void **, 0x74);
+                temp_r29 = M2C_FIELD(temp_r3_7, void **, 0x110);
+                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000));
+                temp_f3_6 = M2C_FIELD(temp_r30, f32 *, 8);
+                temp_f4_3 = M2C_FIELD(temp_r30, f32 *, 4);
+                M2C_FIELD(temp_r29, f32 *, 0x24) = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
+                M2C_FIELD(temp_r29, f32 *, 0x28) = 0.0f;
+                M2C_FIELD(temp_r29, f32 *, 0x2C) = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
+                temp_f1_9 = (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000);
+                var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
+                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000);
+            }
+            fn_80022108(temp_r31_7, 0, var_f31, var_f30);
+            M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+            break;
+        case 20:
+            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
+                fn_80134C74(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0x11);
+            }
+            break;
+        case 11:
+        case 15:
+        case 21:
+            break;
+        }
+    }
+    if ((u8) M2C_FIELD(temp_r30, u8 *, 2) != 0) {
+        M2C_FIELD(M2C_FIELD(M2C_FIELD(g_levelData, void **, 0x294), void **, 0x74), s8 *, 0x7A) = 8;
+    }
+    return 0;
+}
