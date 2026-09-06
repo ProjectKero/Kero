@@ -2,11 +2,13 @@
 #include "game/fn_800C98EC.h"
 
 /* fn_800C99F0: real signature confirmed via disasm (self-owned node ptr,
- * a band/type selector, and a caller-owned f32 out-param that the search
- * loop below re-reads through &sp8 each iteration). Still-undecompiled
- * (0x800C99F0, size 0x544) - left as an evidenced extern, outside this
- * pass's own scope. */
-extern void *fn_800C99F0(void *node, s32 arg2, f32 *outDist);
+ * a caller-owned pointer forwarded through unchanged - real callers of
+ * fn_800C98EC itself pass their own actor's cached position pointer
+ * here - and a caller-owned f32 out-param that the search loop below
+ * re-reads through &sp8 each iteration). Still-undecompiled (0x800C99F0,
+ * size 0x544) - left as an evidenced extern, outside this pass's own
+ * scope. */
+extern void *fn_800C99F0(void *node, void *arg2, f32 *outDist);
 extern f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for the search below */
 
 /* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
@@ -49,7 +51,7 @@ static f32 PsAbs(register f32 x) {
  * semantics confirmed correct via ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_800C98C0_text.s).
  */
-void *fn_800C98EC(void *arg0, void *arg1, s32 arg2, f32 *outDist) {
+void *fn_800C98EC(void *arg0, void *arg1, void *arg2, f32 *outDist) {
     u8 *self = (u8 *) arg0;
     void *node = arg1;
     f32 best = lbl_8029F12C;
