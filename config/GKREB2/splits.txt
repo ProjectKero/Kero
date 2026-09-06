@@ -737,6 +737,9 @@ game/GetActorExtraDataIntField0x24.c:
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
+game/fn_8004ADBC.c:
+	.text       start:0x8004ADBC end:0x8004B898
+
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
 
