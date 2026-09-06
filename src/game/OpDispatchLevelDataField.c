@@ -184,11 +184,19 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         ComputeNormalizedXZDelta(delta2, ctx + 0x18, ctx + 0x6C);
         dot = delta1[0] * delta2[0] + delta1[1] * delta2[1] + delta1[2] * delta2[2];
         if (dot < lbl_8029CFB4) {
-            /* real 2D cross-product sign test between the same two delta
-             * vectors' XZ components, determining which side of pointA's
-             * facing line pointB2 falls on - transcribed as scalar math,
-             * not retail's exact ps_merge/ps_msub sequence. */
-            f32 cross = delta1[0] * delta2[2] - delta1[2] * delta2[0];
+            /* CORRECTED a real logic bug (operands swapped, not a
+             * cosmetic tie-break): this is the Y component of the full
+             * 3D cross product `delta1 x delta2` (cross.y = A.z*B.x -
+             * A.x*B.z), which determines which side of pointA's facing
+             * line pointB2 falls on - NOT the X-Y-plane cross term the
+             * previous `delta1[0]*delta2[2] - delta1[2]*delta2[0]` form
+             * computed (that's the exact NEGATION of this, confirmed via
+             * full instruction-by-instruction ground-truth disasm trace
+             * of retail's real ps_merge10/ps_muls0/ps_msub/ps_merge01/
+             * ps_neg sequence) - the old form silently inverted every
+             * facing-side decision this case makes. Transcribed as
+             * scalar math, not retail's exact paired-single sequence. */
+            f32 cross = delta1[2] * delta2[0] - delta1[0] * delta2[2];
             if (cross < kActorEventFloatZero) {
                 sign = -1;
             }
