@@ -101,6 +101,14 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
  * a source structure issue - don't re-run the permuter here again
  * without a genuinely new structural angle (see this project's own
  * permuter playbook).
+ *
+ * RE-CHECKED 2026-09-06: base score re-verified sane (60, matches the
+ * figure above - not the inflated-base-score scaffold problem this
+ * project has hit elsewhere) confirming this is still a legitimate
+ * candidate, then ran ~17,200 more iterations in `--genetic` mode
+ * (untried previously) on top of the prior ~24,000 plain-mode
+ * iterations - found zero candidates below base score 60, not even a
+ * tie. Still unresolved; still don't re-run without a new angle.
  */
 void MaybeRunDebugMarkerCallback(void) {
     u8 slotIndex;
