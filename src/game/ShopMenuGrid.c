@@ -175,18 +175,81 @@
  *     branches compute the same result) but is reproduced verbatim since
  *     retail's own compiled code genuinely branches on it rather than
  *     folding the duplicate away.
- * Remaining gap is large-scale register-allocation/frame-layout
- * divergence present from the function's very first instruction (retail's
- * real prologue uses dynamic 16-byte stack realignment - `clrlwi/subfic/
- * stwux` - for a larger frame than this compile currently needs; not yet
- * root-caused) plus the `jumptable_8016BBCC` vs an anonymous
- * compiler-local jump-table symbol naming difference (same class of
- * objdiff-cli symbol-identity false-positive documented in
+ * UPDATED 2026-09-06 (session 2): 58.10% -> 77.09% fuzzy, object size
+ * closed from 0x1330 (976 bytes SHORT of retail's real 0x16FC) to 0x16A8
+ * (only 84 bytes short) via 3 real structural fixes, all found by
+ * disassembling retail's real prologue/body directly (`python -c
+ * "...section_by_name/disasm..."` over `build/GKREB2/obj/game/
+ * ShopMenuGrid.o`'s own `.text`, which is exactly this one symbol at
+ * offset 0 - gives real function-relative addresses matching objdiff's
+ * own branch-target hex, unlike trying to align a 2-column diff by line
+ * count):
+ *  1) CONFIRMED REAL BRANCH-DUPLICATION BUG (the dominant fix - alone
+ *     responsible for the vast majority of the 976-byte gap): the
+ *     highlight-quantize `for(i<4)`/`selected!=0` pair AND the entire
+ *     `switch(ctx->3)` 6-field highlight-ease block were each written as
+ *     "compute all deltas, then ONE shared clamp+quantize-to-byte tail"
+ *     - clean, DRY C, but structurally wrong. Direct disasm
+ *     (0x800648c0-0x80064960 for the small pair, 0x80063e3c-0x800651d8
+ *     for the big switch) shows retail inlines the clamp-then-quantize-
+ *     then-store step INSIDE every branch/case, duplicated once per
+ *     branch (case 0's if/else each get their own full copy of all 4
+ *     fields' clamp+quantize, converging on a shared tail ONLY for the
+ *     2 fields computed identically either way; cases 1/2/3 each inline
+ *     all 6 fields with zero sharing - 24 quantize sites total, not 6).
+ *     Rewrote both blocks to duplicate the clamp+quantize per-branch,
+ *     matching retail exactly (see each block's own inline comment).
+ *  2) A SEPARATE branch-duplication+expression-form bug in the "16
+ *     near-identical ease field toward 0" block (was written as "7 pairs"
+ *     via a `for` loop over a `static const s32 offs[7]` table plus 9
+ *     more hand-duplicated statements): real retail disasm
+ *     (0x80064adc-0x80064b74) is a real 16x fully-unrolled sequence with
+ *     NO loop and NO array at all - a `for`-over-array port compiles to a
+ *     completely different shape (MWCC hoists the array's element values
+ *     into extra callee-saved GPRs at function ENTRY, visible as a bogus
+ *     `offs$267`-referencing prologue insert). Also fixed the expression
+ *     form itself: `-((factor*v) - v)` compiles to a separate
+ *     fmuls+fsubs+fneg, while the algebraically-identical `v - factor*v`
+ *     (since `-(a*b-c) == c-a*b`) matches retail's real single fused
+ *     `fnmsubs` instruction, once per field.
+ *  3) Retail's real prologue caches 3 heavily-reused `.sdata2` float
+ *     constants (`one`=1.0f/`lbl_8029DCD4`, `easeFactor`=`lbl_8029DD40`,
+ *     `wrapDelta`=`lbl_8029DD90`) into callee-saved FP registers (f29/
+ *     f31/f28) ONCE, before the per-player loop even starts - confirmed
+ *     via the real prologue saving 4 FP registers (f28-f31), not the 1
+ *     (f31) a compile without this caching produces, AND via the exact
+ *     same 16-byte dynamic-stack-realignment prologue shape (`clrlwi/
+ *     subfic/stwux`) this file's own comment used to flag as "not yet
+ *     root-caused" - it was caused by the local `tmp0`-`tmp3` Mtx44
+ *     scratch buffers needing `__attribute__((aligned(16)))` (this
+ *     project's established convention, see game/DrawItemListSetup.c),
+ *     now added. Declared `one`/`easeFactor`/`wrapDelta` as real function-
+ *     top locals initialized before the loop, replacing ~23 scattered
+ *     direct `lbl_XXX` references throughout the switch/blocks below.
+ * RE-TRIED (2026-09-06) and did NOT help, reverted: caching
+ * `g_currentSaveSlot` into a function-top local the same way (retail's
+ * prologue DOES preload it once into r30, suggesting this might also
+ * apply) - empirically regressed the object size further (0x1678, 132
+ * bytes short, worse than the direct-reference version's 84) confirming
+ * this session 1 already-documented finding (direct reference, ~18
+ * reloads, is closer to retail's real shape than a single function-wide
+ * cache) - NOT a contradiction of finding (3) above, since `g_currentSave
+ * Slot` is a `void *` GLOBAL/BSS pointer read repeatedly across widely-
+ * separated call sites (getting reloaded after intervening clobbers),
+ * while the 3 floats above are `.sdata2` CONSTANTS with no aliasing risk
+ * at all - the two cases are not analogous despite both appearing
+ * "preloaded at entry" in retail's own prologue.
+ * Remaining ~84-byte gap: small residual one-sided disasm chunks (an
+ * indexed-vs-immediate-offset addressing choice in case 8's counter-
+ * increment block, and `selected` re-derived fresh vs reused from its own
+ * cached local at one `if` check) - real register/addressing-mode
+ * tie-breaks, not further chased this pass - plus the `jumptable_8016BBCC`
+ * vs an anonymous compiler-local jump-table symbol naming difference
+ * (same class of objdiff-cli symbol-identity false-positive documented in
  * kero_worktree_process_safety_playbook's sibling verification-discipline
  * memory - the real jump table's own byte content, game/sweep_data/
  * sweep_data_8016A5F8.c's `jumptable_8016BBCC`, was independently
- * confirmed correct in an earlier pass and not re-chased here) - both out
- * of scope for a single pass on a function this size.
+ * confirmed correct in an earlier pass and not re-chased here).
  */
 void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
@@ -230,13 +293,29 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     u8 mode;
     s32 i;
     void *item;
+    f32 one, easeFactor, wrapDelta;
 
     /* Local Mtx44/quaternion-ish scratch used only by mode 6's camera-pan
      * animation below - real per-field layout not independently resolved. */
-    u8 tmp0[0x40];
-    u8 tmp1[0x40];
-    u8 tmp2[0x40];
-    u8 tmp3[0x40];
+    u8 tmp0[0x40] __attribute__((aligned(16)));
+    u8 tmp1[0x40] __attribute__((aligned(16)));
+    u8 tmp2[0x40] __attribute__((aligned(16)));
+    u8 tmp3[0x40] __attribute__((aligned(16)));
+
+    /* These 3 constants are cached into callee-saved FP registers (f29/
+     * f31/f28) ONCE here, before the per-player loop even starts, and
+     * reused for the whole function - confirmed via direct disasm of the
+     * real prologue (0x80063f84-0x80063fd0): retail loads `one`/
+     * `easeFactor`/`wrapDelta` right after the register-save sequence,
+     * not at each individual use site. `one` (1.0f) alone is referenced
+     * ~20 times throughout this function (every clamp-to-max site), so
+     * MWCC's real compile keeps it resident across the entire loop rather
+     * than reloading it from .sdata2 at each site - this ALSO explains
+     * why this function's real prologue saves 4 FP registers (f28-f31),
+     * not the 1 (f31) a compile without this caching produces. */
+    one = lbl_8029DCD4;
+    easeFactor = lbl_8029DD40;
+    wrapDelta = lbl_8029DD90;
 
     for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
         if (playerIndex > 0) {
@@ -393,7 +472,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 M2C_FIELD(arg0, f32 *, 0x2F0) = lbl_8029DCFC;
                 M2C_FIELD(arg0, f32 *, 0x2F4) = lbl_8029DD00;
                 M2C_FIELD(arg0, f32 *, 0x2F8) = lbl_8029DD04;
-                M2C_FIELD(arg0, f32 *, 0x2FC) = lbl_8029DCD4;
+                M2C_FIELD(arg0, f32 *, 0x2FC) = one;
                 M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029DD08;
                 M2C_FIELD(arg0, f32 *, 0xB4) = lbl_8029DD0C;
                 M2C_FIELD(arg0, f32 *, 0xB0) = lbl_8029DCE4;
@@ -454,7 +533,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB4) = (lbl_8029DD30 * (lbl_8029DD34 - M2C_FIELD(arg0, f32 *, 0xB4))) + M2C_FIELD(arg0, f32 *, 0xB4);
             M2C_FIELD(arg0, f32 *, 0xB0) = M2C_FIELD(arg0, f32 *, 0xB0) + lbl_8029DD38;
             M2C_FIELD(arg0, f32 *, 0xAC) = M2C_FIELD(arg0, f32 *, 0xAC) + M2C_FIELD(arg0, f32 *, 0xB0);
-            M2C_FIELD(arg0, f32 *, 0xA8) = -((lbl_8029DD3C * (lbl_8029DD40 * M2C_FIELD(arg0, f32 *, 0xA8)) * lbl_8029DCE8) - M2C_FIELD(arg0, f32 *, 0xA8));
+            M2C_FIELD(arg0, f32 *, 0xA8) = -((lbl_8029DD3C * (easeFactor * M2C_FIELD(arg0, f32 *, 0xA8)) * lbl_8029DCE8) - M2C_FIELD(arg0, f32 *, 0xA8));
             if (M2C_FIELD(arg0, f32 *, 0xAC) >= lbl_8029DD44) {
                 M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029DD44;
                 M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DD48;
@@ -523,7 +602,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                         fn_80026D7C(0x2F);
                     }
                 }
-                M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCD4;
+                M2C_FIELD(arg0, f32 *, 0x310) = one;
                 M2C_FIELD(arg0, u8 *, 0) = 8;
             }
             break;
@@ -532,7 +611,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x2F0) = ((lbl_8029DCFC - M2C_FIELD(arg0, f32 *, 0x300)) * M2C_FIELD(arg0, f32 *, 0x310)) + M2C_FIELD(arg0, f32 *, 0x300);
             M2C_FIELD(arg0, f32 *, 0x2F4) = ((lbl_8029DD5C - M2C_FIELD(arg0, f32 *, 0x304)) * M2C_FIELD(arg0, f32 *, 0x310)) + M2C_FIELD(arg0, f32 *, 0x304);
             M2C_FIELD(arg0, f32 *, 0x2F8) = (lbl_8029DD80 * M2C_FIELD(arg0, f32 *, 0x310)) + lbl_8029DD7C;
-            M2C_FIELD(arg0, f32 *, 0x2FC) = (lbl_8029DD84 * M2C_FIELD(arg0, f32 *, 0x310)) + lbl_8029DCD4;
+            M2C_FIELD(arg0, f32 *, 0x2FC) = (lbl_8029DD84 * M2C_FIELD(arg0, f32 *, 0x310)) + one;
             if (M2C_FIELD(arg0, f32 *, 0x310) <= lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCE4;
                 if (M2C_FIELD(arg0, u8 *, 2) != 0) {
@@ -602,117 +681,197 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             u8 *slot = arg0;
             s32 selected = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8), u8 *, 9);
 
+            /* CONFIRMED REAL BRANCH-DUPLICATION BUG (see
+             * kero_branch_duplication_pattern memory), direct disasm at
+             * 0x800648c0-0x80064960: retail inlines the quantize-and-
+             * store (`(s8)(lbl_8029DD88 * value)`) INSIDE each branch of
+             * the if(i==selected)/else, then branches PAST the other
+             * branch - it does NOT share one quantize step after the
+             * if/else joins. Same for the selected!=0/else pair below. */
             for (i = 0; i < 4; i++) {
                 if (i == selected) {
                     M2C_FIELD(slot, f32 *, 0xF0) = M2C_FIELD(slot, f32 *, 0xF0) + lbl_8029DCE0;
-                    if (M2C_FIELD(slot, f32 *, 0xF0) > lbl_8029DCD4) {
-                        M2C_FIELD(slot, f32 *, 0xF0) = lbl_8029DCD4;
+                    if (M2C_FIELD(slot, f32 *, 0xF0) > one) {
+                        M2C_FIELD(slot, f32 *, 0xF0) = one;
                     }
+                    M2C_FIELD(arg0, s8 *, i + 0xE4) = (s8) (lbl_8029DD88 * M2C_FIELD(slot, f32 *, 0xF0));
                 } else {
                     M2C_FIELD(slot, f32 *, 0xF0) = M2C_FIELD(slot, f32 *, 0xF0) - lbl_8029DCE0;
                     if (M2C_FIELD(slot, f32 *, 0xF0) < lbl_8029DCE4) {
                         M2C_FIELD(slot, f32 *, 0xF0) = lbl_8029DCE4;
                     }
+                    M2C_FIELD(arg0, s8 *, i + 0xE4) = (s8) (lbl_8029DD88 * M2C_FIELD(slot, f32 *, 0xF0));
                 }
-                M2C_FIELD(arg0, s8 *, i + 0xE4) = (s8) (lbl_8029DD88 * M2C_FIELD(slot, f32 *, 0xF0));
                 slot += 4;
             }
 
             if (selected != 0) {
                 M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) + lbl_8029DD2C;
-                if (M2C_FIELD(arg0, f32 *, 0x100) > lbl_8029DCD4) {
-                    M2C_FIELD(arg0, f32 *, 0x100) = lbl_8029DCD4;
+                if (M2C_FIELD(arg0, f32 *, 0x100) > one) {
+                    M2C_FIELD(arg0, f32 *, 0x100) = one;
                 }
+                M2C_FIELD(arg0, s8 *, 0xE8) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x100));
             } else {
                 M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) - lbl_8029DD2C;
                 if (M2C_FIELD(arg0, f32 *, 0x100) < lbl_8029DCE4) {
                     M2C_FIELD(arg0, f32 *, 0x100) = lbl_8029DCE4;
                 }
+                M2C_FIELD(arg0, s8 *, 0xE8) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x100));
             }
-            M2C_FIELD(arg0, s8 *, 0xE8) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x100));
         }
 
         /* 4 pairs of highlight-ease fields (0x104/0x108/0x114/0x118),
-         * direction driven by ctx+0x3's real 0-3 sub-mode. */
+         * direction driven by ctx+0x3's real 0-3 sub-mode.
+         *
+         * CONFIRMED REAL BRANCH-DUPLICATION BUG (see
+         * kero_branch_duplication_pattern memory) via direct disasm at
+         * 0x80063e3c-0x800648b4 (case 0's own `if(ctx->2)`/else) through
+         * 0x800651d8 (end of case 3): retail does NOT compute all 6
+         * deltas then defer to one shared post-switch clamp+quantize
+         * block - it inlines the clamp-then-quantize-then-store
+         * (`(s8)(lbl_8029DD88 * value)`, stored to the field's own
+         * 0xE9-0xEE byte) INLINE right after each field's own delta,
+         * DUPLICATED once per case (case 0's if/else each get their own
+         * copy for 0x104/0x108/0x114/0x118, converging on a shared tail
+         * for 0x10C/0x110 only - matching the fact those two are computed
+         * identically either way; cases 1/2/3 each inline all 6 fields
+         * with zero sharing). A single shared block after the switch
+         * (this file's old shape) is semantically equivalent but
+         * structurally wrong - real retail duplicates the quantize step
+         * 24 times total (4 cases x 6 fields, case 0 counted twice for
+         * its if/else), not 6. */
         switch (M2C_FIELD(arg0, u8 *, 3)) {
         case 0:
             if (M2C_FIELD(arg0, u8 *, 2) != 0) {
                 M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) - lbl_8029DCF8;
+                if (M2C_FIELD(arg0, f32 *, 0x104) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x104) = lbl_8029DCE4;
+                M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
                 M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + lbl_8029DD2C;
+                if (M2C_FIELD(arg0, f32 *, 0x108) > one) M2C_FIELD(arg0, f32 *, 0x108) = one;
+                M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
                 M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - lbl_8029DCF8;
+                if (M2C_FIELD(arg0, f32 *, 0x114) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x114) = lbl_8029DCE4;
+                M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
                 M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + lbl_8029DD2C;
+                if (M2C_FIELD(arg0, f32 *, 0x118) > one) M2C_FIELD(arg0, f32 *, 0x118) = one;
+                M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
             } else {
                 M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + lbl_8029DD2C;
+                if (M2C_FIELD(arg0, f32 *, 0x104) > one) M2C_FIELD(arg0, f32 *, 0x104) = one;
+                M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
                 M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) - lbl_8029DCF8;
+                if (M2C_FIELD(arg0, f32 *, 0x108) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x108) = lbl_8029DCE4;
+                M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
                 M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + lbl_8029DD2C;
+                if (M2C_FIELD(arg0, f32 *, 0x114) > one) M2C_FIELD(arg0, f32 *, 0x114) = one;
+                M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
                 M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - lbl_8029DCF8;
+                if (M2C_FIELD(arg0, f32 *, 0x118) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x118) = lbl_8029DCE4;
+                M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
             }
+            /* shared tail: identical either way, retail converges here */
             M2C_FIELD(arg0, f32 *, 0x10C) = M2C_FIELD(arg0, f32 *, 0x10C) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x10C) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x10C) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEB) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x10C));
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x110) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x110) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x110));
             break;
         case 1:
             M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x104) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x104) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
             M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + lbl_8029DD2C;
+            if (M2C_FIELD(arg0, f32 *, 0x108) > one) M2C_FIELD(arg0, f32 *, 0x108) = one;
+            M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
             M2C_FIELD(arg0, f32 *, 0x10C) = M2C_FIELD(arg0, f32 *, 0x10C) + lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x10C) > one) M2C_FIELD(arg0, f32 *, 0x10C) = one;
+            M2C_FIELD(arg0, s8 *, 0xEB) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x10C));
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) - lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x110) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x110) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x110));
             M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x114) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x114) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
             M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + lbl_8029DD2C;
+            if (M2C_FIELD(arg0, f32 *, 0x118) > one) M2C_FIELD(arg0, f32 *, 0x118) = one;
+            M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
             break;
         case 2:
             M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + lbl_8029DD2C;
+            if (M2C_FIELD(arg0, f32 *, 0x104) > one) M2C_FIELD(arg0, f32 *, 0x104) = one;
+            M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
             M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x108) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x108) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
             M2C_FIELD(arg0, f32 *, 0x10C) = M2C_FIELD(arg0, f32 *, 0x10C) - lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x10C) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x10C) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEB) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x10C));
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) + lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x110) > one) M2C_FIELD(arg0, f32 *, 0x110) = one;
+            M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x110));
             M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + lbl_8029DD2C;
+            if (M2C_FIELD(arg0, f32 *, 0x114) > one) M2C_FIELD(arg0, f32 *, 0x114) = one;
+            M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
             M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x118) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x118) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
             break;
         case 3:
             M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x104) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x104) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
             M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) - lbl_8029DCF8;
+            if (M2C_FIELD(arg0, f32 *, 0x108) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x108) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
             M2C_FIELD(arg0, f32 *, 0x10C) = M2C_FIELD(arg0, f32 *, 0x10C) + lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x10C) > one) M2C_FIELD(arg0, f32 *, 0x10C) = one;
+            M2C_FIELD(arg0, s8 *, 0xEB) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x10C));
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) + lbl_8029DCE0;
+            if (M2C_FIELD(arg0, f32 *, 0x110) > one) M2C_FIELD(arg0, f32 *, 0x110) = one;
+            M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x110));
             M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - lbl_8029DCEC;
+            if (M2C_FIELD(arg0, f32 *, 0x114) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x114) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
             M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - lbl_8029DCEC;
+            if (M2C_FIELD(arg0, f32 *, 0x118) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x118) = lbl_8029DCE4;
+            M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
             break;
         }
-        if (M2C_FIELD(arg0, f32 *, 0x104) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x104) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x104) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x104) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x104));
-        if (M2C_FIELD(arg0, f32 *, 0x108) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x108) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x108) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x108) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x108));
-        if (M2C_FIELD(arg0, f32 *, 0x10C) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x10C) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x10C) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x10C) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xEB) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x10C));
-        if (M2C_FIELD(arg0, f32 *, 0x110) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x110) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x110) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x110) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x110));
-        if (M2C_FIELD(arg0, f32 *, 0x114) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x114) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x114) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x114) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xED) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x114));
-        if (M2C_FIELD(arg0, f32 *, 0x118) < lbl_8029DCE4) M2C_FIELD(arg0, f32 *, 0x118) = lbl_8029DCE4;
-        if (M2C_FIELD(arg0, f32 *, 0x118) > lbl_8029DCD4) M2C_FIELD(arg0, f32 *, 0x118) = lbl_8029DCD4;
-        M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (lbl_8029DD88 * M2C_FIELD(arg0, f32 *, 0x118));
 
-        /* 7 near-identical "ease field toward 0" pairs, real per-field
-         * meaning unconfirmed (likely per-tab icon wobble/settle). */
-        {
-            static const s32 offs[7] = {0x5C, 0x7C, 0x60, 0x80, 0x64, 0x84, 0x68};
-            f32 factor = lbl_8029DD40;
-            for (i = 0; i < 7; i++) {
-                f32 v = M2C_FIELD(arg0, f32 *, offs[i]);
-                M2C_FIELD(arg0, f32 *, offs[i]) = -((factor * v) - v);
-            }
-            M2C_FIELD(arg0, f32 *, 0x88) = -((factor * M2C_FIELD(arg0, f32 *, 0x88)) - M2C_FIELD(arg0, f32 *, 0x88));
-            M2C_FIELD(arg0, f32 *, 0x6C) = -((factor * M2C_FIELD(arg0, f32 *, 0x6C)) - M2C_FIELD(arg0, f32 *, 0x6C));
-            M2C_FIELD(arg0, f32 *, 0x8C) = -((factor * M2C_FIELD(arg0, f32 *, 0x8C)) - M2C_FIELD(arg0, f32 *, 0x8C));
-            M2C_FIELD(arg0, f32 *, 0x70) = -((factor * M2C_FIELD(arg0, f32 *, 0x70)) - M2C_FIELD(arg0, f32 *, 0x70));
-            M2C_FIELD(arg0, f32 *, 0x90) = -((factor * M2C_FIELD(arg0, f32 *, 0x90)) - M2C_FIELD(arg0, f32 *, 0x90));
-            M2C_FIELD(arg0, f32 *, 0x74) = -((factor * M2C_FIELD(arg0, f32 *, 0x74)) - M2C_FIELD(arg0, f32 *, 0x74));
-            M2C_FIELD(arg0, f32 *, 0x94) = -((factor * M2C_FIELD(arg0, f32 *, 0x94)) - M2C_FIELD(arg0, f32 *, 0x94));
-            M2C_FIELD(arg0, f32 *, 0x78) = -((factor * M2C_FIELD(arg0, f32 *, 0x78)) - M2C_FIELD(arg0, f32 *, 0x78));
-            M2C_FIELD(arg0, f32 *, 0x98) = -((factor * M2C_FIELD(arg0, f32 *, 0x98)) - M2C_FIELD(arg0, f32 *, 0x98));
-        }
+        /* 16 near-identical "ease field toward 0" statements, real
+         * per-field meaning unconfirmed (likely per-tab icon wobble/
+         * settle). CONFIRMED REAL BUG (not just a codegen tie-break) via
+         * direct disasm at 0x80064adc-0x80064b74: retail is NOT a real
+         * `for` loop over a `static const s32[]` offset table - it's 16
+         * fully unrolled statements with no loop/array at all (one
+         * `fnmsubs f0, f31, f0, f0` per field, back to back, zero branches
+         * between them). A `for`-loop-over-array port compiles into a
+         * completely different shape (MWCC hoists the array's element
+         * values into extra callee-saved GPRs at function entry - visible
+         * as a bogus `offs$267` prologue reference), so the fix is a real
+         * structural unroll, not a register-tiebreak. Rewriting the
+         * expression as `v - easeFactor * v` (algebraically identical to
+         * the loop body's `-((easeFactor * v) - v)`, since
+         * -(a*b-c)==c-a*b) also matches retail's single fused
+         * `fnmsubs`/negate-multiply-subtract instruction, instead of a
+         * separate fmuls+fsubs+fneg sequence. */
+        M2C_FIELD(arg0, f32 *, 0x5C) = M2C_FIELD(arg0, f32 *, 0x5C) - easeFactor * M2C_FIELD(arg0, f32 *, 0x5C);
+        M2C_FIELD(arg0, f32 *, 0x7C) = M2C_FIELD(arg0, f32 *, 0x7C) - easeFactor * M2C_FIELD(arg0, f32 *, 0x7C);
+        M2C_FIELD(arg0, f32 *, 0x60) = M2C_FIELD(arg0, f32 *, 0x60) - easeFactor * M2C_FIELD(arg0, f32 *, 0x60);
+        M2C_FIELD(arg0, f32 *, 0x80) = M2C_FIELD(arg0, f32 *, 0x80) - easeFactor * M2C_FIELD(arg0, f32 *, 0x80);
+        M2C_FIELD(arg0, f32 *, 0x64) = M2C_FIELD(arg0, f32 *, 0x64) - easeFactor * M2C_FIELD(arg0, f32 *, 0x64);
+        M2C_FIELD(arg0, f32 *, 0x84) = M2C_FIELD(arg0, f32 *, 0x84) - easeFactor * M2C_FIELD(arg0, f32 *, 0x84);
+        M2C_FIELD(arg0, f32 *, 0x68) = M2C_FIELD(arg0, f32 *, 0x68) - easeFactor * M2C_FIELD(arg0, f32 *, 0x68);
+        M2C_FIELD(arg0, f32 *, 0x88) = M2C_FIELD(arg0, f32 *, 0x88) - easeFactor * M2C_FIELD(arg0, f32 *, 0x88);
+        M2C_FIELD(arg0, f32 *, 0x6C) = M2C_FIELD(arg0, f32 *, 0x6C) - easeFactor * M2C_FIELD(arg0, f32 *, 0x6C);
+        M2C_FIELD(arg0, f32 *, 0x8C) = M2C_FIELD(arg0, f32 *, 0x8C) - easeFactor * M2C_FIELD(arg0, f32 *, 0x8C);
+        M2C_FIELD(arg0, f32 *, 0x70) = M2C_FIELD(arg0, f32 *, 0x70) - easeFactor * M2C_FIELD(arg0, f32 *, 0x70);
+        M2C_FIELD(arg0, f32 *, 0x90) = M2C_FIELD(arg0, f32 *, 0x90) - easeFactor * M2C_FIELD(arg0, f32 *, 0x90);
+        M2C_FIELD(arg0, f32 *, 0x74) = M2C_FIELD(arg0, f32 *, 0x74) - easeFactor * M2C_FIELD(arg0, f32 *, 0x74);
+        M2C_FIELD(arg0, f32 *, 0x94) = M2C_FIELD(arg0, f32 *, 0x94) - easeFactor * M2C_FIELD(arg0, f32 *, 0x94);
+        M2C_FIELD(arg0, f32 *, 0x78) = M2C_FIELD(arg0, f32 *, 0x78) - easeFactor * M2C_FIELD(arg0, f32 *, 0x78);
+        M2C_FIELD(arg0, f32 *, 0x98) = M2C_FIELD(arg0, f32 *, 0x98) - easeFactor * M2C_FIELD(arg0, f32 *, 0x98);
 
         /* Real inline paired-single position-blend - CONFIRMED via direct
          * disasm at 0x800655A4-0x800655F0 to be genuinely separate,
@@ -772,9 +931,9 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             fn_8012BF64(renderCtx, lbl_8029DD88);
         }
 
-        M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) + lbl_8029DD90;
-        while (M2C_FIELD(arg0, f32 *, 0xB8) > lbl_8029DCD4) {
-            M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - lbl_8029DCD4;
+        M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) + wrapDelta;
+        while (M2C_FIELD(arg0, f32 *, 0xB8) > one) {
+            M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - one;
         }
 
         fn_800AD144((s32) g_actorManager, lbl_8029DCE8);
