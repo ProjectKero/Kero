@@ -869,6 +869,12 @@ game/ShopGridBadgeDraw.c:
 game/ShopState.c:
 	.text       start:0x800664E8 end:0x80066AFC
 
+game/fn_80066AFC.c:
+	.text       start:0x80066AFC end:0x80066D40
+
+game/fn_80066D40.c:
+	.text       start:0x80066D40 end:0x80066E18
+
 game/SetConfigStateWord.c:
 	.text       start:0x80066E34 end:0x80066E64
 
