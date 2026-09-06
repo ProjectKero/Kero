@@ -22,42 +22,45 @@ extern f32 lbl_8029CA7C;
  * +0x14=lbl_8029C9AC, +0x1d=3, then plays UI sound 0x178. Real struct/
  * field/constant names are unconfirmed; no caller found yet.
  *
- * NonMatching, 16/46 raw diffs: every constant, the division/fmadds
- * math, both branch bodies, and the tail (+0x1c/+0x14/+0x1d + the
- * MaybePlayUISound(0x178) call) are all byte-identical to retail. The
- * residual is confined to the function's opening float-register
- * scheduling - retail hoists lbl_8029CA20's load far earlier (before
- * even reading src[1]) and orders the aspect/threshold comparison's
- * operands (f1,f0) opposite to what every source-level reordering
- * tried here produces (f0,f1) - a load-scheduling/operand-order
- * artifact, not a logic gap. RE-TRIED 2026-09-04: moving the
- * `d+0x8=constA20` store statement earlier (right after declaration,
- * before the `d+0x0=s[1]` store) regressed to 18 raw diffs - reverted.
- * Ran the permuter (~2480 iterations, base score 565): its best-scoring
- * candidate (415) actually regressed to 17 real raw diffs when
- * verified via raw_bytes_match - a scorer false positive (see
- * kero_permuter_setup memory's documented scorer-vs-correctness gap;
- * `difflib`'s text-similarity metric rewarded a reordering that isn't
- * actually closer). No genuine improvement found. Not chased further.
+ * NonMatching, 79.7% -> 84.1% fuzzy (2026-09-06). RE-TRIED 2026-09-04:
+ * moving the `d+0x8=constA20` store statement earlier (right after
+ * declaration, before the `d+0x0=s[1]` store) regressed to 18 raw
+ * diffs - reverted. A ~2480-iteration permuter run that same session
+ * found a false positive (score 415 looked better but regressed to 17
+ * raw diffs on raw_bytes_match). UPDATE 2026-09-06: a longer ~25k-
+ * iteration run found a genuine improvement (verified via a real
+ * rebuild + report regen, not the permuter's own score) - moving
+ * `d[0x1c] = 1` earlier (right after `threshold = lbl_8029C9AC`,
+ * instead of after the if/else) plus 3 scratch-variable aliases for
+ * the division/if-branch results. Residual gap not fully closed;
+ * still the same opening float-register-scheduling class of issue
+ * described in earlier sessions' notes.
  */
 void fn_8001013C(void *dst, void *src) {
     u8 *d = (u8 *) dst;
     f32 *s = (f32 *) src;
     f32 constA20 = lbl_8029CA20;
     f32 aspect;
+    float scratchDiv;
     f32 threshold;
+    float scratchTerm;
+    f32 *aspectPtr;
 
     *(f32 *) (d + 0x0) = s[1];
     threshold = lbl_8029C9AC;
-    *(f32 *) (d + 0x4) = s[0] / s[1];
+    d[0x1c] = 1;
+    scratchDiv = s[1];
+    scratchDiv = s[0] / scratchDiv;
+    *(f32 *) (d + 0x4) = scratchDiv;
     *(f32 *) (d + 0x8) = constA20;
-    aspect = *(f32 *) (d + 0x4);
+    aspectPtr = (f32 *) (d + 0x4);
+    aspect = *aspectPtr;
     if (aspect > threshold) {
-        *(f32 *) (d + 0xc) = lbl_8029C9D8 / (lbl_8029CA78 * (threshold - aspect) + lbl_8029CA74);
+        scratchTerm = lbl_8029C9D8 / (lbl_8029CA78 * (threshold - aspect) + lbl_8029CA74);
+        *(f32 *) (d + 0xc) = scratchTerm;
     } else {
         *(f32 *) (d + 0xc) = lbl_8029C9D8 / (lbl_8029CA7C * (threshold - aspect) + lbl_8029CA74);
     }
-    d[0x1c] = 1;
     *(f32 *) (d + 0x14) = lbl_8029C9AC;
     d[0x1d] = 3;
     MaybePlayUISound(0x178);
