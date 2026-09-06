@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *fn_800BFC14(u32 flags, s32 focusIndex, u32 extra);
+void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra);
 
 #endif

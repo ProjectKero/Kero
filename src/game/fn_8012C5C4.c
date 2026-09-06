@@ -37,7 +37,7 @@
  * Confirmed 3-arg (node, outMin, outMax) signature and real per-corner
  * math via ground-truth disasm cross-check at every nesting level. Not
  * independently called from any already-landed file - its 3 real callers
- * (game/fn_800B504C.c, game/fn_800B7810.c, game/fn_800B7B4C.c) and its
+ * (game/FindNearestSteppableNodeY.c, game/QueryCollisionTreeRange.c, game/TestCollisionNodeAabbOverlap.c) and its
  * own sibling game/fn_800B21B4.c all live in the not-yet-decompiled 3D
  * collision/octree cluster (0x800B2928-0x800B7B4C) this pass doesn't
  * touch - kept under its original `fn_` name here specifically so none

@@ -9,7 +9,7 @@
  * box's min/max corners. Returns 1 if box1's min is within
  * `otherMax` and box1's max is within `otherMin` on all 3 axes (i.e.
  * the boxes overlap), 0 otherwise. Sibling of the MaybeTestAabbAgainstFrustum/
- * fn_800B5B54 AABB-cluster functions. Real struct/field names
+ * TestPointWithinScaledRadiusOfAabb AABB-cluster functions. Real struct/field names
  * unconfirmed; no caller found yet (0x800CA150's own `bl` target,
  * not yet identified itself). TRUE 100% via raw_bytes_match - needed
  * all 6 axis checks expressed as a single `||`-chained failure

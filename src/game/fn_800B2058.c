@@ -21,7 +21,7 @@ typedef struct {
  *
  * First loop, per record, dispatched on the state byte:
  * - state 3: looks up `a->table[idx*8+8]` (idx = record->0x14, same
- *   8-byte-stride table/indexing trick as fn_800B5B54.c's TableEntry8,
+ *   8-byte-stride table/indexing trick as TestPointWithinScaledRadiusOfAabb.c's TableEntry8,
  *   generic here rather than g_actorManager-specific) - if the record's
  *   own flags has bit 0x10 set AND its low 2 bits are BOTH clear, sets
  *   the record's state to 0xb and clears flags bits 0x800100. Either

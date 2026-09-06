@@ -8,10 +8,10 @@
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): tests bit
  * 0x1D (value 0x20000000) of arg0[4] and returns the INVERTED result
  * (i.e. "is that flag bit clear"). Sole real bl caller: 0x800B79E4,
- * inside fn_800B7810 (0x32C bytes, still undecompiled). Possibly
+ * inside QueryCollisionTreeRange (0x32C bytes, still undecompiled). Possibly
  * related to sibling fn_800B7C14 (sweep_800B7C14.c, a box-corner
  * computation) given the close address proximity, but their sole
- * callers differ (fn_800B7810 vs fn_80013E44) - not confirmed as the
+ * callers differ (QueryCollisionTreeRange vs fn_80013E44) - not confirmed as the
  * same struct. */
 BOOL fn_800B7B3C(u32 *arg0) {
     return (((u32) arg0[4] >> 0x1DU) & 1) ^ 1;

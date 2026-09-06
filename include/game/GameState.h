@@ -261,7 +261,7 @@ typedef enum GameStateIndex {
                                        * per catch-up tick, ORs every active player's own `trg`
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
                                        * player array) into the input the phase table receives,
-                                       * lazily allocates/frees a help-overlay handle (fn_800BFC14/
+                                       * lazily allocates/frees a help-overlay handle (SetupHubTransitionHintWidget/
                                        * fn_800BC618) gated on a `state->unk154` flag the phase
                                        * handlers themselves control, then draws 2 texture-bound
                                        * quad groups (a highlight-glow crossfade pair and a single

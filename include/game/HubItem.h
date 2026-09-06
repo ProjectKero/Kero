@@ -186,7 +186,7 @@ typedef struct HubItem {
                             * holding X (CONFIRMED by the user directly from
                             * in-game screenshots - not a guess): allocated
                             * via the shared hint/message-box widget factory
-                            * `fn_800BFC14(mask, -1, growAmount)` (see that
+                            * `SetupHubTransitionHintWidget(mask, -1, growAmount)` (see that
                             * file's own comment - it's a generic 17-"kind"
                             * message-box allocator used for many different
                             * UI messages project-wide, of which this Help

@@ -1,8 +1,0 @@
-#ifndef _GAME_FN_800B3D4C
-#define _GAME_FN_800B3D4C
-
-#include <dolphin/types.h>
-
-s32 fn_800B3D4C(void *record, void *header, void *arrBase, void *normalPtr);
-
-#endif

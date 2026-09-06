@@ -29,7 +29,7 @@ extern CullPlane lbl_8024FDA0[6];
  * AND-reduces the per-point "outside" bitmasks together - the classic
  * "AABB entirely outside a single plane" frustum-cull test. Returns 1
  * (potentially visible) if no single plane rejected every point, 0
- * (culled) otherwise. Sibling of BuildAabbCorners/fn_800B5C60 in the
+ * (culled) otherwise. Sibling of BuildAabbCorners/TestSphereVsOrientedBoxNode in the
  * same previously-unclaimed 33-function cluster - `b` is presumably an
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
  * produces. True 100%. Needed `mtx` 16-byte aligned (matching the

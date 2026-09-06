@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/fn_8012A03C.h"
 
@@ -20,10 +21,10 @@ typedef struct {
  * either bound is violated). Builds a matrix from `a` via fn_8012A03C,
  * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
  * into a local point. `a`'s own `+0x14` u16 indexes g_actorManager's
- * `+0x4c` table (see fn_800B5B54.c) to find an entry whose own
+ * `+0x4c` table (see TestPointWithinScaledRadiusOfAabb.c) to find an entry whose own
  * `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-length-
  * record list at entry+0x30 (same node/entry co-iteration idiom as
- * fn_800B2F74.c/fn_800B3C44.c). For each record, looks up a SECOND
+ * AccumulateSweepAgainstFaceRecordList.c/fn_800B3C44.c). For each record, looks up a SECOND
  * record via the first record's own `+2` u16 sub-index (indexing the
  * same `entry+0x30` array), computes the delta between the transformed
  * point and that second record's position, dot-products it against the
@@ -45,15 +46,15 @@ typedef struct {
  * cmpw/blt loop even with the trip count hoisted out - not chased
  * further given the logic is otherwise fully confirmed correct.
  */
-s32 fn_800B76C8(void *a, void *b) {
-    u8 *a1 = (u8 *) a;
-    u8 *b1 = (u8 *) b;
+s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
+    CollisionNode *a1 = (CollisionNode *) a;
+    CollisionNode *b1 = (CollisionNode *) b;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
-    u16 idx = *(u16 *) (a1 + 0x14);
+    u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
-    f32 hiThresh = *(f32 *) (a1 + 0x30);
-    f32 base = *(f32 *) (a1 + 0x3c);
-    f32 val = *(f32 *) (b1 + 0x3c);
+    f32 hiThresh = a1->extentMax.y;
+    f32 base = a1->pos.y;
+    f32 val = b1->pos.y;
     u8 *arrBase, *node, *cur;
     f32 pt[3];
     f32 mtx[16] __attribute__((aligned(16)));
@@ -62,12 +63,12 @@ s32 fn_800B76C8(void *a, void *b) {
     if (val > hiThresh + base) {
         return 0;
     }
-    if (!(val < *(f32 *) (a1 + 0x24) + base)) {
+    if (!(val < a1->extentMin.y + base)) {
         return 0;
     }
 
     fn_8012A03C(mtx, a1);
-    TransformPoint(pt, b1 + 0x38, mtx);
+    TransformPoint(pt, &b1->pos, mtx);
 
     arrBase = entry + 0x30;
     node = arrBase + *(u16 *) (entry + 0x20) * 0xc;

@@ -22,7 +22,7 @@
  * Possibly related to sibling fn_800B7B3C (sweep_800B7B3C.c, a bit-29
  * flag test) given the close address proximity (both 0x800B7xxx) and
  * arg0 shape (word-array in both), but their sole callers
- * (fn_80013E44/fn_800B7810) are different functions - not confirmed
+ * (fn_80013E44/QueryCollisionTreeRange) are different functions - not confirmed
  * as the same struct.
  *
  * CONFIRMED 2026-09 (follow-up pass, via disasm of the real call site

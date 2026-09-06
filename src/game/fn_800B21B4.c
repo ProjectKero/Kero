@@ -22,7 +22,7 @@
  *     node's own AABB-merge flags (+0x10, bits 0x20100040) aren't
  *     already set AND `a`'s own AABB (max at +0x20/+0x24/+0x28, min at
  *     +0x2c/+0x30/+0x34 - same layout as
- *     MaybeTestAabbAgainstFrustum.c/fn_800B76C8.c) is still "empty"
+ *     MaybeTestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c) is still "empty"
  *     (max<=min on every axis - an ordered `<=` compare, not a plain
  *     `==`: retail's disasm uses fcmpo+cror(eq,lt,eq) at every one of
  *     these checks, the compiled shape of `<=`, never fcmpu - the same

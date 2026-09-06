@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800B7B4C.h"
+#include "game/TestCollisionNodeAabbOverlap.h"
 #include "game/sweep_800B7B3C.h"
 
 /* fn_8012C5C4's real signature is the 3-arg (void *node, void *outMin,
@@ -13,7 +13,7 @@
 extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax, f32 radius);
 
  /* game/sweep/sweep_800B7B3C.c */
-/* see game/fn_800B7B4C.c's own comment - same unclear-signature extern. */
+/* see game/TestCollisionNodeAabbOverlap.c's own comment - same unclear-signature extern. */
 
 extern f32 lbl_8029ED58;
 extern f32 lbl_8029ED5C;
@@ -39,7 +39,7 @@ extern f32 lbl_8029ED5C;
  * branch, recurses into its own child list one level via a nested copy of
  * this exact same 2-argument test (again a further nested copy for a 3rd
  * level), and at the deepest explicit level, uses fn_800B7B3C/
- * fn_800B7B4C.c directly against each grandchild - any grandchild that is
+ * TestCollisionNodeAabbOverlap.c directly against each grandchild - any grandchild that is
  * itself a branch is queried via a genuine recursive call into this same
  * function, gathering its own returned list; any leaf grandchild is
  * spliced onto the accumulating list directly. Non-branch nodes at any
@@ -57,7 +57,7 @@ extern f32 lbl_8029ED5C;
  * every field offset confirmed correct via full instruction cross-check
  * against ground-truth disasm.
  */
-void *fn_800B7810(void *root, void *queryMin, void *queryMax, s32 mask) {
+void *QueryCollisionTreeRange(void *root, void *queryMin, void *queryMax, s32 mask) {
     u8 *node1 = (u8 *) root;
     void *result = NULL;
 
@@ -112,9 +112,9 @@ void *fn_800B7810(void *root, void *queryMin, void *queryMax, s32 mask) {
                                     while (node3 != NULL) {
                                         if (fn_800B7B3C((u32 *) node3) &&
                                             (mask == 0 || (*(s32 *) (node3 + 0x10) & mask)) &&
-                                            fn_800B7B4C(node3, queryMin, queryMax)) {
+                                            TestCollisionNodeAabbOverlap(node3, queryMin, queryMax)) {
                                             if (node3[0x16] == 2) {
-                                                void *sub = fn_800B7810(*(void **) (node3 + 8), queryMin, queryMax, mask);
+                                                void *sub = QueryCollisionTreeRange(*(void **) (node3 + 8), queryMin, queryMax, mask);
 
                                                 if (sub != NULL) {
                                                     void *last = sub;

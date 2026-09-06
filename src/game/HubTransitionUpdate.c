@@ -20,7 +20,7 @@
 #include "game/fn_800BC8B8.h"
 #include "game/fn_800BC998.h"
 #include "game/fn_800BEC88.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_8013F0F0.h"
 #include "game/sweep_800BEC50.h"
 
@@ -406,11 +406,11 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * ever visibly resetting the animation (24*pi is exactly 24 whole periods
  * of `sin(2x)`).
  *
- * The `xHeld`-gated `fn_800B9B10`/`fn_800BFC14`/`fn_800BC618` block (phase
+ * The `xHeld`-gated `fn_800B9B10`/`SetupHubTransitionHintWidget`/`fn_800BC618` block (phase
  * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
  * shown while holding X (CONFIRMED by the user directly from in-game
  * screenshots) - allocates it via the shared hint/message-box widget
- * factory `fn_800BFC14` while X is held and none is up yet, releases it via
+ * factory `SetupHubTransitionHintWidget` while X is held and none is up yet, releases it via
  * `fn_800BC618` once X is released (independently confirmed real: the
  * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
  * exact same field via the same `fn_800BC618` call on teardown). The
@@ -571,7 +571,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
                 if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == 4) ? 6 : 0;
                     s32 growAmount = fn_800B9B10(9);
-                    item->helpOverlayHandle = fn_800BFC14(mask, -1, growAmount);
+                    item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, growAmount);
                 }
             } else if (item->helpOverlayHandle != NULL) {
                 fn_800BC618(item->helpOverlayHandle);

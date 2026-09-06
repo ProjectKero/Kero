@@ -66,7 +66,7 @@ extern f32 lbl_8029FEF4;
  * (`*outVecA`/`*outVecB`, elementwise min/max) over a table of records
  * inside it - very plausibly the on-screen box size for a piece of UI
  * text, feeding the same hint/message-widget family as
- * game/HubTransitionUpdate.c's `fn_800BFC14`.
+ * game/HubTransitionUpdate.c's `SetupHubTransitionHintWidget`.
  *
  * Allocates `(dataSize + 0x60 + 0xF) & ~0xF` bytes (own 0x60-byte header
  * rounded-up-to-16 combined with the caller's data, one allocation, not

@@ -15,7 +15,7 @@
  * CourseSelectState is 0x230 bytes, the EXACT same size as
  * CharacterSelectState, and shares that struct's 0x14 (helpOverlayHandle)
  * and 0x154 (helpOverlayWanted) fields byte-for-byte (confirmed via 3
- * independent call sites each: fn_800BFC14/fn_800BC618 alloc/free gated on
+ * independent call sites each: SetupHubTransitionHintWidget/fn_800BC618 alloc/free gated on
  * these same offsets) - strong evidence both "carousel" menu screens were
  * built from one shared template. Only fields touched by
  * Init/Update/Exit/MaybeUpdateCourseSelectSelection are named here; most of
@@ -55,8 +55,8 @@ typedef struct CourseSelectState {
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
     f32 pulsePhase;   /* 0x08: advances by elapsedFrames*lbl_8029D3F0 each Update call and wraps at lbl_8029D3F4 - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by MaybeUpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
     void *cursorWidget; /* 0x0C: an fn_800BB0F4-allocated list/cursor widget handle, opened by MaybeUpdateCourseSelectSelection's phase-entry setup, closed via fn_800BAF34/fn_800BAFC4/fn_800BA768 */
-    void *activePopupWidget; /* 0x10: a SECOND, DIFFERENT fn_800BFC14-allocated hint/message-box widget (own real "kind" argument confirmed per-substep: 7 in substep 1, 8 in substep 2, 9 then dynamically 0xA+choice in substep 3 - see game/fn_800BFC14.c's own already-decompiled kind switch for what each kind's box position/line table/language table really is) - polled to completion via fn_800BC10C(widget,&result), closed via fn_800BC618. Distinct from cursorWidget (0x0C, substep 7's own list-cursor) and helpOverlayHandle (0x14, the X-button help overlay) - all 3 widget slots are independent and can be live at different phases. */
-    u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an fn_800BFC14-allocated handle, freed via fn_800BC618 when helpOverlayWanted becomes 0 */
+    void *activePopupWidget; /* 0x10: a SECOND, DIFFERENT SetupHubTransitionHintWidget-allocated hint/message-box widget (own real "kind" argument confirmed per-substep: 7 in substep 1, 8 in substep 2, 9 then dynamically 0xA+choice in substep 3 - see game/SetupHubTransitionHintWidget.c's own already-decompiled kind switch for what each kind's box position/line table/language table really is) - polled to completion via fn_800BC10C(widget,&result), closed via fn_800BC618. Distinct from cursorWidget (0x0C, substep 7's own list-cursor) and helpOverlayHandle (0x14, the X-button help overlay) - all 3 widget slots are independent and can be live at different phases. */
+    u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHubTransitionHintWidget-allocated handle, freed via fn_800BC618 when helpOverlayWanted becomes 0 */
     s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
     void *field0x1C;  /* 0x1C: scratch actor pointer used transiently while spawning the primary/first planet actor in Init; real persistent meaning past that point unconfirmed */
     void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per lbl_80262718+0x180 course-template entry (bounded by lbl_80262718's own +0x54 count byte, empirically <=6 here since state->pads immediately follows at 0x38) */

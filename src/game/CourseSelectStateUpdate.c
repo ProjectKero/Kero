@@ -21,7 +21,7 @@
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
 #include "game/fn_800BC998.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC618.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800AD144.h"
@@ -115,7 +115,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
             if (state->helpOverlayWanted != 0) {
                 if (state->helpOverlayHandle == 0) {
-                    state->helpOverlayHandle = (u32) fn_800BFC14(3, -1, (u32) state->texCacheEntry178);
+                    state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(3, -1, (u32) state->texCacheEntry178);
                 }
             } else if (state->helpOverlayHandle != 0) {
                 fn_800BC618((void *) state->helpOverlayHandle);

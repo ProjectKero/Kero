@@ -1381,76 +1381,76 @@ game/fn_800B21B4.c:
 game/fn_800B27CC.c:
 	.text       start:0x800B27CC end:0x800B2928
 
-game/fn_800B2928.c:
+game/TestSweepVsSkinnedMeshEntry.c:
 	.text       start:0x800B2928 end:0x800B2AEC
 
-game/fn_800B2AEC.c:
+game/TestSweepVsFaceWithComputedNormal.c:
 	.text       start:0x800B2AEC end:0x800B2DB8
 
-game/fn_800B2DB8.c:
+game/TestSweepVsStaticMeshEntry.c:
 	.text       start:0x800B2DB8 end:0x800B2F74
 
-game/fn_800B2F74.c:
+game/AccumulateSweepAgainstFaceRecordList.c:
 	.text       start:0x800B2F74 end:0x800B30A0
 
-game/fn_800B30A0.c:
+game/TestSweepVsFacePlaneAndPolygon.c:
 	.text       start:0x800B30A0 end:0x800B32D0
 
 game/fn_800B3C44.c:
 	.text       start:0x800B3C44 end:0x800B3D4C
 
-game/fn_800B3D4C.c:
+game/TestSweepVsFacePlaneAndPolygonAlt.c:
 	.text       start:0x800B3D4C end:0x800B3F90
 
-game/fn_800B3F90.c:
+game/TestVerticalProbeVsCollisionNode.c:
 	.text       start:0x800B3F90 end:0x800B44E8
 
 game/fn_800B44E8.c:
 	.text       start:0x800B44E8 end:0x800B4620
 
-game/fn_800B4620.c:
+game/TestSweepVsFacePlaneAndPolygonWithThreshold.c:
 	.text       start:0x800B4620 end:0x800B4A04
 
-game/fn_800B4A04.c:
+game/ResolveSweepVsCapsuleNode.c:
 	.text       start:0x800B4A04 end:0x800B4D38
 
-game/fn_800B4D38.c:
+game/ResolveSweepVsQuadFootprint.c:
 	.text       start:0x800B4D38 end:0x800B504C
 
-game/fn_800B504C.c:
+game/FindNearestSteppableNodeY.c:
 	.text       start:0x800B504C end:0x800B5268
 
-game/fn_800B5268.c:
+game/ResolveActorSweepCollision.c:
 	.text       start:0x800B5268 end:0x800B5674
 
-game/fn_800B5674.c:
+game/CollectAabbNodesAlongClippedSegment.c:
 	.text       start:0x800B5674 end:0x800B5A94
 
 game/MaybeSegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
-game/fn_800B5B54.c:
+game/TestPointWithinScaledRadiusOfAabb.c:
 	.text       start:0x800B5B54 end:0x800B5C60
 
-game/fn_800B5C60.c:
+game/TestSphereVsOrientedBoxNode.c:
 	.text       start:0x800B5C60 end:0x800B5FF0
 
 game/MaybeTestAabbAgainstFrustum.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
-game/fn_800B6D94.c:
+game/TestPointVsCollisionNode.c:
 	.text       start:0x800B6D94 end:0x800B6FE0
 
-game/fn_800B76C8.c:
+game/TestPointInsideConvexFaceRegion.c:
 	.text       start:0x800B76C8 end:0x800B7810
 
-game/fn_800B7810.c:
+game/QueryCollisionTreeRange.c:
 	.text       start:0x800B7810 end:0x800B7B3C
 
 game/sweep/sweep_800B7B3C.c:
 	.text       start:0x800B7B3C end:0x800B7B4C
 
-game/fn_800B7B4C.c:
+game/TestCollisionNodeAabbOverlap.c:
 	.text       start:0x800B7B4C end:0x800B7C14
 
 game/sweep/sweep_800B7C14.c:
@@ -1729,7 +1729,7 @@ game/MaybeMarkSlotType2.c:
 game/AllocViewportState.c:
 	.text       start:0x800BF040 end:0x800BF0A8
 
-game/fn_800BFC14.c:
+game/SetupHubTransitionHintWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
 
 game/UpdateVsArenaSetupState.c:

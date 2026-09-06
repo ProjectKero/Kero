@@ -3,7 +3,7 @@
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
@@ -21,8 +21,8 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  * was fn_800462B0. Near-identical shape to this file's own sibling
  * game/MaybeUpdateCourseSelectHintMenu.c (substep 1), reached from THAT
  * substep's own "line 3" choice. One-time phase-entry setup opens a
- * 3-line hint/message box widget via `fn_800BFC14(8, 0, fn_800B9B10(9))`
- * (kind 8: see game/fn_800BFC14.c's own kind switch - box position
+ * 3-line hint/message box widget via `SetupHubTransitionHintWidget(8, 0, fn_800B9B10(9))`
+ * (kind 8: see game/SetupHubTransitionHintWidget.c's own kind switch - box position
  * (0xAC,0xA4), 3-line per-language `lbl_80169E58` hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
@@ -44,7 +44,7 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
     s32 actorFieldC = *(s32 *) ((u8 *) g_actorManager + 0xC);
 
     if (state->phaseEntered == 0) {
-        state->activePopupWidget = fn_800BFC14(8, 0, (u32) fn_800B9B10(9));
+        state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, (u32) fn_800B9B10(9));
         fn_8012ED64(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }

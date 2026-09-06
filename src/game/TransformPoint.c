@@ -19,7 +19,7 @@
  * project's existing asm-block idiom.
  *
  * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
- * (game/DrawItemListSetup.c, game/fn_800B5B54.c, game/fn_800B76C8.c,
+ * (game/DrawItemListSetup.c, game/TestPointWithinScaledRadiusOfAabb.c, game/TestPointInsideConvexFaceRegion.c,
  * game/RenderSlotItems.c - all already landed and declaring this exact
  * signature as an extern). game/LevelStateUpdate.c used to declare a
  * stale local extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for

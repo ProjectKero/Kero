@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_80140B4C.h"
 
-extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c's own comment */
+extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 extern const f32 kSegmentIntersectEpsilon;   /* small positive epsilon, 1e-7f */
 extern const f32 kSegmentIntersectZero;   /* 0.0f */
 extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
@@ -14,27 +14,27 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
  * @note Size: 0x2CC
  *
  * Part of the same previously-unclaimed 33-function cluster. Called by
- * game/fn_800B2928.c as `fn_800B2AEC(a, cur, arrBase)` per sub-record.
+ * game/TestSweepVsSkinnedMeshEntry.c as `TestSweepVsFaceWithComputedNormal(a, cur, arrBase)` per sub-record.
  * `cur` is a face header: u16 vertex count @0, u16 vertex-index array @2
  * into `arrBase`'s 0xc-stride record array - same layout as
- * game/fn_800B30A0.c's own `node`/`arrBase`, except here the face normal
+ * game/TestSweepVsFacePlaneAndPolygon.c's own `node`/`arrBase`, except here the face normal
  * isn't passed in - it's computed fresh from the face's first 3 listed
  * vertices via the not-independently-landed fn_80140B4C (presumably a
  * cross-product-from-3-points helper).
  *
- * `a` is the same shared struct as game/fn_800B3C44.c/fn_800B3D4C.c/
- * game/fn_800B2928.c (`a->4` = margin/threshold, `a->0xb8`/`a->0xc4` = the
- * 2 points game/fn_800B2928.c's own fn_8014038C call transformed into it,
+ * `a` is the same shared struct as game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c/
+ * game/TestSweepVsSkinnedMeshEntry.c (`a->4` = margin/threshold, `a->0xb8`/`a->0xc4` = the
+ * 2 points game/TestSweepVsSkinnedMeshEntry.c's own fn_8014038C call transformed into it,
  * `a->0xa0` = a "remaining sweep" output vector, same convention as
- * game/fn_800B30A0.c's `record->0x10`). Tests `a->0xb8` against the new
+ * game/TestSweepVsFacePlaneAndPolygon.c's `record->0x10`). Tests `a->0xb8` against the new
  * face plane with a fixed epsilon front-face cull (reject if
  * dot(a->0xb8 - vtx0, normal) < lbl_8029ED68), then `a->0xc4` against
  * `a->4`'s margin (reject if dot(a->0xc4 - vtx0, normal) > margin) - same
- * 2-point plane-band test as game/fn_800B30A0.c's dotB/dotA, just against
+ * 2-point plane-band test as game/TestSweepVsFacePlaneAndPolygon.c's dotB/dotA, just against
  * a fixed epsilon instead of a per-record threshold for the first point.
  * Sweeps `a->0xc4` back along the normal onto the plane (`hit`), then runs
  * the identical dominant-axis-drop 2D point-in-polygon test against the
- * face's vertex list as game/fn_800B30A0.c/fn_800B3D4C.c (same axis-table
+ * face's vertex list as game/TestSweepVsFacePlaneAndPolygon.c/TestSweepVsFacePlaneAndPolygonAlt.c (same axis-table
  * lookup, same cross-product winding test). On full success, writes
  * `normal * (margin - dot2)` to `a->0xa0`/`a->0xa8` and returns 1.
  *
@@ -43,14 +43,14 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
  * attempted regardless. Real logic and control flow confirmed correct via
  * full instruction cross-check against ground-truth disasm (every branch
  * condition, field offset, and the 3-term paired-single dot-product idiom,
- * same as game/fn_800B27CC.c/fn_800B30A0.c's own use of it - verified by
+ * same as game/fn_800B27CC.c/TestSweepVsFacePlaneAndPolygon.c's own use of it - verified by
  * hand). This rewrite uses plain scalar C for the dot products/vector math
  * rather than retail's paired-single instruction sequence (same tradeoff
- * as game/fn_800B30A0.c/fn_800B76C8.c), so it does not attempt byte-for-
+ * as game/TestSweepVsFacePlaneAndPolygon.c/TestPointInsideConvexFaceRegion.c), so it does not attempt byte-for-
  * byte instruction match - not chased further given the size of the
  * remaining unclaimed cluster.
  */
-s32 fn_800B2AEC(void *a, void *cur, void *arrBase) {
+s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     u8 *a1 = (u8 *) a;
     u8 *arr = (u8 *) arrBase;
     u16 *c = (u16 *) cur;

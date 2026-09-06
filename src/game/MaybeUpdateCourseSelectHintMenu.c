@@ -3,14 +3,14 @@
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80134D70.h"
 
 extern void *g_actorManager;
-extern void *lbl_80262718; /* the shared per-course-template array header this project already knows via game/fn_800AD458.c/CourseSelectStateInit.c - only this file's own +0x6A halfword (a "hint seen" style flag, matches fn_800BFC14.c's own SaveSlotData bit-scan convention) is read here */
+extern void *lbl_80262718; /* the shared per-course-template array header this project already knows via game/fn_800AD458.c/CourseSelectStateInit.c - only this file's own +0x6A halfword (a "hint seen" style flag, matches SetupHubTransitionHintWidget.c's own SaveSlotData bit-scan convention) is read here */
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this same file's 2 siblings (game/MaybeUpdateCourseSelectHintSubmenu.c,
@@ -30,8 +30,8 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-1 handler (lbl_8016850C[3+1]) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
- * box widget via `fn_800BFC14(7, 0, fn_800B9B10(9))` (kind 7: see
- * game/fn_800BFC14.c's own already-decompiled kind switch - box position
+ * box widget via `SetupHubTransitionHintWidget(7, 0, fn_800B9B10(9))` (kind 7: see
+ * game/SetupHubTransitionHintWidget.c's own already-decompiled kind switch - box position
  * (0x62,0x7C), 4-line per-language `lbl_80169E40` hint table) into
  * `state->activePopupWidget`, matching this same file's 2 siblings
  * (game/MaybeUpdateCourseSelectHintSubmenu.c uses kind 8,
@@ -70,7 +70,7 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
     s32 actorFieldC = *(s32 *) ((u8 *) g_actorManager + 0xC);
 
     if (state->phaseEntered == 0) {
-        state->activePopupWidget = fn_800BFC14(7, 0, (u32) fn_800B9B10(9));
+        state->activePopupWidget = SetupHubTransitionHintWidget(7, 0, (u32) fn_800B9B10(9));
         fn_8012ED64(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }

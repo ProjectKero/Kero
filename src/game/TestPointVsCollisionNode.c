@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/GetArrayElementField0xC.h"
 #include "game/TransformPoints.h"
 #include "game/fn_800B66E0.h"
@@ -6,7 +7,7 @@
 #include "game/fn_8012A03C.h"
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
+extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 
@@ -20,8 +21,8 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
  *
- * A point-vs-node shape test, same family as game/fn_800B3F90.c/
- * game/fn_800B5268.c (`node`'s own flags @0x10, shapeIndex @0x14,
+ * A point-vs-node shape test, same family as game/TestVerticalProbeVsCollisionNode.c/
+ * game/ResolveActorSweepCollision.c (`node`'s own flags @0x10, shapeIndex @0x14,
  * extents min @0x20/0x24/0x28 and max @0x2c/0x30/0x34, position
  * @0x38/0x3c/0x40). `self` carries a Vec3 at @0x38/0x3c/0x40 (copied
  * into a small local "record" together with `pos` and `threshold`,
@@ -41,16 +42,16 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * - Only when `node` has no array table at all does it fall through to
  *   `node`'s own 2-bit type field: type 2 is a sphere test (`|node's
  *   position - pos|^2 < (shapeData->0x1c * node->0x68 + threshold)^2`,
- *   the same `shapeData->0x1c` radius lookup as game/fn_800B4A04.c,
+ *   the same `shapeData->0x1c` radius lookup as game/ResolveSweepVsCapsuleNode.c,
  *   scaled by a node-local factor `node->0x68`); type 3 dispatches to
  *   `fn_800B66E0(record, node)`; types 0/1 build `node`'s local matrix
  *   (`fn_8012A03C`) and transform `pos` into it, testing the threshold-
  *   padded local point against `node`'s own local min/max extents
- *   directly (no polygon/footprint test, unlike game/fn_800B3F90.c's
+ *   directly (no polygon/footprint test, unlike game/TestVerticalProbeVsCollisionNode.c's
  *   own types 0/1 - this is a plain padded-AABB containment check).
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `node->0x68`'s exact meaning is best-effort ("scale factor" per its
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
+ * `node->scale.x`'s exact meaning is best-effort ("scale factor" per its
  * multiplicative use against the shape radius). NonMatching: every
  * branch's real math and control flow (including the array-table
  * early-return asymmetry vs game/fn_800B32D0.c) confirmed via full
@@ -59,8 +60,8 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * into named scalars) - no byte-match attempted given the unlanded
  * fn_800B6A0C/fn_800B66E0 dependencies.
  */
-s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
-    u8 *n = (u8 *) node;
+s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
+    CollisionNode *n = (CollisionNode *) node;
     u8 record[0x1c] __attribute__((aligned(4)));
     void *entry;
 
@@ -72,12 +73,12 @@ s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
     *(f32 *) (record + 0x14) = kSegmentIntersectZero;
     *(f32 *) (record + 0x18) = kSegmentIntersectZero;
 
-    if (*(u32 *) (n + 0x10) & 0x80) {
+    if (n->flags & 0x80) {
         return fn_800B6A0C(record, node, NULL);
     }
 
     entry = (void *) (s32) MaybeGetArrayElementField0xC(
-        *(void **) ((u8 *) g_actorManager + 0x4c), *(u16 *) (n + 0x14));
+        *(void **) ((u8 *) g_actorManager + 0x4c), n->shapeIndex);
     if (entry != NULL) {
         for (; entry != NULL; entry = *(void **) ((u8 *) entry + 0x2c)) {
             if ((*(u8 *) ((u8 *) entry + 0xc) & 0x20) &&
@@ -88,15 +89,15 @@ s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
         return 0;
     }
 
-    switch (*(u32 *) (n + 0x10) & 3) {
+    switch (n->flags & 3) {
     case 2: {
         u8 *shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
-                          (*(u16 *) (n + 0x14) * 8);
+                          (n->shapeIndex * 8);
         void *shapeData = *(void **) (shapeEntry + 8);
-        f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c) * *(f32 *) (n + 0x68) + threshold;
-        f32 dx = *(f32 *) (n + 0x38) - pos[0];
-        f32 dy = *(f32 *) (n + 0x3c) - pos[1];
-        f32 dz = *(f32 *) (n + 0x40) - pos[2];
+        f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c) * n->scale.x + threshold;
+        f32 dx = n->pos.x - pos[0];
+        f32 dy = n->pos.y - pos[1];
+        f32 dz = n->pos.z - pos[2];
 
         return (dx * dx + dy * dy + dz * dz) < (radius * radius);
     }
@@ -109,12 +110,12 @@ s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
         fn_8012A03C(mtx, node);
         TransformPoints(mtx, local, pos, 1);
 
-        if ((local[0] + threshold) < *(f32 *) (n + 0x20) ||
-            (local[0] - threshold) > *(f32 *) (n + 0x2c) ||
-            (local[1] + threshold) < *(f32 *) (n + 0x24) ||
-            (local[1] - threshold) > *(f32 *) (n + 0x30) ||
-            (local[2] + threshold) < *(f32 *) (n + 0x28) ||
-            (local[2] - threshold) > *(f32 *) (n + 0x34)) {
+        if ((local[0] + threshold) < n->extentMin.x ||
+            (local[0] - threshold) > n->extentMax.x ||
+            (local[1] + threshold) < n->extentMin.y ||
+            (local[1] - threshold) > n->extentMax.y ||
+            (local[2] + threshold) < n->extentMin.z ||
+            (local[2] - threshold) > n->extentMax.z) {
             return 0;
         }
         return 1;

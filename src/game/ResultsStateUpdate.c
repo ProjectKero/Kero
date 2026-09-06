@@ -2,7 +2,7 @@
 #include "game/GameSystem.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/fn_800A1E9C.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC618.h"
 
 extern s32 g_actorManager;
@@ -67,7 +67,7 @@ extern void fn_8013F0F0(void);
  * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
  * (an "just changed substate" reset, same shape as every other per-mode
  * dispatch table in this project). Ticks a "focus overlay" widget in/out
- * via `fn_800BFC14`/`fn_800BC618` gated on `ctx+0x13E4`'s own flag byte,
+ * via `SetupHubTransitionHintWidget`/`fn_800BC618` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
  * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
  * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
@@ -134,7 +134,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 
         if (ctx[0x13E4] != 0) {
             if (*(u32 *) (ctx + 0x14) == 0) {
-                *(void **) (ctx + 0x14) = fn_800BFC14(5, -1, *(u32 *) (ctx + 0x8C));
+                *(void **) (ctx + 0x14) = SetupHubTransitionHintWidget(5, -1, *(u32 *) (ctx + 0x8C));
             }
         } else if (*(u32 *) (ctx + 0x14) != 0) {
             fn_800BC618(*(void **) (ctx + 0x14));

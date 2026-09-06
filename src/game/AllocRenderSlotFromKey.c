@@ -20,7 +20,7 @@ extern void *g_actorManager;
 extern const f32 kRenderSlotDefaultScale;
 
 /* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy
- * in game/fn_800B2F74.c for the same "struct assignment produces
+ * in game/AccumulateSweepAgainstFaceRecordList.c for the same "struct assignment produces
  * retail's real load/store pairing" idiom used here. */
 typedef struct {
     u32 w[8];

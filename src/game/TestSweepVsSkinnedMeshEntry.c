@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/vec.h>
 #include "game/TransformPoints.h"
-#include "game/fn_800B2AEC.h"
+#include "game/TestSweepVsFaceWithComputedNormal.h"
 #include "game/fn_8012B604.h"
 #include "game/fn_8012BDC0.h"
 #include "game/fn_8012A03C.h"
@@ -11,7 +11,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  * NOT a "shared lookup table" as this file previously guessed before
  * fn_8012B604 was decompiled. */
 
-/* game/fn_800B2AEC.c - tests `a` against the face `cur` describes, using
+/* game/TestSweepVsFaceWithComputedNormal.c - tests `a` against the face `cur` describes, using
  * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
 
 /**
@@ -20,7 +20,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  *
  * Part of the same previously-unclaimed 33-function cluster (see
  * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the
- * fn_8012A03C/TransformPoints call pair with game/fn_800B3C44.c/fn_800B3D4C.c
+ * fn_8012A03C/TransformPoints call pair with game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c
  * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
  * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always
  * caller-resolved (never NULL-looked-up like fn_800B3C44.c's own `entryIn`).
@@ -51,13 +51,13 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  * instruction cross-check against ground-truth disasm, not a plain source
  * cascade our compile reproduces automatically - see residual note.
  *
- * On overlap, walks `self`'s inner record count calling fn_800B2AEC(a, cur,
+ * On overlap, walks `self`'s inner record count calling TestSweepVsFaceWithComputedNormal(a, cur,
  * arrBase) per sub-record (cur is a u16-length-prefixed array, same
- * length-prefixed stepping idiom as fn_800B30A0.c/fn_800B3D4C.c), returning
+ * length-prefixed stepping idiom as TestSweepVsFacePlaneAndPolygon.c/TestSweepVsFacePlaneAndPolygonAlt.c), returning
  * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
  *
  * NonMatching (raw_bytes_match: ~77 real diffs, retail 452 bytes vs our 440):
- * fn_800B2AEC and fn_8012BDC0 are not independently landed (real logic here
+ * TestSweepVsFaceWithComputedNormal and fn_8012BDC0 are not independently landed (real logic here
  * calls into them as opaque externs only), and fn_8012B604 (now landed,
  * see game/fn_8012B604.c) is itself a plain-scalar-C rewrite of dense
  * paired-single SIMD rather than a byte-match, so no byte-match was
@@ -81,9 +81,13 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
  * output (or, on a first iteration whose first qualifying record takes
  * this path, genuinely uninitialized stack). Reproduced as a plain
  * uninitialized local to match retail's real (likely latent) behavior
- * rather than inventing a fabricated default.
+ * rather than inventing a fabricated default. A decomp-permuter run
+ * (~2800+ iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) found an
+ * improved-but-nonzero score (1575 vs base 2005) without reaching an
+ * exact match - a real, not-yet-closed residual, not confirmed
+ * unfixable given the run length.
  */
-s32 fn_800B2928(void *a, void *b, void *entry) {
+s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
     u8 *a1 = (u8 *) a;
     u8 *e = (u8 *) entry;
     f32 mtx[16] __attribute__((aligned(16)));
@@ -128,7 +132,7 @@ s32 fn_800B2928(void *a, void *b, void *entry) {
                     (!((y - m) > bounds[4]) || !((z + m) < bounds[2])) &&
                     !((z - m) > bounds[5])) {
                     for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (fn_800B2AEC(a, cur, arrBase) != 0) {
+                        if (TestSweepVsFaceWithComputedNormal(a, cur, arrBase) != 0) {
                             return 1;
                         }
                         cur = &cur[cur[0] + 1];

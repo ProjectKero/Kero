@@ -20,16 +20,16 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * @note Address: 0x800B30A0
  * @note Size: 0x230
  *
- * Called once per face-record by game/fn_800B2F74.c's loop as
- * `fn_800B30A0(record, node, arrBase, cur)`. `record` (built by the
+ * Called once per face-record by game/AccumulateSweepAgainstFaceRecordList.c's loop as
+ * `TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur)`. `record` (built by the
  * caller) carries a threshold at `+4` and two query points: `+0x28`
  * (`posA`, copied from the caller's `b->0x38`) and `+0x34` (`posB`, the
  * caller's running accumulated position `c`). `node` is a per-face
  * header: a u16 vertex count at `+0`, followed by a u16 vertex-index
  * array at `+2` (indices into `arrBase`'s 0xc-stride record array,
- * co-located with fn_800B76C8.c/fn_800B3C44.c's own arrBase). `cur` is
+ * co-located with TestPointInsideConvexFaceRegion.c/fn_800B3C44.c's own arrBase). `cur` is
  * that same face's plane normal, stored as a plain 3-float Vec3 at the
- * memory fn_800B2F74.c's caller-side cursor advanced to.
+ * memory AccumulateSweepAgainstFaceRecordList.c's caller-side cursor advanced to.
  *
  * Tests whether the segment from `posA` to `posB` crosses this face's
  * plane within `threshold` of the face's first listed vertex (dot(posB
@@ -42,7 +42,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * point, winding-corrected by the normal's sign along its own dominant
  * axis). Returns 0 immediately on any failing test. On full success,
  * writes `normal * (threshold - dotB)` to `record->0x10` (a "remaining
- * sweep" vector fn_800B2F74.c's own MaybeAccumulateRecordOutput folds
+ * sweep" vector AccumulateSweepAgainstFaceRecordList.c's own MaybeAccumulateRecordOutput folds
  * back into the running position) and returns 1.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
@@ -114,7 +114,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * `normal[axis] <= 0` branch) - not chased further given the size of the
  * remaining unclaimed cluster.
  */
-s32 fn_800B30A0(register void *record, register void *node, register void *arrBase, register void *cur) {
+s32 TestSweepVsFacePlaneAndPolygon(register void *record, register void *node, register void *arrBase, register void *cur) {
     f32 deltaBuf[4] __attribute__((aligned(8)));
     f32 hitBuf[4] __attribute__((aligned(8)));
     f32 pcBuf[4] __attribute__((aligned(8)));

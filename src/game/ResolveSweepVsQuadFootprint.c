@@ -9,27 +9,27 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 /* not independently landed - real signature/behavior unconfirmed. Fills
  * `quad` (4 XZ corners of a footprint, one float3 each, plus a trailing
  * bottom-Y float - see this function's own comment for the exact layout)
- * from `node` (a pointer - game/fn_800B5268.c's own driver also calls this
+ * from `node` (a pointer - game/ResolveActorSweepCollision.c's own driver also calls this
  * same function passing its own `self` actor record, so this 2nd param is
  * some shared "shape descriptor" pointer type, not an integer id), using
  * `scratch` as extra working space this function never reads back from.
  * Same "unclear signature" situation already documented for
- * fn_8012C5C4/fn_800B7B4C in game/fn_800B7810.c. */
+ * fn_8012C5C4/TestCollisionNodeAabbOverlap in game/QueryCollisionTreeRange.c. */
 
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
- * game/fn_800B5268.c's driver dispatches into (siblings:
- * game/fn_800B4620.c's face/polygon test, game/fn_800B4A04.c's capsule
+ * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
+ * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test, game/ResolveSweepVsCapsuleNode.c's capsule
  * test). Builds a 4-corner XZ footprint (plus a shared top-Y from the
  * first corner and a trailing bottom-Y float) via the not-independently-
  * landed fn_8012C8F4, then:
  *
  * 1. Early-out unless `pos` (the point being tested/pushed)'s Y overlaps
  *    the footprint's [bottomY, topY] band (plus `yPad` padding) - same
- *    band-test style as fn_800B4A04.c's Y check.
+ *    band-test style as ResolveSweepVsCapsuleNode.c's Y check.
  * 2. Walks the 4 footprint edges (wrapping corner 3 back to corner 0).
  *    Degenerate (zero-length) edges are skipped. For each edge, tests
  *    which side `refPos` (a separate XZ-only reference point - `other`'s
@@ -69,7 +69,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  * given the unlanded fn_8012C8F4 dependency and the scalar/paired-single
  * rewrite gap.
  */
-s32 fn_800B4D38(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
+s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
     u8 quad[0x38]; /* 4x {x,y,z} corners (0x00-0x2f), pad (0x30), bottomY (0x34) */
     u8 scratch[0x40];
     u8 *ref = (u8 *) refPos;

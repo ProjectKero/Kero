@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
+#include "game/CollisionNode.h"
 #include "game/fn_8012A244.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
-extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/fn_800B504C.c */
+extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each
@@ -19,7 +20,7 @@ extern f32 lbl_8024FE30[16];
  * @note Address: 0x800B5674
  * @note Size: 0x420
  *
- * Right after game/fn_800B5268.c's own driver. Walks a singly-linked list
+ * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
  * every node whose world AABB overlaps `outList`'s own query box
  * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
@@ -64,7 +65,7 @@ extern f32 lbl_8024FE30[16];
  *    point was outside with the lerp toward the other, then counts the
  *    pass and continues. Accepted only if all 4 passes were counted.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h).
  * NonMatching: control flow and per-instruction math for the corner
  * build, min/max reduction, overlap test, and clip loop (including the
  * confirmed-but-unexplained single-plane-only clip behavior and the
@@ -73,32 +74,32 @@ extern f32 lbl_8024FE30[16];
  * folded into named scalars) - no byte-match attempted, `fn_8012A244`
  * dependency not independently landed either.
  */
-s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
+s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
-    u8 *node;
+    CollisionNode *node;
     u8 mtx[0x40] __attribute__((aligned(16)));
     f32 corners[8][3];
 
     *(void **) out = NULL;
 
-    for (node = (u8 *) listHead; node != NULL; node = *(u8 **) (node + 4)) {
+    for (node = (CollisionNode *) listHead; node != NULL; node = node->next) {
         f32 boxMin[3], boxMax[3];
         s32 axis, i;
 
         fn_8012A244(mtx, node);
 
-        if (*(u32 *) (node + 0x10) & 0x08000000) {
-            BuildAabbCorners(corners, (f32 *) (node + 0x20), (f32 *) (node + 0x2c), mtx);
+        if (node->flags & 0x08000000) {
+            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx);
         } else {
-            f32 posX = *(f32 *) (node + 0x38);
-            f32 posY = *(f32 *) (node + 0x3c);
-            f32 posZ = *(f32 *) (node + 0x40);
-            f32 minX = *(f32 *) (node + 0x20) + posX;
-            f32 minY = *(f32 *) (node + 0x24) + posY;
-            f32 minZ = *(f32 *) (node + 0x28) + posZ;
-            f32 maxX = *(f32 *) (node + 0x2c) + posX;
-            f32 maxY = *(f32 *) (node + 0x30) + posY;
-            f32 maxZ = *(f32 *) (node + 0x34) + posZ;
+            f32 posX = node->pos.x;
+            f32 posY = node->pos.y;
+            f32 posZ = node->pos.z;
+            f32 minX = node->extentMin.x + posX;
+            f32 minY = node->extentMin.y + posY;
+            f32 minZ = node->extentMin.z + posZ;
+            f32 maxX = node->extentMax.x + posX;
+            f32 maxY = node->extentMax.y + posY;
+            f32 maxZ = node->extentMax.z + posZ;
 
             corners[0][0] = minX; corners[0][1] = maxY; corners[0][2] = maxZ;
             corners[1][0] = maxX; corners[1][1] = maxY; corners[1][2] = maxZ;
@@ -170,7 +171,7 @@ s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
             }
 
             if (count >= 4) {
-                *(void **) (node + 0x1c) = *(void **) out;
+                node->resultNext = *(CollisionNode **) out;
                 *(void **) out = node;
             }
         }
