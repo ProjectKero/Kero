@@ -653,6 +653,9 @@ game/MaybeSpawnMeshParticleBurstActor.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
+game/fn_8003E8FC.c:
+	.text       start:0x8003E8FC end:0x8003ED64
+
 game/sweep/sweep_8003F12C.c:
 	.text       start:0x8003F12C end:0x8003F13C
 
@@ -754,6 +757,9 @@ game/ResetLevelExitGlobalsGroupB.c:
 
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
+
+game/fn_8004E574.c:
+	.text       start:0x8004E574 end:0x8004EA90
 
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
