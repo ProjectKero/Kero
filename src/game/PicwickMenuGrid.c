@@ -208,6 +208,21 @@ extern f64 lbl_8029DBB8;
  * NEW divergence from this fix, not chased further since the net effect
  * is still a clear improvement.
  *
+ * (3) The SAME redundant-reload issue additionally applied to the 2 bulk
+ * "reset N widgets" for-loops (17-slot ITEMS reset, 13-slot FROGS reset):
+ * `lbl_8029DBA8` and `lbl_8029DB9C` are LOOP-INVARIANT (same value every
+ * iteration) but were declared INSIDE the loop body, so retail's own
+ * unrolled-plus-tail shape loads them ONCE for the whole loop while ours
+ * reloaded per-iteration (17+13 = 30 redundant loads). Hoisting both to
+ * `f32 origin = lbl_8029DBA8; f32 rate = lbl_8029DB9C;` BEFORE the `for`
+ * (not just before the loop body) let MWCC's own unroller reuse one
+ * loaded register across every unrolled copy, matching retail exactly -
+ * `lbl_8029DBA8` went from 38 references (should be 10) to an exact
+ * 10-for-10 match, and dropped 59.21% -> 61.09% (2198 -> 2142 real word
+ * diffs) in this one pass alone - the single largest gain of this
+ * session. `lbl_8029DB9C` is now 36 vs retail's 40 (close, a few sites
+ * likely still cache at the wrong granularity - not fully chased).
+ *
  * Separately, a genuinely unexplained real reference (29x `lbl_8029DBB8`,
  * an f64 in .sdata2 holding the classic signed-int-to-double magic-bias
  * constant 0x4330000080000000, plus 7x a sibling `lbl_8029DBC0` holding
@@ -584,10 +599,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                  * bytes apart, compiled as 16 unrolled stores plus a real
                  * 1-iteration tail loop for the 17th (index 16). */
                 u32 i;
+                f32 origin = lbl_8029DBA8;
+                f32 rate = lbl_8029DB9C;
                 for (i = 0; i < 17; i++) {
                     u8 *rec = (u8 *) state + i * 0x10;
-                    f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(rec, f32 *, 0x5F0) = origin;
                     M2C_FIELD(rec, f32 *, 0x5F4) = rate;
                 }
                 {
@@ -953,10 +969,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                  * was a stale guess. Compiled as 12 unrolled stores plus a
                  * real 1-iteration tail loop for the 13th (index 12). */
                 u32 i;
+                f32 origin = lbl_8029DBA8;
+                f32 rate = lbl_8029DB9C;
                 for (i = 0; i < 13; i++) {
                     u8 *rec = (u8 *) state + i * 0x10;
-                    f32 rate = lbl_8029DB9C;
-                    M2C_FIELD(rec, f32 *, 0x5F0) = lbl_8029DBA8;
+                    M2C_FIELD(rec, f32 *, 0x5F0) = origin;
                     M2C_FIELD(rec, f32 *, 0x5F4) = rate;
                 }
                 {
