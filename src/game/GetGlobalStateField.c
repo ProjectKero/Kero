@@ -3,6 +3,19 @@
 
 extern void *lbl_8029C0A8;
 
+/* Real .data symbol at 0x80167B98, size 0x80 (32 pointers) - genuinely
+ * DEFINED in game/sweep_data/sweep_data_80167448.c (that file's own
+ * `void *lbl_80167B98[32] = {...}`, the .data range that address falls
+ * in), not here. fn_80043D68 below used to carry its OWN block-scope
+ * `static` copy of this exact same array (an m2c-raw-output leftover
+ * that never actually matched retail's real address - `static` gave it
+ * internal linkage, so it silently occupied unrelated local storage
+ * instead of resolving to the genuine symbol) - fixed to `extern`
+ * against the one real definition, which is also what
+ * game/AdvanceHolePreviewPendingAction.c's own sibling use of this same
+ * table now references. */
+extern M2C_UNK *lbl_80167B98[32];
+
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
@@ -51,138 +64,6 @@ void fn_80043D68(s32 arg0) {
     s32 fn_800BEDD8(void *, M2C_UNK **, M2C_UNK, M2C_UNK); /* extern */
 
     M2C_UNK fn_800BEF70(void *);                        /* extern */
-
-    extern M2C_UNK lbl_80144248;
-
-    extern M2C_UNK lbl_80144258;
-
-    extern M2C_UNK lbl_80144268;
-
-    extern M2C_UNK lbl_80144278;
-
-    extern M2C_UNK lbl_80144288;
-
-    extern M2C_UNK lbl_80144298;
-
-    extern M2C_UNK lbl_801442A8;
-
-    extern M2C_UNK lbl_801442B8;
-
-    extern M2C_UNK lbl_801442C8;
-
-    extern M2C_UNK lbl_801442D8;
-
-    extern M2C_UNK lbl_801442E8;
-
-    extern M2C_UNK lbl_801442F8;
-
-    extern M2C_UNK lbl_80144308;
-
-    extern M2C_UNK lbl_80144318;
-
-    extern M2C_UNK lbl_80144328;
-
-    extern M2C_UNK lbl_80144338;
-
-    extern M2C_UNK lbl_80144348;
-
-    extern M2C_UNK lbl_80144358;
-
-    extern M2C_UNK lbl_80144368;
-
-    extern M2C_UNK lbl_80144378;
-
-    extern M2C_UNK lbl_80144388;
-
-    extern M2C_UNK lbl_80144398;
-
-    extern M2C_UNK lbl_801443A8;
-
-    extern M2C_UNK lbl_801443B8;
-
-    extern M2C_UNK lbl_801443C8;
-
-    extern M2C_UNK lbl_801443D8;
-
-    extern M2C_UNK lbl_801443E8;
-
-    extern M2C_UNK lbl_801443F8;
-
-    extern M2C_UNK lbl_80144408;
-
-    extern M2C_UNK lbl_80144418;
-
-    extern M2C_UNK lbl_80144428;
-
-    extern M2C_UNK lbl_8014443C;
-
-    static M2C_UNK *lbl_80167B98[0x20] = {
-
-        &lbl_80144248,
-
-        &lbl_80144258,
-
-        &lbl_80144268,
-
-        &lbl_80144278,
-
-        &lbl_80144288,
-
-        &lbl_80144298,
-
-        &lbl_801442A8,
-
-        &lbl_801442B8,
-
-        &lbl_801442C8,
-
-        &lbl_801442D8,
-
-        &lbl_801442E8,
-
-        &lbl_801442F8,
-
-        &lbl_80144308,
-
-        &lbl_80144318,
-
-        &lbl_80144328,
-
-        &lbl_80144338,
-
-        &lbl_80144348,
-
-        &lbl_80144358,
-
-        &lbl_80144368,
-
-        &lbl_80144378,
-
-        &lbl_80144388,
-
-        &lbl_80144398,
-
-        &lbl_801443A8,
-
-        &lbl_801443B8,
-
-        &lbl_801443C8,
-
-        &lbl_801443D8,
-
-        &lbl_801443E8,
-
-        &lbl_801443F8,
-
-        &lbl_80144408,
-
-        &lbl_80144418,
-
-        &lbl_80144428,
-
-        &lbl_8014443C,
-
-    };
 
     M2C_UNK **temp_r30;
 

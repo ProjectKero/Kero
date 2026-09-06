@@ -15,8 +15,6 @@
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
 
-extern void fn_800C5E5C(HolePreviewState *state, PadSlot *pad, f32 dt); /* still-unclaimed neighbor in the same auto blob (0x800C5E5C) - real 3-arg signature confirmed via this function's own call site, not decompiled here per this project's single-function scope */
-
 /* permuter-found register-allocator perturbation (see this function's own
  * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
  * a different addressing strategy through this indirection than an
@@ -24,7 +22,6 @@ extern void fn_800C5E5C(HolePreviewState *state, PadSlot *pad, f32 dt); /* still
 static inline u8 *ActorManagerPlus4C(u8 *arg0) {
     return arg0 + 0x4C;
 }
-extern void fn_800C64B8(HolePreviewState *state); /* still-unclaimed neighbor (0x800C64B8) - draws the "Hole N" text banner content; real 1-arg signature confirmed via this call site */
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
 extern s32 g_actorManager;
@@ -58,12 +55,12 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * MaybeUpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
  * fn_800C6080) once per catch-up frame, then, when frame updates aren't
  * suspended, draws a fullscreen gradient backdrop, the "Hole N" banner
- * content (fn_800C64B8), and - ONLY while X is held on pad 0
+ * content (DrawHolePreviewModeSelector), and - ONLY while X is held on pad 0
  * (state->xHeld) - the full 15-quad aerial course-layout map atlas
  * (lbl_80250E68) plus the active player's own render-slot portrait
  * texture and a "Hole N" text label. Once `pendingAction` becomes nonzero
  * (MaybeUpdateHolePreviewLogic's own mode-0-confirm special cases), this
- * instead runs the alternate per-catch-up-frame branch (fn_800C5E5C, a
+ * instead runs the alternate per-catch-up-frame branch (AdvanceHolePreviewPendingAction, a
  * still-unclaimed neighbor) with a much simpler draw/text-window
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
@@ -78,7 +75,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
-            fn_800C64B8(state);
+            DrawHolePreviewModeSelector(state);
 
             if (0 != state->xHeld) {
                 /* Active player's own render-slot portrait, same
@@ -89,7 +86,8 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                  * casts flagged honestly rather than guessed field names
                  * (same precedent as that file's own comment). */
                 u8 *slotRec = (u8 *) lbl_80262AD8[7];
-                u8 *entry = ActorManagerPlus4C((u8 *) g_actorManager) + (*(s16 *) (slotRec + 0x14) * 8);
+                u8 *nested = *(u8 **) ActorManagerPlus4C((u8 *) g_actorManager);
+                u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
                 u8 *sub = *(u8 **) (entry + 8);
 
                 Thunk_800A52D8();
@@ -134,7 +132,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             if (tick > 0) {
                 g_padStatus = UpdatePadSystem(0);
             }
-            fn_800C5E5C(state, g_padStatus, lbl_8029EF70);
+            AdvanceHolePreviewPendingAction(state, g_padStatus, lbl_8029EF70);
         }
 
         MaybeResetTextWindows();
