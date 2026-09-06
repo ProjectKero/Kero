@@ -34,7 +34,14 @@ extern f32 lbl_8029E6D8;
  * it's an MWCC register-allocator scheduling choice, not a source-level
  * statement order); RE-RAN 2026-09-04 for a full ~3170 iterations
  * (up from the earlier 240s/short run) - best score never beat the
- * base (420), confirming this is a genuine plateau, not a short-run
+ * base (420). RE-RAN AGAIN 2026-09-06 for ~28,500 iterations (testing
+ * for the false-negative-short-run pattern found elsewhere this
+ * session) - found exactly one candidate scoring 415, but it's
+ * undefined-behavior C (dereferences a local pointer variable before
+ * its only assignment, which sits unreachably after a `return`) that
+ * happens to score marginally better on the permuter's own text-
+ * similarity metric - not a real fix, discarded. Confirming this is a
+ * genuine plateau, not a short-run
  * false negative. Not chased further.
  */
 s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
