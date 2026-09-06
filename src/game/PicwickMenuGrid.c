@@ -341,41 +341,37 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 u8 tab = M2C_FIELD(state, u8 *, 0x7DD);
                 switch (tab) {
                 case 0: { /* FROGS */
-                    u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
-                    u8 anchor = M2C_FIELD(state, u8 *, 0x7E3);
                     f32 rate = lbl_8029DB9C;
                     f32 resetX = lbl_8029DBA0;
                     f32 resetY = lbl_8029DBA4;
-                    M2C_FIELD(state, u8 *, 0x7E2) = idx;
+                    M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
                     M2C_FIELD(state, u8 *, 0x7DF) = 4;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    M2C_FIELD((u8 *) state + anchor * 0x10, f32 *, 0x710) = resetX;
-                    M2C_FIELD((u8 *) state + anchor * 0x10, f32 *, 0x714) = resetY;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = resetX;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = resetY;
                     break;
                 }
                 case 1: /* ITEMS */
                     if (M2C_FIELD(state, u8 *, 0x7E6) != 0) {
-                        u8 idx = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
                         f32 rate = lbl_8029DB9C;
-                        M2C_FIELD(state, u8 *, 0x7E0) = idx;
+                        M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
                         M2C_FIELD(state, u8 *, 0x7DF) = 2;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x48) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x4A) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                     } else {
-                        u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                         f32 rate = lbl_8029DB9C;
                         M2C_FIELD(state, u8 *, 0x7DF) = 3;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
-                        M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                        M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
+                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
                     }
                     break;
                 case 2: /* OPTIONS */
