@@ -13,7 +13,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_8012F588.h"
-#include "game/fn_80141188.h"
+#include "game/fn_80141044.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -399,7 +399,12 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) (level + 0x710) = ARG(f32, 1);
         return;
     case 31:
-        *(f32 *) &record->result = fn_80141188();
+        /* CORRECTED - another wrong-callee bug, same misattribution class
+         * as case 21 above: fn_80141188 has no other real caller anywhere
+         * in the project, while fn_80141044 (zero-arg, f32-returning,
+         * same signature) has 4 genuine real callers elsewhere - confirmed
+         * via ground-truth disasm at this exact call site. */
+        *(f32 *) &record->result = fn_80141044();
         return;
     case 32:
         *(s8 *) (slot + 0x7F) = ARG(s8, 1);
