@@ -18,6 +18,16 @@ extern void MaybeSetUnlockFlag(s32 kind);
 extern void fn_80026D7C(s32 achievementId);
 extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, no header yet */
 
+/* Retail's own disasm reloads BOTH g_currentSaveSlot and lbl_8029C0D8 fresh
+ * (a full re-derivation via their real SDA-relative symbol, never a stack
+ * reload) at nearly every single use throughout this function - it never
+ * caches either pointer into a local. These macros exist only so each call
+ * site can stay readable while still expanding to the exact same repeated
+ * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
+ * memory) - caching either one into a real local regresses the match. */
+#define SAVE ((u8 *) g_currentSaveSlot)
+#define CTX  ((u8 *) lbl_8029C0D8)
+
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
@@ -49,12 +59,18 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  *    `g_currentSaveSlot + ((lbl_8029C040[3]>>3)&3)` (+0x3B bitfield,
  *    +0x3A running count) and a per-kind play counter at
  *    `+0x46 + lbl_8029C040[0]*2`, firing `MaybeSetUnlockFlag(0)` once
- *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks every
- *    finisher in `g_levelTransitionParams` and, for each one whose own
- *    `+4` byte reads 1, sets a bit of a SEPARATE 5-bit field at
- *    `g_currentSaveSlot+0x42` the same course-group way as the reason-0
- *    branch above (firing achievement 1 once all 5 bits are set); then
- *    bumps 2 more capped counters (`+0x88` up to 0x28, firing
+ *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks the finisher
+ *    list in `g_levelTransitionParams` looking for the FIRST one whose own
+ *    `+4` byte reads 1, and for that finisher only, sets a bit of a
+ *    SEPARATE 5-bit field at `g_currentSaveSlot+0x42` the same course-group
+ *    way as the reason-0 branch above (firing achievement 1 once all 5
+ *    bits are set) - CONFIRMED real retail control flow via direct disasm
+ *    (`b`/`bdnz` targets): the moment a match is found it jumps straight
+ *    past the loop's own increment/counted-branch to the code after the
+ *    loop, i.e. it's a real `break` after the first hit, NOT "for every
+ *    finisher whose +4 reads 1" - only ever the first one gets recorded
+ *    per call, even though multiple finishers could in principle satisfy
+ *    it. Then bumps 2 more capped counters (`+0x88` up to 0x28, firing
  *    achievements 0x2B/0x2C at 0x28/0x14; `+0xF4` up to 10, firing
  *    `MaybeSetUnlockFlag(2)`/`MaybeSetUnlockFlag(5)` at 5/10). If the
  *    active player did NOT place 1st, instead just bumps `+0x86` (capped
@@ -94,30 +110,47 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * already-known outcome into persistent save-file rewards (currency,
  * achievement/unlock flags) - not determining that outcome.
  *
- * NonMatching, not yet built/diffed against retail. Real struct/field
- * names for `g_currentSaveSlot`/`lbl_8029C0D8`/`lbl_8029C040` beyond the
- * raw offsets cited above are unconfirmed; `fn_8006FA00`/`lbl_8029C040`'s
- * own real shape and 2 called-but-unresolved achievement helpers
- * (`MaybeSetUnlockFlag`/`fn_80026D7C`) are still undecompiled.
+ * NonMatching, 99.59% fuzzy (up from an un-diffed first pass at 67.4%;
+ * object size now byte-EXACT at 0x48C/1164). Real disasm confirmed this
+ * function never caches `g_currentSaveSlot`/`lbl_8029C0D8` into a local at
+ * all - every single field access re-derives the pointer fresh from its
+ * real SDA symbol (see the `SAVE`/`CTX` macros above); it also never caches
+ * `g_levelTransitionParams[0]` (the exit reason byte), re-reading it fresh
+ * at every comparison throughout the function, and the same "always
+ * re-read, never cache" rule applies to the `u16` counter fields at
+ * `+0x86`/`+0x88`/`+0xF4` (re-read from memory for a 2nd threshold check
+ * right after being incremented, rather than reusing the just-computed
+ * value) - all fixed to match. Also fixed: the reason 0/1/7 dispatch was
+ * written as a `switch`, which compiles to a range-check branch chain
+ * retail doesn't have - retail's real shape is a plain `if/else if` (see
+ * body); the "did we place 1st" rank-byte check needs a SIGNED comparison
+ * (`(s8) ... == 0`, matching retail's `extsb.`) instead of an unsigned one;
+ * and the reason-1 finisher-scan loop has the real `break`-after-first-hit
+ * quirk described above. Remaining 16-byte gap (all within the `+0x3B`
+ * per-item-kind "seen" bitmask block) is a pure register-allocation
+ * tie-break - same instruction count/shape both sides, only register
+ * numbers differ - not chased further with the permuter this pass.
+ *
+ * Real struct/field names for `g_currentSaveSlot`/`lbl_8029C0D8`/
+ * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
+ * `fn_8006FA00`/`lbl_8029C040`'s own real shape and 2 called-but-unresolved
+ * achievement helpers (`MaybeSetUnlockFlag`/`fn_80026D7C`) are still
+ * undecompiled.
  */
 void MaybeExitResultsState(void) {
-    u8 *snd = (u8 *) g_currentSaveSlot;
-    u8 *ctx = (u8 *) lbl_8029C0D8;
-    u8 reason = g_levelTransitionParams[0];
     s32 j;
 
-    if (snd[0xC9] != 0) {
-        snd[0x6F] = 1;
+    if (SAVE[0xC9] != 0) {
+        SAVE[0x6F] = 1;
     }
 
-    switch (reason) {
-    case 0: {
-        u8 rounds = snd[0x43];
+    if (g_levelTransitionParams[0] == 0) {
+        u8 rounds = SAVE[0x43];
         s32 group;
 
         if (rounds < 0xA) {
             rounds += 1;
-            snd[0x43] = rounds;
+            SAVE[0x43] = rounds;
             if (rounds >= 0xA) {
                 fn_80026D7C(0x28);
             }
@@ -128,134 +161,147 @@ void MaybeExitResultsState(void) {
         case 29: group = 0; break;
         default: group = ((s32) g_levelTransitionParams[1] - 8) / 4; break;
         }
-        snd[0x74] = (u8) (snd[0x74] | (1 << group));
-        if ((snd[0x74] & 0x1F) == 0x1F) {
+        SAVE[0x74] = (u8) (SAVE[0x74] | (1 << group));
+        if ((SAVE[0x74] & 0x1F) == 0x1F) {
             fn_80026D7C(0x2E);
         }
-        break;
-    }
-    case 1:
-    case 7: {
+    } else if (g_levelTransitionParams[0] == 1 || g_levelTransitionParams[0] == 7) {
         s32 playerIdx = fn_8006FA00();
 
-        if (playerIdx >= 0 && g_levelTransitionParams[0xA8 + playerIdx] == 0) {
-            s32 total = *(s32 *) (snd + 0x70) + *(s32 *) (ctx + 0x13E0);
+        /* Real disasm reads this rank byte as SIGNED (`extsb.`, not an
+         * unsigned `cmplwi`) - written here as `(s8) ... == 0` to match,
+         * while keeping the SAME if/else-if placement as the original
+         * (first-place body first, not-first as a later `else if`) -
+         * swapping which branch is the fall-through vs. the away-jump
+         * target (tried and reverted) changes which body compiles as the
+         * near/far branch and regresses this part of the match. */
+        if (playerIdx >= 0 && (s8) g_levelTransitionParams[0xA8 + playerIdx] == 0) {
+            s32 total = *(s32 *) (SAVE + 0x70) + *(s32 *) (CTX + 0x13E0);
 
             if (total < 0) {
                 total = 0;
             } else if (total > 999999) {
                 total = 999999;
             }
-            *(s32 *) (snd + 0x70) = total;
+            *(s32 *) (SAVE + 0x70) = total;
 
-            if (lbl_8029C040 != NULL && reason == 1) {
-                snd[0x40] |= (u8) (1 << ((lbl_8029C040[3] >> 5) & 7));
-                *(u16 *) (snd + 0x44) |= (u16) (1 << lbl_8029C040[0]);
+            if (lbl_8029C040 != NULL && g_levelTransitionParams[0] == 1) {
+                SAVE[0x40] = (u8) (SAVE[0x40] | (1 << ((lbl_8029C040[3] >> 5) & 7)));
+                *(u16 *) (SAVE + 0x44) = (u16) (*(u16 *) (SAVE + 0x44) | (1 << lbl_8029C040[0]));
                 if (lbl_8029C040[0] != 1) {
                     u8 kind = lbl_8029C040[3];
-                    u8 *countState = snd + ((kind >> 3) & 3);
+                    u8 *countState = SAVE + ((kind >> 3) & 3);
                     u8 seenMask = countState[0x3B];
-                    u8 bit = 1 << (kind & 7);
+                    s32 bit = 1 << (kind & 7);
 
                     if (!(seenMask & bit)) {
                         countState[0x3B] = (u8) (seenMask | bit);
-                        snd[0x3A] = (u8) (snd[0x3A] + 1);
+                        SAVE[0x3A] = (u8) (SAVE[0x3A] + 1);
                     }
                 }
-                *(u16 *) (snd + 0x46 + lbl_8029C040[0] * 2) += 1;
-                if (snd[0x40] == 0x1F) {
+                ((u16 *) (SAVE + 0x46))[lbl_8029C040[0]] += 1;
+                if (SAVE[0x40] == 0x1F) {
                     MaybeSetUnlockFlag(0);
                 }
             }
 
-            if (reason == 1) {
-                s32 count = g_levelTransitionParams[2];
-                u16 rounds88;
-                u16 roundsF4;
+            if (g_levelTransitionParams[0] == 1) {
+                /* Real disasm loads the finisher count straight into `ctr`
+                 * and walks a raw incrementing pointer with `bdnz`, and -
+                 * confirmed real bug/quirk, not a naming gap - jumps
+                 * straight past the rest of the finishers (and the
+                 * loop's own increment) the moment ONE finisher's own `+4`
+                 * byte reads 1, rather than continuing to check the rest:
+                 * only the FIRST such finisher's course group is ever
+                 * recorded per call. */
+                {
+                    u8 *rec = g_levelTransitionParams;
+                    s32 n = g_levelTransitionParams[2];
 
-                for (j = 0; j < count; j++) {
-                    if (g_levelTransitionParams[4 + j * 0x24] == 1) {
-                        s32 group;
+                    for (; n > 0; n--) {
+                        if (rec[4] == 1) {
+                            s32 group;
 
-                        switch ((s32) g_levelTransitionParams[1]) {
-                        case 28: group = 4; break;
-                        case 29: group = 0; break;
-                        default: group = ((s32) g_levelTransitionParams[1] - 8) / 4; break;
+                            switch ((s32) g_levelTransitionParams[1]) {
+                            case 28: group = 4; break;
+                            case 29: group = 0; break;
+                            default: group = ((s32) g_levelTransitionParams[1] - 8) / 4; break;
+                            }
+                            SAVE[0x42] = (u8) (SAVE[0x42] | (1 << group));
+                            if ((SAVE[0x42] & 0x1F) == 0x1F) {
+                                fn_80026D7C(1);
+                            }
+                            break;
                         }
-                        snd[0x42] = (u8) (snd[0x42] | (1 << group));
-                        if ((snd[0x42] & 0x1F) == 0x1F) {
-                            fn_80026D7C(1);
-                        }
+                        rec += 0x24;
                     }
                 }
 
-                rounds88 = *(u16 *) (snd + 0x88);
-                if (rounds88 < 0x28) {
-                    rounds88 += 1;
-                    *(u16 *) (snd + 0x88) = rounds88;
-                    if (rounds88 >= 0x28) {
+                /* Real disasm re-reads this field FRESH from memory for
+                 * EACH comparison (never keeps the just-incremented value
+                 * in a register across the 2 threshold checks) - written
+                 * here with no local, matching that. */
+                if (*(u16 *) (SAVE + 0x88) < 0x28) {
+                    *(u16 *) (SAVE + 0x88) += 1;
+                    if (*(u16 *) (SAVE + 0x88) >= 0x28) {
                         fn_80026D7C(0x2B);
                     }
-                    if (rounds88 >= 0x14) {
+                    if (*(u16 *) (SAVE + 0x88) >= 0x14) {
                         fn_80026D7C(0x2C);
                     }
                 }
 
-                roundsF4 = *(u16 *) (snd + 0xF4);
-                if (roundsF4 < 0xA) {
-                    roundsF4 += 1;
-                    *(u16 *) (snd + 0xF4) = roundsF4;
-                    if (roundsF4 >= 5) {
+                if (*(u16 *) (SAVE + 0xF4) < 0xA) {
+                    *(u16 *) (SAVE + 0xF4) += 1;
+                    if (*(u16 *) (SAVE + 0xF4) >= 5) {
                         MaybeSetUnlockFlag(2);
                     }
-                    if (roundsF4 >= 0xA) {
+                    if (*(u16 *) (SAVE + 0xF4) >= 0xA) {
                         MaybeSetUnlockFlag(5);
                     }
                 }
             }
-        } else if (reason == 1) {
-            u16 rounds86 = *(u16 *) (snd + 0x86);
-
-            if (rounds86 < 0xA) {
-                rounds86 += 1;
-                *(u16 *) (snd + 0x86) = rounds86;
-                if (rounds86 >= 0xA) {
+        } else if (g_levelTransitionParams[0] == 1) {
+            /* Same "always re-read fresh, never cache a u16 field in a
+             * local" pattern confirmed above - real disasm reloads this
+             * field from memory again for the post-increment check too. */
+            if (*(u16 *) (SAVE + 0x86) < 0xA) {
+                *(u16 *) (SAVE + 0x86) += 1;
+                if (*(u16 *) (SAVE + 0x86) >= 0xA) {
                     fn_80026D7C(0x2A);
                 }
             }
-            *(u16 *) (snd + 0xF4) = 0;
+            *(u16 *) (SAVE + 0xF4) = 0;
         }
 
-        if (reason == 7) {
-            snd[0x42] |= 0x80;
+        if (g_levelTransitionParams[0] == 7) {
+            SAVE[0x42] |= 0x80;
         }
-        break;
-    }
     }
 
     for (j = 0; j < 4; j++) {
         fn_800CC804(7 - j);
     }
 
-    MaybeConditionalHeapFree2(*(void **) (ctx + 0x13BC));
-    MaybeConditionalHeapFree2(*(void **) (ctx + 0x13C0));
-    MaybeConditionalHeapFree2(*(void **) (ctx + 0x13C4));
-    MaybeConditionalHeapFree2(*(void **) (ctx + 0x13C8));
-    MaybeConditionalHeapFree(*(void **) (ctx + 0x13CC));
+    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13BC));
+    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C0));
+    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C4));
+    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C8));
+    MaybeConditionalHeapFree(*(void **) (CTX + 0x13CC));
 
-    if (*(u32 *) (ctx + 0x14) != 0) {
-        fn_800BC618(*(void **) (ctx + 0x14));
+    if (*(u32 *) (CTX + 0x14) != 0) {
+        fn_800BC618(*(void **) (CTX + 0x14));
     }
 
     fn_800BB260();
     fn_800BC7EC();
     MaybeResetActorManager((void *) g_actorManager);
 
-    if (*(void **) (ctx + 0x98) != NULL) {
-        GameHeapFree(*(void **) (ctx + 0x98));
-        *(void **) (ctx + 0x98) = NULL;
+    if (*(void **) (CTX + 0x98) != NULL) {
+        GameHeapFree(*(void **) (CTX + 0x98));
+        *(void **) (CTX + 0x98) = NULL;
     }
 
-    GameHeapFree(ctx);
+    GameHeapFree(CTX);
     lbl_8029C0D8 = NULL;
 }
