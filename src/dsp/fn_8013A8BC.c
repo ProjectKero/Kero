@@ -41,8 +41,8 @@ extern f32 lbl_8029FEDC;
  * SinCosPoly's own real signature (game/SinCosPoly.h, already landed) is
  * 3 args (f32 *outSin, f32 *outCos, f32 angle) - m2c over-guessed 1-2
  * extra arguments at every call site here from incidental register
- * liveness, same class of bug already fixed in game/fn_80107990.c's
- * TableSin calls and game/fn_8013A8BC.c's own siblings. The `mtspr
+ * liveness, same class of bug already fixed in dsp/fn_80107990.c's
+ * TableSin calls and dsp/fn_8013A8BC.c's own siblings. The `mtspr
  * GQR6` setup (undecoded by m2c - a real decode gap, not logic) selects
  * a paired-single quantization format that this function's own body
  * never uses for a load/store (SinCosPoly's own callees may use it

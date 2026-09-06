@@ -2586,20 +2586,20 @@ dolphin/si/SIBios.c:
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 
-game/MaybeAllocateSoundObject.c:
+dsp/MaybeAllocateSoundObject.c:
 	.text       start:0x80102C80 end:0x80103744
 
-game/MaybeDispatchSoundObjectEvent.c:
+dsp/MaybeDispatchSoundObjectEvent.c:
 	.text       start:0x801041D8 end:0x80104D30
 
-game/fn_80104F48.c:
+dsp/fn_80104F48.c:
 	.text       start:0x80104F48 end:0x801059DC
 	.data       start:0x8025AEF0 end:0x8025AF40
 
-game/fn_80105FEC.c:
+dsp/fn_80105FEC.c:
 	.text       start:0x80105FEC end:0x801069E0
 
-game/fn_80107990.c:
+dsp/fn_80107990.c:
 	.text       start:0x80107990 end:0x801080D4
 
 game/InvokeListEntryKind2.c:
@@ -2704,7 +2704,7 @@ game/fn_80119B10.c:
 game/UnlinkDebugMarkerEventNode.c:
 	.text       start:0x80119BCC end:0x80119C74
 
-game/fn_8011A770.c:
+dsp/fn_8011A770.c:
 	.text       start:0x8011A770 end:0x8011AF9C
 
 game/ResetDebugMarkerEventState.c:
@@ -3089,10 +3089,10 @@ game/LayoutTextLine.c:
 game/sweep/sweep_80137D7C.c:
 	.text       start:0x80137D7C end:0x80137D8C
 
-game/fn_80138024.c:
+dsp/fn_80138024.c:
 	.text       start:0x80138024 end:0x80138B30
 
-game/fn_8013A8BC.c:
+dsp/fn_8013A8BC.c:
 	.text       start:0x8013A8BC end:0x8013AFCC
 
 game/sweep/sweep_8013AFCC.c:

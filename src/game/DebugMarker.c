@@ -6,7 +6,7 @@
 #include "game/Nop_8010B090.h"
 #include "game/AIStartDmaWrapper.h"
 #include "game/DebugMarkerInterruptWrappers.h"
-#include "game/fn_80105FEC.h"
+#include "dsp/fn_80105FEC.h"
 #include "game/fn_801089F0.h"
 #include "game/fn_8010A7E4.h"
 #include "game/fn_8011446C.h"

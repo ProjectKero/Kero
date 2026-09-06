@@ -2,13 +2,13 @@
 #include "m2c_macros.h"
 
 /* The allocated record IS an element of the fixed 16-slot lbl_80271530
- * pool array (game/MaybeDispatchSoundObjectEvent.c's own "sound object"
+ * pool array (dsp/MaybeDispatchSoundObjectEvent.c's own "sound object"
  * pool, stride 0x1868) - confirmed by this function's own tail, which
  * writes the freshly-computed generation ID through
  * `&lbl_80271530[slotIndex]->unkC`, where slotIndex is this SAME
  * record's own +0x9 byte (read early as "channel"). Cross-referenced
- * field meanings (matching game/fn_80105FEC.c's "obj"/"voice" and
- * game/fn_80104F48.c's "rec"/"nameEntry" of the very same struct):
+ * field meanings (matching dsp/fn_80105FEC.c's "obj"/"voice" and
+ * dsp/fn_80104F48.c's "rec"/"nameEntry" of the very same struct):
  *   +0x0/+0x4   active-list next/prev (a real doubly-linked list, but
  *               "prev" is stored as a pointer TO WHATEVER SLOT POINTS
  *               HERE - the same indirect-prev trick used elsewhere in
@@ -28,38 +28,38 @@
  *               arg3->unk0/4/8/C sub-table entry (NULL if that entry's
  *               own offset field is 0)
  *   +0x14E4     optional external mix-table pointer (arg3->unk10 bit
- *               0x80000000), same field game/fn_80104F48.c/
- *               game/MaybeDispatchSoundObjectEvent.c already reference
+ *               0x80000000), same field dsp/fn_80104F48.c/
+ *               dsp/MaybeDispatchSoundObjectEvent.c already reference
  *   +0x14E8/+0x14EC the doppler-mix list head (arg3->unk0C-relative),
- *               same field game/fn_80105FEC.c's own "voice" struct reads
+ *               same field dsp/fn_80105FEC.c's own "voice" struct reads
  *   +0x14F0     the computed sample-rate value (arg3->unk10, Q10 or
  *               Q20-scaled depending on bit 0x40000000) - matches
- *               game/fn_80105FEC.c's own "voice->unk8" (=this minus
+ *               dsp/fn_80105FEC.c's own "voice->unk8" (=this minus
  *               0x14E8) read as "count"
  *   +0x1504+i*0x38 (16 slots) a per-note-slot record whose own +0x1C
- *               (=+0x1504 abs for slot 0) game/fn_80105FEC.c and this
+ *               (=+0x1504 abs for slot 0) dsp/fn_80105FEC.c and this
  *               function both zero, and whose +0x16 (+0x151A abs) is a
  *               default-0x100 (unity) 16-bit param this function inits
  *               from arg4->unkC when arg4->unk0 bit 2 is set
  *   +0x324..+0x363 (64 bytes) a per-channel-priority byte table, all
  *               initialized to this record's own "channel+0x17" value -
- *               the SAME 64-byte range game/MaybeDispatchSoundObjectEvent.c
+ *               the SAME 64-byte range dsp/MaybeDispatchSoundObjectEvent.c
  *               compares against +0xEB0 when deciding whether a fade
  *               finished "cleanly"
  *   +0xE64/+0xE68/+0xE6C 3 freelist-style node-pool heads (same fields
- *               game/fn_80105FEC.c/game/fn_80104F48.c drain)
+ *               dsp/fn_80105FEC.c/dsp/fn_80104F48.c drain)
  *   +0xE70+i*4 (16 slots) a resolved note-name cache (u16 id + 2 bytes),
- *               matches game/fn_80104F48.c's own "nameEntry"/slotRec
+ *               matches dsp/fn_80104F48.c's own "nameEntry"/slotRec
  *               fields
  *   +0xEB0      this record's own "channel+0x17" value (used as the
  *               fn_80106B88/fn_8011BBFC/fn_8011BFE4 "channel" argument
  *               throughout the sound-object cluster)
- *   +0xEE0      dispatch-pending flag (game/MaybeDispatchSoundObjectEvent.c)
+ *   +0xEE0      dispatch-pending flag (dsp/MaybeDispatchSoundObjectEvent.c)
  *   +0xEE1      arg5
- *   +0xEE2      a mod-5 counter (game/fn_80105FEC.c)
+ *   +0xEE2      a mod-5 counter (dsp/fn_80105FEC.c)
  * lbl_8029C59C/lbl_8029C5A4/lbl_8029C5A0 are the free-list head, active-
  * list head, and a 2nd "pending" list head respectively (all 3 already
- * confirmed via game/fn_80105FEC.c and game/MaybeDispatchSoundObjectEvent.c).
+ * confirmed via dsp/fn_80105FEC.c and dsp/MaybeDispatchSoundObjectEvent.c).
  */
 extern void *lbl_8029C59C;
 extern void *lbl_8029C5A4;

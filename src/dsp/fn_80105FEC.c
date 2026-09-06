@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include <math.h>
 #include "m2c_macros.h"
-#include "game/fn_80105FEC.h"
+#include "dsp/fn_80105FEC.h"
 
 /* Sound-object record fields confirmed by cross-reference against
- * game/MaybeAllocateSoundObject.c (same struct, same lbl_8029C59C free-list/
+ * dsp/MaybeAllocateSoundObject.c (same struct, same lbl_8029C59C free-list/
  * lbl_8029C5A4 active-list head globals): unk0/unk4 are the active-list
  * next/prev pointers, unk9 is the object's own pool-slot index, unkEB0 is
  * the channel byte passed to fn_80109800, unk14E4 is the optional
@@ -42,7 +42,7 @@ extern s32 fn_8010A1D8(void);
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. Real
  * return type is void, not the s32 the pre-existing extern placeholder
- * header guessed (include/game/fn_80105FEC.h, referenced by
+ * header guessed (include/dsp/fn_80105FEC.h, referenced by
  * game/DebugMarker.c's own MaybeRunDebugMarkerCallback as a bare
  * `fn_80105FEC(0x100);` statement that never used the return value) -
  * confirmed via disasm: the early `arg0 == 0` exit branches straight to
@@ -67,7 +67,7 @@ extern s32 fn_8010A1D8(void);
  *    fn_800FC4AC per game/sweep/sweep_800FE98C.c) and floor() (the real
  *    MSL libm function - confirmed single-argument via disasm, m2c had
  *    over-guessed extra args from incidental register liveness, same
- *    class of bug fixed in game/fn_80107990.c's TableSin calls), then
+ *    class of bug fixed in dsp/fn_80107990.c's TableSin calls), then
  *    forwards the floored ratio to fn_80105B50.
  *  - drains 2 (single-voice) or 16 (multi-voice) small per-node freelists
  *    (unkE64[i]/unkE68[i]) whose entries pass a "should reclaim" test

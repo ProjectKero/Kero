@@ -5,7 +5,7 @@
  * is the event type (switched on below), +0xC/+0x10/+0x15/+0x8 are other
  * per-event fields whose exact meaning is unconfirmed beyond their use
  * here. lbl_8029C598 is the current sound object (same global
- * game/fn_80105FEC.c uses). The repeated "read a byte, if bit 0x80 is
+ * dsp/fn_80105FEC.c uses). The repeated "read a byte, if bit 0x80 is
  * set it's a 2-byte little/big continuation value, else a plain 7-bit
  * value" block (4 near-identical copies below) is a real MIDI-style
  * variable-length duration decoder - kept duplicated per real branch,
@@ -56,7 +56,7 @@ extern s32 fn_80107534(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5,
  *    MaybeDispatchSoundObjectEvent, set/offset a per-note pan/volume
  *    table entry, silence a note via fn_8011BBFC, or drain both
  *    unkE64/unkE68 free-lists onto unkE6C - same drain idiom as
- *    game/fn_80105FEC.c); anything else forwards via fn_8011B4D0 with the
+ *    dsp/fn_80105FEC.c); anything else forwards via fn_8011B4D0 with the
  *    raw sub-event id (temp_r3_3) as its own event-type argument. If the
  *    high bit is instead clear, it's a real "note on" - clamps a
  *    transposed pitch/velocity pair through arg0->unk10->unkC's own
