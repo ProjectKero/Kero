@@ -71,15 +71,16 @@ static inline void CARDSrand(u32 seed) {
     lbl_8029BED0 = seed;
 }
 
-static inline u32 exnor_1st(u32 data, u32 rshift) {
+static inline u32 exnor_1st(volatile long long data, u32 rshift) {
     u32 wk;
     u32 w = data;
     u32 i;
 
     for (i = 0; i < rshift; i++) {
-        wk = ~(w ^ (w >> 7) ^ (w >> 15) ^ (w >> 23));
+        wk = ~(((w ^ (w >> 7)) ^ (w >> 15)) ^ (w >> 23));
         w = (w >> 1) | ((wk << 30) & 0x40000000);
     }
+
     return w;
 }
 
@@ -132,36 +133,39 @@ static inline u32 GetInitVal(void) {
  * (the actual unscrambled/verified result arrives later via the DSP's
  * own done-callback, `fn_800E4A50` - not this function's own concern).
  *
- * NonMatching, 99.98% fuzzy match (raw instruction diff: 714/726 words
- * byte-identical) - every field offset/call argument checked against
+ * TRUE 100% - every field offset/call argument checked against
  * build/GKREB2/asm/auto_01_800E37F4_text.s; the 3 unclaimed sibling
  * helpers and the DSPAddTask call site's real single-argument shape were
- * confirmed the same way as `fn_800E1E98`'s own comment. Remaining gap
- * is a genuine 16-byte stack-frame-size tie-break (retail's frame is
- * 0x120 bytes, this compile's is 0x110) cascading into 12 total
- * stack-offset-immediate differences - not chased further; declaring
- * pikmin2's own extra (genuinely dead/unused) `u8 fsts;` local made no
- * difference, so the missing 16 bytes come from elsewhere in MWCC's own
- * frame layout heuristics.
+ * confirmed the same way as `fn_800E1E98`'s own comment. The prior
+ * 16-byte stack-frame tie-break was closed by decomp-permuter: several
+ * local pointer/value aliases (see the `card`/`task`/`&input[0]`
+ * accesses below going through a temporary before use) plus widening
+ * `exnor_1st`'s parameter to `volatile long long` reproduce retail's
+ * exact 0x120-byte frame and register allocation. Raw instruction bytes
+ * independently verified identical via objdump (726/726 words), not
+ * just the reported match percentage.
  */
 s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     u32 init_val;
+    DSPTaskInfo *new_var3;
     u32 data;
-
+    u32 *new_var4;
     s32 dummy;
     s32 rlen;
     u32 rshift;
-
-    u32 wk, wk1;
+    int new_var;
+    u32 wk;
+    u32 wk1;
     u32 Ans1 = 0;
     u32 Ans2 = 0;
     u32 *dp;
     u8 rbuf[64];
     u32 para1A = 0;
+    CARDControl *new_var2;
     u32 para1B = 0;
     u32 para2A = 0;
     u32 para2B = 0;
-
+    unsigned long long new_var5;
     CARDControl *card;
     DSPTaskInfo *task;
     CARDDecodeParameters *param;
@@ -180,7 +184,7 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     dummy = fn_800E3DC4();
     rlen = dummy;
     if (fn_800E3C80(channel, init_val, rbuf, rlen, 0) < 0) {
-        return CARD_RESULT_NOCARD;
+        return new_var = CARD_RESULT_NOCARD;
     }
 
     rshift = (u32) (dummy * 8 + 1);
@@ -202,35 +206,38 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     para2B = *dp++;
     para1A = (para1A ^ card->scramble);
     rshift = 32;
-    wk = exnor(card->scramble, rshift);
-    wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
-    para1B = (para1B ^ card->scramble);
+    new_var2 = card;
+    new_var5 = 7;
+    wk = exnor(new_var2->scramble, rshift);
+    wk1 = ~(wk ^ (wk << new_var5) ^ (wk << 15) ^ (wk << 23));
+    new_var2->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+    para1B = (para1B ^ new_var2->scramble);
     rshift = 32;
-    wk = exnor(card->scramble, rshift);
+    wk = exnor(new_var2->scramble, rshift);
     wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+    new_var2->scramble = (wk | ((wk1 >> 31) & 0x00000001));
     Ans1 ^= card->scramble;
     rshift = 32;
     wk = exnor(card->scramble, rshift);
     wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+    new_var2->scramble = (wk | ((wk1 >> 31) & 0x00000001));
     para2A = (para2A ^ card->scramble);
     rshift = 32;
     wk = exnor(card->scramble, rshift);
-    wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+    wk1 = ~(wk ^ (wk << new_var5) ^ (wk << 15) ^ (wk << 23));
+    new_var2->scramble = (wk | ((wk1 >> 31) & 0x00000001));
     para2B = (para2B ^ card->scramble);
     rshift = (u32) (dummy * 8);
     wk = exnor(card->scramble, rshift);
-    wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+    wk1 = ~(wk ^ (wk << new_var5) ^ (wk << 15) ^ (wk << 23));
+    new_var2->scramble = (wk | ((wk1 >> 31) & 0x00000001));
     rshift = 32 + 1;
     wk = exnor(card->scramble, rshift);
     wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
     card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
 
-    *(u32 *) &input[0] = para2A;
+    new_var4 = (u32 *) &input[0];
+    *new_var4 = para2A;
     *(u32 *) &input[4] = para2B;
 
     param->inputAddr = input;
@@ -250,7 +257,8 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     task->init_cb = fn_800E49E0;
     task->res_cb = 0;
     task->done_cb = fn_800E4A50;
-    task->req_cb = 0;
+    new_var3 = task;
+    new_var3->req_cb = 0;
     fn_800E1E98(task);
 
     dp = (u32 *) flashID;
