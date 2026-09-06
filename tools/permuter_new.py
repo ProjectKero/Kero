@@ -22,11 +22,16 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Subsystem (relative to src/dolphin/ or top-level src/ dir) -> MWCC version.
-# Derived from projectPiki/pikmin2's own configure.py lib->mw_version table,
-# cross-confirmed against Kero's own build.ninja wherever both exist.
+# Fallback subsystem (relative to src/dolphin/ or top-level src/ dir) -> MWCC
+# version, used ONLY when the real answer can't be read out of build.ninja
+# (see _lookup_ninja_build below - e.g. a brand new file not yet configured
+# into the build). Derived from pikmin2's own configure.py lib->mw_version
+# table; CONFIRMED STALE for at least "game"/"dsp"/"zlib" (real build.ninja
+# says GC/2.7 for all of them, not the 1.2.5n/2.6 this table would guess) -
+# don't trust this table over a real build.ninja lookup. Kept only as a
+# last-resort guess with a loud warning.
 VERSION_125N = {
-    "ai", "amcstubs", "ar", "base", "card", "db", "dsp", "dvd", "exi", "gba",
+    "ai", "amcstubs", "ar", "base", "card", "db", "dvd", "exi", "gba",
     "gd", "gx", "mtx", "odenotstub", "os", "OdemuExi2", "pad", "si", "thp", "vi",
 }
 VERSION_26 = {"Runtime.PPCEABI.H", "MSL", "TRK_MINNOW_DOLPHIN"}
@@ -34,7 +39,9 @@ VERSION_26 = {"Runtime.PPCEABI.H", "MSL", "TRK_MINNOW_DOLPHIN"}
 
 def guess_version(dest_path: str) -> str:
     """dest_path is a src-relative path, e.g. src/dolphin/exi/EXIBios.c or
-    src/TRK_MINNOW_DOLPHIN/foo.c."""
+    src/TRK_MINNOW_DOLPHIN/foo.c. LAST-RESORT fallback only - see
+    _lookup_ninja_build, which reads the real answer straight out of
+    build.ninja and is used first whenever it can find the file."""
     parts = dest_path.replace("\\", "/").split("/")
     # parts[0] == "src"
     if len(parts) >= 2 and parts[1] == "dolphin" and len(parts) >= 3:
@@ -51,6 +58,49 @@ def guess_version(dest_path: str) -> str:
           f"Verify against pikmin2's configure.py or Kero's build.ninja before trusting results!",
           file=sys.stderr)
     return "2.6"
+
+
+def lookup_ninja_build(root: str, src_rel_path: str):
+    """Read the REAL per-object mw_version + cflags for src_rel_path (e.g.
+    "src/game/Foo.c") straight out of the generated build.ninja, so
+    compile.sh always matches EXACTLY what the real build uses for that
+    file. This exists because the alternative (a hand-maintained
+    subsystem->version table, plus a separately hand-maintained copy of the
+    cflags list) silently drifts from reality - confirmed twice in one
+    session: guess_version's table said "game" defaults to 2.6, but
+    build.ninja says GC/2.7 for every src/game file, and the old hardcoded
+    compile.sh template was also missing "-use_lmw_stmw on" and "-lang=c"
+    that the real build passes. A wrong version/flags makes a byte-exact
+    match structurally impossible while looking like an ordinary residual
+    codegen gap - see kero_compiler_config_playbook memory.
+
+    Returns {"mw_version": "GC\\2.7", "cflags": "-nodefaults ...", ...} (the
+    raw ninja variable block for that build edge) or None if src_rel_path
+    isn't found (e.g. a brand new file not yet configured into the build,
+    or configure.py hasn't been (re)run since it was added)."""
+    ninja_path = os.path.join(root, "build.ninja")
+    if not os.path.isfile(ninja_path):
+        return None
+    with open(ninja_path, encoding="utf-8") as f:
+        raw = f.read().replace("\r\n", "\n")
+    # Ninja line continuation: a line ending in " $" continues on the next
+    # line. Join those first so every statement (build edge header, each
+    # "  key = value" line) lives on exactly one line, which makes the
+    # rest of this trivial to parse without a real ninja parser.
+    joined = re.sub(r" \$\n[ \t]*", " ", raw)
+    needle = src_rel_path.replace("/", "\\")
+    lines = joined.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("build ") and ": mwcc" in line and needle in line:
+            fields = {}
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("  "):
+                key, _, val = lines[j].strip().partition(" = ")
+                if key:
+                    fields[key] = val
+                j += 1
+            return fields
+    return None
 
 
 def extract_target_s(func_name: str, asm_file: str) -> str:
@@ -98,8 +148,25 @@ def main():
                    check=True, cwd=ROOT)
     print(f"assembled {target_o_path}")
 
-    version = guess_version(args.src_path) if args.src_path else "2.6 (NO --src-path GIVEN, UNVERIFIED)"
-    real_version = version.split()[0]
+    ninja_fields = lookup_ninja_build(ROOT, args.src_path) if args.src_path else None
+    if ninja_fields and "mw_version" in ninja_fields and "cflags" in ninja_fields:
+        # GC\2.7 -> 2.7
+        real_version = ninja_fields["mw_version"].split("\\")[-1]
+        cflags = ninja_fields["cflags"]
+        version_note = f"GC/{real_version} (read from build.ninja - exact)"
+    else:
+        version = guess_version(args.src_path) if args.src_path else "2.6 (NO --src-path GIVEN, UNVERIFIED)"
+        real_version = version.split()[0]
+        cflags = (
+            '-nodefaults -proc gekko -align powerpc -enum int -fp hardware '
+            '-Cpp_exceptions off -O4,p -inline auto '
+            '-pragma "cats off" -pragma "warn_notinlined off" '
+            '-maxerrors 1 -nosyspath -RTTI off -fp_contract on '
+            '-str reuse -multibyte -DNDEBUG=1 '
+            '-i include -i build/GKREB2/include '
+            '-DBUILD_VERSION=0 -DVERSION_GKREB2'
+        )
+        version_note = f"GC/{real_version} -- GUESSED, could not find {args.src_path} in build.ninja, UNVERIFIED"
 
     # Use an absolute cd target rather than a relative "../.."-style
     # climb: dest_dir's depth below ROOT varies by caller (a flat
@@ -115,17 +182,11 @@ IN="$1"
 shift
 OUT_FLAG="$1"
 OUT="$2"
-"$MWCC" -nodefaults -proc gekko -align powerpc -enum int -fp hardware \\
-    -Cpp_exceptions off -O4,p -inline auto \\
-    -pragma "cats off" -pragma "warn_notinlined off" \\
-    -maxerrors 1 -nosyspath -RTTI off -fp_contract on \\
-    -str reuse -multibyte -DNDEBUG=1 \\
-    -i include -i build/GKREB2/include \\
-    -DBUILD_VERSION=0 -DVERSION_GKREB2 \\
-    -c "$IN" -o "$OUT"
+"$MWCC" {cflags} -c "$IN" -o "$OUT"
 """
     with open(os.path.join(args.dest_dir, "compile.sh"), "w", encoding="utf-8", newline="\n") as f:
         f.write(compile_sh)
+    print(f"compile.sh cflags/version source: {version_note}")
 
     objdump_abs = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-objdump.exe").replace("\\", "/")
     settings = f"""compiler_type = "mwcc"

@@ -91,7 +91,11 @@ def _parse_args(argv):
     # value (--algorithm/--keep-prob/-j/--priority/--only-if-below/--speed
     # all take one following value). Good enough for this project's own
     # call sites (always a single directory, no exotic flag combos).
-    value_flags = {"--algorithm", "--keep-prob", "-j", "--priority", "--only-if-below", "--speed"}
+    value_flags = {
+        "--algorithm", "--keep-prob", "-j", "--priority", "--only-if-below", "--speed",
+        # Population/evolutionary mode (tools/patches/permuter/0002-*.patch)
+        "--population-size", "--generation-interval", "--population-fresh-fraction",
+    }
     dirs = []
     passthrough = []
     stall_timeout = DEFAULT_STALL_TIMEOUT
