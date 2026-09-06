@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
 #include "game/GameState.h"
@@ -14,7 +15,9 @@
 #include "game/fn_800BDC60.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_801400A0.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
+#include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
 
 extern s32 g_actorManager;
@@ -142,17 +145,66 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * anywhere in the disassembly).
  *
  * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees, at least one genuinely under-determined
- * stack-local layout in the entity-spawn loop, same caveics as Sudden
- * Death's own init) - real control flow/field offsets/call shapes above are
- * all confirmed via m2c + ground-truth disasm cross-check where explicitly
- * noted, not guessed.
+ * still-unnamed `fn_` callees) - real control flow/field offsets/call shapes
+ * above are all confirmed via m2c + ground-truth disasm cross-check where
+ * explicitly noted, not guessed.
+ *
+ * 3 real bugs found+fixed 2026-09-06 (64.5% -> 72.1% fuzzy), confirmed via
+ * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
+ * 1) `fn_800AD458`'s 4th arg (asset-load completion callback) was the WRONG
+ *    function - `fn_80095334` (Sudden Death's own distinct callback,
+ *    copy-pasted from that sibling file) instead of the real
+ *    `fn_800905C0` (confirmed via the real relocation at this call site's
+ *    own `lis`/`addi` pair).
+ * 2) `fn_80134AC8`'s call was missing a genuine (if dead-in-the-callee) 7th
+ *    argument - ground-truth disasm shows `li r9,0` immediately before the
+ *    call even though the 0x20-byte callee body never reads r9; the real
+ *    signature takes 7 args.
+ * 3) The entity-spawn loop's rotation-matrix setup was calling
+ *    `fn_801420F8` with a bogus m2c-guessed 3-arg signature
+ *    (`(spawn, sub, s32)`) and then `memcpy`-ing 8 floats straight out of
+ *    the per-entity TEMPLATE record into the spawned object's own rotation
+ *    field - reading uninitialized/wrong template bytes instead of a real
+ *    computed rotation, a genuine gameplay-visible spawn-orientation bug.
+ *    `fn_801420F8`'s real, project-wide-confirmed signature is `void *
+ *    fn_801420F8(Mtx44 dst, f32 farg0)` (a Y-axis rotation-matrix builder,
+ *    see game/BuildRotationMatrices.h) - the real call builds a LOCAL Mtx44
+ *    from the per-course carousel angle at `tmpl+0x14`, then copies its 3x3
+ *    upper-left submatrix into the object's own `+0x44` field, exactly
+ *    matching the already-confirmed sibling spawn loop in
+ *    game/CourseSelectStateInit.c. `sub` (obj->0x74) is NOT one of
+ *    fn_801420F8's arguments at all - the 2 `sub->` stores right before the
+ *    call are unrelated, separate field writes.
+ *
+ * LevelStateSuddenDeath.c's own entity-spawn loop has the textually
+ * IDENTICAL memcpy-based bug (same wrong fn_801420F8 signature/call shape)
+ * - fix there too, not just here.
+ *
+ * Remaining gap after these 3 fixes is a real, chased-but-unresolved
+ * register-allocation tie-break: retail caches `g_actorManager` into ONE
+ * callee-saved register (r28) for the WHOLE function (reused at
+ * MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/fn_800ABFE0/
+ * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
+ * the 2 `->0x44` field reads (fn_80134AC8/fn_80134D70's args) - reproduced
+ * here via a local `actorManager` variable read at the same early point in
+ * the function (before `GameHeapAlloc`), used at the same call sites,
+ * leaving the 2 `->0x44` reads as raw `g_actorManager` reads. This closed
+ * the large majority of the gap, but our compile still uses 1 more
+ * callee-saved register than retail (r23-r31 vs r24-r31) and a bigger stack
+ * frame (0xe0 vs 0x90) - tried a bounded permuter run (~3500 iterations,
+ * `-j 8 --best-only --stop-on-zero`), base score was anomalously high
+ * (11240, not the "tens" a clean single-function base.c should show - this
+ * function calls ~25 different `fn_` externs, several still-unlanded,
+ * matching this project's own documented "heavy extern-to-unlanded-function
+ * use inflates the score" caveat) and it plateaued without reaching 0 -
+ * not chased further this session, a good candidate for a future longer run
+ * or a structural lever (see kero_register_tiebreak_playbook).
  */
 void InitLevelStateStrokePlay(void) {
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
     extern s32 fn_80050788(void);
-    extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only (same target Sudden Death's init passes) */
+    extern void fn_800905C0(void); /* still-unclaimed callback target, passed by address only - confirmed via ground-truth disasm reloc at +0xe2/+0xee, NOT fn_80095334 (that's Sudden Death's own distinct callback, confirmed separately) */
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
@@ -161,31 +213,32 @@ void InitLevelStateStrokePlay(void) {
     extern void fn_800CC804(s32 channel);
     extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);
-    extern void fn_801420F8(f32 *out, void *a, s32 b);
     extern void fn_80007C20(void *ctx, s32 a, s32 flags, void *actorObj);
-    extern void fn_80134AC8(void *base, s32 index, s16 a, s16 b, s16 c, s16 d);
+    extern void fn_80134AC8(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7);
     extern void *fn_800ABFE0(void *unused, void *b, void *c); /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
     s32 i;
     s32 channel;
+    void *actorManager;
     s32 rectA[4] __attribute__((aligned(16)));
     s32 rectB[4] __attribute__((aligned(16)));
 
     lbl_8029C142 = 0;
+    actorManager = (void *) g_actorManager;
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
     g_levelData = ctx;
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;
 
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeResetActorManager(actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();
     fn_800BC7EC();
 
-    fn_80134AC8((void *) (*(s32 *) ((u8 *) g_actorManager + 0x44)), 0, 0xDD, 0x2B, 0x13, 4);
+    fn_80134AC8((void *) (*(s32 *) ((u8 *) g_actorManager + 0x44)), 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     ctx[0x85F0] = g_levelTransitionParams[1];
     ctx[0x85F1] = g_levelTransitionParams[0];
@@ -195,8 +248,8 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    fn_800AD458((void *) g_actorManager, &lbl_80167448[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
-    MaybeInitObjectPoolNodes(g_actorManager, ctx + 0x1164, 0);
+    fn_800AD458(actorManager, &lbl_80167448[(s32) g_levelTransitionParams[1]], 1, (s32) fn_800905C0);
+    MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
@@ -240,15 +293,14 @@ void InitLevelStateStrokePlay(void) {
     for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
         u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0((void *) g_actorManager, (u8 *) lbl_80167778 + (kind - 1) * 8,
+        void *obj = fn_800ABFE0(actorManager, (u8 *) lbl_80167778 + (kind - 1) * 8,
             (void *) *(s32 *) ((u8 *) lbl_80167778 + kind * 8 - 4));
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
             s32 flags;
             u16 field2 = *(u16 *) (tmpl + 2);
-            f32 spawn[3];
-            f32 out[9];
+            Mtx44 rotMtx;
 
             *(u8 *) ((u8 *) obj + 0x17) = tmpl[1];
             flags = *(s32 *) ((u8 *) obj + 0x10) | *(s32 *) (tmpl + 4);
@@ -267,13 +319,34 @@ void InitLevelStateStrokePlay(void) {
 
             *(f32 *) ((u8 *) sub + 0x18) = lbl_8029E8B4;
             *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
-            fn_801420F8(spawn, sub, *(s32 *) (tmpl + 0x14));
 
-            out[0] = spawn[0];
-            memcpy(out + 1, tmpl + 0x18, sizeof(f32) * 8);
-
-            *(f32 *) ((u8 *) obj + 0x44) = out[0];
-            memcpy((u8 *) obj + 0x48, out + 1, sizeof(f32) * 8);
+            /* BUG FIX: this was previously calling fn_801420F8 with the
+             * wrong signature/args (`fn_801420F8(spawn, sub, *(s32*)(tmpl+
+             * 0x14))`, a bogus 3-arg m2c guess) and then memcpy'ing 8 floats
+             * straight out of the template record (tmpl+0x18) into obj's own
+             * rotation-matrix field - reading uninitialized/wrong template
+             * bytes instead of a real rotation matrix. fn_801420F8's real,
+             * confirmed signature is `void *fn_801420F8(Mtx44 dst, f32
+             * farg0)` (see game/BuildRotationMatrices.h) - a Y-axis
+             * rotation-matrix builder. Ground-truth disasm confirms `sub` is
+             * NOT one of its arguments (the 2 sub-> stores just above are
+             * unrelated, separate field writes); the real dst is a LOCAL
+             * Mtx44 stack buffer, and farg0 is `tmpl+0x14` read as a float
+             * (the per-course carousel angle), matching the confirmed sibling
+             * spawn loop in game/CourseSelectStateInit.c exactly. The 3x3
+             * upper-left submatrix (skipping each row's own 4th column) is
+             * then copied into obj's own +0x44 rotation field - real
+             * gameplay-visible spawn-rotation bug, not a register tie-break. */
+            fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));
+            *(f32 *) ((u8 *) obj + 0x44) = rotMtx[0][0];
+            *(f32 *) ((u8 *) obj + 0x48) = rotMtx[0][1];
+            *(f32 *) ((u8 *) obj + 0x4C) = rotMtx[0][2];
+            *(f32 *) ((u8 *) obj + 0x50) = rotMtx[1][0];
+            *(f32 *) ((u8 *) obj + 0x54) = rotMtx[1][1];
+            *(f32 *) ((u8 *) obj + 0x58) = rotMtx[1][2];
+            *(f32 *) ((u8 *) obj + 0x5C) = rotMtx[2][0];
+            *(f32 *) ((u8 *) obj + 0x60) = rotMtx[2][1];
+            *(f32 *) ((u8 *) obj + 0x64) = rotMtx[2][2];
 
             *(f32 *) ((u8 *) obj + 0x38) = *(f32 *) (tmpl + 8);
             *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
@@ -321,8 +394,8 @@ void InitLevelStateStrokePlay(void) {
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) (*(u8 **) ((u8 *) g_actorManager + 0xC) + 0x2F0) = 1;
-    fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC), ctx + 0x18, kStateFieldC150Zero,
+    *(s32 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 1;
+    fn_800BDC60(*(void **) ((u8 *) actorManager + 0xC), ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
     fn_80066F10(ctx + 0x10000);
