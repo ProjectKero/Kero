@@ -79,7 +79,13 @@ extern void *lbl_80167B98[32];
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
  * unconfirmed, flagged honestly rather than dropped from the signature.
  * Decompiled via m2c + ground-truth disasm cross-check; NOT yet
- * byte-tuned against retail. */
+ * byte-tuned against retail.
+ *
+ * A follow-up decomp-permuter pass (base score 445, ~4,800 iterations,
+ * -j 20, genetic mode) found ZERO score improvements of any kind over
+ * this base - not even an invalid/broken candidate. Confirmed genuine
+ * plateau for the remaining gap (97.75% fuzzy, 548 bytes), not
+ * re-chased further this pass. */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
     /* permuter-found register-allocator perturbation: an aliasing local
      * (`new_var`, unused otherwise) plus a semantically-empty 64-bit
