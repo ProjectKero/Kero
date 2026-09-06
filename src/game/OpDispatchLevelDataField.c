@@ -12,7 +12,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
-#include "game/fn_8012f6cc.h"
+#include "game/fn_8012F588.h"
 #include "game/fn_80141188.h"
 
 #if defined(__MWERKS__)
@@ -316,8 +316,14 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(s32 *) (level + 4) &= ~0x1000;
         return;
     case 21:
+        /* CORRECTED - a real wrong-callee bug (fn_8012f6cc has no other
+         * real caller anywhere in the project, the same misattribution
+         * class this file's earlier pass already fixed elsewhere; the
+         * real callee, fn_8012F588, is a genuinely-used function with
+         * real callers in game/LevelStateUpdate.c and siblings, confirmed
+         * via ground-truth disasm at this exact call site). */
         if (*(u32 *) (level + 0x378) == 0) {
-            *(void **) (level + 0x378) = fn_8012f6cc(0xC, 0x100, 0x40);
+            *(void **) (level + 0x378) = fn_8012F588(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC(level + 0x300, level + 0x354, 1) != 0) {
             fn_8003ED64(level + 0x300);
