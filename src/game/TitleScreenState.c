@@ -99,8 +99,14 @@ extern f32 g_titlePromptTimeoutSeconds;
  * re-verified via raw_bytes_match, confirming it's still 6 raw diffs
  * (worse, not better) despite the lower permuter score - a scorer/
  * raw-bytes mismatch, not a real improvement (see
- * kero_permuter_setup memory's scorer-false-positive caution). Not
- * chased further.
+ * kero_permuter_setup memory's scorer-false-positive caution). RE-RAN
+ * 2026-09-06 for a longer ~5200-iteration session testing for the
+ * false-negative-short-run pattern - this time it found a "zero score"
+ * candidate, but it's semantically broken: it discards the real
+ * `g_titlePromptTimeoutSeconds` comparison value entirely, replacing
+ * it with the literal `-1` reinterpreted as `unsigned int` (effectively
+ * disabling the 30s attract-mode timeout). Discarded without landing
+ * regardless of score. Not chased further.
  */
 s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
