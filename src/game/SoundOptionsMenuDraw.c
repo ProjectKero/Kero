@@ -168,24 +168,54 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
  * per-call-site `addi r3,r31,0x1e0` + `addi r3,r3,N` shape instead of
  * folding straight to one `addi`.
  *
- * Remaining gap (raw_bytes_match: still NOT identical, ~398 raw word
- * diffs, our compiled size 0x66c vs retail's real 0x718 - 172 bytes
- * short): for roughly three dozen of the address computations above
- * (mostly the ones with NO runtime-computed mask, e.g. plain `atlas +
- * 0x40`), MWCC folds `hubBase + 0x1E0 + N` into a single immediate
- * (`addi r3,r31,0x220`) the same way in every isolated/small-scale
- * compile test tried (plain inline arithmetic, a `static` helper under
- * `-inline auto`, a real struct-field+array-index expression, 20+ uses of
- * the identical subexpression in one function - all still fold to one
- * instruction), yet retail's real, much larger/higher-register-pressure
- * function keeps them as two separate adds throughout. Same effect
- * observed on the prologue's register-save shape (retail: 4 individual
- * `stw` for r28-r31; ours: one `stmw r27,0xc(r1)` saving 5 registers,
- * r27 extra) - both read as one MWCC -O4 optimizer/register-allocator
- * budget difference that only manifests at this function's real size and
- * complexity, not reproducible in a smaller test file. Not chased
- * further this pass; a permuter run against the full function is the
- * next thing to try.
+ * UPDATED (fresh ground-truth pass, 2026-09-06) - found and fixed a 2nd,
+ * bigger real structural bug missed by the earlier pass: retail re-reads
+ * each `u8` state field (stereoMono/toggle28/controllerType/bgmVolume/
+ * seVolume) via a FRESH load and recomputes the FULL selection-mask
+ * expression immediately before EACH individual use, rather than caching
+ * the field or its derived isSet/isClear/mask value into a local reused
+ * across 2-6 draw calls - the "don't cache a field, retail re-reads it
+ * fresh before every use" pattern (see kero_register_tiebreak_playbook).
+ * Confirmed by ground-truth disasm showing a repeated `lbz` immediately
+ * before every use in the stereoMono/toggle28/controllerType blocks (2-6
+ * uses each) and, in the BGM/SE volume loop, retail computing+using the
+ * BGM mask and calling DrawQuadOffsetX BEFORE it even reads seVolume for
+ * the 2nd call (not both fields hoisted to the loop top). Removing all the
+ * cached `stereoMono`/`isSet`/`isClear`/`toggle28`/`controllerType`/`isA`/
+ * `isB`/`isC`/`bgmVolume`/`seVolume`/`bgmMask`/`seMask` locals and inlining
+ * a fresh `menuState->field` read into each use site directly: fuzzy match
+ * 66.3% -> 76.8%, raw compiled size 0x66c -> 0x700 (retail 0x718, was 172
+ * bytes short, now only 24). This also dropped the function's live
+ * register count enough that the prologue/epilogue now compile with 4
+ * individual `stw`/`lwz` (matching retail byte-for-byte), not the earlier
+ * 5-register `stmw`/`lmw` - confirming the earlier "not reproducible in a
+ * smaller test file" prologue gap was a genuine downstream symptom of this
+ * same over-caching bug, not a separate unfixable optimizer-budget effect.
+ *
+ * Remaining gap (raw_bytes_match: still NOT identical, ~400 raw word
+ * diffs but now almost entirely pure register-renumbering - the control
+ * flow, call order, and instruction COUNT per block are identical, only
+ * WHICH saved register holds `menuState` (r30 in retail, r28 here) and a
+ * couple of sibling locals differs, cascading into every field access):
+ * for a handful of the remaining address computations (the ones with NO
+ * runtime-computed mask, e.g. plain `atlas + 0x40`, and the controller-icon
+ * block's 3 fixed quads/base), MWCC still folds `hubBase + 0x1E0 + N` into
+ * a single immediate the same way in every isolated/small-scale compile
+ * test tried, while retail's real function keeps them as two separate
+ * adds - confirmed NOT reproducible in a small test file (see
+ * kero_register_tiebreak_playbook's documented boundary case). Separately,
+ * confirmed via an isolated single-function test (`nortest.c`, kept only
+ * as an investigation artifact, not landed) that the `~((a-b)|(b-a))>>31`
+ * idiom compiles to a 2-instruction `or`+self-`nor` here, never retail's
+ * single 2-operand `nor rd,ra,rb` - every variant tried (operand-order
+ * swap, named temps in either declaration order, De Morgan's form) still
+ * produced `or`+`nor`; only an idiom using a literal unary negation
+ * (`d | -d`) produced a fused `nor`, but that emits PPC's `neg` opcode
+ * instead of retail's real two independent `subf`s, so it would NOT
+ * byte-match either - genuinely unresolved, not just unchased. A permuter
+ * run (tools/permuter_work/MaybeDrawSoundOptionsMenu, `-j 8
+ * --best-only --stop-on-zero`) is in progress against the real 6-diff
+ * residual as the next thing to try.
  */
 void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     u8 *hubBase = g_hubTransitionHandlers;
@@ -219,15 +249,17 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x70), 0x640);
     DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x80), 0x640);
 
-    {
-        s32 stereoMono = menuState->stereoMono;
-        s32 isSet = (s32) (-(s32) stereoMono | stereoMono) >> 0x1F;
-        s32 isClear = -((menuState->stereoMono == 0) & 1);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x27) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x27) * 0x10), 0x708, 0x80);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0xE) * 0x10), 0x640);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x10) * 0x10), 0x640);
-    }
+    /* CONFIRMED via ground-truth disasm: retail re-reads menuState->stereoMono
+     * fresh (a new lbz) and recomputes the FULL isSet/isClear mask expression
+     * before EACH of the 4 uses below, rather than caching stereoMono or its
+     * derived mask into a local reused across all 4 - the classic "don't
+     * cache a field, retail re-reads it fresh before every use" pattern (see
+     * kero_register_tiebreak_playbook). Written inline, no cached locals, to
+     * match. */
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0x27) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->stereoMono == 0) & 1) + 0x27) * 0x10), 0x708, 0x80);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0xE) * 0x10), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->stereoMono == 0) & 1) + 0x10) * 0x10), 0x640);
 
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeFlushChannelState();
@@ -243,40 +275,37 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
         DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isRow2 + 0xC) * 0x10), 0x708);
     }
 
+    /* CONFIRMED via ground-truth disasm: retail computes+uses the bgmVolume
+     * mask, THEN (only afterward) freshly re-reads menuState->seVolume and
+     * computes the seVolume mask - it does NOT hoist both u8 fields to the
+     * top of the loop body and compute both masks before either DrawQuadOffsetX
+     * call, as a "cache both fields up front" rewrite would. No cached
+     * bgmVolume/seVolume/bgmMask/seMask locals, to match. */
     offset = 0;
     for (i = 0; i < 4; i++) {
-        u8 bgmVolume = menuState->bgmVolume;
-        u8 seVolume = menuState->seVolume;
-        s32 bgmMask = (s32) ~((i - bgmVolume) | (bgmVolume - i)) >> 0x1F;
-        s32 seMask = (s32) ~((i - seVolume) | (seVolume - i)) >> 0x1F;
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (bgmMask + 0x12) * 0x10), 0x640, offset);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (seMask + 0x14) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((i - menuState->bgmVolume) | (menuState->bgmVolume - i)) >> 0x1F) + 0x12) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((i - menuState->seVolume) | (menuState->seVolume - i)) >> 0x1F) + 0x14) * 0x10), 0x640, offset);
         offset += 0x43;
     }
 
-    {
-        s32 toggle28 = menuState->toggle28;
-        s32 isSet = (s32) (-(s32) toggle28 | toggle28) >> 0x1F;
-        s32 isClear = -((menuState->toggle28 == 0) & 1);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x29) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x29) * 0x10), 0x708, 0x80);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isSet + 0x16) * 0x10), 0x640);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isClear + 0x18) * 0x10), 0x640);
-    }
+    /* Same re-read-fresh-per-use pattern as the stereoMono block above,
+     * confirmed via ground-truth disasm - no cached toggle28/isSet/isClear
+     * locals. */
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x29) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->toggle28 == 0) & 1) + 0x29) * 0x10), 0x708, 0x80);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x16) * 0x10), 0x640);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->toggle28 == 0) & 1) + 0x18) * 0x10), 0x640);
 
-    {
-        u8 controllerType = menuState->controllerType;
-        s32 isA = -((controllerType == 0) & 1);
-        s32 isB = (s32) ~((controllerType - 1) | (1 - controllerType)) >> 0x1F;
-        s32 isC = (s32) ~((controllerType - 2) | (2 - controllerType)) >> 0x1F;
-
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isA + 0x2B) * 0x10), 0x708, 0);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isB + 0x2B) * 0x10), 0x708, 0x56);
-        DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (isC + 0x2B) * 0x10), 0x708, 0xAC);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isA + 0x1A) * 0x10), 0x708);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isB + 0x1C) * 0x10), 0x708);
-        DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (isC + 0x1E) * 0x10), 0x708);
-    }
+    /* Same re-read-fresh-per-use pattern, confirmed via ground-truth disasm:
+     * retail re-reads menuState->controllerType (a fresh lbz) and
+     * recomputes the full isA/isB/isC mask expression before EACH of the 6
+     * uses below - no cached controllerType/isA/isB/isC locals. */
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->controllerType == 0) & 1) + 0x2B) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0x56);
+    DrawQuadOffsetX((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0xAC);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (-((menuState->controllerType == 0) & 1) + 0x1A) * 0x10), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x1C) * 0x10), 0x708);
+    DrawQuad((TexturedRect *) (hubBase + 0x1E0 + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x1E) * 0x10), 0x708);
 
     DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2C0), 0x708);
     DrawQuad((TexturedRect *) (hubBase + 0x1E0 + 0x2D0), 0x708);
