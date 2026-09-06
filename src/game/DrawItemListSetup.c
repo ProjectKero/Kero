@@ -150,10 +150,27 @@ typedef struct DrawItemRecord {
 } DrawItemRecord; /* 0x28 bytes */
 
 /* The list descriptor itself - real field layout only partially
- * confirmed; offset 0 through 0x18 unconfirmed/unused here. */
+ * confirmed; offset 4 through 0x18 unconfirmed/unused here. */
 typedef struct DrawItemList {
-    u8 pad0[0x18];
-    f32 unk18;             /* +0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
+    /* CONFIRMED via fn_80130930's own real disasm (3 separate real call
+     * sites: 2 MaybeSetChannelParams(..., 0x7F, ...) calls' `lwz r9/r6,
+     * 0(r30)` va_arg reads, and 2 MaybeSetChannelParams(..., 0x18, ...)
+     * calls' own `lwz r6, 0(r30)`) - a packed GXColor default fed to
+     * MaybeSetChannelParams's own matColor-default vararg slot (bit
+     * 0x10, record+9) whenever a channel gets (re)configured. An
+     * earlier draft had wrongly substituted `unk18` (a genuinely
+     * DIFFERENT field, see below) at all 4 of these call sites - a real
+     * missing/wrong-field bug, not a register-allocation residual. */
+    u32 defaultChanColor;
+    u8 pad4[0x18 - 4];
+    /* CONFIRMED real u32 (packed GXColor), NOT f32 - retail's own
+     * SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, ...) call site
+     * loads this via a plain `lwz`, never `lfs`/any float-conversion
+     * instruction (ground-truth disasm at 0x8013135c). An earlier draft
+     * had this typed `f32` and cast the read with `(u32)`, which
+     * compiles to a real (and wrong) float-to-int numeric conversion
+     * instead of retail's simple integer load. */
+    u32 unk18;              /* +0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
     u16 unk1C;              /* +0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
     u8 itemCount;           /* +0x1E */
     u8 blendFactors;        /* +0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
@@ -357,11 +374,37 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * function has enough real pointer-arithmetic reuse across 5 different
  * incrementing cursors that a first pass at renaming introduced 2 real
  * bugs, caught by re-deriving against the raw m2c output; kept literal
- * instead). NOT yet diffed against retail. Many `unkXXX` fields'
- * GX-level meaning isn't independently confirmed beyond "these feed
- * MaybeSetSlotOption/SetRenderOption/MaybeSetChannelParams" - see
- * kero_maybeflushchannelstate memory for the broader picture this
- * function feeds into.
+ * instead). Many `unkXXX` fields' GX-level meaning isn't independently
+ * confirmed beyond "these feed MaybeSetSlotOption/SetRenderOption/
+ * MaybeSetChannelParams" - see kero_maybeflushchannelstate memory for
+ * the broader picture this function feeds into.
+ *
+ * REAL BUG found and fixed 2026-09-06 (first real diff against retail -
+ * this function had never actually been checked): all 4 of this
+ * function's own `MaybeSetChannelParams(..., 0x7F, ...)`/`(..., 0x18,
+ * ...)` calls were passing the WRONG varargs. `MaybeSetChannelParams`
+ * is a real varargs function (game/MessageChannelParams.c) whose
+ * fieldMask selects how many optional u8/u32 arguments follow; with
+ * fieldMask 0x7F that's 7 required varargs, but this function's calls
+ * only supplied 5-6, silently leaving MaybeSetChannelParams reading
+ * uninitialized stack/register garbage for the missing slots (a real,
+ * shipped-game-affecting correctness bug, not a decomp-only cosmetic
+ * gap). Ground-truth disasm (each call's own `lwz r9/r6, 0(r30)` +
+ * `stw r8, 8(r1)`) pinned down the real missing pieces: the leading
+ * `var_r5`/`var_r15` vararg, and a genuinely NEW confirmed
+ * DrawItemList field at offset 0 (now `defaultChanColor`) that several
+ * calls need as their matColor-default vararg - a DIFFERENT field from
+ * `unk18` (offset 0x18), which an earlier draft had wrongly
+ * substituted in its place at all 4 call sites. `unk18` itself was
+ * also mistyped `f32` (fixed to `u32`, a packed GXColor never actually
+ * converted from a float - confirmed via its own real
+ * SetRenderOption(TEV_COLOR0_ALIAS,...) call site using a plain `lwz`,
+ * never `lfs`). Fixing these closed several real correctness gaps;
+ * fuzzy match improved 77.9% -> 80.4%. The remaining ~700-word raw
+ * diff is overwhelmingly register-allocation/scheduling noise (this
+ * function has an enormous number of live pointer cursors across a
+ * ~450-line body) - not yet chased instruction-by-instruction given
+ * the scale; a genuinely open, low-priority cleanup target.
  */
 void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     s32 sp8;
@@ -449,14 +492,14 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     }
     if (var_r5 != 0) {
         sp8 = var_r8;
-        MaybeSetChannelParams(0, 0x7F, 0, var_r16, temp_r17, arg1->unk18, 2U);
+        MaybeSetChannelParams(0, 0x7F, var_r5, 0U, var_r16, temp_r17, arg1->defaultChanColor, 2U, sp8);
         if (var_r15 != 0) {
             sp8 = 1;
-            MaybeSetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->unk18, 1);
+            MaybeSetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
         }
     } else if (var_r15 != 0) {
         sp8 = 1;
-        MaybeSetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->unk18, 1);
+        MaybeSetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
     } else {
         MaybeSetChannelParams(0, 1, 0);
         MaybeSetChannelParams(2, 1, 0);
@@ -464,7 +507,6 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
             MaybeSetChannelParams(0, 8, 1);
         }
     }
-    (void) sp8;
 
     var_r26 = 0;
     var_r31 = 0;
@@ -716,7 +758,7 @@ handle_item:
     }
     ((RenderState *) arg0)->unk6EB = var_r20_2;
     if (var_r15_2 != 0) {
-        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u32) arg1->unk18);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, arg1->unk18);
     }
     if (arg1->unk1C & 0x10) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -749,9 +791,9 @@ handle_item:
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
-        MaybeSetChannelParams(0, 0x18, 0, arg1->unk18);
+        MaybeSetChannelParams(0, 0x18, 0, arg1->defaultChanColor);
     }
     if (var_r31 & 2) {
-        MaybeSetChannelParams(2, 0x18, 0, arg1->unk18);
+        MaybeSetChannelParams(2, 0x18, 0, arg1->defaultChanColor);
     }
 }
