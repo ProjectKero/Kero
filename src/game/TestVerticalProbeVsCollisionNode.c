@@ -99,8 +99,8 @@ extern f32 kHalf; /* 0.5f */
  * transforms the local-space hit point back to world space into `*out`
  * via `TransformPoint`.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `fn_8012A244`'s exact purpose is best-effort (see its own extern
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h)
+ * rather than a raw offset-cast pointer; `fn_8012A244`'s exact purpose is best-effort (see its own extern
  * comment). NonMatching: every instruction in every branch (including the
  * 2-bit-field dispatch, the homogeneous-w `+1.0` terms, and the
  * asymmetric type-2 bound check) was cross-checked against ground-truth

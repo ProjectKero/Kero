@@ -78,7 +78,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    0x15c`) only if it improves the running best value, mirroring
  *    TestSweepVsFacePlaneAndPolygonWithThreshold.c's own accumulator pattern.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
+ * `self` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
  * the exact fn_80140F1C call signature and the final contact-point
  * write-back formula are best-effort (both depend on an unlanded/opaque
  * callee) - see the inline comments at each site. NonMatching: written as

@@ -65,7 +65,7 @@ extern f32 lbl_8024FE30[16];
  *    point was outside with the lerp toward the other, then counts the
  *    pass and continues. Accepted only if all 4 passes were counted.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h).
  * NonMatching: control flow and per-instruction math for the corner
  * build, min/max reduction, overlap test, and clip loop (including the
  * confirmed-but-unexplained single-plane-only clip behavior and the

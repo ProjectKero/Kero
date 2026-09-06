@@ -91,7 +91,7 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  * sentinel, the winning node's flags gain bit 0x400000 and `*other` is
  * set to the accumulated contact point.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * `self`/`node` are now real `CollisionNode *` (see include/game/CollisionNode.h).
  * NonMatching: the AABB query, octree walk, 3-way dispatch structure
  * (including the dead-but-real range-check branches), and the quad
  * path's external step-up/commit handling are confirmed via full

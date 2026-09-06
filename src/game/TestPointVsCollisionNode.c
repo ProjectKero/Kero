@@ -50,8 +50,8 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *   directly (no polygon/footprint test, unlike game/TestVerticalProbeVsCollisionNode.c's
  *   own types 0/1 - this is a plain padded-AABB containment check).
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `node->0x68`'s exact meaning is best-effort ("scale factor" per its
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
+ * `node->scale.x`'s exact meaning is best-effort ("scale factor" per its
  * multiplicative use against the shape radius). NonMatching: every
  * branch's real math and control flow (including the array-table
  * early-return asymmetry vs game/fn_800B32D0.c) confirmed via full

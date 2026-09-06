@@ -27,7 +27,8 @@ extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
  * `*outValue`, the node itself to `*outNode`, and returns 1; returns 0 if
  * QueryCollisionTreeRange found nothing or no candidate had the required flag.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h)
+ * rather than a raw offset-cast pointer.
  * NonMatching (raw_bytes_match: retail 540 bytes vs our 468): QueryCollisionTreeRange
  * (itself depending on the unlanded fn_8012C5C4) is not byte-matched, so
  * no byte-match attempted here either. Real logic and control flow
