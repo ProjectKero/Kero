@@ -61,25 +61,47 @@ extern const f32 kSegmentIntersectEpsilon;
  * own local `record` scratch buffer was undersized (0x1c bytes) for what
  * this function actually writes into it (posA/posB at +0xb8..+0xcf) -
  * widened there to fix a genuine stack-buffer overrun.
+ *
+ * Improved 34.3% -> 43.1% fuzzy (int register usage now byte-identical:
+ * only r30/r31, matching retail exactly) via 2 confirmed register-tiebreak
+ * levers: (1) `threshold`/`topBand` are read fresh AFTER the
+ * BuildNodeWorldToLocalMtx/TransformPoints setup calls, not cached into
+ * locals before them (retail reads them at that exact point too - caching
+ * earlier forces extra callee-saved registers to survive the calls, which
+ * retail's own compiled code never does); (2) `posA`/`posB` are addressed
+ * directly as `record`-relative immediate offsets at every use site
+ * instead of through separate pointer locals - confirmed via disasm that
+ * retail never holds a persistent posA/posB pointer register anywhere in
+ * the real compiled function. The remaining gap is the same paired-single-
+ * vs-scalar structural difference noted above (target 812 bytes vs our
+ * 552 - a real, not just register-order, size difference).
  */
 s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
     u8 mtx[0x40] __attribute__((aligned(16)));
-    f32 threshold = *(f32 *) (rec + 4);
-    f32 *posA = (f32 *) (rec + 0xb8);
-    f32 *posB = (f32 *) (rec + 0xc4);
-    f32 topY = n->extentMax.y;
-    f32 botY = n->extentMin.y;
-    f32 topBand = topY - lbl_8029ED70;
+    f32 threshold;
+    f32 topBand;
     f32 radiusPlusThresh;
     f32 segDelta[3];
 
     BuildNodeWorldToLocalMtx(mtx, node);
-    TransformPoints(mtx, posA, rec + 0x28, 2);
+    TransformPoints(mtx, rec + 0xb8, rec + 0x28, 2);
 
-    if (((posB[1] - threshold) > topBand && (posA[1] - threshold) > topBand) ||
-        ((posB[1] + threshold) < botY && (posA[1] + threshold) < botY)) {
+    /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
+     * calls above (not cached before them), and posA/posB deliberately
+     * addressed directly off `rec` at every use rather than through a
+     * separate pointer local - retail reads/addresses this way too
+     * (confirmed via disasm: no persistent posA/posB pointer register
+     * exists anywhere in the real compiled function, every access is a
+     * `record`-relative immediate offset). A cached pointer/value local
+     * here would force extra callee-saved registers to survive the 2
+     * calls above, which retail's own compiled code doesn't do. */
+    threshold = *(f32 *) (rec + 4);
+    topBand = n->extentMax.y - lbl_8029ED70;
+
+    if (((*(f32 *) (rec + 0xc8) - threshold) > topBand && (*(f32 *) (rec + 0xbc) - threshold) > topBand) ||
+        ((*(f32 *) (rec + 0xc8) + threshold) < n->extentMin.y && (*(f32 *) (rec + 0xbc) + threshold) < n->extentMin.y)) {
         return 0;
     }
 
@@ -90,17 +112,17 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
         radiusPlusThresh = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
     }
 
-    segDelta[0] = posB[0] - posA[0];
-    segDelta[1] = posB[1] - posA[1];
-    segDelta[2] = posB[2] - posA[2];
+    segDelta[0] = *(f32 *) (rec + 0xc4) - *(f32 *) (rec + 0xb8);
+    segDelta[1] = *(f32 *) (rec + 0xc8) - *(f32 *) (rec + 0xbc);
+    segDelta[2] = *(f32 *) (rec + 0xcc) - *(f32 *) (rec + 0xc0);
 
     if (!(segDelta[1] > kSegmentIntersectZero) &&
         !((segDelta[1] < kSegmentIntersectZero ? -segDelta[1] : segDelta[1]) < kSegmentIntersectEpsilon)) {
-        f32 t = (topY - posA[1]) / segDelta[1];
+        f32 t = (n->extentMax.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
 
         if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
-            f32 hitX = posA[0] + segDelta[0] * t;
-            f32 hitZ = posA[2] + segDelta[2] * t;
+            f32 hitX = *(f32 *) (rec + 0xb8) + segDelta[0] * t;
+            f32 hitZ = *(f32 *) (rec + 0xc0) + segDelta[2] * t;
 
             if ((hitX * hitX + hitZ * hitZ) < (radiusPlusThresh * radiusPlusThresh)) {
                 return 1;
@@ -110,11 +132,11 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
 
     if (!(segDelta[1] < kSegmentIntersectZero) &&
         !((segDelta[1] < kSegmentIntersectZero ? -segDelta[1] : segDelta[1]) < kSegmentIntersectEpsilon)) {
-        f32 t = (botY - posA[1]) / segDelta[1];
+        f32 t = (n->extentMin.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
 
         if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
-            f32 hitX = posA[0] + segDelta[0] * t;
-            f32 hitZ = posA[2] + segDelta[2] * t;
+            f32 hitX = *(f32 *) (rec + 0xb8) + segDelta[0] * t;
+            f32 hitZ = *(f32 *) (rec + 0xc0) + segDelta[2] * t;
 
             if ((hitX * hitX + hitZ * hitZ) < (radiusPlusThresh * radiusPlusThresh)) {
                 return 1;
@@ -122,9 +144,15 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
         }
     }
 
-    if ((posB[0] * posB[0] + posB[1] * posB[1] + posB[2] * posB[2]) < (radiusPlusThresh * radiusPlusThresh)) {
-        if (posB[1] < topY && posB[1] > botY) {
-            return 1;
+    {
+        f32 posBx = *(f32 *) (rec + 0xc4);
+        f32 posBy = *(f32 *) (rec + 0xc8);
+        f32 posBz = *(f32 *) (rec + 0xcc);
+
+        if ((posBx * posBx + posBy * posBy + posBz * posBz) < (radiusPlusThresh * radiusPlusThresh)) {
+            if (posBy < n->extentMax.y && posBy > n->extentMin.y) {
+                return 1;
+            }
         }
     }
 
