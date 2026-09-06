@@ -249,11 +249,13 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  * handle indirectly via GetTexCacheEntryPtr (its real 2-arg slot-pointer
  * signature, see this file's own extern comment) when
  * `texCacheIndex >= 0`, or clears the slot to 0 otherwise. Not yet
- * called from any landed file. 99.1% fuzzy / 5 raw-byte diffs left (up
- * from an initial 32/41-word gap) - the real bug from an earlier draft
- * (GetTexCacheEntryPtr's own 2nd argument missing) was already fixed;
- * most of the remaining gap was the same `lwzu`-style addressing idiom
- * as fn_801305D8/SetTevSwapModeTable (see kero_tevstage_setters
+ * called from any landed file. TRUE 100% (raw byte match, confirmed via
+ * objdump instruction-by-instruction comparison against
+ * build/GKREB2/obj/game/DrawEngineFlush.o) - up from an initial 32/41-word
+ * gap, then 99.1% fuzzy/5 raw-byte diffs. The real bug from an earlier
+ * draft (GetTexCacheEntryPtr's own 2nd argument missing) was already
+ * fixed; most of the remaining gap was the same `lwzu`-style addressing
+ * idiom as fn_801305D8/SetTevSwapModeTable (see kero_tevstage_setters
  * memory), but in 2 stages rather than 1: retail first materializes a
  * PARTIAL address (`base + slot*4`, no +0x1170 yet) into its own
  * register via a real `add`, then advances THAT register by +0x1170
@@ -270,15 +272,26 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  * most accesses, matching retail's real single `lis/addi` at function
  * entry kept live in r31) - re-deriving lbl_8029A810's address at each
  * of the 3 access sites (texCacheBase, the if-branch pointer, the
- * else-branch pointer) tripled the lis/addi pairs. The remaining 5
- * diffs are pure register-number swaps (r3/r4 vs retail's r4/r5) on
- * the `base[0x6E8] |=` line and the else-branch store - decomp-permuter
- * found a same-shape candidate (score 30) that got a real 2-instruction
- * shape fix (using `lbl_8029A810` directly instead of the cached
- * `base` local at 2 sites) but plateaued there across 400+ further
- * iterations; not fully closed.
+ * else-branch pointer) tripled the lis/addi pairs.
+ *
+ * 2026-09-06: closed the final 5-diff register-number-swap residual via
+ * decomp-permuter - the fix is the function's own DECLARED RETURN TYPE,
+ * `u16` instead of `void` (this is the same "return type affects
+ * scratch-register allocation" lever documented in this project's
+ * register-tiebreak playbook; there is still no actual `return`
+ * statement anywhere in the body, and retail's own disasm never sets
+ * r3 before `blr` - r3 is NOT genuinely returned). This is an ABI-level
+ * ARTIFICIAL PERTURBATION with no confirmed basis in real retail source
+ * (we have no evidence the real signature returns a value at all,
+ * only that declaring it non-`void` reproduces retail's exact register
+ * choices for the function BODY) - found via decomp-permuter at
+ * iteration 447 of a genetic-mode run (score 30 -> 0), confirmed via a
+ * real rebuild + raw objdump comparison against
+ * build/GKREB2/obj/game/DrawEngineFlush.o (every opcode/operand/
+ * relocation byte-identical). Treat any future caller of this function
+ * as needing to ignore its return value.
  */
-void fn_80130614(s32 slot, s32 texCacheIndex) {
+u16 fn_80130614(s32 slot, s32 texCacheIndex) {
     u8 *base = lbl_8029A810;
 
     if (texCacheIndex >= 0) {
