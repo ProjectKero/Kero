@@ -118,12 +118,14 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *    flow. StrokePlay's init has NO such block anywhere - it goes straight
  *    from the per-player registration loop into the entity-spawn loop.
  *
- * 6) Calls `MaybeCreateFadeTask()` (game/CreateFadeTask.c, already landed)
- *    and stores its result at `ctx+0x2A4`, immediately after `fn_80050788()`
- *    is stored at `ctx+0x2A0` - registers a real fade-out countdown task on
- *    entry. Not present in Sudden Death's init. Also zeroes a 2nd field,
- *    `ctx+0x11C` (real semantic unconfirmed, kept as a raw offset store),
- *    alongside the usual `ctx+0x7C` clear at the very end.
+ * 6) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
+ *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
+ *    end - Sudden Death's own init has no equivalent `ctx+0x11C` store.
+ *    CORRECTED 2026-09-06: this bullet used to also claim
+ *    `MaybeCreateFadeTask()`/`ctx+0x2A4` was StrokePlay-exclusive - it is
+ *    NOT; that was a real bug in game/LevelStateSuddenDeath.c (a whole
+ *    missing call, now fixed there too, see that file's own top comment) -
+ *    both states genuinely call it.
  *
  * Also confirmed IDENTICAL to Sudden Death's init: the `fn_80134D70`
  * dispatch call shape (`fn_80134D70(g_actorManager->0x44,
@@ -375,7 +377,9 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    ctx[0x2A0] = (u8) fn_80050788();
+    /* BUG FIX: was a truncating `ctx[0x2A0] = (u8) ...` byte store - real
+     * disasm shows `stw r3, 0x2a0(r27)`, a full 32-bit word store. */
+    *(s32 *) (ctx + 0x2A0) = fn_80050788();
     *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
 
     {
