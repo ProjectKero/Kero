@@ -385,15 +385,21 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 MaybePlayUISound(0x184);
                 return;
             }
+            /* state->0x7DE is NOT cached across these reads - real disasm
+             * shows retail re-reads it fresh (a plain `lbz`) at every use
+             * after the decrement/increment writeback, rather than reusing
+             * the already-computed new index value from a register (the
+             * same "retail re-reads a field fresh instead of caching it"
+             * pattern already confirmed repeatedly elsewhere in this file -
+             * here pushed one level further: not just a pointer, the plain
+             * scalar index itself is never kept in a local across 2+ uses). */
             if (inputBits & PAD_BUTTON_LEFT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7DE);
-                if (idx != 0) {
+                if (M2C_FIELD(state, u8 *, 0x7DE) != 0) {
                     f32 rate = lbl_8029DB9C;
-                    idx -= 1;
-                    M2C_FIELD(state, u8 *, 0x7DE) = idx;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, u8 *, 0x7DE) = (u8) (M2C_FIELD(state, u8 *, 0x7DE) - 1);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x177);
                 } else {
@@ -401,14 +407,12 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
-                u8 idx = M2C_FIELD(state, u8 *, 0x7DE);
-                if (idx < 2) {
+                if (M2C_FIELD(state, u8 *, 0x7DE) < 2) {
                     f32 rate = lbl_8029DB9C;
-                    idx += 1;
-                    M2C_FIELD(state, u8 *, 0x7DE) = idx;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, u8 *, 0x7DE) = (u8) (M2C_FIELD(state, u8 *, 0x7DE) + 1);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     MaybePlayUISound(0x177);
                     return;
@@ -1256,17 +1260,27 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     }
                     break;
                 case 1: /* BGM Volume */
+                    /* saveSlot->0xB6 is NOT cached across these blocks -
+                     * real disasm shows retail re-reads it FRESH (a plain
+                     * `lbz`) both for the post-decrement/increment "still
+                     * nonzero?" mute-flag check AND again as
+                     * MaybeSetBgmVolume's own argument, rather than reusing
+                     * the local `volume` value it already has in a
+                     * register - the same "retail re-reads a field fresh
+                     * instead of caching it" pattern this project has
+                     * confirmed repeatedly elsewhere. `volume` is kept only
+                     * for the initial 0/3-bound guard and the +-1 math. */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB6);
                         if (volume != 0) {
                             volume -= 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
-                            if (volume != 0) {
+                            if (M2C_FIELD(saveSlot, u8 *, 0xB6) != 0) {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
                             } else {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
                             }
-                            MaybeSetBgmVolume(volume);
+                            MaybeSetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
                             MaybePlayUISound(0x184);
                         } else {
                             MaybePlayUISound(0x17C);
@@ -1277,12 +1291,12 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (volume < 3) {
                             volume += 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
-                            if (volume != 0) {
+                            if (M2C_FIELD(saveSlot, u8 *, 0xB6) != 0) {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
                             } else {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
                             }
-                            MaybeSetBgmVolume(volume);
+                            MaybeSetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
                             MaybePlayUISound(0x184);
                             return;
                         }
@@ -1291,12 +1305,16 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     }
                     break;
                 case 2: /* SE Volume */
+                    /* Same "re-read fresh, don't cache" pattern as BGM
+                     * volume above - real disasm shows MaybeSetSeVolume's
+                     * own argument is a fresh `lbz saveSlot+0xB7` rather
+                     * than the already-computed `volume` local. */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB7);
                         if (volume != 0) {
                             volume -= 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            MaybeSetSeVolume(volume);
+                            MaybeSetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
                             MaybePlayUISound(0x184);
                         } else {
                             MaybePlayUISound(0x17C);
@@ -1307,7 +1325,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (volume < 3) {
                             volume += 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            MaybeSetSeVolume(volume);
+                            MaybeSetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
                             MaybePlayUISound(0x184);
                             return;
                         }
