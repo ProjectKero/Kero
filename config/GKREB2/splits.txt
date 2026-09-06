@@ -2176,6 +2176,9 @@ game/sweep/sweep_800E36FC.c:
 game/AcquireResourceSlot.c:
 	.text       start:0x800E373C end:0x800E37F4
 
+dolphin/card/CARDUnlock.c:
+	.text       start:0x800E3E88 end:0x800E49E0
+
 game/GetArrayField0xB8.c:
 	.text       start:0x800E4FF4 end:0x800E500C
 

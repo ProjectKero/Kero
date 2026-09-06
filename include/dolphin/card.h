@@ -285,6 +285,7 @@ s32 __CARDGetControlBlock(s32 channel, CARDControl** card);
 s32 __CARDPutControlBlock(CARDControl* card, s32 result);
 s32 __CARDSync(s32 channel);
 void __CARDCheckSum(void* data, int length, u16* checksum, u16* checksumInv);
+s32 __CARDUnlock(s32 channel, u8 flashID[12]);
 
 CARDDirectoryBlock* __CARDGetDirBlock(CARDControl* card);
 CARDFatBlock* __CARDGetFatBlock(CARDControl* card);
