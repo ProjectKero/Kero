@@ -1,5 +1,19 @@
 #include <dolphin/types.h>
 
+/* Real effect is just `arr[store + 1]`, re-expressed as an inline helper
+ * call - found by decomp-permuter as the fix for a residual register-
+ * rotation gap (see this file's own UPDATE comment below). Behaviorally
+ * identical to indexing `arr` directly at each site (this always
+ * re-reads `arr[store+1]` fresh, never caches it, so it stays correct
+ * across the intervening swaps that mutate `arr[store+1]` itself) - the
+ * only effect is on which registers MWCC allocates across the 3 call
+ * sites. No confirmed evidence retail's own source used a matching
+ * named helper; kept only because it's the closest verified byte match
+ * found, not presented as plausible retail source shape. */
+static inline void *NextElem(void **arr, s32 idx) {
+    return arr[idx + 1];
+}
+
 /**
  * @note Address: 0x80115C68
  * @note Size: 0x258
@@ -53,7 +67,20 @@
  * MWCC's allocator the same 2 stack slots retail's own array apparently
  * used. Residual 34 diffs are still the same class as before - pure
  * register-number rotation (e.g. r10 vs r12, r7 vs r9) across the same 4
- * near-duplicate partition blocks, not chased further this session.
+ * near-duplicate partition blocks.
+ *
+ * UPDATE 2026-09-06: decomp-permuter (genetic mode, base score 205)
+ * found a 3rd real fix on top of the above 2, closing 34/600 down to
+ * 21/600 raw diffs (99.23% fuzzy): the right-half partition's 3 READS
+ * of `arr[store + 1]` (never the 2 WRITE-target uses on the same
+ * expression) go through the `NextElem` helper above instead of
+ * indexing `arr` directly inline at each site - see that helper's own
+ * comment for why this is behaviorally inert (always re-reads fresh,
+ * never caches) and why it's flagged as an unconfirmed structural
+ * guess rather than presented as retail's real source shape. Residual
+ * 21 diffs remain the same class as before - pure register-number
+ * rotation across the same partition blocks, not chased further this
+ * session.
  */
 void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
     s32 mid;
@@ -109,20 +136,20 @@ void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
 
     if (store + 1 < hi) {
         mid = ((store + 1) + hi) / 2;
-        tmp = arr[store + 1];
+        tmp = NextElem(arr, store);
         arr[store + 1] = arr[mid];
         arr[mid] = tmp;
 
         innerStore[1] = store + 1;
         for (i = store + 2; i <= hi; i++) {
-            if (*(u32 *) ((u8 *) arr[i] + 0x1C) < *(u32 *) ((u8 *) arr[store + 1] + 0x1C)) {
+            if (*(u32 *) ((u8 *) arr[i] + 0x1C) < *(u32 *) ((u8 *) NextElem(arr, store) + 0x1C)) {
                 innerStore[1]++;
                 tmp = arr[innerStore[1]];
                 arr[innerStore[1]] = arr[i];
                 arr[i] = tmp;
             }
         }
-        tmp = arr[store + 1];
+        tmp = NextElem(arr, store);
         arr[store + 1] = arr[innerStore[1]];
         arr[innerStore[1]] = tmp;
 
