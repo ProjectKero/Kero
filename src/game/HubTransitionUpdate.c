@@ -503,17 +503,42 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * force retail's extra duplicate `handlers`-in-2-registers copy - no
  * effect (MWCC already collapses it to 1 register either way), confirming
  * that specific gap isn't reachable via simple reordering.
+ *
+ * 2 MORE real fixes landed 2026-09-05 (61.79% -> 61.84% fuzzy, small but
+ * both independently confirmed via report.json, not just eyeballed disasm):
+ *   5) The `delta = (g_use60HzUpdate != 0) ? CC14 : CC10` ternary compiled
+ *      to the OPPOSITE branch sense from retail (`beq`+swapped fall-
+ *      through/branch bodies vs retail's `bne`) - flipping the source to
+ *      `(g_use60HzUpdate == 0) ? CC10 : CC14` (same value either way, just
+ *      restated from the other polarity) matched retail's real `bne`
+ *      exactly.
+ *   6) `item->promptScale > lbl_8029CC18` / `item->promptScale -=
+ *      lbl_8029CC18` computed the field-vs-constant `fcmpo` with the 2
+ *      operands in swapped f0/f1 registers vs retail (a pure register-
+ *      choice tie, not a real operand-order difference - both computed
+ *      `promptScale > CC18` correctly). Reading `item->promptScale` into
+ *      an explicit local BEFORE the comparison (forcing it to be computed
+ *      before the constant load, per this project's documented "read one
+ *      operand into its own named temp before the other is computed"
+ *      technique) made MWCC choose the same f0/f1 assignment as retail -
+ *      the whole `fcmpo`+`ble`+`fsubs` sequence is now byte-for-byte
+ *      identical, register numbers included.
+ * The remaining systematic 1-register-shift gap described above was NOT
+ * resolved by either fix and is still the dominant remaining residual.
  */
 void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
-    f32 delta = (g_use60HzUpdate != 0) ? lbl_8029CC14 : lbl_8029CC10;
+    f32 delta = (g_use60HzUpdate == 0) ? lbl_8029CC10 : lbl_8029CC14;
     HubItem *item = lbl_8029C098;
     u8 *base = (u8 *) handlers;
     s32 i;
     s32 phase;
 
-    if (item->promptScale > lbl_8029CC18) {
-        item->promptScale -= lbl_8029CC18;
+    {
+        f32 promptScale = item->promptScale;
+        if (promptScale > lbl_8029CC18) {
+            item->promptScale = promptScale - lbl_8029CC18;
+        }
     }
 
     for (i = 0; i < tickCount; i++) {
