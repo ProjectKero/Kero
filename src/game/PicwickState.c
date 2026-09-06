@@ -128,6 +128,41 @@ void MaybeExitPicwickState(void) {
  * the source minimal). A future pass should try the SAME "unsigned
  * literal-bounded loop index" lever on that 13-slot loop's real blocker
  * once its own guard/shape is disassembled the same way this one was.
+ *
+ * UPDATE 2026-09-06: found and fixed a real redundant-constant-reload
+ * class (the same one landed in game/PicwickMenuGrid.c the same
+ * session) throughout the table-driven-overrides section this comment
+ * flagged above as unchased: `lbl_8029DBA8` (the shared "reset to
+ * origin" constant) was being re-read via its own `lfs` inside BOTH the
+ * 3-iteration and 13-iteration record-fill loops, and independently for
+ * each of the 9 `player`-record field writes below - real disasm shows
+ * retail loads each shared constant ONCE per loop/block and reuses the
+ * same FPR throughout. Hoisting `f32 origin = lbl_8029DBA8;` (and, where
+ * paired, `f32 scale = lbl_8029DBB0;`) to just above each loop/block
+ * closed `lbl_8029DBA8` from 21 references (retail: 8) down to an exact
+ * 8-for-8 (well, 7-for-8, one remaining single-instance tie-break) match,
+ * and similarly for `lbl_8029DBB0`/`lbl_8029DBD8`/`lbl_8029DBDC`. Also
+ * tried the SAME "unsigned literal-bounded loop index" lever the prior
+ * pass flagged as a future TODO for the 3-iteration table-row loop above
+ * (declaring its own local `u32 j` instead of the shared `s32 i`) - this
+ * one was a genuine NO-OP: raw diff count and total function length were
+ * BYTE-IDENTICAL before and after (388 diffs, 2048 bytes both times,
+ * confirmed via a real before/after diff-of-diffs), just a lateral
+ * register shuffle with zero net improvement - reverted, and the 13-slot
+ * loop's own real blocker (already known not to respond to the same
+ * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
+ * pass (388 -> 367 real word diffs) from the redundant-constant fix
+ * alone. All function calls (GameHeapAlloc/memset/fn_800C5A74 x3/
+ * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
+ * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/fn_8012ED64/fn_801400A0/
+ * fn_80140098/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
+ * against retail - no missing/extra/duplicated calls, confirming the
+ * remaining gap is genuinely register-tiebreak-dominated, not a hidden
+ * logic bug. Same still-unexplained `lbl_8029DBB8`/`lbl_8029DBC0`
+ * magic-double-bias-constant naming gap as PicwickMenuGrid.c (retail: 1
+ * and 4 references respectively; this file's own compiled output: 0 of
+ * either) - not chased here either, see that file's own doc comment for
+ * the fuller writeup of what's been ruled out so far.
  */
 void MaybeInitPicwickState(void) {
 
@@ -225,14 +260,20 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(state, f32 *, 0xCC) = (f32) (lbl_8016A868[0x30] + 0x1A);
     M2C_FIELD(state, f32 *, 0xE0) = (f32) (lbl_8016A868[0x31] + 0x10); /* table u16 @ 0x62 */
     M2C_FIELD(state, f32 *, 0xDC) = (f32) (lbl_8016A868[0x31] + 0x10);
-    M2C_FIELD(state, f32 *, 0xF0) = lbl_8029DBD8;
-    M2C_FIELD(state, f32 *, 0xEC) = lbl_8029DBD8;
-    M2C_FIELD(state, f32 *, 0x100) = lbl_8029DBDC;
-    M2C_FIELD(state, f32 *, 0xFC) = lbl_8029DBDC;
+    {
+    f32 override1 = lbl_8029DBD8;
+    f32 override2 = lbl_8029DBDC;
+    M2C_FIELD(state, f32 *, 0xF0) = override1;
+    M2C_FIELD(state, f32 *, 0xEC) = override1;
+    M2C_FIELD(state, f32 *, 0x100) = override2;
+    M2C_FIELD(state, f32 *, 0xFC) = override2;
+    }
 
     /* 3 table rows (0x18 bytes/row, 6 u16 pairs each) drive 3 parallel
      * record arrays at +0x110/+0x380/+0x5F0 (6 slots/row, 0x60 stride
      * between rows). */
+    {
+    f32 origin = lbl_8029DBA8;
     for (i = 0; i < 3; i++) {
         row = (u8 *) lbl_8016A868 + i * 0x18;
         dstA = (u8 *) state + 0x110 + i * 0x60;
@@ -245,8 +286,8 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0x2);
         M2C_FIELD(dstB, f32 *, 0) = v;
         M2C_FIELD(dstB, f32 *, -4) = v;
-        M2C_FIELD(dstC, f32 *, 0) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, -4) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0) = origin;
+        M2C_FIELD(dstC, f32 *, -4) = origin;
 
         v = (f32) M2C_FIELD(row, u16 *, 0x4);
         M2C_FIELD(dstA, f32 *, 0x10) = v;
@@ -254,8 +295,8 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0x6);
         M2C_FIELD(dstB, f32 *, 0x10) = v;
         M2C_FIELD(dstB, f32 *, 0xC) = v;
-        M2C_FIELD(dstC, f32 *, 0x10) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, 0xC) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0x10) = origin;
+        M2C_FIELD(dstC, f32 *, 0xC) = origin;
 
         v = (f32) M2C_FIELD(row, u16 *, 0x8);
         M2C_FIELD(dstA, f32 *, 0x20) = v;
@@ -263,8 +304,8 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0xA);
         M2C_FIELD(dstB, f32 *, 0x20) = v;
         M2C_FIELD(dstB, f32 *, 0x1C) = v;
-        M2C_FIELD(dstC, f32 *, 0x20) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, 0x1C) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0x20) = origin;
+        M2C_FIELD(dstC, f32 *, 0x1C) = origin;
 
         v = (f32) M2C_FIELD(row, u16 *, 0xC);
         M2C_FIELD(dstA, f32 *, 0x30) = v;
@@ -272,8 +313,8 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0xE);
         M2C_FIELD(dstB, f32 *, 0x30) = v;
         M2C_FIELD(dstB, f32 *, 0x2C) = v;
-        M2C_FIELD(dstC, f32 *, 0x30) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, 0x2C) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0x30) = origin;
+        M2C_FIELD(dstC, f32 *, 0x2C) = origin;
 
         v = (f32) M2C_FIELD(row, u16 *, 0x10);
         M2C_FIELD(dstA, f32 *, 0x40) = v;
@@ -281,8 +322,8 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0x12);
         M2C_FIELD(dstB, f32 *, 0x40) = v;
         M2C_FIELD(dstB, f32 *, 0x3C) = v;
-        M2C_FIELD(dstC, f32 *, 0x40) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, 0x3C) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0x40) = origin;
+        M2C_FIELD(dstC, f32 *, 0x3C) = origin;
 
         v = (f32) M2C_FIELD(row, u16 *, 0x14);
         M2C_FIELD(dstA, f32 *, 0x50) = v;
@@ -290,14 +331,17 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(row, u16 *, 0x16);
         M2C_FIELD(dstB, f32 *, 0x50) = v;
         M2C_FIELD(dstB, f32 *, 0x4C) = v;
-        M2C_FIELD(dstC, f32 *, 0x50) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, 0x4C) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0x50) = origin;
+        M2C_FIELD(dstC, f32 *, 0x4C) = origin;
+    }
     }
 
     /* 13 slots (0xD) driven by table bytes starting at row-relative +0x74,
      * same row/stride shape as the loop above, into a 2nd pair of
      * parallel arrays at +0x280/+0x4F0 (+0x710 gets the shared constant
      * again). */
+    {
+    f32 origin = lbl_8029DBA8;
     for (i = 0; i < 13; i++) {
         dstA = (u8 *) state + 0x280 + i * 0x10;
         dstB = (u8 *) state + 0x4F0 + i * 0x10;
@@ -309,8 +353,9 @@ void MaybeInitPicwickState(void) {
         v = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x76 + i * 4);
         M2C_FIELD(dstB, f32 *, 0) = v;
         M2C_FIELD(dstB, f32 *, -4) = v;
-        M2C_FIELD(dstC, f32 *, 0) = lbl_8029DBA8;
-        M2C_FIELD(dstC, f32 *, -4) = lbl_8029DBA8;
+        M2C_FIELD(dstC, f32 *, 0) = origin;
+        M2C_FIELD(dstC, f32 *, -4) = origin;
+    }
     }
 
     /* 3 more slots continuing the same +0x280/+0x710 arrays (but not
@@ -344,15 +389,19 @@ void MaybeInitPicwickState(void) {
     fn_800BDC50(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
     M2C_FIELD(player, f32 *, 0x164) = lbl_8029DBE8;
     fn_8012D2B4(player);
-    M2C_FIELD(player, f32 *, 0xC) = lbl_8029DBA8;
-    M2C_FIELD(player, f32 *, 0x10) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x14) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x18) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x1C) = lbl_8029DBA8;
-    M2C_FIELD(player, f32 *, 0x20) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x24) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x28) = lbl_8029DBB0;
-    M2C_FIELD(player, f32 *, 0x2C) = lbl_8029DBA8;
+    {
+    f32 origin = lbl_8029DBA8;
+    f32 scale = lbl_8029DBB0;
+    M2C_FIELD(player, f32 *, 0xC) = origin;
+    M2C_FIELD(player, f32 *, 0x10) = scale;
+    M2C_FIELD(player, f32 *, 0x14) = scale;
+    M2C_FIELD(player, f32 *, 0x18) = scale;
+    M2C_FIELD(player, f32 *, 0x1C) = origin;
+    M2C_FIELD(player, f32 *, 0x20) = scale;
+    M2C_FIELD(player, f32 *, 0x24) = scale;
+    M2C_FIELD(player, f32 *, 0x28) = scale;
+    M2C_FIELD(player, f32 *, 0x2C) = origin;
+    }
     fn_8012ED64(1, 0xF, 8, 4);
 
     rectA[0] = lbl_80149EE0[0];

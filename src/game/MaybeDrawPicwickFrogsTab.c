@@ -53,6 +53,22 @@ extern u8 lbl_8016AF8C[0x2D0];
  * overlay, is a minor secondary user of the same data). */
 extern u8 lbl_8029BD50[];
 
+/* Local-only view of lbl_8029BD50's real {name, bio} entry shape (not
+ * declared project-wide - fn_8006B074.c's own convention of a raw u8[]
+ * base + explicit byte offsets stays as-is there) used ONLY to reproduce
+ * retail's own real indexing shape for the 1-based `frogId` lookup below:
+ * ground-truth disasm shows retail computes `table + frogId*8` (NOT
+ * `(frogId-1)*8`) then reads the name/bio fields via the LOAD's own -8/-4
+ * immediate offset, i.e. real source indexes `((FrogEntry *) table +
+ * frogId)[-1]`, not `(frogId - 1)`-in-the-multiply. Both are numerically
+ * identical; only the struct-typed, index-then-subtract-one-entry form
+ * reproduces retail's exact instruction shape (compute the address once,
+ * fold the "-1 entry" into the load's own immediate offset). */
+typedef struct {
+    void *name;
+    void *bio;
+} FrogEntry;
+
 #include "game/ForwardSimpleEvent1.h"
 #include "game/fn_800A5F68.h"
 
@@ -137,6 +153,28 @@ extern s32 fn_801378AC(u8 *str);
  * NonMatching (first cut) - real control flow/field offsets/call shapes
  * all confirmed via m2c + ground-truth disasm cross-check, not guessed;
  * not yet chased to byte-exact.
+ *
+ * UPDATE 2026-09-06: 2 real fixes found this pass. (1) A stale
+ * `symbols.txt` entry (`fn_800A4CAC`, never renamed when
+ * game/DrawColoredQuadAtCorners.c landed under its real name) made
+ * retail's own disasm show a DIFFERENT symbol name than this file's
+ * real `DrawColoredQuadAtCorners` call at the exact same address -
+ * fixed project-wide in symbols.txt, not just here. (2) The mode-4
+ * (FROGS browse/pick) frog name/bio lookup computed `lbl_8029BD50 +
+ * (frogId - 1) * 8` directly; real disasm shows retail instead computes
+ * `table + frogId * 8` ONCE then folds the "-1 entry" into the LOAD's
+ * own `-8`/`-4` immediate offset - i.e. real source indexes
+ * `((FrogEntry *) table + frogId)[-1]`, not `(frogId - 1)` inside the
+ * multiply. Declaring a local-only `FrogEntry {void *name; void *bio;}`
+ * struct and rewriting both the name and bio lookups as `entry[-1]`
+ * reproduces retail's exact `lwz rX, -0x8/-0x4(r5)` load shape (verified
+ * instruction-for-instruction, register number aside). Mode 5's
+ * (0-based `idx5`) equivalent lookups were ALREADY the correct direct-
+ * indexed shape (no offset trick needed there) and were left alone.
+ * fuzzy_match_percent 68.55% -> 69.26% combined (112 -> 111 real word
+ * diffs) - a real, if modest, gain; the bulk of the remaining gap is
+ * register-allocation churn around these same call sites, not further
+ * structural bugs.
  */
 void MaybeDrawPicwickFrogsTab(void *state) {
     u8 *saveSlot = (u8 *) g_currentSaveSlot;
@@ -204,11 +242,15 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     cursor = *((u8 *) state + 0x7E2);
     if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
         u8 fadeByte = *((u8 *) state + 0x20);
-        void *namePtr = *(void **) (lbl_8029BD50 + (frogId - 1) * 8);
+        FrogEntry *entry = (FrogEntry *) lbl_8029BD50 + frogId;
+        void *namePtr = entry[-1].name;
 
         MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-        fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-            *(void **) (lbl_8029BD50 + saveSlot[cursor + 6] * 8 - 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
+        {
+            FrogEntry *entry2 = (FrogEntry *) lbl_8029BD50 + saveSlot[cursor + 6];
+            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+                entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+        }
     }
 
     if (*((u8 *) state + 0x7DF) == 5) {
