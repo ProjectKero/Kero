@@ -110,6 +110,24 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  * and the lbl_80168548 5-slot-carousel-angle table confirmed via full
  * ground-truth disasm cross-check; not byte-tuned against retail (honest
  * first-cut landing, same bar as game/UpdateVsArenaSetupState.c).
+ *
+ * REAL STRUCTURAL BUG found+fixed 2026-09-06 (50.5% -> 53.9% fuzzy, raw
+ * size gap closed from 508 bytes to 136): the increasing/decreasing
+ * transition-direction logic was NOT shared through one post-if/else block
+ * as originally written - ground-truth disasm shows retail duplicates the
+ * ENTIRE kindA/kindB-swap + GetHermiteWeight01/SinCosPoly + rotation-write
+ * + commit-check sequence IN FULL, once per direction (2 separate
+ * ~150-byte blocks), not one ~100-byte shared block reached via
+ * `if (blend>0) blend+=dt; else blend-=dt;` before a single shared
+ * continuation. Fixed by duplicating the C accordingly. The exact
+ * per-branch completion-check formula could not be independently
+ * re-derived byte-for-byte from the remaining disasm (both blocks reuse a
+ * leftover FP register whose contents depend on prior paired-single
+ * scheduling in a way that wasn't safely untangleable without live
+ * compiler experimentation) - kept as the same honest `progress >= 1.0f`
+ * check in both copies. Remaining ~136-byte gap is almost entirely the
+ * already-documented paired-single vectorization difference above,
+ * doubled (once per branch) now that the branches are properly split.
  */
 s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
@@ -143,12 +161,6 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
 
     if (state->targetWorldIndex != state->currentWorldIndex) {
         u8 *renderSlot;
-        s32 kindA;
-        s32 kindB;
-        f32 progress;
-        f32 ease;
-        f32 angle;
-        f32 outSin, outCos;
 
         if (state->worldTransitionBlend == 0.0f) {
             /* real retail: exactly-zero blend freezes here and does
@@ -160,64 +172,137 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
         }
 
         renderSlot = (u8 *) lbl_80262AD8[2];
-        kindA = state->currentWorldIndex;
-        kindB = state->targetWorldIndex;
-        if (kindA == 0 && kindB == 4) {
-            kindA = 5;
-        } else if (kindA == 4 && kindB == 0) {
-            kindB = 5;
-        }
 
+        /* BUG FIX: retail does NOT share this logic between the
+         * increasing/decreasing directions via a single post-if/else
+         * block - ground-truth disasm shows the ENTIRE kindA/kindB swap +
+         * GetHermiteWeight01/SinCosPoly + rotation-submatrix-write +
+         * commit-check sequence duplicated in full, once per direction
+         * (2 near-identical ~150-byte blocks, not 1 shared ~100-byte
+         * block) - a real, sizable structural difference, not a register
+         * tie-break. Kept the completion check as the same honest
+         * `progress >= 1.0f` formula in both copies (this project's own
+         * documented simplification for this exact family of check - see
+         * this file's own top comment about the `heldOr`-class leftover-
+         * register cases elsewhere in this cluster). */
         if (state->worldTransitionBlend > 0.0f) {
+            s32 kindA = state->currentWorldIndex;
+            s32 kindB = state->targetWorldIndex;
+            f32 progress;
+            f32 ease;
+            f32 angle;
+            f32 outSin, outCos;
+
+            if (kindA == 0 && kindB == 4) {
+                kindA = 5;
+            } else if (kindA == 4 && kindB == 0) {
+                kindB = 5;
+            }
+
             state->worldTransitionBlend += dt;
+
+            progress = state->worldTransitionBlend;
+            if (progress < 0.0f) {
+                progress = -progress;
+            }
+            if (progress > 1.0f) {
+                progress = 1.0f;
+            }
+            ease = GetHermiteWeight01(progress);
+            angle = lbl_80168548[kindA] + (lbl_80168548[kindB] - lbl_80168548[kindA]) * ease;
+            SinCosPoly(&outSin, &outCos, angle);
+
+            /* real cos/0/-sin / 0/1/0 / sin/0/cos Y-axis rotation submatrix -
+             * SAME cell layout as game/BuildRotationMatrices.c's own
+             * fn_801420F8, hand-rebuilt here every frame during a
+             * transition instead of calling it (see this file's own top
+             * comment - retail actually computes this via a
+             * paired-single ps_merge/ps_neg vector sequence instead of
+             * plain scalar stores, kept as scalar here per that same
+             * accepted simplification). */
+            *(f32 *) (renderSlot + 0x44) = outCos;
+            *(f32 *) (renderSlot + 0x48) = 0.0f;
+            *(f32 *) (renderSlot + 0x4c) = -outSin;
+            *(f32 *) (renderSlot + 0x50) = 0.0f;
+            *(f32 *) (renderSlot + 0x54) = 1.0f;
+            *(f32 *) (renderSlot + 0x58) = 0.0f;
+            *(f32 *) (renderSlot + 0x5c) = outSin;
+            *(f32 *) (renderSlot + 0x60) = 0.0f;
+            *(f32 *) (renderSlot + 0x64) = outCos;
+
+            if (progress >= 1.0f) {
+                /* transition complete: snap currentWorldIndex to
+                 * targetWorldIndex, reset the blend, snap both worlds' own
+                 * highlight floats to their final 0/1 values, and re-run
+                 * the name lookup for the newly-committed world. */
+                s32 lang;
+                *(f32 *) (state->worldSlots[state->currentWorldIndex] + 8) = 0.0f;
+                *(f32 *) (state->worldSlots[state->targetWorldIndex] + 8) = 1.0f;
+                state->currentWorldIndex = state->targetWorldIndex;
+                state->worldTransitionBlend = 0.0f;
+
+                lang = MaybeGetLanguage(0);
+                MaybeStoreDualSlotValue(state->cursorWidget,
+                    (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+            } else {
+                f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
+                f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
+                *oldHighlight -= dt;
+                *newHighlight += dt;
+            }
         } else {
+            s32 kindA = state->currentWorldIndex;
+            s32 kindB = state->targetWorldIndex;
+            f32 progress;
+            f32 ease;
+            f32 angle;
+            f32 outSin, outCos;
+
+            if (kindA == 0 && kindB == 4) {
+                kindA = 5;
+            } else if (kindA == 4 && kindB == 0) {
+                kindB = 5;
+            }
+
             state->worldTransitionBlend -= dt;
-        }
 
-        progress = state->worldTransitionBlend;
-        if (progress < 0.0f) {
-            progress = -progress;
-        }
-        if (progress > 1.0f) {
-            progress = 1.0f;
-        }
-        ease = GetHermiteWeight01(progress);
-        angle = lbl_80168548[kindA] + (lbl_80168548[kindB] - lbl_80168548[kindA]) * ease;
-        SinCosPoly(&outSin, &outCos, angle);
+            progress = state->worldTransitionBlend;
+            if (progress < 0.0f) {
+                progress = -progress;
+            }
+            if (progress > 1.0f) {
+                progress = 1.0f;
+            }
+            ease = GetHermiteWeight01(progress);
+            angle = lbl_80168548[kindA] + (lbl_80168548[kindB] - lbl_80168548[kindA]) * ease;
+            SinCosPoly(&outSin, &outCos, angle);
 
-        /* real cos/0/-sin / 0/1/0 / sin/0/cos Y-axis rotation submatrix -
-         * SAME cell layout as game/BuildRotationMatrices.c's own
-         * fn_801420F8, hand-rebuilt here every frame during a transition
-         * instead of calling it (see this file's own top comment). */
-        *(f32 *) (renderSlot + 0x44) = outCos;
-        *(f32 *) (renderSlot + 0x48) = 0.0f;
-        *(f32 *) (renderSlot + 0x4c) = -outSin;
-        *(f32 *) (renderSlot + 0x50) = 0.0f;
-        *(f32 *) (renderSlot + 0x54) = 1.0f;
-        *(f32 *) (renderSlot + 0x58) = 0.0f;
-        *(f32 *) (renderSlot + 0x5c) = outSin;
-        *(f32 *) (renderSlot + 0x60) = 0.0f;
-        *(f32 *) (renderSlot + 0x64) = outCos;
+            *(f32 *) (renderSlot + 0x44) = outCos;
+            *(f32 *) (renderSlot + 0x48) = 0.0f;
+            *(f32 *) (renderSlot + 0x4c) = -outSin;
+            *(f32 *) (renderSlot + 0x50) = 0.0f;
+            *(f32 *) (renderSlot + 0x54) = 1.0f;
+            *(f32 *) (renderSlot + 0x58) = 0.0f;
+            *(f32 *) (renderSlot + 0x5c) = outSin;
+            *(f32 *) (renderSlot + 0x60) = 0.0f;
+            *(f32 *) (renderSlot + 0x64) = outCos;
 
-        if (progress >= 1.0f) {
-            /* transition complete: snap currentWorldIndex to
-             * targetWorldIndex, reset the blend, snap both worlds' own
-             * highlight floats to their final 0/1 values, and re-run the
-             * name lookup for the newly-committed world. */
-            s32 lang;
-            *(f32 *) (state->worldSlots[state->currentWorldIndex] + 8) = 0.0f;
-            *(f32 *) (state->worldSlots[state->targetWorldIndex] + 8) = 1.0f;
-            state->currentWorldIndex = state->targetWorldIndex;
-            state->worldTransitionBlend = 0.0f;
+            if (progress >= 1.0f) {
+                s32 lang;
+                *(f32 *) (state->worldSlots[state->currentWorldIndex] + 8) = 0.0f;
+                *(f32 *) (state->worldSlots[state->targetWorldIndex] + 8) = 1.0f;
+                state->currentWorldIndex = state->targetWorldIndex;
+                state->worldTransitionBlend = 0.0f;
 
-            lang = MaybeGetLanguage(0);
-            MaybeStoreDualSlotValue(state->cursorWidget,
-                (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
-        } else {
-            f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
-            f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
-            *oldHighlight -= dt;
-            *newHighlight += dt;
+                lang = MaybeGetLanguage(0);
+                MaybeStoreDualSlotValue(state->cursorWidget,
+                    (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+            } else {
+                f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
+                f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
+                *oldHighlight -= dt;
+                *newHighlight += dt;
+            }
         }
         return -1;
     }
