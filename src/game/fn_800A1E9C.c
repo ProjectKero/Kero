@@ -7,14 +7,12 @@ extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
 /**
  * @note Address: 0x800A1E9C
  * @note Size: 0xB0
- * NonMatching (98.6% fuzzy), 12/44 instructions differ (raw byte comparison against
- * orig/GKREB2/sys/main.dol) - a pure register tie-break: `threshold` and
- * `rec` land in r4/r5 here vs retail's r5/r4, but every instruction,
- * order, and branch target is otherwise IDENTICAL (confirmed via a
- * side-by-side disasm diff, not just the raw byte count) - tried several
- * declaration-order/statement-order/operand-order permutations (see
- * kero_register_tiebreak_playbook memory) without closing it; not chased
- * further with the permuter this pass. Logic is 100% confirmed correct.
+ * TRUE 100% (found by decomp-permuter, iteration 29, zero score, then
+ * verified with a real rebuild + report regen). The prior register
+ * tie-break diagnosis (`threshold`/`rec` swapped r4/r5) was a red
+ * herring - the real fix is that retail never keeps `rec` live across
+ * all 5 checkpoint checks: it re-derives `arg0[i]->+0x20` from scratch
+ * for checks 2-5 instead of reusing the pointer from check 1.
  *
  * The real "does this fn_800A2114/MaybeAppendCurveSampleRef descriptor's
  * pointer list pass?" check - the first CONFIRMED code that actually
@@ -81,16 +79,16 @@ s32 fn_800A1E9C(void *arg0) {
             if (M2C_FIELD(rec, s16 *, 0x2) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(rec, s16 *, 0xA) > threshold) {
+            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0xA) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(rec, s16 *, 0x12) > threshold) {
+            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x12) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(rec, s16 *, 0x1A) > threshold) {
+            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x1A) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(rec, s16 *, 0x22) > threshold) {
+            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x22) > threshold) {
                 return FALSE;
             }
         }
