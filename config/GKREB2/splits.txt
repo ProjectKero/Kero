@@ -1438,6 +1438,12 @@ game/TestSphereVsOrientedBoxNode.c:
 game/MaybeTestAabbAgainstFrustum.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
+game/TestSegmentVsCapsuleNode.c:
+	.text       start:0x800B66E0 end:0x800B6A0C
+
+game/TestSegmentVsFaceNode.c:
+	.text       start:0x800B6A0C end:0x800B6D94
+
 game/TestPointVsCollisionNode.c:
 	.text       start:0x800B6D94 end:0x800B6FE0
 
@@ -2681,6 +2687,12 @@ game/GameHeap.c:
 	.text       start:0x8012822C end:0x801282E4
 	.sbss       start:0x8029C858 end:0x8029C860
 
+game/BuildNodeWorldToLocalMtx.c:
+	.text       start:0x8012A03C end:0x8012A190
+
+game/BuildNodeLocalToWorldMtx.c:
+	.text       start:0x8012A244 end:0x8012A2EC
+
 game/AllocExtraBuffer.c:
 	.text       start:0x8012A2EC end:0x8012A378
 
@@ -2729,6 +2741,9 @@ game/fn_8012C5C4.c:
 
 game/BuildAabbCorners.c:
 	.text       start:0x8012C780 end:0x8012C874
+
+game/BuildNodeWorldAabbCorners.c:
+	.text       start:0x8012C8F4 end:0x8012CAB0
 
 game/ReleasePoolNode.c:
 	.text       start:0x8012CAB0 end:0x8012CB54
@@ -3026,11 +3041,17 @@ game/GetReflectionAngle.c:
 game/SinCosPoly.c:
 	.text       start:0x801408F4 end:0x801409B0
 
+game/ComputeTriangleNormal.c:
+	.text       start:0x80140B4C end:0x80140C38
+
 game/ComputeNormalizedXZDelta.c:
 	.text       start:0x80140CB4 end:0x80140D50
 
 game/Vec3NormalizeH.c:
 	.text       start:0x80140E6C end:0x80140EE0
+
+game/ComputeDistanceHelpers.c:
+	.text       start:0x80140F1C end:0x80140FA0
 
 game/MTRandom.c:
 	.text       start:0x8014126C end:0x80141678
