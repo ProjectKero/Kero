@@ -473,23 +473,40 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= lbl_8029DCE4) {
                     MaybePlayUISound(0x3F);
                 }
-            } else if (M2C_FIELD(arg0, f32 *, 0x310) < lbl_8029DCF0) {
-                M2C_FIELD(arg0, f32 *, 0x310) = M2C_FIELD(arg0, f32 *, 0x310) + lbl_8029DCF4;
-                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - lbl_8029DCF4;
             } else {
-                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + (lbl_8029DCF0 - M2C_FIELD(arg0, f32 *, 0x310));
-                M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCF0;
-                M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCF8;
-                M2C_FIELD(arg0, u8 *, 0) = 3;
-                M2C_FIELD(arg0, f32 *, 0x314) = lbl_8029DCE4;
-                M2C_FIELD(arg0, f32 *, 0x2F0) = lbl_8029DCFC;
-                M2C_FIELD(arg0, f32 *, 0x2F4) = lbl_8029DD00;
-                M2C_FIELD(arg0, f32 *, 0x2F8) = lbl_8029DD04;
-                M2C_FIELD(arg0, f32 *, 0x2FC) = one;
-                M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029DD08;
-                M2C_FIELD(arg0, f32 *, 0xB4) = lbl_8029DD0C;
-                M2C_FIELD(arg0, f32 *, 0xB0) = lbl_8029DCE4;
-                M2C_FIELD(arg0, u8 *, 0xA5) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
+                /* retail loads lbl_8029DCF0 ONCE (for the `< threshold`
+                 * test below) and reuses the SAME register in the final
+                 * `else` branch's own 2 uses (disasm-confirmed - 1 lfs
+                 * total across all of this if/else-if/else, not 3) -
+                 * restructured as a nested if/else (instead of else-if)
+                 * so `threshold`'s scope/live-range matches retail's real
+                 * conditional-load timing (only evaluated when the first
+                 * branch above is false, unlike a function-top cache). */
+                f32 threshold = lbl_8029DCF0;
+
+                if (M2C_FIELD(arg0, f32 *, 0x310) < threshold) {
+                    /* retail loads lbl_8029DCF4 ONCE and reuses the
+                     * register for both stores (disasm-confirmed - 1 lfs,
+                     * not 2). */
+                    f32 delta = lbl_8029DCF4;
+
+                    M2C_FIELD(arg0, f32 *, 0x310) = M2C_FIELD(arg0, f32 *, 0x310) + delta;
+                    M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - delta;
+                } else {
+                    M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + (threshold - M2C_FIELD(arg0, f32 *, 0x310));
+                    M2C_FIELD(arg0, f32 *, 0x310) = threshold;
+                    M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCF8;
+                    M2C_FIELD(arg0, u8 *, 0) = 3;
+                    M2C_FIELD(arg0, f32 *, 0x314) = lbl_8029DCE4;
+                    M2C_FIELD(arg0, f32 *, 0x2F0) = lbl_8029DCFC;
+                    M2C_FIELD(arg0, f32 *, 0x2F4) = lbl_8029DD00;
+                    M2C_FIELD(arg0, f32 *, 0x2F8) = lbl_8029DD04;
+                    M2C_FIELD(arg0, f32 *, 0x2FC) = one;
+                    M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029DD08;
+                    M2C_FIELD(arg0, f32 *, 0xB4) = lbl_8029DD0C;
+                    M2C_FIELD(arg0, f32 *, 0xB0) = lbl_8029DCE4;
+                    M2C_FIELD(arg0, u8 *, 0xA5) = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
+                }
             }
             break;
         }
@@ -510,8 +527,12 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0x30C) > lbl_8029DCE4) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             } else if (M2C_FIELD(arg0, f32 *, 0x310) > lbl_8029DCE4) {
-                M2C_FIELD(arg0, f32 *, 0x310) = M2C_FIELD(arg0, f32 *, 0x310) - lbl_8029DCF4;
-                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + lbl_8029DCF4;
+                /* retail loads lbl_8029DCF4 ONCE and reuses the register
+                 * for both stores (disasm-confirmed - 1 lfs, not 2). */
+                f32 delta = lbl_8029DCF4;
+
+                M2C_FIELD(arg0, f32 *, 0x310) = M2C_FIELD(arg0, f32 *, 0x310) - delta;
+                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + delta;
             } else {
                 M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - M2C_FIELD(arg0, f32 *, 0x310);
                 M2C_FIELD(arg0, u8 *, 0) = 4;
