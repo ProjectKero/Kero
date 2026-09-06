@@ -38,7 +38,7 @@ typedef struct CharacterSelectState {
     f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, lbl_8029E568), and feeds a periodic blend (via fn_80140A30) into a pulsing red-tinted TEV color applied to a single BindTextTexture'd 2D quad - a highlight-glow pulse effect, NOT a 3D rotating carousel (that reading doesn't fit: TexturedRect is a flat 2D screen-space quad type project-wide, the wrap bound is 12*pi not 2*pi, and the value only ever feeds a color blend, never a transform/rotation matrix). Corrected 2026-09-05 after the user questioned the original "carousel" naming. */
     void *widget; /* 0x0C: a fn_800BB0F4-allocated UI widget/panel (same generic "panel" object DrawableQuadSetters.c/game/fn_8006F690.c configure via the same +0x1C/+0x1D/+0x20/+0x38 fields), used by MaybeCharacterSelectPickPhase to show the selected index's own name/portrait label (via MaybeStoreDualSlotValue). Allocated on phase 0's own first tick (state->unk2==0), freed (fn_800BAFC4) and NULLed the moment a pick is confirmed. */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
-    u32 helpOverlayHandle; /* 0x14: an fn_800BFC14-allocated handle, freed via fn_800BC618 when state->unk154 becomes 0 */
+    u32 helpOverlayHandle; /* 0x14: an SetupHubTransitionHintWidget-allocated handle, freed via fn_800BC618 when state->unk154 becomes 0 */
     u8 pad18[0x38 - 0x18]; /* 0x18: unconfirmed */
     PadSlot *pads[4]; /* 0x38: this frame's 4 cached PadSlot pointers, refreshed every catch-up tick (same shape as VsArenaSetupState.pads/HolePreviewState.pads) */
     u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
@@ -51,7 +51,7 @@ typedef struct CharacterSelectState {
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
     u8 texCacheEntry16C[0xC]; /* 0x16C: a MaybeFlushMessageTextureCacheEntry destination slot, shape unconfirmed (see game/MessageTextureCache.c) */
-    u8 texCacheEntry178[0xC]; /* 0x178: the OTHER of the same pair - ALSO reused as fn_800BFC14's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/fn_800BFC14.h's header type implies at its OTHER call sites) */
+    u8 texCacheEntry178[0xC]; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHubTransitionHintWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHubTransitionHintWidget.h's header type implies at its OTHER call sites) */
     u32 texId174;  /* 0x174: BindTextTexture id for the main selection-screen draw */
     u32 texId180;  /* 0x180: BindTextTexture id for the 2nd (confirm-panel) draw */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */

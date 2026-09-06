@@ -15,7 +15,7 @@ extern s32 lbl_80262AD8[640];
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick used throughout this project (e.g.
- * game/fn_800B5B54.c's own identically-named/shaped TableEntry8). */
+ * game/TestPointWithinScaledRadiusOfAabb.c's own identically-named/shaped TableEntry8). */
 typedef struct {
     s32 field0;
     u8 pad[4];

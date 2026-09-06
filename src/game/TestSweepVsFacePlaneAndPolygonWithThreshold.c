@@ -7,7 +7,7 @@
 #define ASM
 #endif
 
-/* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c
+/* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
 extern const f32 kSegmentIntersectZero; /* 0.0f */
@@ -17,7 +17,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * @note Size: 0x3E4
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
- * game/fn_800B30A0.c/game/fn_800B3D4C.c (record+0xb8/+0xc4 posA/posB,
+ * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,
  * dominant-axis-drop point-in-polygon test against the face's vertex list
  * via `header`/`arrBase`), but with real differences confirmed via full
  * instruction cross-check against ground-truth disasm:
@@ -30,7 +30,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * - The point-in-polygon edge test's cross-product tolerance escape uses
  *   `threshold` itself - an exact `cross^2 < threshold^2 * edgeLenSq`
  *   perpendicular-distance-vs-radius test (no sqrt needed) - instead of
- *   fn_800B3D4C's fixed tiny epsilon: a genuine swept-circle-of-radius-
+ *   TestSweepVsFacePlaneAndPolygonAlt's fixed tiny epsilon: a genuine swept-circle-of-radius-
  *   `threshold` vs polygon-edge test. Retail only attempts this escape for
  *   edges where the world-Y-ish projected axis (whichever of axisA/axisB
  *   equals index 1) is also the edge's dominant delta component; this
@@ -41,7 +41,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  *   `t = (dotA - threshold) / (dotA - dotB)` and only commits it if it
  *   improves (`<`) a running best-so-far value kept in `record->0xc`
  *   (continuous-sweep "earliest hit" accumulator, presumably initialized
- *   by the caller before a batch of these calls) - unlike fn_800B3D4C,
+ *   by the caller before a batch of these calls) - unlike TestSweepVsFacePlaneAndPolygonAlt,
  *   which writes its output unconditionally. The output vector at
  *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
  *   component forced to 0.0f (same ground-plane-only convention as
@@ -68,10 +68,10 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * `{posA.x,posA.y}`/`{posB.x,posB.y}` and `{vtx0.x,vtx0.y}` each loaded as
  * one `psq_l` pair, the z component loaded separately via a single-element
  * `psq_l ..., 1, 0` (which fills ps1 with 1.0 - the same "homogeneous
- * w=1.0" convention as game/fn_800B3F90.c's own confirmed bias terms), the
+ * w=1.0" convention as game/TestVerticalProbeVsCollisionNode.c's own confirmed bias terms), the
  * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
  * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
- * game/MaybeSegmentIntersect2D.c/game/fn_800B5C60.c's own dot-product
+ * game/MaybeSegmentIntersect2D.c/game/TestSphereVsOrientedBoxNode.c's own dot-product
  * asm islands) - the 1.0 fillers cancel out in the `ps_sub` step (both
  * operands of each z-subtraction carry the identical filler), so no bias
  * survives into the final dot. Both blocks hand-transcribed as asm
@@ -82,7 +82,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * The "fold idiom" shared with those 2 files is specifically the minimal
  * 3-instruction `ps_mul`+`ps_madd`+`ps_sum0` horizontal-dot core, not the
  * full delta+dot block above: direct disasm cross-check (tools/elfutil.py
- * disasm_dol) confirms MaybeSegmentIntersect2D.c/fn_800B5C60.c's own dot
+ * disasm_dol) confirms MaybeSegmentIntersect2D.c/TestSphereVsOrientedBoxNode.c's own dot
  * instances dot 2 ALREADY-AVAILABLE vectors directly (no preceding
  * `ps_sub` delta step), while both of THIS function's dot blocks compute
  * `dot(pos-vtx0, normal)` (2 `ps_sub`s first) - and this function's own
@@ -131,7 +131,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * difference, not chased) plus ordinary register-allocation/scheduling
  * noise in the surrounding scalar code.
  */
-s32 fn_800B4620(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
+s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
     u8 *rec = (u8 *) record;
     u8 *arr = (u8 *) arrBase;
     u16 *hdr = (u16 *) header;

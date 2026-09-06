@@ -6,7 +6,7 @@
 #define ASM
 #endif
 
-/* per-dominant-axis "other two axes" index table - see game/fn_800B30A0.c
+/* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
@@ -17,58 +17,58 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * @note Size: 0x244
  *
  * Called once per face-record by game/fn_800B3C44.c's loop as
- * `fn_800B3D4C(record, header, arrBase, normalPtr)` (fn_800B3C44's own
+ * `TestSweepVsFacePlaneAndPolygonAlt(record, header, arrBase, normalPtr)` (fn_800B3C44's own
  * `cur`/`node` cursors, passed in swapped roles compared to
- * fn_800B2F74.c/fn_800B30A0.c's calling convention - here the SECOND
+ * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFacePlaneAndPolygon.c's calling convention - here the SECOND
  * argument is the vertex-list header and the FOURTH is the face
- * normal). Otherwise an exact structural twin of game/fn_800B30A0.c:
+ * normal). Otherwise an exact structural twin of game/TestSweepVsFacePlaneAndPolygon.c:
  * same segment(posA->posB)-vs-face-plane band test (here `record+0xb8`/
- * `record+0xc4` instead of fn_800B30A0's `record+0x28`/`record+0x34` -
+ * `record+0xc4` instead of TestSweepVsFacePlaneAndPolygon's `record+0x28`/`record+0x34` -
  * the two threshold tests are also emitted in the opposite order, not a
  * real difference) followed by the same dominant-axis-drop 2D point-in-
  * polygon test, writing its "remaining sweep" output to `record+0xa0`
- * instead of fn_800B30A0's `record+0x10` (matching fn_800B3C44.c's own
- * delta-output field). See game/fn_800B30A0.c's doc comment for the
+ * instead of TestSweepVsFacePlaneAndPolygon's `record+0x10` (matching fn_800B3C44.c's own
+ * delta-output field). See game/TestSweepVsFacePlaneAndPolygon.c's doc comment for the
  * full algorithm writeup - not repeated here.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  *
  * Hand-transcribed directly from ground-truth disasm (tools/elfutil.py
  * disasm_dol against orig/GKREB2/sys/main.dol @ 0x800B3D4C), same
- * technique/convention as game/fn_800B30A0.c (see that file's own
+ * technique/convention as game/TestSweepVsFacePlaneAndPolygon.c (see that file's own
  * comment for the full paired-single-idiom writeup - not repeated
- * here). One real structural difference from fn_800B30A0.c beyond the
+ * here). One real structural difference from TestSweepVsFacePlaneAndPolygon.c beyond the
  * dotA/dotB order swap already noted above: `vtx0` is NOT kept live
  * across both threshold tests here - retail reloads it completely fresh
  * (`idxArr[0]` re-read, the vtx0 pointer and its 2 paired-single loads
  * all redone) for the 2nd (`dotB`) test rather than reusing the 1st
- * test's still-live registers the way fn_800B30A0.c's own dotA/dotB
- * pair does; `normal.z` (fn_800B30A0.c's `ps_6`) ends up parked in a
+ * test's still-live registers the way TestSweepVsFacePlaneAndPolygon.c's own dotA/dotB
+ * pair does; `normal.z` (TestSweepVsFacePlaneAndPolygon.c's `ps_6`) ends up parked in a
  * different physical register here (`ps_4`) as a real, direct
  * consequence of that extra reload's register pressure - both
  * confirmed by hand against the disasm, not a transcription choice.
  * Also real: the axis-index-table base and the `hit[]` scratch-buffer
  * base are the SAME reused register in retail here (one dies right as
- * the other is born), one register more efficient than fn_800B30A0.c's
+ * the other is born), one register more efficient than TestSweepVsFacePlaneAndPolygon.c's
  * own 2 separate registers for the same 2 roles - this port still uses
- * 2 separate `register T *` locals for them (matching fn_800B30A0.c's
+ * 2 separate `register T *` locals for them (matching TestSweepVsFacePlaneAndPolygon.c's
  * own convention), so it does not reproduce that extra efficiency.
  *
  * Verified via tools/elfutil.py diff_symbol/raw_bytes_match against the
  * real DOL: 49/153 instructions mismatch (raw_bytes_match: 145 real
  * byte differences, not a display artifact - same "cascades past the
- * frame-size point" shape as fn_800B30A0.c). NonMatching: real logic
+ * frame-size point" shape as TestSweepVsFacePlaneAndPolygon.c). NonMatching: real logic
  * and control flow confirmed correct via full instruction cross-check
  * (every branch condition, field offset, and paired-single op sequence
  * verified by hand against the ground-truth disasm); remaining gap is
- * the same register-allocation class residual as fn_800B30A0.c (the
+ * the same register-allocation class residual as TestSweepVsFacePlaneAndPolygon.c (the
  * `hit[]`/table-base scratch pointers get promoted to non-volatile
  * registers by MWCC's inline-asm allocator once used as an indexed
  * lbzx/lfsx base, adding a real but retail-absent stw/lwz pair) plus 1
  * GPR-only table-lookup register-choice swap - not chased further given
  * the size of the remaining unclaimed cluster.
  */
-s32 fn_800B3D4C(register void *record, register void *header, register void *arrBase, register void *normalPtr) {
+s32 TestSweepVsFacePlaneAndPolygonAlt(register void *record, register void *header, register void *arrBase, register void *normalPtr) {
     f32 deltaBuf[4] __attribute__((aligned(8)));
     f32 hitBuf[4] __attribute__((aligned(8)));
     f32 pcBuf[4] __attribute__((aligned(8)));

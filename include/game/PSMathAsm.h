@@ -4,9 +4,9 @@
 /*
  * Shared paired-single "horizontal dot-fold" idiom, hand-transcribed at
  * several call sites from real Gekko disasm (m2c can't decode ps_* math -
- * see kero_ps_math_asm_blocks memory): game/fn_800B4620.c (dotA/dotB, each
+ * see kero_ps_math_asm_blocks memory): game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (dotA/dotB, each
  * preceded by its own 2 ps_sub deltas), game/MaybeSegmentIntersect2D.c
- * (dotA/dotB, direct dot of 2 already-loaded PS vectors), game/fn_800B5C60.c
+ * (dotA/dotB, direct dot of 2 already-loaded PS vectors), game/TestSphereVsOrientedBoxNode.c
  * (direct dot). All 5 call sites share this exact 3-instruction tail:
  *   mul_r  = mul_a * mul_b
  *   madd_r = madd_a * madd_b + mul_r
@@ -20,7 +20,7 @@
  * Split into 2 macros, not 1, for a real (not stylistic) reason found while
  * converting the first call site: retail's own instruction scheduler only
  * keeps ps_mul/ps_madd/ps_sum0 truly ADJACENT at 2 of the 5 sites
- * (fn_800B4620's dotA/dotB) - the other 3 sites interleave 1-2 unrelated
+ * (TestSweepVsFacePlaneAndPolygonWithThreshold's dotA/dotB) - the other 3 sites interleave 1-2 unrelated
  * loads (psq_l/lfs, for the NEXT operand needed after this dot) between the
  * ps_mul and ps_madd. An asm{} block emits instructions in exactly the
  * textual order written (no reordering), so those interleaved loads MUST
@@ -28,7 +28,7 @@
  * macro can't express that. PS_DOT_MADD_SUM0 covers just the tail 2
  * instructions (always adjacent at every site); PS_DOT_FOLD3 is a thin
  * wrapper adding the (also-adjacent-at-those-2-sites) ps_mul in front. Use
- * PS_DOT_FOLD3 at fn_800B4620's 2 sites; use PS_DOT_MADD_SUM0 elsewhere,
+ * PS_DOT_FOLD3 at TestSweepVsFacePlaneAndPolygonWithThreshold's 2 sites; use PS_DOT_MADD_SUM0 elsewhere,
  * with a plain literal `ps_mul` line (plus whatever real loads retail
  * interleaves) left exactly where the disasm shows it.
  *
@@ -38,7 +38,7 @@
  * once the math sits behind an actual call boundary (confirmed empirically -
  * 102 raw instruction-word diffs appeared even though the total diff count
  * coincidentally stayed flat; reverted, see commit a33d0d0 and the doc
- * comments it left on game/fn_800B4620.c/game/HubTransitionUpdate.c/
+ * comments it left on game/TestSweepVsFacePlaneAndPolygonWithThreshold.c/game/HubTransitionUpdate.c/
  * game/DrawText.c). A preprocessor macro has no call boundary at all - it's
  * pure textual substitution before the compiler ever runs, so the compiler
  * sees exactly the same token stream as hand-copied asm text, which is why

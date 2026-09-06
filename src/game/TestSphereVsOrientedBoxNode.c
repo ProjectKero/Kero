@@ -58,7 +58,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
  * frame; radius from the SAME `g_actorManager+0x4c` table lookup as
- * game/fn_800B5B54.c: `idx=a->0x14`, `entry=table[idx+1].field0`,
+ * game/TestPointWithinScaledRadiusOfAabb.c: `idx=a->0x14`, `entry=table[idx+1].field0`,
  * `radiusSq=(entry->0x1c)^2`). Builds a matrix from `a` via
  * fn_8012A03C, transforms `b`'s 8 points through it via fn_8014038C.
  *
@@ -99,7 +99,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * residual is register-numbering/scheduling noise, not further logic
  * bugs, confirmed via a full instruction-level diff pass.
  */
-s32 fn_800B5C60(void *a, void *b) {
+s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
     u16 idx = a1->shapeIndex;

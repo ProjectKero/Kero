@@ -10,7 +10,7 @@ extern void *g_actorManager;
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 /* small constant, already declared elsewhere in this cluster as an
- * "unconfirmed corner-push scale" (see game/fn_800B4D38.c) - reused here
+ * "unconfirmed corner-push scale" (see game/ResolveSweepVsQuadFootprint.c) - reused here
  * for two more, apparently unrelated roles: the lower probe point's Y
  * offset below `pos`, and (separately) the upper bound a solved fraction
  * must stay under to count as a hit. Same address/value, different
@@ -21,7 +21,7 @@ extern f32 kHalf; /* 0.5f */
 
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here a 2nd time right before the final world-space commit, mirroring
- * game/fn_800B5268.c's own identical (mtx, node) re-derive-transform call
+ * game/ResolveActorSweepCollision.c's own identical (mtx, node) re-derive-transform call
  * right after a face hit - presumably produces the inverse/reverse
  * transform needed to map the local-space hit point this function solves
  * for back out to world space. */
@@ -35,7 +35,7 @@ extern f32 kHalf; /* 0.5f */
  * cluster. `node` is the same AABB+position record family used throughout
  * this cluster (flags @0x10, shapeIndex @0x14, extents min @0x20/0x24/0x28
  * and max @0x2c/0x30/0x34, position @0x38/0x3c/0x40 - see game/
- * fn_800B5268.c's own driver comment for the confirmed field layout).
+ * ResolveActorSweepCollision.c's own driver comment for the confirmed field layout).
  * `unused` is a genuine pointer at both call sites found so far (still
  * inside an unclaimed function, `auto_01_800114F4_text.s`) but is never
  * read anywhere in this function's own body - kept only for signature
@@ -48,7 +48,7 @@ extern f32 kHalf; /* 0.5f */
  * vertical probe points - `(pos.x, pos.y+threshold, pos.z)` and
  * `(pos.x, pos.y-kSegmentIntersectOne, pos.z)` - into it via `TransformPoints`,
  * then dispatches by `node`'s 2-bit type field. NOTE: this dispatch
- * convention is its own, independent of game/fn_800B5268.c's driver
+ * convention is its own, independent of game/ResolveActorSweepCollision.c's driver
  * (which treats types 0/1/2 uniformly as one "quad" case and only 3 as
  * "capsule") - here type 2 gets its own dedicated branch, and only 0/1
  * share code with 3's initial fraction solve:
@@ -68,12 +68,12 @@ extern f32 kHalf; /* 0.5f */
  *     own shape radius (`g_actorManager->0x4c[node->shapeIndex]`'s
  *     `+8`-pointed-to shape data's `+0x1c` field) of the local origin - a
  *     circle-footprint containment test, same shape-data lookup idiom as
- *     game/fn_800B4A04.c's own `shapeData->0x1c` radius field.
+ *     game/ResolveSweepVsCapsuleNode.c's own `shapeData->0x1c` radius field.
  *   - types 0/1: accepts if the hit point's local XZ falls inside
  *     `node`'s own AABB top-face footprint (4 XZ corners built directly
  *     from `node`'s min/max extents at its local top, `node->0x30`) via
  *     the standard 4-edge cross-product convex-quad test, same idea as
- *     game/fn_800B4D38.c's quad footprint but built straight from the
+ *     game/ResolveSweepVsQuadFootprint.c's quad footprint but built straight from the
  *     AABB fields instead of an external shape query. Retail implements
  *     this as a partial-increment-counter form capped by short-circuit
  *     exits (2 unrolled edges per outer loop iteration, `var_r5 >= 4` to
@@ -85,7 +85,7 @@ extern f32 kHalf; /* 0.5f */
  *   center, and runs a standard ray-vs-sphere discriminant test of the
  *   probe direction (`posA_local - posB_local`) against that center from
  *   `posB_local`, using the same `shapeData->0x1c` radius field (no
- *   `threshold` added, unlike game/fn_800B4A04.c's own capsule test).
+ *   `threshold` added, unlike game/ResolveSweepVsCapsuleNode.c's own capsule test).
  *   `disc = lenSq*(radius^2 - |centerDelta|^2) + dot^2` (the `|centerDelta|^2`
  *   term also carries the same confirmed `+1.0` homogeneous-w bias as
  *   above). On `disc >= 0`, solves the near root
@@ -95,7 +95,7 @@ extern f32 kHalf; /* 0.5f */
  *   simplification).
  *
  * On any accepted hit, re-derives `node`'s transform (`fn_8012A244`,
- * mirroring game/fn_800B5268.c's own identical post-hit call) and
+ * mirroring game/ResolveActorSweepCollision.c's own identical post-hit call) and
  * transforms the local-space hit point back to world space into `*out`
  * via `TransformPoint`.
  *
@@ -107,12 +107,12 @@ extern f32 kHalf; /* 0.5f */
  * disasm; retail's paired-single register math (dz/dy/dx packed 2-per-
  * register, the `ps_sum0` dot-product-fold idiom, 3x Newton-Raphson
  * `rsqrte` refine for type 2's sqrt) is rewritten as plain scalar C with
- * `sqrtf` (same tradeoff as game/fn_800B4D38.c), and the box-footprint
+ * `sqrtf` (same tradeoff as game/ResolveSweepVsQuadFootprint.c), and the box-footprint
  * loop is written as its simpler proven-equivalent form rather than
  * retail's literal partial-increment-counter shape - no byte-match
  * attempted.
  */
-s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
+s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
     CollisionNode *n = (CollisionNode *) node;
     f32 probes[2][3];
     u8 mtx[0x40] __attribute__((aligned(16)));

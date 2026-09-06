@@ -5,7 +5,7 @@
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
-extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/fn_800B504C.c */
+extern f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each
@@ -20,7 +20,7 @@ extern f32 lbl_8024FE30[16];
  * @note Address: 0x800B5674
  * @note Size: 0x420
  *
- * Right after game/fn_800B5268.c's own driver. Walks a singly-linked list
+ * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
  * every node whose world AABB overlaps `outList`'s own query box
  * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
@@ -74,7 +74,7 @@ extern f32 lbl_8024FE30[16];
  * folded into named scalars) - no byte-match attempted, `fn_8012A244`
  * dependency not independently landed either.
  */
-s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
+s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
     CollisionNode *node;
     u8 mtx[0x40] __attribute__((aligned(16)));

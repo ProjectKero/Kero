@@ -62,7 +62,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - fn_80140F5C is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
- * MaybeSegmentIntersect2D/fn_800B5B54/MaybeTestAabbAgainstFrustum's own ground-plane
+ * MaybeSegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/MaybeTestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively). Void - no return value in the real disasm.
  * Real struct/field names beyond the confirmed offsets are unconfirmed.

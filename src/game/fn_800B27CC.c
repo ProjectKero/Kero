@@ -29,7 +29,7 @@ extern const f32 kSegmentIntersectZero;
  * @note Size: 0x158
  *
  * `a`'s own AABB (max/min at the same +0x20../+0x34 layout as
- * MaybeTestAabbAgainstFrustum.c/fn_800B76C8.c/fn_800B21B4.c) patches lbl_8024FE70's 6
+ * MaybeTestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/fn_800B21B4.c) patches lbl_8024FE70's 6
  * plane distances (opposite sign per axis from MaybeTestAabbAgainstFrustum.c's own
  * lbl_8024FDA0 patches). Then runs a classic Liang-Barsky-style
  * parametric segment-vs-convex-polyhedron clip of the line from `b` to

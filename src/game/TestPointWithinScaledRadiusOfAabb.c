@@ -44,7 +44,7 @@ typedef struct {
  * same false-positive mechanism), so none are safe to port back. Real
  * logic/operand roles fully confirmed via disasm cross-check.
  */
-s32 fn_800B5B54(void *a, void *b, void *c) {
+s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
     CollisionNode *a1 = (CollisionNode *) a;
     f32 *box = (f32 *) b;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);

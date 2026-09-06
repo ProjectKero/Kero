@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
-#include "game/fn_800B30A0.h"
+#include "game/TestSweepVsFacePlaneAndPolygon.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,12 +9,12 @@
 #endif
 
 extern void *g_actorManager;
- /* game/fn_800B30A0.c, now decompiled */
+ /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 extern f32 lbl_8029ED5C;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as OpCopyActorManagerLookupFieldsToExtraData.c/fn_800B5B54.c. */
+ * struct-array-subscript trick as OpCopyActorManagerLookupFieldsToExtraData.c/TestPointWithinScaledRadiusOfAabb.c. */
 typedef struct {
     s32 field0;
     u8 pad[4];
@@ -52,21 +52,21 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * @note Size: 0x12C
  *
  * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
- * fn_800B5B54.c for the same table/indexing trick) to find an entry
+ * TestPointWithinScaledRadiusOfAabb.c for the same table/indexing trick) to find an entry
  * whose own `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-
  * length-record list at entry+0x30 (same node/entry co-iteration idiom,
  * length-prefixed records, as fn_800B3C44.c - the two are siblings over
  * the same per-level record list). Builds a local query record from `b`
  * (raw-copies its own +0x38/+0x3c/+0x40 fields), `c` (a Vec3, copied as
  * the record's running "position"), and `e` (a float), then for each of
- * entry->0x24 records calls the still-undecompiled fn_800B30A0(record,
+ * entry->0x24 records calls the still-undecompiled TestSweepVsFacePlaneAndPolygon(record,
  * node, arrBase, entry) - if it returns nonzero, accumulates the
  * record's callee-written output fields into `d` (and refreshes the
  * record's own position copy with the running total, so later
  * iterations query against the accumulated result rather than the
  * original `c`). Returns 1 if any record matched, 0 otherwise. Real
  * struct/field names beyond the confirmed offsets are unconfirmed.
- * fn_800B30A0 (game/fn_800B30A0.c) is now decompiled too - a segment-
+ * TestSweepVsFacePlaneAndPolygon (game/TestSweepVsFacePlaneAndPolygon.c) is now decompiled too - a segment-
  * vs-face-plane-band + 2D point-in-polygon test, see its own comment.
  * NonMatching, 71/300 bytes: frame size, control flow,
  * and every field offset confirmed correct via full instruction diff -
@@ -76,7 +76,7 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * style - same "bulk verbatim copy" idiom). A short permuter search
  * (best score 2155 vs base, ~5 min) didn't converge; not chased further.
  */
-s32 fn_800B2F74(void *a, void *b, void *c, void *d, f32 e) {
+s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32 e) {
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
     f32 *c1 = (f32 *) c;
@@ -108,7 +108,7 @@ s32 fn_800B2F74(void *a, void *b, void *c, void *d, f32 e) {
     cur = node + spanIdx * 0xc;
 
     for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
-        if (fn_800B30A0(record, node, arrBase, cur) != 0) {
+        if (TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur) != 0) {
             found = 1;
             MaybeAccumulateRecordOutput(d, record);
         }

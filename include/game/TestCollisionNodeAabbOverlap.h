@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B7B4C(void *node, void *boxMin, void *boxMax);
+s32 TestCollisionNodeAabbOverlap(void *node, void *boxMin, void *boxMax);
 
 #endif

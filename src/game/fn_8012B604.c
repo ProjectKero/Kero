@@ -23,8 +23,8 @@ extern Mtx44 lbl_802975C0[64];
  * @note Size: 0x1E0
  *
  * `self` layout (fields confirmed via this function's own disasm; the u16
- * count @0 and Vec array @0x10 are the SAME fields game/fn_800B2928.c/
- * game/fn_800B2DB8.c already documented on their shared `self` struct,
+ * count @0 and Vec array @0x10 are the SAME fields game/TestSweepVsSkinnedMeshEntry.c/
+ * game/TestSweepVsStaticMeshEntry.c already documented on their shared `self` struct,
  * just not previously understood beyond raw offsets):
  *   +0x00 u16      - point count N
  *   +0x10 Vec[N]   - rest-pose local vertex positions
@@ -37,7 +37,7 @@ extern Mtx44 lbl_802975C0[64];
  *                    `mtspr GQR6,0x0E070E07` setup (same constant game/
  *                    RenderSlotItems.c's own comment already documents).
  *                    This stream's total byte length is game/
- *                    fn_800B2928.c's own `self->8` field, letting that
+ *                    TestSweepVsSkinnedMeshEntry.c's own `self->8` field, letting that
  *                    caller skip past it without re-parsing it itself.
  *
  * For each of the N points: sums `weight * (boneMtx * localPos)` over all
@@ -46,13 +46,13 @@ extern Mtx44 lbl_802975C0[64];
  * per-point transform uses - a real vertex-skinning blend, not a plain
  * single-matrix transform, which is why this doesn't just call
  * TransformPoints), writes the blended result to `positions[i]`
- * (game/fn_800B2928.c/game/fn_800B2DB8.c's own `lbl_80268D40` at their
+ * (game/TestSweepVsSkinnedMeshEntry.c/game/TestSweepVsStaticMeshEntry.c's own `lbl_80268D40` at their
  * only call sites - confirmed by this function's own disasm to be an
  * OUTPUT array of `Vec`, not the "shared lookup table" both callers'
  * comments guessed before this function was decompiled; that guess is
  * now known wrong), then folds the point into a running per-axis min/max
  * seeded from `lbl_8029C004` - exactly the "min/max-ish per axis" 6-float
- * buffer game/fn_800B2928.c's own comment already described from the
+ * buffer game/TestSweepVsSkinnedMeshEntry.c's own comment already described from the
  * caller side. Once every point is processed, the running min (xyz) then
  * max (xyz) are written to `outBounds`.
  *
@@ -60,7 +60,7 @@ extern Mtx44 lbl_802975C0[64];
  * accumulate and the ps_sub/ps_sel running min/max, with the inner
  * per-influence blend loop 2x-unrolled) that m2c can't decode and this
  * rewrite does not attempt to byte-match - the same tradeoff already
- * established for this exact cluster (game/fn_800B2AEC.c's own comment:
+ * established for this exact cluster (game/TestSweepVsFaceWithComputedNormal.c's own comment:
  * "uses plain scalar C ... rather than retail's paired-single instruction
  * sequence ... does not attempt byte-for-byte instruction match"). Every
  * field offset, loop bound, and the exact algorithm (weighted multi-bone

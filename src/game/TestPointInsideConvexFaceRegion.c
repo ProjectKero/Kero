@@ -21,10 +21,10 @@ typedef struct {
  * either bound is violated). Builds a matrix from `a` via fn_8012A03C,
  * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
  * into a local point. `a`'s own `+0x14` u16 indexes g_actorManager's
- * `+0x4c` table (see fn_800B5B54.c) to find an entry whose own
+ * `+0x4c` table (see TestPointWithinScaledRadiusOfAabb.c) to find an entry whose own
  * `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-length-
  * record list at entry+0x30 (same node/entry co-iteration idiom as
- * fn_800B2F74.c/fn_800B3C44.c). For each record, looks up a SECOND
+ * AccumulateSweepAgainstFaceRecordList.c/fn_800B3C44.c). For each record, looks up a SECOND
  * record via the first record's own `+2` u16 sub-index (indexing the
  * same `entry+0x30` array), computes the delta between the transformed
  * point and that second record's position, dot-products it against the
@@ -46,7 +46,7 @@ typedef struct {
  * cmpw/blt loop even with the trip count hoisted out - not chased
  * further given the logic is otherwise fully confirmed correct.
  */
-s32 fn_800B76C8(void *a, void *b) {
+s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);

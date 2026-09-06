@@ -24,7 +24,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * `shapeEntry` is a `g_actorManager->0x4c[self->0x14]` table entry; the
  * real return value is some distance used against the shape's own radius
  * field (`shapeData->0x1c`). Same "unclear signature" situation already
- * documented for fn_8012C5C4/fn_800B7B4C in game/fn_800B7810.c. */
+ * documented for fn_8012C5C4/TestCollisionNodeAabbOverlap in game/QueryCollisionTreeRange.c. */
 
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
@@ -40,16 +40,16 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * @note Size: 0x334
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
- * tests game/fn_800B5268.c's driver dispatches into (sibling of
- * game/fn_800B4620.c's face/polygon test and game/fn_800B4D38.c). `self`
- * is the same octree/shape "node" struct family as game/fn_800B504C.c/
- * game/fn_800B7810.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
+ * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
+ * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test and game/ResolveSweepVsQuadFootprint.c). `self`
+ * is the same octree/shape "node" struct family as game/FindNearestSteppableNodeY.c/
+ * game/QueryCollisionTreeRange.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
  * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
  * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
  * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
  * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
  * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
- * same accumulator convention as fn_800B4620.c's `record->0xc`).
+ * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold.c's `record->0xc`).
  *
  * 1. Early-out unless `other`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
@@ -76,7 +76,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    time-of-impact fraction. Committed (`other->0xc` updated, `other->
  *    0x8` set to `self`, contact point written to `other->0x154.../
  *    0x15c`) only if it improves the running best value, mirroring
- *    fn_800B4620.c's own accumulator pattern.
+ *    TestSweepVsFacePlaneAndPolygonWithThreshold.c's own accumulator pattern.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed;
  * the exact fn_80140F1C call signature and the final contact-point
@@ -87,7 +87,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * own callers), no byte-match attempted given the unlanded fn_80140F1C
  * dependency and the inherent paired-single/scalar rewrite gap.
  */
-s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
+s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *nodeSelf = (CollisionNode *) self;
     u8 *rec = (u8 *) other;
     f32 selfX = nodeSelf->pos.x;

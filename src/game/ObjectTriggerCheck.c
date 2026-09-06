@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GetGlobalStateField.h"
 #include <game/GameState.h>
-#include "game/fn_800B76C8.h"
+#include "game/TestPointInsideConvexFaceRegion.h"
 #include "game/fn_80134D70.h"
 
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): both trivial
@@ -44,7 +44,7 @@ s32 fn_80022850(void) {
  * even run) overlaps a target object - the current level's boss/actor at
  * g_levelData+0x294, or a special one from MaybeGetGlobalStateField when
  * g_gameStateIndex is GAME_STATE_COURSE_SELECT (3) - via
- * fn_800B76C8(trigger, target). If it
+ * TestPointInsideConvexFaceRegion(trigger, target). If it
  * overlaps, and either flag bit 0x2000 (of trigger+0x10) is clear or the
  * target's own nested state (target+0x74, byte +0x7A) equals 6, dispatches
  * via fn_80134D70(owner+0x44, trigger's id, trigger, 0) once (guarded by
@@ -63,7 +63,7 @@ s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
             target = *(void **) ((u8 *) g_levelData + 0x294);
         }
         if (target != NULL) {
-            if ((fn_800B76C8(trigger, target) != 0) &&
+            if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
                 ((((flags = *(s32 *) ((u8 *) trigger + 0x10)) & 0x2000) == 0) ||
                  (*(u8 *) (*(u8 **) ((u8 *) target + 0x74) + 0x7A) == 6))) {
                 if (!(flags & 0x4000)) {

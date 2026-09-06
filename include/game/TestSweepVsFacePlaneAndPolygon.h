@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B30A0(void *record, void *node, void *arrBase, void *cur);
+s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void *cur);
 
 #endif

@@ -12,7 +12,7 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB32C.h"
@@ -548,7 +548,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         if (state->unk154 != 0) {
             if (state->helpOverlayHandle == 0) {
-                state->helpOverlayHandle = (u32) fn_800BFC14(4, -1, (u32) state->texCacheEntry178);
+                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, (u32) state->texCacheEntry178);
             }
         } else if (state->helpOverlayHandle != 0) {
             fn_800BC618((void *) state->helpOverlayHandle);

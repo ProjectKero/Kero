@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B76C8(void *a, void *b);
+s32 TestPointInsideConvexFaceRegion(void *a, void *b);
 
 #endif

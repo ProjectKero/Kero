@@ -100,14 +100,14 @@ extern s32 lbl_80169DA8[8];
  * explicit per-line "cursor" pointer local (matching m2c's own var_r22)
  * without finding the combination that flips MWCC's allocator to
  * retail's mapping; a short decomp-permuter run (tools/permuter_work/
- * fn_800BFC14, GC/2.7 + `-use_lmw_stmw on`, confirmed byte-identical to
+ * SetupHubTransitionHintWidget, GC/2.7 + `-use_lmw_stmw on`, confirmed byte-identical to
  * this project's own ninja build before permuting) got as low as ~8900/
  * 11475 score but did not reach 0 in the time budgeted here. Real
  * struct/field names beyond the confirmed offsets are unconfirmed; no
  * `bl` caller other than game/HubTransitionUpdate.c's own
- * `fn_800BFC14(mask, -1, growAmount)` has been checked.
+ * `SetupHubTransitionHintWidget(mask, -1, growAmount)` has been checked.
  */
-void *fn_800BFC14(u32 flags, s32 focusIndex, u32 extra) {
+void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
     void *node = fn_800BC6D0(flags, focusIndex, extra);
     s32 boxX, boxY;
     s32 lineCount;

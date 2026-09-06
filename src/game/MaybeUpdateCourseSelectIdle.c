@@ -50,7 +50,7 @@ extern void fn_800482D4(void *handle, s32 index);
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void there (a real Gekko paired-single in-place vector normalizer) but
- * every known caller (game/fn_800B4A04.c, game/OpSpawnActorFromDirectionVector.c)
+ * every known caller (game/ResolveSweepVsCapsuleNode.c, game/OpSpawnActorFromDirectionVector.c)
  * actually consumes its real leftover-in-f1 magnitude - the SAME project-
  * wide "coincidentally-live float return" convention reused here. */
 extern f32 fn_80140E6C(void *dir);

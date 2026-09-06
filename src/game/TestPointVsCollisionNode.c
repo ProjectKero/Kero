@@ -7,7 +7,7 @@
 #include "game/fn_8012A03C.h"
 
 extern void *g_actorManager;
-extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/fn_800B504C.c */
+extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 
@@ -21,8 +21,8 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
  *
- * A point-vs-node shape test, same family as game/fn_800B3F90.c/
- * game/fn_800B5268.c (`node`'s own flags @0x10, shapeIndex @0x14,
+ * A point-vs-node shape test, same family as game/TestVerticalProbeVsCollisionNode.c/
+ * game/ResolveActorSweepCollision.c (`node`'s own flags @0x10, shapeIndex @0x14,
  * extents min @0x20/0x24/0x28 and max @0x2c/0x30/0x34, position
  * @0x38/0x3c/0x40). `self` carries a Vec3 at @0x38/0x3c/0x40 (copied
  * into a small local "record" together with `pos` and `threshold`,
@@ -42,12 +42,12 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * - Only when `node` has no array table at all does it fall through to
  *   `node`'s own 2-bit type field: type 2 is a sphere test (`|node's
  *   position - pos|^2 < (shapeData->0x1c * node->0x68 + threshold)^2`,
- *   the same `shapeData->0x1c` radius lookup as game/fn_800B4A04.c,
+ *   the same `shapeData->0x1c` radius lookup as game/ResolveSweepVsCapsuleNode.c,
  *   scaled by a node-local factor `node->0x68`); type 3 dispatches to
  *   `fn_800B66E0(record, node)`; types 0/1 build `node`'s local matrix
  *   (`fn_8012A03C`) and transform `pos` into it, testing the threshold-
  *   padded local point against `node`'s own local min/max extents
- *   directly (no polygon/footprint test, unlike game/fn_800B3F90.c's
+ *   directly (no polygon/footprint test, unlike game/TestVerticalProbeVsCollisionNode.c's
  *   own types 0/1 - this is a plain padded-AABB containment check).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed;
@@ -60,7 +60,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * into named scalars) - no byte-match attempted given the unlanded
  * fn_800B6A0C/fn_800B66E0 dependencies.
  */
-s32 fn_800B6D94(void *self, void *node, f32 *pos, f32 threshold) {
+s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     CollisionNode *n = (CollisionNode *) node;
     u8 record[0x1c] __attribute__((aligned(4)));
     void *entry;

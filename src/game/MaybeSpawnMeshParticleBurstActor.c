@@ -10,7 +10,7 @@ extern s32 fn_80039CD0(void);
 
 /* 8-byte-stride table at g_actorManager->unk4c - same idiom as
  * game/fn_8003B5FC.c and its many siblings (fn_800B2058.c,
- * fn_800B2F74.c, etc): reading `+8` off a given index actually lands on
+ * AccumulateSweepAgainstFaceRecordList.c, etc): reading `+8` off a given index actually lands on
  * the NEXT slot's own first field. */
 typedef struct {
     s32 field0;

@@ -1670,7 +1670,7 @@ extern void Nop_80083198(void);
 extern void fn_800831D0(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
-extern void fn_800BFC14(void);
+extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);
 extern void MaybeUpdateMusicStreamState(void);
 
@@ -3534,23 +3534,23 @@ struct {
     void* p16;
     void* p17;
 } jumptable_80250268 = {
-    (void*)((u8*)fn_800BFC14 + 0x50),
-    (void*)((u8*)fn_800BFC14 + 0x7C),
-    (void*)((u8*)fn_800BFC14 + 0x94),
-    (void*)((u8*)fn_800BFC14 + 0xC0),
-    (void*)((u8*)fn_800BFC14 + 0xD8),
-    (void*)((u8*)fn_800BFC14 + 0x50),
-    (void*)((u8*)fn_800BFC14 + 0x104),
-    (void*)((u8*)fn_800BFC14 + 0x11C),
-    (void*)((u8*)fn_800BFC14 + 0x17C),
-    (void*)((u8*)fn_800BFC14 + 0x1AC),
-    (void*)((u8*)fn_800BFC14 + 0x288),
-    (void*)((u8*)fn_800BFC14 + 0x31C),
-    (void*)((u8*)fn_800BFC14 + 0x3B4),
-    (void*)((u8*)fn_800BFC14 + 0x44C),
-    (void*)((u8*)fn_800BFC14 + 0x4E4),
-    (void*)((u8*)fn_800BFC14 + 0x514),
-    (void*)((u8*)fn_800BFC14 + 0x53C)
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x50),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x7C),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x94),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0xC0),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0xD8),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x50),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x104),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x11C),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x17C),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x1AC),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x288),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x31C),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x3B4),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x44C),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x4E4),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x514),
+    (void*)((u8*)SetupHubTransitionHintWidget + 0x53C)
 };
 
 u8 gap_05_802502AC_data[0x4] = {

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
-#include "game/fn_800B3D4C.h"
+#include "game/TestSweepVsFacePlaneAndPolygonAlt.h"
 #include "game/fn_8012A03C.h"
 
 #if defined(__MWERKS__)
@@ -10,13 +10,13 @@
 #endif
 
 extern void *g_actorManager;
-/* game/fn_800B3D4C.c, now decompiled - note its own 2nd/4th params are
+/* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
- * play SWAPPED roles here versus fn_800B2F74.c's call into fn_800B30A0. */
+ * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as fn_800B2F74.c/fn_800B5B54.c. */
+ * struct-array-subscript trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c. */
 typedef struct {
     s32 field0;
     u8 pad[4];
@@ -45,20 +45,20 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * @note Address: 0x800B3C44
  * @note Size: 0x108
  *
- * Sibling of game/fn_800B2F74.c - same per-level variable-length-record
+ * Sibling of game/AccumulateSweepAgainstFaceRecordList.c - same per-level variable-length-record
  * iteration idiom (entry->0x20/0x22/0x24 start/span/count into
  * entry+0x30's 0xc-stride array, length-prefixed sub-stepping), but
- * calls the still-undecompiled fn_800B3D4C per record instead of
- * fn_800B30A0, and returns as soon as any record matches (no
+ * calls the still-undecompiled TestSweepVsFacePlaneAndPolygonAlt per record instead of
+ * TestSweepVsFacePlaneAndPolygon, and returns as soon as any record matches (no
  * accumulation pass). If `entryIn` is NULL, looks it up from `b`'s own
  * `+0x14` u16 index into g_actorManager's `+0x4c` table (same table/
- * indexing trick as fn_800B2F74.c/fn_800B5B54.c) - otherwise uses it
+ * indexing trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c) - otherwise uses it
  * directly, so callers can either pass a resolved entry or let this
  * function resolve one from a record. Builds an orientation matrix from
  * `b` via fn_8012A03C, transforms 2 points from `a->0x28` into
  * `a->0xb8` via the confirmed 4-arg TransformPoints, then stores their
  * delta (a->0xc4 - a->0xb8) into `a->0xa0` - the same "record" layout
- * fn_800B2F74.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
+ * AccumulateSweepAgainstFaceRecordList.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
  * suggesting `a` here is built the same way by an as-yet-unidentified
  * caller. Real struct/field names beyond the confirmed offsets are
  * unconfirmed. Matching (verified via elfutil.py rawdiff: obj vs src
@@ -111,7 +111,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     while (i < *(u16 *) (entry + 0x24)) {
         u16 len;
 
-        if (fn_800B3D4C(a1, cur, arrBase, node) != 0) {
+        if (TestSweepVsFacePlaneAndPolygonAlt(a1, cur, arrBase, node) != 0) {
             return 1;
         }
 

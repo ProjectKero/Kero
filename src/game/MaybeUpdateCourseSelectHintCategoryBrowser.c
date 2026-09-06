@@ -3,7 +3,7 @@
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_800BFC14.h"
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
@@ -23,15 +23,15 @@ extern void fn_80045F50(CourseSelectState *state); /* still-unclaimed neighbor i
  * (0/1/2, distinct from the substep-index itself):
  *
  * - 0: opens a 4-line "category" hint widget via
- *   `fn_800BFC14(9, 0, fn_800B9B10(9))` (kind 9: see
- *   game/fn_800BFC14.c's own kind switch - box (0x9C,0x98), `lbl_80169D30`
+ *   `SetupHubTransitionHintWidget(9, 0, fn_800B9B10(9))` (kind 9: see
+ *   game/SetupHubTransitionHintWidget.c's own kind switch - box (0x9C,0x98), `lbl_80169D30`
  *   table, plus its own per-category "already seen" bit tests) into
  *   `state->activePopupWidget`; advances its own sub-state to 1.
  * - 1: polls that widget. Once a category line is chosen: if the result
  *   is negative, closes the widget and returns to substep 1 (back up a
  *   level in the hint menu). Otherwise opens a SECOND, detail-list widget
- *   via `fn_800BFC14(10 + category, 0, fn_800B9B10(9))` - kinds 10-13 are
- *   game/fn_800BFC14.c's own confirmed per-bit-range savedata "hints
+ *   via `SetupHubTransitionHintWidget(10 + category, 0, fn_800B9B10(9))` - kinds 10-13 are
+ *   game/SetupHubTransitionHintWidget.c's own confirmed per-bit-range savedata "hints
  *   seen" scan/list displays, one per category - clears bit 0x4000 of
  *   that new widget's own +0x28 flags halfword (real per-bit meaning
  *   unconfirmed), and advances its own sub-state to 2.
@@ -57,7 +57,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
 
     switch (state->phaseEntered) {
     case 0:
-        state->activePopupWidget = fn_800BFC14(9, 0, (u32) fn_800B9B10(9));
+        state->activePopupWidget = SetupHubTransitionHintWidget(9, 0, (u32) fn_800B9B10(9));
         fn_8012ED64(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
         return -1;
@@ -70,7 +70,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
                 ClearPadSlotFlags(1);
                 return 1;
             }
-            state->activePopupWidget = fn_800BFC14(result + 0xA, 0, (u32) fn_800B9B10(9));
+            state->activePopupWidget = SetupHubTransitionHintWidget(result + 0xA, 0, (u32) fn_800B9B10(9));
             *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x4000;
             state->phaseEntered = 2;
         }

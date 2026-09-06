@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B2AEC(void *a, void *cur, void *arrBase);
+s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase);
 
 #endif
