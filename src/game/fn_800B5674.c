@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
+#include "game/CollisionNode.h"
 #include "game/fn_8012A244.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
@@ -75,30 +76,30 @@ extern f32 lbl_8024FE30[16];
  */
 s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
-    u8 *node;
+    CollisionNode *node;
     u8 mtx[0x40] __attribute__((aligned(16)));
     f32 corners[8][3];
 
     *(void **) out = NULL;
 
-    for (node = (u8 *) listHead; node != NULL; node = *(u8 **) (node + 4)) {
+    for (node = (CollisionNode *) listHead; node != NULL; node = node->next) {
         f32 boxMin[3], boxMax[3];
         s32 axis, i;
 
         fn_8012A244(mtx, node);
 
-        if (*(u32 *) (node + 0x10) & 0x08000000) {
-            BuildAabbCorners(corners, (f32 *) (node + 0x20), (f32 *) (node + 0x2c), mtx);
+        if (node->flags & 0x08000000) {
+            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx);
         } else {
-            f32 posX = *(f32 *) (node + 0x38);
-            f32 posY = *(f32 *) (node + 0x3c);
-            f32 posZ = *(f32 *) (node + 0x40);
-            f32 minX = *(f32 *) (node + 0x20) + posX;
-            f32 minY = *(f32 *) (node + 0x24) + posY;
-            f32 minZ = *(f32 *) (node + 0x28) + posZ;
-            f32 maxX = *(f32 *) (node + 0x2c) + posX;
-            f32 maxY = *(f32 *) (node + 0x30) + posY;
-            f32 maxZ = *(f32 *) (node + 0x34) + posZ;
+            f32 posX = node->pos.x;
+            f32 posY = node->pos.y;
+            f32 posZ = node->pos.z;
+            f32 minX = node->extentMin.x + posX;
+            f32 minY = node->extentMin.y + posY;
+            f32 minZ = node->extentMin.z + posZ;
+            f32 maxX = node->extentMax.x + posX;
+            f32 maxY = node->extentMax.y + posY;
+            f32 maxZ = node->extentMax.z + posZ;
 
             corners[0][0] = minX; corners[0][1] = maxY; corners[0][2] = maxZ;
             corners[1][0] = maxX; corners[1][1] = maxY; corners[1][2] = maxZ;
@@ -170,7 +171,7 @@ s32 fn_800B5674(void *outList, void *listHead, f32 *segA, f32 *segB) {
             }
 
             if (count >= 4) {
-                *(void **) (node + 0x1c) = *(void **) out;
+                node->resultNext = *(CollisionNode **) out;
                 *(void **) out = node;
             }
         }

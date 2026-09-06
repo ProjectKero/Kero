@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/fn_8012A03C.h"
 #include "game/fn_8014038C.h"
 #include "game/PSMathAsm.h"
@@ -99,9 +100,9 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * bugs, confirmed via a full instruction-level diff pass.
  */
 s32 fn_800B5C60(void *a, void *b) {
-    u8 *a1 = (u8 *) a;
+    CollisionNode *a1 = (CollisionNode *) a;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
-    u16 idx = *(u16 *) (a1 + 0x14);
+    u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 radiusSq = *(f32 *) (entry + 0x1c) * *(f32 *) (entry + 0x1c);
     f32 mtx[16] __attribute__((aligned(16)));
@@ -114,8 +115,8 @@ s32 fn_800B5C60(void *a, void *b) {
     for (i = 0; i < 12; i++) {
         register u8 *vtxA = (u8 *) pts[lbl_8024FE00[i].v0];
         register u8 *vtxB = (u8 *) pts[lbl_8024FE00[i].v1];
-        f32 hi = *(f32 *) (a1 + 0x24);
-        f32 lo = *(f32 *) (a1 + 0x30);
+        f32 hi = a1->extentMin.y;
+        f32 lo = a1->extentMax.y;
         s32 hit;
 
         if (*(f32 *) (vtxA + 4) < hi && *(f32 *) (vtxB + 4) < hi) {
@@ -203,14 +204,14 @@ s32 fn_800B5C60(void *a, void *b) {
             normalY = ps_2;
         }
 
-        boxHeight = *(f32 *) (a1 + 0x30) - *(f32 *) (a1 + 0x24);
+        boxHeight = a1->extentMax.y - a1->extentMin.y;
         guard = normalY * boxHeight;
         if (guard < 0.0f) {
             guard = -guard;
         }
 
         if (guard >= lbl_8029ED60) {
-            f32 maxY = *(f32 *) (a1 + 0x24);
+            f32 maxY = a1->extentMin.y;
             f32 t = -(normalY * maxY + d) / (normalY * boxHeight);
 
             if (t > lbl_8029ED64) {

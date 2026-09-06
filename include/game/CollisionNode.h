@@ -1,0 +1,87 @@
+#ifndef _GAME_COLLISION_NODE
+#define _GAME_COLLISION_NODE
+
+#include <dolphin/types.h>
+#include <dolphin/vec.h>
+
+/**
+ * A node in the level's spatial collision tree (BSP/octree-style),
+ * shared by every point-vs-node / sweep-vs-node collision test in the
+ * cluster around 0x800B2000-0x800B7900 - the terrain/landing collision
+ * system for the game's core bottle-cap-throw mechanic. One struct
+ * services two roles this cluster's own functions exercise:
+ *
+ *  (a) tree-traversal node - walked by the octree range query
+ *      (fn_800B7810) and the AABB-merge walk (fn_800B21B4, just outside
+ *      this cluster's own scope) via `next`/`child`/`treeState`.
+ *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
+ *      function in this cluster via `flags`/`shapeIndex`/the AABB
+ *      extents/`pos`/the orientation basis/`scale`.
+ *
+ * Field offsets are confirmed via full instruction cross-check against
+ * ground-truth disasm across many call sites (see each field's own
+ * comment for the confirming function(s)); real field NAMES beyond
+ * these offsets are unconfirmed (no source leak available for this
+ * game-specific struct), matching this project's "Maybe"-naming
+ * standard for descriptive-but-unproven names.
+ *
+ * NOTE on a real apparent conflict: fn_800B21B4.c/fn_8012C5C4.c (just
+ * outside this cluster's own assigned scope) label the extentMin/
+ * extentMax pair the OPPOSITE way (calling +0x20 "max" and +0x2c "min")
+ * from the convention used below. The convention below (min=+0x20...,
+ * max=+0x2c...) is the one actually exercised by the majority of this
+ * cluster's own math - e.g. fn_800B4A04's heightBot/heightTop directly
+ * alias +0x24/+0x30 as the node's own vertical min/max band, and
+ * fn_800B5674/fn_800B6D94/fn_800B3F90 all build "top face"/AABB corners
+ * the same way. Most likely just a doc-comment mixup in that earlier,
+ * out-of-scope pass - not independently re-verified/fixed there.
+ */
+typedef struct CollisionNode {
+    /* +0x00 */ u8 unk00[4]; /* unconfirmed - never read by this cluster's own functions */
+    /* +0x04 */ struct CollisionNode *next; /* sibling/walk-next link - fn_800B5674 (walks arg1 via +4),
+                                              * fn_800B7810 (octree sibling chain) */
+    /* +0x08 */ struct CollisionNode *child; /* first-child link for a "branch" tree node -
+                                               * fn_800B7810 (node[0x16]==2 case) */
+    /* +0x0c */ u8 unk0c[4]; /* unconfirmed */
+    /* +0x10 */ u32 flags; /* bit flags, see below; low 2 bits ALSO double as a per-node
+                             * shape-kind selector (0/1 = box/quad-footprint, 2 = sphere,
+                             * 3 = capsule) wherever a function masks flags&3 */
+    /* +0x14 */ u16 shapeIndex; /* index into g_actorManager->0x4c's 8-byte-stride shape table -
+                                  * fn_800B3F90/fn_800B4A04/fn_800B5B54/fn_800B5C60/fn_800B6D94/
+                                  * fn_800B76C8 all confirm this same table/index convention */
+    /* +0x16 */ u8 treeState; /* octree/BSP traversal state byte - fn_800B7810 tests
+                                * `== 2` for "branch" (child list is valid); fn_800B21B4
+                                * (out of scope) dispatches the fuller {2,3,8} set */
+    /* +0x17 */ u8 unk17; /* unconfirmed pad */
+    /* +0x18 */ u8 unk18[4]; /* unconfirmed */
+    /* +0x1c */ struct CollisionNode *resultNext; /* result-list splice link, DISTINCT from `next` above -
+                                                    * fn_800B504C/fn_800B5268/fn_800B5674/fn_800B7810 all
+                                                    * walk/write a query RESULT list through this field
+                                                    * while `next` (+0x4) stays the tree's own sibling link */
+    /* +0x20 */ Vec extentMin; /* local-space AABB min - fn_800B3F90/fn_800B4A04/fn_800B5674/
+                                 * fn_800B6D94 */
+    /* +0x2c */ Vec extentMax; /* local-space AABB max */
+    /* +0x38 */ Vec pos; /* world-space position */
+    /* +0x44 */ Vec basisRow0; /* orientation basis, row 0 of the node's own rotation matrix -
+                                 * confirmed via fn_8012A03C's disasm (builds a world-to-local
+                                 * matrix as this basis's TRANSPOSE, gated by flags&0x08000000) */
+    /* +0x50 */ Vec basisRow1; /* orientation basis, row 1 */
+    /* +0x5c */ Vec basisRow2; /* orientation basis, row 2 */
+    /* +0x68 */ Vec scale; /* per-axis scale, only applied by fn_8012A03C when flags&0x10000000 -
+                             * fn_800B6D94 reads just the X component as a uniform "scale factor"
+                             * multiplied against a shape radius */
+} CollisionNode;
+
+/* Confirmed CollisionNode::flags bits (grep-confirmed across this cluster's own files -
+ * see each bearer function's own doc comment for the exact confirming disasm): */
+#define COLLISION_NODE_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (fn_800B3F90 etc.) */
+#define COLLISION_NODE_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (fn_800B5268) */
+#define COLLISION_NODE_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (fn_800B6D94) */
+#define COLLISION_NODE_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (fn_800B5268/fn_800B6D94) */
+#define COLLISION_NODE_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (fn_800B4A04/fn_800B5268) */
+#define COLLISION_NODE_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - fn_8012A03C/fn_800B5674 */
+#define COLLISION_NODE_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (fn_800B5268);
+                                                  * cleared as a "visited" mark during an octree collect (fn_800B7810) */
+#define COLLISION_NODE_FLAG_DISABLED 0x20000000 /* skip during octree traversal (fn_800B7810) */
+
+#endif

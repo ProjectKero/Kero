@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 
 extern void *g_actorManager;
@@ -44,17 +45,17 @@ typedef struct {
  * logic/operand roles fully confirmed via disasm cross-check.
  */
 s32 fn_800B5B54(void *a, void *b, void *c) {
-    u8 *a1 = (u8 *) a;
+    CollisionNode *a1 = (CollisionNode *) a;
     f32 *box = (f32 *) b;
     TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
-    u16 idx = *(u16 *) (a1 + 0x14);
+    u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
-    f32 radius = *(f32 *) (entry + 0x1c) * *(f32 *) (a1 + 0x68);
+    f32 radius = *(f32 *) (entry + 0x1c) * a1->scale.x;
     f32 pos[3];
     f32 sum;
     f32 d;
 
-    TransformPoint(pos, a1 + 0x38, c);
+    TransformPoint(pos, &a1->pos, c);
 
     sum = kSegmentIntersectZero;
     d = pos[0] - box[0];

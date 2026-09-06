@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/fn_800B4620.h"
 #include "game/fn_800B4A04.h"
 #include "game/fn_800B4D38.h"
@@ -101,7 +102,7 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  * cluster's usual scalar/paired-single rewrite gap.
  */
 s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
-    u8 *selfRec = (u8 *) self;
+    CollisionNode *selfRec = (CollisionNode *) self;
     u8 *otherRec = (u8 *) other;
     f32 qMin[3], qMax[3];
     u8 sweep[0x160];
@@ -110,12 +111,12 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
     u8 initOut[0x80];
     u8 mtx[0x40] __attribute__((aligned(16)));
 
-    qMin[0] = *(f32 *) (selfRec + 0x38) + *(f32 *) (selfRec + 0x20) - lbl_8029ED88;
-    qMin[1] = *(f32 *) (selfRec + 0x3c) + *(f32 *) (selfRec + 0x24) - lbl_8029ED88;
-    qMin[2] = *(f32 *) (selfRec + 0x40) + *(f32 *) (selfRec + 0x28) - lbl_8029ED88;
-    qMax[0] = *(f32 *) (selfRec + 0x38) + *(f32 *) (selfRec + 0x2c) + lbl_8029ED88;
-    qMax[1] = *(f32 *) (selfRec + 0x3c) + *(f32 *) (selfRec + 0x30) + lbl_8029ED88;
-    qMax[2] = *(f32 *) (selfRec + 0x40) + *(f32 *) (selfRec + 0x34) + lbl_8029ED88;
+    qMin[0] = selfRec->pos.x + selfRec->extentMin.x - lbl_8029ED88;
+    qMin[1] = selfRec->pos.y + selfRec->extentMin.y - lbl_8029ED88;
+    qMin[2] = selfRec->pos.z + selfRec->extentMin.z - lbl_8029ED88;
+    qMax[0] = selfRec->pos.x + selfRec->extentMax.x + lbl_8029ED88;
+    qMax[1] = selfRec->pos.y + selfRec->extentMax.y + lbl_8029ED88;
+    qMax[2] = selfRec->pos.z + selfRec->extentMax.z + lbl_8029ED88;
 
     list = fn_800B7810(*(void **) ((u8 *) g_actorManager + 0x10), qMin, qMax, 4);
     if (list == NULL) {
@@ -128,9 +129,9 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
     *(void **) (sweep + 0x00) = self;
     *(void **) (sweep + 0x08) = NULL;
     *(f32 *) (sweep + 0x0c) = lbl_8029ED5C;
-    *(f32 *) (sweep + 0x28) = *(f32 *) (selfRec + 0x38);
-    *(f32 *) (sweep + 0x2c) = *(f32 *) (selfRec + 0x3c);
-    *(f32 *) (sweep + 0x30) = *(f32 *) (selfRec + 0x40);
+    *(f32 *) (sweep + 0x28) = selfRec->pos.x;
+    *(f32 *) (sweep + 0x2c) = selfRec->pos.y;
+    *(f32 *) (sweep + 0x30) = selfRec->pos.z;
     *(f32 *) (sweep + 0x34) = *(f32 *) (otherRec + 0);
     *(f32 *) (sweep + 0x38) = *(f32 *) (otherRec + 4);
     *(f32 *) (sweep + 0x3c) = *(f32 *) (otherRec + 8);
@@ -138,9 +139,9 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
     *(f32 *) (sweep + 0x14) = *(f32 *) (sweep + 0x38) - *(f32 *) (sweep + 0x2c);
     *(f32 *) (sweep + 0x18) = *(f32 *) (sweep + 0x3c) - *(f32 *) (sweep + 0x30);
 
-    for (; list != NULL; list = *(void **) ((u8 *) list + 0x1c)) {
-        u8 *node = (u8 *) list;
-        u32 flags = *(u32 *) (node + 0x10);
+    for (; list != NULL; list = ((CollisionNode *) list)->resultNext) {
+        CollisionNode *node = (CollisionNode *) list;
+        u32 flags = node->flags;
 
         if (!(flags & 0x400008)) {
             continue;
@@ -149,7 +150,7 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
         if (flags & 0x80) {
             /* face/polygon candidate */
             u8 *table = *(u8 **) ((u8 *) g_actorManager + 0x4c);
-            u16 shapeIdx = *(u16 *) (node + 0x14);
+            u16 shapeIdx = node->shapeIndex;
             u8 *entry = *(u8 **) (table + (shapeIdx + 1) * 8);
             u8 *arrBase = entry + 0x30;
             u8 *faceNode = arrBase + *(u16 *) (entry + 0x20) * 0xc;
@@ -211,8 +212,8 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
             localPos[2] = *(f32 *) (sweep + 0x3c);
 
             if (fn_800B4D38(node, self, localPos, &localT, threshold, yPad) != 0) {
-                if (canStepUp != 0 && (*(u32 *) (node + 0x10) & 0x100)) {
-                    f32 overlap = (*(f32 *) (node + 0x3c) + *(f32 *) (node + 0x30)) -
+                if (canStepUp != 0 && (node->flags & 0x100)) {
+                    f32 overlap = (node->pos.y + node->extentMax.y) -
                                   *(f32 *) (sweep + 0x38);
 
                     if (overlap < lbl_8029ED80) {
@@ -236,9 +237,9 @@ s32 fn_800B5268(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
     }
 
     if (*(f32 *) (sweep + 0x0c) < lbl_8029ED5C) {
-        u8 *winner = *(u8 **) (sweep + 0x08);
+        CollisionNode *winner = *(CollisionNode **) (sweep + 0x08);
 
-        *(u32 *) (winner + 0x10) |= 0x400000;
+        winner->flags |= 0x400000;
         *(f32 *) (otherRec + 0) = *(f32 *) (sweep + 0x154);
         *(f32 *) (otherRec + 4) = *(f32 *) (sweep + 0x158);
         *(f32 *) (otherRec + 8) = *(f32 *) (sweep + 0x15c);

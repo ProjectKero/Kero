@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/fn_8012A03C.h"
@@ -112,7 +113,7 @@ extern f32 kHalf; /* 0.5f */
  * attempted.
  */
 s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
-    u8 *n = (u8 *) node;
+    CollisionNode *n = (CollisionNode *) node;
     f32 probes[2][3];
     u8 mtx[0x40] __attribute__((aligned(16)));
     f32 *posBLocal;
@@ -138,19 +139,19 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
     delta[1] = posALocal[1] - posBLocal[1];
     delta[2] = posALocal[2] - posBLocal[2];
 
-    shapeType = *(u32 *) (n + 0x10) & 3;
+    shapeType = n->flags & 3;
 
     if (shapeType == 2) {
-        f32 minX = *(f32 *) (n + 0x20), minY = *(f32 *) (n + 0x24), minZ = *(f32 *) (n + 0x28);
-        f32 maxX = *(f32 *) (n + 0x2c), maxY = *(f32 *) (n + 0x30), maxZ = *(f32 *) (n + 0x34);
+        f32 minX = n->extentMin.x, minY = n->extentMin.y, minZ = n->extentMin.z;
+        f32 maxX = n->extentMax.x, maxY = n->extentMax.y, maxZ = n->extentMax.z;
         f32 worldCenter[3];
         f32 deltaC[3];
         f32 lenSq, dot, distSqPlus1, radius, disc;
         void *shapeEntry, *shapeData;
 
-        worldCenter[0] = (minX + maxX) * kHalf + *(f32 *) (n + 0x38);
-        worldCenter[1] = (minY + maxY) * kHalf + *(f32 *) (n + 0x3c);
-        worldCenter[2] = (minZ + maxZ) * kHalf + *(f32 *) (n + 0x40);
+        worldCenter[0] = (minX + maxX) * kHalf + n->pos.x;
+        worldCenter[1] = (minY + maxY) * kHalf + n->pos.y;
+        worldCenter[2] = (minZ + maxZ) * kHalf + n->pos.z;
 
         deltaC[0] = worldCenter[0] - posBLocal[0];
         deltaC[1] = worldCenter[1] - posBLocal[1];
@@ -161,7 +162,7 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
         /* the trailing +1.0f is real - see doc comment */
         distSqPlus1 = deltaC[0] * deltaC[0] + deltaC[1] * deltaC[1] + deltaC[2] * deltaC[2] + 1.0f;
 
-        shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) + (*(u16 *) (n + 0x14) * 8);
+        shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) + (n->shapeIndex * 8);
         shapeData = *(void **) ((u8 *) shapeEntry + 8);
         radius = *(f32 *) ((u8 *) shapeData + 0x1c);
 
@@ -177,7 +178,7 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
             }
         }
     } else {
-        f32 maxY = *(f32 *) (n + 0x30);
+        f32 maxY = n->extentMax.y;
         f32 denom = delta[1] * kSegmentIntersectOne;
         f32 absDenom = (denom < kSegmentIntersectZero) ? -denom : denom;
 
@@ -191,7 +192,7 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
 
                 if (shapeType == 3) {
                     void *shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
-                                        (*(u16 *) (n + 0x14) * 8);
+                                        (n->shapeIndex * 8);
                     void *shapeData = *(void **) ((u8 *) shapeEntry + 8);
                     f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c);
 
@@ -199,8 +200,8 @@ s32 fn_800B3F90(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
                           (radius * radius);
                 } else {
                     /* types 0/1: AABB top-face footprint, 4-edge cross-product test */
-                    f32 minX = *(f32 *) (n + 0x20), minZ = *(f32 *) (n + 0x28);
-                    f32 maxX = *(f32 *) (n + 0x2c), maxZ = *(f32 *) (n + 0x34);
+                    f32 minX = n->extentMin.x, minZ = n->extentMin.z;
+                    f32 maxX = n->extentMax.x, maxZ = n->extentMax.z;
                     f32 cornerX[4];
                     f32 cornerZ[4];
                     f32 prevX, prevZ;

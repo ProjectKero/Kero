@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/CollisionNode.h"
 #include "game/fn_80140F1C.h"
 #include "game/fn_80140F5C.h"
 
@@ -87,24 +88,24 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * dependency and the inherent paired-single/scalar rewrite gap.
  */
 s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
-    u8 *nodeSelf = (u8 *) self;
+    CollisionNode *nodeSelf = (CollisionNode *) self;
     u8 *rec = (u8 *) other;
-    f32 selfX = *(f32 *) (nodeSelf + 0x38);
-    f32 selfY = *(f32 *) (nodeSelf + 0x3c);
-    f32 selfZ = *(f32 *) (nodeSelf + 0x40);
+    f32 selfX = nodeSelf->pos.x;
+    f32 selfY = nodeSelf->pos.y;
+    f32 selfZ = nodeSelf->pos.z;
     f32 otherY = *(f32 *) (rec + 0x38);
     f32 delta1[3];
     void *shapeEntry;
     void *shapeData;
     f32 radius;
 
-    if ((lbl_8029ED70 + otherY) > (selfY + *(f32 *) (nodeSelf + 0x30)) ||
-        (otherY + yPad) < (selfY + *(f32 *) (nodeSelf + 0x24))) {
+    if ((lbl_8029ED70 + otherY) > (selfY + nodeSelf->extentMax.y) ||
+        (otherY + yPad) < (selfY + nodeSelf->extentMin.y)) {
         return 0;
     }
 
     shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
-                 (*(u16 *) (nodeSelf + 0x14) * 8);
+                 (nodeSelf->shapeIndex * 8);
     shapeData = *(void **) ((u8 *) shapeEntry + 8);
     radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
 
@@ -116,8 +117,8 @@ s32 fn_800B4A04(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad)
         return 0;
     }
 
-    if (canStepUp != 0 && (*(u32 *) (nodeSelf + 0x10) & 0x100)) {
-        f32 overlap = (selfY + *(f32 *) (nodeSelf + 0x30)) - otherY;
+    if (canStepUp != 0 && (nodeSelf->flags & 0x100)) {
+        f32 overlap = (selfY + nodeSelf->extentMax.y) - otherY;
 
         if (overlap < lbl_8029ED80) {
             *(f32 *) (rec + 0x38) = otherY + overlap;

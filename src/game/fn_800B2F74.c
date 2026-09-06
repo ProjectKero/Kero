@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/fn_800B30A0.h"
 
 #if defined(__MWERKS__)
@@ -76,8 +77,8 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * (best score 2155 vs base, ~5 min) didn't converge; not chased further.
  */
 s32 fn_800B2F74(void *a, void *b, void *c, void *d, f32 e) {
-    u8 *a1 = (u8 *) a;
-    u8 *b1 = (u8 *) b;
+    CollisionNode *a1 = (CollisionNode *) a;
+    CollisionNode *b1 = (CollisionNode *) b;
     f32 *c1 = (f32 *) c;
     void *mgr = g_actorManager;
     u8 record[0x160] __attribute__((aligned(8)));
@@ -89,16 +90,16 @@ s32 fn_800B2F74(void *a, void *b, void *c, void *d, f32 e) {
 
     *(void **) (record + 0) = b1;
     *(f32 *) (record + 4) = e;
-    *(u32 *) (record + 0x28) = *(u32 *) (b1 + 0x38);
-    *(u32 *) (record + 0x2c) = *(u32 *) (b1 + 0x3c);
-    *(u32 *) (record + 0x30) = *(u32 *) (b1 + 0x40);
+    *(u32 *) (record + 0x28) = *(u32 *) &b1->pos.x;
+    *(u32 *) (record + 0x2c) = *(u32 *) &b1->pos.y;
+    *(u32 *) (record + 0x30) = *(u32 *) &b1->pos.z;
     *(u32 *) (record + 0x34) = *(u32 *) (c1 + 0);
     *(u32 *) (record + 0x38) = *(u32 *) (c1 + 1);
     *(u32 *) (record + 0x3c) = *(u32 *) (c1 + 2);
     *(f32 *) (record + 0xc) = lbl_8029ED5C;
 
     table = *(TableEntry8 **) ((u8 *) mgr + 0x4c);
-    idx = *(u16 *) (a1 + 0x14);
+    idx = a1->shapeIndex;
     entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     arrBase = entry + 0x30;
     startIdx = *(u16 *) (entry + 0x20);

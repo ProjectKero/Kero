@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/fn_800B7810.h"
 
 extern void *g_actorManager;
@@ -56,9 +57,9 @@ s32 fn_800B504C(void *arg1, f32 *outValue, void **outNode, f32 radius) {
     best = lbl_8029ED5C;
     *outNode = NULL;
 
-    for (; list != NULL; list = *(void **) ((u8 *) list + 0x1c)) {
-        u8 *node = (u8 *) list;
-        s32 flags = *(s32 *) (node + 0x10);
+    for (; list != NULL; list = (void *) ((CollisionNode *) list)->next) {
+        CollisionNode *node = (CollisionNode *) list;
+        s32 flags = node->flags;
         s32 valid = 0;
         f32 value = 0.0f;
 
@@ -71,7 +72,7 @@ s32 fn_800B504C(void *arg1, f32 *outValue, void **outNode, f32 radius) {
             if (type < 4) {
                 if (type >= 0) {
                     valid = 1;
-                    value = *(f32 *) (node + 0x30) + *(f32 *) (node + 0x3c);
+                    value = node->extentMax.y + node->pos.y;
                 }
             }
         }
