@@ -41,21 +41,41 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
  *    smoothly-animated float channels.
  *
  * CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified
- * false (83 real raw_bytes_match diffs against a freshly-built retail
- * ground-truth object, our compiled size 372 bytes vs retail's real 340
- * bytes - a 32-byte length mismatch) - re-flagged NonMatching, not
- * re-investigated further this pass.
+ * false (83 real raw_bytes_match diffs, a 32-byte length mismatch) -
+ * re-flagged NonMatching.
+ *
+ * INVESTIGATED 2026-09-06: found and fixed the real 32-byte gap (69.16% ->
+ * 99.46% fuzzy match). Root cause: `lbl_8029DF44`/`lbl_8029DEB4` were
+ * referenced directly from the globals inside each `while` condition/
+ * decrement, so MWCC re-loaded them from memory on every use instead of
+ * caching them - retail loads each constant ONCE per loop into its own
+ * callee-saved float register (`f29`/`f30`) and reuses it for the whole
+ * loop, needing 4 saved FPRs (f28-f31) where the naive version only
+ * needed 2, accounting for the missing 8 prologue/epilogue save/restore
+ * instructions (32 bytes exactly). Fixed by introducing real `step`/
+ * `threshold` locals assigned once per loop from the globals, matching
+ * retail's own caching. Also matched declaration-order-driven instruction
+ * scheduling (the loop counter's `i = 0` must be assigned before the
+ * pointer local, not via the `for` statement's own init clause) to close
+ * a further few words. Remaining 8-word gap (2 per loop) is a pure
+ * register tie-break in the very first loop's acc/threshold register
+ * assignment - tried reordering the initial assignments, made it worse,
+ * reverted; not chased further.
  */
 void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;
     f32 acc;
+    f32 step;
+    f32 threshold;
 
     acc = dt;
-    while (acc > lbl_8029DEB4) {
-        s32 i;
+    step = lbl_8029DF44;
+    threshold = lbl_8029DEB4;
+    while (acc > threshold) {
+        s32 i = 0;
         u8 *group = base + 0x558;
 
-        for (i = 0; i < 9; i++) {
+        for (; i < 9; i++) {
             fn_800699A8((f32 *) (group + 0x00));
             fn_800699A8((f32 *) (group + 0x10));
             fn_800699A8((f32 *) (group + 0x20));
@@ -63,31 +83,38 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
             fn_800699A8((f32 *) (group + 0x40));
             group += 0x50;
         }
-        acc -= lbl_8029DF44;
+        acc -= step;
     }
 
     acc = dt;
-    while (acc > lbl_8029DEB4) {
-        s32 i;
+    step = lbl_8029DF44;
+    threshold = lbl_8029DEB4;
+    while (acc > threshold) {
+        s32 i = 0;
         u8 *group = base + 0x828;
 
-        for (i = 0; i < 8; i++) {
+        for (; i < 8; i++) {
             fn_800699A8((f32 *) (group + 0x00));
             fn_800699A8((f32 *) (group + 0x10));
             group += 0x20;
         }
-        acc -= lbl_8029DF44;
+        acc -= step;
     }
 
-    while (dt > lbl_8029DEB4) {
-        s32 i;
-        u8 *entry = base + 0x92C;
+    {
+        f32 scale = lbl_8029DEE8;
+        step = lbl_8029DF44;
+        threshold = lbl_8029DEB4;
+        while (dt > threshold) {
+            s32 i = 0;
+            u8 *entry = base + 0x92C;
 
-        for (i = 0; i < 3; i++) {
-            fn_800699A8((f32 *) entry);
-            base[0x928 + i] = (s8) (lbl_8029DEE8 * *(f32 *) entry);
-            entry += 0x10;
+            for (; i < 3; i++) {
+                fn_800699A8((f32 *) entry);
+                base[0x928 + i] = (s8) (scale * *(f32 *) entry);
+                entry += 0x10;
+            }
+            dt -= step;
         }
-        dt -= lbl_8029DF44;
     }
 }
