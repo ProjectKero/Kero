@@ -663,22 +663,30 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 }
                 count = M2C_FIELD(state, u8 *, 0x7E6);
                 if (count < 5 && M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) != 0) {
-                    u8 *item = (u8 *) saveSlot + idx;
+                    /* Neither `count`/`state+0x7E6` NOR `item`/`saveSlot+idx`
+                     * is cached in a pointer local across this block - real
+                     * disasm shows EVERY ONE of the ~8 field stores below
+                     * (plus the item->0x1E decrement) independently re-reads
+                     * state->0x7E6 (or recomputes saveSlot+idx) fresh via
+                     * its own `lbz`, rather than reusing one already-
+                     * computed `rec`/`item` pointer - the same "retail
+                     * re-reads instead of caching" pattern this whole file
+                     * has confirmed repeatedly, here at its most extreme
+                     * (every single field access, not just a handful). */
                     u16 x = (u16) M2C_FIELD(lbl_8016A868, u16 *, idx * 4);
                     u16 y = M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2);
-                    u8 *rec = (u8 *) state + count * 0x10;
                     f32 rate = lbl_8029DB9C;
-                    M2C_FIELD((u8 *) saveSlot + count, s8 *, 0x19) = (s8) (idx + 1);
-                    M2C_FIELD(item, u8 *, 0x1E) = (u8) (M2C_FIELD(item, u8 *, 0x1E) - 1);
-                    M2C_FIELD(rec, f32 *, 0x230) = (f32) x;
-                    M2C_FIELD(rec, f32 *, 0x22C) = (f32) x;
-                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) y;
-                    M2C_FIELD(rec, f32 *, 0x49C) = (f32) y;
-                    M2C_FIELD(rec, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4);
-                    M2C_FIELD(rec, f32 *, 0x234) = rate;
-                    M2C_FIELD(rec, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 2);
-                    M2C_FIELD(rec, f32 *, 0x4A4) = rate;
-                    M2C_FIELD(state, u8 *, 0x7E6) = (u8) (count + 1);
+                    M2C_FIELD((u8 *) saveSlot + M2C_FIELD(state, u8 *, 0x7E6), s8 *, 0x19) = (s8) (idx + 1);
+                    M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) = (u8) (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) - 1);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x230) = (f32) x;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x22C) = (f32) x;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) y;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x49C) = (f32) y;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x230) = (f32) M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x234) = rate;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4 + 2);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A4) = rate;
+                    M2C_FIELD(state, u8 *, 0x7E6) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) + 1);
                     MaybePlayUISound(0x178);
                     return;
                 }
