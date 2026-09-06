@@ -37,7 +37,9 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  * NonMatching: every field offset, widget kind, and dispatch value
  * confirmed via full ground-truth disasm cross-check; not byte-tuned
  * against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
+ * game/UpdateVsArenaSetupState.c). Ran the permuter 2026-09-06 (~25,900
+ * iterations, -j 10, GC/2.7 + `-use_lmw_stmw on`): best score never
+ * left the base (110) - a genuine plateau, not chased further.
  */
 s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
