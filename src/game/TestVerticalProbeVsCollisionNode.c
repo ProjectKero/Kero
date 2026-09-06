@@ -3,8 +3,8 @@
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_8012A03C.h"
-#include "game/fn_8012A244.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/BuildNodeLocalToWorldMtx.h"
 
 extern void *g_actorManager;
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
@@ -44,7 +44,7 @@ extern f32 kHalf; /* 0.5f */
  * before every write) receives the world-space contact point on a hit;
  * `threshold` extends the probe upward.
  *
- * Builds `node`'s own local-space matrix (`fn_8012A03C`) and transforms 2
+ * Builds `node`'s own local-space matrix (`BuildNodeWorldToLocalMtx`) and transforms 2
  * vertical probe points - `(pos.x, pos.y+threshold, pos.z)` and
  * `(pos.x, pos.y-kSegmentIntersectOne, pos.z)` - into it via `TransformPoints`,
  * then dispatches by `node`'s 2-bit type field. NOTE: this dispatch
@@ -94,13 +94,13 @@ extern f32 kHalf; /* 0.5f */
  *   0/1/3 branch's both-sided check - confirmed via disasm, not a
  *   simplification).
  *
- * On any accepted hit, re-derives `node`'s transform (`fn_8012A244`,
+ * On any accepted hit, re-derives `node`'s transform (`BuildNodeLocalToWorldMtx`,
  * mirroring game/ResolveActorSweepCollision.c's own identical post-hit call) and
  * transforms the local-space hit point back to world space into `*out`
  * via `TransformPoint`.
  *
  * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h)
- * rather than a raw offset-cast pointer; `fn_8012A244`'s exact purpose is best-effort (see its own extern
+ * rather than a raw offset-cast pointer; `BuildNodeLocalToWorldMtx`'s exact purpose is best-effort (see its own extern
  * comment). NonMatching: every instruction in every branch (including the
  * 2-bit-field dispatch, the homogeneous-w `+1.0` terms, and the
  * asymmetric type-2 bound check) was cross-checked against ground-truth
@@ -130,7 +130,7 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
     probes[1][1] = pos[1] - kSegmentIntersectOne;
     probes[1][2] = pos[2];
 
-    fn_8012A03C(mtx, node);
+    BuildNodeWorldToLocalMtx(mtx, node);
     TransformPoints(mtx, probes, probes, 2);
 
     posBLocal = probes[0];
@@ -238,7 +238,7 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
     }
 
     if (hit) {
-        fn_8012A244(mtx, node);
+        BuildNodeLocalToWorldMtx(mtx, node);
         TransformPoint(out, hitLocal, mtx);
         return 1;
     }

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
 #include "game/fn_8012CE6C.h"
-#include "game/fn_8012A03C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
 
 
 /* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
@@ -23,7 +23,7 @@ extern CullPlane lbl_8024FDA0[6];
  * `a`'s own AABB (max at +0x20/+0x24/+0x28, min at +0x2c/+0x30/+0x34 -
  * confirmed by cross-referencing this function's 6 plane-distance
  * patches against lbl_8024FDA0's real fixed normal directions) defines 6
- * half-space culling planes. Builds a matrix from `a` via fn_8012A03C,
+ * half-space culling planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms 8 points read from `b` through it via TransformPoints, then
  * tests each transformed point against all 6 planes (fn_8012CE6C) and
  * AND-reduces the per-point "outside" bitmasks together - the classic
@@ -44,7 +44,7 @@ s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
     s32 i;
     s32 mask;
 
-    fn_8012A03C(mtx, a);
+    BuildNodeWorldToLocalMtx(mtx, a);
     TransformPoints(mtx, pts, b, 8);
 
     lbl_8024FDA0[0].dist = -*(f32 *) (a + 0x20);

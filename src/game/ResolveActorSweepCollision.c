@@ -4,29 +4,22 @@
 #include "game/ResolveSweepVsCapsuleNode.h"
 #include "game/ResolveSweepVsQuadFootprint.h"
 #include "game/QueryCollisionTreeRange.h"
-#include "game/fn_8014038C.h"
+#include "game/TransformPoints.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8012A03C.h"
-#include "game/fn_8012A244.h"
-#include "game/fn_8012C8F4.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/BuildNodeWorldAabbCorners.h"
 
 extern void *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
 extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
-/* game/fn_800B3C44.c - already landed elsewhere */
- /* game/fn_800B3C44.c - still undecompiled */
-/* not independently landed - real signature/behavior unconfirmed. Fills
- * `out` from `node`, using `scratch` as extra working space; see
- * game/ResolveSweepVsQuadFootprint.c's own comment (same callee). Called here once up
- * front with `self` - the output isn't otherwise read by this driver, so
- * its purpose here is unclear (possibly a side effect on `self`/`node`). */
-/* not independently landed - real signature/behavior unconfirmed, only
- * ever seen called as (mtx, candidateNode) right after a face-loop hit,
- * mirroring fn_8012A03C's own (outMtx, node) shape - presumably some kind
- * of inverse/world-to-local transform update. */
-
+/* BuildNodeWorldAabbCorners(out, node, scratch) - fills `out` with `node`'s
+ * own 8 world-space AABB corners (see game/BuildNodeWorldAabbCorners.c's
+ * own doc comment). Called here once up front with `self` - the output
+ * isn't otherwise read by this driver, an apparent dead/vestigial call at
+ * this particular site (see that file's own comment). */
 
 /**
  * @note Address: 0x800B5268
@@ -62,12 +55,12 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_actorManager->0x4c[node->0x14+1]` table-entry trick as
  *     game/fn_800B3C44.c, builds `node`'s orientation matrix
- *     (fn_8012A03C) and transforms `self`'s cached position through it
- *     (fn_8014038C) into the record's posA field, then calls
+ *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
+ *     (TransformPoints) into the record's posA field, then calls
  *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c once per face record (same variable-length
  *     iteration idiom as fn_800B3C44.c/AccumulateSweepAgainstFaceRecordList.c) - it manages the
  *     shared `+0xc`/`+0x08` fields itself. Any face hit immediately
- *     re-derives `node`'s transform (fn_8012A244), nudges posB by the
+ *     re-derives `node`'s transform (BuildNodeLocalToWorldMtx), nudges posB by the
  *     just-computed remaining-sweep delta, and writes the new contact
  *     point via TransformPoint.
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
@@ -95,11 +88,11 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  * NonMatching: the AABB query, octree walk, 3-way dispatch structure
  * (including the dead-but-real range-check branches), and the quad
  * path's external step-up/commit handling are confirmed via full
- * instruction cross-check against ground-truth disasm; the face branch's
- * exact helper call arguments are best-effort given
- * fn_8014038C/fn_8012A244/fn_8012C8F4 are not independently
- * landed. No byte-match attempted given those dependencies plus this
- * cluster's usual scalar/paired-single rewrite gap.
+ * instruction cross-check against ground-truth disasm. The face branch's
+ * helper dependencies (BuildNodeWorldToLocalMtx, BuildNodeLocalToWorldMtx,
+ * BuildNodeWorldAabbCorners, TransformPoints) are all now landed - this
+ * function itself is not independently byte-matched given this cluster's
+ * usual scalar/paired-single rewrite gap.
  */
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *selfRec = (CollisionNode *) self;
@@ -123,8 +116,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
         return 0;
     }
 
-    /* purpose/output unclear - see extern comment above */
-    fn_8012C8F4(initOut, self, initScratch);
+    /* dead/vestigial at this call site - neither initOut nor initScratch is
+     * read again by this driver, see game/BuildNodeWorldAabbCorners.c's own
+     * doc comment */
+    BuildNodeWorldAabbCorners(initOut, self, initScratch);
 
     *(void **) (sweep + 0x00) = self;
     *(void **) (sweep + 0x08) = NULL;
@@ -159,11 +154,11 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             s32 anyFaceHit = 0;
             s32 i;
 
-            fn_8012A03C(mtx, node);
+            BuildNodeWorldToLocalMtx(mtx, node);
             /* count=0xa here vs fn_800B3C44.c's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
-            fn_8014038C(mtx, sweep + 0xb8, sweep + 0x28, 0xa);
+            TransformPoints(mtx, sweep + 0xb8, sweep + 0x28, 0xa);
 
             for (i = 0; i < faceCount; i++) {
                 u16 len;
@@ -182,9 +177,9 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                 f32 faceDelta[3]; /* real source of this delta is the face
                                     * loop's own remaining-sweep output;
                                     * best-effort - not independently traced
-                                    * through fn_8014038C's real behavior. */
+                                    * through TransformPoints's real behavior. */
 
-                fn_8012A244(mtx, node);
+                BuildNodeLocalToWorldMtx(mtx, node);
                 faceDelta[0] = *(f32 *) (sweep + 0xa0);
                 faceDelta[1] = *(f32 *) (sweep + 0xa4);
                 faceDelta[2] = *(f32 *) (sweep + 0xa8);

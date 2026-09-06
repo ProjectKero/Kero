@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/TransformPoints.h"
 #include "game/TestSweepVsFacePlaneAndPolygonAlt.h"
-#include "game/fn_8012A03C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -55,7 +55,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * indexing trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c) - otherwise uses it
  * directly, so callers can either pass a resolved entry or let this
  * function resolve one from a record. Builds an orientation matrix from
- * `b` via fn_8012A03C, transforms 2 points from `a->0x28` into
+ * `b` via BuildNodeWorldToLocalMtx, transforms 2 points from `a->0x28` into
  * `a->0xb8` via the confirmed 4-arg TransformPoints, then stores their
  * delta (a->0xc4 - a->0xb8) into `a->0xa0` - the same "record" layout
  * AccumulateSweepAgainstFaceRecordList.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
@@ -95,7 +95,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
         entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     }
 
-    fn_8012A03C(mtx, b1);
+    BuildNodeWorldToLocalMtx(mtx, b1);
     TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
 
     MaybeComputeDelta((f32 *) (a1 + 0xa0), a1 + 0xc4, a1 + 0xb8);

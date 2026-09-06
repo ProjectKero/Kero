@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8012A03C.h"
+#include "game/BuildNodeWorldToLocalMtx.h"
 
 extern void *g_actorManager;
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
@@ -18,7 +18,7 @@ typedef struct {
  *
  * `b`'s own `+0x3c` field must fall strictly below `a->0x30 + a->0x3c`
  * and strictly below `a->0x24 + a->0x3c` (returns 0 immediately if
- * either bound is violated). Builds a matrix from `a` via fn_8012A03C,
+ * either bound is violated). Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
  * into a local point. `a`'s own `+0x14` u16 indexes g_actorManager's
  * `+0x4c` table (see TestPointWithinScaledRadiusOfAabb.c) to find an entry whose own
@@ -67,7 +67,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
         return 0;
     }
 
-    fn_8012A03C(mtx, a1);
+    BuildNodeWorldToLocalMtx(mtx, a1);
     TransformPoint(pt, &b1->pos, mtx);
 
     arrBase = entry + 0x30;

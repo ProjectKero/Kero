@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/TransformPoints.h"
-#include "game/fn_8012A244.h"
+#include "game/BuildNodeLocalToWorldMtx.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -17,7 +17,7 @@
  * +0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z - same layout
  * game/fn_800B21B4.c's own comment documents) into world space and folds
  * it into a running min/max accumulator: builds a rotation/transform
- * matrix from `node` via the still-undecompiled fn_8012A244(mtx, node),
+ * matrix from `node` via the still-undecompiled BuildNodeLocalToWorldMtx(mtx, node),
  * builds the node AABB's own 8 corners directly into a local scratch
  * buffer (same combinatoric shape as game/BuildAabbCorners.c, but written
  * inline here rather than calling it - confirmed instruction-for-
@@ -56,7 +56,7 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     register s32 loopCount = 2;
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
-    fn_8012A244(mtx, node);
+    BuildNodeLocalToWorldMtx(mtx, node);
 
     corners[0] = *(f32 *) (n + 0x20);
     corners[1] = *(f32 *) (n + 0x30);
