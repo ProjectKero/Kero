@@ -211,8 +211,44 @@ extern f32 lbl_8029CA60;
  * prologue still saves 2 more GPRs (r22/r23) and 1 more FPR (f28)
  * than this compile does - a real, not-yet-identified extra live
  * value, same open-ended class of gap as game/DrawItemListSetup.c's
- * fn_8013148C). Not chased further given the function's size; a
- * legitimate future target, not a closed case.
+ * fn_8013148C).
+ *
+ * REAL BUG #2 found and fixed 2026-09-06 (fresh full re-disasm pass,
+ * function-by-function ground truth, not trusting the earlier "structurally
+ * verified" claim): the switch's `case 10` (match-results state) restart
+ * check called `fn_800A2114` with its 2nd/3rd arguments swapped-and-wrong.
+ * Ground truth at the real call site (func-relative 0x19f8/0x19fc, right
+ * before the `bl`) shows r4 (arg2/`mode`) still holding the just-computed
+ * `sp8 + 0xA` state index - the SAME convention every other `fn_800A2114`
+ * call site in this switch uses (cases 1/2/3 pass their own literal case
+ * number as mode; case 10's is dynamic, `sp8 + 10`) - while r5 (arg3/
+ * `flag`) holds the `ctx[0x85F1] == 1` boolean, computed via a
+ * `subfic/cntlzw/srwi` idiom, not a hardcoded `0`. The previous call had
+ * these reversed (the boolean as mode, literal `0` as flag), silently
+ * restarting the wrong banner-animation slot/style on a match-results
+ * screen. Confirmed by disassembling this file's own freshly-recompiled
+ * `.o` directly (`tools/elfutil.py`'s `disasm()` on the raw symbol bytes,
+ * NOT the objdiff-cli paired view - that desyncs almost immediately in
+ * this function because of REAL BUG #1's still-open stack-frame-size gap
+ * above, making positional pairing unreliable this deep into the body)
+ * and confirming the fixed call's own compiled register/immediate shape
+ * now matches retail's exactly.
+ *
+ * A full fresh disasm pass covering every other section of this function
+ * (both widget-interpolation blocks, both `cror`-fixed branches, the
+ * percentage/rank digit-extraction loops for both the 2-player and
+ * generic-player-count paths, the results-banner draw, the icon row, and
+ * every remaining switch case 1/2/3/4/6) found no further argument-order,
+ * offset, or condition bugs - every one of those sections' call counts,
+ * argument values, and branch conditions were independently confirmed
+ * byte-for-byte structurally correct against ground-truth disasm. The
+ * function's remaining gap really is confined to REAL BUG #1's
+ * documented open item (retail's non-coalesced, much larger stack frame -
+ * 0x2d0 bytes / r22-r31 + f28-f31 callee-saved vs this compile's 0xc0
+ * bytes / r24-r31 + f29-f31) - fuzzy match moved 49.61% -> 49.65% from
+ * this fix alone (small, since that frame-size gap still dominates the
+ * word-level diff count). Not chased further given the function's size;
+ * a legitimate future target, not a closed case.
  */
 void fn_8000E3A4(void *ctx) {
     s32 sp248;                                      /* compiler-managed */
