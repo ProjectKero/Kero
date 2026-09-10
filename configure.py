@@ -1676,6 +1676,22 @@ config.libs = [
         ],
     },
     {
+        "lib": "dolphin/sweep",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_base,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/sweep/sweep_800D6EA8.c"),  # auto-integrated: __init_user
+            Object(Matching, "dolphin/sweep/sweep_800D6F1C.c"),  # auto-integrated: _ExitProcess
+            Object(Matching, "dolphin/sweep/sweep_800D7DF8.c"),  # auto-integrated: DVDLowBreak
+            Object(Matching, "dolphin/sweep/sweep_800D8298.c"),  # auto-integrated: fn_800D8298
+            Object(Matching, "dolphin/sweep/sweep_800DB274.c"),  # auto-integrated: __DVDDequeueWaitingQueue
+            Object(Matching, "dolphin/sweep/sweep_800DF690.c"),  # auto-integrated: fn_800DF690
+            Object(Matching, "dolphin/sweep/sweep_800DFF78.c"),  # auto-integrated: fn_800DFF78
+            Object(Matching, "dolphin/sweep/sweep_80101194.c"),  # auto-integrated: InitializeUART
+        ],
+    },
+    {
         "lib": "MSL",
         "mw_version": "GC/1.3",
         "cflags": cflags_msl,
