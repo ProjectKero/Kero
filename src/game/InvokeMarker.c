@@ -62,6 +62,28 @@ extern u8 lbl_80269A00[0x480];
  * being a real callee-signature/ABI question (fn_80119B10) rather than
  * something reachable from this function's own source shape. Confirmed
  * via rawdiff, still a residual.
+ *
+ * 2026-09-10: tested the `kero_fn_80119b10_missing_10th_arg` memory's
+ * theory directly - added a real, unused, deliberately-uninitialized
+ * `f32 unusedFloat` 9th parameter to fn_80119B10 (ahead of the existing
+ * float), forwarded unchanged into fn_80119718's own extern prototype.
+ * This DOES fix the f1-vs-f2 root cause exactly as predicted (the real
+ * float arg lands in f2, byte-identical to retail, and fn_80119B10
+ * itself stays a confirmed 100% match with the extra parameter added -
+ * so the ABI theory is correct) - but it perturbs this function's own
+ * GPR register allocation for the surrounding `lbl_8014CC08` address
+ * temp/zero-immediate stores (r8-vs-r9 role swap, same "reuse register
+ * across a call for 2 different purposes" class already confirmed
+ * unfixable elsewhere in this project, e.g.
+ * OpRecordLevelTransitionValueSlot), regressing 1/35 raw word diffs to
+ * 8/35. Tried 3 local declaration-order permutations and 1 statement-order
+ * swap chasing the new GPR residual - all either no-ops or regressions
+ * (worst: 26/35). Reverted to the simpler 1-word-residual form since the
+ * argument-count fix is not independently verifiable (fn_80119718 is
+ * still full auto-blob passthrough) and nets a worse match here; the
+ * finding itself remains correct and is preserved in the
+ * kero_fn_80119b10_missing_10th_arg memory for whoever independently
+ * decompiles fn_80119718 next.
  */
 void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     f32 adjustedPos[3];

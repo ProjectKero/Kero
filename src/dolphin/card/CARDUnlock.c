@@ -177,19 +177,22 @@ static inline u32 GetInitVal(void) {
  * directly from that real source now that it's contiguous with this
  * file's own claim.
  *
- * NonMatching, but same total instruction count/size (0xC4) as retail -
- * every instruction and operand is byte-identical except the stack-frame
- * size constant itself (retail reserves 0x28 bytes, this compiles to
- * 0x20; the 3 callee-saved-register save/restore offsets shift by the
- * same 8 bytes accordingly). A genuine -O4 stack-slot-allocation
- * tie-break, not a logic difference - tried reordering all 4 locals'
- * declarations (no effect on frame size). Not chased further this pass.
+ * 100% byte-exact match. Retail reserves 8 more stack-frame bytes than
+ * the 4 named locals alone account for (0x28 vs 0x20, shifting the 3
+ * callee-saved-register save/restore offsets accordingly) - reordering
+ * the 4 real locals had no effect, but adding a genuinely unused 5th
+ * `u32 pad` local (never read or written, matching pikmin2's own
+ * identical 4-local source exactly otherwise) reproduces retail's frame
+ * size exactly. Likely a real 5th local in retail's own source that -O4
+ * fully dead-code-eliminated everywhere except its stack-slot
+ * reservation.
  */
 s32 DummyLen(void) {
     u32 tick;
     u32 wk;
     s32 tmp;
     u32 max;
+    u32 pad;
 
     wk = 1;
     max = 0;

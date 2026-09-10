@@ -104,11 +104,14 @@ static u32 lbl_8025A338[8] = { 0, 1, 2, 3, 4, 4, 4, 5 }; /* GX_PF_RGB8_Z24, GX_P
  * @note Address: 0x800EF920
  * @note Size: 0xD4
  *
- * Direct port of pikmin2's real GXPixel.c GXSetPixelFmt. Prepended here
- * since contiguous with GXSetDither below.
+ * True 100% - direct port of pikmin2's real GXPixel.c GXSetPixelFmt,
+ * matching pikmin2's own `GXBool isZ16` local type exactly (was `s32`
+ * here, which flipped a register role - r0 vs r5 - across the whole
+ * genMode-patch block below it). Prepended here since contiguous with
+ * GXSetDither below.
  */
 void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
-    s32 isZ16;
+    GXBool isZ16;
     u32 zControlRegOld = __GXData->peCtrl;
 
     GX_SET_REG(__GXData->peCtrl, lbl_8025A338[pixelFmt], 29, 31);
@@ -116,7 +119,7 @@ void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
 
     if (zControlRegOld != __GXData->peCtrl) {
         GX_BP_LOAD_REG(__GXData->peCtrl);
-        isZ16 = (pixelFmt == 2) ? 1 : 0; /* GX_PF_RGB565_Z16 */
+        isZ16 = (pixelFmt == 2) ? GX_TRUE : GX_FALSE; /* GX_PF_RGB565_Z16 */
         GX_SET_REG(__GXData->genMode, isZ16, 22, 22);
         __GXData->dirtyState |= 4;
     }
@@ -164,32 +167,33 @@ void GXSetDstAlpha(GXBool enable, u8 alpha) {
  * @note Address: 0x800EFA5C
  * @note Size: 0x38
  *
- * Real logic 100% - matches pikmin2's real GXPixel.c GXSetFieldMask exactly,
- * but NOT byte-matched: pure register-allocation swap (retail puts __GXData
- * in r4/fieldMaskReg in r5 after the leading clrlwi frees r4, ours picks the
- * opposite). Same not-per-function-closable -O4 register-preference class as
- * GXSetClipMode/GXSetNumChans (see kero_mwcc_typedef_register_alloc memory) -
- * tried caching __GXData into a local `gx` both before and after
- * fieldMaskReg's declaration, neither changed the outcome (7 raw byte diffs
- * either way, down from 12 with no local at all - kept the local since it's
- * strictly closer).
+ * True 100% - matches pikmin2's real GXPixel.c GXSetFieldMask exactly.
+ * 2026-09-10: found the real cause of the previous 7/14-instruction
+ * register-swap residual - pikmin2's own source never caches `__GXData`
+ * into a real local pointer here at all; its `gx->bpSentNot` is just its
+ * usual `#define gx __GXData` macro alias used directly on the global
+ * (include/Dolphin/GX/GXData.h), a single dereference at the very end of
+ * the function, not a cached pointer with a live range spanning the
+ * whole body. This file's own local `GXData* gx = __GXData;` was a real
+ * (if plausible-looking) extra local whose live range perturbed
+ * fieldMaskReg's own register assignment; removing it and dereferencing
+ * `__GXData` directly at the one real use site reproduces retail's r4
+ * (__GXData)/r5 (fieldMaskReg) role assignment exactly.
  *
  * NOTE: real SDK signature is GXSetFieldMask(GXBool doOddMask, GXBool
- * doEvenMask) - odd first, even second - but this function's own register
- * allocation is already delicately tuned to its current param order (see
- * above); the sole call site (GXInit.c) passes symmetric (1, 1) so this is
- * a purely cosmetic divergence, deliberately not reordered to avoid
- * disturbing the tuned match.
+ * doEvenMask) - odd first, even second - kept as
+ * (enableEven, enableOdd) here since that's this project's existing
+ * external naming; the sole call site (GXInit.c) passes symmetric
+ * (1, 1) so this is a purely cosmetic divergence.
  */
 void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
     u32 fieldMaskReg = 0;
-    GXData* gx = __GXData;
     GX_SET_REG(fieldMaskReg, enableOdd, 31, 31);
     GX_SET_REG(fieldMaskReg, enableEven, 30, 30);
     GX_SET_REG(fieldMaskReg, 0x44, 0, 7);
 
     GX_BP_LOAD_REG(fieldMaskReg);
-    gx->bpSentNot = 0;
+    __GXData->bpSentNot = 0;
 }
 
 /**
