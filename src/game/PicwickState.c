@@ -199,6 +199,69 @@ void MaybeExitPicwickState(void) {
  * m2c-derived model entirely) is the concrete next step, not a source-
  * level type/declaration tweak (already tried per the note above, zero
  * effect).
+ *
+ * UPDATE 2026-09-10 (2nd pass, same day): found and fixed a REAL missing
+ * block, not a tie-break - a whole 5-slot table-driven override section
+ * (`lbl_8016A868`+0x48..+0x5A, 10 u16 values) that this file never
+ * generated at all, writing flat/sequential (no loop) into
+ * `state`+0x230..+0x270 and +0x4A0..+0x4E0 (each value stored twice, at
+ * offset 0 and -4, same convention as the row loop above; unlike that
+ * loop there is no paired 3rd/origin write). Found by disassembling
+ * retail's own object directly (raw_symbol_bytes + disasm(), bypassing
+ * objdiff-cli's LCS-aligned display entirely, which was hiding this whole
+ * block by mis-pairing it against unrelated instructions) and noticing 5
+ * `lhz`+`fsubs`+`stfs`x2 groups at retail offset 0x458-0x590, positioned
+ * right after the 3-row loop ends (which itself consumes table bytes
+ * [0,0x48) - 3 rows * 0x18 bytes/row - so table offset 0x48 is exactly
+ * where this new block picks up) and right before the 13-slot loop's own
+ * setup (`li r5,0` priming that loop's guard register happens BEFORE this
+ * block, at retail offset 0x474, confirming the two are adjacent but
+ * distinct). Landed as 20 explicit `M2C_FIELD` statement pairs (one cached
+ * local `w` per table read, reused for both the main and -4 duplicate
+ * store, matching retail's real single-`lhz`-per-entry shape confirmed via
+ * direct disasm - an initial attempt using 2 independent M2C_FIELD reads
+ * per entry compiled to double the real `lhz`/`fsubs` count and was
+ * rejected in favor of this cached-local version). Improved compiled size
+ * 1964 -> 2244 bytes (576 -> 296 bytes short of retail's 2540); this new
+ * block's own span is 296 bytes vs retail's 312 for the equivalent
+ * address range (a small residual register tie-break within the block
+ * itself - `f0`/`f1` naming - not chased further).
+ *
+ * The remaining ~296-byte gap is now understood to be ENTIRELY the 13-slot
+ * loop's own unroll shape (residual (2) above), now further diagnosed: a
+ * direct disasm read (not the LCS display) shows retail's real 13-slot
+ * section is NOT one 13-iteration loop at all - it is `mtctr(2)` real
+ * loop each iteration doing 6 slots (table-relative +0x0..+0x16, dst
+ * stride 0x60, IDENTICAL shape/style to the 3-row loop above just with a
+ * different table/dst base), i.e. the exact same "MWCC auto-splits an
+ * unrolled main loop + guarded remainder tail" mechanism already
+ * confirmed for the 0x71-record loop, just with unroll factor 6 instead
+ * of 16 (a smaller factor for a 6-store-per-slot body vs that loop's
+ * 4-store-per-slot body - consistent with a per-unrolled-group
+ * instruction-budget heuristic). 2 more things tried this pass to
+ * reproduce it, both dead ends:
+ * (a) Broadened the already-documented "u32 loop index" lever - tried the
+ * shared function-top `i` itself as `u32` (affecting BOTH the row loop and
+ * this loop simultaneously, not just a local shadow as tried previously) -
+ * zero byte change, confirming this is not a signedness question at all
+ * for this loop (unlike the ORIGINAL k1/k2-loop fix, which really was
+ * signedness-gated).
+ * (b) Hand-restructured the source into a real `for (j=0;j<2;j++)` loop
+ * with the SAME 6-store-per-iteration body shape as the row loop (table
+ * base `+0x74+j*0x18`, dst base `+0x280+j*0x60`), plus a separate explicit
+ * 13th-slot block for the remainder - this does NOT reproduce retail's
+ * `mtctr(2)`/`bdnz` real loop; MWCC instead fully unrolls the 2-iteration
+ * loop into 2 duplicated copies of the body (since trip-count 2 is a
+ * prime small-loop-unroll target), overshooting to 2620 bytes (80 OVER
+ * retail's 2540) with MORE mismatches (510 vs 437) - reverted. The
+ * takeaway: getting MWCC to keep this as a genuine runtime loop (not fully
+ * unroll it) requires whatever makes retail's compiler treat it as "part
+ * of one 13-count loop that gets auto-split by the unroller", not a
+ * hand-written 2-count loop - i.e. the fix, if there is one, is a lever on
+ * the EXISTING flat `for (i=0;i<13;i++)` single-slot-per-iteration loop
+ * (reverted back to, and kept, this pass) that makes MWCC's own unroller
+ * apply factor-6 splitting to it, not a manual pre-split. What that lever
+ * is remains unresolved - the concrete next step for a future pass.
  */
 void MaybeInitPicwickState(void) {
 
@@ -370,6 +433,45 @@ void MaybeInitPicwickState(void) {
         M2C_FIELD(dstC, f32 *, 0x50) = origin;
         M2C_FIELD(dstC, f32 *, 0x4C) = origin;
     }
+    }
+
+    /* 5 more slots continuing the row loop's own table range (which ends
+     * at +0x48 after 3 rows of 0x18 bytes each) into the +0x230/+0x4A0
+     * addresses immediately preceding the 13-slot arrays below - flat
+     * sequential stores, no loop, and unlike the row loop above there is
+     * no 3rd/origin write paired with these. */
+    {
+    f32 w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x48);
+    M2C_FIELD(state, f32 *, 0x230) = w;
+    M2C_FIELD(state, f32 *, 0x22C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x4A);
+    M2C_FIELD(state, f32 *, 0x4A0) = w;
+    M2C_FIELD(state, f32 *, 0x49C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x4C);
+    M2C_FIELD(state, f32 *, 0x240) = w;
+    M2C_FIELD(state, f32 *, 0x23C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x4E);
+    M2C_FIELD(state, f32 *, 0x4B0) = w;
+    M2C_FIELD(state, f32 *, 0x4AC) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x50);
+    M2C_FIELD(state, f32 *, 0x250) = w;
+    M2C_FIELD(state, f32 *, 0x24C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x52);
+    M2C_FIELD(state, f32 *, 0x4C0) = w;
+    M2C_FIELD(state, f32 *, 0x4BC) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x54);
+    M2C_FIELD(state, f32 *, 0x260) = w;
+    M2C_FIELD(state, f32 *, 0x25C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x56);
+    M2C_FIELD(state, f32 *, 0x4D0) = w;
+    M2C_FIELD(state, f32 *, 0x4CC) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x58);
+    M2C_FIELD(state, f32 *, 0x270) = w;
+    M2C_FIELD(state, f32 *, 0x26C) = w;
+    w = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x5A);
+    M2C_FIELD(state, f32 *, 0x4E0) = w;
+    M2C_FIELD(state, f32 *, 0x4DC) = w;
     }
 
     /* 13 slots (0xD) driven by table bytes starting at row-relative +0x74,
