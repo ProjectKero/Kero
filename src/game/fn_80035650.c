@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F544.h"
+#include "game/MTRandom.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -11,7 +12,6 @@
 
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
-extern s32 MTRandom(void *rng);
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
 extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
@@ -87,11 +87,15 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * of its call sites in this function, conflicting with game/
  * fn_8004ADBC.c's own larger guess for the same still-undecompiled
  * callee - left as an unresolved cross-file ambiguity, same class as
- * fn_800CB8D8's already-documented one there. 2 call sites (one each for
- * fn_80022108 and MaybeInvokeMarkerCallbackB) had extra bogus arguments
- * in m2c's raw output (stale live registers from unrelated preceding
- * scratch computations, not real call arguments) - removed after cross-
- * checking the real disassembly.
+ * fn_800CB8D8's already-documented one there. 3 call sites (one each for
+ * fn_80022108 and MaybeInvokeMarkerCallbackB, plus - found 2026-09-10 via
+ * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
+ * extra bogus arguments in m2c's raw output (stale live registers from
+ * unrelated preceding scratch computations, not real call arguments) -
+ * removed after cross-checking the real disassembly. The MTRandom fix
+ * confirms this function really does call the genuine 0-arg MTRandom
+ * (game/MTRandom.h), masking its own output to [0,0x7FFF) by hand rather
+ * than calling the dedicated MTRandomSmall.
  *
  * The real jump table (jumptable_80167DC8, game/sweep_data/
  * sweep_data_80167448.c) covers case values 0-21 (22 entries); 3 of them
@@ -486,15 +490,15 @@ s32 fn_80035650(void *tick, void *actor) {
             if ((u8) M2C_FIELD(temp_r30, u8 *, 3) != 0) {
                 temp_r3_7 = M2C_FIELD(temp_r31_7, void **, 0x74);
                 temp_r29 = M2C_FIELD(temp_r3_7, void **, 0x110);
-                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000));
+                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
                 temp_f3_6 = M2C_FIELD(temp_r30, f32 *, 8);
                 temp_f4_3 = M2C_FIELD(temp_r30, f32 *, 4);
                 M2C_FIELD(temp_r29, f32 *, 0x24) = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
                 M2C_FIELD(temp_r29, f32 *, 0x28) = 0.0f;
                 M2C_FIELD(temp_r29, f32 *, 0x2C) = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
-                temp_f1_9 = (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000);
+                temp_f1_9 = (f32) ((MTRandom() & 0x7FFF) - 0x4000);
                 var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
-                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom(temp_r3_7) & 0x7FFF) - 0x4000);
+                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
             }
             fn_80022108(temp_r31_7, 0, var_f31, var_f30);
             M2C_FIELD(temp_r30, u8 *, 2) = 0U;
