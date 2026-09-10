@@ -13,10 +13,11 @@
  * OSRegisterVersion/DSPInit/OSInitAlarm, a for(channel<2) loop calling
  * OSInitThreadQueue+OSCreateAlarm per card slot at the same struct offsets
  * 0x8c/0xe0, then __CARDSetDiskID(OSPhysicalToCached(0)), then
- * OSRegisterResetFunction) - was fn_800E3650, real address 0x800E3650. Not
- * independently landed yet (its own body is still auto-blob passthrough),
- * referenced here by real name/address only - declared via dolphin/card.h
- * (above), not a local extern. */
+ * OSRegisterResetFunction) - was fn_800E3650, real address 0x800E3650.
+ * Independently landed 2026-09-10 (dolphin/card/CARDBios.c's own body,
+ * NonMatching - see that function's own doc comment for the 1-instruction
+ * residual); referenced here by real name/address only - declared via
+ * dolphin/card.h (above), not a local extern. */
 
 /* InitPadSystem: landed true, see game/GameSystem_2.c. The `4` GameInit
  * passes here is DEAD - confirmed via disasm the incoming r3 is

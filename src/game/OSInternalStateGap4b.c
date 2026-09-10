@@ -72,4 +72,5 @@ u8 lbl_8029C498[0x4];
 u8 lbl_8029C49C[0x4];
 u8 lbl_8029C4A0[0x4];
 u8 lbl_8029C4A4[0x4];
-u8 lbl_8029C4A8[0x8];
+u16 __CARDEncode;  /* was lbl_8029C4A8 */
+u8 lbl_8029C4AA[0x6];

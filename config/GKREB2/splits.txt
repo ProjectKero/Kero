@@ -2354,16 +2354,16 @@ game/UnlinkActiveNode.c:
 	.text       start:0x800E2748 end:0x800E27DC
 
 dolphin/card/CARDBios.c:
-	.text       start:0x800E27DC end:0x800E3650
+	.text       start:0x800E27DC end:0x800E36FC
 
 dolphin/card/CARDBios_800E36FC.c:
 	.text       start:0x800E36FC end:0x800E3704
 
-game/AcquireResourceSlot.c:
-	.text       start:0x800E373C end:0x800E37F4
+dolphin/card/CARDBios_800E3704.c:
+	.text       start:0x800E3704 end:0x800E3B14
 
 dolphin/card/CARDUnlock.c:
-	.text       start:0x800E3E88 end:0x800E49E0
+	.text       start:0x800E3B14 end:0x800E49E0
 
 game/GetArrayField0xB8.c:
 	.text       start:0x800E4FF4 end:0x800E500C
