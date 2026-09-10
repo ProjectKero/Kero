@@ -1055,6 +1055,9 @@ game/ForwardActorResultFromGameStateResults.c:
 game/ConfigureSoundSource.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
 
+game/sweep/sweep_8006FFB4.c:
+	.text       start:0x8006FFB4 end:0x80070068
+
 game/sweep/sweep_80070E3C.c:
 	.text       start:0x80070E3C end:0x80070E44
 
@@ -1332,6 +1335,9 @@ game/LevelStateAttractMode.c:
 game/NewGameSetup.c:
 	.text       start:0x800985CC end:0x8009888C
 
+game/sweep/sweep_8009888C.c:
+	.text       start:0x8009888C end:0x800988C4
+
 game/GetLevelStateByte.c:
 	.text       start:0x80098A5C end:0x80098A78
 
@@ -1433,6 +1439,9 @@ game/LoadDvdAssetEntry.c:
 
 game/MaybeInitObjectPoolNodes.c:
 	.text       start:0x800A14D4 end:0x800A150C
+
+game/sweep/sweep_800A1E6C.c:
+	.text       start:0x800A1E6C end:0x800A1E9C
 
 game/fn_800A1E9C.c:
 	.text       start:0x800A1E9C end:0x800A1F4C
@@ -1939,6 +1948,9 @@ game/Nop_800BEB88.c:
 game/sweep/sweep_800BEC50.c:
 	.text       start:0x800BEC50 end:0x800BEC88
 
+game/sweep/sweep_800BEC88.c:
+	.text       start:0x800BEC88 end:0x800BECD8
+
 game/ReleaseGameHeapResourceEntry.c:
 	.text       start:0x800BED28 end:0x800BED98
 
@@ -1986,6 +1998,9 @@ game/SoundTestState.c:
 
 game/ClassifyBoxVsPlanes.c:
 	.text       start:0x800C97C8 end:0x800C98C0
+
+game/sweep/sweep_800C98C0.c:
+	.text       start:0x800C98C0 end:0x800C98EC
 
 game/fn_800C98EC.c:
 	.text       start:0x800C98EC end:0x800C99F0
@@ -2082,6 +2097,9 @@ game/SetDebugFlagByte0x4.c:
 
 game/GetDebugStateFlagByte.c:
 	.text       start:0x800CDE24 end:0x800CDE34
+
+game/SetDebugStateFlagByte.c:
+	.text       start:0x800CDE34 end:0x800CDE7C
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
@@ -2982,6 +3000,9 @@ game/sweep/sweep_8011F248.c:
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
 
+dolphin/sweep/sweep_80120508.c:
+	.text       start:0x80120508 end:0x8012054C
+
 game/fn_80121400.c:
 	.text       start:0x80121400 end:0x80122E88
 
@@ -3260,6 +3281,9 @@ game/IntegrateClampedValue.c:
 
 game/SeedRandomState.c:
 	.text       start:0x801375C0 end:0x801375E4
+
+game/GetGlyphTableEntry.c:
+	.text       start:0x80137734 end:0x80137788
 
 game/LayoutTextLine.c:
 	.text       start:0x80137788 end:0x801378AC
