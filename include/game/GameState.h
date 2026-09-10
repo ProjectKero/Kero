@@ -865,9 +865,47 @@ extern s16 g_prevGameStateIndex;
  * subsequently read/written completely independently of the rest of the
  * copied preset by game/fn_80006AA4.c's own case 1/2/3 (decremented as a
  * "countdown", also used to index an 8-entry `lbl_8016900C` fade-scale
- * table) - real enough to split out as its own field. +0x2C..+0x53 (40
- * bytes) has no confirmed reader/writer found in this pass and is left as
- * padding.
+ * table) - real enough to split out as its own field. +0x2C..+0x37 (12
+ * bytes) and +0x40..+0x53 (20 bytes) still have no confirmed reader/writer
+ * found and are left as padding.
+ *
+ * +0x38 (f32) and +0x3C (f32) - 2 adjacent floats found via a follow-up
+ * pass over already-decompiled functions that use the SAME "+0x14 working
+ * sub-record" pointer (`rec`/`ctx` = `g_levelData + activePlayer*0xA0 +
+ * 0x14`, the identical convention this struct's own top comment already
+ * documents for `field0x24`/`field0x7B`/etc.):
+ *  - `+0x38`: read as `rec+0x24` (5 confirmed call sites, 2 files) -
+ *    game/fn_80006AA4.c's case 1/2/3 bodies and its pending-outcome-4/12
+ *    restore block, plus game/fn_8000BAFC.c's own newly-active-slot setup
+ *    - all 5 sites compute the IDENTICAL expression
+ *    `lbl_8029C8CC * *(f32*)(rec+0x24)` and feed it as the first
+ *    (`target`) argument to `fn_80041A14(target, durationA, durationB)`
+ *    (not yet decompiled), whose result is then scaled by the
+ *    `lbl_8016900C[field0x7B]` fade-table and stored into
+ *    `g_levelData+0x300` (fn_8000BAFC's own top comment independently
+ *    identifies `g_levelData+0x300` as a ballistic "power" value elsewhere
+ *    in that same function). Left as a raw offset cast at all 5 call
+ *    sites rather than converted to a named-field access: `rec` is the
+ *    "+0x14 sub-record" pointer, not a `PlayerRecord*` at this struct's
+ *    own base, and game/fn_80006AA4.c is already TRUE 100% (byte-
+ *    identical) - introducing a 2nd, separately-computed `PlayerRecord*`
+ *    to reach this field risks perturbing that function's already-tuned
+ *    codegen for no verifiable gain, same caution this project applies to
+ *    every other already-matched call site.
+ *  - `+0x3C`: read directly off the TRUE PlayerRecord base (no `+0x14`
+ *    sub-record offset) in game/fn_80095534.c as the clamp "cap" for the
+ *    2nd aim-angle axis delta (`g_levelData+0x38C`) during Attract Mode's
+ *    aim/turn refine, overridden to `lbl_8029EA28` when a specific
+ *    pending-level-event id (5) is active. Single confirmed call site
+ *    (that function is NOT byte-matched, "NonMatching first pass" per its
+ *    own top comment) - real game-facing meaning of the cap beyond this
+ *    one confirmed mechanism is not independently cross-checked elsewhere,
+ *    flagged honestly rather than guessed. Converted to a named-field
+ *    access at its one call site since it already uses this struct's own
+ *    true base pointer (the same `PlayerRecord *player = (PlayerRecord*)
+ *    (ctx + idx*0xA0)` convention game/LevelStateUpdate.c and siblings
+ *    already establish), so no new/duplicate address computation was
+ *    introduced.
  *
  * +0x8C..+0x8E (3 bytes) is a second, shorter throw-outcome-style array,
  * confirmed via game/fn_8006B074.c: its case-2 arm reads
@@ -915,7 +953,21 @@ typedef struct PlayerRecord {
      * `ctx+4 & 1` branch, where this pointer is locally called "childB".
      * See this struct's own top comment. */
     void *field0x28; /* +0x28..+0x2B */
-    u8 pad_0x2C[0x54 - 0x2C]; /* +0x2C..+0x53, no confirmed reader/writer found */
+    u8 pad_0x2C[0x38 - 0x2C]; /* +0x2C..+0x37, no confirmed reader/writer found */
+    /* Read as `rec+0x24` (rec = this struct's base + 0x14) by 5 confirmed
+     * call sites across game/fn_80006AA4.c/game/fn_8000BAFC.c - see this
+     * struct's own top comment for the full writeup. Left as a raw offset
+     * cast at every call site (not converted to `->field0x38`):
+     * game/fn_80006AA4.c is TRUE 100% and all 5 sites go through the
+     * shared, not-independently-based `rec` sub-record pointer rather than
+     * this struct's own base. */
+    f32 field0x38; /* +0x38..+0x3B */
+    /* Read directly off this struct's own base (no `+0x14` sub-record
+     * offset) by game/fn_80095534.c as an aim-angle-axis clamp "cap" -
+     * see this struct's own top comment for the full writeup. Single
+     * confirmed call site; that function is not yet byte-matched. */
+    f32 field0x3C; /* +0x3C..+0x3F */
+    u8 pad_0x40[0x54 - 0x40]; /* +0x40..+0x53, no confirmed reader/writer found */
     /* Per-player cache of the currently-active `lbl_80168990[kind]` preset
      * entry (a file-local, 15-entry, 0x28-byte-stride table of per-"kind"
      * float parameters - see game/fn_80006414.c's own top comment), copied

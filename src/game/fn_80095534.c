@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "m2c_macros.h"
+#include "game/GameState.h"
 #include "game/AxisAngleToMtx44.h"
 #include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
@@ -233,7 +234,8 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             delta += lbl_8029EA24 * dt;
         }
         if (kRoundDataField0x3CZero != delta) {
-            f32 cap = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), f32 *, 0x3C);
+            PlayerRecord *player = (PlayerRecord *) (ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0));
+            f32 cap = player->field0x3C;
             s32 pendingEventId;
             f32 cur = M2C_FIELD(ctx, f32 *, 0x38C);
             f32 next;
