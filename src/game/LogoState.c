@@ -17,7 +17,7 @@ void MaybeInitLogoState(void) {
  * etc - most likely a reused scratch field carrying a "where to go after
  * the logo" code, not a value this state produces itself) and, once >= 8
  * and outside 2 special ranges, on lbl_8029C090 (written to 0/1/2
- * elsewhere, selects Sudden Death vs Stroke Play vs the default
+ * elsewhere, selects Attract Mode vs Stroke Play vs the default
  * Champion/level state). No button/input reads anywhere in this function -
  * consistent with a logo/splash screen shown for some duration and then
  * auto-advancing to whatever the caller queued up, not a real menu. */
@@ -46,7 +46,7 @@ void MaybeUpdateLogoState(void) {
     if ((u16) lbl_8029C070 >= 8U) {
         switch ((s32) lbl_8029C090) {
         case 1:
-            g_nextGameStateIndex = GAME_STATE_SUDDEN_DEATH;
+            g_nextGameStateIndex = GAME_STATE_ATTRACT_MODE;
             g_gameStateFlags |= 0x1000;
             break;
         case 2:

@@ -63,7 +63,7 @@ extern f32 lbl_8029D4F4;
  * 18 entries, game/sweep_data/sweep_data_80167448.c) unless `sub[0x1D]`
  * is already set. Every state transitions by writing a new value to
  * `sub[0x1C]`; most states gate on `g_levelData->unk294` (the active
- * player/actor, same field used throughout the SuddenDeath/StrokePlay
+ * player/actor, same field used throughout the AttractMode/StrokePlay
  * clusters) being NULL or non-NULL and on `g_levelData->unk4`'s 0x800/
  * 0x820 flag bits. Several states (3/4/9) compute a 2D XZ-plane distance
  * via the standard 3-iteration high-precision paired-single

@@ -44,7 +44,7 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  *    then sets one bit of a 5-bit "course group cleared" field at
  *    `g_currentSaveSlot+0x74` (bit index derived from the course index at
  *    `g_levelTransitionParams[1]` via the SAME "0x1D/0x1C special-case,
- *    else (courseIndex-8)/4" mapping Champion/Sudden Death's own init use
+ *    else (courseIndex-8)/4" mapping Champion/Attract Mode's own init use
  *    for course-group lookups) - firing achievement 0x2E once all 5 bits
  *    are set.
  *  - reasons 1 and 7 (share one body): if the locally-active player (index

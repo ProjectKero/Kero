@@ -39,13 +39,13 @@ extern f32 lbl_8014C820[4]; /* a 2nd real rect, same shape as game/LevelState.c'
 extern f32 lbl_8029E9E0;
 extern f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
 extern f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
-extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateSuddenDeath.c's own use */
+extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateAttractMode.c's own use */
 
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
  *
- * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `init` - a real sibling of
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
  * 0x86B0-byte `g_levelData` blob, copies the same course/mode byte pair
  * out of `g_levelTransitionParams` (`+0x85F0`=course index, `+0x85F1`=
@@ -84,10 +84,15 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    a costume/character index via `lbl_8016E728[g_levelTransitionParams[
  *    finisherIndex+4]]`, then claims it via `fn_800CC770`/`fn_800CCDE4` if
  *    not already claimed - real per-player setup, not present in
- *    Champion's own init at all.
+ *    Champion's own init at all. CONFIRMED 2026-09-10: in this state's
+ *    only real caller chain (`StartNewGameSetup`, see game/NewGameSetup.c's
+ *    own top comment), `g_levelTransitionParams[4]` was never set by a real
+ *    character-select screen - it holds a randomly-seeded "starting hole"
+ *    value reused as a costume index instead, explaining the "random-
+ *    looking" attract-mode character the user remembers.
  *
  * Also allocates a "main actor" via `AllocActor(3, 0, -1)` and a handful
- * of Sudden-Death-only per-level fields (a 0x5DC-tick countdown at
+ * of Attract-Mode-only per-level fields (a 0x5DC-tick countdown at
  * `ctx+0x2CC`, an initial gauge value at `ctx+0x8600` from `lbl_8029E9E0`,
  * 2 environment "zone" descriptor copies from `lbl_80262718+0x15C` into
  * `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
@@ -121,7 +126,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    exact same fade-out-countdown-task registration
  *    game/LevelStateStrokePlay.c's own init does. This CONTRADICTS this
  *    file's own former claim (echoed in LevelStateStrokePlay.c's top
- *    comment) that the call was "not present in Sudden Death's init at
+ *    comment) that the call was "not present in Attract Mode's init at
  *    all" - it is present, it was just never transcribed.
  * 2) `ctx+0x2A0 = fn_80050788()` was a truncating byte store (`ctx[0x2A0] =
  *    (u8) ...`) - ground truth shows `stw`, a full 32-bit word store.
@@ -151,7 +156,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * session given the identical, already-investigated residual in the
  * sibling file.
  */
-void MaybeInitLevelStateSuddenDeath(void) {
+void MaybeInitLevelStateAttractMode(void) {
     extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c */
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
@@ -346,7 +351,7 @@ void MaybeInitLevelStateSuddenDeath(void) {
      * fade-out-countdown-task registration game/LevelStateStrokePlay.c's own
      * init already does - contradicts this file's own former top-comment
      * claim that StrokePlay's MaybeCreateFadeTask call was "not present in
-     * Sudden Death's init at all". */
+     * Attract Mode's init at all". */
     *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
 
     {

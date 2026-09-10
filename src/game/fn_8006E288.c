@@ -9,7 +9,7 @@ extern u8 lbl_80263DA8[0x10];
  * @note Address: 0x8006E288
  * @note Size: 0x5C
  *
- * Returns 0 while g_gameStateIndex == GAME_STATE_SUDDEN_DEATH, else 0x7fff if
+ * Returns 0 while g_gameStateIndex == GAME_STATE_ATTRACT_MODE, else 0x7fff if
  * lbl_80263DA8's own +0x2 byte is 0, else the clamped (to +/-0x7fff)
  * absolute difference between lbl_80263DA8's own +0xc and +0x8 s32
  * fields. Same lbl_80263DA8 global as MaybeResetConfigStateByte2 below
@@ -28,7 +28,7 @@ s32 fn_8006E288(s32 arg) {
     s32 result;
     s32 diff;
 
-    if (g_gameStateIndex == GAME_STATE_SUDDEN_DEATH) {
+    if (g_gameStateIndex == GAME_STATE_ATTRACT_MODE) {
         return 0;
     }
     if (ptr[2] == 0) {

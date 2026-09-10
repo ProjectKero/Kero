@@ -21,11 +21,11 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
  *
- * Sudden Death's slot-7 per-"kind" sub-state handler (see
+ * Attract Mode's slot-7 per-"kind" sub-state handler (see
  * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016E77C` table
  * comment) - by far the largest of the 10 entries. Runs while the active
  * player's throw-result caption/board is on screen (see
- * game/LevelStateUpdateSuddenDeath.c's own top comment): first
+ * game/LevelStateUpdateAttractMode.c's own top comment): first
  * accumulates the active pad's own analog-stick tilt into a persistent
  * X/Y "flick" counter (`sub->unk0`/`sub->unk4`, wrapping every 0x1E units
  * into `sub->unk808`/`+4`'s own -0x1F4..0x1F4 range) and OR's the real
@@ -53,7 +53,7 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * deque, capped at 4-5 entries) rather than by any per-character
  * selector, and is a completely different array (different base, index
  * source, and value domain) than the confirmed per-character costume
- * tables `lbl_8016E728`/`lbl_801677F8` (game/LevelStateSuddenDeath.c) -
+ * tables `lbl_8016E728`/`lbl_801677F8` (game/LevelStateAttractMode.c) -
  * those are indexed by `g_levelTransitionParams` at level-SETUP time,
  * not by anything derived from this per-throw slot counter. No pointer
  * table referencing the project's trophy/name string blob
@@ -71,7 +71,7 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * Real struct shape of the `sub` working record (`g_levelData+0x808`)
  * and the active player's own throw-record array are NOT independently
  * confirmed - kept as raw offset casts, same convention as
- * game/LevelStateUpdateSuddenDeath.c's own top comment. Confirmed via
+ * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
  * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`,
  * game/sweep_data/sweep_data_8016A5F8.c); NonMatching, first cut - not

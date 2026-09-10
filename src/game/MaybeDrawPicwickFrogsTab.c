@@ -49,7 +49,7 @@ extern u8 lbl_8016AF8C[0x2D0];
  * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
  * exact "STOCKED" grid + name/description readout) - the primary
  * consumer this table was always missing until now (the only other
- * confirmed reader, game/fn_8006B074.c's Sudden Death throw-marker
+ * confirmed reader, game/fn_8006B074.c's Attract Mode throw-marker
  * overlay, is a minor secondary user of the same data). */
 extern u8 lbl_8029BD50[];
 
@@ -147,7 +147,7 @@ extern s32 fn_801378AC(u8 *str);
  * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
  * body. `g_actorManager`'s own struct shape and the various small
  * per-index tables above are NOT independently confirmed - kept as raw
- * offset casts, same convention as game/LevelStateUpdateSuddenDeath.c's
+ * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
  * own top comment.
  *
  * NonMatching (first cut) - real control flow/field offsets/call shapes

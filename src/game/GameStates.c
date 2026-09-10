@@ -78,9 +78,9 @@ extern void ExitCharacterSelectState(void);
 extern void MaybeInitBottleCapState(void);
 extern void UpdateBottleCapState(void);
 extern void MaybeExitBottleCapState(void);
-extern void MaybeInitLevelStateSuddenDeath(void);
-extern void MaybeUpdateLevelStateSuddenDeath(void);
-extern void MaybeExitLevelStateSuddenDeath(void);
+extern void MaybeInitLevelStateAttractMode(void);
+extern void MaybeUpdateLevelStateAttractMode(void);
+extern void MaybeExitLevelStateAttractMode(void);
 extern void InitLevelStateStrokePlay(void);
 extern void UpdateLevelStateStrokePlay(void);
 extern void ExitLevelStateStrokePlay(void);
@@ -112,7 +112,7 @@ GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) UpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
     {(GameStateFunc) InitCharacterSelectState, (GameStateFunc) UpdateCharacterSelectState, (GameStateFunc) ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
     {(GameStateFunc) MaybeInitBottleCapState, (GameStateFunc) UpdateBottleCapState, (GameStateFunc) MaybeExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
-    {(GameStateFunc) MaybeInitLevelStateSuddenDeath, (GameStateFunc) MaybeUpdateLevelStateSuddenDeath, (GameStateFunc) MaybeExitLevelStateSuddenDeath}, /* 16 GAME_STATE_SUDDEN_DEATH */
+    {(GameStateFunc) MaybeInitLevelStateAttractMode, (GameStateFunc) MaybeUpdateLevelStateAttractMode, (GameStateFunc) MaybeExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
     {(GameStateFunc) InitLevelStateStrokePlay, (GameStateFunc) UpdateLevelStateStrokePlay, (GameStateFunc) ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
     {(GameStateFunc) MaybeInitEndingState, (GameStateFunc) MaybeUpdateEndingState, (GameStateFunc) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
     {(GameStateFunc) MaybeInitHolePreviewState, (GameStateFunc) MaybeUpdateHolePreviewState, (GameStateFunc) MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */

@@ -13,7 +13,7 @@ extern f32 lbl_8029DF5C, lbl_8029DF68, lbl_8029DF6C;
  * @note Address: 0x8006D15C
  * @note Size: 0x340
  *
- * Sudden Death throw-result sub-state 1's own "reset visual layout"
+ * Attract Mode throw-result sub-state 1's own "reset visual layout"
  * helper - the sibling of fn_8006CE34 (sub-state 2's own version, see
  * that file's own comment) chosen instead whenever the working record's
  * `unkB` byte is 0 (see fn_80069BE0's own dispatch). Sets `sub->unk9 = 1`
@@ -24,7 +24,7 @@ extern f32 lbl_8029DF5C, lbl_8029DF68, lbl_8029DF6C;
  * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
  * board reset. Real struct shape of `sub` not independently confirmed -
  * kept as raw offset casts, same convention as
- * game/LevelStateUpdateSuddenDeath.c's own top comment. Confirmed via m2c
+ * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via m2c
  * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just

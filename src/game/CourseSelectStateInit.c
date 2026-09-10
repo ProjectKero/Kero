@@ -29,7 +29,7 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared s
 extern s32 g_actorManager;
 extern u8 lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
-extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob - see game/fn_800AD458.c/game/LevelStateSuddenDeath.c's own extern comment. Own +0x54 byte = course count for the currently-selected world, own +0x180+i*0x18 = per-course template array this function's own spawn loop walks (fields: +0 kind, +1 a byte copied to the actor's own +0x17, +2 a halfword bit-packed into +0x1a and also used (when <=0x280) as a lbl_80262AD8 render-slot index, +4 a halfword OR'd into the actor's own +0x10 flags, +6 a signed halfword copied to the actor's own +0x18, +8/+0xc/+0x10 a float (x,y,z) position copied to the actor's own +0x38/+0x3c/+0x40, +0x14 the per-course Y-axis carousel rotation ANGLE fed to fn_801420F8). */
+extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob - see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment. Own +0x54 byte = course count for the currently-selected world, own +0x180+i*0x18 = per-course template array this function's own spawn loop walks (fields: +0 kind, +1 a byte copied to the actor's own +0x17, +2 a halfword bit-packed into +0x1a and also used (when <=0x280) as a lbl_80262AD8 render-slot index, +4 a halfword OR'd into the actor's own +0x10 flags, +6 a signed halfword copied to the actor's own +0x18, +8/+0xc/+0x10 a float (x,y,z) position copied to the actor's own +0x38/+0x3c/+0x40, +0x14 the per-course Y-axis carousel rotation ANGLE fed to fn_801420F8). */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
@@ -48,7 +48,7 @@ extern f32 lbl_8029D3F8; /* 1.2 */
 extern f32 lbl_8029D3FC; /* -4.5 */
 
 extern void fn_80043F9C(void *state, void *actorManager, void *slotRec, f32 a, f32 b); /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
-extern void fn_800B1B38(void *entity); /* game/LevelStateStrokePlay.c/game/LevelStateSuddenDeath.c's own local extern - no shared header */
+extern void fn_800B1B38(void *entity); /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local extern - no shared header */
 extern void fn_8013F710(s8 *widget, s32 flag); /* game/ActorEventHandlerCluster_80029FFC.c/game/ResultsState.c's own local extern - no shared header */
 extern void *fn_800ABFE0(void *unused, void *b, void *c); /* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via fn_8012C2B0 on success */
 extern s32 fn_800B0888(void *a, s32 b); /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */

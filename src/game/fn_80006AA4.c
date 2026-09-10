@@ -21,8 +21,8 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
  * @note Address: 0x80006AA4
  * @note Size: 0x498
  *
- * Sudden Death throw-result "advance to outcome `kind`" step - called by
- * fn_80069BE0 (Sudden Death's slot-7 dispatch handler) with the +0x71
+ * Attract Mode throw-result "advance to outcome `kind`" step - called by
+ * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71
  * per-throw outcome code (4-17), or with a small handful of other
  * internal codes (0-3) meaning "cancel"/"rewind the pending swap".
  *
@@ -50,7 +50,7 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
  * whichever pre-composed per-outcome message/caption Actor matches
  * `kind`, then copies 6 more floats (position/orientation, presumably)
  * from that mirrored actor's own record. This is the real mechanism
- * behind game/LevelStateUpdateSuddenDeath.c's own caption/texture draw
+ * behind game/LevelStateUpdateAttractMode.c's own caption/texture draw
  * (`BindTextTexture(*(u16*)(sub+0x2E))`) - the ACTUAL text was already
  * composed once (at level-init time, into one of the 14 pre-spawned
  * per-outcome Actors) using this project's normal message/font-atlas
@@ -60,13 +60,13 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
  * `lbl_80262AD8[302..315]` with those 14 Actors (and the real message-ID
  * argument each one was composed with) was NOT found in any already-
  * decompiled C source during this investigation - it is very likely
- * embedded in Sudden Death's own actor-event script data (a binary
+ * embedded in Attract Mode's own actor-event script data (a binary
  * bytecode stream, not a literal array), so the literal caption STRING
  * for each of the 14 codes could not be independently recovered from
  * static analysis alone within this pass.
  *
  * Real struct shapes not independently confirmed - kept as raw offset
- * casts, same convention as game/LevelStateUpdateSuddenDeath.c's own top
+ * casts, same convention as game/LevelStateUpdateAttractMode.c's own top
  * comment. Confirmed via m2c + ground-truth disasm
  * (build/GKREB2/asm/auto_01_80006AA4_text.s).
  *

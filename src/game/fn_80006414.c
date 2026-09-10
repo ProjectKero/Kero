@@ -30,7 +30,7 @@ typedef struct { u32 a, b, c; } WordTriple;
  * (`+0x74`) so the new channel's target inherits the old one's position/
  * flags/scale, and re-parents it via `fn_8012C2B0`. Real struct shapes
  * not independently confirmed - kept as raw offset casts, same
- * convention as game/LevelStateUpdateSuddenDeath.c's own top comment.
+ * convention as game/LevelStateUpdateAttractMode.c's own top comment.
  * Confirmed via direct disasm (build/GKREB2/asm/auto_01_80006414_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass): 3 real

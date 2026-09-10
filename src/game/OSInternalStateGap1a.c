@@ -78,7 +78,7 @@ u8 lbl_8029C155[0x1];
 u8 lbl_8029C156[0x1];
 static u8 gap1_5_8029C157_bss[0x1];
 u8 lbl_8029C158[0x4];
-u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (MaybeInitLevelStateSuddenDeath etc.) references it via sda21 */
+u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (MaybeInitLevelStateAttractMode etc.) references it via sda21 */
 u8 lbl_8029C168[0x8];
 u8 lbl_8029C170[0x4];
 u8 lbl_8029C174[0x1];

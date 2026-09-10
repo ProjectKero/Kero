@@ -23,40 +23,40 @@
 extern s32 g_actorManager;
 extern s32 g_frameTimeNeedsReset;
 extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorInitValueHandlers) */
-extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Sudden Death's kRoundDataField0x3CZero) */
+extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
 extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
-extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Sudden Death's own init uses lbl_801677F8 for BOTH) */
-extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateSuddenDeath.c's own comment */
-extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Sudden Death's init uses for its own per-player costume claim */
+extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Attract Mode's own init uses lbl_801677F8 for BOTH) */
+extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
+extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget, see game/LevelState.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
-extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateSuddenDeath.c's own lbl_8014C810 */
-extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateSuddenDeath.c's own lbl_8014C820 */
-extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Sudden Death's lbl_8029E9E0 */
-extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Sudden Death's lbl_8029E9F4 */
-extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 */
+extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own lbl_8014C810 */
+extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own lbl_8014C820 */
+extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
+extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Attract Mode's lbl_8029E9F4 */
+extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of game/LevelStateSuddenDeath.c's own MaybeInitLevelStateSuddenDeath
+ * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
  * index, `+0x85F1`=mode byte), streams the course's asset table
  * synchronously via `fn_800AD458` (no DVD-streaming state machine, exactly
- * like Sudden Death's own init - no `LoadDvdAssetEntry`/`SetAsyncDvdRead`/
+ * like Attract Mode's own init - no `LoadDvdAssetEntry`/`SetAsyncDvdRead`/
  * worker-thread creation anywhere in this function either), and performs the
  * same per-player registration / zone-descriptor copy / entity-template
  * spawn / per-player costume-claim sequence.
  *
  * This state is reached as a genuine, DELIBERATE alternative to Champion
- * mode - NOT an accident of course-index arithmetic the way Sudden Death is.
+ * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
  * `game/LogoState.c`'s own real `MaybeUpdateLogoState` switches on
- * `lbl_8029C090` (0 = Champion, 1 = Sudden Death, 2 = Stroke Play) to pick
+ * `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
  * `g_actorInitValueHandlers` 508-entry table) explicitly sets
@@ -67,7 +67,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * the project that GAME_STATE_STROKE_PLAY is a real, intentionally
  * implemented alternate ruleset, not leftover/misassigned content.
  *
- * 6 confirmed real structural differences from Sudden Death's own init
+ * 6 confirmed real structural differences from Attract Mode's own init
  * (itself already a documented sibling of Champion's, see that file's own
  * top comment for the shared baseline):
  *
@@ -90,28 +90,28 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *
  * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
  *    (`do { fn_800CC804(i); } while (i-- >= 4)`, i starting at 7) -
- *    confirmed via disasm. Sudden Death (and Champion) only run this exact
- *    sweep at EXIT time (see game/LevelStateExitSuddenDeath.c's own top
+ *    confirmed via disasm. Attract Mode (and Champion) only run this exact
+ *    sweep at EXIT time (see game/LevelStateExitAttractMode.c's own top
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
  * 3) Propagates `g_currentSaveSlot`'s own +0xC8 controllerType field
  *    (include/game/GameSettings.h/SaveSlotState.h) into TWO
  *    `g_levelTransitionParams` byte fields (`+0xE` and `+0x32`) right after
- *    the zone-descriptor copy - not present in Sudden Death's init at all.
+ *    the zone-descriptor copy - not present in Attract Mode's init at all.
  *
  * 4) The entity-template spawn loop indexes a DIFFERENT table
  *    (`lbl_80167778`, this state's own 32-entry alternating
  *    record/data-slot pointer array) than the LATER per-player
- *    costume-claim loop (`lbl_801677F8`, the SAME table Sudden Death's own
+ *    costume-claim loop (`lbl_801677F8`, the SAME table Attract Mode's own
  *    init uses for both purposes) - confirmed via disasm (2 separate
  *    `lis`/`addi` base materializations, 0x80 bytes apart). Every other
  *    field-level access shape inside the spawn loop itself (per-entity
  *    `obj->0x17/0x10/0x18/0x1A/0x74/0x38/0x3C/0x40`, the 8-float
  *    `memcpy`-shaped block from `tmpl+0x18`, `lbl_80262AD8` render-slot
- *    registration) is otherwise byte-identical to Sudden Death's own loop.
+ *    registration) is otherwise byte-identical to Attract Mode's own loop.
  *
- * 5) No "already-shuffled round-data" special case: Sudden Death's own init
+ * 5) No "already-shuffled round-data" special case: Attract Mode's own init
  *    has an extra block (gated on `lbl_8029BD80`) that feeds a pre-shuffled
  *    `NewGameSetup.c` course-table entry into the newly spawned main actor's
  *    height/pitch fields when this level was entered via the "Start a game"
@@ -120,14 +120,14 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *
  * 6) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
  *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
- *    end - Sudden Death's own init has no equivalent `ctx+0x11C` store.
+ *    end - Attract Mode's own init has no equivalent `ctx+0x11C` store.
  *    CORRECTED 2026-09-06: this bullet used to also claim
  *    `MaybeCreateFadeTask()`/`ctx+0x2A4` was StrokePlay-exclusive - it is
- *    NOT; that was a real bug in game/LevelStateSuddenDeath.c (a whole
+ *    NOT; that was a real bug in game/LevelStateAttractMode.c (a whole
  *    missing call, now fixed there too, see that file's own top comment) -
  *    both states genuinely call it.
  *
- * Also confirmed IDENTICAL to Sudden Death's init: the `fn_80134D70`
+ * Also confirmed IDENTICAL to Attract Mode's init: the `fn_80134D70`
  * dispatch call shape (`fn_80134D70(g_actorManager->0x44,
  * *(s16*)(lbl_80262718+0x6A), NULL, ctx->0xF)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
@@ -136,12 +136,12 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
  * `fn_80007C20`/`fn_8006D57C`/`fn_800BDC60`/`AllocScaleRecord`/
  * `fn_801400A0` tail sequence, and the shared progress-bar widget
- * (`lbl_80262520`) setup. One real ORDERING difference from Sudden Death:
+ * (`lbl_80262520`) setup. One real ORDERING difference from Attract Mode:
  * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
- * `ctx[0]=0` here (confirmed via disasm), whereas Sudden Death's own init
+ * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
- * Unlike Sudden Death's init, this function never calls `fn_800063B4` or
+ * Unlike Attract Mode's init, this function never calls `fn_800063B4` or
  * touches `g_textClearColor` at all - no course-based background-color
  * palette switch anywhere in this function (confirmed: no such call
  * anywhere in the disassembly).
@@ -154,7 +154,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  * 3 real bugs found+fixed 2026-09-06 (64.5% -> 72.1% fuzzy), confirmed via
  * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
  * 1) `fn_800AD458`'s 4th arg (asset-load completion callback) was the WRONG
- *    function - `fn_80095334` (Sudden Death's own distinct callback,
+ *    function - `fn_80095334` (Attract Mode's own distinct callback,
  *    copy-pasted from that sibling file) instead of the real
  *    `fn_800905C0` (confirmed via the real relocation at this call site's
  *    own `lis`/`addi` pair).
@@ -178,7 +178,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Sudden Death's lbl_8029E9F8 
  *    fn_801420F8's arguments at all - the 2 `sub->` stores right before the
  *    call are unrelated, separate field writes.
  *
- * LevelStateSuddenDeath.c's own entity-spawn loop has the textually
+ * LevelStateAttractMode.c's own entity-spawn loop has the textually
  * IDENTICAL memcpy-based bug (same wrong fn_801420F8 signature/call shape)
  * - fix there too, not just here.
  *
@@ -206,7 +206,7 @@ void InitLevelStateStrokePlay(void) {
     extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
     extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
     extern s32 fn_80050788(void);
-    extern void fn_800905C0(void); /* still-unclaimed callback target, passed by address only - confirmed via ground-truth disasm reloc at +0xe2/+0xee, NOT fn_80095334 (that's Sudden Death's own distinct callback, confirmed separately) */
+    extern void fn_800905C0(void); /* still-unclaimed callback target, passed by address only - confirmed via ground-truth disasm reloc at +0xe2/+0xee, NOT fn_80095334 (that's Attract Mode's own distinct callback, confirmed separately) */
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
@@ -256,7 +256,7 @@ void InitLevelStateStrokePlay(void) {
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
          * `ctx+0x2CE`/`ctx+0x2CF` from a 0xC-stride table at
-         * `lbl_80262718+0x15C` - byte-identical shape to Sudden Death's own
+         * `lbl_80262718+0x15C` - byte-identical shape to Attract Mode's own
          * init. */
         u8 *table = lbl_80262718 + 0x15C;
         s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
@@ -290,7 +290,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* Entity-template spawn loop - indexes THIS state's own lbl_80167778
      * table (not lbl_801677F8, see this function's own top comment). Every
-     * per-entity field shape below is otherwise identical to Sudden Death's
+     * per-entity field shape below is otherwise identical to Attract Mode's
      * own equivalent loop. */
     for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
         u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
@@ -368,7 +368,7 @@ void InitLevelStateStrokePlay(void) {
     SetSyncDvdRead();
 
     /* Per-player character/costume claim - back to lbl_801677F8, the SAME
-     * table Sudden Death's own init uses (see this function's own top
+     * table Attract Mode's own init uses (see this function's own top
      * comment). */
     for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
         u8 pick = lbl_8016E4A8[g_levelTransitionParams[4 + i]];

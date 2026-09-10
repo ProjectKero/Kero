@@ -22,7 +22,7 @@ extern s32 g_textClearColor;
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
  *
- * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `exit` - a near-verbatim
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit` - a near-verbatim
  * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via
  * m2c + disasm cross-check. Copies each player's final position/rotation/
  * customization out of `g_levelData` into `g_levelTransitionParams`
@@ -34,8 +34,8 @@ extern s32 g_textClearColor;
  *    fallback loop" copy shape Champion only uses for every OTHER exit
  *    reason (this function never reads `g_levelTransitionParams[0]` at
  *    all).
- *  - No conditional `GameHeapFree` on `g_levelData+0x5F0`: Sudden Death's
- *    own init (game/LevelStateSuddenDeath.c) never allocates anything at
+ *  - No conditional `GameHeapFree` on `g_levelData+0x5F0`: Attract Mode's
+ *    own init (game/LevelStateAttractMode.c) never allocates anything at
  *    that offset (it never calls `LoadDvdAssetEntry`/streams a DVD asset
  *    the way Champion's init does - see that file's own top comment), so
  *    there is nothing to free there.
@@ -45,14 +45,14 @@ extern s32 g_textClearColor;
  *    while (i-- >= 4)` shape, not a loop-bound guess).
  *  - Clears `g_textClearColor` to 0 on the way out (the same global this
  *    state's own init sets from a small fixed palette based on the
- *    selected course - see game/LevelStateSuddenDeath.c's own top
+ *    selected course - see game/LevelStateAttractMode.c's own top
  *    comment) - Champion's own exit never touches this global at all.
  *
  * NOT YET raw_bytes_match-verified byte-exact - real control flow/field
  * offsets/call shapes above are all confirmed via m2c + ground-truth
  * disasm cross-check, not guessed.
  */
-void MaybeExitLevelStateSuddenDeath(void) {
+void MaybeExitLevelStateAttractMode(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;

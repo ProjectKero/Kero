@@ -45,14 +45,14 @@ extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant, see game/LevelStateStrokePlay.c's own extern comment */
-extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Sudden-Death's own 1.0f constant */
+extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Attract-Mode's own 1.0f constant */
 extern f32 lbl_8029E8BC; /* per-frame ramp-up step for lbl_8029C144 */
 extern f32 lbl_8029E904; /* per-frame ramp-down step for lbl_8029C144 */
 extern f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
 extern f32 lbl_8029E948; /* per-level-timer decrement, matches game/LevelStateUpdate.c's own lbl_8029C9A4 */
 extern f32 lbl_8029E9D4; /* fixed per-frame delta-time, matches game/LevelStateUpdate.c's own lbl_8029C9A0 */
 
-extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-entry dispatch table game/LevelStateUpdateSuddenDeath.c's own lbl_8016E77C is a sibling of - see this function's own top comment */
+extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-entry dispatch table game/LevelStateUpdateAttractMode.c's own lbl_8016E77C is a sibling of - see this function's own top comment */
 
 /* Real, shared "should this frame's per-substate dispatch run" helper -
  * confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8000623C_text.s,
@@ -137,8 +137,8 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
 }
 #pragma dont_inline reset
 
-/* Sudden Death's own 10-entry per-state dispatch (game/
- * LevelStateUpdateSuddenDeath.c's `LevelSubStateFnSD`) is a SEPARATE,
+/* Attract Mode's own 10-entry per-state dispatch (game/
+ * LevelStateUpdateAttractMode.c's `LevelSubStateFnSD`) is a SEPARATE,
  * smaller table (`lbl_8016E77C`) sharing the SAME generic "claim a lily-pad
  * target, aim, resolve the throw's score/combo, show a caption+SFX pair"
  * mini state machine family as THIS table (`lbl_8016E4BC`) - see that
@@ -151,12 +151,12 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
  * all 3 branches below, including the `MaybeGetLevelStateByte()!=0` one,
  * which m2c's own raw output mis-renders as a different 4/5-arg call by
  * confusing the table-address computation for an extra argument register)
- * - NOT through its own separate table the way Sudden Death is, and NOT
+ * - NOT through its own separate table the way Attract Mode is, and NOT
  * through Champion's own `lbl_80164760+0x14` table either (game/
  * LevelStateUpdate.c). This is the SAME generic per-throw gameplay tick
  * used broadly across the game's frog-throwing minigame content - real
  * hole/stroke win-condition tracking, if it exists at all, is NOT inside
- * these 10 entries (same conclusion already reached for Sudden Death's own
+ * these 10 entries (same conclusion already reached for Attract Mode's own
  * table - see that file's top comment for the full per-slot ground truth). */
 typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 
@@ -167,11 +167,11 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
  * `UpdateLevelState` (game/LevelStateUpdate.c), not a simplified
- * "bumper screen" clone like Sudden Death's own update:
+ * "bumper screen" clone like Attract Mode's own update:
  *
  * 1) Has the SAME "message pending" branch Champion's own update has
  *    (`ctx[0x8618] == 0` gates the full per-frame dispatch/gameplay tick,
- *    else a lighter `fn_8000623C` tail runs instead) - Sudden Death's own
+ *    else a lighter `fn_8000623C` tail runs instead) - Attract Mode's own
  *    update has NO such branch at all (see that file's own top comment).
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
@@ -180,7 +180,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `lbl_8016E4BC`, the SAME generic per-"kind"
- *    claim/aim/resolve table Sudden Death's own separate table is a sibling
+ *    claim/aim/resolve table Attract Mode's own separate table is a sibling
  *    of (see the typedef comment above) - ALWAYS the same 3-arg
  *    `(ctx, activePad, dt)` `bctrl` shape (confirmed via disasm across all
  *    3 branches). `activeSlot==-1` passes `NULL` for `activePad`.
@@ -191,18 +191,18 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    that one substate handler's view of newly-pressed buttons for this
  *    frame. No universal "any button exits" mechanic anywhere (confirmed:
  *    no `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
- *    function) - unlike Sudden Death, this state does NOT auto-bail to the
+ *    function) - unlike Attract Mode, this state does NOT auto-bail to the
  *    loading screen on input.
  *
  * 4) `lbl_8029C140`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
- *    state's own byte/float globals (parallel to Sudden Death's own
+ *    state's own byte/float globals (parallel to Attract Mode's own
  *    `lbl_8029C158` accumulator): when `lbl_8029C140` is clear,
  *    `fn_800AD144` ticks the actor manager normally; when set, the SAME
  *    per-frame tick instead runs through `UpdateActorEventRecords()`
  *    (gated on `g_actorManager->0x44 != 0`, the SAME per-actor-manager
  *    sub-struct `fn_80134D70`/`fn_80134AC8` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
- *    Sudden Death's or Champion's own update at all. `lbl_8029C148` gates
+ *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
  *    which direction `lbl_8029C144` ramps (toward `lbl_8029E8B4`=1.0 via
  *    `lbl_8029E8BC`, or toward 0 via `lbl_8029E904`) - real purpose
  *    unconfirmed (kept as a raw ramp, no guessed semantic name).
@@ -212,9 +212,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * `fn_800BB594`/`fn_800BC998` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `MaybeSplitFloatToInt` call) is otherwise
- * structurally identical to Champion's/Sudden Death's own equivalent block.
+ * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
- * The draw path is Champion's OWN full draw path, not Sudden Death's
+ * The draw path is Champion's OWN full draw path, not Attract Mode's
  * reduced one: `fn_800ACD78`/`fn_8008A620`/`fn_80007B88`, the same trail-
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`

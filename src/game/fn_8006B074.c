@@ -41,8 +41,8 @@ typedef struct {
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
  *
- * Sudden Death's own per-frame "throw marker board" draw helper - called
- * from game/LevelStateUpdateSuddenDeath.c's own MaybeUpdateLevelStateSuddenDeath
+ * Attract Mode's own per-frame "throw marker board" draw helper - called
+ * from game/LevelStateUpdateAttractMode.c's own MaybeUpdateLevelStateAttractMode
  * only while the active player's sub-state is 7 (`ctx[0] == 7`), i.e.
  * while the throw-result caption/animation this file's sibling
  * fn_80069BE0 drives is on screen. Draws:
@@ -75,13 +75,13 @@ typedef struct {
  *     draw the looked-up name then description as 2 stacked overlay
  *     captions - CONFIRMED 2026-09 (previously flagged as unconfirmed).
  *  6. A final "shake"-style quad using the same `lbl_8029DF14..DF28`
- *     corner-offset constants as game/LevelStateUpdateSuddenDeath.c's own
+ *     corner-offset constants as game/LevelStateUpdateAttractMode.c's own
  *     caption-quad draw.
  *
  * Real struct shapes of `ctx` (the `g_levelData+0x808` working record)
  * and the various small per-index tables above are NOT independently
  * confirmed - kept as raw offset casts, same convention as
- * game/LevelStateUpdateSuddenDeath.c's own top comment. Confirmed via
+ * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s, this function sits
  * right after fn_80069BE0 in the same auto blob).
  *

@@ -98,7 +98,7 @@ extern char *g_titleCatPath;
  * cursor) is still not independently found.
  *
  * After the load, picks the next phase by `g_prevGameStateIndex`: -1
- * (first boot) -> phase 0 (the loading sequence), 0x10 (Sudden Death) ->
+ * (first boot) -> phase 0 (the loading sequence), 0x10 (Attract Mode) ->
  * phase 2 (skip straight to the post-confirm delay, i.e. resume in
  * progress), 0x13 (Hole Preview) -> phase 4 (Options, matching
  * game/OptionsMenu.c's own cross-confirmed reachability note), anything
@@ -134,7 +134,7 @@ s32 MaybeHubTransitionEntry(HubItem *item) {
 
     if (g_prevGameStateIndex == -1) {
         return 0;
-    } else if (g_prevGameStateIndex == GAME_STATE_SUDDEN_DEATH) {
+    } else if (g_prevGameStateIndex == GAME_STATE_ATTRACT_MODE) {
         return 2;
     } else if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
         return 4;

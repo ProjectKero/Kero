@@ -112,7 +112,7 @@ extern void fn_800ACA70(s32 actorManager, f32 *vec4); /* still-unclaimed neighbo
  *    literal `||` chain preserves the real evaluation order.
  *
  * Remaining gap is the same class of register-allocation tie-break already
- * documented in game/LevelStateStrokePlay.c/LevelStateSuddenDeath.c (extra
+ * documented in game/LevelStateStrokePlay.c/LevelStateAttractMode.c (extra
  * callee-saved registers vs retail), plus the already-documented
  * leftover-register pad/phase skip condition above (genuinely
  * UB-dependent, not reproducible via portable C) - not chased further this

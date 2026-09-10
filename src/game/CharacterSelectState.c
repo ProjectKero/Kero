@@ -441,7 +441,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     /* Real shape of actorManager->+0xC and lbl_80262AD8[0]/[2]'s own
      * pointed-to records NOT independently confirmed - raw offset casts
      * flagged honestly rather than guessed field names (same precedent as
-     * game/LevelStateUpdateSuddenDeath.c's own analogous slotRec block). */
+     * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
     *(u8 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 0;
     {
         u8 *slot0 = (u8 *) lbl_80262AD8[0];

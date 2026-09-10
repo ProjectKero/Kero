@@ -80,7 +80,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             if (0 != state->xHeld) {
                 /* Active player's own render-slot portrait, same
                  * lbl_80262AD8[7] "camera target" slot Champion mode and
-                 * game/LevelStateUpdateSuddenDeath.c's own analogous
+                 * game/LevelStateUpdateAttractMode.c's own analogous
                  * message-overlay block already use - real slotRec/entry
                  * struct shapes not independently confirmed, raw offset
                  * casts flagged honestly rather than guessed field names

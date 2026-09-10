@@ -41,8 +41,18 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * -1 (idle -> about to run `StartNewGameSetup`'s per-tick sequence)
  * and picks 4 DISTINCT random slots in [0,39] into `lbl_8029C15C`, used one
  * per tick as the random course-table index for `StartNewGameSetup`.
- * Called once when "Start a game" is confirmed on the real main menu (see
- * game/HubTransition.c's own comment for the full traced chain).
+ *
+ * CORRECTED 2026-09-10: NOT called from a real "Start a game" confirm - per
+ * game/MainMenuState.h/game/TitleScreenState.c's own confirmed writeups,
+ * PAD_BUTTON_A on "Start a game"/"Delete a saved game" goes to phase 5
+ * (save-slot select), never here. This pair is only ever called from
+ * `UpdateTitleScreenState`'s own 30-second idle-timeout attract-mode
+ * fallback (or repeatedly via the main menu's PAD_BUTTON_B "quick start"
+ * shortcut looping back through that same timeout) - see game/
+ * TitleScreenState.c's own top comment and include/game/GameState.h's
+ * updated `GAME_STATE_ATTRACT_MODE` enum comment for the full traced
+ * chain and the user's own 2026-09-10 confirmation that this is Ribbit
+ * King's real attract-mode demo.
  *
  * The real index formula below, `(seed % 5) * 8 + slot` (seed%5 in
  * [0,4], slot in [0,7] via rejection sampling of `MTRandom() & 7`), is
@@ -91,15 +101,39 @@ void SeedNewGameRandomOrder(void) {
 /* Real multi-tick "start a new game" setup, ticked once per frame via
  * `lbl_8029BD80` (see game/HubTransition.c's own comment): the FIRST tick
  * (lbl_8029BD80 going from -1 to 0) picks the first pre-shuffled random
- * course-table entry, fills g_levelTransitionParams (player count = 1,
- * course index, a random "starting hole" derived from `MTRandomSmall`
+ * course-table entry, fills g_levelTransitionParams (player count HARDCODED
+ * to 1, course index, a random "starting hole" derived from `MTRandomSmall`
  * (this file's earlier comment calling it a "day of year" source was
  * wrong - it's just the same shared MT19937 RNG, see game/MTRandom.c)),
  * and transitions to state 1 (the router in
  * game/LogoState.c) via g_nextGameStateIndex/g_gameStateFlags. The next 3
  * ticks instead apply a picked entry's fields into g_levelData's own
  * per-round sub-object (already-loaded level state, not a transition).
- * Returns 0 once all 4 ticks are done (nothing left to do), 1 otherwise. */
+ * Returns 0 once all 4 ticks are done (nothing left to do), 1 otherwise.
+ *
+ * ATTRACT MODE MECHANISM (2026-09-10): this is the exclusive entry point
+ * for `GAME_STATE_ATTRACT_MODE` (see include/game/GameState.h's own
+ * updated enum comment) - only ever called from `UpdateTitleScreenState`'s
+ * 30-second idle timeout or the main menu's PAD_BUTTON_B shortcut, never
+ * from a real "Start a game" confirm. 2 of its own field writes below
+ * directly explain 2 user-reported attract-mode symptoms that looked
+ * mysterious from gameplay alone:
+ *   - `g_levelTransitionParams[4] = startHole` is a genuine "starting
+ *     hole" field for Champion's own flow, but `MaybeInitLevelStateAttractMode`
+ *     (game/LevelStateAttractMode.c) re-reads this SAME byte as a
+ *     per-player costume/character lookup index instead (there is no real
+ *     character-select step anywhere in this auto-start chain) - so the
+ *     "randomized" attract-mode character the user remembers is just this
+ *     reused, randomly-seeded starting-hole byte, not a deliberate demo
+ *     character picker.
+ *   - `g_levelTransitionParams[0x96] = 1` is a plain BYTE store, but every
+ *     other site touching this field (game/CharacterSelectState.c, game/
+ *     ForwardLevelTransitionFlagBits.c) treats offset 0x96 as a big-endian
+ *     `u16` flags word and only ever sets/clears its bit 0. A byte store to
+ *     the field's FIRST byte sets bit 8 (0x100) of that u16 instead - a
+ *     distinct flag bit from every other known use, plausibly an
+ *     "auto-started/demo session" marker, though no reader of bit 8 has
+ *     been found yet (not chased further this pass). */
 s32 StartNewGameSetup(void) {
 
     u8 tick;

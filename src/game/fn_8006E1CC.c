@@ -10,7 +10,7 @@ extern u8 lbl_80263DA8[0x10];
  *
  * Called as `fn_8006E1CC(0, 1, ctx)` right after `fn_80066D40(0, 1, ctx)`
  * from all 3 mode-specific per-frame updates (LevelStateUpdate.c/
- * LevelStateUpdateStrokePlay.c/LevelStateUpdateSuddenDeath.c) - `a` is
+ * LevelStateUpdateStrokePlay.c/LevelStateUpdateAttractMode.c) - `a` is
  * always literal 0 at every call site and genuinely unused by this body
  * (confirmed via disasm: r3 is never read, only clobbered as scratch).
  *

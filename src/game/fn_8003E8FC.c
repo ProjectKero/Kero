@@ -51,7 +51,7 @@ extern void fn_80141740(f32 *out4, f32 *params4);
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,
  * and no longer rendered once the frog/ball is launched. This matches the
  * call-site gate at `*(ctx+4) & 0x40000000` (LevelStateUpdate.c:438 and
- * its StrokePlay/SuddenDeath siblings), which builds up the underlying
+ * its StrokePlay/AttractMode siblings), which builds up the underlying
  * `trail` IndexedElementArray (ctx+0x480) frame-by-frame while set and
  * resets it to empty the instant it clears - i.e. that bit is very likely
  * "IsAiming", not "shot in flight" as an earlier draft of this comment
@@ -63,7 +63,7 @@ extern void fn_80141740(f32 *out4, f32 *params4);
  *
  * Champion mode's fading motion-trail RIBBON draw helper, called once per
  * frame from all 3 mode updates (LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
- * LevelStateUpdateSuddenDeath.c) as `fn_8003E8FC(ctx + 0x300, ...)` - a
+ * LevelStateUpdateAttractMode.c) as `fn_8003E8FC(ctx + 0x300, ...)` - a
  * DIFFERENT sub-record than the `trail` IndexedElementArray passed to the
  * sibling fn_8004E574 right before it (this one reads its own point-history
  * array via `widget->0x78->0x14`, count via `widget->0x78->8`). `flag` (2nd

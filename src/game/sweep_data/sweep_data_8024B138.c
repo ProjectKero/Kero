@@ -4091,7 +4091,7 @@ u8 gap_05_8025112C_data[0x4] = {
        file's own confirmed `lbl_80251E28` cluster below
        (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=lbl_8016B698)
      - r13-0x7ef0 (lbl_8029BD50) = the 15-frog name/bio table (CONFIRMED
-       2026-09-05 via game/fn_8006B074.c's Sudden Death overlay and
+       2026-09-05 via game/fn_8006B074.c's Attract Mode overlay and
        game/MaybeDrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
        the frog-select roster, user-confirmed against the shipped game)
        (802520F8/80252170/802521E8/80252080/80252008, JP=lbl_8016C938)
@@ -6170,7 +6170,7 @@ struct {
    own `frogCursor[4]`/`availableFrogMask` fields cycle a per-player frog
    ID with `% 15` arithmetic (that file's own comment), exactly this
    table's real entry count. Real confirmed accessor: game/fn_8006B074.c's
-   Sudden Death "throw marker board" draw helper reads the
+   Attract Mode "throw marker board" draw helper reads the
    language-selected copy of this exact table through the .sbss global
    lbl_8029BD50 (its `ctx->unkA == 2` case), indexing it `frogId * 8`
    (8 bytes/entry = {name ptr, desc ptr}, frogId bounds-checked to 0-14)

@@ -119,7 +119,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * `ARG(s32,1)` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
  * block via `memset`, then sets `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 :
- * 0` (LogoState.c's own Sudden-Death/Stroke-Play/Champion selector - 2 =
+ * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
  * Stroke Play). If `lbl_8029C156 <= 10`, dispatches through an 11-entry
  * jump table (`jumptable_80167D18`, 0..10 - the real named data symbol,
  * already claimed/verified in game/sweep_data/sweep_data_80167448.c) that

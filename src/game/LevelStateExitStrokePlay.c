@@ -32,12 +32,12 @@ extern s32 lbl_8029C068;
  * `MaybeConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
  * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
  * `MaybeResetActorManager`, the ambient-channel-7..4 sweep, `GameHeapFree`)
- * as Champion's own `ExitLevelState` and Sudden Death's own
- * `MaybeExitLevelStateSuddenDeath`.
+ * as Champion's own `ExitLevelState` and Attract Mode's own
+ * `MaybeExitLevelStateAttractMode`.
  *
  * ONE confirmed real structural difference from BOTH of those siblings:
  * this function has NO finisher-list-driven rank copy at all. Champion's
- * own exit (exit-reason-7 aside) and Sudden Death's own exit both first
+ * own exit (exit-reason-7 aside) and Attract Mode's own exit both first
  * walk a real finisher order (`ctx[0xD]` entries, `ctx[0x10+j]` giving each
  * finisher's own player index) before falling back to the "same address
  * every retry" idiom for any remaining un-finished players. THIS exit skips
@@ -52,13 +52,13 @@ extern s32 lbl_8029C068;
  * idiom - i.e. whatever real per-hole win/rank bookkeeping might exist for
  * this mode, it does NOT live in this exit function's own finisher-copy
  * logic (there isn't any here to hold it). This is the same conclusion
- * already reached for Sudden Death's own exit (a pure copy-out, no
+ * already reached for Attract Mode's own exit (a pure copy-out, no
  * comparison logic) but even more stripped down - StrokePlay's exit is
- * LESS structured than Sudden Death's, despite StrokePlay's `update` being
+ * LESS structured than Attract Mode's, despite StrokePlay's `update` being
  * structurally closer to Champion's own.
  *
  * Also confirmed: no `g_textClearColor` write anywhere in this function
- * (Sudden Death's own exit clears it; Champion's own exit never touches it
+ * (Attract Mode's own exit clears it; Champion's own exit never touches it
  * either - StrokePlay matches Champion here, consistent with StrokePlay's
  * init never setting a course-based background color either, see
  * game/LevelStateStrokePlay.c's own top comment).
@@ -89,7 +89,7 @@ void ExitLevelStateStrokePlay(void) {
     }
 
     /* Fallback rank/score copy - the SAME "same address every retry" idiom
-     * Champion's own exit and Sudden Death's own exit both use for
+     * Champion's own exit and Attract Mode's own exit both use for
      * un-finished players, but here it is the ONLY copy loop (no preceding
      * finisher-order walk, see this function's own top comment). */
     {

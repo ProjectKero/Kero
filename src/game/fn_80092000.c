@@ -70,7 +70,7 @@ extern f32 lbl_8029E958;
  * dispatch entries (see game/LevelStateUpdateStrokePlay.c's own
  * `lbl_8016E4BC` doc comment and game/TryClaimFlaggedSlot.c, `lbl_8016E4BC[8]`,
  * for the sibling table's own writeup), called as `(ctx, activePad, dt)`.
- * Structurally the near-identical sibling of Sudden Death's own
+ * Structurally the near-identical sibling of Attract Mode's own
  * `lbl_8016E77C[1]` entry (`fn_800966BC`, game/fn_800966BC.c) - same
  * first-frame targeting-reticle/aim-trail setup, same tilt-blend paired-
  * single math, same final `ComputeDistance3D`-driven target-lock toggle and

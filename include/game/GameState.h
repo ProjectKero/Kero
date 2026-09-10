@@ -195,7 +195,7 @@ typedef enum GameStateIndex {
                                        * gated on the current hole/round reaching 4, draws a highlight quad and
                                        * fires an event (`MaybeForwardSimpleEvent1(0x56, ...)`) - a "the match is
                                        * tied" banner. This is the ONLY place found anywhere in this whole
-                                       * investigation (across every LevelState/LevelStateSuddenDeath/
+                                       * investigation (across every LevelState/LevelStateAttractMode/
                                        * LevelStateStrokePlay/ResultsState function) where 2 players' own
                                        * totals are read back and compared against EACH OTHER.
                                        *
@@ -204,7 +204,7 @@ typedef enum GameStateIndex {
                                        * raw-throw-scoring computation - but this is where those values are
                                        * actually turned into a WIN DETERMINATION (a sorted placement, or a
                                        * head-to-head ahead/behind/tied comparison), closing the open question
-                                       * both GAME_STATE_SUDDEN_DEATH (16) and GAME_STATE_STROKE_PLAY (17)'s own
+                                       * both GAME_STATE_ATTRACT_MODE (16) and GAME_STATE_STROKE_PLAY (17)'s own
                                        * enum comments left open. */
     GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
     GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name
@@ -295,18 +295,136 @@ typedef enum GameStateIndex {
                                        * Setup's own wizard hands off to this state on completion,
                                        * per that header's own real-relocation scan). */
     GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/MaybeUpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/MaybeDrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
-    GAME_STATE_SUDDEN_DEATH = 16,     /* RECONCILED 2026-09-05 (decompiled MaybeInitLevelStateSuddenDeath,
-                                       * MaybeUpdateLevelStateSuddenDeath, MaybeExitLevelStateSuddenDeath,
-                                       * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
-                                       * LevelStateExitSuddenDeath.c): real behavior does NOT support "competitive
-                                       * Sudden Death tie-breaker" - kept the enum name (still widely referenced,
-                                       * and no confirmed better name exists yet) but the framing was wrong. This
-                                       * state's `init`/`exit` are near-verbatim siblings of Champion mode's own
+    GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
+                                       * (own memory of playing retail Ribbit King, 2026-09-10) that what this
+                                       * cluster had been calling "Attract Mode" is really the game's Attract
+                                       * Mode - a single-player, unmotivated-random-shots demo loop with a
+                                       * pulsing "DEMO" watermark, always shown as Hole 1/Turn 1 (the turn
+                                       * counter never advances even across many throws), and a noticeably
+                                       * quicker shot-to-shot pace than real play. Every one of these behavioral
+                                       * claims now has a concrete mechanism in the decompiled code (see below).
+                                       *
+                                       * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
+                                       * now-corrected game/HubTransition.c top comment): `lbl_8029C090` (the
+                                       * byte game/LogoState.c's own router switches on to pick this state vs
+                                       * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
+                                       * place in the whole game - `StartNewGameSetup` (game/NewGameSetup.c). That
+                                       * function is reachable ONLY 2 ways, both classic attract-mode idioms, NOT
+                                       * through the real "Start a game"/"Delete a saved game" menu items (cursor
+                                       * 0/1 + A on the main menu goes to phase 5, the save-slot-select loading
+                                       * gate, an entirely different path that never touches `StartNewGameSetup`
+                                       * at all):
+                                       *   1) `UpdateTitleScreenState` (game/TitleScreenState.c, phase 2 of
+                                       *      `g_hubTransitionHandlers`) auto-calls `SeedNewGameRandomOrder`+
+                                       *      `StartNewGameSetup` itself once `g_titlePromptTimeoutSeconds`
+                                       *      (30.0f) of real time elapse with no PAD_BUTTON_START press - the
+                                       *      literal 30-second idle-timeout attract-mode fallback.
+                                       *   2) `UpdateMainMenuState`'s own PAD_BUTTON_B "quick start" shortcut
+                                       *      (cursor-independent, see game/MainMenuState.h) forwards to the SAME
+                                       *      phase 2 gate, which reaches the SAME 30-second timeout path if
+                                       *      START still isn't pressed (or immediately re-triggers it on a
+                                       *      repeat B/idle cycle).
+                                       * So this state is NEVER reached by deliberately starting a real game -
+                                       * it is a genuine, dedicated demo loop, resolving the "ordinary new-game
+                                       * start can randomly land here" mystery the old HubTransition.c comment
+                                       * flagged as unexplained: there is no such thing as an "ordinary" landing
+                                       * here at all.
+                                       *
+                                       * WHY IT LOOKS LIKE A DEMO (2026-09-10, mechanisms behind each user-
+                                       * reported symptom):
+                                       *  - Single player: `StartNewGameSetup` hardcodes
+                                       *    `g_levelTransitionParams[2] = 1` (player count) unconditionally.
+                                       *  - "Random" character: this state's own `MaybeInitLevelStateAttractMode`
+                                       *    picks each player's costume via
+                                       *    `lbl_8016E728[g_levelTransitionParams[4 + i]]`. For this path,
+                                       *    `g_levelTransitionParams[4]` was set by `StartNewGameSetup` to a
+                                       *    weighted-random 0-16 "starting hole" value
+                                       *    (`lbl_8016E73C[MTRandomSmall() % 0x1B]`) - a field genuinely meant
+                                       *    as a hole index in Champion's own flow, reused here (there is no
+                                       *    real character-select step anywhere in the auto-start chain) as a
+                                       *    costume lookup index instead. The "randomized" character the user
+                                       *    remembers is this reused, randomly-seeded byte, not a deliberate
+                                       *    demo character picker.
+                                       *  - Always Hole 1/Turn 1, never advancing: nothing in this state's own
+                                       *    update loop or its 10-entry `lbl_8016E77C` dispatch table (see
+                                       *    game/LevelStateUpdateAttractMode.c's own extern comment) increments a
+                                       *    hole/turn counter. The table's own slot 4 (`fn_80095B94`) "advances"
+                                       *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
+                                       *    from scratch (or bailing to `GAME_STATE_LOADING` on failure) - i.e.
+                                       *    the demo loop cycles to a brand-new random preview, it never
+                                       *    progresses hole-to-hole within one session, so any on-screen hole/turn
+                                       *    display is left at its zeroed init value forever.
+                                       *  - Pulsing "DEMO" watermark: CONFIRMED 2026-09-10.
+                                       *    `MaybeUpdateLevelStateAttractMode`'s own draw path has one quad draw
+                                       *    with NO Champion-mode equivalent at all - a fixed-position corner quad
+                                       *    (`lbl_8029EA80..8029EA8C`) whose half-size pulses every frame as
+                                       *    `pulse = 1.0f - shakeScale * fabsf(fn_80140A30(timeAccum, dt))`,
+                                       *    i.e. exactly the `base + constant*abs(sin(timer))` pulsing shape the
+                                       *    user independently described watching in-game, BEFORE being told this
+                                       *    formula. `fn_80140A30` itself isn't decompiled yet, but its 2-float
+                                       *    "phase, delta" signature and monotonically-accumulating 1st argument
+                                       *    (`lbl_8029C158`, ticked every elapsed frame) are consistent with a
+                                       *    sine-style oscillator. The quad's own real screen position, worked out
+                                       *    from the 4 real retail float constants read directly from orig/
+                                       *    GKREB2's DOL (`lbl_8029EA88`=150.0/`lbl_8029EA8C`=370.0 center,
+                                       *    `lbl_8029EA80`=32.0/`lbl_8029EA84`=128.0 max pulse half-extents), comes
+                                       *    out to screen X~22-278 / Y~338-402 (assuming 640x480 - left ~3-43%
+                                       *    across, ~70-84% down) - matching the user's own independent
+                                       *    description (given before being told these numbers) of the watermark
+                                       *    sitting "on the left side of the screen near the bottom" exactly. The
+                                       *    quad's own bound texture (`BindTextTexture` off a fixed render-slot
+                                       *    handle, `lbl_80262AD8[0x256]`) is DVD asset data, so the literal
+                                       *    "DEMO" text itself can't be verified pixel-for-pixel by static
+                                       *    analysis alone, but the draw mechanism/position/pulse-formula match is
+                                       *    conclusive enough to treat this as closed. Checked the actual retail
+                                       *    ISO data too (`orig/GKREB2/files/demo0-22.cat`, the real per-course
+                                       *    attract-mode DVD assets `fn_800AD458` streams): each is a 6-entry
+                                       *    zlib archive (matches this project's already-confirmed real zlib 1.1.3
+                                       *    decompressor), and 2 of the 6 sub-assets are BYTE-IDENTICAL across
+                                       *    every `demo*.cat` checked (course-independent, unlike the other 4) -
+                                       *    consistent with a shared, persistent overlay asset rather than
+                                       *    per-course level content. Decoding those bytes into an actual image
+                                       *    needs `fn_800AD458`'s own container/texture-header format decompiled
+                                       *    first (not done anywhere in this project yet, no existing GX-texture
+                                       *    tooling to lean on) - flagged as a real follow-up lead, not chased
+                                       *    further this pass.
+                                       *  - Quicker shot-to-shot pacing: this state's `update` already runs a
+                                       *    structurally simpler per-frame path than Champion's (no "message
+                                       *    pending" gate at all - `fn_80066D40`/`fn_8006E1CC` and the per-state
+                                       *    dispatch always take Champion's "no message pending" fast path, see
+                                       *    game/LevelStateUpdateAttractMode.c's own top comment) - a real,
+                                       *    already-documented mechanism that plausibly contributes to the
+                                       *    quicker pacing the user noticed, though no specific SKIPPED state has
+                                       *    been pinned down yet; open lead for a future pass.
+                                       *  - Unmotivated, random-looking shots: the per-throw AI/aim decision
+                                       *    itself lives in one of the still-undecompiled `fn_`-addressed
+                                       *    dispatch-table slots (the "aim" step of the generic claim/aim/resolve
+                                       *    mini state machine below), not yet traced to confirm it deliberately
+                                       *    skips real targeting logic in this state - open lead, not confirmed.
+                                       *
+                                       * Also found in passing: `StartNewGameSetup` stores its "auto-started"
+                                       * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
+                                       * every other site (game/CharacterSelectState.c, game/
+                                       * ForwardLevelTransitionFlagBits.c, etc.) treats offset 0x96 as a big-
+                                       * endian `u16` flags field and only ever touches its bit 0 (mask 1). A
+                                       * byte store to the field's first byte therefore sets bit 8 (0x100) of
+                                       * that u16, NOT bit 0 - a genuinely distinct flag bit from every other
+                                       * known user of this field. No reader of bit 8 has been found yet (not
+                                       * copied into `g_levelData` by this state's own `init`) - plausibly an
+                                       * "this session was auto-started" marker consumed by one of the
+                                       * still-undecompiled callees above, but unconfirmed; flagged for a future
+                                       * pass rather than guessed at.
+                                       *
+                                       * Aside from the trigger/framing correction above, this state's `init`/
+                                       * `exit` remain near-verbatim siblings of Champion mode's own
                                        * (game/LevelState.c/LevelStateExit.c) - same g_levelData blob, same
                                        * per-player copy-out on exit, keyed to the SAME 40-course pool (its own
                                        * background color is picked via the identical "0x1D/0x1C special-case,
                                        * else (courseIndex-8)/4" mapping Champion's DVD-asset-table indexing
-                                       * uses) - but its `update` adds a mechanism Champion mode has nothing like:
+                                       * uses) - and its `update` still has the universal "any button instantly
+                                       * bails to GAME_STATE_LOADING" check documented below, which independently
+                                       * corroborates the attract-mode conclusion (a real player can skip the demo
+                                       * with almost any press, exactly like a classic GameCube attract loop):
                                        * every single elapsed frame, for ALL 4 pad slots (not just the active
                                        * player), if that pad has ANY of A/B/X/Y/START/Z/R/L newly pressed
                                        * (mask 0x1F70 - everything except the D-pad), this INSTANTLY queues an
@@ -314,17 +432,10 @@ typedef enum GameStateIndex {
                                        * confirmed via ground-truth disasm, not a guess. Champion's own analogous
                                        * "reset" check requires a SPECIFIC held combo (START+B+X) by the ACTIVE
                                        * player only, and even then just sets a flag rather than forcing an
-                                       * immediate exit. This "press almost any button to instantly bail to the
-                                       * loading screen, checked unconditionally regardless of what's happening
-                                       * on screen" behavior reads as a short, universally-skippable course
-                                       * preview/bumper screen, not real head-to-head competitive gameplay - which
-                                       * also reconciles the "ordinary new-game start can randomly land here"
-                                       * mystery flagged in game/HubTransition.c's own comment: that's completely
-                                       * unremarkable if this state is just a skippable "quick look at your
-                                       * course" scene rather than an actual ruleset variant.
+                                       * immediate exit.
                                        *
                                        * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
-                                       * dispatch table (`lbl_8016E77C`, see game/LevelStateUpdateSuddenDeath.c's
+                                       * dispatch table (`lbl_8016E77C`, see game/LevelStateUpdateAttractMode.c's
                                        * own extern comment and game/sweep_data/sweep_data_8016A5F8.c's own
                                        * definition/comment for the full disasm writeup) is now decoded enough to
                                        * answer the open question: NONE of its 10 entries implement hole-by-hole
@@ -335,7 +446,7 @@ typedef enum GameStateIndex {
                                        * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
-                                       * not something Sudden-Death-specific. Ground-truth disasm of all 10 real
+                                       * not something Attract-Mode-specific. Ground-truth disasm of all 10 real
                                        * targets (fn_80096EE4/800966BC/80096540/80095BFC/80095B94/80095194/
                                        * 80094F40/80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC) found: slot 8
                                        * (already-landed `MaybeTryClaimFlaggedSlot2`) is the generic slot-claim
@@ -345,9 +456,9 @@ typedef enum GameStateIndex {
                                        * scoring feedback, not match-level bookkeeping; slot 9 (0x80094BFC) is a
                                        * "wait for the throw to land, then pick the next per-kind table via the
                                        * shared `lbl_8016E7A4` row/col remap" step; slot 4 (0x80095B94) is
-                                       * genuinely interesting - it calls `StartNewGameSetup` (the SAME "Start a
-                                       * game" entry point game/HubTransition.c's own top comment traces from the
-                                       * main menu) again from INSIDE this state, and on failure directly sets the
+                                       * genuinely interesting - it calls `StartNewGameSetup` (the SAME
+                                       * attract-mode auto-start entry point documented above) again from INSIDE
+                                       * this state, and on failure directly sets the
                                        * real global transition bits (`g_gameStateFlags |= 0x1000`,
                                        * `g_nextGameStateIndex = GAME_STATE_LOADING`, `lbl_8029C070 = 0`) to bail
                                        * back to the loading screen - i.e. this is the mechanism that lets the
@@ -358,8 +469,8 @@ typedef enum GameStateIndex {
                                        * counter, no comparison against a small cap (e.g. "first to 1", "up to
                                        * 4"), and no call into anything resembling the results/scorecard states
                                        * (7/9) was found anywhere in this table. Also checked and ruled out as
-                                       * alternate homes for the real hole-scoring text: game/LevelStateSuddenDeath.c's
-                                       * own `init` (no win-tracking setup) and game/LevelStateExitSuddenDeath.c's
+                                       * alternate homes for the real hole-scoring text: game/LevelStateAttractMode.c's
+                                       * own `init` (no win-tracking setup) and game/LevelStateExitAttractMode.c's
                                        * own `exit` (a pure per-player placement/score COPY-OUT into
                                        * `g_levelTransitionParams`, structurally identical to Champion's own exit
                                        * - no player-vs-player comparison), and game/LogoState.c's own routing
@@ -367,9 +478,10 @@ typedef enum GameStateIndex {
                                        * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
                                        * "kind" dispatch-table family - has now ALSO been decompiled (2026-09-05,
                                        * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
-                                       * LevelStateExitStrokePlay.c). "Skippable preview, not real competitive
-                                       * Sudden Death" is the CLOSED conclusion for THIS state (0x10); state 17's
-                                       * own, separate conclusion is written on its own enum entry below. */
+                                       * LevelStateExitStrokePlay.c). "Genuine Attract Mode demo loop, not real
+                                       * competitive gameplay" is the CLOSED conclusion for THIS state (0x10),
+                                       * user-confirmed 2026-09-10; state 17's own, separate conclusion is
+                                       * written on its own enum entry below. */
     GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled InitLevelStateStrokePlay,
                                        * UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay,
                                        * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
@@ -377,7 +489,7 @@ typedef enum GameStateIndex {
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
                                        * selectable alternate mode, not misassigned/cut content:
                                        * game/LogoState.c's own real `MaybeUpdateLogoState` explicitly
-                                       * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Sudden Death, 2 = Stroke
+                                       * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
                                        * `fn_8002A3EC` (a real `g_actorInitValueHandlers` entry, i.e. genuine
@@ -390,42 +502,42 @@ typedef enum GameStateIndex {
                                        * better name here.
                                        *
                                        * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
-                                       * sibling of Sudden Death's own init, with 6 confirmed real differences
+                                       * sibling of Attract Mode's own init, with 6 confirmed real differences
                                        * (a UI-rect setup call, `fn_80134AC8`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
                                        * table, `lbl_80167778`, from the one used for per-player costume claiming,
-                                       * `lbl_801677F8` - Sudden Death's own init uses ONE table for both; no
+                                       * `lbl_801677F8` - Attract Mode's own init uses ONE table for both; no
                                        * "already-shuffled round-data" special case; and a `MaybeCreateFadeTask()`
                                        * registration) - see that file's own top comment for the full writeup.
                                        *
                                        * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
                                        * match anywhere in the project to Champion mode's own real
                                        * `UpdateLevelState` - it has the SAME "message pending" branch
-                                       * Champion has (Sudden Death's own update has none at all), and the
+                                       * Champion has (Attract Mode's own update has none at all), and the
                                        * "should this frame's dispatch run" decision (Champion's own inlined
                                        * reset-combo/terminal-state check) is factored into a real shared helper,
                                        * `fn_800062DC` (same reset-combo mask 0x1600, same 5 terminal states -
                                        * now decompiled, in that same file). There is NO universal "any button
                                        * exits to the loading screen" mechanic anywhere (confirmed: no
                                        * `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
-                                       * function) - unlike Sudden Death, this state does NOT auto-bail on input,
+                                       * function) - unlike Attract Mode, this state does NOT auto-bail on input,
                                        * i.e. it runs real, played-out gameplay rather than a skippable preview.
                                        * The per-frame substate dispatch goes through `lbl_8016E4BC`, the SAME
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo,
-                                       * show a caption+SFX pair" mini state machine family Sudden Death's own
+                                       * show a caption+SFX pair" mini state machine family Attract Mode's own
                                        * separate `lbl_8016E77C` table is a documented sibling of - i.e. the
                                        * actual per-throw gameplay tick is the SAME shared mechanic every mode
                                        * uses, not something StrokePlay-specific.
                                        *
                                        * `exit` (game/LevelStateExitStrokePlay.c) is EVEN MORE stripped down than
-                                       * Sudden Death's own exit: it has NO finisher-list-driven rank copy at all
+                                       * Attract Mode's own exit: it has NO finisher-list-driven rank copy at all
                                        * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere, confirmed via disasm) -
                                        * only the generic "same address every retry" fallback loop, bounded by the
                                        * plain player count. Despite `update` being the closest-to-Champion
                                        * gameplay tick found anywhere in this investigation, `exit` carries LESS
-                                       * per-hole bookkeeping than even Sudden Death's.
+                                       * per-hole bookkeeping than even Attract Mode's.
                                        *
                                        * THE SPECIFIC QUESTION THIS INVESTIGATION SET OUT TO ANSWER: does state 17
                                        * implement EITHER remaining unimplemented string-table ruleset - Stroke
@@ -435,7 +547,7 @@ typedef enum GameStateIndex {
                                        * "have we played 4 holes yet" check, no highest-score/most-holes-won
                                        * comparison, and no 2-player-only gating anywhere in init/update/exit.
                                        * The per-throw dispatch table (`lbl_8016E4BC`) was independently confirmed
-                                       * (same method as Sudden Death's own `lbl_8016E77C`) to hold only the
+                                       * (same method as Attract Mode's own `lbl_8016E77C`) to hold only the
                                        * generic per-throw scoring/feedback mini state machine, not match-level
                                        * bookkeeping. Best-supported conclusion: whatever real per-hole win/total
                                        * tallying exists for ANY mode (Champion included - Champion's own exit,

@@ -13,7 +13,7 @@ extern f32 lbl_8029DF58, lbl_8029DF5C, lbl_8029DF60, lbl_8029DF64, lbl_8029DF68;
  * @note Address: 0x8006CE34
  * @note Size: 0x328
  *
- * Sudden Death throw-result sub-state 2's own "reset visual layout"
+ * Attract Mode throw-result sub-state 2's own "reset visual layout"
  * helper - initializes the caption/board animation-tween fields of the
  * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
  * dispatch operates on) to their resting positions/colors, and rolls 3
@@ -24,7 +24,7 @@ extern f32 lbl_8029DF58, lbl_8029DF5C, lbl_8029DF60, lbl_8029DF64, lbl_8029DF68;
  * throw-result sub-state"/"caption kind" pair fn_80069BE0's own switch on
  * `sub->unk9` and fn_8006B074's own switch on `ctx->unkA` both read).
  * Real struct shape of `sub` not independently confirmed - kept as raw
- * offset casts, same convention as game/LevelStateUpdateSuddenDeath.c's
+ * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
  * own top comment. Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as

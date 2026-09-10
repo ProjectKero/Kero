@@ -12,7 +12,7 @@ extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState
 /* The 8-entry per-substate dispatch table for GAME_STATE_RESULTS (see
  * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016C46C` definition) -
  * same "claim a substate handler by a small state-index byte" family as
- * Champion/Sudden Death/Stroke Play's own per-mode dispatch tables
+ * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
  * (`lbl_80164760+0x14`/`lbl_8016E4BC`/`lbl_8016E77C`), but scoped to the
  * results/ranking screen's own substates (title card, podium reveal,
  * "continue?" prompt, etc - not independently identified per-entry yet). */

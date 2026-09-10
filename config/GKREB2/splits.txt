@@ -1260,13 +1260,13 @@ game/fn_800966BC.c:
 game/fn_80096EE4.c:
 	.text       start:0x80096EE4 end:0x800977A8
 
-game/LevelStateUpdateSuddenDeath.c:
+game/LevelStateUpdateAttractMode.c:
 	.text       start:0x800977A8 end:0x80097E0C
 
-game/LevelStateExitSuddenDeath.c:
+game/LevelStateExitAttractMode.c:
 	.text       start:0x80097E0C end:0x80098018
 
-game/LevelStateSuddenDeath.c:
+game/LevelStateAttractMode.c:
 	.text       start:0x80098018 end:0x800985CC
 
 game/NewGameSetup.c:

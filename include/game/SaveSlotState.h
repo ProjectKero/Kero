@@ -184,7 +184,7 @@ typedef struct SaveSlotData {
                    * SaveSlotSelectDraw.c's MaybeDrawSaveSlotBox). */
     u8 pad02[0x3E - 0x2];
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
-                * game/LevelStateUpdate.c and its StrokePlay/SuddenDeath
+                * game/LevelStateUpdate.c and its StrokePlay/AttractMode
                 * siblings); seeded from GameSettings.soundModeOffset at
                 * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
     u8 pad40[0x70 - 0x40];

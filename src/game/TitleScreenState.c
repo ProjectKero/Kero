@@ -77,6 +77,20 @@ extern f32 g_titlePromptTimeoutSeconds;
  * wait for START or a 30s timeout" behavior, so one function correctly
  * covers both call sites without any special-casing.
  *
+ * CONFIRMED 2026-09-10: this really is THE attract-mode trigger, not just
+ * an analogous mechanism - `StartNewGameSetup` is the ONLY function in the
+ * whole game that sets `lbl_8029C090 = 1`, the byte game/LogoState.c's own
+ * router switches on to reach `GAME_STATE_ATTRACT_MODE` (formerly named
+ * `GAME_STATE_SUDDEN_DEATH`, renamed once the user confirmed from having
+ * played retail Ribbit King that this is really its single-player,
+ * unmotivated-random-shots "DEMO"-watermarked attract loop - see
+ * include/game/GameState.h's own updated enum comment for the full
+ * writeup). PAD_BUTTON_A on the main menu's "Start a game"/"Delete a saved
+ * game" items never reaches this branch at all (see game/MainMenuState.h's
+ * own writeup) - so THIS 30-second idle timeout, and the PAD_BUTTON_B
+ * quick-start shortcut that funnels into it, are the only 2 ways attract
+ * mode is ever entered.
+ *
  * NonMatching, 5/50 instructions differ (raw_bytes_match). CORRECTED
  * 2026-09 (prior wording here had this backwards): both compiles reload
  * `item->promptScale` fresh once after the store (that instruction is

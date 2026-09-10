@@ -113,7 +113,7 @@ extern f32 lbl_8029CA60;
  * @note Size: 0x1B5C
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
- * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateSuddenDeath`
+ * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`
  * (all 3 real call sites pass just `ctx`, the shared `g_levelData` blob -
  * same object as `game/LevelStateUpdate.c`'s own `ctx`, confirmed by the
  * shared `ctx+0x778` state-byte field both this function's own trailing

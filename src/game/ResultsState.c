@@ -21,7 +21,7 @@ extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
 
 extern void *lbl_80167448[];   /* g_levelAssetTable, see game/LevelState.c's own extern comment */
-extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob, see game/fn_800AD458.c/game/LevelStateSuddenDeath.c's own extern comment */
+extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob, see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment */
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 extern u8 lbl_801677F8[];      /* costume/character record table indexed by lbl_8016C458's own result * 8 */
@@ -55,12 +55,12 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * this state's own sound-source handle (`ctx+0x13CC`, via `fn_8008AEE4`)
  * before synchronously streaming the current course's own asset table
  * (`lbl_80167448[lbl_8029C070]`, the SAME per-course asset table Champion/
- * Sudden Death/Stroke Play's own `init` functions stream from) via
+ * Attract Mode/Stroke Play's own `init` functions stream from) via
  * `fn_800AD458`.
  *
  * Then, for each of the course's own scenery/entity templates at
  * `lbl_80262718+0x180` (bounded by its own `+0x54` count - the SAME
- * template array Sudden Death's/Stroke Play's own `init` spawn entities
+ * template array Attract Mode's/Stroke Play's own `init` spawn entities
  * from), looks up a per-rank UI record via `fn_80070E44` and, if found,
  * copies that template's own position (`+0x8/+0xC/+0x10`) and a kind byte
  * (`+0x14`, fed through `fn_801420F8`) into the record's own transform
@@ -87,7 +87,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
  * costume/state byte through `lbl_8016C458`/`lbl_801677F8` (the same
- * remap-table family Sudden Death/Stroke Play use for per-player costume
+ * remap-table family Attract Mode/Stroke Play use for per-player costume
  * claiming) and calls `fn_800CC770` if the resulting record lookup
  * (`fn_800CCDE4`) fails - a per-player "make sure this costume's assets
  * are resident" check, not a scoring step.

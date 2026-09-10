@@ -13,7 +13,7 @@
  * seeds the very first item's phase to 7 (`MaybeHubTransitionEntry`,
  * .text:0x80025874, not yet ported - loads a shared LZ asset archive and
  * picks the phase to enter next based on `g_prevGameStateIndex`: -1 (first
- * boot) -> phase 0, 16/Sudden Death or 19/Hole Preview -> phase 2/4
+ * boot) -> phase 0, 16/Attract Mode or 19/Hole Preview -> phase 2/4
  * respectively i.e. resume without replaying the hub, anything else ->
  * starts ambient channel 1 and enters phase 3 -
  * `UpdateMainMenuState` (LANDED game/MainMenuState.c, TRUE 100%) -
@@ -26,41 +26,48 @@
  * animation toward the selected item. Also holds the PAD_BUTTON_X
  * held-Help-overlay mechanic the user remembered from "the title
  * screen" (see the TITLE SCREEN note below - this may be the same
- * screen). Phase 2 (`ConfirmMainMenuSelection`, .text:0x8002478C, not yet
- * ported) is the brief post-confirm delay (with a cancel-back-to-phase-3
- * path), which on completion calls `StartNewGameSetup`
- * (.text:0x800985CC, not yet ported) - CONFIRMS the full chain end to end:
- * it picks a random entry from what looks like a 40-entry course/level
- * table (`lbl_8016E850`, stride 0x2C, index drawn from a 4-slot
- * pre-shuffled buffer set up by `SeedNewGameRandomOrder`, was
- * `fn_800987B8`, .text:0x800987B8, a real OSGetTime-seeded rejection-sample
- * shuffle), writes the picked entry's fields into `g_levelTransitionParams`
- * (player count = 1, course index = `lbl_8029C070`, `lbl_8029C090` = 1),
- * sets `g_gameStateFlags`'s pending-transition bit, and sets
- * `g_nextGameStateIndex = 1` - i.e. "Start a game" transitions THROUGH
- * state 1 (`LogoState`/the router in game/LogoState.c), which then reads
- * back the exact `lbl_8029C070`/`lbl_8029C090` this function just wrote to
- * pick the real destination. With `lbl_8029C090` hardcoded to 1 here,
- * `MaybeUpdateLogoState`'s own switch does indeed route to state 0x10
- * (`GAME_STATE_SUDDEN_DEATH`) whenever `lbl_8029C070`'s random course
- * index lands >=8.
+ * screen).
  *
- * RESOLVED 2026-09-05 (decompiled MaybeInitLevelStateSuddenDeath,
- * MaybeUpdateLevelStateSuddenDeath, MaybeExitLevelStateSuddenDeath -
- * see game/LevelStateSuddenDeath.c/LevelStateUpdateSuddenDeath.c/
- * LevelStateExitSuddenDeath.c, and include/game/GameState.h's own updated
- * enum comment for the full writeup): this is completely unremarkable once
- * state 0x10's own real behavior is known. Its `update` adds one mechanism
- * Champion mode has nothing like - every elapsed frame, on ANY of the 4 pad
- * slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY queues an
- * unconditional transition back to GAME_STATE_LOADING (confirmed via
- * ground-truth disasm) - which reads as a short, universally-skippable
- * course preview/bumper screen rather than real competitive "Sudden Death"
- * gameplay. An ordinary "Start a game" landing here at random is exactly
- * what you'd expect if this is just a skippable "quick look at your
- * course" scene shown before real gameplay starts, not a distinct ruleset
- * variant needing its own separate mode-select entry - so no such
- * mode-select UI needs to exist elsewhere for this to make sense.
+ * CORRECTED 2026-09-10 (an earlier pass here had this backwards): phase 2
+ * (`UpdateTitleScreenState`, game/TitleScreenState.c, .text:0x8002478C) is
+ * NOT reached by confirming "Start a game"/"Delete a saved game" - per
+ * game/MainMenuState.h's own confirmed writeup, PAD_BUTTON_A on cursor 0/1
+ * goes to phase 5 (the save-slot-select loading gate) instead, a totally
+ * separate path. Phase 2 is reached only 2 ways: the fresh-boot "press
+ * START to continue" title gate (phase 0's loading-complete hand-off), and
+ * `UpdateMainMenuState`'s own PAD_BUTTON_B "quick start" shortcut
+ * (cursor-independent). Phase 2 itself never unconditionally starts a
+ * game - it waits for PAD_BUTTON_START (-> phase 3, the interactive main
+ * menu) and only calls `SeedNewGameRandomOrder`+`StartNewGameSetup`
+ * (.text:0x800987B8/0x800985CC, not yet ported) once `g_titlePromptTimeoutSeconds`
+ * (30.0f) of real time pass with NO press - a classic attract-mode idle
+ * timeout, not a "confirm" action. `StartNewGameSetup` picks a random
+ * entry from the 40-entry course/level table (`lbl_8016E850`, stride
+ * 0x2C, index drawn from a 4-slot pre-shuffled buffer `SeedNewGameRandomOrder`
+ * sets up), writes the picked entry's fields into `g_levelTransitionParams`
+ * (player count HARDCODED to 1, course index = `lbl_8029C070`,
+ * `lbl_8029C090` = 1), sets `g_gameStateFlags`'s pending-transition bit,
+ * and sets `g_nextGameStateIndex = 1` - transitioning THROUGH state 1
+ * (`LogoState`/the router in game/LogoState.c), which then reads back the
+ * exact `lbl_8029C070`/`lbl_8029C090` this function just wrote to pick the
+ * real destination. `lbl_8029C090 = 1` is set in EXACTLY this one place in
+ * the whole game, so `MaybeUpdateLogoState`'s own switch routing to state
+ * 0x10 (`GAME_STATE_ATTRACT_MODE`) happens ONLY when the idle-timeout/
+ * quick-start chain above ran - never from a deliberate "Start a game".
+ *
+ * RESOLVED 2026-09-05, RENAMED+CONFIRMED 2026-09-10 (decompiled
+ * MaybeInitLevelStateAttractMode, MaybeUpdateLevelStateAttractMode,
+ * MaybeExitLevelStateAttractMode - see game/LevelStateAttractMode.c/
+ * LevelStateUpdateAttractMode.c/LevelStateExitAttractMode.c, and
+ * include/game/GameState.h's own updated enum comment for the full
+ * writeup, now including the user's own 2026-09-10 confirmation from
+ * having played retail Ribbit King): state 0x10 is a genuine Attract Mode
+ * demo loop, not a competitive ruleset variant of any kind. Its `update` adds one
+ * mechanism Champion mode has nothing like - every elapsed frame, on ANY
+ * of the 4 pad slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY
+ * queues an unconditional transition back to GAME_STATE_LOADING (confirmed
+ * via ground-truth disasm) - a real player can skip the demo with almost
+ * any press, exactly like a classic GameCube attract loop.
  *
  * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
  * dispatch table (`lbl_8016E77C`) has now been decoded enough (ground-truth
@@ -71,7 +78,7 @@
  * caption+SFX pair" mini state machine already independently characterized
  * elsewhere in this codebase (the `lbl_8016E4BC` table family in
  * sweep_data_8016A5F8.c, shared with Champion mode's own per-item
- * dispatch), not anything Sudden-Death-specific or match-level. This
+ * dispatch), not anything Attract-Mode-specific or match-level. This
  * conclusion is now closed, not just the best-supported reading. */
 
 /* Phase 0 (`MaybeRunHubTransitionLoadSequence`, .text:0x80024858, not yet

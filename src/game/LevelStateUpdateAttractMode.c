@@ -41,7 +41,7 @@
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
-extern u8 lbl_8016E77C[0x28]; /* Sudden Death's own 10-entry per-state dispatch table, see typedef comment below */
+extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget, see game/LevelStateUpdate.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
@@ -77,7 +77,7 @@ extern f32 lbl_8029BD88;
 
 extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
 
-/* Sudden Death's own 10-entry per-state substate dispatch table
+/* Attract Mode's own 10-entry per-state substate dispatch table
  * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
  * like Champion mode's own `lbl_80164760+0x14` table - but a SEPARATE,
  * smaller table, and a SIMPLER call shape: confirmed via ground-truth
@@ -129,7 +129,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * @note Address: 0x800977A8
  * @note Size: 0x664
  *
- * Game state 0x10 (GAME_STATE_SUDDEN_DEATH)'s `update` - real sibling of
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
  * blob, same per-elapsed-frame pad-polling/actor-manager-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
@@ -141,7 +141,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
  *
- * 2) The per-state dispatch goes through Sudden Death's OWN, separate,
+ * 2) The per-state dispatch goes through Attract Mode's OWN, separate,
  *    smaller table (`lbl_8016E77C`, 10 entries, see the typedef comment
  *    above) with a simpler 3-arg call shape - not champion's
  *    `lbl_80164760+0x14` table.
@@ -162,10 +162,10 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    START+B+X (mask 0x1600) held by the ACTIVE player only, and even
  *    then just sets a flag (`g_resetButtonPressed`) rather than forcing
  *    an immediate state transition. This is the single strongest piece
- *    of evidence that this state is not real competitive "Sudden Death"
- *    gameplay - see include/game/GameState.h's own enum comment and
- *    game/HubTransition.c's own top comment for the full writeup this
- *    finding feeds into.
+ *    of evidence that this state is a skippable Attract Mode demo loop,
+ *    not real competitive gameplay - see include/game/GameState.h's own
+ *    enum comment and game/HubTransition.c's own top comment for the full
+ *    writeup this finding feeds into.
  *
  * The live-gameplay tick (actor-manager ticks, per-level timer, "state 6"
  * countdown, shadow-quantization) is otherwise structurally identical to
@@ -180,9 +180,9 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * kero_ps_math_asm_blocks memory) and the SAME `fn_8004E574`/
  * `fn_8003E8FC` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
- * ABSENT here - replaced by 2 different, Sudden-Death-only calls
+ * ABSENT here - replaced by 2 different, Attract-Mode-only calls
  * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
- * shape) and a conditional message/caption-quad draw (binds a texture via
+ * shape) and a conditional quad draw (binds a texture via
  * `Thunk_800A52D8`/`BindTextTexture` off a render-slot handle read from
  * `lbl_80262AD8[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and game/ShopMenuGrid.c already use, just a
@@ -194,6 +194,26 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * independently confirmed - kept as raw offset casts rather than a
  * guessed struct, honestly flagged rather than inventing wrong field
  * names.
+ *
+ * CONFIRMED 2026-09-10: this quad IS the pulsing "DEMO" watermark the user
+ * remembers seeing in-game (see include/game/GameState.h's own updated
+ * enum comment for the full behavioral writeup). 3 independent lines of
+ * evidence: it has NO Champion-mode equivalent; its pulsing half-size
+ * below (`shake`) is computed as `1.0f - shakeScale * fabsf(oscillator)`
+ * every frame, exactly the `base + constant*abs(sin(timer))` pulse shape
+ * the user independently described BEFORE being told this formula; and its
+ * fixed screen position, reconstructed from the real retail float
+ * constants (`lbl_8029EA88`=150.0/`lbl_8029EA8C`=370.0 center,
+ * `lbl_8029EA80`=32.0/`lbl_8029EA84`=128.0 max pulse half-extents, all 4
+ * read directly from orig/GKREB2's DOL), works out to screen X~22-278 and
+ * Y~338-402 (assuming 640x480 - roughly the left 3-43% across, 70-84% down)
+ * - the user independently confirmed (before being told these numbers)
+ * that the watermark sits "on the left side of the screen near the
+ * bottom", an exact match. The bound texture's own pixel content still
+ * can't be read from static analysis (DVD asset data), so the literal
+ * "DEMO" text itself remains unverified pixel-for-pixel, but the draw
+ * mechanism/position/pulse match is conclusive enough to treat this as
+ * closed rather than a candidate.
  *
  * NOT YET raw_bytes_match-verified byte-exact (large function, several
  * still-unnamed `fn_` callees) - real control flow/field offsets/call
@@ -229,7 +249,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *     compile's 1604 bytes) - a genuine, still-open, small register-
  *     count gap for a future pass.
  */
-void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
+void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;
@@ -317,7 +337,18 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
          * fabsf(result)`) stored into both `lbl_8029BD88`/`lbl_8029BD84` -
          * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
          * NOT the paired-single quantize-store class this project usually
-         * hand-transcribes as an asm island; plain C reproduces it here). */
+         * hand-transcribes as an asm island; plain C reproduces it here).
+         * This SAME pair directly drives the pulsing quad drawn near the
+         * end of this function (CONFIRMED 2026-09-10 to be the "DEMO"
+         * watermark - see this file's own top comment) via
+         * `dx = lbl_8029EA80 * lbl_8029BD88;
+         * dy = lbl_8029EA84 * lbl_8029BD84;` - i.e. `shake` here is the
+         * literal per-frame pulse scale, `base - constant*abs(sin(timer))`
+         * shaped, matching the user's own independently-observed pulse
+         * formula. Kept the name "shake" (matches the disasm idiom and an
+         * older, still-plausible theory that this same pair also feeds a
+         * screen-shake effect elsewhere) rather than renaming to a
+         * DEMO-specific name pending texture-content confirmation. */
         {
             f32 result = fn_80140A30(lbl_8029C158, lbl_8029EA78);
             f32 shake = kOne - shakeScale * __fabsf(result);
@@ -454,9 +485,10 @@ void MaybeUpdateLevelStateSuddenDeath(s32 elapsedFrames, void *stateEntry) {
     }
 
     {
-        /* Message/caption overlay - see this function's own top comment.
-         * `slotRec`'s own real struct isn't confirmed; raw offset casts
-         * flagged honestly rather than guessed field names. */
+        /* CONFIRMED (2026-09-10) to be the pulsing "DEMO" watermark - see
+         * this function's own top comment for the position/pulse-formula
+         * match. `slotRec`'s own real struct isn't confirmed; raw offset
+         * casts flagged honestly rather than guessed field names. */
         void *slotRec = (void *) lbl_80262AD8[0x958 / 4];
 
         if (slotRec != NULL) {

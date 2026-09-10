@@ -76,7 +76,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     own confirmed signature takes 2 floats, but only f1 is loaded at
  *     this call site (f2 is whatever `MaybeSetTextRenderState` etc. left
  *     behind, a dead/don't-care value - same "spurious extra argument"
- *     class as game/LevelStateUpdateSuddenDeath.c's own fn_800A4FA8 call).
+ *     class as game/LevelStateUpdateAttractMode.c's own fn_800A4FA8 call).
  *  2. Draws 2 more static message-channel-textured quads
  *     (`lbl_8016DA20[2]`, using render-slot index 5).
  *  3. Draws a pulsing highlight box behind the currently-focused grid

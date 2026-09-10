@@ -8,7 +8,7 @@
 
 extern void *g_actorManager;
 
-/* Real 640-entry render-slot-handle array, see game/LevelStateUpdateSuddenDeath.c's
+/* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
  * own comment ("the SAME 640-entry render-slot-handle array Champion's own
  * code and game/ShopMenuGrid.c already use"). Each element is itself a
  * pointer to some actor/slot record, cast to s32 like every other user of
@@ -148,7 +148,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * DrawQuadAtCorners/fn_800A4FA8's real 6-arg signature, and DrawQuadOffsetXY's
  * real 4-arg signature, all needed fixing from m2c's own raw output, which
  * mis-rendered extra live-but-unused register args on each - same known
- * class of m2c bug already documented in game/LevelStateUpdateSuddenDeath.c's
+ * class of m2c bug already documented in game/LevelStateUpdateAttractMode.c's
  * own comment). Compiled size (0x1244) lands within 16 bytes of retail's real
  * 0x1234 once the 4 GET READY panels are written fully unrolled (confirmed
  * via disasm to be straight-line, not a compiled loop) rather than as a
