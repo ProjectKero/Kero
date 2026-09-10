@@ -57,7 +57,7 @@ extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-ent
 /* Real, shared "should this frame's per-substate dispatch run" helper -
  * confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8000623C_text.s,
  * 0x800062DC, size 0x84). Re-derives the current active player's pad slot
- * from `ctx[0xE]`/`PlayerRecord.field0x91` itself (independent of the
+ * from `ctx[0xE]`/`PlayerRecord.padSlotIndex` itself (independent of the
  * caller's own copy): returns 0 (run dispatch) if there is no active
  * player, or if that player's pad holds the reset combo (START|X|B, mask
  * 0x1600 - the SAME combo game/LevelStateUpdate.c's own inlined check uses,
@@ -79,7 +79,7 @@ extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-ent
 s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerRecord *player = (PlayerRecord *) (ctx + ctx[0xE] * 0xA0);
-    s8 activeSlot = player->field0x91;
+    s8 activeSlot = player->padSlotIndex;
     u8 state;
 
     if (activeSlot == -1) {
@@ -279,7 +279,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2C4));
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2C8));
 
-        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex;
         activePad = (activeSlot == -1) ? NULL : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
 
         if (ctx[0x8618] == 0) {

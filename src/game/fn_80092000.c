@@ -2,6 +2,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
+#include "game/GameState.h"
 #include "game/fn_80010C58.h"
 #include "game/fn_800ABE58.h"
 #include "game/fn_800224DC.h"
@@ -201,7 +202,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         case 4:
             memset(buf, 0, 0x34);
             didResolve = TRUE;
-            if (player[0x98] == 1) {
+            if (((PlayerRecord *) player)->controlScheme == 1) {
                 switch ((s32) lbl_8029C155) {
                 case 0: buf[0xC] = 0x1E; break;
                 case 1: buf[0xD] = (u8) (s8) -0x1E; break;
@@ -387,7 +388,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
         {
             u32 mask = pad->trg;
-            u8 kind = player[0x98];
+            u8 kind = ((PlayerRecord *) player)->controlScheme;
             s8 dx, dy;
 
             if (kind == 2) {

@@ -932,7 +932,23 @@ extern s16 g_prevGameStateIndex;
  * assumption that would silently corrupt every other `PlayerRecord[]`
  * indexed access in this file and UpdateLevelState - left as raw
  * offset casts at their own call sites, flagged honestly, same open
- * question as the header/array relationship above. */
+ * question as the header/array relationship above.
+ *
+ * ADDITIONAL EVIDENCE (2026-09-10, still not resolved to a struct field):
+ * game/AddPlayerSlotFloatDelta.c's own 2 TRUE 100% functions independently
+ * reach these exact same bytes through the SAME `+0x14` "rec" sub-base
+ * convention this struct's own top comment already establishes -
+ * `AddPlayerSlotFloatDelta` adds a delta to a 2-element f32 array at
+ * `rec+0x90` (== this struct's own +0xA4/+0xA8, `index` selects which),
+ * `AddPlayerSlotCounterDelta` adds one to a 3-element (clamped, no-op past
+ * 0xFFFF) s16 array at `rec+0x98` (== +0xAC/+0xAE/+0xB0) - matching
+ * game/fn_8000A10C.c's own independently-confirmed "+0xAE hit counter"
+ * finding (case 6's own `slot+0x9A` where `slot` is that same `rec`). This
+ * confirms the 5 values are real, deliberately-indexed per-player arrays
+ * (not incidental reads), but still doesn't settle whether they live past
+ * a larger-than-0xA0 real stride or spill into the next player's leading
+ * pad bytes - left exactly as before, raw offset casts only, no field
+ * added. */
 typedef struct PlayerRecord {
     u8 pad_0x00[0x15];
     u8 field0x15;   /* visibility/active flag, see comment above */
@@ -1053,11 +1069,37 @@ typedef struct PlayerRecord {
      * compared for sudden death") not pinned down beyond this mechanism -
      * left descriptively named rather than guessed. */
     u8 highlightedThrowSlot; /* +0x90 */
-    s8 field0x91;   /* pad-slot index for this player, -1 = none (see UpdateLevelState) */
+    s8 padSlotIndex;   /* +0x91: this player's own index into g_levelData+0x2BC..0x2C8's live PadSlot* array, -1 = none (see UpdateLevelState) */
     u8 field0x92;
     u8 pad_0x93[0x94 - 0x92 - 1];
     u8 field0x94;
-    u8 pad_0x95[0x9C - 0x94 - 1];
+    u8 pad_0x95[0x98 - 0x95]; /* +0x95..+0x97, no confirmed reader/writer found */
+    /* Per-player input-mapping variant, CONFIRMED via 5 independent
+     * already-decompiled call sites across 3 files (all read this exact
+     * `player+0x98` byte, never the +0x14 "rec" sub-base):
+     *  - game/fn_80092000.c's own case-4 throw-angle-descriptor switch:
+     *    `== 1` picks one D-pad-key-to-buf-byte mapping, else another
+     *    (both keyed by the separate `lbl_8029C155` cursor) - see that
+     *    function's own top comment ("kind" tag).
+     *  - game/fn_80092000.c's shared pad-mask tail: `== 2` remaps 2 raw
+     *    trigger bits (0x40/0x20) into the synthesized confirm/cancel
+     *    mask bits (0x100/0x200) this whole aim/turn subsystem shares;
+     *    separately, `== 1` selects `pad->prevStickX/Y` as the tilt
+     *    source instead of the default `pad->prevSubstickX/Y`.
+     *  - game/fn_8000AC44.c's identical trigger-bit remap (`== 2`) and
+     *    identical tilt-source selection (`== 1`, its own top comment
+     *    calls this "control-scheme 1").
+     *  - game/fn_8000AB0C.c's identical trigger-bit remap (`== 2`) gating
+     *    Champion mode's power-meter confirm/cancel read.
+     * Real values confirmed: 0 = default (substick tilt, no trigger
+     * remap), 1 = main-stick tilt source, 2 = raw-trigger-to-confirm/
+     * cancel remap. Whether 1/2 are mutually exclusive selections of the
+     * same physical control scheme or independent toggles is not pinned
+     * down beyond this mechanism (every confirmed reader tests one value
+     * at a time, never combines them) - real enum meaning beyond "which
+     * button layout this player's controller uses" not further chased. */
+    u8 controlScheme; /* +0x98 */
+    u8 pad_0x99[0x9C - 0x99]; /* +0x99..+0x9B, no confirmed reader/writer found */
     s32 field0x9C;
     u8 pad_0xA0[0xA0 - 0x9C - 4];
 } PlayerRecord;

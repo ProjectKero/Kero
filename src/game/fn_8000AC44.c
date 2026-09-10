@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
+#include "game/GameState.h"
 #include "game/fn_800ABE58.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800224DC.h"
@@ -248,7 +249,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         u32 mask = pad->trg;
         u8 playerOff = M2C_FIELD(ctx, u8 *, 0xE) * 0xA0;
 
-        if ((u8) M2C_FIELD(ctx + playerOff, u8 *, 0x98) == 2) {
+        if (((PlayerRecord *) (ctx + playerOff))->controlScheme == 2) {
             if (mask & 0x40) {
                 mask |= 0x100;
             }
@@ -307,7 +308,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 tilt_check : {
     s8 tiltX, tiltY;
 
-    if ((u8) M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), u8 *, 0x98) == 1) {
+    if (((PlayerRecord *) ctx)[M2C_FIELD(ctx, u8 *, 0xE)].controlScheme == 1) {
         tiltX = pad->prevStickX;
         tiltY = pad->prevStickY;
     } else {

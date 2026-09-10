@@ -263,7 +263,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex;
 
         if (ctx[0x8618] == 0) {
             BOOL skipDispatch;
@@ -325,7 +325,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     flags = 0;
                     for (j = 0; j < (s32) ctx[0xC]; j++) {
                         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
-                        s8 slot = player->field0x91;
+                        s8 slot = player->padSlotIndex;
                         if (slot >= 0) {
                             flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                         }
@@ -353,7 +353,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             flags = 0;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
                 PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
-                s8 slot = player->field0x91;
+                s8 slot = player->padSlotIndex;
                 if (slot >= 0) {
                     flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
                 }

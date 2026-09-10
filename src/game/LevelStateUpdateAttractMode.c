@@ -271,7 +271,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].field0x91;
+        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex;
 
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
