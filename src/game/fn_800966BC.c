@@ -9,6 +9,8 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80095534.h"
+#include "game/ComputeDistanceHelpers.h"
+#include "game/fn_800ABF8C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -16,7 +18,6 @@
 #define ASM
 #endif
 
-extern f32 ComputeDistance3D(register f32 *delta);
 extern void MaybePlayUISound(s32 code);
 extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
@@ -26,7 +27,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 extern void fn_800111F4(s32 a, s32 b);
 extern void fn_8006CCF0(void *ctx);
-extern void *fn_800ABF8C(void *pool, s32 index);
 extern void fn_800BD6A8(void *ctx, void *pos);
 extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);

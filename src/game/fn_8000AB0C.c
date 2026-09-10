@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
+#include "game/FreeIndexedElementArray.h"
 
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
-extern void MaybeFreeIndexedElementArray(void *ctx);
 extern void fn_8001013C(void *dst, void *src);
 extern void fn_80010130(s8 *arg0);
 

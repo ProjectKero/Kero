@@ -15,6 +15,7 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_800CB8D8.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -22,7 +23,6 @@
 #define ASM
 #endif
 
-extern f32 ComputeXZDistance(register f32 *delta);
 extern const f32 kRsqrtNRCoeffs;
 extern void fn_80008FAC(void *arg0, u8 slot);
 extern void fn_800111F4(s32 a, s32 b);

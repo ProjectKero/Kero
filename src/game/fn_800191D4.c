@@ -10,6 +10,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8012C2B0.h"
 #include "game/fn_80041A14.h"
+#include "game/fn_8003ED64.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -79,7 +80,6 @@ extern f32 fn_801405A4(f32 x);
 extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern void fn_8003ED64(void *node);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern void fn_8012C180(void *ctx, s32 a, s32 b);
 extern void fn_800224DC(s32 self, s32 index);

@@ -5,6 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/MaybeDrawVsSetupWizard.h"
+#include "game/fn_8013F0F0.h"
 
 extern void *g_actorManager;
 
@@ -23,7 +24,6 @@ extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
 extern u8 lbl_802624E0[0x40]; /* shared fade widget */
 
 extern void fn_8013FD1C(u8 *widget);
-extern void fn_8013F0F0(void);
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
  * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -

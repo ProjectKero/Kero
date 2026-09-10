@@ -6,6 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SetConfigStateWord.h"
 #include "game/PoolNodeList.h"
+#include "game/fn_80141044.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,7 +41,6 @@ extern void fn_8012B7E4(void *ctx, s32 flag, s16 *idxOut, f32 *posOut, s32 arg4)
  * cross-check the guess. */
 extern void fn_80022108(void *ctx, s32 arg1, void *dst, const f32 *nrCoef, f32 arg4, f32 arg5);
 extern void fn_80134C74(s32 poolBase, s32 idx, void *arg1, s32 code);
-extern f32 fn_80141044(void);
 
 extern void *g_actorManager;
 extern void *g_currentSaveSlot;

@@ -8,6 +8,11 @@
 #include "game/fn_800BC998.h"
 #include "game/AdvanceGrowState.h"
 #include "game/UpdateFadeState.h"
+#include "game/RenderPipelineState.h"
+#include "game/fn_800ACD78.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_8013F0F0.h"
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
@@ -34,15 +39,7 @@ extern void fn_8006F0D4(void *ctx);
 extern s32 fn_8008A920(s32 soundSourceHandle);
 extern s32 fn_8008ABF4(s32 soundSourceHandle, f32 dt);
 extern s32 fn_800A1E6C(void *scaleRecord);
-extern void fn_800BB32C(void);
-extern void fn_800BC8B8(void);
-extern void MaybeResetTextWindows(void);
-extern void MaybeSetTextRenderState(void);
-extern void MaybeRestoreRenderState(void);
-extern void MaybeFinishFrameCopy(void);
-extern void fn_800ACD78(s32 actorManager);
 extern void fn_8013FD1C(u8 *widget);
-extern void fn_8013F0F0(void);
 
 /**
  * @note Address: 0x800710A4

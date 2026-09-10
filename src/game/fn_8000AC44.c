@@ -12,6 +12,7 @@
 #include "game/fn_8012C390.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80040FEC.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -19,7 +20,6 @@
 #define ASM
 #endif
 
-extern f32 ComputeDistance3D(register f32 *delta);
 extern void MaybePlayUISound(s32 code);
 extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);

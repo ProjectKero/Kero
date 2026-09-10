@@ -2,9 +2,9 @@
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_80141044.h"
+#include "game/FreeIndexedElementArray.h"
 
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
-extern void MaybeFreeIndexedElementArray(void *ctx);
 /* Real 2-arg (dst, src) signature confirmed via game/fn_8001013C.c's own
  * definition - m2c's own 3-arg guess at this call site wrongly kept a
  * live-but-dead 3rd register (the per-player record pointer, only

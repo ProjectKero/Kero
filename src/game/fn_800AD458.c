@@ -7,6 +7,7 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_8012D2B4.h"
 #include "game/fn_800AD458.h"
+#include "game/ActorManagerViewportWidgetHelpers.h"
 
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c */
 extern f32 lbl_8029ED04;
@@ -154,7 +155,6 @@ static inline void CopyBlob0x48(void *dst, void *src) {
 void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_800A150C(void);
     extern void fn_800B2058(void *a);
-    extern void fn_8012D48C(void *arg0, s32 arg1, s32 arg2, f32 farg0, f32 farg1);
     extern void fn_8013A4D4(void *a, s32 b, s32 c, u16 d);
     extern void fn_8013AFCC(s8 *a, s32 b);
     extern void fn_8013B0A4(void *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h);

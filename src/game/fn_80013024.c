@@ -11,6 +11,8 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
+#include "game/ComputeDistanceHelpers.h"
+#include "game/fn_8001EF20.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -101,7 +103,7 @@ extern void fn_8001FA6C(void *arg0, void *arg1, f32 farg0);
 extern void fn_8001E15C(void *arg0, void *arg1, f32 farg0);
 extern void fn_8001D348(void *arg0, void *arg1, f32 farg0);
 extern void fn_80018EF0(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001EF20(void *arg0, void *arg1, f32 farg0); /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
+/* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
 extern void fn_8001C7C8(void *arg0, void *arg1, f32 farg0); /* same note as fn_8001EF20 */
 extern void fn_8001884C(void *arg0, void *arg1, f32 farg0);
 extern void fn_80016468(void *arg0, void *arg1, f32 farg0);
@@ -127,7 +129,6 @@ extern void AddPlayerSlotFloatDelta(s32 index, f32 delta);
 extern void MaybeIncrementStickyErrorCounter(void);
 extern void MaybeReleasePoolNode(s32 unused, void *node);
 extern void fn_80007420(void *actor, void *obj);
-extern f32 ComputeXZDistance(f32 *delta);
 
 /**
  * @note Address: 0x80013024

@@ -6,6 +6,8 @@
 #include "game/fn_80140DE4.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_80041A14.h"
+#include "game/fn_8003ED64.h"
+#include "game/fn_80141044.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,9 +39,7 @@ extern void *QueryCollisionTreeRange(u32 treeHandle, f32 *pos, f32 *out, s32 zer
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
 extern void *fn_800CB860(u32 treeHandle, f32 *pos);
 extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 y, f32 dt, f32 posY, f32 normalY, f32 normalD);
-extern f32 fn_80141044(void);
 extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
-extern void fn_8003ED64(void *node);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern void fn_800128F8(void *arg0, void *arg1);
 extern void fn_800224DC(s32 self, s32 index);

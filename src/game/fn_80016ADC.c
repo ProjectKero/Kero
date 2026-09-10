@@ -6,6 +6,10 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80140DE4.h"
+#include "game/ComputeNormalizedXZDelta.h"
+#include "game/fn_8003ED64.h"
+#include "game/fn_800ABE58.h"
+#include "game/fn_800ABF8C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -113,15 +117,11 @@ extern f32 lbl_8029CB74;
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
 extern void AddPlayerSlotCounterDelta(s32 index, s32 delta);
-extern void ComputeNormalizedXZDelta(f32 *out, void *a, void *b);
 extern s32 fn_800063B4(void);
 extern void fn_800128F8(void *arg0, void *arg1);
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern void fn_8003ED64(void *node);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 flag, s32 y);
 extern void fn_8004F678(void *levelData);
-extern void fn_800ABE58(void *ctx, s32 a, s32 b);
-extern void *fn_800ABF8C(void *ctx, s32 a);
 extern void fn_800BDC50(void *ctx, f32 a, f32 b, f32 c);
 extern void fn_800BDC60(void *ctx, f32 a, f32 b, f32 c);
 extern u32 fn_800C98EC(void *tree, s32 handle, s32 *pos, f32 *out);

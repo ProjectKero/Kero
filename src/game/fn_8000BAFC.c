@@ -16,6 +16,7 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -24,7 +25,6 @@
 #endif
 
 /* Real symbol found via ComputeDistanceHelpers.c/Vec3NormalizeH.c. */
-extern f32 ComputeXZDistance(register f32 *delta);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_80008FAC(void *arg0, u8 slot);
 /* Real 2-arg call shape confirmed via all 3 of this function's own call

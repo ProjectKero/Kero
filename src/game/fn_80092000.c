@@ -10,8 +10,9 @@
 #include "game/fn_8012F588.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
+#include "game/ComputeDistanceHelpers.h"
+#include "game/fn_800ABF8C.h"
 
-extern f32 ComputeDistance3D(register f32 *delta);
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
  * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its own
@@ -24,7 +25,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);
 extern void fn_8006CCF0(void *ctx);
-extern void *fn_800ABF8C(void *pool, s32 index);
 extern void fn_800BD6A8(void *ctx, void *pos);
 extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);

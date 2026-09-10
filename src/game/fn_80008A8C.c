@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_800ABE58.h"
 #include "game/fn_800ABF8C.h"
+#include "game/MaybeSetUnlockFlag.h"
 
-extern void MaybeSetUnlockFlag(s32 flag);
 
 extern s32 g_actorManager;
 extern void *g_currentSaveSlot;

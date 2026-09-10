@@ -39,9 +39,10 @@ extern s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *outPos, s32 zero);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero);
 extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle); /* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
-extern void TransformAndNormalizeVectors(void *mtx, void *src, void *dst, s32 count);
+/* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
 #include "game/GetIndexedElementPtr.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/TransformAndNormalizeVectors.h"
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - fn_80020134.c/fn_8001AF10.c's own sibling calls pass only (out, x), so this one genuinely differs */

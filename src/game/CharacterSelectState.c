@@ -35,6 +35,7 @@
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
+#include "game/StoreDualSlotValue.h"
 
 extern void fn_80043F9C(void *state, void *actorManager, void *slotRec, f32 a, f32 b); /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
@@ -144,7 +145,7 @@ extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see 
 extern void fn_800BAF34(void *widget, s16 a, s16 b); /* see game/DrawableQuadSetters.c's own real definition */
 extern void fn_800BA768(void *widget); /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 extern void fn_8004588C(s8 fromIndex, s8 toIndex, f32 blend); /* real 3-arg signature confirmed via this call site only - no other known caller yet */
-extern void MaybeStoreDualSlotValue(void *ctx, u32 value); /* see game/StoreDualSlotValue.c */
+/* see game/StoreDualSlotValue.c */
 extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by MaybeCharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
 extern u8 lbl_80169560[6][2]; /* CONFIRMED via direct DOL byte read: {{0,1},{0,2},{1,0},{1,2},{2,0},{2,1}} - a 6-row table of distinct-pair byte values, indexed by a RANDOM 0-5 roll (see MaybeCharacterSelectPickPhase's own confirm-branch comment); real meaning of the pair itself unconfirmed */
 extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */

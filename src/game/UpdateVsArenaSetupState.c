@@ -61,7 +61,7 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
 extern s8 fn_800C2E80(void *state, u8 padSlot);             /* cycles a player's assigned controller/COM port one way (ASSIGN PLAYERS) */
 extern s8 fn_800C2F00(void *state, u8 padSlot);             /* cycles a player's assigned controller/COM port the other way (ASSIGN PLAYERS) */
 extern PadSlot *fn_800C2F80(void *state, s8 playerIndex);  /* state's own cached PadSlot for playerIndex (NULL if playerIndex > 3) */
-extern void fn_800C5A2C(void *dst, f32 value);              /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c */
+/* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c */
 extern s32 fn_800699A8(f32 *approach);                      /* confirmed real signature, see game/MaybeTickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
 
 /* Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/

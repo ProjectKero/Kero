@@ -14,10 +14,12 @@
 #include "game/fn_80007774.h"
 #include "game/SetChannelMtx.h"
 #include "game/fn_80140244.h"
+#include "game/TransformPoints.h"
+#include "game/fn_80131F4C.h"
+#include "game/BuildRotationMatrices.h"
 
-extern void fn_80131F4C(s32 mode, Mtx44 mtx); /* writes a camera Mtx44 */
-extern void fn_8014257C(Mtx44 dst, Mtx44 src); /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
-extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
+/* writes a camera Mtx44 */
+/* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C900;
 extern f32 lbl_8029C904;

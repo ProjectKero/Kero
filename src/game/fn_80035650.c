@@ -3,6 +3,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F544.h"
 #include "game/MTRandom.h"
+#include "game/SinCosPoly.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -13,7 +14,6 @@
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
-extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
 extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
 extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still

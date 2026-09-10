@@ -4,13 +4,14 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/sweep_8013F710.h"
+#include "game/fn_8013F718.h"
 
 extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to fn_8013F718 */
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_8013F718 */
 
-extern void fn_8013F718(void *ctx, s32 mode, f32 a, f32 b, f32 c, f32 d); /* already-headered (game/fn_8013F718.h) but with generic arg names - this call site confirms `ctx=lbl_802624E0`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
+/* already-headered (game/fn_8013F718.h) but with generic arg names - this call site confirms `ctx=lbl_802624E0`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
 
 /**
  * @note Address: 0x80045E18

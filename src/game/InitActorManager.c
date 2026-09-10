@@ -18,6 +18,7 @@
 #include "game/SetMessageChannelField0x116C.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
+#include "game/fn_8012C524.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
@@ -34,7 +35,6 @@
  * pool's own +0 field - previously undocumented (that field's role was
  * unconfirmed in game/AllocCounted128ByteArray.c's own comment). Already
  * independently landed byte-exact, see game/sweep/sweep_8012C524.c. */
-extern void fn_8012C524(s32 *poolFirstField, s32 wordArrayPtr);
 
 /* Allocates a `count*0xC4+0x14`-byte object: a 0x14-byte header (count at
  * +0, `count*4` at +8, a pointer to a 2nd sub-array at +0x10 computed as

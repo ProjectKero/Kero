@@ -10,7 +10,7 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
 
 #define DSP_CONTROL_STATUS (5)
 
-extern void __DSP_remove_task(DSPTaskInfo *task); /* dolphin/dsp/dsp_task.c (this file) - forward decl for __DSPHandler's own use, defined below */
+/* dolphin/dsp/dsp_task.c (this file) - forward decl for __DSPHandler's own use, defined below */
 
 /* Real backing storage for these 2 globals not yet graduated out of
  * game/OSInternalStateGap4b.c's opaque .sbss catch-all - both are clean,

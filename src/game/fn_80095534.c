@@ -8,6 +8,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -15,7 +16,6 @@
 #define ASM
 #endif
 
-extern f32 ComputeDistance3D(register f32 *delta);
 /* Real 3-arg call shape (ctx, index, arg2) confirmed via game/fn_800966BC.c's
  * own 2 call sites - see that file's own extern comment. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);

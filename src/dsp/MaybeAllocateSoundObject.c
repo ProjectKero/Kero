@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MaybeStartVoiceFade.h"
 
 /* The allocated record IS an element of the fixed 16-slot lbl_80271530
  * pool array (dsp/MaybeDispatchSoundObjectEvent.c's own "sound object"
@@ -71,7 +72,6 @@ extern u8 lbl_80271530[0x1868 * 16];
 extern u8 lbl_8027D870[];
 extern u8 lbl_8027E3C4[0x40];
 
-extern void MaybeStartVoiceFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_80103744(void *arg0);
 extern void fn_801059DC(void);
 extern void fn_80106B88(u32 arg0, u8 arg1, u8 arg2);

@@ -7,6 +7,7 @@
 #include "game/fn_80041A14.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -14,8 +15,6 @@
 #define ASM
 #endif
 
-extern f32 ComputeDistance3D(register f32 *delta);
-extern f32 ComputeXZDistance(register f32 *delta);
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 extern void *MaybeSetActorExtraDataShortField0x28(void *ctx, s32 value);
 extern void MaybeSetRenderSlotFlags2(void *ctx, s32 flag);

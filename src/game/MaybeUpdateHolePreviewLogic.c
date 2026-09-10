@@ -12,7 +12,7 @@
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
 
-extern void fn_800C5A2C(void *dst, f32 value); /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
+/* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;

@@ -7,6 +7,8 @@
 #include "game/Message.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/RenderPipelineState.h"
+#include "game/fn_8013F0F0.h"
 
 extern s32 g_actorManager;
 extern s32 g_frameUpdateSuspended;
@@ -17,16 +19,11 @@ extern u8 lbl_802624E0[0x40];  /* shared fade widget */
 extern void *lbl_8029BDF0;     /* real shape unconfirmed - only its own +0x58 field is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
-extern void MaybeSetTexturedBlendState(void); /* game/SetTevPresetA.c, no header export yet */
+/* game/SetTevPresetA.c, no header export yet */
 extern void fn_80074C78(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075208(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this state's own not-yet-decompiled per-frame tick/populate step - fills in the ctx->0x18/0x1E/0x1F fields this function reads */
 extern void fn_8013FD1C(u8 *widget);
-extern void fn_8013F0F0(void);
-extern void MaybeResetTextWindows(void);
-extern void MaybeSetTextRenderState(void);
-extern void MaybeRestoreRenderState(void);
-extern void MaybeFinishFrameCopy(void);
 
 /**
  * @note Address: 0x800749B0

@@ -10,6 +10,7 @@
 #include "game/MaybeDrawPicwickFrogsTab.h"
 #include "game/AdvanceGrowState.h"
 #include "game/fn_8005DD34.h"
+#include "game/fn_8013F0F0.h"
 
 extern void *g_actorManager;
 
@@ -65,7 +66,7 @@ extern void fn_8005E240(void *state); /* the ITEMS tab's own draw half, sibling 
 extern void fn_8005EA24(void *state); /* the OPTIONS tab's own draw half - gated on state+0x30 */
 extern void fn_8005EE90(void *state); /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
 extern void fn_8013FD1C(void *ptr);   /* gated on lbl_80262520's own first byte, still unclaimed */
-extern void fn_8013F0F0(void);        /* gated on lbl_802624E0, still unclaimed */
+/* gated on lbl_802624E0, still unclaimed */
 
 /**
  * @note Address: 0x8005DD34

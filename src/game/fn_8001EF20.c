@@ -11,6 +11,8 @@
 #include "game/fn_8012C2B0.h"
 #include "game/fn_80026D7C.h"
 #include "game/GroundProbeAsm.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/TransformAndNormalizeVectors.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -45,8 +47,7 @@ extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero); /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* see game/fn_8001E15C.c's own doc comment for this implicit-argument gap */
-extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle); /* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
-extern void TransformAndNormalizeVectors(void *mtx, void *src, void *dst, s32 count);
+/* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
 extern void MaybeFinishHitReaction(void *hitNode);
 extern void fn_8004D4B8(void *hitNode);
 
