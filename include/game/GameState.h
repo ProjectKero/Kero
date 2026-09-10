@@ -480,10 +480,12 @@ typedef enum GameStateIndex {
                                        * 0x468`, matching the user's own description (0.0 = left/"tripping",
                                        * 1.0 = right/"powered-up") exactly.
                                        *
-                                       * CONFIRMED 2026-09-10: all 3 turn states (1/AIM, 2/POWER, 3/RESOLVE) are
+                                       * CONFIRMED 2026-09-10: all 3 turn states (1/AIM, 2/POWER, 3/SWING) are
                                        * now landed as real source, tracing the power-bar mechanic end to end.
                                        * State 3 (`fn_8000A10C`, 0x8000A10C, 0xA00 bytes, landed as
-                                       * game/fn_8000A10C.c, 84.1% fuzzy match) IS the RESOLVE phase - on its own
+                                       * game/fn_8000A10C.c, 84.1% fuzzy match) IS the SWING phase (renamed from
+                                       * "RESOLVE" per the user's own naming call - this is the actual throw/
+                                       * swing action, not just internal outcome bookkeeping) - on its own
                                        * first entry, it resolves the captured `g_levelData+0x468` power value
                                        * into one of 4 real outcome "kinds" via disasm-confirmed thresholds (both
                                        * compile as `fcmpo`+`cror eq,gt,eq`, i.e. real `>=` tests, cross-checked

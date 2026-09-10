@@ -92,7 +92,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
  *
- * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "RESOLVE" phase,
+ * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
  * this table (`(ctx, pad, table, dt)`, see game/LevelStateUpdate.c's own
  * typedef) - `pad`/`table` are genuinely dead here (never touched by the
