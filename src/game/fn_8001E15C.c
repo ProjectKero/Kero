@@ -39,7 +39,7 @@ extern s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *outPos, s32 zero);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero);
 extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
-extern void AxisAngleToMtx44(void *outMtx, void *axisAngle);
+extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle); /* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
 extern void TransformAndNormalizeVectors(void *mtx, void *src, void *dst, s32 count);
 extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
@@ -75,12 +75,22 @@ extern s32 fn_800CB8D8(void *actorNode, s32 *pos, f32 *outDist);
  * disasm read; given the function's size (the largest in this cluster)
  * this pass prioritizes verified structure over byte-tuning - see
  * game/fn_8001C7C8.c's own doc comment for the class of residual
- * expected. The `fn_801405A4()` call site is a known, not fully
+ * expected. The `fn_801405A4()` call site itself is a known, not fully
  * reproducible gap: retail feeds it 2 float operands purely by leaving
  * them register-resident from the immediately preceding dot-product
  * expression (fn_801405A4's own real, independently-verified signature
  * takes no C-visible parameters), an implicit calling convention this
  * port cannot force through portable C.
+ *
+ * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
+ * scanner (a caller passing fewer real args than the callee takes,
+ * silently relying on register-liveness for the rest - see
+ * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, sp170)` was
+ * missing its real 3rd argument entirely (`angle`) - `fn_801405A4()`'s
+ * own f32 RETURN value IS that argument, the same established pattern
+ * already fixed in game/DrawItemListSetup.c's own fn_8013148C. Fixed
+ * to capture and forward it explicitly. Real logic correctness fix, not
+ * a byte-tuning improvement (this function isn't byte-tuned yet).
  */
 f32 fn_8001E15C(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -276,12 +286,17 @@ f32 fn_8001E15C(void *arg0, void *arg1, f32 farg0) {
                  * expression - fn_801405A4's own landed signature takes
                  * no C-visible parameters (game/GetReflectionAngle.c),
                  * so this port cannot force the exact register state;
-                 * the dot product itself is otherwise unused here. */
+                 * the dot product itself is otherwise unused here. Its
+                 * f32 RETURN value is the real 3rd (angle) argument to
+                 * AxisAngleToMtx44 below - same established pattern as
+                 * game/DrawItemListSetup.c's own fn_8013148C, which was
+                 * missing this exact argument until fixed there. */
                 f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
+                f32 angle;
                 (void) dot;
-                fn_801405A4();
+                angle = fn_801405A4();
+                AxisAngleToMtx44(mtx, sp170, angle);
             }
-            AxisAngleToMtx44(mtx, sp170);
             TransformAndNormalizeVectors(mtx, self + 0x44, self + 0x44, 3);
         }
     }

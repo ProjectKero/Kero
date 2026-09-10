@@ -40,7 +40,7 @@ extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero); /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* see game/fn_8001E15C.c's own doc comment for this implicit-argument gap */
-extern void AxisAngleToMtx44(void *outMtx, void *axisAngle);
+extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle); /* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
 extern void TransformAndNormalizeVectors(void *mtx, void *src, void *dst, s32 count);
 extern void MaybeFinishHitReaction(void *hitNode);
 extern void fn_8004D4B8(void *hitNode);
@@ -85,7 +85,15 @@ extern void fn_8004D4B8(void *hitNode);
  * disasm read; not byte-tuned given the function's size - see
  * game/fn_8001C7C8.c's own doc comment for the class of residual
  * expected, and game/fn_8001E15C.c's own for the fn_801405A4 implicit-
- * argument gap (2 independent instances here).
+ * argument gap (2 independent instances here, `fn_801405A4()`'s own
+ * return value still can't be forced register-resident through
+ * portable C).
+ *
+ * 2026-09-10: fixed a real K&R-short-call bug (same as game/fn_8001E15C.c,
+ * see its own comment for the full account) at both of this file's own
+ * `AxisAngleToMtx44` call sites - each was missing its real 3rd argument
+ * (`angle`), silently relying on register-liveness for it; fixed to
+ * capture `fn_801405A4()`'s own return value and forward it explicitly.
  */
 void fn_8001EF20(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -523,11 +531,18 @@ void fn_8001EF20(void *arg0, void *arg1, f32 farg0) {
                         }
                         fn_80140E6C(sp190);
                         {
-                            f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2]; /* see game/fn_8001E15C.c's own doc comment - fn_801405A4's 2 float args are implicit register leftovers, not forceable through portable C */
+                            /* see game/fn_8001E15C.c's own doc comment -
+                             * fn_801405A4's 2 float args are implicit
+                             * register leftovers, not forceable through
+                             * portable C, but its f32 RETURN value is the
+                             * real 3rd (angle) argument to AxisAngleToMtx44
+                             * below. */
+                            f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
+                            f32 angle;
                             (void) dot;
-                            fn_801405A4();
+                            angle = fn_801405A4();
+                            AxisAngleToMtx44(mtx4, sp190, angle);
                         }
-                        AxisAngleToMtx44(mtx4, sp190);
                         TransformAndNormalizeVectors(mtx4, self + 0x44, self + 0x44, 3);
                     }
 
@@ -672,10 +687,11 @@ void fn_8001EF20(void *arg0, void *arg1, f32 farg0) {
                     fn_80140E6C(sp190b);
                     {
                         f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
+                        f32 angle;
                         (void) dot;
-                        fn_801405A4();
+                        angle = fn_801405A4();
+                        AxisAngleToMtx44(mtx5, sp190b, angle);
                     }
-                    AxisAngleToMtx44(mtx5, sp190b);
                     TransformAndNormalizeVectors(mtx5, self + 0x44, self + 0x44, 3);
                 }
             }
