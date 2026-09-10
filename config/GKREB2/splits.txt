@@ -1392,6 +1392,9 @@ game/MaybeDrawScrollingNameBannerPair.c:
 game/fn_800A075C.c:
 	.text       start:0x800A075C end:0x800A0870
 
+game/fn_800A0870.c:
+	.text       start:0x800A0870 end:0x800A0B44
+
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
 
