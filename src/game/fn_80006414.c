@@ -16,21 +16,36 @@ typedef struct { u32 a, b, c; } WordTriple;
  * @note Address: 0x80006414
  * @note Size: 0x1B8
  *
- * Swaps in a new "sound channel" record (`newChannel`) for the active
- * player's own per-throw sub-record (`g_levelData + activePlayer*0xA0 +
- * 0x14`, the same working record fn_80069BE0/fn_8006CE34/fn_8006D15C all
- * share), returning the OLD channel that was previously installed there.
- * Copies 12 words (+0x38..+0x64) from the old channel into the new one
- * (carrying over whatever per-channel playback state lives there), then
- * copies a 10-word preset entry from `lbl_80168990[kind]` (a small,
- * 0x28-byte-stride table of per-"kind" float parameters) into the
- * record's own +0x40..+0x64 fields. `kind == 0xB` is special-cased to
- * preserve the record's own first byte instead of resetting it to a
- * fixed `3`. Finally re-targets both channels' own "target" sub-record
- * (`+0x74`) so the new channel's target inherits the old one's position/
- * flags/scale, and re-parents it via `fn_8012C2B0`. Real struct shapes
- * not independently confirmed - kept as raw offset casts, same
- * convention as game/LevelStateUpdateAttractMode.c's own top comment.
+ * Swaps in a new actor object (`newChannel`) for the active player's own
+ * actor object (`PlayerRecord.field0x24` - see that field's own comment
+ * in include/game/GameState.h for the full writeup), returning the OLD
+ * actor that was previously installed there. NOTE: despite the parameter
+ * names inherited from this file's own earlier pass, this is NOT audio
+ * playback-channel machinery - `newChannel`/`oldChannel` are plain actor
+ * objects (the exact same "+0x10 is a flags word, +0x74 is a
+ * lazily-allocated extra-data buffer" object AllocExtraBuffer.c and
+ * PlayerRecord.field0x24 already establish); "channel" is just this
+ * project's own informally-overloaded term for this kind of lightweight
+ * linked game-object pointer (see PlayerRecord's own struct comment),
+ * not evidence of a real sound/audio system here - nothing in this
+ * function touches audio state. Computed via the active player's own
+ * `+0x14` working sub-record (`g_levelData + activePlayer*0xA0 + 0x14`,
+ * the same working record fn_80069BE0/fn_8006CE34/fn_8006D15C all
+ * share; `rec+0x10` == `PlayerRecord.field0x24`).
+ * Copies 12 words (+0x38..+0x64) from the old actor into the new one
+ * (carrying over whatever per-actor state lives there), then copies a
+ * 10-word preset entry from `lbl_80168990[kind]` (a small, 0x28-byte-
+ * stride table of per-"kind" float parameters) into the record's own
+ * +0x40..+0x64 fields (`PlayerRecord.field0x54`/`field0x7B` - a per-player
+ * cache of this preset, see those fields' own comments). `kind == 0xB` is
+ * special-cased to preserve the record's own last preset byte
+ * (`field0x7B`) instead of resetting it to a fixed `3`. Finally
+ * re-targets both actors' own "target" extra-data sub-object (`+0x74`,
+ * the same `AllocExtraBuffer`-allocated buffer) so the new actor's target
+ * inherits the old one's position/flags/scale, and re-parents it via
+ * `fn_8012C2B0`. Real struct shapes not independently confirmed beyond
+ * the above - kept as raw offset casts, same convention as
+ * game/LevelStateUpdateAttractMode.c's own top comment.
  * Confirmed via direct disasm (build/GKREB2/asm/auto_01_80006414_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass): 3 real

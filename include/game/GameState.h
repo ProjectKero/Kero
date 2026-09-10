@@ -803,6 +803,87 @@ extern s16 g_prevGameStateIndex;
  * that player's live PadSlot* in g_levelData+0x2BC..0x2C8 (-1 = no pad
  * assigned).
  *
+ * RESOLVED 2026-09-10 (was flagged as a "field0x24 conflict" - a sibling
+ * pass found game/fn_80006414.c's own comment calling the object at this
+ * exact address a "sound channel", apparently contradicting the "actor
+ * object" reading above): it is NOT a conflict, and NOT a union of two
+ * real meanings - `field0x24` genuinely is this player's own actor-object
+ * pointer, full stop. game/fn_80006414.c/game/fn_80006AA4.c/
+ * game/fn_8000AC44.c/game/fn_800966BC.c/game/fn_8000A10C.c all reach the
+ * SAME address (`g_levelData + activePlayer*0xA0 + 0x14 + 0x10`, i.e.
+ * this struct's own `+0x14+0x10 == +0x24`) and use it as a live actor
+ * pointer with the exact same "+0x10 is a bitfield word, bit 0x40 is the
+ * visibility flag" convention game/fn_80088198.c and
+ * game/LevelStateUpdate.c already establish, and the exact same "+0x74 is
+ * a lazily-(re)allocated extra-data buffer" convention
+ * game/AllocExtraBuffer.c defines project-wide (fn_80006414's own
+ * `newTarget`/`oldTarget` read straight out of `+0x74`, and even write a
+ * `scale` float to `+0x18` on it, matching
+ * game/AllocRenderSlotFromKey.c's own `obj+0x18 = kRenderSlotDefaultScale`
+ * for a freshly-allocated actor's extra-data buffer). Those 5 files' own
+ * local variable names for this pointer ("channel"/"anim"/"childA") are
+ * informal per-file choices, not evidence of a second real struct - this
+ * project's own vocabulary for these lightweight linked game-object
+ * pointers is genuinely overloaded across at least 3 unrelated
+ * subsystems (DSP/audio "channels" - see game/MaybeLinkTaskToChannelList.c/
+ * include/game/SlotRecord.h; animation "channels" - see
+ * game/MaybeEvaluateAnimChannel.c; and this generic Actor-object pointer),
+ * and whoever wrote fn_80006414.c's comment picked the wrong one (there is
+ * nothing audio-related anywhere in that function - it swaps which actor
+ * is currently installed as this player's own actor, forwarding some of
+ * the old actor's +0x38..+0x64 state and re-parenting the new one via
+ * fn_8012C2B0). fn_80006414.c's own comment has been corrected to stop
+ * calling this a "sound channel".
+ *
+ * +0x18..+0x23 (3 pointers) and +0x28 (1 more pointer) are 4 MORE actor
+ * pointers of this exact same kind, immediately surrounding `field0x24` -
+ * confirmed via 3 independently-written (all NonMatching, so treat with
+ * matching caution) per-turn-setup functions that all touch the identical
+ * 5-pointer group at once: game/fn_8000AC44.c, game/fn_800966BC.c and
+ * game/fn_8000A10C.c each compute `rec = player+0x14` then read
+ * `rec+0x4/0x8/0xC/0x10/0x14` (== `player+0x18/0x1C/0x20/0x24/0x28`) as 5
+ * actor pointers and apply an identical operation across all 5 (forward a
+ * render/anim priority via fn_800111F4, or - the loop version in
+ * game/fn_80096EE4.c - set/clear the shared +0x10 visibility bitfield);
+ * +0x1C/+0x20 (array indices 1/2) are the only two of the 5 ever
+ * NULL-checked before dereferencing, +0x18/+0x24/+0x28 are always
+ * dereferenced unconditionally, suggesting the first/4th/5th slots are
+ * always-populated actor sub-objects and the middle two are
+ * optional/conditionally-spawned ones. Real per-slot role (which visible
+ * part of the player/frog each slot represents) not identified.
+ *
+ * +0x28..+0x7B was also flagged (by the same sibling pass) as possibly
+ * holding a "per-throw sound channel sub-record" fn_80006414.c reads -
+ * that specific claim does not hold up either: fn_80006414.c never
+ * touches the first 4 bytes of this range at all (that's the +0x28
+ * actor pointer above, a separate finding); what it DOES do inside this
+ * range is copy a whole 0x28-byte per-"kind" preset entry from
+ * `lbl_80168990[kind]` (a file-local, 15-entry preset table of per-kind
+ * float parameters - see that file's own top comment) into
+ * `+0x54..+0x7B`, i.e. a per-player CACHE of the currently-active preset,
+ * not a channel/audio record. The cache's own last byte (+0x7B) is
+ * subsequently read/written completely independently of the rest of the
+ * copied preset by game/fn_80006AA4.c's own case 1/2/3 (decremented as a
+ * "countdown", also used to index an 8-entry `lbl_8016900C` fade-scale
+ * table) - real enough to split out as its own field. +0x2C..+0x53 (40
+ * bytes) has no confirmed reader/writer found in this pass and is left as
+ * padding.
+ *
+ * +0x8C..+0x8E (3 bytes) is a second, shorter throw-outcome-style array,
+ * confirmed via game/fn_8006B074.c: its case-2 arm reads
+ * `g_levelData+activePlayer*0xA0+slot+0x8C` (`slot` = the SAME "3-slot
+ * cursor" byte the `+0x90` field's own comment below already references)
+ * as a 1-based frog ID, looking it up in the language-selected 15-frog
+ * roster table (`lbl_8029BD50`) - i.e. this stores which frog was thrown
+ * for each of (at least) 3 "recent throw" slots, parallel to
+ * `throwOutcomeCode` but frog identity instead of outcome/item code. The
+ * same file's own "+0x73.." loop (`code2 = player[i+0x73]` for i=5..7,
+ * relative to the +0x14 sub-base, i.e. absolute +0x8C..+0x8E)
+ * independently reaches the identical 3 bytes. +0x8F has no confirmed
+ * reader/writer and is left as padding (no evidence found for a 4th
+ * array slot or a paired count byte there, unlike `thrownCount` pairing
+ * with `throwOutcomeCode`).
+ *
  * IMPORTANT CAVEAT: ExitLevelState's unconditional per-player copy
  * ALSO reads +0xA4/+0xA8 (f32 x2), +0xAC/+0xAE/+0xB0 (s16 x3) from each
  * `player` pointer (`ctx + j*0xA0`) - these offsets are PAST this
@@ -819,9 +900,38 @@ typedef struct PlayerRecord {
     u8 field0x15;   /* visibility/active flag, see comment above */
     u8 field0x16;   /* visibility/active flag, see comment above */
     u8 field0x17;   /* placement/rank byte, copied to g_levelTransitionParams on exit */
-    u8 pad_0x18[0x24 - 0x18];
-    void *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) */
-    u8 pad_0x28[0x7C - 0x28];
+    /* 3 more actor-object pointers of the exact same kind as `field0x24`
+     * below (see this struct's own top comment for the full writeup) -
+     * index 0 (+0x18) is dereferenced unconditionally everywhere it's
+     * read; indices 1/2 (+0x1C/+0x20) are always NULL-checked first,
+     * suggesting they're optional/conditionally-spawned sub-actors while
+     * index 0 is always populated. Evidence: game/fn_8000AC44.c,
+     * game/fn_800966BC.c, game/fn_8000A10C.c (all NonMatching). */
+    void *field0x18[3]; /* +0x18..+0x23 */
+    void *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) - see this struct's own top comment for the full "not a sound channel" writeup */
+    /* A 5th actor-object pointer of the same kind, immediately after
+     * `field0x24` - the 2 are paired/toggled together (shown vs.
+     * hidden+re-parented) in game/fn_8000AC44.c/game/fn_800966BC.c's own
+     * `ctx+4 & 1` branch, where this pointer is locally called "childB".
+     * See this struct's own top comment. */
+    void *field0x28; /* +0x28..+0x2B */
+    u8 pad_0x2C[0x54 - 0x2C]; /* +0x2C..+0x53, no confirmed reader/writer found */
+    /* Per-player cache of the currently-active `lbl_80168990[kind]` preset
+     * entry (a file-local, 15-entry, 0x28-byte-stride table of per-"kind"
+     * float parameters - see game/fn_80006414.c's own top comment), copied
+     * in wholesale by fn_80006414 whenever the player's actor is swapped.
+     * Individual sub-field roles within the 0x27 bytes below are NOT
+     * identified (the preset table itself is still opaque float data) -
+     * see `field0x7B` for the one byte inside this range with its own,
+     * independently-confirmed, separate meaning. */
+    u8 field0x54[0x27]; /* +0x54..+0x7A */
+    /* Last byte of the `field0x54` preset-cache copy, but read/written
+     * completely independently of the rest of it: game/fn_80006AA4.c's
+     * case 1/2/3 decrement this as a countdown and use it to index an
+     * 8-entry `lbl_8016900C` fade-scale table; game/fn_80006414.c
+     * special-cases this exact byte (preserves it instead of resetting it
+     * to a fixed `3`) when `kind == 0xB`. */
+    u8 field0x7B; /* +0x7B */
     s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */
     u8 pad_0x80[0x85 - 0x80];
     /* Per-throw outcome/item code, one byte per throw this round (index =
@@ -862,7 +972,20 @@ typedef struct PlayerRecord {
      * above) and game/fn_800966BC.c's own `> 5U` bounds check on the same
      * offset (array-full guard). */
     u8 thrownCount; /* +0x8B */
-    u8 pad_0x8C[0x90 - 0x8C];
+    /* Secondary, shorter throw-outcome-style array: stores a 1-based frog
+     * ID per "recent throw" slot (parallel to `throwOutcomeCode` above,
+     * but frog identity instead of outcome/item code) - CONFIRMED via
+     * game/fn_8006B074.c, 2 independent readers of the identical 3 bytes:
+     * its case-2 arm reads `g_levelData+activePlayer*0xA0+slot+0x8C`
+     * (`slot` = the same "3-slot cursor" byte `highlightedThrowSlot`'s own
+     * comment below references) as `frogId-1`, indexing the
+     * language-selected 15-frog "select a frog" roster table
+     * (`lbl_8029BD50`); the same file's own "+0x73.." loop
+     * (`code2 = player[i+0x73]` for i=5..7, relative to the +0x14
+     * sub-base, i.e. absolute +0x8C..+0x8E) reaches the same 3 bytes to
+     * pick a per-index render-slot texture instead. */
+    u8 field0x8C[3]; /* +0x8C..+0x8E */
+    u8 pad_0x8F[1]; /* +0x8F, no confirmed reader/writer found */
     /* The throw-board "slot" index that should render highlighted,
      * compared against the live UI cursor in every reader (never itself a
      * cursor here) - CONFIRMED via 3 independent already-decompiled call
