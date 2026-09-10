@@ -36,8 +36,9 @@ extern void *lbl_8029C1B4;
  */
 void MaybeLoadSongBank(void) {
     s32 size;
-    u8 *buf;
+    SongBankSourceEntry *table = lbl_801678B8;
     s32 i;
+    u8 *buf;
 
     MaybeInitSongBankTable(0x10);
 
@@ -45,9 +46,8 @@ void MaybeLoadSongBank(void) {
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 
-        for (i = 0; i < 0x10; i++) {
-            MaybeSetSongBankEntry(i, (s16) lbl_801678B8[i].w0,
-                (s16) lbl_801678B8[i].w1, buf + offsets[i + 1]);
+        for (i = 0; i < 0x10; i++, table++) {
+            MaybeSetSongBankEntry(i, table->w0, table->w1, buf + offsets[i + 1]);
         }
     }
 

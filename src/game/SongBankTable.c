@@ -11,7 +11,7 @@ extern u8 lbl_80269A00[0x480];
  * First-time decompile (cross-checked via m2c). See game/SongBank.h for
  * the full writeup.
  */
-void MaybeSetSongBankEntry(s32 index, s16 field0, s16 field1, void *data) {
+void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
     SongBankEntry *table = *(SongBankEntry **) (lbl_80269A00 + 0x464);
     SongBankEntry *entry = &table[index];
 

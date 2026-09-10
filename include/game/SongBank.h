@@ -59,8 +59,17 @@ void MaybeInitSongBankTable(s32 count);
 
 /* Fills SongBankEntry[index]'s data/field0/field1 (leaving `handle`
  * alone). Sole known caller: MaybeLoadSongBank's own per-song loop.
+ *
+ * CORRECTED 2026-09-10: field0/field1 are `s32`, not `s16` - the callee's
+ * own body (`entry->field0 = field0;` onto a real `s16` struct field)
+ * compiles identically either way (the truncating `sth` store happens
+ * regardless of the parameter's own declared width), so its TRUE 100%
+ * status never actually proved the s16 signature. The real caller-side
+ * disasm (game/MaybeLoadSongBank.c) settles it: retail passes the raw
+ * 32-bit `lbl_801678B8[i].w0`/`w1` words with NO `extsh` truncation
+ * before the call - confirming the real parameter type is `s32`.
  */
-void MaybeSetSongBankEntry(s32 index, s16 field0, s16 field1, void *data);
+void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data);
 
 /* The real song-bank boot-time loader - see this header's own top
  * comment for the full writeup. Sole known caller: game/GameBoot.c's
