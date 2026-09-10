@@ -139,7 +139,7 @@ void fn_8006D15C(void *sub) {
         u8 slot = *(u8 *) (s + 0xC);
         u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0);
         u8 *recSlot = rec + slot;
-        s32 remaining = *(u8 *) (rec + 0x8B) - 1;
+        s32 remaining = ((PlayerRecord *) rec)->thrownCount - 1;
         s32 thisOne = *(u8 *) (recSlot + 0x85) - 1;
         s32 kind;
 
@@ -167,7 +167,7 @@ void fn_8006D15C(void *sub) {
     {
         u8 *ctx = (u8 *) g_levelData;
         u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0);
-        u8 thrownCount = *(u8 *) (rec + 0x8B);
+        u8 thrownCount = ((PlayerRecord *) rec)->thrownCount;
 
         if (thrownCount != 0) {
             f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
