@@ -45,7 +45,7 @@ extern DVDOptionalCommandChecker checkOptionalCommand;
  * dvd.c forward-declaration block). stateReady/stateBusy are already
  * declared via dolphin/dvd/dvdstate.h - both are defined below, in this
  * file. */
-static void stateCoverClosed(void);
+static void InlinedStateCoverClosed(DVDBB2* bb2);
 
 /* Private/weak/not-yet-landed functions from other dvd*.c files. */
 
@@ -57,10 +57,17 @@ static void stateCoverClosed(void);
 /**
  * @note Address: N/A (always inlined into its two callers, exactly as in
  * pikmin2's own retail build - see cbForStateMotorStopped/stateReady)
+ *
+ * Takes `bb2` as a parameter (rather than computing its own `&BB2` local,
+ * as the true out-of-line dvd.c stateCoverClosed does) so that at each
+ * inlined call site the caller's own already-materialized BB2 pointer is
+ * reused instead of getting recomputed - matches stateReady's real
+ * instruction sequence, which reuses the r31 already loaded at function
+ * entry rather than reloading it inside the inlined body (see stateReady's
+ * own doc comment).
  */
-static void stateCoverClosed(void)
+static void InlinedStateCoverClosed(DVDBB2* bb2)
 {
-    DVDBB2* bb2 = &BB2;
     DVDCommandBlock* cmdBlock;
     switch (CurrCommand) {
     case 4:
@@ -87,29 +94,45 @@ static void stateCoverClosed(void)
  * @note Address: 0x800D97A8
  * @note Size: 0xE4
  *
- * 70% instruction match (18/60 mismatched, all confirmed real -O4
- * register-allocation differences via diff_symbol, no relocation/logic
- * mismatches beyond that - see stateCoverClosed's BB2 comment above).
- * Every field offset, branch target, and callee confirmed against
- * pikmin2's cbForStateMotorStopped/stateCoverClosed via m2c.
+ * 98.14% fuzzy (was 90.95%, 18/60 mismatched instructions, before
+ * InlinedStateCoverClosed was parameterized to take `bb2` - see that
+ * function's own doc comment). Remaining 12/58 mismatches are entirely the
+ * same known-accepted default-branch `&TheResetAlarm(bb2)` CSE gap
+ * documented on dvd.c's real out-of-line stateCoverClosed (retail
+ * recomputes `addi r3,r31,0x70` fresh for each of its 2 uses; our compile
+ * CSEs it into one destructive `addi r31,r31,0x70` + a cheap copy) -
+ * genuinely need to DEFEAT the optimizer's CSE across an identical macro
+ * expansion, not something reachable by reordering/relocals; not chased
+ * further here since the sibling function's comment already documents this
+ * exact pattern as exhausted. Every field offset, branch target, and
+ * callee confirmed against pikmin2's cbForStateMotorStopped/
+ * stateCoverClosed via m2c.
  */
 void cbForStateMotorStopped(u32 p1)
 {
+    DVDBB2* bb2 = &BB2;
     __DIRegs[DI_COVER_STATUS] = 0;
     executing->state = 3;
-    stateCoverClosed();
+    InlinedStateCoverClosed(bb2);
 }
 
 /**
  * @note Address: 0x800D988C
  * @note Size: 0x230
  *
- * 73% instruction match (39/145 mismatched, all confirmed real -O4
- * register-allocation differences via diff_symbol - see stateCoverClosed's
- * BB2 comment above; logic/field-offsets/branch-targets confirmed 100%
- * against pikmin2's stateReady via m2c). ResumeFromHere==5's stateError()
- * call is hand-inlined exactly as pikmin2's own retail build inlines it
- * (its @note Address there is N/A).
+ * 99.24% fuzzy (was 97.81%, 39/145 mismatched instructions, before
+ * InlinedStateCoverClosed was parameterized to take `bb2` - see that
+ * function's own doc comment; this was the function that motivated the
+ * change, since retail reuses the r31 already loaded at function entry for
+ * the ResumeFromHere==1/7/6 case instead of recomputing `&BB2` the way our
+ * old un-parameterized static helper's own local did). Remaining 34/141
+ * mismatches are the same known-accepted default-branch `&TheResetAlarm`
+ * CSE gap described on cbForStateMotorStopped above (dvd.c's real
+ * out-of-line stateCoverClosed already documents this exact pattern as
+ * exhausted) plus its downstream branch-offset ripple; logic/field-offsets/
+ * branch-targets confirmed 100% against pikmin2's stateReady via m2c).
+ * ResumeFromHere==5's stateError() call is hand-inlined exactly as
+ * pikmin2's own retail build inlines it (its @note Address there is N/A).
  */
 void stateReady(void)
 {
@@ -162,7 +185,7 @@ void stateReady(void)
         case 7:
         case 6:
             executing->state = 3;
-            stateCoverClosed();
+            InlinedStateCoverClosed(bb2);
             break;
 
         case 5:
