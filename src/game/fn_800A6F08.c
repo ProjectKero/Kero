@@ -6,11 +6,27 @@
  * recursive-call site only ever consumes the 2nd word (r4), discarding
  * the 1st (always 0 on the non-leaf/recursion path, per the real
  * `li r3, 0` immediately before every non-leaf `return`). Field/struct
- * names unconfirmed. */
-typedef struct {
-    s32 word0;
-    s32 word1;
-} fn_800A6F08_Result;
+ * names unconfirmed.
+ *
+ * Modeled as a plain `s64` (word0 in the high 32 bits/r3, word1 in the
+ * low 32 bits/r4 - the same physical register pair a 2-field struct
+ * return uses under this ABI) rather than a real 2-field struct: an
+ * aggregate-typed return forces MWCC to materialize a real stack temp
+ * at EVERY one of the 64 recursive call sites just to extract `.word1`
+ * (confirmed empirically - this compiled to a 544-byte stack frame vs
+ * retail's real 32 bytes, with a dedicated 8-byte slot per call site,
+ * even after removing the named local and accessing `.word1` directly
+ * on the call expression, zero byte change either way), where a scalar
+ * `s64` truncated to `s32` is plain register arithmetic with no such
+ * spill - closed 640 of the 640-byte gap this alone (2676->2208 bytes).
+ * Only the function's own top-level return value is a real `s64`; the
+ * accumulator threaded through the body (`result` in the function below)
+ * is kept as a plain `s32` and widened to `s64` only at the final
+ * `return`, since word0 (the high 32 bits) is provably always 0 outside
+ * the immediate top-level leaf-return path - modeling it as a 64-bit
+ * masked-combine value at every intermediate site reintroduced the same
+ * per-site `li rX, 0x0` overhead the struct version had. */
+typedef s64 fn_800A6F08_Result;
 
 /**
  * @note Address: 0x800A6F08
@@ -42,67 +58,79 @@ typedef struct {
  * rather than a loop specifically because a loop wrapping the recursive
  * call did not get unrolled by -O4 (verified: dropped size from 2036 to
  * 648 bytes and match from ~20% to a large structural mismatch).
- * NonMatching: real field/struct names beyond the confirmed offsets are
- * unconfirmed, and the many nested recursive-call register spills are
- * not expected to land register-exact on a first pass.
+ *
+ * UPDATE 2026-09-10 (elfutil.py diff --full byte-level pass): compiled
+ * size was 2676 bytes vs retail's real 2036 (640 bytes over) - fixed 2
+ * real bugs, closing the ENTIRE size gap to byte-exact (2036 == 2036),
+ * 397->193 real mismatches. (1) The struct-by-value return type forced a
+ * real stack-spilled temp at all 64 recursive call sites (see the
+ * `fn_800A6F08_Result` typedef's own comment for the full derivation) -
+ * remodeled as `s64` with an `s32` accumulator widened only at the
+ * final `return`. (2) A real missing-logic bug: the top-level leaf-node
+ * shortcut path (when `node` itself, not a child, is a leaf) read
+ * `node->0x38`/`node->0x3C` and returned directly WITHOUT first linking
+ * `node` onto `*listHead` (`node->0x40 = *listHead; *listHead = node;`)
+ * - every child-level leaf case already did this linking correctly, but
+ * this file's own top comment's own claim that the top-level path does
+ * it too was never actually implemented in the C body; retail's disasm
+ * confirms the 2 missing stores. Remaining 193 mismatches are a genuine
+ * register-rotation tie-break (this compile's `node`/`result` locals
+ * consistently land in r29/r30 where retail uses r30/r29 - tried
+ * swapping their declaration order, zero effect) - not chased further.
  */
 fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
-    fn_800A6F08_Result result;
+    s32 result;
     void **children = (void **) node;
     void *child;
 
     if (*(u16 *) ((u8 *) node + 0x44) != 0) {
-        result.word0 = *(s32 *) ((u8 *) node + 0x38);
-        result.word1 = *(s32 *) ((u8 *) node + 0x3C);
-        return result;
+        s32 word0;
+        s32 word1;
+
+        *(void **) ((u8 *) node + 0x40) = *listHead;
+        *listHead = node;
+        word0 = *(s32 *) ((u8 *) node + 0x38);
+        word1 = *(s32 *) ((u8 *) node + 0x3C);
+        return ((s64) (u32) word0 << 32) | (u32) word1;
     }
 
-    result.word0 = 0;
-    result.word1 = 0;
+    result = 0;
 
     child = children[0];
     if (child != NULL) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child0Children = (void **) child;
             s32 found0 = 0;
 
             if (child0Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[0], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[0], listHead);
             }
             if (child0Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[1], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[1], listHead);
             }
             if (child0Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[2], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[2], listHead);
             }
             if (child0Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[3], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[3], listHead);
             }
             if (child0Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[4], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[4], listHead);
             }
             if (child0Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[5], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[5], listHead);
             }
             if (child0Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[6], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[6], listHead);
             }
             if (child0Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child0Children[7], listHead);
-                found0 |= r.word1;
+                found0 |= (s32) fn_800A6F08(child0Children[7], listHead);
             }
-            result.word1 |= found0;
+            result |= found0;
         }
     }
 
@@ -111,44 +139,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child1Children = (void **) child;
             s32 found1 = 0;
 
             if (child1Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[0], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[0], listHead);
             }
             if (child1Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[1], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[1], listHead);
             }
             if (child1Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[2], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[2], listHead);
             }
             if (child1Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[3], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[3], listHead);
             }
             if (child1Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[4], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[4], listHead);
             }
             if (child1Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[5], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[5], listHead);
             }
             if (child1Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[6], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[6], listHead);
             }
             if (child1Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child1Children[7], listHead);
-                found1 |= r.word1;
+                found1 |= (s32) fn_800A6F08(child1Children[7], listHead);
             }
-            result.word1 |= found1;
+            result |= found1;
         }
     }
 
@@ -157,44 +177,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child2Children = (void **) child;
             s32 found2 = 0;
 
             if (child2Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[0], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[0], listHead);
             }
             if (child2Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[1], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[1], listHead);
             }
             if (child2Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[2], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[2], listHead);
             }
             if (child2Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[3], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[3], listHead);
             }
             if (child2Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[4], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[4], listHead);
             }
             if (child2Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[5], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[5], listHead);
             }
             if (child2Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[6], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[6], listHead);
             }
             if (child2Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child2Children[7], listHead);
-                found2 |= r.word1;
+                found2 |= (s32) fn_800A6F08(child2Children[7], listHead);
             }
-            result.word1 |= found2;
+            result |= found2;
         }
     }
 
@@ -203,44 +215,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child3Children = (void **) child;
             s32 found3 = 0;
 
             if (child3Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[0], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[0], listHead);
             }
             if (child3Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[1], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[1], listHead);
             }
             if (child3Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[2], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[2], listHead);
             }
             if (child3Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[3], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[3], listHead);
             }
             if (child3Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[4], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[4], listHead);
             }
             if (child3Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[5], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[5], listHead);
             }
             if (child3Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[6], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[6], listHead);
             }
             if (child3Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child3Children[7], listHead);
-                found3 |= r.word1;
+                found3 |= (s32) fn_800A6F08(child3Children[7], listHead);
             }
-            result.word1 |= found3;
+            result |= found3;
         }
     }
 
@@ -249,44 +253,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child4Children = (void **) child;
             s32 found4 = 0;
 
             if (child4Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[0], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[0], listHead);
             }
             if (child4Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[1], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[1], listHead);
             }
             if (child4Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[2], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[2], listHead);
             }
             if (child4Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[3], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[3], listHead);
             }
             if (child4Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[4], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[4], listHead);
             }
             if (child4Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[5], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[5], listHead);
             }
             if (child4Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[6], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[6], listHead);
             }
             if (child4Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child4Children[7], listHead);
-                found4 |= r.word1;
+                found4 |= (s32) fn_800A6F08(child4Children[7], listHead);
             }
-            result.word1 |= found4;
+            result |= found4;
         }
     }
 
@@ -295,44 +291,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child5Children = (void **) child;
             s32 found5 = 0;
 
             if (child5Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[0], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[0], listHead);
             }
             if (child5Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[1], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[1], listHead);
             }
             if (child5Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[2], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[2], listHead);
             }
             if (child5Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[3], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[3], listHead);
             }
             if (child5Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[4], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[4], listHead);
             }
             if (child5Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[5], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[5], listHead);
             }
             if (child5Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[6], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[6], listHead);
             }
             if (child5Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child5Children[7], listHead);
-                found5 |= r.word1;
+                found5 |= (s32) fn_800A6F08(child5Children[7], listHead);
             }
-            result.word1 |= found5;
+            result |= found5;
         }
     }
 
@@ -341,44 +329,36 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child6Children = (void **) child;
             s32 found6 = 0;
 
             if (child6Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[0], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[0], listHead);
             }
             if (child6Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[1], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[1], listHead);
             }
             if (child6Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[2], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[2], listHead);
             }
             if (child6Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[3], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[3], listHead);
             }
             if (child6Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[4], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[4], listHead);
             }
             if (child6Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[5], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[5], listHead);
             }
             if (child6Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[6], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[6], listHead);
             }
             if (child6Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child6Children[7], listHead);
-                found6 |= r.word1;
+                found6 |= (s32) fn_800A6F08(child6Children[7], listHead);
             }
-            result.word1 |= found6;
+            result |= found6;
         }
     }
 
@@ -387,46 +367,38 @@ fn_800A6F08_Result fn_800A6F08(void *node, void **listHead) {
         if (*(u16 *) ((u8 *) child + 0x44) != 0) {
             *(void **) ((u8 *) child + 0x40) = *listHead;
             *listHead = child;
-            result.word1 = *(s32 *) ((u8 *) child + 0x3C);
+            result = *(s32 *) ((u8 *) child + 0x3C);
         } else {
             void **child7Children = (void **) child;
             s32 found7 = 0;
 
             if (child7Children[0] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[0], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[0], listHead);
             }
             if (child7Children[1] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[1], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[1], listHead);
             }
             if (child7Children[2] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[2], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[2], listHead);
             }
             if (child7Children[3] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[3], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[3], listHead);
             }
             if (child7Children[4] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[4], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[4], listHead);
             }
             if (child7Children[5] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[5], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[5], listHead);
             }
             if (child7Children[6] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[6], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[6], listHead);
             }
             if (child7Children[7] != NULL) {
-                fn_800A6F08_Result r = fn_800A6F08(child7Children[7], listHead);
-                found7 |= r.word1;
+                found7 |= (s32) fn_800A6F08(child7Children[7], listHead);
             }
-            result.word1 |= found7;
+            result |= found7;
         }
     }
 
-    return result;
+    return (s64) (u32) result;
 }

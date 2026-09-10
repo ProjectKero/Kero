@@ -27,6 +27,21 @@ extern u8 lbl_802502B0[0x50];
 
 extern void fn_800C4910(void *state, s32 flag, s32 *color, u8 value); /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
 
+/* Real per-render-slot texture-cache icon lookup (10 call sites in this
+ * function, each preceding a Thunk_800A52D8/BindTextTexture/
+ * MaybeSetTevPresetA sequence). Written with real array-indexed access
+ * (not raw byte-pointer arithmetic) so MWCC folds `slot+1`'s constant
+ * `+1` into the load's own displacement instead of pre-adding it into
+ * the index register - CONFIRMED via elfutil.py diff --full to match
+ * retail's real addressing mode (`slwi`+`add` then a fixed `lwz #8`)
+ * at every site once inlined; a raw-pointer-arithmetic version of this
+ * same expression compiles to a computed-index `lwzx` instead. */
+static void *GetRenderSlotIcon(void *renderSlot) {
+    struct { s32 a, b; } *table = *(void **) ((u8 *) g_actorManager + 0x4C);
+    u16 slot = *(u16 *) ((u8 *) renderSlot + 0x14);
+    return (void *) table[slot + 1].a;
+}
+
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
@@ -86,11 +101,10 @@ extern void fn_800C4910(void *state, s32 flag, s32 *color, u8 value); /* still-u
  * 7) If `state->unk56` (menu-input-locked flag) is set, forwards to
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
- * NonMatching, ~61.6% (objdiff-cli, `diff -1
- * build/GKREB2/obj/auto_01_800C2E80_text.o` against this compiled object -
- * not yet claimed in splits.txt/report.json). Every call signature/struct
- * field/constant is disasm-confirmed, including 2 real m2c misattribution
- * bugs fixed here: Thunk_800A52D8 is a CONFIRMED 0-arg function (include/
+ * NonMatching - was ~61.6% (objdiff-cli against build/GKREB2/obj/
+ * auto_01_800C2E80_text.o). Every call signature/struct field/constant
+ * is disasm-confirmed, including 2 real m2c misattribution bugs fixed
+ * here: Thunk_800A52D8 is a CONFIRMED 0-arg function (include/
  * game/SetTevPresetA.h) - m2c's own 7/2-arg guesses at different call
  * sites were both wrong, extra live registers misread as arguments, same
  * bug class already documented in game/MaybeDrawVsSetupWizard.c; and
@@ -101,6 +115,28 @@ extern void fn_800C4910(void *state, s32 flag, s32 *color, u8 value); /* still-u
  * real named `lbl_8029EF18`/`lbl_8029EEB0` .sdata2 constants (per this
  * project's "always extern const, never a bare literal" pooled-constant
  * rule) - closed a real relocation mismatch, not just a style nit.
+ * UPDATED 2026-09-10 (elfutil.py diff --full byte-level pass): the
+ * repeated "icon lookup" expression (`*(void**)(iconTable + slotIndex*8
+ * + 8)`, 10 call sites, one per Thunk_800A52D8/BindTextTexture/
+ * MaybeSetTevPresetA sequence) was compiling to a computed-index
+ * `lwzx` load at every site where retail uses a scaled-index `add` plus
+ * a fixed `+8` load displacement. Extracted into a `static` helper
+ * (`GetRenderSlotIcon`, array-indexed as `((struct{s32 a,b;}*)table)
+ * [slot+1].a` instead of raw byte-pointer arithmetic) that MWCC inlines
+ * back in and which reliably produces retail's exact addressing mode at
+ * every one of the 10 sites - 498->464 real mismatches (raw_bytes_match
+ * confirmed), a genuine structural fix, not a register tie-break. Tried
+ * and REJECTED: caching `lbl_802502B0`'s base address into a local
+ * pointer once at function entry (retail's disasm does cache it into a
+ * persistent register, but only for a handful of call sites, not
+ * globally) - applying it uniformly shrank the compiled size well below
+ * retail's real 2708 bytes and regressed mismatches 464->500; reverted.
+ * Remaining gap (2724 vs retail's 2708, 16 bytes over) is dominated by
+ * the pre-existing color-computation scheduling tie-break documented
+ * below, plus a handful of remaining `lbl_802502B0`/`lbl_80262AD8`
+ * base-pointer caching choices that don't fit a single uniform rule -
+ * not fully chased this pass.
+ *
  * Real gap NOT yet root-caused: retail computes all 3 colors as one
  * tight block right after the prologue (confirmed via disasm - r19/r30
  * are both live before the very first function call), matching this
@@ -127,14 +163,14 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
     rightColor = (u8) (s32) (lbl_8029EF18 * (tabValue * state->unkFC)) | 0xFFFFFF00;
 
     renderSlot = (void *) lbl_80262AD8[4];
-    icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+    icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x438 + (playerIndex + 0x1D) * 0x10), 1, panelColor, 0x9D, 0x21);
 
     renderSlot = (void *) lbl_80262AD8[5];
-    icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+    icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
@@ -156,14 +192,14 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
         s16 *grid;
 
         renderSlot = (void *) lbl_80262AD8[6];
-        icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+        icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x968), 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = (void *) lbl_80262AD8[5];
-        icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+        icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
@@ -179,7 +215,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
         }
 
         renderSlot = (void *) lbl_80262AD8[7];
-        icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+        icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
@@ -210,7 +246,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
         s32 y = 0xB0;
 
         renderSlot = (void *) lbl_80262AD8[5];
-        icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+        icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
@@ -237,7 +273,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     renderSlot = (void *) lbl_80262AD8[7];
-    icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+    icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
@@ -250,7 +286,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     renderSlot = (void *) lbl_80262AD8[5];
-    icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+    icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
@@ -261,7 +297,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
         void *charSlot = (void *) lbl_80262AD8[state->characterCursor[playerIndex] / 9 * 4 + 9];
 
         renderSlot = charSlot;
-        icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+        icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
@@ -269,7 +305,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     renderSlot = (void *) lbl_80262AD8[0xB];
-    icon = *(void **) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x4C) + (*(u16 *) ((u8 *) renderSlot + 0x14)) * 8 + 8);
+    icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
