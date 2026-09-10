@@ -81,6 +81,14 @@ static inline void *NextElem(void **arr, s32 idx) {
  * 21 diffs remain the same class as before - pure register-number
  * rotation across the same partition blocks, not chased further this
  * session.
+ *
+ * RECHECKED 2026-09-10: tried wrapping the 2 remaining direct
+ * `arr[store + 1] = ...` WRITE sites (the ones NextElem's own comment
+ * says were deliberately left alone) through a matching `NextElemPtr`
+ * helper returning `&arr[idx + 1]` - regressed badly (604/604 bytes,
+ * fully diverged, not just a register rotation) rather than improving;
+ * reverted. Confirms the write sites are a real boundary, not an
+ * oversight. Still a confirmed plateau.
  */
 void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi) {
     s32 mid;

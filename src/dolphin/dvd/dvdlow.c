@@ -29,6 +29,12 @@ extern u32 WaitingCoverClose;
  * documented right here the whole time - reclassified to NonMatching so
  * the real retail passthrough covers this function again (every other
  * function in the file is still a genuine byte-identical match).
+ *
+ * RECHECKED 2026-09-10: 2 more statement-order variants tried (DIRegs[1]
+ * write moved between WaitingCoverClose/StopAtNextInt stores; WaitingCoverClose
+ * write moved before Callback write) - both regressed to more real diffs (7)
+ * or left the count unchanged (4); reverted to the version below. Still a
+ * confirmed scheduler tie-break, not chased further.
  */
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
     Callback = callback;
