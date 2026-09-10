@@ -87,19 +87,14 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
  * to `fn_80143340(inner+0x40, vec)`, then writes `list[-5]` into
  * `inner->unkc` and zeroes `inner->unk8`.
  *
- * NonMatching, extremely close (2 instructions / 8 bytes out of 0xB4):
- * the final 2 `stfs` stores land in the opposite ORDER from retail
- * (retail: `inner+0xc`=v5 first, then `inner+0x8`=zero; ours: zero
- * first, then v5) even though both loads (`lfs f1`=v5, `lfs f0`=zero)
- * already land in the same order/registers as retail. Investigated
- * with every declaration-order x store-order x named-local-vs-inline
- * combination (8 variants): swapping ONLY the store statement order
- * (keeping both values named) makes MWCC also reorder the two loads
- * to match, producing a WORSE 4-word diff, not a clean fix - so this
- * isn't a simple statement-order tie-break. Also ran decomp-permuter
- * for ~7900 iterations (2 bounded sessions, real GC/2.7 flags incl.
- * `-use_lmw_stmw on -lang=c`) without finding anything below the
- * current score. Not chased further.
+ * TRUE 100%. Previously an 8/0xB4-byte residual (the final 2 `stfs`
+ * stores landing in the opposite order from retail even though both
+ * loads already matched). A plain statement-order swap doesn't fix it
+ * (MWCC also reorders the 2 loads to match, producing a worse 4-word
+ * diff instead). Closed via decomp-permuter: reordering the stores
+ * (`inner+0xc`=v5 first, then `inner+0x8`=zero) *and* inlining the
+ * zero constant directly at its store instead of routing it through a
+ * named local. Confirmed raw_bytes_match-identical to retail.
  */
 void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -122,10 +117,9 @@ void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, voi
 
         {
             f32 v5 = *(f32 *) &args[-5];
-            f32 zero = kActorEventFloatZero;
 
-            *(f32 *) (inner + 0x8) = zero;
             *(f32 *) (inner + 0xc) = v5;
+            *(f32 *) (inner + 0x8) = kActorEventFloatZero;
         }
     }
 }

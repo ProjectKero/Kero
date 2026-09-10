@@ -48,7 +48,20 @@ extern u8 lbl_80269A00[0x480];
  * f1) or there's an FPR-numbering quirk tied to this call using all 8
  * GPR argument slots (r3-r10) before the float. Can't resolve further
  * without independently decompiling fn_80119B10 itself (out of scope
- * here - it's still full auto-blob passthrough). Not chased further.
+ * here - it's still full auto-blob passthrough).
+ *
+ * decomp-permuter (isolated single-function scaffold, base.c verified to
+ * contain only this function + externs, compile.sh flags verified
+ * byte-identical to the real build incl. -use_lmw_stmw on) was run against
+ * this residual on 2026-09-10: 3 foreground runs, -j 16 then -j 16 then
+ * -j 20, genetic/population mode (project default), stall-timeouts of
+ * 480s/600s/400s, totaling ~86,000 iterations over ~25 minutes wall-clock.
+ * No candidate ever beat the base score across all 3 runs (no output
+ * candidate dirs were produced) - the f1-vs-f2 slot is never perturbed away from
+ * f1 by any local rewrite the permuter tries, consistent with the gap
+ * being a real callee-signature/ABI question (fn_80119B10) rather than
+ * something reachable from this function's own source shape. Confirmed
+ * via rawdiff, still a residual.
  */
 void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     f32 adjustedPos[3];
