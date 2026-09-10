@@ -1257,6 +1257,9 @@ game/TryClaimFlaggedSlot2.c:
 game/fn_80095534.c:
 	.text       start:0x80095534 end:0x80095B94
 
+game/fn_80095B94.c:
+	.text       start:0x80095B94 end:0x80095BFC
+
 game/fn_800966BC.c:
 	.text       start:0x800966BC end:0x80096EE4
 
