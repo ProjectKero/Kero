@@ -19,6 +19,12 @@ extern void fn_8012DD0C(void *a, s32 b);
 extern void fn_800AC740(s32 actorManager); /* static, game/sweep_data's own auto-blob neighbor - not decompiled here, out of this function's own scope */
 extern void MaybeClearStreamBuffer(s32 a);
 extern void MaybeFlushActorMarkerQueue(s32 a);
+/* DispatchNodeListByKind's real body (game/DispatchNodeListByKind.c) is
+ * confirmed 2-arg (void *a, void *b). Ground-truth disasm at THIS call
+ * site (`mr r3,r31; bl 0x800ac024`, right after fn_8013375c(0xe,1))
+ * shows only r3 (actorManager) genuinely set up - r4 is left holding
+ * fn_8013375c's own dead 2nd argument (1), never reloaded. Real,
+ * verified 1-of-2-arg call, not a K&R bug - kept local. */
 extern void DispatchNodeListByKind(s32 actorManager);
 extern void fn_80140E6C(void *dir); /* real canonical body: game/Vec3NormalizeH.c - normalizes a 3-float vector in place (no-op if magnitude < kNormalizeEpsilon), single pointer arg confirmed via that file's own real definition */
 

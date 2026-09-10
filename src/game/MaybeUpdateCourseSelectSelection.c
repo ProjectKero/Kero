@@ -10,7 +10,13 @@
 #include "game/fn_800BB0F4.h"
 #include "game/fn_800BAFC4.h"
 
-extern void fn_800BAF34(void *widget);  /* real "activate"/"open" call on an fn_800BB0F4 list-cursor widget - 1 arg confirmed via disasm, no return used */
+/* Real 3-arg signature (game/DrawableQuadSetters.c) - re-verified via
+ * ground-truth disasm 2026-09-10: r4/r5 (0x12/0x18) are both genuinely
+ * set up well before this call and never touched again, exactly
+ * matching game/CharacterSelectState.c's own `fn_800BAF34(state->widget,
+ * 0x12, 0x18)` call. The previous 1-arg comment here ("confirmed via
+ * disasm") was wrong - fixed to match. */
+extern void fn_800BAF34(void *widget, s16 a, s16 b);
 extern void fn_800BA768(void *widget);  /* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment - only element [2] is used here */
@@ -144,7 +150,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
             *((u8 *) widget + 0x1c) = 8;
             *((u8 *) widget + 0x1d) = 8;
             *(s32 *) ((u8 *) widget + 0x38) = -1;
-            fn_800BAF34(widget);
+            fn_800BAF34(widget, 0x12, 0x18);
 
             lang = MaybeGetLanguage(0);
             world = state->currentWorldIndex;

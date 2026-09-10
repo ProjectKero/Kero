@@ -52,7 +52,7 @@ extern void fn_80042794(void *dst, void *src);
 extern void fn_8004281C(void *dst, void *out, void *src);
 extern f32 fn_8004298C(s32 a, f32 b, f32 c, f32 d);
 extern s32 fn_80042AE8(void);
-extern f32 Fmodf(f32 a);
+extern f32 Fmodf(f32 x, f32 y); /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is fn_80141044()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed at this function's own case-6 call site. */
 extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);
@@ -78,7 +78,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 
 /**
  * @note Address: 0x8004C3F4
- * @note Size: 0x274
+ * @note Size: 0x888
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -97,6 +97,20 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * first pass - real struct shapes for `temp_r30`/the actor record kept
  * as raw M2C_FIELD offset casts, not independently confirmed; not
  * chased to byte parity given this function's size.
+ *
+ * UPDATED 2026-09-10: fixed a real K&R-style short-call bug found via
+ * scan_scattered_externs.py + ground-truth disasm (`bl 0x80141044`
+ * immediately followed by `lfs f2,lbl_8029D534(r2)` then
+ * `bl 0x80141700`/Fmodf, with f1 never reloaded in between): m2c's raw
+ * output called `fn_80141044()` and discarded its result, then called
+ * `Fmodf(lbl_8029D534)` with only 1 visible argument - Fmodf's real
+ * signature is 2-arg (game/FloatSplitUtil.c), and fn_80141044()'s
+ * return value was the missing 1st argument, silently surviving in f1
+ * across the dead call. Fixed to `Fmodf(fn_80141044(), lbl_8029D534)`.
+ * Also corrected this doc comment's own stale Size (was 0x274, copied
+ * from an unrelated function at some point - real size confirmed 0x888
+ * via config/GKREB2/symbols.txt, matching this function's own
+ * report.json total_code of 2184 bytes).
  */
 f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
     void *temp_r30 = M2C_FIELD(arg1, void **, 0x74);
@@ -434,8 +448,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
                 f32 speed = fn_80041A14(0.0f, lbl_8029D530, M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
                 (void) dist;
-                fn_80141044();
-                fn_80022108(slot1C, 0, (Fmodf(lbl_8029D534) * rand) + speed, lbl_8029D530);
+                fn_80022108(slot1C, 0, (Fmodf(fn_80141044(), lbl_8029D534) * rand) + speed, lbl_8029D530);
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
