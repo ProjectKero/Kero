@@ -427,11 +427,14 @@ typedef enum GameStateIndex {
                                        *    the "auto-cycle to another random preview" mechanism cited above, no
                                        *    new leads on the power bar. `fn_80096540` (slot 2) is landed too
                                        *    (game/fn_80096540.c, 87.2% fuzzy match) - a generic sub-state advance
-                                       *    gate, also no new power-bar lead. The remaining undecompiled slots
-                                       *    (`fn_80095BFC`/`fn_80094F40`, 2 of the 10 total) are not expected to
-                                       *    change this conclusion but remain open for a future pass regardless.
-                                       *    `fn_80095194` (slot 5) is landed too (game/fn_80095194.c, 94.0% fuzzy
-                                       *    match) - a UI dialog setup/poll/teardown state, no new power-bar lead.
+                                       *    gate, also no new power-bar lead. `fn_80095194` (slot 5) is landed too
+                                       *    (game/fn_80095194.c, 94.0% fuzzy match) - a UI dialog setup/poll/
+                                       *    teardown state, no new power-bar lead. `fn_80094F40` (slot 6) is
+                                       *    landed too (game/fn_80094F40.c, 74.4% fuzzy match) - a small render/
+                                       *    link-chain sub-state machine, also no new power-bar lead. Only
+                                       *    `fn_80095BFC` (slot 3, the largest remaining entry at 0x944 bytes,
+                                       *    with its own internal ~29-case jump table - the most likely remaining
+                                       *    home for real per-"kind" aim logic) is still undecompiled.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
