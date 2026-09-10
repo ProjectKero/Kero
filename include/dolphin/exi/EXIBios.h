@@ -90,6 +90,13 @@ char* EXIGetTypeString(u32 type);
 #define EXI_CPR_CLK(x) ((x) << 4)
 
 extern vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800);
-extern s32 __EXIProbeStartTime[2]; /* AT_ADDRESS(0x800030C0) in pikmin2's exi.h - not applied here, unconfirmed why */
+/* AT_ADDRESS applied here too now (see dolphin/os.h's own comment on
+ * __OSDeviceCode for why a bare extern is wrong: AT_ADDRESS's bitfield hack
+ * is a per-TU codegen hint, not just a linker-visible attribute) - currently
+ * has no observable effect since EXIBios.c is this symbol's only consumer
+ * and sees its own real (non-extern) AT_ADDRESS-annotated definition
+ * directly, but a future 2nd consumer would otherwise hit the same
+ * sda21-vs-fixed-address bug __OSDeviceCode did. */
+extern s32 __EXIProbeStartTime[2] AT_ADDRESS(0x800030C0);
 
 #endif

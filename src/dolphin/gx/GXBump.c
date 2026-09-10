@@ -14,9 +14,8 @@ void __GXSetIndirectMask(u32 mask) {
 }
 
 void __GXFlushTextureState(void) {
-    GXData *p = __GXData;
-    GX_BP_LOAD_REG(p->bpMask);
-    p->bpSentNot = GX_FALSE;
+    GX_BP_LOAD_REG(__GXData->bpMask);
+    __GXData->bpSentNot = GX_FALSE;
 }
 
 /* TEV op tables: verbatim static data from pikmin2's real GXTev.c (rodata,

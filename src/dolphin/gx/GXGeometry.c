@@ -210,7 +210,6 @@ void GXSetCoPlanar(GXBool enable) {
 }
 
 void __GXSetGenMode(void) {
-    GXData *p = __GXData;
-    GX_BP_LOAD_REG(p->genMode);
-    p->bpSentNot = GX_FALSE;
+    GX_BP_LOAD_REG(__GXData->genMode);
+    __GXData->bpSentNot = GX_FALSE;
 }

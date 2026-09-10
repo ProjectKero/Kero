@@ -2,6 +2,8 @@
 #include <dolphin/os.h>
 #include <dolphin/exi/EXIBios.h>
 
+#pragma scheduling off
+
 /* real SDK globals, verbatim (projectPiki/pikmin2 src/Dolphin/exi/EXIBios.c
  * and include/Dolphin/hw_regs.h - exact SDK build match, see
  * kero_pikmin2_sdk_match memory) */
@@ -679,3 +681,5 @@ char* EXIGetTypeString(u32 type) {
     }
     return NULL;
 }
+
+#pragma scheduling reset

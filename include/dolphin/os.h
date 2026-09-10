@@ -58,7 +58,16 @@ void OSReport(const char* fmt, ...);
 
 /* real SDK globals/functions, verbatim (projectPiki/pikmin2 include/Dolphin/os.h
  * and OS/OSExpansion.h - exact SDK build match, see kero_pikmin2_sdk_match memory) */
-extern vu16 __OSDeviceCode; /* AT_ADDRESS(0x800030E6) */
+/* AT_ADDRESS's bitfield-address hack is a per-TU codegen hint, not just a
+ * linker-visible attribute - a plain `extern` here (no AT_ADDRESS) made
+ * every TU that only sees this declaration emit wrong sda21-relative
+ * addressing for a global 0x2A0000+ bytes outside the SDA window. Guarded
+ * against dolphin/os/OSUtil.h's own real (correctly-annotated) definition
+ * of the same symbol, which some TUs pull in first via dsp.h/card.h/
+ * hw_regs.h - redeclaring it here too would conflict. */
+#ifndef _DOLPHIN_OS_OSUTIL_H
+extern vu16 __OSDeviceCode AT_ADDRESS(OS_BASE_CACHED | 0x30E6);
+#endif
 extern BOOL __OSInIPL;
 u32 __OSGetDIConfig(void);
 void __OSEnableBarnacle(s32 chan, u32 dev);

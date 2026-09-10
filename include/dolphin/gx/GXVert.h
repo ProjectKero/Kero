@@ -22,7 +22,16 @@ typedef union {
     f64 f64;
 } PPCWGPipe;
 
+/* real SDK dual-form declaration (pikmin2 Dolphin/GX/GXFifo.h): MWCC's
+ * bitfield-address hack (`: addr`) lets it fold GXWGFifo accesses into a
+ * fixed-immediate store instead of materializing GXFIFO_ADDR through a
+ * cast-pointer dereference - a per-TU codegen difference, not just a
+ * linker-visible one. */
+#ifdef __MWERKS__
+volatile PPCWGPipe GXWGFifo AT_ADDRESS(GXFIFO_ADDR);
+#else
 #define GXWGFifo (*(volatile PPCWGPipe*)GXFIFO_ADDR)
+#endif
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifo.f32 = x;
