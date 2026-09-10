@@ -1407,6 +1407,9 @@ game/sweep/sweep_8009CDCC.c:
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 
+game/fn_8009E03C.c:
+	.text       start:0x8009E03C end:0x8009E0C4
+
 game/fn_8009ED88.c:
 	.text       start:0x8009ED88 end:0x8009EE6C
 
@@ -1878,6 +1881,9 @@ game/DrawUnrolledDoubledTriStream.c:
 
 game/FlushMessageTextureCacheEntry.c:
 	.text       start:0x800B98D8 end:0x800B99C4
+
+game/fn_800B99C4.c:
+	.text       start:0x800B99C4 end:0x800B9A98
 
 game/GetIndirectArrayField0x8.c:
 	.text       start:0x800B9A98 end:0x800B9AAC
@@ -2828,6 +2834,9 @@ game/SoundObjectSafeWrappers.c:
 game/SoundCriticalSectionWrapperTriple.c:
 	.text       start:0x8010A054 end:0x8010A154
 
+game/fn_8010A154.c:
+	.text       start:0x8010A154 end:0x8010A1D8
+
 game/StartVoiceFadeSafe.c:
 	.text       start:0x8010A218 end:0x8010A278
 
@@ -3097,6 +3106,9 @@ game/fn_8012B604.c:
 
 game/fn_8012BF64.c:
 	.text       start:0x8012BF64 end:0x8012C180
+
+game/fn_8012C180.c:
+	.text       start:0x8012C180 end:0x8012C2B0
 
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
