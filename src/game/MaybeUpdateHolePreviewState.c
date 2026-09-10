@@ -40,8 +40,20 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * is the ActorManagerPlus4C() indirection above plus reordering the
  * `state->xHeld` comparison operands - both semantically no-ops, but
  * they perturb MWCC's addressing-mode choice for the render-slot-entry
- * pointer computation below into retail's real form. Remaining gap not
- * chased further this pass.
+ * pointer computation below into retail's real form.
+ *
+ * 2026-09-10: 98.17% -> 98.60% fuzzy, a real bug fixed (not a tie-break):
+ * `if (lbl_802624E0 != 0)` compared the ARRAY's own address (always
+ * true - an array never decays to NULL) instead of dereferencing its
+ * first byte, unlike the identical adjacent `lbl_80262520[0] != 0`
+ * check right above it - fixed to `lbl_802624E0[0] != 0`, confirmed via
+ * disasm (retail's real `lbzu`+`cmplwi` load-and-compare, not the
+ * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
+ * 924 bytes; remaining 4-byte/25-instruction gap is the same
+ * long-lived-pointer register-timing class as this function's already-
+ * documented residual above (retail delays copying `lbl_8029C1A0`'s
+ * loaded value into its long-lived register until after the first
+ * field read; this compile assigns it directly) - not chased further.
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
@@ -120,7 +132,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             if (lbl_80262520[0] != 0) {
                 fn_8013FD1C(lbl_80262520);
             }
-            if (lbl_802624E0 != 0) {
+            if (lbl_802624E0[0] != 0) {
                 fn_8013F0F0();
             }
 
