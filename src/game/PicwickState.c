@@ -156,13 +156,49 @@ void MaybeExitPicwickState(void) {
  * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
  * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/fn_8012ED64/fn_801400A0/
  * fn_80140098/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
- * against retail - no missing/extra/duplicated calls, confirming the
- * remaining gap is genuinely register-tiebreak-dominated, not a hidden
- * logic bug. Same still-unexplained `lbl_8029DBB8`/`lbl_8029DBC0`
- * magic-double-bias-constant naming gap as PicwickMenuGrid.c (retail: 1
- * and 4 references respectively; this file's own compiled output: 0 of
- * either) - not chased here either, see that file's own doc comment for
- * the fuller writeup of what's been ruled out so far.
+ * against retail - no missing/extra/duplicated calls. Same still-unexplained
+ * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
+ * PicwickMenuGrid.c (retail: 1 and 4 references respectively; this file's
+ * own compiled output: 0 of either) - not chased here either, see that
+ * file's own doc comment for the fuller writeup of what's been ruled out
+ * so far.
+ *
+ * CORRECTED 2026-09-10: the prior "genuinely register-tiebreak-dominated"
+ * characterization above was never checked against the actual compiled
+ * SIZE gap and is wrong - a pure register tie-break cannot change
+ * instruction count. Real numbers (elfutil.py diff --full against
+ * build/GKREB2/obj/game/PicwickState.o): compiled size 1964 bytes vs
+ * retail's real 2540 (576 bytes / 144 instructions short), 457 mismatches
+ * of 660 instructions. Two concrete, address-verified structural gaps
+ * found this pass (neither fixed - see below for what was tried and
+ * reverted):
+ * (1) The `k1`/`k2` main+tail unroll pair (0x71-record loop, item covered
+ * above): retail's compiled tail (the 1-record remainder after the main
+ * mtctr(7)/16-wide loop) RE-LOADS both `lbl_8029DBB0`/`lbl_8029DBD4` fresh
+ * (2 extra `lfs` before the tail's own `mtctr 1`/`cmpwi`/`bge`) where this
+ * compile reuses the already-live registers from the main loop - a real,
+ * address-confirmed 8-byte gap right at the main/tail boundary. Tried:
+ * splitting the loop into an exact 0x70-count main loop (no compiler-
+ * generated tail at all, since 0x70 is evenly divisible by 16) plus a
+ * separate explicit 1-record block with its own fresh `lbl_8029DBB0`/
+ * `lbl_8029DBD4` locals - this REGRESSED both metrics (467 mismatches,
+ * 1932 bytes) instead of reproducing retail's reload, so reverted.
+ * (2) The 13-slot loop (`for (i=0;i<13;i++)` over `lbl_8016A868+0x74`):
+ * retail's real disasm has a `cmpwi r5,0xd`/`bge` guard immediately before
+ * the loop's own `mtctr`/body (build/GKREB2/asm/game/PicwickState.s
+ * :0x8005F950-0x8005F954) that this compile's output does NOT have at all
+ * (confirmed via direct raw disasm of this file's own compiled .o, not
+ * just the diff tool's LCS-aligned display, which was misaligning this
+ * whole section and made it look like retail had extra unrelated stores).
+ * A guard implies retail's real trip count for this loop is NOT simply a
+ * compile-time literal `13` the way this source models it - possibly a
+ * runtime-derived count reusing the SAME register/variable as the
+ * preceding 3-row loop's own index (the disasm shows this loop's guard
+ * register, r5, is not freshly zeroed here) - not yet resolved; a fresh
+ * disasm-only re-read of this loop's real prologue (ignoring the earlier
+ * m2c-derived model entirely) is the concrete next step, not a source-
+ * level type/declaration tweak (already tried per the note above, zero
+ * effect).
  */
 void MaybeInitPicwickState(void) {
 

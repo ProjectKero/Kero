@@ -59,9 +59,14 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * 2) availableCharacterMask (0xB4): base 0xF (4 always-available
  *    characters) OR'd with 15 more g_currentSaveSlot Bottle-Cap-unlock
  *    bit tests (+0x32/+0x33/+0x34/+0x7C) - 20 bits total, matching this
- *    struct's own documented "20 characters" for this mask. One more
- *    condition (`+0x7C & 0x20`) than the sibling wizard's own +0xB1C
- *    mask in game/MaybeInitVsSetupState.c, consistent with this being a
+ *    struct's own documented "20 characters" for this mask. `+0x7C` is
+ *    the real `unlockMask` s32 field (include/game/SaveSlotState.h) -
+ *    CORRECTED: was read as `u8`/`lbz` here (3 sites, also feeding
+ *    availableFrogMask below), retail's disasm shows a real `lwz` word
+ *    load at all 3 sites; fixed to `*(s32 *)`, now byte-identical at
+ *    every one of those load instructions. One more condition (`+0x7C &
+ *    0x20`) than the sibling wizard's own +0xB1C mask in
+ *    game/MaybeInitVsSetupState.c, consistent with this being a
  *    genuinely different, independently-implemented character roster
  *    check.
  * 3) availableFrogMask (0xB8): base 0xF OR'd with 9 more two-bit-OR'd
@@ -74,14 +79,26 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    not promoted to a named field in this pass either).
  * 5) Bulk-initializes all 0xC5 VsArenaWidget entries to the "already
  *    settled" default (current=target=1.0, rate=0.0, threshold=0.00001)
- *    - retail does this as a 16-wide unrolled `mtctr`/`bdnz` loop plus a
- *    5-entry remainder tail; written here as one plain loop over all
- *    197 entries (semantically identical, not attempting to reproduce
- *    the exact unrolled instruction shape in this pass).
+ *    - MWCC's own `-O4` optimizer already unrolls a plain `for (i=0;
+ *    i<0xC5;i++)` loop over this exactly the way retail's disasm shows
+ *    (a 16-wide unrolled `mtctr 0xc`/`bdnz` main loop plus a separate
+ *    5-entry `mtctr`/`bdnz` remainder tail) with no special source
+ *    shape needed - CONFIRMED via elfutil.py diff --full, this whole
+ *    64-store unrolled block is now raw-byte-identical to retail. The
+ *    real per-field store order inside each unrolled group is `target`
+ *    then `current` (not declaration order) - retail's disasm stores
+ *    the higher-offset field first at every site in this file that
+ *    touches a VsArenaWidget pair.
  * 6) Sets 2 fixed highlight widgets (`widgets[unk66]`/`widgets[unk66+
- *    68]`, where unk66 is this struct's own confirmed "number of joined
+ *    4]`, where unk66 is this struct's own confirmed "number of joined
  *    players" field) to 1.2 - the ASSIGN PLAYERS cursor-highlight scale
- *    for whichever row is currently selected.
+ *    for whichever row is currently selected. CORRECTED: the 2nd
+ *    widget's index is `unk66+4`, not `unk66+68` - confirmed via raw
+ *    retail disasm address arithmetic (the literal store displacement
+ *    off the `state+unk66*0x10` base is 0x160/0x15c, i.e. widget slot 4
+ *    relative to `unk66`, not slot 68). The old `+68` index pointed at
+ *    a real, unrelated widget inside the per-player STOCKED-item grid
+ *    range (item 8 below) - a genuine logic bug, not a cosmetic offset.
  * 7) Seeds the 4 ENTRY-row controller-slot highlight widgets (indices
  *    13-16 for x, 17-20 for y) to a shared starting position
  *    (`lbl_80250300[0].x+0x1A`, `.y+0x12`).
@@ -105,29 +122,34 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *     than the sibling wizard's own fn_8012ED64(1, ...) call, consistent
  *     with this screen supporting more simultaneous input sources.
  *
- * NonMatching, ~59.6% (objdiff-cli, `diff -1
- * build/GKREB2/obj/auto_01_800C2E80_text.o` against this compiled object -
- * not yet claimed in splits.txt/report.json) - an honest partial landing
- * given this function's size (0xBE4 bytes) and the amount of
- * VsArenaSetupState widget-array state it seeds. Every field offset,
- * call signature, and constant was cross-checked against ground-truth
- * disasm and this project's own already-confirmed VsArenaSetupState
- * struct (include/game/UpdateVsArenaSetupState.h). 2 real fixes closed
- * during verification: the dynamic-stack-realignment prologue
- * (`clrlwi`/`subfic`/`stwux`, frame size 0xD0) needed real 16-byte-
- * aligned `thresholdsA`/`thresholdsB` locals to reproduce (same
- * established convention as game/LevelState.c's own aligned rect
- * locals) - without it this compiled a plain `stwu` frame instead; and
- * `g_actorManager`/`g_currentSaveSlot` needed hoisting into locals
- * cached once at entry (matching retail's own r30/r31 callee-saved
- * caching) rather than re-reading the bare globals at each of their
- * ~15 use sites. Real gap NOT yet closed: the bulk widget-init loop's
- * exact unrolled shape (item 5 above) was NOT reproduced instruction-
- * for-instruction - written here as one plain 197-iteration loop
- * instead of retail's real 16-wide-unrolled `mtctr`/`bdnz` loop plus a
- * 5-entry remainder tail; a real, scoped follow-up (either a literal
- * 16x-unrolled rewrite or a permuter pass) is the concrete next step
- * for closing that specific gap.
+ * NonMatching - was ~59.6% (objdiff-cli against build/GKREB2/obj/
+ * auto_01_800C2E80_text.o). Every field offset, call signature, and
+ * constant was cross-checked against ground-truth disasm and this
+ * project's own already-confirmed VsArenaSetupState struct (include/
+ * game/UpdateVsArenaSetupState.h). UPDATED 2026-09-10 (elfutil.py
+ * diff --full byte-level pass, compiled size 3020 vs retail's real
+ * 3044, both unchanged by this pass): found and fixed 3 more real bugs
+ * beyond the earlier prologue/register-caching fixes - (1) all 3 reads
+ * of `saveSlot+0x7C` (the real `unlockMask` s32 field) were `u8`/`lbz`
+ * instead of `s32`/`lwz`, now byte-identical at every one of those
+ * loads; (2) every VsArenaWidget pair-store in this function needed
+ * `target` written before `current` (not source declaration order) to
+ * match retail's real store order - fixed throughout (bulk 197-entry
+ * loop, the 2 highlight widgets, the 4 ENTRY-row widgets); (3) the 2nd
+ * highlight widget's real index is `unk66+4`, not `unk66+68` (a genuine
+ * logic bug - `+68` pointed at an unrelated widget inside the per-
+ * player STOCKED-item grid range), confirmed via raw address arithmetic
+ * against retail's disasm. Also CONFIRMED the bulk widget-init loop's
+ * "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape (item 5
+ * above) was a stale claim - MWCC's `-O4` already produces that exact
+ * shape from the plain `for (i=0;i<0xC5;i++)` loop with no rewrite
+ * needed; that whole 64-store block is now raw-byte-identical to
+ * retail. Remaining gap is a register-allocation residual: retail's
+ * prologue saves r24-r31 (`stmw r24,-0x20`) - one more callee-saved GPR
+ * than this compile's r25-r31 (`stmw r25,-0x1c`) - which shifts every
+ * later stack slot/branch-target offset through the rest of the
+ * function; not yet root-caused which extra value retail keeps live in
+ * that 8th register, a scoped follow-up for a future pass.
  */
 void MaybeInitVsArenaState(void) {
     void *actorManager = g_actorManager;
@@ -196,7 +218,7 @@ void MaybeInitVsArenaState(void) {
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
         state->availableCharacterMask |= 0x20000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x7C) & 0x20) {
+    if (*(s32 *) ((u8 *) saveSlot + 0x7C) & 0x20) {
         state->availableCharacterMask |= 0x40000;
     }
 
@@ -228,11 +250,11 @@ void MaybeInitVsArenaState(void) {
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
         state->availableFrogMask |= 0x400;
     }
-    saveFlags7C = *(u8 *) ((u8 *) saveSlot + 0x7C);
+    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
     if (saveFlags7C & 0x10) {
         state->availableFrogMask |= 0x1000;
     }
-    saveFlags7C = *(u8 *) ((u8 *) saveSlot + 0x7C);
+    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
     if (saveFlags7C & 0x20) {
         state->availableFrogMask |= 0x2000;
     }
@@ -240,25 +262,25 @@ void MaybeInitVsArenaState(void) {
     fn_800C5A74((u8 *) state + 0x104, 1.0f);
 
     for (i = 0; i < 0xC5; i++) {
-        state->widgets[i].current = 1.0f;
         state->widgets[i].target = 1.0f;
+        state->widgets[i].current = 1.0f;
         state->widgets[i].rate = 0.0f;
         state->widgets[i].threshold = 0.00001f;
     }
 
-    state->widgets[state->unk66].current = 1.2f;
     state->widgets[state->unk66].target = 1.2f;
-    state->widgets[state->unk66 + 68].current = 1.2f;
-    state->widgets[state->unk66 + 68].target = 1.2f;
+    state->widgets[state->unk66].current = 1.2f;
+    state->widgets[state->unk66 + 4].target = 1.2f;
+    state->widgets[state->unk66 + 4].current = 1.2f;
 
     for (i = 0; i < 4; i++) {
         f32 x = (f32) (lbl_80250300[0].x + 0x1A);
         f32 y = (f32) (lbl_80250300[0].y + 0x12);
 
-        state->widgets[13 + i].current = x;
         state->widgets[13 + i].target = x;
-        state->widgets[17 + i].current = y;
+        state->widgets[13 + i].current = x;
         state->widgets[17 + i].target = y;
+        state->widgets[17 + i].current = y;
     }
 
     for (player = 0; player < 4; player++) {
