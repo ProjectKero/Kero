@@ -67,8 +67,29 @@
  * tools/permuter_run.py stall-timeout guardrail (score 75 -> 10 at
  * iteration ~101); verified via a real rebuild + rawdiff, not the
  * permuter's own score alone. Same technique family as
- * dsp/SortDspTasksByField1C.c's own `s32 innerStore[2]` fix. Remaining
- * 1-byte residual not chased further this pass. */
+ * dsp/SortDspTasksByField1C.c's own `s32 innerStore[2]` fix.
+ *
+ * 2026-09-10: CONFIRMED PLATEAU on the remaining 1-byte residual, not a
+ * short-run false negative. Same shape as sibling sweep_8009B638.c/
+ * sweep_8009BF64.c: a single commutative-add operand-order tie, retail's
+ * `add r5, r0, r28` (base-then-index) at +0xe0 vs our `add r5, r28, r0`
+ * (index-then-base), inside the SECOND `fn_800BC53C(new_var[1], 1,
+ * M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8)` call's address
+ * computation. decomp-permuter genetic/population mode ran 23,254
+ * iterations (-j 18, --best-only --stop-on-zero, 480s stall timeout,
+ * isolated single-function base.c cross-checked against the real ninja
+ * compile flags) without ever beating or tying the base score. The same 3
+ * manual restructurings tried on sweep_8009B638.c's identical residual
+ * (shared entry pointer, reversed pointer-arithmetic operand order, named
+ * base-pointer local) either regressed the function (collapsing the
+ * two-step address computation into a cheaper single-`lwzx` shape,
+ * breaking ~116 other instructions) or compiled byte-identical to the
+ * current form - not reapplied here individually since the mechanism is
+ * confirmed identical. Looks like a genuine MWCC internal canonicalization
+ * for "pointer + already-live-register" addition right after a
+ * call-induced register clobber, not reachable through source-level
+ * restructuring without breaking the rest of the match. Not chased
+ * further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
