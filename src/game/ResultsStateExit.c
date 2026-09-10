@@ -110,8 +110,8 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * already-known outcome into persistent save-file rewards (currency,
  * achievement/unlock flags) - not determining that outcome.
  *
- * NonMatching, 99.73% fuzzy (up from an un-diffed first pass at 67.4%;
- * object size byte-EXACT at 0x48C/1164). Real disasm confirmed this
+ * NonMatching, 99.88% fuzzy (up from an un-diffed first pass at 67.4%, then
+ * 99.73%; object size byte-EXACT at 0x48C/1164). Real disasm confirmed this
  * function never caches `g_currentSaveSlot`/`lbl_8029C0D8` into a local at
  * all - every single field access re-derives the pointer fresh from its
  * real SDA symbol (see the `SAVE`/`CTX` macros above); it also never caches
@@ -136,8 +136,18 @@ extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, 
  * span) with the `bit` computation itself moved earlier (no data
  * dependency on `countState`/`seenMask`, safe reorder), and the final
  * `lbl_8029C0D8+0x14` non-NULL check dropped its explicit `!= 0` (retail
- * uses the raw truthiness test). Remaining gap not chased further this
- * pass.
+ * uses the raw truthiness test). A 2nd decomp-permuter pass (2026-09-10,
+ * ~86k iterations across 2 focused runs, -j 8, genetic) closed the
+ * reason-0 "rounds played" counter's register tie-break: masking the
+ * `+0x43` byte load with an explicit `& 0xFF` and splitting the course-
+ * group `switch` default case's `(courseIndex - 8) / 4` into 2 statements
+ * (raw index first, then the divide) both turned out to matter for which
+ * register retail keeps the save-slot pointer vs. the loaded byte in
+ * across that block - no logic change, pure codegen-shape match. The
+ * SAME 2nd pass found no further improvement on the remaining `+0x3B`
+ * "seen" bitmask block gap (5 raw byte differences at +0x1B0..+0x1C0,
+ * confirmed via rawdiff) after ~32.7k more iterations stalled with no new
+ * candidate for 480s - residual confirmed still open, not chased further.
  *
  * Real struct/field names for `g_currentSaveSlot`/`lbl_8029C0D8`/
  * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
@@ -155,7 +165,7 @@ void MaybeExitResultsState(void) {
 
     reasonPtr = &g_levelTransitionParams[0];
     if (*reasonPtr == 0) {
-        u8 rounds = SAVE[0x43];
+        u8 rounds = SAVE[0x43] & 0xFF;
         s32 group;
 
         if (rounds < 0xA) {
@@ -169,7 +179,10 @@ void MaybeExitResultsState(void) {
         switch ((s32) g_levelTransitionParams[1]) {
         case 28: group = 4; break;
         case 29: group = 0; break;
-        default: group = ((s32) g_levelTransitionParams[1] - 8) / 4; break;
+        default:
+            group = (s32) g_levelTransitionParams[1];
+            group = (group - 8) / 4;
+            break;
         }
         SAVE[0x74] = (u8) (SAVE[0x74] | (1 << group));
         if ((SAVE[0x74] & 0x1F) == 0x1F) {
