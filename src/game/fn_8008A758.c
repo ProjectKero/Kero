@@ -25,18 +25,25 @@ extern void fn_8002299C(void *actorManager);
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_8008A4F8_text.s) - every field offset/bit
- * mask/loop bound verified. NonMatching, 99.5% fuzzy match - the sole
- * residual is `player` landing in r3 here vs retail's r4 (a single
- * register tie-break cascading into 3 words); tried reordering the
- * address-arithmetic and local-declaration order, neither moved it - not
- * chased further.
+ * mask/loop bound verified. NonMatching, 99.67% fuzzy match (up from 99.5%
+ * after this pass). Declaring the return type `s32` (per the project's
+ * return-type-register-perturbation lever - no actual `return` statement
+ * needed, ABI-safe since every call site discards the result) plus
+ * block-scoping `player` to the loop body together shrank the residual
+ * from 3 differing words to 2: retail keeps the `g_levelData` base pointer
+ * in r3 and the loaded slot pointer in r4 across the `lwzx`; this still
+ * reuses one register (r4) for both. A dedicated single-function permuter
+ * run (2 back-to-back foreground sessions, ~140k total iterations/~20min,
+ * genetic mode, -j 18) plateaued at the same 2-word residual (best score
+ * 10 vs base 15, no score-0 candidate found) - tried declaration-order
+ * swaps, a named `g_levelData` temp, and `int`/`s32` return-type variants,
+ * none closed it further. Not chased further.
  */
-void fn_8008A758(void *ctx, s32 actorManager) {
-    void *player;
+s32 fn_8008A758(void *ctx, s32 actorManager) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        player = *(void **) ((u8 *) g_levelData + i * 4 + 0x2A8);
+        void *player = *(void **) ((u8 *) g_levelData + i * 4 + 0x2A8);
         if (player != NULL && (*(u32 *) ((u8 *) player + 0x10) & 0x20000000) == 0) {
             fn_8002299C((void *) actorManager);
         }
