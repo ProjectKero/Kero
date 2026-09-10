@@ -21,9 +21,12 @@ extern volatile OSTime __OSLastInterruptTime;
 extern volatile __OSInterrupt __OSLastInterrupt;
 extern vu32 __OSLastInterruptSrr0;
 
-/* real SDK globals, verbatim (pikmin2 OSError.c) */
+/* __OSErrorTable itself is NOT defined here in retail Kero (unlike
+ * pikmin2's OSError.c) - its real 0x44-byte backing storage lives in
+ * game/DolphinRuntimeState.c's recovered .bss range; this TU only
+ * references it via the header's extern declaration
+ * (include/dolphin/os/OSError.h). */
 #define FPSCR_ENABLE 0xF8
-OSErrorHandler __OSErrorTable[OS_ERROR_MAX];
 u32 __OSFpscrEnableBits = FPSCR_ENABLE;
 
 /* real SDK name/body, verbatim (pikmin2 OSError.c) */
@@ -81,8 +84,15 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
     return oldHandler;
 }
 
+/* errorTable caches &__OSErrorTable in a register for the whole function
+ * (retail keeps it resident in r30 throughout) - referencing the extern
+ * global directly by name at each of its 3 use sites made MWCC recompute
+ * its address inline every time instead of hoisting it once, growing this
+ * function by 16 bytes (760 vs retail's 744); this local reproduces
+ * retail's real register allocation with no behavior change. */
 void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar) {
     OSTime now;
+    OSErrorHandler* errorTable = __OSErrorTable;
 
     now = OSGetTime();
 
@@ -90,7 +100,7 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
         OSReport("Non-recoverable Exception %d", exception);
 
     } else {
-        if (exception == __OS_EXCEPTION_PROGRAM && (context->srr1 & (0x80000000 >> 11)) && __OSErrorTable[OS_ERROR_MAX] != 0) {
+        if (exception == __OS_EXCEPTION_PROGRAM && (context->srr1 & (0x80000000 >> 11)) && errorTable[OS_ERROR_MAX] != 0) {
             u32 fpscr;
             u32 msr;
 
@@ -112,7 +122,7 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
 
             if (OS_CURRENT_FPU_CONTEXT == context) {
                 OSDisableScheduler();
-                __OSErrorTable[exception](exception, context, dsisr, dar);
+                errorTable[exception](exception, context, dsisr, dar);
                 context->srr1 &= ~0x2000;
                 OS_CURRENT_FPU_CONTEXT = 0;
 
@@ -128,9 +138,9 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
             OSLoadContext(context);
         }
 
-        if (__OSErrorTable[exception]) {
+        if (errorTable[exception]) {
             OSDisableScheduler();
-            __OSErrorTable[exception](exception, context, dsisr, dar);
+            errorTable[exception](exception, context, dsisr, dar);
             OSEnableScheduler();
             __OSReschedule();
             OSLoadContext(context);
