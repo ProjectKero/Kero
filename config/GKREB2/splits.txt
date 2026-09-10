@@ -2267,6 +2267,15 @@ dolphin/dvd/dvderror.c:
 	.text       start:0x800DB2D4 end:0x800DB46C
 	.data       start:0x80258FA8 end:0x80258FF0
 
+dolphin/dvd/dvdidutils.c:
+	.text       start:0x800DB46C end:0x800DB564
+
+dolphin/dvd/dvdFatal.c:
+	.text       start:0x800DB564 end:0x800DB5F0
+
+dolphin/dvd/dvdFatal_2.c:
+	.text       start:0x800DB5F0 end:0x800DB690
+
 dolphin/dvd/fstload.c:
 	.text       start:0x800DB690 end:0x800DB8D0
 
@@ -2552,6 +2561,9 @@ TRK_MINNOW_DOLPHIN/Portable/GetUseSerialIO.c:
 TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c:
 	.text       start:0x800F73EC end:0x800F73F8
 
+MSL/CloseConsole.c:
+	.text       start:0x800F73F8 end:0x800F747C
+
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800F75F4 end:0x800F76BC
 
@@ -2682,6 +2694,9 @@ OdemuExi2/DebuggerDriver_8.c:
 
 OdemuExi2/DebuggerDriver_2.c:
 	.text       start:0x800FEDD4 end:0x800FEE4C
+
+OdemuExi2/DebuggerDriver_7.c:
+	.text       start:0x800FEE4C end:0x800FEEC8
 
 OdemuExi2/DebuggerDriver_3.c:
 	.text       start:0x800FEEC8 end:0x800FEF74

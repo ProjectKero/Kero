@@ -8,5 +8,6 @@
 s32 InitializeUART(u32 baud);
 s32 WriteUARTN(s32 buf, s32 len);
 s32 __TRK_write_console(s32 handle, s32 buf, s32 *count, s32 devEnv);
+s32 __close_console(s32 handle);
 
 #endif
