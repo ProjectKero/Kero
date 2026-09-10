@@ -55,27 +55,32 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  * (game/fn_800966BC.c/game/fn_80092000.c's own identical caveat).
  *
  * Real structure:
- *  1) Computes a "stick deflection magnitude" from `padEvent->0xE`/`0xF`
- *     (2 signed stick-axis bytes, normalized by `lbl_8029EA0C` - the SAME
- *     normalize divisor game/fn_800966BC.c's own D-pad tilt code uses) via
+ *  1) Computes a magnitude from `padEvent->0xE`/`0xF` (2 signed bytes,
+ *     normalized by `lbl_8029EA0C` - the SAME normalize divisor
+ *     game/fn_800966BC.c's own D-pad tilt code uses) via
  *     `ComputeDistance3D`. If that magnitude is positive, ramps `ctx->388`
- *     (a "power charge" accumulator - the SAME field game/fn_800966BC.c's
- *     own first-frame setup resets to 0.0) toward `lbl_8029E9F4`, clamped;
- *     then derives a power delta from it against `ctx->300`/`ctx->304`
- *     (current/max power) and a 2nd, angle-rotation delta (`stickDelta`)
- *     from the SAME stick-X component - i.e. THIS is the real "hold a
- *     direction to charge your throw" mechanic. With an idle pad
- *     (`padEvent->0xE`/`0xF` both 0, e.g. no controller plugged in / nobody
- *     touching it), this whole block is skipped and `ctx->388` just resets
- *     to 0 every call instead - the concrete mechanism most likely behind
- *     the "unmotivated, seemingly random shots" behavior the user
- *     identified in Attract Mode: with nobody actually holding the stick,
- *     no power ever charges and no rotation ever refines, so whatever
- *     throw eventually fires (once the caller's own timeout elapses) goes
- *     out under whatever power/angle happened to already be set, never
- *     deliberately aimed. See include/game/GameState.h's own
- *     `GAME_STATE_ATTRACT_MODE` enum comment for the full writeup this
- *     finding feeds into.
+ *     (the SAME field game/fn_800966BC.c's own first-frame setup resets to
+ *     0.0) toward `lbl_8029E9F4`, clamped; then derives a delta from it
+ *     against `ctx->300`/`ctx->304` and a 2nd delta (`stickDelta`) from the
+ *     same bytes.
+ *
+ *     CORRECTED 2026-09-10: an earlier pass of this comment characterized
+ *     this as a "hold the stick to charge power" mechanic and connected it
+ *     to Attract Mode's "unmotivated shots" - the USER, who has actually
+ *     played retail Ribbit King, corrected this: real shot power comes
+ *     from a bar that moves left-to-right on its own, stopped by a button
+ *     press (position at the stop = power; stopping at the far right gives
+ *     a special powered-up animation, the far left a weak "tripping"
+ *     animation) - NOT from holding an analog stick. That auto-moving-bar/
+ *     stop-button mechanic has NOT been located in the code yet - it is
+ *     NOT confirmed to be this function, and `padEvent->0xE`/`0xF` are NOT
+ *     confirmed to be raw analog-stick bytes (that was this file's own
+ *     unverified assumption, now known unreliable). The field-offset/call-
+ *     structure findings above remain real (confirmed via disasm), but the
+ *     INTERPRETATION of what `ctx->388`/`padEvent->0xE`/`0xF` represent is
+ *     open again - flagged honestly rather than re-guessed. Do not cite
+ *     this block as "the power bar" or "the unmotivated-shots mechanism"
+ *     until the real bar/stop-button code is actually found.
  *  2) 2 more small deltas are derived from `padEvent->4`'s own bit pairs
  *     (0x8/0x4 and 0x1/0x2 - a 2-axis signed-direction bitmask, same idiom
  *     as this cluster's D-pad tilt bytes elsewhere) and folded into

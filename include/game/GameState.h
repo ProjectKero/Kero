@@ -396,26 +396,34 @@ typedef enum GameStateIndex {
                                        *    already-documented mechanism that plausibly contributes to the
                                        *    quicker pacing the user noticed, though no specific SKIPPED state has
                                        *    been pinned down yet; open lead for a future pass.
-                                       *  - Unmotivated, random-looking shots: CONFIRMED 2026-09-10 - this is NOT
-                                       *    a deliberately dumbed-down AI. Slot 0 of this table (`fn_80096EE4`)
-                                       *    computes the SAME ballistic "power" value via
+                                       *  - Unmotivated, random-looking shots: PARTIALLY CONFIRMED, PARTIALLY
+                                       *    RETRACTED 2026-09-10. Slot 0 of this table (`fn_80096EE4`) computes
+                                       *    the SAME ballistic "power" value via
                                        *    `CalcProjectileRange`/`ComputeXZDistance`/`SinCosPoly` that Champion
                                        *    mode's own per-turn setup (`fn_8000BAFC`) uses to aim toward the real
-                                       *    target distance - Attract Mode shares the real smart-targeting math,
-                                       *    it doesn't run a randomized one. Slot 1 (`fn_800966BC`) reads genuine
-                                       *    pad-event bits and D-pad tilt bytes to refine that aim, then delegates
-                                       *    the power/throw-release logic to `fn_80095534` (now landed, 76.4%
-                                       *    fuzzy match, same 1632-byte size as retail): that function ramps a
-                                       *    "power charge" accumulator (`ctx->388`) only while the stick is
-                                       *    actually deflected (via `padEvent->0xE`/`0xF`), and refines the aim
-                                       *    angle only on real D-pad bits (`padEvent->4`). With an idle controller
-                                       *    (an all-zero pad-event mask, e.g. nobody touching it during a real
-                                       *    unattended demo), `ctx->388` just resets to 0 every call and neither
-                                       *    refinement block ever fires - so whatever throw eventually fires (once
-                                       *    the caller's own timeout elapses) goes out under whatever power/angle
-                                       *    happened to already be set, never deliberately charged or aimed. This
-                                       *    is the concrete, confirmed mechanism behind the "unmotivated" look,
-                                       *    not a guess. The remaining undecompiled slots (`fn_80096540`/
+                                       *    target distance - this part stands: Attract Mode shares the real
+                                       *    smart-targeting math, it doesn't run a randomized one. Slot 1
+                                       *    (`fn_800966BC`) delegates further power/aim logic to `fn_80095534`
+                                       *    (now landed, 76.4% fuzzy match, same 1632-byte size as retail) - but
+                                       *    an EARLIER PASS of this comment wrongly characterized that function as
+                                       *    a "hold the stick to charge power" mechanic and used it to explain the
+                                       *    unmotivated-shots behavior. THE USER, who has actually played retail
+                                       *    Ribbit King, corrected this: real shot power comes from a bar that
+                                       *    auto-moves left-to-right, stopped by a button press (stop position =
+                                       *    power, with a special powered-up animation at the far right and a
+                                       *    weak "tripping" animation at the far left) - NOT from holding an
+                                       *    analog stick. That auto-moving-bar/stop-button mechanic has NOT been
+                                       *    located in the code yet, so `fn_80095534`'s real field semantics (what
+                                       *    `ctx->388`/`padEvent->0xE`/`0xF` actually represent) are open again -
+                                       *    see that file's own corrected top comment. The "unmotivated shots"
+                                       *    explanation is back to an open lead, not a confirmed mechanism. Also
+                                       *    noted by the user: a "shake the stick left/right" minigame triggers
+                                       *    when caught by a snake, and a separate "3-2-1-press" countdown
+                                       *    minigame triggers near an elephant - neither obviously connects to
+                                       *    this dispatch-table cluster, but worth keeping in mind as OTHER real
+                                       *    stick/button-timing mechanics exist in this game, should either
+                                       *    surface while chasing the real power-bar code. The remaining
+                                       *    undecompiled slots (`fn_80096540`/
                                        *    `fn_80095BFC`/`fn_80095B94`/`fn_80095194`/`fn_80094F40`, 5 of the 10
                                        *    total - an earlier draft of this comment said 4, having missed that
                                        *    `fn_80095B94`'s own behavior was traced via disasm reading but never
