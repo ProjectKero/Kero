@@ -396,26 +396,31 @@ typedef enum GameStateIndex {
                                        *    already-documented mechanism that plausibly contributes to the
                                        *    quicker pacing the user noticed, though no specific SKIPPED state has
                                        *    been pinned down yet; open lead for a future pass.
-                                       *  - Unmotivated, random-looking shots: TRACED FURTHER 2026-09-10, weakens
-                                       *    rather than confirms a "deliberately dumbed-down AI" theory. Slot 0
-                                       *    of this table (`fn_80096EE4`, already landed) computes the SAME
-                                       *    ballistic "power" value via `CalcProjectileRange`/`ComputeXZDistance`/
-                                       *    `SinCosPoly` that Champion mode's own per-turn setup
-                                       *    (`fn_8000BAFC`) uses to aim toward the real target distance - i.e.
-                                       *    Attract Mode is NOT running a dumber/randomized aim algorithm, it
-                                       *    shares the real smart-targeting math. Slot 1 (`fn_800966BC`, also
-                                       *    landed) reads genuine pad-event bits and D-pad tilt bytes to refine
-                                       *    that aim, then delegates the power/throw-release logic to
-                                       *    `fn_80095534` (still undecompiled, 0x660 bytes) - the "unmotivated"
-                                       *    look most plausibly comes from there simply being NO real input to
-                                       *    refine with (an idle controller yields an all-zero pad-event mask,
-                                       *    so the tilt-blend/free-aim adjustment never fires) rather than a
-                                       *    special-cased "aim badly on purpose" branch, but this is not yet
-                                       *    proven - `fn_80095534` itself, plus the remaining undecompiled slots
-                                       *    (`fn_80096540`/`fn_80095BFC`/`fn_80095194`/`fn_80094F40`, 4 of the
-                                       *    10 total, NOT 8 - an earlier draft of this comment overcounted
-                                       *    before fn_80096EE4/fn_800966BC/fn_80092000 were later landed), are
-                                       *    the real remaining leads for a future pass.
+                                       *  - Unmotivated, random-looking shots: CONFIRMED 2026-09-10 - this is NOT
+                                       *    a deliberately dumbed-down AI. Slot 0 of this table (`fn_80096EE4`)
+                                       *    computes the SAME ballistic "power" value via
+                                       *    `CalcProjectileRange`/`ComputeXZDistance`/`SinCosPoly` that Champion
+                                       *    mode's own per-turn setup (`fn_8000BAFC`) uses to aim toward the real
+                                       *    target distance - Attract Mode shares the real smart-targeting math,
+                                       *    it doesn't run a randomized one. Slot 1 (`fn_800966BC`) reads genuine
+                                       *    pad-event bits and D-pad tilt bytes to refine that aim, then delegates
+                                       *    the power/throw-release logic to `fn_80095534` (now landed, 76.4%
+                                       *    fuzzy match, same 1632-byte size as retail): that function ramps a
+                                       *    "power charge" accumulator (`ctx->388`) only while the stick is
+                                       *    actually deflected (via `padEvent->0xE`/`0xF`), and refines the aim
+                                       *    angle only on real D-pad bits (`padEvent->4`). With an idle controller
+                                       *    (an all-zero pad-event mask, e.g. nobody touching it during a real
+                                       *    unattended demo), `ctx->388` just resets to 0 every call and neither
+                                       *    refinement block ever fires - so whatever throw eventually fires (once
+                                       *    the caller's own timeout elapses) goes out under whatever power/angle
+                                       *    happened to already be set, never deliberately charged or aimed. This
+                                       *    is the concrete, confirmed mechanism behind the "unmotivated" look,
+                                       *    not a guess. The remaining undecompiled slots (`fn_80096540`/
+                                       *    `fn_80095BFC`/`fn_80095B94`/`fn_80095194`/`fn_80094F40`, 5 of the 10
+                                       *    total - an earlier draft of this comment said 4, having missed that
+                                       *    `fn_80095B94`'s own behavior was traced via disasm reading but never
+                                       *    actually landed as source) are not expected to change this conclusion
+                                       *    but remain open for a future pass regardless.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but

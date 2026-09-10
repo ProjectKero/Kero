@@ -8,6 +8,7 @@
 #include "game/fn_8012F588.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
+#include "game/fn_80095534.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -31,10 +32,6 @@ extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_8012C2B0(void *ctx, s32 a);
-/* Not yet decompiled (still an auto blob) - real 4-arg call shape
- * confirmed via this function's own call site. */
-extern void fn_80095534(void *arg0, void *arg1, void *arg2, f32 arg3);
-
 extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9E4;
@@ -63,7 +60,9 @@ extern f32 lbl_8029EA40;
  * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
  * `arg1->0xD`/`arg1->0xC`, hand-transcribed paired-single `ps_madds0`
  * m2c can't decode) before delegating the rest of the turn-power logic
- * to `fn_80095534`. Finishes with a 3D distance recompute
+ * to `fn_80095534` (now landed, game/fn_80095534.c - the real "hold the
+ * stick to charge power" mechanic, see that file's own top comment).
+ * Finishes with a 3D distance recompute
  * (`ComputeDistance3D` against a hand-transcribed delta subtract) and
  * copies the active slot's own spline-cache buffer into up to 2 mirror
  * slots via `fn_80010C58`.
