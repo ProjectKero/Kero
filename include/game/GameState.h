@@ -396,11 +396,26 @@ typedef enum GameStateIndex {
                                        *    already-documented mechanism that plausibly contributes to the
                                        *    quicker pacing the user noticed, though no specific SKIPPED state has
                                        *    been pinned down yet; open lead for a future pass.
-                                       *  - Unmotivated, random-looking shots: the per-throw AI/aim decision
-                                       *    itself lives in one of the still-undecompiled `fn_`-addressed
-                                       *    dispatch-table slots (the "aim" step of the generic claim/aim/resolve
-                                       *    mini state machine below), not yet traced to confirm it deliberately
-                                       *    skips real targeting logic in this state - open lead, not confirmed.
+                                       *  - Unmotivated, random-looking shots: TRACED FURTHER 2026-09-10, weakens
+                                       *    rather than confirms a "deliberately dumbed-down AI" theory. Slot 0
+                                       *    of this table (`fn_80096EE4`, already landed) computes the SAME
+                                       *    ballistic "power" value via `CalcProjectileRange`/`ComputeXZDistance`/
+                                       *    `SinCosPoly` that Champion mode's own per-turn setup
+                                       *    (`fn_8000BAFC`) uses to aim toward the real target distance - i.e.
+                                       *    Attract Mode is NOT running a dumber/randomized aim algorithm, it
+                                       *    shares the real smart-targeting math. Slot 1 (`fn_800966BC`, also
+                                       *    landed) reads genuine pad-event bits and D-pad tilt bytes to refine
+                                       *    that aim, then delegates the power/throw-release logic to
+                                       *    `fn_80095534` (still undecompiled, 0x660 bytes) - the "unmotivated"
+                                       *    look most plausibly comes from there simply being NO real input to
+                                       *    refine with (an idle controller yields an all-zero pad-event mask,
+                                       *    so the tilt-blend/free-aim adjustment never fires) rather than a
+                                       *    special-cased "aim badly on purpose" branch, but this is not yet
+                                       *    proven - `fn_80095534` itself, plus the remaining undecompiled slots
+                                       *    (`fn_80096540`/`fn_80095BFC`/`fn_80095194`/`fn_80094F40`, 4 of the
+                                       *    10 total, NOT 8 - an earlier draft of this comment overcounted
+                                       *    before fn_80096EE4/fn_800966BC/fn_80092000 were later landed), are
+                                       *    the real remaining leads for a future pass.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
