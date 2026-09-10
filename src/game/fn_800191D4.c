@@ -4,7 +4,7 @@
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"

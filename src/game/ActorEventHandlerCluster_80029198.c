@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
 #include "game/PoolNodeList.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/RotateVectors.h"
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"

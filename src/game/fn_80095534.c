@@ -3,7 +3,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8003ED64.h"

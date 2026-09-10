@@ -3398,10 +3398,7 @@ game/FloatSplitUtil.c:
 	.text       start:0x80141678 end:0x80141740
 
 game/BuildRotationMatrices.c:
-	.text       start:0x80141FA0 end:0x80142474
-
-game/AxisAngleToMtx44.c:
-	.text       start:0x80142474 end:0x80142768
+	.text       start:0x80141FA0 end:0x80142768
 
 game/QuatSlerp.c:
 	.text       start:0x80142A94 end:0x80142C0C

@@ -5,7 +5,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/RotatePoint.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"

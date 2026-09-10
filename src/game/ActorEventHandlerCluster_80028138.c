@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
-#include "game/AxisAngleToMtx44.h"
 #include "game/fn_800BCB44.h"
 #include "game/fn_800BD57C.h"
 #include "game/fn_800BDC60.h"

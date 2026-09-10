@@ -15,7 +15,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/RenderPipelineState.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/DrawItemListSetup.h"
 #include "game/MtxRowConcat.h"
 #include "game/MtxTranspose44.h"

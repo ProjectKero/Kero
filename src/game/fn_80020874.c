@@ -4,7 +4,7 @@
 #include "game/fn_800224DC.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
 

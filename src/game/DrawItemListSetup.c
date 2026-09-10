@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/GXInitTexObjLOD.h"
 #include "game/GXInitTexObjWrapMode.h"
 #include "game/GetReflectionAngle.h"

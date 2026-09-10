@@ -3,7 +3,7 @@
 #include <dolphin/mtx.h>
 #include "game/PoolNodeList.h"
 #include <game/AllocActor.h>
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_800B0A70.h"
 #include "game/fn_800B0D84.h"

@@ -8,7 +8,6 @@
 #include "game/ActorCounterByte0x32.h"
 #include "game/AllocTask.h"
 #include "game/ApplySpawnTemplateToTask.h"
-#include "game/AxisAngleToMtx44.h"
 #include "game/CopyArrayElementField0x48.h"
 #include "game/InterpolateEasedValue.h"
 #include "game/RenderSlotFlags.h"

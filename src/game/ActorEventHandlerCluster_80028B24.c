@@ -7,7 +7,7 @@
 #include <dolphin/mtx.h>
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/fn_80031980.h"
 #include "game/fn_80032148.h"
 #include "game/fn_800A62EC.h"

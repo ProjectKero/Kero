@@ -45,7 +45,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
 #include "game/fn_80140FC4.h"
-#include "game/AxisAngleToMtx44.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/TransformPoint.h"
 
 extern PadSlot *g_padStatus;
