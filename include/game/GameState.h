@@ -451,9 +451,17 @@ typedef enum GameStateIndex {
                                        * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
                                        * (`lbl_80164760+0x14`, see game/sweep_data/sweep_data_80164714.c) has
                                        * states 1->2->3 implementing exactly the mechanic the user described. State
-                                       * 1 (`fn_8000AC44`, 0x8000AC44, 0xA34 bytes, still undecompiled) is the AIM
-                                       * phase - resets the meter value (`g_levelData+0x468`) to 0.0 and fades the
-                                       * meter widget in via the already-landed `MaybeSetSlotModeFlag`. State 2
+                                       * 1 (`fn_8000AC44`, landed 2026-09-10, game/fn_8000AC44.c, 79.6% fuzzy
+                                       * match) is the AIM phase - confirmed via full ground-truth disasm: resets
+                                       * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
+                                       * in via the already-landed `MaybeSetSlotModeFlag`, then lets the active
+                                       * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
+                                       * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
+                                       * clamped so the new position can't cross a real hole/target reference
+                                       * point via `fn_800ABDD4` + a `ComputeDistance3D` threshold gate) before a
+                                       * confirm press advances to state 2. Also has a "pause requested" early-out
+                                       * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
+                                       * advances to state 5) not present in any sibling state. State 2
                                        * (`fn_8000AB0C`, landed 2026-09-10, game/fn_8000AB0C.c, 98.4% fuzzy match)
                                        * is the POWER phase - arms the meter's oscillation via the already-landed
                                        * `fn_8001013C` (game/fn_8001013C.c), then either waits for a real confirm
@@ -473,7 +481,8 @@ typedef enum GameStateIndex {
                                        * 1.0 = right/"powered-up") exactly. `fn_8000A10C` (0x8000A10C, 0xA00 bytes,
                                        * state 3, still undecompiled) is the likely place the captured value
                                        * resolves into the actual powered-up/tripping animation choice - not yet
-                                       * confirmed. Landing `fn_8000AC44`/`fn_8000AB0C`/`fn_8000A10C` as real
+                                       * confirmed. `fn_8000AC44` (state 1) and `fn_8000AB0C` (state 2) are now
+                                       * both landed as real source; landing `fn_8000A10C` (state 3) as real
                                        * source is the concrete next step for this investigation.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
