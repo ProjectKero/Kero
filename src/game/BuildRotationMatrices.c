@@ -139,13 +139,24 @@ void *fn_80142170(Mtx44 dst, f32 farg0) {
  * NonMatching: real formula/signature/field mapping confirmed (every
  * cell's value matches retail's operand order once shared products are
  * named to match retail's own reuse - see the s2s3/c2s3/c2c3/s2c3/
- * negC2s3/negS2c3 temps below), but retail's SinCosPoly stack-slot
- * assignment order and its single-load-reuse of kMtxZero/kMtxOne
- * aren't fully reproduced - a register/stack-slot tie-break, not
- * chased further this pass.
+ * negC2s3/negS2c3 temps below).
+ *
+ * 2026-09-10: 56 -> 49 real diffs. Retail's real SinCosPoly stack-slot
+ * order is COS-then-SIN per angle (`&cN` gets the lower address, `&sN`
+ * the higher one) even though the call itself is still `SinCosPoly(&sN,
+ * &cN, angleN)` - declaring the locals as `f32 c1, s1, c2, s2, c3, s3;`
+ * instead of `s1, c1, ...` reproduces retail's exact stack layout with
+ * zero logic change, closing the whole SinCosPoly-call block and most
+ * of the downstream multiply chain. Remaining gap is the mult/load
+ * scheduling in the 9-cell fill: tried matching retail's exact
+ * statement order for the zero/one loads interleaved among the product
+ * temps (see disasm) - zero effect, MWCC's own scheduler doesn't follow
+ * source statement order here once there's no data dependency forcing
+ * it. A register/stack-slot tie-break in that section, not chased
+ * further this pass.
  */
 void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
-    f32 s1, c1, s2, c2, s3, c3;
+    f32 c1, s1, c2, s2, c3, s3;
     f32 s2s3, c2s3, c2c3, s2c3;
     f32 negC2s3, negS2c3;
     f32 zero, one;
@@ -200,9 +211,16 @@ void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
  * stack first; the real signature is `(dst, angle1, angle2, angle3)`
  * matching game/ShopMenuGrid.c's own call site
  * `fn_80142330(tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4)`.
+ *
+ * NonMatching. 2026-09-10: 55 -> 48 real diffs via the same
+ * cos-before-sin local-declaration-order fix as fn_801421E8 above (same
+ * real SinCosPoly stack-slot layout, same call-argument order) - see
+ * that function's own comment for the full account. Remaining gap is
+ * the same class of mult/load scheduling tie in the 9-cell fill, not
+ * chased further this pass.
  */
 void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
-    f32 s1, c1, s2, c2, s3, c3;
+    f32 c1, s1, c2, s2, c3, s3;
     f32 s2s3, c2s3, c2c3, s2c3;
     f32 zero, one;
 
