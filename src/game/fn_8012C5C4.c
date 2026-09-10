@@ -44,6 +44,17 @@
  * of those files need editing (they already declare/call it as
  * `fn_8012C5C4`). Real name/field names beyond the confirmed offsets are
  * unconfirmed.
+ *
+ * TRUE 100% (2026-09-10, rawdiff-confirmed IDENTICAL): `pCorners`/
+ * `loopCount` were register locals initialized at function top, forcing
+ * MWCC to keep them live (and callee-saved) across both the
+ * BuildNodeLocalToWorldMtx and TransformPoints calls - 5 saved registers
+ * (stmw/lmw) instead of retail's 3 (r29/r30/r31, individual stw/lwz).
+ * Assigning them at their real first-use point, immediately before the
+ * ASM block, matches retail's own lazy `li r0,0x2`/`addi r3,r1,0x50`
+ * right before `mtctr` and lets MWCC allocate them as transient
+ * registers instead. 45/114 -> 0/111 instruction mismatches, 456 -> 444
+ * bytes.
  */
 void fn_8012C5C4(void *node, void *outMin, void *outMax) {
 
@@ -52,8 +63,8 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     u8 *n = (u8 *) node;
     register void *pMin = outMin;
     register void *pMax = outMax;
-    register void *pCorners = corners;
-    register s32 loopCount = 2;
+    register void *pCorners;
+    register s32 loopCount;
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
     BuildNodeLocalToWorldMtx(mtx, node);
@@ -84,6 +95,9 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     corners[23] = *(f32 *) (n + 0x28);
 
     TransformPoints(mtx, corners, corners, 8);
+
+    pCorners = corners;
+    loopCount = 2;
 
 #ifdef __MWERKS__ // clang-format off
     ASM {
