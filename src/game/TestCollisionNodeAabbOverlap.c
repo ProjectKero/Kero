@@ -1,11 +1,5 @@
 #include <dolphin/types.h>
-
-/* fn_8012C5C4's real, confirmed signature (game/fn_8012C5C4.c, TRUE 100%
- * 2026-09-10): 3-arg (void *node, void *outMin, void *outMax). The prior
- * local extern here declared a spurious 4th `radius` parameter - the real
- * disasm never sets up a 4th argument register for this call at all
- * (confirmed via a fresh diff after fn_8012C5C4 landed). */
-extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax);
+#include "game/fn_8012C5C4.h"
 
 /* real signature/purpose unconfirmed - not independently landed. Computes
  * a node's world-space AABB (offset outward by `radius`) into

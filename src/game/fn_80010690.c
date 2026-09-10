@@ -1,7 +1,14 @@
 #include <dolphin/types.h>
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
-extern void fn_8012BF64(void *a, void *b); /* still undecompiled */
+/* fn_8012BF64's real, decompiled signature (game/fn_8012BF64.c) is
+ * f32(void *ctx, f32 delta) - this call site's own confirmed True 100%
+ * bytes genuinely pass `b1` (a raw pointer, not a float) as arg1 and
+ * discard the return value; a real historical prototype mismatch from
+ * separate compilation, not a bug - kept local rather than switching to
+ * the shared header (which would force an invalid pointer-to-float
+ * conversion here anyway). */
+extern void fn_8012BF64(void *a, void *b);
 
 /**
  * @note Address: 0x80010690

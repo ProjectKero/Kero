@@ -24,6 +24,7 @@
 #include "game/fn_800BDC60.h"
 #include "game/game.h"
 #include "game/Message.h"
+#include "game/sweep_8013F710.h"
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern s32 g_actorManager;
@@ -49,7 +50,6 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 
 extern void fn_80043F9C(void *state, void *actorManager, void *slotRec, f32 a, f32 b); /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
 extern void fn_800B1B38(void *entity); /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local extern - no shared header */
-extern void fn_8013F710(s8 *widget, s32 flag); /* game/ActorEventHandlerCluster_80029FFC.c/game/ResultsState.c's own local extern - no shared header */
 extern void *fn_800ABFE0(void *unused, void *b, void *c); /* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via fn_8012C2B0 on success */
 extern s32 fn_800B0888(void *a, s32 b); /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
 extern s32 fn_800B9AEC(s32 slot); /* game/MaybeFlushActorMarkerQueue.c's own extern */
