@@ -12,10 +12,10 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/fn_80007774.h"
+#include "game/SetChannelMtx.h"
+#include "game/fn_80140244.h"
 
 extern void fn_80131F4C(s32 mode, Mtx44 mtx); /* writes a camera Mtx44 */
-extern void SetChannelMtx(s32 chan, Mtx44 mtx);
-extern void fn_80140244(void *mtx); /* still-undecompiled, game/fn_800ABD74.c's own extern */
 extern void fn_8014257C(Mtx44 dst, Mtx44 src); /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
 extern void TransformPoints(void *mtx, void *dst, void *src, s32 count);
 extern f32 lbl_8029C8C8;

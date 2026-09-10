@@ -15,6 +15,7 @@
 #include "game/fn_8012F588.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
+#include "game/FreeIndexedElementArray.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -24,7 +25,6 @@
 
 /* Real symbol found via ComputeDistanceHelpers.c/Vec3NormalizeH.c. */
 extern f32 ComputeXZDistance(register f32 *delta);
-extern void MaybeFreeIndexedElementArray(void);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_80008FAC(void *arg0, u8 slot);
 /* Real 2-arg call shape confirmed via all 3 of this function's own call
@@ -501,7 +501,11 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
                         }
 
                         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
-                            MaybeFreeIndexedElementArray();
+                            /* real 1-arg call - was called as MaybeFreeIndexedElementArray()
+                             * with zero args, silently working only because the
+                             * field just tested above was still register-resident
+                             * (see kero_header_consolidation extern-cleanup sweep). */
+                            MaybeFreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
                             M2C_FIELD(arg0, u32 *, 0x378) = 0U;
                         }
                         M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);

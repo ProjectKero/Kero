@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-
-extern void *GameHeapAlloc(s32 size);
+#include "game/GameHeap.h"
 
 /**
  * @note Address: 0x8008AEE4

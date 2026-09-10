@@ -4,6 +4,10 @@
 #include "game/fn_800A1E9C.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC618.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800BC998.h"
+#include "game/AdvanceGrowState.h"
+#include "game/UpdateFadeState.h"
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
@@ -32,10 +36,6 @@ extern s32 fn_8008ABF4(s32 soundSourceHandle, f32 dt);
 extern s32 fn_800A1E6C(void *scaleRecord);
 extern void fn_800BB32C(void);
 extern void fn_800BC8B8(void);
-extern void fn_800BB594(u32 trg, f32 dt);
-extern void fn_800BC998(u32 trg, f32 dt);
-extern void MaybeAdvanceGrowState(u8 *widget, f32 dt);
-extern void MaybeUpdateFadeState(u8 *widget, f32 dt);
 extern void MaybeResetTextWindows(void);
 extern void MaybeSetTextRenderState(void);
 extern void MaybeRestoreRenderState(void);

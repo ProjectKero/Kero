@@ -36,6 +36,11 @@ extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 thres
  * inferred from THIS function's own real disasm at each call site. */
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
+/* game/GetIndexedElementPtr.h's real u32 index param regresses this
+ * file's own codegen elsewhere (a register-allocation ripple, not a
+ * logic difference - 74.76% -> 74.46% fuzzy when tried) despite this
+ * call site only ever passing a non-negative s32 loop index; kept
+ * local rather than including the shared header. */
 extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero); /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 extern void fn_80140D50(void *outA, void *outB, void *delta);

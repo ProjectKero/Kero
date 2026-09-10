@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-
-extern void *GameHeapAlloc(s32 size);
+#include "game/GameHeap.h"
 extern void fn_80138B30(void *arg0, void *arg1, void *arg2);
 extern void fn_80140DE4(void *arg0, void *arg1);
 extern void fn_80142C0C(void *arg0, void *arg1, void *arg2);

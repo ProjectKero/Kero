@@ -4,11 +4,10 @@
 #include "game/GameHeap.h"
 #include "game/fn_800A1E9C.h"
 #include "game/fn_800A2114.h"
+#include "game/WorkerThread.h"
 
 extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c - return value discarded in case 0's own call, used in case 3's own call */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags); /* real 4-arg call shape - see game/HubTransitionEntry.c's own already-documented header caveat for this exact function */
-extern s32 MaybeIsWorkerThreadRunning(s32 handle);
-extern void MaybeDestroyWorkerThread(void *ctx);
 extern void fn_8000D050(void *ctx);
 
 extern s8 g_frameTimeNeedsReset;
@@ -166,7 +165,7 @@ s32 fn_800A0870(void *ctx_, f32 dt) {
         break;
 
     case 7:
-        if (MaybeIsWorkerThreadRunning(*(s32 *) (ctx + 0x2B8)) == 0) {
+        if (MaybeIsWorkerThreadRunning((u8 *) *(s32 *) (ctx + 0x2B8)) == 0) {
             MaybeDestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             fn_800A2114(*(void **) (ctx + 0x85F4), 0, 0);

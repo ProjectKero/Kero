@@ -1,12 +1,7 @@
 #include <dolphin/types.h>
 #include "game/TestCollisionNodeAabbOverlap.h"
 #include "game/sweep_800B7B3C.h"
-
-/* fn_8012C5C4's real, confirmed signature (game/fn_8012C5C4.c, TRUE 100%
- * 2026-09-10): 3-arg (void *node, void *outMin, void *outMax) - the prior
- * local extern's spurious 4th `radius` param has been dropped, same fix
- * as game/TestCollisionNodeAabbOverlap.c. */
-extern void fn_8012C5C4(void *node, f32 *outMin, f32 *outMax);
+#include "game/fn_8012C5C4.h"
 
  /* game/sweep/sweep_800B7B3C.c */
 /* see game/TestCollisionNodeAabbOverlap.c's own comment - same unclear-signature extern. */

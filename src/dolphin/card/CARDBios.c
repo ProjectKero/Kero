@@ -47,8 +47,8 @@ extern const char *lbl_8029BEC8;
 
 /* Real DSPInit (dolphin/dsp/dsp.c's own claim ends exactly at this
  * address, 0x800E1DD4 - out of this claim's own scope, still entirely
- * unclaimed). */
-extern void DSPInit(void); /* real Dolphin SDK function, dolphin/dsp/dsp.c - was fn_800E1DD4 */
+ * unclaimed; declared via the already-included <dolphin/dsp.h> - was
+ * fn_800E1DD4). */
 
 /* Real OSResetFunctionInfo struct CARDInit registers with
  * OSRegisterResetFunction (real SDK: `static OSResetFunctionInfo

@@ -15,7 +15,11 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 extern void SinCosPoly(f32 *sinOut, f32 *cosOut, f32 angle);
 extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
-extern void fn_8002F588(void *a, void *b);
+extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
+                                         file's own m2c guess kept a spurious 2nd arg from a field still
+                                         register-resident right before both call sites, same bug class as
+                                         this file's own already-fixed fn_80022108/MaybeInvokeMarkerCallbackB
+                                         calls. */
 extern s32 fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
 extern f32 fn_801409B0(f32 a, f32 b, f32 c);
@@ -201,7 +205,7 @@ s32 fn_80035650(void *tick, void *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x15U;
                 M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
                 M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
-                fn_8002F588(temp_r31_2, temp_r4);
+                fn_8002F588(temp_r31_2);
                 fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.2f, 3);
                 fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 0.1f, 3);
                 fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 0.2f, 3);
@@ -338,7 +342,7 @@ s32 fn_80035650(void *tick, void *actor) {
             temp_r31_4 = M2C_FIELD(temp_r28, void **, 0x74);
             M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
             M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
-            fn_8002F588(temp_r28, temp_r4_6);
+            fn_8002F588(temp_r28);
             fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.033333335f, 3);
             fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
             M2C_FIELD(temp_r31_4, void (**)(void *), 0xC8) = fn_80036C98;

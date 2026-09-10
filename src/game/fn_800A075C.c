@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/WorkerThread.h"
 
 /* Real 4-arg call shape confirmed via this call site's own disasm - same
  * shadowed-header situation game/HubTransitionEntry.c's own top comment
@@ -8,8 +9,6 @@
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
-extern void MaybeDestroyWorkerThread(void *ctx);
-extern s32 MaybeIsWorkerThreadRunning(s32 handle); /* real 1-arg signature confirmed via this call site - no established header elsewhere in this project yet */
 extern void fn_8000D050(void *ctx);                /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
 extern s8 g_frameTimeNeedsReset;
@@ -87,7 +86,7 @@ s32 fn_800A075C(void *ctx_) {
         return -1;
 
     case 1:
-        if (MaybeIsWorkerThreadRunning(*(s32 *) (ctx + 0x2B8)) == 0) {
+        if (MaybeIsWorkerThreadRunning((u8 *) *(s32 *) (ctx + 0x2B8)) == 0) {
             MaybeDestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             GameHeapFree(*(void **) (ctx + 0x5EC));
