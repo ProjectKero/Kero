@@ -1254,6 +1254,9 @@ game/StateByte8029C142Cluster.c:
 game/TryClaimFlaggedSlot2.c:
 	.text       start:0x80094F14 end:0x80094F40
 
+game/fn_80094F40.c:
+	.text       start:0x80094F40 end:0x80095194
+
 game/fn_80095194.c:
 	.text       start:0x80095194 end:0x80095334
 
