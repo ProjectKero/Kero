@@ -40,6 +40,22 @@
               psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
     } while (0)
 
+/* dst = A * lbl_8029CAD0(scalar, broadcast) + B - the "no impact partner"
+ * fallback blend in the g_levelData==3 course-clear block below (single
+ * call site, not a reusable idiom elsewhere - kept as its own macro only
+ * to match this file's other ASM_* islands' style). */
+#define ASM_MADDS0_ADD3(A, B, DST) \
+    do { \
+        register void *a_ = (A); \
+        register void *b_ = (B); \
+        register void *dst_ = (DST); \
+        register f32 c_ = lbl_8029CAD0; \
+        ASM { psq_l f2, 0x0(a_), 0, 0 ; psq_l f0, 0x0(b_), 0, 0 ; \
+              psq_l f1, 0x8(a_), 1, 0 ; psq_l f4, 0x8(b_), 1, 0 ; \
+              ps_madds0 f2, f2, c_, f0 ; ps_madds0 f1, f1, c_, f4 ; \
+              psq_st f2, 0x0(dst_), 0, 0 ; psq_st f1, 0x8(dst_), 1, 0 } \
+    } while (0)
+
 /* dst = cross-like shuffle of vecA against `row` (same idiom as
  * game/fn_8001A7B8.c's own tail rotation step). */
 #define ASM_CROSS(VECA, ROW, DST) \
@@ -80,8 +96,10 @@ extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by
 extern void *g_levelData;
 extern void *g_actorManager;
 extern s32 lbl_8029C068;
+extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAD8;
+extern f32 lbl_8029CADC;
 extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB14;
@@ -167,6 +185,40 @@ extern s32 fn_80011BA8(void *actor, void *obj, void **hitOut);
  * self-vs-self reapplication in real disasm) is approximated as a
  * plain repeat rather than transcribed separately - both known sources
  * of residual register/structure-tiebreak-class gaps.
+ *
+ * REAL BUGS found and fixed 2026-09-10 (fresh rawdiff - "first pass"
+ * had never actually been checked against retail bytes): 64.12% ->
+ * 67.50% fuzzy from 3 real fixes:
+ *  1) `g_levelData->0` (the course-select-mode dispatch byte) was read
+ *     as `s32` in 2 places; retail's own `lbz`/`cmpwi` (not `cmplwi`)
+ *     confirm it's `s8`, matching the surrounding actor struct's other
+ *     narrow-field conventions.
+ *  2) The `other == NULL` "no impact partner" fallback wrongly zeroed
+ *     `delta`; ground truth shows a real blend (`obj->0x60 * lbl_8029CAD0
+ *     + self->0x38`, hand-transcribed as the new ASM_MADDS0_ADD3 macro)
+ *     - and the `other != NULL` branch was ALSO missing a 2nd pass of
+ *     the exact same blend applied to `ComputeNormalizedXZDelta`'s own
+ *     result (`delta = delta * lbl_8029CAD0 + self->0x38` again, not a
+ *     one-shot normalize). `fn_800BDC50`'s 3rd argument was also
+ *     missing a `lbl_8029CADC +` bias on `delta[1]`.
+ *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
+ *     had an entirely unimplemented block - ground truth disasm shows a
+ *     real straight-line 0x30-byte (Mtx44-sized) word copy from
+ *     `g_actorManager->0xC` into `fn_800ABF8C(g_actorManager, 0)`'s
+ *     return value (a per-slot UI course-clear stat copy), previously
+ *     left as an empty `{}` with a "out of independent scope" comment
+ *     that was simply wrong - it's very much in scope, just not
+ *     reverse-engineered yet at the time that comment was written.
+ *
+ * Remaining gap is the ADOPT_HIT_AXES macro's own pre-existing
+ * documented approximation above (verified still accurate via this
+ * same fresh rawdiff pass: retail's "cached/fresh hit node" branches
+ * cross the ACTUAL hit-node pointer (`hit`/`fresh`, held live in a
+ * callee-saved register) against a fixed row, not `self+0x44` against
+ * itself as this file's shared macro currently does at every one of
+ * its ~6 call sites) plus the resulting register-allocation cascade -
+ * legitimate future work, not chased further this pass given the
+ * amount of per-call-site paired-single re-derivation it would need.
  */
 void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -182,23 +234,26 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         *(f32 *) (obj + 0x30) = lbl_8029CAD4;
         *(f32 *) (obj + 0x34) = lbl_8029CAD4;
 
-        if (*(s32 *) g_levelData == 3) {
+        if (*(s8 *) g_levelData == 3) {
             u8 *other = *(u8 **) (obj + 4);
             f32 delta[3];
             void *fx;
 
             if (other == NULL) {
-                delta[0] = 0.0f;
-                delta[1] = 0.0f;
-                delta[2] = 0.0f;
+                ASM_MADDS0_ADD3(obj + 0x60, self + 0x38, delta);
             } else {
                 ComputeNormalizedXZDelta(delta, other + 0x38, self + 0x38);
+                ASM_MADDS0_ADD3(delta, self + 0x38, delta);
             }
 
-            fn_800ABE58(g_actorManager, 2, 0);
-            fx = fn_800ABF8C(g_actorManager, 2);
+            {
+                void *actorManager = g_actorManager;
+
+                fn_800ABE58(actorManager, 2, 0);
+                fx = fn_800ABF8C(actorManager, 2);
+            }
             fn_800BDC60(arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
-            fn_800BDC50(fx, delta[0], delta[1], delta[2]);
+            fn_800BDC50(fx, delta[0], lbl_8029CADC + delta[1], delta[2]);
             fn_8012CEC0(fx, fx, self + 0x38, lbl_80166450 + 0xc);
             *(u8 *) ((u8 *) fx + 0x2f0) = 4;
         }
@@ -208,8 +263,22 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         u8 *hit;
         s32 kind;
 
-        if (*(s32 *) g_levelData == 3) {
-            /* UI course-clear stat copy, out of independent scope. */
+        if (*(s8 *) g_levelData == 3) {
+            u8 *src = *(u8 **) ((u8 *) g_actorManager + 0xc);
+            u8 *dst = (u8 *) fn_800ABF8C(g_actorManager, 0);
+
+            *(s32 *) (dst + 0x0) = *(s32 *) (src + 0x0);
+            *(s32 *) (dst + 0x4) = *(s32 *) (src + 0x4);
+            *(s32 *) (dst + 0x8) = *(s32 *) (src + 0x8);
+            *(s32 *) (dst + 0xc) = *(s32 *) (src + 0xc);
+            *(s32 *) (dst + 0x10) = *(s32 *) (src + 0x10);
+            *(s32 *) (dst + 0x14) = *(s32 *) (src + 0x14);
+            *(s32 *) (dst + 0x18) = *(s32 *) (src + 0x18);
+            *(s32 *) (dst + 0x1c) = *(s32 *) (src + 0x1c);
+            *(s32 *) (dst + 0x20) = *(s32 *) (src + 0x20);
+            *(s32 *) (dst + 0x24) = *(s32 *) (src + 0x24);
+            *(s32 *) (dst + 0x28) = *(s32 *) (src + 0x28);
+            *(s32 *) (dst + 0x2c) = *(s32 *) (src + 0x2c);
         }
 
         hit = *(u8 **) (obj + 8);

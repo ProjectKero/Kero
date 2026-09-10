@@ -127,6 +127,17 @@ typedef struct {
  * game/ActorEventHandlerCluster_8002BCB4.c's MaybeForwardSpawnParams4,
  * which is how the real (s32, f32, f32, f32, f32) signature was
  * confirmed before this function itself was decompiled.
+ *
+ * REAL BUG found and fixed 2026-09-10: the main per-shape-entry loop's
+ * m2c-reconstructed `loop_58: if ((s32) var_r25 != 0) { ... }` /
+ * `goto loop_58;` shape encoded a `while`-style upfront zero-check on
+ * every entry, but retail's disasm shows a plain unconditional `b`
+ * straight into the loop body on the first iteration - which is safe
+ * since the function already bails out earlier if the same count
+ * (template->0xE) is 0, so the first iteration is guaranteed to run.
+ * Rewritten as a real `do { ... } while ((s32) var_r25 != 0);` (keeping
+ * the real bottom-of-loop continuation test, which retail's disasm does
+ * emit). 76.68% -> 76.92% fuzzy.
  */
 s32 MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 temp_f1;
@@ -314,8 +325,15 @@ s32 MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, 
     M2C_FIELD(temp_r3_2, f32 *, 0x2C) = farg2;
     M2C_FIELD(temp_r3_2, f32 *, 0x30) = farg3;
     M2C_FIELD(temp_r3_2, u16 *, 0x1E) = temp_r21;
-loop_58:
-    if ((s32) var_r25 != 0) {
+    /* REAL BUG fixed 2026-09-10: retail's disasm shows an unconditional
+     * `b` straight into this loop body on the first iteration (no
+     * upfront `var_r25 != 0` test) - proven safe since the function
+     * already bailed out earlier if template->0xE (the same count this
+     * copies from) was 0. m2c's own goto/label reconstruction encoded
+     * this as a `while`-shaped upfront test; rewritten as the real
+     * `do-while` retail's compiled shape implies (the continuation test
+     * at the bottom, `goto loop_58`, is real and kept). */
+    do {
         M2C_FIELD(var_r27, void **, 4) = var_r26;
         var_r4 = var_r27 + 8;
         var_ctr = 8;
@@ -816,7 +834,6 @@ loop_54:
         var_r25 -= 1;
         var_r27 += 0x1608;
         var_r26 += M2C_FIELD(var_r26, s32 *, 0x20);
-        goto loop_58;
-    }
+    } while ((s32) var_r25 != 0);
     return (s32) temp_r3;
 }

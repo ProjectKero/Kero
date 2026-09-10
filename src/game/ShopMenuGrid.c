@@ -289,6 +289,19 @@
  * memory - the real jump table's own byte content, game/sweep_data/
  * sweep_data_8016A5F8.c's `jumptable_8016BBCC`, was independently
  * confirmed correct in an earlier pass and not re-chased here).
+ * UPDATED 2026-09-10: found 1 more real branch-duplication bug (same
+ * class as the session-2 fixes above, missed by that pass) - the
+ * per-frame `pad0 = (playerIndex > 0) ? UpdatePadSystem(0) :
+ * g_padStatus;` followed by a single shared `arg0->0x20 = pad0;` store
+ * is clean C, but retail's disasm duplicates the store into each branch
+ * instead (`stw r3, 0x20(r27)` right after the `bl UpdatePadSystem` in
+ * one arm, `stw r0, 0x20(r27)` right after the `g_padStatus` load in the
+ * other). Fixed by duplicating the store into both arms. Small fuzzy
+ * move (77.00% -> 77.17%, this function is large enough that any single
+ * fix this deep into the body barely registers), but a real, confirmed
+ * bug - the configure.py entry's own "52.68% -> 58.10%" citation is
+ * stale (this file's own comment above already reached 77%+ two
+ * sessions ago); fixed there too this pass.
  */
 void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
@@ -359,10 +372,11 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
         if (playerIndex > 0) {
             pad0 = UpdatePadSystem(0);
+            M2C_FIELD(arg0, void **, 0x20) = pad0;
         } else {
             pad0 = g_padStatus;
+            M2C_FIELD(arg0, void **, 0x20) = pad0;
         }
-        M2C_FIELD(arg0, void **, 0x20) = pad0;
         M2C_FIELD(arg0, void **, 0x24) = UpdatePadSystem(1);
         M2C_FIELD(arg0, void **, 0x28) = UpdatePadSystem(2);
         M2C_FIELD(arg0, void **, 0x2C) = UpdatePadSystem(3);

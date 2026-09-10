@@ -126,6 +126,38 @@ extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this s
  * choice inside each macro is a fixed internal scratch set, not
  * independently confirmed against retail's own per-site allocation, so
  * this is a known source of residual register-tiebreak-class gaps.
+ *
+ * REAL BUG found and fixed 2026-09-10 (re-verified via fresh rawdiff -
+ * the "first pass" comment above had never actually been checked
+ * against retail bytes): the top-level dispatch read `obj->0xBC` via
+ * `*(u8 *)`, but ground truth's very first instruction after the
+ * switch value is loaded is `lwz r0, 0xbc(r30)` (a full word load), not
+ * `lbz` - confirmed identical to the field's real type in
+ * game/fn_8001EF20.c's own `switch (*(s32 *) (obj + 0xBC))` on the same
+ * actor struct. Fixed to `s32`; the switch's own compare/branch
+ * sequence is now byte-identical to retail. 53.64% -> 53.68% fuzzy
+ * (small - see below for the actual dominant residual).
+ *
+ * Remaining gap is NOT further byte-width/offset bugs - a full fresh
+ * rawdiff pass found none - but a large genuine register-allocation
+ * difference: retail's prologue saves r22-r31 (10 GPRs, via a single
+ * `stmw r26,...` plus individual `stw`s for r22-r25) and f22-f31 (10
+ * FPRs), while this compile only needs r28-r31 (4 GPRs) and f29-f31 (3
+ * FPRs) - meaning retail's real source keeps roughly 6 more values
+ * (very likely including `seg`, the `lbl_80168EE0`-indexed per-segment
+ * record pointer, which retail computes once into a callee-saved
+ * register and reuses via small-immediate loads like `lhz r0,
+ * 0x12(r29)`, where this compile currently re-derives the same
+ * `lis/addi/mulli/add` address sequence at each of its 2 separate use
+ * sites instead) live across the function's several `bl` calls. This is
+ * the same bug CLASS already fixed as `widgetBase` in
+ * game/fn_8000E3A4.c, but confirming and re-threading every one of the
+ * ~6 missing persistent locals through this function's several switch
+ * cases is a substantially larger undertaking than a single-field fix -
+ * not chased further this pass; the positional diff desyncs heavily
+ * past the early prologue given the frame-size gap, so any further pass
+ * needs address-by-address ground-truth cross-referencing, not a
+ * straight side-by-side diff.
  */
 void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -137,7 +169,7 @@ void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
         *(u8 *) (obj + 0x46) = 0;
     }
 
-    switch (*(u8 *) (obj + 0xbc)) {
+    switch (*(s32 *) (obj + 0xbc)) {
     case 15: {
         u8 *seg = lbl_80168EE0 + *(u16 *) (obj + 0x78) * 0x14;
 

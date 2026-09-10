@@ -152,11 +152,30 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * own comment). Compiled size (0x1244) lands within 16 bytes of retail's real
  * 0x1234 once the 4 GET READY panels are written fully unrolled (confirmed
  * via disasm to be straight-line, not a compiled loop) rather than as a
- * shared loop/helper - the remaining gap is a genuine register-allocation/
- * stack-frame-size difference (retail keeps more float registers - f24-f31 -
- * resident at once across panels than this translation does), the same
- * accepted residual class documented throughout this project's register-
- * tiebreak playbook, not a logic gap.
+ * shared loop/helper.
+ *
+ * REAL BUG found and fixed 2026-09-10 (the "not a logic gap" claim above
+ * had never actually been rawdiff-verified): every one of this
+ * function's 9 per-panel fade/crossfade gates was written as `value >
+ * lbl_8029E3C8 && value < lbl_8029E3CC`. `lbl_8029E3C8` is 640.0f and
+ * `lbl_8029E3CC` is -640.0f (confirmed via a raw `.sdata2` byte read off
+ * `orig/GKREB2/sys/main.dol`) - meaning that condition as written can
+ * NEVER be true (nothing is both `> 640` and `< -640`), while retail's
+ * own disasm shows the opposite comparison directions at all 9 sites
+ * (`bge`/`ble` pattern, not `ble`/`bge`) - the real, sane condition is
+ * `value < lbl_8029E3C8 && value > lbl_8029E3CC`, i.e. "inside
+ * [-640, 640]", a normal screen-space bounds check. Fixed all 9
+ * occurrences (swap `>`/`<`, same operand order). Confirmed via fresh
+ * rawdiff: every one of the 9 gate branches' own `bge`/`ble` pair now
+ * matches retail byte-for-byte. Barely moved fuzzy_match_percent
+ * (59.30% -> 59.38%) because a large, separate, genuine register-
+ * allocation/stack-frame-size gap dominates the diff count (retail
+ * keeps far more registers - f23-f31/r19-r31 - resident across panels
+ * than this compile does, the same accepted residual class documented
+ * throughout this project's register-tiebreak playbook) - but this was
+ * a real, confirmed dead-code/inverted-logic bug independent of that
+ * gap, not just a tie-break, and is now fixed regardless of its small
+ * effect on the byte-diff count.
  */
 void MaybeDrawVsSetupWizard(s32 a) {
     u8 *w = (u8 *) a;
@@ -180,7 +199,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     }
 
     /* "VS SETTINGS" ruleset picker: hole-count choice (4-way). */
-    if (*(f32 *) (w + 0x984) > lbl_8029E3C8 && *(f32 *) (w + 0x984) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x984) < lbl_8029E3C8 && *(f32 *) (w + 0x984) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x984);
 
         DrawQuadOffsetXY(&lbl_8016D150[1], 1, (s32) (lbl_8029E3D0 + base), 0x45);
@@ -228,7 +247,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     }
 
     /* "VS SETTINGS" ruleset picker page 2. */
-    if (*(f32 *) (w + 0x994) > lbl_8029E3C8 && *(f32 *) (w + 0x994) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x994) < lbl_8029E3C8 && *(f32 *) (w + 0x994) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x994);
         f32 titleY = lbl_8029E408 + base;
         s32 titleX = (s32) titleY;
@@ -278,12 +297,12 @@ void MaybeDrawVsSetupWizard(s32 a) {
     }
 
     /* Deferred entirely to the sibling draw function. */
-    if (*(f32 *) (w + 0x9a4) > lbl_8029E3C8 && *(f32 *) (w + 0x9a4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9a4) < lbl_8029E3C8 && *(f32 *) (w + 0x9a4) > lbl_8029E3CC) {
         fn_8007E94C(a);
     }
 
     /* ASSIGN PLAYERS: 4 per-player join icons. */
-    if (*(f32 *) (w + 0x9b4) > lbl_8029E3C8 && *(f32 *) (w + 0x9b4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9b4) < lbl_8029E3C8 && *(f32 *) (w + 0x9b4) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x9b4);
         s32 i;
 
@@ -339,7 +358,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
      * player slot (confirmed via disasm - NOT a compiled loop, each panel
      * is its own straight-line block, unlike the shared 17-item inner loop
      * each one contains). */
-    if (*(f32 *) (w + 0x9c4) > lbl_8029E3C8 && *(f32 *) (w + 0x9c4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9c4) < lbl_8029E3C8 && *(f32 *) (w + 0x9c4) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x9c4);
         s32 i;
 
@@ -366,7 +385,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9d4) > lbl_8029E3C8 && *(f32 *) (w + 0x9d4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9d4) < lbl_8029E3C8 && *(f32 *) (w + 0x9d4) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x9d4);
         s32 i;
 
@@ -393,7 +412,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9e4) > lbl_8029E3C8 && *(f32 *) (w + 0x9e4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9e4) < lbl_8029E3C8 && *(f32 *) (w + 0x9e4) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x9e4);
         s32 i;
 
@@ -420,7 +439,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9f4) > lbl_8029E3C8 && *(f32 *) (w + 0x9f4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9f4) < lbl_8029E3C8 && *(f32 *) (w + 0x9f4) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x9f4);
         s32 i;
 
@@ -455,7 +474,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
      * field the ASSIGN PLAYERS block above already gated on) and, if still
      * in range, counts using +0xb19 with no store ever escaping the block.
      * Reproduced verbatim from ground-truth disasm. */
-    if (*(f32 *) (w + 0x9b4) > lbl_8029E3C8 && *(f32 *) (w + 0x9b4) < lbl_8029E3CC) {
+    if (*(f32 *) (w + 0x9b4) < lbl_8029E3C8 && *(f32 *) (w + 0x9b4) > lbl_8029E3CC) {
         u8 counter2 = *(u8 *) (w + 0xb19);
         s32 ctr = counter2 + 1;
         s32 i2 = 0;
