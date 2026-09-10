@@ -95,6 +95,15 @@ s32 fn_8000AB0C(void *ctx_, PadSlot *pad) {
     } else {
         u32 mask = pad->trg;
 
+        /* Left as a raw offset cast (not `->controlScheme`, see
+         * include/game/GameState.h's own PlayerRecord.controlScheme
+         * comment): every struct-cast/pointer-local form tried here
+         * compiles to extra `addi`+indexed-load instructions retail
+         * doesn't have (confirmed via rawdiff - the combined-expression
+         * form below is the one that reproduces retail's real single
+         * mulli/add/lbz immediate-offset addressing), same class of
+         * plateau this function's own +0x58 access is already flagged
+         * for above. */
         if (ctx[(ctx[0xE] * 0xA0) + 0x98] == 2) {
             if (mask & 0x40) {
                 mask |= 0x100;

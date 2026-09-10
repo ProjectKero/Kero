@@ -19,7 +19,7 @@ extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStat
  * render preset).
  *
  * Looks up the active player's pad-slot index
- * (`((PlayerRecord *) ctx)[ctx[0xE]].field0x91`, same expression already
+ * (`((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex`, same expression already
  * used in `UpdateLevelState` itself). If there's no active pad slot
  * (-1): only when `g_gameStateIndex == 0x10` does it also bump
  * `lbl_80263D90`'s own `+4` field by a fixed `0x49`.
@@ -44,7 +44,7 @@ void fn_80066D40(s32 a, s32 b, void *ctx) {
 
     *(u32 *) (cfg + 0xC) += b;
 
-    activeSlot = ((PlayerRecord *) ctx)[((u8 *) ctx)[0xE]].field0x91;
+    activeSlot = ((PlayerRecord *) ctx)[((u8 *) ctx)[0xE]].padSlotIndex;
     if (activeSlot < 0) {
         if (g_gameStateIndex != 0x10) {
             return;
