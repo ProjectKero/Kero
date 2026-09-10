@@ -163,6 +163,21 @@ static f32 PsAbs(register f32 x) {
  *    wide to cross-check against), and the corner-to-draw-command
  *    tessellation itself happens inside still-undecompiled
  *    fn_800C7AFC, not here.
+ *
+ * 2026-09-10: a project-wide GXVert.h AT_ADDRESS fix (this file's own
+ * heavy GXWGFifo.s16/.f32 use is directly affected) shifted this
+ * function's register/stack pressure, regressing fuzzy_match_percent
+ * 47.1% -> 39.9%. Root-caused and partially recovered to 42.0%: the
+ * local `Mtx44 identity` needed `__attribute__((aligned(16)))` (same
+ * fix as game/fn_80088198.c) to reproduce retail's real dynamic
+ * stack-realignment prologue (clrlwi/subfic/stwux) - confirmed via
+ * direct disasm comparison, the shape now matches. Real remaining gap:
+ * retail ALSO saves a 2nd nonvolatile float register (f30, alongside
+ * the already-matching f31) and uses a bigger frame (0x120 vs our
+ * 0xd0) - some 2nd long-lived float value is resident across the whole
+ * function in retail that isn't modeled here, also shifting r30/r31's
+ * register roles. Not identified this pass - a concrete lead for a
+ * future dedicated pass.
  */
 void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
     f32 a[3];
@@ -212,7 +227,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
         u8 *p = *(u8 **) ((u8 *) vertexBuf + 0x14);
         s32 wordsConsumed = 0;
         f32 step;
-        Mtx44 identity;
+        Mtx44 identity __attribute__((aligned(16)));
 
         Mtx44Identity(identity);
         SetChannelMtx(0, identity);
