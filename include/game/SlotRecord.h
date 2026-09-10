@@ -9,7 +9,7 @@
  * subscript is what makes the compiler emit retail's plain immediate-offset
  * load/store instead of an indexed one, meaning retail's own source really
  * did declare this as a typed struct array, not raw pointer arithmetic; see
- * kero_indexed_load_store_plateau memory). 10 fields confirmed so far -
+ * kero_indexed_load_store_plateau memory). 12 fields confirmed so far -
  * everything else is unnamed padding until a use is found. field0x24
  * through field0x34 (5 consecutive s32 words) are zeroed together by
  * MaybeRunDebugMarkerCallback's per-slot reset loop (game/DebugMarker.c) -
@@ -57,7 +57,30 @@ typedef struct SlotRecord {
      * confirmed via game/UnlinkTaskFromChannelList.c (cleared once
      * unlinked, checked as a no-op guard on entry). */
     u8 linked; /* +0xEC */
-    u8 pad_0xED[0xEF - 0xED];
+    /* Both +0xED and +0xEE are cleared to 0 by game/MaybeLinkTaskToChannelList.c
+     * (TRUE 100%) at the exact moment a task is (re-)linked into a channel's
+     * active-task list, right alongside `linked`/`channelIdx` - i.e. both
+     * are real "fresh task" state, not padding. dsp/BuildDspCommandBuffer.c
+     * (NonMatching, 84% fuzzy - corroborating but not itself retyped, see
+     * that file's own comment on why) independently confirms both as
+     * distinct u8 fields with consistent per-frame roles:
+     *   +0xED: a one-shot "explicit fade-out has been started" latch. Set
+     *     to 1 exactly when field0x24 bit 0x20 (a "kill/steal this voice"
+     *     request - see MaybeLinkTaskToChannelList.c's own comment on that
+     *     bit) fires MaybeStartRampFadeOut(ramp, 0xA); tested (`!= 0`) to
+     *     gate an early per-record integrate pass, and while still 0 the
+     *     per-step loop instead calls MaybeRefreshRampFadeOut whenever a
+     *     DIFFERENT bit (field0x24 & 0x40) requests a fade refresh - i.e.
+     *     "start" only ever fires once per link, matching the "reset to 0
+     *     on link" write here exactly.
+     *   +0xEE: cleared here and again by the first per-record integrate
+     *     pass right after MaybeIntegrateDspParamDeltas runs; tested
+     *     alongside `linked` (`linked != 1 || field0xEE != 0`) as part of
+     *     the condition that unlinks a task during that same pass - real
+     *     purpose beyond "a carried-over/needs-reintegrate marker, cleared
+     *     once consumed" not independently confirmed. */
+    u8 field0xED; /* +0xED */
+    u8 field0xEE; /* +0xEE */
     /* Owning channel index into lbl_8028CDC0's 0xBC-stride array -
      * confirmed via game/UnlinkTaskFromChannelList.c's own list-head
      * repoint (`lbl_8028CDC0[channelIdx*0xBC]+0x48`). */
