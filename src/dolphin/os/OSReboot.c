@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/ai.h>
+#include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 
 #if defined(__MWERKS__)
@@ -135,7 +136,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
     OSSetCurrentContext(&exceptionContext);
     DVDInit();
     DVDSetAutoInvalidation(TRUE);
-    fn_800DAAEC();
+    DVDResume();
 
     Prepared = FALSE;
     fn_800DAF88((DVDCBCallback)RebootCallback);

@@ -43,3 +43,21 @@ void stateTimeout(void) {
     DVDReset();
     cbForStateError(0);
 }
+
+/**
+ * @note Address: 0x800D8AF8
+ * @note Size: 0x28
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * stateGettingError (address N/A there, but exact 0x28-byte size match).
+ * Trivial one-line state entry: hands off to DVDLowRequestError with
+ * cbForStateGettingError (dvd.c) as the completion callback. Address-
+ * contiguous with this file's own stateTimeout immediately above
+ * (0x800D8AF8) and with dvd.c's own range immediately after
+ * (0x800D8AF8+0x28 == 0x800D8B20), so folded into this file rather than a
+ * new sibling - same pattern as dvdlow.c's own contiguous-function
+ * grouping.
+ */
+void stateGettingError(void) {
+    DVDLowRequestError(cbForStateGettingError);
+}

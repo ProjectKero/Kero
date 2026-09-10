@@ -32,7 +32,7 @@ void __GXSetSUTexRegs(void);
 void __GXSetTmemConfig(u32 config);
 void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap); /* real body not yet ported */
 void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap);
-void GXLoadTexObj(GXTexObj *obj, GXTexMapID map); /* real body not yet ported */
+void GXLoadTexObj(GXTexObj *obj, GXTexMapID map);
 GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback func); /* real body not yet ported */
 GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback func); /* real body not yet ported */
 
