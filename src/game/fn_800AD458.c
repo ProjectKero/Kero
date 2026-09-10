@@ -25,6 +25,10 @@ typedef struct {
     u8 raw[0x48];
 } Blob0x48;
 
+static inline void CopyBlob0x48(void *dst, void *src) {
+    M2C_FIELD(dst, Blob0x48 *, 0) = M2C_FIELD(src, Blob0x48 *, 0);
+}
+
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
@@ -111,22 +115,41 @@ typedef struct {
  *     i.e. the exact same `fn_800A9E1C(owner, node)` shape as the
  *     sibling (`owner != NULL`) branch's own already-correct call.
  *
- * NonMatching (raw_bytes_match: 120 real word differences, our compile
- * 652 bytes vs retail's 644): every step from the node-walk (7) onward
- * is now register-for-register identical (confirmed via full
- * instruction diff after reordering this function's own local
- * declarations to match retail's register numbering) - the entire
- * remaining gap is steps 1-2's own record-copy setup. Real retail
- * hoists the 0x48-byte copy's word-pair-loop count (`li r27, 0x9`) and
- * base pointer ONCE above the whole 3-record loop and reuses both
- * across all 3 iterations (a loop-invariant-code-motion optimization on
- * an ordinary struct-assignment statement, `Blob0x48` here); every
- * structural variant tried (a plain array-multiply record pointer,
- * strength-reduced to a real per-iteration `+= 0x48` pointer, an
- * explicit locally-scoped source-pointer local at the copy site) still
- * gets its own fresh count/base computed inside the conditional each
- * time instead. Logic/every field offset/argument confirmed correct via
- * full instruction diff - real, but unchased, LICM-shape gap.
+ * NonMatching (our compile 648 bytes vs retail's 644, 4 bytes/1
+ * instruction short): every step from the node-walk (7) onward is
+ * register-for-register identical (confirmed via full instruction
+ * diff after reordering this function's own local declarations to
+ * match retail's register numbering) - the entire remaining gap is
+ * steps 1-2's own record-copy loop setup. Wrapping the 0x48-byte
+ * struct-assignment in the `CopyBlob0x48` static-inline helper above
+ * (instead of a direct `M2C_FIELD` assignment at the call site) fixed
+ * the original, larger LICM gap: it made MWCC hoist the copy loop's
+ * word-pair count (`li r26, 9`) once above the whole 3-record loop and
+ * reuse it across all 3 iterations, matching retail's shape and
+ * closing 652 -> 648 bytes.
+ *
+ * What's left is a genuine register-tiebreak residual, not a logic
+ * gap: retail's one-time loop setup uses 3 registers - a `base`
+ * pointer (r31, computed once, never reused after this point) that
+ * gets explicitly `mr`'d into a second, separate `rec` register (r26,
+ * the one actually incremented by 0x48 each iteration) - while our
+ * compile collapses `base` and `rec` into a single register (r27),
+ * since nothing here keeps the original base pointer alive after
+ * `rec`'s first assignment, letting MWCC's copy-propagation elide the
+ * `mr` retail keeps. An explicit separate `u8 *recBase` local, used
+ * only to initialize `rec` once before the loop, was tried by hand and
+ * had zero effect (MWCC fully copy-propagated it away again - byte-
+ * identical output). A real decomp-permuter run (genetic mode, `-j
+ * 16`, ~36 minutes wall time, 748 tied-or-better candidates recorded,
+ * 3 separate 240s stalls confirmed with no further improvement) never
+ * found a mutation that both touches this record-copy loop and beats
+ * the baseline score - every candidate that did touch the loop scored
+ * strictly worse (505-645) than the best candidates found overall
+ * (420-445, all of which are unrelated micro-rewrites elsewhere in the
+ * function with zero effect on real bytes). Confirmed plateau: logic/
+ * every field offset/argument is correct via full instruction diff;
+ * the remaining gap is purely which register MWCC assigns to an
+ * otherwise-dead loop-invariant base pointer.
  */
 void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_800A150C(void);
@@ -160,7 +183,7 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
             void *obj = fn_800A631C(M2C_FIELD(actorManager, s32 *, 0x58));
 
             if (obj != NULL) {
-                M2C_FIELD(obj, Blob0x48 *, 0) = M2C_FIELD(rec, Blob0x48 *, 0x70);
+                CopyBlob0x48(obj, rec + 0x70);
                 M2C_FIELD(obj, u32 *, 0x44) |= 0x8000;
             }
         }
