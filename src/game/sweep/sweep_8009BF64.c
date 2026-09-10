@@ -34,9 +34,29 @@
  * MWCC's register allocator into retail's own r28/r29 role assignment for
  * the surrounding code - found at iteration 651 of a ~16,600-iteration
  * run, score 95 -> 10, verified via a real rebuild (99.48% -> 99.93%
- * fuzzy) not the permuter's own score alone. KNOWN RESIDUAL (2/144
- * instructions): `add r5, r0, r28` vs retail's `add r5, r28, r0` -
- * commutative operand-order tie, not chased further this pass. */
+ * fuzzy) not the permuter's own score alone.
+ *
+ * 2026-09-10: CONFIRMED PLATEAU, not a short-run false negative. The
+ * remaining gap is actually a single 1-raw-byte commutative-add
+ * operand-order tie (rawdiff shows one real difference, at +0xc0), same
+ * shape as sibling sweep_8009B638.c/sweep_8009BC80.c: retail's `add r5,
+ * r0, r28` (base-then-index) vs our `add r5, r28, r0` (index-then-base),
+ * inside the SECOND `fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32
+ * *, temp_r28_2 + 4), 8)` call's address computation. decomp-permuter
+ * genetic/population mode ran 20,387 iterations this pass (-j 18,
+ * --best-only --stop-on-zero, 480s stall timeout, isolated
+ * single-function base.c cross-checked against the real ninja compile
+ * flags) without ever beating or tying the base score. The same 3 manual
+ * restructurings tried on sweep_8009B638.c's identical residual (shared
+ * entry pointer, reversed pointer-arithmetic operand order, named
+ * base-pointer local) either regressed the function or compiled
+ * byte-identical to the current form - not reapplied here individually
+ * since the mechanism is confirmed identical across all 3 sibling
+ * functions. Looks like a genuine MWCC internal canonicalization for
+ * "pointer + already-live-register" addition right after a call-induced
+ * register clobber, not reachable through source-level restructuring
+ * without breaking the rest of the match. Not chased further this
+ * pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
