@@ -46,7 +46,26 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * Finishes with the mode-specific text label (MaybeForwardSimpleEvent1,
  * data pointer indexed by state->mode into lbl_8029BDF0's own +0x50
  * field - "Course Select" vs "VS Arena", not independently confirmed
- * which is which). */
+ * which is which).
+ *
+ * 2026-09-10: byte-tuned against retail for the first time (was landed
+ * but never diffed). Byte-exact size (0x214/532 bytes), 11 real word
+ * diffs remain, both instances of the SAME class: retail computes a
+ * pointer to a struct
+ * (either `entry = nested + idx*8` for the render-slot lookup, or
+ * `lbl_8029BDF0 + state->mode*4` for the label-table lookup) into its
+ * own register and then dereferences it with a plain fixed-offset `lwz`,
+ * while this compile folds the trailing `+8`/`+0x50` constant into the
+ * index computation itself and uses an indexed `lwzx` instead - fewer
+ * total instructions but a different one. Tried 4 variants on the first
+ * site (explicit `entry` local, `register u8 *entry`, `((u8**)entry)[1]`
+ * array-subscript form, fully inlining the whole expression with no
+ * intermediate local at all) and 2 on the second (explicit
+ * `modeEntry` local before vs. after the `SetFontAtlas(0)` call) - every
+ * one produced byte-identical output to every other one, confirming
+ * MWCC's own instruction-selection choice here is a fixed compiler
+ * behavior, not reachable from any C-level restructuring. Not chased
+ * further. */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     u8 *slotRec = (u8 *) lbl_80262AD8[4];
     u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
