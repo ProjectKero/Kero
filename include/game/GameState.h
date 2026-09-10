@@ -443,8 +443,35 @@ typedef enum GameStateIndex {
                                        *    yet again, no new power-bar lead (no auto-moving-bar/stop-button logic
                                        *    anywhere in it either). ALL 10 of `lbl_8016E77C`'s dispatch slots are
                                        *    now landed as real source - none of them hide the real power-bar/
-                                       *    stop-button mechanic, which remains a genuinely open lead elsewhere in
-                                       *    the codebase (see the RETRACTED note above for the full context).
+                                       *    stop-button mechanic (see the RETRACTED note above for the "hold the
+                                       *    stick" false lead).
+                                       *
+                                       * REAL POWER-BAR MECHANIC FOUND 2026-09-10 (in Champion mode's own per-turn
+                                       * flow, not this Attract Mode cluster - confirmed via disasm + raw retail
+                                       * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
+                                       * (`lbl_80164760+0x14`, see game/sweep_data/sweep_data_80164714.c) has
+                                       * states 1->2->3 implementing exactly the mechanic the user described. State
+                                       * 1 (`fn_8000AC44`, 0x8000AC44, 0xA34 bytes, still undecompiled) is the AIM
+                                       * phase - resets the meter value (`g_levelData+0x468`) to 0.0 and fades the
+                                       * meter widget in via the already-landed `MaybeSetSlotModeFlag`. State 2
+                                       * (`fn_8000AB0C`, 0x8000AB0C, 0x138 bytes, still undecompiled) is the POWER
+                                       * phase - arms the meter's oscillation via the already-landed
+                                       * `fn_8001013C` (game/fn_8001013C.c). The oscillator itself is the already-
+                                       * landed `fn_8000FF20` (game/fn_8000FF20.c), called unconditionally every
+                                       * frame from `UpdateLevelState` regardless of per-turn state: its own
+                                       * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
+                                       * bounds `lbl_8029CA20` (0.0f) and `lbl_8029C9AC` (1.0f), flipping direction
+                                       * at each bound - a real bounded bidirectional bar, not a one-shot ramp.
+                                       * The stop button freezes it via the already-landed, TRUE-100%-confirmed
+                                       * `fn_80010130` (`src/game/sweep/sweep_80010130.c` - a trivial 3-instruction
+                                       * function, `ctx[0x1D] = 4;`, switching the widget out of its oscillating
+                                       * sub-state). So the bar's live 0.0-1.0 position lives at `g_levelData+
+                                       * 0x468`, matching the user's own description (0.0 = left/"tripping",
+                                       * 1.0 = right/"powered-up") exactly. `fn_8000A10C` (0x8000A10C, 0xA00 bytes,
+                                       * state 3, still undecompiled) is the likely place the captured value
+                                       * resolves into the actual powered-up/tripping animation choice - not yet
+                                       * confirmed. Landing `fn_8000AC44`/`fn_8000AB0C`/`fn_8000A10C` as real
+                                       * source is the concrete next step for this investigation.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but

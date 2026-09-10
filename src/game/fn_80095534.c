@@ -72,15 +72,19 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     press (position at the stop = power; stopping at the far right gives
  *     a special powered-up animation, the far left a weak "tripping"
  *     animation) - NOT from holding an analog stick. That auto-moving-bar/
- *     stop-button mechanic has NOT been located in the code yet - it is
- *     NOT confirmed to be this function, and `padEvent->0xE`/`0xF` are NOT
- *     confirmed to be raw analog-stick bytes (that was this file's own
- *     unverified assumption, now known unreliable). The field-offset/call-
- *     structure findings above remain real (confirmed via disasm), but the
- *     INTERPRETATION of what `ctx->388`/`padEvent->0xE`/`0xF` represent is
- *     open again - flagged honestly rather than re-guessed. Do not cite
- *     this block as "the power bar" or "the unmotivated-shots mechanism"
- *     until the real bar/stop-button code is actually found.
+ *     stop-button mechanic is NOT this function - it's been LOCATED
+ *     elsewhere (2026-09-10, confirmed via disasm + raw retail DOL byte
+ *     reads): Champion mode's own per-turn state 2 (`fn_8000AB0C`) arms a
+ *     real oscillating meter at `g_levelData+0x468`, ping-ponged every
+ *     frame between confirmed bounds 0.0/1.0 by the already-landed
+ *     `fn_8000FF20`'s own `case 3`, frozen on a button press by the
+ *     already-landed `fn_80010130` - see include/game/GameState.h's own
+ *     `GAME_STATE_ATTRACT_MODE` enum comment for the full writeup. This
+ *     function (`fn_80095534`) is Attract-Mode-specific and genuinely
+ *     unrelated to that real mechanic; `padEvent->0xE`/`0xF` here remain
+ *     unconfirmed raw offset casts (not re-guessed as analog-stick bytes),
+ *     and `ctx->388`'s own real purpose in THIS function is still open -
+ *     flagged honestly rather than re-guessed.
  *  2) 2 more small deltas are derived from `padEvent->4`'s own bit pairs
  *     (0x8/0x4 and 0x1/0x2 - a 2-axis signed-direction bitmask, same idiom
  *     as this cluster's D-pad tilt bytes elsewhere) and folded into
