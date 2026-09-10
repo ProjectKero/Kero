@@ -70,12 +70,12 @@ void __DSP_insert_task(DSPTaskInfo* task);
 void __DSP_debug_printf(const char* format, ...);
 
 // Basic DSP functions.
-void DSPInit();
-void DSPAssertInt();
+void DSPInit(void);
+void DSPAssertInt(void);
 void DSPSendMailToDSP(u32 mail);
-u32 DSPReadMailFromDSP();
-u32 DSPCheckMailToDSP();
-u32 DSPCheckMailFromDSP();
+u32 DSPReadMailFromDSP(void);
+u32 DSPCheckMailToDSP(void);
+u32 DSPCheckMailFromDSP(void);
 
 // Used/defined in JSystem.
 DSPTaskInfo* DSPAddTask(DSPTaskInfo* task);
@@ -83,8 +83,8 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext* context);
 
 // Unused/inlined in P2.
 void __DSP_add_task(DSPTaskInfo* task);
-void DSPHalt();
-void DSPReset();
+void DSPHalt(void);
+void DSPReset(void);
 
 ////////////////////////////////////////////
 

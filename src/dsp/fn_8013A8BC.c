@@ -1,10 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
-
-extern void DCFlushRange(void *addr, s32 size);
-extern void *GameHeapAlloc(s32 size);
-extern void GameHeapFree(void *ptr);
+#include <dolphin/os/OSCache.h>
+#include "game/GameHeap.h"
 
 extern f32 lbl_8029FEBC;
 extern f32 lbl_8029FEC8;

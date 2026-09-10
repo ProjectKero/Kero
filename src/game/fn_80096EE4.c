@@ -14,6 +14,7 @@
 #include "game/fn_8012F588.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800CB8D8.h"
+#include "game/FreeIndexedElementArray.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -23,7 +24,6 @@
 
 extern f32 ComputeXZDistance(register f32 *delta);
 extern const f32 kRsqrtNRCoeffs;
-extern void MaybeFreeIndexedElementArray(void);
 extern void fn_80008FAC(void *arg0, u8 slot);
 extern void fn_800111F4(s32 a, s32 b);
 extern s32 fn_80041610(void *a, void *b, u16 *out);
@@ -398,7 +398,11 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
             }
 
             if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
-                MaybeFreeIndexedElementArray();
+                /* real 1-arg call - was called as MaybeFreeIndexedElementArray()
+                 * with zero args, silently working only because the field
+                 * just tested above was still register-resident (see
+                 * kero_header_consolidation extern-cleanup sweep). */
+                MaybeFreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
                 M2C_FIELD(arg0, u32 *, 0x378) = 0U;
             }
             M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);
