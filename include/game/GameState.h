@@ -425,10 +425,12 @@ typedef enum GameStateIndex {
                                        *    surface while chasing the real power-bar code. `fn_80095B94` (slot 4)
                                        *    is now landed too (game/fn_80095B94.c, 84.4% fuzzy match) - confirms
                                        *    the "auto-cycle to another random preview" mechanism cited above, no
-                                       *    new leads on the power bar. The remaining undecompiled slots
-                                       *    (`fn_80096540`/`fn_80095BFC`/`fn_80095194`/`fn_80094F40`, 4 of the 10
-                                       *    total) are not expected to change this conclusion but remain open for
-                                       *    a future pass regardless.
+                                       *    new leads on the power bar. `fn_80096540` (slot 2) is landed too
+                                       *    (game/fn_80096540.c, 87.2% fuzzy match) - a generic sub-state advance
+                                       *    gate, also no new power-bar lead. The remaining undecompiled slots
+                                       *    (`fn_80095BFC`/`fn_80095194`/`fn_80094F40`, 3 of the 10 total) are not
+                                       *    expected to change this conclusion but remain open for a future pass
+                                       *    regardless.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
