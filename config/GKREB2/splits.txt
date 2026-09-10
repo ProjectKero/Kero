@@ -908,6 +908,9 @@ game/fn_8005A32C.c:
 game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
+game/InitActorExtraDataDefaults.c:
+	.text       start:0x8005AC24 end:0x8005ACE4
+
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AEE8
 
@@ -952,6 +955,9 @@ game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 
 game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
+
+game/FreeType3ActorExtraDataResources.c:
+	.text       start:0x800638D4 end:0x8006394C
 
 game/AllocSpawnRangesFromTemplate.c:
 	.text       start:0x8006394C end:0x80063A08
@@ -1147,6 +1153,9 @@ game/fn_8007E94C.c:
 
 game/MaybeUpdateVsSetupWizard.c:
 	.text       start:0x8007F544 end:0x800810F0
+
+game/UpdateVsWizardCursorWidgetPos.c:
+	.text       start:0x80081414 end:0x8008150C
 
 game/MaybeInitVsSetupState.c:
 	.text       start:0x800815F4 end:0x80081D48
@@ -2327,7 +2336,7 @@ dolphin/ai/ai_800DF75C.c:
 	.text       start:0x800DF75C end:0x800DF790
 
 dolphin/ai/ai_800DF868.c:
-	.text       start:0x800DF868 end:0x800DF878
+	.text       start:0x800DF868 end:0x800DF958
 
 dolphin/ai/ai_800DF958.c:
 	.text       start:0x800DF958 end:0x800DF96C
@@ -2730,6 +2739,9 @@ dolphin/si/SISamplingRate.c:
 
 dsp/MaybeAllocateSoundObject.c:
 	.text       start:0x80102C80 end:0x80103744
+
+dsp/MaybeMoveSoundObjectToPendingList.c:
+	.text       start:0x80103744 end:0x801037A8
 
 dsp/MaybeDispatchSoundObjectEvent.c:
 	.text       start:0x801041D8 end:0x80104D30
@@ -3140,6 +3152,9 @@ game/GameSystem_2.c:
 game/ShrinkIndexedElementArray.c:
 	.text       start:0x8012F26C end:0x8012F2F4
 
+game/GrowIndexedElementArray.c:
+	.text       start:0x8012F2F4 end:0x8012F3A4
+
 game/GetIndexedElementPtr.c:
 	.text       start:0x8012F520 end:0x8012F588
 
@@ -3300,6 +3315,9 @@ game/MaybeAllocZeroedByteBuffer.c:
 
 game/UpdateFadeState.c:
 	.text       start:0x8013F618 end:0x8013F684
+
+game/AttachMessageTextureCacheEntry.c:
+	.text       start:0x8013F684 end:0x8013F710
 
 game/sweep/sweep_8013F710.c:
 	.text       start:0x8013F710 end:0x8013F718
