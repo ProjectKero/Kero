@@ -88,15 +88,33 @@ BOOL PADInit(void) {
 }
 
 /**
- * 98.5% - direct port of the real Dolphin SDK PADRead (verbatim structural
+ * 98.96% - direct port of the real Dolphin SDK PADRead (verbatim structural
  * match to tww's own real src/dolphin/pad/Pad.c PADRead - confirmed via m2c
  * before writing, not hand-disasm). PADDisable is inlined here (matches
  * tww's own -O4 inlining of it into this one caller) rather than landed as
  * its own function; Kero's own build additionally clears BarrelBits inside
- * it, unlike tww's reference PADDisable (confirmed via disasm). Remaining
- * gap is the same -O4 register-preference class documented elsewhere in
- * this project (kero_mwcc_typedef_register_alloc memory) - not chased
- * further.
+ * it, unlike tww's reference PADDisable (confirmed via disasm).
+ *
+ * RECHECKED 2026-09-10: this was previously described as "the same -O4
+ * register-preference class... not chased further" - that framing
+ * undersold the gap (178/1044 raw_bytes_match words differ across 57/193
+ * mismatched instructions, not a small tie). Root-caused the actual
+ * trigger: retail computes `chanBit = PAD_CHAN0_BIT >> chan` directly into
+ * its long-lived register (`srw r27, r30, r25`), but this compile computes
+ * it into a scratch register first and then copies it (`srw r3, r30, r25`
+ * / `addi r26, r3, 0x0`) - one genuine extra instruction, which is also
+ * exactly the file's whole +4-byte length delta (772 vs 768). That single
+ * extra move then cascades into a consistent whole-function register
+ * renumbering (r25/r26/r27/r28/r29 all shifted by one vs retail) for
+ * every instruction after it - explains why the diff looks huge despite
+ * being logically identical throughout. Tried: `register u32 chanBit`,
+ * `int chan` vs `s32 chan` (the documented MWCC typedef-register-alloc
+ * lever), and reordering `chanBit`/`chan`/`data`/`disableEnabled`
+ * declarations to match pikmin2's real local order - none changed the
+ * extra move or the offset. This is a good decomp-permuter candidate
+ * (single clear extra-instruction target) but wasn't run this session;
+ * flagged for a follow-up permuter pass rather than presented as a
+ * confirmed-unfixable tie.
  */
 u32 PADRead(PADStatus *status) {
     BOOL enabled;
