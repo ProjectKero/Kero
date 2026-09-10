@@ -303,6 +303,71 @@ def _diff_pct(target_obj, base_obj, symbol):
             pass
 
 
+def ensure_context():
+    """CTX_PATH (build/ctx_pp2.c) is a preprocessed C context file m2c reads
+    variable types/struct layouts/function signatures from - see the m2c
+    playbook memory for the full pipeline. It lives directly under build/
+    (not build/<VERSION>/), so it is NOT produced by `ninja` and is NOT one
+    of the 5 canonical junctioned shared dirs (orig, tools/m2c,
+    tools/permuter, build/binutils, build/compilers) - a fresh worktree that
+    junctions only those 5 has no way to get it and every single candidate
+    silently fails with a FileNotFoundError that looks identical to "m2c
+    just couldn't decompile this function" (confirmed 2026-09-10: all 1550
+    project-wide candidates failed this way in one fresh worktree before
+    this function existed). Regenerate it on demand instead of assuming it's
+    already there.
+    """
+    # objdiff-cli.exe is a separate `ninja`-downloaded tool that nothing on
+    # the main.dol build path needs, so a fresh worktree that only ever ran
+    # `ninja build/GKREB2/main.dol` (the documented bootstrap step) never
+    # has it - every _diff_pct() call then either raises FileNotFoundError
+    # (caught as a misleading "worker_error", not surfaced as an infra
+    # problem) or, worse, is silently never reached because a real compile
+    # succeeded but the comparison step itself is what's broken. Confirmed
+    # 2026-09-10: a full 1550-candidate scan came back 0 matches / 446
+    # worker_error with this binary missing, and 0 matches is exactly the
+    # silent-failure signature this whole tool was already fixed once for
+    # (see the GC/2.6 compiler-pin fix). Provision it on demand too.
+    if not os.path.exists(OBJDIFF_CLI):
+        print(f"{OBJDIFF_CLI} missing - fetching via ninja...", flush=True)
+        rc, out, err, _ = _run(["ninja", os.path.relpath(OBJDIFF_CLI, PROJECT_ROOT)], timeout=120, cwd=PROJECT_ROOT)
+        if rc != 0 or not os.path.exists(OBJDIFF_CLI):
+            raise RuntimeError(f"ensure_context: fetching objdiff-cli.exe failed rc={rc}\n{out}\n{err}")
+
+    if os.path.exists(CTX_PATH):
+        return
+    print(f"{CTX_PATH} missing - regenerating (one-time, ~10s)...", flush=True)
+    decompctx_py = os.path.join(PROJECT_ROOT, "tools", "decompctx.py")
+    strip_asm_py = os.path.join(PROJECT_ROOT, "tools", "strip_asm_blocks.py")
+    # Any .c file with broad enough #includes works - decompctx just follows
+    # #include chains to concatenate every reachable header. This one has
+    # been confirmed to pull in enough of dolphin/*, MSL, and game headers
+    # to serve every subsystem's candidates, not just game/'s own.
+    seed_c = os.path.join(PROJECT_ROOT, "src", "game", "LevelStateUpdate.c")
+    ctx_c = os.path.join(PROJECT_ROOT, "build", "ctx.c")
+    ctx_pp_c = os.path.join(PROJECT_ROOT, "build", "ctx_pp.c")
+    include_dir = os.path.join(PROJECT_ROOT, "include")
+    gen_include_dir = os.path.join(PROJECT_ROOT, "build", VERSION, "include")
+
+    rc, out, err, _ = _run([sys.executable, decompctx_py, "-I", include_dir, "-I", gen_include_dir,
+                             seed_c, "-o", ctx_c], timeout=60)
+    if rc != 0:
+        raise RuntimeError(f"ensure_context: decompctx.py failed rc={rc}\n{out}\n{err}")
+
+    mwcceppc = _mwcceppc("1.2.5n")
+    rc, out, err, _ = _run([mwcceppc, "-EP", "-nodefaults", "-proc", "gekko",
+                             "-i", include_dir, "-i", gen_include_dir,
+                             "-DBUILD_VERSION=0", "-DVERSION_GKREB2", "-DNDEBUG=1",
+                             ctx_c, "-o", ctx_pp_c], timeout=60)
+    if rc != 0:
+        raise RuntimeError(f"ensure_context: mwcceppc -EP failed rc={rc}\n{out}\n{err}")
+
+    rc, out, err, _ = _run([sys.executable, strip_asm_py, ctx_pp_c, "-o", CTX_PATH], timeout=30)
+    if rc != 0:
+        raise RuntimeError(f"ensure_context: strip_asm_blocks.py failed rc={rc}\n{out}\n{err}")
+    print(f"  wrote {CTX_PATH}", flush=True)
+
+
 def process_one(item):
     """Runs the full m2c -> compile -> diff pipeline for one candidate.
     item = (symbol, asm_path, obj_path). Returns a result dict."""
@@ -405,6 +470,7 @@ def fmt_eta(seconds):
 
 def scan(workers, limit, force, only):
     os.makedirs(OUT_DIR, exist_ok=True)
+    ensure_context()
     candidates = find_candidates(only=only)
     done = set() if force else load_done_symbols()
     todo = [(sym, v["asm"], v["obj"]) for sym, v in candidates.items() if sym not in done]
