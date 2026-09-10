@@ -41,6 +41,15 @@ extern void MaybeSetRenderSlotFlags2(void *ctx, s32 flag);
  * 4th, the reverse. fn_8002F544 is still an undecompiled auto blob
  * itself; not resolved here, kept as a local override. */
 extern void fn_8002F544(s32 a, u16 b, s32 c, f32 d);
+/* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
+ * returns void - same phantom-return-register class as this file's own
+ * MaybeSetActorExtraDataShortField0x28 (see that extern's own comment
+ * above): case-3's `result = (f32 *) fn_8002F588(...)` reads r3 as a
+ * leftover value and can return it further up this function's own call
+ * chain. Kept local rather than switching to a real void-returning
+ * header (none exists yet for this still-undecompiled function
+ * anyway). Not yet independently reverified against retail bytes for
+ * this specific residual. */
 extern void *fn_8002F588(void *ctx);
 extern void *fn_80032C58(void *ctx, s32 a);
 extern void fn_80042794(void *dst, void *src);
