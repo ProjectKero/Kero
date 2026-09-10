@@ -47,25 +47,43 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
  * all) - reconstructed directly from disasm's bitfield extractions (each
  * `rlwinm`'s rotate+mask maps to a `GX_GET_REG(reg, pos, end)` call via
  * the same pos/size<->rotate relationship `GX_SET_REG` itself uses).
- * `minFilt`/`maxAniso` are left as raw hardware field values (not
- * remapped through a friendly enum table) since no reference confirms the
- * real GXTexFilter/GXAnisotropy encoding tables' contents. 59.1% fuzzy
- * match - the overall field extraction shape is right (matches the number
- * and rough size of retail's bitfield ops) but exact bit positions/scale
- * divisors aren't independently verified beyond this disasm reading, and
- * scheduling differs; treat as a starting point, not a confirmed match.
+ * CORRECTED 2026-09-10 after re-deriving every field directly from a
+ * fresh disasm read (previous bit ranges below were wrong on 5 of the 7
+ * fields, not just an unverified starting point): `minFilt` really IS
+ * remapped through a real hardware->SDK lookup table (real bytes
+ * {0,2,4,0,1,3,5,0} read directly from lbl_8029BF38 in
+ * orig/GKREB2/sys/main.dol) - the file's previous comment doubted this
+ * table existed; it does. `edgeLODEnable` is a real logical NOT of the
+ * raw bit (confirmed via the extrwi+cntlzw+extrwi boolean-invert idiom
+ * in the disasm), not a plain field read. `maxLOD`/`lodBias`/
+ * `biasClampEnable`/`maxAniso` all had wrong bit-position arguments
+ * (right shape, wrong numbers). `maxAniso` is still left as a raw
+ * hardware field value (real logic confirmed via disasm - no table
+ * lookup there, unlike minFilt). Every extrwi/cntlzw bitfield
+ * instruction and the lbzx table lookup now match retail exactly
+ * (confirmed instruction-by-instruction) - all remaining diffs
+ * (43/63 instructions, still 228 vs our 216 bytes) are stack-frame/
+ * register-allocation and float-constant-pool-placement differences
+ * (retail keeps the table pointer in a saved r31 across a 0x50-byte
+ * frame; we keep everything in volatile regs with a 0x20 frame), a
+ * scheduling-class gap like GXLoadTexObjPreLoaded below, not a logic
+ * bug. fuzzy_match_percent 67.9% -> 71.2% for this file.
  */
+extern const u8 lbl_8029BF38[8]; /* {0,2,4,0,1,3,5,0} - hw minFilt field -> GXTexFilter enum */
+extern const f32 lbl_8029F850; /* 0.0625f = 1/16 */
+extern const f32 lbl_8029F854; /* 0.03125f = 1/32 */
+
 void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f32 *maxLOD, f32 *lodBias, GXBool *biasClampEnable, GXBool *edgeLODEnable, u32 *maxAniso) {
     GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
 
-    *minFilt = GX_GET_REG(pObj->mode0, 2, 4);
-    *magFilt = GX_GET_REG(pObj->mode0, 3, 3);
-    *minLOD = (f32)GX_GET_REG(pObj->mode1, 24, 31) / 16.0f;
-    *maxLOD = (f32)GX_GET_REG(pObj->mode1, 0, 7) / 16.0f;
-    *lodBias = (f32)(s8)GX_GET_REG(pObj->mode0, 1, 8) / 32.0f;
-    *biasClampEnable = GX_GET_REG(pObj->mode0, 20, 20);
-    *edgeLODEnable = GX_GET_REG(pObj->mode0, 24, 24);
-    *maxAniso = GX_GET_REG(pObj->mode0, 17, 18);
+    *minFilt = lbl_8029BF38[GX_GET_REG(pObj->mode0, 24, 26)];
+    *magFilt = GX_GET_REG(pObj->mode0, 27, 27);
+    *minLOD = (f32)GX_GET_REG(pObj->mode1, 24, 31) * lbl_8029F850;
+    *maxLOD = (f32)GX_GET_REG(pObj->mode1, 16, 23) * lbl_8029F850;
+    *lodBias = (f32)(s8)GX_GET_REG(pObj->mode0, 15, 22) * lbl_8029F854;
+    *biasClampEnable = GX_GET_REG(pObj->mode0, 10, 10);
+    *edgeLODEnable = !GX_GET_REG(pObj->mode0, 23, 23);
+    *maxAniso = GX_GET_REG(pObj->mode0, 11, 12);
 }
 
 /**

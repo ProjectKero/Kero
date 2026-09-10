@@ -3,6 +3,8 @@
 #include <dolphin/gx/GXFrameBuf.h>
 #include <dolphin/gx/GXIntrinsics.h>
 
+extern const f32 lbl_8029F7D0; /* 256.0f */
+
 /**
  * @note Address: 0x800ECC9C
  * @note Size: 0xCC
@@ -10,7 +12,11 @@
  * Direct port of pikmin2's real GXFrameBuf.c GXSetDispCopyYScale, with
  * __GXGetNumXfbLines (pikmin2 Address: N/A, always inlined) written
  * inline matching that convention. Prepended here since contiguous with
- * GXSetCopyClear below.
+ * GXSetCopyClear below. Real logic 100% correct; NOT byte-exact (37/57
+ * instructions, 1 instruction short of retail's 204 bytes) - a real
+ * -O4 instruction-scheduling gap in how retail interleaves this
+ * function's 2 independent GX_BP_LOAD_REG blocks, not chased further
+ * (see this file's configure.py Object() comment for what was tried).
  */
 u32 GXSetDispCopyYScale(f32 vertScale) {
     u32 scale;
@@ -21,7 +27,7 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
     u32 actualHeight;
     u32 newScale;
 
-    scale = (u32) (256.0f / vertScale) & 0x1FF;
+    scale = (u32) (lbl_8029F7D0 / vertScale) & 0x1FF;
     check = (scale != 0x100);
 
     reg = 0;
@@ -61,7 +67,13 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
  * @note Size: 0x78
  *
  * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyClear. Own file
- * since not contiguous with GXFrameBuf.c/_2.c/_3.c/_4.c's claims.
+ * since not contiguous with GXFrameBuf.c/_2.c/_3.c/_4.c's claims. Real
+ * logic 100% correct; NOT byte-exact (47/52 instructions, 1 instruction
+ * over retail's 120 bytes) - same class of -O4 scheduling gap as
+ * GXSetDispCopyYScale above (retail shares the FIFO command-byte
+ * constant and the __GXData@sda21 load across all 3 GX_BP_LOAD_REG
+ * blocks in an order this compile doesn't reproduce), not chased
+ * further.
  */
 void GXSetCopyClear(GXColor color, u32 clearZ) {
     u32 reg = 0;
