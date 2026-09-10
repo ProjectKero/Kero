@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
@@ -9,7 +10,14 @@ extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
 extern void *g_actorManager;
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
-extern s16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices */
+extern u16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices. CORRECTED
+                                     * 2026-09-10 (was s16): retail's own disasm reads this array via
+                                     * plain `lhz` (zero-extend), not `lha`, at both StartNewGameSetup
+                                     * call sites - real element type is unsigned. Sibling files
+                                     * (fn_80096540.c/fn_80096EE4.c/LevelStateAttractMode.c) keep their
+                                     * own `s16`/`u8[]` local externs unchanged - values are always
+                                     * 0-39 so this doesn't affect their own already-verified behavior,
+                                     * only this file's own zero-vs-sign-extend codegen. */
 extern const f32 kRoundDataField0x3CZero;
 
 /* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
@@ -64,28 +72,44 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * snow planet) - see game/sweep_data/sweep_data_801696EC.c's own
  * `lbl_80169704`/`80169718`/etc. doc comment for the real localized
  * per-world name+description table (5 entries per language, one per
- * world here, not per individual course). */
+ * world here, not per individual course).
+ *
+ * CORRECTED 2026-09-10 (ground-truth disasm cross-check, was 384 bytes vs
+ * retail's real 212 - a near-2x bloat, not just a cosmetic gap): 3 real
+ * bugs fixed. (1) `(seed % 5) * 8` is loop-INVARIANT (`seed` never
+ * changes across the 4 rejection-sample iterations) but was written
+ * inline inside the loop body, so it got recomputed via the full
+ * divide-by-5 reciprocal-multiply sequence on every iteration - hoisted
+ * to a `worldOffset` local computed once, matching retail's own `r27`
+ * (set once before the loop). (2) the `discard` bit-extraction was a
+ * hand-derived (and wrong-shaped) expression splitting `time` into a
+ * separate `timeLo`; retail's real disasm (`rotlwi`+`rlwimi`) is a
+ * genuine 64-bit rotate-left-by-0x1B of the whole `s64 time` value,
+ * masked to 6 bits - now written as a literal 64-bit rotate idiom
+ * (`(time << 0x1B) | (time >> (64 - 0x1B))`), which MWCC recognizes and
+ * compiles back to the same rotlwi/rlwimi pair. (3) the `used[0x28]`
+ * zero-init was a hand-written byte loop; retail's real call is
+ * `memset(used, 0, 0x28)`. */
 void SeedNewGameRandomOrder(void) {
     u16 seed;
     s64 time;
-    u32 timeLo;
     s32 discard;
     u8 used[0x28];
     s32 i;
     s32 slot;
+    s32 worldOffset;
 
     seed = MTRandom();
+    worldOffset = ((u32) seed % 5) * 8;
+
     time = OSGetTime();
-    timeLo = (u32) time;
-    discard = (s32) ((((timeLo << 0x1B) | (timeLo >> 5)) & ~0xF8000000) | (time << 0x1B)) & 0x3F;
+    discard = (s32) (((u64) time << 0x1B) | ((u64) time >> (64 - 0x1B))) & 0x3F;
     for (; discard != 0; discard--) {
         MTRandom();
     }
 
     lbl_8029BD80 = -1;
-    for (i = 0; i < 0x28; i++) {
-        used[i] = 0;
-    }
+    memset(used, 0, 0x28);
 
     for (i = 0; i < 4; i++) {
         slot = MTRandom() & 7;
@@ -93,7 +117,7 @@ void SeedNewGameRandomOrder(void) {
             i--;
         } else {
             used[slot] = 1;
-            lbl_8029C15C[i] = (s16) (((seed % 5) * 8) + slot);
+            lbl_8029C15C[i] = (u16) (worldOffset + slot);
         }
     }
 }
@@ -126,40 +150,81 @@ void SeedNewGameRandomOrder(void) {
  *     "randomized" attract-mode character the user remembers is just this
  *     reused, randomly-seeded starting-hole byte, not a deliberate demo
  *     character picker.
- *   - `g_levelTransitionParams[0x96] = 1` is a plain BYTE store, but every
- *     other site touching this field (game/CharacterSelectState.c, game/
- *     ForwardLevelTransitionFlagBits.c) treats offset 0x96 as a big-endian
- *     `u16` flags word and only ever sets/clears its bit 0. A byte store to
- *     the field's FIRST byte sets bit 8 (0x100) of that u16 instead - a
- *     distinct flag bit from every other known use, plausibly an
- *     "auto-started/demo session" marker, though no reader of bit 8 has
- *     been found yet (not chased further this pass). */
+ *   - `g_levelTransitionParams[0x96] = 1` was originally documented (WRONGLY -
+ *     see CORRECTED note below) as a byte store. It is actually a plain
+ *     `u16` assignment, matching every other site's own convention.
+ *
+ * CORRECTED 2026-09-10 (ground-truth disasm cross-check of
+ * `build/GKREB2/obj/game/NewGameSetup.o`, not a guess): retail's real
+ * instruction at this site is `sth r8, 0x96(r7)` with `r8 = 1` - a
+ * HALFWORD store, not a byte store. The earlier "distinct flag bit 0x100,
+ * plausibly an auto-started/demo marker" theory was flatly wrong - this is
+ * the exact same big-endian `u16` flags word every other site (game/
+ * CharacterSelectState.c, game/ForwardLevelTransitionFlagBits.c) already
+ * treats offset 0x96 as, just written as a plain `= 1` assignment here
+ * instead of those sites' own `|=`. Fixed to `*(u16 *) &g_levelTransitionParams[0x96] = 1;`
+ * Also found and fixed while re-deriving this function from scratch: the
+ * "clear g_levelTransitionParams[4..0x94)" step is a real `bl memset`
+ * call in retail (`memset(&g_levelTransitionParams[4], 0, 0x90)`), not a
+ * hand-written byte loop; and the function's real branch layout checks
+ * `tick != 0` FIRST (the per-round `roundData` update is retail's
+ * fall-through/primary path, with the one-time `tick == 0` setup placed
+ * out-of-line after it) - the opposite order from this function's
+ * previous `if (tick == 0) {...} else-shaped` source, which was
+ * logically correct but compiled to a structurally different branch
+ * layout. */
 s32 StartNewGameSetup(void) {
 
     u8 tick;
     u8 *entry;
     void *roundData;
 
-    if ((s8) (lbl_8029BD80 + 1) >= 4) {
+    if ((s8) lbl_8029BD80 + 1 >= 4) {
         return 0;
     }
     tick = lbl_8029BD80 + 1;
     lbl_8029BD80 = tick;
 
-    if (tick == 0) {
+    if (tick != 0) {
+        void *levelData = g_levelData;
+
+        if ((s8) tick >= 0) {
+            if ((s8) tick < 4) {
+                entry = &lbl_8016E850[lbl_8029C15C[tick] * 0x2C];
+            } else {
+                entry = NULL;
+            }
+        } else {
+            entry = NULL;
+        }
+        if (entry != NULL) {
+            roundData = M2C_FIELD(levelData, void **, 0x24);
+            if (roundData != NULL) {
+                f32 heightTarget;
+
+                M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
+                heightTarget = *(f32 *) &entry[8];
+                M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
+                M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
+                {
+                    f32 adjusted;
+                    fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
+                    M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
+                }
+            }
+        }
+    } else {
         u8 startHole;
         u8 startHoleIndex;
-        s32 randomValue;
-        s32 clearIndex;
+        u32 randomValue;
 
-        g_levelTransitionParams[0x96] = 1;
         entry = &lbl_8016E850[lbl_8029C15C[0] * 0x2C];
+
+        *(u16 *) &g_levelTransitionParams[0x96] = 1;
         g_levelTransitionParams[0x95] = entry[1];
         g_levelTransitionParams[0x94] = entry[2];
         g_levelTransitionParams[2] = 1;
-        for (clearIndex = 4; clearIndex < 0x94; clearIndex++) {
-            g_levelTransitionParams[clearIndex] = 0;
-        }
+        memset(&g_levelTransitionParams[4], 0, 0x90);
 
         randomValue = MTRandomSmall();
         startHoleIndex = (u8) (randomValue % 0x1B);
@@ -181,23 +246,6 @@ s32 StartNewGameSetup(void) {
         lbl_8029C090 = 1;
         g_gameStateFlags |= 0x1000;
         g_nextGameStateIndex = GAME_STATE_LOGO;
-        return 1;
-    }
-
-    entry = &lbl_8016E850[lbl_8029C15C[tick] * 0x2C];
-    roundData = M2C_FIELD(g_levelData, void **, 0x24);
-    if (roundData != NULL) {
-        f32 heightTarget;
-
-        M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
-        heightTarget = *(f32 *) &entry[8];
-        M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
-        M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
-        {
-            f32 adjusted;
-            fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
-            M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
-        }
     }
     return 1;
 }
