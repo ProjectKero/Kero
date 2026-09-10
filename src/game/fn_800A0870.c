@@ -165,7 +165,7 @@ s32 fn_800A0870(void *ctx_, f32 dt) {
         break;
 
     case 7:
-        if (MaybeIsWorkerThreadRunning((u8 *) *(s32 *) (ctx + 0x2B8)) == 0) {
+        if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             MaybeDestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             fn_800A2114(*(void **) (ctx + 0x85F4), 0, 0);

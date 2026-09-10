@@ -86,7 +86,7 @@ s32 fn_800A075C(void *ctx_) {
         return -1;
 
     case 1:
-        if (MaybeIsWorkerThreadRunning((u8 *) *(s32 *) (ctx + 0x2B8)) == 0) {
+        if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             MaybeDestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             GameHeapFree(*(void **) (ctx + 0x5EC));

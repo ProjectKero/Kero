@@ -14,26 +14,26 @@
  * only, since this .o isn't linked yet). Sits right before the confirmed
  * MaybeIsWorkerThreadRunning/MaybeResumeWorkerThread/MaybeCreateWorkerThread
  * cluster (game/*.c, all ctx+0x2B8 handle-based) - busy-spins on
- * OSIsThreadTerminated(handle+0x4000) until the worker thread has
+ * OSIsThreadTerminated(&block->thread) until the worker thread has
  * actually terminated, then frees the combined stack+OSThread block via
  * GameHeapFree and clears ctx+0x2B8. Only runs the wait/free at all if
  * ctx+0x2B8 is already non-NULL (a live handle to destroy).
  */
 void MaybeDestroyWorkerThread(void *ctx) {
     BOOL notTerminated;
-    u32 handle;
+    WorkerThreadBlock *block;
 
-    if (M2C_FIELD(ctx, u32 *, 0x2B8) != 0U) {
+    if (M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8) != NULL) {
         do {
-            handle = M2C_FIELD(ctx, u32 *, 0x2B8);
-            if (handle != 0U) {
-                notTerminated = OSIsThreadTerminated((OSThread *) (handle + 0x4000)) == 0;
+            block = M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8);
+            if (block != NULL) {
+                notTerminated = OSIsThreadTerminated(&block->thread) == 0;
             } else {
                 notTerminated = 0;
             }
         } while (notTerminated != 0);
-        GameHeapFree((void *) M2C_FIELD(ctx, u32 *, 0x2B8));
-        M2C_FIELD(ctx, u32 *, 0x2B8) = 0U;
+        GameHeapFree(M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8));
+        M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8) = NULL;
     }
 }
 
@@ -50,9 +50,9 @@ void MaybeDestroyWorkerThread(void *ctx) {
  * branch past a completion step only while this returns TRUE, i.e. it
  * gates "wait for the worker thread to finish".
  */
-BOOL MaybeIsWorkerThreadRunning(u8 *block) {
+BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block) {
     if (block != NULL) {
-        return OSIsThreadTerminated((OSThread *) (block + 0x4000)) == 0;
+        return OSIsThreadTerminated(&block->thread) == 0;
     }
     return FALSE;
 }
@@ -66,14 +66,14 @@ BOOL MaybeIsWorkerThreadRunning(u8 *block) {
  * +0x2B8 field (the heap block base) by re-adding 0x4000, and resumes
  * it if the field is non-NULL. Sole caller is at 0x8000D410, right
  * after MaybeCreateWorkerThread's own result is stored into the same
- * field. Real struct/field names unconfirmed.
+ * field.
  */
 s32 MaybeResumeWorkerThread(void *ctx) {
-    u8 *block;
+    WorkerThreadBlock *block;
 
-    block = *(u8 **) ((u8 *) ctx + 0x2B8);
+    block = *(WorkerThreadBlock **) ((u8 *) ctx + 0x2B8);
     if (block != NULL) {
-        OSResumeThread((OSThread *) (block + 0x4000));
+        OSResumeThread(&block->thread);
         return 1;
     }
     return 0;
@@ -85,25 +85,22 @@ s32 MaybeResumeWorkerThread(void *ctx) {
  *
  * Confirmed via ground-truth disasm (matches m2c's translation, modulo
  * the standard heap-block-layout/OSCreateThread argument-cast rewrite).
- * Allocates a single 0x4340-byte GameHeapAlloc block used as both the
- * new OSThread's 0x4000-byte stack (growing down from the block base)
- * and, at +0x4000, the OSThread struct itself; zeroes the whole block,
- * then creates a thread running fn_800A0CBC(arg) at priority 0x11.
- * Frees and returns 0 if OSCreateThread fails. Returns the raw block
- * base pointer (later stored into a context struct's +0x2B8 field by
- * the sole caller at 0x8000D404) so MaybeResumeWorkerThread /
- * MaybeIsWorkerThreadRunning can recover the OSThread by re-adding
- * 0x4000. Real struct/field names unconfirmed.
+ * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used
+ * as both the new OSThread's 0x4000-byte stack (growing down from
+ * &block->thread) and the OSThread struct itself; zeroes the whole
+ * block, then creates a thread running fn_800A0CBC(arg) at priority
+ * 0x11. Frees and returns 0 if OSCreateThread fails. Returns the block
+ * pointer (later stored into a context struct's +0x2B8 field by the
+ * sole caller at 0x8000D404) so MaybeResumeWorkerThread /
+ * MaybeIsWorkerThreadRunning can recover it.
  */
-void *MaybeCreateWorkerThread(s32 arg) {
-    void *block;
-    OSThread *thread;
+WorkerThreadBlock *MaybeCreateWorkerThread(s32 arg) {
+    WorkerThreadBlock *block;
 
-    block = GameHeapAlloc(0x4340);
+    block = (WorkerThreadBlock *) GameHeapAlloc(sizeof(WorkerThreadBlock));
     if (block != NULL) {
-        memset(block, 0, 0x4340);
-        thread = (OSThread *) ((u8 *) block + 0x4000);
-        if (OSCreateThread(thread, fn_800A0CBC, (void *) arg, thread, 0x4000, 0x11, 1) != 0) {
+        memset(block, 0, sizeof(WorkerThreadBlock));
+        if (OSCreateThread(&block->thread, fn_800A0CBC, (void *) arg, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
             return block;
         }
         GameHeapFree(block);
