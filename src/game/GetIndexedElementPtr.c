@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/GetIndexedElementPtr.h"
 
 /**
  * @note Address: 0x8012F520

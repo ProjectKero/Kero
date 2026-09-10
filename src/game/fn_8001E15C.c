@@ -41,7 +41,7 @@ extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
 extern void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle); /* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
 extern void TransformAndNormalizeVectors(void *mtx, void *src, void *dst, s32 count);
-extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
+#include "game/GetIndexedElementPtr.h"
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - fn_80020134.c/fn_8001AF10.c's own sibling calls pass only (out, x), so this one genuinely differs */
@@ -91,6 +91,13 @@ extern s32 fn_800CB8D8(void *actorNode, s32 *pos, f32 *outDist);
  * already fixed in game/DrawItemListSetup.c's own fn_8013148C. Fixed
  * to capture and forward it explicitly. Real logic correctness fix, not
  * a byte-tuning improvement (this function isn't byte-tuned yet).
+ *
+ * 2026-09-10 (extern-cleanup sweep): MaybeGetIndexedElementPtr now via
+ * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
+ * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
+ * function, not a logic difference; game/fn_8001EF20.c's own sibling
+ * call site regressed slightly when tried the same way, so it was kept
+ * on its own local extern instead - see that file's own comment).
  */
 f32 fn_8001E15C(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
