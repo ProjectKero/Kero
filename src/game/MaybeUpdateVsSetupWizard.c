@@ -54,7 +54,7 @@ extern s32 fn_80081290(void *wizard, u8 slotByte); /* per-slot pad-trigger aggre
 extern void fn_800810F0(void *wizard);             /* "VS SETTINGS" ruleset-picker per-frame housekeeping (states 1/2) */
 extern void fn_800811C8(void *param);              /* clears one g_levelTransitionParams per-player sub-record (state 5, "no controller assigned" case) */
 extern void fn_80081D48(void *wizard, u8 playerIndex); /* seeds a newly-joined player's GET READY item-shop UI (states 5/6 entry) */
-extern void fn_80081414(void *wizard);             /* refreshes the GET READY screen's current cursor-highlight widget position */
+extern void UpdateVsWizardCursorWidgetPos(void *wizard);             /* landed: game/UpdateVsWizardCursorWidgetPos.c */
 
 /**
  * @note Address: 0x8007F544
@@ -846,7 +846,7 @@ loop_146:
                     M2C_FIELD(w, f32 *, 0xB04) = (f32) lbl_8029E4B8;
                     M2C_FIELD(w, f32 *, 0x1BC8) = (f32) lbl_8029E494;
                     M2C_FIELD(w, f32 *, 0x1BC4) = (f32) lbl_8029E494;
-                    fn_80081414(w);
+                    UpdateVsWizardCursorWidgetPos(w);
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 0U;
                     g_nextGameStateIndex = 0xE;
@@ -897,7 +897,7 @@ loop_146:
                     M2C_FIELD(temp_r5_5, f32 *, 0x9CC) = (f32) lbl_8029E4A8;
                     M2C_FIELD(w, f32 *, 0xB08) = (f32) lbl_8029E4B8;
                     M2C_FIELD(w, f32 *, 0xB04) = (f32) lbl_8029E4B8;
-                    fn_80081414(w);
+                    UpdateVsWizardCursorWidgetPos(w);
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 0U;
                     g_nextGameStateIndex = 0xE;
@@ -987,12 +987,12 @@ loop_167:
                                 M2C_FIELD(temp_r23, f32 *, temp_r0_12) = lbl_8029E4B4;
                                 M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                             }
-                            fn_80081414(w);
+                            UpdateVsWizardCursorWidgetPos(w);
                         } else {
                             temp_r3_19 = M2C_FIELD(w, u8 *, 0x3B);
                             if ((u8) M2C_FIELD(w, u8 *, 0x39) >= temp_r3_19) {
                                 M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r3_19 - 1);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             }
                         }
                         MaybePlayUISound(0x178);
@@ -1007,14 +1007,14 @@ loop_167:
                             M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                         }
                         MaybePlayUISound(0x184);
-                        fn_80081414(w);
+                        UpdateVsWizardCursorWidgetPos(w);
                     } else {
                         if (var_r24 & 1) {
                             temp_r3_20 = M2C_FIELD(w, u8 *, 0x39);
                             if (temp_r3_20 != 0) {
                                 M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r3_20 - 1);
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             } else {
                                 MaybePlayUISound(0x17C);
                             }
@@ -1024,7 +1024,7 @@ loop_167:
                             if ((s32) temp_r4_7 < (s32) (M2C_FIELD(w, u8 *, 0x3B) - 1)) {
                                 M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r4_7 + 1);
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             } else {
                                 MaybePlayUISound(0x17C);
                             }
@@ -1085,7 +1085,7 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             } else {
                                 MaybePlayUISound(0x17C);
                             }
@@ -1105,7 +1105,7 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             } else {
                                 MaybePlayUISound(0x17C);
                             }
@@ -1125,7 +1125,7 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             } else {
                                 MaybePlayUISound(0x17C);
                             }
@@ -1142,7 +1142,7 @@ loop_167:
                                     M2C_FIELD(w, u8 *, 0x38) = 1U;
                                     M2C_FIELD(w, u8 *, 0x39) = (u8) (M2C_FIELD(w, u8 *, 0x3B) - 1);
                                     MaybePlayUISound(0x184);
-                                    fn_80081414(w);
+                                    UpdateVsWizardCursorWidgetPos(w);
                                 } else {
                                     MaybePlayUISound(0x17C);
                                 }
@@ -1159,7 +1159,7 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4BC;
                                 }
                                 MaybePlayUISound(0x184);
-                                fn_80081414(w);
+                                UpdateVsWizardCursorWidgetPos(w);
                             }
                         }
                     }
