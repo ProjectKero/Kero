@@ -66,5 +66,6 @@ void OSSetSoundMode(OSSoundMode mode);
 u16 OSGetWirelessID(s32 channel);
 void OSSetWirelessID(s32 channel, u16 id);
 BOOL UnlockSram(BOOL commit, u32 offset);
+u8 OSGetLanguage(void);
 
 #endif
