@@ -1,0 +1,162 @@
+#include <dolphin/types.h>
+#include <dolphin/card.h>
+#include <dolphin/os.h>
+
+/* Real card-info array (size 0x110 per CARDControl, see include/dolphin/card.h)
+ * - see dolphin/card/CARDBios.c's own comment for the other real-SDK users of
+ * this same still-unclaimed .bss global; kept as a local byte-array extern
+ * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
+ * outside this claim's own scope. */
+extern u8 lbl_8026B000[0x220];
+
+static void EraseCallback(s32 chan, s32 result);
+
+/**
+ * @note Address: 0x800E8638
+ * @note Size: 0x170
+ *
+ * Real SDK function `WriteCallback` (Dolphin CARD library, file-static)
+ * - __CARDWrite's own callback for CARDWriteAsync below, chained across
+ * block boundaries (via EraseCallback) until the requested length is
+ * satisfied, then finalizes the directory entry's timestamp. Ported
+ * directly from pikmin2's identically-built
+ * src/Dolphin/card/CARDWrite.c.
+ */
+static void WriteCallback(s32 channel, s32 result) {
+    CARDControl *card;
+    CARDCallback callback;
+    CARDFatBlock *fat;
+    CARDDirectoryBlock *dir;
+    CARDDir *ent;
+    CARDFileInfo *fileInfo;
+
+    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    if (result < 0) {
+        goto error;
+    }
+
+    fileInfo = card->fileInfo;
+    if (fileInfo->length < 0) {
+        result = CARD_RESULT_CANCELED;
+        goto error;
+    }
+
+    fileInfo->length -= card->sectorSize;
+    if (fileInfo->length <= 0) {
+        dir = __CARDGetDirBlock(card);
+        ent = &dir->entries[fileInfo->fileNo];
+        ent->time = (u32) OSTicksToSeconds(OSGetTime());
+        callback = card->apiCallback;
+        card->apiCallback = NULL;
+        result = __CARDUpdateDir(channel, callback);
+
+    } else {
+        fat = __CARDGetFatBlock(card);
+        fileInfo->offset += card->sectorSize;
+        fileInfo->iBlock = ((u16 *) fat)[fileInfo->iBlock];
+        if (!CARDIsValidBlockNo(card, fileInfo->iBlock)) {
+            result = CARD_RESULT_BROKEN;
+            goto error;
+        }
+        result = __CARDEraseSector(channel, card->sectorSize * (u32) fileInfo->iBlock, EraseCallback);
+    }
+
+    if (result < 0) {
+        goto error;
+    }
+    return;
+
+error:
+    callback = card->apiCallback;
+    card->apiCallback = NULL;
+    __CARDPutControlBlock(card, result);
+    callback(channel, result);
+}
+
+/**
+ * @note Address: 0x800E87A8
+ * @note Size: 0xB0
+ *
+ * Real SDK function `EraseCallback` (Dolphin CARD library, file-static)
+ * - __CARDEraseSector's own callback, writing the just-erased block back
+ * out via __CARDWrite/WriteCallback above. Ported directly from
+ * pikmin2's identically-built src/Dolphin/card/CARDWrite.c.
+ */
+static void EraseCallback(s32 channel, s32 result) {
+    CARDControl *card;
+    CARDCallback callback;
+    CARDFileInfo *fileInfo;
+
+    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    if (result < 0) {
+        goto error;
+    }
+
+    fileInfo = card->fileInfo;
+    result = __CARDWrite(channel, card->sectorSize * (u32) fileInfo->iBlock, card->sectorSize, card->buffer, WriteCallback);
+    if (result < 0) {
+        goto error;
+    }
+    return;
+
+error:
+    callback = card->apiCallback;
+    card->apiCallback = NULL;
+    __CARDPutControlBlock(card, result);
+    callback(channel, result);
+}
+
+/**
+ * @note Address: 0x800E8858
+ * @note Size: 0x114
+ *
+ * Real SDK function `CARDWriteAsync` (Dolphin CARD library). Ported
+ * directly from pikmin2's identically-built src/Dolphin/card/CARDWrite.c.
+ */
+s32 CARDWriteAsync(CARDFileInfo *fileInfo, void *buffer, s32 length, s32 offset, CARDCallback callback) {
+    CARDControl *card;
+    s32 result;
+    CARDDirectoryBlock *dir;
+    CARDDir *ent;
+
+    result = __CARDSeek(fileInfo, length, offset, &card);
+    if (result < 0) {
+        return result;
+    }
+
+    if (OFFSET(offset, card->sectorSize) != 0 || OFFSET(length, card->sectorSize) != 0) {
+        return __CARDPutControlBlock(card, CARD_RESULT_FATAL_ERROR);
+    }
+
+    dir = __CARDGetDirBlock(card);
+    ent = &dir->entries[fileInfo->fileNo];
+    result = __CARDIsWritable(card, ent);
+    if (result < 0) {
+        return __CARDPutControlBlock(card, result);
+    }
+
+    DCStoreRange(buffer, (u32) length);
+    card->apiCallback = callback ? callback : __CARDDefaultApiCallback;
+    card->buffer = buffer;
+    result = __CARDEraseSector(fileInfo->chan, card->sectorSize * (u32) fileInfo->iBlock, EraseCallback);
+    if (result < 0) {
+        __CARDPutControlBlock(card, result);
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x800E896C
+ * @note Size: 0x48
+ *
+ * Real SDK function `CARDWrite` (Dolphin CARD library). Ported directly
+ * from pikmin2's identically-built src/Dolphin/card/CARDWrite.c.
+ */
+s32 CARDWrite(CARDFileInfo *fileInfo, void *buffer, s32 length, s32 offset) {
+    s32 result = CARDWriteAsync(fileInfo, buffer, length, offset, __CARDSyncCallback);
+    if (result < 0) {
+        return result;
+    }
+
+    return __CARDSync(fileInfo->chan);
+}
