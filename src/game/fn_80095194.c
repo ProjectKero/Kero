@@ -9,8 +9,12 @@
 #include "game/fn_8012ED64.h"
 #include "game/sweep_800BC148.h"
 
+/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+ * takes one parameter it's confirmed (True 100%) to ignore entirely,
+ * always returning g_gameSettings.language. This call site's own
+ * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 MaybeGetLanguage(void);
-extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d);
+extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see game/CharacterSelectState.c's own identical local extern; include/game/fn_800BB0F4.h's shared header instead types it s32, a separate-compilation historical mismatch this project already tolerates rather than reconciling */
 extern void fn_800BAF1C(f32 *arg0, f32 farg0, f32 farg1); /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 extern void fn_800BAF28(s16 *arg0, s16 arg1, s16 arg2);   /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit

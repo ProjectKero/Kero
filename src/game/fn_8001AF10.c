@@ -44,7 +44,6 @@ extern f32 lbl_8029CB80;
 /* Still-undecompiled callees out of this pass's scope - signatures
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
-extern void fn_80140DE4(void *heading, void *out);
 extern s32 fn_800AFFB4(void *out, s32 x);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
@@ -53,6 +52,12 @@ extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_80006F3C(void *out);
 extern void fn_8004F6A4(void *a, void *b, void *levelData, f32 c);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+/* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
+ * f32* - this call site passes a u8*-typed pointer expression
+ * (`obj + 0xf8`), which MWCC refuses to implicitly convert to f32*
+ * (verified: "illegal implicit conversion from 'unsigned char *' to
+ * 'float *'"). Kept local with the wider void* param instead. */
+extern void fn_80140DE4(void *heading, void *out);
 
 /**
  * @note Address: 0x8001AF10

@@ -3,6 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/fn_800ABE58.h"
+#include "game/PlayUISound.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_800BDC60.h"
@@ -20,7 +21,6 @@
 #define ASM
 #endif
 
-extern void MaybePlayUISound(s32 code);
 extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 /* Real (ctx, marker, pad, dt) 4-arg call shape - same "resolve tail

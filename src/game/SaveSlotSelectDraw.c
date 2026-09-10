@@ -18,6 +18,10 @@
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
+/* Matches the real definition (src/MSL/printf.c: int(const char *s, const
+ * char *format, ...)) more precisely than the shared SDK header
+ * (include/dolphin/stl.h: int(char*, char*, ...), non-const) - kept
+ * local rather than switching to the weaker-typed header. */
 extern s32 sprintf(char *dst, const char *fmt, ...);
 
 /* A shared, generic {x0,y0,x1,y1,u,v} f32 rect - the exact same shape as

@@ -8,6 +8,12 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/BuildRotationMatrices.h"
+/* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
+ * f32* - this call site passes a u8*-typed pointer expression
+ * (`obj + 0xf8`), which MWCC refuses to implicitly convert to f32*
+ * (verified: "illegal implicit conversion from 'unsigned char *' to
+ * 'float *'"). Kept local with the wider void* param instead. */
+extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_80141044.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -46,7 +52,6 @@ extern f32 lbl_8029CB80;
 /* Still-undecompiled callees out of this pass's scope - signatures
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
-extern void fn_80140DE4(void *heading, void *out);
 extern void fn_8004F678(void *levelData);
 extern void fn_8004FA08(void *actor);
 extern void fn_800191D4(void *actor, void *obj, f32 dt);

@@ -9,6 +9,10 @@
 #include "game/sweep_800CC44C.h"
 #include "game/ResolveRelOffsetEntry.h"
 
+/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+ * takes one parameter it's confirmed (True 100%) to ignore entirely,
+ * always returning g_gameSettings.language. This call site's own
+ * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 MaybeGetLanguage(void);
 extern s8 lbl_8029BC80[4];
 extern u8 *lbl_8029C0A8;

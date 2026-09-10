@@ -13,6 +13,12 @@
 
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
+/* MaybeInvokeMarkerCallbackB's real body (game/InvokeMarkerCallbackA.c,
+ * True 100%) is confirmed 2-arg (s32 flags16, void *pos) - ignores a 3rd
+ * argument entirely. This call site's own real disasm still sets up a
+ * real f32 3rd argument (20.0f) before the `bl`, so the wider local
+ * extern is the correct match here, not the real 2-arg header
+ * (include/game/InvokeMarkerCallbackA.h). */
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
 extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this

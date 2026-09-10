@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/PoolNodeList.h"
 
 extern void *g_actorManager;
-extern void MaybeReleasePoolNode(s32 unused, void *node); /* real 2-param signature, game/ReleasePoolNode.c - no shared header exists yet, other callers each declare their own local extern (some with extra dead args) */
 
 /**
  * @note Address: 0x8004D4B8

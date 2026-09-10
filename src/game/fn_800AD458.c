@@ -8,6 +8,7 @@
 #include "game/fn_8012D2B4.h"
 #include "game/fn_800AD458.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/PoolNodeList.h"
 
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c */
 extern f32 lbl_8029ED04;
@@ -162,7 +163,6 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_800A9E1C(void *owner, void *node);
     extern void fn_800A9A04(void *owner);
     extern void *fn_800AA7CC(void);
-    extern void MaybeReleasePoolNode(s32 unused, void *node);
 
     s32 i;
     u8 *rec;

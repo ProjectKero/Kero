@@ -17,6 +17,7 @@
 #include "game/fn_80141044.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/ActorManagerViewportWidgetHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -35,7 +36,6 @@ extern s32 fn_80041610(void *a, void *b, u16 *out);
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (ctx, index, arg2) confirmed via this function's own 4 call sites. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
-extern void fn_800BDA6C(void);
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_800BDCAC(void *ctx, s32 a, void *b, f32 c);
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
@@ -393,7 +393,7 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
                 {
                     void *newActor = fn_800ABF8C(actorManager, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
-                    fn_800BDA6C();
+                    fn_800BDA6C(newActor);
                     fn_800BDC60(newActor, M2C_FIELD(rec2, void **, 0x10), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
                     fn_800BDAA8(newActor, (u8 *) arg0 + 0x324, 1);
 

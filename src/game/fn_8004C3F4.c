@@ -8,6 +8,7 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/Vec3NormalizeH.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -15,7 +16,22 @@
 #define ASM
 #endif
 
+/* MaybeInvokeMarkerCallbackB's real body (game/InvokeMarkerCallbackA.c,
+ * True 100%) is confirmed 2-arg (s32 flags16, void *pos) - ignores a 3rd
+ * argument entirely. This call site's own real disasm still sets up a
+ * real f32 3rd argument (lbl_8029D514/lbl_8029D528) before the `bl`, so
+ * the wider local extern is the correct match here, not the real 2-arg
+ * header (include/game/InvokeMarkerCallbackA.h). */
 extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
+/* MaybeSetActorExtraDataShortField0x28's real body (game/
+ * SetActorExtraDataShortField0x28.c, True 100%) returns void - it's a
+ * pure 2-field store, never sets up a real return value. This still-
+ * NonMatching function's case-7 handler reads r3 after the call as a
+ * `void *` and returns it further up the call chain, matching this
+ * function's own current (unfinished, 77.8% fuzzy) disasm shape; kept
+ * local rather than switching to the real void-returning header, which
+ * would make that line a compile error. Not yet independently
+ * reverified against retail bytes for this specific residual. */
 extern void *MaybeSetActorExtraDataShortField0x28(void *ctx, s32 value);
 extern void MaybeSetRenderSlotFlags2(void *ctx, s32 flag);
 /* Real 4-arg call shape observed here doesn't match the position of
@@ -37,7 +53,6 @@ extern void fn_8004281C(void *dst, void *out, void *src);
 extern f32 fn_8004298C(s32 a, f32 b, f32 c, f32 d);
 extern s32 fn_80042AE8(void);
 extern f32 Fmodf(f32 a);
-extern void fn_80140E6C(register void *dir);
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed at this function's own case-6 call site. */
 extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);

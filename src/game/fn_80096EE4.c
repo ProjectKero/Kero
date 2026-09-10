@@ -16,6 +16,8 @@
 #include "game/fn_800CB8D8.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/Vec3NormalizeH.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,10 +29,8 @@ extern const f32 kRsqrtNRCoeffs;
 extern void fn_80008FAC(void *arg0, u8 slot);
 extern void fn_800111F4(s32 a, s32 b);
 extern s32 fn_80041610(void *a, void *b, u16 *out);
-extern void fn_800BDA6C(void);
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_800BDCAC(void *ctx, s32 a, void *b, f32 c);
-extern void fn_80140E6C(register void *dir);
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed via this function's own tail call. */
 extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);
@@ -239,7 +239,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
 
             newActor = fn_800ABF8C(actorManager, 0);
             M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
-            fn_800BDA6C();
+            fn_800BDA6C(newActor);
             fn_800BDC60(newActor, M2C_FIELD(rec, void **, 4), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
             fn_800BDAA8(newActor, (u8 *) M2C_FIELD(rec, void **, 4) + 0x5C, 1);
 

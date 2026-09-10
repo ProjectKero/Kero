@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include "game/HolePreviewState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
@@ -18,7 +19,6 @@ extern void ReleaseGameHeapResourceEntry(void *a);
 extern void fn_800BEF70(s32 *arg0);
 extern void HeapFreeThunk(void *ptr);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
-extern void memset(void *dst, s32 val, s32 size);
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */

@@ -8,6 +8,10 @@
 #include "game/sweep_800BC148.h"
 
 extern void ClearPadSlotFlags(u32 mask);
+/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+ * takes one parameter it's confirmed (True 100%) to ignore entirely,
+ * always returning g_gameSettings.language. This call site's own
+ * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 MaybeGetLanguage(void);
 extern void *fn_800BC6D0(void);
 extern void fn_800BC59C(void *widget, void (*callback)(void), s32 a, s32 b); /* real 4-arg call shape confirmed via this call site - m2c's own raw output guessed a spurious 5th trailing void* argument from a leftover-live register (r7, reloaded fresh from ctx->708 right before the real call, not actually read by it) */

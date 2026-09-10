@@ -47,7 +47,6 @@ extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
-extern void fn_80140E6C(f32 *v);
 
 /**
  * @note Address: 0x80013E44

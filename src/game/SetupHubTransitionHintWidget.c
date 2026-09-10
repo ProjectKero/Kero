@@ -4,6 +4,10 @@
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BC53C.h"
 
+/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+ * takes one parameter it's confirmed (True 100%) to ignore entirely,
+ * always returning g_gameSettings.language. This call site's own
+ * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 MaybeGetLanguage(void);
 #include "game/SaveSlotState.h"
 

@@ -13,6 +13,7 @@
 #include "game/fn_80041A14.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_8001EF20.h"
+#include "game/PoolNodeList.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -127,7 +128,6 @@ extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 th
 extern void fn_800224DC(s32 self, s32 index);
 extern void AddPlayerSlotFloatDelta(s32 index, f32 delta);
 extern void MaybeIncrementStickyErrorCounter(void);
-extern void MaybeReleasePoolNode(s32 unused, void *node);
 extern void fn_80007420(void *actor, void *obj);
 
 /**

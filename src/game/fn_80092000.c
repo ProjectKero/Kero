@@ -3,6 +3,7 @@
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
+#include "game/PlayUISound.h"
 #include "game/fn_80010C58.h"
 #include "game/fn_800ABE58.h"
 #include "game/fn_800224DC.h"
@@ -19,7 +20,6 @@
  * +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE, else
  * returns FALSE. Does not read/use any float argument register. */
 extern s32 fn_800ABDD4(void *out);
-extern void MaybePlayUISound(s32 code);
 extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
