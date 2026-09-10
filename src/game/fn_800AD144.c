@@ -33,10 +33,19 @@ extern void fn_800A6118(s32 a, f32 dt);
  * fixing 2 real gaps found via rawdiff: the `owner != 0` check needs to be
  * an unsigned compare (retail's `cmplwi`, not a signed `cmpwi` - fixed by
  * typing `owner` as `u32`) and the earlier `s32 actorManager` param type
- * for `owner`'s source field. Sole remaining residual (2 raw words) is a
- * register tie-break (r0 vs r4) on the `actorManager+0x10` flag check -
- * tried several local-variable restructurings, none moved it, not chased
- * further.
+ * for `owner`'s source field. Sole remaining residual (2 raw words, offsets
+ * +0x44/+0x48) is a pure register tie-break: retail loads the
+ * `actorManager+0x10` flag into r4 (`lwz r4, 0x10(r31)` / `cmplwi r4, 0`),
+ * our build loads it into r0 - every other instruction in the function is
+ * byte-identical. Re-attempted 2026-09-10 with a real isolated permuter
+ * scaffold (tools/permuter_new.py + tools/permuter_run.py, genetic/
+ * population mode, -j 16): two separate ~8-9 minute runs (~118k combined
+ * iterations) never produced a candidate below the base score of 10 (the
+ * unmodified source's own score). Also manually tried the
+ * register-tiebreak playbook's declaration-order/block-scoping levers
+ * (naming the flag load as its own local, swapping its declaration order
+ * against `owner`) - neither moved the allocator's choice. Confirmed
+ * plateau; not chased further.
  */
 void fn_800AD144(s32 actorManager, f32 dt) {
     u8 *am = (u8 *) actorManager;
