@@ -52,21 +52,35 @@ typedef struct KeyRecordNode {
  * disasm - matches the order every existing caller/extern already
  * guesses. Sole confirmed caller: game/AllocRenderSlotFromKey.c (as
  * `fn_8013B860`, not yet renamed there).
+ *
+ * RE-VERIFIED 2026-09-03's "45/76 raw diffs" corrected-NonMatching flag:
+ * found 2 real bugs. (1) the 2 separate `return NULL;` statements (the
+ * GameHeapAlloc failure and the fn_8012A628 failure) each compiled to
+ * their OWN "li r3,0; b <exit>" block instead of retail's single shared
+ * tail - rewritten as `goto fail;`/one `fail: return NULL;` block,
+ * matching retail's real single-fail-path shape and dropping the
+ * function from 76 to 71 real instructions (matching retail's own count
+ * exactly). (2) the bucket-link section used a locally-cached
+ * `bucketIndex` value instead of rereading `node->bucketIndex` from
+ * memory for both the `*bucket`/`node->next` address computations, unlike
+ * retail's own confirmed double-reload. 42/71 raw diffs remain (down from
+ * 45/76): the hash-computation reassociation and indexed-vs-displacement
+ * bucket-address addressing, same residual class as game/fn_8013B410.c's
+ * own lookup counterpart - tried computing the shift term as its own
+ * statement first (matching retail's apparent add order), regressed
+ * (69 instructions, worse); reverted. Not chased further.
  */
 void *fn_8013B860(void *mgrSub, const char *key, void *data, s32 dataSize, u32 *outValue) {
- /* still undecompiled */
-
     u8 *mgr = (u8 *) mgrSub;
     void *copy = GameHeapAlloc(dataSize);
     KeyRecordNode *node;
     void *result;
     s32 hash;
-    u8 bucketIndex;
     KeyRecordNode **bucket;
     u32 count;
 
     if (copy == NULL) {
-        return NULL;
+        goto fail;
     }
     memcpy(copy, data, dataSize);
 
@@ -77,19 +91,21 @@ void *fn_8013B860(void *mgrSub, const char *key, void *data, s32 dataSize, u32 *
     result = fn_8012A628(node->record, copy);
     node->value = (u32) result;
     if (result == NULL) {
-        return NULL;
+        goto fail;
     }
 
     node->type = 2;
     hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
-    bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
-    node->bucketIndex = bucketIndex;
+    node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
     node->key = key;
 
-    bucket = (KeyRecordNode **) (mgr + bucketIndex * 4 + 0x48);
+    bucket = (KeyRecordNode **) (mgr + node->bucketIndex * 4 + 0x48);
     node->next = *bucket;
     *bucket = node;
 
     *outValue = node->value;
     return result;
+
+fail:
+    return NULL;
 }

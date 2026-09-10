@@ -17,6 +17,7 @@ typedef struct {
  * `lfs`/`stfs`) - kept as `RawWords3` to match. */
 typedef struct KeyLinkNode {
     struct KeyLinkNode *next; /* 0x00 */
+    u32 unk04;                 /* 0x04, unconfirmed - never read by this function */
     void *link;               /* 0x08 */
     const char *key;          /* 0x0c */
     RawWords3 vecA;            /* 0x10 */
@@ -39,6 +40,15 @@ typedef struct KeyLinkNode {
  * caller is game/AllocRenderSlotFromKey.c (as `fn_8013B4D0`, not yet
  * renamed there), which also mistypes `key` as a plain `s32` - see
  * game/fn_8013B410.c's own comment on that harmless-for-codegen mistype.
+ *
+ * RE-VERIFIED 2026-09-03's "35/71 raw diffs" corrected-NonMatching flag:
+ * same real struct-layout bug as game/fn_8013B410.c's own KeyRecordNode -
+ * `link` was declared right after `next` with no filler, so it packed at
+ * 0x04 instead of the real 0x08 (pushing `key`/`vecA`/`vecB` off by 4
+ * too). Added the missing `unk04` filler field; the node-copy body (the
+ * `vecA`/`vecB` field copies and `link` return) is now byte-IDENTICAL.
+ * 24/71 raw diffs remain, same class as fn_8013B410.c's own residual -
+ * confined to the hash/bucket-address preamble, not chased further.
  */
 void *fn_8013B4D0(void *mgrSub, const char *key, void *outVecA, void *outVecB) {
     s32 hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;

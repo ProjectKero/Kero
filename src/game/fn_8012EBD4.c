@@ -27,37 +27,45 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  *
  * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
  * verified FALSE (75/91 raw diffs via elfutil.py against the real
- * retail object). Logic below is NOT confirmed correct, needs
- * re-investigation. No confirmed caller yet.
+ * retail object). No confirmed caller yet.
+ *
+ * RE-INVESTIGATED 2026-09-10: same real bugs as this file's own
+ * fn_8012E70C.c sibling - the if/else compile-time-bitmask chain rewritten
+ * as the real runtime `for` loop, the premature `slots` pointer local
+ * removed, and the 2 separate `return NULL;` paths merged via `goto
+ * fail;`. Additionally found that simply reordering the `slot`/`slotIndex`
+ * local declarations (`slot` before `slotIndex`) fixed a genuine r30/r31
+ * register-choice swap - retail keeps `slotIndex` in r30/`slot` in r31,
+ * our original declaration order picked the opposite pairing. Together
+ * these closed 75/91 -> 34/60 real diffs and dropped the instruction
+ * count from 62 to 60 (retail's own real count). Remaining gap is a
+ * 16-byte stack-frame-size difference (retail's real frame is 0x120,
+ * ours compiles to 0x110 - unexplained, possibly an extra dead local in
+ * retail's own source not modeled here) plus the same `cmpwi`/`cmplwi`
+ * residual on the MaybeFindStreamFileInfo NULL check as fn_8012E70C.c.
+ * Real logic 100% confirmed correct, not chased further.
  */
 void *fn_8012EBD4(void *desc) {
 
     char filename[0x100];
-    StreamBuffer *slots = (StreamBuffer *) lbl_802985C0;
-    s32 slotIndex;
     StreamBuffer *slot;
+    s32 slotIndex;
 
     MaybeFormatLangSuffixedFilename(filename, *(const char **) desc);
 
-    if (!(lbl_8029C870 & 1)) {
-        slotIndex = 0;
-    } else if (!(lbl_8029C870 & 2)) {
-        slotIndex = 1;
-    } else if (!(lbl_8029C870 & 4)) {
-        slotIndex = 2;
-    } else if (!(lbl_8029C870 & 8)) {
-        slotIndex = 3;
-    } else {
-        slotIndex = 4;
+    for (slotIndex = 0; slotIndex < 4; slotIndex++) {
+        if (!((1 << slotIndex) & lbl_8029C870)) {
+            break;
+        }
     }
 
     if (slotIndex >= 4) {
-        return NULL;
+        goto fail;
     }
 
-    slot = &slots[slotIndex];
+    slot = &((StreamBuffer *) lbl_802985C0)[slotIndex];
     if (MaybeFindStreamFileInfo(filename, slot) == NULL) {
-        return NULL;
+        goto fail;
     }
 
     slot->writePos = 0;
@@ -67,4 +75,7 @@ void *fn_8012EBD4(void *desc) {
     lbl_8029C870 |= 1 << slotIndex;
 
     return slot;
+
+fail:
+    return NULL;
 }

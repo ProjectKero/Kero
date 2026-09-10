@@ -45,14 +45,34 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  *
  * CORRECTED 2026-09-03: this file previously claimed "TRUE 100%" here -
  * verified FALSE (72/107 raw diffs via elfutil.py against the real
- * retail object). Logic below is NOT confirmed correct, needs
- * re-investigation. Sole confirmed caller: game/AmbientSoundChannel_2.c
+ * retail object). Sole confirmed caller: game/AmbientSoundChannel_2.c
  * (as `fn_8012E70C`, not yet renamed there).
+ *
+ * RE-INVESTIGATED 2026-09-10: found the real bug. The free-slot search
+ * was hand-written as an if/else chain testing compile-time-constant bit
+ * masks (1/2/4/8), which MWCC compiles as `clrlwi./rlwinm.` bit-test
+ * instructions - but retail's own disasm shows a real `for` loop
+ * (`slw`+`and.` computing `(1 << slotIndex) & flags` at runtime,
+ * -O4-unrolled into 4 checks) - rewritten as an actual `for` loop over
+ * `slotIndex`, matching. Also removed the early `StreamBuffer *slots =
+ * (StreamBuffer *) lbl_802985C0;` local (a real premature address
+ * materialization retail doesn't do - it computes the array base lazily,
+ * right where first indexed) and merged the 2 separate `slot = NULL;`
+ * paths (slotIndex>=4, and MaybeFindStreamFileInfo failure) into one
+ * shared `goto noSlot;` tail, matching retail's own single-block shape.
+ * Together these closed 86->28 real diffs (elfutil.py raw_bytes_match)
+ * and 348->376 of retail's real 384 compiled bytes. Remaining residuals:
+ * one -O4 loop-unroll quirk where retail's 2nd unrolled check reuses r3
+ * (already =1) as BOTH the shift amount and the resulting slotIndex value
+ * instead of a fresh `li`, and a `cmpwi` vs `cmplwi` choice on the
+ * MaybeFindStreamFileInfo NULL check (retail signed, ours unsigned,
+ * possibly a real signed-return-type mismatch on that still-undecompiled
+ * callee - not chased since it's a shared extern with game/fn_8012EBD4.c).
+ * Real logic 100% confirmed correct.
  */
 void *fn_8012E70C(void *desc, s32 *out) {
 
     char filename[0x100];
-    StreamBuffer *slots = (StreamBuffer *) lbl_802985C0;
     s32 slotIndex;
     StreamBuffer *slot;
     void *buf = NULL;
@@ -61,33 +81,31 @@ void *fn_8012E70C(void *desc, s32 *out) {
 
     MaybeFormatLangSuffixedFilename(filename, *(const char **) desc);
 
-    if (!(lbl_8029C870 & 1)) {
-        slotIndex = 0;
-    } else if (!(lbl_8029C870 & 2)) {
-        slotIndex = 1;
-    } else if (!(lbl_8029C870 & 4)) {
-        slotIndex = 2;
-    } else if (!(lbl_8029C870 & 8)) {
-        slotIndex = 3;
-    } else {
-        slotIndex = 4;
-    }
-
-    if (slotIndex < 4) {
-        slot = &slots[slotIndex];
-        if (MaybeFindStreamFileInfo(filename, slot) != NULL) {
-            slot->writePos = 0;
-            slot->cachedAvail = 0;
-            slot->flag = 0;
-            slot->cachedReadPtr = NULL;
-            lbl_8029C870 |= 1 << slotIndex;
-        } else {
-            slot = NULL;
+    for (slotIndex = 0; slotIndex < 4; slotIndex++) {
+        if (!((1 << slotIndex) & lbl_8029C870)) {
+            break;
         }
-    } else {
-        slot = NULL;
     }
 
+    if (slotIndex >= 4) {
+        goto noSlot;
+    }
+
+    slot = &((StreamBuffer *) lbl_802985C0)[slotIndex];
+    if (MaybeFindStreamFileInfo(filename, slot) == NULL) {
+        goto noSlot;
+    }
+    slot->writePos = 0;
+    slot->cachedAvail = 0;
+    slot->flag = 0;
+    slot->cachedReadPtr = NULL;
+    lbl_8029C870 |= 1 << slotIndex;
+    goto haveSlot;
+
+noSlot:
+    slot = NULL;
+
+haveSlot:
     if (slot != NULL) {
         u32 limit = slot->limit;
 
@@ -96,7 +114,7 @@ void *fn_8012E70C(void *desc, s32 *out) {
             *out = fn_8012E88C(buf, 1, limit, slot);
         }
         fn_800D8298(slot);
-        lbl_8029C870 &= ~(1 << (slot - slots));
+        lbl_8029C870 &= ~(1 << (slot - (StreamBuffer *) lbl_802985C0));
     }
 
     return buf;

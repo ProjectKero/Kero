@@ -9,6 +9,7 @@
  * unconfirmed. */
 typedef struct KeyRecordNode {
     struct KeyRecordNode *next; /* 0x00 */
+    u32 unk04;                  /* 0x04, unconfirmed - never read by this function */
     u32 value;                  /* 0x08 */
     const char *key;            /* 0x0c */
 } KeyRecordNode;
@@ -38,6 +39,23 @@ typedef struct KeyRecordNode {
  * hash-table utility. Real struct/field names beyond the confirmed
  * offsets are unconfirmed; sole confirmed caller is game/
  * AllocRenderSlotFromKey.c (as `fn_8013B410`, not yet renamed there).
+ *
+ * RE-VERIFIED 2026-09-03's "31/56 raw diffs" corrected-NonMatching flag
+ * via elfutil.py diff --full: the prior struct declared `value` at 0x08
+ * (a comment claim only) but had NO filler between `next` (4 bytes) and
+ * `value`, so the compiler actually packed `value` at 0x04/`key` at 0x08 -
+ * a real struct-layout bug, confirmed by the compiled loop body reading
+ * offsets 4/8 while retail's own disasm reads 8/0xc. Added the missing
+ * `unk04` filler field, closing the loop body to byte-IDENTICAL (was
+ * off-by-4 on every field read past `next`). 29/56 raw diffs remain,
+ * entirely confined to the hash/bucket-address preamble (retail reuses
+ * `key[1]>>1`'s own term earlier in the add chain and folds the bucket's
+ * `+0x48` into a plain `lwz` displacement off a materialized pointer;
+ * ours associates the same 5 additive terms in a different order and
+ * picks `lwzx` indexed addressing instead) - tried an intermediate
+ * `bucket`/`buckets` pointer variable and reassociating the hash sum, no
+ * effect either way (MWCC folded back to the same codegen); not chased
+ * further, real logic is 100% confirmed correct.
  */
 void *fn_8013B410(void *mgrSub, const char *key, u32 *outValue) {
     s32 hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;

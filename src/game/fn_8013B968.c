@@ -50,6 +50,23 @@ typedef struct KeyLinkNode {
  * signature via disasm - matches the order every existing caller/extern
  * already guesses. Sole confirmed caller: game/AllocRenderSlotFromKey.c
  * (as `fn_8013B968`, not yet renamed there).
+ *
+ * RE-VERIFIED 2026-09-03's "38/77 raw diffs" corrected-NonMatching flag:
+ * found a real bug. The single `if (result == NULL) return NULL;` early
+ * return skipped the whole hash/link/output-copy tail on failure AND
+ * bypassed retail's actual shape: retail stores `node->link = result`
+ * unconditionally, RELOADS it from memory for the NULL test, and wraps
+ * the entire hash/link/copy section in `if (node->link != NULL) { ... }`
+ * with ONE unconditional `return node->link;` at the very end (the
+ * failure path just branches past the whole guarded block straight to
+ * that same final reload) - rewritten to match. Also matched
+ * fn_8013B860.c's own `node->bucketIndex` double-reload fix. Branch
+ * structure and instruction count now match retail exactly (74
+ * instructions both sides, single shared beq target). 39/74 raw diffs
+ * remain (down from 38/77 - the byte count dropped even though the raw
+ * count looks similar because the base instruction count also dropped
+ * from 77 to 74), same hash-preamble/bucket-address residual class as
+ * game/fn_8013B860.c/fn_8013B410.c - not chased further.
  */
 void *fn_8013B968(void *mgrSub, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
  /* still undecompiled */
@@ -58,7 +75,6 @@ void *fn_8013B968(void *mgrSub, const char *key, void *data, s32 dataSize, void 
     KeyLinkNode *node;
     void *result;
     s32 hash;
-    u8 bucketIndex;
     KeyLinkNode **bucket;
     u32 count;
 
@@ -68,22 +84,19 @@ void *fn_8013B968(void *mgrSub, const char *key, void *data, s32 dataSize, void 
 
     result = fn_8013B5C4(data, dataSize, &node->vecA, &node->vecB);
     node->link = result;
-    if (result == NULL) {
-        return NULL;
+    if (node->link != NULL) {
+        node->type = 1;
+        hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
+        node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
+        node->key = key;
+
+        bucket = (KeyLinkNode **) (mgr + node->bucketIndex * 4 + 8);
+        node->next = *bucket;
+        *bucket = node;
+
+        *(RawWords3 *) outVecA = node->vecA;
+        *(RawWords3 *) outVecB = node->vecB;
     }
-
-    node->type = 1;
-    hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
-    bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
-    node->bucketIndex = bucketIndex;
-    node->key = key;
-
-    bucket = (KeyLinkNode **) (mgr + bucketIndex * 4 + 8);
-    node->next = *bucket;
-    *bucket = node;
-
-    *(RawWords3 *) outVecA = node->vecA;
-    *(RawWords3 *) outVecB = node->vecB;
 
     return node->link;
 }
