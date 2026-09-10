@@ -36,14 +36,16 @@ sys.path.insert(0, os.path.join(PROJECT_ROOT, "tools"))
 import elfutil  # noqa: E402
 
 VERSION = "GKREB2"
-COMPILER_VERSION = "2.6"
 OBJ_DIR = os.path.join(PROJECT_ROOT, "build", VERSION, "obj")
 ASM_DIR = os.path.join(PROJECT_ROOT, "build", VERSION, "asm")
 CTX_PATH = os.path.join(PROJECT_ROOT, "build", "ctx_pp2.c")
 M2C_PY = os.path.join(PROJECT_ROOT, "tools", "m2c", "m2c.py")
 M2C_MACROS_DIR = os.path.join(PROJECT_ROOT, "tools", "m2c")
-MWCCEPPC = os.path.join(PROJECT_ROOT, "build", "compilers", "GC", COMPILER_VERSION, "mwcceppc.exe")
 OBJDIFF_CLI = os.path.join(PROJECT_ROOT, "build", "tools", "objdiff-cli.exe")
+
+
+def _mwcceppc(mw_version: str) -> str:
+    return os.path.join(PROJECT_ROOT, "build", "compilers", "GC", mw_version, "mwcceppc.exe")
 
 OUT_DIR = os.path.join(PROJECT_ROOT, "build", "m2c_sweep")
 RESULTS_PATH = os.path.join(OUT_DIR, "results.jsonl")
@@ -52,8 +54,34 @@ MATCHES_DIR = os.path.join(OUT_DIR, "matches")
 SPLITS_PATH = os.path.join(PROJECT_ROOT, "config", VERSION, "splits.txt")
 CONFIGURE_PATH = os.path.join(PROJECT_ROOT, "configure.py")
 CONFIG_JSON_PATH = os.path.join(PROJECT_ROOT, "build", VERSION, "config.json")
-SWEEP_LIB_DIR = os.path.join(PROJECT_ROOT, "src", "game", "sweep")
-SWEEP_LIB_NAME = "game/sweep"
+# One catch-all "<subsystem>/sweep" lib per CFLAGS_VARIANTS entry, each
+# pinned to the SAME mw_version that variant was verified against during
+# scan - a run confirmed byte-exact under "dolphin_125n" MUST land in a lib
+# whose mw_version is really GC/1.2.5n, or the next real build silently
+# recompiles it with the wrong compiler and the match breaks (see
+# find_runs()'s docstring / kero_compiler_config_playbook memory). Literal
+# mw_version strings here are Python source text embedded into configure.py,
+# not the CFLAGS_VARIANTS dict values.
+SWEEP_LIB_CONFIGS = {
+    "game_27": {
+        "lib": "game/sweep",
+        "dir": os.path.join(PROJECT_ROOT, "src", "game", "sweep"),
+        "mw_version_py": "config.linker_version",
+        "progress_category": "game",
+    },
+    "dolphin_125n": {
+        "lib": "dolphin/sweep",
+        "dir": os.path.join(PROJECT_ROOT, "src", "dolphin", "sweep"),
+        "mw_version_py": '"GC/1.2.5n"',
+        "progress_category": "sdk",
+    },
+    "msl_13": {
+        "lib": "MSL/sweep",
+        "dir": os.path.join(PROJECT_ROOT, "src", "MSL", "sweep"),
+        "mw_version_py": '"GC/1.3"',
+        "progress_category": "sdk",
+    },
+}
 DOL_TARGET = f"build/{VERSION}/main.dol"
 BUILD_VERIFY_TIMEOUT = 300
 CONFIGURE_TIMEOUT = 60
@@ -63,19 +91,45 @@ CONFIGURE_TIMEOUT = 60
 # guessing indentation/structure of the surrounding Python.
 CONFIGURE_INSERT_ANCHOR = '    {\n        "lib": "MSL",'
 
-CFLAGS_BASE = [
+# The exact per-lib (mw_version, cflags) combos actually used by the real
+# build, read directly out of build.ninja (see kero_compiler_config_playbook
+# memory) - NOT hand-guessed. A candidate function's real retail bytes were
+# produced by whatever compiler version+flags its own subsystem uses, so
+# testing against the wrong one makes a byte-exact match structurally
+# impossible while looking like an ordinary residual codegen gap (exactly
+# what happened here: a single hardcoded "GC/2.6" - stale, not used ANYWHERE
+# in the current build.ninja at all - silently reduced a fresh 1558-candidate
+# scan to 0 confirmed matches before this was caught and fixed).
+# There are 3 distinct mw_version values project-wide (1.2.5n, 1.3, 2.7);
+# within each, one cflags shape covers the large majority of files (a
+# handful of individual files override one extra flag, e.g. -sdata 0 - not
+# worth chasing per-candidate since sweep candidates don't have a home file
+# yet to look an override up for).
+CFLAGS_COMMON = [
     "-nodefaults", "-proc", "gekko", "-align", "powerpc", "-enum", "int", "-fp", "hardware",
     "-Cpp_exceptions", "off", "-O4,p", "-inline", "auto",
     "-pragma", "cats off", "-pragma", "warn_notinlined off",
     "-maxerrors", "1", "-nosyspath", "-RTTI", "off", "-fp_contract", "on",
-    "-str", "reuse", "-multibyte", "-DNDEBUG=1",
+    "-str", "reuse", "-use_lmw_stmw", "on", "-multibyte",
     "-i", "include", "-i", f"build/{VERSION}/include",
     "-i", "tools/m2c",
-    f"-DBUILD_VERSION=0", f"-DVERSION_{VERSION}",
+    "-DBUILD_VERSION=0", f"-DVERSION_{VERSION}", "-DNDEBUG=1",
 ]
+# variant name -> (mw_version, cflags)
 CFLAGS_VARIANTS = {
-    "base": CFLAGS_BASE,
-    "lmw": CFLAGS_BASE + ["-use_lmw_stmw", "on"],
+    # "game" lib (config.linker_version = GC/2.7) - the large majority of
+    # the project (game/*, game/sweep/*, zlib/*) and where every function
+    # this tool integrates actually lands.
+    "game_27": ("2.7", CFLAGS_COMMON + ["-lang=c"]),
+    # "dolphin/*" libs (OS/pad/gx/dvd/vi/etc.) - identical cflags text to
+    # the game lib, but compiled with the older GC/1.2.5n compiler.
+    "dolphin_125n": ("1.2.5n", CFLAGS_COMMON + ["-lang=c"]),
+    # MSL/TRK_MINNOW_DOLPHIN/Runtime.PPCEABI.H libs - GC/1.3 plus its own
+    # extra flag block.
+    "msl_13": ("1.3", CFLAGS_COMMON + [
+        "-str", "reuse,pool,readonly", "-common", "off",
+        "-inline", "deferred,auto", "-char", "signed", "-lang=c",
+    ]),
 }
 
 M2C_TIMEOUT = 60
@@ -280,10 +334,10 @@ def process_one(item):
 
         best = None  # (mismatches, total, variant)
         compile_errors = {}
-        for variant, cflags in CFLAGS_VARIANTS.items():
+        for variant, (mw_version, cflags) in CFLAGS_VARIANTS.items():
             out_o = os.path.join(workdir, f"out_{variant}.o")
             rc, cout, cerr, timed_out = _run(
-                [MWCCEPPC, "-c", *cflags, "-o", out_o, src_path], COMPILE_TIMEOUT
+                [_mwcceppc(mw_version), "-c", *cflags, "-o", out_o, src_path], COMPILE_TIMEOUT
             )
             if timed_out:
                 compile_errors[variant] = "timeout"
@@ -527,7 +581,14 @@ def find_runs(min_count=2, min_size=0):
     they all won under the SAME compile-flag variant (mixing variants into
     one translation unit risks silently breaking whichever functions needed
     the other one). Runs below both thresholds are dropped rather than
-    integrated as isolated tiny splits - see kero_linker_hang_bug memory."""
+    integrated as isolated tiny splits - see kero_linker_hang_bug memory.
+
+    Every run's variant must be a key of SWEEP_LIB_CONFIGS - integrate()
+    routes each run into that variant's OWN "<subsystem>/sweep" lib block,
+    pinned to the exact mw_version that variant was verified against (see
+    SWEEP_LIB_CONFIGS's own comment / kero_compiler_config_playbook memory).
+    A run is never split across two variants' libs even if adjacent (the
+    per-function variant continuity check below already enforces this)."""
     results = load_results_dict()
     blobs = build_full_ordering()
     runs = []
@@ -538,7 +599,7 @@ def find_runs(min_count=2, min_size=0):
         while i < n:
             addr, size, name = funcs[i]
             r = results.get(name)
-            if r is None or r.get("status") != "match":
+            if r is None or r.get("status") != "match" or r.get("variant") not in SWEEP_LIB_CONFIGS:
                 i += 1
                 continue
             variant = r.get("variant")
@@ -637,13 +698,16 @@ def already_integrated_starts():
     starts = set()
     if os.path.exists(SPLITS_PATH):
         text = open(SPLITS_PATH, encoding="utf-8").read()
-        for m in __import__("re").finditer(r"game/sweep/sweep_([0-9A-F]{8})\.c:", text):
-            starts.add(int(m.group(1), 16))
+        for cfg in SWEEP_LIB_CONFIGS.values():
+            pattern = re.escape(cfg["lib"]) + r"/sweep_([0-9A-F]{8})\.c:"
+            for m in re.finditer(pattern, text):
+                starts.add(int(m.group(1), 16))
     return starts
 
 
 def integrate(min_count, min_size, commit, limit=None):
-    os.makedirs(SWEEP_LIB_DIR, exist_ok=True)
+    for cfg in SWEEP_LIB_CONFIGS.values():
+        os.makedirs(cfg["dir"], exist_ok=True)
     print("Regenerating obj/asm from the current splits.txt to guarantee a clean baseline (dtk doesn't prune orphaned auto blobs on its own)...")
     regenerate_split()
     all_runs = find_runs(min_count, min_size)
@@ -688,40 +752,52 @@ def integrate(min_count, min_size, commit, limit=None):
     new_c_files = []
 
     try:
-        # 1. write the new .c files
+        # 1. write the new .c files (each into its variant's own sweep dir)
         for r in runs:
-            path = os.path.join(SWEEP_LIB_DIR, f"sweep_{r['start']:08X}.c")
+            cfg = SWEEP_LIB_CONFIGS[r["variant"]]
+            path = os.path.join(cfg["dir"], f"sweep_{r['start']:08X}.c")
             with open(path, "w", encoding="utf-8") as f:
                 f.write(make_run_source(r))
             new_c_files.append(path)
 
-        # 2. append to splits.txt
+        # 2. append to splits.txt (each under its variant's own lib name)
         splits_addition = "\n"
         for r in runs:
-            splits_addition += f"{SWEEP_LIB_NAME}/sweep_{r['start']:08X}.c:\n"
+            lib = SWEEP_LIB_CONFIGS[r["variant"]]["lib"]
+            splits_addition += f"{lib}/sweep_{r['start']:08X}.c:\n"
             splits_addition += f"\t.text       start:{r['start']:#010x} end:{r['end']:#010x}\n\n"
         with open(SPLITS_PATH, "w", encoding="utf-8") as f:
             f.write(orig_splits.rstrip("\n") + "\n" + splits_addition)
 
-        # 3. insert a new lib dict block into configure.py, right before MSL
+        # 3. insert one new lib dict block per variant actually present in
+        # this batch, right before MSL - each pinned to that variant's own
+        # real mw_version (see SWEEP_LIB_CONFIGS), never a single shared one.
         if CONFIGURE_INSERT_ANCHOR not in orig_configure:
             raise RuntimeError("configure.py insertion anchor not found - configure.py structure changed, aborting without writing it")
-        obj_lines = []
+        runs_by_variant = {}
         for r in runs:
-            extra = ', extra_cflags=["-use_lmw_stmw on"]' if r["variant"] == "lmw" else ""
-            obj_lines.append(f'            Object(Matching, "{SWEEP_LIB_NAME}/sweep_{r["start"]:08X}.c"{extra}),  # auto-integrated: {", ".join(r["symbols"])}\n')
-        new_block = (
-            "    {\n"
-            f'        "lib": "{SWEEP_LIB_NAME}",\n'
-            '        "mw_version": config.linker_version,\n'
-            '        "cflags": cflags_base,\n'
-            '        "progress_category": "game",\n'
-            '        "objects": [\n'
-            + "".join(obj_lines) +
-            "        ],\n"
-            "    },\n"
-        )
-        new_configure = orig_configure.replace(CONFIGURE_INSERT_ANCHOR, new_block + CONFIGURE_INSERT_ANCHOR, 1)
+            runs_by_variant.setdefault(r["variant"], []).append(r)
+        new_blocks = ""
+        for variant, vruns in runs_by_variant.items():
+            cfg = SWEEP_LIB_CONFIGS[variant]
+            obj_lines = []
+            for r in vruns:
+                obj_lines.append(
+                    f'            Object(Matching, "{cfg["lib"]}/sweep_{r["start"]:08X}.c"),  '
+                    f'# auto-integrated: {", ".join(r["symbols"])}\n'
+                )
+            new_blocks += (
+                "    {\n"
+                f'        "lib": "{cfg["lib"]}",\n'
+                f'        "mw_version": {cfg["mw_version_py"]},\n'
+                '        "cflags": cflags_base,\n'
+                f'        "progress_category": "{cfg["progress_category"]}",\n'
+                '        "objects": [\n'
+                + "".join(obj_lines) +
+                "        ],\n"
+                "    },\n"
+            )
+        new_configure = orig_configure.replace(CONFIGURE_INSERT_ANCHOR, new_blocks + CONFIGURE_INSERT_ANCHOR, 1)
         with open(CONFIGURE_PATH, "w", encoding="utf-8") as f:
             f.write(new_configure)
 

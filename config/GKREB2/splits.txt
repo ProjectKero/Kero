@@ -2178,6 +2178,12 @@ dolphin/os/OSTime.c:
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c:
 	.text       start:0x800D6EA4 end:0x800D6EA8
 
+dolphin/sweep/sweep_800D6EA8.c:
+	.text       start:0x800D6EA8 end:0x800D6EC8
+
+dolphin/sweep/sweep_800D6F1C.c:
+	.text       start:0x800D6F1C end:0x800D6F3C
+
 dolphin/db/db.c:
 	.text       start:0x800D6F3C end:0x800D7028
 
@@ -2204,11 +2210,17 @@ dolphin/dvd/dvdlow.c:
 game/OSInternalStateGap4a.c:
 	.sbss       start:0x8029C2C4 end:0x8029C3BC
 
+dolphin/sweep/sweep_800D7DF8.c:
+	.text       start:0x800D7DF8 end:0x800D7E0C
+
 dolphin/dvd/dvdlow_2.c:
 	.text       start:0x800D7E28 end:0x800D7E6C
 
 dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D7EDC
+
+dolphin/sweep/sweep_800D8298.c:
+	.text       start:0x800D8298 end:0x800D82BC
 
 dolphin/dvd/dvdfs_2.c:
 	.text       start:0x800D84E0 end:0x800D870C
@@ -2241,6 +2253,9 @@ dolphin/dvd/dvd_9.c:
 dolphin/dvd/dvdqueue.c:
 	.text       start:0x800DB0DC end:0x800DB274
 	.bss        start:0x8026ADD8 end:0x8026ADF8
+
+dolphin/sweep/sweep_800DB274.c:
+	.text       start:0x800DB274 end:0x800DB2D4
 
 dolphin/dvd/dvderror.c:
 	.text       start:0x800DB2D4 end:0x800DB46C
@@ -2290,6 +2305,9 @@ dolphin/pad/Pad_5.c:
 dolphin/pad/Pad_2.c:
 	.text       start:0x800DF614 end:0x800DF690
 
+dolphin/sweep/sweep_800DF690.c:
+	.text       start:0x800DF690 end:0x800DF6D4
+
 dolphin/ai/ai_800DF75C.c:
 	.text       start:0x800DF75C end:0x800DF790
 
@@ -2301,6 +2319,9 @@ dolphin/ai/ai_800DF958.c:
 
 dolphin/ai/ai.c:
 	.text       start:0x800DFA40 end:0x800DFAA8
+
+dolphin/sweep/sweep_800DFF78.c:
+	.text       start:0x800DFF78 end:0x800DFFBC
 
 game/sweep/sweep_800E0170.c:
 	.text       start:0x800E0170 end:0x800E0180
@@ -2672,6 +2693,9 @@ game/OSInternalStateGap6b.c:
 dolphin/exi/EXIUart.c:
 	.text       start:0x80100E4C end:0x80101194
 	.sbss       start:0x8029C560 end:0x8029C570
+
+dolphin/sweep/sweep_80101194.c:
+	.text       start:0x80101194 end:0x80101204
 
 dolphin/si/SIBios.c:
 	.text       start:0x80101420 end:0x80102B10
