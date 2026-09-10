@@ -57,8 +57,33 @@
  * scalar locals - same technique as sweep_8009BC80.c's own fix; MWCC's
  * stack-slot allocator only overlaps their disjoint live ranges into the
  * same 8-byte region when declared as a single array. Verified via a real
- * rebuild + rawdiff, not the permuter's own score alone. Remaining 1-byte
- * residual not chased further this pass. */
+ * rebuild + rawdiff, not the permuter's own score alone.
+ *
+ * 2026-09-10: CONFIRMED PLATEAU on the remaining 1-byte residual, not a
+ * short-run false negative. The diff is a single commutative-add
+ * operand-order tie: retail's `add r5, r0, r29` (base-then-index) at
+ * +0xc4 vs our `add r5, r29, r0` (index-then-base), inside the SECOND
+ * `fn_800BC53C(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2
+ * + 4), 8)` call's address computation (r0 = lbl_80169FF8's rematerialized
+ * sda base right after the preceding call clobbers r4; r29 = temp_r29_2,
+ * already live from earlier). decomp-permuter genetic/population mode ran
+ * 37,661 iterations (-j 18, --best-only --stop-on-zero, 480s stall
+ * timeout, isolated single-function base.c cross-checked against the real
+ * ninja compile flags) without ever beating or tying the base score. Also
+ * tried 3 manual restructurings of the same field access (a shared `void
+ * *entryPtr` covering both calls' fields, a textually-reversed pointer-
+ * arithmetic expression, and a named `tableBase` local matching this
+ * file's own `gameSettings` pattern) - the first two both silently
+ * collapsed the two-step address computation into retail's cheaper
+ * single-`lwzx` shape used by the FIRST call, regressing to a real
+ * 8-byte-shorter/116-instruction mismatch; the third compiled byte-
+ * identical to the current form (MWCC still rematerializes the sda base
+ * inline, ignoring the named local). Looks like a genuine MWCC internal
+ * canonicalization for "pointer + already-live-register" addition right
+ * after a call-induced register clobber, not reachable through source-
+ * level restructuring without breaking the rest of the match. Same
+ * residual shape confirmed on sibling sweep_8009BC80.c/sweep_8009BF64.c.
+ * Not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
