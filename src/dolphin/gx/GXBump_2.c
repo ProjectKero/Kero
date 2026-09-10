@@ -3,6 +3,11 @@
 #include <dolphin/gx/GXBump.h>
 #include <dolphin/gx/GXIntrinsics.h>
 
+/* real named .sdata2 constant-pool entry (0x8029F860, size 0x8) - same
+ * "named symbol, not an anonymous constant-pool entry" pattern documented
+ * in dolphin/gx/GXFrameBuf_5.c's lbl_8029F7D0. */
+extern const f32 lbl_8029F860; /* 1024.0f */
+
 #define GX_BP_INDTEV_STAGE_ST 30
 #define GX_BP_INDTEV_STAGE_END 31
 #define GX_BP_INDTEV_FMT_ST 28
@@ -104,6 +109,7 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
 void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
     u32 val;
     u32 field;
+    f32 mtx2[6];
 
     scaleExp += 17;
 
@@ -128,24 +134,24 @@ void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
     }
 
     field = 0;
-    GX_SET_REG(field, 1024.0f * mtx[0][0], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
-    GX_SET_REG(field, 1024.0f * mtx[1][0], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[0][0], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[1][0], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
     GX_SET_REG(field, (scaleExp >> 0) & 3, GX_BP_INDMTX_EXP_ST, GX_BP_INDMTX_EXP_END);
     GX_SET_REG(field, val * 3 + 6, 0, 7);
 
     GX_BP_LOAD_REG(field);
 
     field = 0;
-    GX_SET_REG(field, 1024.0f * mtx[0][1], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
-    GX_SET_REG(field, 1024.0f * mtx[1][1], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[0][1], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[1][1], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
     GX_SET_REG(field, (scaleExp >> 2) & 3, GX_BP_INDMTX_EXP_ST, GX_BP_INDMTX_EXP_END);
     GX_SET_REG(field, val * 3 + 7, 0, 7);
 
     GX_BP_LOAD_REG(field);
 
     field = 0;
-    GX_SET_REG(field, 1024.0f * mtx[0][2], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
-    GX_SET_REG(field, 1024.0f * mtx[1][2], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[0][2], GX_BP_INDMTX_M00_ST, GX_BP_INDMTX_M00_END);
+    GX_SET_REG(field, lbl_8029F860 * mtx[1][2], GX_BP_INDMTX_M10_ST, GX_BP_INDMTX_M10_END);
     GX_SET_REG(field, (scaleExp >> 4) & 3, GX_BP_INDMTX_EXP_ST, GX_BP_INDMTX_EXP_END);
     GX_SET_REG(field, val * 3 + 8, 0, 7);
 
