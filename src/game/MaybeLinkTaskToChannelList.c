@@ -12,11 +12,12 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * (lbl_8028CDC0[channelIdx*0xBC]+0x48, the same list
  * game/UnlinkTaskFromChannelList.c unlinks from) - if `a` was already
  * linked somewhere, unlinks it first (MaybeUnlinkTaskFromChannelList)
- * and sets its own field0x24 bit 0x20. Also clears an unnamed byte at
- * +0xED (between SlotRecord.h's `linked`/`channelIdx` pair) before
- * touching the list. Sets `a->linked`/`a->channelIdx` to mark it
- * linked to this channel. Real struct/field names beyond SlotRecord.h's
- * existing ones are unconfirmed; no caller found yet.
+ * and sets its own field0x24 bit 0x20. Also clears `field0xED`/`field0xEE`
+ * (between SlotRecord.h's `linked`/`channelIdx` pair - real "fresh task"
+ * resets, named here from this function's own evidence cross-referenced
+ * against dsp/BuildDspCommandBuffer.c, see SlotRecord.h's own comment on
+ * both) before/while touching the list. Sets `a->linked`/`a->channelIdx`
+ * to mark it linked to this channel. No caller found yet.
  *
  * TRUE 100% (raw_bytes_match, 0/40 diffs). Was 7/40 raw diffs: the gap
  * was retail's `lwzu r0,0x48(r4)` (load-with-update, folding the "+0x48"
@@ -40,7 +41,7 @@ void MaybeLinkTaskToChannelList(SlotRecord *a, u8 channelIdx) {
         MaybeUnlinkTaskFromChannelList(a);
         a->field0x24 |= 0x20;
     }
-    *((s8 *) a + 0xed) = 0;
+    a->field0xED = 0;
 
     headPtr = lbl_8028CDC0;
     headPtr += channelIdx * 0xbc;
@@ -51,7 +52,7 @@ void MaybeLinkTaskToChannelList(SlotRecord *a, u8 channelIdx) {
     }
     a->prev = NULL;
     *(void **) headPtr = a;
-    *((s8 *) a + 0xee) = 0;
+    a->field0xEE = 0;
     a->linked = 1;
     a->channelIdx = channelIdx;
 }
