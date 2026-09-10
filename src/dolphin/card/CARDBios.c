@@ -560,6 +560,29 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
  * array form actually regresses further, to 180 bytes: the loop then also
  * fails to reuse r30 from the guard and recomputes it from scratch). Not
  * chased further this pass - a good decomp-permuter candidate.
+ *
+ * 2026-09-10: re-tried against a fresh side-by-side comparison with
+ * pikmin2/ac-decomp's own CARDInit sources per the user's suggestion.
+ * ac-decomp's CARDBios.c has a real CARDInit too, but it's from a
+ * materially different SDK revision (wraps the whole body in
+ * `if (!diskID0 || !diskID1)` instead of an early return, and calls
+ * DSPInit() where this build calls __CARDEncode/OSRegisterVersion/
+ * fn_800E1DD4 first) - not usable as a byte-shape reference here, only
+ * pikmin2 is (matches this project's own established convention that
+ * pikmin2, not ac-decomp/tww, is the reference for non-TRK/MSL Dolphin
+ * SDK internals). Tried 2 more variants: (1) pikmin2's exact combined
+ * form (drop the persistent `card` local entirely, index `CARD(0)`/
+ * `CARD(1)` directly in the guard, declare a fresh `CARDControl *card`
+ * inside the loop body each iteration instead of incrementing one) -
+ * regressed to the same 180-byte class as the previous array-form
+ * attempt (confirmed via the semantic-aligned `diff --full`, not just
+ * raw fixed-offset byte counts, which cascade into dozens of apparent
+ * mismatches once a single extra instruction shifts everything after
+ * it - the real diff is still exactly the one instruction described
+ * above). (2) `register CARDControl *card = CARD(0);` hint on the
+ * original form - zero effect, byte-identical output. Reconfirmed
+ * genuinely not source-fixable under this compiler; still a real
+ * decomp-permuter candidate, not yet run.
  */
 void CARDInit(void) {
     CARDControl *card = CARD(0);
