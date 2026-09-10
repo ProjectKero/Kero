@@ -16,7 +16,7 @@ extern u8 lbl_8026B000[0x220];
  *
  * lbl_8026B000 is 0x220 bytes total (= exactly 2 elements at this
  * stride). Confirmed to be a lock-guarded 2-slot resource pool: the real
- * acquire function, landed as game/AcquireResourceSlot.c (fn_800E373C,
+ * acquire function, landed as dolphin/card/CARDBios_800E3704.c (__CARDGetControlBlock,
  * 76.6% - real logic/branches/relocations all confirmed, small residual
  * prologue-scheduling gap only), computes this SAME base+index*0x110
  * address, validates index/state, and either returns an error or claims

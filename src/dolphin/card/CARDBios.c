@@ -15,20 +15,50 @@
  * __CARDClearStatus(0xAC) + TimeoutHandler(0xA4) + Retry(0x22C, includes
  * inlined SetupTimeoutAlarm) + UnlockedCallback(0x110) + __CARDStart(0x1B4)
  * + __CARDReadSegment(0x134) + __CARDWritePage(0x11C) +
- * __CARDEraseSector(0xE0) sums to exactly 0x800E3650-0x800E27DC (0xE74
- * bytes), landing precisely on every intermediate .fn boundary dtk found.
- * __CARDGetFontEncode (0x8, the byte-contiguous next function) is landed
- * separately as dolphin/card/CARDBios_800E36FC.c since CARDInit - the real
- * file's own actual last function, needing a still-unclaimed shared
- * __CARDEncode static plus a forward OnReset() this claim doesn't otherwise
- * need - sits unclaimed in between (0x800E3650-0x800E36FC) and is left for
- * a future pass. */
+ * __CARDEraseSector(0xE0) + CARDInit(0xAC) sums to exactly
+ * 0x800E27DC-0x800E36FC (0xF20 bytes), landing precisely on every
+ * intermediate .fn boundary dtk found. __CARDGetFontEncode (0x8, the
+ * byte-contiguous next function) is landed separately as
+ * dolphin/card/CARDBios_800E36FC.c since it wasn't contiguous with this
+ * claim's own range before CARDInit filled the gap; the rest of the real
+ * file (__CARDSetDiskID through OnReset) continues in
+ * dolphin/card/CARDBios_800E3704.c - see that file's own top comment. */
 
 /* Real card-info array (size 0x110 per CARDControl) - shared .bss global,
  * still unclaimed; see dolphin/card/CARDUnlock.c's own comment for the
  * other users of this same blob. */
 extern u8 lbl_8026B000[0x220];
 #define CARD(channel) ((CARDControl *) (lbl_8026B000 + (channel) * 0x110))
+
+/* Real __CARDEncode (real SDK: `static u16 __CARDEncode;`) - shared .sbss
+ * word, backing storage now claimed/retyped in game/OSInternalStateGap4b.c
+ * (was the first 2 bytes of that file's own catch-all lbl_8029C4A8[0x8]). */
+extern u16 __CARDEncode;
+
+/* Real __CARDVersion (`const char* __CARDVersion = "<< Dolphin SDK - CARD..
+ * >>";`) - still-unclaimed .sdata word holding the version string pointer;
+ * confirmed via raw DOL bytes at 0x8029BEC8 (points to the exact same
+ * version string pikmin2's own __CARDVersion holds, byte-for-byte, at
+ * 0x80259AD0 in this project's own .data). Kept as an extern reference to
+ * the existing still-unclaimed word (not a freshly-initialized local, same
+ * convention as every other not-yet-claimed .sdata/.data global in this
+ * project) rather than claiming either byte range outright. */
+extern const char *lbl_8029BEC8;
+
+/* Real DSPInit (dolphin/dsp/dsp.c's own claim ends exactly at this
+ * address, 0x800E1DD4 - out of this claim's own scope, still entirely
+ * unclaimed). */
+extern void fn_800E1DD4(void);
+
+/* Real OSResetFunctionInfo struct CARDInit registers with
+ * OSRegisterResetFunction (real SDK: `static OSResetFunctionInfo
+ * ResetFunctionInfo = { OnReset, 127 };`) - still-unclaimed 0x10-byte
+ * .data struct; confirmed via raw DOL bytes at 0x80259B18 (func=
+ * 0x800E3AC4, priority=0x7F, next/prev=0), which independently confirms
+ * dolphin/card/CARDBios_800E3704.c's own OnReset_800E3AC4 identity. Kept
+ * as an extern reference to the existing still-unclaimed word, same
+ * convention as lbl_8029BEC8 above. */
+extern OSResetFunctionInfo lbl_80259B18;
 
 static s32 Retry(s32 channel);
 
@@ -505,4 +535,54 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
         EXIUnlock(channel);
     }
     return result;
+}
+
+/**
+ * @note Address: 0x800E3650
+ * @note Size: 0xAC
+ *
+ * Real SDK function, confirmed via disasm cross-check against pikmin2's
+ * real CARDInit (structurally identical call sequence) - see
+ * game/GameInit.c's own comment for the original identification. Renamed
+ * from fn_800E3650 (real name was already in config/GKREB2/symbols.txt).
+ *
+ * NonMatching, 1 real instruction (4 bytes: 172 retail vs 176 ours) - a
+ * genuine -O4 register-allocation tie-break, not a logic difference: every
+ * field offset/branch/call argument is byte-identical. Retail computes
+ * `&__CARDBlock[0]` directly into r30 (the register live across BOTH the
+ * early diskID guard AND the whole channel loop that follows) via a single
+ * `lis/addi` targeting r30; every source shape tried here instead computes
+ * the same address into a scratch register first (r3) and then copies it
+ * into r30 with an extra `addi r30,r3,0`, regardless of whether the guard
+ * uses a persistent `card` local (assignment-before-if, assignment-in-if,
+ * combined declaration+initializer) or literal `__CARDBlock[0]`/`[1]`
+ * array-subscript syntax matching pikmin2's own real source verbatim (the
+ * array form actually regresses further, to 180 bytes: the loop then also
+ * fails to reuse r30 from the guard and recomputes it from scratch). Not
+ * chased further this pass - a good decomp-permuter candidate.
+ */
+void CARDInit(void) {
+    CARDControl *card = CARD(0);
+    s32 channel;
+
+    if (card->diskID && CARD(1)->diskID) {
+        return;
+    }
+
+    __CARDEncode = OSGetFontEncode();
+
+    OSRegisterVersion(lbl_8029BEC8);
+
+    fn_800E1DD4();
+    OSInitAlarm();
+
+    for (channel = 0; channel < 2; channel++, card++) {
+        card->result = CARD_RESULT_NOCARD;
+        OSInitThreadQueue(&card->threadQueue);
+        OSCreateAlarm(&card->alarm);
+    }
+
+    __CARDSetDiskID((const DVDDiskID *) OSPhysicalToCached(0));
+
+    OSRegisterResetFunction(&lbl_80259B18);
 }
