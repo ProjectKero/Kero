@@ -19,7 +19,7 @@ static void EraseCallback(s32 chan, s32 result);
  *
  * Real SDK function `__CARDGetDirBlock` (Dolphin CARD library) - was
  * already auto-integrated generically as game/sweep/sweep_800E5410.c's
- * own fn_800E5410 (size-only match, reads CARDControl's real +0x84
+ * own __CARDGetDirBlock (size-only match, reads CARDControl's real +0x84
  * `currentDir` field, by far the widest-used of this whole cluster - see
  * that file's own comment for the 14-caller writeup); real identity
  * confirmed by this whole cluster's own file-order/size match against

@@ -10,10 +10,14 @@
  * the identical fn_800BC6D0/per-language/per-slot widget-config setup
  * fn_8009BC80's own case 0 already does (same lbl_80169B4C/lbl_80169FF8
  * tables, same fn_800BC148/158/53C/59C/618 calls); case 1 polls
- * fn_800E66A8 + fn_800BC10C for the widget's completion state (same
+ * CARDProbeEx (2026-09-10: real name, was fn_800E66A8 - a genuine real
+ * SDK call, confirmed via ground-truth disasm, revealing this "widget"
+ * is a memory-card status UI element) + fn_800BC10C for the widget's
+ * completion state (same
  * shape as fn_8009BC80's case 1, including the same "page count" math -
  * `(byteSize+0x1FFF)>>13` pages against a `4 - pages` remaining-budget
- * check via fn_800AFC18); case 2 does a SECOND independent search loop
+ * check via MaybeGetConfigFieldRatio0x34Over0x3C, 2026-09-10: real name,
+ * was fn_800AFC18); case 2 does a SECOND independent search loop
  * over the same record array, registering the match's id field via
  * fn_800AEE90 (new, still-undecompiled sibling of fn_800AED28/
  * fn_800AEDDC from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
@@ -69,12 +73,22 @@
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 
+/* Kept as local declarations rather than the real shared headers
+ * (dolphin/card.h / game/GetConfigFields0x38To0x64.h) - this file's own
+ * TRUE 100% match was hand-tuned against a fragile register-allocation
+ * plateau (see this file's own top comment); including the real headers
+ * pulls enough extra declared-type scope into this TU to shift register
+ * allocation elsewhere in the function (confirmed via rawdiff regression:
+ * 956 -> 968 bytes). Only the symbol NAMES were stale, not the types -
+ * see game/GetConfigFields0x38To0x64.c / dolphin/card/CARDMount.c for
+ * the real definitions this now correctly links against. */
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
+u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
+s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 s32 fn_800AEE90(s32, s32);
-u32 fn_800AFC18(void);
 M2C_UNK fn_800BA768(void *);
 s32 fn_800BC10C(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -83,7 +97,6 @@ M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
-s32 fn_800E66A8(s32, s32 *, s32 *);
 int strcmp(const char *s1, const char *s2);
 extern u8 g_gameSettings;
 extern char lbl_8014C88C[0xB];
@@ -151,7 +164,7 @@ s32 fn_8009B8C4(void *arg0) {
     default:
         return var_r31;
     case 1:
-        temp_r3_2 = fn_800E66A8(0, &sp8, &spC);
+        temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
         switch (temp_r3_2) {
         case -1:
             var_r3 = 0;
@@ -186,7 +199,7 @@ s32 fn_8009B8C4(void *arg0) {
                 M2C_FIELD(arg0, s8 *, 0x70) = 0;
                 pagesLeft = 4 - pageCount;
                 if (MaybeGetConfigField0x38() >= 1) {
-                    if (fn_800AFC18() >= pagesLeft) {
+                    if (MaybeGetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
                         M2C_FIELD(arg0, s16 *, 0x72) = 0;
                     } else {
                         M2C_FIELD(arg0, s16 *, 0x72) = 7;

@@ -19,7 +19,7 @@ static void EraseCallback(s32 chan, s32 result);
  *
  * Real SDK function `__CARDGetFatBlock` (Dolphin CARD library) - was
  * already auto-integrated generically as game/sweep/sweep_800E500C.c's
- * own fn_800E500C (size-only match, reads CARDControl's real +0x88
+ * own __CARDGetFatBlock (size-only match, reads CARDControl's real +0x88
  * `currentFat` field); real identity confirmed by this whole cluster's
  * own file-order/size match against ac-decomp's identically-laid-out
  * src/static/dolphin/card/CARDBlock.c (which - unlike pikmin2's own

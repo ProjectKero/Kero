@@ -5,7 +5,7 @@ extern u8 *lbl_8029C188;
 extern f32 lbl_8029EDBC;
 extern f32 lbl_8029EDC8;
 /* MaybePlayUISound (0x800CC5E0) is a param-discarding thunk - it always
- * calls fn_800CD3C8(0x7f, 0x40) regardless of its own incoming arguments,
+ * calls Thunk_800CD3C8(0x7f, 0x40) regardless of its own incoming arguments,
  * so different call sites pass whatever they independently computed
  * (see game/MainMenuState.c's own 1-arg extern for a different caller).
  * This call site's own 2-arg (soundId, volume) shape is this same

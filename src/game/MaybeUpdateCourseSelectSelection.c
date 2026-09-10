@@ -74,7 +74,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  *    the highlighted course (closes the cursor widget, plays sound 0x179,
  *    copies `worldSlots[cur][0x12/0x13 + cursorCourseIndex*2]` into
  *    state->field0x14D/field0x14E, clears field0x14F, and returns - the
- *    real retail return value here is whatever fn_800CD3C8 (both it and
+ *    real retail return value here is whatever Thunk_800CD3C8 (both it and
  *    its caller MaybePlayUISound are already-confirmed TRUE 100% `void`
  *    functions) happens to leave in r3, a coincidentally-live register
  *    value not reproducible via a plain void call chain in portable C -

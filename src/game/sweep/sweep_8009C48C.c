@@ -86,9 +86,9 @@
 #include "game/MTRandom.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/os/OSRtc.h"
+#include <dolphin/card.h>
 
 void MaybePlayUISound(s32 soundId);
-s32 fn_800E66A8(s32, s32 *, s32 *);
 s64 __div2i(s64 a, s64 b);
 extern u8 g_saveDataBuffer[0x418];
 extern void *lbl_8029C03C;
@@ -154,7 +154,7 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
         M2C_FIELD(arg0, u8 *, 3) = (u8) var_r4;
         MaybePlayUISound(0x177);
     }
-    temp_r3 = fn_800E66A8(0, &sp8, &spC);
+    temp_r3 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3) {
     case -1:
         var_r3 = 0;

@@ -39,24 +39,20 @@ extern u8 lbl_8026B000[0x220];
  * offset 0x88) - a DIFFERENT real SDK source file (pikmin2's own
  * src/Dolphin/card/CARDBlock.c), confirmed via this file's own
  * CARDFreeBlocks call site (argument/field-offset match, and pikmin2's
- * real CARDFreeBlocks calls __CARDGetFatBlock the same way) - out of this
- * claim's own scope, still landed generically as
- * game/sweep/sweep_800E500C.c. */
-extern CARDFatBlock *fn_800E500C(CARDControl *card);
+ * real CARDFreeBlocks calls __CARDGetFatBlock the same way). 2026-09-10:
+ * now landed under its real name in dolphin/card/CARDBlock.c (real
+ * header already included above, no local extern needed). */
 
 /* Real Dolphin SDK function `__CARDGetDirBlock` (returns card->currentDir,
  * offset 0x84) - another separate real SDK source file (pikmin2's own
- * src/Dolphin/card/CARDDir.c), confirmed the same way as fn_800E500C above
- * - out of this claim's own scope, still landed generically as
- * game/sweep/sweep_800E5410.c. */
-extern CARDDirectoryBlock *fn_800E5410(CARDControl *card);
+ * src/Dolphin/card/CARDDir.c), confirmed the same way as __CARDGetFatBlock
+ * above. 2026-09-10: now landed under its real name in
+ * dolphin/card/CARDDir.c (real header already included above). */
 
-/* Real Dolphin SDK function `CARDUnmount` - out of this claim's own scope,
- * still entirely unclaimed (real address 0x800E6FF0, confirmed only by
- * this file's own 2 call sites - include/dolphin/card.h already
- * prototypes the real function under its real name/signature, but nothing
- * yet backs that address). */
-extern s32 fn_800E6FF0(s32 channel);
+/* Real Dolphin SDK function `CARDUnmount`, confirmed only by this file's
+ * own 2 call sites when this comment was written. 2026-09-10: now landed
+ * under its real name in dolphin/card/CARDMount.c (real header already
+ * included above). */
 
 /**
  * @note Address: 0x800E3704
@@ -145,8 +141,8 @@ s32 CARDFreeBlocks(s32 channel, s32 *byteNotUsed, s32 *filesNotUsed) {
         return result;
     }
 
-    fat = fn_800E500C(card);
-    dir = fn_800E5410(card);
+    fat = __CARDGetFatBlock(card);
+    dir = __CARDGetDirBlock(card);
     if (fat == NULL || dir == NULL) {
         return __CARDPutControlBlock(card, CARD_RESULT_BROKEN);
     }
@@ -240,7 +236,7 @@ s32 __CARDSync(s32 channel) {
  */
 BOOL OnReset_800E3AC4(BOOL f) {
     if (!f) {
-        if (fn_800E6FF0(0) == CARD_RESULT_BUSY || fn_800E6FF0(1) == CARD_RESULT_BUSY) {
+        if (CARDUnmount(0) == CARD_RESULT_BUSY || CARDUnmount(1) == CARD_RESULT_BUSY) {
             return FALSE;
         }
     }

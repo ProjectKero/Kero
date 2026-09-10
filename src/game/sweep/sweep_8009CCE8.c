@@ -12,18 +12,28 @@
  * +2), then dispatch on MaybeGetConfigField0x30() to pick the next
  * sub-state (+0x72) and a return status code" shape as every other
  * decompiled entry - the case 0 sub-dispatch here also reads
- * MaybeGetConfigField0x64()/MaybeGetConfigField0x38()/fn_800AFC18(),
- * the same trio table entry 0 (sweep_8009CDCC.c) does NOT use, so this
- * entry's specific state machine differs from its neighbors even though
- * the outer shape matches. */
+ * MaybeGetConfigField0x64()/MaybeGetConfigField0x38()/
+ * MaybeGetConfigFieldRatio0x34Over0x3C() (2026-09-10: real name, was
+ * fn_800AFC18), the same trio table entry 0 (sweep_8009CDCC.c) does NOT
+ * use, so this entry's specific state machine differs from its
+ * neighbors even though the outer shape matches.
+ *
+ * MaybeGetConfigFieldRatio0x34Over0x3C's real return type is u32 (see
+ * game/GetConfigFields0x38To0x64.c), but THIS call site's own comparison
+ * against 4 needs a signed `cmpwi` to match retail (the shared header's
+ * u32 declaration generates an unsigned `cmplwi` instead, a confirmed
+ * regression) - kept as a local s32 declaration instead, same
+ * per-call-site type divergence class as MaybeGetConfigField0x64 above.
+ * All 3 config getters declared locally here (not via the shared header)
+ * to avoid a redeclaration conflict with this one's own divergent type. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
+s32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 MaybeGetConfigField0x64(void);
 M2C_UNK fn_800AEFDC(s32, void *);
-s32 fn_800AFC18(void);
 
 s32 fn_8009CCE8(void *arg0) {
     s32 temp_r3;
@@ -46,7 +56,7 @@ s32 fn_8009CCE8(void *arg0) {
             return 6;
         }
         if (MaybeGetConfigField0x38() >= 2) {
-            if (fn_800AFC18() >= 4) {
+            if (MaybeGetConfigFieldRatio0x34Over0x3C() >= 4) {
                 M2C_FIELD(arg0, s16 *, 0x72) = 0;
                 return 7;
             }

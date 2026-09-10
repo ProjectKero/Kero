@@ -35,12 +35,10 @@ static void DoneCallback(void *dspTask);
 /* Real DSPAddTask (include/dolphin/dsp.h) - called with only its own real
  * 1st argument here (the 2 extra m2c-guessed trailing args at this call
  * site are leftover live registers from the immediately preceding
- * task->init_cb/task->dsp_init_vector stores, not real arguments). Kept
- * under its own disasm-address name rather than the shared header
- * prototype since this exact address isn't independently confirmed as
- * DSPAddTask yet (out of this claim's own scope - dolphin/dsp/dsp.c
- * doesn't claim this address). */
-extern void *fn_800E1E98(void *task);
+ * task->init_cb/task->dsp_init_vector stores, not real arguments).
+ * 2026-09-10: this address is now independently confirmed and landed as
+ * DSPAddTask in dolphin/dsp/dsp_task.c (real header already included
+ * above via dolphin/dsp.h) - real 1-arg signature matches exactly. */
 
 /* Real static helpers, ported verbatim from pikmin2's identically-shaped
  * src/Dolphin/card/CARDUnlock.c (exact SDK build match, see
@@ -252,7 +250,7 @@ s32 DummyLen(void) {
  * TRUE 100% - every field offset/call argument checked against
  * build/GKREB2/asm/auto_01_800E37F4_text.s; the DSPAddTask call site's
  * real single-argument shape was confirmed the same way as
- * `fn_800E1E98`'s own comment. The prior 16-byte stack-frame tie-break
+ * DSPAddTask's own comment. The prior 16-byte stack-frame tie-break
  * was closed by decomp-permuter: several local pointer/value aliases
  * (see the `card`/`task`/`&input[0]` accesses below going through a
  * temporary before use) plus widening `exnor_1st`'s parameter to
@@ -375,7 +373,7 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     task->done_cb = DoneCallback;
     new_var3 = task;
     new_var3->req_cb = 0;
-    fn_800E1E98(task);
+    DSPAddTask(task);
 
     dp = (u32 *) flashID;
     *dp++ = para1A;
