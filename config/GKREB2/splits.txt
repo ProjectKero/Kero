@@ -2387,19 +2387,43 @@ dolphin/card/CARDBios_800E3704.c:
 	.text       start:0x800E3704 end:0x800E3B14
 
 dolphin/card/CARDUnlock.c:
-	.text       start:0x800E3B14 end:0x800E49E0
+	.text       start:0x800E3B14 end:0x800E4D74
+
+dolphin/card/CARDRdwr.c:
+	.text       start:0x800E4D74 end:0x800E4FF4
 
 game/GetArrayField0xB8.c:
 	.text       start:0x800E4FF4 end:0x800E500C
 
-game/sweep/sweep_800E500C.c:
-	.text       start:0x800E500C end:0x800E5014
+dolphin/card/CARDBlock.c:
+	.text       start:0x800E500C end:0x800E5410
 
-game/sweep/sweep_800E5410.c:
-	.text       start:0x800E5410 end:0x800E5418
+dolphin/card/CARDDir.c:
+	.text       start:0x800E5410 end:0x800E5674
 
-game/sweep/sweep_800E7E24.c:
-	.text       start:0x800E7E24 end:0x800E7E2C
+dolphin/card/CARDCheck.c:
+	.text       start:0x800E5674 end:0x800E65DC
+
+dolphin/card/CARDMount.c:
+	.text       start:0x800E65DC end:0x800E709C
+
+dolphin/card/CARDFormat.c:
+	.text       start:0x800E709C end:0x800E788C
+
+dolphin/card/CARDOpen.c:
+	.text       start:0x800E788C end:0x800E7BB0
+
+dolphin/card/CARDOpen_800E7BB0.c:
+	.text       start:0x800E7BB0 end:0x800E7E2C
+
+dolphin/card/CARDCreate.c:
+	.text       start:0x800E7E2C end:0x800E81C4
+
+dolphin/card/CARDRead.c:
+	.text       start:0x800E81C4 end:0x800E8638
+
+dolphin/card/CARDWrite.c:
+	.text       start:0x800E8638 end:0x800E89B4
 
 dolphin/gx/GXInit.c:
 	.text       start:0x800E9588 end:0x800EA658

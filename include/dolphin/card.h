@@ -289,6 +289,21 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]);
 
 CARDDirectoryBlock* __CARDGetDirBlock(CARDControl* card);
 CARDFatBlock* __CARDGetFatBlock(CARDControl* card);
+s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback);
+s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback);
+s32 __CARDUpdateFatBlock(s32 chan, CARDFatBlock* fat, CARDCallback callback);
+s32 __CARDUpdateDir(s32 chan, CARDCallback callback);
+s32 __CARDRead(s32 channel, u32 addr, s32 length, void* dst, CARDCallback callback);
+s32 __CARDWrite(s32 channel, u32 addr, s32 length, void* dst, CARDCallback callback);
+s32 __CARDVerify(CARDControl* card);
+void __CARDMountCallback(s32 channel, s32 result);
+s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback);
+BOOL __CARDCompareFileName(CARDDir* entry, const char* fileName);
+s32 __CARDAccess(CARDControl* card, CARDDir* entry);
+s32 __CARDIsWritable(CARDControl* card, CARDDir* entry);
+s32 __CARDIsReadable(CARDControl* card, CARDDir* entry);
+BOOL __CARDIsOpened(CARDControl* card, s32 fileNo);
+s32 CARDFastOpen(s32 chan, s32 fileNo, CARDFileInfo* fileInfo);
 
 ////////////////////////////////////////////
 

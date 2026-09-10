@@ -25,12 +25,12 @@ extern vu32 lbl_8029BED0;
  * identity/contents not otherwise confirmed, out of this claim's own scope. */
 extern u8 lbl_80259B40[];
 
-/* Real siblings, contiguous right after this function in the same
- * previously-unclaimed blob (sizes 0x70/0x324 - exact match against the
- * real SDK's own InitCallback/DoneCallback) - out of this claim's own
- * scope. */
-extern void fn_800E49E0(void *task);
-extern void fn_800E4A50(void *task);
+/* Real siblings, defined at the end of this file (matches the real SDK
+ * source's own file order, which forward-declares both as `static`
+ * before __CARDUnlock and defines them, without repeating `static`,
+ * afterward). */
+static void InitCallback(void *dspTask);
+static void DoneCallback(void *dspTask);
 
 /* Real DSPAddTask (include/dolphin/dsp.h) - called with only its own real
  * 1st argument here (the 2 extra m2c-guessed trailing args at this call
@@ -247,7 +247,7 @@ s32 DummyLen(void) {
  * descriptor at `card->workArea` and a DSPTaskInfo at `card->task`) for
  * decoding, returning the still-scrambled `flashID` output immediately
  * (the actual unscrambled/verified result arrives later via the DSP's
- * own done-callback, `fn_800E4A50` - not this function's own concern).
+ * own done-callback, `DoneCallback` - not this function's own concern).
  *
  * TRUE 100% - every field offset/call argument checked against
  * build/GKREB2/asm/auto_01_800E37F4_text.s; the DSPAddTask call site's
@@ -370,9 +370,9 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     task->iram_length = 0x160;
     task->iram_addr = 0;
     task->dsp_init_vector = 0x10;
-    task->init_cb = fn_800E49E0;
+    task->init_cb = InitCallback;
     task->res_cb = 0;
-    task->done_cb = fn_800E4A50;
+    task->done_cb = DoneCallback;
     new_var3 = task;
     new_var3->req_cb = 0;
     fn_800E1E98(task);
@@ -383,4 +383,113 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     *dp = Ans1;
 
     return CARD_RESULT_READY;
+}
+
+/**
+ * @note Address: 0x800E49E0
+ * @note Size: 0x70
+ *
+ * Real SDK function `InitCallback` (Dolphin CARD library, file-static in
+ * the real source) - DSPTaskInfo::init_cb for the DSP task __CARDUnlock
+ * sets up above. Ported directly from pikmin2's identically-built
+ * src/Dolphin/card/CARDUnlock.c.
+ */
+static void InitCallback(void *dspTask) {
+    s32 chan;
+    CARDControl *card;
+    DSPTaskInfo *task;
+    CARDDecodeParameters *param;
+
+    task = dspTask;
+    for (chan = 0; chan < 2; ++chan) {
+        card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+        if ((DSPTaskInfo *) &card->task == task) {
+            break;
+        }
+    }
+    param = (CARDDecodeParameters *) card->workArea;
+
+    DSPSendMailToDSP(0xff000000);
+    while (DSPCheckMailToDSP()) { }
+
+    DSPSendMailToDSP((u32) param);
+    while (DSPCheckMailToDSP()) { }
+}
+
+/**
+ * @note Address: 0x800E4A50
+ * @note Size: 0x324
+ *
+ * Real SDK function `DoneCallback` (Dolphin CARD library, file-static in
+ * the real source) - DSPTaskInfo::done_cb for the DSP task __CARDUnlock
+ * sets up above; finishes decoding the scrambled flashID payload and
+ * hands the final result to __CARDMountCallback. Ported directly from
+ * pikmin2's identically-built src/Dolphin/card/CARDUnlock.c.
+ */
+static void DoneCallback(void *dspTask) {
+    u8 rbuf[64];
+    u32 data;
+    s32 dummy;
+    s32 rlen;
+    u32 rshift;
+
+    u8 unk;
+    u32 wk, wk1;
+    u32 Ans2;
+
+    s32 chan;
+    CARDControl *card;
+    s32 result;
+    DSPTaskInfo *task;
+    CARDDecodeParameters *param;
+
+    u8 *input;
+    u8 *output;
+    task = dspTask;
+    for (chan = 0; chan < 2; ++chan) {
+        card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+        if ((DSPTaskInfo *) &card->task == task) {
+            break;
+        }
+    }
+
+    param = (CARDDecodeParameters *) card->workArea;
+    input = (u8 *) ((u8 *) param + sizeof(CARDDecodeParameters));
+    input = (u8 *) OSRoundUp32B(input);
+    output = input + 32;
+
+    Ans2 = *(u32 *) output;
+    dummy = DummyLen();
+    rlen = dummy;
+    data = ((Ans2 ^ card->scramble) & 0xffff0000);
+    if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
+        EXIUnlock(chan);
+        __CARDMountCallback(chan, CARD_RESULT_NOCARD);
+        return;
+    }
+
+    rshift = (u32) ((dummy + 4 + card->latency) * 8 + 1);
+    wk = exnor(card->scramble, rshift);
+    wk1 = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
+    card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+
+    dummy = DummyLen();
+    rlen = dummy;
+    data = (((Ans2 << 16) ^ card->scramble) & 0xffff0000);
+    if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
+        EXIUnlock(chan);
+        __CARDMountCallback(chan, CARD_RESULT_NOCARD);
+        return;
+    }
+    result = __CARDReadStatus(chan, &unk);
+    if (!EXIProbe(chan)) {
+        EXIUnlock(chan);
+        __CARDMountCallback(chan, CARD_RESULT_NOCARD);
+        return;
+    }
+    if (result == CARD_RESULT_READY && !(unk & 0x40)) {
+        EXIUnlock(chan);
+        result = CARD_RESULT_IOERROR;
+    }
+    __CARDMountCallback(chan, result);
 }
