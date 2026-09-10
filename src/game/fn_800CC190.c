@@ -39,9 +39,27 @@ extern f32 lbl_8029F140;
  * logic or field-offset gap (every branch, offset, and the inline-asm
  * paired-single add block are byte-identical). Every field offset and
  * branch confirmed correct via ground-truth disasm cross-check
- * (build/GKREB2/asm/auto_01_800CBDD4_text.s), including the odd-looking
+ * (build/GKREB2/asm/game/fn_800CC190.s), including the odd-looking
  * redundant `temp != NULL` double-check on the allocation result, which
  * is real retail control flow, not an invented artifact.
+ *
+ * 2026-09-10: re-tried and confirmed still not source-fixable. A `register
+ * f32 val;` hint on the scalar temp made no difference, and neither did
+ * eliminating it entirely (folding the multiply straight into the `stw`
+ * target and the else-branch copies into direct `vec[i] = *(f32*)(...)`
+ * assignments, both confirmed byte-identical via rawdiff before and after -
+ * kept the simplification since it's a strict improvement either way).
+ * The real cause: this function's own `ASM { ... }` block explicitly names
+ * f0-f3 as paired-single operands, and MWCC's allocator reserves those 4
+ * registers for the ASM block's own use across the WHOLE function, not just
+ * its lexical extent - so the unrelated scalar temp gets pushed to f4
+ * regardless of where it's computed or how it's named. Same root cause as
+ * this project's own PSMathAsm.h note that extracting PS math into a real
+ * function (a call boundary) breaks byte-matching elsewhere - here it's the
+ * opposite direction: the asm block's presence anywhere in the function
+ * leaks a register reservation onto code nowhere near it. Not fixable
+ * without moving the PS-add off asm entirely, which this project has
+ * already confirmed elsewhere doesn't reproduce retail's output either.
  */
 void *fn_800CC190(s32 arg0, void *arg1, f32 farg0) {
     u8 *temp = (u8 *) AllocActor(0xD, (s32) arg1, -1);
@@ -49,7 +67,6 @@ void *fn_800CC190(s32 arg0, void *arg1, f32 farg0) {
     u8 *node;
     u8 *marker;
     f32 vec[3];
-    f32 val;
 
     if (temp != NULL) {
         actor = temp;
@@ -62,8 +79,7 @@ void *fn_800CC190(s32 arg0, void *arg1, f32 farg0) {
 
     node = *(u8 **) actor;
     marker = *(u8 **) (actor + 0x74);
-    val = lbl_8029F140 * farg0;
-    *(s32 *) marker = (s32) val;
+    *(s32 *) marker = (s32) (lbl_8029F140 * farg0);
 
     if (node != NULL) {
         register void *a = actor;
@@ -80,12 +96,9 @@ void *fn_800CC190(s32 arg0, void *arg1, f32 farg0) {
             psq_st f2, 0x8(dst), 1, 0
         }
     } else {
-        val = *(f32 *) (actor + 0x38);
-        vec[0] = val;
-        val = *(f32 *) (actor + 0x3C);
-        vec[1] = val;
-        val = *(f32 *) (actor + 0x40);
-        vec[2] = val;
+        vec[0] = *(f32 *) (actor + 0x38);
+        vec[1] = *(f32 *) (actor + 0x3C);
+        vec[2] = *(f32 *) (actor + 0x40);
     }
 
     *(u8 *) (marker + 0x60) = 0x7F;
