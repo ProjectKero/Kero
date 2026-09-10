@@ -1567,14 +1567,8 @@ game/GetConfigField0x44.c:
 game/GetConfigField0x30.c:
 	.text       start:0x800AF1C4 end:0x800AF1D4
 
-game/GetConfigField0x38.c:
-	.text       start:0x800AFC08 end:0x800AFC18
-
-game/GetConfigFieldRatio0x34Over0x3C.c:
-	.text       start:0x800AFC18 end:0x800AFC40
-
-game/GetConfigField0x64.c:
-	.text       start:0x800AFC40 end:0x800AFC50
+game/GetConfigFields0x38To0x64.c:
+	.text       start:0x800AFC08 end:0x800AFC50
 
 game/CheckRenderSlotState.c:
 	.text       start:0x800B09FC end:0x800B0A2C
