@@ -63,15 +63,22 @@ static f32 PsAbs(register f32 x) {
  * `fcmpo`, to test sign; (3) `qMax`/`qMin` locals declared in that order
  * (not `qMin`/`qMax`) to match retail's real stack layout (qMin at the
  * LOWER address despite `qMax` textually first in the declaration).
- * QueryCollisionTreeRange (itself depending on the unlanded fn_8012C5C4)
- * is not byte-matched, so full byte-match isn't attempted here either -
- * the remaining ~100 real diffs are a genuine, not-yet-chased -O4
- * instruction-scheduling residual (a few register-numbering swaps and one
- * delayed-store reordering in the qMin/qMax setup) on top of that. Real
- * logic and control flow confirmed correct via full instruction cross-
- * check against ground-truth disasm (also cross-checked via m2c against
- * the real target .s), including the exact same-sign/opposite-sign branch
- * structure and the always-true dead branch.
+ * UPDATED 2026-09-10: fn_8012C5C4 (QueryCollisionTreeRange's own
+ * dependency) is now TRUE 100%, so rawdiffed this function for the first
+ * time - found and fixed a real bug: the result-list walk used
+ * `node->next` (+0x4, the TREE's own sibling link) instead of
+ * `node->resultNext` (+0x1c, the distinct result-list splice link
+ * QueryCollisionTreeRange.c actually threads - see
+ * include/game/CollisionNode.h's own field comments, which already
+ * documented this distinction even though the code here didn't use it).
+ * QueryCollisionTreeRange itself is still not byte-matched (own
+ * register-scheduling residual, see that file's comment), so this
+ * function's remaining ~100 real diffs are downstream of that, not
+ * independently chased. Real logic and control flow confirmed correct
+ * via full instruction cross-check against ground-truth disasm (also
+ * cross-checked via m2c against the real target .s), including the exact
+ * same-sign/opposite-sign branch structure and the always-true dead
+ * branch.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
@@ -95,7 +102,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     *outNode = NULL;
     best = lbl_8029ED5C;
 
-    for (; list != NULL; list = (void *) ((CollisionNode *) list)->next) {
+    for (; list != NULL; list = (void *) ((CollisionNode *) list)->resultNext) {
         CollisionNode *node = (CollisionNode *) list;
         s32 flags = node->flags;
         s32 valid = 0;

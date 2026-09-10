@@ -24,26 +24,39 @@
  * search engine behind (at least) 6 real call sites, each searching a
  * different sorted table. None of those 6 wrapper functions are
  * independently landed yet, so the tables' own real contents/meaning
- * remain unconfirmed. Real logic verified via disasm; NOT yet
- * byte-diffed as a standalone Matching file.
+ * remain unconfirmed.
+ *
+ * TRUE 100% (2026-09-10, rawdiff-confirmed IDENTICAL, 81.59% -> 100%).
+ * 3 real fixes: (1) this file needed `-use_lmw_stmw off` (extra_cflags)
+ * - retail's real prologue/epilogue calls the `_savegpr_24`/`_restgpr_24`
+ * runtime helpers for its r24-r31 range, the opposite of this project's
+ * `-use_lmw_stmw on` cflags_base default (inline stmw/lmw), same class
+ * of fix as dsp/SortDspTasksByField1C.c; (2) restructuring the `while
+ * (lo <= hi)` loop as `if (count != 0) { ... do { ... } while (lo <=
+ * hi); }` reproduced retail's real upfront `count == 0` fast-exit check
+ * before the loop's first iteration; (3) `stride * (mid - 1)` instead of
+ * `(mid - 1) * stride` matches retail's real `mullw` operand order.
+ * 41/41 instructions, 164 bytes both sides.
  */
 void *BinarySearch(void *key, void *table, s32 count, s32 stride, s32 (*compare)(void *, void *)) {
-    s32 lo = 1;
-    s32 hi = count;
+    if (count != 0) {
+        s32 lo = 1;
+        s32 hi = count;
 
-    while (lo <= hi) {
-        s32 mid = (lo + hi) >> 1;
-        u8 *elem = (u8 *) table + (mid - 1) * stride;
-        s32 cmp = compare(key, elem);
+        do {
+            s32 mid = (lo + hi) >> 1;
+            u8 *elem = (u8 *) table + stride * (mid - 1);
+            s32 cmp = compare(key, elem);
 
-        if (cmp == 0) {
-            return elem;
-        }
-        if (cmp < 0) {
-            hi = mid - 1;
-        } else {
-            lo = mid + 1;
-        }
+            if (cmp == 0) {
+                return elem;
+            }
+            if (cmp < 0) {
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        } while (lo <= hi);
     }
 
     return NULL;

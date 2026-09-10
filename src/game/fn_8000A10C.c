@@ -60,7 +60,7 @@ extern void fn_8013F764(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 
 extern void *g_actorManager;
 extern void *g_levelData;
-extern void *lbl_80262718;
+extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3 - same table game/fn_80095BFC.c already established */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/fn_80095BFC.c already established */
 extern s32 lbl_8029C068;
@@ -181,7 +181,11 @@ extern f32 lbl_8029C97C; /* 5.0f */
  * matching this cluster's own established convention. NonMatching first
  * pass - not chased to byte parity given the size of this function, per
  * this project's own established convention for this dispatch-table
- * cluster.
+ * cluster. UPDATED 2026-09-10: fixed a real `lbl_80262718` extern-type
+ * bug (stray `void *` instead of the real `u8[0x3C0]` array), same bug
+ * found and fixed across 5 files this pass - see
+ * game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup. 84.13%
+ * -> 84.61% fuzzy; not chased further.
  */
 s32 fn_8000A10C(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;

@@ -46,42 +46,62 @@ extern void fn_8013F718(void *ctx, s32 mode, f32 a, f32 b, f32 c, f32 d); /* alr
  * mechanism MainLoop itself consumes, same as every other GAME_STATE_*'s
  * own exit path.
  *
- * NonMatching: every field offset, fade-widget call, and destination-state
- * mapping confirmed via full ground-truth disasm cross-check; not
- * byte-tuned against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
+ * UPDATED 2026-09-10: 83.26% -> 94.87% fuzzy (4/80 instruction
+ * mismatches, correct 312-byte size). 3 real bugs found via rawdiff:
+ * (1) the `g_nextGameStateIndex = X; g_gameStateFlags |= 0x1000;`
+ * statement order was backwards in every case - retail reads
+ * g_gameStateFlags (for the OR) BEFORE writing g_nextGameStateIndex, so
+ * the real source order is flags-then-index, not index-then-flags;
+ * (2) `state->pendingTransitionKind` value 4 is NOT a generic `default:`
+ * catch-all - it's its own explicit `case 4:` (confirmed: values >5 fall
+ * out of the switch doing nothing, matching retail's real `bge <exit>`
+ * after the `case 5` test, which a true C `default:` label could never
+ * produce); folding the outer `!= 3` guard into the switch itself as an
+ * empty `case 3: break;` reproduces retail's exact balanced binary
+ * comparison-tree shape (this also fixed a `cmpwi`-vs-`cmplwi` signed/
+ * unsigned mismatch on the value-3 test, a side effect of the merge, not
+ * a separate cast); (3) hoisting the twice-used `lbl_8029D390` argument
+ * into an explicit `f32 zero` local declared BEFORE `state->phaseEntered
+ * = 1` reproduced retail's real early `lfs` scheduling for it. Sole
+ * remaining residual: the fn_8013F718 call's `ctx` pointer
+ * materialization (`addi r3,...@l`) and `mode` (`li r4,2`) load LAST
+ * (immediately before the call) in retail, but earlier (interleaved with
+ * the `phaseEntered` store) here - tried hoisting all 3 float args to
+ * named locals together, made it worse (6 -> 8 diffs), reverted; pure
+ * call-argument scheduling, not chased further.
  */
 s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
+        f32 zero = lbl_8029D390;
         state->phaseEntered = 1;
-        fn_8013F718(lbl_802624E0, 2, lbl_8029D380, lbl_8029D390, lbl_8029D390, lbl_8029D3E0);
+        fn_8013F718(lbl_802624E0, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
         fn_8013F710((s8 *) lbl_802624E0, 1);
     }
 
     if (*(f32 *) (lbl_802624E0 + 4) >= *(f32 *) (lbl_802624E0 + 8)) {
-        if (state->pendingTransitionKind != 3) {
-            switch (state->pendingTransitionKind) {
-            case 0:
-                g_nextGameStateIndex = GAME_STATE_LOGO; /* real literal 1 */
-                g_gameStateFlags |= 0x1000;
-                break;
-            case 1:
-                g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
-                g_gameStateFlags |= 0x1000;
-                break;
-            case 2:
-                g_nextGameStateIndex = GAME_STATE_MOVIE;
-                g_gameStateFlags |= 0x1000;
-                break;
-            default:
-                g_nextGameStateIndex = GAME_STATE_LOADING;
-                g_gameStateFlags |= 0x1000;
-                break;
-            case 5:
-                g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
-                g_gameStateFlags |= 0x1000;
-                break;
-            }
+        switch (state->pendingTransitionKind) {
+        case 3:
+            break;
+        case 0:
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_LOGO; /* real literal 1 */
+            break;
+        case 1:
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
+            break;
+        case 2:
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_MOVIE;
+            break;
+        case 4:
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_LOADING;
+            break;
+        case 5:
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
+            break;
         }
     }
     return -1;

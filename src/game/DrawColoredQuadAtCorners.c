@@ -22,19 +22,32 @@
  * `ShopHighlightGlowColor` helper) plus 4 literal corner constants and a
  * fixed `depth`=1.
  *
- * NonMatching, first-cut (not yet raw_bytes_match-diffed) - real vertex
- * order/field usage confirmed via disasm.
+ * NonMatching. UPDATED 2026-09-10: rawdiff found 2 real bugs (74/79 ->
+ * 49/76 instruction mismatches, 83.33% -> 94.67% fuzzy). (1) the comment's
+ * own "stack-spilled once, then read back 4 plain lbz's" claim wasn't
+ * actually implemented - the code used bit-shift/mask extraction
+ * (`color >> 24` etc.), which MWCC compiles as `srwi`/`extrwi`/`clrlwi`
+ * instead of a real stack spill + 4 `lbz`s; replaced with
+ * `u8 *colorBytes = (u8 *) &color;` and `colorBytes[0..3]` reads,
+ * reproducing retail's real idiom exactly. (2) same on-stack rect
+ * store-order bug as game/DrawQuadAtCorners.c (x1 assigned before y0).
+ * Remaining gap is 2 whole-block register-rotation residuals (the
+ * r27-r30 color-byte assignment, and the GXBegin vertex-write block),
+ * same class as game/DrawGradientQuad.c/game/DrawQuadAtCorners.c - tried
+ * reversing the byte-variable declaration order, no effect; not chased
+ * further.
  */
 void DrawColoredQuadAtCorners(TexturedRect *uvRect, s16 depth, u32 color, s32 x0, s32 y0, s32 x1, s32 y1) {
     TexturedRect r = *uvRect;
-    u8 red = (u8) (color >> 24);
-    u8 green = (u8) (color >> 16);
-    u8 blue = (u8) (color >> 8);
-    u8 alpha = (u8) color;
+    u8 *colorBytes = (u8 *) &color;
+    u8 red = colorBytes[0];
+    u8 green = colorBytes[1];
+    u8 blue = colorBytes[2];
+    u8 alpha = colorBytes[3];
 
     r.x0 = (s16) x0;
-    r.y0 = (s16) y0;
     r.x1 = (s16) x1;
+    r.y0 = (s16) y0;
     r.y1 = (s16) y1;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

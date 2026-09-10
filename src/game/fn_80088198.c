@@ -53,10 +53,14 @@ extern f32 lbl_8029E628;
  * on this function (a real, non-trivial stack-frame realignment prologue -
  * `clrlwi`/`subfic`/`stwux` - that its parser doesn't model), so every
  * field offset/call arg here was read directly from the disassembly, not
- * m2c-derived. NonMatching, first cut - not yet raw_bytes_match-verified.
+ * m2c-derived. TRUE 100% (2026-09-10, rawdiff-confirmed IDENTICAL, 93.42%
+ * -> 100%): the local `Mtx44 mtx` needed `__attribute__((aligned(16)))`
+ * to reproduce that same dynamic-realignment prologue, same fix as
+ * game/ActorEventHandlerCluster_80028138.c's own `Mtx44 mtx` locals.
+ * 0/90 instruction mismatches, 360 bytes both sides.
  */
 void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
-    Mtx44 mtx;
+    Mtx44 mtx __attribute__((aligned(16)));
     u8 *a = (u8 *) actorObj;
 
     fn_80131F4C(1, mtx);

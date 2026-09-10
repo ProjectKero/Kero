@@ -92,7 +92,7 @@ extern f32 lbl_8029EA60;
 extern f32 lbl_8029EA64;
 extern f32 lbl_8029EA68;
 extern f32 lbl_8029EA6C;
-extern void *lbl_80262718;
+extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 
 /**
  * @note Address: 0x80095BFC
@@ -203,7 +203,11 @@ extern void *lbl_80262718;
  * NonMatching first pass - not chased to byte parity given the size of
  * this function, per this project's own established convention for this
  * dispatch-table cluster (see e.g. game/fn_800966BC.c/game/fn_80096EE4.c/
- * game/fn_80092000.c's own top comments).
+ * game/fn_80092000.c's own top comments). UPDATED 2026-09-10: fixed a
+ * real `lbl_80262718` extern-type bug (stray `void *` instead of the real
+ * `u8[0x3C0]` array), same bug found and fixed across 5 files this pass -
+ * see game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup.
+ * 82.24% -> 82.29% fuzzy; not chased further.
  */
 s32 fn_80095BFC(void *arg0, PadSlot *pad, f32 dt) {
     void *actorManager = g_actorManager;

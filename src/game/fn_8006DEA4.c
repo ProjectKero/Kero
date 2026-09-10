@@ -47,14 +47,21 @@ extern TexturedRect lbl_8016C348[3];
  *
  * Confirmed via m2c + ground-truth disasm
  * (build/GKREB2/asm/auto_01_8006DEA4_text.s) - every field offset/call arg/
- * branch matches. NonMatching, first cut - not yet raw_bytes_match-verified
- * byte-exact.
+ * branch matches. TRUE 100% (2026-09-10): rawdiff-verified IDENTICAL,
+ * 96.26% -> 100%. The only real bug was reading `lbl_80263DA8[0]` and
+ * `lbl_80263DA8[1]` as 2 separate global-array accesses far apart in the
+ * function (many `bl`s in between) - retail materializes the array's base
+ * address once into a callee-saved register and holds it live across the
+ * whole gap. Introducing an explicit `u8 *state = lbl_80263DA8;` local
+ * used for both reads reproduced that exactly (0/202 instruction
+ * mismatches, 808 bytes both sides).
  */
 void fn_8006DEA4(void) {
     u8 *ctx = (u8 *) g_levelData + 0x4F4;
+    u8 *state = lbl_80263DA8;
     s32 quadCount;
 
-    if (lbl_80263DA8[0] != 0) {
+    if (state[0] != 0) {
         if (*(s32 *) (ctx + 4) == -1) {
             fn_8012D7E0(ctx, 0, 0);
         }
@@ -81,7 +88,7 @@ void fn_8006DEA4(void) {
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0U);
-        quadCount = 5 - lbl_80263DA8[1];
+        quadCount = 5 - state[1];
         MaybeSetTevPresetB(1);
 
         fn_800A4ED8(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);

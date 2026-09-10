@@ -10,7 +10,7 @@
 #include "game/fn_80134D70.h"
 
 extern void *g_actorManager;
-extern void *lbl_80262718; /* the shared per-course-template array header this project already knows via game/fn_800AD458.c/CourseSelectStateInit.c - only this file's own +0x6A halfword (a "hint seen" style flag, matches SetupHubTransitionHintWidget.c's own SaveSlotData bit-scan convention) is read here */
+extern u8 lbl_80262718[0x3C0]; /* the shared per-course-template array header this project already knows via game/fn_800AD458.c/CourseSelectStateInit.c - only this file's own +0x6A halfword (a "hint seen" style flag, matches SetupHubTransitionHintWidget.c's own SaveSlotData bit-scan convention) is read here */
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this same file's 2 siblings (game/MaybeUpdateCourseSelectHintSubmenu.c,
@@ -63,7 +63,12 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  * NonMatching: every field offset, widget kind, and dispatch value
  * confirmed via full ground-truth disasm cross-check; not byte-tuned
  * against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
+ * game/UpdateVsArenaSetupState.c). UPDATED 2026-09-10: fixed the same
+ * `lbl_80262718` extern-type bug as game/MaybeUpdateCourseSelectHintSubmenu.c
+ * (a stray `void *` instead of the real `u8[0x3C0]` array, which made
+ * `&lbl_80262718` address via `sda21` instead of retail's real
+ * `lis`/`addi` pair) - 84.62% -> 84.99% fuzzy. Remaining diffs are
+ * elsewhere in the function, not chased further this pass.
  */
 s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -88,7 +93,7 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
         case 3:
             return 2;
         default: {
-            s16 hintSeenFlag = *(s16 *) ((u8 *) &lbl_80262718 + 0x6A);
+            s16 hintSeenFlag = *(s16 *) (lbl_80262718 + 0x6A);
             if (hintSeenFlag != 0) {
                 fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hintSeenFlag, NULL, actorFieldC);
             }

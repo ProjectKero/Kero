@@ -42,9 +42,15 @@
  * `sizeOut != NULL` guard on that final write, kept faithfully rather than
  * simplified away.
  *
- * NonMatching, real logic 100% confirmed via direct disasm (cross-checked
- * against m2c's own independent read of the same bytes) - not yet
- * raw_bytes_match-diffed against retail bytes.
+ * UPDATED 2026-09-10: 84.59% -> 95.34% fuzzy (45 -> 16/59 instruction
+ * mismatches, correct 232-byte size). The `|`-chained byte combine
+ * compiled to `rlwimi` bit-merge instructions instead of retail's real
+ * `slwi`+`add` sequence - rewriting the same expression with `+` instead
+ * of `|` (bitwise-OR and add are equivalent here since the shifted bytes
+ * never overlap) reproduced retail's exact instruction shape. Sole
+ * remaining residual: `raw`/`sizeOut` land in the opposite pair of
+ * callee-saved registers (r30/r31 swapped) - a plain register-role tie,
+ * not chased further.
  */
 void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
     u8 *raw = (u8 *) fn_8012E70C(tableEntry, sizeOut);
@@ -54,7 +60,7 @@ void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
         s32 rawSize = *sizeOut;
 
         if (raw[0] == 'L' && raw[1] == 'Z') {
-            s32 size = raw[2] | (raw[3] << 8) | (raw[4] << 16) | (raw[5] << 24);
+            s32 size = raw[2] + (raw[3] << 8) + (raw[4] << 16) + (raw[5] << 24);
 
             decompressed = GameHeapAlloc(size);
             if (decompressed != NULL) {

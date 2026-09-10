@@ -12,12 +12,24 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
 /**
  * @note Address: 0x800085E0
  * @note Size: 0x104
- * NonMatching (93.9% fuzzy), 1/260 bytes differ (raw byte comparison
- * against orig/GKREB2/sys/main.dol): the `lwz r9, g_levelData@sda21(r0)` load's
- * own 16-bit SDA displacement is off by 0x10 (retail -0x7c10, ours
- * -0x7c00) - the same already-accepted "our .sbss layout diverges from
- * retail's" class of gap as most other NonMatching landings in this
- * project (see e.g. VIConfigure's own comment), not a logic error.
+ *
+ * UPDATED 2026-09-10: the top-of-file "1/260 bytes differ, SDA
+ * displacement" claim above was stale/inaccurate - a fresh rawdiff
+ * showed 7/66 real instruction mismatches (92.79% -> 96.62% fuzzy after
+ * this fix). Real bug: `((PlayerRecord *) ld)[ld[0xE]].field0x16 = 1;`
+ * compiled with the field-offset `0x16` folded into the scaled index
+ * BEFORE adding the array base (`addi`+`stbx`), while retail computes
+ * base+scaled-index first, then applies `0x16` as the `stb`'s own
+ * immediate offset - rewriting as `(ld + ld[0xE] * sizeof(PlayerRecord))
+ * [0x16] = 1;` (same expression, association forced via an inline cast
+ * instead of a named intermediate pointer - a named local made this
+ * WORSE, 7 -> 54 diffs, do not reintroduce one) reproduced retail's real
+ * `add`+`stb` shape exactly. Sole remaining residual (5/66 mismatches):
+ * the phase-1 `+0x70C += dt; if (+0x70C >= lbl_8029C8C8)` accumulate-
+ * then-compare loads the `lbl_8029C8C8` constant earlier and reuses a
+ * different register (f1) in retail than here - tried hoisting the
+ * constant into a named `threshold` local, made it worse (5 -> 6 diffs),
+ * reverted; pure scheduling, not chased further.
  *
  * `LevelSubStateFn table[11]` (game/LevelStateUpdate.c's own `table` at
  * `lbl_80164760+0x14`, indexed directly by `g_levelData[0]` - confirmed
@@ -105,7 +117,7 @@ s32 fn_800085E0(void *arg0, PadSlot *pad, void *table, f32 dt) {
         u8 *ld = (u8 *) g_levelData;
 
         ld[ld[0xD] + 0x10] = ld[0xE];
-        ((PlayerRecord *) ld)[ld[0xE]].field0x16 = 1;
+        (ld + ld[0xE] * sizeof(PlayerRecord))[0x16] = 1;
         ld[0xD] = ld[0xD] + 1;
         ctx[0x778] = 4;
         fn_800A2114(*(void **) (ctx + 0x85F4), 4, 0);

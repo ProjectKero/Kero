@@ -52,7 +52,7 @@ extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;
 extern u8 lbl_80164830[]; /* real array shape/size unconfirmed */
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
-extern void *lbl_80262718; /* real struct shape unconfirmed, +0x6A read as s16 */
+extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment; +0x6A read as s16 */
 extern void *lbl_80262AD8; /* real struct shape unconfirmed, +0x18/+0x14 read */
 extern void *lbl_8029A810;
 extern f32 lbl_8029C8C8;
@@ -116,7 +116,14 @@ extern f32 lbl_8029C99C;
  * return path; real struct shapes for `arg0`/the per-slot player record
  * kept as raw M2C_FIELD offset casts, not independently confirmed.
  * NonMatching first pass - not chased to byte parity given this
- * function's size.
+ * function's size. UPDATED 2026-09-10: fixed a real `lbl_80262718`
+ * extern-type bug (stray `void *` instead of the real `u8[0x3C0]` array -
+ * see game/CourseSelectStateInit.c's own extern comment; verified via
+ * rawdiff the `&lbl_80262718`/`lbl_80262718` access site now emits
+ * retail's real `lis`/`addi` full-address pair instead of `sda21`
+ * addressing) - same bug found and fixed across 5 files this pass, see
+ * game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup. 73.97%
+ * -> 74.22% fuzzy; not chased further.
  */
 s32 fn_8000BAFC(void *arg0, void *arg1) {
     u16 sp1C;

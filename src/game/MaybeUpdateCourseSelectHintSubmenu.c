@@ -10,7 +10,7 @@
 #include "game/fn_80134D70.h"
 
 extern void *g_actorManager;
-extern void *lbl_80262718; /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment - same "hint seen" halfword at +0x6A */
+extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment - same "hint seen" halfword at +0x6A */
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
 
 /**
@@ -34,12 +34,18 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  * (game/MaybeUpdateCourseSelectTransitionOut.c); any other line -> stays
  * in this same hint-menu family at substep 1.
  *
- * NonMatching: every field offset, widget kind, and dispatch value
- * confirmed via full ground-truth disasm cross-check; not byte-tuned
- * against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c). Ran the permuter 2026-09-06 (~25,900
- * iterations, -j 10, GC/2.7 + `-use_lmw_stmw on`): best score never
- * left the base (110) - a genuine plateau, not chased further.
+ * TRUE 100% (2026-09-10, rawdiff-confirmed IDENTICAL, 97.81% -> 100%):
+ * every field offset, widget kind, and dispatch value confirmed via full
+ * ground-truth disasm cross-check. The real bug was `lbl_80262718`'s own
+ * extern declaration in this file - a stray `void *lbl_80262718;` (a
+ * 4-byte object, SDA-eligible) instead of the real `u8[0x3C0]` array (see
+ * game/CourseSelectStateInit.c's own extern comment) - which made MWCC
+ * address `&lbl_80262718` via `li r3, lbl_80262718@sda21` instead of
+ * retail's real `lis`/`addi` full-address pair. Fixing the extern's type
+ * closed all 29 raw byte diffs. 0/73 instruction mismatches, 292 bytes
+ * both sides. (The earlier ~25,900-iteration permuter plateau predates
+ * this fix and was never going to find it - a wrong-type extern isn't a
+ * register-allocation-shape bug the permuter's source mutations reach.)
  */
 s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -60,7 +66,7 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
 
         switch (result) {
         case 0: {
-            s16 hintSeenFlag = *(s16 *) ((u8 *) &lbl_80262718 + 0x6A);
+            s16 hintSeenFlag = *(s16 *) (lbl_80262718 + 0x6A);
             if (hintSeenFlag != 0) {
                 fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hintSeenFlag, NULL, 3);
             }

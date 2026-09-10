@@ -54,6 +54,18 @@ extern void fn_80045F50(CourseSelectState *state); /* still-unclaimed neighbor i
  * `return -1;` - both cases return -1 either way, so this is a pure
  * control-flow-shape match, not a logic change. Verified via a real
  * rebuild + report regen, not the permuter's own score alone.
+ *
+ * UPDATED 2026-09-10: 97.6% -> ~99.8% fuzzy. Found the real remaining
+ * bug via rawdiff - every `return -1;` immediately following a
+ * `state->phaseEntered = N;` store was compiling its own local `li
+ * r3,-1` instead of falling through to the switch's single shared exit
+ * (retail sets r3=-1 exactly once, at the function's real tail).
+ * Restructuring every case to `break;` and moving the `return -1;` to
+ * after the switch closed 61 of 63 raw byte diffs (63 -> 2). Sole
+ * remaining residual: a 2-word register tie-break (r4 vs r0) holding
+ * the detail-widget's poll result across its `== -1` test in case 2 -
+ * tried scoping it to a fresh local, made things worse (2 -> 5 diffs),
+ * reverted; not chased further.
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -66,7 +78,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
         state->activePopupWidget = SetupHubTransitionHintWidget(9, 0, (u32) fn_800B9B10(9));
         fn_8012ED64(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
-        return -1;
+        break;
 
     case 1:
         if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
@@ -80,9 +92,8 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
             *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x4000;
             state->phaseEntered = 2;
         }
-        return -1;
+        break;
 
-        return -1;
     case 2:
         if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
             if (result == -1) {
@@ -93,8 +104,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
                 *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x8000;
             }
         }
-
-    default:
-        return -1;
+        break;
     }
+    return -1;
 }
