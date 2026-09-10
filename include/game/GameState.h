@@ -454,9 +454,12 @@ typedef enum GameStateIndex {
                                        * 1 (`fn_8000AC44`, 0x8000AC44, 0xA34 bytes, still undecompiled) is the AIM
                                        * phase - resets the meter value (`g_levelData+0x468`) to 0.0 and fades the
                                        * meter widget in via the already-landed `MaybeSetSlotModeFlag`. State 2
-                                       * (`fn_8000AB0C`, 0x8000AB0C, 0x138 bytes, still undecompiled) is the POWER
-                                       * phase - arms the meter's oscillation via the already-landed
-                                       * `fn_8001013C` (game/fn_8001013C.c). The oscillator itself is the already-
+                                       * (`fn_8000AB0C`, landed 2026-09-10, game/fn_8000AB0C.c, 98.4% fuzzy match)
+                                       * is the POWER phase - arms the meter's oscillation via the already-landed
+                                       * `fn_8001013C` (game/fn_8001013C.c), then either waits for a real confirm
+                                       * button press or (no active pad - the AI/no-controller path) auto-stops
+                                       * once the live meter crosses a per-round threshold (`g_levelData+0x710`).
+                                       * The oscillator itself is the already-
                                        * landed `fn_8000FF20` (game/fn_8000FF20.c), called unconditionally every
                                        * frame from `UpdateLevelState` regardless of per-turn state: its own
                                        * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
