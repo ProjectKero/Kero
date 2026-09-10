@@ -422,13 +422,13 @@ typedef enum GameStateIndex {
                                        *    minigame triggers near an elephant - neither obviously connects to
                                        *    this dispatch-table cluster, but worth keeping in mind as OTHER real
                                        *    stick/button-timing mechanics exist in this game, should either
-                                       *    surface while chasing the real power-bar code. The remaining
-                                       *    undecompiled slots (`fn_80096540`/
-                                       *    `fn_80095BFC`/`fn_80095B94`/`fn_80095194`/`fn_80094F40`, 5 of the 10
-                                       *    total - an earlier draft of this comment said 4, having missed that
-                                       *    `fn_80095B94`'s own behavior was traced via disasm reading but never
-                                       *    actually landed as source) are not expected to change this conclusion
-                                       *    but remain open for a future pass regardless.
+                                       *    surface while chasing the real power-bar code. `fn_80095B94` (slot 4)
+                                       *    is now landed too (game/fn_80095B94.c, 84.4% fuzzy match) - confirms
+                                       *    the "auto-cycle to another random preview" mechanism cited above, no
+                                       *    new leads on the power bar. The remaining undecompiled slots
+                                       *    (`fn_80096540`/`fn_80095BFC`/`fn_80095194`/`fn_80094F40`, 4 of the 10
+                                       *    total) are not expected to change this conclusion but remain open for
+                                       *    a future pass regardless.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
