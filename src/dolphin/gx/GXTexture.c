@@ -4,6 +4,24 @@
 #include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXBump.h>
 
+/**
+ * @note Address: 0x800EE128
+ * @note Size: 0x54
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real GXTexture.c
+ * GXLoadTexObj (exact 0x54-byte size match): looks up the texture's cache
+ * region via the currently-installed texRegionCallback, then hands off to
+ * GXLoadTexObjPreLoaded (GXTexture_3.c) to actually load it. Address-
+ * contiguous with this file's own range immediately after (GXLoadTexObj
+ * ends exactly where this file's existing GXInitTlutRegion claim begins,
+ * 0x800EE128+0x54 == 0x800EE17C) - prepended here rather than a new
+ * sibling, same pattern as dvd.c's own stateCoverClosed.
+ */
+void GXLoadTexObj(GXTexObj *obj, GXTexMapID map) {
+    GXTexRegion *region = __GXData->texRegionCallback(obj, map);
+    GXLoadTexObjPreLoaded(obj, region, map);
+}
+
 void GXInitTlutRegion(GXTlutRegion *region, u32 memAddr, GXTlutSize tlutSize) {
     GXTlutRegionPriv *internal = (GXTlutRegionPriv *)region;
 

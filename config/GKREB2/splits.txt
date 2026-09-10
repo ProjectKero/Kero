@@ -2152,7 +2152,7 @@ game/OSInternalStateGap3a.c:
 	.sbss       start:0x8029C274 end:0x8029C288
 
 dolphin/os/OSRtc.c:
-	.text       start:0x800D4F3C end:0x800D563C
+	.text       start:0x800D4F3C end:0x800D5760
 	.bss        start:0x8026A220 end:0x8026A274
 
 dolphin/os/OSRtc_2.c:
@@ -2214,7 +2214,7 @@ dolphin/sweep/sweep_800D7DF8.c:
 	.text       start:0x800D7DF8 end:0x800D7E0C
 
 dolphin/dvd/dvdlow_2.c:
-	.text       start:0x800D7E28 end:0x800D7E6C
+	.text       start:0x800D7E0C end:0x800D7E6C
 
 dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D7EDC
@@ -2232,10 +2232,10 @@ dolphin/dvd/dvd_4.c:
 	.text       start:0x800D882C end:0x800D88F8
 
 dolphin/dvd/dvd_3.c:
-	.text       start:0x800D8A18 end:0x800D8AF8
+	.text       start:0x800D8A18 end:0x800D8B20
 
 dolphin/dvd/dvd.c:
-	.text       start:0x800D8B20 end:0x800D9780
+	.text       start:0x800D8B20 end:0x800D97A8
 
 dolphin/dvd/dvd_2.c:
 	.text       start:0x800D97A8 end:0x800D9DDC
@@ -2245,7 +2245,7 @@ dolphin/dvd/dvd_5.c:
 	.text       start:0x800DA4F0 end:0x800DA694
 
 dolphin/dvd/dvd_1.c:
-	.text       start:0x800DA8D0 end:0x800DAAEC
+	.text       start:0x800DA8D0 end:0x800DAB3C
 
 dolphin/dvd/dvd_9.c:
 	.text       start:0x800DAE88 end:0x800DAE90
@@ -2407,7 +2407,7 @@ dolphin/gx/GXTexture_3.c:
 	.text       start:0x800EDEA8 end:0x800EE128
 
 dolphin/gx/GXTexture.c:
-	.text       start:0x800EE17C end:0x800EE888
+	.text       start:0x800EE128 end:0x800EE888
 
 dolphin/gx/GXBump_2.c:
 	.text       start:0x800EE888 end:0x800EECC0

@@ -111,3 +111,34 @@ s32 DVDSetAutoInvalidation(s32 newValue) {
 
     return old;
 }
+
+/**
+ * @note Address: 0x800DAAEC
+ * @note Size: 0x50
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * DVDResume (exact 0x50-byte size match) - already flagged by real name in
+ * this project's own dolphin/dvd/dvdlow.h comment (formerly declared there
+ * as fn_800DAAEC) and referenced from dolphin/os/OSReboot.c's own comment,
+ * just not independently landed until now. Clears PauseFlag and, if a pause was pending
+ * (PausingFlag), resumes the state machine via stateReady(). Address-
+ * contiguous with this file's own range immediately after (DVDResume ends
+ * exactly where DVDCancelAsync begins, 0x800DAAEC+0x50 == 0x800DAB3C) -
+ * appended here rather than a new sibling.
+ *
+ * NonMatching (4/20 raw_bytes_match words differ - see this file's own
+ * Object() comment in configure.py): real logic 100% confirmed, genuine
+ * -O4 instruction-scheduling tie in which order the PauseFlag store vs
+ * the PausingFlag load happen, not source-fixable so far.
+ */
+void DVDResume(void) {
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+    PauseFlag = FALSE;
+    if (PausingFlag != FALSE) {
+        PausingFlag = FALSE;
+        stateReady();
+    }
+    OSRestoreInterrupts(enabled);
+}

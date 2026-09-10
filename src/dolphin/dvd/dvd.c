@@ -654,3 +654,21 @@ void cbForStateCoverClosed(u32 intType) {
 
     DVDLowRequestError(cbForStateGettingError);
 }
+
+extern void cbForStateMotorStopped(u32 p1);
+
+/**
+ * @note Address: 0x800D9780
+ * @note Size: 0x28
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * stateMotorStopped (address N/A there, exact 0x28-byte size match).
+ * Trivial one-line state entry: hands off to DVDLowWaitCoverClose with
+ * cbForStateMotorStopped (defined in dvd_2.c) as the completion callback.
+ * Address-contiguous with this file's own range on both sides - directly
+ * follows cbForStateCoverClosed above, and dvd_2.c's cbForStateMotorStopped
+ * begins exactly where this function ends (0x800D9780+0x28 == 0x800D97A8).
+ */
+void stateMotorStopped(void) {
+    DVDLowWaitCoverClose(cbForStateMotorStopped);
+}

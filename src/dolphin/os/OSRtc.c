@@ -144,3 +144,41 @@ BOOL __OSUnlockSramEx(BOOL commit) {
 BOOL __OSSyncSram(void) {
     return Scb.sync;
 }
+
+/**
+ * @note Address: 0x800D563C
+ * @note Size: 0x124
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real OSRtc.c
+ * __OSReadROM (exact 0x124-byte size match). Same EXILock/EXISelect/
+ * EXIImm/EXISync/EXIDma/EXIDeselect/EXIUnlock shape as this file's own
+ * ReadSram/WriteSram helpers above, reading `length` bytes from the RTC/
+ * SRAM device's ROM region at `offset` (encoded into the command word via
+ * offset<<6, same as retail). Address-contiguous with this file's own
+ * range - directly follows __OSSyncSram above.
+ */
+BOOL __OSReadROM(void *buffer, s32 length, s32 offset) {
+    BOOL err;
+    u32 cmd;
+
+    DCInvalidateRange(buffer, (u32) length);
+
+    if (!EXILock(RTC_CHAN, RTC_DEV, 0)) {
+        return FALSE;
+    }
+    if (!EXISelect(RTC_CHAN, RTC_DEV, RTC_FREQ)) {
+        EXIUnlock(RTC_CHAN);
+        return FALSE;
+    }
+
+    cmd = (u32) (offset << 6);
+    err = FALSE;
+    err |= !EXIImm(RTC_CHAN, &cmd, 4, 1, NULL);
+    err |= !EXISync(RTC_CHAN);
+    err |= !EXIDma(RTC_CHAN, buffer, length, 0, NULL);
+    err |= !EXISync(RTC_CHAN);
+    err |= !EXIDeselect(RTC_CHAN);
+    EXIUnlock(RTC_CHAN);
+
+    return !err;
+}
