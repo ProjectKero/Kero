@@ -250,6 +250,14 @@ s32 CARDReadAsync(CARDFileInfo* fileInfo, void* addr, s32 length, s32 offset, CA
 s32 CARDWrite(CARDFileInfo* fileInfo, void* addr, s32 length, s32 offset);
 s32 CARDWriteAsync(CARDFileInfo* fileInfo, void* addr, s32 length, s32 offset, CARDCallback callback);
 
+// CARD delete functions.
+s32 CARDFastDelete(s32 chan, s32 fileNo);
+s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback);
+
+// CARD rename functions.
+s32 CARDRename(s32 chan, const char* oldName, const char* newName);
+s32 CARDRenameAsync(s32 chan, const char* old, const char* new, CARDCallback callback);
+
 // CARD status functions.
 s32 CARDGetStatus(s32 channel, s32 fileNo, CARDStat* state);
 s32 CARDSetStatus(s32 channel, s32 fileNo, CARDStat* state);
