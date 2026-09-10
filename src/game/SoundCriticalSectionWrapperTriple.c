@@ -15,11 +15,14 @@
  * gives it a real name yet), so this wrapper keeps the inner function's
  * raw address in its own name rather than guessing a domain-specific
  * "...Safe" name - same convention game/ForwardVoidCallToFn8010A114.c
- * already uses for its own address-named target below. Sole callers:
- * fn_800CD3F8 (0x800CD3F8, still undecompiled, itself right next to the
- * already-landed game/ForwardVoidCallToFn8010A114.c's Thunk_800CD3A8 -
- * i.e. part of the SAME level-exit sound-cleanup thunk cluster
- * documented in game/LevelExitDebugFlagAndSoundThunks.c).
+ * already uses for its own address-named target below. Confirmed callers
+ * (all true 100%): game/LevelExitSoundCategoryThunks.c's Thunk_800CD3F8,
+ * Thunk_800CD424, Thunk_800CD4A8, Thunk_800CD4D4, and Thunk_800CD500 -
+ * each forwards a different hardcoded category id (0x5D/0x5B/0x83/0xA/0x7)
+ * as arg1, itself right next to the already-landed
+ * game/ForwardVoidCallToFn8010A114.c's Thunk_800CD3A8 - i.e. part of the
+ * SAME level-exit sound-cleanup thunk cluster documented in
+ * game/LevelExitDebugFlagAndSoundThunks.c.
  */
 s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_80108FFC(s32, s32, s32); /* still undecompiled */
@@ -36,9 +39,11 @@ s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
  * @note Size: 0x60
  *
  * Sibling of MaybeSafeCallFn80108FFC above - identical shape, wraps
- * `fn_801090E0` (also still undecompiled/unnamed) instead. Sole callers:
- * fn_800CD500 (0x800CD500, still undecompiled, same level-exit cluster
- * as fn_800CD3F8 above).
+ * `fn_801090E0` (also still undecompiled/unnamed) instead. Confirmed
+ * callers (true 100%): game/LevelExitSoundCategoryThunks.c's
+ * Thunk_800CD450 and Thunk_800CD47C (hardcoded category ids 0x1 and
+ * 0x80, both with a 16-bit rather than 8-bit masked 2nd argument),
+ * same level-exit cluster as above.
  */
 s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_801090E0(s32, s32, s32); /* still undecompiled */
@@ -59,9 +64,9 @@ s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {
  * caller: game/ForwardVoidCallToFn8010A114.c's Thunk_800CD3A8 (itself
  * called from game/LevelExitDebugFlagAndSoundThunks.c's Thunk_800CC520)
  * - i.e. this really is a level-exit sound-cleanup step, alongside its 2
- * siblings above (same cluster, different still-unidentified inner
- * calls - plausibly 3 parallel "stop this sound category" calls, one
- * per category, but not confirmed).
+ * siblings above. Confirmed by game/LevelExitSoundCategoryThunks.c: the
+ * siblings really are called by 7 parallel "stop this sound category"
+ * thunks, each hardcoding a different category id.
  *
  * Real signature confirmed via disasm to take 1 arg and return s32 -
  * game/ForwardVoidCallToFn8010A114.c's own `extern void fn_8010A114(void)`
