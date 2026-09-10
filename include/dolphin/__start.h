@@ -17,7 +17,7 @@ extern "C" {
 #define DVD_DEVICECODE_ADDR     0x800030E6
 #define DOL_ADDR_LIMIT          0x80700000
 
-extern void InitMetroTRK();
+extern void InitMetroTRK(void);
 
 u16 Pad3Button : PAD3_BUTTON_ADDR;
 static u8 Debug_BBA = 0;
