@@ -125,7 +125,22 @@ extern s32 fn_800699A8(f32 *approach);                      /* confirmed real si
  * lead - likely needs either a real permuter run scoped to just the
  * function's opening block, or finding what retail's source did
  * differently to keep the 2 memcpy sites from being seen as loop-invariant
- * alongside the bare base. */
+ * alongside the bare base.
+ *
+ * TRIED 2026-09-10, REGRESSED (reverted, byte-identical to before): retail's
+ * outer catch-up-frame loop also front-jumps to a bottom-of-loop condition
+ * check (`b`-to-end, then `cmpw`/`blt` back to the top) instead of checking
+ * at the top before the first iteration, the classic -O4 "loop rotation"
+ * shape - unlike this file's own hand-written `catchUpIndex = 0; loop_316:
+ * if (catchUpIndex < catchUpFrames) { ...; goto loop_316; }` guard-then-loop
+ * form. Rewriting it as a real `for (catchUpIndex = 0; catchUpIndex <
+ * catchUpFrames; catchUpIndex++) { ... }` DID make MWCC emit the same
+ * rotated front-jump shape, but the `lbl_802502B0` vs `lbl_802502B0 + 0x28`
+ * hoist choice was unaffected (still folds in +0x28), and overall raw word
+ * diffs got WORSE (2145 -> 2298 real differences, `elfutil.py diff --full`,
+ * raw_bytes_match-confirmed) from knock-on register-allocation changes
+ * elsewhere - reverted. The loop-rotation shape and the base-pointer hoist
+ * choice are confirmed INDEPENDENT MWCC decisions, not the same root cause. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u8 *base = (u8 *) state;
     s32 catchUpIndex;
