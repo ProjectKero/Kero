@@ -62,7 +62,12 @@ extern s32 g_actorManager;
  * plain constant-offset `lfs f0, 0x58(r5)`, our compile via an indexed
  * `lfsx` off a separately-computed `+0x58` pointer; tried inlining the
  * pointer arithmetic and a local-variable split, neither changed the
- * codegen. A pure instruction-selection tie-break, not chased further.
+ * codegen. 2026-09-10 RE-TRIED: an explicit `u8 *player = ctx +
+ * ctx[0xE]*0xA0;` pointer local (the technique that fixed similar gaps
+ * elsewhere this session) and an array-subscript form
+ * (`&ctx[ctx[0xE]*0xA0]`) both compiled byte-identical to the current
+ * form - confirmed via rawdiff, not assumed. A pure instruction-
+ * selection tie-break, not chased further.
  */
 s32 fn_8000AB0C(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
