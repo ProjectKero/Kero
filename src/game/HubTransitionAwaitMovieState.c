@@ -42,11 +42,40 @@ extern f32 lbl_8029CC04;
  * confirmed via a raw dump of the g_gameStates table itself). Keeps
  * returning -1 (stay) throughout, including after queuing the transition -
  * the actual state change happens via MainLoop's own pending-transition
- * flag, not this phase's return value. Not yet byte-diffed against retail.
+ * flag, not this phase's return value.
+ *
+ * NonMatching (90.77% fuzzy, was 70.09%): retail copies lbl_801436A0/
+ * lbl_801436B0's first 4 words each onto its OWN stack (same technique
+ * as game/LevelState.c's rectA/rectB, no `__attribute__((aligned(16)))`
+ * needed here unlike that file - a plain `stwu r1,-0x40(r1)` prologue,
+ * not a dynamic-align one) and passes pointers to those local copies as
+ * fn_801400A0's 3rd/4th args, instead of pointing at the globals
+ * directly - closed most of a previously-unexplored gap (66 real diffs/
+ * 304 vs retail's 308 bytes, was passing raw global pointers with a
+ * completely different, too-small 236-byte compile). Filling
+ * `thresholdsB` before `thresholdsA` (opposite of their argument order)
+ * measurably reduced the diff count further, matching retail's own
+ * address-computation order. Remaining gap is register-choice/
+ * instruction-scheduling ties in the copy sequence, not chased further.
  */
 s32 MaybeHubTransitionAwaitMovieState(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
-        fn_801400A0(lbl_80262520, 2, (s32 *) lbl_801436A0, (s32 *) lbl_801436B0,
+        /* Real stack-local copies (same technique as game/LevelState.c's
+         * own rectA/rectB), NOT the raw globals passed by pointer - see
+         * this file's own top comment. */
+        s32 thresholdsA[4];
+        s32 thresholdsB[4];
+
+        thresholdsB[0] = lbl_801436B0[0];
+        thresholdsB[1] = lbl_801436B0[1];
+        thresholdsB[2] = lbl_801436B0[2];
+        thresholdsB[3] = lbl_801436B0[3];
+        thresholdsA[0] = lbl_801436A0[0];
+        thresholdsA[1] = lbl_801436A0[1];
+        thresholdsA[2] = lbl_801436A0[2];
+        thresholdsA[3] = lbl_801436A0[3];
+
+        fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
                     lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                     lbl_8029CBE4, lbl_8029CC04);
         fn_80140098(lbl_80262520, 1);

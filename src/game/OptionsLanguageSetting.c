@@ -36,7 +36,13 @@ extern f32 lbl_8029CC04;
  * via disasm) - applies it via the already-confirmed
  * MaybeSetLanguageStringTables, starts a brief "applying" progress-widget
  * transition (phase 2), then waits for it to finish before returning to
- * phase 7 (the shared idle/entry phase). */
+ * phase 7 (the shared idle/entry phase).
+ *
+ * NonMatching (84.37% fuzzy, was 72.67%): same real fix as
+ * game/HubTransitionAwaitMovieState.c's identical fn_801400A0 call site -
+ * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
+ * own stack and passes pointers to those local copies as the 3rd/4th
+ * args, not the raw globals. Not chased further past this. */
 s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     u16 codes = g_optionsLanguageCodes;
 
@@ -60,9 +66,27 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             fn_800B9B84();
             fn_800BB788(4);
             fn_800BCA38(8);
-            fn_801400A0(lbl_80262520, 2, (s32 *) lbl_801436A0, (s32 *) lbl_801436B0,
-                        lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
-                        lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
+            {
+                /* Real stack-local copies (same technique as game/LevelState.c's
+                 * own rectA/rectB and game/HubTransitionAwaitMovieState.c's
+                 * own identical call site), NOT the raw globals passed by
+                 * pointer. */
+                s32 thresholdsB[4];
+                s32 thresholdsA[4];
+
+                thresholdsB[0] = lbl_801436B0[0];
+                thresholdsB[1] = lbl_801436B0[1];
+                thresholdsB[2] = lbl_801436B0[2];
+                thresholdsB[3] = lbl_801436B0[3];
+                thresholdsA[0] = lbl_801436A0[0];
+                thresholdsA[1] = lbl_801436A0[1];
+                thresholdsA[2] = lbl_801436A0[2];
+                thresholdsA[3] = lbl_801436A0[3];
+
+                fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
+                            lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
+                            lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
+            }
             fn_80140098(lbl_80262520, 1);
             item->initialized += 1;
         }

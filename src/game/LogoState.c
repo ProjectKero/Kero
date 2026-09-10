@@ -20,22 +20,31 @@ void MaybeInitLogoState(void) {
  * elsewhere, selects Attract Mode vs Stroke Play vs the default
  * Champion/level state). No button/input reads anywhere in this function -
  * consistent with a logo/splash screen shown for some duration and then
- * auto-advancing to whatever the caller queued up, not a real menu. */
+ * auto-advancing to whatever the caller queued up, not a real menu.
+ *
+ * NonMatching (78.02% fuzzy, was 71.61%): retail's real disasm tests
+ * `== 7` (movie), `== 0`/`< 7` (course select) and `>= 0x20`/`< 0x25`
+ * (results) as 3 independent top-level `if`s (a redundant 2nd `>= 7`
+ * compare instead of reusing the first cmpwi's condition register), and
+ * places the `==7` body out-of-line after the other two - writing this
+ * as an `else if` chain instead reproduces that same block order/layout
+ * (course_select, movie, results) and raised the fuzzy score, but the
+ * exact redundant-compare shape and final register choice (r0 vs r3 in
+ * each `sth`/`ori` pair) don't fully reproduce; not chased further. */
 void MaybeUpdateLogoState(void) {
     extern u16 lbl_8029C070;
     extern u8 lbl_8029C090;
 
-    if ((s32) lbl_8029C070 == 7) {
-        g_nextGameStateIndex = GAME_STATE_MOVIE;
-        g_gameStateFlags |= 0x1000;
-        return;
-    }
     if ((s32) lbl_8029C070 < 7) {
         if ((s32) lbl_8029C070 == 0) {
             g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
             g_gameStateFlags |= 0x1000;
             return;
         }
+    } else if ((s32) lbl_8029C070 == 7) {
+        g_nextGameStateIndex = GAME_STATE_MOVIE;
+        g_gameStateFlags |= 0x1000;
+        return;
     } else if ((s32) lbl_8029C070 < 0x25) {
         if ((s32) lbl_8029C070 >= 0x20) {
             g_nextGameStateIndex = GAME_STATE_RESULTS;

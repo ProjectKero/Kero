@@ -36,10 +36,29 @@ extern void *g_currentSaveSlot;
  * Real-world reading: "collecting a 6th copy of a category's item once
  * this player's own 5 on-screen slots are full just bumps the overall
  * counter instead."
+ *
+ * NonMatching (85.54% fuzzy, was 78.58%): retail's real disasm shows the
+ * NULL branch AND the field0x17==0 fallback both independently re-verify
+ * `itemId != 0` and independently re-load `g_currentSaveSlot`, matching
+ * OpIncrementSoundCategoryCounter's own body duplicated inline at both
+ * spots (kero_branch_duplication_pattern) rather than one shared
+ * hoisted `state` local - reproducing that duplication (an actual call
+ * to OpIncrementSoundCategoryCounter compiles as a real un-inlined
+ * `bl`, so it's duplicated by hand instead) closed most of the gap.
+ * Retail also computes `(u8*)player + 0x14` as its own intermediate
+ * pointer, reused for both field0x17 (+3) and the field0x85 slot array
+ * (+0x71) - expressing that split explicitly (instead of 2 separate
+ * `player->` member accesses) closed more. Remaining gap: the item-
+ * count loop over g_currentSaveSlot+0x1E..0x22 is a real MWCC auto-
+ * unroller trip-count-heuristic plateau (retail keeps mtctr/bdnz; every
+ * for/do-while phrasing tried unrolls fully or uses a compare-branch
+ * loop instead - see this file's own configure.py Object() comment),
+ * and the slot-scan loop's `slots[i]` read uses register-indexed
+ * addressing in retail vs this compile's immediate-offset addressing -
+ * not chased further.
  */
 void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
-    u8 *state = (u8 *) g_currentSaveSlot;
     s32 itemId = args[-1];
 
     if (itemId == 0) {
@@ -47,12 +66,27 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
     }
 
     if (g_levelData == NULL) {
+        /* Real disasm re-verifies itemId != 0 here and re-loads
+         * g_currentSaveSlot independently of the branch below - same
+         * duplicated-block shape as the field0x17==0 fallback below,
+         * both matching OpIncrementSoundCategoryCounter's own body
+         * verbatim (kero_branch_duplication_pattern) - an actual call
+         * to that function compiles as a real `bl` (not inlined),
+         * too small; duplicated inline instead. */
+        u8 *state = (u8 *) g_currentSaveSlot;
+        if (itemId == 0) {
+            return;
+        }
         if (fn_8006E3DC(state, itemId - 1) < 0x63) {
             state[itemId + 0x1D]++;
         }
     } else {
         PlayerRecord *player = &((PlayerRecord *) g_levelData)[args[-2]];
-        u8 *slots = &player->field0x85;
+        u8 *state = (u8 *) g_currentSaveSlot;
+        u8 *sub = (u8 *) player + 0x14; /* real disasm computes this partial offset once
+                                          * and reuses it for both field0x17 (sub+3) and
+                                          * field0x85 (sub+0x71) below. */
+        u8 *slots = sub + 0x71;
         s32 count = 0;
         s32 i = 0;
 
@@ -75,8 +109,13 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
             }
         }
 
-        if (player->field0x17 == 0 && fn_8006E3DC(state, itemId - 1) < 0x63) {
-            state[itemId + 0x1D]++;
+        if (sub[3] == 0) {
+            if (itemId == 0) {
+                return;
+            }
+            if (fn_8006E3DC(state, itemId - 1) < 0x63) {
+                state[itemId + 0x1D]++;
+            }
         }
     }
 }

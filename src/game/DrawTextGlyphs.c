@@ -29,7 +29,13 @@ extern FontAtlasContext *g_activeFontAtlas;
  * `colorInt`'s 4 packed bytes are extracted the same way as
  * MaybeDrawGlyphQuads's own `union { s32 i; u8 b[4]; } color` idiom.
  *
- * NonMatching, first attempt, not yet raw_bytes_match-diffed.
+ * NonMatching (121 raw word diffs, 528 vs retail's 520 bytes): retail
+ * re-reads each of r/g/b/a from `color`'s own stack memory at every
+ * GXColor4u8() call instead of keeping them live in 3 saved registers
+ * across the whole loop (retail's real prologue: 3 individual `stw`,
+ * ours: one 4-register `stmw`) - tried inlining `color.b[N]` directly
+ * at each call site instead of hoisting r/g/b/a locals, which regressed
+ * further (528 -> 544 bytes); not chased further.
  */
 void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth) {
     union {
@@ -101,7 +107,9 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  * emission to DrawGlyphQuadsForAtlas above (real address/size confirmed
  * contiguous, landed alongside it in this same file).
  *
- * NonMatching, first attempt, not yet raw_bytes_match-diffed.
+ * TRUE 100% (raw_bytes_match) - caching `g_activeFontAtlas` into `atlas`
+ * before the LayoutText() call matches retail's real register save/
+ * reload shape.
  */
 void DrawTextGlyphs(u32 colorInt, char *text, f32 x, f32 y, f32 scale) {
     GlyphMetric glyphs[256];

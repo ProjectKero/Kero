@@ -35,19 +35,26 @@ extern f32 lbl_8029ED48;
  * (build/GKREB2/asm/auto_01_800B0A2C_text.s) including the jump table's
  * real contents. Called from game/CreateFadeTask.c (type 5),
  * game/AllocRenderSlotEntry.c (type 8), and game/sweep/sweep_800299D0.c
- * (type from caller). raw_bytes_match: 61/91 mismatches - the logic
- * itself is confirmed correct (all 3 real callers now byte-exact
- * against this function's real name/signature), but MWCC compiles this
- * `switch` as a linear cmpwi/branch chain instead of retail's real
- * jumptable_8024FD40 dispatch - a structural gap, not a logic gap.
+ * (type from caller).
+ *
+ * NonMatching (80.16% fuzzy, 52 real diffs, 324 vs retail's 316 bytes):
+ * this DOES compile to a real jumptable_8024FD40-dispatching `switch`
+ * (the previous doc comment's claim of a "linear cmpwi/branch chain"
+ * was stale/wrong - verified false via a fresh diff). Merging the
+ * `default:` label into the same case-block as types 7/9/11/12 (all
+ * "return NULL") and pre-initializing `extraSize = 0` at declaration
+ * (instead of assigning it in the 3/4/5/6/10 case body) closed most of
+ * the gap: 71 diffs/348 bytes -> 52 diffs/324 bytes, and got retail's
+ * real "hoist extraSize's 0 value before the bounds check" shape to
+ * reproduce. Remaining gap is retail keeping `extraSize` in r30/`actor`
+ * in r31 where this compile picks the other way around (r31/r30), plus
+ * the case-7/9/11/12/default "return NULL" block not tail-merging with
+ * the out-of-range bgt fallback the way retail's does - a register-
+ * numbering/block-merging tie-break, not chased further.
  */
 void *AllocActor(s32 type, s32 initData, s32 param2) {
-    s32 extraSize;
     void *actor;
-
-    if ((u32) (type - 3) > 10) {
-        return NULL;
-    }
+    s32 extraSize = 0;
 
     switch (type) {
     case 3:
@@ -55,21 +62,18 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
     case 5:
     case 6:
     case 10:
-        extraSize = 0;
         break;
     case 7:
     case 9:
     case 11:
     case 12:
+    default:
         return NULL;
     case 8:
         extraSize = 0x120;
         break;
     case 13:
         extraSize = fn_800CC688();
-        break;
-    default:
-        extraSize = 0;
         break;
     }
 
