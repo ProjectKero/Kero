@@ -2353,10 +2353,10 @@ dolphin/dsp/dsp.c:
 game/UnlinkActiveNode.c:
 	.text       start:0x800E2748 end:0x800E27DC
 
-game/Nop_800E27DC.c:
-	.text       start:0x800E27DC end:0x800E27E0
+dolphin/card/CARDBios.c:
+	.text       start:0x800E27DC end:0x800E3650
 
-game/sweep/sweep_800E36FC.c:
+dolphin/card/CARDBios_800E36FC.c:
 	.text       start:0x800E36FC end:0x800E3704
 
 game/AcquireResourceSlot.c:
