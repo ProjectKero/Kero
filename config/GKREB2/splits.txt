@@ -1227,6 +1227,9 @@ game/SetSoundSourceEnableState.c:
 game/ConditionalHeapFree.c:
 	.text       start:0x8008AEBC end:0x8008AEE4
 
+game/fn_8008AEE4.c:
+	.text       start:0x8008AEE4 end:0x8008AF50
+
 game/BottleCapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C
 
@@ -1891,6 +1894,9 @@ game/Nop_800BB8B4.c:
 game/DrawTextGlyphs.c:
 	.text       start:0x800BBE74 end:0x800BC10C
 
+game/fn_800BC10C.c:
+	.text       start:0x800BC10C end:0x800BC148
+
 game/sweep/sweep_800BC148.c:
 	.text       start:0x800BC148 end:0x800BC168
 
@@ -2320,7 +2326,7 @@ dolphin/ai/ai_800DF958.c:
 dolphin/ai/ai.c:
 	.text       start:0x800DFA40 end:0x800DFAA8
 
-dolphin/sweep/sweep_800DFF78.c:
+dolphin/ai/ai_800DFF78.c:
 	.text       start:0x800DFF78 end:0x800DFFBC
 
 game/sweep/sweep_800E0170.c:
@@ -2328,6 +2334,9 @@ game/sweep/sweep_800E0170.c:
 
 game/Nop_800E1AEC.c:
 	.text       start:0x800E1AEC end:0x800E1AF0
+
+dolphin/ai/ai_800E1AF0.c:
+	.text       start:0x800E1AF0 end:0x800E1D88
 
 dolphin/dsp/dsp.c:
 	.text       start:0x800E1D88 end:0x800E1DD4
