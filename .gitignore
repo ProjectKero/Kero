@@ -10,6 +10,7 @@ __pycache__
 # Original files
 orig/*/*
 !orig/*/.gitkeep
+orig/_acl_test.txt
 *.dol
 *.rel
 *.elf
