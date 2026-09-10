@@ -470,11 +470,38 @@ typedef enum GameStateIndex {
                                        * function, `ctx[0x1D] = 4;`, switching the widget out of its oscillating
                                        * sub-state). So the bar's live 0.0-1.0 position lives at `g_levelData+
                                        * 0x468`, matching the user's own description (0.0 = left/"tripping",
-                                       * 1.0 = right/"powered-up") exactly. `fn_8000A10C` (0x8000A10C, 0xA00 bytes,
-                                       * state 3, still undecompiled) is the likely place the captured value
-                                       * resolves into the actual powered-up/tripping animation choice - not yet
-                                       * confirmed. Landing `fn_8000AC44`/`fn_8000AB0C`/`fn_8000A10C` as real
-                                       * source is the concrete next step for this investigation.
+                                       * 1.0 = right/"powered-up") exactly.
+                                       *
+                                       * CONFIRMED 2026-09-10: state 3 (`fn_8000A10C`, 0x8000A10C, 0xA00 bytes,
+                                       * landed as game/fn_8000A10C.c, 84.1% fuzzy match) IS the RESOLVE phase -
+                                       * on its own first entry, it resolves the captured `g_levelData+0x468`
+                                       * power value into one of 4 real outcome "kinds" via disasm-confirmed
+                                       * thresholds (both compile as `fcmpo`+`cror eq,gt,eq`, i.e. real `>=`
+                                       * tests, cross-checked at 0x8000A2E8/0x8000A2F4):
+                                       *   - power < 0.25 (`lbl_8029C92C`): THE REAL "TRIPPING/WEAK" OUTCOME -
+                                       *     kind 4, sound event 0x12F, `fn_80021FE8`.
+                                       *   - power >= 0.98 (`lbl_8029C940`, or >= 0.95/`lbl_8029C944` for a
+                                       *     costume variant where `g_levelData+0x29C == 8`) AND a 2nd gate
+                                       *     (`+0x300 >= +0x304`, target already resolved): THE REAL
+                                       *     "POWERED-UP" OUTCOME - kind 0, sound event 0x130, `+0x468` clamped
+                                       *     to 1.0, `fn_80022368`.
+                                       *   - a pre-set "full power" flag (`+0x4 & 1`, set by an earlier state):
+                                       *     kind 6, sound event 0x12E, `fn_8002226C`.
+                                       *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
+                                       *     outcome - kind 2, sound event 0x12E, `fn_80022368`.
+                                       * Each kind picks a per-target animation/flag pair from the SAME
+                                       * `lbl_801693F4` row table game/fn_80095BFC.c's own per-target-"kind"
+                                       * dispatch uses. After this first-frame resolve, the rest of the function
+                                       * is a per-frame 31-way switch on the target's own animation-controller
+                                       * state byte (`jumptable_80164908`) that is a structural TWIN of
+                                       * game/fn_80095BFC.c's own internal 31-entry dispatch (same case
+                                       * groupings, same callees) - the real per-target flight/landing-reaction
+                                       * step, confirming this "claim/aim/resolve" shape is shared between
+                                       * Champion and Attract Mode, not two separate mechanisms. `fn_8000AC44`
+                                       * (0x8000AC44, 0xA34 bytes, state 1, the AIM phase) remains undecompiled -
+                                       * the next concrete step for this investigation, though the power-bar
+                                       * mechanic itself (arm/oscillate/stop/resolve) is now fully traced end to
+                                       * end through real landed source.
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
