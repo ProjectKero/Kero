@@ -2357,10 +2357,10 @@ dolphin/ai/ai_800E1AF0.c:
 	.text       start:0x800E1AF0 end:0x800E1D88
 
 dolphin/dsp/dsp.c:
-	.text       start:0x800E1D88 end:0x800E1DD4
+	.text       start:0x800E1D88 end:0x800E1E98
 
-game/UnlinkActiveNode.c:
-	.text       start:0x800E2748 end:0x800E27DC
+dolphin/dsp/dsp_task.c:
+	.text       start:0x800E1E98 end:0x800E27DC
 
 dolphin/card/CARDBios.c:
 	.text       start:0x800E27DC end:0x800E36FC
