@@ -793,8 +793,12 @@ extern s16 g_prevGameStateIndex;
  * or elapsed-time value - copied into g_levelTransitionParams by BOTH of
  * ExitLevelState's finisher-list and exit-reason-7 branches, and
  * also into the "same address every retry" fallback loop, real semantic
- * meaning not independently confirmed); +0x85..+0x89 are 5 more bytes
- * (customization/appearance indices?) also copied out on exit; +0x91 is
+ * meaning not independently confirmed); +0x85..+0x89 are the 5-entry
+ * `throwOutcomeCode` array also copied out on exit (see that field's own
+ * comment below - CONFIRMED 2026-09-10 via game/fn_8006D15C.c/
+ * game/fn_8006B074.c/game/MaybeUpdateSuddenDeathThrowResult.c, not just
+ * "copied out" - a real per-throw outcome/item code, not appearance
+ * indices); +0x91 is
  * the per-player pad-slot index UpdateLevelState uses to look up
  * that player's live PadSlot* in g_levelData+0x2BC..0x2C8 (-1 = no pad
  * assigned).
@@ -820,12 +824,60 @@ typedef struct PlayerRecord {
     u8 pad_0x28[0x7C - 0x28];
     s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */
     u8 pad_0x80[0x85 - 0x80];
-    u8 field0x85;
-    u8 field0x86;
-    u8 field0x87;
-    u8 field0x88;
-    u8 field0x89;
-    u8 pad_0x8A[0x91 - 0x8A];
+    /* Per-throw outcome/item code, one byte per throw this round (index =
+     * "slot", 0-4; see below) - values 0 (empty/not thrown yet) or 1-17.
+     * CONFIRMED via cross-referencing 4 already-decompiled functions:
+     *  - game/fn_8006D15C.c (fn_8006D15C, own local `recSlot`) reads
+     *    `*(u8*)(playerBase+slot+0x85)` directly (no +0x14 sub-offset) -
+     *    the same "kind 0-4" classification game/MaybeUpdateSuddenDeathThrowResult.c's
+     *    own PAD_BUTTON_A case independently re-derives via the equivalent
+     *    `(rec+slot)[0x85]` expression, confirming both the offset and the
+     *    "0 means empty, else code-1 selects something" value convention.
+     *  - game/fn_8006B074.c's case-1 arm reads the SAME bytes as
+     *    `p2[slot+0x85]` and uses `code-1` BOTH as a 0-based index into a
+     *    14-entry outcome-icon TexturedRect atlas AND (case 1 specifically)
+     *    as a 0-based index into the 17-entry "STOCKED item" name/desc
+     *    table - i.e. these codes double as "which item/outcome this throw
+     *    produced".
+     *  - game/LevelStateExit.c/LevelStateExitAttractMode.c/
+     *    LevelStateExitStrokePlay.c all copy exactly these 5 bytes
+     *    (`dst[7..0xB] = player->field0x85..0x89`) into
+     *    g_levelTransitionParams on level exit.
+     *  - game/MaybeUpdateSuddenDeathThrowResult.c's own "undo a throw" path
+     *    (case 1, PAD_BUTTON_A, kind 0) proves the array is exactly 5
+     *    elements long and removable-by-shift: `player[i+0x71] =
+     *    player[i+0x72]` for i in [idx,4) (relative to the +0x14 sub-base,
+     *    i.e. absolute [0x85+idx, 0x89)), followed by zeroing the vacated
+     *    last slot (`player[0x75] = 0`, absolute 0x89) - a textbook
+     *    remove-at-index array shift, bounding the array to exactly 5
+     *    bytes starting at +0x85. */
+    u8 throwOutcomeCode[5]; /* +0x85..+0x89 */
+    u8 pad_0x8A[0x8B - 0x8A];
+    /* Count of populated entries in `throwOutcomeCode` (0-5) - CONFIRMED
+     * by game/fn_8006D15C.c's own local variable name for this exact
+     * offset (`u8 thrownCount = *(u8*)(rec+0x8B);`), and independently by
+     * game/MaybeUpdateSuddenDeathThrowResult.c's "undo a throw" path
+     * (`player[0x77]` = the same offset via the +0x14 sub-base,
+     * decremented in lockstep with the `throwOutcomeCode` shift-removal
+     * above) and game/fn_800966BC.c's own `> 5U` bounds check on the same
+     * offset (array-full guard). */
+    u8 thrownCount; /* +0x8B */
+    u8 pad_0x8C[0x90 - 0x8C];
+    /* The throw-board "slot" index that should render highlighted,
+     * compared against the live UI cursor in every reader (never itself a
+     * cursor here) - CONFIRMED via 3 independent already-decompiled call
+     * sites all doing the identical `cursor == *(this field)` compare to
+     * choose a highlight vs. normal color pair:
+     * game/fn_8006CE34.c (`s[0xD] == ctx[...+0x90]`),
+     * game/MaybeUpdateSuddenDeathThrowResult.c (4 separate compares, both
+     * the 5-slot cursor `sub[0xC]`/`sub[0xD]` and the 3-slot cursor
+     * against this same byte), and game/fn_8006B074.c's case-2 arm (reads
+     * it as `par1`, derives a left/right "which way to the highlighted
+     * slot" arrow direction from `slot - par1`). Real game-facing meaning
+     * (e.g. "this round's best throw" vs. "the throw currently being
+     * compared for sudden death") not pinned down beyond this mechanism -
+     * left descriptively named rather than guessed. */
+    u8 highlightedThrowSlot; /* +0x90 */
     s8 field0x91;   /* pad-slot index for this player, -1 = none (see UpdateLevelState) */
     u8 field0x92;
     u8 pad_0x93[0x94 - 0x92 - 1];

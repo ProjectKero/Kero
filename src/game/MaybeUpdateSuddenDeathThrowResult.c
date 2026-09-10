@@ -471,7 +471,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
         } else if (mask & PAD_BUTTON_A) {
             u8 slot = sub[0xC];
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
-            s32 remaining = rec[0x8B] - 1;
+            s32 remaining = ((PlayerRecord *) rec)->thrownCount - 1;
             s32 thisOne = (rec + slot)[0x85] - 1;
             s32 kind;
 
@@ -541,7 +541,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind2 = 4;
@@ -650,7 +650,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
@@ -698,7 +698,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0))[0x8B] - 1;
+                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
@@ -825,7 +825,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 fn_80006414(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
                 *(f32 *) (sub + 0x8CC) = (f32) ((slot * 0x43) + 9);
                 *(f32 *) (sub + 0x8D0) = lbl_8029DED0;
-                if (slot == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
+                if (slot == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
                     *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                     *(f32 *) (sub + 0x954) = lbl_8029DED0;
                 } else {
@@ -847,7 +847,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = lbl_8029DE9C;
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEFC + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
+                    if (sub[0xD] == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
                         *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                         *(f32 *) (sub + 0x954) = lbl_8029DED0;
                     } else {
@@ -870,7 +870,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = lbl_8029DE9C;
                     *(f32 *) (sub + 0x7DC) = lbl_8029DEFC + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == *(u8 *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x90)) {
+                    if (sub[0xD] == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
                         *(f32 *) (sub + 0x950) = lbl_8029DEEC;
                         *(f32 *) (sub + 0x954) = lbl_8029DED0;
                     } else {

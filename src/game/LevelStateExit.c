@@ -129,11 +129,11 @@ void ExitLevelState(void) {
         *(s16 *) (dst + 0x20) = *(s16 *) ((u8 *) player + 0xAC);
         *(s16 *) (dst + 0x22) = *(s16 *) ((u8 *) player + 0xAE);
         *(s16 *) (dst + 0x24) = *(s16 *) ((u8 *) player + 0xB0);
-        dst[7] = player->field0x85;
-        dst[8] = player->field0x86;
-        dst[9] = player->field0x87;
-        dst[0xA] = player->field0x88;
-        dst[0xB] = player->field0x89;
+        dst[7] = player->throwOutcomeCode[0];
+        dst[8] = player->throwOutcomeCode[1];
+        dst[9] = player->throwOutcomeCode[2];
+        dst[0xA] = player->throwOutcomeCode[3];
+        dst[0xB] = player->throwOutcomeCode[4];
 
         dst += 0x24;
     }

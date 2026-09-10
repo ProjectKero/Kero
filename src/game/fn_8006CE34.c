@@ -136,7 +136,7 @@ void fn_8006CE34(void *sub) {
     {
         u8 *ctx = (u8 *) g_levelData;
 
-        if (*(u8 *) (s + 0xD) == *(u8 *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x90)) {
+        if (*(u8 *) (s + 0xD) == ((PlayerRecord *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0)))->highlightedThrowSlot) {
             *(f32 *) (s + 0x950) = lbl_8029DEEC;
             *(f32 *) (s + 0x954) = lbl_8029DED0;
         } else {
@@ -147,7 +147,7 @@ void fn_8006CE34(void *sub) {
 
     {
         u8 *ctx = (u8 *) g_levelData;
-        f32 v = (f32) ((*(u8 *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x90) * 0x43) + 9);
+        f32 v = (f32) ((((PlayerRecord *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0)))->highlightedThrowSlot * 0x43) + 9);
         *(f32 *) (s + 0x8CC) = v;
         *(f32 *) (s + 0x8C8) = v;
     }

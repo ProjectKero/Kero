@@ -343,7 +343,7 @@ void fn_8006B074(void *ctx) {
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xC);
         p2 = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
-        a = *(u8 *) (p2 + 0x8B) - 1;
+        a = ((PlayerRecord *) p2)->thrownCount - 1;
         b = *(u8 *) (p2 + slot + 0x85) - 1;
         if (b < 0) {
             kind = 4;
@@ -378,7 +378,7 @@ void fn_8006B074(void *ctx) {
         /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xD);
-        par1 = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + 0x90);
+        par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, *(void **) (lbl_8029BDF0 + (dir + 6) * 4 + 0x34), 0xFFFF);
