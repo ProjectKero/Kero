@@ -431,10 +431,20 @@ typedef enum GameStateIndex {
                                        *    (game/fn_80095194.c, 94.0% fuzzy match) - a UI dialog setup/poll/
                                        *    teardown state, no new power-bar lead. `fn_80094F40` (slot 6) is
                                        *    landed too (game/fn_80094F40.c, 74.4% fuzzy match) - a small render/
-                                       *    link-chain sub-state machine, also no new power-bar lead. Only
-                                       *    `fn_80095BFC` (slot 3, the largest remaining entry at 0x944 bytes,
-                                       *    with its own internal ~29-case jump table - the most likely remaining
-                                       *    home for real per-"kind" aim logic) is still undecompiled.
+                                       *    link-chain sub-state machine, also no new power-bar lead. `fn_80095BFC`
+                                       *    (slot 3, by far the largest of this table's 10 entries) is landed too
+                                       *    (game/fn_80095BFC.c, 82.2% fuzzy match) - it hosts its OWN internal
+                                       *    31-entry jump table dispatching on the currently-thrown target's own
+                                       *    animation-state byte, i.e. the real per-target-"kind" AIM/FLIGHT-
+                                       *    REACTION resolve step (syncing a trailing marker's position/rotation
+                                       *    to the target via a real 3D dot-product+cross-product axis-angle
+                                       *    computation as it flies, plus assorted landing/bounce sound-and-VFX
+                                       *    reactions) - confirms this cluster's shared "claim/aim/resolve" shape
+                                       *    yet again, no new power-bar lead (no auto-moving-bar/stop-button logic
+                                       *    anywhere in it either). ALL 10 of `lbl_8016E77C`'s dispatch slots are
+                                       *    now landed as real source - none of them hide the real power-bar/
+                                       *    stop-button mechanic, which remains a genuinely open lead elsewhere in
+                                       *    the codebase (see the RETRACTED note above for the full context).
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
