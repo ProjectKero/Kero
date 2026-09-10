@@ -38,20 +38,30 @@ typedef struct {
  * struct-copy trick - see game/GameSystem_2.c's own UpdatePadSlot) took
  * this from 42/53 to 4/34 real instruction differences.
  *
- * NonMatching (raw_bytes_match: 4 real word differences, all in the
- * first 0x18 bytes): the widget's own `kind`/+2/+1 byte stores land in a
- * different order/register (retail stores `kind` immediately off its
- * incoming r4, then reuses r4 for the literal 2; our compile allocates
- * a separate register for the literal 2 and defers the `kind` store) -
- * a register-choice/scheduling tie-break, not a logic gap; every other
- * store, the struct copies, and the clamp are byte-identical.
+ * IMPROVED 2026-09-10 (was 4 real word diffs, now 2): reordering the
+ * local C statements to match retail's real store order (`kind` store
+ * literally first, before `minVal` is even loaded, letting r4 get
+ * reused for the literal 2 right after) closed 2 of the 4 diffs and
+ * reproduced retail's real `stb r4,0(r3); li r4,2` opening pair exactly.
+ * Remaining 2-word gap: `lfs f0,minVal` and `li r0,0` (the `+1=0` store's
+ * value) are scheduled in the opposite order from retail (retail loads
+ * the float first) despite matching source order - a genuine
+ * independent-instruction scheduling tie, not a logic gap. Tried
+ * reordering the `+1=0` store earlier/later relative to `minVal`/`+2`
+ * - every variant tried either kept this same 2-diff residual or
+ * regressed further (confirmed via rawdiff each time, not guessed).
+ * Every other store, the struct copies, and the clamp are byte-identical.
  */
 void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
-    f32 minVal = lbl_8029FF4C;
-    f32 clamped = f;
+    f32 minVal;
+    f32 clamped;
 
     M2C_FIELD(widget, s8 *, 0) = (s8) kind;
+
+    minVal = lbl_8029FF4C;
     M2C_FIELD(widget, u8 *, 2) = 2;
+    clamped = f;
+
     M2C_FIELD(widget, u8 *, 1) = 0;
     M2C_FIELD(widget, f32 *, 8) = e;
     M2C_FIELD(widget, f32 *, 4) = minVal;
