@@ -851,6 +851,9 @@ game/fn_8004F858.c:
 game/fn_8004F884.c:
 	.text       start:0x8004F884 end:0x8004F8B4
 
+game/fn_80050F90.c:
+	.text       start:0x80050F90 end:0x80051084
+
 game/IsChainedFieldClear.c:
 	.text       start:0x80051084 end:0x800511C8
 
@@ -1009,6 +1012,9 @@ game/MaybeUpdateSuddenDeathThrowResult.c:
 
 game/fn_8006B074.c:
 	.text       start:0x8006B074 end:0x8006BC50
+
+game/fn_8006BC50.c:
+	.text       start:0x8006BC50 end:0x8006BD1C
 
 game/MaybeTickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
