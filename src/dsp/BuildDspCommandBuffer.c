@@ -340,7 +340,7 @@ loop_265:
             if (var_r14 != NULL) {
                 temp_r17 = M2C_FIELD(var_r14, void **, 0xC);
                 if ((M2C_FIELD(var_r14, u8 *, 0xED) != 0) || (M2C_FIELD(var_r14, s32 *, 0x24) & 0x20)) {
-                    MaybeIntegrateDspParamDeltas(temp_r16, var_r14);
+                    MaybeIntegrateDspParamDeltas(temp_r16, (SlotRecord *) var_r14);
                     if ((M2C_FIELD(var_r14, s32 *, 0xE8) + 0x10000) != -1) {
                         MaybeInvokeAnimCallback(var_r14, 3);
                     }
@@ -355,7 +355,7 @@ loop_265:
             var_r14_2 = M2C_FIELD(temp_r16, void **, 0x4C);
         loop_19:
             if (var_r14_2 != NULL) {
-                MaybeIntegrateDspParamDeltas(temp_r16, var_r14_2);
+                MaybeIntegrateDspParamDeltas(temp_r16, (SlotRecord *) var_r14_2);
                 var_r14_2 = M2C_FIELD(var_r14_2, void **, 0x14);
                 goto loop_19;
             }
@@ -1026,7 +1026,7 @@ loop_265:
 
                     if (var_r23 > (__OSBusClock / 400)) {
                         if ((sp20 == 0U) && (var_r17_3 == 0)) {
-                            MaybeIntegrateDspParamDeltas(temp_r16, temp_r29);
+                            MaybeIntegrateDspParamDeltas(temp_r16, (SlotRecord *) temp_r29);
                         }
                         MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         MaybeInvokeAnimCallback(temp_r29, 1);
@@ -1036,7 +1036,7 @@ loop_265:
                     loop_206:
                         if (var_r28_2 > 0) {
                             if (M2C_FIELD(*(u8 **) var_r14_5, u8 *, 0xEC) == 2) {
-                                MaybeIntegrateDspParamDeltas(temp_r16, *(u8 **) var_r14_5);
+                                MaybeIntegrateDspParamDeltas(temp_r16, (SlotRecord *) *(u8 **) var_r14_5);
                             }
                             MaybeUnlinkTaskFromChannelList((SlotRecord *) *(u8 **) var_r14_5);
                             MaybeInvokeAnimCallback(*(u8 **) var_r14_5, 1);
@@ -1055,7 +1055,7 @@ loop_265:
                                 if (var_r20 != NULL) {
                                     temp_r21 = M2C_FIELD(var_r20, void **, 0xC);
                                     if (M2C_FIELD(var_r20, u8 *, 0xEC) == 2) {
-                                        MaybeIntegrateDspParamDeltas(temp_r19_3, var_r20);
+                                        MaybeIntegrateDspParamDeltas(temp_r19_3, (SlotRecord *) var_r20);
                                     }
                                     MaybeUnlinkTaskFromChannelList((SlotRecord *) var_r20);
                                     MaybeInvokeAnimCallback(var_r20, 1);

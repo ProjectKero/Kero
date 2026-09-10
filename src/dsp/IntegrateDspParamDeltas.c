@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SlotRecord.h"
 
 /* Clamps *field to +-0x7FFFFF (2^23-1) in place. Matches retail's real
  * "store raw value, reload, conditionally overwrite" shape exactly (not
@@ -73,13 +74,22 @@ static inline void ClampFieldToS24(s32 *field) {
  * decision here. Consistent with this being a genuine backend "identical-
  * code cross-jump" optimization keyed on the generated instruction
  * sequence itself, invisible to any source-level C rewrite.
+ *
+ * `voice`'s real type is SlotRecord* (include/game/SlotRecord.h) - every
+ * caller passes a node walked straight out of the same +0xC "active task"
+ * list game/UnlinkTaskFromChannelList.c unlinks from, and the +0xED reset
+ * below matches SlotRecord's own `field0xED`. Only the 2 fields this
+ * function actually touches (`note`, `field0xED`) are accessed through the
+ * real struct - `task`'s own real type (the per-channel record, NOT
+ * SlotRecord - see SlotRecord.h's own note on this) is left as a raw
+ * pointer per project convention until it gets its own struct.
  */
-void MaybeIntegrateDspParamDeltas(void *task, void *voice) {
+void MaybeIntegrateDspParamDeltas(void *task, SlotRecord *voice) {
     void *note;
 
-    *(s8 *) ((u8 *) voice + 0xED) = 0;
-    *(s16 *) ((u8 *) *(void **) voice + 0xE) = 0;
-    note = *(void **) voice;
+    voice->field0xED = 0;
+    *(s16 *) ((u8 *) voice->note + 0xE) = 0;
+    note = voice->note;
 
     *(s32 *) ((u8 *) task + 4) += (s16) *(u16 *) ((u8 *) note + 0x52);
     ClampFieldToS24((s32 *) ((u8 *) task + 4));

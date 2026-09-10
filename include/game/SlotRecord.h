@@ -9,13 +9,60 @@
  * subscript is what makes the compiler emit retail's plain immediate-offset
  * load/store instead of an indexed one, meaning retail's own source really
  * did declare this as a typed struct array, not raw pointer arithmetic; see
- * kero_indexed_load_store_plateau memory). 12 fields confirmed so far -
+ * kero_indexed_load_store_plateau memory). 13 fields confirmed so far -
  * everything else is unnamed padding until a use is found. field0x24
  * through field0x34 (5 consecutive s32 words) are zeroed together by
  * MaybeRunDebugMarkerCallback's per-slot reset loop (game/DebugMarker.c) -
- * confirmed address-only, no independent behavioral meaning found yet. */
+ * confirmed address-only, no independent behavioral meaning found yet.
+ *
+ * pad_0x38 (0x38-0x70, 0x38 bytes) and pad_0xCC (0xCC-0xEC, 0x20 bytes) are
+ * this struct's 2 largest remaining opaque ranges - investigated 2026-09-10
+ * and deliberately left unnamed: dsp/BuildDspCommandBuffer.c's own giant
+ * per-frame task processor is the ONLY place either range is touched
+ * (confirmed via project-wide grep for every other g_slotRecords/SlotRecord*
+ * user), and that function's own top comment already explains why its
+ * "task"/"voice" pointer can't be trusted field-by-field: the same byte
+ * offset means different things depending on which of 3 real records
+ * (a per-channel record, a per-task/voice SlotRecord, and a per-note
+ * template struct reached via `note`, above) the current local variable
+ * actually points to at that point in the function, and disentangling
+ * which offsets genuinely belong to SlotRecord itself (vs. the channel or
+ * note structs it also walks) was explicitly deferred there as a "future
+ * consolidation pass", not attempted under time pressure. Both ranges
+ * plausibly hold real per-voice playback-position/note-shape fields
+ * (see that file's own extensive inline commentary for what's understood
+ * about their runtime behavior) but naming individual SlotRecord fields
+ * from that one function's evidence alone risks exactly the kind of wrong
+ * guess this project's "name it if you understand it" convention exists
+ * to avoid - a future pass with a 2nd independent access site (e.g. once
+ * one of the still-undecompiled 0x8010xxxx-0x8011xxxx sound-engine bl
+ * callers lands) is the real way to close this. */
 typedef struct SlotRecord {
-    u8 pad_0x00[0xC];
+    /* Pointer to this task's live "note" parameter record - confirmed via
+     * dsp/IntegrateDspParamDeltas.c's own MaybeIntegrateDspParamDeltas,
+     * where the 2nd param (`voice`, real type SlotRecord* - it's walked
+     * straight out of the same +0xC "active task" list `next` chases, and
+     * its own +0xED reset matches `field0xED` below) reads `voice->note`
+     * then several of that pointee's own fields (+0x52..+0x62, s16
+     * pitch/volume/pan-style deltas) to integrate into a per-channel
+     * accumulator. dsp/BuildDspCommandBuffer.c
+     * independently dereferences the exact same offset on its own "task"/
+     * "voice" pointer the same way (`temp_r19_2 = *(u8 **) temp_r29;`),
+     * corroborating but not itself retyped (that whole function's
+     * "task" pointer is deliberately left raw - see its own file comment).
+     * The pointee struct's own layout isn't independently confirmed
+     * (every known caller treats it as an untyped scratch pointer), so
+     * this stays void* rather than a guessed struct pointer. */
+    void *note; /* +0x00 */
+    /* +0x04/+0x08 remain genuinely unclear: dsp/BuildDspCommandBuffer.c's
+     * own "task"/"voice" pointer touches +0x04 (as another void* - a
+     * per-task DSP command-stream scratch-buffer cursor, later
+     * DCStoreRangeNoSync'd) but +0x04's evidence comes ONLY from that one
+     * function's own admittedly-ambiguous pointer (its "task" name is
+     * overloaded across 3 different real records in that file - see its
+     * own comment), so it's left unnamed rather than guessed from a
+     * single risky source; +0x08 has no independent use found at all. */
+    u8 pad_0x04[0xC - 0x4];
     /* Doubly-linked "active task" list pointers, confirmed via
      * game/UnlinkTaskFromChannelList.c's own +0xC/+0x10 symmetry writeup
      * (also walked as "next" by dsp/BuildDspCommandBuffer.c's own
