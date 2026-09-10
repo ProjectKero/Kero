@@ -1260,6 +1260,9 @@ game/fn_80095534.c:
 game/fn_80095B94.c:
 	.text       start:0x80095B94 end:0x80095BFC
 
+game/fn_80096540.c:
+	.text       start:0x80096540 end:0x800966BC
+
 game/fn_800966BC.c:
 	.text       start:0x800966BC end:0x80096EE4
 
