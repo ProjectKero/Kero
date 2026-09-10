@@ -104,7 +104,7 @@
  * second lagging register tracking "the node currently being tested"),
  * MWCC's own -O4 loop restructuring reproduces retail's exact loop shape
  * from the plain while-loop written below - no manual restructuring
- * needed there. Confirmed sole caller: game/ShrinkIndexedElementArray.c's
+ * needed there. Confirmed sole caller: game/ResizeIndexedElementArray.c's
  * MaybeShrinkIndexedElementArray, for the shrink case only (own comment
  * notes no bl caller independently found for that file either, but this
  * function itself handles grow too - see the case-3 free-list search

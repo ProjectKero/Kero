@@ -3164,11 +3164,8 @@ game/fn_8012ED64.c:
 game/GameSystem_2.c:
 	.text       start:0x8012EE24 end:0x8012F170
 
-game/ShrinkIndexedElementArray.c:
-	.text       start:0x8012F26C end:0x8012F2F4
-
-game/GrowIndexedElementArray.c:
-	.text       start:0x8012F2F4 end:0x8012F3A4
+game/ResizeIndexedElementArray.c:
+	.text       start:0x8012F26C end:0x8012F3A4
 
 game/GetIndexedElementPtr.c:
 	.text       start:0x8012F520 end:0x8012F588
