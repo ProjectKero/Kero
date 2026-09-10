@@ -2,7 +2,8 @@
 #define _DSP_INTEGRATEDSPPARAMDELTAS
 
 #include <dolphin/types.h>
+#include "game/SlotRecord.h"
 
-void MaybeIntegrateDspParamDeltas(void *task, void *voice);
+void MaybeIntegrateDspParamDeltas(void *task, SlotRecord *voice);
 
 #endif
