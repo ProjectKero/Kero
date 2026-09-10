@@ -63,10 +63,31 @@ extern s32 lbl_8029C068;
  * init never setting a course-based background color either, see
  * game/LevelStateStrokePlay.c's own top comment).
  *
- * NOT YET raw_bytes_match-verified byte-exact.
+ * UPDATED 2026-09-10: first raw_bytes_match diff run (this file was never
+ * checked before). Fixed 2 real structural gaps: (1) the fallback rank/
+ * time loop's inner search used a manual `for(;;){ if(match) break;
+ * remaining--; if(remaining==0) break; }` double-break shape instead of a
+ * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` - the
+ * plain form is what MWCC's -O4 recognizes as a fixed-trip-count loop and
+ * compiles to `mtctr`/`bdnz` (matching retail) instead of a manual
+ * decrement-and-compare; (2) `rankOut`/`timeOut` were computed fresh from
+ * the global `g_levelTransitionParams` after the position-copy loop
+ * already finished, causing a redundant 2nd `lis`/`addi` address
+ * materialization - introduced a shared `base` local (assigned once,
+ * reused by both `dst` for the position loop and `rankOut`/`timeOut` for
+ * the fallback loop) so MWCC keeps one register live across both loops,
+ * matching retail's real register reuse. raw_bytes_match: went from
+ * undiffed to 90 real diffs, 32 -> 29 disasm-line mismatches (123 -> 119
+ * instructions - retail is 123). NonMatching, residual is register-number
+ * swaps throughout (which of r3/r4/r5/r6 holds `count`/`rankOut`/
+ * `timeOut`) plus one redundant GPR shadow-copy of `remaining` that
+ * MWCC's mtctr conversion doesn't fully eliminate even though the
+ * variable is otherwise dead after the loop - not chased further this
+ * pass (tried alternate loop/pointer shapes, none closed it further).
  */
 void ExitLevelStateStrokePlay(void) {
     u8 *ctx = (u8 *) g_levelData;
+    u8 *base;
     u8 *dst;
     s32 count;
     s32 j;
@@ -74,7 +95,8 @@ void ExitLevelStateStrokePlay(void) {
     fn_80042700();
     fn_8008A5BC((u8 *) g_levelData, g_actorManager);
 
-    dst = g_levelTransitionParams;
+    base = g_levelTransitionParams;
+    dst = base;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
 
@@ -93,25 +115,21 @@ void ExitLevelStateStrokePlay(void) {
      * un-finished players, but here it is the ONLY copy loop (no preceding
      * finisher-order walk, see this function's own top comment). */
     {
-        u8 *rankOut = g_levelTransitionParams + 0xA8;
-        s32 *timeOut = (s32 *) (g_levelTransitionParams + 0x98);
+        s32 *timeOut = (s32 *) (base + 0x98);
+        u8 *rankOut = base + 0xA8;
 
         for (count = 0; count < (s32) ctx[0xC]; count++) {
             PlayerRecord *player0 = (PlayerRecord *) ctx;
-            s32 remaining = ctx[0xC];
-            if (remaining > 0) {
-                for (;;) {
-                    if (player0->field0x16 == 0) {
-                        rankOut[0] = player0->field0x17;
-                        *timeOut = player0->field0x7C;
-                        break;
-                    }
-                    remaining -= 1;
-                    if (remaining == 0) {
-                        break;
-                    }
+            s32 remaining;
+
+            for (remaining = ctx[0xC]; remaining > 0; remaining--) {
+                if (player0->field0x16 == 0) {
+                    rankOut[0] = player0->field0x17;
+                    *timeOut = player0->field0x7C;
+                    break;
                 }
             }
+
             rankOut += 1;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
