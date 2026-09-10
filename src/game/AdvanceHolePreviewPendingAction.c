@@ -78,14 +78,28 @@ extern void *lbl_80167B98[32];
  * `pad`/`dt` are read by neither confirmed call site (always
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
  * unconfirmed, flagged honestly rather than dropped from the signature.
- * Decompiled via m2c + ground-truth disasm cross-check; NOT yet
- * byte-tuned against retail.
+ * Decompiled via m2c + ground-truth disasm cross-check.
  *
  * A follow-up decomp-permuter pass (base score 445, ~4,800 iterations,
  * -j 20, genetic mode) found ZERO score improvements of any kind over
- * this base - not even an invalid/broken candidate. Confirmed genuine
- * plateau for the remaining gap (97.75% fuzzy, 548 bytes), not
- * re-chased further this pass. */
+ * the then-current base - not even an invalid/broken candidate, but
+ * this was working against a genuinely buggy base a permuter can't fix
+ * (it only rearranges existing statements, it can't add a missing one).
+ *
+ * 2026-09-10: 97.75% -> 98.92% fuzzy, a real bug fixed - phase 1's
+ * `MaybeCreateTextWindow` block ran unconditionally after
+ * `MaybeMarkSlotType2`, but retail's real disasm re-loads and re-checks
+ * `state->frameCopyPendingPtr` for NULL right after that call and skips
+ * the whole text-window block if it's now NULL (a real `lwz`+`cmplwi`+
+ * `beq` sequence, not a display artifact - confirmed via rawdiff).
+ * Added the matching `if (state->frameCopyPendingPtr != NULL)` guard.
+ * Sole remaining residual: retail's `MaybeGetLanguage(unused)` call
+ * doesn't materialize an explicit `0` for its documented-unused
+ * argument (reuses whatever's already in r3 from the prior call's
+ * return value), while this compile's literal `0` argument forces a
+ * real `li r3,0` retail doesn't have - a genuine codegen nuance around
+ * an intentionally-unused parameter, not a logic gap, not chased
+ * further. */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
     /* permuter-found register-allocator perturbation: an aliasing local
      * (`new_var`, unused otherwise) plus a semantically-empty 64-bit
@@ -114,7 +128,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 MaybeMarkSlotType2(state->frameCopyPendingPtr);
             }
 
-            {
+            if (state->frameCopyPendingPtr != NULL) {
                 u32 textWindow = MaybeCreateTextWindow(msgSet, MaybeGetLanguage(0), 0x18B, 0x280, 0x1A4, 0x280);
                 state->needsInitTextRenderState = textWindow;
                 if (textWindow != 0) {
