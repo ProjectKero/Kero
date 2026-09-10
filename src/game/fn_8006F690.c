@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/FreeRecordHeapBuffers.h"
 
 /**
  * @note Address: 0x8006F690
  * @note Size: 0xDC
  *
- * NonMatching: 2 real bugs fixed, 1 residual accepted (needs
+ * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).
  *
  * Fix 1: `&fn_8006F5A4` (a function's address, taken to pass as a
@@ -19,18 +20,27 @@
  * MWCC's real codegen loads it once (f1) and copies to the 2nd arg
  * register (f2) via `fmr`. Materializing 2 locals (f1 = the load, f2 =
  * f1) reproduces retail's real fmr instruction instead of a 2nd load.
+ * Fix 3 (2026-09-10): the cleanup call was still a stale K&R-style
+ * `fn_800BB074()` extern, called with ZERO arguments - but that
+ * function was already identified and landed elsewhere as
+ * `FreeRecordHeapBuffers(void *arg0)` (game/FreeRecordHeapBuffers.c),
+ * which takes the pointer being freed. Retail's real disasm keeps the
+ * loaded pointer in r3 (shared between the null-check and the call
+ * argument); our stale no-arg call forced the null-check into r0
+ * instead, a real 2-word diff. Passing the pointer through
+ * (`FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC))`) closed
+ * it exactly, confirmed via rawdiff (6 -> 4 word diffs).
  *
  * Residual: retail interleaves the ptr-reload for the `|= 0x400` flags
  * update AROUND the float-constant load/copy in a specific order
  * (reload, lfs, reload again, fmr, THEN the flags read/modify/write)
  * that no source statement ordering tried here reproduces exactly -
  * every variant either matches this exactly (this one) or regresses.
- * raw_bytes_match: 6/56 words differ, confined to that one interleaved
+ * raw_bytes_match: 4/56 words differ, confined to that one interleaved
  * region; everything before and after is byte-identical.
  */
 M2C_UNK fn_800BAF1C(void *, f32, f32);              /* extern */
 M2C_UNK fn_800BAF78(void *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK fn_800BB074();                              /* extern */
 void *fn_800BB0F4(s32, s32, s32, s32);              /* extern */
 s32 fn_8006F5A4(void *, s32);                       /* extern */
 extern void *lbl_8029C0D8;
@@ -43,7 +53,7 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     temp_r31 = lbl_8029C0D8;
     if ((u32) M2C_FIELD(temp_r31, u32 *, 0xC) != 0U) {
-        fn_800BB074();
+        FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC));
         M2C_FIELD(temp_r31, void **, 0xC) = NULL;
     }
     M2C_FIELD(temp_r31, void **, 0xC) = fn_800BB0F4(arg0, arg1, arg2, arg3);
