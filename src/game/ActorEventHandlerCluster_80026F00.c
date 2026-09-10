@@ -185,7 +185,11 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *l
  * effect, MWCC still re-materializes 0xff independently; ran the
  * permuter (isolated base.c, ~890 iterations, base score 140) which
  * found a marginal improvement (125) but nowhere near 0 - not
- * chased further.
+ * chased further. 2026-09-10: retried the same `negOne` local WITHOUT
+ * the `(u8)` cast (plain `s32 negOne = -1;` assigned directly into the
+ * u8 array, relying on implicit narrowing) - byte-identical output to
+ * the cast version, confirming this is a genuine MWCC register-alloc
+ * limitation across the branch, not a source-shape artifact.
  */
 void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
