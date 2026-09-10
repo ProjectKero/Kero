@@ -73,14 +73,32 @@ extern void fn_8009A59C(f32 *pair, s32 arg2, s32 arg3, s32 arg4, f32 arg5, f32 a
  * output float, not a separate uninitialized read. NonMatching, large
  * function - real control flow/field offsets/call arg counts confirmed via
  * disasm, not byte-tuned given the size; the magic-double int-to-float
- * idiom is reproduced as a plain cast rather than hand-transcribed asm.
+ * idiom is reproduced as a plain cast rather than hand-transcribed asm -
+ * confirmed the SAME already-exhausted gap class as game/FloatSplitUtil.c's
+ * own documented one (that file's own writeup: hand-transcribing the real
+ * union-based bit-trick reproduces the right INSTRUCTIONS but regresses
+ * match because of an unreproduced fp_contract fusion sensitivity - not
+ * re-attempted here for the same reason).
+ *
+ * UPDATED 2026-09-10: found+fixed 1 more real bug via elfutil.py rawdiff -
+ * `rank2 = g_levelTransitionParams[0x28]` was read at function entry
+ * (before the `widget == NULL` early-out); retail's disasm reads it later,
+ * right after the 2 initial texture-bind/quad blocks (`lbz r25, 0x28(r31)`
+ * only appears there, kept live in a callee-saved register from that point
+ * on, not at entry). fuzzy_match_percent 63.9% -> 65.3% (small - the bulk
+ * of the remaining gap is a genuinely bigger structural difference: retail's
+ * real stack frame is 0xB0 bytes vs this compile's 0x80, and retail keeps
+ * 7 registers live across the switch (r25-r31) vs this compile's 5 -
+ * un-diagnosed additional locals/caching retail does that this source
+ * doesn't yet reproduce; not chased further this session given the
+ * function's size, a genuine candidate for a dedicated future pass).
  */
 void MaybeDrawScrollingNameBannerPair(void *ctx) {
     u8 *c = (u8 *) ctx;
     u8 *widget = *(u8 **) (c + 0x5EC);
     f32 progress;
     f32 ratio;
-    u8 rank2 = g_levelTransitionParams[0x28];
+    u8 rank2;
     u8 rank1;
 
     if (widget == NULL) {
@@ -99,6 +117,13 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
+
+    /* BUG FIX: retail defers this read to right here (confirmed via
+     * disasm: `lbz r25, 0x28(r31)` appears only after the 2 texture-bind/
+     * quad blocks above, not at function entry) - kept live in a callee-
+     * saved register (r25) for the rest of the function from this point
+     * on, not read at the top before the null check. */
+    rank2 = g_levelTransitionParams[0x28];
 
     progress = lbl_8029EC08 * *(f32 *) (widget + 0x40);
     if (progress < lbl_8029EC0C) {

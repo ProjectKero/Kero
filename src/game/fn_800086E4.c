@@ -118,23 +118,57 @@ extern f32 lbl_8029C91C;
  * leftover live registers at both call sites, per this cluster's own
  * recurring gotcha).
  *
- * NonMatching, 67.3% fuzzy match, byte-exact size (936 bytes) - correct
- * control flow/field offsets/branch conditions throughout (confirmed via
- * a full ground-truth disasm side-by-side: the leading pad-mask loop and
- * every switch-case's branch targets/instruction shapes exactly match
- * retail's own). The bulk of the remaining gap is a single extra
- * callee-saved GPR (retail keeps only 3 values - `ctx`/`mask`/`actor` -
- * live across the whole switch in r29/r30/r31; our compile spills a 4th
- * into r28), which cascades a 4-byte register-save/restore pair through
- * every subsequent instruction offset in the function - tried
- * reordering the leading locals' declaration order (ctx/count/player/
- * actor/mask, matching retail's own apparent computation order), no
- * effect. Not chased further given this function's size (0x3A8 bytes,
- * one of the largest states in this dispatch table) - a genuine
- * permuter/structural-rewrite candidate, not a quick win. `ctx`'s own
- * per-player/per-course sub-struct shapes kept as raw offset casts (real
- * field layout not independently confirmed), matching this cluster's
- * convention.
+ * UPDATED 2026-09-10: found+fixed 4 real bugs via a full elfutil.py rawdiff
+ * audit (raw_bytes_match word-diffs 222 -> 167; fuzzy_match_percent
+ * 67.3% -> 82.7%; compiled size 936 (byte-exact but wrong content) -> 924,
+ * 12 bytes short of retail's real 936):
+ * 1) The pad-mask accumulation loop OR'd `->trg` (offset 0x8) - retail's
+ *    disasm reads offset 0x4 (`->held`) instead. Unlike the structurally
+ *    identical loop in game/fn_80009F24.c (confirmed via THAT file's own
+ *    disasm to genuinely use `->trg`), this function's real retail
+ *    instruction is `lwz r0, 0x4(r3)`, not 0x8 - a real, function-specific
+ *    field choice, not a shared-idiom transcription slip.
+ * 2) `quotient = raw / 11` (state 2's keyframe-index division) used signed
+ *    division (`mulhw`+`srawi`+`srwi`+`add` sign-correction) - retail's
+ *    disasm is the simpler unsigned-division magic sequence (`mulhwu`+
+ *    `srwi`, no correction terms), reproduced by casting the dividend to
+ *    `(u32)` before dividing (a `(u16)` cast alone does NOT reproduce this -
+ *    tried first, only changes the load's extsh to clrlwi while the
+ *    division itself stays signed, still wrong).
+ * 3) The `kind==0x1D`/`kind==0x1C`/else if/else-if chain compiled as
+ *    sequential equality tests - retail's real disasm is a switch-style
+ *    range-check shape (`cmpwi 0x1D; beq; bge default; cmpwi 0x1C; bge
+ *    case; b default`), reproduced by writing a real `switch` (case 0x1C
+ *    declared before case 0x1D - declaration order controls which case
+ *    body lands at the lower address in this range-check shape; the
+ *    default order regressed 3 branch targets vs retail's real layout).
+ * 4) The 9-word rotation-submatrix scatter (`mtx[i][j]` -> `actor+0xC..
+ *    +0x2C`) used `f32`/`lfs`+`stfs` - retail's disasm is a pure bit-pattern
+ *    copy via `u32`/`lwz`+`stw`, no float-pipe instructions at all for this
+ *    whole block (the position scatter 3 lines above it, `out[0..2]` ->
+ *    `actor+0x0/0x4/0x8`, correctly stays `f32` on both sides - only the
+ *    matrix block was wrong).
+ *
+ * Also eliminated the previously-documented extra callee-saved GPR (r28):
+ * `quotient`/`threshold` are now a real adjacent 2-element `s16` stack pair
+ * (`buf[0]`/`buf[1]`, aliased via `#define` for readability) instead of 2
+ * independent locals - matching retail's own real stack layout (`threshold`
+ * is stored straight to sp+0xA right after its load and never held live in
+ * a register, confirmed via disasm) and removing the register-pressure
+ * source that previously forced a 4th callee-saved register beyond
+ * retail's real 3 (`ctx`/`mask`/`actor` in r29/r30/r31 on both sides now,
+ * modulo which physical register number each gets - a pure tie-break).
+ *
+ * Remaining gap: pure register-NUMBER tie-breaks throughout (r29/r30/r31
+ * assigned to ctx/mask/actor in a different order than retail, cascading
+ * through every field access), plus a 2-load/2-store-then-pair-of-stores
+ * scheduling difference in the tail of the matrix-scatter block (retail
+ * batches 2 `lwz`s before its 2 `stw`s in a couple of spots; ours is
+ * strictly load-then-store per word) - not chased further, no C-level
+ * restructuring found that reproduces retail's exact pairing without
+ * regressing elsewhere. `ctx`'s own per-player/per-course sub-struct
+ * shapes kept as raw offset casts (real field layout not independently
+ * confirmed), matching this cluster's convention.
  */
 s32 fn_800086E4(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
@@ -146,7 +180,14 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
     for (; count > 0; count--) {
         s8 slot = *(s8 *) (player + 0x91);
         if (slot != -1) {
-            mask |= (*(PadSlot **) (ctx + 0x2BC + slot * 4))->trg;
+            /* BUG FIX: unlike the structurally-identical loop in
+             * game/fn_80009F24.c (which ORs `->trg`, confirmed via that
+             * file's own disasm at offset 0x8), retail's disasm HERE reads
+             * offset 0x4 (`held`), not 0x8 (`trg`) - confirmed via
+             * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's
+             * `lwz r0, 0x8(r3)`). A real, function-specific field choice,
+             * not a transcription slip. */
+            mask |= (*(PadSlot **) (ctx + 0x2BC + slot * 4))->held;
         }
         player += 0xA0;
     }
@@ -156,12 +197,16 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
         u8 kind = *(u8 *) ((u8 *) g_levelData + 0x85F0);
         s32 idx;
 
-        if (kind == 0x1D) {
-            idx = 0;
-        } else if (kind == 0x1C) {
+        switch (kind) {
+        case 0x1C:
             idx = 4;
-        } else {
+            break;
+        case 0x1D:
+            idx = 0;
+            break;
+        default:
             idx = (s32) (kind - 8) / 4;
+            break;
         }
 
         switch (idx) {
@@ -240,23 +285,31 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
     case 2: {
         s32 *table = *(s32 **) (ctx + 0x85FC);
         s16 raw;
-        s16 quotient;
+        /* real retail stack layout: quotient/threshold are 2 adjacent s16
+         * scratch slots (sp+0x8/sp+0xA, confirmed via disasm - `threshold`
+         * is stored directly to sp+0xA right after its load, never held in
+         * a dedicated register, unlike this function's own previous plain-
+         * local version which forced an extra callee-saved GPR (r28) to
+         * keep it alive through to the later `truncated > threshold`
+         * check). */
+        s16 buf[2];
         u8 *record;
-        s16 threshold;
         f32 out[6];
         Mtx44 mtx;
         f32 scaledTimer;
         s32 truncated;
+#define quotient buf[0]
+#define threshold buf[1]
 
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         scaledTimer = lbl_8029C914 * *(f32 *) (ctx + 0x70C);
 
         raw = (s16) (*table);
-        quotient = raw / 11;
+        quotient = (u32) raw / 11;
         record = (u8 *) (table + 1) + quotient * 0x2C;
         threshold = (s16) (*(s32 *) (record - 0x14));
 
-        fn_801397D0(&quotient, 6, out, scaledTimer);
+        fn_801397D0(&buf[0], 6, out, scaledTimer);
 
         *(f32 *) ((u8 *) actor + 0x0) = out[0];
         *(f32 *) ((u8 *) actor + 0x4) = out[1];
@@ -264,15 +317,19 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
 
         fn_801421E8(mtx, out[3], out[4], out[5]);
 
-        *(f32 *) ((u8 *) actor + 0xC) = mtx[0][0];
-        *(f32 *) ((u8 *) actor + 0x10) = mtx[0][1];
-        *(f32 *) ((u8 *) actor + 0x14) = mtx[0][2];
-        *(f32 *) ((u8 *) actor + 0x18) = mtx[1][0];
-        *(f32 *) ((u8 *) actor + 0x1C) = mtx[1][1];
-        *(f32 *) ((u8 *) actor + 0x20) = mtx[1][2];
-        *(f32 *) ((u8 *) actor + 0x24) = mtx[2][0];
-        *(f32 *) ((u8 *) actor + 0x28) = mtx[2][1];
-        *(f32 *) ((u8 *) actor + 0x2C) = mtx[2][2];
+        /* BUG FIX: retail copies these 9 rotation-submatrix words as raw
+         * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
+         * float-pipe instructions at all for this whole block). A pure
+         * bit-pattern copy, not floating-point motion. */
+        *(u32 *) ((u8 *) actor + 0xC) = *(u32 *) &mtx[0][0];
+        *(u32 *) ((u8 *) actor + 0x10) = *(u32 *) &mtx[0][1];
+        *(u32 *) ((u8 *) actor + 0x14) = *(u32 *) &mtx[0][2];
+        *(u32 *) ((u8 *) actor + 0x18) = *(u32 *) &mtx[1][0];
+        *(u32 *) ((u8 *) actor + 0x1C) = *(u32 *) &mtx[1][1];
+        *(u32 *) ((u8 *) actor + 0x20) = *(u32 *) &mtx[1][2];
+        *(u32 *) ((u8 *) actor + 0x24) = *(u32 *) &mtx[2][0];
+        *(u32 *) ((u8 *) actor + 0x28) = *(u32 *) &mtx[2][1];
+        *(u32 *) ((u8 *) actor + 0x2C) = *(u32 *) &mtx[2][2];
 
         truncated = (s32) scaledTimer;
         if (truncated > threshold) {
@@ -284,6 +341,8 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
             ctx[2] = 4;
         }
         break;
+#undef quotient
+#undef threshold
     }
 
     case 3:
