@@ -47,5 +47,6 @@ extern GameHeap *g_gameHeap;
 void InitGameHeap(void);
 void *GameHeapAlloc(u32 size);
 void GameHeapFree(void *ptr); /* real: 8 real call sites all match the "GameHeapFree(ptr); ptr = 0;" idiom */
+void *Z_Realloc(void *ptr, s32 newSize); /* was fn_80127D5C, see game/Z_Realloc.c */
 
 #endif

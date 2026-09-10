@@ -2,8 +2,6 @@
 #include "game/GameHeap.h"
 #include "m2c_macros.h"
 
-u32 Z_Realloc(u32, s32);                          /* extern, was fn_80127D5C, now landed - see game/Z_Realloc.c */
-
 /**
  * @note Address: 0x8012F26C
  * @note Size: 0x88
@@ -35,7 +33,7 @@ s32 MaybeShrinkIndexedElementArray(void *arg0) {
             M2C_FIELD(arg0, u32 *, 0x14) = 0U;
             return 1;
         }
-        temp_r3 = Z_Realloc(M2C_FIELD(arg0, u32 *, 0x14), temp_r4 * M2C_FIELD(arg0, s32 *, 0));
+        temp_r3 = (u32) Z_Realloc((void *) M2C_FIELD(arg0, u32 *, 0x14), temp_r4 * M2C_FIELD(arg0, s32 *, 0));
         if (temp_r3 == 0U) {
             return 0;
         }
@@ -82,7 +80,7 @@ s32 MaybeGrowIndexedElementArray(void *arg0, u32 count) {
             newCapacity = (count + chunk - 1) / chunk;
             newCapacity = newCapacity * chunk;
             if ((u32) M2C_FIELD(arg0, u32 *, 0x14) != 0U) {
-                allocResult = Z_Realloc(M2C_FIELD(arg0, u32 *, 0x14), newCapacity * M2C_FIELD(arg0, s32 *, 0));
+                allocResult = (u32) Z_Realloc((void *) M2C_FIELD(arg0, u32 *, 0x14), newCapacity * M2C_FIELD(arg0, s32 *, 0));
             } else {
                 allocResult = (u32) GameHeapAlloc(newCapacity * M2C_FIELD(arg0, s32 *, 0));
             }
