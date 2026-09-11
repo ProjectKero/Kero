@@ -8,9 +8,9 @@
  * (still undecompiled, not independently confirmed). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep/fn_8007B4DC.h"
 
 extern u8 lbl_8029A810[0x1420];
-extern s32 fn_8007B4DC(s32, void *, s32, s32, s32, s32);
 
 void fn_800BEC88(void *arg0) {
 

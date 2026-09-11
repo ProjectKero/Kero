@@ -8,6 +8,10 @@
 #include "game/MaybeUpdateVsSetupWizard.h"
 #include "m2c_macros.h"
 #include "game/UpdateVsWizardCursorWidgetPos.h"
+#include "game/fn_800810F0.h"
+#include "game/fn_800811C8.h"
+#include "game/fn_80081290.h"
+#include "game/fn_80081D48.h"
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_802624E0[0x40]; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
@@ -51,10 +55,10 @@ extern u8 lbl_8016CF90[0x5C];
  * call arguments at several sites here, the same known bug class already
  * documented in game/MaybeDrawVsSetupWizard.c's own comment for
  * DrawQuadAtCorners/DrawQuadOffsetXY. */
-extern s32 fn_80081290(void *wizard, u8 slotByte); /* per-slot pad-trigger aggregator for one ASSIGN PLAYERS/GET READY controller slot; returns that slot's contribution to the frame's anyInput bits */
-extern void fn_800810F0(void *wizard);             /* "VS SETTINGS" ruleset-picker per-frame housekeeping (states 1/2) */
-extern void fn_800811C8(void *param);              /* clears one g_levelTransitionParams per-player sub-record (state 5, "no controller assigned" case) */
-extern void fn_80081D48(void *wizard, u8 playerIndex); /* seeds a newly-joined player's GET READY item-shop UI (states 5/6 entry) */
+/* per-slot pad-trigger aggregator for one ASSIGN PLAYERS/GET READY controller slot; returns that slot's contribution to the frame's anyInput bits */
+/* "VS SETTINGS" ruleset-picker per-frame housekeeping (states 1/2) */
+/* clears one g_levelTransitionParams per-player sub-record (state 5, "no controller assigned" case) */
+/* seeds a newly-joined player's GET READY item-shop UI (states 5/6 entry) */
 /* landed: game/UpdateVsWizardCursorWidgetPos.c */
 
 /**

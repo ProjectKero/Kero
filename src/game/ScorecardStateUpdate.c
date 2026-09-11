@@ -9,6 +9,8 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8013F0F0.h"
+#include "game/fn_80074C78.h"
+#include "game/fn_80075208.h"
 
 extern s32 g_actorManager;
 extern s32 g_frameUpdateSuspended;
@@ -20,8 +22,8 @@ extern void *lbl_8029BDF0;     /* real shape unconfirmed - only its own +0x58 fi
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
 /* game/SetTevPresetA.c, no header export yet */
-extern void fn_80074C78(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */
-extern void fn_80075208(void *ctx);  /* one of this state's own not-yet-decompiled per-tab draw helpers */
+/* one of this state's own not-yet-decompiled per-tab draw helpers */
+/* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this state's own not-yet-decompiled per-frame tick/populate step - fills in the ctx->0x18/0x1E/0x1F fields this function reads */
 extern void fn_8013FD1C(u8 *widget);
 

@@ -154,6 +154,13 @@
 #include "game/sweep_data/fn_800619FC.h"
 #include "game/sweep_data/fn_80062008.h"
 #include "game/sweep_data/fn_800690F0.h"
+#include "game/sweep_data/fn_80077818.h"
+#include "game/sweep_data/fn_800786C8.h"
+#include "game/sweep_data/fn_8007C4D4.h"
+#include "game/sweep_data/fn_80082ECC.h"
+#include "game/sweep_data/fn_800831D0.h"
+#include "game/sweep_data/fn_80083794.h"
+#include "game/sweep_data/fn_80083CC0.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1641,9 +1648,6 @@ extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void fn_8005435C(void);
-extern void fn_8007C4D4(void);
-extern void fn_800786C8(void);
-extern void fn_80077818(void);
 extern void fn_800AB738(void);
 extern void fn_800AB21C(void);
 extern void fn_8008F4C8(void);
@@ -1664,11 +1668,7 @@ extern void fn_800BE088(void);
 extern void fn_800BDFC0(void);
 extern void fn_800BDF60(void);
 extern void fn_800BDE9C(void);
-extern void fn_80082ECC(void);
-extern void fn_80083CC0(void);
 extern void fn_800BDDA4(void);
-extern void fn_80083794(void);
-extern void fn_800831D0(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
 extern void SetupHubTransitionHintWidget(void);
