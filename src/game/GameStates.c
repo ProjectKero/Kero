@@ -43,28 +43,31 @@
 #include "game/MaybeExitScorecardState.h"
 #include "game/MaybeExitShopState.h"
 #include "game/MaybeExitSoundTestState.h"
+#include "game/MaybeInitLevelStateAttractMode.h"
+#include "game/MaybeInitLogoState.h"
+#include "game/MaybeInitPicwickState.h"
+#include "game/MaybeInitResultsState.h"
+#include "game/MaybeInitScorecardState.h"
+#include "game/MaybeInitShopState.h"
+#include "game/MaybeInitVsArenaState.h"
+#include "game/MaybeInitVsSetupState.h"
 
 extern void MaybeInitLoadingScreenState(void);
 extern void MaybeUpdateLoadingScreenState(void);
 extern void MaybeExitLoadingScreenState(void);
-extern void MaybeInitLogoState(void);
 extern void MaybeUpdateLogoState(void);
 extern void UpdateLevelState(void);
 extern void MaybeInitCourseSelectState(void);
 extern void MaybeUpdateCourseSelectState(void);
 extern void MaybeExitCourseSelectState(void);
-extern void MaybeInitPicwickState(void);
 extern void UpdatePicwickState(void);
-extern void MaybeInitShopState(void);
 extern void MaybeUpdateShopState(void);
 extern void MaybeInitSoundTestState(void);
 extern void MaybeUpdateSoundTestState(void);
-extern void MaybeInitResultsState(void);
 extern void MaybeUpdateResultsState(void);
 extern void MaybeInitGashaponState(void);
 extern void MaybeUpdateGashaponState(void);
 extern void MaybeExitGashaponState(void);
-extern void MaybeInitScorecardState(void);
 extern void MaybeUpdateScorecardState(void);
 extern void MaybeInitMovieState(void);
 extern void MaybeUpdateMovieState(void);
@@ -75,7 +78,6 @@ extern void MaybeExitSaveSlotSelectState(void);
 extern void MaybeInitSlideshowState(void);
 extern void MaybeUpdateSlideshowState(void);
 extern void MaybeExitSlideshowState(void);
-extern void MaybeInitVsSetupState(void);
 extern void UpdateVsSetupState(void);
 extern void MaybeExitVsSetupState(void);
 /* Real signature is 4-arg (include/game/CharacterSelectState.h) - this
@@ -90,14 +92,12 @@ extern void UpdateCharacterSelectState(void);
 extern void ExitCharacterSelectState(void);
 extern void MaybeInitBottleCapState(void);
 extern void UpdateBottleCapState(void);
-extern void MaybeInitLevelStateAttractMode(void);
 extern void MaybeUpdateLevelStateAttractMode(void);
 extern void UpdateLevelStateStrokePlay(void);
 extern void MaybeInitEndingState(void);
 extern void MaybeUpdateEndingState(void);
 extern void MaybeInitHolePreviewState(void);
 extern void MaybeUpdateHolePreviewState(void);
-extern void MaybeInitVsArenaState(void);
 extern void MaybeUpdateVsArenaState(void);
 extern void MaybeExitVsArenaState(void);
 extern void Nop_80006238(void);

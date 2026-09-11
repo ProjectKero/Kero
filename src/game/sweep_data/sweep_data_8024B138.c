@@ -78,6 +78,38 @@
 #include "game/MaybeDrawUnrolledDoubledTriStream.h"
 #include "game/MaybeDrawUnrolledTripledSmallTriStream.h"
 #include "game/MaybeDrawUnrolledTripledSmallTriStream2.h"
+#include "game/MaybeReturnThirdArg.h"
+#include "game/MaybeReturnThirdArg10.h"
+#include "game/MaybeReturnThirdArg11.h"
+#include "game/MaybeReturnThirdArg12.h"
+#include "game/MaybeReturnThirdArg13.h"
+#include "game/MaybeReturnThirdArg14.h"
+#include "game/MaybeReturnThirdArg15.h"
+#include "game/MaybeReturnThirdArg16.h"
+#include "game/MaybeReturnThirdArg17.h"
+#include "game/MaybeReturnThirdArg18.h"
+#include "game/MaybeReturnThirdArg19.h"
+#include "game/MaybeReturnThirdArg2.h"
+#include "game/MaybeReturnThirdArg20.h"
+#include "game/MaybeReturnThirdArg21.h"
+#include "game/MaybeReturnThirdArg22.h"
+#include "game/MaybeReturnThirdArg23.h"
+#include "game/MaybeReturnThirdArg24.h"
+#include "game/MaybeReturnThirdArg25.h"
+#include "game/MaybeReturnThirdArg26.h"
+#include "game/MaybeReturnThirdArg27.h"
+#include "game/MaybeReturnThirdArg28.h"
+#include "game/MaybeReturnThirdArg29.h"
+#include "game/MaybeReturnThirdArg3.h"
+#include "game/MaybeReturnThirdArg30.h"
+#include "game/MaybeReturnThirdArg31.h"
+#include "game/MaybeReturnThirdArg32.h"
+#include "game/MaybeReturnThirdArg33.h"
+#include "game/MaybeReturnThirdArg34.h"
+#include "game/MaybeReturnThirdArg35.h"
+#include "game/MaybeReturnThirdArg36.h"
+#include "game/MaybeReturnThirdArg37.h"
+#include "game/MaybeReturnThirdArg38.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1607,44 +1639,12 @@ extern void fn_800AE8A4(void);
 extern void fn_800B1C58(void);
 extern void* MaybeReturnThirdArg40(s32, s32, void*);
 extern void* MaybeReturnThirdArg39(s32, s32, void*);
-extern void* MaybeReturnThirdArg38(s32, s32, void*);
-extern void* MaybeReturnThirdArg37(s32, s32, void*);
-extern void* MaybeReturnThirdArg36(s32, s32, void*);
-extern void* MaybeReturnThirdArg30(s32, s32, void*);
-extern void* MaybeReturnThirdArg29(s32, s32, void*);
-extern void* MaybeReturnThirdArg28(s32, s32, void*);
-extern void* MaybeReturnThirdArg27(s32, s32, void*);
-extern void* MaybeReturnThirdArg26(s32, s32, void*);
-extern void* MaybeReturnThirdArg20(s32, s32, void*);
-extern void* MaybeReturnThirdArg19(s32, s32, void*);
-extern void* MaybeReturnThirdArg18(s32, s32, void*);
-extern void* MaybeReturnThirdArg17(s32, s32, void*);
-extern void* MaybeReturnThirdArg16(s32, s32, void*);
-extern void* MaybeReturnThirdArg10(s32, s32, void*);
 extern void* MaybeReturnThirdArg9(s32, s32, void*);
 extern void* MaybeReturnThirdArg8(s32, s32, void*);
 extern void* MaybeReturnThirdArg7(s32, s32, void*);
 extern void* MaybeReturnThirdArg6(s32, s32, void*);
-extern void* MaybeReturnThirdArg35(s32, s32, void*);
-extern void* MaybeReturnThirdArg34(s32, s32, void*);
-extern void* MaybeReturnThirdArg33(s32, s32, void*);
-extern void* MaybeReturnThirdArg32(s32, s32, void*);
-extern void* MaybeReturnThirdArg31(s32, s32, void*);
-extern void* MaybeReturnThirdArg25(s32, s32, void*);
-extern void* MaybeReturnThirdArg24(s32, s32, void*);
-extern void* MaybeReturnThirdArg23(s32, s32, void*);
-extern void* MaybeReturnThirdArg22(s32, s32, void*);
-extern void* MaybeReturnThirdArg21(s32, s32, void*);
-extern void* MaybeReturnThirdArg15(s32, s32, void*);
-extern void* MaybeReturnThirdArg14(s32, s32, void*);
-extern void* MaybeReturnThirdArg13(s32, s32, void*);
-extern void* MaybeReturnThirdArg12(s32, s32, void*);
-extern void* MaybeReturnThirdArg11(s32, s32, void*);
 extern void* MaybeReturnThirdArg5(s32, s32, void*);
 extern void* MaybeReturnThirdArg4(s32, s32, void*);
-extern void* MaybeReturnThirdArg3(s32, s32, void*);
-extern void* MaybeReturnThirdArg2(s32, s32, void*);
-extern void* MaybeReturnThirdArg(s32, s32, void*);
 extern void fn_800B9C2C(void);
 extern void Nop_800B9C28(void);
 extern void Nop_800B9C24(void);

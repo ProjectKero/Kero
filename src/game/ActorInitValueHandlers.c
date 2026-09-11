@@ -39,6 +39,18 @@
 #include "game/ActorEventRecord.h"
 #include "game/MaybeApplyVec3AndFixedAxisToBaseFields1.h"
 #include "game/MaybeDispatchOneArgByFlag1.h"
+#include "game/MaybeForwardActorExtraDataAngle0x14FromDegrees.h"
+#include "game/MaybeForwardActorManagerFieldValueAndVec3_1.h"
+#include "game/MaybeForwardIndirectFieldTwoValuesAndFloat1.h"
+#include "game/MaybeForwardIntFloatPair1.h"
+#include "game/MaybeForwardResolvedOffsetToHelper0x10.h"
+#include "game/MaybeForwardTableIndexedPointerAndTwoValues1.h"
+#include "game/MaybeForwardTableLookupWithResult1.h"
+#include "game/MaybeForwardThreeValuesAndResolvedOffset1.h"
+#include "game/MaybeForwardTwoValuesOffsetAndVec3WithResult1.h"
+#include "game/MaybeGetGrowStateProgressComplete.h"
+#include "game/MaybeInitOwnerHandleAndForwardResolvedOffset.h"
+#include "game/MaybeInitSecondGrowState.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
@@ -428,9 +440,7 @@ extern void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *r
 extern void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list);
 extern void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list);
 extern void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
-extern void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *list);
 extern void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list);
-extern void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *list);
 extern void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *list);
 extern void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *list);
 extern void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list);
@@ -439,11 +449,9 @@ extern void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, voi
 extern void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list);
 extern void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list);
 extern void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *list);
-extern void MaybeForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *list);
 extern void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list);
-extern void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *list);
 extern void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *list);
 extern void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list);
@@ -463,8 +471,6 @@ extern void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list);
 extern void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *list);
 extern void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list);
 extern void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list);
-extern void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list);
-extern void MaybeInitSecondGrowState(ActorEventRecord *record, void *list);
 extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 extern void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list);
@@ -502,8 +508,6 @@ extern void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *li
 extern void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *list);
 extern void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void *list);
 extern void OpForwardFourValues3(ActorEventRecord *record, void *list);
-extern void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *list);
-extern void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *list);
@@ -517,8 +521,6 @@ extern void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *l
 extern void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *list);
 extern void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *list);
-extern void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *list);
-extern void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *list);
 extern void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *list);
 extern void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *list);
 extern void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *list);
@@ -536,9 +538,7 @@ extern void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *li
 extern void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list);
 extern void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list);
 extern void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *list);
-extern void MaybeForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *list);
 extern void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list);
-extern void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *list);
 
 void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeInitOwnerHandleAndForwardResolvedOffset, /* 0 */

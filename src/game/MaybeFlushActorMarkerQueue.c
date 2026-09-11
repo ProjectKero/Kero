@@ -4,6 +4,7 @@
 #include "game/fn_8012F588.h"
 #include "game/DrawEngineFlush.h"
 #include "game/MaybeDrawActorMarkerGeometry.h"
+#include "game/MaybeGetIndirectArrayField0x8.h"
 
 extern void *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
@@ -16,10 +17,7 @@ extern s32 fn_800B9AEC(s32 slot);
 extern void fn_800B9AAC(s32 slot);
 /* No shared header (game/GetIndirectArrayField0x8.c's own definition
  * is the only prior use, and it doesn't declare one either) - same
- * local-extern convention as every other undeclared-in-a-header
- * callee in this project. */
-extern s32 MaybeGetIndirectArrayField0x8(s32 index);
-
+ * local-
 /**
  * @note Address: 0x800ADFC4
  * @note Size: 0x1C0

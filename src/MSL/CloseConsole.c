@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include <MSL/uart_console_io.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "game/MaybeGetTrkDispatchWord.h"
 
-extern s32 MaybeGetTrkDispatchWord(void); /* game/SetTrkDispatchWord.c - real IsTRKConnected getter */
+/* game/SetTrkDispatchWord.c - real IsTRKConnected getter */
 
 /**
  * __close_console (was fn_800F73F8) - the MSL C runtime's `close` handler

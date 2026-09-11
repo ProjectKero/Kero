@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/MaybeRecordPlayerTurn.h"
 
-extern void MaybeRecordPlayerTurn(void);
 
 /**
  * @note Address: 0x8002770C

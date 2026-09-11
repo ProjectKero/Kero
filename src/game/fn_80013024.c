@@ -123,6 +123,7 @@ extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, voi
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
+#include "game/MaybeIncrementStickyErrorCounter.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern void fn_80050470(f32 *v);
@@ -132,7 +133,6 @@ extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_800224DC(s32 self, s32 index);
-extern void MaybeIncrementStickyErrorCounter(void);
 extern void fn_80007420(void *actor, void *obj);
 
 /**

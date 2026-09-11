@@ -7,6 +7,8 @@
 #include "game/SetChannelMtx.h"
 #include "game/TransformPoint.h"
 #include "game/fn_8012C874.h"
+#include "game/MaybeFlushRenderSlotItems.h"
+#include "game/MaybeFlushRenderSlotItemsStatic.h"
 
 extern f32 kHalf;
 extern f32 lbl_8029DA70;
@@ -14,8 +16,6 @@ extern f32 lbl_8029DA74;
 
 /* Real siblings, see game/RenderSlotItems.c's own doc comment - no shared
  * header exists yet for either (this is their first real caller). */
-extern void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, s32 arg6, f32 farg0);
-extern void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 farg0);
 
 /**
  * @note Address: 0x8005731C
