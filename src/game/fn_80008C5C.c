@@ -6,6 +6,7 @@
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
 #include "game/sweep_800BC148.h"
+#include "game/fn_80008E08.h"
 
 extern void ClearPadSlotFlags(u32 mask);
 /* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
@@ -15,7 +16,7 @@ extern void ClearPadSlotFlags(u32 mask);
 extern s32 MaybeGetLanguage(void);
 extern void *fn_800BC6D0(void);
 extern void fn_800BC59C(void *widget, void (*callback)(void), s32 a, s32 b); /* real 4-arg call shape confirmed via this call site - m2c's own raw output guessed a spurious 5th trailing void* argument from a leftover-live register (r7, reloaded fresh from ctx->708 right before the real call, not actually read by it) */
-extern void fn_80008E08(void); /* still-unclaimed callback target, passed by address only */
+/* still-unclaimed callback target, passed by address only */
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;

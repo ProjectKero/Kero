@@ -11,6 +11,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
+#include "game/fn_80006F3C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -67,7 +68,6 @@ extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 th
 
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_8003E3D4(void *a, void *b);
-extern s32 fn_80006F3C(void *out);
 extern void fn_8004F6A4(void *a, void *b, void *levelData, f32 c);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 

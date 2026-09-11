@@ -2,6 +2,7 @@
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/DispatchCommands.h>
+#include "TRK_MINNOW_DOLPHIN/Portable/fn_800053E0.h"
 
 /*
  * The 16 real dispatch-table handlers (dispatch.c's own lbl_8025A448) plus
@@ -808,7 +809,6 @@ DSError TRKDoVersions(MessageBuffer *msg) {
  * build's dispatch table has no distinct Override handler - see
  * dispatch.c's own file comment). Out of scope for this handler cluster;
  * referenced here by real address only. */
-extern void fn_800053E0(void);
 
 /**
  * @note Address: 0x800F42D0

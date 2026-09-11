@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSCache.h>
 #include <string.h>
+#include "dolphin/os/__OSSystemCallVectorEnd.h"
+#include "dolphin/os/__OSSystemCallVectorStart.h"
 
 #define OS_SYS_CALL_HANDLER ((void *)0x80000C00)
 #define OS_HANDLER_SLOT_SIZE 0x100
 
-extern void __OSSystemCallVectorStart(void);
-extern void __OSSystemCallVectorEnd(void);
 
 void __OSInitSystemCall(void) {
     void *handler = OS_SYS_CALL_HANDLER;

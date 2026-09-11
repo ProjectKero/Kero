@@ -50,8 +50,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/InitConfigDependentState.h"
+#include "game/sweep_data/fn_80007D50.h"
 
-extern void fn_80007D50(void);
 extern void fn_8009F0EC(void);
 extern void fn_8009ED88(void);
 extern void fn_8009EF48(void);

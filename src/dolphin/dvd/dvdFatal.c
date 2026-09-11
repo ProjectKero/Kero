@@ -1,6 +1,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXTypes.h>
+#include "dolphin/dvd/MaybeShowErrorScreen.h"
 
 /* real name unconfirmed - MaybeShowErrorScreen (0x800D20E0, symbols.txt-only
  * so far, not independently landed) is Kero's own OSFatal-equivalent
@@ -8,7 +9,6 @@
  * by-value like tww's real OSFatal(fg, bg, message) call) plus a 4th raw
  * u32 arg that reloads the exact same bg-slot value a second time - not
  * modeled as semantically meaningful here, just reproduced byte-for-byte. */
-extern void MaybeShowErrorScreen(GXColor* bg, GXColor* fg, const char* msg, u32 bgValue);
 
 /* real backing storage: game/sweep_data/sweep_data_80143640.c's own
  * `char lbl_801638B0[24]` (6 raw pointers, still typed as an opaque byte

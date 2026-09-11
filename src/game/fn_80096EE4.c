@@ -18,6 +18,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/fn_80008FAC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -26,7 +27,6 @@
 #endif
 
 extern const f32 kRsqrtNRCoeffs;
-extern void fn_80008FAC(void *arg0, u8 slot);
 extern void fn_800111F4(s32 a, s32 b);
 extern s32 fn_80041610(void *a, void *b, u16 *out);
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);

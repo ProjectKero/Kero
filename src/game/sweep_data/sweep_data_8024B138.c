@@ -128,6 +128,7 @@
 #include "game/Nop_800B9C28.h"
 #include "game/Nop_800BE6B8.h"
 #include "game/Nop_800BEB88.h"
+#include "game/sweep_data/MaybeUpdateMusicStreamState.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1672,7 +1673,6 @@ extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
 extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);
-extern void MaybeUpdateMusicStreamState(void);
 
 SweepPairKeyEntry lbl_8024B138[4] = {
     { 0.0f, 0.0f, {0}, 0, 1 },

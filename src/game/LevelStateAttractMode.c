@@ -170,6 +170,7 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/MaybeCreateFadeTask.h"
 #include "game/fn_800063B4.h"
 #include "game/fn_800ABFE0.h"
+#include "game/fn_80008058.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);
@@ -228,7 +229,6 @@ void MaybeInitLevelStateAttractMode(void) {
 
     ctx[0xC] = 0;
     {
-        extern void fn_80008058(void *ctx, s32 playerIndex, void *record);
         u8 *record = g_levelTransitionParams;
 
         for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {

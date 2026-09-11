@@ -53,34 +53,40 @@
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeUpdateLogoState.h"
 #include "game/Nop_80006238.h"
+#include "game/MaybeExitGashaponState.h"
+#include "game/MaybeExitLoadingScreenState.h"
+#include "game/MaybeExitMovieState.h"
+#include "game/MaybeExitSaveSlotSelectState.h"
+#include "game/MaybeExitSlideshowState.h"
+#include "game/MaybeExitVsArenaState.h"
+#include "game/MaybeExitVsSetupState.h"
+#include "game/MaybeInitBottleCapState.h"
+#include "game/MaybeInitEndingState.h"
+#include "game/MaybeInitGashaponState.h"
+#include "game/MaybeInitHolePreviewState.h"
+#include "game/MaybeInitLoadingScreenState.h"
+#include "game/MaybeInitMovieState.h"
+#include "game/MaybeInitSaveSlotSelectState.h"
+#include "game/MaybeInitSlideshowState.h"
+#include "game/MaybeInitSoundTestState.h"
+#include "game/MaybeUpdateEndingState.h"
+#include "game/MaybeUpdateGashaponState.h"
+#include "game/MaybeUpdateMovieState.h"
+#include "game/MaybeUpdateSaveSlotSelectState.h"
+#include "game/MaybeUpdateSlideshowState.h"
+#include "game/MaybeUpdateSoundTestState.h"
+#include "game/MaybeUpdateVsArenaState.h"
 
-extern void MaybeInitLoadingScreenState(void);
 extern void MaybeUpdateLoadingScreenState(void);
-extern void MaybeExitLoadingScreenState(void);
 extern void UpdateLevelState(void);
 extern void MaybeInitCourseSelectState(void);
 extern void MaybeUpdateCourseSelectState(void);
 extern void MaybeExitCourseSelectState(void);
 extern void UpdatePicwickState(void);
 extern void MaybeUpdateShopState(void);
-extern void MaybeInitSoundTestState(void);
-extern void MaybeUpdateSoundTestState(void);
 extern void MaybeUpdateResultsState(void);
-extern void MaybeInitGashaponState(void);
-extern void MaybeUpdateGashaponState(void);
-extern void MaybeExitGashaponState(void);
 extern void MaybeUpdateScorecardState(void);
-extern void MaybeInitMovieState(void);
-extern void MaybeUpdateMovieState(void);
-extern void MaybeExitMovieState(void);
-extern void MaybeInitSaveSlotSelectState(void);
-extern void MaybeUpdateSaveSlotSelectState(void);
-extern void MaybeExitSaveSlotSelectState(void);
-extern void MaybeInitSlideshowState(void);
-extern void MaybeUpdateSlideshowState(void);
-extern void MaybeExitSlideshowState(void);
 extern void UpdateVsSetupState(void);
-extern void MaybeExitVsSetupState(void);
 /* Real signature is 4-arg (include/game/CharacterSelectState.h) - this
  * 0-arg `void(void)` shape matches every other entry's own local extern
  * here, since all of g_gameStates' entries are stored/cast through the
@@ -91,16 +97,10 @@ extern void MaybeExitVsSetupState(void);
 extern void InitCharacterSelectState(void);
 extern void UpdateCharacterSelectState(void);
 extern void ExitCharacterSelectState(void);
-extern void MaybeInitBottleCapState(void);
 extern void UpdateBottleCapState(void);
 extern void MaybeUpdateLevelStateAttractMode(void);
 extern void UpdateLevelStateStrokePlay(void);
-extern void MaybeInitEndingState(void);
-extern void MaybeUpdateEndingState(void);
-extern void MaybeInitHolePreviewState(void);
 extern void MaybeUpdateHolePreviewState(void);
-extern void MaybeUpdateVsArenaState(void);
-extern void MaybeExitVsArenaState(void);
 
 GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) MaybeExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */

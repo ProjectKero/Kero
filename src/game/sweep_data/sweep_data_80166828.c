@@ -28,8 +28,8 @@
 
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
+#include "game/MaybeRunHubTransitionLoadSequence.h"
 
-extern void MaybeRunHubTransitionLoadSequence(void);
 extern void MaybeUpdateLoadingScreenState(void);
 
 /* Real 60-entry TexturedRect atlas (see game/DrawBootSplashBackground.c's

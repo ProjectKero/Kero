@@ -109,8 +109,6 @@ extern void fn_80015C70(void *arg0, void *arg1, f32 farg0);
 extern void fn_800151E8(void *arg0, void *arg1, f32 farg0);
 extern void fn_80014928(void *arg0, void *arg1, f32 farg0);
 
-extern s32 fn_8000716C(void);
-extern void fn_800071FC(void *a, void *self, void *obj);
 extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001267C.h"
@@ -124,6 +122,9 @@ extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001B718.h"
 #include "game/fn_80020134.h"
 #include "game/fn_80020874.h"
+#include "game/fn_8000716C.h"
+#include "game/fn_800071FC.h"
+#include "game/fn_80007420.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern void fn_80050470(f32 *v);
@@ -133,7 +134,6 @@ extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_800224DC(s32 self, s32 index);
-extern void fn_80007420(void *actor, void *obj);
 
 /**
  * @note Address: 0x80013024

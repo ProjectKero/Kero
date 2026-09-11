@@ -22,6 +22,7 @@ extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_80041A14.h"
 #include "game/fn_800191D4.h"
 #include "game/fn_8001A7B8.h"
+#include "game/fn_80006F3C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -76,7 +77,6 @@ extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 th
  * (same unresolved ambiguity noted in game/fn_80020134.c), so kept at
  * this cluster's already-established 2-arg shape for consistency. */
 extern s32 fn_800AFFB4(void *out, s32 y);
-extern s32 fn_80006F3C(void *out);
 extern void fn_8004F6A4(void *a, void *b, void *levelData, f32 c);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 

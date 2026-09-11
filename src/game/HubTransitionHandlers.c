@@ -30,8 +30,8 @@
  * rather than guessing a false struct shape. */
 
 #include <dolphin/types.h>
+#include "game/MaybeRunHubTransitionLoadSequence.h"
 
-extern void MaybeRunHubTransitionLoadSequence(void);
 extern void MaybeHubTransitionForwardToConfirm(void);
 extern void UpdateTitleScreenState(void);
 extern void UpdateMainMenuState(void);
