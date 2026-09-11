@@ -22,7 +22,7 @@ void ReserveEXI2Port(void) {
     gDBCommTable.post_stop_func();
 }
 
-/* game/PersistentGameState.c's own raw .bss blobs - real ac-decomp
+/* game/PersistentGameStateHead.c's own raw .bss blobs - real ac-decomp
  * globals gWritePos/gReadPos/gReadCount/gReadBuf (dolphin_trk_glue.c)
  * live inside lbl_8026D808, gWriteBuf inside lbl_8026E924. Accessed below
  * via raw-offset casts from these 2 blob symbols (matching this
@@ -38,8 +38,8 @@ void ReserveEXI2Port(void) {
  * `_MetroTRK_Has_Framing`, but no landed function here ever touches it).
  * Moving the real names' storage into this file instead (so they could
  * be declared as ordinary same-TU globals) isn't possible either: it
- * would split PersistentGameState.c's single contiguous .bss claim into
- * 2 pieces sandwiching this file's own claim, a genuine cyclic
+ * would split PersistentGameStateHead.c's single contiguous .bss claim
+ * into 2 pieces sandwiching this file's own claim, a genuine cyclic
  * link-order dependency (confirmed via a real `dtk dol split` failure
  * attempting exactly that - same architectural class as
  * dolphin_trk_impl.c's own documented lc_base gap). */

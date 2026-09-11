@@ -267,8 +267,8 @@ DSError TRKStandardACK(MessageBuffer *buffer, MessageCommandID commandID, DSRepl
  * for the full writeup and the file-local gWritePos/gReadPos/gReadCount/
  * gReadBuf/gWriteBuf globals this whole tiny UART-polling cluster uses -
  * real ac-decomp globals, defined directly in dolphin_trk_glue_2.c itself
- * (carved out of game/PersistentGameState.c's unified .bss blob, see that
- * file's own comment for why) rather than declared here, since retail's
+ * (carved out of game/PersistentGameStateHead.c's unified .bss blob, see
+ * that file's own comment for why) rather than declared here, since retail's
  * real compiled code shares ONE base-address computation across all 3
  * scalar fields - only possible when they're visible same-TU, not a
  * cross-file extern.

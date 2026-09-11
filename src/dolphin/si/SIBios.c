@@ -6,7 +6,14 @@
 /* real SDK globals/source, verbatim (projectPiki/pikmin2 src/Dolphin/si/SIBios.c
  * and include/Dolphin/si.h - exact SDK build match, see kero_pikmin2_sdk_match
  * memory) */
+
+/* real 4-byte alignment pads flanking __SIVersion's .sdata slot (confirmed
+ * all-zero via a direct read of orig/GKREB2/sys/main.dol at 0x8029BF5C-
+ * 0x8029BF68 - not real symbols, matching the InterruptPrioTable pad
+ * precedent in dolphin/os/OSInterrupt.c). */
+static u8 pad_8029BF5C[0x4] = { 0x00, 0x00, 0x00, 0x00 };
 char* __SIVersion = "<< Dolphin SDK - SI\trelease build: Apr 17 2003 12:33:19 (0x2301) >>";
+static u8 pad_8029BF64[0x4] = { 0x00, 0x00, 0x00, 0x00 };
 
 static SIControl Si = { -1, 0, 0, 0, 0 };
 static SIPacket Packet[SI_MAX_CHAN];
