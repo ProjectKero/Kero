@@ -30,7 +30,7 @@ s32 UnlinkDebugMarkerEventNode(void *node) {
     u8 *n = (u8 *) node;
 
     if (g_debugMarkerEnabled) {
-        MaybeEnterSoundCriticalSection();
+        EnterSoundCriticalSection();
         if (*(s32 *) (n + 0x10) & 0x10000) {
             u8 *prev = *(u8 **) (n + 0x0);
             u8 *next;
@@ -50,7 +50,7 @@ s32 UnlinkDebugMarkerEventNode(void *node) {
                 fn_80109248();
             }
         }
-        MaybeExitSoundCriticalSection();
+        ExitSoundCriticalSection();
         return 1;
     }
     return 0;

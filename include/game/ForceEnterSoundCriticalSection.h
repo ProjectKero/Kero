@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeEnterDebugMarkerCriticalSection(void);
+void ForceEnterSoundCriticalSection(void);
 
 #endif

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void MaybeEnterSoundCriticalSection(void);
-void MaybeExitSoundCriticalSection(void);
+void EnterSoundCriticalSection(void);
+void ExitSoundCriticalSection(void);
 
 #endif

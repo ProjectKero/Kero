@@ -20,31 +20,31 @@
  * sweep pile as one unit.
  */
 void MaybeReleaseSoundObjectSafe(s32 arg0) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeReleaseSoundObject(arg0);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }
 
 void MaybeSetSoundObjectTrackParamSafe(s32 arg0, s32 arg1) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeSetSoundObjectTrackParam(arg0, arg1);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }
 
 void MaybeActivateSoundObjectSafe(s32 arg0) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeActivateSoundObject(arg0);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }
 
 void MaybeSetSoundObjectPositionSafe(s32 arg0, s32 arg1, s32 arg2) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeSetSoundObjectPosition(arg0, arg1, arg2);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }
 
 void MaybeSetSoundObjectVolumeSafe(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeSetSoundObjectVolume(arg0, arg1, arg2, arg3);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }

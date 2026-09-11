@@ -30,8 +30,8 @@ extern u8 lbl_8027E604[0x100];
 s32 fn_8010A154(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 result;
 
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     result = fn_80108F34(arg0, arg1, arg2, arg3, *(&lbl_8027E604[(arg3 * 2) & 0x1FE] + 1));
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
     return result;
 }

@@ -28,9 +28,9 @@ s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_80108FFC(s32, s32, s32); /* still undecompiled */
     s32 result;
 
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     result = fn_80108FFC(arg0, arg1, arg2);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
     return result;
 }
 
@@ -49,9 +49,9 @@ s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_801090E0(s32, s32, s32); /* still undecompiled */
     s32 result;
 
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     result = fn_801090E0(arg0, arg1, arg2);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
     return result;
 }
 
@@ -83,8 +83,8 @@ s32 MaybeSafeCallFn80109248(s32 arg0) {
     s32 fn_80109248(s32); /* still undecompiled */
     s32 result;
 
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     result = fn_80109248(arg0);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
     return result;
 }

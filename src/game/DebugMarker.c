@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/SlotRecord.h"
-#include "game/EnterDebugMarkerCriticalSection.h"
+#include "game/ForceEnterSoundCriticalSection.h"
 #include "game/SoundCriticalSection.h"
 #include "game/Nop_8010B090.h"
 #include "game/AIStartDmaWrapper.h"
@@ -33,7 +33,7 @@
 /* OSDisableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
 /* OSEnableInterrupts wrapper, game/DebugMarkerInterruptWrappers.c */
 extern void SetDebugMarkerActiveSlotIndex(u8 index); /* game/DebugMarkerActiveSlotIndex.c (declares its own param s8, but the real call sites here pass an already-unsigned byte with no sign-extension, so u8 matches this TU's call-site codegen) */
-/* game/EnterDebugMarkerCriticalSection.c */
+/* game/ForceEnterSoundCriticalSection.c */
 /* AIStartDMA() wrapper, game/AIStartDmaWrapper.c */
 
 /* Own-body not landed (out of scope this session, sizes 0x30-0x9F4) -
@@ -183,7 +183,7 @@ void MaybeRunDebugMarkerCallback(void) {
  * g_debugMarkerEnabled (set by some other, not-yet-identified caller).
  */
 s32 MaybeStartDebugMarker(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    MaybeEnterDebugMarkerCriticalSection();
+    ForceEnterSoundCriticalSection();
 
     g_debugMarkerToggle = 0;
     g_debugMarkerPhase = 0;
@@ -192,7 +192,7 @@ s32 MaybeStartDebugMarker(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (fn_8011EE28(MaybeRunDebugMarkerCallback, arg3, arg0) &&
         fn_801151D4(arg1, arg2, (u8) (arg3 & 1)) &&
         fn_8011EF40(arg3)) {
-        MaybeExitSoundCriticalSection();
+        ExitSoundCriticalSection();
         Thunk_8011EEF0();
         return 0;
     }

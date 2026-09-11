@@ -11,9 +11,9 @@ extern BOOL lbl_8029C710; /* saved OSDisableInterrupts() state */
  * Classic re-entrant critical-section "enter" half: increments a
  * shared nesting refcount and, only on the outermost entry (refcount
  * was 0), disables interrupts and saves the previous state for the
- * matching MaybeExitSoundCriticalSection to restore. Shares
- * lbl_8029C710/lbl_8029C714 with game/EnterDebugMarkerCriticalSection.c's
- * MaybeEnterDebugMarkerCriticalSection (confirmed via ground-truth
+ * matching ExitSoundCriticalSection to restore. Shares
+ * lbl_8029C710/lbl_8029C714 with game/ForceEnterSoundCriticalSection.c's
+ * ForceEnterSoundCriticalSection (confirmed via ground-truth
  * disasm, same two symbols) - that function enters the SAME lock in a
  * non-reentrant "reset refcount to 1" style instead of incrementing.
  * TRUE 100% via raw_bytes_match - needed the pre-increment value's
@@ -21,7 +21,7 @@ extern BOOL lbl_8029C710; /* saved OSDisableInterrupts() state */
  * `clrlwi.` record-form compare) rather than a plain `==0`, which
  * compiled to a separate `cmplwi` instead.
  */
-void MaybeEnterSoundCriticalSection(void) {
+void EnterSoundCriticalSection(void) {
     u16 count;
     u16 orig;
 
@@ -40,10 +40,10 @@ void MaybeEnterSoundCriticalSection(void) {
  *
  * Matching "exit" half: decrements the shared nesting refcount and,
  * only once it reaches 0 (the outermost exit), restores interrupts to
- * the state MaybeEnterSoundCriticalSection saved. TRUE 100% via
+ * the state EnterSoundCriticalSection saved. TRUE 100% via
  * raw_bytes_match.
  */
-void MaybeExitSoundCriticalSection(void) {
+void ExitSoundCriticalSection(void) {
     u16 count;
 
     count = lbl_8029C714;

@@ -15,7 +15,7 @@
  * the sweep pile.
  */
 void MaybeStartVoiceFadeSafe(s32 arg0, s32 arg1, s32 arg2) {
-    MaybeEnterSoundCriticalSection();
+    EnterSoundCriticalSection();
     MaybeStartVoiceFade(arg0, arg1, arg2, 0, -1);
-    MaybeExitSoundCriticalSection();
+    ExitSoundCriticalSection();
 }

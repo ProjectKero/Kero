@@ -3036,7 +3036,7 @@ dsp/DspCommand.c:
 dsp/GetElapsedTimeUnits.c:
 	.text       start:0x8011F070 end:0x8011F0BC
 
-game/EnterDebugMarkerCriticalSection.c:
+game/ForceEnterSoundCriticalSection.c:
 	.text       start:0x8011F0BC end:0x8011F0E8
 
 game/SoundCriticalSection.c:
