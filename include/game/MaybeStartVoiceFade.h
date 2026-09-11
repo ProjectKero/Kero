@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeStartVoiceFade(s32 a, s32 b, s32 c, s32 d, s32 e);
+void MaybeStartVoiceFade(s32 level, s32 rate, s32 channel, s32 mode, s32 handle);
 
 #endif
