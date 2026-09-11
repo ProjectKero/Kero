@@ -120,3 +120,53 @@ void GXSetDispCopyDst(u16 width, u16 height) {
     GX_SET_REG(__GXData->cpDispStride, stride >> 5, 22, 31);
     GX_SET_REG(__GXData->cpDispStride, 0x4D, 0, 7);
 }
+
+/**
+ * @note Address: 0x800EC8B8
+ * @note Size: 0x130
+ *
+ * Direct port of pikmin2's real GXFrameBuf.c GXSetTexCopyDst. Was real-
+ * named-but-unclaimed, contiguous with GXSetDispCopyDst above.
+ */
+void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
+    u32 widthTileCount, heightTileCount, tileMultiplier;
+    u32 value;
+    u8 depthRelated;
+
+    __GXData->cpTexZ = GX_NONE;
+
+    depthRelated = format & 0xf;
+    if (format == GX_TF_Z16) {
+        depthRelated = 0xb;
+    }
+
+    switch (format) {
+    case GX_TF_I4:
+    case GX_TF_I8:
+    case GX_TF_IA4:
+    case GX_TF_IA8:
+    case GX_CTF_A8:
+        GX_SET_REG(__GXData->cpTex, 3, 15, 16);
+        break;
+    default:
+        GX_SET_REG(__GXData->cpTex, 2, 15, 16);
+        break;
+    }
+
+    __GXData->cpTexZ = (format & 0x10) == 0x10;
+
+    value = depthRelated >> 3;
+
+    GX_SET_REG(__GXData->cpTex, value, 28, 28);
+
+    depthRelated &= 7;
+
+    __GetImageTileCount(format, width, height, &widthTileCount, &heightTileCount, &tileMultiplier);
+
+    __GXData->cpTexStride = GX_NONE;
+    GX_SET_REG(__GXData->cpTexStride, widthTileCount * tileMultiplier, 22, 31);
+    GX_SET_REG(__GXData->cpTexStride, 0x4D, 0, 7);
+
+    GX_SET_REG(__GXData->cpTex, useMIPmap, 22, 22);
+    GX_SET_REG(__GXData->cpTex, depthRelated, 25, 27);
+}
