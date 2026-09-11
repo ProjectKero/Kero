@@ -15,10 +15,10 @@ extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitMovieS
 extern void fn_800BC7EC(void); /* real 0-arg signature, see game/MaybeExitMovieState.c's own extern comment */
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
-extern u8 lbl_80262520[0xA0]; /* shared "grow state" progress-bar widget */
+extern u8 lbl_80262520[0xA0]; /* shared UI transition widget (real visual unconfirmed - despite an existing project-wide "progress-bar" nickname elsewhere, the game has no loading-progress bar, so that framing is a misread) */
 extern u8 lbl_802624E0[0x40]; /* shared fade-state widget */
-extern s32 lbl_80143680[4]; /* .rodata progress-bar rect/threshold quad for this screen, same shape as game/MaybeInitVsArenaState.c's own lbl_8014CA00/lbl_8014CA10 pair */
-extern s32 lbl_80143690[4]; /* .rodata progress-bar rect/threshold quad, see lbl_80143680 */
+extern s32 lbl_80143680[4]; /* .rodata, real content {0, 0, 0, 1.0f} - fed to fn_801400A0_6arg's own thresholdsA slot; also referenced (as a pair) by game/HubTransition.c's own comment. Unlike game/CharacterSelectState.c's own analogous groupA/groupB (real non-zero per-item data), this pair looks like a placeholder/default-valued init, not real per-field threshold data. Plausible but UNCONFIRMED reading: {0,0,0,1.0f} paired with lbl_80143690's {0,0,0,0} could be opaque-black/transparent-black RGBA color constants rather than "thresholds" at all - fits the bit pattern, but there's no corroborating evidence yet (no other call site reads these 2 arrays as colors), so not asserted as fact. */
+extern s32 lbl_80143690[4]; /* .rodata, real content {0, 0, 0, 0} - see lbl_80143680 */
 extern f32 lbl_8029CBE4; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 extern u8 g_frameTimeNeedsReset;
 
@@ -45,10 +45,15 @@ extern u8 g_frameTimeNeedsReset;
  * struct shape/size accessed there - only a handful of its 0x500 bytes
  * are used by either landed function so far).
  *
- * Finishes with the same shared "loading-bar widget setup" sequence
- * this project's other MaybeInit*State siblings use verbatim
+ * Finishes with the same shared lbl_80262520/lbl_802624E0 widget-setup
+ * sequence this project's other MaybeInit*State siblings use verbatim
  * (fn_801400A0's own reduced 6-register call shape, `lbl_80262520[3]
- * |= 1`, fn_80140098(widget, 1), `lbl_802624E0[0] = 0`), plus
+ * |= 1`, fn_80140098(widget, 1), `lbl_802624E0[0] = 0`) - NOTE: despite
+ * this widget's existing project-wide "progress-bar" nickname (see
+ * game/CharacterSelectState.c/game/MaybeInitVsArenaState.c's own
+ * comments), the user has confirmed the game has no loading-progress
+ * bar visual - that framing is a misread and should not be extended
+ * further; what this widget actually renders is unconfirmed. Plus
  * fn_8012ED64(1, 0xf, 0xa, 5) - different literal args than the sibling
  * VS-Arena/Gashapon callers use (own screen-specific sound-channel
  * setup, per that function's own still-unconfirmed real signature) -
@@ -59,8 +64,8 @@ extern u8 g_frameTimeNeedsReset;
  * and fixed during landing: `g_frameTimeNeedsReset` is a real u8
  * (symbols.txt confirms size 1), not s32 - an initial `s32` extern
  * compiled a `stw` where retail has `stb`. Remaining gap: retail keeps
- * one of the 8 threshold words (lbl_80143680[0]) live in a saved
- * register (r30, with a matching extra prologue/epilogue save/restore)
+ * one of the 8 threshold words (lbl_80143680's own element 0) live in a
+ * saved register (r30, with a matching extra prologue/epilogue save/restore)
  * while our compile uses a volatile temp for it - a register-tiebreak
  * class residual (declaration-order reordering tried, zero effect),
  * not chased further by hand.
