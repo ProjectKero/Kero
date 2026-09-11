@@ -2377,6 +2377,9 @@ dolphin/pad/Pad_3.c:
 dolphin/pad/Pad_4.c:
 	.text       start:0x800DE718 end:0x800DEB68
 
+dolphin/pad/PADControlMotor.c:
+	.text       start:0x800DEC34 end:0x800DECEC
+
 dolphin/pad/Pad_5.c:
 	.text       start:0x800DECEC end:0x800DED4C
 
