@@ -31,9 +31,30 @@ void GXSetDispCopyGamma(GXGamma gamma) {
  * obj/GXFrameBuf.o's real instruction (`elfutil.py diff`'s column labels
  * are unreliable here - see verify-disasm-before-trusting memory). This
  * dropped GXCopyDisp from 46 raw diffs (with a real 4-byte length
- * mismatch) to 16, fuzzy_match 89.7%. Remaining 16 diffs are purely the
- * established __GXData-load-scheduling gap (SDA base load point differs),
- * not a logic or instruction-selection bug.
+ * mismatch) to 16, fuzzy_match 89.7%; the project-wide GXWGFifo fix
+ * further shrank it to 99.89% fuzzy, only 2 raw bytes left
+ * (raw_bytes_match: +0xb0/+0xbc). Both diffs are one instruction pair -
+ * `GX_BP_LOAD_REG(__GXData->cpDispSrc)`'s load+FIFO-store - where retail
+ * uses r5 for the loaded value and this compile uses r3, a pure register
+ * tie-break (same opcode/operand shape otherwise). 2026-09-10: ran a
+ * dedicated isolated decomp-permuter scaffold (genetic mode, -j 18,
+ * ~74,000 iterations, stalled after 489s with no further improvement over
+ * base score 555). Its own reported "best" candidate (score 140) was
+ * caught as a false positive on manual diff review - it referenced a new
+ * `new_var` pointer alias for `cpDispSrc` BEFORE that variable's own
+ * assignment, i.e. a genuine use-of-uninitialized-pointer bug the
+ * text-similarity scorer didn't penalize enough to rule out (see
+ * kero_permuter_playbook's "never trust the printed score" rule). A
+ * corrected, logically-safe version of the same idea (a real
+ * `u32 *cpDispSrcPtr = &__GXData->cpDispSrc;` local dereferenced by the
+ * load) was hand-applied and verified via real ninja rebuild - it
+ * REGRESSED the match badly (2 diffs -> 33 diffs) and was reverted, not
+ * landed. Swapping the `reg`/`check` local declaration order (the other
+ * standard register-tiebreak lever) also had zero effect, confirmed via
+ * real rebuild + rawdiff. Confirmed plateau for now - same
+ * not-always-closable __GXData-load-scheduling register-tiebreak class
+ * documented elsewhere in this file (GXClearBoundingBox) and project-wide
+ * (kero_mwcc_typedef_register_alloc); not chased further this pass.
  */
 void GXCopyDisp(void *dest, GXBool doClear) {
     u32 reg;
