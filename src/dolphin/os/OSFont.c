@@ -202,3 +202,111 @@ u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
 
     return fontSize;
 }
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x58
+ *
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c IsSjisLeadByte
+ * (marked "UNUSED FUNCTION" there, but genuinely called below - this
+ * game's own MaybeBlitErrorScreenGlyph uses it where pikmin2's identical
+ * OSGetFontTexture/OSGetFontWidth call sites apparently got compiled
+ * out or never linked). Fully inlined into MaybeBlitErrorScreenGlyph
+ * below by -inline auto (single call site).
+ */
+static BOOL IsSjisLeadByte(u8 letter) {
+    return (0x81 <= letter && letter <= 0x9F) || (0xE0 <= letter && letter <= 0xFC);
+}
+
+/**
+ * @note Address: 0x800D2FE0
+ * @note Size: 0x304
+ *
+ * Not from pikmin2 - this game's own routine, built out of the same
+ * real pieces pikmin2's OSGetFontTexture/ExpandFontSheet use (lead-byte
+ * SJIS combining, GetFontCode, FontData's row/column/sheet math, and
+ * ExpandFontSheet's own 2-bit-per-texel c0..c3 palette unpack), but
+ * fused into one glyph-at-a-time blit straight into a caller-supplied
+ * destination image instead of going through OSInitFont/OSGetFontTexture's
+ * full sheet-expansion pipeline - consistent with neither OSInitFont nor
+ * OSGetFontTexture/ExpandFontSheet appearing anywhere else in this
+ * binary. `destWidth`'s exact real unit is unconfirmed (retail's own
+ * real tile-stride expression is `(destWidth*4/8)<<5`, not the more
+ * familiar `(width/8)*32` FontData->sheetWidth itself uses a few lines
+ * below) - kept as the literal shape retail's disasm shows rather than
+ * an algebraically-equivalent simplification, since the two are not
+ * guaranteed to compile identically.
+ *
+ * Real logic 100% confirmed - every mismatched word in the nested-loop
+ * body has an IDENTICAL mnemonic/operand shape to retail's own, just a
+ * different physical register number (retail's real register footprint
+ * spans 2 more callee-saved registers, r17-r18, than this compiles to;
+ * tried hoisting the destWidth-derived row stride and the row-only
+ * `row+cy` subexpressions out of the inner loop to match retail's own
+ * real hoisting there, per kero_register_tiebreak_playbook, but each
+ * attempt increased rather than decreased the diff count and was
+ * reverted). NonMatching, 79/193 real words IDENTICAL.
+ */
+const char *MaybeBlitErrorScreenGlyph(const char *string, u8 *dest, s32 x, s32 destWidth, s32 *width) {
+    u16 firstChar = (u8) string[0];
+    s32 code;
+    s32 sheet, numChars, row, column;
+    const u8 *tmp;
+    u8 *sheetImage;
+    s32 cx, cy;
+    s32 dx;
+    u8 *destPtr;
+    u8 mask;
+    u8 destByte;
+    s32 srcOfs;
+    u8 srcByte;
+    u8 idx;
+
+    if (firstChar == 0) {
+        return string;
+    }
+    string++;
+
+    if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
+        if (IsSjisLeadByte(firstChar) && string[0]) {
+            firstChar = (firstChar << 8) | (u8) *string++;
+        }
+    }
+
+    tmp = &FontData->c0;
+    code = GetFontCode(firstChar);
+    sheet = code / CharsInSheet;
+    numChars = code - sheet * CharsInSheet;
+    row = numChars / FontData->sheetColumn;
+    column = numChars - row * FontData->sheetColumn;
+    row *= FontData->cellHeight;
+    column *= FontData->cellWidth;
+
+    sheetImage = (u8 *) FontData + FontData->sheetImage;
+    sheetImage += sheet * FontData->sheetSize / 2;
+
+    for (cy = 0; cy < FontData->cellHeight; cy++) {
+        for (cx = 0; cx < FontData->cellWidth; cx++) {
+            dx = x + cx;
+            destPtr = dest + ((cy / 8) * ((destWidth * 4 / 8) << 5)) + ((dx / 8) << 5) + ((cy % 8) * 4) + ((dx % 8) / 2);
+            mask = ((dx % 2) != 0) ? 0xF : 0xF0;
+            destByte = *destPtr;
+            srcOfs = (((FontData->sheetWidth / 8) * 32) / 2) * ((row + cy) / 8);
+
+            srcOfs += 16 * ((column + cx) / 8);
+            srcOfs += 2 * ((row + cy) % 8);
+            srcOfs += ((column + cx) % 8) / 4;
+
+            srcByte = sheetImage[srcOfs];
+            idx = (srcByte >> (6 - ((column + cx) % 4) * 2)) & 3;
+
+            *destPtr = destByte | (tmp[idx] & mask);
+        }
+    }
+
+    if (width) {
+        *width = WidthTable[code];
+    }
+
+    return string;
+}
