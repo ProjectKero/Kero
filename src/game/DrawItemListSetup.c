@@ -6,8 +6,7 @@
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/GXInitTexObjLOD.h"
-#include "game/GXInitTexObjWrapMode.h"
+#include <dolphin/gx/GXTexture.h>
 #include "game/GetReflectionAngle.h"
 #include "game/MtxRowConcat.h"
 #include "game/TransformPoint.h"
@@ -140,9 +139,15 @@ typedef struct DrawItemRecord {
     u8 magFilt;    /* +0xF - GXInitTexObjLOD's own param, confirmed via fn_8013148C */
     u8 minFilt;    /* +0x10 */
     u8 pad11;
-    u8 lodBias;    /* +0x12 */
+    u8 maxAniso;   /* +0x12 - GXInitTexObjLOD's real maxAniso arg. Was mislabeled `lodBias` - fn_8013148C's
+                    * GXInitTexObjLOD call site had swapped this field with `lodBias` below (args 4-6 vs
+                    * 7-9 were passed as two whole swapped groups) - a real bug, confirmed and fixed via
+                    * ground-truth disasm at the real call site (0x801315a0-0x801315b8): retail loads
+                    * `lfs f1,0x14(item)`/`lfs f2,0x18(tex)`.../`lbz r8,0x12(item)` in that exact order,
+                    * not the field order this file previously used. */
     u8 pad13;
-    f32 lodParam;  /* +0x14 - GXInitTexObjLOD's edgeLod/maxAniso-shaped param, exact GX role unconfirmed */
+    f32 lodBias;   /* +0x14 - GXInitTexObjLOD's real (float) lodBias arg. Was mislabeled `lodParam` - see
+                    * `maxAniso` above for the real call-site evidence. */
     f32 unk18; /* +0x18 - indirect-texture-matrix source data (see the type==0x16 path below) */
     f32 unk1C;
     f32 unk20;
@@ -244,17 +249,17 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
     if (((tex[6] >> 4) & 0xF) != wrapS || (tex[6] & 0xF) != wrapT) {
         tex[6] = (u8) ((tex[6] & ~0xF0) | ((wrapS << 4) & 0xF0));
         tex[6] = (u8) ((tex[6] & ~0xF) | (wrapT & 0xF));
-        GXInitTexObjWrapMode(tex + 0x20, wrapS, wrapT);
+        GXInitTexObjWrapMode((GXTexObj *) (tex + 0x20), wrapS, wrapT);
         changed = 1;
     }
-    if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodParam || tex[0x12] != item->lodBias) {
-        u8 *lodParamAddr = tex + 0x1C;
+    if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodBias || tex[0x12] != item->maxAniso) {
+        u8 *lodBiasAddr = tex + 0x1C;
 
         tex[0x10] = item->minFilt;
         tex[0x11] = item->magFilt;
-        *(f32 *) lodParamAddr = item->lodParam;
-        tex[0x12] = item->lodBias;
-        GXInitTexObjLOD(tex + 0x20, item->minFilt, item->magFilt, tex[0x13], tex[7], item->lodBias, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodParam);
+        *(f32 *) lodBiasAddr = item->lodBias;
+        tex[0x12] = item->maxAniso;
+        GXInitTexObjLOD((GXTexObj *) (tex + 0x20), item->minFilt, item->magFilt, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodBias, tex[0x13], tex[7], item->maxAniso);
         changed = 1;
     }
     {

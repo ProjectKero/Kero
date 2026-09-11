@@ -30,7 +30,9 @@ void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map);
 void __SetSURegs(u32 texImgIndex, u32 setUpRegIndex);
 void __GXSetSUTexRegs(void);
 void __GXSetTmemConfig(u32 config);
-void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap); /* real body not yet ported */
+void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b, u32 *c);
+void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap);
+void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD, f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD, GXAnisotropy maxAniso);
 void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap);
 void GXLoadTexObj(GXTexObj *obj, GXTexMapID map);
 GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback func); /* real body not yet ported */
