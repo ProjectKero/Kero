@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeFlushActorMarkerQueue.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012F588.h"

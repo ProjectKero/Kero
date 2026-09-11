@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8012DD0C.h"
 
 /**
  * @note Address: 0x8012DD0C
@@ -14,7 +15,9 @@
  * artifact - confirmed by direct disasm of both the retail DOL bytes
  * and this compile's own .o, since objdiff-cli's side-by-side display
  * is not reliably positional/register-accurate here). Real struct/field
- * names unconfirmed, no caller found yet.
+ * names unconfirmed. Confirmed caller: game/fn_800ACD78.c, which passes
+ * its own `am+0x5C` field (the same stream-buffer pointer forwarded to
+ * MaybeClearStreamBuffer) as `arg1`.
  */
 M2C_UNK fn_8012DD44(void *, u32);
 

@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_800ACD78.h"
+#include "game/ClearStreamBuffer.h"
+#include "game/MaybeFlushActorMarkerQueue.h"
+#include "game/fn_8012DD0C.h"
 #include "game/SetChannelMtx.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/BuildNodeWorldAabbCorners.h"
@@ -15,10 +18,7 @@ extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
 
 extern s32 fn_800AE1AC(s32 a);
-extern void fn_8012DD0C(void *a, s32 b);
 extern void fn_800AC740(s32 actorManager); /* static, game/sweep_data's own auto-blob neighbor - not decompiled here, out of this function's own scope */
-extern void MaybeClearStreamBuffer(s32 a);
-extern void MaybeFlushActorMarkerQueue(s32 a);
 /* DispatchNodeListByKind's real body (game/DispatchNodeListByKind.c) is
  * confirmed 2-arg (void *a, void *b). Ground-truth disasm at THIS call
  * site (`mr r3,r31; bl 0x800ac024`, right after fn_8013375c(0xe,1))
@@ -208,8 +208,8 @@ void fn_800ACD78(s32 actorManager) {
     }
 
     fn_800A61D8(*(s32 *) (am + 0x58), widget);
-    *(s32 *) (widget + 0x154) = *(s32 *) (am + 0x5C);
-    MaybeClearStreamBuffer(*(s32 *) (am + 0x5C));
+    *(void **) (widget + 0x154) = *(void **) (am + 0x5C);
+    MaybeClearStreamBuffer(*(void **) (am + 0x5C));
     fn_800AE1AC(*(s32 *) (am + 0x64));
     *(u32 *) (am + 0x3C) = 0U;
     SetRenderOption(RENDER_OPTION_0x8B, *(u32 *) (am + 8));
@@ -244,8 +244,8 @@ void fn_800ACD78(s32 actorManager) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
 
-    MaybeFlushActorMarkerQueue(*(s32 *) (am + 0x64));
-    fn_8012DD0C(widget, *(s32 *) (am + 0x5C));
+    MaybeFlushActorMarkerQueue(*(void **) (am + 0x64));
+    fn_8012DD0C(widget, *(u32 **) (am + 0x5C));
 
     n = *(u8 **) (am + 0x20);
     if (n != NULL) {

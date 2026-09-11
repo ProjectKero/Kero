@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include "game/ClearStreamBuffer.h"
 
 /**
  * @note Address: 0x8012E4DC
