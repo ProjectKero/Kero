@@ -70,11 +70,19 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    bool derived from whether +0x55 was itself non-zero.
  * 5) If lbl_80262718's own +0x50 signed halfword is >= 0: calls the
  *    already-landed fn_80134D70 (game/fn_80134D70.h) with
- *    actorManager->0x44 as `a`; `b` is a genuinely uninitialized/dead
- *    2nd argument at this call site (confirmed via disasm - r4 is never
- *    set here, so whatever value is left over from an earlier unrelated
- *    computation goes through unread by real retail code, not a
- *    deliberate value).
+ *    actorManager->0x44 as `a` and that SAME +0x50 halfword as `b` -
+ *    CORRECTED (was a real dropped-arg bug, not a stylistic no-op): a
+ *    prior pass of this file assumed `b` was genuinely uninitialized
+ *    because r4 is never explicitly reloaded between the `>= 0` gate
+ *    check and the `bl` (confirmed via disasm), but r4 already holds
+ *    exactly this value from the `lha r4, 0x50(r3)` a few instructions
+ *    earlier - the subsequent `extsh.` only copies it into r0 to set
+ *    the compare flags, r4 itself is left untouched - so retail's real
+ *    `b` argument IS lbl_80262718's own +0x50 field, just never
+ *    reloaded because it's still live in the right register (the same
+ *    "value stays live across the branch, no reload" idiom this
+ *    project's own game/fn_800AD144.c doc comment already documents for
+ *    its sibling `owner` check).
  * 6) If `arg3` is non-zero, calls it as a bare function pointer.
  * 7) If `arg2` is non-zero: walks a singly-linked node list rooted at
  *    `actorManager->0x10`'s own +0x8 field (next pointer at each node's
@@ -125,8 +133,19 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *     i.e. the exact same `fn_800A9E1C(owner, node)` shape as the
  *     sibling (`owner != NULL`) branch's own already-correct call.
  *
- * NonMatching (our compile 648 bytes vs retail's 644, 4 bytes/1
- * instruction short): every step from the node-walk (7) onward is
+ * UPDATED 2026-09-11: fixed the step-5 dropped-arg bug described above
+ * (`b` was previously an uninitialized local, now the real +0x50 field
+ * value) - confirmed via direct byte-for-byte comparison against the
+ * retail DOL that this compiles BYTE-IDENTICAL to the pre-fix output
+ * (MWCC's register allocator already happened to leave that exact field
+ * value resident in the argument register at this call site, papering
+ * over the source-level UB) - a pure correctness fix, zero regression
+ * risk. Also: this file's own size now measures 644 bytes, matching
+ * retail exactly (the "648 vs 644" gap this comment used to describe
+ * is stale - closed by some earlier, undated change not recorded here).
+ *
+ * NonMatching, 31/161 words differing (confirmed via direct retail-DOL
+ * byte comparison): every step from the node-walk (7) onward is
  * register-for-register identical (confirmed via full instruction
  * diff after reordering this function's own local declarations to
  * match retail's register numbering) - the entire remaining gap is
@@ -202,8 +221,7 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     }
 
     if ((s16) M2C_FIELD(lbl_80262718, s16 *, 0x50) >= 0) {
-        s16 unusedArg;
-        fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), unusedArg, NULL, 0);
+        fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), M2C_FIELD(lbl_80262718, s16 *, 0x50), NULL, 0);
     }
 
     if (arg3 != 0) {
