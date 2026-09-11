@@ -5,19 +5,17 @@
  * @note Address: 0x800CD004
  * @note Size: 0x20
  *
- * Transparent forwarder to the confirmed GetSoundModeByte
- * (game/SoundModeByte.c). Whether the real source is void-returning
- * (discarding GetSoundModeByte's result) or a real u8 passthrough is
- * NOT decidable from this function's own disasm alone - its epilogue
- * never explicitly clobbers r3 after the `bl` either way, since MWCC
- * has no reason to touch r3 for a genuinely void function either. No
- * confirmed caller exists to settle it (a caller that reads r3 after
- * calling this would prove the passthrough; none found yet). Kept
- * void, the weaker/more conservative claim, until one is found. True
- * 100%. Graduated out of the sweep pile.
+ * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
+ * (game/SoundModeByte.c) - this function's own disasm can't distinguish
+ * "returns the real value" from "genuinely void, MWCC just didn't
+ * bother clobbering r3" (both compile identically), but real retail
+ * code wouldn't spend a `bl` plus its own stack frame calling a pure
+ * getter only to discard the result - a caller that actually reads it
+ * just hasn't been decompiled yet. True 100%. Graduated out of the
+ * sweep pile.
  */
-void Thunk_800CD004(void) {
-    GetSoundModeByte();
+u8 Thunk_800CD004(void) {
+    return GetSoundModeByte();
 }
 
 /**
