@@ -339,3 +339,54 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt format, u32 bias) {
 
     __GXData->bpSentNot = 0;
 }
+
+/**
+ * @note Address: 0x800EF300
+ * @note Size: 0x19C
+ *
+ * Direct port of pikmin2's real GXTev.c GXSetTevOrder (byte-identical
+ * size/shape). Also mirrored 1:1 by game/TevStageSetters.c's own
+ * SetTevOrder helper (its doc comment already documents this exact
+ * (stage, texCoord, texMap, channel) argument shape, and the 0xFF
+ * GX_TEXMAP_NULL sentinel it writes). c2r[] maps GXChannelID (0-8) to
+ * the BP TREF "color channel ID" field's own 3-bit encoding. Contiguous
+ * with GXSetZTexture above.
+ */
+void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXChannelID color) {
+    static s32 c2r[] = { 0, 1, 0, 1, 0, 1, 7, 5, 6 };
+
+    u32* reg;
+    u32 tempMap;
+    u32 tempCoord;
+
+    reg = &__GXData->tref[stage / 2];
+    __GXData->texmapId[stage] = map;
+
+    tempMap = map & ~0x100;
+    tempMap = (tempMap >= GX_MAX_TEXMAP) ? GX_TEXMAP0 : tempMap;
+
+    if (coord >= GX_MAX_TEXCOORD) {
+        tempCoord = GX_TEXCOORD0;
+        __GXData->tevTcEnab = __GXData->tevTcEnab & ~(1 << stage);
+    } else {
+        tempCoord = coord;
+        __GXData->tevTcEnab = __GXData->tevTcEnab | (1 << stage);
+    }
+
+    if (stage & 1) {
+        GX_SET_REG(*reg, tempMap, 17, 19);
+        GX_SET_REG(*reg, tempCoord, 14, 16);
+        GX_SET_REG(*reg, (color == GX_COLOR_NULL ? 7 : c2r[color]), 10, 12);
+        GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & 0x100)), 13, 13);
+    } else {
+        GX_SET_REG(*reg, tempMap, 29, 31);
+        GX_SET_REG(*reg, tempCoord, 26, 28);
+        GX_SET_REG(*reg, (color == GX_COLOR_NULL ? 7 : c2r[color]), 22, 24);
+        GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & 0x100)), 25, 25);
+    }
+
+    GX_BP_LOAD_REG(*reg);
+
+    __GXData->bpSentNot = 0;
+    __GXData->dirtyState |= 1;
+}

@@ -15,7 +15,7 @@ void GXSetIndTexMtx(GXIndTexMtxID mtx, const Mtx23 offsets, s8 scale);
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID texCoord, GXTexMapID texMap);
 void GXSetNumIndStages(u8 num);
 void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale sScale, GXIndTexScale tScale); /* real body not yet ported */
-void GXSetTevDirect(GXTevStageID stage); /* real body not yet ported */
+void GXSetTevDirect(GXTevStageID stage);
 void __GXSetIndirectMask(u32 mask);
 void __GXFlushTextureState(void);
 

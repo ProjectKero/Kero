@@ -2596,7 +2596,7 @@ dolphin/gx/GXTexture.c:
 	.text       start:0x800EE128 end:0x800EE888
 
 dolphin/gx/GXBump_2.c:
-	.text       start:0x800EE888 end:0x800EECC0
+	.text       start:0x800EE888 end:0x800EED08
 
 game/Nop_800EED08.c:
 	.text       start:0x800EED08 end:0x800EED0C
@@ -2606,7 +2606,8 @@ dolphin/gx/GXBump.c:
 	.data       start:0x8025A2C0 end:0x8025A310
 
 dolphin/gx/GXTev_2.c:
-	.text       start:0x800EEDEC end:0x800EF300
+	.text       start:0x800EEDEC end:0x800EF49C
+	.data       start:0x8025A310 end:0x8025A338
 
 dolphin/gx/GXTev.c:
 	.text       start:0x800EF49C end:0x800EF4C4

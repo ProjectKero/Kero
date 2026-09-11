@@ -212,3 +212,19 @@ void GXSetNumIndStages(u8 num) {
     GX_SET_REG(__GXData->genMode, num, 13, 15);
     __GXData->dirtyState |= 0x6;
 }
+
+/**
+ * @note Address: 0x800EECC0
+ * @note Size: 0x48
+ *
+ * Direct port of pikmin2's real GXBump.c GXSetTevDirect: a thin wrapper
+ * forwarding to GXSetTevIndirect with the fixed "no indirect texturing"
+ * argument set (GX_IND_TEX_STAGE_0/GX_ITF_8/GX_ITB_NONE/GX_ITM_OFF/
+ * GX_ITW_OFF x2/FALSE x2/GX_ITBA_OFF). Own file since not
+ * address-contiguous with GXBump.c's existing claim, but immediately
+ * follows GXSetNumIndStages above (fills the gap up to game/
+ * Nop_800EED08.c).
+ */
+void GXSetTevDirect(GXTevStageID stage) {
+    GXSetTevIndirect(stage, GX_IND_TEX_STAGE_0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+}
