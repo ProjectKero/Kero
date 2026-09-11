@@ -1280,22 +1280,33 @@ def rename_symbol(old: str, new: str, roots=("src", "include"),
         if cfg_text2 != cfg_text:
             open(configure_path, "w", encoding="utf-8", newline="\n").write(cfg_text2)
 
+    symbols_updated = False
     if os.path.isfile(symbols_path):
         sym_text = open(symbols_path, encoding="utf-8").read()
+        # Matches any section (.text/.sdata/.sdata2/.bss/.sbss/.rodata/...),
+        # not just .text: - a symbols.txt entry for a renamed DATA object
+        # (pooled float literal, plain global) needs updating exactly the
+        # same way a function's does, and silently skipping it here means
+        # rawdiff keeps reporting a real "relocation differs" gap against
+        # the old auto-generated name even after every .c/.h occurrence of
+        # the symbol has been renamed.
         sym_text2 = _re.sub(
-            r"^" + _re.escape(old) + r"(\s*=\s*\.text:)", lambda m: f"{new}{m.group(1)}", sym_text, flags=_re.M
+            r"^" + _re.escape(old) + r"(\s*=\s*\.\w+:)", lambda m: f"{new}{m.group(1)}", sym_text, flags=_re.M
         )
         if sym_text2 != sym_text:
             open(symbols_path, "w", encoding="utf-8", newline="\n").write(sym_text2)
+            symbols_updated = True
 
     print(f"Renamed '{old}' -> '{new}' in {len(touched)} file(s):")
     for p, n in touched.items():
         print(f"    {p}: {n} occurrence(s)")
     if file_to_rename:
         print(f"  file renamed: {file_to_rename} -> {new_file_path}")
-        print("  splits.txt / configure.py / symbols.txt updated")
+        print("  splits.txt / configure.py updated")
     if header_to_rename:
         print(f"  header renamed: {header_to_rename} -> {new_header_path}")
+    if symbols_updated:
+        print(f"  symbols.txt entry updated ('{old}' -> '{new}')")
     if not file_to_rename and not header_to_rename:
         print("  (no file named exactly '{0}.c' or '{0}.h' found - only in-source occurrences renamed;".format(old))
         print("   this symbol likely lives inside an already-fused multi-function file.)")
