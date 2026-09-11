@@ -380,18 +380,19 @@ void fn_8006B074(void *ctx) {
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xD);
         par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
-        /* Branchless "slot == par1" mask idiom, CONFIRMED as retail's own
-         * real compiled form (not just an obscure equivalent rewrite) -
-         * retail's real disasm at this exact spot shows `nor r0,r3,r0`
-         * (~(a|b)) then `srawi r10,r0,0x1f`, the identical instruction
-         * pair this C expression produces; a plain `(slot==par1)?-1:0`
-         * ternary compiles to a different (1-word-worse) shape. For any
-         * x, x|(-x) has its sign bit set iff x != 0, so ~((a-b)|(b-a))
-         * has its sign bit set iff a == b; >>31 (arithmetic) smears that
-         * bit across the whole word. Net effect: dir = (slot == par1) ?
-         * -1 : 0 - i.e. whether this frog slot is the one currently
-         * highlighted/in-use. Drives frogActionPrompt[dir+1] below: -1 ->
-         * [0] "In use", 0 -> [1] "Swap frogs". */
+        /* Whether this frog slot is the one currently highlighted/in-use -
+         * drives frogActionPrompt[dir+1] below: -1 -> [0] "In use", 0 ->
+         * [1] "Swap frogs". 3 equivalent forms tried, compared via
+         * elfutil.py diff_symbol raw mismatch count (this whole function
+         * is still far from byte-exact, 172/776 words): this bit-twiddle
+         * form (172), a `(slot==par1)?-1:0` ternary (173), and
+         * `-(slot==par1)` (173). Picked the best-measured of the 3, NOT a
+         * confirmed match - retail's real instructions at this spot are
+         * close but not identical (retail computes the OR and the NOT as
+         * 2 separate instructions, `or` then a self-`nor`; this compiles
+         * to one fused `nor a,b`), and the raw count alone doesn't rule
+         * out a 4th form doing better. A permuter run is the honest next
+         * step to actually close this, not further hand-guessing. */
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
