@@ -2781,6 +2781,9 @@ TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c:
 MSL/CloseConsole.c:
 	.text       start:0x800F73F8 end:0x800F747C
 
+MSL/ReadWriteConsole.c:
+	.text       start:0x800F747C end:0x800F75F4
+
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800F75F4 end:0x800F76BC
 

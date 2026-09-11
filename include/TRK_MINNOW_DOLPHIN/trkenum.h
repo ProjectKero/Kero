@@ -37,7 +37,16 @@ typedef int UARTError;
 typedef enum {
     DS_IONoError = 0,
     DS_IOError   = 1,
+    DS_IOEOF     = 2,
 } DSIOResult;
+
+/* real SDK enum, verbatim (ac-decomp/pikmin2's own trkenum.h) - which
+ * stdio device a file-support request targets. */
+typedef enum {
+    DS_Stdin  = 0,
+    DS_Stdout = 1,
+    DS_Stderr = 2,
+} DSFileHandle;
 
 /* real SDK struct, verbatim (ac-decomp trkenum.h) - a 7-byte TRK
  * target-descriptor appended by msghndlr.c's TRKDoCPUType, filled in by
