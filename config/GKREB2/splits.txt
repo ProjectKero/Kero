@@ -3235,6 +3235,9 @@ game/DebugMarker.c:
 game/DebugMarkerActiveSlotIndex.c:
 	.text       start:0x8011D538 end:0x8011D548
 
+game/IsSlotRecordLinked.c:
+	.text       start:0x8011D548 end:0x8011D568
+
 game/sweep/sweep_8011D568.c:
 	.text       start:0x8011D568 end:0x8011D570
 

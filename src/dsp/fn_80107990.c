@@ -9,7 +9,7 @@
 #include "dsp/fn_8011C7BC.h"
 #include "dsp/fn_8011C804.h"
 #include "dsp/fn_8011C84C.h"
-#include "dsp/fn_8011D548.h"
+#include "game/IsSlotRecordLinked.h"
 #include "dsp/fn_8011DA08.h"
 
 /* Sound-object voice-state array base pointer: fn_80107990 indexes it as
@@ -45,7 +45,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  * First-time decompile via m2c + ground-truth disasm cross-check. Per-frame
  * update for one sound-object "voice" record (a 0x404-byte-stride array
  * based at global `lbl_8029C5D8`, indexed by `arg0`). Runs only if the
- * voice is active (`fn_8011D548(arg0)` or the record's own +0x34 flag is
+ * voice is active (`IsSlotRecordLinked(arg0)` or the record's own +0x34 flag is
  * nonzero):
  *  - advances a real 64-bit OSTime-shaped elapsed-time accumulator
  *    (lbl_8029C5E8:lbl_8029C5EC hi:lo, matching the record's own +0x24:+0x28
@@ -116,7 +116,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
 void fn_80107990(s32 arg0) {
     void *obj = (u8 *) lbl_8029C5D8 + arg0 * 0x404;
 
-    if (fn_8011D548(arg0) != 0 || M2C_FIELD(obj, u32 *, 0x34) != 0) {
+    if (IsSlotRecordLinked(arg0) != 0 || M2C_FIELD(obj, u32 *, 0x34) != 0) {
         s64 curTime = lbl_8029C5E8;
         s32 elapsed;
         s32 i;
