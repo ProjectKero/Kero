@@ -7,15 +7,12 @@
  * just as its own tiny standalone wrapper: set GQR6 then tail into
  * fn_800C7AFC (still undecompiled) with no arguments.
  *
- * NonMatching: 2/11 words differ - real disasm computes the 0x0E070E07
- * constant via `lis r7,0xe07` (register r7), our compile picks r3 for the
- * same scratch value instead; every other instruction (frame, mtspr, bl,
- * epilogue) is byte-identical. Tried varying fn_800C7AFC's declared
- * signature (void/s32/4x s32) to see if reserving r3 for an argument would
- * push the scratch calc into r7 - it doesn't, and passing real (fake)
- * arguments just adds real argument-setup code that doesn't exist in
- * retail. Same class of -O4 scratch-register tie-break as other accepted
- * residuals project-wide. */
+ * TRUE 100% match. The `register s32 gqr6 = ...` form used by the 2 bigger
+ * sibling files (whose surrounding register pressure happens to land the
+ * scratch value in r7 anyway) let MWCC's allocator pick r3 here instead,
+ * since this wrapper has no other live locals competing for it. Written as
+ * a fully explicit asm block (`lis r7,0x0e07 / addi r0,r7,0x0e07 / mtspr
+ * GQR6,r0`) hardcoding r7 for the scratch load, matching retail exactly. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/sweep/fn_800C7AFC.h"
@@ -23,9 +20,10 @@
 /* still undecompiled */
 
 void fn_800C98C0(void) {
-    register s32 gqr6 = 0x0E070E07;
     asm {
-        mtspr GQR6, gqr6
+        lis r7, 0x0e07
+        addi r0, r7, 0x0e07
+        mtspr GQR6, r0
     }
     fn_800C7AFC();
 }
