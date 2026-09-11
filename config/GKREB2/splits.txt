@@ -2844,6 +2844,7 @@ dolphin/si/SIBios.c:
 	.text       start:0x80101420 end:0x80102B10
 	.data       start:0x8025AD40 end:0x8025AE58
 	.sdata      start:0x8029BF5C end:0x8029BF68
+	.sbss       start:0x8029C570 end:0x8029C57C
 
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
