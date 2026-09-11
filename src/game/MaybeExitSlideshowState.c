@@ -9,20 +9,16 @@ extern void *g_actorManager;
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
 extern void fn_800BAFC4(void *arg);
-/* Real argument count NOT actually confirmed, despite `state` happening
- * to sit in r3 at both call sites (2026-09-11 correction - the same 2
- * functions are ALSO called from game/MaybeExitMovieState.c, where NO
- * explicit register load precedes either call and r3 holds an unrelated
- * leftover value instead; either both call sites are genuinely 0-arg
- * and this file's own r3=state is pure coincidence from the preceding
- * `stw` reload, or both are genuinely 1-arg and MovieState's call sites
- * just don't need to set it up freshly - can't distinguish without
- * landing one of them). Declared 1-arg here since it reproduces the
- * real bytes at these 2 specific call sites either way (the argument
- * setup, or lack of it, is unaffected by which interpretation is true
- * when the value's already sitting in r3 from other work). */
-extern void fn_800BB260(void *state);
-extern void fn_800BC7EC(void *state);
+/* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
+ * this comment's own earlier "1-arg, r3=state" guess): ground-truth
+ * disasm shows the branch target for the guarding `if` lands directly
+ * on `bl fn_800BB260` with no register load anywhere before either
+ * this call or the following `bl fn_800BC7EC` - genuinely 0-arg, not a
+ * coincidental r3=state carryover from the preceding `stw`. Matches
+ * game/MaybeExitMovieState.c's own already-corrected declaration for
+ * the same 2 functions. */
+extern void fn_800BB260(void);
+extern void fn_800BC7EC(void);
 
 /**
  * @note Address: 0x80082CAC
@@ -38,32 +34,35 @@ extern void fn_800BC7EC(void *state);
  * the sibling game/MaybeExitGashaponState.c/game/MaybeExitVsSetupState.c,
  * with 2 extra release steps (+0x10/+0x34 fields) specific to this state.
  *
- * NonMatching, 16/38 real word diffs, the SAME root cause already
- * documented in game/MaybeExitGashaponState.c's own comment: retail
- * spills `state` into a real callee-saved register (r31) and keeps it
- * live across every call in the function, while this compile re-reads
- * `lbl_8029C108` fresh from .sbss at each use site instead. Not
- * re-tried here (declaration-order reshuffling already confirmed zero
- * effect on the sibling function's identical shape) - a permuter run is
- * the real next step for this whole small state-teardown-function
- * class, not further one-off hand attempts per file.
+ * TRUE 100% match. 2 real bugs, not a register-allocation tie-break:
+ * (1) an earlier pass's doc comment here had the residual backwards -
+ * retail never spills `state` into a callee-saved register at all, it
+ * re-reads `lbl_8029C108` fresh via `@sda21` at every single use site
+ * (4 of them); this file's old `void *state = lbl_8029C108;` top-of-
+ * function local is what forced the r31 spill and wider stack frame
+ * that didn't match. (2) fn_800BB260/fn_800BC7EC are real 0-ARG calls,
+ * not 1-arg `(state)` calls as previously declared - ground-truth
+ * disasm shows the guarding `if`'s branch target lands directly on
+ * `bl fn_800BB260` with no register load before either call; the old
+ * "1-arg, r3=state" reading was a coincidental leftover-register
+ * misread (see the externs' own corrected comment). Matches
+ * game/MaybeExitMovieState.c's already-correct declaration for the
+ * same 2 functions.
  */
 void MaybeExitSlideshowState(void) {
-    void *state = lbl_8029C108;
-
-    if (*(void **) ((u8 *) state + 0x10) != NULL) {
-        fn_800BAFC4(*(void **) ((u8 *) state + 0x10));
-        *(void **) ((u8 *) state + 0x10) = NULL;
+    if (*(void **) ((u8 *) lbl_8029C108 + 0x10) != NULL) {
+        fn_800BAFC4(*(void **) ((u8 *) lbl_8029C108 + 0x10));
+        *(void **) ((u8 *) lbl_8029C108 + 0x10) = NULL;
     }
-    fn_800BB260(state);
-    fn_800BC7EC(state);
+    fn_800BB260();
+    fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
-    if (*(void **) ((u8 *) state + 0x34) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) state + 0x34));
-        *(void **) ((u8 *) state + 0x34) = NULL;
+    if (*(void **) ((u8 *) lbl_8029C108 + 0x34) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) lbl_8029C108 + 0x34));
+        *(void **) ((u8 *) lbl_8029C108 + 0x34) = NULL;
     }
-    if (state != NULL) {
-        GameHeapFree(state);
+    if (lbl_8029C108 != NULL) {
+        GameHeapFree(lbl_8029C108);
     }
     lbl_8029C108 = NULL;
 }

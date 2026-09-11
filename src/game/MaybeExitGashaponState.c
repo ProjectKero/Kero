@@ -27,30 +27,31 @@ extern void ClearPadSlotFlags(s32 slot);
  * frees the whole state blob via GameHeapFree, and clears the state
  * pointer - the standard "GameHeapFree(ptr); ptr = 0;" idiom.
  *
- * NonMatching, 17/37 real word diffs, all one root cause: retail spills
- * `state`/`child` into 2 real callee-saved registers (r31/r30, a real
- * 2-word-bigger stack frame with matching save/restore) and keeps them
- * live across every call in the function, while this compile re-reads
- * `lbl_8029C0E0`/re-derives `child` fresh from the .sbss global at each
- * use site instead of spilling. Both are logically identical, real
- * values match throughout - a pure MWCC register-allocation cost-model
- * choice, not a logic/structure bug. Tried: reversing the 2 locals'
- * declaration order (zero effect on the output, confirmed byte-for-
- * byte identical either way) - this is NOT a declaration-order-lever
- * case. A permuter run is the honest next step to actually close this,
- * not further hand-guessing at C-level restructuring.
+ * TRUE 100% match. An earlier pass's doc comment here had the residual
+ * backwards: it's not retail that spills a `state` pointer into a
+ * callee-saved register, it's a version of this file that computed
+ * `state`/`child` as eager top-of-function locals (before the sound/pad
+ * calls even run) that forced MWCC to spill them into r31/r30 across a
+ * widened stack frame. Retail never holds `lbl_8029C0E0` in a variable
+ * at all - it re-reads the global directly via `lbl_8029C0E0@sda21` at
+ * each of its 3 real use sites (the +0x14 child field, the +0x400
+ * object-pool offset, and the GameHeapFree argument), and only computes
+ * `child` right where it's first needed (after the 2 calls), not up
+ * front. Rewriting to match that exact shape (no `state` local, `child`
+ * computed after the calls instead of before them) reproduces retail
+ * byte-for-byte with zero register-allocator disagreement.
  */
 void MaybeExitGashaponState(void) {
-    void *state = lbl_8029C0E0;
-    void *child = *(void **) ((u8 *) state + 0x14);
+    void *child;
 
     MaybeSetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1);
+    child = *(void **) ((u8 *) lbl_8029C0E0 + 0x14);
     if (child != NULL) {
         MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), child);
     }
-    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) state + 0x400);
+    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C0E0 + 0x400);
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(state);
+    GameHeapFree(lbl_8029C0E0);
     lbl_8029C0E0 = NULL;
 }

@@ -31,25 +31,37 @@ extern void ClearPadSlotFlags(s32 slot);
  * survives in the save slot; real intent (why iterate all 4 just to
  * keep the last) not independently confirmed from this function alone.
  *
- * NonMatching, 60/88 real word diffs, honest structural residual: retail
- * is a FULLY unrolled straight-line 4x copy with ZERO loop-control
- * instructions at all (confirmed via ground-truth disasm - no
- * `mtctr`/`bdnz` anywhere in this function's real bytes), but MWCC's own
- * -O4 optimizer RE-ROLLS this hand-written straight-line 4x-duplicated C
- * back into a real 2-iteration `mtctr`/`bdnz` counted loop (each loop
- * body covering 2 of the 4 real copies) regardless of how the 4 blocks'
- * addresses are expressed in source - tried both a shared recomputed
- * `player` pointer per block AND fully independent literal absolute
- * array indices per block (this file's current form), zero difference
- * in the compiled output either way. This is the opposite direction of
- * this project's usual "MWCC auto-unrolls a real source loop" class
- * (game/SongBankTable.c/game/MTRandom.c) - here retail's real source was
- * ALREADY fully unrolled and (for whatever compilation-context reason,
- * possibly a real code-size/register-pressure difference from
- * surrounding code not present in this isolated file) our compile
- * re-derives a loop from it. Not chased further by hand; a permuter run
- * or a structural lever (e.g. a real per-iteration side effect that
- * defeats MWCC's own repeated-block detector) is the honest next step.
+ * NonMatching, 12/59 real word diffs remaining (down from an original
+ * 60/88 - see git history for the full investigation). An earlier pass's
+ * doc comment here had the primary residual completely backwards: retail
+ * does NOT fully unroll this function - ground-truth disasm shows a real
+ * `li r0,0x2; mtctr r0; ...; bdnz` 2-iteration counted loop, with each
+ * iteration body covering 2 of the 4 player copies (a `player` pointer
+ * that starts at `g_levelTransitionParams+4` and advances by 0x48 =
+ * 2*0x24 per iteration). Rewriting the source as a genuine `for (i=0;
+ * i<2; i++)` loop with 2 unrolled per-iteration copies (matching that
+ * exact shape) closed the loop-vs-unroll structural mismatch outright
+ * (61/88 -> 12/59) - this project's usual "MWCC auto-unrolls a real
+ * source loop" class, not the opposite direction as previously claimed.
+ *
+ * The remaining 12/59 gap is a genuine register-tiebreak, permuter-
+ * confirmed: retail keeps the per-iteration "+1" field value in r4 and
+ * the hoisted `zero` constant in r3, this compile has them swapped
+ * (r3/r4 reversed) despite identical instruction order/count/values,
+ * plus a 1-instruction `mtctr` scheduling-position difference. Tried by
+ * hand: declaration-order permutations of `player`/`slot`/`zero`/`i`
+ * (one ordering closed a separate `g_currentSaveSlot`-load-position gap,
+ * 14->12 diffs; found via permuter, re-verified TRUE against the real
+ * project build - see git history), a named `zero` local (no effect
+ * either way vs the bare literal), and a named temp for the "+1" value
+ * (no effect). Then ran decomp-permuter for real: ~77,000 iterations
+ * total across 2 rounds (43,116 from the original 61/88 base, reseeded
+ * from the 12/59 improvement it found, then 33,686 more) with
+ * `-j 18 --best-only --stop-on-zero` - plateaued firmly at the same
+ * score with zero further improvement in the 2nd round. Genuinely
+ * appears unreachable from this exact C shape without a more invasive
+ * structural lever (e.g. the shared-pointer-helper-function trick that
+ * has closed wholesale register swaps elsewhere in this project).
  *
  * Then: ClearPadSlotFlags(1), MaybeReleaseObjectPoolNodes(g_actorManager,
  * state+0x1ce4), MaybeResetActorManager(g_actorManager), GameHeapFree(state),
@@ -58,48 +70,38 @@ extern void ClearPadSlotFlags(s32 slot);
  * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
  */
 void MaybeExitVsSetupState(void) {
-    void *state = lbl_8029C100;
-    u8 *slot = (u8 *) g_currentSaveSlot;
+    u8 *slot;
+    u8 *player = g_levelTransitionParams + 4;
+    u8 zero;
+    s32 i;
 
-    slot[0x19] = g_levelTransitionParams[0x7];
-    slot[0x1a] = g_levelTransitionParams[0x8];
-    slot[0x1b] = g_levelTransitionParams[0x9];
-    slot[0x1c] = g_levelTransitionParams[0xa];
-    slot[0x1d] = g_levelTransitionParams[0xb];
-    slot[6] = g_levelTransitionParams[0x6] + 1;
-    slot[7] = 0;
-    slot[8] = 0;
+    zero = 0;
+    for (i = 0; i < 2; i++) {
+        slot = (u8 *) g_currentSaveSlot;
+        slot[0x19] = player[0x3];
+        slot[0x1a] = player[0x4];
+        slot[0x1b] = player[0x5];
+        slot[0x1c] = player[0x6];
+        slot[0x1d] = player[0x7];
+        slot[6] = player[0x2] + 1;
+        slot[7] = zero;
+        slot[8] = zero;
 
-    slot[0x19] = g_levelTransitionParams[0x2b];
-    slot[0x1a] = g_levelTransitionParams[0x2c];
-    slot[0x1b] = g_levelTransitionParams[0x2d];
-    slot[0x1c] = g_levelTransitionParams[0x2e];
-    slot[0x1d] = g_levelTransitionParams[0x2f];
-    slot[6] = g_levelTransitionParams[0x2a] + 1;
-    slot[7] = 0;
-    slot[8] = 0;
+        slot[0x19] = player[0x27];
+        slot[0x1a] = player[0x28];
+        slot[0x1b] = player[0x29];
+        slot[0x1c] = player[0x2a];
+        slot[0x1d] = player[0x2b];
+        slot[6] = player[0x26] + 1;
+        slot[7] = zero;
+        slot[8] = zero;
 
-    slot[0x19] = g_levelTransitionParams[0x4f];
-    slot[0x1a] = g_levelTransitionParams[0x50];
-    slot[0x1b] = g_levelTransitionParams[0x51];
-    slot[0x1c] = g_levelTransitionParams[0x52];
-    slot[0x1d] = g_levelTransitionParams[0x53];
-    slot[6] = g_levelTransitionParams[0x4e] + 1;
-    slot[7] = 0;
-    slot[8] = 0;
-
-    slot[0x19] = g_levelTransitionParams[0x73];
-    slot[0x1a] = g_levelTransitionParams[0x74];
-    slot[0x1b] = g_levelTransitionParams[0x75];
-    slot[0x1c] = g_levelTransitionParams[0x76];
-    slot[0x1d] = g_levelTransitionParams[0x77];
-    slot[6] = g_levelTransitionParams[0x72] + 1;
-    slot[7] = 0;
-    slot[8] = 0;
+        player += 0x48;
+    }
 
     ClearPadSlotFlags(1);
-    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) state + 0x1ce4);
+    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C100 + 0x1ce4);
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(state);
+    GameHeapFree(lbl_8029C100);
     lbl_8029C100 = NULL;
 }

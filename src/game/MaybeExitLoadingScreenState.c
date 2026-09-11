@@ -30,32 +30,28 @@ extern void fn_800BC618(void *arg);
  * game/MaybeExitGashaponState.c/game/MaybeExitVsSetupState.c - confirmed
  * via disasm, not an oversight) and clears the state pointer.
  *
- * NonMatching, 18/40 real word diffs, the SAME root cause already
- * documented on game/MaybeExitGashaponState.c and 2 other sibling
- * state-exit handlers this session: retail spills `state` into a
- * callee-saved register (r31) and keeps it live across every call,
- * while this compile reloads the global fresh at each use site. Not
- * re-tried by hand (declaration-order and the `register` keyword both
- * already confirmed zero effect on this exact residual class) - a
- * permuter run across the whole small state-teardown-function cluster
- * is the real next step, not further one-off attempts per file.
+ * TRUE 100% match. Same fix as the other sibling state-exit handlers
+ * this session: an earlier pass's doc comment here had the residual
+ * backwards - retail never spills `state` into a callee-saved register
+ * at all, it re-reads `lbl_8029C098` fresh via `@sda21` at each of its
+ * 6 real use sites; this file's old top-of-function `void *state =
+ * lbl_8029C098;` local is what forced the r31 spill and wider stack
+ * frame that didn't match.
  */
 void MaybeExitLoadingScreenState(void) {
-    void *state = lbl_8029C098;
-
     ClearPadSlotFlags(1);
     MaybeSetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) state + 0xa4) != NULL) {
-        fn_800BC618(*(void **) ((u8 *) state + 0xa4));
+    if (*(void **) ((u8 *) lbl_8029C098 + 0xa4) != NULL) {
+        fn_800BC618(*(void **) ((u8 *) lbl_8029C098 + 0xa4));
     }
-    if (*(void **) ((u8 *) state + 0x9c) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) state + 0x9c));
-        *(void **) ((u8 *) state + 0x9c) = NULL;
+    if (*(void **) ((u8 *) lbl_8029C098 + 0x9c) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) lbl_8029C098 + 0x9c));
+        *(void **) ((u8 *) lbl_8029C098 + 0x9c) = NULL;
     }
-    if (*(void **) ((u8 *) state + 0xa0) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) state + 0xa0));
-        *(void **) ((u8 *) state + 0xa0) = NULL;
+    if (*(void **) ((u8 *) lbl_8029C098 + 0xa0) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) lbl_8029C098 + 0xa0));
+        *(void **) ((u8 *) lbl_8029C098 + 0xa0) = NULL;
     }
-    GameHeapFree(state);
+    GameHeapFree(lbl_8029C098);
     lbl_8029C098 = NULL;
 }
