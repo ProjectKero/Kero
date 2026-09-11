@@ -1079,6 +1079,9 @@ game/ForwardActorResultFromGameStateResults.c:
 game/ConfigureSoundSource.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
 
+game/fn_8006FF98.c:
+	.text       start:0x8006FF98 end:0x8006FFB4
+
 game/sweep/sweep_8006FFB4.c:
 	.text       start:0x8006FFB4 end:0x80070068
 
@@ -3098,6 +3101,9 @@ game/MaybeStartVoiceFade.c:
 
 game/SoundObjectSafeWrappers.c:
 	.text       start:0x80109EC0 end:0x8010A038
+
+dsp/MaybeGetSoundChannelSlotStatus.c:
+	.text       start:0x8010A038 end:0x8010A054
 
 game/SoundCriticalSectionWrapperTriple.c:
 	.text       start:0x8010A054 end:0x8010A154
