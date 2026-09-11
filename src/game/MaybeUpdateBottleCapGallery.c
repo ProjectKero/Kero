@@ -14,6 +14,7 @@
 #include "game/fn_8013F0F0.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
+#include "game/LanguageStringTables.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -31,7 +32,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table -
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
-extern void *g_activeBottleCapTable;
+extern BottleCapEntry *g_activeBottleCapTable;
 
 extern u8 lbl_80262520; /* a shared progress-bar widget flag byte, see game/LevelStateUpdate.c's own use */
 extern u8 lbl_802624E0; /* sibling flag byte, same shape as lbl_80262520 */
@@ -284,15 +285,15 @@ void MaybeUpdateBottleCapGallery(s32 a) {
             f32 growth = M2C_FIELD(slot, f32 *, 0xC);
 
             if ((growth > lbl_8029E774) && (growth < lbl_8029E778)) {
-                void *entry = (u8 *) g_activeBottleCapTable + i * 0xC;
+                BottleCapEntry *entry = &g_activeBottleCapTable[i];
                 s32 x = (s32) (lbl_8029E780 + M2C_FIELD(ctx, f32 *, 0x3C) - lbl_8029E784);
 
                 MaybeForwardSimpleEvent1((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
-                                          M2C_FIELD(entry, void **, 0), (u32) -1);
+                                          (void *) entry->name, (u32) -1);
 
                 x = (s32) (lbl_8029E788 + M2C_FIELD(ctx, f32 *, 0x3C));
                 MaybeForwardSimpleEvent1((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
-                                          M2C_FIELD(entry, void **, 8), (u32) -1);
+                                          (void *) entry->desc, (u32) -1);
             }
         }
     }

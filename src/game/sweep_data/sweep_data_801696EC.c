@@ -27,6 +27,7 @@
  * below where one was found and retyped accordingly. */
 
 #include <dolphin/types.h>
+#include "game/LanguageStringTables.h"
 
 extern u8 lbl_80144580[];
 extern u8 lbl_801445C4[];
@@ -1586,166 +1587,124 @@ void *lbl_8016A0A0[18] = {
  * code (or a real link failure, as here) before merging tables that
  * merely look adjacent. Sibling of the 3 other parallel per-language
  * families this same switch drives - see sweep_data_8024B138.c. */
-void *g_vsSetupStringTableJapanese[24] = {
-    (void*)lbl_801482FC,
-    (void*)lbl_80147B44,
-    (void*)lbl_8014831C,
-    (void*)lbl_80148360,
-    (void*)lbl_80147B74,
-    (void*)lbl_801483A4,
-    (void*)lbl_801483B4,
-    (void*)lbl_80148424,
-    (void*)lbl_80148494,
-    (void*)lbl_801484A0,
-    (void*)lbl_801484AC,
-    (void*)lbl_801484C4,
-    (void*)lbl_80148504,
-    (void*)lbl_80148520,
-    (void*)lbl_80148538,
-    (void*)lbl_8014854C,
-    (void*)lbl_80148560,
-    (void*)lbl_80148578,
-    (void*)lbl_80148590,
-    (void*)lbl_801485A0,
-    (void*)lbl_801485B8,
-    (void*)lbl_801485F0,
-    (void*)lbl_8014862C,
-    (void*)lbl_80148504,
+VsSetupStringTable g_vsSetupStringTableJapanese = {
+    (const char*)lbl_801482FC, /* shopPrompt */
+    (const char*)lbl_80147B44, /* optionsStereoMonoDesc */
+    (const char*)lbl_8014831C, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80148360, /* optionsSfxVolumeDesc */
+    (const char*)lbl_80147B74, /* optionsRumbleDesc */
+    (const char*)lbl_801483A4, /* changeReturnPrompt */
+    (const char*)lbl_801483B4, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_80148424, /* vsRuleMostHolesDesc */
+    (const char*)lbl_80148494, /* selectOkReturnPrompt */
+    (const char*)lbl_801484A0, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_801484AC, /* needMoreCoinsMsg */
+    (const char*)lbl_801484C4, /* inventoryFullMsg */
+    (const char*)lbl_80148504, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_80148520, (const char*)lbl_80148538, (const char*)lbl_8014854C, (const char*)lbl_80148560, (const char*)lbl_80148578 }, /* itemActionPrompt */
+    { (const char*)lbl_80148590, (const char*)lbl_801485A0 }, /* frogActionPrompt */
+    { (const char*)lbl_801485B8, (const char*)lbl_801485F0, (const char*)lbl_8014862C }, /* modeDescription */
+    (const char*)lbl_80148504, /* holePreviewPrompt */
 };
 
-void *g_vsSetupStringTableEnglish[24] = {
-    (void*)lbl_80148638,
-    (void*)lbl_80147BA8,
-    (void*)lbl_80148654,
-    (void*)lbl_80148678,
-    (void*)lbl_801486A8,
-    (void*)lbl_801486B8,
-    (void*)lbl_801486C8,
-    (void*)lbl_80148718,
-    (void*)lbl_80148788,
-    (void*)lbl_8014879C,
-    (void*)lbl_801487B4,
-    (void*)lbl_801487C4,
-    (void*)lbl_80148788,
-    (void*)lbl_801487F8,
-    (void*)lbl_80148804,
-    (void*)lbl_80148810,
-    (void*)lbl_80148824,
-    (void*)lbl_8029D7C0,
-    (void*)lbl_8029D7C8,
-    (void*)lbl_80148830,
-    (void*)lbl_8014883C,
-    (void*)lbl_8014886C,
-    (void*)lbl_801488A0,
-    (void*)lbl_80148788,
+VsSetupStringTable g_vsSetupStringTableEnglish = {
+    (const char*)lbl_80148638, /* shopPrompt */
+    (const char*)lbl_80147BA8, /* optionsStereoMonoDesc */
+    (const char*)lbl_80148654, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80148678, /* optionsSfxVolumeDesc */
+    (const char*)lbl_801486A8, /* optionsRumbleDesc */
+    (const char*)lbl_801486B8, /* changeReturnPrompt */
+    (const char*)lbl_801486C8, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_80148718, /* vsRuleMostHolesDesc */
+    (const char*)lbl_80148788, /* selectOkReturnPrompt */
+    (const char*)lbl_8014879C, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_801487B4, /* needMoreCoinsMsg */
+    (const char*)lbl_801487C4, /* inventoryFullMsg */
+    (const char*)lbl_80148788, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_801487F8, (const char*)lbl_80148804, (const char*)lbl_80148810, (const char*)lbl_80148824, (const char*)lbl_8029D7C0 }, /* itemActionPrompt */
+    { (const char*)lbl_8029D7C8, (const char*)lbl_80148830 }, /* frogActionPrompt */
+    { (const char*)lbl_8014883C, (const char*)lbl_8014886C, (const char*)lbl_801488A0 }, /* modeDescription */
+    (const char*)lbl_80148788, /* holePreviewPrompt */
 };
 
-void *g_vsSetupStringTableSpanish[24] = {
-    (void*)lbl_801488E8,
-    (void*)lbl_80147C1C,
-    (void*)lbl_80148908,
-    (void*)lbl_80148934,
-    (void*)lbl_80147C88,
-    (void*)lbl_80148968,
-    (void*)lbl_80148978,
-    (void*)lbl_801489D4,
-    (void*)lbl_80148A3C,
-    (void*)lbl_80148A54,
-    (void*)lbl_80148A74,
-    (void*)lbl_80148A84,
-    (void*)lbl_80148A3C,
-    (void*)lbl_80148AB0,
-    (void*)lbl_80148AC0,
-    (void*)lbl_80148AD0,
-    (void*)lbl_80148AE4,
-    (void*)lbl_80148AF4,
-    (void*)lbl_8029D7D0,
-    (void*)lbl_80148B00,
-    (void*)lbl_80148B10,
-    (void*)lbl_80148B58,
-    (void*)lbl_80148B8C,
-    (void*)lbl_80148A3C,
+VsSetupStringTable g_vsSetupStringTableSpanish = {
+    (const char*)lbl_801488E8, /* shopPrompt */
+    (const char*)lbl_80147C1C, /* optionsStereoMonoDesc */
+    (const char*)lbl_80148908, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80148934, /* optionsSfxVolumeDesc */
+    (const char*)lbl_80147C88, /* optionsRumbleDesc */
+    (const char*)lbl_80148968, /* changeReturnPrompt */
+    (const char*)lbl_80148978, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_801489D4, /* vsRuleMostHolesDesc */
+    (const char*)lbl_80148A3C, /* selectOkReturnPrompt */
+    (const char*)lbl_80148A54, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_80148A74, /* needMoreCoinsMsg */
+    (const char*)lbl_80148A84, /* inventoryFullMsg */
+    (const char*)lbl_80148A3C, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_80148AB0, (const char*)lbl_80148AC0, (const char*)lbl_80148AD0, (const char*)lbl_80148AE4, (const char*)lbl_80148AF4 }, /* itemActionPrompt */
+    { (const char*)lbl_8029D7D0, (const char*)lbl_80148B00 }, /* frogActionPrompt */
+    { (const char*)lbl_80148B10, (const char*)lbl_80148B58, (const char*)lbl_80148B8C }, /* modeDescription */
+    (const char*)lbl_80148A3C, /* holePreviewPrompt */
 };
 
-void *g_vsSetupStringTableFrench[24] = {
-    (void*)lbl_80148BD8,
-    (void*)lbl_80147C98,
-    (void*)lbl_80148BF8,
-    (void*)lbl_80148C20,
-    (void*)lbl_80147CF8,
-    (void*)lbl_80148C54,
-    (void*)lbl_80148C64,
-    (void*)lbl_80148CB0,
-    (void*)lbl_80148D2C,
-    (void*)lbl_80148D40,
-    (void*)lbl_80148D64,
-    (void*)lbl_80148D74,
-    (void*)lbl_80148D2C,
-    (void*)lbl_80148DB8,
-    (void*)lbl_80148DCC,
-    (void*)lbl_80148DE0,
-    (void*)lbl_80148DF4,
-    (void*)lbl_8029D7D8,
-    (void*)lbl_80148E08,
-    (void*)lbl_80148E14,
-    (void*)lbl_80148E2C,
-    (void*)lbl_80148E6C,
-    (void*)lbl_80148EAC,
-    (void*)lbl_80148D2C,
+VsSetupStringTable g_vsSetupStringTableFrench = {
+    (const char*)lbl_80148BD8, /* shopPrompt */
+    (const char*)lbl_80147C98, /* optionsStereoMonoDesc */
+    (const char*)lbl_80148BF8, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80148C20, /* optionsSfxVolumeDesc */
+    (const char*)lbl_80147CF8, /* optionsRumbleDesc */
+    (const char*)lbl_80148C54, /* changeReturnPrompt */
+    (const char*)lbl_80148C64, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_80148CB0, /* vsRuleMostHolesDesc */
+    (const char*)lbl_80148D2C, /* selectOkReturnPrompt */
+    (const char*)lbl_80148D40, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_80148D64, /* needMoreCoinsMsg */
+    (const char*)lbl_80148D74, /* inventoryFullMsg */
+    (const char*)lbl_80148D2C, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_80148DB8, (const char*)lbl_80148DCC, (const char*)lbl_80148DE0, (const char*)lbl_80148DF4, (const char*)lbl_8029D7D8 }, /* itemActionPrompt */
+    { (const char*)lbl_80148E08, (const char*)lbl_80148E14 }, /* frogActionPrompt */
+    { (const char*)lbl_80148E2C, (const char*)lbl_80148E6C, (const char*)lbl_80148EAC }, /* modeDescription */
+    (const char*)lbl_80148D2C, /* holePreviewPrompt */
 };
 
-void *g_vsSetupStringTableGerman[24] = {
-    (void*)lbl_80148F00,
-    (void*)lbl_80147D0C,
-    (void*)lbl_80148F1C,
-    (void*)lbl_80148F4C,
-    (void*)lbl_80147D70,
-    (void*)lbl_80148F80,
-    (void*)lbl_80148F90,
-    (void*)lbl_80148FDC,
-    (void*)lbl_80149064,
-    (void*)lbl_80149078,
-    (void*)lbl_80149098,
-    (void*)lbl_801490A8,
-    (void*)lbl_80149064,
-    (void*)lbl_801490EC,
-    (void*)lbl_801490FC,
-    (void*)lbl_80149110,
-    (void*)lbl_80149124,
-    (void*)lbl_8014913C,
-    (void*)lbl_8014914C,
-    (void*)lbl_80149124,
-    (void*)lbl_8014915C,
-    (void*)lbl_801491A0,
-    (void*)lbl_801491D8,
-    (void*)lbl_80149064,
+VsSetupStringTable g_vsSetupStringTableGerman = {
+    (const char*)lbl_80148F00, /* shopPrompt */
+    (const char*)lbl_80147D0C, /* optionsStereoMonoDesc */
+    (const char*)lbl_80148F1C, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80148F4C, /* optionsSfxVolumeDesc */
+    (const char*)lbl_80147D70, /* optionsRumbleDesc */
+    (const char*)lbl_80148F80, /* changeReturnPrompt */
+    (const char*)lbl_80148F90, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_80148FDC, /* vsRuleMostHolesDesc */
+    (const char*)lbl_80149064, /* selectOkReturnPrompt */
+    (const char*)lbl_80149078, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_80149098, /* needMoreCoinsMsg */
+    (const char*)lbl_801490A8, /* inventoryFullMsg */
+    (const char*)lbl_80149064, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_801490EC, (const char*)lbl_801490FC, (const char*)lbl_80149110, (const char*)lbl_80149124, (const char*)lbl_8014913C }, /* itemActionPrompt */
+    { (const char*)lbl_8014914C, (const char*)lbl_80149124 }, /* frogActionPrompt */
+    { (const char*)lbl_8014915C, (const char*)lbl_801491A0, (const char*)lbl_801491D8 }, /* modeDescription */
+    (const char*)lbl_80149064, /* holePreviewPrompt */
 };
 
-void *g_vsSetupStringTableItalian[24] = {
-    (void*)lbl_80149230,
-    (void*)lbl_80147D80,
-    (void*)lbl_80149254,
-    (void*)lbl_80149288,
-    (void*)lbl_801492BC,
-    (void*)lbl_801492E0,
-    (void*)lbl_801492F0,
-    (void*)lbl_8014933C,
-    (void*)lbl_8014938C,
-    (void*)lbl_801493A0,
-    (void*)lbl_801493C0,
-    (void*)lbl_801493D0,
-    (void*)lbl_8014938C,
-    (void*)lbl_801493FC,
-    (void*)lbl_8014940C,
-    (void*)lbl_80149418,
-    (void*)lbl_8014942C,
-    (void*)lbl_8014943C,
-    (void*)lbl_8029D7E0,
-    (void*)lbl_80149448,
-    (void*)lbl_80149454,
-    (void*)lbl_801494A0,
-    (void*)lbl_801494D8,
-    (void*)lbl_8014938C,
+VsSetupStringTable g_vsSetupStringTableItalian = {
+    (const char*)lbl_80149230, /* shopPrompt */
+    (const char*)lbl_80147D80, /* optionsStereoMonoDesc */
+    (const char*)lbl_80149254, /* optionsBgmVolumeDesc */
+    (const char*)lbl_80149288, /* optionsSfxVolumeDesc */
+    (const char*)lbl_801492BC, /* optionsRumbleDesc */
+    (const char*)lbl_801492E0, /* changeReturnPrompt */
+    (const char*)lbl_801492F0, /* vsRuleTotalScoreDesc */
+    (const char*)lbl_8014933C, /* vsRuleMostHolesDesc */
+    (const char*)lbl_8014938C, /* selectOkReturnPrompt */
+    (const char*)lbl_801493A0, /* selectAddRemoveDonePrompt */
+    (const char*)lbl_801493C0, /* needMoreCoinsMsg */
+    (const char*)lbl_801493D0, /* inventoryFullMsg */
+    (const char*)lbl_8014938C, /* itemGalleryHeaderPrompt */
+    { (const char*)lbl_801493FC, (const char*)lbl_8014940C, (const char*)lbl_80149418, (const char*)lbl_8014942C, (const char*)lbl_8014943C }, /* itemActionPrompt */
+    { (const char*)lbl_8029D7E0, (const char*)lbl_80149448 }, /* frogActionPrompt */
+    { (const char*)lbl_80149454, (const char*)lbl_801494A0, (const char*)lbl_801494D8 }, /* modeDescription */
+    (const char*)lbl_8014938C, /* holePreviewPrompt */
 };
 
 void *lbl_8016A328[6] = {

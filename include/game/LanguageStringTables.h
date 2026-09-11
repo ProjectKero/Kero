@@ -41,4 +41,39 @@ typedef struct {
     const char *desc;
 } BottleCapEntry;
 
+/* The 4th family MaybeSetLanguageStringTables selects, 24 pointers/96
+ * bytes per language - UNLIKE the 3 families above, this is NOT a
+ * repeating per-entry record: every real consumer's own fixed byte
+ * offset (confirmed via game/DrawHolePreviewModeSelector.c,
+ * game/MaybeDrawBottleCapGalleryPanel.c, game/MaybeUpdateHolePreviewState.c,
+ * game/ScorecardStateUpdate.c, game/fn_8006B074.c) and each slot's own
+ * real string content (read directly from the retail DOL, 2026-09-11 -
+ * dtk's own generic `void*` guess undersold it, every one of the 24 is a
+ * genuine string) show 24 mostly-unrelated UI strings sharing one
+ * language-selected table for compactness - Options-menu descriptions,
+ * VS-mode ruleset blurbs, inventory messages - alongside 2 small real
+ * runs (a 5-entry item action-kind prompt selected by `kind` 0-4, and a
+ * 2-entry frog action prompt selected by a direction/equality test) and
+ * a 3-entry game-mode description block selected by `state->mode`.
+ * Field names below are drawn directly from each slot's own real text. */
+typedef struct {
+    const char *shopPrompt;                /* [0] "Select/Add-Remove/Return" */
+    const char *optionsStereoMonoDesc;     /* [1] "Switch between Stereo and Mono" */
+    const char *optionsBgmVolumeDesc;      /* [2] "Adjust BGM Volume" */
+    const char *optionsSfxVolumeDesc;      /* [3] "Adjust Sound Effects Volume" */
+    const char *optionsRumbleDesc;         /* [4] "Rumble On/Off" */
+    const char *changeReturnPrompt;        /* [5] "Change/Return" */
+    const char *vsRuleTotalScoreDesc;      /* [6] 4-hole total-score ruleset blurb */
+    const char *vsRuleMostHolesDesc;       /* [7] most-holes-won ruleset blurb (2 players) */
+    const char *selectOkReturnPrompt;      /* [8] "Select/OK/Return" */
+    const char *selectAddRemoveDonePrompt; /* [9] "Select/Add-Remove/Done!" */
+    const char *needMoreCoinsMsg;          /* [10] "Need more C's" */
+    const char *inventoryFullMsg;          /* [11] "You have 99 of these items and can't hold anymore." */
+    const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - own real slot, same text as [8], confirmed via MaybeDrawBottleCapGalleryPanel.c's own +0x30 access */
+    const char *itemActionPrompt[5];       /* [13-17] kind 0-4: "Feed frogs"/"Use items"/"Remove from list"/"Swap items"/"No item", see game/fn_8006B074.c's own `kind` dispatch */
+    const char *frogActionPrompt[2];       /* [18-19] "In use"/"Swap frogs", see game/fn_8006B074.c's own `dir` dispatch */
+    const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see game/DrawHolePreviewModeSelector.c */
+    const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - own real slot, same text as [8]/[12] */
+} VsSetupStringTable;
+
 #endif

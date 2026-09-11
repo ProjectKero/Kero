@@ -12,12 +12,13 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_8012D7E0.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/LanguageStringTables.h"
 
 extern void *g_actorManager;
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
-extern u8 g_activeStockedItemTable[];
-extern u8 g_activeFrogRosterTable[];
-extern u8 g_activeVsSetupStringTable[];
+extern StockedItemEntry *g_activeStockedItemTable;
+extern FrogRosterEntry *g_activeFrogRosterTable;
+extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern f32 lbl_8029DECC, lbl_8029DEE8;
 extern f32 lbl_8029DF10, lbl_8029DF14, lbl_8029DF18, lbl_8029DF1C, lbl_8029DF20, lbl_8029DF24, lbl_8029DF28;
 
@@ -357,15 +358,15 @@ void fn_8006B074(void *ctx) {
             kind = 3;
         }
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, *(void **) (g_activeVsSetupStringTable + kind * 4 + 0x34), 0xFFFF);
+            0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
         itemId = *(u8 *) (p2 + slot + 0x85) - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
-            u8 *e = g_activeStockedItemTable + itemId * 8;
+            StockedItemEntry *e = &g_activeStockedItemTable[itemId];
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
-                0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
+                0x12, 0x15, 0, (void *) e->name, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
-                0x12, 0x15, 1, *(void **) (e + 4), 0xBEA0FF);
+                0x12, 0x15, 1, (void *) e->desc, 0xBEA0FF);
         }
         break;
     }
@@ -381,15 +382,15 @@ void fn_8006B074(void *ctx) {
         par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, *(void **) (g_activeVsSetupStringTable + (dir + 6) * 4 + 0x34), 0xFFFF);
+            0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
-            u8 *e = g_activeFrogRosterTable + frogId * 8;
+            FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
-                0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
+                0x12, 0x15, 0, (void *) e->name, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
-                0x12, 0x15, 2, *(void **) (e + 4), 0xBEA0FF);
+                0x12, 0x15, 2, (void *) e->bio, 0xBEA0FF);
         }
         break;
     }

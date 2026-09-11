@@ -14,6 +14,7 @@
 #include "game/fn_8013F0F0.h"
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/LanguageStringTables.h"
 
 /* permuter-found register-allocator perturbation (see this function's own
  * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
@@ -26,7 +27,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern void *g_activeVsSetupStringTable; /* real shape unconfirmed - only specific fields are read at each call site, see game/ScorecardStateUpdate.c's own comment */
+extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
@@ -126,7 +127,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 
                 SetFontAtlas(0);
                 MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1,
-                    *(void **) ((u8 *) g_activeVsSetupStringTable + 0x5C), 0x1E6173FF);
+                    (void *) g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
             }
 
             if (lbl_80262520[0] != 0) {

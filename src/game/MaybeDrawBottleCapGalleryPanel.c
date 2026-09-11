@@ -8,6 +8,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_80140A30.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/LanguageStringTables.h"
 
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
@@ -21,17 +22,17 @@ extern void *g_currentSaveSlot;
 extern TexturedRect lbl_8016DA20[0x7C];
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table
- * (one of g_bottleCapTableEnglish/80251838/80251A90/80251388/80251130, picked by
+ * (one of g_bottleCapTableEnglish/Spanish/French/German/Italian, picked by
  * MaybeSetLanguageStringTables) - see game/sweep_data/sweep_data_8024B138.c's
- * own top comment for the full 50-entry {name, lockedTagline, ...}
- * identification writeup. Each entry is a 0xC-byte-stride record; only
- * its first 2 fields (name/lockedTagline) are read here. */
-extern void *g_activeBottleCapTable;
+ * own top comment for the full 50-entry identification writeup. Only
+ * the first 2 fields (name/tagline) are read here. */
+extern BottleCapEntry *g_activeBottleCapTable;
 
-/* Opaque table, real shape unconfirmed - only its own +0x30 field is read
- * here, forwarded as MaybeForwardSimpleEvent1's `data` argument. Same
- * table game/ScorecardStateUpdate.c reads its own +0x58 field from. */
-extern void *g_activeVsSetupStringTable;
+/* real shape CONFIRMED 2026-09-11 via direct string-content reads, see
+ * include/game/LanguageStringTables.h's own top comment - `itemGalleryHeaderPrompt`
+ * ([12], "Select/OK/Return") is read here. Same table
+ * game/ScorecardStateUpdate.c reads its own `modeDescription[2]` field from. */
+extern VsSetupStringTable *g_activeVsSetupStringTable;
 
 
 /* -5.0f threshold shared with MaybeUpdateBottleCapGallery */
@@ -158,15 +159,15 @@ void MaybeDrawBottleCapGalleryPanel(void *ctx) {
     SetFontAtlas(0);
     {
         u8 *unlockBits = (u8 *) g_currentSaveSlot;
-        void *entry = (u8 *) g_activeBottleCapTable + focusedId * 0xC;
-        void *label;
+        BottleCapEntry *entry = &g_activeBottleCapTable[focusedId];
+        const char *label;
 
         if (unlockBits[(focusedId >> 3) + 0x32] & (1 << (focusedId & 7))) {
-            label = M2C_FIELD(entry, void **, 0); /* unlocked: real name */
+            label = entry->name; /* unlocked: real name */
         } else {
-            label = M2C_FIELD(entry, void **, 4); /* locked: tagline */
+            label = entry->tagline; /* locked: tagline */
         }
-        MaybeForwardSimpleEvent1(0x29, 0x18D, 0x12, 0x18, 1, label, 0x362F2DFFU);
+        MaybeForwardSimpleEvent1(0x29, 0x18D, 0x12, 0x18, 1, (void *) label, 0x362F2DFFU);
     }
 
     if (M2C_FIELD(ctx, u8 *, 0x1A) != 0) {
@@ -190,6 +191,6 @@ void MaybeDrawBottleCapGalleryPanel(void *ctx) {
         DrawQuadOffsetXY(&base[0x77], 1, 0xEB, 0xE1);
         DrawQuadOffsetXY(&base[0x78], 1, 0xEB, 0xF9);
         SetFontAtlas(0);
-        MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1, M2C_FIELD(g_activeVsSetupStringTable, void **, 0x30), 0x1E6173FFU);
+        MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1, (void *) g_activeVsSetupStringTable->itemGalleryHeaderPrompt, 0x1E6173FFU);
     }
 }

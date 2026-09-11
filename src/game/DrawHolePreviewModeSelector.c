@@ -6,10 +6,11 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/LanguageStringTables.h"
 
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern void *g_activeVsSetupStringTable; /* real shape unconfirmed - only specific fields are read at each call site, see game/ScorecardStateUpdate.c's own comment */
+extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 
 /* GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
@@ -44,28 +45,34 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * mode 1) - i.e. whichever mode is currently selected gets the "at
  * corners" highlighted treatment, the other gets the plain small quad.
  * Finishes with the mode-specific text label (MaybeForwardSimpleEvent1,
- * data pointer indexed by state->mode into g_activeVsSetupStringTable's own +0x50
- * field - "Course Select" vs "VS Arena", not independently confirmed
- * which is which).
+ * `g_activeVsSetupStringTable->modeDescription[state->mode]` - mode 0/1
+ * give the real "Try to become the Frolf Champion!"/"Select a character
+ * and compete." blurbs, see include/game/LanguageStringTables.h).
  *
  * 2026-09-10: byte-tuned against retail for the first time (was landed
  * but never diffed). Byte-exact size (0x214/532 bytes), 11 real word
- * diffs remain, both instances of the SAME class: retail computes a
- * pointer to a struct
- * (either `entry = nested + idx*8` for the render-slot lookup, or
- * `g_activeVsSetupStringTable + state->mode*4` for the label-table lookup) into its
- * own register and then dereferences it with a plain fixed-offset `lwz`,
- * while this compile folds the trailing `+8`/`+0x50` constant into the
- * index computation itself and uses an indexed `lwzx` instead - fewer
- * total instructions but a different one. Tried 4 variants on the first
- * site (explicit `entry` local, `register u8 *entry`, `((u8**)entry)[1]`
- * array-subscript form, fully inlining the whole expression with no
- * intermediate local at all) and 2 on the second (explicit
- * `modeEntry` local before vs. after the `SetFontAtlas(0)` call) - every
- * one produced byte-identical output to every other one, confirming
- * MWCC's own instruction-selection choice here is a fixed compiler
- * behavior, not reachable from any C-level restructuring. Not chased
- * further. */
+ * diffs, 2 instances of the SAME indexed-vs-immediate-offset load class:
+ * retail computes a pointer to a struct into its own register and
+ * dereferences it with a plain fixed-offset `lwz`, while this compile
+ * folded the trailing constant into the index computation and emitted an
+ * indexed `lwzx` instead. At the time, tried 4 variants on the first site
+ * (`entry`, the render-slot lookup) and 2 on the second (the label-table
+ * lookup) with no effect on either - concluded (wrongly, for the 2nd
+ * site) that this was a fixed MWCC instruction-selection behavior
+ * unreachable from C.
+ *
+ * UPDATED 2026-09-11: the 2nd site's real cause was NOT a compiler
+ * quirk - `g_activeVsSetupStringTable` was typed as an untyped `void*`
+ * with hand-rolled `+state->mode*4+0x50` offset math instead of a real
+ * struct pointer. Retyping it `VsSetupStringTable *` (see
+ * include/game/LanguageStringTables.h,
+ * [[kero_exploded_struct_to_array_pattern]]) and indexing it as
+ * `g_activeVsSetupStringTable->modeDescription[state->mode]` closed that
+ * site completely - 11 -> 7 real word diffs. The remaining 7 are ALL the
+ * first site (the render-slot `entry` lookup) plus one register-numbering
+ * tie-break in the scrolling loop (r27/r29 swapped) - not chased
+ * further; a permuter run is the reasonable next step for those, not
+ * further hand restructuring. */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     u8 *slotRec = (u8 *) lbl_80262AD8[4];
     u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
@@ -108,5 +115,5 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 
     SetFontAtlas(0);
     MaybeForwardSimpleEvent1(0x78, 0x15F, 0x12, 0x1A, 1,
-        *(void **) ((u8 *) g_activeVsSetupStringTable + state->mode * 4 + 0x50), 0xFFFFFFFF);
+        (void *) g_activeVsSetupStringTable->modeDescription[state->mode], 0xFFFFFFFF);
 }

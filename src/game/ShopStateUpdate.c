@@ -14,6 +14,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_800A4DDC.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/LanguageStringTables.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -105,13 +106,21 @@
  * the function's remaining 4-byte length mismatch in one step (41 -> 26
  * word-diffs).
  *
- * The remaining 26-word gap is 3 SEPARATE, already-diagnosed residuals, all
+ * UPDATED 2026-09-11: retyping `g_activeStockedItemTable` as a real
+ * `StockedItemEntry *` (see [[kero_exploded_struct_to_array_pattern]]) and
+ * indexing it as `g_activeStockedItemTable[itemTabByte].name/.desc` instead
+ * of the old raw `M2C_FIELD((u8*)table + itemTabByte*8, void**, 0/4)` cast
+ * closed the 2nd `MaybeForwardSimpleEvent1` call site's own indexed-load
+ * residual entirely (26 -> 20 word-diffs) - real struct-field indexing
+ * reproduces retail's `lwz table@sda21; lwzx` shape better than raw offset
+ * math did, not just a cosmetic cleanup.
+ *
+ * The remaining 20-word gap is 2 SEPARATE, already-diagnosed residuals, both
  * the same 2 tie-break classes documented project-wide (see the
  * Register-tiebreak playbook) - none are logic/structure bugs:
- * (a) THREE call sites (the `tab`/`itemTabByte` byte lookup near the top,
- * the 2nd `MaybeForwardSimpleEvent1`'s data pointer, and the
- * `itemField8`/`BindTextTexture` double-indirection near
- * `Thunk_800A52D8`) all derive a pointer as `base + scaledIndex` and then
+ * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
+ * top, and the `itemField8`/`BindTextTexture` double-indirection near
+ * `Thunk_800A52D8`) still derive a pointer as `base + scaledIndex` and then
  * dereference it at a small nonzero constant offset. Retail materializes a
  * real intermediate pointer (`add rX,base,idx`) and does a plain
  * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
@@ -142,7 +151,7 @@ void MaybeUpdateShopState(s32 arg) {
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern void *g_actorManager;
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
-    extern void *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte * 8 (8 bytes/entry = {name ptr, desc ptr}) to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
+    extern StockedItemEntry *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
@@ -184,10 +193,10 @@ void MaybeUpdateShopState(s32 arg) {
          * per call site). Recomputing the address inline at each call site
          * (instead of a shared local) reproduces that redundant-load shape. */
         MaybeForwardSimpleEvent1(0x36, 0x170, 0x12, 0x14, 0,
-                                  M2C_FIELD((u8 *) g_activeStockedItemTable + itemTabByte * 8, void **, 0),
+                                  (void *) g_activeStockedItemTable[itemTabByte].name,
                                   0xE758A5FF);
         MaybeForwardSimpleEvent1(0x36, 0x185, 0x12, 0x15, 1,
-                                  M2C_FIELD((u8 *) g_activeStockedItemTable + itemTabByte * 8, void **, 4),
+                                  (void *) g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         MaybeRestoreRenderState();
         fn_800ACD78((s32) g_actorManager);
