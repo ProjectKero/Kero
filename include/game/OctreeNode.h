@@ -1,0 +1,40 @@
+#ifndef GAME_OCTREENODE_H
+#define GAME_OCTREENODE_H
+
+#include <dolphin/types.h>
+
+/**
+ * A node in the octree walked by game/MaybeQueryOctreeNodeForRayHits.c
+ * (0x800C711C) - a DIFFERENT, unrelated struct/cluster from
+ * game/CollisionNode.h's `CollisionNode` (that one is a sibling-linked
+ * BSP/octree for the terrain/landing collision system at
+ * 0x800B2000-0x800B7900; this one is a fixed 8-ary array octree for a
+ * ray-vs-mesh query, part of the previously fully-unclaimed
+ * 0x800C6F68-0x800C97C8 gap - see game/ClipPolygonAgainstPlane.c's own
+ * doc comment for that cluster's identification).
+ *
+ * Dual role, confirmed via disasm: any non-leaf node's own low 0x20
+ * bytes are read as `children[8]` (a fixed branch fan-out, walked by
+ * simple pointer-array iteration - no sibling-chain link, unlike
+ * CollisionNode); ANY node (branch or leaf) has an AABB (`extentMin`/
+ * `extentMax`, same 0x20/0x2c offsets as CollisionNode's own fields,
+ * though this is a distinct struct) and an `isLeaf` flag at +0x46 that
+ * decides which role applies here. Fields between +0x34 and +0x46 are
+ * unconfirmed.
+ */
+typedef struct OctreeNode {
+    /* +0x00 */ struct OctreeNode *children[8]; /* only valid when !isLeaf */
+    /* +0x20 */ f32 extentMin[3];
+    /* +0x2c */ f32 extentMax[3];
+    /* +0x38 */ u8 unk38[0xe]; /* unconfirmed */
+    /* +0x46 */ u16 isLeaf;
+} OctreeNode;
+
+s32 fn_800C74C8(void *node, void *query); /* still undecompiled - real ray-vs-mesh
+                                            * leaf test (Moller-Trumbore-style
+                                            * barycentric triangle/quad intersection),
+                                            * too large/complex for this pass */
+
+s32 MaybeQueryOctreeNodeForRayHits(void *node, void *query);
+
+#endif
