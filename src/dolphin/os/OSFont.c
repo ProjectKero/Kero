@@ -11,11 +11,14 @@ extern u32 __OSTVMode AT_ADDRESS(0x800000CC); /* real fixed-address Dolphin SDK 
  * neighbor functions (OSLoadFont, MaybeBlitErrorScreenGlyph) reference
  * it by name too, so a static (internal-linkage) definition fails the
  * link the same way dolphin/exi/EXIUart.c's own `Chan` comment already
- * documents. Size 0x8 in symbols.txt (oversized vs the real u16 -
- * boundary with a neighbor not independently investigated, matches
- * this project's own AlarmForBreak precedent, see dolphin/dvd/
- * DvdRuntimeState.c). */
-u16 g_fontEncode;
+ * documents. Initialized to 0xFFFF (so the first real call always
+ * recomputes, matching pikmin2's own local initializer) - confirmed via
+ * raw_bytes_match directly against retail's .sdata bytes (0xFFFF...),
+ * not just the functions that reference it. Size 0x8 in symbols.txt
+ * (oversized vs the real u16 - boundary with a neighbor not
+ * independently investigated, matches this project's own AlarmForBreak
+ * precedent, see dolphin/dvd/DvdRuntimeState.c). */
+u16 g_fontEncode = 0xFFFF;
 
 /**
  * @note Address: 0x800D2BC8
