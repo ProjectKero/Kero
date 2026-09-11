@@ -380,6 +380,13 @@ void fn_8006B074(void *ctx) {
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xD);
         par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
+        /* Branchless "slot == par1" mask idiom: for any x, x|(-x) has its
+         * sign bit set iff x != 0, so ~((a-b)|(b-a)) has its sign bit set
+         * iff a == b; >>31 (arithmetic) smears that bit across the whole
+         * word. Net effect: dir = (slot == par1) ? -1 : 0 - i.e. whether
+         * this frog slot is the one currently highlighted/in-use. Drives
+         * frogActionPrompt[dir+1] below: -1 -> [0] "In use", 0 -> [1]
+         * "Swap frogs". */
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
