@@ -27,10 +27,18 @@ extern u8 g_colorFadeWidget[0xA0];
 extern u8 g_fadeStateWidget[0x40];
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
-/* 15-entry function-pointer dispatch table indexed by `state->unk0`,
- * shared by fn_8009EF48.c/fn_8009F0EC.c (entries 0/3/4 already landed)
- * - see this file's own top comment for the remaining 11 unclaimed
- * entries. */
+/* 15-entry function-pointer dispatch table indexed by `state->unk0`
+ * (14 DISTINCT entries - slots 3/4 both point at fn_8009EF48, a real
+ * shared-handler duplication, not a mistake), shared by
+ * fn_8009EF48.c/fn_8009F0EC.c. 7 of the 14 distinct entries are already
+ * landed: fn_8009F0EC (slot 0), InitConfigDependentState (slot 1),
+ * fn_8009ED88 (slot 2), fn_8009EF48 (slots 3/4), fn_8009E2E8 (slot 10),
+ * fn_8009E03C (slot 12), fn_8009DF78 (slot 13). The remaining 7 are
+ * still unclaimed `fn_`-named functions: fn_8009EC90 (slot 5),
+ * fn_8009EBB4 (slot 6), fn_8009E96C (slot 7), fn_8009E868 (slot 8),
+ * fn_8009E0C4 (slot 9), fn_8009E46C (slot 11), fn_8009DE74 (slot 14) -
+ * see src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
+ * definition. */
 extern void *g_movieStateHandlers[15];
 typedef s32 (*MovieStateHandler)(void *state, PadSlot *pad, f32 dt);
 
@@ -122,9 +130,10 @@ extern void fn_8009DBB0(void *state);
  * instruction placement - same technique game/SaveSlotSelectState.c's
  * own comment documents for its near-identical shape. Remaining gap
  * (142 real word diffs) is plain register-allocation/scheduling - not
- * chased further given the size of this cluster (11 of
- * g_movieStateHandlers' 15 entries remain unclaimed `fn_`-named
- * functions), same bar as fn_8009EF48.c/fn_8009F0EC.c above and
+ * chased further given the size of this cluster (7 of
+ * g_movieStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
+ * functions - see this file's own extern comment above for the full
+ * list), same bar as fn_8009EF48.c/fn_8009F0EC.c above and
  * MaybeUpdateSaveSlotSelectState's own documented residuals.
  */
 void MaybeUpdateMovieState(s32 elapsedFrames) {
