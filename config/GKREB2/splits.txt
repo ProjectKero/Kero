@@ -2954,6 +2954,9 @@ dolphin/exi/EXIUart.c:
 dolphin/sweep/sweep_80101194.c:
 	.text       start:0x80101194 end:0x80101204
 
+dolphin/exi/WriteUARTN.c:
+	.text       start:0x80101204 end:0x80101420
+
 dolphin/si/SIBios.c:
 	.text       start:0x80101420 end:0x80102B10
 	.data       start:0x8025AD40 end:0x8025AE58
