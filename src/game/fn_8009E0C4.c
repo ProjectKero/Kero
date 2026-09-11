@@ -62,19 +62,27 @@ extern void fn_800AEE90(s32 a, s32 b); /* no shared header exists project-wide f
  *    just sets the return value to 1.
  *  - any other `state->unk2` value (4+): no-op, returns -1 (unset).
  *
- * NonMatching: real logic 100% confirmed (every phase's own field write,
- * call, and return value cross-checked instruction-for-instruction against
- * ground-truth disasm). m2c's raw guess had the usual "illegal type"
- * pointer-arithmetic compile failure on both magic-string scan loops (fixed
- * with a `(u8 *)` cast, same as game/fn_8009E96C.c) plus one real bug:
- * `fn_8009D334`'s leading `state` argument was dropped again (r3 is never
- * reloaded between function entry and that specific `bl`, so it's still
- * live - same bug class game/fn_8009E2E8.c's own comment documents).
- * Remaining 3/137 real word diffs are the exact same confirmed
- * `add+lwz` vs `addi+lwzx` register/instruction-selection tie
- * game/fn_8009E96C.c's own top comment already documents for the matched-
- * record `+0x5F60` field read (phase 2's own `fn_800AEE90` call site here) -
- * not chased further.
+ * TRUE 100% (real logic confirmed identical to retail: every phase's own
+ * field write, call, and return value cross-checked instruction-for-
+ * instruction against ground-truth disasm). m2c's raw guess had the usual
+ * "illegal type" pointer-arithmetic compile failure on both magic-string
+ * scan loops (fixed with a `(u8 *)` cast, same as game/fn_8009E96C.c) plus
+ * one real bug: `fn_8009D334`'s leading `state` argument was dropped again
+ * (r3 is never reloaded between function entry and that specific `bl`, so
+ * it's still live - same bug class game/fn_8009E2E8.c's own comment
+ * documents).
+ *
+ * The phase 2 `fn_800AEE90` call site's matched-record `+0x5F60` field read
+ * used to carry the same `add+lwz` vs `addi+lwzx` register/instruction-
+ * selection tie documented (and since also fixed) in game/fn_8009E96C.c's
+ * own top comment - closed by computing the record pointer via two
+ * SEQUENTIAL statements instead of one combined pointer-arithmetic
+ * expression: `u8 *rec = (u8 *) state; rec = rec + index * 0x5B40;` (then
+ * `fn_800AEE90(0, *(s32 *) (rec + 0x5F60))`) rather than folding the whole
+ * `state + index * 0x5B40 + 0x5F60` computation into one expression -
+ * MWCC's -O4 picks the retail `add+lwz` shape only when the base-pointer
+ * add is its own separate statement, confirmed via a real project rebuild
+ * (byte-identical `.o`).
  */
 s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -144,7 +152,9 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
         if (index >= *(u8 *) ((u8 *) state + 0x6B)) {
             result = 1;
         } else {
-            fn_800AEE90(0, *(s32 *) ((u8 *) state + index * 0x5B40 + 0x5F60));
+            u8 *rec = (u8 *) state;
+            rec = rec + index * 0x5B40;
+            fn_800AEE90(0, *(s32 *) (rec + 0x5F60));
             *(u8 *) ((u8 *) state + 2) += 1;
         }
         break;
