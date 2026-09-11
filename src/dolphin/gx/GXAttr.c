@@ -398,3 +398,24 @@ void GXSetVtxAttrFmt(GXVtxFmt format, GXAttr attr, GXCompCnt count, GXCompType t
     __GXData->dirtyState |= GX_DIRTY_VAT;
     __GXData->dirtyVAT |= (u8)(1 << (u8)format);
 }
+
+/**
+ * @note Address: 0x800EB470
+ * @note Size: 0x280
+ *
+ * Direct port of pikmin2's real GXAttr.c GXSetVtxAttrFmtv. Appended here
+ * since contiguous with GXSetVtxAttrFmt above (was real-named-but-unclaimed,
+ * already called from GXInit.c's __GXInitGX before this session).
+ */
+void GXSetVtxAttrFmtv(GXVtxFmt format, GXVtxAttrFmtList *list) {
+    u32 *vatA = &__GXData->vatA[format];
+    u32 *vatB = &__GXData->vatB[format];
+    u32 *vatC = &__GXData->vatC[format];
+
+    for (; list->mAttr != GX_VA_NULL; list++) {
+        SETVAT(vatA, vatB, vatC, list->mAttr, list->mCount, list->mType, list->mFrac);
+    }
+
+    __GXData->dirtyState |= GX_DIRTY_VAT;
+    __GXData->dirtyVAT |= (u8)(1 << (u8)format);
+}
