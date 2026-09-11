@@ -10,6 +10,38 @@
 extern u32 StopAtNextInt;
 extern DVDLowCallback Callback;
 extern u32 WaitingCoverClose;
+extern OSAlarm AlarmForTimeout;
+
+/* SetTimeoutAlarm (pikmin2, Address: N/A) has no real address of its own -
+ * retail's -O4/-inline auto fully inlines it at every call site, matching
+ * the InitMetroTRK/TRKInitializeEndian pattern elsewhere in this project.
+ * Defined here (before its first use) rather than only forward-declared
+ * so MWCC's own inliner can see the body at DVDLowSeek's call site below -
+ * a plain prototype-only forward declaration left DVDLowSeek's own call
+ * un-inlined (a real `bl SetTimeoutAlarm` retail doesn't have). */
+static void SetTimeoutAlarm(OSTime timeout) {
+    OSCreateAlarm(&AlarmForTimeout);
+    OSSetAlarm(&AlarmForTimeout, timeout, AlarmHandlerForTimeout);
+}
+
+/**
+ * @note Address: 0x800D7864
+ * @note Size: 0x94
+ *
+ * Real verbatim port of pikmin2's own dvdlow.c DVDLowSeek (same address-
+ * contiguous placement, right before DVDLowWaitCoverClose below, and same
+ * exact 0x94 size). Previously-unclaimed gap, already real-named via
+ * symbols.txt.
+ */
+BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
+    StopAtNextInt = FALSE;
+    Callback = callback;
+    __DIRegs[2] = 0xab000000;
+    __DIRegs[3] = offset / 4;
+    __DIRegs[7] = 1;
+    SetTimeoutAlarm(OSSecondsToTicks(10));
+    return TRUE;
+}
 
 /**
  * @note Address: 0x800D78F8
@@ -42,16 +74,6 @@ BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
     StopAtNextInt = FALSE;
     __DIRegs[1] = 2;
     return TRUE;
-}
-
-extern OSAlarm AlarmForTimeout;
-
-/* SetTimeoutAlarm (pikmin2, Address: N/A) has no real address of its own -
- * retail's -O4/-inline auto fully inlines it here, matching the InitMetroTRK/
- * TRKInitializeEndian pattern elsewhere in this project. */
-static void SetTimeoutAlarm(OSTime timeout) {
-    OSCreateAlarm(&AlarmForTimeout);
-    OSSetAlarm(&AlarmForTimeout, timeout, AlarmHandlerForTimeout);
 }
 
 /* Confirmed via m2c against pikmin2's real dvdlow.c DVDLowReadDiskID -
