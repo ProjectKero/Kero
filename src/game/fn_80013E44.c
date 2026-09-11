@@ -8,6 +8,7 @@
 #include "game/fn_80041A14.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80141044.h"
+#include "game/QueryCollisionTreeRange.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -35,15 +36,6 @@ extern f32 lbl_8029CB3C;
 extern void fn_800BCC38(s32 a, void *actor, s32 zero);
 extern s32 fn_800C7A3C(void *track, f32 *pos, f32 *velAccum, f32 *normalOut, f32 threshold, f32 posY, f32 posX);
 extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
-/* TODO real definition (game/QueryCollisionTreeRange.c, itself confirmed
- * decompiled - see its own header) is 4-arg void*(void *root, void
- * *queryMin, void *queryMax, s32 mask) - this call site's own 5th
- * `radius` argument has NOT been independently disasm-verified against
- * retail; could be a genuine extra-argument bug (same class as the
- * MTRandom/AxisAngleToMtx44 K&R phantom-arg bugs found elsewhere this
- * session) or a real divergent call-site shape - left as-is pending
- * ground-truth verification, not silently "fixed" by guessing. */
-extern void *QueryCollisionTreeRange(u32 treeHandle, f32 *pos, f32 *out, s32 zero, f32 radius);
 /* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
  * its 3rd/4th params as generic void* - this file's own narrower f32*
  * pair here is the semantically correct match, not a disagreement:
@@ -270,9 +262,18 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
                 f32 dvec[3];
                 f32 rangeOut[3];
-                f32 radius = fn_800B7C14(arg0, dvec, lbl_8029CAE4);
+                /* fn_800B7C14's return (radius) is intentionally unused: its
+                 * value is real (drives dvec/the query box via side effect),
+                 * but ground-truth disasm at this call site confirms
+                 * QueryCollisionTreeRange's real prototype takes only 4 args
+                 * (see its own header/definition) - the compiled leftover in
+                 * f1 just happens to still be there going into the next
+                 * `bl` since nothing else touches a float register in
+                 * between, not a genuine 5th parameter. Verified via
+                 * rawdiff after removing the phantom arg: no regression. */
+                fn_800B7C14(arg0, dvec, lbl_8029CAE4);
 
-                face = QueryCollisionTreeRange(*(u32 *) (pool + 8), dvec, rangeOut, 0, radius);
+                face = QueryCollisionTreeRange(*(void **) (pool + 8), dvec, rangeOut, 0);
 
                 while (face != NULL) {
                     f32 hitPos[3];
