@@ -39,7 +39,7 @@ extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget, see game/Level
 extern u8 g_fadeStateWidget[0x40]; /* shared fade widget, see game/DolphinRuntimeState.c's own definition */
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
-extern void fn_8013FD1C(u8 *widget);
+extern void MaybeDrawColorFadeWidget(u8 *widget);
 
 /**
  * @note Address: 0x800710A4
@@ -81,7 +81,7 @@ extern void fn_8013FD1C(u8 *widget);
  * `MaybeSetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`fn_800BB32C`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
- * 2 shared widgets (`fn_8013FD1C`/`fn_8013F0F0`) before restoring render
+ * 2 shared widgets (`MaybeDrawColorFadeWidget`/`fn_8013F0F0`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
  * every other top-level state's own `update` uses.
  *
@@ -168,7 +168,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_800BC8B8();
 
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
     if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();

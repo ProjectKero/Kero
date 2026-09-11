@@ -8,7 +8,7 @@
  * (game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c,
  * game/LevelStateUpdate.c, all cross-referenced against
  * game/HubTransition.c's own writeup) always pass the shared loading/
- * progress-bar widget `g_colorFadeWidget`, paired with fn_801400A0's own
+ * progress-bar widget `g_colorFadeWidget`, paired with MaybeSetColorFadeWidgetThresholds's own
  * widget setup call. Real field meaning (a mode/state byte)
  * unconfirmed beyond the offset/width. True 100%. Graduated out of
  * the sweep pile.

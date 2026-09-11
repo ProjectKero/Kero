@@ -68,11 +68,11 @@ extern PadSlot* g_padStatus;
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
- * 0/4/8 (both f32) touched here. Field 0 (u8, via fn_8013FD1C's caller
+ * 0/4/8 (both f32) touched here. Field 0 (u8, via MaybeDrawColorFadeWidget's caller
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
 extern u8 g_colorFadeWidget[0xC];
 
@@ -386,7 +386,7 @@ void MaybeRunBootSequence(void) {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (g_colorFadeWidget[0] != 0) {
-                fn_8013FD1C(g_colorFadeWidget);
+                MaybeDrawColorFadeWidget(g_colorFadeWidget);
             }
             MaybeRestoreRenderState();
             MaybeFinishFrameCopy();

@@ -19,7 +19,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
-#include "game/fn_801400A0.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
 
 extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget, see game/LevelState.c's own use */
 extern s32 g_actorManager;
@@ -50,7 +50,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * 0x86B0-byte `g_levelData` blob, copies the same course/mode byte pair
  * out of `g_levelTransitionParams` (`+0x85F0`=course index, `+0x85F1`=
  * mode byte), and sets up the same shared progress-bar widget
- * (`g_colorFadeWidget`) via `fn_801400A0`.
+ * (`g_colorFadeWidget`) via `MaybeSetColorFadeWidgetThresholds`.
  *
  * 3 confirmed real structural differences from Champion's own init:
  *
@@ -395,7 +395,7 @@ void MaybeInitLevelStateAttractMode(void) {
     rectB[1] = (s32) lbl_8014C820[1];
     rectB[2] = (s32) lbl_8014C820[2];
     rectB[3] = (s32) lbl_8014C820[3];
-    fn_801400A0(g_colorFadeWidget, 1, rectA, rectB,
+    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, rectA, rectB,
         (s32) lbl_8014C820[2], (s32) lbl_8014C820[1], (s32) lbl_8014C820[0], rectB,
         lbl_8029E9F4, lbl_8029E9F8);
 

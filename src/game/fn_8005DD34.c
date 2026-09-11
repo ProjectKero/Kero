@@ -15,7 +15,7 @@
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 
 extern void *g_actorManager;
 
@@ -70,7 +70,7 @@ extern s8 g_fadeStateWidget;
 /* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
 /* the OPTIONS tab's own draw half - gated on state+0x30 */
 /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
-/* real signature: include/game/fn_8013FD1C.h - gated on g_colorFadeWidget's own first byte, still unclaimed */
+/* real signature: include/game/MaybeDrawColorFadeWidget.h - gated on g_colorFadeWidget's own first byte, still unclaimed */
 /* gated on g_fadeStateWidget, still unclaimed */
 
 /**
@@ -127,7 +127,7 @@ extern s8 g_fadeStateWidget;
  *     own per-mode dispatch recomputes every frame) is set, draws an
  *     extra overlay via the still-unclaimed fn_8005EE90.
  *  9. 2 independent, unrelated flag-gated calls: `g_colorFadeWidget`'s own
- *     first byte gates fn_8013FD1C(&g_colorFadeWidget) (still unclaimed);
+ *     first byte gates MaybeDrawColorFadeWidget(&g_colorFadeWidget) (still unclaimed);
  *     `g_fadeStateWidget` gates fn_8013F0F0() (still unclaimed, no args).
  * 10. Restores render state and finishes the frame copy
  *     (MaybeRestoreRenderState, MaybeFinishFrameCopy).
@@ -140,7 +140,7 @@ extern s8 g_fadeStateWidget;
  * cross-checked directly against ground-truth disasm. NonMatching, honest
  * first cut for a function this size - the 4 still-unclaimed sibling draw
  * helpers (fn_8005E0DC/fn_8005E240/fn_8005EA24/fn_8005EE90) and the 2
- * still-unclaimed flag-gated calls (fn_8013FD1C/fn_8013F0F0) are left as
+ * still-unclaimed flag-gated calls (MaybeDrawColorFadeWidget/fn_8013F0F0) are left as
  * well-evidenced externs rather than chased transitively, matching this
  * project's established scope convention for a cluster this size.
  */
@@ -251,7 +251,7 @@ void fn_8005DD34(void *state) {
     }
 
     if (g_colorFadeWidget != 0) {
-        fn_8013FD1C(&g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(&g_colorFadeWidget);
     }
     if (g_fadeStateWidget != 0) {
         fn_8013F0F0();

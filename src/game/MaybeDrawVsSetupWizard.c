@@ -24,7 +24,7 @@ extern s32 lbl_80262AD8[640];
 extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
 extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
 
-extern void fn_8013FD1C(u8 *widget);
+extern void MaybeDrawColorFadeWidget(u8 *widget);
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
  * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -
@@ -491,7 +491,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     }
 
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
     if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();

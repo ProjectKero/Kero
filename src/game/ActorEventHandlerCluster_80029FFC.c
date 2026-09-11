@@ -93,7 +93,7 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
 
 extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
 extern f32 lbl_8029CFA8;
-extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/fn_801400A0.h's own note about other reduced-arg call sites */
+extern void MaybeSetColorFadeWidgetThresholds(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/MaybeSetColorFadeWidgetThresholds.h's own note about other reduced-arg call sites */
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -113,7 +113,7 @@ extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f
  * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
  * the load/dequantize direction), into 2 float-pair scratch buffers via
  * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
- * by `lbl_8029BFFC`, then calls `fn_801400A0(&g_colorFadeWidget, list[-4],
+ * by `lbl_8029BFFC`, then calls `MaybeSetColorFadeWidgetThresholds(&g_colorFadeWidget, list[-4],
  * scratch1, scratch2, list[-1]_as_float, lbl_8029CFA8)` (the SAME
  * reduced-arg widget-setup call LevelStateUpdate.c/CharacterSelectState.c
  * use elsewhere) and sets `g_colorFadeWidget`'s own active-flag bit if its
@@ -174,7 +174,7 @@ void fn_8002A110(ActorEventRecord *record, s32 *list) {
         }
     }
 
-    fn_801400A0(g_colorFadeWidget, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
 
     if (g_colorFadeWidget[0] == 1) {
         g_colorFadeWidget[3] |= 1;

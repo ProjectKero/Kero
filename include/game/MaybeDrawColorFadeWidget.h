@@ -11,6 +11,6 @@
  * lbzu-vs-lbz addressing-mode residual (the real compile's `lbzu
  * r0, g_colorFadeWidget@l(r3)` load leaves r3 holding &g_colorFadeWidget as a
  * side effect, which IS the real arg0). */
-void fn_8013FD1C(u8 *widget);
+void MaybeDrawColorFadeWidget(u8 *widget);
 
 #endif

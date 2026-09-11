@@ -10,7 +10,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/fn_800ACD78.h"
 #include "game/fn_8013F0F0.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 
 extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
@@ -220,7 +220,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
         MaybeSetTextRenderState();
         if (g_colorFadeWidget[0] != 0) {
-            fn_8013FD1C(g_colorFadeWidget);
+            MaybeDrawColorFadeWidget(g_colorFadeWidget);
         }
         if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();

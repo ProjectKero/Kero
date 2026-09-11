@@ -44,7 +44,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_80131F4C.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/fn_80140FC4.h"
+#include "game/MaybeLerpColorFadeWidget.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformPoint.h"
 
@@ -56,16 +56,16 @@ extern s32 g_actorManager;
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
-/* fn_801400A0's real signature is the 10-arg shape in game/
- * fn_801400A0.h (confirmed by 3 other call sites), but THIS call site's
+/* MaybeSetColorFadeWidgetThresholds's real signature is the 10-arg shape in game/
+ * MaybeSetColorFadeWidgetThresholds.h (confirmed by 3 other call sites), but THIS call site's
  * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/
  * f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth disasm),
  * even though its `mode`=2 matches one of the 10-arg callers' own mode
  * value. Real historical prototype mismatch from separate compilation,
  * not a bug - kept local. */
-extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
+extern void MaybeSetColorFadeWidgetThresholds(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
  /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
@@ -152,7 +152,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * active player's record has bit 0x1000 set in its own `+8` word and the
  * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
  * and reconfigures the shared progress-bar widget (`g_colorFadeWidget`) via
- * `fn_801400A0`/`fn_80140098` - the SAME widget `InitLevelState` sets
+ * `MaybeSetColorFadeWidgetThresholds`/`fn_80140098` - the SAME widget `InitLevelState` sets
  * up and `game/GameBoot.c` also drives.
  *
  * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
@@ -179,7 +179,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  *
  * That "else" draw path's trail block hand-transcribes retail's own
  * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
- * `kero_ps_math_asm_blocks` memory): `fn_80140FC4` fills a 4-float output
+ * `kero_ps_math_asm_blocks` memory): `MaybeLerpColorFadeWidget` fills a 4-float output
  * from a constant input (`lbl_8029C8DC` x4) and `ctx+0x440`, then 2
  * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
  * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
@@ -204,7 +204,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * at this call site - see the extern's own comment above).
  *
  * Finishes by flushing the shared progress-bar widget if dirty
- * (`fn_8013FD1C`), and - if a "result pending" flag (`ctx+0x8618`) is
+ * (`MaybeDrawColorFadeWidget`), and - if a "result pending" flag (`ctx+0x8618`) is
  * set - formatting the pending message via `fn_8000D988`/`fn_8000DA6C`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
  * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
@@ -388,7 +388,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
-                fn_801400A0(g_colorFadeWidget, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
+                MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
                     lbl_8029C8C0, lbl_8029C8C4);
                 fn_80140098(g_colorFadeWidget, 2);
             }
@@ -489,7 +489,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         in4[1] = lbl_8029C8DC;
                         in4[2] = lbl_8029C8DC;
                         in4[3] = lbl_8029C8DC;
-                        fn_80140FC4(out4, in4, ctx + 0x440);
+                        MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
 
                         /* Real Gekko paired-single quantized-store, undecodable
                          * by m2c (see kero_ps_math_asm_blocks memory): multiply
@@ -610,7 +610,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         if (g_colorFadeWidget[0] != 0) {
-            fn_8013FD1C(g_colorFadeWidget);
+            MaybeDrawColorFadeWidget(g_colorFadeWidget);
         }
 
         if (ctx[0x8618] != 0) {

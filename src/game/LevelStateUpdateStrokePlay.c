@@ -20,7 +20,7 @@
 #include "game/fn_8008A620.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8012F588.h"
-#include "game/fn_80140FC4.h"
+#include "game/MaybeLerpColorFadeWidget.h"
 #include "game/fn_8004E574.h"
 #include "game/fn_8003E8FC.h"
 #include "game/fn_8000759C.h"
@@ -29,7 +29,7 @@
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006B074.h"
 #include "game/fn_800BB32C.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/fn_8000D988.h"
 #include "game/fn_8000DA6C.h"
 #include "game/fn_80066D40.h"
@@ -37,7 +37,7 @@
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/fn_80098FBC.h"
 #include "game/fn_80099064.h"
-#include "game/fn_801400A0_6arg.h"
+#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
@@ -108,7 +108,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * signature - see game/GetLanguage.c), then - if the "message shown" flag
  * (`ctx[0x8619]`) is clear and the active player's own record has bit
  * 0x1000 set in its `+8` word - clears `ctx[0x8618]` and reconfigures the
- * shared progress-bar widget via a 6-register `fn_801400A0` call
+ * shared progress-bar widget via a 6-register `MaybeSetColorFadeWidgetThresholds` call
  * (`widget=g_colorFadeWidget, kind=2, thresholdsA=lbl_80164850,
  * thresholdsB=lbl_80164860, e=lbl_8029C8C0, f=lbl_8029C8C4` - the SAME
  * `kind`=2 6-arg call shape game/LevelStateUpdate.c's own header comment
@@ -120,7 +120,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * into Champion's own globals regardless of which state calls it.
  */
 void fn_8000623C(void *ctx_, PadSlot *activePad) {
-/* real 6-arg call shape at THIS call site only, see game/fn_801400A0.h's own doc comment for the sibling case */
+/* real 6-arg call shape at THIS call site only, see game/MaybeSetColorFadeWidgetThresholds.h's own doc comment for the sibling case */
     extern void Nop_800CD024(s32 a);
     extern u8 lbl_80164850[]; /* == lbl_80164760+0xF0, Champion's own threshold pair, see game/LevelStateUpdate.c */
     extern u8 lbl_80164860[]; /* == lbl_80164760+0x100 */
@@ -134,7 +134,7 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
     if (ctx[0x8619] == 0 && (activePad->trg & 0x1000)) {
         ctx[0x8618] = 0;
         Nop_800CD024(0);
-        fn_801400A0_6arg(g_colorFadeWidget, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
+        MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
         fn_80140098(g_colorFadeWidget, 2);
     }
 }
@@ -449,7 +449,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = lbl_8029E8B4;
                 in4[2] = lbl_8029E8B4;
                 in4[3] = lbl_8029E8B4;
-                fn_80140FC4(out4, in4, ctx + 0x440);
+                MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
 
                 {
                     register f32 ps0, ps1, ps2;
@@ -499,7 +499,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
 
     if (ctx[0x8618] != 0) {

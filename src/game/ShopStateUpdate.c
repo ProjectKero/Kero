@@ -7,7 +7,7 @@
 #include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800ACD78.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
@@ -244,7 +244,7 @@ void MaybeUpdateShopState(s32 arg) {
         }
 
         if (g_colorFadeWidget[0] != 0) {
-            fn_8013FD1C(g_colorFadeWidget);
+            MaybeDrawColorFadeWidget(g_colorFadeWidget);
         }
         if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();

@@ -274,7 +274,7 @@ typedef enum GameStateIndex {
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
-                                       * seeds a progress-bar widget via fn_801400A0. `update`
+                                       * seeds a progress-bar widget via MaybeSetColorFadeWidgetThresholds. `update`
                                        * advances a wrapping `highlightPulsePhase` float (a 2D
                                        * highlight-glow pulse, not a rotation angle) by real elapsed
                                        * time (not a catch-up-tick count), polls up to 4 controllers

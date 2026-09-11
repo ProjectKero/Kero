@@ -10,7 +10,7 @@
 #include "game/fn_800ACD78.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_80129A10.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/fn_8013F0F0.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
@@ -141,7 +141,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     that growth value plus fixed offsets - matches a 640x480 render
  *     target.
  *  6. Runs 2 independent one-shot widget-flush hooks
- *     (`fn_8013FD1C`/`fn_8013F0F0`) gated by their own flag bytes
+ *     (`MaybeDrawColorFadeWidget`/`fn_8013F0F0`) gated by their own flag bytes
  *     (`g_colorFadeWidget`/`g_fadeStateWidget`), then finishes the frame.
  *
  * NonMatching (74.4% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
@@ -299,7 +299,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
     }
 
     if (g_colorFadeWidget != 0) {
-        fn_8013FD1C(&g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(&g_colorFadeWidget);
     }
     if (g_fadeStateWidget != 0) {
         fn_8013F0F0();

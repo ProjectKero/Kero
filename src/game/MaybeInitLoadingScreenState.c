@@ -5,7 +5,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/fn_8012ED64.h"
-#include "game/fn_801400A0_6arg.h"
+#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
 #include "game/SetProgressBarWidgetMode.h"
 
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup */
@@ -15,9 +15,9 @@ extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitMovieS
 extern void fn_800BC7EC(void); /* real 0-arg signature, see game/MaybeExitMovieState.c's own extern comment */
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
-extern u8 g_colorFadeWidget[0xA0]; /* shared UI transition widget - CONFIRMED mechanism (traced game/fn_8013FD1C.c's own still-unclaimed body, see memory kero_lbl_80262520_grow_widget_mechanism for the full writeup): fn_801400A0's thresholdsA/thresholdsB args are 2 endpoint value-pairs (start/end) stored into this widget at +0x10/+0x20; fn_8013FD1C lerps them (real paired-single `ps_sub`/`ps_madds0`, fn_80140FC4) by an elapsed/duration ratio, then quantizes the result to bytes via this project's own established GQR2/`g_colorQuantizeScale255` color-quantize idiom (same one game/fn_8003E8FC.c already documents) - i.e. this IS a lerped RGBA color, fed as one vertex attribute of a real `GXBegin(0x80 [GX_QUADS], 0, 4)` draw via raw write-gather-pipe FIFO writes (0xCC008000), not a call to any named `GXColor` wrapper. NOT a loading-progress bar (the game has no such visual - an existing "progress-bar" nickname elsewhere is a misread). */
+extern u8 g_colorFadeWidget[0xA0]; /* shared UI transition widget - CONFIRMED mechanism (traced game/MaybeDrawColorFadeWidget.c's own still-unclaimed body, see memory kero_lbl_80262520_grow_widget_mechanism for the full writeup): MaybeSetColorFadeWidgetThresholds's thresholdsA/thresholdsB args are 2 endpoint value-pairs (start/end) stored into this widget at +0x10/+0x20; MaybeDrawColorFadeWidget lerps them (real paired-single `ps_sub`/`ps_madds0`, MaybeLerpColorFadeWidget) by an elapsed/duration ratio, then quantizes the result to bytes via this project's own established GQR2/`g_colorQuantizeScale255` color-quantize idiom (same one game/fn_8003E8FC.c already documents) - i.e. this IS a lerped RGBA color, fed as one vertex attribute of a real `GXBegin(0x80 [GX_QUADS], 0, 4)` draw via raw write-gather-pipe FIFO writes (0xCC008000), not a call to any named `GXColor` wrapper. NOT a loading-progress bar (the game has no such visual - an existing "progress-bar" nickname elsewhere is a misread). */
 extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget */
-extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (fn_80140FC4 confirmed via disasm: thresholdsA is the ps_madds0 base operand), fed to fn_801400A0_6arg's own thresholdsA slot (see g_colorFadeWidget's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
+extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (MaybeLerpColorFadeWidget confirmed via disasm: thresholdsA is the ps_madds0 base operand), fed to MaybeSetColorFadeWidgetThresholds_6arg's own thresholdsA slot (see g_colorFadeWidget's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
 extern s32 kFadeColorTransparentBlack[4]; /* .rodata, real content {0, 0, 0, 0} - this screen's own lerp END (t=1) RGBA color, see kFadeColorOpaqueBlack. As RGBA: fully transparent black. Together: this screen's widget fades a black overlay from opaque to transparent. */
 extern f32 lbl_8029CBE4; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 extern u8 g_frameTimeNeedsReset;
@@ -47,7 +47,7 @@ extern u8 g_frameTimeNeedsReset;
  *
  * Finishes with the same shared g_colorFadeWidget/g_fadeStateWidget widget-setup
  * sequence this project's other MaybeInit*State siblings use verbatim
- * (fn_801400A0's own reduced 6-register call shape, `g_colorFadeWidget[3]
+ * (MaybeSetColorFadeWidgetThresholds's own reduced 6-register call shape, `g_colorFadeWidget[3]
  * |= 1`, fn_80140098(widget, 1), `g_fadeStateWidget[0] = 0`) - NOTE: despite
  * this widget's existing project-wide "progress-bar" nickname (see
  * game/CharacterSelectState.c/game/MaybeInitVsArenaState.c's own
@@ -94,7 +94,7 @@ void MaybeInitLoadingScreenState(void) {
     thresholdsB[2] = kFadeColorTransparentBlack[2];
     thresholdsB[3] = kFadeColorTransparentBlack[3];
 
-    fn_801400A0_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, lbl_8029CBE4, lbl_8029CBE4);
+    MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, lbl_8029CBE4, lbl_8029CBE4);
     g_colorFadeWidget[3] |= 1;
     fn_80140098(g_colorFadeWidget, 1);
     g_fadeStateWidget[0] = 0;

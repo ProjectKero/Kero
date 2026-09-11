@@ -43,7 +43,7 @@ extern s32 fn_800A210C(s32 bannerId);
  * This call site's own disasm confirms a 3rd scalar `s32` argument (a
  * flip/style flag), not the shared `void *` 1st-arg header's shape - kept
  * local like this project's other genuine cross-call-site signature
- * mismatches (see e.g. game/LevelStateUpdate.c's own fn_801400A0 note). */
+ * mismatches (see e.g. game/LevelStateUpdate.c's own MaybeSetColorFadeWidgetThresholds note). */
 extern void fn_800A2114(s32 bannerId, u16 mode, s32 flag);
 
 /* real body at 0x800A5B20, still raw asm - draws one small fixed-size

@@ -33,10 +33,10 @@
 #include "game/fn_8004E574.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80140A30.h"
-#include "game/fn_80140FC4.h"
+#include "game/MaybeLerpColorFadeWidget.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
@@ -448,7 +448,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                fn_80140FC4(out4, in4, ctx + 0x440);
+                MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
 
                 {
                     register f32 ps0, ps1, ps2;
@@ -512,7 +512,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_800BC8B8();
 
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
 
     MaybeRestoreRenderState();

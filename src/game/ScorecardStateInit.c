@@ -7,7 +7,7 @@
 #include "game/game.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
-#include "game/fn_801400A0.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/AmbientSoundChannel.h"
 
@@ -19,7 +19,7 @@ extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardS
 extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
 extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
-extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own fn_801400A0 callers */
+extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own MaybeSetColorFadeWidgetThresholds callers */
 extern s32 lbl_8014A730[4];
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
@@ -108,7 +108,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * UI panel records (`ctx+0x30`/`+0xC0`/`+0x150`) and a further block of
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
  * the viewport (`g_actorManager+0xC`) via `fn_800BDC50`, and configures the
- * shared progress-bar widget (`g_colorFadeWidget`, via `fn_801400A0`/
+ * shared progress-bar widget (`g_colorFadeWidget`, via `MaybeSetColorFadeWidgetThresholds`/
  * `fn_80140098`) plus an ambient sound channel (`MaybeSetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
@@ -433,7 +433,7 @@ void MaybeInitScorecardState(void) {
         thresholdsA[2] = lbl_8014A720[2];
         thresholdsA[3] = lbl_8014A720[3];
 
-        fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                     lbl_8014A730[2], lbl_8014A730[1], lbl_8014A730[0], lbl_8014A730,
                     lbl_8029E210, lbl_8029E250);
     }

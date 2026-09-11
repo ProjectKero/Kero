@@ -31,9 +31,9 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/fn_8013F0F0.h"
-#include "game/fn_801400A0.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
@@ -178,8 +178,8 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
  * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
  * screen's own small DVD sub-asset group via fn_8009DA84 above, and
- * finally configures the shared loading/progress-bar widget (`fn_801400A0`,
- * real 10-arg signature - game/fn_801400A0.h, same
+ * finally configures the shared loading/progress-bar widget (`MaybeSetColorFadeWidgetThresholds`,
+ * real 10-arg signature - game/MaybeSetColorFadeWidgetThresholds.h, same
  * thresholdsA/thresholdsB-copied-onto-the-stack shape as game/ShopState.c's
  * own MaybeInitShopState/game/HubTransitionAwaitSaveSlotSelectLoad.c) before
  * enabling ambient sound channel 3 and requesting a frame-time reset.
@@ -195,7 +195,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * m2c guess (real 3-arg signature, include/game/fn_800BAF34.h), fixed
  * memset's dropped-first-argument m2c guess (real 3-arg
  * `memset(ctx, 0, 0x2DF9E0)`, not `memset(0, 0x2DF9E0)`), and reproduced
- * the real `fn_801400A0` 10-arg call shape (a=thresholdsB[2],
+ * the real `MaybeSetColorFadeWidgetThresholds` 10-arg call shape (a=thresholdsB[2],
  * b=thresholdsB[1], c=thresholdsB[0], d=&thresholdsB - same pattern already
  * documented in game/HubTransitionAwaitSaveSlotSelectLoad.c's own top
  * comment) with real 16-byte-aligned stack locals for the dynamic-stack-
@@ -205,7 +205,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * function's own comment). Verified via tools/objdiff_check.py: 91.67%
  * instruction match (140 real instructions, 28 flagged - the large
  * majority plain register-number ties; one real remaining structural gap
- * is retail's `fn_801400A0` thresholdsA/thresholdsB argument-loading
+ * is retail's `MaybeSetColorFadeWidgetThresholds` thresholdsA/thresholdsB argument-loading
  * sequence using a `lwzu`-chained addressing form for one array where this
  * compile uses individual immediate-offset loads for both - tried the
  * game/HubTransitionAwaitSaveSlotSelectLoad.c-style unrolled-straight-line
@@ -283,7 +283,7 @@ void MaybeInitSaveSlotSelectState(void) {
             thresholdsB[i] = lbl_8014C850[i];
         }
 
-        fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                     thresholdsB[2], thresholdsB[1], thresholdsB[0], thresholdsB,
                     lbl_8029EAF0, lbl_8029EB04);
     }
@@ -328,10 +328,10 @@ void MaybeInitSaveSlotSelectState(void) {
  * widgets (`g_colorFadeWidget`/`g_fadeStateWidget`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
  * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes the
- * grow/fade widgets' own pending draw calls (fn_8013FD1C/fn_8013F0F0, gated
+ * grow/fade widgets' own pending draw calls (MaybeDrawColorFadeWidget/fn_8013F0F0, gated
  * on the SAME dirty byte the earlier per-iteration advance calls check -
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
- * pattern already documented in include/game/fn_8013FD1C.h), restores GX
+ * pattern already documented in include/game/MaybeDrawColorFadeWidget.h), restores GX
  * render state and finishes the frame copy, and finally forwards
  * `frameCopyPendingPtr` to Thunk_800BEC64 when a copy is pending.
  *
@@ -374,7 +374,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * the fn_800B9B10 call; (4) the tail `g_fadeStateWidget[0] != 0` check compiles
  * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
  * same documented addressing-mode class already flagged in include/game/
- * fn_8013FD1C.h. None chased further this pass. `lbl_8016EFF0`'s own 18
+ * MaybeDrawColorFadeWidget.h. None chased further this pass. `lbl_8016EFF0`'s own 18
  * callees and the shared hint-widget's exact field roles remain
  * undecompiled/raw-offset, same honest-first-cut bar as game/
  * UpdateVsArenaSetupState.c.
@@ -493,7 +493,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
     if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();

@@ -9,7 +9,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80141044.h"
-#include "game/fn_801400A0.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
 #include "game/fn_800C5A74.h"
 #include "game/game.h"
 
@@ -112,7 +112,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    functions (MaybeResetActorManager, ResetFontAtlases,
  *    SetDvdReadMode(1), fn_800AD458(g_actorManager, lbl_80167448+0xCC,
  *    0, 0), SetSyncDvdRead()) plus the same shared progress-bar-widget
- *    setup (fn_801400A0/fn_80140098 on g_colorFadeWidget) already established
+ *    setup (MaybeSetColorFadeWidgetThresholds/fn_80140098 on g_colorFadeWidget) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
  *    MaybeInitVsSetupState.c's own identical call shape, here fed from
  *    2 dedicated 4-word .rodata tables (lbl_8014CA00/lbl_8014CA10)
@@ -322,7 +322,7 @@ void MaybeInitVsArenaState(void) {
     thresholdsB[2] = lbl_8014CA10[2];
     thresholdsB[3] = lbl_8014CA10[3];
 
-    fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                 lbl_8014CA10[2], lbl_8014CA10[1], lbl_8014CA10[0], lbl_8014CA10, 1.0f, 0.5f);
     g_colorFadeWidget[3] |= 1;
     fn_80140098(g_colorFadeWidget, 1);

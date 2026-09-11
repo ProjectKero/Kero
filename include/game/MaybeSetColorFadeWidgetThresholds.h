@@ -17,6 +17,6 @@
  * real args at that one call site (separate-compilation historical
  * prototype mismatch, not a bug: kept as its own local 6-arg extern,
  * not reconciled onto this header). */
-void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
+void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
 
 #endif

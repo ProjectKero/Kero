@@ -5,11 +5,11 @@ extern void *g_actorManager;
 
 extern s32 kMovieFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
 extern s32 kMovieFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
-extern f32 lbl_8029EB38; /* fn_801400A0's own trailing e/f args - real role not confirmed */
+extern f32 lbl_8029EB38; /* MaybeSetColorFadeWidgetThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
 extern u8 g_colorFadeWidget[0xA0];
-extern void fn_801400A0(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* include/game/fn_801400A0.h */
+extern void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* include/game/MaybeSetColorFadeWidgetThresholds.h */
 extern void fn_80140098(void *widget, s32 mode);
 /* fn_800AF078/fn_800AE764: real role not confirmed - always called with a
  * single arg 0, next to the shared MaybeGetConfigField0x30/0x44 config-
@@ -33,7 +33,7 @@ extern s32 MaybeGetConfigField0x30(void);
  * shared `g_colorFadeWidget` lerped-RGBA-color/GX_QUADS-draw mechanism
  * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for
- * the full traced fn_801400A0->fn_8013FD1C->fn_80140FC4 chain), with
+ * the full traced MaybeSetColorFadeWidgetThresholds->MaybeDrawColorFadeWidget->MaybeLerpColorFadeWidget chain), with
  * real confirmed data kMovieFadeColorStart{0,0,0,0} ->
  * kMovieFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
  * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
@@ -68,7 +68,7 @@ s32 fn_8009EF48(void *state) {
         thresholdsB[2] = kMovieFadeColorEnd[2];
         thresholdsB[3] = kMovieFadeColorEnd[3];
 
-        fn_801400A0(widget, 2, thresholdsA, thresholdsB,
+        MaybeSetColorFadeWidgetThresholds(widget, 2, thresholdsA, thresholdsB,
             kMovieFadeColorEnd[2], kMovieFadeColorEnd[1], kMovieFadeColorEnd[0], kMovieFadeColorEnd,
             lbl_8029EB38, lbl_8029EB4C);
         fn_80140098(widget, 1);

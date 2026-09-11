@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80140FC4(f32 *out4, f32 *in4, void *colorPtr);
+void MaybeLerpColorFadeWidget(f32 *out4, f32 *in4, void *colorPtr);
 
 #endif

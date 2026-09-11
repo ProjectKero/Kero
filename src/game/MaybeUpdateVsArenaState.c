@@ -6,7 +6,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawOffsetQuad.h"
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/fn_8013F0F0.h"
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
@@ -67,7 +67,7 @@ extern void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex);
  *
  * Finishes with the same shared "flush progress-bar/fade widgets" tail
  * game/MaybeUpdateGashaponState.c's own tail uses (g_colorFadeWidget/
- * g_fadeStateWidget's own dirty-byte-gated fn_8013FD1C/fn_8013F0F0 calls),
+ * g_fadeStateWidget's own dirty-byte-gated MaybeDrawColorFadeWidget/fn_8013F0F0 calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
  * Z_COMPARE_ENABLE)/MaybeSetTextRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
@@ -150,7 +150,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         }
 
         if (g_colorFadeWidget[0] != 0) {
-            fn_8013FD1C(g_colorFadeWidget);
+            MaybeDrawColorFadeWidget(g_colorFadeWidget);
         }
         if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();

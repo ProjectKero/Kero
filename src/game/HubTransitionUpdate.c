@@ -56,7 +56,7 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
-#include "game/fn_8013FD1C.h"
+#include "game/MaybeDrawColorFadeWidget.h"
 #include "game/Message.h"
 #include "game/GameSystem.h"
 
@@ -789,7 +789,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
     if (g_colorFadeWidget[0] != 0) {
-        fn_8013FD1C(g_colorFadeWidget);
+        MaybeDrawColorFadeWidget(g_colorFadeWidget);
     }
     if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();

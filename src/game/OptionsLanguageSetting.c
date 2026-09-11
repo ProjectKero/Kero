@@ -8,7 +8,7 @@
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
 #include "game/fn_8012ED64.h"
-#include "game/fn_801400A0.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
@@ -18,7 +18,7 @@ extern u8 g_colorFadeWidget[0xC];
 extern u32 lbl_801436A0[4];
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
- * args read here, rest as f32 - likely read internally by fn_801400A0
+ * args read here, rest as f32 - likely read internally by MaybeSetColorFadeWidgetThresholds
  * through the `d` pointer both call sites pass this same array as). */
 extern u32 lbl_801436B0[8];
 extern f32 lbl_8029CBE4;
@@ -39,7 +39,7 @@ extern f32 lbl_8029CC04;
  * phase 7 (the shared idle/entry phase).
  *
  * NonMatching (84.37% fuzzy, was 72.67%): same real fix as
- * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical fn_801400A0 call site -
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical MaybeSetColorFadeWidgetThresholds call site -
  * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
  * own stack and passes pointers to those local copies as the 3rd/4th
  * args, not the raw globals. Not chased further past this. */
@@ -83,7 +83,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
                 thresholdsA[2] = lbl_801436A0[2];
                 thresholdsA[3] = lbl_801436A0[3];
 
-                fn_801400A0(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
+                MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
                             lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                             lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             }

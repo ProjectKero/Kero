@@ -87,7 +87,7 @@
  * candidate and RULED OUT: its own internal 15-step sub-state machine
  * (switched on the item's OWN byte 2, a second state var independent of
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
- * a group of 5 - each step just re-runs the same `fn_801400A0`/
+ * a group of 5 - each step just re-runs the same `MaybeSetColorFadeWidgetThresholds`/
  * `fn_80140098` progress-bar-widget setup `MaybeInitLoadingScreenState`
  * itself already runs (same globals: `g_colorFadeWidget`, the `kFadeColorOpaqueBlack`/
  * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that bar to fill
