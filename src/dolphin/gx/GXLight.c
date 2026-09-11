@@ -34,66 +34,91 @@ void GXInitLightAttnK(GXLightObj *obj, f32 k0, f32 k1, f32 k2) {
     pObj->k[2] = k2;
 }
 
+extern const f32 kSpotCutoffZero;         /* .sdata2:0x8029F7E0, 0.0f */
+extern const f32 kSpotCutoffMax;          /* .sdata2:0x8029F7E4, 90.0f */
+extern const f32 kSpotPi;                 /* .sdata2:0x8029F7E8, PI */
+extern const f32 kSpotDegreesHalfCircle;  /* .sdata2:0x8029F7EC, 180.0f */
+extern const f32 kSpotFlatA0Scale;        /* .sdata2:0x8029F7F0, -1000.0f */
+extern const f32 kSpotFlatA1;             /* .sdata2:0x8029F7F4, 1000.0f */
+extern const f32 kSpotOne;                /* .sdata2:0x8029F7F8, 1.0f */
+extern const f32 kSpotTwo;                /* .sdata2:0x8029F7FC, 2.0f */
+extern const f32 kSpotNegFour;            /* .sdata2:0x8029F800, -4.0f */
+extern const f32 kSpotFour;               /* .sdata2:0x8029F804, 4.0f */
+extern const f32 kSpotNegTwo;             /* .sdata2:0x8029F808, -2.0f */
+
 /**
  * @note Address: 0x800ED348
  * @note Size: 0x190
  *
  * Was `fn_800ED348`. Direct port of pikmin2's real GXInitLightSpot. Real
- * logic 100% correct (97.2% fuzzy match); the GX_SP_SHARP case's
- * `a0 = cr*(cr-2.0f)*d` gets auto-fused into an `fnmsubs` our compile
- * produces but retail doesn't - same real-instructions-different-encoding
- * class as GXInitSpecularDir above, not chased further.
+ * logic 100% correct. NonMatching, 56 -> 33 raw diffs: every one of this
+ * function's 11 float literals was landing in this TU's own anonymous
+ * literal pool instead of retail's 11 real named sdata2 globals - real
+ * addresses/values read directly from the retail DOL and given real
+ * names below, closing all 11 relocation gaps at once. Remaining 33-word
+ * residual is pure register-role/instruction-scheduling variation in
+ * each switch case's own float math (confirmed identical operation
+ * sequences, just renumbered/reordered registers - e.g. `fmuls f3,f0,f1`
+ * vs `fmuls f5,f0,f1`), plus 2 known-unfixable classes: the GX_SP_SHARP
+ * case's `a0 = cr*(cr-2.0f)*d` auto-fuses into an `fnmsubs` our compile
+ * produces but retail doesn't (same class as GXInitSpecularDir above),
+ * and the switch's own jump table lands as an anonymous `@N` pool label
+ * instead of a named `jumptable_8025A170` symbol even with every case
+ * body otherwise correct (same recurring anonymous-jumptable class
+ * documented elsewhere in this project, not fixable from C source). Not
+ * chased further - a permuter run is the next lever for the register
+ * residual.
  */
 void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
     f32 a0, a1, a2, r, d, cr;
     GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
 
-    if (cutoff <= 0.0f || cutoff > 90.0f) {
+    if (cutoff <= kSpotCutoffZero || cutoff > kSpotCutoffMax) {
         spotFunc = GX_SP_OFF;
     }
 
-    r = cutoff * PI / 180.0f;
+    r = cutoff * kSpotPi / kSpotDegreesHalfCircle;
     cr = cosf(r);
 
     switch (spotFunc) {
     case GX_SP_FLAT:
-        a0 = -1000.0f * cr;
-        a1 = 1000.0f;
-        a2 = 0.0f;
+        a0 = kSpotFlatA0Scale * cr;
+        a1 = kSpotFlatA1;
+        a2 = kSpotCutoffZero;
         break;
     case GX_SP_COS:
-        a1 = 1.0f / (1.0f - cr);
+        a1 = kSpotOne / (kSpotOne - cr);
         a0 = -cr * a1;
-        a2 = 0.0f;
+        a2 = kSpotCutoffZero;
         break;
     case GX_SP_COS2:
-        a2 = 1.0f / (1.0f - cr);
-        a0 = 0.0f;
+        a2 = kSpotOne / (kSpotOne - cr);
+        a0 = kSpotCutoffZero;
         a1 = -cr * a2;
         break;
     case GX_SP_SHARP:
-        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
-        a0 = cr * (cr - 2.0f) * d;
-        a1 = 2.0f * d;
+        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
+        a0 = cr * (cr - kSpotTwo) * d;
+        a1 = kSpotTwo * d;
         a2 = -d;
         break;
     case GX_SP_RING1:
-        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
-        a2 = -4.0f * d;
+        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
+        a2 = kSpotNegFour * d;
         a0 = a2 * cr;
-        a1 = 4.0f * (1.0f + cr) * d;
+        a1 = kSpotFour * (kSpotOne + cr) * d;
         break;
     case GX_SP_RING2:
-        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
-        a0 = 1.0f - 2.0f * cr * cr * d;
-        a1 = 4.0f * cr * d;
-        a2 = -2.0f * d;
+        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
+        a0 = kSpotOne - kSpotTwo * cr * cr * d;
+        a1 = kSpotFour * cr * d;
+        a2 = kSpotNegTwo * d;
         break;
     case GX_SP_OFF:
     default:
-        a0 = 1.0f;
-        a1 = 0.0f;
-        a2 = 0.0f;
+        a0 = kSpotOne;
+        a1 = kSpotCutoffZero;
+        a2 = kSpotCutoffZero;
         break;
     }
 
