@@ -320,6 +320,9 @@ game/LanguageSelectMenuDraw.c:
 game/DrawBootSplashBackground.c:
 	.text       start:0x800237E8 end:0x800238CC
 
+game/fn_800238CC.c:
+	.text       start:0x800238CC end:0x8002391C
+
 game/GetLanguage.c:
 	.text       start:0x8002391C end:0x80023958
 
@@ -1139,6 +1142,9 @@ game/ReceiveBlockingQueueMessage2.c:
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACA0
 
+game/fn_8007B478.c:
+	.text       start:0x8007B478 end:0x8007B4DC
+
 game/TryEnterState2AndResetFields.c:
 	.text       start:0x8007BA34 end:0x8007BA90
 
@@ -1205,6 +1211,12 @@ game/SetActorExtraDataFloats0x1C0x200x24.c:
 
 game/MaybeInitActorSubStateType3.c:
 	.text       start:0x80087844 end:0x8008787C
+
+game/fn_80087910.c:
+	.text       start:0x80087910 end:0x80087968
+
+game/fn_80087968.c:
+	.text       start:0x80087968 end:0x800879C0
 
 game/fn_80088198.c:
 	.text       start:0x80088198 end:0x80088300
@@ -2097,6 +2109,9 @@ game/ForwardVoidCallToFn800CDE7C.c:
 
 game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
+
+game/fn_800CD028.c:
+	.text       start:0x800CD028 end:0x800CD068
 
 game/InvokeMarker.c:
 	.text       start:0x800CD31C end:0x800CD3A8
