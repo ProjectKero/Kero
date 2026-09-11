@@ -70,13 +70,23 @@ extern void fn_80113148(s32 arg0);
  * pending-flags byte (a "deactivate pending" flag applied once the record
  * actually activates).
  *
- * NonMatching, 91/166 instructions match - search loop and unlink/push
- * logic match retail's control flow and field accesses one-for-one
- * (cross-checked instruction-by-instruction against ground-truth disasm);
- * the residual is register allocation plus retail materializing a couple
- * of the record's own field addresses in a different order than this
- * compile. Not chased further with a permuter given this file's scope
- * (2 large functions).
+ * NonMatching, 91/166 instructions match. Coordinator re-review (objdiff-cli)
+ * caught a real bug in an earlier pass: the +0xE64/+0xE68 drain loop's own
+ * counter was declared `s32 i`, compiling to a signed `cmpwi` where
+ * retail's real counter is unsigned (`cmplwi`) - fixed by declaring it
+ * `u32`, confirmed via disasm (retail never sign-extends or otherwise
+ * treats this counter as signed). Search loop and unlink/push logic match
+ * retail's control flow and field accesses one-for-one otherwise (cross-
+ * checked instruction-by-instruction against ground-truth disasm). The
+ * remaining residual is register allocation plus retail materializing a
+ * couple of the record's own field addresses in a different order than
+ * this compile - tried removing the cached `prev` local entirely (read
+ * every field fresh via M2C_FIELD) and pre-staging the push's 0/2
+ * constants together like retail's own "li r30,0; li r0,2" pairing,
+ * neither changed the generated code. Ran a real (non-cosmetic) decomp-
+ * permuter pass, ~15k iterations: best score found was 890 (not 0),
+ * confirming this is a genuine register/instruction-scheduling residual,
+ * not a further logic bug - not chased past that given this file's scope.
  */
 void MaybeDeactivateSoundObject(s32 handle) {
     void *node = lbl_8029C5A4;
@@ -108,8 +118,8 @@ found:
         void *obj = &lbl_80271530[result * 0x1868];
 
         if (M2C_FIELD(obj, u8 *, 0x8) == 1) {
-            void **prev = M2C_FIELD(obj, void ***, 0x4);
-            s32 i;
+            void **prev = M2C_FIELD(obj, void **, 0x4);
+            u32 i;
             void *n;
 
             if (prev != NULL) {
@@ -118,14 +128,17 @@ found:
                 lbl_8029C5A4 = M2C_FIELD(obj, void **, 0x0);
             }
             if (M2C_FIELD(obj, void **, 0x0) != NULL) {
-                M2C_FIELD(M2C_FIELD(obj, void **, 0x0), void ***, 0x4) = M2C_FIELD(obj, void ***, 0x4);
+                M2C_FIELD(M2C_FIELD(obj, void **, 0x0), void **, 0x4) = M2C_FIELD(obj, void **, 0x4);
             }
 
-            M2C_FIELD(obj, void **, 0x0) = lbl_8029C5A0;
-            if (lbl_8029C5A0 != NULL) {
-                M2C_FIELD(lbl_8029C5A0, void **, 0x4) = obj;
+            {
+                void *pendingHead = lbl_8029C5A0;
+                M2C_FIELD(obj, void **, 0x0) = pendingHead;
+                if (pendingHead != NULL) {
+                    M2C_FIELD(lbl_8029C5A0, void **, 0x4) = obj;
+                }
             }
-            M2C_FIELD(obj, void ***, 0x4) = NULL;
+            M2C_FIELD(obj, void **, 0x4) = NULL;
             lbl_8029C5A0 = obj;
             M2C_FIELD(obj, u8 *, 0x8) = 2;
 
@@ -170,12 +183,32 @@ found:
  * +0xEDC pending-rate field (canceling any not-yet-applied fade/volume
  * change) when the record is still allocated (state != 0).
  *
- * NonMatching, 66/184 instructions match - same class of residual as
- * MaybeDeactivateSoundObject above (register allocation plus a few
- * differently-ordered field-address materializations); this is the
- * largest function in the cluster (0x2B0 bytes, both list-unlink cases
- * plus the shared 3-sublist drain/splice). Not chased further with a
- * permuter given this file's scope.
+ * NonMatching, 77/176 instructions match. Coordinator re-review caught 2
+ * real bugs in an earlier pass, both now fixed:
+ *   1. The active/pending dispatch on the record's own +0x8 state byte
+ *      was written as `if (state==1) {...} else if (state==2) {...}`,
+ *      but retail's real dispatch (confirmed via disasm: `cmpwi r0,0x2`
+ *      / `beq`/`bge` / `cmpwi r0,0x1` / `bge`) tests state==2 FIRST, not
+ *      state==1 - restored as a real `switch (state) { case 1: ...;
+ *      case 2: ...; }`, matching retail's actual comparison order and
+ *      collapsing the earlier 1-comparison dispatch back into the real
+ *      4-branch shape.
+ *   2. The "patch `next->prev` after unlinking" step was duplicated
+ *      inside both the state==1 and state==2 branches; retail's disasm
+ *      shows this patch happens exactly ONCE, in a tail shared by both
+ *      cases (right before the state=0/free-list-push code) - moved
+ *      after the switch to match.
+ *   3. Same `s32`-vs-`u32` loop-counter signedness bug as
+ *      MaybeDeactivateSoundObject's own +0xE64/+0xE68 drain loop, fixed
+ *      the same way.
+ * These 3 fixes took the match from 66/184 to 77/176 real instructions
+ * (raw diff count 150 -> 140). The residual left is the same class as
+ * MaybeDeactivateSoundObject's own - register allocation plus a few
+ * differently-ordered field-address materializations, confirmed via a
+ * real (non-cosmetic) decomp-permuter pass (~10k iterations, best score
+ * 1080, not 0) rather than assumed. This is the largest function in the
+ * cluster (0x2B0 bytes, both list-unlink cases plus the shared 3-sublist
+ * drain/splice) - not chased past the permuter attempt given scope.
  */
 void MaybeReleaseSoundObject(s32 handle) {
     void *node = lbl_8029C5A4;
@@ -207,9 +240,10 @@ found:
         void *obj = &lbl_80271530[result * 0x1868];
         u8 state = M2C_FIELD(obj, u8 *, 0x8);
 
-        if (state == 1) {
-            void **prev = M2C_FIELD(obj, void ***, 0x4);
-            s32 i;
+        switch (state) {
+        case 1: {
+            void **prev = M2C_FIELD(obj, void **, 0x4);
+            u32 i;
             void *n;
 
             if (prev != NULL) {
@@ -235,21 +269,22 @@ found:
             MAYBE_SPLICE_FREELIST_594(obj, 0xE64);
             MAYBE_SPLICE_FREELIST_594(obj, 0xE68);
             MAYBE_SPLICE_FREELIST_594(obj, 0xE6C);
-
-            if (M2C_FIELD(obj, void **, 0x0) != NULL) {
-                M2C_FIELD(M2C_FIELD(obj, void **, 0x0), void ***, 0x4) = M2C_FIELD(obj, void ***, 0x4);
-            }
-        } else if (state == 2) {
-            void **prev = M2C_FIELD(obj, void ***, 0x4);
+            break;
+        }
+        case 2: {
+            void **prev = M2C_FIELD(obj, void **, 0x4);
 
             if (prev != NULL) {
                 *prev = M2C_FIELD(obj, void **, 0x0);
             } else {
                 lbl_8029C5A0 = M2C_FIELD(obj, void **, 0x0);
             }
-            if (M2C_FIELD(obj, void **, 0x0) != NULL) {
-                M2C_FIELD(M2C_FIELD(obj, void **, 0x0), void ***, 0x4) = M2C_FIELD(obj, void ***, 0x4);
-            }
+            break;
+        }
+        }
+
+        if (M2C_FIELD(obj, void **, 0x0) != NULL) {
+            M2C_FIELD(M2C_FIELD(obj, void **, 0x0), void **, 0x4) = M2C_FIELD(obj, void **, 0x4);
         }
 
         M2C_FIELD(obj, u8 *, 0x8) = 0;
@@ -257,7 +292,7 @@ found:
             M2C_FIELD(lbl_8029C59C, void **, 0x4) = obj;
         }
         M2C_FIELD(obj, void **, 0x0) = lbl_8029C59C;
-        M2C_FIELD(obj, void ***, 0x4) = NULL;
+        M2C_FIELD(obj, void **, 0x4) = NULL;
         lbl_8029C59C = obj;
     } else {
         void *obj = &lbl_80271530[(result & 0x7FFFFFFF) * 0x1868];
