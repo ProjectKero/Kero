@@ -1,5 +1,10 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameSystem.h"
+#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/fn_800AF078.h"
+#include "game/fn_800AE764.h"
+#include "game/MaybeGetConfigField0x30.h"
 
 extern void *g_actorManager;
 
@@ -9,8 +14,7 @@ extern f32 lbl_8029EB38; /* MaybeSetColorFadeWidgetThresholds's own trailing e/f
 extern f32 lbl_8029EB4C;
 
 extern u8 g_colorFadeWidget[0xA0];
-extern void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f); /* include/game/MaybeSetColorFadeWidgetThresholds.h */
-extern void fn_80140098(void *widget, s32 mode);
+extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet */
 /* fn_800AF078/fn_800AE764: real role not confirmed - always called with a
  * single arg 0, next to the shared MaybeGetConfigField0x30/0x44 config-
  * field cluster (address-adjacent to fn_800AE764), and reused verbatim
@@ -19,17 +23,21 @@ extern void fn_80140098(void *widget, s32 mode);
  * game/fn_8009D238.c, game/fn_8009DF78.c) - a generic shared cleanup
  * pair, not something specific to Movie state. Not renamed pending
  * that investigation. */
-extern void fn_800AF078(s32 arg);
-extern void fn_800AE764(s32 arg);
-extern s32 MaybeGetConfigField0x30(void);
 
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
  *
  * Movie state (GAME_STATE_MOVIE)'s own "wait for playback to finish,
- * then fade to black and transition" helper - real caller:
- * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c). Uses the SAME
+ * then fade to black and transition" sub-state handler - real caller:
+ * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), entries 3 and 4
+ * of its own 15-entry `g_movieStateHandlers` function-pointer dispatch table
+ * (indexed by `state->unk0`, called `(state, pad, dt)` - `pad`/`dt`
+ * unused here, kept for signature consistency with sibling entries per
+ * kero_dispatch_table_signature_consistency; most of the other 13
+ * entries are still unclaimed `fn_`-named functions, see
+ * game/MaybeUpdateMovieState.c's own top comment for the full list).
+ * Uses the SAME
  * shared `g_colorFadeWidget` lerped-RGBA-color/GX_QUADS-draw mechanism
  * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for
@@ -51,7 +59,7 @@ extern s32 MaybeGetConfigField0x30(void);
  * the frame-size gap entirely) but the remainder wasn't chased further
  * given the size of this cluster - see configure.py's own comment.
  */
-s32 fn_8009EF48(void *state) {
+s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0x44);
     u8 *widget = g_colorFadeWidget;
 

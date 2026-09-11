@@ -3,13 +3,13 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
+#include "game/fn_800BC618.h"
+#include "game/PlayUISound.h"
+#include "game/fn_80026D7C.h"
+#include "game/fn_800AF078.h"
 
 extern void *g_actorManager;
-extern void fn_800BC618(void); /* real 0-arg signature confirmed via this call site */
-extern void MaybePlayUISound(s32 soundId);
-extern void fn_80026D7C(s32 arg); /* real 1-arg signature confirmed via this call site */
-extern void fn_800AF078(s32 arg);
-extern s32 fn_800AF1C4(void);
+extern s32 fn_800AF1C4(void); /* no shared header exists project-wide for this one yet */
 
 /**
  * @note Address: 0x8009F0EC
@@ -17,14 +17,20 @@ extern s32 fn_800AF1C4(void);
  *
  * Movie state's own per-frame update helper - real caller:
  * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), entry 0 of its own
- * 8-entry `lbl_80172BC0` function-pointer dispatch table (indexed by
+ * 15-entry `g_movieStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; `pad->trg` (newly-pressed
- * buttons this frame, see include/game/GameSystem.h's PadSlot) IS used).
- * On `state->unk2==0` (first tick):
+ * buttons this frame, see include/game/GameSystem.h's PadSlot) IS used;
+ * most of the other 13 entries are still unclaimed `fn_`-named
+ * functions, see game/MaybeUpdateMovieState.c's own top comment for the
+ * full list). On `state->unk2==0` (first tick):
  * sets a flag on `state->unk10`'s own `+0x20` field, releases
- * `state->unk14` via fn_800BC618 if set, sets `actor->unk44->unk14` to
+ * `state->unk14` via fn_800BC618(state->unk14) if set (this file
+ * previously mis-declared fn_800BC618 as 0-arg despite
+ * include/game/fn_800BC618.h already documenting the real
+ * `void fn_800BC618(void *handle)` signature - fixed alongside the
+ * header-not-local-extern cleanup below), sets `actor->unk44->unk14` to
  * either `0xA` (with `actor->unk18` copied from `state->unk71`) or `0`
  * depending on `state->unk1`, starts movie playback if `state->unk6C` is
  * set, and advances `state->unk2`. Every tick: polls `fn_800AF1C4`
@@ -59,7 +65,7 @@ s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
         *(u16 *) ((u8 *) rec + 0x20) |= 4;
 
         if (*(void **) ((u8 *) state + 0x14) != NULL) {
-            fn_800BC618();
+            fn_800BC618(*(void **) ((u8 *) state + 0x14));
             *(void **) ((u8 *) state + 0x14) = NULL;
         }
 
