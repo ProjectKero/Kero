@@ -323,7 +323,7 @@ game/DrawBootSplashBackground.c:
 game/GetLanguage.c:
 	.text       start:0x8002391C end:0x80023958
 
-game/HubTransitionAwaitMovieState.c:
+game/HubTransitionAwaitSaveSlotSelectLoad.c:
 	.text       start:0x80023958 end:0x80023A8C
 
 game/OptionsMenu.c:

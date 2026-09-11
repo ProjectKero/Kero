@@ -58,7 +58,7 @@ extern f32 lbl_8029CC04;
  * address-computation order. Remaining gap is register-choice/
  * instruction-scheduling ties in the copy sequence, not chased further.
  */
-s32 MaybeHubTransitionAwaitMovieState(void *item) {
+s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
         /* Real stack-local copies (same technique as game/LevelState.c's
          * own rectA/rectB), NOT the raw globals passed by pointer - see

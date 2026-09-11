@@ -83,7 +83,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 cou
  * MaybeCharacterSelectConfirmPhase's own fn_801400A0 setup call - CONFIRMED
  * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
- * game/HubTransitionAwaitMovieState.c's own lbl_801436A0/lbl_801436B0 pair
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
  * for the SAME fn_801400A0(widget, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 extern s32 lbl_8014A9C0[4];
@@ -96,8 +96,8 @@ extern s32 lbl_8014A9D0[4];
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same fn_801400A0/fn_80140098 "loading-bar
- * completion gate" idiom as game/HubTransitionAwaitMovieState.c's own
- * MaybeHubTransitionAwaitMovieState (identical lbl_80262520 widget,
+ * completion gate" idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
+ * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical lbl_80262520 widget,
  * identical kind=2 call shape, identical ">=" progress-fill test). On its
  * own first tick (state->unk2==0, reset by the phase change into here) it
  * sets up the shared progress-bar widget once; every tick after that it

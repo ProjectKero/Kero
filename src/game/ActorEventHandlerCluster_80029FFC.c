@@ -148,7 +148,7 @@ void MaybeForwardEndingStateByte(ActorEventRecord *dest) {
  * to a byte) into `lbl_8029C174`, sets `g_gameStateFlags`'s
  * pending-transition bit, and requests a transition to
  * `GAME_STATE_ENDING` (18) - the same idiom as
- * HubTransitionAwaitMovieState.c's `g_nextGameStateIndex = ...;
+ * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex = ...;
  * g_gameStateFlags |= 0x1000;`. True 100%.
  */
 void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
