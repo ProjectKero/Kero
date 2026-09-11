@@ -12,8 +12,9 @@
  * pointer table (lbl_80169B4C, 0x18 bytes = 6 x 4-byte pointers) via
  * MaybeGetLanguage(), and a 6-entry x 8-byte-stride table
  * (lbl_80169FF8, 0x30 bytes) via g_gameSettings+5 (a save-slot/mode
- * byte) * 8; case 1 polls fn_800E66A8 (an async-status-style 3-value
- * out-param call reused elsewhere in this table's siblings) and
+ * byte) * 8; case 1 polls CARDProbeEx (2026-09-10: real name, was
+ * fn_800E66A8 - a real Dolphin SDK memory-card call, confirmed via
+ * dolphin/card.h) and
  * fn_800BC10C for the widget's own completion state; case 2/3 are
  * trivial state advances.
  *
@@ -91,6 +92,7 @@
  * restructuring without breaking the rest of the match. Not chased
  * further this pass. */
 #include <dolphin/types.h>
+#include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 
@@ -106,7 +108,6 @@ M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
-s32 fn_800E66A8(s32, s32 *, s32 *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -157,7 +158,7 @@ s32 fn_8009BC80(void *arg0) {
         M2C_FIELD(arg0, u8 *, 2) = 1;
         break;
     case 1:
-        temp_r3_2 = fn_800E66A8(0, &sp8, &spC);
+        temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
         switch (temp_r3_2) {
         case -1:
             var_r3 = 0;
