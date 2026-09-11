@@ -318,7 +318,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         MaybeAdvanceGrowState(lbl_80262520, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029EA78);
         fn_8008A758(ctx, g_actorManager);
-        fn_8013F894(lbl_8029C068, lbl_8029EA78);
+        fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
@@ -379,7 +379,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
     }
 
-    fn_8013F7B8(lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    fn_8013F7B8((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);

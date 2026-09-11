@@ -396,10 +396,10 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
         MaybeAdvanceGrowState(lbl_80262520, lbl_8029C9A0);
         MaybeAccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
-        fn_8013F894(lbl_8029C068, lbl_8029C9A0);
+        fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }
 
-    fn_8013F7B8(lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    fn_8013F7B8((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
