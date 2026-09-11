@@ -157,7 +157,7 @@ extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
-extern s32 fn_80011BA8(void *actor, void *obj, void **hitOut);
+#include "game/fn_80011BA8.h"
 
 /**
  * @note Address: 0x80016ADC
