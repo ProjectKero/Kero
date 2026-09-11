@@ -201,3 +201,78 @@ int GetFontCode(u16 code) {
 
     return 0;
 }
+
+/**
+ * @note Address: 0x800D2A54
+ * @note Size: 0x174
+ *
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c Decode (same
+ * exact size) - a real LZ-style decompressor for the font sheet data
+ * (mask-bit-driven literal-vs-back-reference chunk stream). NOT static
+ * (unlike pikmin2's own source) - still-unclaimed neighbors reference
+ * it by name too, same real link-order class as dolphin/os/OSFont.c's
+ * own lbl_8029BE28 comment documents. Address-contiguous right after
+ * GetFontCode above, so folded into this same file (also closes the
+ * gap that used to force GetFontCode.c/OSFont.c into 2 non-contiguous-
+ * range Objects()). TRUE 100% (raw_bytes_match: IDENTICAL) - the
+ * link-length computation (`count`) needed a genuinely separate temp
+ * local (computed in each if/else branch, then assigned to `count`
+ * once after) rather than assigning `count` directly in each branch -
+ * same value either way, but retail's real register choice only
+ * matches with the extra temp.
+ */
+void Decode(u8 *src, u8 *dst) {
+    s32 j;
+    s32 linkOfs;
+    s32 chunkPos;
+    s32 i;
+    s32 maskTblPos;
+    s32 linkTblOfs;
+    s32 chunksOfs;
+    s32 count;
+    s32 expandSize;
+    u32 maskBits;
+    u32 mask;
+
+    expandSize = *(s32 *) (src + 0x4);
+    linkTblOfs = *(s32 *) (src + 0x8);
+    chunksOfs = *(s32 *) (src + 0xC);
+
+    i = 0;
+    maskBits = 0;
+    maskTblPos = 16;
+
+    do {
+        if (maskBits == 0) {
+            mask = *(u32 *) (src + maskTblPos);
+            maskTblPos += sizeof(u32);
+            maskBits = sizeof(u32) * 8;
+        }
+
+        if (mask & 0x80000000) {
+            dst[i++] = src[chunksOfs++];
+        } else {
+            linkOfs = src[linkTblOfs] << 8 | src[linkTblOfs + 1];
+            linkTblOfs += sizeof(u16);
+
+            chunkPos = i - (linkOfs & 0x0FFF);
+            count = linkOfs >> 12;
+            {
+                s32 newCount;
+                if (count == 0) {
+                    newCount = src[chunksOfs++] + 0x12;
+                } else {
+                    newCount = count + 2;
+                }
+                count = newCount;
+            }
+
+            for (j = 0; j < count; j++, i++, chunkPos++) {
+                dst[i] = dst[chunkPos - 1];
+            }
+        }
+
+        mask <<= 1;
+        maskBits--;
+    } while (i < expandSize);
+}
