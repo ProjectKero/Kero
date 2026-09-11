@@ -1184,6 +1184,9 @@ game/MaybeUpdateVsSetupWizard.c:
 game/UpdateVsWizardCursorWidgetPos.c:
 	.text       start:0x80081414 end:0x8008150C
 
+game/MaybeExitVsSetupState.c:
+	.text       start:0x8008150C end:0x800815F4
+
 game/MaybeInitVsSetupState.c:
 	.text       start:0x800815F4 end:0x80081D48
 
