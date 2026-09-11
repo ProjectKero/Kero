@@ -1308,6 +1308,9 @@ game/MaybeDrawBottleCapGalleryPanel.c:
 game/BottleCapState.c:
 	.text       start:0x8008C378 end:0x8008C3C0
 
+game/MaybeInitBottleCapState.c:
+	.text       start:0x8008C3C0 end:0x8008C654
+
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
