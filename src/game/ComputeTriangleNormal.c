@@ -34,32 +34,53 @@ extern const f32 kFloatOne;
  * loop, `ComputeTriangleNormal(normal, pv0, pv1, pv2)` - only 3 of a quad face's 4
  * corners are used, which is sufficient for a planar face's normal.
  *
- * NonMatching, 10/59 instructions (raw_bytes_match) - the cross-product's
- * real per-lane math and the shared normalize tail are confirmed via
- * full instruction cross-check against ground-truth disasm, including
- * all 4 real register spill/reload round-trips in retail's own
- * cross-product (`edgeA.z`/`edgeB.z`/`edgeA.xy`/`edgeB.xy`, 2 of which
- * are dead stores with no observed reload but still real instructions -
- * reproducing them closed the length gap from 236/228 to 236/236 bytes
- * exactly). Remaining 10 diffs are pure register-scheduling/stack-slot
- * noise: 4 of the spill slots land at different stack offsets than
- * retail (tried reordering the 4 locals' declarations - shifted which
- * offsets differ but did not close the gap, so stack-slot assignment
- * here isn't simple declaration order), plus the final near-zero-length
- * epsilon check compiles as `bnelr` (direct early return) here vs
- * retail's real `bne <label>` branching to a shared fall-through
- * epilogue (tried a plain-C `if` rewrite of the same check - regressed
- * to 18 diffs/240 bytes, reverted) - the 2 forms are behaviorally
- * identical but different encodings, and the 2 subsequent `fdivs`/
- * `ps_muls0` register picks (f7 here vs retail's f8) are downstream of
- * that same difference. RE-CONFIRMED 2026-09-06: a fresh decomp-
- * permuter run (genetic mode, ~8,750 combined iterations across 2
- * separate parallelism settings) never beat the base score of 215 -
- * the large majority of candidates failed to even compile, since
- * almost this whole function's real body is 4 PERM_IGNORE-wrapped
- * `asm{}` blocks the permuter can't restructure, leaving only the 8
- * local declarations as moveable surface (the same space already
- * exhausted by hand, see above). Genuine plateau, not chased further.
+ * NonMatching, 6/59 instructions (raw_bytes_match, down from 10) - the
+ * cross-product's real per-lane math and the shared normalize tail are
+ * confirmed via full instruction cross-check against ground-truth
+ * disasm, including all 4 real register spill/reload round-trips in
+ * retail's own cross-product (`edgeA.z`/`edgeB.z`/`edgeA.xy`/`edgeB.xy`,
+ * 2 of which are dead stores with no observed reload but still real
+ * instructions - reproducing them closed the length gap from 236/228 to
+ * 236/236 bytes exactly).
+ *
+ * RECHECKED 2026-09-10: closed 4 of the 10 diffs. The final near-zero-
+ * length epsilon check's `bne`/`bnelr` gap was a real, fixable bug in
+ * this file's own hand-written asm, not a compiler tie - retail's real
+ * `bne <label>` falls through to the SAME auto-generated epilogue the
+ * function's normal (non-early-return) path already uses, so the fix is
+ * a `bne skip_divide` that branches to a `skip_divide:` label placed at
+ * the very end of the final asm block (letting the compiler's own
+ * epilogue insertion after it do the real work), not a hand-written
+ * `bnelr`/plain-C `if` (both previously tried and previously described
+ * as "behaviorally identical" - they are NOT: a raw `bnelr` in hand
+ * asm skips the compiler's own frame teardown for that return path,
+ * which just happens to still raw-byte-compare close because this
+ * function's frame holds no live data by that point). This also freed
+ * up the register picked for the trailing `fdivs`/`ps_muls0` (needed a
+ * genuinely fresh temp, not a reused one) - adding a 9th `register f32
+ * ps_8` and using it there instead of reusing `ps_7` closed that gap too
+ * (retail's `f8` vs the old `f7`).
+ *
+ * Remaining 6 diffs are purely the 4 cross-product spill slots landing
+ * at different stack offsets than retail (0x8/0xc/0x10/0x18 here vs
+ * retail's 0x8/0x10/0x14/0x1c) - tried reordering the 4 locals'
+ * declarations (both the original order and its exact reverse) and
+ * dropping the `aligned(8)` attribute from `edgeAxy`: neither changed
+ * this compile's own offset assignment at all (always buckets the two
+ * 4-byte scalars low and the two 8-byte pairs high, regardless of
+ * declaration order), while retail's real offsets are simply ascending
+ * in declaration order with no size-based bucketing - a genuine,
+ * confirmed MWCC stack-slot-allocation difference for paired-single
+ * spill temps, not reachable via reordering. RE-CONFIRMED 2026-09-06 (predating
+ * this pass's fix above): a decomp-permuter run (genetic mode, ~8,750
+ * combined iterations across 2 separate parallelism settings) never beat
+ * the base score of 215 - the large majority of candidates failed to
+ * even compile, since almost this whole function's real body is 4
+ * PERM_IGNORE-wrapped `asm{}` blocks the permuter can't restructure,
+ * leaving only the local declarations as moveable surface. A fresh
+ * permuter run against the new (6-diff) base would be the next lever if
+ * revisited, since the earlier run's base score predates this pass's
+ * fix.
  */
 void ComputeTriangleNormal(register void *outNormal, register void *p0, register void *p1, register void *p2) {
     f32 edgeBxy[2] __attribute__((aligned(8)));
@@ -70,7 +91,7 @@ void ComputeTriangleNormal(register void *outNormal, register void *p0, register
     register f32 *pEdgeBz = &edgeBz;
     register f32 *pEdgeAxy = edgeAxy;
     register f32 *pEdgeAz = &edgeAz;
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8;
 
     {
         register const f32 *pNRCoef = &kRsqrtNRCoeffs;
@@ -139,7 +160,7 @@ void ComputeTriangleNormal(register void *outNormal, register void *p0, register
             lfs      ps_0, 0(pEpsilon)
             fcmpo    cr0, ps_1, ps_0
             cror     2, 1, 2
-            bnelr
+            bne      skip_divide
         }
 #endif // clang-format on
     }
@@ -150,12 +171,13 @@ void ComputeTriangleNormal(register void *outNormal, register void *p0, register
         ASM {
             lfs      ps_0, 0(pOne)
             psq_l    ps_2, 0(outNormal), 0, 0
-            fdivs    ps_7, ps_0, ps_1
+            fdivs    ps_8, ps_0, ps_1
             psq_l    ps_0, 8(outNormal), 1, 0
-            ps_muls0 ps_2, ps_2, ps_7
-            ps_muls0 ps_0, ps_0, ps_7
+            ps_muls0 ps_2, ps_2, ps_8
+            ps_muls0 ps_0, ps_0, ps_8
             psq_st   ps_2, 0(outNormal), 0, 0
             psq_st   ps_0, 8(outNormal), 1, 0
+        skip_divide:
         }
 #endif // clang-format on
     }
