@@ -82,11 +82,29 @@ static void WriteCallback(s32 chan, s32 result) {
  * - __CARDUpdateFatBlock's own callback below, writing the just-erased
  * FAT block back out via __CARDWrite/WriteCallback above. Ported
  * directly from ac-decomp's src/static/dolphin/card/CARDBlock.c.
+ *
+ * NonMatching, 99.82% fuzzy (4/50 instructions). ac-decomp's source ports
+ * the addr computation as one expression (`(fat - workArea) /
+ * CARD_SYSTEM_BLOCK_SIZE * sectorSize`), which compiled with an 8-byte-
+ * short stack frame here (every saved-register/outgoing-arg offset off by
+ * 0x8, 9/50 raw word diffs). Splitting out a real `blockIndex` local for
+ * the intermediate division result closed the frame-size gap outright
+ * (9 -> 4 diffs) - real evidence retail's own source used a named
+ * intermediate here, not just a byte-match trick. Remaining 4-word
+ * residual is a pure register-role swap (retail keeps the division result
+ * in r0/sectorSize in r3 for the final `mullw`; this compile picks the
+ * opposite) in the 2 loads + subf + srwi feeding that multiply - tried
+ * computation-order swap (sectorSize read before blockIndex), a named
+ * `workArea` temp, and `s32` vs `u32` typing on `blockIndex`; all no-ops.
+ * Not chased further; the final `mullw r4,r3,r0` itself already matches
+ * byte-for-byte either way since multiplication is commutative at the
+ * instruction level.
  */
 static void EraseCallback(s32 chan, s32 result) {
     CARDControl *card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
     CARDCallback callback;
     CARDFatBlock *fat;
+    u32 blockIndex;
     u32 addr;
 
     if (result < 0) {
@@ -94,7 +112,8 @@ static void EraseCallback(s32 chan, s32 result) {
     }
 
     fat = __CARDGetFatBlock(card);
-    addr = ((u32) fat - (u32) card->workArea) / CARD_SYSTEM_BLOCK_SIZE * card->sectorSize;
+    blockIndex = ((u32) fat - (u32) card->workArea) / CARD_SYSTEM_BLOCK_SIZE;
+    addr = blockIndex * card->sectorSize;
     result = __CARDWrite(chan, addr, CARD_SYSTEM_BLOCK_SIZE, fat, WriteCallback);
     if (result < 0) {
         goto error;
