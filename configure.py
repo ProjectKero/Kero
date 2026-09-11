@@ -743,6 +743,7 @@ config.libs = [
             Object(Matching, "game/HubTransition.c"),
             Object(Matching, "game/HubTransitionForwardToConfirm.c"),
             Object(Matching, "game/HubTransitionEntry.c"),
+            Object(NonMatching, "game/MaybeExitLoadingScreenState.c"),  # MaybeExitLoadingScreenState (0x8002599C, size 0x94): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. GAME_STATE_LOADING (0)'s real exit handler. Clears pad slot 1's flags, mutes the ambient sound channel, conditionally releases the state's own +0xa4 field via fn_800BC618, conditionally frees +0x9c/+0xa0, then unconditionally GameHeapFrees the whole state blob (no null check on `state` itself here, unlike the sibling exit-handlers landed earlier this session). See file's own top comment.
             Object(Matching, "game/DrawBootSplashBackground.c"),
             Object(Matching, "game/fn_800238CC.c"),
             Object(Matching, "game/GetLanguage.c"),
