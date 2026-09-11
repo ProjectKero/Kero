@@ -98,3 +98,67 @@ block_8:
 block_9:
     return 1;
 }
+
+/**
+ * @note Address: 0x8012F3A4
+ * @note Size: 0xD8
+ *
+ * Same "indexed array" struct family as the 2 siblings above (+0 stride,
+ * +4 capacity, +8 count, +0xC chunk size, +0x14 base ptr) - reserves
+ * `n` more elements by growing the count from its current +8 by `n`
+ * (not to an absolute count, unlike MaybeGrowIndexedElementArray), using
+ * the identical chunk-rounding/Z_Realloc-or-GameHeapAlloc growth logic,
+ * then returns a pointer to the START of the newly-appended region
+ * (`basePtr + oldCount*stride`) rather than a plain status code. Growth
+ * only happens if the new count would exceed the current capacity.
+ * Returns NULL only if the underlying allocate/reallocate call fails.
+ * TRUE 100% - reused MaybeGrowIndexedElementArray's own already-
+ * confirmed rounding-expression shape (`(count+chunk-1)/chunk` split
+ * into its own statement, `newCapacity * chunk` operand order) verbatim.
+ * Needed local declaration order `newCapacity, oldCount, newCount,
+ * chunk` (not source-usage order) to match retail's real r29/r30/r31
+ * register assignment for the 3 values that must survive the
+ * Z_Realloc/GameHeapAlloc call - any other order tried left a
+ * register-swap residual.
+ */
+void *MaybeAppendIndexedElementArray(void *arg0, u32 n) {
+    u32 newCapacity;
+    u32 oldCount;
+    u32 newCount;
+    u32 chunk;
+    u32 allocResult;
+    s32 ok;
+
+    oldCount = M2C_FIELD(arg0, u32 *, 8);
+    newCount = oldCount + n;
+    if (newCount > oldCount) {
+        if (newCount > (u32) M2C_FIELD(arg0, u32 *, 4)) {
+            chunk = M2C_FIELD(arg0, u32 *, 0xC);
+            newCapacity = (newCount + chunk - 1) / chunk;
+            newCapacity = newCapacity * chunk;
+            if ((u32) M2C_FIELD(arg0, u32 *, 0x14) != 0U) {
+                allocResult = (u32) Z_Realloc((void *) M2C_FIELD(arg0, u32 *, 0x14), newCapacity * M2C_FIELD(arg0, s32 *, 0));
+            } else {
+                allocResult = (u32) GameHeapAlloc(newCapacity * M2C_FIELD(arg0, s32 *, 0));
+            }
+            if (allocResult == 0U) {
+                ok = 0;
+            } else {
+                M2C_FIELD(arg0, u32 *, 4) = newCapacity;
+                M2C_FIELD(arg0, u32 *, 0x14) = allocResult;
+                goto block_8;
+            }
+        } else {
+block_8:
+            M2C_FIELD(arg0, u32 *, 8) = newCount;
+            goto block_9;
+        }
+    } else {
+block_9:
+        ok = 1;
+    }
+    if (ok != 0) {
+        return (void *) (M2C_FIELD(arg0, u32 *, 0x14) + M2C_FIELD(arg0, s32 *, 0) * oldCount);
+    }
+    return NULL;
+}
