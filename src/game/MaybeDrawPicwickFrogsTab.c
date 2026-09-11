@@ -71,6 +71,7 @@ typedef struct {
 
 #include "game/ForwardSimpleEvent1.h"
 #include "game/fn_800A5F68.h"
+#include "game/fn_801378AC.h"
 
 /* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target,
  * called DIRECTLY at this file's own 2 sites (bypassing the wrapper) with
@@ -92,7 +93,6 @@ typedef struct {
  * argument (`+0x55`), i.e. the bio is positioned relative to how wide the
  * name string rendered. Not itself decompiled here (out of this
  * function's own scope, a separate text/font-metrics subsystem). */
-extern s32 fn_801378AC(u8 *str);
 
 /**
  * @note Address: 0x8005E73C

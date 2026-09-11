@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
+#include "game/fn_80140120.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -16,7 +17,6 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
  * NOT a 1-arg K&R-truncated signature. Sibling of fn_80140174
  * (game/BuildNodeWorldToLocalMtx.c), which applies 1/scale instead of
  * scale directly. */
-extern void fn_80140120(void *outMtx, void *scale);
 
 /**
  * @note Address: 0x8012A244

@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 #include "game/PSMathAsm.h"
+#include "game/fn_80140174.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -17,7 +18,6 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
  * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
  * Sibling of fn_80140120 (game/BuildNodeLocalToWorldMtx.c), which applies
  * `scale` directly instead of its reciprocal. */
-extern void fn_80140174(void *outMtx, void *invScale);
 
 /**
  * @note Address: 0x8012A03C

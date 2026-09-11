@@ -5,6 +5,12 @@
 #include "game/TableSin.h"
 #include "dsp/fn_80113624.h"
 #include "dsp/fn_80113E44.h"
+#include "dsp/fn_8011BCEC.h"
+#include "dsp/fn_8011C7BC.h"
+#include "dsp/fn_8011C804.h"
+#include "dsp/fn_8011C84C.h"
+#include "dsp/fn_8011D548.h"
+#include "dsp/fn_8011DA08.h"
 
 /* Sound-object voice-state array base pointer: fn_80107990 indexes it as
  * `(u8 *) lbl_8029C5D8 + arg0 * 0x404`, a 0x404-byte-stride record per
@@ -21,12 +27,6 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
                           * extension, only possible if this is really one s64, not 2
                           * hi/lo halves reconstructed via shift-or) */
 
-extern u32 fn_8011D548(s32 arg0);
-extern u16 fn_8011C7BC(void *arg0);
-extern u16 fn_8011C84C(void *arg0);
-extern u16 fn_8011BCEC(s32 arg0, u8 arg1, u8 arg2);
-extern u16 fn_8011C804(void *arg0, s32 arg1);
-extern void fn_8011DA08(s32 arg0, u16 arg1);
 
 /* Retail compiles every one of this function's "flags" checks as a flat,
  * branchless AND/XOR/OR sequence testing BOTH +0x118 and +0x114 words at

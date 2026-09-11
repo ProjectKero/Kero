@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/fn_800A8E64.h"
+#include "game/fn_8012F47C.h"
 
 extern f32 lbl_8029ECB0; /* FLT_MAX - AABB min-init constant */
 extern f32 lbl_8029ECB4; /* -FLT_MAX - AABB max-init constant */
@@ -8,7 +9,6 @@ extern f32 lbl_8029ECB4; /* -FLT_MAX - AABB max-init constant */
 /* Not yet decompiled (real single-arg "allocate one pool element" helper,
  * already-confirmed real 1-arg shape via game/fn_800ACD78.c-class callers
  * project-wide) - out of this claim's own scope. */
-extern void *fn_8012F47C(void *pool);
 
 /* Real sibling, immediately after this function in the same
  * previously-unclaimed blob - tail-called with this function's own

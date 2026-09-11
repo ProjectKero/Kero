@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
-extern void fn_80138B30(void *arg0, void *arg1, void *arg2);
+#include "dsp/fn_80138B30.h"
 /* fn_80140DE4/fn_80143340's shared headers type their 2nd param f32* -
  * this file's own call sites pass a u8*-typed pointer expression
  * (`dst + 0x10` etc), which MWCC refuses to implicitly convert to f32*

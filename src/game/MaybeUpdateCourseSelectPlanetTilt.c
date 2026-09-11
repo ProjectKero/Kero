@@ -11,6 +11,7 @@
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
 #include "game/fn_800482D4.h"
+#include "game/fn_80140B1C.h"
 
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* see game/MaybeUpdateCourseSelectSelection.c's own extern comment - only element [2] is used here */
@@ -28,7 +29,7 @@ extern f32 lbl_8029D3DC;
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
 extern void fn_80143168(void *dest, f32 *quat); /* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's fn_801420F8 and game/MaybeUpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
-extern void fn_80140B1C(void *actor, void *a, void *b); /* called every frame with (g_actorManager+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
+/* called every frame with (g_actorManager+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
 extern void fn_800478EC(void *handle, s32 index); /* real 2-arg shape confirmed via 3 call sites here (indices 0/0xA/0xB) plus game/CourseSelectStateInit.c's own already-decompiled sibling calls */
 
 /**

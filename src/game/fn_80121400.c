@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSCache.h>
+#include "game/fn_801263C0.h"
+#include "game/fn_80126A3C.h"
+#include "game/fn_801270E4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -18,9 +21,9 @@ extern f32 lbl_8029FD30;       /* .sdata2:0x8029FD30 */
 extern f32 lbl_8029FD34;       /* .sdata2:0x8029FD34 */
 extern f32 lbl_8029FD38;       /* .sdata2:0x8029FD38 */
 
-extern void fn_801263C0(void *a, void *b); /* not yet decompiled, size 0x67C */
-extern void fn_80126A3C(void *a, void *b); /* not yet decompiled, size 0x6A8 */
-extern void fn_801270E4(void *a, void *b); /* not yet decompiled, size 0x6A8 */
+/* not yet decompiled, size 0x67C */
+/* not yet decompiled, size 0x6A8 */
+/* not yet decompiled, size 0x6A8 */
 
 /* Audio/DSP per-voice mix-and-transform step, called once per active voice
  * (lbl_8029C850->0x696, a u16 voice count) from a loop over `lbl_8029C850`

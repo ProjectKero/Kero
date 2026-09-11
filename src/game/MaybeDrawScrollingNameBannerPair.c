@@ -10,6 +10,7 @@
 #include "game/sweep/fn_800A1E6C.h"
 #include "game/fn_8009A59C.h"
 #include "game/fn_800A5C34.h"
+#include "game/fn_801397D0.h"
 
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c; this function's own +0x2F8/+0x2FA reads cross into the address-contiguous next symbol (lbl_80173230) - see this file's own top comment */
 extern void *lbl_80166248; /* real u32[44], game/sweep_data/sweep_data_80164714.c - read here as a per-language/per-index BYTE table (5-byte stride), kept as an opaque base pointer to avoid a conflicting redeclaration */
@@ -20,7 +21,6 @@ extern f32 lbl_8029EC08, lbl_8029EC0C, lbl_8029EC10, lbl_8029EC14, lbl_8029EC18;
 extern f32 lbl_8029EC1C, lbl_8029EC20, lbl_8029EC24, lbl_8029EC28;
 extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
 
-extern void fn_801397D0(void *table, s32 kind, f32 *out2, f32 param);
 
 /**
  * @note Address: 0x800A0318

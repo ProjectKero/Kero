@@ -8,6 +8,7 @@
 #include "game/fn_800367B4.h"
 #include "game/fn_80036A24.h"
 #include "game/fn_80036C98.h"
+#include "game/fn_801409B0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -32,7 +33,6 @@ extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorP
                                          calls. */
 extern s32 fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
-extern f32 fn_801409B0(f32 a, f32 b, f32 c);
 extern void *g_actorManager;
 extern void *g_levelData;
 

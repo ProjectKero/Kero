@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/fn_80134AE8.h"
 
-extern void fn_80134AE8(void *ownerPtr, s32 flag); /* real body not yet ported; 2-arg signature confirmed via this call site only */
+/* real body not yet ported; 2-arg signature confirmed via this call site only */
 
 /**
  * @note Address: 0x80029FD4

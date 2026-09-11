@@ -37,6 +37,7 @@
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/fn_80098FBC.h"
 #include "game/fn_80099064.h"
+#include "game/fn_801400A0_6arg.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
@@ -119,7 +120,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * into Champion's own globals regardless of which state calls it.
  */
 void fn_8000623C(void *ctx_, PadSlot *activePad) {
-    extern void fn_801400A0_6arg(u8 *widget, s32 kind, void *thresholdsA, void *thresholdsB, f32 e, f32 f); /* real 6-arg call shape at THIS call site only, see game/fn_801400A0.h's own doc comment for the sibling case */
+/* real 6-arg call shape at THIS call site only, see game/fn_801400A0.h's own doc comment for the sibling case */
     extern void Nop_800CD024(s32 a);
     extern u8 lbl_80164850[]; /* == lbl_80164760+0xF0, Champion's own threshold pair, see game/LevelStateUpdate.c */
     extern u8 lbl_80164860[]; /* == lbl_80164760+0x100 */

@@ -21,6 +21,8 @@
 #include "game/fn_8012C524.h"
 #include "game/fn_800AE208.h"
 #include "game/fn_800B1C58.h"
+#include "game/fn_8012D754.h"
+#include "game/fn_8013B24C.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
@@ -49,7 +51,6 @@
  * clears its own +4/+0xC fields back to 0, never frees the backing
  * buffer itself - a reset-in-place, not a teardown. Real struct/field
  * names/purpose of the 2 sub-arrays unconfirmed. */
-extern void *fn_8012D754(s32 count);
 
 /* Allocates a `count*4+0x58`-byte object and stamps it with a fixed set
  * of small constant fields (+0/+1/+2 = 2/2/1, +4/+5/+6 = 4/2/3, +8 (s16)
@@ -67,7 +68,6 @@ extern void *fn_8012D754(s32 count);
  * Stored at g_actorManager+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
-extern s32 fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site (confirmed via disasm - see game/MaybeResetActorManager.c's own
  * comment) - a real per-call-site ABI divergence from the shared

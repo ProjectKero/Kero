@@ -3,6 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/fn_801397D0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -15,7 +16,6 @@ extern void fn_800BD990(void *dst, void *src, f32 a);
  * site below (kind literal 6 matches game/MaybeDrawScrollingNameBannerPair.c's
  * own established 4-arg fn_801397D0(table, kind, out2, param) call, same
  * literal `6` "kind"). */
-extern void fn_801397D0(void *table, s32 kind, f32 *out2, f32 param);
 
 extern void *g_actorManager;
 extern void *g_levelData;

@@ -3,6 +3,9 @@
 #include "dsp/MaybeDispatchSoundObjectEvent.h"
 #include "dsp/fn_80104D30.h"
 #include "dsp/fn_80107534.h"
+#include "dsp/fn_8011B4D0.h"
+#include "dsp/fn_8011BAD8.h"
+#include "dsp/fn_8011BBFC.h"
 
 /* Sound-object MIDI-style event handler. arg0 is an event record: +0x14
  * is the event type (switched on below), +0xC/+0x10/+0x15/+0x8 are other
@@ -21,9 +24,6 @@ extern u8 lbl_8029C58C;
 extern void *lbl_8027D870;
 extern u8 lbl_8027E604[0x100];
 
-extern void fn_8011B4D0(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
-extern void fn_8011BAD8(s32 arg0, u8 arg1, u8 arg2, u16 arg3);
-extern void fn_8011BBFC(u8 arg0, u8 arg1, s32 arg2);
 extern void fn_80109248(s32 arg0);
 /* 13-argument call - 6 in registers (m2c-confirmed) plus 7 more spilled to
  * the caller's outgoing-argument stack area (r1+8..r1+0x20); the exact

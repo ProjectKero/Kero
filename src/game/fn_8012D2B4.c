@@ -4,6 +4,8 @@
 #include "game/SinCosPoly.h"
 #include "game/fn_80140A30.h"
 #include "game/RenderPipelineState.h"
+#include "game/fn_80140790.h"
+#include "game/fn_8014083C.h"
 
 /**
  * @note Address: 0x8012D2B4
@@ -63,8 +65,8 @@
  * not a logic gap.
  */
 void fn_8012D2B4(void *actor) {
-    extern f32 fn_80140790(f32 a, f32 b); /* real return type/usage unconfirmed - this call's own result is unused */
-    extern f32 fn_8014083C(f32 a);        /* still auto-blob passthrough, not independently landed */
+/* real return type/usage unconfirmed - this call's own result is unused */
+/* still auto-blob passthrough, not independently landed */
 
     extern f32 lbl_8029FD80;
     extern f32 lbl_8029FD88;
