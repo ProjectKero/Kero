@@ -2122,6 +2122,9 @@ game/HolePreviewState.c:
 game/MaybeUpdateSoundTestState.c:
 	.text       start:0x800C6888 end:0x800C69D4
 
+game/MaybeUpdateSoundTestSelection.c:
+	.text       start:0x800C69D4 end:0x800C6DC0
+
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6F68
 
