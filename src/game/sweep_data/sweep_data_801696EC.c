@@ -595,19 +595,19 @@ void *lbl_801696EC[6] = {
  *   0: "Ribbetopia" - "A planet covered with a forest of palms. Home to
  *      many animal species." (thematically the "green" world - see
  *      game/sweep_data/sweep_data_80167448.c's own `green1..4.db` DVD
- *      filenames at g_levelAssetTable[8..11])
+ *      filenames at g_stateAssetTable[8..11])
  *   1: "Planet Lavatron" - "A rocky planet with lots of hot lava. It can
  *      be scary. You might run into a ghost." ("fire" world,
- *      `fire1..4.db` at g_levelAssetTable[12..15])
+ *      `fire1..4.db` at g_stateAssetTable[12..15])
  *   2: "Planet Techtron" - "A planet run by machines. It's full of
  *      buildings and factories." ("city" world, `city1/5/3/4.db` at
- *      g_levelAssetTable[16..19])
+ *      g_stateAssetTable[16..19])
  *   3: "Planet Frosticle" - "A snowy, icy planet. It's very slippery - a
  *      tough place to get around." (the "ice" world implied by
- *      `ic_award.db` at g_levelAssetTable[35] alongside `fr_award.db`
+ *      `ic_award.db` at g_stateAssetTable[35] alongside `fr_award.db`
  *      (fire)/`ct_award.db` (city)/`sp_award.db` (space) - but its
  *      per-course `.db` DVD filenames were NOT found at the expected
- *      g_levelAssetTable[20..23] slot: those 4 relocation targets
+ *      g_stateAssetTable[20..23] slot: those 4 relocation targets
  *      (lbl_8029CC30/38/40/48) are addresses PAST the end of every static
  *      DOL section (checked against the real DOL header's own bss
  *      address+size field, 0x80190FE0+0x3DBD4 = end 0x801CEBB4, well
@@ -619,7 +619,7 @@ void *lbl_801696EC[6] = {
  *      top of Planet Frosticle's mountain?")
  *   4: "Hypnotron" - "A galaxy of stars. You may encounter something
  *      amazing here." ("space" world, `space1..4.db` at
- *      g_levelAssetTable[24..27])
+ *      g_stateAssetTable[24..27])
  * The Japanese slot 0 (`lbl_80169704[0]` = `lbl_80144580`) is this
  * project's own earlier-decoded Shift-JIS palm-forest/animal-species
  * planet description - this table confirms it is world index 0

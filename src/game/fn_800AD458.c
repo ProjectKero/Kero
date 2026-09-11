@@ -44,7 +44,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * @note Size: 0x284
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), passing
- * `(actorManager, g_levelAssetTable + 4, 0, 0)` - so `arg2`/`arg3` are both
+ * `(actorManager, g_stateAssetTable + 4, 0, 0)` - so `arg2`/`arg3` are both
  * inert at that call site (the whole `arg2`-gated node-walk block and
  * the `arg3` function-pointer call are skipped there); `arg1` is a
  * genuinely dead parameter never read by this function body at all

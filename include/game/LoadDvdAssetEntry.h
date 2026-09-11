@@ -7,7 +7,7 @@
  * compressed, return the decompressed buffer" loader (was `fn_800A1044`).
  * See game/LoadDvdAssetEntry.c for the full disasm-confirmed writeup.
  * `tableEntry` is the ADDRESS of a `char*` format-string slot inside one
- * of the game's DVD asset-descriptor tables (e.g. g_levelAssetTable /
+ * of the game's DVD asset-descriptor tables (e.g. g_stateAssetTable /
  * g_titleCatPath) - forwarded verbatim to fn_8012E70C, never dereferenced
  * by this function itself. `sizeOut` is both an input (fn_8012E70C writes
  * the raw loaded byte count there before this function reads it back to

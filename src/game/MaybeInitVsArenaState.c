@@ -16,7 +16,7 @@
 extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
-extern u8 g_levelAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
+extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0];  /* shared progress-bar widget */
 extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
 
@@ -110,7 +110,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    at draw time.
  * 9) Common state-transition housekeeping shared with other Init*State
  *    functions (MaybeResetActorManager, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_levelAssetTable+0xCC,
+ *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_stateAssetTable+0xCC,
  *    0, 0), SetSyncDvdRead()) plus the same shared progress-bar-widget
  *    setup (MaybeSetColorFadeWidgetThresholds/fn_80140098 on g_colorFadeWidget) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
@@ -310,7 +310,7 @@ void MaybeInitVsArenaState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_levelAssetTable + 0xCC, 0, 0);
+    fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
     SetSyncDvdRead();
 
     thresholdsA[0] = lbl_8014CA00[0];

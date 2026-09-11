@@ -18,7 +18,7 @@
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
-extern u8 g_levelAssetTable[0xD0]; /* g_levelAssetTable, see game/PicwickState.c's own extern comment */
+extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to MaybeSetColorFadeWidgetThresholds_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
@@ -57,10 +57,10 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * other Init*State function in this cluster uses (`MaybeResetActorManager`,
  * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/MaybeInitVsArenaState.c/
  * game/MaybeInitVsSetupState.c's own top comments for the establishe
- * pattern), then `fn_800AD458(g_actorManager, &g_levelAssetTable[3], 0, 0)` -
+ * pattern), then `fn_800AD458(g_actorManager, &g_stateAssetTable[3], 0, 0)` -
  * the SAME shared "populate scene from template list" helper game/
  * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
- * index into `g_levelAssetTable` (real name `g_levelAssetTable`) - Gashapon's
+ * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
  * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
  *
  * `state->0x14` ("child", same field/name MaybeExitGashaponState.c's own
@@ -191,7 +191,7 @@ void MaybeInitGashaponState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_levelAssetTable + 0xC, 0, 0);
+    fn_800AD458(actorManager, g_stateAssetTable + 0xC, 0, 0);
 
     *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &lbl_8029BC74, tbl + 0x2C);
     child = *(void **) (state + 0x14);

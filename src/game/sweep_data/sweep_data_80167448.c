@@ -439,7 +439,7 @@ extern u8 lbl_8029CF80[];
 extern u8 lbl_8029CF88[];
 extern u8 lbl_8029CF90[];
 
-void *g_levelAssetTable[52] = {
+void *g_stateAssetTable[52] = {
     (void*)lbl_8029CC20,
     (void*)lbl_801436D0,
     (void*)lbl_801436DC,

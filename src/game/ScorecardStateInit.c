@@ -16,7 +16,7 @@ extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
-extern void *g_levelAssetTable[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
 extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
 extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own MaybeSetColorFadeWidgetThresholds callers */
@@ -101,7 +101,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  *
  * The rest of the function is course/UI setup, not gameplay logic:
  * resets the actor manager/font atlases, streams a course-group-specific
- * asset table (`g_levelAssetTable[0x28+group]`, offset by 5 entries when
+ * asset table (`g_stateAssetTable[0x28+group]`, offset by 5 entries when
  * `ctx+0x18 != 0` - a separate match-play variant of each group's asset
  * table) and picks 2 background gradient colors (`ctx+0x28`/`+0x2C`) from
  * a per-group literal table, then configures 3 identical-shaped 0x90-byte
@@ -224,27 +224,27 @@ void MaybeInitScorecardState(void) {
     group = (g_levelTransitionParams[1] - 8) >> 2;
     switch (group) {
     case 1:
-        fn_800AD458(actorManager, g_levelAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
+        fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xDD7ACFFF;
         *(u32 *) (ctx + 0x2C) = 0x7841BEFF;
         break;
     case 2:
-        fn_800AD458(actorManager, g_levelAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
+        fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xEDC9D6FF;
         *(u32 *) (ctx + 0x2C) = 0xC1AEFFFF;
         break;
     case 3:
-        fn_800AD458(actorManager, g_levelAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
+        fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xA9DDFFFF;
         *(u32 *) (ctx + 0x2C) = 0x54D5D9FF;
         break;
     case 4:
-        fn_800AD458(actorManager, g_levelAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
+        fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x8F26F5FF;
         *(u32 *) (ctx + 0x2C) = 0x2738AEFF;
         break;
     default:
-        fn_800AD458(actorManager, g_levelAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
+        fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x29E86FFF;
         *(u32 *) (ctx + 0x2C) = 0x29D9A1FF;
         break;

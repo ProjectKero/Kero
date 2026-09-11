@@ -220,7 +220,7 @@ typedef enum GameStateIndex {
                                        *
                                        * NOTE on save.db (revised - an earlier version of this comment overclaimed
                                        * a proven link): `MaybeInitSaveScreenState` (0x8009F668, not yet landed)
-                                       * DOES compute `&g_levelAssetTable[0x1c/4]` (the table slot holding the literal
+                                       * DOES compute `&g_stateAssetTable[0x1c/4]` (the table slot holding the literal
                                        * string "save.db") and pass it to `fn_800AD458` - but fn_800AD458's own
                                        * already-landed doc comment (game/fn_800AD458.c) confirms that argument is
                                        * NEVER read by its body, at all. The real DVD load this same function DOES

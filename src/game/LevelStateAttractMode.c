@@ -26,7 +26,7 @@ extern s32 g_actorManager;
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
 extern f32 kRoundDataField0x3CZero;
-extern void *g_levelAssetTable[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_8016E728[0x14]; /* per-player character/costume selection lookup, see this file's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E728's own result * 8, real stride/shape unconfirmed */
 extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
@@ -61,7 +61,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    calls the SAME shared "populate the 3D scene from a template list"
  *    helper (`fn_800AD458`) that game/PicwickState.c/game/ShopState.c's
  *    own UI-screen inits already use - passed the SAME per-course
- *    `g_levelAssetTable` entry (`g_levelAssetTable[courseIndex]`) Champion
+ *    `g_stateAssetTable` entry (`g_stateAssetTable[courseIndex]`) Champion
  *    mode's own DVD-loading table references, but used directly and
  *    synchronously rather than through an async DVD stream + worker
  *    thread. No `LoadDvdAssetEntry`/`SetAsyncDvdRead`/worker-thread-
@@ -209,7 +209,7 @@ void MaybeInitLevelStateAttractMode(void) {
     ctx[0x85F1] = g_levelTransitionParams[0];
 
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_levelAssetTable[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
+    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
     MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
 
     {

@@ -211,16 +211,16 @@
        tab-label table (JP/EN "Information"/ES "Información"/IT
        "Informazioni"; FR/DE slots look like placeholders, worth a second
        look).
-   11. g_levelAssetTable (g_levelAssetTable), sweep_data_80167448.c:433-486, plus
+   11. g_stateAssetTable (g_stateAssetTable), sweep_data_80167448.c:433-486, plus
        15 sibling arrays lbl_80167518..lbl_80169560 at lines 488-1916: CONFIRMED
        structure - each slot is either a pointer to a DVD-asset filename
        format string in this file (e.g. "basket%s.db", "shop%s.db",
        "gashpong%s.db", "bocap%s.db", "awardtex%s.cat", "g_intro%s.cat" /
        "f_intro%s.cat" / "c_intro%s.cat" / "i_intro%s.cat"), a paired
        runtime-buffer pointer (lbl_8029CCxx, past-DOL .bss), or an occasional
-       literal 0/float constant. Matches the g_levelAssetTable name already
+       literal 0/float constant. Matches the g_stateAssetTable name already
        used as an extern in ShopState.c/LevelState.c/ResultsState.c - only
-       the defining file itself hasn't been renamed from g_levelAssetTable yet.
+       the defining file itself hasn't been renamed from g_stateAssetTable yet.
 
    IN THE 0x8016A5F8-0x80258A10 SPAN:
 
@@ -241,9 +241,9 @@
    Maybe{Init,Update,Exit}CourseSelectState bodies in src/game/GameStates.c
    don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
      - MaybeInitCourseSelectState (0x80047010, still undecompiled asm)
-       references g_levelAssetTable/g_levelAssetTable directly at .text:0x80047088
+       references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via fn_800AD458, second one
-       passing lbl_80167548 = g_levelAssetTable+0x100).
+       passing lbl_80167548 = g_stateAssetTable+0x100).
      - MaybeUpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
        function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
        lines 1545-1561), indexed by a byte field at the state struct's
@@ -5033,11 +5033,17 @@ char lbl_8014C898[16] =
 char lbl_8014C8A8[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
-char kSaveScreenFadeColorStart[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+/* Real Vec4 RGBA float color data (confirmed - see game/fn_8009EF48.c's own
+ * top comment and kero_lbl_80262520_grow_widget_mechanism memory: the
+ * consuming widget lerps these as 4 real floats via paired-single ps_sub/
+ * ps_madds0 math). Declared s32[4] (not f32[4]) to match
+ * MaybeSetColorFadeWidgetThresholds's own already-verified real s32*
+ * parameter type - the values below are each channel's raw IEEE-754 bit
+ * pattern, not integers. Previously mis-declared as char[16] "string"
+ * data, which these are not. */
+s32 kSaveScreenFadeColorStart[4] = {0, 0, 0, 0}; /* {0.0f, 0.0f, 0.0f, 0.0f} */
 
-char kSaveScreenFadeColorEnd[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
+s32 kSaveScreenFadeColorEnd[4] = {0, 0, 0, 0x3F800000}; /* {0.0f, 0.0f, 0.0f, 1.0f} */
 
 char kRibbitKingSaveMagic[11] =
     "RibbitKing\000";

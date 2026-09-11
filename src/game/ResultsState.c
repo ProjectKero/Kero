@@ -21,7 +21,7 @@ extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
 
-extern void *g_levelAssetTable[];   /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern void *g_stateAssetTable[];   /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob, see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment */
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
@@ -57,7 +57,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * fields), resets the actor manager/font atlases/UI machinery, and opens
  * this state's own sound-source handle (`ctx+0x13CC`, via `fn_8008AEE4`)
  * before synchronously streaming the current course's own asset table
- * (`g_levelAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
+ * (`g_stateAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
  * Attract Mode/Stroke Play's own `init` functions stream from) via
  * `fn_800AD458`.
  *
@@ -138,7 +138,7 @@ void MaybeInitResultsState(void) {
 
     *(void **) (ctx + 0x13CC) = fn_8008AEE4(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_levelAssetTable[lbl_8029C070], 1, 0);
+    fn_800AD458(actorManager, g_stateAssetTable[lbl_8029C070], 1, 0);
 
     for (i = 0; i < (s32) lbl_80262718[0x54]; i++) {
         u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;

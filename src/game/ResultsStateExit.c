@@ -82,7 +82,7 @@ extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real s
  * Reason 7 is the "tutorial preset" exit reason set by game/
  * ActorEventHandlerCluster_8002A358.c's own `OpStartChampionOrStrokePlayPreset`
  * (which always drives Champion/Stroke-Play with course index 29 =
- * `g_levelAssetTable`'s "tutorial%s.db" entry - see that function's own
+ * `g_stateAssetTable`'s "tutorial%s.db" entry - see that function's own
  * updated comment). `+0x42` bit 0x80 (separate from that same byte's 5
  * "world cleared" bits, set only in the reason-1 branch below) is
  * therefore the real persistent "tutorial completed" save flag; no code

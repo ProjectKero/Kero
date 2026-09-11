@@ -8,7 +8,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 
 extern u8 *lbl_8029C0A8;
-extern void *g_levelAssetTable[];
+extern void *g_stateAssetTable[];
 extern u16 lbl_8029C070;
 extern u8 lbl_8016902C[];
 
@@ -45,7 +45,7 @@ void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
  *
  * Entry 136 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if `g_levelAssetTable[list[-1]]` is non-NULL,
+ * via ground-truth disasm: if `g_stateAssetTable[list[-1]]` is non-NULL,
  * stashes `list[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
  * transition bit (0x1000, see include/game/GameState.h), and requests a
  * transition to GAME_STATE_LOGO via g_nextGameStateIndex. Real
@@ -54,7 +54,7 @@ void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
 void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
     s32 idx = ARG(s32, 1);
 
-    if (g_levelAssetTable[idx] != NULL) {
+    if (g_stateAssetTable[idx] != NULL) {
         lbl_8029C070 = (u16) idx;
         g_gameStateFlags |= 0x1000;
         g_nextGameStateIndex = GAME_STATE_LOGO;
