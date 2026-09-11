@@ -2128,6 +2128,9 @@ game/MaybeUpdateSoundTestSelection.c:
 game/SoundTestState.c:
 	.text       start:0x800C6DC0 end:0x800C6F68
 
+game/ClipPolygonAgainstPlane.c:
+	.text       start:0x800C9674 end:0x800C97C8
+
 game/ClassifyBoxVsPlanes.c:
 	.text       start:0x800C97C8 end:0x800C98C0
 
