@@ -1530,8 +1530,11 @@ game/MaybeExitSaveScreenState.c:
 game/MaybeInitSaveScreenState.c:
 	.text       start:0x8009F668 end:0x8009F950
 
+game/MaybeUpdateEndingState.c:
+	.text       start:0x8009F950 end:0x8009FC0C
+
 game/EndingState.c:
-	.text       start:0x800A0004 end:0x800A0044
+	.text       start:0x800A0004 end:0x800A0280
 
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
