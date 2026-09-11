@@ -2029,6 +2029,9 @@ game/fn_800BF0FC.c:
 game/SetupHubTransitionHintWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
 
+game/MaybeUpdateVsArenaState.c:
+	.text       start:0x800C07FC end:0x800C09CC
+
 game/UpdateVsArenaSetupState.c:
 	.text       start:0x800C09CC end:0x800C2E80
 
