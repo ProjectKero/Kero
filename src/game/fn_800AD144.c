@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include "game/fn_800AD144.h"
 #include "game/UpdateActorEventRecords.h"
+#include "game/fn_800CBD58.h"
 
-extern void fn_800CBD58(void *arg0); /* real signature, game/ActorInitValueSecondHopTargets.c */
+/* real signature, game/ActorInitValueSecondHopTargets.c */
 extern void fn_80022718(s32 actorManager);
 extern void fn_800BDD28(s32 actorManager);
 extern void fn_800A6118(s32 a, f32 dt);

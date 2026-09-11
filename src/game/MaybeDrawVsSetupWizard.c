@@ -6,6 +6,7 @@
 #include "game/Message.h"
 #include "game/MaybeDrawVsSetupWizard.h"
 #include "game/fn_8013F0F0.h"
+#include "game/fn_8007E94C.h"
 
 extern void *g_actorManager;
 
@@ -30,7 +31,6 @@ extern void fn_8013FD1C(u8 *widget);
  * not decompiled here, out of this function's own scope. Its own real
  * signature (a single pointer-shaped arg, same wizard record as this
  * function's own `a`) is confirmed by this function's own call site. */
-extern void fn_8007E94C(s32 a);
 
 /* Real opaque widget-layout blob (u8[0x5C]) immediately followed in .data by
  * lbl_8016CFEC (a real {u16 x, y}[0x59] on-screen slot-position grid) and

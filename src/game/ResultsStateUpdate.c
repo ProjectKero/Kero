@@ -13,6 +13,7 @@
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
+#include "game/sweep/fn_800A1E6C.h"
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
@@ -38,7 +39,6 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
 extern void fn_8006F0D4(void *ctx);
 extern s32 fn_8008A920(s32 soundSourceHandle);
 extern s32 fn_8008ABF4(s32 soundSourceHandle, f32 dt);
-extern s32 fn_800A1E6C(void *scaleRecord);
 extern void fn_8013FD1C(u8 *widget);
 
 /**

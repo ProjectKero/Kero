@@ -78,12 +78,6 @@ extern f32 lbl_8029CB28;
 extern f32 lbl_8029CB2C;
 extern f32 lbl_8029CB30;
 
-extern void fn_80020134(void *arg0, void *arg1, f32 farg0);
-extern void fn_80020874(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001A7B8(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001AF10(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001B718(void *arg0, void *arg1, f32 farg0);
-extern void fn_800191D4(void *arg0, void *arg1, f32 farg0);
 
 /* Still-undecompiled siblings in this dispatch table, OUTSIDE this
  * pass's 4 assigned targets. Real disasm shows several of them invoked
@@ -124,6 +118,12 @@ extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/MaybeIncrementStickyErrorCounter.h"
 #include "game/fn_80013E44.h"
 #include "game/fn_80016ADC.h"
+#include "game/fn_800191D4.h"
+#include "game/fn_8001A7B8.h"
+#include "game/fn_8001AF10.h"
+#include "game/fn_8001B718.h"
+#include "game/fn_80020134.h"
+#include "game/fn_80020874.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern void fn_80050470(f32 *v);

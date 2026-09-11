@@ -10,6 +10,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80041A14.h"
+#include "game/fn_800191D4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -44,7 +45,6 @@ extern f32 fn_801405A4(f32 x);
 extern s32 fn_80011DD0(void *actor, void *obj, void *dst, f32 threshold);
 extern s32 fn_8001211C(void *actor, f32 threshold);
 extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
-extern void fn_800191D4(void *actor, void *obj, f32 dt);
 
 /**
  * @note Address: 0x8001A7B8

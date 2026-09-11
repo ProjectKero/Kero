@@ -1,5 +1,6 @@
 #include <dolphin/dvd/dvdstate.h>
 #include <dolphin/os.h>
+#include "dolphin/dvd/fn_800DB564.h"
 
 /* real backing storage: game/OSInternalStateGap4a.c's own
  * `u8 lbl_8029C358[0x8]` (opaque byte blob there) - extern'd here with the
@@ -7,7 +8,7 @@
  * linkage (same pattern as OdemuExi2's DBGCallback). */
 extern void (*lbl_8029C358)(void);
 
-extern void fn_800DB564(void); /* real ShowMessage equivalent, own file (dvdFatal.c) - NonMatching, real address only here */
+/* real ShowMessage equivalent, own file (dvdFatal.c) - NonMatching, real address only here */
 
 /* SetDVDCallback (was DVDSetAutoFatalMessaging in tww's real dvdFatal.c):
  * TRUE 100% (raw_bytes_match confirmed) - its only external dependency,

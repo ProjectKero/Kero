@@ -11,6 +11,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
 #include "game/MaybeSetRenderSlotFlags2.h"
+#include "game/fn_80042AE8.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -61,7 +62,6 @@ extern void fn_80042794(void *dst, void *src);
  * passed as NULL (known non-byte-exact residual). */
 extern void fn_8004281C(void *dst, void *out, void *src);
 extern f32 fn_8004298C(s32 a, f32 b, f32 c, f32 d);
-extern s32 fn_80042AE8(void);
 /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is fn_80141044()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed at this function's own case-6 call site. */

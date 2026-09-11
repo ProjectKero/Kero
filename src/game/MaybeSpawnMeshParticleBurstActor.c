@@ -4,9 +4,9 @@
 #include "game/AllocActor.h"
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
+#include "game/sweep/fn_80039CD0.h"
 
 extern void *g_actorManager;
-extern s32 fn_80039CD0(void);
 
 /* real pooled .sdata2 constants at 0x8029D1F8-0x8029D204 (see symbols.txt) -
  * naming these closes an anonymous-vs-named relocation gap on every jitter

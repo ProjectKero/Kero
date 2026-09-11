@@ -2,6 +2,7 @@
 #include "game/CollisionNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/TransformPoints.h"
+#include "game/fn_800B27CC.h"
 
 extern void *g_actorManager;
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
@@ -12,7 +13,6 @@ extern const f32 kSegmentIntersectEpsilon;
  * 3-arg signature (see game/fn_800B27CC.c's own doc comment) - m2c
  * mis-guesses 6 args at THIS call site since it can't decode the
  * caller's own paired-single delta computation feeding the call. */
-extern s32 fn_800B27CC(void *a, void *b, void *c);
 
 /* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
  * the per-axis normal-component abs below - same MWCC-intrinsic-vs-real-

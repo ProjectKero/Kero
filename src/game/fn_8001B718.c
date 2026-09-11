@@ -20,6 +20,8 @@ extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80041A14.h"
+#include "game/fn_800191D4.h"
+#include "game/fn_8001A7B8.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -54,8 +56,6 @@ extern f32 lbl_8029CB80;
  * site, not chased transitively. */
 extern void fn_8004F678(void *levelData);
 extern void fn_8004FA08(void *actor);
-extern void fn_800191D4(void *actor, void *obj, f32 dt);
-extern void fn_8001A7B8(void *actor, void *obj, f32 dt);
 extern s32 fn_80011DD0(void *actor, void *obj, void *dst, f32 threshold);
 extern s32 fn_8001211C(void *actor, f32 threshold);
 /* fn_8001C3B8's real arity is genuinely ambiguous across this cluster's

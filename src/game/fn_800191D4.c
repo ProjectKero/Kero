@@ -11,6 +11,7 @@
 #include "game/fn_8012C2B0.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_8003ED64.h"
+#include "game/fn_8012C180.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -81,7 +82,6 @@ extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, voi
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
-extern void fn_8012C180(void *ctx, s32 a, s32 b);
 extern void fn_800224DC(s32 self, s32 index);
 extern s32 fn_800CB8D8(void *tree, void *pos, f32 *out);
 extern void *fn_800CB860(void *tree, void *pos);

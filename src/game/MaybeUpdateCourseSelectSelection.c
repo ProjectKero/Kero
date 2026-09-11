@@ -9,6 +9,8 @@
 #include "game/SinCosPoly.h"
 #include "game/fn_800BB0F4.h"
 #include "game/fn_800BAFC4.h"
+#include "game/sweep/fn_800BA768.h"
+#include "game/fn_800BAF34.h"
 
 /* Real 3-arg signature (game/DrawableQuadSetters.c) - re-verified via
  * ground-truth disasm 2026-09-10: r4/r5 (0x12/0x18) are both genuinely
@@ -16,8 +18,7 @@
  * matching game/CharacterSelectState.c's own `fn_800BAF34(state->widget,
  * 0x12, 0x18)` call. The previous 1-arg comment here ("confirmed via
  * disasm") was wrong - fixed to match. */
-extern void fn_800BAF34(void *widget, s16 a, s16 b);
-extern void fn_800BA768(void *widget);  /* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
+/* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment - only element [2] is used here */
 extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168548[10]` (raw bit patterns - only the first 6 elements are real floats, the last 4 are packed byte pairs used elsewhere) - reinterpreted as f32 here to match this file's own real usage (indexed float loads only ever touch elements 0/4/5, per the wrap-remap logic below). Real values (decoded from the DOL): {pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108, 36, -36, -108, -180} degrees - 5 REAL carousel positions exactly 72 degrees apart (the +-180 entries are the same physical spot mod 2*pi), confirming a genuine 5-slot circular carousel layout. */

@@ -185,6 +185,7 @@
 #include "game/Thunk_8002DC04.h"
 #include "game/Thunk_8002E28C.h"
 #include "game/Thunk_8002E5C8.h"
+#include "game/fn_8002A110.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
@@ -537,7 +538,6 @@ extern void Thunk_8002B5E8(ActorEventRecord *record, void *list);
 extern void Thunk_8002D68C(ActorEventRecord *record, void *list);
 extern void Thunk_8002D6E0(ActorEventRecord *record, void *list);
 extern void Thunk_8002D730(ActorEventRecord *record, void *list);
-extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 
 void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {

@@ -17,6 +17,8 @@
 #include "game/fn_800CA24C.h"
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CC190.h"
+#include "game/fn_8004F858.h"
+#include "game/fn_8004F884.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -69,8 +71,6 @@ extern f32 fn_800128F8(void *actor, void *obj);
 /* fn_80018320(actor, obj, farg0): confirmed 3-arg via disasm (f1 = farg0
  * explicitly reloaded right before the only real call site). */
 extern s32 fn_80018320(void *actor, void *obj, f32 farg0);
-extern s32 fn_8004F884(void);
-extern void fn_8004F858(void);
 
 /**
  * @note Address: 0x8001C7C8
