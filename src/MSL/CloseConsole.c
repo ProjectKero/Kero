@@ -2,7 +2,7 @@
 #include <MSL/uart_console_io.h>
 
 extern s32 MaybeGetTrkDispatchWord(void); /* game/SetTrkDispatchWord.c - real IsTRKConnected getter */
-extern u8 MaybeTrkUnimplementedTrap3(s32 code, s32 handle); /* TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c - real ASM trap, own comment there already names this as __close_console's real caller/args (r3=0xd3, r4=handle) */
+extern u8 MaybeTrkUnimplementedTrap3(s32 code, s32 handle); /* TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c - real ASM trap, own comment there already names this as __close_console's real caller/args (r3=0xd3, r4=handle). Intentional divergence from the real definition's own void(void): the asm body is an unconditional `twi 31,r0,0` that never reads any register, so void(void) is the correct signature for what the trap ITSELF does, while this richer prototype documents the calling convention this target would need if the trap were ever implemented for real - confirmed Matching (100%) either way, since the linker only resolves the symbol address. */
 
 /**
  * __close_console (was fn_800F73F8) - the MSL C runtime's `close` handler

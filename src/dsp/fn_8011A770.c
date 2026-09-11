@@ -1,6 +1,14 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
+/* extern-sweep note: args confirmed real via ground-truth disasm (see
+ * game/sweep/sweep_8010A6E8.c's own comment on both). Declared f32 return
+ * here matches m2c's local var_f1 inference, but ground truth shows the
+ * real callees return s32/BOOL in r3, not f32 - harmless today because
+ * retail never reads the return register at any of this file's 3 call
+ * sites, so the mismatch costs zero bytes; a real fix needs the still-
+ * unclaimed fn_8011DE88/fn_8011DEBC/fn_80118284/fn_8011832C cluster
+ * decompiled first. */
 extern f32 Thunk_8010A6E8(u8 arg0, void *arg1);
 extern f32 Thunk_8010A708(u8 arg0, void *arg1, s32 arg2);
 extern s32 fn_80108F34(u16 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
