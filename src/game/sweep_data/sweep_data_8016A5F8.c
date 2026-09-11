@@ -171,229 +171,229 @@
 #include "game/sweep_data/fn_8009CEDC.h"
 #include "game/sweep_data/fn_8009D064.h"
 
-extern u8 kFrogFuelItemNameJp[];
-extern u8 kFrogFuelItemDescJp[];
-extern u8 kPowerFuelItemNameJp[];
-extern u8 kPowerFuelItemDescJp[];
-extern u8 kBetaRibbotinItemNameJp[];
-extern u8 kBetaRibbotinItemDescJp[];
-extern u8 kJumpPumpItemNameJp[];
-extern u8 kJumpPumpItemDescJp[];
-extern u8 kWingItemNameJp[];
-extern u8 kWingItemDescJp[];
-extern u8 kFlyDarItemNameJp[];
-extern u8 kFlyDarItemDescJp[];
-extern u8 kFrogGuardItemNameJp[];
-extern u8 kFrogGuardItemDescJp[];
-extern u8 kSloMoMakerItemNameJp[];
-extern u8 kSloMoMakerItemDescJp[];
-extern u8 kSuperSpringItemNameJp[];
-extern u8 kSuperSpringItemDescJp[];
-extern u8 kInstaIceItemNameJp[];
-extern u8 kInstaIceItemDescJp[];
-extern u8 kFlyByeItemNameJp[];
-extern u8 kFlyByeItemDescJp[];
-extern u8 kFrocketItemNameJp[];
-extern u8 kFrocketItemDescJp[];
-extern u8 kScubaFrogItemNameJp[];
-extern u8 kScubaFrogItemDescJp[];
-extern u8 kDeBouncerItemNameJp[];
-extern u8 kDeBouncerItemDescJp[];
-extern u8 kPowerStarItemNameJp[];
-extern u8 kPowerStarItemDescJp[];
-extern u8 kRockItemNameJp[];
-extern u8 kRockItemDescJp[];
-extern u8 kLuckyPlaqueItemNameJp[];
-extern u8 kLuckyPlaqueItemDescJp[];
-extern u8 kBig10BangItemNameJp[];
-extern u8 kBig10BangItemDescJp[];
-extern u8 kSebastianItemNameJp[];
-extern u8 kSebastianItemDescJp[];
-extern u8 kSluggerItemNameJp[];
-extern u8 kSluggerItemDescJp[];
-extern u8 kSkitterFrogNameJp[];
-extern u8 kSkitterFrogBioJp[];
-extern u8 kSebastianFrogNameJp[];
-extern u8 kSebastianFrogBioJp[];
-extern u8 kSluggerFrogNameJp[];
-extern u8 kSluggerFrogBioJp[];
-extern u8 kPouncerFrogNameJp[];
-extern u8 kPouncerFrogBioJp[];
-extern u8 kDipsyFrogNameJp[];
-extern u8 kDipsyFrogBioJp[];
-extern u8 kLilLunkFrogNameJp[];
-extern u8 kLilLunkFrogBioJp[];
-extern u8 kBinkyFrogNameJp[];
-extern u8 kBinkyFrogBioJp[];
-extern u8 kWadsworthFrogNameJp[];
-extern u8 kWadsworthFrogBioJp[];
-extern u8 kShakeyFrogNameJp[];
-extern u8 kShakeyFrogBioJp[];
-extern u8 kAtomFrogNameJp[];
-extern u8 kAtomFrogBioJp[];
-extern u8 kFlippyFrogNameJp[];
-extern u8 kFlippyFrogBioJp[];
-extern u8 kFlyGuyFrogNameJp[];
-extern u8 kFlyGuyFrogBioJp[];
-extern u8 kScrappyFrogNameJp[];
-extern u8 kScrappyFrogBioJp[];
-extern u8 kKingCroakyFrogNameJp[];
-extern u8 kKingCroakyFrogBioJp[];
-extern u8 kPigStyFrogNameJp[];
-extern u8 kPigStyFrogBioJp[];
+extern char kFrogFuelItemNameJp[];
+extern char kFrogFuelItemDescJp[];
+extern char kPowerFuelItemNameJp[];
+extern char kPowerFuelItemDescJp[];
+extern char kBetaRibbotinItemNameJp[];
+extern char kBetaRibbotinItemDescJp[];
+extern char kJumpPumpItemNameJp[];
+extern char kJumpPumpItemDescJp[];
+extern char kWingItemNameJp[];
+extern char kWingItemDescJp[];
+extern char kFlyDarItemNameJp[];
+extern char kFlyDarItemDescJp[];
+extern char kFrogGuardItemNameJp[];
+extern char kFrogGuardItemDescJp[];
+extern char kSloMoMakerItemNameJp[];
+extern char kSloMoMakerItemDescJp[];
+extern char kSuperSpringItemNameJp[];
+extern char kSuperSpringItemDescJp[];
+extern char kInstaIceItemNameJp[];
+extern char kInstaIceItemDescJp[];
+extern char kFlyByeItemNameJp[];
+extern char kFlyByeItemDescJp[];
+extern char kFrocketItemNameJp[];
+extern char kFrocketItemDescJp[];
+extern char kScubaFrogItemNameJp[];
+extern char kScubaFrogItemDescJp[];
+extern char kDeBouncerItemNameJp[];
+extern char kDeBouncerItemDescJp[];
+extern char kPowerStarItemNameJp[];
+extern char kPowerStarItemDescJp[];
+extern char kRockItemNameJp[];
+extern char kRockItemDescJp[];
+extern char kLuckyPlaqueItemNameJp[];
+extern char kLuckyPlaqueItemDescJp[];
+extern char kBig10BangItemNameJp[];
+extern char kBig10BangItemDescJp[];
+extern char kSebastianItemNameJp[];
+extern char kSebastianItemDescJp[];
+extern char kSluggerItemNameJp[];
+extern char kSluggerItemDescJp[];
+extern char kSkitterFrogNameJp[];
+extern char kSkitterFrogBioJp[];
+extern char kSebastianFrogNameJp[];
+extern char kSebastianFrogBioJp[];
+extern char kSluggerFrogNameJp[];
+extern char kSluggerFrogBioJp[];
+extern char kPouncerFrogNameJp[];
+extern char kPouncerFrogBioJp[];
+extern char kDipsyFrogNameJp[];
+extern char kDipsyFrogBioJp[];
+extern char kLilLunkFrogNameJp[];
+extern char kLilLunkFrogBioJp[];
+extern char kBinkyFrogNameJp[];
+extern char kBinkyFrogBioJp[];
+extern char kWadsworthFrogNameJp[];
+extern char kWadsworthFrogBioJp[];
+extern char kShakeyFrogNameJp[];
+extern char kShakeyFrogBioJp[];
+extern char kAtomFrogNameJp[];
+extern char kAtomFrogBioJp[];
+extern char kFlippyFrogNameJp[];
+extern char kFlippyFrogBioJp[];
+extern char kFlyGuyFrogNameJp[];
+extern char kFlyGuyFrogBioJp[];
+extern char kScrappyFrogNameJp[];
+extern char kScrappyFrogBioJp[];
+extern char kKingCroakyFrogNameJp[];
+extern char kKingCroakyFrogBioJp[];
+extern char kPigStyFrogNameJp[];
+extern char kPigStyFrogBioJp[];
 extern u8 lbl_8014A8D0[];
 extern u8 lbl_8014A908[];
 extern u8 lbl_8014A944[];
-extern u8 kScooterBcNameJp[];
-extern u8 kScooterBcTaglineJp[];
-extern u8 kScooterBcDescJp[];
-extern u8 kPicwickBcNameJp[];
-extern u8 kPicwickBcTaglineJp[];
-extern u8 kPicwickBcDescJp[];
-extern u8 kPanPan1BcNameJp[];
-extern u8 kPanPan1BcTaglineJp[];
-extern u8 kPanPan1BcDescJp[];
-extern u8 kPanPan2BcNameJp[];
-extern u8 kPanPan2BcTaglineJp[];
-extern u8 kPanPan2BcDescJp[];
-extern u8 kPrincessTippi1BcNameJp[];
-extern u8 kPrincessTippi1BcTaglineJp[];
-extern u8 kPrincessTippi1BcDescJp[];
-extern u8 kPrincessTippi2BcNameJp[];
-extern u8 kPrincessTippi2BcTaglineJp[];
-extern u8 kPrincessTippi2BcDescJp[];
-extern u8 kKosmo1BcNameJp[];
-extern u8 kKosmo1BcTaglineJp[];
-extern u8 kKosmo1BcDescJp[];
-extern u8 kKosmo2BcNameJp[];
-extern u8 kKosmo2BcTaglineJp[];
-extern u8 kKosmo2BcDescJp[];
-extern u8 kSirWaddlelot1BcNameJp[];
-extern u8 kSirWaddlelot1BcTaglineJp[];
-extern u8 kSirWaddlelot1BcDescJp[];
-extern u8 kSirWaddlelot2BcNameJp[];
-extern u8 kSirWaddlelot2BcTaglineJp[];
-extern u8 kSirWaddlelot2BcDescJp[];
-extern u8 kSparkyWhoosh1BcNameJp[];
-extern u8 kSparkyWhoosh1BcTaglineJp[];
-extern u8 kSparkyWhoosh1BcDescJp[];
-extern u8 kSparkyWhoosh2BcNameJp[];
-extern u8 kSparkyWhoosh2BcTaglineJp[];
-extern u8 kSparkyWhoosh2BcDescJp[];
-extern u8 kLunk1BcNameJp[];
-extern u8 kLunk1BcTaglineJp[];
-extern u8 kLunk1BcDescJp[];
-extern u8 kLunk2BcNameJp[];
-extern u8 kLunk2BcTaglineJp[];
-extern u8 kLunk2BcDescJp[];
-extern u8 kPappyBcNameJp[];
-extern u8 kPappyBcTaglineJp[];
-extern u8 kPappyBcDescJp[];
-extern u8 kPepePappyPapooBcNameJp[];
-extern u8 kPepePappyPapooBcTaglineJp[];
-extern u8 kPepePappyPapooBcDescJp[];
-extern u8 kGumbahGooBcNameJp[];
-extern u8 kGumbahGooBcTaglineJp[];
-extern u8 kGumbahGooBcDescJp[];
-extern u8 kBubbleBcNameJp[];
-extern u8 kBubbleBcTaglineJp[];
-extern u8 kBubbleBcDescJp[];
-extern u8 kFlyBcNameJp[];
-extern u8 kFlyBcTaglineJp[];
-extern u8 kFlyBcDescJp[];
-extern u8 kSpiderWebBcNameJp[];
-extern u8 kSpiderWebBcTaglineJp[];
-extern u8 kSpiderWebBcDescJp[];
-extern u8 kSnakeBcNameJp[];
-extern u8 kSnakeBcTaglineJp[];
-extern u8 kSnakeBcDescJp[];
-extern u8 kDinoBirdBcNameJp[];
-extern u8 kDinoBirdBcTaglineJp[];
-extern u8 kDinoBirdBcDescJp[];
-extern u8 kFrogLauncherBcNameJp[];
-extern u8 kFrogLauncherBcTaglineJp[];
-extern u8 kFrogLauncherBcDescJp[];
-extern u8 kSalamanderBcNameJp[];
-extern u8 kSalamanderBcTaglineJp[];
-extern u8 kSalamanderBcDescJp[];
-extern u8 kBlizzardMonsterBcNameJp[];
-extern u8 kBlizzardMonsterBcTaglineJp[];
-extern u8 kBlizzardMonsterBcDescJp[];
-extern u8 kTinyTeesBcNameJp[];
-extern u8 kTinyTeesBcTaglineJp[];
-extern u8 kTinyTeesBcDescJp[];
-extern u8 kChompBcNameJp[];
-extern u8 kChompBcTaglineJp[];
-extern u8 kChompBcDescJp[];
-extern u8 kBlackHoleBcNameJp[];
-extern u8 kBlackHoleBcTaglineJp[];
-extern u8 kBlackHoleBcDescJp[];
-extern u8 kWoollyBcNameJp[];
-extern u8 kWoollyBcTaglineJp[];
-extern u8 kWoollyBcDescJp[];
-extern u8 kSlimiesBcNameJp[];
-extern u8 kSlimiesBcTaglineJp[];
-extern u8 kSlimiesBcDescJp[];
-extern u8 kDropsieBcNameJp[];
-extern u8 kDropsieBcTaglineJp[];
-extern u8 kDropsieBcDescJp[];
-extern u8 kBubbleGhostBcNameJp[];
-extern u8 kBubbleGhostBcTaglineJp[];
-extern u8 kBubbleGhostBcDescJp[];
-extern u8 kSmushyBcNameJp[];
-extern u8 kSmushyBcTaglineJp[];
-extern u8 kSmushyBcDescJp[];
-extern u8 kUFOBcNameJp[];
-extern u8 kUFOBcTaglineJp[];
-extern u8 kUFOBcDescJp[];
-extern u8 kBubbleTowerBcNameJp[];
-extern u8 kBubbleTowerBcTaglineJp[];
-extern u8 kBubbleTowerBcDescJp[];
-extern u8 kCloudBcNameJp[];
-extern u8 kCloudBcTaglineJp[];
-extern u8 kCloudBcDescJp[];
-extern u8 kFrozoBcNameJp[];
-extern u8 kFrozoBcTaglineJp[];
-extern u8 kFrozoBcDescJp[];
-extern u8 kFlyingWhaleBcNameJp[];
-extern u8 kFlyingWhaleBcTaglineJp[];
-extern u8 kFlyingWhaleBcDescJp[];
-extern u8 kBombBcNameJp[];
-extern u8 kBombBcTaglineJp[];
-extern u8 kBombBcDescJp[];
-extern u8 kClodBcNameJp[];
-extern u8 kClodBcTaglineJp[];
-extern u8 kClodBcDescJp[];
-extern u8 kSluggyBcNameJp[];
-extern u8 kSluggyBcTaglineJp[];
-extern u8 kSluggyBcDescJp[];
-extern u8 kKingBcNameJp[];
-extern u8 kKingBcTaglineJp[];
-extern u8 kKingBcDescJp[];
-extern u8 kChamberlainsBcNameJp[];
-extern u8 kChamberlainsBcTaglineJp[];
-extern u8 kChamberlainsBcDescJp[];
-extern u8 kCaptainOinkaBcNameJp[];
-extern u8 kCaptainOinkaBcTaglineJp[];
-extern u8 kCaptainOinkaBcDescJp[];
-extern u8 kSnorkBcNameJp[];
-extern u8 kSnorkBcTaglineJp[];
-extern u8 kSnorkBcDescJp[];
-extern u8 kSkitter2BcNameJp[];
-extern u8 kSkitter2BcTaglineJp[];
-extern u8 kSkitter2BcDescJp[];
-extern u8 kBlasterIIBcNameJp[];
-extern u8 kBlasterIIBcTaglineJp[];
-extern u8 kBlasterIIBcDescJp[];
-extern u8 kVendOMaticBcNameJp[];
-extern u8 kVendOMaticBcTaglineJp[];
-extern u8 kVendOMaticBcDescJp[];
-extern u8 kFUVBcNameJp[];
-extern u8 kFUVBcTaglineJp[];
-extern u8 kFUVBcDescJp[];
-extern u8 kTheFrolfCupBcNameJp[];
-extern u8 kTheFrolfCupBcTaglineJp[];
-extern u8 kTheFrolfCupBcDescJp[];
+extern char kScooterBcNameJp[];
+extern char kScooterBcTaglineJp[];
+extern char kScooterBcDescJp[];
+extern char kPicwickBcNameJp[];
+extern char kPicwickBcTaglineJp[];
+extern char kPicwickBcDescJp[];
+extern char kPanPan1BcNameJp[];
+extern char kPanPan1BcTaglineJp[];
+extern char kPanPan1BcDescJp[];
+extern char kPanPan2BcNameJp[];
+extern char kPanPan2BcTaglineJp[];
+extern char kPanPan2BcDescJp[];
+extern char kPrincessTippi1BcNameJp[];
+extern char kPrincessTippi1BcTaglineJp[];
+extern char kPrincessTippi1BcDescJp[];
+extern char kPrincessTippi2BcNameJp[];
+extern char kPrincessTippi2BcTaglineJp[];
+extern char kPrincessTippi2BcDescJp[];
+extern char kKosmo1BcNameJp[];
+extern char kKosmo1BcTaglineJp[];
+extern char kKosmo1BcDescJp[];
+extern char kKosmo2BcNameJp[];
+extern char kKosmo2BcTaglineJp[];
+extern char kKosmo2BcDescJp[];
+extern char kSirWaddlelot1BcNameJp[];
+extern char kSirWaddlelot1BcTaglineJp[];
+extern char kSirWaddlelot1BcDescJp[];
+extern char kSirWaddlelot2BcNameJp[];
+extern char kSirWaddlelot2BcTaglineJp[];
+extern char kSirWaddlelot2BcDescJp[];
+extern char kSparkyWhoosh1BcNameJp[];
+extern char kSparkyWhoosh1BcTaglineJp[];
+extern char kSparkyWhoosh1BcDescJp[];
+extern char kSparkyWhoosh2BcNameJp[];
+extern char kSparkyWhoosh2BcTaglineJp[];
+extern char kSparkyWhoosh2BcDescJp[];
+extern char kLunk1BcNameJp[];
+extern char kLunk1BcTaglineJp[];
+extern char kLunk1BcDescJp[];
+extern char kLunk2BcNameJp[];
+extern char kLunk2BcTaglineJp[];
+extern char kLunk2BcDescJp[];
+extern char kPappyBcNameJp[];
+extern char kPappyBcTaglineJp[];
+extern char kPappyBcDescJp[];
+extern char kPepePappyPapooBcNameJp[];
+extern char kPepePappyPapooBcTaglineJp[];
+extern char kPepePappyPapooBcDescJp[];
+extern char kGumbahGooBcNameJp[];
+extern char kGumbahGooBcTaglineJp[];
+extern char kGumbahGooBcDescJp[];
+extern char kBubbleBcNameJp[];
+extern char kBubbleBcTaglineJp[];
+extern char kBubbleBcDescJp[];
+extern char kFlyBcNameJp[];
+extern char kFlyBcTaglineJp[];
+extern char kFlyBcDescJp[];
+extern char kSpiderWebBcNameJp[];
+extern char kSpiderWebBcTaglineJp[];
+extern char kSpiderWebBcDescJp[];
+extern char kSnakeBcNameJp[];
+extern char kSnakeBcTaglineJp[];
+extern char kSnakeBcDescJp[];
+extern char kDinoBirdBcNameJp[];
+extern char kDinoBirdBcTaglineJp[];
+extern char kDinoBirdBcDescJp[];
+extern char kFrogLauncherBcNameJp[];
+extern char kFrogLauncherBcTaglineJp[];
+extern char kFrogLauncherBcDescJp[];
+extern char kSalamanderBcNameJp[];
+extern char kSalamanderBcTaglineJp[];
+extern char kSalamanderBcDescJp[];
+extern char kBlizzardMonsterBcNameJp[];
+extern char kBlizzardMonsterBcTaglineJp[];
+extern char kBlizzardMonsterBcDescJp[];
+extern char kTinyTeesBcNameJp[];
+extern char kTinyTeesBcTaglineJp[];
+extern char kTinyTeesBcDescJp[];
+extern char kChompBcNameJp[];
+extern char kChompBcTaglineJp[];
+extern char kChompBcDescJp[];
+extern char kBlackHoleBcNameJp[];
+extern char kBlackHoleBcTaglineJp[];
+extern char kBlackHoleBcDescJp[];
+extern char kWoollyBcNameJp[];
+extern char kWoollyBcTaglineJp[];
+extern char kWoollyBcDescJp[];
+extern char kSlimiesBcNameJp[];
+extern char kSlimiesBcTaglineJp[];
+extern char kSlimiesBcDescJp[];
+extern char kDropsieBcNameJp[];
+extern char kDropsieBcTaglineJp[];
+extern char kDropsieBcDescJp[];
+extern char kBubbleGhostBcNameJp[];
+extern char kBubbleGhostBcTaglineJp[];
+extern char kBubbleGhostBcDescJp[];
+extern char kSmushyBcNameJp[];
+extern char kSmushyBcTaglineJp[];
+extern char kSmushyBcDescJp[];
+extern char kUFOBcNameJp[];
+extern char kUFOBcTaglineJp[];
+extern char kUFOBcDescJp[];
+extern char kBubbleTowerBcNameJp[];
+extern char kBubbleTowerBcTaglineJp[];
+extern char kBubbleTowerBcDescJp[];
+extern char kCloudBcNameJp[];
+extern char kCloudBcTaglineJp[];
+extern char kCloudBcDescJp[];
+extern char kFrozoBcNameJp[];
+extern char kFrozoBcTaglineJp[];
+extern char kFrozoBcDescJp[];
+extern char kFlyingWhaleBcNameJp[];
+extern char kFlyingWhaleBcTaglineJp[];
+extern char kFlyingWhaleBcDescJp[];
+extern char kBombBcNameJp[];
+extern char kBombBcTaglineJp[];
+extern char kBombBcDescJp[];
+extern char kClodBcNameJp[];
+extern char kClodBcTaglineJp[];
+extern char kClodBcDescJp[];
+extern char kSluggyBcNameJp[];
+extern char kSluggyBcTaglineJp[];
+extern char kSluggyBcDescJp[];
+extern char kKingBcNameJp[];
+extern char kKingBcTaglineJp[];
+extern char kKingBcDescJp[];
+extern char kChamberlainsBcNameJp[];
+extern char kChamberlainsBcTaglineJp[];
+extern char kChamberlainsBcDescJp[];
+extern char kCaptainOinkaBcNameJp[];
+extern char kCaptainOinkaBcTaglineJp[];
+extern char kCaptainOinkaBcDescJp[];
+extern char kSnorkBcNameJp[];
+extern char kSnorkBcTaglineJp[];
+extern char kSnorkBcDescJp[];
+extern char kSkitter2BcNameJp[];
+extern char kSkitter2BcTaglineJp[];
+extern char kSkitter2BcDescJp[];
+extern char kBlasterIIBcNameJp[];
+extern char kBlasterIIBcTaglineJp[];
+extern char kBlasterIIBcDescJp[];
+extern char kVendOMaticBcNameJp[];
+extern char kVendOMaticBcTaglineJp[];
+extern char kVendOMaticBcDescJp[];
+extern char kFUVBcNameJp[];
+extern char kFUVBcTaglineJp[];
+extern char kFUVBcDescJp[];
+extern char kTheFrolfCupBcNameJp[];
+extern char kTheFrolfCupBcTaglineJp[];
+extern char kTheFrolfCupBcDescJp[];
 extern void MaybeUpdatePicwickMenuGrid(void);
 extern void fn_8006BC50(void);
 extern void fn_80070E3C(void);
@@ -956,26 +956,26 @@ struct {
  * still-unclaimed span below this file (kFrogFuelItemDescJp etc.) so their own
  * pointee content isn't independently confirmed here. */
 StockedItemEntry g_stockedItemTableJapanese[20] = {
-    { (const char*)kFrogFuelItemNameJp, (const char*)kFrogFuelItemDescJp }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameJp, (const char*)kPowerFuelItemDescJp }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameJp, (const char*)kBetaRibbotinItemDescJp }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameJp, (const char*)kJumpPumpItemDescJp }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameJp, (const char*)kWingItemDescJp }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameJp, (const char*)kFlyDarItemDescJp }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameJp, (const char*)kFrogGuardItemDescJp }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameJp, (const char*)kSloMoMakerItemDescJp }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameJp, (const char*)kSuperSpringItemDescJp }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameJp, (const char*)kInstaIceItemDescJp }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameJp, (const char*)kFlyByeItemDescJp }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameJp, (const char*)kFrocketItemDescJp }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameJp, (const char*)kScubaFrogItemDescJp }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameJp, (const char*)kDeBouncerItemDescJp }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameJp, (const char*)kPowerStarItemDescJp }, /* #15 Power-Star */
-    { (const char*)kRockItemNameJp, (const char*)kRockItemDescJp }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameJp, (const char*)kLuckyPlaqueItemDescJp }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameJp, (const char*)kBig10BangItemDescJp }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameJp, (const char*)kSebastianItemDescJp }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameJp, (const char*)kSluggerItemDescJp }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameJp, kFrogFuelItemDescJp }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameJp, kPowerFuelItemDescJp }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameJp, kBetaRibbotinItemDescJp }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameJp, kJumpPumpItemDescJp }, /* #4  Jump-Pump */
+    { kWingItemNameJp, kWingItemDescJp }, /* #5  Wing */
+    { kFlyDarItemNameJp, kFlyDarItemDescJp }, /* #6  FlyDar */
+    { kFrogGuardItemNameJp, kFrogGuardItemDescJp }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameJp, kSloMoMakerItemDescJp }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameJp, kSuperSpringItemDescJp }, /* #9  Super-Spring */
+    { kInstaIceItemNameJp, kInstaIceItemDescJp }, /* #10 Insta-Ice */
+    { kFlyByeItemNameJp, kFlyByeItemDescJp }, /* #11 Fly-Bye */
+    { kFrocketItemNameJp, kFrocketItemDescJp }, /* #12 Frocket */
+    { kScubaFrogItemNameJp, kScubaFrogItemDescJp }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameJp, kDeBouncerItemDescJp }, /* #14 De-Bouncer */
+    { kPowerStarItemNameJp, kPowerStarItemDescJp }, /* #15 Power-Star */
+    { kRockItemNameJp, kRockItemDescJp }, /* #16 Rock */
+    { kLuckyPlaqueItemNameJp, kLuckyPlaqueItemDescJp }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameJp, kBig10BangItemDescJp }, /* #18 Big 10 Bang */
+    { kSebastianItemNameJp, kSebastianItemDescJp }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameJp, kSluggerItemDescJp }, /* Slugger - Sluggy's frog */
 };
 
 /* struct { f32 x, y, z; }[3]: REAL, independently confirmed via already-
@@ -1771,21 +1771,21 @@ struct {
  * table's own comment for the MaybeSetLanguageStringTables citation) - this
  * is the slot stored to -0x7ed0(r13) at 0x800ce144. */
 FrogRosterEntry g_frogRosterTableJapanese[15] = {
-    { (const char*)kSkitterFrogNameJp, (const char*)kSkitterFrogBioJp }, /* Skitter */
-    { (const char*)kSebastianFrogNameJp, (const char*)kSebastianFrogBioJp }, /* Sebastian */
-    { (const char*)kSluggerFrogNameJp, (const char*)kSluggerFrogBioJp }, /* Slugger */
-    { (const char*)kPouncerFrogNameJp, (const char*)kPouncerFrogBioJp }, /* Pouncer */
-    { (const char*)kDipsyFrogNameJp, (const char*)kDipsyFrogBioJp }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameJp, (const char*)kLilLunkFrogBioJp }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameJp, (const char*)kBinkyFrogBioJp }, /* Binky */
-    { (const char*)kWadsworthFrogNameJp, (const char*)kWadsworthFrogBioJp }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameJp, (const char*)kShakeyFrogBioJp }, /* Shakey */
-    { (const char*)kAtomFrogNameJp, (const char*)kAtomFrogBioJp }, /* Atom */
-    { (const char*)kFlippyFrogNameJp, (const char*)kFlippyFrogBioJp }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameJp, (const char*)kFlyGuyFrogBioJp }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameJp, (const char*)kScrappyFrogBioJp }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameJp, (const char*)kKingCroakyFrogBioJp }, /* King Croaky */
-    { (const char*)kPigStyFrogNameJp, (const char*)kPigStyFrogBioJp }, /* Pig Sty */
+    { kSkitterFrogNameJp, kSkitterFrogBioJp }, /* Skitter */
+    { kSebastianFrogNameJp, kSebastianFrogBioJp }, /* Sebastian */
+    { kSluggerFrogNameJp, kSluggerFrogBioJp }, /* Slugger */
+    { kPouncerFrogNameJp, kPouncerFrogBioJp }, /* Pouncer */
+    { kDipsyFrogNameJp, kDipsyFrogBioJp }, /* Dipsy */
+    { kLilLunkFrogNameJp, kLilLunkFrogBioJp }, /* Li'l Lunk */
+    { kBinkyFrogNameJp, kBinkyFrogBioJp }, /* Binky */
+    { kWadsworthFrogNameJp, kWadsworthFrogBioJp }, /* Wadsworth */
+    { kShakeyFrogNameJp, kShakeyFrogBioJp }, /* Shakey */
+    { kAtomFrogNameJp, kAtomFrogBioJp }, /* Atom */
+    { kFlippyFrogNameJp, kFlippyFrogBioJp }, /* Flippy */
+    { kFlyGuyFrogNameJp, kFlyGuyFrogBioJp }, /* Fly Guy */
+    { kScrappyFrogNameJp, kScrappyFrogBioJp }, /* Scrappy */
+    { kKingCroakyFrogNameJp, kKingCroakyFrogBioJp }, /* King Croaky */
+    { kPigStyFrogNameJp, kPigStyFrogBioJp }, /* Pig Sty */
 };
 
 /* Accessor search done: real callers found (disasm, across a large function
@@ -2563,56 +2563,56 @@ struct {
  * is the largest of the four (150 pointers), the slot stored to
  * -0x7e50(r13) at 0x800ce150. */
 BottleCapEntry g_bottleCapTableJapanese[50] = {
-    { (const char*)kScooterBcNameJp, (const char*)kScooterBcTaglineJp, (const char*)kScooterBcDescJp }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameJp, (const char*)kPicwickBcTaglineJp, (const char*)kPicwickBcDescJp }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameJp, (const char*)kPanPan1BcTaglineJp, (const char*)kPanPan1BcDescJp }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameJp, (const char*)kPanPan2BcTaglineJp, (const char*)kPanPan2BcDescJp }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameJp, (const char*)kPrincessTippi1BcTaglineJp, (const char*)kPrincessTippi1BcDescJp }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameJp, (const char*)kPrincessTippi2BcTaglineJp, (const char*)kPrincessTippi2BcDescJp }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameJp, (const char*)kKosmo1BcTaglineJp, (const char*)kKosmo1BcDescJp }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameJp, (const char*)kKosmo2BcTaglineJp, (const char*)kKosmo2BcDescJp }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameJp, (const char*)kSirWaddlelot1BcTaglineJp, (const char*)kSirWaddlelot1BcDescJp }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameJp, (const char*)kSirWaddlelot2BcTaglineJp, (const char*)kSirWaddlelot2BcDescJp }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameJp, (const char*)kSparkyWhoosh1BcTaglineJp, (const char*)kSparkyWhoosh1BcDescJp }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameJp, (const char*)kSparkyWhoosh2BcTaglineJp, (const char*)kSparkyWhoosh2BcDescJp }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameJp, (const char*)kLunk1BcTaglineJp, (const char*)kLunk1BcDescJp }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameJp, (const char*)kLunk2BcTaglineJp, (const char*)kLunk2BcDescJp }, /* #14 Lunk */
-    { (const char*)kPappyBcNameJp, (const char*)kPappyBcTaglineJp, (const char*)kPappyBcDescJp }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameJp, (const char*)kPepePappyPapooBcTaglineJp, (const char*)kPepePappyPapooBcDescJp }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameJp, (const char*)kGumbahGooBcTaglineJp, (const char*)kGumbahGooBcDescJp }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameJp, (const char*)kBubbleBcTaglineJp, (const char*)kBubbleBcDescJp }, /* #18 Bubble */
-    { (const char*)kFlyBcNameJp, (const char*)kFlyBcTaglineJp, (const char*)kFlyBcDescJp }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameJp, (const char*)kSpiderWebBcTaglineJp, (const char*)kSpiderWebBcDescJp }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameJp, (const char*)kSnakeBcTaglineJp, (const char*)kSnakeBcDescJp }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameJp, (const char*)kDinoBirdBcTaglineJp, (const char*)kDinoBirdBcDescJp }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameJp, (const char*)kFrogLauncherBcTaglineJp, (const char*)kFrogLauncherBcDescJp }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameJp, (const char*)kSalamanderBcTaglineJp, (const char*)kSalamanderBcDescJp }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameJp, (const char*)kBlizzardMonsterBcTaglineJp, (const char*)kBlizzardMonsterBcDescJp }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameJp, (const char*)kTinyTeesBcTaglineJp, (const char*)kTinyTeesBcDescJp }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameJp, (const char*)kChompBcTaglineJp, (const char*)kChompBcDescJp }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameJp, (const char*)kBlackHoleBcTaglineJp, (const char*)kBlackHoleBcDescJp }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameJp, (const char*)kWoollyBcTaglineJp, (const char*)kWoollyBcDescJp }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameJp, (const char*)kSlimiesBcTaglineJp, (const char*)kSlimiesBcDescJp }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameJp, (const char*)kDropsieBcTaglineJp, (const char*)kDropsieBcDescJp }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameJp, (const char*)kBubbleGhostBcTaglineJp, (const char*)kBubbleGhostBcDescJp }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameJp, (const char*)kSmushyBcTaglineJp, (const char*)kSmushyBcDescJp }, /* #33 Smushy */
-    { (const char*)kUFOBcNameJp, (const char*)kUFOBcTaglineJp, (const char*)kUFOBcDescJp }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameJp, (const char*)kBubbleTowerBcTaglineJp, (const char*)kBubbleTowerBcDescJp }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameJp, (const char*)kCloudBcTaglineJp, (const char*)kCloudBcDescJp }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameJp, (const char*)kFrozoBcTaglineJp, (const char*)kFrozoBcDescJp }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameJp, (const char*)kFlyingWhaleBcTaglineJp, (const char*)kFlyingWhaleBcDescJp }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameJp, (const char*)kBombBcTaglineJp, (const char*)kBombBcDescJp }, /* #39 Bomb */
-    { (const char*)kClodBcNameJp, (const char*)kClodBcTaglineJp, (const char*)kClodBcDescJp }, /* #40 Clod */
-    { (const char*)kSluggyBcNameJp, (const char*)kSluggyBcTaglineJp, (const char*)kSluggyBcDescJp }, /* #41 Sluggy */
-    { (const char*)kKingBcNameJp, (const char*)kKingBcTaglineJp, (const char*)kKingBcDescJp }, /* #42 King */
-    { (const char*)kChamberlainsBcNameJp, (const char*)kChamberlainsBcTaglineJp, (const char*)kChamberlainsBcDescJp }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameJp, (const char*)kCaptainOinkaBcTaglineJp, (const char*)kCaptainOinkaBcDescJp }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameJp, (const char*)kSnorkBcTaglineJp, (const char*)kSnorkBcDescJp }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameJp, (const char*)kSkitter2BcTaglineJp, (const char*)kSkitter2BcDescJp }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameJp, (const char*)kBlasterIIBcTaglineJp, (const char*)kBlasterIIBcDescJp }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameJp, (const char*)kVendOMaticBcTaglineJp, (const char*)kVendOMaticBcDescJp }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameJp, (const char*)kFUVBcTaglineJp, (const char*)kFUVBcDescJp }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameJp, (const char*)kTheFrolfCupBcTaglineJp, (const char*)kTheFrolfCupBcDescJp }, /* #50 The Frolf Cup */
+    { kScooterBcNameJp, kScooterBcTaglineJp, kScooterBcDescJp }, /* #1 Scooter */
+    { kPicwickBcNameJp, kPicwickBcTaglineJp, kPicwickBcDescJp }, /* #2 Picwick */
+    { kPanPan1BcNameJp, kPanPan1BcTaglineJp, kPanPan1BcDescJp }, /* #3 Pan-Pan */
+    { kPanPan2BcNameJp, kPanPan2BcTaglineJp, kPanPan2BcDescJp }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameJp, kPrincessTippi1BcTaglineJp, kPrincessTippi1BcDescJp }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameJp, kPrincessTippi2BcTaglineJp, kPrincessTippi2BcDescJp }, /* #6 Princess Tippi */
+    { kKosmo1BcNameJp, kKosmo1BcTaglineJp, kKosmo1BcDescJp }, /* #7 Kosmo */
+    { kKosmo2BcNameJp, kKosmo2BcTaglineJp, kKosmo2BcDescJp }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameJp, kSirWaddlelot1BcTaglineJp, kSirWaddlelot1BcDescJp }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameJp, kSirWaddlelot2BcTaglineJp, kSirWaddlelot2BcDescJp }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameJp, kSparkyWhoosh1BcTaglineJp, kSparkyWhoosh1BcDescJp }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameJp, kSparkyWhoosh2BcTaglineJp, kSparkyWhoosh2BcDescJp }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameJp, kLunk1BcTaglineJp, kLunk1BcDescJp }, /* #13 Lunk */
+    { kLunk2BcNameJp, kLunk2BcTaglineJp, kLunk2BcDescJp }, /* #14 Lunk */
+    { kPappyBcNameJp, kPappyBcTaglineJp, kPappyBcDescJp }, /* #15 Pappy */
+    { kPepePappyPapooBcNameJp, kPepePappyPapooBcTaglineJp, kPepePappyPapooBcDescJp }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameJp, kGumbahGooBcTaglineJp, kGumbahGooBcDescJp }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameJp, kBubbleBcTaglineJp, kBubbleBcDescJp }, /* #18 Bubble */
+    { kFlyBcNameJp, kFlyBcTaglineJp, kFlyBcDescJp }, /* #19 Fly */
+    { kSpiderWebBcNameJp, kSpiderWebBcTaglineJp, kSpiderWebBcDescJp }, /* #20 Spider & Web */
+    { kSnakeBcNameJp, kSnakeBcTaglineJp, kSnakeBcDescJp }, /* #21 Snake */
+    { kDinoBirdBcNameJp, kDinoBirdBcTaglineJp, kDinoBirdBcDescJp }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameJp, kFrogLauncherBcTaglineJp, kFrogLauncherBcDescJp }, /* #23 Frog Launcher */
+    { kSalamanderBcNameJp, kSalamanderBcTaglineJp, kSalamanderBcDescJp }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameJp, kBlizzardMonsterBcTaglineJp, kBlizzardMonsterBcDescJp }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameJp, kTinyTeesBcTaglineJp, kTinyTeesBcDescJp }, /* #26 Tiny Tees */
+    { kChompBcNameJp, kChompBcTaglineJp, kChompBcDescJp }, /* #27 Chomp */
+    { kBlackHoleBcNameJp, kBlackHoleBcTaglineJp, kBlackHoleBcDescJp }, /* #28 Black Hole */
+    { kWoollyBcNameJp, kWoollyBcTaglineJp, kWoollyBcDescJp }, /* #29 Woolly */
+    { kSlimiesBcNameJp, kSlimiesBcTaglineJp, kSlimiesBcDescJp }, /* #30 Slimies */
+    { kDropsieBcNameJp, kDropsieBcTaglineJp, kDropsieBcDescJp }, /* #31 Dropsie */
+    { kBubbleGhostBcNameJp, kBubbleGhostBcTaglineJp, kBubbleGhostBcDescJp }, /* #32 Bubble Ghost */
+    { kSmushyBcNameJp, kSmushyBcTaglineJp, kSmushyBcDescJp }, /* #33 Smushy */
+    { kUFOBcNameJp, kUFOBcTaglineJp, kUFOBcDescJp }, /* #34 UFO */
+    { kBubbleTowerBcNameJp, kBubbleTowerBcTaglineJp, kBubbleTowerBcDescJp }, /* #35 Bubble Tower */
+    { kCloudBcNameJp, kCloudBcTaglineJp, kCloudBcDescJp }, /* #36 Cloud */
+    { kFrozoBcNameJp, kFrozoBcTaglineJp, kFrozoBcDescJp }, /* #37 Frozo */
+    { kFlyingWhaleBcNameJp, kFlyingWhaleBcTaglineJp, kFlyingWhaleBcDescJp }, /* #38 Flying Whale */
+    { kBombBcNameJp, kBombBcTaglineJp, kBombBcDescJp }, /* #39 Bomb */
+    { kClodBcNameJp, kClodBcTaglineJp, kClodBcDescJp }, /* #40 Clod */
+    { kSluggyBcNameJp, kSluggyBcTaglineJp, kSluggyBcDescJp }, /* #41 Sluggy */
+    { kKingBcNameJp, kKingBcTaglineJp, kKingBcDescJp }, /* #42 King */
+    { kChamberlainsBcNameJp, kChamberlainsBcTaglineJp, kChamberlainsBcDescJp }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameJp, kCaptainOinkaBcTaglineJp, kCaptainOinkaBcDescJp }, /* #44 Captain Oinka */
+    { kSnorkBcNameJp, kSnorkBcTaglineJp, kSnorkBcDescJp }, /* #45 Snork */
+    { kSkitter2BcNameJp, kSkitter2BcTaglineJp, kSkitter2BcDescJp }, /* #46 Skitter */
+    { kBlasterIIBcNameJp, kBlasterIIBcTaglineJp, kBlasterIIBcDescJp }, /* #47 Blaster II */
+    { kVendOMaticBcNameJp, kVendOMaticBcTaglineJp, kVendOMaticBcDescJp }, /* #48 Vend-o-matic */
+    { kFUVBcNameJp, kFUVBcTaglineJp, kFUVBcDescJp }, /* #49 FUV */
+    { kTheFrolfCupBcNameJp, kTheFrolfCupBcTaglineJp, kTheFrolfCupBcDescJp }, /* #50 The Frolf Cup */
 };
 
 struct {

@@ -288,29 +288,29 @@ extern u8 lbl_80147AF0[];
 extern u8 lbl_80147B04[];
 extern u8 lbl_80147B14[];
 extern u8 lbl_80147B2C[];
-extern u8 kOptionsStereoMonoDescJp[];
-extern u8 kOptionsRumbleDescJp[];
-extern u8 kOptionsStereoMonoDescEn[];
+extern char kOptionsStereoMonoDescJp[];
+extern char kOptionsRumbleDescJp[];
+extern char kOptionsStereoMonoDescEn[];
 extern u8 lbl_80147BC8[];
 extern u8 lbl_80147BDC[];
 extern u8 lbl_80147BF0[];
 extern u8 lbl_80147C0C[];
-extern u8 kOptionsStereoMonoDescEs[];
+extern char kOptionsStereoMonoDescEs[];
 extern u8 lbl_80147C38[];
 extern u8 lbl_80147C50[];
 extern u8 lbl_80147C64[];
-extern u8 kOptionsRumbleDescEs[];
-extern u8 kOptionsStereoMonoDescFr[];
+extern char kOptionsRumbleDescEs[];
+extern char kOptionsStereoMonoDescFr[];
 extern u8 lbl_80147CB0[];
 extern u8 lbl_80147CC4[];
 extern u8 lbl_80147CD8[];
-extern u8 kOptionsRumbleDescFr[];
-extern u8 kOptionsStereoMonoDescDe[];
+extern char kOptionsRumbleDescFr[];
+extern char kOptionsStereoMonoDescDe[];
 extern u8 lbl_80147D20[];
 extern u8 lbl_80147D3C[];
 extern u8 lbl_80147D54[];
-extern u8 kOptionsRumbleDescDe[];
-extern u8 kOptionsStereoMonoDescIt[];
+extern char kOptionsRumbleDescDe[];
+extern char kOptionsStereoMonoDescIt[];
 extern u8 lbl_80147D98[];
 extern u8 lbl_80147DB8[];
 extern u8 lbl_80147DCC[];
@@ -366,123 +366,123 @@ extern u8 lbl_80148230[];
 extern u8 lbl_8014826C[];
 extern u8 lbl_80148280[];
 extern u8 lbl_801482BC[];
-extern u8 kShopPromptJp[];
-extern u8 kOptionsBgmVolumeDescJp[];
-extern u8 kOptionsSfxVolumeDescJp[];
-extern u8 kChangeReturnPromptJp[];
-extern u8 kVsRuleTotalScoreDescJp[];
-extern u8 kVsRuleMostHolesDescJp[];
-extern u8 kSelectOkReturnPromptJp[];
-extern u8 kSelectAddRemoveDonePromptJp[];
-extern u8 kNeedMoreCoinsMsgJp[];
-extern u8 kInventoryFullMsgJp[];
-extern u8 kItemGalleryHeaderPromptJp[];
-extern u8 kItemActionFeedFrogsJp[];
-extern u8 kItemActionUseItemsJp[];
-extern u8 kItemActionRemoveFromListJp[];
-extern u8 kItemActionSwapItemsJp[];
-extern u8 kItemActionNoItemJp[];
-extern u8 kFrogActionInUseJp[];
-extern u8 kFrogActionSwapFrogsJp[];
-extern u8 kModeDescChampionJp[];
-extern u8 kModeDescVsArenaJp[];
-extern u8 kModeDescSuddenDeathJp[];
-extern u8 kShopPromptEn[];
-extern u8 kOptionsBgmVolumeDescEn[];
-extern u8 kOptionsSfxVolumeDescEn[];
-extern u8 kOptionsRumbleDescEn[];
-extern u8 kChangeReturnPromptEn[];
-extern u8 kVsRuleTotalScoreDescEn[];
-extern u8 kVsRuleMostHolesDescEn[];
-extern u8 kSelectOkReturnPromptEn[];
-extern u8 kSelectAddRemoveDonePromptEn[];
-extern u8 kNeedMoreCoinsMsgEn[];
-extern u8 kInventoryFullMsgEn[];
-extern u8 kItemActionFeedFrogsEn[];
-extern u8 kItemActionUseItemsEn[];
-extern u8 kItemActionRemoveFromListEn[];
-extern u8 kItemActionSwapItemsEn[];
-extern u8 kFrogActionSwapFrogsEn[];
-extern u8 kModeDescChampionEn[];
-extern u8 kModeDescVsArenaEn[];
-extern u8 kModeDescSuddenDeathEn[];
-extern u8 kShopPromptEs[];
-extern u8 kOptionsBgmVolumeDescEs[];
-extern u8 kOptionsSfxVolumeDescEs[];
-extern u8 kChangeReturnPromptEs[];
-extern u8 kVsRuleTotalScoreDescEs[];
-extern u8 kVsRuleMostHolesDescEs[];
-extern u8 kSelectOkReturnPromptEs[];
-extern u8 kSelectAddRemoveDonePromptEs[];
-extern u8 kNeedMoreCoinsMsgEs[];
-extern u8 kInventoryFullMsgEs[];
-extern u8 kItemActionFeedFrogsEs[];
-extern u8 kItemActionUseItemsEs[];
-extern u8 kItemActionRemoveFromListEs[];
-extern u8 kItemActionSwapItemsEs[];
-extern u8 kItemActionNoItemEs[];
-extern u8 kFrogActionSwapFrogsEs[];
-extern u8 kModeDescChampionEs[];
-extern u8 kModeDescVsArenaEs[];
-extern u8 kModeDescSuddenDeathEs[];
-extern u8 kShopPromptFr[];
-extern u8 kOptionsBgmVolumeDescFr[];
-extern u8 kOptionsSfxVolumeDescFr[];
-extern u8 kChangeReturnPromptFr[];
-extern u8 kVsRuleTotalScoreDescFr[];
-extern u8 kVsRuleMostHolesDescFr[];
-extern u8 kSelectOkReturnPromptFr[];
-extern u8 kSelectAddRemoveDonePromptFr[];
-extern u8 kNeedMoreCoinsMsgFr[];
-extern u8 kInventoryFullMsgFr[];
-extern u8 kItemActionFeedFrogsFr[];
-extern u8 kItemActionUseItemsFr[];
-extern u8 kItemActionRemoveFromListFr[];
-extern u8 kItemActionSwapItemsFr[];
-extern u8 kFrogActionInUseFr[];
-extern u8 kFrogActionSwapFrogsFr[];
-extern u8 kModeDescChampionFr[];
-extern u8 kModeDescVsArenaFr[];
-extern u8 kModeDescSuddenDeathFr[];
-extern u8 kShopPromptDe[];
-extern u8 kOptionsBgmVolumeDescDe[];
-extern u8 kOptionsSfxVolumeDescDe[];
-extern u8 kChangeReturnPromptDe[];
-extern u8 kVsRuleTotalScoreDescDe[];
-extern u8 kVsRuleMostHolesDescDe[];
-extern u8 kSelectOkReturnPromptDe[];
-extern u8 kSelectAddRemoveDonePromptDe[];
-extern u8 kNeedMoreCoinsMsgDe[];
-extern u8 kInventoryFullMsgDe[];
-extern u8 kItemActionFeedFrogsDe[];
-extern u8 kItemActionUseItemsDe[];
-extern u8 kItemActionRemoveFromListDe[];
-extern u8 kItemActionSwapItemsDe[];
-extern u8 kItemActionNoItemDe[];
-extern u8 kFrogActionInUseDe[];
-extern u8 kModeDescChampionDe[];
-extern u8 kModeDescVsArenaDe[];
-extern u8 kModeDescSuddenDeathDe[];
-extern u8 kShopPromptIt[];
-extern u8 kOptionsBgmVolumeDescIt[];
-extern u8 kOptionsSfxVolumeDescIt[];
-extern u8 kOptionsRumbleDescIt[];
-extern u8 kChangeReturnPromptIt[];
-extern u8 kVsRuleTotalScoreDescIt[];
-extern u8 kVsRuleMostHolesDescIt[];
-extern u8 kSelectOkReturnPromptIt[];
-extern u8 kSelectAddRemoveDonePromptIt[];
-extern u8 kNeedMoreCoinsMsgIt[];
-extern u8 kInventoryFullMsgIt[];
-extern u8 kItemActionFeedFrogsIt[];
-extern u8 kItemActionUseItemsIt[];
-extern u8 kItemActionRemoveFromListIt[];
-extern u8 kItemActionSwapItemsIt[];
-extern u8 kItemActionNoItemIt[];
-extern u8 kFrogActionSwapFrogsIt[];
-extern u8 kModeDescChampionIt[];
-extern u8 kModeDescVsArenaIt[];
-extern u8 kModeDescSuddenDeathIt[];
+extern char kShopPromptJp[];
+extern char kOptionsBgmVolumeDescJp[];
+extern char kOptionsSfxVolumeDescJp[];
+extern char kChangeReturnPromptJp[];
+extern char kVsRuleTotalScoreDescJp[];
+extern char kVsRuleMostHolesDescJp[];
+extern char kSelectOkReturnPromptJp[];
+extern char kSelectAddRemoveDonePromptJp[];
+extern char kNeedMoreCoinsMsgJp[];
+extern char kInventoryFullMsgJp[];
+extern char kItemGalleryHeaderPromptJp[];
+extern char kItemActionFeedFrogsJp[];
+extern char kItemActionUseItemsJp[];
+extern char kItemActionRemoveFromListJp[];
+extern char kItemActionSwapItemsJp[];
+extern char kItemActionNoItemJp[];
+extern char kFrogActionInUseJp[];
+extern char kFrogActionSwapFrogsJp[];
+extern char kModeDescChampionJp[];
+extern char kModeDescVsArenaJp[];
+extern char kModeDescSuddenDeathJp[];
+extern char kShopPromptEn[];
+extern char kOptionsBgmVolumeDescEn[];
+extern char kOptionsSfxVolumeDescEn[];
+extern char kOptionsRumbleDescEn[];
+extern char kChangeReturnPromptEn[];
+extern char kVsRuleTotalScoreDescEn[];
+extern char kVsRuleMostHolesDescEn[];
+extern char kSelectOkReturnPromptEn[];
+extern char kSelectAddRemoveDonePromptEn[];
+extern char kNeedMoreCoinsMsgEn[];
+extern char kInventoryFullMsgEn[];
+extern char kItemActionFeedFrogsEn[];
+extern char kItemActionUseItemsEn[];
+extern char kItemActionRemoveFromListEn[];
+extern char kItemActionSwapItemsEn[];
+extern char kFrogActionSwapFrogsEn[];
+extern char kModeDescChampionEn[];
+extern char kModeDescVsArenaEn[];
+extern char kModeDescSuddenDeathEn[];
+extern char kShopPromptEs[];
+extern char kOptionsBgmVolumeDescEs[];
+extern char kOptionsSfxVolumeDescEs[];
+extern char kChangeReturnPromptEs[];
+extern char kVsRuleTotalScoreDescEs[];
+extern char kVsRuleMostHolesDescEs[];
+extern char kSelectOkReturnPromptEs[];
+extern char kSelectAddRemoveDonePromptEs[];
+extern char kNeedMoreCoinsMsgEs[];
+extern char kInventoryFullMsgEs[];
+extern char kItemActionFeedFrogsEs[];
+extern char kItemActionUseItemsEs[];
+extern char kItemActionRemoveFromListEs[];
+extern char kItemActionSwapItemsEs[];
+extern char kItemActionNoItemEs[];
+extern char kFrogActionSwapFrogsEs[];
+extern char kModeDescChampionEs[];
+extern char kModeDescVsArenaEs[];
+extern char kModeDescSuddenDeathEs[];
+extern char kShopPromptFr[];
+extern char kOptionsBgmVolumeDescFr[];
+extern char kOptionsSfxVolumeDescFr[];
+extern char kChangeReturnPromptFr[];
+extern char kVsRuleTotalScoreDescFr[];
+extern char kVsRuleMostHolesDescFr[];
+extern char kSelectOkReturnPromptFr[];
+extern char kSelectAddRemoveDonePromptFr[];
+extern char kNeedMoreCoinsMsgFr[];
+extern char kInventoryFullMsgFr[];
+extern char kItemActionFeedFrogsFr[];
+extern char kItemActionUseItemsFr[];
+extern char kItemActionRemoveFromListFr[];
+extern char kItemActionSwapItemsFr[];
+extern char kFrogActionInUseFr[];
+extern char kFrogActionSwapFrogsFr[];
+extern char kModeDescChampionFr[];
+extern char kModeDescVsArenaFr[];
+extern char kModeDescSuddenDeathFr[];
+extern char kShopPromptDe[];
+extern char kOptionsBgmVolumeDescDe[];
+extern char kOptionsSfxVolumeDescDe[];
+extern char kChangeReturnPromptDe[];
+extern char kVsRuleTotalScoreDescDe[];
+extern char kVsRuleMostHolesDescDe[];
+extern char kSelectOkReturnPromptDe[];
+extern char kSelectAddRemoveDonePromptDe[];
+extern char kNeedMoreCoinsMsgDe[];
+extern char kInventoryFullMsgDe[];
+extern char kItemActionFeedFrogsDe[];
+extern char kItemActionUseItemsDe[];
+extern char kItemActionRemoveFromListDe[];
+extern char kItemActionSwapItemsDe[];
+extern char kItemActionNoItemDe[];
+extern char kFrogActionInUseDe[];
+extern char kModeDescChampionDe[];
+extern char kModeDescVsArenaDe[];
+extern char kModeDescSuddenDeathDe[];
+extern char kShopPromptIt[];
+extern char kOptionsBgmVolumeDescIt[];
+extern char kOptionsSfxVolumeDescIt[];
+extern char kOptionsRumbleDescIt[];
+extern char kChangeReturnPromptIt[];
+extern char kVsRuleTotalScoreDescIt[];
+extern char kVsRuleMostHolesDescIt[];
+extern char kSelectOkReturnPromptIt[];
+extern char kSelectAddRemoveDonePromptIt[];
+extern char kNeedMoreCoinsMsgIt[];
+extern char kInventoryFullMsgIt[];
+extern char kItemActionFeedFrogsIt[];
+extern char kItemActionUseItemsIt[];
+extern char kItemActionRemoveFromListIt[];
+extern char kItemActionSwapItemsIt[];
+extern char kItemActionNoItemIt[];
+extern char kFrogActionSwapFrogsIt[];
+extern char kModeDescChampionIt[];
+extern char kModeDescVsArenaIt[];
+extern char kModeDescSuddenDeathIt[];
 extern u8 lbl_80149530[];
 extern u8 lbl_8016956C[];
 extern u8 lbl_801695AC[];
@@ -557,11 +557,11 @@ extern u8 lbl_8029D79C[];
 extern u8 lbl_8029D7A4[];
 extern u8 lbl_8029D7AC[];
 extern u8 lbl_8029D7BC[];
-extern u8 kItemActionNoItemEn[];
-extern u8 kFrogActionInUseEn[];
-extern u8 kFrogActionInUseEs[];
-extern u8 kItemActionNoItemFr[];
-extern u8 kFrogActionInUseIt[];
+extern char kItemActionNoItemEn[];
+extern char kFrogActionInUseEn[];
+extern char kFrogActionInUseEs[];
+extern char kItemActionNoItemFr[];
+extern char kFrogActionInUseIt[];
 extern u8 lbl_8029D7E8[];
 extern u8 lbl_8029D7F0[];
 extern u8 lbl_8029D7F8[];
@@ -1588,123 +1588,123 @@ void *lbl_8016A0A0[18] = {
  * merely look adjacent. Sibling of the 3 other parallel per-language
  * families this same switch drives - see sweep_data_8024B138.c. */
 VsSetupStringTable g_vsSetupStringTableJapanese = {
-    (const char*)kShopPromptJp, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescJp, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescJp, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescJp, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescJp, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptJp, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescJp, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescJp, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptJp, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptJp, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgJp, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgJp, /* inventoryFullMsg */
-    (const char*)kItemGalleryHeaderPromptJp, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsJp, (const char*)kItemActionUseItemsJp, (const char*)kItemActionRemoveFromListJp, (const char*)kItemActionSwapItemsJp, (const char*)kItemActionNoItemJp }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseJp, (const char*)kFrogActionSwapFrogsJp }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionJp, (const char*)kModeDescVsArenaJp, (const char*)kModeDescSuddenDeathJp }, /* modeDescription */
-    (const char*)kItemGalleryHeaderPromptJp, /* holePreviewPrompt */
+    kShopPromptJp, /* shopPrompt */
+    kOptionsStereoMonoDescJp, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescJp, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescJp, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescJp, /* optionsRumbleDesc */
+    kChangeReturnPromptJp, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescJp, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescJp, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptJp, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptJp, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgJp, /* needMoreCoinsMsg */
+    kInventoryFullMsgJp, /* inventoryFullMsg */
+    kItemGalleryHeaderPromptJp, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsJp, kItemActionUseItemsJp, kItemActionRemoveFromListJp, kItemActionSwapItemsJp, kItemActionNoItemJp }, /* itemActionPrompt */
+    { kFrogActionInUseJp, kFrogActionSwapFrogsJp }, /* frogActionPrompt */
+    { kModeDescChampionJp, kModeDescVsArenaJp, kModeDescSuddenDeathJp }, /* modeDescription */
+    kItemGalleryHeaderPromptJp, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableEnglish = {
-    (const char*)kShopPromptEn, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescEn, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescEn, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescEn, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescEn, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptEn, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescEn, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescEn, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptEn, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptEn, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgEn, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgEn, /* inventoryFullMsg */
-    (const char*)kSelectOkReturnPromptEn, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsEn, (const char*)kItemActionUseItemsEn, (const char*)kItemActionRemoveFromListEn, (const char*)kItemActionSwapItemsEn, (const char*)kItemActionNoItemEn }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseEn, (const char*)kFrogActionSwapFrogsEn }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionEn, (const char*)kModeDescVsArenaEn, (const char*)kModeDescSuddenDeathEn }, /* modeDescription */
-    (const char*)kSelectOkReturnPromptEn, /* holePreviewPrompt */
+    kShopPromptEn, /* shopPrompt */
+    kOptionsStereoMonoDescEn, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescEn, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescEn, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescEn, /* optionsRumbleDesc */
+    kChangeReturnPromptEn, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescEn, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescEn, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptEn, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptEn, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgEn, /* needMoreCoinsMsg */
+    kInventoryFullMsgEn, /* inventoryFullMsg */
+    kSelectOkReturnPromptEn, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsEn, kItemActionUseItemsEn, kItemActionRemoveFromListEn, kItemActionSwapItemsEn, kItemActionNoItemEn }, /* itemActionPrompt */
+    { kFrogActionInUseEn, kFrogActionSwapFrogsEn }, /* frogActionPrompt */
+    { kModeDescChampionEn, kModeDescVsArenaEn, kModeDescSuddenDeathEn }, /* modeDescription */
+    kSelectOkReturnPromptEn, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableSpanish = {
-    (const char*)kShopPromptEs, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescEs, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescEs, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescEs, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescEs, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptEs, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescEs, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescEs, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptEs, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptEs, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgEs, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgEs, /* inventoryFullMsg */
-    (const char*)kSelectOkReturnPromptEs, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsEs, (const char*)kItemActionUseItemsEs, (const char*)kItemActionRemoveFromListEs, (const char*)kItemActionSwapItemsEs, (const char*)kItemActionNoItemEs }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseEs, (const char*)kFrogActionSwapFrogsEs }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionEs, (const char*)kModeDescVsArenaEs, (const char*)kModeDescSuddenDeathEs }, /* modeDescription */
-    (const char*)kSelectOkReturnPromptEs, /* holePreviewPrompt */
+    kShopPromptEs, /* shopPrompt */
+    kOptionsStereoMonoDescEs, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescEs, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescEs, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescEs, /* optionsRumbleDesc */
+    kChangeReturnPromptEs, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescEs, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescEs, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptEs, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptEs, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgEs, /* needMoreCoinsMsg */
+    kInventoryFullMsgEs, /* inventoryFullMsg */
+    kSelectOkReturnPromptEs, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsEs, kItemActionUseItemsEs, kItemActionRemoveFromListEs, kItemActionSwapItemsEs, kItemActionNoItemEs }, /* itemActionPrompt */
+    { kFrogActionInUseEs, kFrogActionSwapFrogsEs }, /* frogActionPrompt */
+    { kModeDescChampionEs, kModeDescVsArenaEs, kModeDescSuddenDeathEs }, /* modeDescription */
+    kSelectOkReturnPromptEs, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableFrench = {
-    (const char*)kShopPromptFr, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescFr, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescFr, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescFr, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescFr, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptFr, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescFr, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescFr, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptFr, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptFr, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgFr, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgFr, /* inventoryFullMsg */
-    (const char*)kSelectOkReturnPromptFr, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsFr, (const char*)kItemActionUseItemsFr, (const char*)kItemActionRemoveFromListFr, (const char*)kItemActionSwapItemsFr, (const char*)kItemActionNoItemFr }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseFr, (const char*)kFrogActionSwapFrogsFr }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionFr, (const char*)kModeDescVsArenaFr, (const char*)kModeDescSuddenDeathFr }, /* modeDescription */
-    (const char*)kSelectOkReturnPromptFr, /* holePreviewPrompt */
+    kShopPromptFr, /* shopPrompt */
+    kOptionsStereoMonoDescFr, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescFr, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescFr, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescFr, /* optionsRumbleDesc */
+    kChangeReturnPromptFr, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescFr, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescFr, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptFr, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptFr, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgFr, /* needMoreCoinsMsg */
+    kInventoryFullMsgFr, /* inventoryFullMsg */
+    kSelectOkReturnPromptFr, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsFr, kItemActionUseItemsFr, kItemActionRemoveFromListFr, kItemActionSwapItemsFr, kItemActionNoItemFr }, /* itemActionPrompt */
+    { kFrogActionInUseFr, kFrogActionSwapFrogsFr }, /* frogActionPrompt */
+    { kModeDescChampionFr, kModeDescVsArenaFr, kModeDescSuddenDeathFr }, /* modeDescription */
+    kSelectOkReturnPromptFr, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableGerman = {
-    (const char*)kShopPromptDe, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescDe, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescDe, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescDe, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescDe, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptDe, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescDe, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescDe, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptDe, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptDe, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgDe, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgDe, /* inventoryFullMsg */
-    (const char*)kSelectOkReturnPromptDe, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsDe, (const char*)kItemActionUseItemsDe, (const char*)kItemActionRemoveFromListDe, (const char*)kItemActionSwapItemsDe, (const char*)kItemActionNoItemDe }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseDe, (const char*)kItemActionSwapItemsDe }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionDe, (const char*)kModeDescVsArenaDe, (const char*)kModeDescSuddenDeathDe }, /* modeDescription */
-    (const char*)kSelectOkReturnPromptDe, /* holePreviewPrompt */
+    kShopPromptDe, /* shopPrompt */
+    kOptionsStereoMonoDescDe, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescDe, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescDe, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescDe, /* optionsRumbleDesc */
+    kChangeReturnPromptDe, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescDe, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescDe, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptDe, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptDe, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgDe, /* needMoreCoinsMsg */
+    kInventoryFullMsgDe, /* inventoryFullMsg */
+    kSelectOkReturnPromptDe, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsDe, kItemActionUseItemsDe, kItemActionRemoveFromListDe, kItemActionSwapItemsDe, kItemActionNoItemDe }, /* itemActionPrompt */
+    { kFrogActionInUseDe, kItemActionSwapItemsDe }, /* frogActionPrompt */
+    { kModeDescChampionDe, kModeDescVsArenaDe, kModeDescSuddenDeathDe }, /* modeDescription */
+    kSelectOkReturnPromptDe, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableItalian = {
-    (const char*)kShopPromptIt, /* shopPrompt */
-    (const char*)kOptionsStereoMonoDescIt, /* optionsStereoMonoDesc */
-    (const char*)kOptionsBgmVolumeDescIt, /* optionsBgmVolumeDesc */
-    (const char*)kOptionsSfxVolumeDescIt, /* optionsSfxVolumeDesc */
-    (const char*)kOptionsRumbleDescIt, /* optionsRumbleDesc */
-    (const char*)kChangeReturnPromptIt, /* changeReturnPrompt */
-    (const char*)kVsRuleTotalScoreDescIt, /* vsRuleTotalScoreDesc */
-    (const char*)kVsRuleMostHolesDescIt, /* vsRuleMostHolesDesc */
-    (const char*)kSelectOkReturnPromptIt, /* selectOkReturnPrompt */
-    (const char*)kSelectAddRemoveDonePromptIt, /* selectAddRemoveDonePrompt */
-    (const char*)kNeedMoreCoinsMsgIt, /* needMoreCoinsMsg */
-    (const char*)kInventoryFullMsgIt, /* inventoryFullMsg */
-    (const char*)kSelectOkReturnPromptIt, /* itemGalleryHeaderPrompt */
-    { (const char*)kItemActionFeedFrogsIt, (const char*)kItemActionUseItemsIt, (const char*)kItemActionRemoveFromListIt, (const char*)kItemActionSwapItemsIt, (const char*)kItemActionNoItemIt }, /* itemActionPrompt */
-    { (const char*)kFrogActionInUseIt, (const char*)kFrogActionSwapFrogsIt }, /* frogActionPrompt */
-    { (const char*)kModeDescChampionIt, (const char*)kModeDescVsArenaIt, (const char*)kModeDescSuddenDeathIt }, /* modeDescription */
-    (const char*)kSelectOkReturnPromptIt, /* holePreviewPrompt */
+    kShopPromptIt, /* shopPrompt */
+    kOptionsStereoMonoDescIt, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescIt, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescIt, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescIt, /* optionsRumbleDesc */
+    kChangeReturnPromptIt, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescIt, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescIt, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptIt, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptIt, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgIt, /* needMoreCoinsMsg */
+    kInventoryFullMsgIt, /* inventoryFullMsg */
+    kSelectOkReturnPromptIt, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsIt, kItemActionUseItemsIt, kItemActionRemoveFromListIt, kItemActionSwapItemsIt, kItemActionNoItemIt }, /* itemActionPrompt */
+    { kFrogActionInUseIt, kFrogActionSwapFrogsIt }, /* frogActionPrompt */
+    { kModeDescChampionIt, kModeDescVsArenaIt, kModeDescSuddenDeathIt }, /* modeDescription */
+    kSelectOkReturnPromptIt, /* holePreviewPrompt */
 };
 
 void *lbl_8016A328[6] = {

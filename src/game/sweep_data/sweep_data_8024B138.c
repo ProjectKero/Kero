@@ -345,1105 +345,1105 @@ extern u8 lbl_8014CBA0[];
 extern u8 lbl_8014CBAC[];
 extern u8 lbl_8014CBB8[];
 extern u8 lbl_8014CBC4[];
-extern u8 kScooterBcNameIt[];
-extern u8 kScooterBcTaglineIt[];
-extern u8 kScooterBcDescIt[];
-extern u8 kPicwickBcNameIt[];
-extern u8 kPicwickBcTaglineIt[];
-extern u8 kPicwickBcDescIt[];
-extern u8 kPanPan1BcNameIt[];
-extern u8 kPanPan1BcTaglineIt[];
-extern u8 kPanPan1BcDescIt[];
-extern u8 kPanPan2BcNameIt[];
-extern u8 kPanPan2BcTaglineIt[];
-extern u8 kPanPan2BcDescIt[];
-extern u8 kPrincessTippi1BcNameIt[];
-extern u8 kPrincessTippi1BcTaglineIt[];
-extern u8 kPrincessTippi1BcDescIt[];
-extern u8 kPrincessTippi2BcNameIt[];
-extern u8 kPrincessTippi2BcTaglineIt[];
-extern u8 kPrincessTippi2BcDescIt[];
-extern u8 kKosmo1BcNameIt[];
-extern u8 kKosmo1BcTaglineIt[];
-extern u8 kKosmo1BcDescIt[];
-extern u8 kKosmo2BcNameIt[];
-extern u8 kKosmo2BcTaglineIt[];
-extern u8 kKosmo2BcDescIt[];
-extern u8 kSirWaddlelot1BcNameIt[];
-extern u8 kSirWaddlelot1BcTaglineIt[];
-extern u8 kSirWaddlelot1BcDescIt[];
-extern u8 kSirWaddlelot2BcNameIt[];
-extern u8 kSirWaddlelot2BcTaglineIt[];
-extern u8 kSirWaddlelot2BcDescIt[];
-extern u8 kSparkyWhoosh1BcNameIt[];
-extern u8 kSparkyWhoosh1BcTaglineIt[];
-extern u8 kSparkyWhoosh1BcDescIt[];
-extern u8 kSparkyWhoosh2BcNameIt[];
-extern u8 kSparkyWhoosh2BcTaglineIt[];
-extern u8 kSparkyWhoosh2BcDescIt[];
-extern u8 kLunk1BcNameIt[];
-extern u8 kLunk1BcTaglineIt[];
-extern u8 kLunk1BcDescIt[];
-extern u8 kLunk2BcNameIt[];
-extern u8 kLunk2BcTaglineIt[];
-extern u8 kLunk2BcDescIt[];
-extern u8 kPappyBcNameIt[];
-extern u8 kPappyBcTaglineIt[];
-extern u8 kPappyBcDescIt[];
-extern u8 kPepePappyPapooBcNameIt[];
-extern u8 kPepePappyPapooBcTaglineIt[];
-extern u8 kPepePappyPapooBcDescIt[];
-extern u8 kGumbahGooBcNameIt[];
-extern u8 kGumbahGooBcTaglineIt[];
-extern u8 kGumbahGooBcDescIt[];
-extern u8 kBubbleBcNameIt[];
-extern u8 kBubbleBcTaglineIt[];
-extern u8 kBubbleBcDescIt[];
-extern u8 kFlyBcNameIt[];
-extern u8 kFlyBcTaglineIt[];
-extern u8 kFlyBcDescIt[];
-extern u8 kSpiderWebBcNameIt[];
-extern u8 kSpiderWebBcTaglineIt[];
-extern u8 kSpiderWebBcDescIt[];
-extern u8 kSnakeBcNameIt[];
-extern u8 kSnakeBcTaglineIt[];
-extern u8 kSnakeBcDescIt[];
-extern u8 kDinoBirdBcNameIt[];
-extern u8 kDinoBirdBcTaglineIt[];
-extern u8 kDinoBirdBcDescIt[];
-extern u8 kFrogLauncherBcNameIt[];
-extern u8 kFrogLauncherBcTaglineIt[];
-extern u8 kFrogLauncherBcDescIt[];
-extern u8 kSalamanderBcNameIt[];
-extern u8 kSalamanderBcTaglineIt[];
-extern u8 kSalamanderBcDescIt[];
-extern u8 kBlizzardMonsterBcNameIt[];
-extern u8 kBlizzardMonsterBcTaglineIt[];
-extern u8 kBlizzardMonsterBcDescIt[];
-extern u8 kTinyTeesBcNameIt[];
-extern u8 kTinyTeesBcTaglineIt[];
-extern u8 kTinyTeesBcDescIt[];
-extern u8 kChompBcNameIt[];
-extern u8 kChompBcTaglineIt[];
-extern u8 kChompBcDescIt[];
-extern u8 kBlackHoleBcNameIt[];
-extern u8 kBlackHoleBcTaglineIt[];
-extern u8 kBlackHoleBcDescIt[];
-extern u8 kWoollyBcNameIt[];
-extern u8 kWoollyBcTaglineIt[];
-extern u8 kWoollyBcDescIt[];
-extern u8 kSlimiesBcNameIt[];
-extern u8 kSlimiesBcTaglineIt[];
-extern u8 kSlimiesBcDescIt[];
-extern u8 kDropsieBcNameIt[];
-extern u8 kDropsieBcTaglineIt[];
-extern u8 kDropsieBcDescIt[];
-extern u8 kBubbleGhostBcNameIt[];
-extern u8 kBubbleGhostBcTaglineIt[];
-extern u8 kBubbleGhostBcDescIt[];
-extern u8 kSmushyBcNameIt[];
-extern u8 kSmushyBcTaglineIt[];
-extern u8 kSmushyBcDescIt[];
-extern u8 kUFOBcNameIt[];
-extern u8 kUFOBcTaglineIt[];
-extern u8 kUFOBcDescIt[];
-extern u8 kBubbleTowerBcNameIt[];
-extern u8 kBubbleTowerBcTaglineIt[];
-extern u8 kBubbleTowerBcDescIt[];
-extern u8 kCloudBcNameIt[];
-extern u8 kCloudBcTaglineIt[];
-extern u8 kCloudBcDescIt[];
-extern u8 kFrozoBcNameIt[];
-extern u8 kFrozoBcTaglineIt[];
-extern u8 kFrozoBcDescIt[];
-extern u8 kFlyingWhaleBcNameIt[];
-extern u8 kFlyingWhaleBcTaglineIt[];
-extern u8 kFlyingWhaleBcDescIt[];
-extern u8 kBombBcNameIt[];
-extern u8 kBombBcTaglineIt[];
-extern u8 kBombBcDescIt[];
-extern u8 kClodBcNameIt[];
-extern u8 kClodBcTaglineIt[];
-extern u8 kClodBcDescIt[];
-extern u8 kSluggyBcNameIt[];
-extern u8 kSluggyBcTaglineIt[];
-extern u8 kSluggyBcDescIt[];
-extern u8 kKingBcNameIt[];
-extern u8 kKingBcTaglineIt[];
-extern u8 kKingBcDescIt[];
-extern u8 kChamberlainsBcNameIt[];
-extern u8 kChamberlainsBcTaglineIt[];
-extern u8 kChamberlainsBcDescIt[];
-extern u8 kCaptainOinkaBcNameIt[];
-extern u8 kCaptainOinkaBcTaglineIt[];
-extern u8 kCaptainOinkaBcDescIt[];
-extern u8 kSnorkBcNameIt[];
-extern u8 kSnorkBcTaglineIt[];
-extern u8 kSnorkBcDescIt[];
-extern u8 kSkitter2BcNameIt[];
-extern u8 kSkitter2BcTaglineIt[];
-extern u8 kSkitter2BcDescIt[];
-extern u8 kBlasterIIBcNameIt[];
-extern u8 kBlasterIIBcTaglineIt[];
-extern u8 kBlasterIIBcDescIt[];
-extern u8 kVendOMaticBcNameIt[];
-extern u8 kVendOMaticBcTaglineIt[];
-extern u8 kVendOMaticBcDescIt[];
-extern u8 kFUVBcNameIt[];
-extern u8 kFUVBcTaglineIt[];
-extern u8 kFUVBcDescIt[];
-extern u8 kTheFrolfCupBcNameIt[];
-extern u8 kTheFrolfCupBcTaglineIt[];
-extern u8 kTheFrolfCupBcDescIt[];
-extern u8 kScooterBcNameDe[];
-extern u8 kScooterBcTaglineDe[];
-extern u8 kScooterBcDescDe[];
-extern u8 kPicwickBcNameDe[];
-extern u8 kPicwickBcTaglineDe[];
-extern u8 kPicwickBcDescDe[];
-extern u8 kPanPan1BcNameDe[];
-extern u8 kPanPan1BcTaglineDe[];
-extern u8 kPanPan1BcDescDe[];
-extern u8 kPanPan2BcNameDe[];
-extern u8 kPanPan2BcTaglineDe[];
-extern u8 kPanPan2BcDescDe[];
-extern u8 kPrincessTippi1BcNameDe[];
-extern u8 kPrincessTippi1BcTaglineDe[];
-extern u8 kPrincessTippi1BcDescDe[];
-extern u8 kPrincessTippi2BcNameDe[];
-extern u8 kPrincessTippi2BcTaglineDe[];
-extern u8 kPrincessTippi2BcDescDe[];
-extern u8 kKosmo1BcNameDe[];
-extern u8 kKosmo1BcTaglineDe[];
-extern u8 kKosmo1BcDescDe[];
-extern u8 kKosmo2BcNameDe[];
-extern u8 kKosmo2BcTaglineDe[];
-extern u8 kKosmo2BcDescDe[];
-extern u8 kSirWaddlelot1BcNameDe[];
-extern u8 kSirWaddlelot1BcTaglineDe[];
-extern u8 kSirWaddlelot1BcDescDe[];
-extern u8 kSirWaddlelot2BcNameDe[];
-extern u8 kSirWaddlelot2BcTaglineDe[];
-extern u8 kSirWaddlelot2BcDescDe[];
-extern u8 kSparkyWhoosh1BcNameDe[];
-extern u8 kSparkyWhoosh1BcTaglineDe[];
-extern u8 kSparkyWhoosh1BcDescDe[];
-extern u8 kSparkyWhoosh2BcNameDe[];
-extern u8 kSparkyWhoosh2BcTaglineDe[];
-extern u8 kSparkyWhoosh2BcDescDe[];
-extern u8 kLunk1BcNameDe[];
-extern u8 kLunk1BcTaglineDe[];
-extern u8 kLunk1BcDescDe[];
-extern u8 kLunk2BcNameDe[];
-extern u8 kLunk2BcTaglineDe[];
-extern u8 kLunk2BcDescDe[];
-extern u8 kPappyBcNameDe[];
-extern u8 kPappyBcTaglineDe[];
-extern u8 kPappyBcDescDe[];
-extern u8 kPepePappyPapooBcNameDe[];
-extern u8 kPepePappyPapooBcTaglineDe[];
-extern u8 kPepePappyPapooBcDescDe[];
-extern u8 kGumbahGooBcNameDe[];
-extern u8 kGumbahGooBcTaglineDe[];
-extern u8 kGumbahGooBcDescDe[];
-extern u8 kBubbleBcNameDe[];
-extern u8 kBubbleBcTaglineDe[];
-extern u8 kBubbleBcDescDe[];
-extern u8 kFlyBcNameDe[];
-extern u8 kFlyBcTaglineDe[];
-extern u8 kFlyBcDescDe[];
-extern u8 kSpiderWebBcNameDe[];
-extern u8 kSpiderWebBcTaglineDe[];
-extern u8 kSpiderWebBcDescDe[];
-extern u8 kSnakeBcNameDe[];
-extern u8 kSnakeBcTaglineDe[];
-extern u8 kSnakeBcDescDe[];
-extern u8 kDinoBirdBcNameDe[];
-extern u8 kDinoBirdBcTaglineDe[];
-extern u8 kDinoBirdBcDescDe[];
-extern u8 kFrogLauncherBcNameDe[];
-extern u8 kFrogLauncherBcTaglineDe[];
-extern u8 kFrogLauncherBcDescDe[];
-extern u8 kSalamanderBcNameDe[];
-extern u8 kSalamanderBcTaglineDe[];
-extern u8 kSalamanderBcDescDe[];
-extern u8 kBlizzardMonsterBcNameDe[];
-extern u8 kBlizzardMonsterBcTaglineDe[];
-extern u8 kBlizzardMonsterBcDescDe[];
-extern u8 kTinyTeesBcNameDe[];
-extern u8 kTinyTeesBcTaglineDe[];
-extern u8 kTinyTeesBcDescDe[];
-extern u8 kChompBcNameDe[];
-extern u8 kChompBcTaglineDe[];
-extern u8 kChompBcDescDe[];
-extern u8 kBlackHoleBcNameDe[];
-extern u8 kBlackHoleBcTaglineDe[];
-extern u8 kBlackHoleBcDescDe[];
-extern u8 kWoollyBcNameDe[];
-extern u8 kWoollyBcTaglineDe[];
-extern u8 kWoollyBcDescDe[];
-extern u8 kSlimiesBcNameDe[];
-extern u8 kSlimiesBcTaglineDe[];
-extern u8 kSlimiesBcDescDe[];
-extern u8 kDropsieBcNameDe[];
-extern u8 kDropsieBcTaglineDe[];
-extern u8 kDropsieBcDescDe[];
-extern u8 kBubbleGhostBcNameDe[];
-extern u8 kBubbleGhostBcTaglineDe[];
-extern u8 kBubbleGhostBcDescDe[];
-extern u8 kSmushyBcNameDe[];
-extern u8 kSmushyBcTaglineDe[];
-extern u8 kSmushyBcDescDe[];
-extern u8 kUFOBcNameDe[];
-extern u8 kUFOBcTaglineDe[];
-extern u8 kUFOBcDescDe[];
-extern u8 kBubbleTowerBcNameDe[];
-extern u8 kBubbleTowerBcTaglineDe[];
-extern u8 kBubbleTowerBcDescDe[];
-extern u8 kCloudBcNameDe[];
-extern u8 kCloudBcTaglineDe[];
-extern u8 kCloudBcDescDe[];
-extern u8 kFrozoBcNameDe[];
-extern u8 kFrozoBcTaglineDe[];
-extern u8 kFrozoBcDescDe[];
-extern u8 kFlyingWhaleBcNameDe[];
-extern u8 kFlyingWhaleBcTaglineDe[];
-extern u8 kFlyingWhaleBcDescDe[];
-extern u8 kBombBcNameDe[];
-extern u8 kBombBcTaglineDe[];
-extern u8 kBombBcDescDe[];
-extern u8 kClodBcNameDe[];
-extern u8 kClodBcTaglineDe[];
-extern u8 kClodBcDescDe[];
-extern u8 kSluggyBcNameDe[];
-extern u8 kSluggyBcTaglineDe[];
-extern u8 kSluggyBcDescDe[];
-extern u8 kKingBcNameDe[];
-extern u8 kKingBcTaglineDe[];
-extern u8 kKingBcDescDe[];
-extern u8 kChamberlainsBcNameDe[];
-extern u8 kChamberlainsBcTaglineDe[];
-extern u8 kChamberlainsBcDescDe[];
-extern u8 kCaptainOinkaBcNameDe[];
-extern u8 kCaptainOinkaBcTaglineDe[];
-extern u8 kCaptainOinkaBcDescDe[];
-extern u8 kSnorkBcNameDe[];
-extern u8 kSnorkBcTaglineDe[];
-extern u8 kSnorkBcDescDe[];
-extern u8 kSkitter2BcNameDe[];
-extern u8 kSkitter2BcTaglineDe[];
-extern u8 kSkitter2BcDescDe[];
-extern u8 kBlasterIIBcNameDe[];
-extern u8 kBlasterIIBcTaglineDe[];
-extern u8 kBlasterIIBcDescDe[];
-extern u8 kVendOMaticBcNameDe[];
-extern u8 kVendOMaticBcTaglineDe[];
-extern u8 kVendOMaticBcDescDe[];
-extern u8 kFUVBcNameDe[];
-extern u8 kFUVBcTaglineDe[];
-extern u8 kFUVBcDescDe[];
-extern u8 kTheFrolfCupBcNameDe[];
-extern u8 kTheFrolfCupBcTaglineDe[];
-extern u8 kTheFrolfCupBcDescDe[];
-extern u8 kScooterBcNameEn[];
-extern u8 kScooterBcTaglineEn[];
-extern u8 kScooterBcDescEn[];
-extern u8 kPicwickBcNameEn[];
-extern u8 kPicwickBcTaglineEn[];
-extern u8 kPicwickBcDescEn[];
-extern u8 kPanPan1BcNameEn[];
-extern u8 kPanPan1BcTaglineEn[];
-extern u8 kPanPan1BcDescEn[];
-extern u8 kPanPan2BcNameEn[];
-extern u8 kPanPan2BcTaglineEn[];
-extern u8 kPanPan2BcDescEn[];
-extern u8 kPrincessTippi1BcNameEn[];
-extern u8 kPrincessTippi1BcTaglineEn[];
-extern u8 kPrincessTippi1BcDescEn[];
-extern u8 kPrincessTippi2BcNameEn[];
-extern u8 kPrincessTippi2BcTaglineEn[];
-extern u8 kPrincessTippi2BcDescEn[];
-extern u8 kKosmo1BcNameEn[];
-extern u8 kKosmo1BcTaglineEn[];
-extern u8 kKosmo1BcDescEn[];
-extern u8 kKosmo2BcNameEn[];
-extern u8 kKosmo2BcTaglineEn[];
-extern u8 kKosmo2BcDescEn[];
-extern u8 kSirWaddlelot1BcNameEn[];
-extern u8 kSirWaddlelot1BcTaglineEn[];
-extern u8 kSirWaddlelot1BcDescEn[];
-extern u8 kSirWaddlelot2BcNameEn[];
-extern u8 kSirWaddlelot2BcTaglineEn[];
-extern u8 kSirWaddlelot2BcDescEn[];
-extern u8 kSparkyWhoosh1BcNameEn[];
-extern u8 kSparkyWhoosh1BcTaglineEn[];
-extern u8 kSparkyWhoosh1BcDescEn[];
-extern u8 kSparkyWhoosh2BcNameEn[];
-extern u8 kSparkyWhoosh2BcTaglineEn[];
-extern u8 kSparkyWhoosh2BcDescEn[];
-extern u8 kLunk1BcNameEn[];
-extern u8 kLunk1BcTaglineEn[];
-extern u8 kLunk1BcDescEn[];
-extern u8 kLunk2BcNameEn[];
-extern u8 kLunk2BcTaglineEn[];
-extern u8 kLunk2BcDescEn[];
-extern u8 kPappyBcNameEn[];
-extern u8 kPappyBcTaglineEn[];
-extern u8 kPappyBcDescEn[];
-extern u8 kPepePappyPapooBcNameEn[];
-extern u8 kPepePappyPapooBcTaglineEn[];
-extern u8 kPepePappyPapooBcDescEn[];
-extern u8 kGumbahGooBcNameEn[];
-extern u8 kGumbahGooBcTaglineEn[];
-extern u8 kGumbahGooBcDescEn[];
-extern u8 kBubbleBcNameEn[];
-extern u8 kBubbleBcTaglineEn[];
-extern u8 kBubbleBcDescEn[];
-extern u8 kFlyBcNameEn[];
-extern u8 kFlyBcTaglineEn[];
-extern u8 kFlyBcDescEn[];
-extern u8 kSpiderWebBcNameEn[];
-extern u8 kSpiderWebBcTaglineEn[];
-extern u8 kSpiderWebBcDescEn[];
-extern u8 kSnakeBcNameEn[];
-extern u8 kSnakeBcTaglineEn[];
-extern u8 kSnakeBcDescEn[];
-extern u8 kDinoBirdBcNameEn[];
-extern u8 kDinoBirdBcTaglineEn[];
-extern u8 kDinoBirdBcDescEn[];
-extern u8 kFrogLauncherBcNameEn[];
-extern u8 kFrogLauncherBcTaglineEn[];
-extern u8 kFrogLauncherBcDescEn[];
-extern u8 kSalamanderBcNameEn[];
-extern u8 kSalamanderBcTaglineEn[];
-extern u8 kSalamanderBcDescEn[];
-extern u8 kBlizzardMonsterBcNameEn[];
-extern u8 kBlizzardMonsterBcTaglineEn[];
-extern u8 kBlizzardMonsterBcDescEn[];
-extern u8 kTinyTeesBcNameEn[];
-extern u8 kTinyTeesBcTaglineEn[];
-extern u8 kTinyTeesBcDescEn[];
-extern u8 kChompBcNameEn[];
-extern u8 kChompBcTaglineEn[];
-extern u8 kChompBcDescEn[];
-extern u8 kBlackHoleBcNameEn[];
-extern u8 kBlackHoleBcTaglineEn[];
-extern u8 kBlackHoleBcDescEn[];
-extern u8 kWoollyBcNameEn[];
-extern u8 kWoollyBcTaglineEn[];
-extern u8 kWoollyBcDescEn[];
-extern u8 kSlimiesBcNameEn[];
-extern u8 kSlimiesBcTaglineEn[];
-extern u8 kSlimiesBcDescEn[];
-extern u8 kDropsieBcNameEn[];
-extern u8 kDropsieBcTaglineEn[];
-extern u8 kDropsieBcDescEn[];
-extern u8 kBubbleGhostBcNameEn[];
-extern u8 kBubbleGhostBcTaglineEn[];
-extern u8 kBubbleGhostBcDescEn[];
-extern u8 kSmushyBcNameEn[];
-extern u8 kSmushyBcTaglineEn[];
-extern u8 kSmushyBcDescEn[];
-extern u8 kUFOBcNameEn[];
-extern u8 kUFOBcTaglineEn[];
-extern u8 kUFOBcDescEn[];
-extern u8 kBubbleTowerBcNameEn[];
-extern u8 kBubbleTowerBcTaglineEn[];
-extern u8 kBubbleTowerBcDescEn[];
-extern u8 kCloudBcNameEn[];
-extern u8 kCloudBcTaglineEn[];
-extern u8 kCloudBcDescEn[];
-extern u8 kFrozoBcNameEn[];
-extern u8 kFrozoBcTaglineEn[];
-extern u8 kFrozoBcDescEn[];
-extern u8 kFlyingWhaleBcNameEn[];
-extern u8 kFlyingWhaleBcTaglineEn[];
-extern u8 kFlyingWhaleBcDescEn[];
-extern u8 kBombBcNameEn[];
-extern u8 kBombBcTaglineEn[];
-extern u8 kBombBcDescEn[];
-extern u8 kClodBcNameEn[];
-extern u8 kClodBcTaglineEn[];
-extern u8 kClodBcDescEn[];
-extern u8 kSluggyBcNameEn[];
-extern u8 kSluggyBcTaglineEn[];
-extern u8 kSluggyBcDescEn[];
-extern u8 kKingBcNameEn[];
-extern u8 kKingBcTaglineEn[];
-extern u8 kKingBcDescEn[];
-extern u8 kChamberlainsBcNameEn[];
-extern u8 kChamberlainsBcTaglineEn[];
-extern u8 kChamberlainsBcDescEn[];
-extern u8 kCaptainOinkaBcNameEn[];
-extern u8 kCaptainOinkaBcTaglineEn[];
-extern u8 kCaptainOinkaBcDescEn[];
-extern u8 kSnorkBcNameEn[];
-extern u8 kSnorkBcTaglineEn[];
-extern u8 kSnorkBcDescEn[];
-extern u8 kSkitter2BcNameEn[];
-extern u8 kSkitter2BcTaglineEn[];
-extern u8 kSkitter2BcDescEn[];
-extern u8 kBlasterIIBcNameEn[];
-extern u8 kBlasterIIBcTaglineEn[];
-extern u8 kBlasterIIBcDescEn[];
-extern u8 kVendOMaticBcNameEn[];
-extern u8 kVendOMaticBcTaglineEn[];
-extern u8 kVendOMaticBcDescEn[];
-extern u8 kFUVBcNameEn[];
-extern u8 kFUVBcTaglineEn[];
-extern u8 kFUVBcDescEn[];
-extern u8 kTheFrolfCupBcNameEn[];
-extern u8 kTheFrolfCupBcTaglineEn[];
-extern u8 kTheFrolfCupBcDescEn[];
-extern u8 kScooterBcNameEs[];
-extern u8 kScooterBcTaglineEs[];
-extern u8 kScooterBcDescEs[];
-extern u8 kPicwickBcNameEs[];
-extern u8 kPicwickBcTaglineEs[];
-extern u8 kPicwickBcDescEs[];
-extern u8 kPanPan1BcNameEs[];
-extern u8 kPanPan1BcTaglineEs[];
-extern u8 kPanPan1BcDescEs[];
-extern u8 kPanPan2BcNameEs[];
-extern u8 kPanPan2BcTaglineEs[];
-extern u8 kPanPan2BcDescEs[];
-extern u8 kPrincessTippi1BcNameEs[];
-extern u8 kPrincessTippi1BcTaglineEs[];
-extern u8 kPrincessTippi1BcDescEs[];
-extern u8 kPrincessTippi2BcNameEs[];
-extern u8 kPrincessTippi2BcTaglineEs[];
-extern u8 kPrincessTippi2BcDescEs[];
-extern u8 kKosmo1BcNameEs[];
-extern u8 kKosmo1BcTaglineEs[];
-extern u8 kKosmo1BcDescEs[];
-extern u8 kKosmo2BcNameEs[];
-extern u8 kKosmo2BcTaglineEs[];
-extern u8 kKosmo2BcDescEs[];
-extern u8 kSirWaddlelot1BcNameEs[];
-extern u8 kSirWaddlelot1BcTaglineEs[];
-extern u8 kSirWaddlelot1BcDescEs[];
-extern u8 kSirWaddlelot2BcNameEs[];
-extern u8 kSirWaddlelot2BcTaglineEs[];
-extern u8 kSirWaddlelot2BcDescEs[];
-extern u8 kSparkyWhoosh1BcNameEs[];
-extern u8 kSparkyWhoosh1BcTaglineEs[];
-extern u8 kSparkyWhoosh1BcDescEs[];
-extern u8 kSparkyWhoosh2BcNameEs[];
-extern u8 kSparkyWhoosh2BcTaglineEs[];
-extern u8 kSparkyWhoosh2BcDescEs[];
-extern u8 kLunk1BcNameEs[];
-extern u8 kLunk1BcTaglineEs[];
-extern u8 kLunk1BcDescEs[];
-extern u8 kLunk2BcNameEs[];
-extern u8 kLunk2BcTaglineEs[];
-extern u8 kLunk2BcDescEs[];
-extern u8 kPappyBcNameEs[];
-extern u8 kPappyBcTaglineEs[];
-extern u8 kPappyBcDescEs[];
-extern u8 kPepePappyPapooBcNameEs[];
-extern u8 kPepePappyPapooBcTaglineEs[];
-extern u8 kPepePappyPapooBcDescEs[];
-extern u8 kGumbahGooBcNameEs[];
-extern u8 kGumbahGooBcTaglineEs[];
-extern u8 kGumbahGooBcDescEs[];
-extern u8 kBubbleBcNameEs[];
-extern u8 kBubbleBcTaglineEs[];
-extern u8 kBubbleBcDescEs[];
-extern u8 kFlyBcNameEs[];
-extern u8 kFlyBcTaglineEs[];
-extern u8 kFlyBcDescEs[];
-extern u8 kSpiderWebBcNameEs[];
-extern u8 kSpiderWebBcTaglineEs[];
-extern u8 kSpiderWebBcDescEs[];
-extern u8 kSnakeBcNameEs[];
-extern u8 kSnakeBcTaglineEs[];
-extern u8 kSnakeBcDescEs[];
-extern u8 kDinoBirdBcNameEs[];
-extern u8 kDinoBirdBcTaglineEs[];
-extern u8 kDinoBirdBcDescEs[];
-extern u8 kFrogLauncherBcNameEs[];
-extern u8 kFrogLauncherBcTaglineEs[];
-extern u8 kFrogLauncherBcDescEs[];
-extern u8 kSalamanderBcNameEs[];
-extern u8 kSalamanderBcTaglineEs[];
-extern u8 kSalamanderBcDescEs[];
-extern u8 kBlizzardMonsterBcNameEs[];
-extern u8 kBlizzardMonsterBcTaglineEs[];
-extern u8 kBlizzardMonsterBcDescEs[];
-extern u8 kTinyTeesBcNameEs[];
-extern u8 kTinyTeesBcTaglineEs[];
-extern u8 kTinyTeesBcDescEs[];
-extern u8 kChompBcNameEs[];
-extern u8 kChompBcTaglineEs[];
-extern u8 kChompBcDescEs[];
-extern u8 kBlackHoleBcNameEs[];
-extern u8 kBlackHoleBcTaglineEs[];
-extern u8 kBlackHoleBcDescEs[];
-extern u8 kWoollyBcNameEs[];
-extern u8 kWoollyBcTaglineEs[];
-extern u8 kWoollyBcDescEs[];
-extern u8 kSlimiesBcNameEs[];
-extern u8 kSlimiesBcTaglineEs[];
-extern u8 kSlimiesBcDescEs[];
-extern u8 kDropsieBcNameEs[];
-extern u8 kDropsieBcTaglineEs[];
-extern u8 kDropsieBcDescEs[];
-extern u8 kBubbleGhostBcNameEs[];
-extern u8 kBubbleGhostBcTaglineEs[];
-extern u8 kBubbleGhostBcDescEs[];
-extern u8 kSmushyBcNameEs[];
-extern u8 kSmushyBcTaglineEs[];
-extern u8 kSmushyBcDescEs[];
-extern u8 kUFOBcNameEs[];
-extern u8 kUFOBcTaglineEs[];
-extern u8 kUFOBcDescEs[];
-extern u8 kBubbleTowerBcNameEs[];
-extern u8 kBubbleTowerBcTaglineEs[];
-extern u8 kBubbleTowerBcDescEs[];
-extern u8 kCloudBcNameEs[];
-extern u8 kCloudBcTaglineEs[];
-extern u8 kCloudBcDescEs[];
-extern u8 kFrozoBcNameEs[];
-extern u8 kFrozoBcTaglineEs[];
-extern u8 kFrozoBcDescEs[];
-extern u8 kFlyingWhaleBcNameEs[];
-extern u8 kFlyingWhaleBcTaglineEs[];
-extern u8 kFlyingWhaleBcDescEs[];
-extern u8 kBombBcNameEs[];
-extern u8 kBombBcTaglineEs[];
-extern u8 kBombBcDescEs[];
-extern u8 kClodBcNameEs[];
-extern u8 kClodBcTaglineEs[];
-extern u8 kClodBcDescEs[];
-extern u8 kSluggyBcNameEs[];
-extern u8 kSluggyBcTaglineEs[];
-extern u8 kSluggyBcDescEs[];
-extern u8 kKingBcNameEs[];
-extern u8 kKingBcTaglineEs[];
-extern u8 kKingBcDescEs[];
-extern u8 kChamberlainsBcNameEs[];
-extern u8 kChamberlainsBcTaglineEs[];
-extern u8 kChamberlainsBcDescEs[];
-extern u8 kCaptainOinkaBcNameEs[];
-extern u8 kCaptainOinkaBcTaglineEs[];
-extern u8 kCaptainOinkaBcDescEs[];
-extern u8 kSnorkBcNameEs[];
-extern u8 kSnorkBcTaglineEs[];
-extern u8 kSnorkBcDescEs[];
-extern u8 kSkitter2BcNameEs[];
-extern u8 kSkitter2BcTaglineEs[];
-extern u8 kSkitter2BcDescEs[];
-extern u8 kBlasterIIBcNameEs[];
-extern u8 kBlasterIIBcTaglineEs[];
-extern u8 kBlasterIIBcDescEs[];
-extern u8 kVendOMaticBcNameEs[];
-extern u8 kVendOMaticBcTaglineEs[];
-extern u8 kVendOMaticBcDescEs[];
-extern u8 kFUVBcNameEs[];
-extern u8 kFUVBcTaglineEs[];
-extern u8 kFUVBcDescEs[];
-extern u8 kTheFrolfCupBcNameEs[];
-extern u8 kTheFrolfCupBcTaglineEs[];
-extern u8 kTheFrolfCupBcDescEs[];
-extern u8 kScooterBcNameFr[];
-extern u8 kScooterBcTaglineFr[];
-extern u8 kScooterBcDescFr[];
-extern u8 kPicwickBcNameFr[];
-extern u8 kPicwickBcTaglineFr[];
-extern u8 kPicwickBcDescFr[];
-extern u8 kPanPan1BcNameFr[];
-extern u8 kPanPan1BcTaglineFr[];
-extern u8 kPanPan1BcDescFr[];
-extern u8 kPanPan2BcNameFr[];
-extern u8 kPanPan2BcTaglineFr[];
-extern u8 kPanPan2BcDescFr[];
-extern u8 kPrincessTippi1BcNameFr[];
-extern u8 kPrincessTippi1BcTaglineFr[];
-extern u8 kPrincessTippi1BcDescFr[];
-extern u8 kPrincessTippi2BcNameFr[];
-extern u8 kPrincessTippi2BcTaglineFr[];
-extern u8 kPrincessTippi2BcDescFr[];
-extern u8 kKosmo1BcNameFr[];
-extern u8 kKosmo1BcTaglineFr[];
-extern u8 kKosmo1BcDescFr[];
-extern u8 kKosmo2BcNameFr[];
-extern u8 kKosmo2BcTaglineFr[];
-extern u8 kKosmo2BcDescFr[];
-extern u8 kSirWaddlelot1BcNameFr[];
-extern u8 kSirWaddlelot1BcTaglineFr[];
-extern u8 kSirWaddlelot1BcDescFr[];
-extern u8 kSirWaddlelot2BcNameFr[];
-extern u8 kSirWaddlelot2BcTaglineFr[];
-extern u8 kSirWaddlelot2BcDescFr[];
-extern u8 kSparkyWhoosh1BcNameFr[];
-extern u8 kSparkyWhoosh1BcTaglineFr[];
-extern u8 kSparkyWhoosh1BcDescFr[];
-extern u8 kSparkyWhoosh2BcNameFr[];
-extern u8 kSparkyWhoosh2BcTaglineFr[];
-extern u8 kSparkyWhoosh2BcDescFr[];
-extern u8 kLunk1BcNameFr[];
-extern u8 kLunk1BcTaglineFr[];
-extern u8 kLunk1BcDescFr[];
-extern u8 kLunk2BcNameFr[];
-extern u8 kLunk2BcTaglineFr[];
-extern u8 kLunk2BcDescFr[];
-extern u8 kPappyBcNameFr[];
-extern u8 kPappyBcTaglineFr[];
-extern u8 kPappyBcDescFr[];
-extern u8 kPepePappyPapooBcNameFr[];
-extern u8 kPepePappyPapooBcTaglineFr[];
-extern u8 kPepePappyPapooBcDescFr[];
-extern u8 kGumbahGooBcNameFr[];
-extern u8 kGumbahGooBcTaglineFr[];
-extern u8 kGumbahGooBcDescFr[];
-extern u8 kBubbleBcNameFr[];
-extern u8 kBubbleBcTaglineFr[];
-extern u8 kBubbleBcDescFr[];
-extern u8 kFlyBcNameFr[];
-extern u8 kFlyBcTaglineFr[];
-extern u8 kFlyBcDescFr[];
-extern u8 kSpiderWebBcNameFr[];
-extern u8 kSpiderWebBcTaglineFr[];
-extern u8 kSpiderWebBcDescFr[];
-extern u8 kSnakeBcNameFr[];
-extern u8 kSnakeBcTaglineFr[];
-extern u8 kSnakeBcDescFr[];
-extern u8 kDinoBirdBcNameFr[];
-extern u8 kDinoBirdBcTaglineFr[];
-extern u8 kDinoBirdBcDescFr[];
-extern u8 kFrogLauncherBcNameFr[];
-extern u8 kFrogLauncherBcTaglineFr[];
-extern u8 kFrogLauncherBcDescFr[];
-extern u8 kSalamanderBcNameFr[];
-extern u8 kSalamanderBcTaglineFr[];
-extern u8 kSalamanderBcDescFr[];
-extern u8 kBlizzardMonsterBcNameFr[];
-extern u8 kBlizzardMonsterBcTaglineFr[];
-extern u8 kBlizzardMonsterBcDescFr[];
-extern u8 kTinyTeesBcNameFr[];
-extern u8 kTinyTeesBcTaglineFr[];
-extern u8 kTinyTeesBcDescFr[];
-extern u8 kChompBcNameFr[];
-extern u8 kChompBcTaglineFr[];
-extern u8 kChompBcDescFr[];
-extern u8 kBlackHoleBcNameFr[];
-extern u8 kBlackHoleBcTaglineFr[];
-extern u8 kBlackHoleBcDescFr[];
-extern u8 kWoollyBcNameFr[];
-extern u8 kWoollyBcTaglineFr[];
-extern u8 kWoollyBcDescFr[];
-extern u8 kSlimiesBcNameFr[];
-extern u8 kSlimiesBcTaglineFr[];
-extern u8 kSlimiesBcDescFr[];
-extern u8 kDropsieBcNameFr[];
-extern u8 kDropsieBcTaglineFr[];
-extern u8 kDropsieBcDescFr[];
-extern u8 kBubbleGhostBcNameFr[];
-extern u8 kBubbleGhostBcTaglineFr[];
-extern u8 kBubbleGhostBcDescFr[];
-extern u8 kSmushyBcNameFr[];
-extern u8 kSmushyBcTaglineFr[];
-extern u8 kSmushyBcDescFr[];
-extern u8 kUFOBcNameFr[];
-extern u8 kUFOBcTaglineFr[];
-extern u8 kUFOBcDescFr[];
-extern u8 kBubbleTowerBcNameFr[];
-extern u8 kBubbleTowerBcTaglineFr[];
-extern u8 kBubbleTowerBcDescFr[];
-extern u8 kCloudBcNameFr[];
-extern u8 kCloudBcTaglineFr[];
-extern u8 kCloudBcDescFr[];
-extern u8 kFrozoBcNameFr[];
-extern u8 kFrozoBcTaglineFr[];
-extern u8 kFrozoBcDescFr[];
-extern u8 kFlyingWhaleBcNameFr[];
-extern u8 kFlyingWhaleBcTaglineFr[];
-extern u8 kFlyingWhaleBcDescFr[];
-extern u8 kBombBcNameFr[];
-extern u8 kBombBcTaglineFr[];
-extern u8 kBombBcDescFr[];
-extern u8 kClodBcNameFr[];
-extern u8 kClodBcTaglineFr[];
-extern u8 kClodBcDescFr[];
-extern u8 kSluggyBcNameFr[];
-extern u8 kSluggyBcTaglineFr[];
-extern u8 kSluggyBcDescFr[];
-extern u8 kKingBcNameFr[];
-extern u8 kKingBcTaglineFr[];
-extern u8 kKingBcDescFr[];
-extern u8 kChamberlainsBcNameFr[];
-extern u8 kChamberlainsBcTaglineFr[];
-extern u8 kChamberlainsBcDescFr[];
-extern u8 kCaptainOinkaBcNameFr[];
-extern u8 kCaptainOinkaBcTaglineFr[];
-extern u8 kCaptainOinkaBcDescFr[];
-extern u8 kSnorkBcNameFr[];
-extern u8 kSnorkBcTaglineFr[];
-extern u8 kSnorkBcDescFr[];
-extern u8 kSkitter2BcNameFr[];
-extern u8 kSkitter2BcTaglineFr[];
-extern u8 kSkitter2BcDescFr[];
-extern u8 kBlasterIIBcNameFr[];
-extern u8 kBlasterIIBcTaglineFr[];
-extern u8 kBlasterIIBcDescFr[];
-extern u8 kVendOMaticBcNameFr[];
-extern u8 kVendOMaticBcTaglineFr[];
-extern u8 kVendOMaticBcDescFr[];
-extern u8 kFUVBcNameFr[];
-extern u8 kFUVBcTaglineFr[];
-extern u8 kFUVBcDescFr[];
-extern u8 kTheFrolfCupBcNameFr[];
-extern u8 kTheFrolfCupBcTaglineFr[];
-extern u8 kTheFrolfCupBcDescFr[];
-extern u8 kFrogFuelItemNameIt[];
-extern u8 kFrogFuelItemDescIt[];
-extern u8 kPowerFuelItemNameIt[];
-extern u8 kPowerFuelItemDescIt[];
-extern u8 kBetaRibbotinItemNameIt[];
-extern u8 kBetaRibbotinItemDescIt[];
-extern u8 kJumpPumpItemNameIt[];
-extern u8 kJumpPumpItemDescIt[];
-extern u8 kWingItemNameIt[];
-extern u8 kWingItemDescIt[];
-extern u8 kFlyDarItemNameIt[];
-extern u8 kFlyDarItemDescIt[];
-extern u8 kFrogGuardItemNameIt[];
-extern u8 kFrogGuardItemDescIt[];
-extern u8 kSloMoMakerItemNameIt[];
-extern u8 kSloMoMakerItemDescIt[];
-extern u8 kSuperSpringItemNameIt[];
-extern u8 kSuperSpringItemDescIt[];
-extern u8 kInstaIceItemNameIt[];
-extern u8 kInstaIceItemDescIt[];
-extern u8 kFlyByeItemNameIt[];
-extern u8 kFlyByeItemDescIt[];
-extern u8 kFrocketItemNameIt[];
-extern u8 kScubaFrogItemNameIt[];
-extern u8 kScubaFrogItemDescIt[];
-extern u8 kDeBouncerItemNameIt[];
-extern u8 kDeBouncerItemDescIt[];
-extern u8 kPowerStarItemNameIt[];
-extern u8 kPowerStarItemDescIt[];
-extern u8 kRockItemNameIt[];
-extern u8 kRockItemDescIt[];
-extern u8 kLuckyPlaqueItemNameIt[];
-extern u8 kLuckyPlaqueItemDescIt[];
-extern u8 kBig10BangItemNameIt[];
-extern u8 kBig10BangItemDescIt[];
-extern u8 kSebastianItemNameIt[];
-extern u8 kSebastianItemDescIt[];
-extern u8 kSluggerItemNameIt[];
-extern u8 kSluggerItemDescIt[];
-extern u8 kFrogFuelItemNameDe[];
-extern u8 kFrogFuelItemDescDe[];
-extern u8 kPowerFuelItemNameDe[];
-extern u8 kPowerFuelItemDescDe[];
-extern u8 kBetaRibbotinItemNameDe[];
-extern u8 kBetaRibbotinItemDescDe[];
-extern u8 kJumpPumpItemNameDe[];
-extern u8 kJumpPumpItemDescDe[];
-extern u8 kWingItemNameDe[];
-extern u8 kWingItemDescDe[];
-extern u8 kFlyDarItemNameDe[];
-extern u8 kFlyDarItemDescDe[];
-extern u8 kFrogGuardItemNameDe[];
-extern u8 kFrogGuardItemDescDe[];
-extern u8 kSloMoMakerItemNameDe[];
-extern u8 kSloMoMakerItemDescDe[];
-extern u8 kSuperSpringItemNameDe[];
-extern u8 kSuperSpringItemDescDe[];
-extern u8 kInstaIceItemNameDe[];
-extern u8 kInstaIceItemDescDe[];
-extern u8 kFlyByeItemNameDe[];
-extern u8 kFlyByeItemDescDe[];
-extern u8 kFrocketItemNameDe[];
-extern u8 kFrocketItemDescDe[];
-extern u8 kScubaFrogItemNameDe[];
-extern u8 kScubaFrogItemDescDe[];
-extern u8 kDeBouncerItemNameDe[];
-extern u8 kDeBouncerItemDescDe[];
-extern u8 kPowerStarItemNameDe[];
-extern u8 kPowerStarItemDescDe[];
-extern u8 kRockItemNameDe[];
-extern u8 kRockItemDescDe[];
-extern u8 kLuckyPlaqueItemNameDe[];
-extern u8 kLuckyPlaqueItemDescDe[];
-extern u8 kBig10BangItemNameDe[];
-extern u8 kBig10BangItemDescDe[];
-extern u8 kSebastianItemNameDe[];
-extern u8 kSebastianItemDescDe[];
-extern u8 kSluggerItemNameDe[];
-extern u8 kSluggerItemDescDe[];
-extern u8 kFrogFuelItemNameEn[];
-extern u8 kFrogFuelItemDescEn[];
-extern u8 kPowerFuelItemNameEn[];
-extern u8 kPowerFuelItemDescEn[];
-extern u8 kBetaRibbotinItemNameEn[];
-extern u8 kBetaRibbotinItemDescEn[];
-extern u8 kJumpPumpItemNameEn[];
-extern u8 kJumpPumpItemDescEn[];
-extern u8 kWingItemNameEn[];
-extern u8 kWingItemDescEn[];
-extern u8 kFlyDarItemNameEn[];
-extern u8 kFlyDarItemDescEn[];
-extern u8 kFrogGuardItemNameEn[];
-extern u8 kFrogGuardItemDescEn[];
-extern u8 kSloMoMakerItemNameEn[];
-extern u8 kSloMoMakerItemDescEn[];
-extern u8 kSuperSpringItemNameEn[];
-extern u8 kSuperSpringItemDescEn[];
-extern u8 kInstaIceItemNameEn[];
-extern u8 kInstaIceItemDescEn[];
-extern u8 kFlyByeItemNameEn[];
-extern u8 kFlyByeItemDescEn[];
-extern u8 kFrocketItemNameEn[];
-extern u8 kFrocketItemDescEn[];
-extern u8 kScubaFrogItemNameEn[];
-extern u8 kScubaFrogItemDescEn[];
-extern u8 kDeBouncerItemNameEn[];
-extern u8 kDeBouncerItemDescEn[];
-extern u8 kPowerStarItemNameEn[];
-extern u8 kPowerStarItemDescEn[];
-extern u8 kRockItemNameEn[];
-extern u8 kRockItemDescEn[];
-extern u8 kLuckyPlaqueItemNameEn[];
-extern u8 kLuckyPlaqueItemDescEn[];
-extern u8 kBig10BangItemNameEn[];
-extern u8 kBig10BangItemDescEn[];
-extern u8 kSebastianItemNameEn[];
-extern u8 kSebastianItemDescEn[];
-extern u8 kSluggerItemNameEn[];
-extern u8 kSluggerItemDescEn[];
-extern u8 kFrogFuelItemNameEs[];
-extern u8 kFrogFuelItemDescEs[];
-extern u8 kPowerFuelItemNameEs[];
-extern u8 kPowerFuelItemDescEs[];
-extern u8 kBetaRibbotinItemNameEs[];
-extern u8 kBetaRibbotinItemDescEs[];
-extern u8 kJumpPumpItemNameEs[];
-extern u8 kJumpPumpItemDescEs[];
-extern u8 kWingItemNameEs[];
-extern u8 kWingItemDescEs[];
-extern u8 kFlyDarItemNameEs[];
-extern u8 kFlyDarItemDescEs[];
-extern u8 kFrogGuardItemNameEs[];
-extern u8 kFrogGuardItemDescEs[];
-extern u8 kSloMoMakerItemNameEs[];
-extern u8 kSloMoMakerItemDescEs[];
-extern u8 kSuperSpringItemNameEs[];
-extern u8 kSuperSpringItemDescEs[];
-extern u8 kInstaIceItemNameEs[];
-extern u8 kInstaIceItemDescEs[];
-extern u8 kFlyByeItemNameEs[];
-extern u8 kFlyByeItemDescEs[];
-extern u8 kFrocketItemNameEs[];
-extern u8 kFrocketItemDescEs[];
-extern u8 kScubaFrogItemNameEs[];
-extern u8 kScubaFrogItemDescEs[];
-extern u8 kDeBouncerItemNameEs[];
-extern u8 kDeBouncerItemDescEs[];
-extern u8 kPowerStarItemNameEs[];
-extern u8 kPowerStarItemDescEs[];
-extern u8 kRockItemNameEs[];
-extern u8 kRockItemDescEs[];
-extern u8 kLuckyPlaqueItemNameEs[];
-extern u8 kLuckyPlaqueItemDescEs[];
-extern u8 kBig10BangItemNameEs[];
-extern u8 kBig10BangItemDescEs[];
-extern u8 kSebastianItemNameEs[];
-extern u8 kSebastianItemDescEs[];
-extern u8 kSluggerItemNameEs[];
-extern u8 kSluggerItemDescEs[];
-extern u8 kFrogFuelItemNameFr[];
-extern u8 kFrogFuelItemDescFr[];
-extern u8 kPowerFuelItemNameFr[];
-extern u8 kPowerFuelItemDescFr[];
-extern u8 kBetaRibbotinItemNameFr[];
-extern u8 kBetaRibbotinItemDescFr[];
-extern u8 kJumpPumpItemNameFr[];
-extern u8 kJumpPumpItemDescFr[];
-extern u8 kWingItemNameFr[];
-extern u8 kWingItemDescFr[];
-extern u8 kFlyDarItemNameFr[];
-extern u8 kFlyDarItemDescFr[];
-extern u8 kFrogGuardItemNameFr[];
-extern u8 kFrogGuardItemDescFr[];
-extern u8 kSloMoMakerItemNameFr[];
-extern u8 kSloMoMakerItemDescFr[];
-extern u8 kSuperSpringItemNameFr[];
-extern u8 kSuperSpringItemDescFr[];
-extern u8 kInstaIceItemNameFr[];
-extern u8 kInstaIceItemDescFr[];
-extern u8 kFlyByeItemNameFr[];
-extern u8 kFlyByeItemDescFr[];
-extern u8 kFrocketItemNameFr[];
-extern u8 kFrocketItemDescFr[];
-extern u8 kScubaFrogItemNameFr[];
-extern u8 kScubaFrogItemDescFr[];
-extern u8 kDeBouncerItemNameFr[];
-extern u8 kDeBouncerItemDescFr[];
-extern u8 kPowerStarItemNameFr[];
-extern u8 kPowerStarItemDescFr[];
-extern u8 kRockItemNameFr[];
-extern u8 kRockItemDescFr[];
-extern u8 kLuckyPlaqueItemNameFr[];
-extern u8 kLuckyPlaqueItemDescFr[];
-extern u8 kBig10BangItemNameFr[];
-extern u8 kBig10BangItemDescFr[];
-extern u8 kSebastianItemNameFr[];
-extern u8 kSebastianItemDescFr[];
-extern u8 kSluggerItemNameFr[];
-extern u8 kSluggerItemDescFr[];
-extern u8 kSkitterFrogNameIt[];
-extern u8 kSkitterFrogBioIt[];
-extern u8 kSebastianFrogNameIt[];
-extern u8 kSebastianFrogBioIt[];
-extern u8 kSluggerFrogNameIt[];
-extern u8 kSluggerFrogBioIt[];
-extern u8 kPouncerFrogNameIt[];
-extern u8 kPouncerFrogBioIt[];
-extern u8 kDipsyFrogNameIt[];
-extern u8 kDipsyFrogBioIt[];
-extern u8 kLilLunkFrogNameIt[];
-extern u8 kLilLunkFrogBioIt[];
-extern u8 kBinkyFrogNameIt[];
-extern u8 kBinkyFrogBioIt[];
-extern u8 kWadsworthFrogNameIt[];
-extern u8 kWadsworthFrogBioIt[];
-extern u8 kShakeyFrogNameIt[];
-extern u8 kShakeyFrogBioIt[];
-extern u8 kAtomFrogNameIt[];
-extern u8 kAtomFrogBioIt[];
-extern u8 kFlippyFrogNameIt[];
-extern u8 kFlippyFrogBioIt[];
-extern u8 kFlyGuyFrogNameIt[];
-extern u8 kFlyGuyFrogBioIt[];
-extern u8 kScrappyFrogNameIt[];
-extern u8 kScrappyFrogBioIt[];
-extern u8 kKingCroakyFrogNameIt[];
-extern u8 kKingCroakyFrogBioIt[];
-extern u8 kPigStyFrogNameIt[];
-extern u8 kPigStyFrogBioIt[];
-extern u8 kSkitterFrogNameDe[];
-extern u8 kSkitterFrogBioDe[];
-extern u8 kSebastianFrogNameDe[];
-extern u8 kSebastianFrogBioDe[];
-extern u8 kSluggerFrogNameDe[];
-extern u8 kSluggerFrogBioDe[];
-extern u8 kPouncerFrogNameDe[];
-extern u8 kPouncerFrogBioDe[];
-extern u8 kDipsyFrogNameDe[];
-extern u8 kDipsyFrogBioDe[];
-extern u8 kLilLunkFrogNameDe[];
-extern u8 kLilLunkFrogBioDe[];
-extern u8 kBinkyFrogNameDe[];
-extern u8 kBinkyFrogBioDe[];
-extern u8 kWadsworthFrogNameDe[];
-extern u8 kWadsworthFrogBioDe[];
-extern u8 kShakeyFrogNameDe[];
-extern u8 kShakeyFrogBioDe[];
-extern u8 kAtomFrogNameDe[];
-extern u8 kAtomFrogBioDe[];
-extern u8 kFlippyFrogNameDe[];
-extern u8 kFlippyFrogBioDe[];
-extern u8 kFlyGuyFrogNameDe[];
-extern u8 kFlyGuyFrogBioDe[];
-extern u8 kScrappyFrogNameDe[];
-extern u8 kScrappyFrogBioDe[];
-extern u8 kKingCroakyFrogNameDe[];
-extern u8 kKingCroakyFrogBioDe[];
-extern u8 kPigStyFrogNameDe[];
-extern u8 kPigStyFrogBioDe[];
-extern u8 kSkitterFrogNameEn[];
-extern u8 kSkitterFrogBioEn[];
-extern u8 kSebastianFrogNameEn[];
-extern u8 kSebastianFrogBioEn[];
-extern u8 kSluggerFrogNameEn[];
-extern u8 kSluggerFrogBioEn[];
-extern u8 kPouncerFrogNameEn[];
-extern u8 kPouncerFrogBioEn[];
-extern u8 kDipsyFrogNameEn[];
-extern u8 kDipsyFrogBioEn[];
-extern u8 kLilLunkFrogNameEn[];
-extern u8 kLilLunkFrogBioEn[];
-extern u8 kBinkyFrogNameEn[];
-extern u8 kBinkyFrogBioEn[];
-extern u8 kWadsworthFrogNameEn[];
-extern u8 kWadsworthFrogBioEn[];
-extern u8 kShakeyFrogNameEn[];
-extern u8 kShakeyFrogBioEn[];
-extern u8 kAtomFrogNameEn[];
-extern u8 kAtomFrogBioEn[];
-extern u8 kFlippyFrogNameEn[];
-extern u8 kFlippyFrogBioEn[];
-extern u8 kFlyGuyFrogNameEn[];
-extern u8 kFlyGuyFrogBioEn[];
-extern u8 kScrappyFrogNameEn[];
-extern u8 kScrappyFrogBioEn[];
-extern u8 kKingCroakyFrogNameEn[];
-extern u8 kKingCroakyFrogBioEn[];
-extern u8 kPigStyFrogNameEn[];
-extern u8 kPigStyFrogBioEn[];
-extern u8 kSkitterFrogNameEs[];
-extern u8 kSkitterFrogBioEs[];
-extern u8 kSebastianFrogNameEs[];
-extern u8 kSebastianFrogBioEs[];
-extern u8 kSluggerFrogNameEs[];
-extern u8 kSluggerFrogBioEs[];
-extern u8 kPouncerFrogNameEs[];
-extern u8 kPouncerFrogBioEs[];
-extern u8 kDipsyFrogNameEs[];
-extern u8 kDipsyFrogBioEs[];
-extern u8 kLilLunkFrogNameEs[];
-extern u8 kLilLunkFrogBioEs[];
-extern u8 kBinkyFrogNameEs[];
-extern u8 kBinkyFrogBioEs[];
-extern u8 kWadsworthFrogNameEs[];
-extern u8 kWadsworthFrogBioEs[];
-extern u8 kShakeyFrogNameEs[];
-extern u8 kShakeyFrogBioEs[];
-extern u8 kAtomFrogNameEs[];
-extern u8 kAtomFrogBioEs[];
-extern u8 kFlippyFrogNameEs[];
-extern u8 kFlippyFrogBioEs[];
-extern u8 kFlyGuyFrogNameEs[];
-extern u8 kFlyGuyFrogBioEs[];
-extern u8 kScrappyFrogNameEs[];
-extern u8 kScrappyFrogBioEs[];
-extern u8 kKingCroakyFrogNameEs[];
-extern u8 kKingCroakyFrogBioEs[];
-extern u8 kPigStyFrogNameEs[];
-extern u8 kPigStyFrogBioEs[];
-extern u8 kSkitterFrogNameFr[];
-extern u8 kSkitterFrogBioFr[];
-extern u8 kSebastianFrogNameFr[];
-extern u8 kSebastianFrogBioFr[];
-extern u8 kSluggerFrogNameFr[];
-extern u8 kSluggerFrogBioFr[];
-extern u8 kPouncerFrogNameFr[];
-extern u8 kPouncerFrogBioFr[];
-extern u8 kDipsyFrogNameFr[];
-extern u8 kDipsyFrogBioFr[];
-extern u8 kLilLunkFrogNameFr[];
-extern u8 kLilLunkFrogBioFr[];
-extern u8 kBinkyFrogNameFr[];
-extern u8 kBinkyFrogBioFr[];
-extern u8 kWadsworthFrogNameFr[];
-extern u8 kWadsworthFrogBioFr[];
-extern u8 kShakeyFrogNameFr[];
-extern u8 kShakeyFrogBioFr[];
-extern u8 kAtomFrogNameFr[];
-extern u8 kAtomFrogBioFr[];
-extern u8 kFlippyFrogNameFr[];
-extern u8 kFlippyFrogBioFr[];
-extern u8 kFlyGuyFrogNameFr[];
-extern u8 kFlyGuyFrogBioFr[];
-extern u8 kScrappyFrogNameFr[];
-extern u8 kScrappyFrogBioFr[];
-extern u8 kKingCroakyFrogNameFr[];
-extern u8 kKingCroakyFrogBioFr[];
-extern u8 kPigStyFrogNameFr[];
-extern u8 kPigStyFrogBioFr[];
+extern char kScooterBcNameIt[];
+extern char kScooterBcTaglineIt[];
+extern char kScooterBcDescIt[];
+extern char kPicwickBcNameIt[];
+extern char kPicwickBcTaglineIt[];
+extern char kPicwickBcDescIt[];
+extern char kPanPan1BcNameIt[];
+extern char kPanPan1BcTaglineIt[];
+extern char kPanPan1BcDescIt[];
+extern char kPanPan2BcNameIt[];
+extern char kPanPan2BcTaglineIt[];
+extern char kPanPan2BcDescIt[];
+extern char kPrincessTippi1BcNameIt[];
+extern char kPrincessTippi1BcTaglineIt[];
+extern char kPrincessTippi1BcDescIt[];
+extern char kPrincessTippi2BcNameIt[];
+extern char kPrincessTippi2BcTaglineIt[];
+extern char kPrincessTippi2BcDescIt[];
+extern char kKosmo1BcNameIt[];
+extern char kKosmo1BcTaglineIt[];
+extern char kKosmo1BcDescIt[];
+extern char kKosmo2BcNameIt[];
+extern char kKosmo2BcTaglineIt[];
+extern char kKosmo2BcDescIt[];
+extern char kSirWaddlelot1BcNameIt[];
+extern char kSirWaddlelot1BcTaglineIt[];
+extern char kSirWaddlelot1BcDescIt[];
+extern char kSirWaddlelot2BcNameIt[];
+extern char kSirWaddlelot2BcTaglineIt[];
+extern char kSirWaddlelot2BcDescIt[];
+extern char kSparkyWhoosh1BcNameIt[];
+extern char kSparkyWhoosh1BcTaglineIt[];
+extern char kSparkyWhoosh1BcDescIt[];
+extern char kSparkyWhoosh2BcNameIt[];
+extern char kSparkyWhoosh2BcTaglineIt[];
+extern char kSparkyWhoosh2BcDescIt[];
+extern char kLunk1BcNameIt[];
+extern char kLunk1BcTaglineIt[];
+extern char kLunk1BcDescIt[];
+extern char kLunk2BcNameIt[];
+extern char kLunk2BcTaglineIt[];
+extern char kLunk2BcDescIt[];
+extern char kPappyBcNameIt[];
+extern char kPappyBcTaglineIt[];
+extern char kPappyBcDescIt[];
+extern char kPepePappyPapooBcNameIt[];
+extern char kPepePappyPapooBcTaglineIt[];
+extern char kPepePappyPapooBcDescIt[];
+extern char kGumbahGooBcNameIt[];
+extern char kGumbahGooBcTaglineIt[];
+extern char kGumbahGooBcDescIt[];
+extern char kBubbleBcNameIt[];
+extern char kBubbleBcTaglineIt[];
+extern char kBubbleBcDescIt[];
+extern char kFlyBcNameIt[];
+extern char kFlyBcTaglineIt[];
+extern char kFlyBcDescIt[];
+extern char kSpiderWebBcNameIt[];
+extern char kSpiderWebBcTaglineIt[];
+extern char kSpiderWebBcDescIt[];
+extern char kSnakeBcNameIt[];
+extern char kSnakeBcTaglineIt[];
+extern char kSnakeBcDescIt[];
+extern char kDinoBirdBcNameIt[];
+extern char kDinoBirdBcTaglineIt[];
+extern char kDinoBirdBcDescIt[];
+extern char kFrogLauncherBcNameIt[];
+extern char kFrogLauncherBcTaglineIt[];
+extern char kFrogLauncherBcDescIt[];
+extern char kSalamanderBcNameIt[];
+extern char kSalamanderBcTaglineIt[];
+extern char kSalamanderBcDescIt[];
+extern char kBlizzardMonsterBcNameIt[];
+extern char kBlizzardMonsterBcTaglineIt[];
+extern char kBlizzardMonsterBcDescIt[];
+extern char kTinyTeesBcNameIt[];
+extern char kTinyTeesBcTaglineIt[];
+extern char kTinyTeesBcDescIt[];
+extern char kChompBcNameIt[];
+extern char kChompBcTaglineIt[];
+extern char kChompBcDescIt[];
+extern char kBlackHoleBcNameIt[];
+extern char kBlackHoleBcTaglineIt[];
+extern char kBlackHoleBcDescIt[];
+extern char kWoollyBcNameIt[];
+extern char kWoollyBcTaglineIt[];
+extern char kWoollyBcDescIt[];
+extern char kSlimiesBcNameIt[];
+extern char kSlimiesBcTaglineIt[];
+extern char kSlimiesBcDescIt[];
+extern char kDropsieBcNameIt[];
+extern char kDropsieBcTaglineIt[];
+extern char kDropsieBcDescIt[];
+extern char kBubbleGhostBcNameIt[];
+extern char kBubbleGhostBcTaglineIt[];
+extern char kBubbleGhostBcDescIt[];
+extern char kSmushyBcNameIt[];
+extern char kSmushyBcTaglineIt[];
+extern char kSmushyBcDescIt[];
+extern char kUFOBcNameIt[];
+extern char kUFOBcTaglineIt[];
+extern char kUFOBcDescIt[];
+extern char kBubbleTowerBcNameIt[];
+extern char kBubbleTowerBcTaglineIt[];
+extern char kBubbleTowerBcDescIt[];
+extern char kCloudBcNameIt[];
+extern char kCloudBcTaglineIt[];
+extern char kCloudBcDescIt[];
+extern char kFrozoBcNameIt[];
+extern char kFrozoBcTaglineIt[];
+extern char kFrozoBcDescIt[];
+extern char kFlyingWhaleBcNameIt[];
+extern char kFlyingWhaleBcTaglineIt[];
+extern char kFlyingWhaleBcDescIt[];
+extern char kBombBcNameIt[];
+extern char kBombBcTaglineIt[];
+extern char kBombBcDescIt[];
+extern char kClodBcNameIt[];
+extern char kClodBcTaglineIt[];
+extern char kClodBcDescIt[];
+extern char kSluggyBcNameIt[];
+extern char kSluggyBcTaglineIt[];
+extern char kSluggyBcDescIt[];
+extern char kKingBcNameIt[];
+extern char kKingBcTaglineIt[];
+extern char kKingBcDescIt[];
+extern char kChamberlainsBcNameIt[];
+extern char kChamberlainsBcTaglineIt[];
+extern char kChamberlainsBcDescIt[];
+extern char kCaptainOinkaBcNameIt[];
+extern char kCaptainOinkaBcTaglineIt[];
+extern char kCaptainOinkaBcDescIt[];
+extern char kSnorkBcNameIt[];
+extern char kSnorkBcTaglineIt[];
+extern char kSnorkBcDescIt[];
+extern char kSkitter2BcNameIt[];
+extern char kSkitter2BcTaglineIt[];
+extern char kSkitter2BcDescIt[];
+extern char kBlasterIIBcNameIt[];
+extern char kBlasterIIBcTaglineIt[];
+extern char kBlasterIIBcDescIt[];
+extern char kVendOMaticBcNameIt[];
+extern char kVendOMaticBcTaglineIt[];
+extern char kVendOMaticBcDescIt[];
+extern char kFUVBcNameIt[];
+extern char kFUVBcTaglineIt[];
+extern char kFUVBcDescIt[];
+extern char kTheFrolfCupBcNameIt[];
+extern char kTheFrolfCupBcTaglineIt[];
+extern char kTheFrolfCupBcDescIt[];
+extern char kScooterBcNameDe[];
+extern char kScooterBcTaglineDe[];
+extern char kScooterBcDescDe[];
+extern char kPicwickBcNameDe[];
+extern char kPicwickBcTaglineDe[];
+extern char kPicwickBcDescDe[];
+extern char kPanPan1BcNameDe[];
+extern char kPanPan1BcTaglineDe[];
+extern char kPanPan1BcDescDe[];
+extern char kPanPan2BcNameDe[];
+extern char kPanPan2BcTaglineDe[];
+extern char kPanPan2BcDescDe[];
+extern char kPrincessTippi1BcNameDe[];
+extern char kPrincessTippi1BcTaglineDe[];
+extern char kPrincessTippi1BcDescDe[];
+extern char kPrincessTippi2BcNameDe[];
+extern char kPrincessTippi2BcTaglineDe[];
+extern char kPrincessTippi2BcDescDe[];
+extern char kKosmo1BcNameDe[];
+extern char kKosmo1BcTaglineDe[];
+extern char kKosmo1BcDescDe[];
+extern char kKosmo2BcNameDe[];
+extern char kKosmo2BcTaglineDe[];
+extern char kKosmo2BcDescDe[];
+extern char kSirWaddlelot1BcNameDe[];
+extern char kSirWaddlelot1BcTaglineDe[];
+extern char kSirWaddlelot1BcDescDe[];
+extern char kSirWaddlelot2BcNameDe[];
+extern char kSirWaddlelot2BcTaglineDe[];
+extern char kSirWaddlelot2BcDescDe[];
+extern char kSparkyWhoosh1BcNameDe[];
+extern char kSparkyWhoosh1BcTaglineDe[];
+extern char kSparkyWhoosh1BcDescDe[];
+extern char kSparkyWhoosh2BcNameDe[];
+extern char kSparkyWhoosh2BcTaglineDe[];
+extern char kSparkyWhoosh2BcDescDe[];
+extern char kLunk1BcNameDe[];
+extern char kLunk1BcTaglineDe[];
+extern char kLunk1BcDescDe[];
+extern char kLunk2BcNameDe[];
+extern char kLunk2BcTaglineDe[];
+extern char kLunk2BcDescDe[];
+extern char kPappyBcNameDe[];
+extern char kPappyBcTaglineDe[];
+extern char kPappyBcDescDe[];
+extern char kPepePappyPapooBcNameDe[];
+extern char kPepePappyPapooBcTaglineDe[];
+extern char kPepePappyPapooBcDescDe[];
+extern char kGumbahGooBcNameDe[];
+extern char kGumbahGooBcTaglineDe[];
+extern char kGumbahGooBcDescDe[];
+extern char kBubbleBcNameDe[];
+extern char kBubbleBcTaglineDe[];
+extern char kBubbleBcDescDe[];
+extern char kFlyBcNameDe[];
+extern char kFlyBcTaglineDe[];
+extern char kFlyBcDescDe[];
+extern char kSpiderWebBcNameDe[];
+extern char kSpiderWebBcTaglineDe[];
+extern char kSpiderWebBcDescDe[];
+extern char kSnakeBcNameDe[];
+extern char kSnakeBcTaglineDe[];
+extern char kSnakeBcDescDe[];
+extern char kDinoBirdBcNameDe[];
+extern char kDinoBirdBcTaglineDe[];
+extern char kDinoBirdBcDescDe[];
+extern char kFrogLauncherBcNameDe[];
+extern char kFrogLauncherBcTaglineDe[];
+extern char kFrogLauncherBcDescDe[];
+extern char kSalamanderBcNameDe[];
+extern char kSalamanderBcTaglineDe[];
+extern char kSalamanderBcDescDe[];
+extern char kBlizzardMonsterBcNameDe[];
+extern char kBlizzardMonsterBcTaglineDe[];
+extern char kBlizzardMonsterBcDescDe[];
+extern char kTinyTeesBcNameDe[];
+extern char kTinyTeesBcTaglineDe[];
+extern char kTinyTeesBcDescDe[];
+extern char kChompBcNameDe[];
+extern char kChompBcTaglineDe[];
+extern char kChompBcDescDe[];
+extern char kBlackHoleBcNameDe[];
+extern char kBlackHoleBcTaglineDe[];
+extern char kBlackHoleBcDescDe[];
+extern char kWoollyBcNameDe[];
+extern char kWoollyBcTaglineDe[];
+extern char kWoollyBcDescDe[];
+extern char kSlimiesBcNameDe[];
+extern char kSlimiesBcTaglineDe[];
+extern char kSlimiesBcDescDe[];
+extern char kDropsieBcNameDe[];
+extern char kDropsieBcTaglineDe[];
+extern char kDropsieBcDescDe[];
+extern char kBubbleGhostBcNameDe[];
+extern char kBubbleGhostBcTaglineDe[];
+extern char kBubbleGhostBcDescDe[];
+extern char kSmushyBcNameDe[];
+extern char kSmushyBcTaglineDe[];
+extern char kSmushyBcDescDe[];
+extern char kUFOBcNameDe[];
+extern char kUFOBcTaglineDe[];
+extern char kUFOBcDescDe[];
+extern char kBubbleTowerBcNameDe[];
+extern char kBubbleTowerBcTaglineDe[];
+extern char kBubbleTowerBcDescDe[];
+extern char kCloudBcNameDe[];
+extern char kCloudBcTaglineDe[];
+extern char kCloudBcDescDe[];
+extern char kFrozoBcNameDe[];
+extern char kFrozoBcTaglineDe[];
+extern char kFrozoBcDescDe[];
+extern char kFlyingWhaleBcNameDe[];
+extern char kFlyingWhaleBcTaglineDe[];
+extern char kFlyingWhaleBcDescDe[];
+extern char kBombBcNameDe[];
+extern char kBombBcTaglineDe[];
+extern char kBombBcDescDe[];
+extern char kClodBcNameDe[];
+extern char kClodBcTaglineDe[];
+extern char kClodBcDescDe[];
+extern char kSluggyBcNameDe[];
+extern char kSluggyBcTaglineDe[];
+extern char kSluggyBcDescDe[];
+extern char kKingBcNameDe[];
+extern char kKingBcTaglineDe[];
+extern char kKingBcDescDe[];
+extern char kChamberlainsBcNameDe[];
+extern char kChamberlainsBcTaglineDe[];
+extern char kChamberlainsBcDescDe[];
+extern char kCaptainOinkaBcNameDe[];
+extern char kCaptainOinkaBcTaglineDe[];
+extern char kCaptainOinkaBcDescDe[];
+extern char kSnorkBcNameDe[];
+extern char kSnorkBcTaglineDe[];
+extern char kSnorkBcDescDe[];
+extern char kSkitter2BcNameDe[];
+extern char kSkitter2BcTaglineDe[];
+extern char kSkitter2BcDescDe[];
+extern char kBlasterIIBcNameDe[];
+extern char kBlasterIIBcTaglineDe[];
+extern char kBlasterIIBcDescDe[];
+extern char kVendOMaticBcNameDe[];
+extern char kVendOMaticBcTaglineDe[];
+extern char kVendOMaticBcDescDe[];
+extern char kFUVBcNameDe[];
+extern char kFUVBcTaglineDe[];
+extern char kFUVBcDescDe[];
+extern char kTheFrolfCupBcNameDe[];
+extern char kTheFrolfCupBcTaglineDe[];
+extern char kTheFrolfCupBcDescDe[];
+extern char kScooterBcNameEn[];
+extern char kScooterBcTaglineEn[];
+extern char kScooterBcDescEn[];
+extern char kPicwickBcNameEn[];
+extern char kPicwickBcTaglineEn[];
+extern char kPicwickBcDescEn[];
+extern char kPanPan1BcNameEn[];
+extern char kPanPan1BcTaglineEn[];
+extern char kPanPan1BcDescEn[];
+extern char kPanPan2BcNameEn[];
+extern char kPanPan2BcTaglineEn[];
+extern char kPanPan2BcDescEn[];
+extern char kPrincessTippi1BcNameEn[];
+extern char kPrincessTippi1BcTaglineEn[];
+extern char kPrincessTippi1BcDescEn[];
+extern char kPrincessTippi2BcNameEn[];
+extern char kPrincessTippi2BcTaglineEn[];
+extern char kPrincessTippi2BcDescEn[];
+extern char kKosmo1BcNameEn[];
+extern char kKosmo1BcTaglineEn[];
+extern char kKosmo1BcDescEn[];
+extern char kKosmo2BcNameEn[];
+extern char kKosmo2BcTaglineEn[];
+extern char kKosmo2BcDescEn[];
+extern char kSirWaddlelot1BcNameEn[];
+extern char kSirWaddlelot1BcTaglineEn[];
+extern char kSirWaddlelot1BcDescEn[];
+extern char kSirWaddlelot2BcNameEn[];
+extern char kSirWaddlelot2BcTaglineEn[];
+extern char kSirWaddlelot2BcDescEn[];
+extern char kSparkyWhoosh1BcNameEn[];
+extern char kSparkyWhoosh1BcTaglineEn[];
+extern char kSparkyWhoosh1BcDescEn[];
+extern char kSparkyWhoosh2BcNameEn[];
+extern char kSparkyWhoosh2BcTaglineEn[];
+extern char kSparkyWhoosh2BcDescEn[];
+extern char kLunk1BcNameEn[];
+extern char kLunk1BcTaglineEn[];
+extern char kLunk1BcDescEn[];
+extern char kLunk2BcNameEn[];
+extern char kLunk2BcTaglineEn[];
+extern char kLunk2BcDescEn[];
+extern char kPappyBcNameEn[];
+extern char kPappyBcTaglineEn[];
+extern char kPappyBcDescEn[];
+extern char kPepePappyPapooBcNameEn[];
+extern char kPepePappyPapooBcTaglineEn[];
+extern char kPepePappyPapooBcDescEn[];
+extern char kGumbahGooBcNameEn[];
+extern char kGumbahGooBcTaglineEn[];
+extern char kGumbahGooBcDescEn[];
+extern char kBubbleBcNameEn[];
+extern char kBubbleBcTaglineEn[];
+extern char kBubbleBcDescEn[];
+extern char kFlyBcNameEn[];
+extern char kFlyBcTaglineEn[];
+extern char kFlyBcDescEn[];
+extern char kSpiderWebBcNameEn[];
+extern char kSpiderWebBcTaglineEn[];
+extern char kSpiderWebBcDescEn[];
+extern char kSnakeBcNameEn[];
+extern char kSnakeBcTaglineEn[];
+extern char kSnakeBcDescEn[];
+extern char kDinoBirdBcNameEn[];
+extern char kDinoBirdBcTaglineEn[];
+extern char kDinoBirdBcDescEn[];
+extern char kFrogLauncherBcNameEn[];
+extern char kFrogLauncherBcTaglineEn[];
+extern char kFrogLauncherBcDescEn[];
+extern char kSalamanderBcNameEn[];
+extern char kSalamanderBcTaglineEn[];
+extern char kSalamanderBcDescEn[];
+extern char kBlizzardMonsterBcNameEn[];
+extern char kBlizzardMonsterBcTaglineEn[];
+extern char kBlizzardMonsterBcDescEn[];
+extern char kTinyTeesBcNameEn[];
+extern char kTinyTeesBcTaglineEn[];
+extern char kTinyTeesBcDescEn[];
+extern char kChompBcNameEn[];
+extern char kChompBcTaglineEn[];
+extern char kChompBcDescEn[];
+extern char kBlackHoleBcNameEn[];
+extern char kBlackHoleBcTaglineEn[];
+extern char kBlackHoleBcDescEn[];
+extern char kWoollyBcNameEn[];
+extern char kWoollyBcTaglineEn[];
+extern char kWoollyBcDescEn[];
+extern char kSlimiesBcNameEn[];
+extern char kSlimiesBcTaglineEn[];
+extern char kSlimiesBcDescEn[];
+extern char kDropsieBcNameEn[];
+extern char kDropsieBcTaglineEn[];
+extern char kDropsieBcDescEn[];
+extern char kBubbleGhostBcNameEn[];
+extern char kBubbleGhostBcTaglineEn[];
+extern char kBubbleGhostBcDescEn[];
+extern char kSmushyBcNameEn[];
+extern char kSmushyBcTaglineEn[];
+extern char kSmushyBcDescEn[];
+extern char kUFOBcNameEn[];
+extern char kUFOBcTaglineEn[];
+extern char kUFOBcDescEn[];
+extern char kBubbleTowerBcNameEn[];
+extern char kBubbleTowerBcTaglineEn[];
+extern char kBubbleTowerBcDescEn[];
+extern char kCloudBcNameEn[];
+extern char kCloudBcTaglineEn[];
+extern char kCloudBcDescEn[];
+extern char kFrozoBcNameEn[];
+extern char kFrozoBcTaglineEn[];
+extern char kFrozoBcDescEn[];
+extern char kFlyingWhaleBcNameEn[];
+extern char kFlyingWhaleBcTaglineEn[];
+extern char kFlyingWhaleBcDescEn[];
+extern char kBombBcNameEn[];
+extern char kBombBcTaglineEn[];
+extern char kBombBcDescEn[];
+extern char kClodBcNameEn[];
+extern char kClodBcTaglineEn[];
+extern char kClodBcDescEn[];
+extern char kSluggyBcNameEn[];
+extern char kSluggyBcTaglineEn[];
+extern char kSluggyBcDescEn[];
+extern char kKingBcNameEn[];
+extern char kKingBcTaglineEn[];
+extern char kKingBcDescEn[];
+extern char kChamberlainsBcNameEn[];
+extern char kChamberlainsBcTaglineEn[];
+extern char kChamberlainsBcDescEn[];
+extern char kCaptainOinkaBcNameEn[];
+extern char kCaptainOinkaBcTaglineEn[];
+extern char kCaptainOinkaBcDescEn[];
+extern char kSnorkBcNameEn[];
+extern char kSnorkBcTaglineEn[];
+extern char kSnorkBcDescEn[];
+extern char kSkitter2BcNameEn[];
+extern char kSkitter2BcTaglineEn[];
+extern char kSkitter2BcDescEn[];
+extern char kBlasterIIBcNameEn[];
+extern char kBlasterIIBcTaglineEn[];
+extern char kBlasterIIBcDescEn[];
+extern char kVendOMaticBcNameEn[];
+extern char kVendOMaticBcTaglineEn[];
+extern char kVendOMaticBcDescEn[];
+extern char kFUVBcNameEn[];
+extern char kFUVBcTaglineEn[];
+extern char kFUVBcDescEn[];
+extern char kTheFrolfCupBcNameEn[];
+extern char kTheFrolfCupBcTaglineEn[];
+extern char kTheFrolfCupBcDescEn[];
+extern char kScooterBcNameEs[];
+extern char kScooterBcTaglineEs[];
+extern char kScooterBcDescEs[];
+extern char kPicwickBcNameEs[];
+extern char kPicwickBcTaglineEs[];
+extern char kPicwickBcDescEs[];
+extern char kPanPan1BcNameEs[];
+extern char kPanPan1BcTaglineEs[];
+extern char kPanPan1BcDescEs[];
+extern char kPanPan2BcNameEs[];
+extern char kPanPan2BcTaglineEs[];
+extern char kPanPan2BcDescEs[];
+extern char kPrincessTippi1BcNameEs[];
+extern char kPrincessTippi1BcTaglineEs[];
+extern char kPrincessTippi1BcDescEs[];
+extern char kPrincessTippi2BcNameEs[];
+extern char kPrincessTippi2BcTaglineEs[];
+extern char kPrincessTippi2BcDescEs[];
+extern char kKosmo1BcNameEs[];
+extern char kKosmo1BcTaglineEs[];
+extern char kKosmo1BcDescEs[];
+extern char kKosmo2BcNameEs[];
+extern char kKosmo2BcTaglineEs[];
+extern char kKosmo2BcDescEs[];
+extern char kSirWaddlelot1BcNameEs[];
+extern char kSirWaddlelot1BcTaglineEs[];
+extern char kSirWaddlelot1BcDescEs[];
+extern char kSirWaddlelot2BcNameEs[];
+extern char kSirWaddlelot2BcTaglineEs[];
+extern char kSirWaddlelot2BcDescEs[];
+extern char kSparkyWhoosh1BcNameEs[];
+extern char kSparkyWhoosh1BcTaglineEs[];
+extern char kSparkyWhoosh1BcDescEs[];
+extern char kSparkyWhoosh2BcNameEs[];
+extern char kSparkyWhoosh2BcTaglineEs[];
+extern char kSparkyWhoosh2BcDescEs[];
+extern char kLunk1BcNameEs[];
+extern char kLunk1BcTaglineEs[];
+extern char kLunk1BcDescEs[];
+extern char kLunk2BcNameEs[];
+extern char kLunk2BcTaglineEs[];
+extern char kLunk2BcDescEs[];
+extern char kPappyBcNameEs[];
+extern char kPappyBcTaglineEs[];
+extern char kPappyBcDescEs[];
+extern char kPepePappyPapooBcNameEs[];
+extern char kPepePappyPapooBcTaglineEs[];
+extern char kPepePappyPapooBcDescEs[];
+extern char kGumbahGooBcNameEs[];
+extern char kGumbahGooBcTaglineEs[];
+extern char kGumbahGooBcDescEs[];
+extern char kBubbleBcNameEs[];
+extern char kBubbleBcTaglineEs[];
+extern char kBubbleBcDescEs[];
+extern char kFlyBcNameEs[];
+extern char kFlyBcTaglineEs[];
+extern char kFlyBcDescEs[];
+extern char kSpiderWebBcNameEs[];
+extern char kSpiderWebBcTaglineEs[];
+extern char kSpiderWebBcDescEs[];
+extern char kSnakeBcNameEs[];
+extern char kSnakeBcTaglineEs[];
+extern char kSnakeBcDescEs[];
+extern char kDinoBirdBcNameEs[];
+extern char kDinoBirdBcTaglineEs[];
+extern char kDinoBirdBcDescEs[];
+extern char kFrogLauncherBcNameEs[];
+extern char kFrogLauncherBcTaglineEs[];
+extern char kFrogLauncherBcDescEs[];
+extern char kSalamanderBcNameEs[];
+extern char kSalamanderBcTaglineEs[];
+extern char kSalamanderBcDescEs[];
+extern char kBlizzardMonsterBcNameEs[];
+extern char kBlizzardMonsterBcTaglineEs[];
+extern char kBlizzardMonsterBcDescEs[];
+extern char kTinyTeesBcNameEs[];
+extern char kTinyTeesBcTaglineEs[];
+extern char kTinyTeesBcDescEs[];
+extern char kChompBcNameEs[];
+extern char kChompBcTaglineEs[];
+extern char kChompBcDescEs[];
+extern char kBlackHoleBcNameEs[];
+extern char kBlackHoleBcTaglineEs[];
+extern char kBlackHoleBcDescEs[];
+extern char kWoollyBcNameEs[];
+extern char kWoollyBcTaglineEs[];
+extern char kWoollyBcDescEs[];
+extern char kSlimiesBcNameEs[];
+extern char kSlimiesBcTaglineEs[];
+extern char kSlimiesBcDescEs[];
+extern char kDropsieBcNameEs[];
+extern char kDropsieBcTaglineEs[];
+extern char kDropsieBcDescEs[];
+extern char kBubbleGhostBcNameEs[];
+extern char kBubbleGhostBcTaglineEs[];
+extern char kBubbleGhostBcDescEs[];
+extern char kSmushyBcNameEs[];
+extern char kSmushyBcTaglineEs[];
+extern char kSmushyBcDescEs[];
+extern char kUFOBcNameEs[];
+extern char kUFOBcTaglineEs[];
+extern char kUFOBcDescEs[];
+extern char kBubbleTowerBcNameEs[];
+extern char kBubbleTowerBcTaglineEs[];
+extern char kBubbleTowerBcDescEs[];
+extern char kCloudBcNameEs[];
+extern char kCloudBcTaglineEs[];
+extern char kCloudBcDescEs[];
+extern char kFrozoBcNameEs[];
+extern char kFrozoBcTaglineEs[];
+extern char kFrozoBcDescEs[];
+extern char kFlyingWhaleBcNameEs[];
+extern char kFlyingWhaleBcTaglineEs[];
+extern char kFlyingWhaleBcDescEs[];
+extern char kBombBcNameEs[];
+extern char kBombBcTaglineEs[];
+extern char kBombBcDescEs[];
+extern char kClodBcNameEs[];
+extern char kClodBcTaglineEs[];
+extern char kClodBcDescEs[];
+extern char kSluggyBcNameEs[];
+extern char kSluggyBcTaglineEs[];
+extern char kSluggyBcDescEs[];
+extern char kKingBcNameEs[];
+extern char kKingBcTaglineEs[];
+extern char kKingBcDescEs[];
+extern char kChamberlainsBcNameEs[];
+extern char kChamberlainsBcTaglineEs[];
+extern char kChamberlainsBcDescEs[];
+extern char kCaptainOinkaBcNameEs[];
+extern char kCaptainOinkaBcTaglineEs[];
+extern char kCaptainOinkaBcDescEs[];
+extern char kSnorkBcNameEs[];
+extern char kSnorkBcTaglineEs[];
+extern char kSnorkBcDescEs[];
+extern char kSkitter2BcNameEs[];
+extern char kSkitter2BcTaglineEs[];
+extern char kSkitter2BcDescEs[];
+extern char kBlasterIIBcNameEs[];
+extern char kBlasterIIBcTaglineEs[];
+extern char kBlasterIIBcDescEs[];
+extern char kVendOMaticBcNameEs[];
+extern char kVendOMaticBcTaglineEs[];
+extern char kVendOMaticBcDescEs[];
+extern char kFUVBcNameEs[];
+extern char kFUVBcTaglineEs[];
+extern char kFUVBcDescEs[];
+extern char kTheFrolfCupBcNameEs[];
+extern char kTheFrolfCupBcTaglineEs[];
+extern char kTheFrolfCupBcDescEs[];
+extern char kScooterBcNameFr[];
+extern char kScooterBcTaglineFr[];
+extern char kScooterBcDescFr[];
+extern char kPicwickBcNameFr[];
+extern char kPicwickBcTaglineFr[];
+extern char kPicwickBcDescFr[];
+extern char kPanPan1BcNameFr[];
+extern char kPanPan1BcTaglineFr[];
+extern char kPanPan1BcDescFr[];
+extern char kPanPan2BcNameFr[];
+extern char kPanPan2BcTaglineFr[];
+extern char kPanPan2BcDescFr[];
+extern char kPrincessTippi1BcNameFr[];
+extern char kPrincessTippi1BcTaglineFr[];
+extern char kPrincessTippi1BcDescFr[];
+extern char kPrincessTippi2BcNameFr[];
+extern char kPrincessTippi2BcTaglineFr[];
+extern char kPrincessTippi2BcDescFr[];
+extern char kKosmo1BcNameFr[];
+extern char kKosmo1BcTaglineFr[];
+extern char kKosmo1BcDescFr[];
+extern char kKosmo2BcNameFr[];
+extern char kKosmo2BcTaglineFr[];
+extern char kKosmo2BcDescFr[];
+extern char kSirWaddlelot1BcNameFr[];
+extern char kSirWaddlelot1BcTaglineFr[];
+extern char kSirWaddlelot1BcDescFr[];
+extern char kSirWaddlelot2BcNameFr[];
+extern char kSirWaddlelot2BcTaglineFr[];
+extern char kSirWaddlelot2BcDescFr[];
+extern char kSparkyWhoosh1BcNameFr[];
+extern char kSparkyWhoosh1BcTaglineFr[];
+extern char kSparkyWhoosh1BcDescFr[];
+extern char kSparkyWhoosh2BcNameFr[];
+extern char kSparkyWhoosh2BcTaglineFr[];
+extern char kSparkyWhoosh2BcDescFr[];
+extern char kLunk1BcNameFr[];
+extern char kLunk1BcTaglineFr[];
+extern char kLunk1BcDescFr[];
+extern char kLunk2BcNameFr[];
+extern char kLunk2BcTaglineFr[];
+extern char kLunk2BcDescFr[];
+extern char kPappyBcNameFr[];
+extern char kPappyBcTaglineFr[];
+extern char kPappyBcDescFr[];
+extern char kPepePappyPapooBcNameFr[];
+extern char kPepePappyPapooBcTaglineFr[];
+extern char kPepePappyPapooBcDescFr[];
+extern char kGumbahGooBcNameFr[];
+extern char kGumbahGooBcTaglineFr[];
+extern char kGumbahGooBcDescFr[];
+extern char kBubbleBcNameFr[];
+extern char kBubbleBcTaglineFr[];
+extern char kBubbleBcDescFr[];
+extern char kFlyBcNameFr[];
+extern char kFlyBcTaglineFr[];
+extern char kFlyBcDescFr[];
+extern char kSpiderWebBcNameFr[];
+extern char kSpiderWebBcTaglineFr[];
+extern char kSpiderWebBcDescFr[];
+extern char kSnakeBcNameFr[];
+extern char kSnakeBcTaglineFr[];
+extern char kSnakeBcDescFr[];
+extern char kDinoBirdBcNameFr[];
+extern char kDinoBirdBcTaglineFr[];
+extern char kDinoBirdBcDescFr[];
+extern char kFrogLauncherBcNameFr[];
+extern char kFrogLauncherBcTaglineFr[];
+extern char kFrogLauncherBcDescFr[];
+extern char kSalamanderBcNameFr[];
+extern char kSalamanderBcTaglineFr[];
+extern char kSalamanderBcDescFr[];
+extern char kBlizzardMonsterBcNameFr[];
+extern char kBlizzardMonsterBcTaglineFr[];
+extern char kBlizzardMonsterBcDescFr[];
+extern char kTinyTeesBcNameFr[];
+extern char kTinyTeesBcTaglineFr[];
+extern char kTinyTeesBcDescFr[];
+extern char kChompBcNameFr[];
+extern char kChompBcTaglineFr[];
+extern char kChompBcDescFr[];
+extern char kBlackHoleBcNameFr[];
+extern char kBlackHoleBcTaglineFr[];
+extern char kBlackHoleBcDescFr[];
+extern char kWoollyBcNameFr[];
+extern char kWoollyBcTaglineFr[];
+extern char kWoollyBcDescFr[];
+extern char kSlimiesBcNameFr[];
+extern char kSlimiesBcTaglineFr[];
+extern char kSlimiesBcDescFr[];
+extern char kDropsieBcNameFr[];
+extern char kDropsieBcTaglineFr[];
+extern char kDropsieBcDescFr[];
+extern char kBubbleGhostBcNameFr[];
+extern char kBubbleGhostBcTaglineFr[];
+extern char kBubbleGhostBcDescFr[];
+extern char kSmushyBcNameFr[];
+extern char kSmushyBcTaglineFr[];
+extern char kSmushyBcDescFr[];
+extern char kUFOBcNameFr[];
+extern char kUFOBcTaglineFr[];
+extern char kUFOBcDescFr[];
+extern char kBubbleTowerBcNameFr[];
+extern char kBubbleTowerBcTaglineFr[];
+extern char kBubbleTowerBcDescFr[];
+extern char kCloudBcNameFr[];
+extern char kCloudBcTaglineFr[];
+extern char kCloudBcDescFr[];
+extern char kFrozoBcNameFr[];
+extern char kFrozoBcTaglineFr[];
+extern char kFrozoBcDescFr[];
+extern char kFlyingWhaleBcNameFr[];
+extern char kFlyingWhaleBcTaglineFr[];
+extern char kFlyingWhaleBcDescFr[];
+extern char kBombBcNameFr[];
+extern char kBombBcTaglineFr[];
+extern char kBombBcDescFr[];
+extern char kClodBcNameFr[];
+extern char kClodBcTaglineFr[];
+extern char kClodBcDescFr[];
+extern char kSluggyBcNameFr[];
+extern char kSluggyBcTaglineFr[];
+extern char kSluggyBcDescFr[];
+extern char kKingBcNameFr[];
+extern char kKingBcTaglineFr[];
+extern char kKingBcDescFr[];
+extern char kChamberlainsBcNameFr[];
+extern char kChamberlainsBcTaglineFr[];
+extern char kChamberlainsBcDescFr[];
+extern char kCaptainOinkaBcNameFr[];
+extern char kCaptainOinkaBcTaglineFr[];
+extern char kCaptainOinkaBcDescFr[];
+extern char kSnorkBcNameFr[];
+extern char kSnorkBcTaglineFr[];
+extern char kSnorkBcDescFr[];
+extern char kSkitter2BcNameFr[];
+extern char kSkitter2BcTaglineFr[];
+extern char kSkitter2BcDescFr[];
+extern char kBlasterIIBcNameFr[];
+extern char kBlasterIIBcTaglineFr[];
+extern char kBlasterIIBcDescFr[];
+extern char kVendOMaticBcNameFr[];
+extern char kVendOMaticBcTaglineFr[];
+extern char kVendOMaticBcDescFr[];
+extern char kFUVBcNameFr[];
+extern char kFUVBcTaglineFr[];
+extern char kFUVBcDescFr[];
+extern char kTheFrolfCupBcNameFr[];
+extern char kTheFrolfCupBcTaglineFr[];
+extern char kTheFrolfCupBcDescFr[];
+extern char kFrogFuelItemNameIt[];
+extern char kFrogFuelItemDescIt[];
+extern char kPowerFuelItemNameIt[];
+extern char kPowerFuelItemDescIt[];
+extern char kBetaRibbotinItemNameIt[];
+extern char kBetaRibbotinItemDescIt[];
+extern char kJumpPumpItemNameIt[];
+extern char kJumpPumpItemDescIt[];
+extern char kWingItemNameIt[];
+extern char kWingItemDescIt[];
+extern char kFlyDarItemNameIt[];
+extern char kFlyDarItemDescIt[];
+extern char kFrogGuardItemNameIt[];
+extern char kFrogGuardItemDescIt[];
+extern char kSloMoMakerItemNameIt[];
+extern char kSloMoMakerItemDescIt[];
+extern char kSuperSpringItemNameIt[];
+extern char kSuperSpringItemDescIt[];
+extern char kInstaIceItemNameIt[];
+extern char kInstaIceItemDescIt[];
+extern char kFlyByeItemNameIt[];
+extern char kFlyByeItemDescIt[];
+extern char kFrocketItemNameIt[];
+extern char kScubaFrogItemNameIt[];
+extern char kScubaFrogItemDescIt[];
+extern char kDeBouncerItemNameIt[];
+extern char kDeBouncerItemDescIt[];
+extern char kPowerStarItemNameIt[];
+extern char kPowerStarItemDescIt[];
+extern char kRockItemNameIt[];
+extern char kRockItemDescIt[];
+extern char kLuckyPlaqueItemNameIt[];
+extern char kLuckyPlaqueItemDescIt[];
+extern char kBig10BangItemNameIt[];
+extern char kBig10BangItemDescIt[];
+extern char kSebastianItemNameIt[];
+extern char kSebastianItemDescIt[];
+extern char kSluggerItemNameIt[];
+extern char kSluggerItemDescIt[];
+extern char kFrogFuelItemNameDe[];
+extern char kFrogFuelItemDescDe[];
+extern char kPowerFuelItemNameDe[];
+extern char kPowerFuelItemDescDe[];
+extern char kBetaRibbotinItemNameDe[];
+extern char kBetaRibbotinItemDescDe[];
+extern char kJumpPumpItemNameDe[];
+extern char kJumpPumpItemDescDe[];
+extern char kWingItemNameDe[];
+extern char kWingItemDescDe[];
+extern char kFlyDarItemNameDe[];
+extern char kFlyDarItemDescDe[];
+extern char kFrogGuardItemNameDe[];
+extern char kFrogGuardItemDescDe[];
+extern char kSloMoMakerItemNameDe[];
+extern char kSloMoMakerItemDescDe[];
+extern char kSuperSpringItemNameDe[];
+extern char kSuperSpringItemDescDe[];
+extern char kInstaIceItemNameDe[];
+extern char kInstaIceItemDescDe[];
+extern char kFlyByeItemNameDe[];
+extern char kFlyByeItemDescDe[];
+extern char kFrocketItemNameDe[];
+extern char kFrocketItemDescDe[];
+extern char kScubaFrogItemNameDe[];
+extern char kScubaFrogItemDescDe[];
+extern char kDeBouncerItemNameDe[];
+extern char kDeBouncerItemDescDe[];
+extern char kPowerStarItemNameDe[];
+extern char kPowerStarItemDescDe[];
+extern char kRockItemNameDe[];
+extern char kRockItemDescDe[];
+extern char kLuckyPlaqueItemNameDe[];
+extern char kLuckyPlaqueItemDescDe[];
+extern char kBig10BangItemNameDe[];
+extern char kBig10BangItemDescDe[];
+extern char kSebastianItemNameDe[];
+extern char kSebastianItemDescDe[];
+extern char kSluggerItemNameDe[];
+extern char kSluggerItemDescDe[];
+extern char kFrogFuelItemNameEn[];
+extern char kFrogFuelItemDescEn[];
+extern char kPowerFuelItemNameEn[];
+extern char kPowerFuelItemDescEn[];
+extern char kBetaRibbotinItemNameEn[];
+extern char kBetaRibbotinItemDescEn[];
+extern char kJumpPumpItemNameEn[];
+extern char kJumpPumpItemDescEn[];
+extern char kWingItemNameEn[];
+extern char kWingItemDescEn[];
+extern char kFlyDarItemNameEn[];
+extern char kFlyDarItemDescEn[];
+extern char kFrogGuardItemNameEn[];
+extern char kFrogGuardItemDescEn[];
+extern char kSloMoMakerItemNameEn[];
+extern char kSloMoMakerItemDescEn[];
+extern char kSuperSpringItemNameEn[];
+extern char kSuperSpringItemDescEn[];
+extern char kInstaIceItemNameEn[];
+extern char kInstaIceItemDescEn[];
+extern char kFlyByeItemNameEn[];
+extern char kFlyByeItemDescEn[];
+extern char kFrocketItemNameEn[];
+extern char kFrocketItemDescEn[];
+extern char kScubaFrogItemNameEn[];
+extern char kScubaFrogItemDescEn[];
+extern char kDeBouncerItemNameEn[];
+extern char kDeBouncerItemDescEn[];
+extern char kPowerStarItemNameEn[];
+extern char kPowerStarItemDescEn[];
+extern char kRockItemNameEn[];
+extern char kRockItemDescEn[];
+extern char kLuckyPlaqueItemNameEn[];
+extern char kLuckyPlaqueItemDescEn[];
+extern char kBig10BangItemNameEn[];
+extern char kBig10BangItemDescEn[];
+extern char kSebastianItemNameEn[];
+extern char kSebastianItemDescEn[];
+extern char kSluggerItemNameEn[];
+extern char kSluggerItemDescEn[];
+extern char kFrogFuelItemNameEs[];
+extern char kFrogFuelItemDescEs[];
+extern char kPowerFuelItemNameEs[];
+extern char kPowerFuelItemDescEs[];
+extern char kBetaRibbotinItemNameEs[];
+extern char kBetaRibbotinItemDescEs[];
+extern char kJumpPumpItemNameEs[];
+extern char kJumpPumpItemDescEs[];
+extern char kWingItemNameEs[];
+extern char kWingItemDescEs[];
+extern char kFlyDarItemNameEs[];
+extern char kFlyDarItemDescEs[];
+extern char kFrogGuardItemNameEs[];
+extern char kFrogGuardItemDescEs[];
+extern char kSloMoMakerItemNameEs[];
+extern char kSloMoMakerItemDescEs[];
+extern char kSuperSpringItemNameEs[];
+extern char kSuperSpringItemDescEs[];
+extern char kInstaIceItemNameEs[];
+extern char kInstaIceItemDescEs[];
+extern char kFlyByeItemNameEs[];
+extern char kFlyByeItemDescEs[];
+extern char kFrocketItemNameEs[];
+extern char kFrocketItemDescEs[];
+extern char kScubaFrogItemNameEs[];
+extern char kScubaFrogItemDescEs[];
+extern char kDeBouncerItemNameEs[];
+extern char kDeBouncerItemDescEs[];
+extern char kPowerStarItemNameEs[];
+extern char kPowerStarItemDescEs[];
+extern char kRockItemNameEs[];
+extern char kRockItemDescEs[];
+extern char kLuckyPlaqueItemNameEs[];
+extern char kLuckyPlaqueItemDescEs[];
+extern char kBig10BangItemNameEs[];
+extern char kBig10BangItemDescEs[];
+extern char kSebastianItemNameEs[];
+extern char kSebastianItemDescEs[];
+extern char kSluggerItemNameEs[];
+extern char kSluggerItemDescEs[];
+extern char kFrogFuelItemNameFr[];
+extern char kFrogFuelItemDescFr[];
+extern char kPowerFuelItemNameFr[];
+extern char kPowerFuelItemDescFr[];
+extern char kBetaRibbotinItemNameFr[];
+extern char kBetaRibbotinItemDescFr[];
+extern char kJumpPumpItemNameFr[];
+extern char kJumpPumpItemDescFr[];
+extern char kWingItemNameFr[];
+extern char kWingItemDescFr[];
+extern char kFlyDarItemNameFr[];
+extern char kFlyDarItemDescFr[];
+extern char kFrogGuardItemNameFr[];
+extern char kFrogGuardItemDescFr[];
+extern char kSloMoMakerItemNameFr[];
+extern char kSloMoMakerItemDescFr[];
+extern char kSuperSpringItemNameFr[];
+extern char kSuperSpringItemDescFr[];
+extern char kInstaIceItemNameFr[];
+extern char kInstaIceItemDescFr[];
+extern char kFlyByeItemNameFr[];
+extern char kFlyByeItemDescFr[];
+extern char kFrocketItemNameFr[];
+extern char kFrocketItemDescFr[];
+extern char kScubaFrogItemNameFr[];
+extern char kScubaFrogItemDescFr[];
+extern char kDeBouncerItemNameFr[];
+extern char kDeBouncerItemDescFr[];
+extern char kPowerStarItemNameFr[];
+extern char kPowerStarItemDescFr[];
+extern char kRockItemNameFr[];
+extern char kRockItemDescFr[];
+extern char kLuckyPlaqueItemNameFr[];
+extern char kLuckyPlaqueItemDescFr[];
+extern char kBig10BangItemNameFr[];
+extern char kBig10BangItemDescFr[];
+extern char kSebastianItemNameFr[];
+extern char kSebastianItemDescFr[];
+extern char kSluggerItemNameFr[];
+extern char kSluggerItemDescFr[];
+extern char kSkitterFrogNameIt[];
+extern char kSkitterFrogBioIt[];
+extern char kSebastianFrogNameIt[];
+extern char kSebastianFrogBioIt[];
+extern char kSluggerFrogNameIt[];
+extern char kSluggerFrogBioIt[];
+extern char kPouncerFrogNameIt[];
+extern char kPouncerFrogBioIt[];
+extern char kDipsyFrogNameIt[];
+extern char kDipsyFrogBioIt[];
+extern char kLilLunkFrogNameIt[];
+extern char kLilLunkFrogBioIt[];
+extern char kBinkyFrogNameIt[];
+extern char kBinkyFrogBioIt[];
+extern char kWadsworthFrogNameIt[];
+extern char kWadsworthFrogBioIt[];
+extern char kShakeyFrogNameIt[];
+extern char kShakeyFrogBioIt[];
+extern char kAtomFrogNameIt[];
+extern char kAtomFrogBioIt[];
+extern char kFlippyFrogNameIt[];
+extern char kFlippyFrogBioIt[];
+extern char kFlyGuyFrogNameIt[];
+extern char kFlyGuyFrogBioIt[];
+extern char kScrappyFrogNameIt[];
+extern char kScrappyFrogBioIt[];
+extern char kKingCroakyFrogNameIt[];
+extern char kKingCroakyFrogBioIt[];
+extern char kPigStyFrogNameIt[];
+extern char kPigStyFrogBioIt[];
+extern char kSkitterFrogNameDe[];
+extern char kSkitterFrogBioDe[];
+extern char kSebastianFrogNameDe[];
+extern char kSebastianFrogBioDe[];
+extern char kSluggerFrogNameDe[];
+extern char kSluggerFrogBioDe[];
+extern char kPouncerFrogNameDe[];
+extern char kPouncerFrogBioDe[];
+extern char kDipsyFrogNameDe[];
+extern char kDipsyFrogBioDe[];
+extern char kLilLunkFrogNameDe[];
+extern char kLilLunkFrogBioDe[];
+extern char kBinkyFrogNameDe[];
+extern char kBinkyFrogBioDe[];
+extern char kWadsworthFrogNameDe[];
+extern char kWadsworthFrogBioDe[];
+extern char kShakeyFrogNameDe[];
+extern char kShakeyFrogBioDe[];
+extern char kAtomFrogNameDe[];
+extern char kAtomFrogBioDe[];
+extern char kFlippyFrogNameDe[];
+extern char kFlippyFrogBioDe[];
+extern char kFlyGuyFrogNameDe[];
+extern char kFlyGuyFrogBioDe[];
+extern char kScrappyFrogNameDe[];
+extern char kScrappyFrogBioDe[];
+extern char kKingCroakyFrogNameDe[];
+extern char kKingCroakyFrogBioDe[];
+extern char kPigStyFrogNameDe[];
+extern char kPigStyFrogBioDe[];
+extern char kSkitterFrogNameEn[];
+extern char kSkitterFrogBioEn[];
+extern char kSebastianFrogNameEn[];
+extern char kSebastianFrogBioEn[];
+extern char kSluggerFrogNameEn[];
+extern char kSluggerFrogBioEn[];
+extern char kPouncerFrogNameEn[];
+extern char kPouncerFrogBioEn[];
+extern char kDipsyFrogNameEn[];
+extern char kDipsyFrogBioEn[];
+extern char kLilLunkFrogNameEn[];
+extern char kLilLunkFrogBioEn[];
+extern char kBinkyFrogNameEn[];
+extern char kBinkyFrogBioEn[];
+extern char kWadsworthFrogNameEn[];
+extern char kWadsworthFrogBioEn[];
+extern char kShakeyFrogNameEn[];
+extern char kShakeyFrogBioEn[];
+extern char kAtomFrogNameEn[];
+extern char kAtomFrogBioEn[];
+extern char kFlippyFrogNameEn[];
+extern char kFlippyFrogBioEn[];
+extern char kFlyGuyFrogNameEn[];
+extern char kFlyGuyFrogBioEn[];
+extern char kScrappyFrogNameEn[];
+extern char kScrappyFrogBioEn[];
+extern char kKingCroakyFrogNameEn[];
+extern char kKingCroakyFrogBioEn[];
+extern char kPigStyFrogNameEn[];
+extern char kPigStyFrogBioEn[];
+extern char kSkitterFrogNameEs[];
+extern char kSkitterFrogBioEs[];
+extern char kSebastianFrogNameEs[];
+extern char kSebastianFrogBioEs[];
+extern char kSluggerFrogNameEs[];
+extern char kSluggerFrogBioEs[];
+extern char kPouncerFrogNameEs[];
+extern char kPouncerFrogBioEs[];
+extern char kDipsyFrogNameEs[];
+extern char kDipsyFrogBioEs[];
+extern char kLilLunkFrogNameEs[];
+extern char kLilLunkFrogBioEs[];
+extern char kBinkyFrogNameEs[];
+extern char kBinkyFrogBioEs[];
+extern char kWadsworthFrogNameEs[];
+extern char kWadsworthFrogBioEs[];
+extern char kShakeyFrogNameEs[];
+extern char kShakeyFrogBioEs[];
+extern char kAtomFrogNameEs[];
+extern char kAtomFrogBioEs[];
+extern char kFlippyFrogNameEs[];
+extern char kFlippyFrogBioEs[];
+extern char kFlyGuyFrogNameEs[];
+extern char kFlyGuyFrogBioEs[];
+extern char kScrappyFrogNameEs[];
+extern char kScrappyFrogBioEs[];
+extern char kKingCroakyFrogNameEs[];
+extern char kKingCroakyFrogBioEs[];
+extern char kPigStyFrogNameEs[];
+extern char kPigStyFrogBioEs[];
+extern char kSkitterFrogNameFr[];
+extern char kSkitterFrogBioFr[];
+extern char kSebastianFrogNameFr[];
+extern char kSebastianFrogBioFr[];
+extern char kSluggerFrogNameFr[];
+extern char kSluggerFrogBioFr[];
+extern char kPouncerFrogNameFr[];
+extern char kPouncerFrogBioFr[];
+extern char kDipsyFrogNameFr[];
+extern char kDipsyFrogBioFr[];
+extern char kLilLunkFrogNameFr[];
+extern char kLilLunkFrogBioFr[];
+extern char kBinkyFrogNameFr[];
+extern char kBinkyFrogBioFr[];
+extern char kWadsworthFrogNameFr[];
+extern char kWadsworthFrogBioFr[];
+extern char kShakeyFrogNameFr[];
+extern char kShakeyFrogBioFr[];
+extern char kAtomFrogNameFr[];
+extern char kAtomFrogBioFr[];
+extern char kFlippyFrogNameFr[];
+extern char kFlippyFrogBioFr[];
+extern char kFlyGuyFrogNameFr[];
+extern char kFlyGuyFrogBioFr[];
+extern char kScrappyFrogNameFr[];
+extern char kScrappyFrogBioFr[];
+extern char kKingCroakyFrogNameFr[];
+extern char kKingCroakyFrogBioFr[];
+extern char kPigStyFrogNameFr[];
+extern char kPigStyFrogBioFr[];
 extern u8 lbl_80158178[];
 extern u8 lbl_8015818C[];
 extern u8 lbl_801581A0[];
@@ -4113,56 +4113,56 @@ u8 gap_05_8025112C_data[0x4] = {
    802515E0/80251838/80251A90) share this exact evidence - see this
    comment. */
 BottleCapEntry g_bottleCapTableItalian[50] = {
-    { (const char*)kScooterBcNameIt, (const char*)kScooterBcTaglineIt, (const char*)kScooterBcDescIt }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameIt, (const char*)kPicwickBcTaglineIt, (const char*)kPicwickBcDescIt }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameIt, (const char*)kPanPan1BcTaglineIt, (const char*)kPanPan1BcDescIt }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameIt, (const char*)kPanPan2BcTaglineIt, (const char*)kPanPan2BcDescIt }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameIt, (const char*)kPrincessTippi1BcTaglineIt, (const char*)kPrincessTippi1BcDescIt }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameIt, (const char*)kPrincessTippi2BcTaglineIt, (const char*)kPrincessTippi2BcDescIt }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameIt, (const char*)kKosmo1BcTaglineIt, (const char*)kKosmo1BcDescIt }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameIt, (const char*)kKosmo2BcTaglineIt, (const char*)kKosmo2BcDescIt }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameIt, (const char*)kSirWaddlelot1BcTaglineIt, (const char*)kSirWaddlelot1BcDescIt }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameIt, (const char*)kSirWaddlelot2BcTaglineIt, (const char*)kSirWaddlelot2BcDescIt }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameIt, (const char*)kSparkyWhoosh1BcTaglineIt, (const char*)kSparkyWhoosh1BcDescIt }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameIt, (const char*)kSparkyWhoosh2BcTaglineIt, (const char*)kSparkyWhoosh2BcDescIt }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameIt, (const char*)kLunk1BcTaglineIt, (const char*)kLunk1BcDescIt }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameIt, (const char*)kLunk2BcTaglineIt, (const char*)kLunk2BcDescIt }, /* #14 Lunk */
-    { (const char*)kPappyBcNameIt, (const char*)kPappyBcTaglineIt, (const char*)kPappyBcDescIt }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameIt, (const char*)kPepePappyPapooBcTaglineIt, (const char*)kPepePappyPapooBcDescIt }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameIt, (const char*)kGumbahGooBcTaglineIt, (const char*)kGumbahGooBcDescIt }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameIt, (const char*)kBubbleBcTaglineIt, (const char*)kBubbleBcDescIt }, /* #18 Bubble */
-    { (const char*)kFlyBcNameIt, (const char*)kFlyBcTaglineIt, (const char*)kFlyBcDescIt }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameIt, (const char*)kSpiderWebBcTaglineIt, (const char*)kSpiderWebBcDescIt }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameIt, (const char*)kSnakeBcTaglineIt, (const char*)kSnakeBcDescIt }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameIt, (const char*)kDinoBirdBcTaglineIt, (const char*)kDinoBirdBcDescIt }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameIt, (const char*)kFrogLauncherBcTaglineIt, (const char*)kFrogLauncherBcDescIt }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameIt, (const char*)kSalamanderBcTaglineIt, (const char*)kSalamanderBcDescIt }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameIt, (const char*)kBlizzardMonsterBcTaglineIt, (const char*)kBlizzardMonsterBcDescIt }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameIt, (const char*)kTinyTeesBcTaglineIt, (const char*)kTinyTeesBcDescIt }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameIt, (const char*)kChompBcTaglineIt, (const char*)kChompBcDescIt }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameIt, (const char*)kBlackHoleBcTaglineIt, (const char*)kBlackHoleBcDescIt }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameIt, (const char*)kWoollyBcTaglineIt, (const char*)kWoollyBcDescIt }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameIt, (const char*)kSlimiesBcTaglineIt, (const char*)kSlimiesBcDescIt }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameIt, (const char*)kDropsieBcTaglineIt, (const char*)kDropsieBcDescIt }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameIt, (const char*)kBubbleGhostBcTaglineIt, (const char*)kBubbleGhostBcDescIt }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameIt, (const char*)kSmushyBcTaglineIt, (const char*)kSmushyBcDescIt }, /* #33 Smushy */
-    { (const char*)kUFOBcNameIt, (const char*)kUFOBcTaglineIt, (const char*)kUFOBcDescIt }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameIt, (const char*)kBubbleTowerBcTaglineIt, (const char*)kBubbleTowerBcDescIt }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameIt, (const char*)kCloudBcTaglineIt, (const char*)kCloudBcDescIt }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameIt, (const char*)kFrozoBcTaglineIt, (const char*)kFrozoBcDescIt }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameIt, (const char*)kFlyingWhaleBcTaglineIt, (const char*)kFlyingWhaleBcDescIt }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameIt, (const char*)kBombBcTaglineIt, (const char*)kBombBcDescIt }, /* #39 Bomb */
-    { (const char*)kClodBcNameIt, (const char*)kClodBcTaglineIt, (const char*)kClodBcDescIt }, /* #40 Clod */
-    { (const char*)kSluggyBcNameIt, (const char*)kSluggyBcTaglineIt, (const char*)kSluggyBcDescIt }, /* #41 Sluggy */
-    { (const char*)kKingBcNameIt, (const char*)kKingBcTaglineIt, (const char*)kKingBcDescIt }, /* #42 King */
-    { (const char*)kChamberlainsBcNameIt, (const char*)kChamberlainsBcTaglineIt, (const char*)kChamberlainsBcDescIt }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameIt, (const char*)kCaptainOinkaBcTaglineIt, (const char*)kCaptainOinkaBcDescIt }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameIt, (const char*)kSnorkBcTaglineIt, (const char*)kSnorkBcDescIt }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameIt, (const char*)kSkitter2BcTaglineIt, (const char*)kSkitter2BcDescIt }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameIt, (const char*)kBlasterIIBcTaglineIt, (const char*)kBlasterIIBcDescIt }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameIt, (const char*)kVendOMaticBcTaglineIt, (const char*)kVendOMaticBcDescIt }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameIt, (const char*)kFUVBcTaglineIt, (const char*)kFUVBcDescIt }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameIt, (const char*)kTheFrolfCupBcTaglineIt, (const char*)kTheFrolfCupBcDescIt }, /* #50 The Frolf Cup */
+    { kScooterBcNameIt, kScooterBcTaglineIt, kScooterBcDescIt }, /* #1 Scooter */
+    { kPicwickBcNameIt, kPicwickBcTaglineIt, kPicwickBcDescIt }, /* #2 Picwick */
+    { kPanPan1BcNameIt, kPanPan1BcTaglineIt, kPanPan1BcDescIt }, /* #3 Pan-Pan */
+    { kPanPan2BcNameIt, kPanPan2BcTaglineIt, kPanPan2BcDescIt }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameIt, kPrincessTippi1BcTaglineIt, kPrincessTippi1BcDescIt }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameIt, kPrincessTippi2BcTaglineIt, kPrincessTippi2BcDescIt }, /* #6 Princess Tippi */
+    { kKosmo1BcNameIt, kKosmo1BcTaglineIt, kKosmo1BcDescIt }, /* #7 Kosmo */
+    { kKosmo2BcNameIt, kKosmo2BcTaglineIt, kKosmo2BcDescIt }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameIt, kSirWaddlelot1BcTaglineIt, kSirWaddlelot1BcDescIt }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameIt, kSirWaddlelot2BcTaglineIt, kSirWaddlelot2BcDescIt }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameIt, kSparkyWhoosh1BcTaglineIt, kSparkyWhoosh1BcDescIt }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameIt, kSparkyWhoosh2BcTaglineIt, kSparkyWhoosh2BcDescIt }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameIt, kLunk1BcTaglineIt, kLunk1BcDescIt }, /* #13 Lunk */
+    { kLunk2BcNameIt, kLunk2BcTaglineIt, kLunk2BcDescIt }, /* #14 Lunk */
+    { kPappyBcNameIt, kPappyBcTaglineIt, kPappyBcDescIt }, /* #15 Pappy */
+    { kPepePappyPapooBcNameIt, kPepePappyPapooBcTaglineIt, kPepePappyPapooBcDescIt }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameIt, kGumbahGooBcTaglineIt, kGumbahGooBcDescIt }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameIt, kBubbleBcTaglineIt, kBubbleBcDescIt }, /* #18 Bubble */
+    { kFlyBcNameIt, kFlyBcTaglineIt, kFlyBcDescIt }, /* #19 Fly */
+    { kSpiderWebBcNameIt, kSpiderWebBcTaglineIt, kSpiderWebBcDescIt }, /* #20 Spider & Web */
+    { kSnakeBcNameIt, kSnakeBcTaglineIt, kSnakeBcDescIt }, /* #21 Snake */
+    { kDinoBirdBcNameIt, kDinoBirdBcTaglineIt, kDinoBirdBcDescIt }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameIt, kFrogLauncherBcTaglineIt, kFrogLauncherBcDescIt }, /* #23 Frog Launcher */
+    { kSalamanderBcNameIt, kSalamanderBcTaglineIt, kSalamanderBcDescIt }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameIt, kBlizzardMonsterBcTaglineIt, kBlizzardMonsterBcDescIt }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameIt, kTinyTeesBcTaglineIt, kTinyTeesBcDescIt }, /* #26 Tiny Tees */
+    { kChompBcNameIt, kChompBcTaglineIt, kChompBcDescIt }, /* #27 Chomp */
+    { kBlackHoleBcNameIt, kBlackHoleBcTaglineIt, kBlackHoleBcDescIt }, /* #28 Black Hole */
+    { kWoollyBcNameIt, kWoollyBcTaglineIt, kWoollyBcDescIt }, /* #29 Woolly */
+    { kSlimiesBcNameIt, kSlimiesBcTaglineIt, kSlimiesBcDescIt }, /* #30 Slimies */
+    { kDropsieBcNameIt, kDropsieBcTaglineIt, kDropsieBcDescIt }, /* #31 Dropsie */
+    { kBubbleGhostBcNameIt, kBubbleGhostBcTaglineIt, kBubbleGhostBcDescIt }, /* #32 Bubble Ghost */
+    { kSmushyBcNameIt, kSmushyBcTaglineIt, kSmushyBcDescIt }, /* #33 Smushy */
+    { kUFOBcNameIt, kUFOBcTaglineIt, kUFOBcDescIt }, /* #34 UFO */
+    { kBubbleTowerBcNameIt, kBubbleTowerBcTaglineIt, kBubbleTowerBcDescIt }, /* #35 Bubble Tower */
+    { kCloudBcNameIt, kCloudBcTaglineIt, kCloudBcDescIt }, /* #36 Cloud */
+    { kFrozoBcNameIt, kFrozoBcTaglineIt, kFrozoBcDescIt }, /* #37 Frozo */
+    { kFlyingWhaleBcNameIt, kFlyingWhaleBcTaglineIt, kFlyingWhaleBcDescIt }, /* #38 Flying Whale */
+    { kBombBcNameIt, kBombBcTaglineIt, kBombBcDescIt }, /* #39 Bomb */
+    { kClodBcNameIt, kClodBcTaglineIt, kClodBcDescIt }, /* #40 Clod */
+    { kSluggyBcNameIt, kSluggyBcTaglineIt, kSluggyBcDescIt }, /* #41 Sluggy */
+    { kKingBcNameIt, kKingBcTaglineIt, kKingBcDescIt }, /* #42 King */
+    { kChamberlainsBcNameIt, kChamberlainsBcTaglineIt, kChamberlainsBcDescIt }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameIt, kCaptainOinkaBcTaglineIt, kCaptainOinkaBcDescIt }, /* #44 Captain Oinka */
+    { kSnorkBcNameIt, kSnorkBcTaglineIt, kSnorkBcDescIt }, /* #45 Snork */
+    { kSkitter2BcNameIt, kSkitter2BcTaglineIt, kSkitter2BcDescIt }, /* #46 Skitter */
+    { kBlasterIIBcNameIt, kBlasterIIBcTaglineIt, kBlasterIIBcDescIt }, /* #47 Blaster II */
+    { kVendOMaticBcNameIt, kVendOMaticBcTaglineIt, kVendOMaticBcDescIt }, /* #48 Vend-o-matic */
+    { kFUVBcNameIt, kFUVBcTaglineIt, kFUVBcDescIt }, /* #49 FUV */
+    { kTheFrolfCupBcNameIt, kTheFrolfCupBcTaglineIt, kTheFrolfCupBcDescIt }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4170,56 +4170,56 @@ BottleCapEntry g_bottleCapTableItalian[50] = {
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 BottleCapEntry g_bottleCapTableGerman[50] = {
-    { (const char*)kScooterBcNameDe, (const char*)kScooterBcTaglineDe, (const char*)kScooterBcDescDe }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameDe, (const char*)kPicwickBcTaglineDe, (const char*)kPicwickBcDescDe }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameDe, (const char*)kPanPan1BcTaglineDe, (const char*)kPanPan1BcDescDe }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameDe, (const char*)kPanPan2BcTaglineDe, (const char*)kPanPan2BcDescDe }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameDe, (const char*)kPrincessTippi1BcTaglineDe, (const char*)kPrincessTippi1BcDescDe }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameDe, (const char*)kPrincessTippi2BcTaglineDe, (const char*)kPrincessTippi2BcDescDe }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameDe, (const char*)kKosmo1BcTaglineDe, (const char*)kKosmo1BcDescDe }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameDe, (const char*)kKosmo2BcTaglineDe, (const char*)kKosmo2BcDescDe }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameDe, (const char*)kSirWaddlelot1BcTaglineDe, (const char*)kSirWaddlelot1BcDescDe }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameDe, (const char*)kSirWaddlelot2BcTaglineDe, (const char*)kSirWaddlelot2BcDescDe }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameDe, (const char*)kSparkyWhoosh1BcTaglineDe, (const char*)kSparkyWhoosh1BcDescDe }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameDe, (const char*)kSparkyWhoosh2BcTaglineDe, (const char*)kSparkyWhoosh2BcDescDe }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameDe, (const char*)kLunk1BcTaglineDe, (const char*)kLunk1BcDescDe }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameDe, (const char*)kLunk2BcTaglineDe, (const char*)kLunk2BcDescDe }, /* #14 Lunk */
-    { (const char*)kPappyBcNameDe, (const char*)kPappyBcTaglineDe, (const char*)kPappyBcDescDe }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameDe, (const char*)kPepePappyPapooBcTaglineDe, (const char*)kPepePappyPapooBcDescDe }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameDe, (const char*)kGumbahGooBcTaglineDe, (const char*)kGumbahGooBcDescDe }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameDe, (const char*)kBubbleBcTaglineDe, (const char*)kBubbleBcDescDe }, /* #18 Bubble */
-    { (const char*)kFlyBcNameDe, (const char*)kFlyBcTaglineDe, (const char*)kFlyBcDescDe }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameDe, (const char*)kSpiderWebBcTaglineDe, (const char*)kSpiderWebBcDescDe }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameDe, (const char*)kSnakeBcTaglineDe, (const char*)kSnakeBcDescDe }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameDe, (const char*)kDinoBirdBcTaglineDe, (const char*)kDinoBirdBcDescDe }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameDe, (const char*)kFrogLauncherBcTaglineDe, (const char*)kFrogLauncherBcDescDe }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameDe, (const char*)kSalamanderBcTaglineDe, (const char*)kSalamanderBcDescDe }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameDe, (const char*)kBlizzardMonsterBcTaglineDe, (const char*)kBlizzardMonsterBcDescDe }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameDe, (const char*)kTinyTeesBcTaglineDe, (const char*)kTinyTeesBcDescDe }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameDe, (const char*)kChompBcTaglineDe, (const char*)kChompBcDescDe }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameDe, (const char*)kBlackHoleBcTaglineDe, (const char*)kBlackHoleBcDescDe }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameDe, (const char*)kWoollyBcTaglineDe, (const char*)kWoollyBcDescDe }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameDe, (const char*)kSlimiesBcTaglineDe, (const char*)kSlimiesBcDescDe }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameDe, (const char*)kDropsieBcTaglineDe, (const char*)kDropsieBcDescDe }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameDe, (const char*)kBubbleGhostBcTaglineDe, (const char*)kBubbleGhostBcDescDe }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameDe, (const char*)kSmushyBcTaglineDe, (const char*)kSmushyBcDescDe }, /* #33 Smushy */
-    { (const char*)kUFOBcNameDe, (const char*)kUFOBcTaglineDe, (const char*)kUFOBcDescDe }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameDe, (const char*)kBubbleTowerBcTaglineDe, (const char*)kBubbleTowerBcDescDe }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameDe, (const char*)kCloudBcTaglineDe, (const char*)kCloudBcDescDe }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameDe, (const char*)kFrozoBcTaglineDe, (const char*)kFrozoBcDescDe }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameDe, (const char*)kFlyingWhaleBcTaglineDe, (const char*)kFlyingWhaleBcDescDe }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameDe, (const char*)kBombBcTaglineDe, (const char*)kBombBcDescDe }, /* #39 Bomb */
-    { (const char*)kClodBcNameDe, (const char*)kClodBcTaglineDe, (const char*)kClodBcDescDe }, /* #40 Clod */
-    { (const char*)kSluggyBcNameDe, (const char*)kSluggyBcTaglineDe, (const char*)kSluggyBcDescDe }, /* #41 Sluggy */
-    { (const char*)kKingBcNameDe, (const char*)kKingBcTaglineDe, (const char*)kKingBcDescDe }, /* #42 King */
-    { (const char*)kChamberlainsBcNameDe, (const char*)kChamberlainsBcTaglineDe, (const char*)kChamberlainsBcDescDe }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameDe, (const char*)kCaptainOinkaBcTaglineDe, (const char*)kCaptainOinkaBcDescDe }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameDe, (const char*)kSnorkBcTaglineDe, (const char*)kSnorkBcDescDe }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameDe, (const char*)kSkitter2BcTaglineDe, (const char*)kSkitter2BcDescDe }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameDe, (const char*)kBlasterIIBcTaglineDe, (const char*)kBlasterIIBcDescDe }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameDe, (const char*)kVendOMaticBcTaglineDe, (const char*)kVendOMaticBcDescDe }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameDe, (const char*)kFUVBcTaglineDe, (const char*)kFUVBcDescDe }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameDe, (const char*)kTheFrolfCupBcTaglineDe, (const char*)kTheFrolfCupBcDescDe }, /* #50 The Frolf Cup */
+    { kScooterBcNameDe, kScooterBcTaglineDe, kScooterBcDescDe }, /* #1 Scooter */
+    { kPicwickBcNameDe, kPicwickBcTaglineDe, kPicwickBcDescDe }, /* #2 Picwick */
+    { kPanPan1BcNameDe, kPanPan1BcTaglineDe, kPanPan1BcDescDe }, /* #3 Pan-Pan */
+    { kPanPan2BcNameDe, kPanPan2BcTaglineDe, kPanPan2BcDescDe }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameDe, kPrincessTippi1BcTaglineDe, kPrincessTippi1BcDescDe }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameDe, kPrincessTippi2BcTaglineDe, kPrincessTippi2BcDescDe }, /* #6 Princess Tippi */
+    { kKosmo1BcNameDe, kKosmo1BcTaglineDe, kKosmo1BcDescDe }, /* #7 Kosmo */
+    { kKosmo2BcNameDe, kKosmo2BcTaglineDe, kKosmo2BcDescDe }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameDe, kSirWaddlelot1BcTaglineDe, kSirWaddlelot1BcDescDe }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameDe, kSirWaddlelot2BcTaglineDe, kSirWaddlelot2BcDescDe }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameDe, kSparkyWhoosh1BcTaglineDe, kSparkyWhoosh1BcDescDe }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameDe, kSparkyWhoosh2BcTaglineDe, kSparkyWhoosh2BcDescDe }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameDe, kLunk1BcTaglineDe, kLunk1BcDescDe }, /* #13 Lunk */
+    { kLunk2BcNameDe, kLunk2BcTaglineDe, kLunk2BcDescDe }, /* #14 Lunk */
+    { kPappyBcNameDe, kPappyBcTaglineDe, kPappyBcDescDe }, /* #15 Pappy */
+    { kPepePappyPapooBcNameDe, kPepePappyPapooBcTaglineDe, kPepePappyPapooBcDescDe }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameDe, kGumbahGooBcTaglineDe, kGumbahGooBcDescDe }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameDe, kBubbleBcTaglineDe, kBubbleBcDescDe }, /* #18 Bubble */
+    { kFlyBcNameDe, kFlyBcTaglineDe, kFlyBcDescDe }, /* #19 Fly */
+    { kSpiderWebBcNameDe, kSpiderWebBcTaglineDe, kSpiderWebBcDescDe }, /* #20 Spider & Web */
+    { kSnakeBcNameDe, kSnakeBcTaglineDe, kSnakeBcDescDe }, /* #21 Snake */
+    { kDinoBirdBcNameDe, kDinoBirdBcTaglineDe, kDinoBirdBcDescDe }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameDe, kFrogLauncherBcTaglineDe, kFrogLauncherBcDescDe }, /* #23 Frog Launcher */
+    { kSalamanderBcNameDe, kSalamanderBcTaglineDe, kSalamanderBcDescDe }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameDe, kBlizzardMonsterBcTaglineDe, kBlizzardMonsterBcDescDe }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameDe, kTinyTeesBcTaglineDe, kTinyTeesBcDescDe }, /* #26 Tiny Tees */
+    { kChompBcNameDe, kChompBcTaglineDe, kChompBcDescDe }, /* #27 Chomp */
+    { kBlackHoleBcNameDe, kBlackHoleBcTaglineDe, kBlackHoleBcDescDe }, /* #28 Black Hole */
+    { kWoollyBcNameDe, kWoollyBcTaglineDe, kWoollyBcDescDe }, /* #29 Woolly */
+    { kSlimiesBcNameDe, kSlimiesBcTaglineDe, kSlimiesBcDescDe }, /* #30 Slimies */
+    { kDropsieBcNameDe, kDropsieBcTaglineDe, kDropsieBcDescDe }, /* #31 Dropsie */
+    { kBubbleGhostBcNameDe, kBubbleGhostBcTaglineDe, kBubbleGhostBcDescDe }, /* #32 Bubble Ghost */
+    { kSmushyBcNameDe, kSmushyBcTaglineDe, kSmushyBcDescDe }, /* #33 Smushy */
+    { kUFOBcNameDe, kUFOBcTaglineDe, kUFOBcDescDe }, /* #34 UFO */
+    { kBubbleTowerBcNameDe, kBubbleTowerBcTaglineDe, kBubbleTowerBcDescDe }, /* #35 Bubble Tower */
+    { kCloudBcNameDe, kCloudBcTaglineDe, kCloudBcDescDe }, /* #36 Cloud */
+    { kFrozoBcNameDe, kFrozoBcTaglineDe, kFrozoBcDescDe }, /* #37 Frozo */
+    { kFlyingWhaleBcNameDe, kFlyingWhaleBcTaglineDe, kFlyingWhaleBcDescDe }, /* #38 Flying Whale */
+    { kBombBcNameDe, kBombBcTaglineDe, kBombBcDescDe }, /* #39 Bomb */
+    { kClodBcNameDe, kClodBcTaglineDe, kClodBcDescDe }, /* #40 Clod */
+    { kSluggyBcNameDe, kSluggyBcTaglineDe, kSluggyBcDescDe }, /* #41 Sluggy */
+    { kKingBcNameDe, kKingBcTaglineDe, kKingBcDescDe }, /* #42 King */
+    { kChamberlainsBcNameDe, kChamberlainsBcTaglineDe, kChamberlainsBcDescDe }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameDe, kCaptainOinkaBcTaglineDe, kCaptainOinkaBcDescDe }, /* #44 Captain Oinka */
+    { kSnorkBcNameDe, kSnorkBcTaglineDe, kSnorkBcDescDe }, /* #45 Snork */
+    { kSkitter2BcNameDe, kSkitter2BcTaglineDe, kSkitter2BcDescDe }, /* #46 Skitter */
+    { kBlasterIIBcNameDe, kBlasterIIBcTaglineDe, kBlasterIIBcDescDe }, /* #47 Blaster II */
+    { kVendOMaticBcNameDe, kVendOMaticBcTaglineDe, kVendOMaticBcDescDe }, /* #48 Vend-o-matic */
+    { kFUVBcNameDe, kFUVBcTaglineDe, kFUVBcDescDe }, /* #49 FUV */
+    { kTheFrolfCupBcNameDe, kTheFrolfCupBcTaglineDe, kTheFrolfCupBcDescDe }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4227,56 +4227,56 @@ BottleCapEntry g_bottleCapTableGerman[50] = {
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 BottleCapEntry g_bottleCapTableEnglish[50] = {
-    { (const char*)kScooterBcNameEn, (const char*)kScooterBcTaglineEn, (const char*)kScooterBcDescEn }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameEn, (const char*)kPicwickBcTaglineEn, (const char*)kPicwickBcDescEn }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameEn, (const char*)kPanPan1BcTaglineEn, (const char*)kPanPan1BcDescEn }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameEn, (const char*)kPanPan2BcTaglineEn, (const char*)kPanPan2BcDescEn }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameEn, (const char*)kPrincessTippi1BcTaglineEn, (const char*)kPrincessTippi1BcDescEn }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameEn, (const char*)kPrincessTippi2BcTaglineEn, (const char*)kPrincessTippi2BcDescEn }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameEn, (const char*)kKosmo1BcTaglineEn, (const char*)kKosmo1BcDescEn }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameEn, (const char*)kKosmo2BcTaglineEn, (const char*)kKosmo2BcDescEn }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameEn, (const char*)kSirWaddlelot1BcTaglineEn, (const char*)kSirWaddlelot1BcDescEn }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameEn, (const char*)kSirWaddlelot2BcTaglineEn, (const char*)kSirWaddlelot2BcDescEn }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameEn, (const char*)kSparkyWhoosh1BcTaglineEn, (const char*)kSparkyWhoosh1BcDescEn }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameEn, (const char*)kSparkyWhoosh2BcTaglineEn, (const char*)kSparkyWhoosh2BcDescEn }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameEn, (const char*)kLunk1BcTaglineEn, (const char*)kLunk1BcDescEn }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameEn, (const char*)kLunk2BcTaglineEn, (const char*)kLunk2BcDescEn }, /* #14 Lunk */
-    { (const char*)kPappyBcNameEn, (const char*)kPappyBcTaglineEn, (const char*)kPappyBcDescEn }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameEn, (const char*)kPepePappyPapooBcTaglineEn, (const char*)kPepePappyPapooBcDescEn }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameEn, (const char*)kGumbahGooBcTaglineEn, (const char*)kGumbahGooBcDescEn }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameEn, (const char*)kBubbleBcTaglineEn, (const char*)kBubbleBcDescEn }, /* #18 Bubble */
-    { (const char*)kFlyBcNameEn, (const char*)kFlyBcTaglineEn, (const char*)kFlyBcDescEn }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameEn, (const char*)kSpiderWebBcTaglineEn, (const char*)kSpiderWebBcDescEn }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameEn, (const char*)kSnakeBcTaglineEn, (const char*)kSnakeBcDescEn }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameEn, (const char*)kDinoBirdBcTaglineEn, (const char*)kDinoBirdBcDescEn }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameEn, (const char*)kFrogLauncherBcTaglineEn, (const char*)kFrogLauncherBcDescEn }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameEn, (const char*)kSalamanderBcTaglineEn, (const char*)kSalamanderBcDescEn }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameEn, (const char*)kBlizzardMonsterBcTaglineEn, (const char*)kBlizzardMonsterBcDescEn }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameEn, (const char*)kTinyTeesBcTaglineEn, (const char*)kTinyTeesBcDescEn }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameEn, (const char*)kChompBcTaglineEn, (const char*)kChompBcDescEn }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameEn, (const char*)kBlackHoleBcTaglineEn, (const char*)kBlackHoleBcDescEn }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameEn, (const char*)kWoollyBcTaglineEn, (const char*)kWoollyBcDescEn }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameEn, (const char*)kSlimiesBcTaglineEn, (const char*)kSlimiesBcDescEn }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameEn, (const char*)kDropsieBcTaglineEn, (const char*)kDropsieBcDescEn }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameEn, (const char*)kBubbleGhostBcTaglineEn, (const char*)kBubbleGhostBcDescEn }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameEn, (const char*)kSmushyBcTaglineEn, (const char*)kSmushyBcDescEn }, /* #33 Smushy */
-    { (const char*)kUFOBcNameEn, (const char*)kUFOBcTaglineEn, (const char*)kUFOBcDescEn }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameEn, (const char*)kBubbleTowerBcTaglineEn, (const char*)kBubbleTowerBcDescEn }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameEn, (const char*)kCloudBcTaglineEn, (const char*)kCloudBcDescEn }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameEn, (const char*)kFrozoBcTaglineEn, (const char*)kFrozoBcDescEn }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameEn, (const char*)kFlyingWhaleBcTaglineEn, (const char*)kFlyingWhaleBcDescEn }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameEn, (const char*)kBombBcTaglineEn, (const char*)kBombBcDescEn }, /* #39 Bomb */
-    { (const char*)kClodBcNameEn, (const char*)kClodBcTaglineEn, (const char*)kClodBcDescEn }, /* #40 Clod */
-    { (const char*)kSluggyBcNameEn, (const char*)kSluggyBcTaglineEn, (const char*)kSluggyBcDescEn }, /* #41 Sluggy */
-    { (const char*)kKingBcNameEn, (const char*)kKingBcTaglineEn, (const char*)kKingBcDescEn }, /* #42 King */
-    { (const char*)kChamberlainsBcNameEn, (const char*)kChamberlainsBcTaglineEn, (const char*)kChamberlainsBcDescEn }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameEn, (const char*)kCaptainOinkaBcTaglineEn, (const char*)kCaptainOinkaBcDescEn }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameEn, (const char*)kSnorkBcTaglineEn, (const char*)kSnorkBcDescEn }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameEn, (const char*)kSkitter2BcTaglineEn, (const char*)kSkitter2BcDescEn }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameEn, (const char*)kBlasterIIBcTaglineEn, (const char*)kBlasterIIBcDescEn }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameEn, (const char*)kVendOMaticBcTaglineEn, (const char*)kVendOMaticBcDescEn }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameEn, (const char*)kFUVBcTaglineEn, (const char*)kFUVBcDescEn }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameEn, (const char*)kTheFrolfCupBcTaglineEn, (const char*)kTheFrolfCupBcDescEn }, /* #50 The Frolf Cup */
+    { kScooterBcNameEn, kScooterBcTaglineEn, kScooterBcDescEn }, /* #1 Scooter */
+    { kPicwickBcNameEn, kPicwickBcTaglineEn, kPicwickBcDescEn }, /* #2 Picwick */
+    { kPanPan1BcNameEn, kPanPan1BcTaglineEn, kPanPan1BcDescEn }, /* #3 Pan-Pan */
+    { kPanPan2BcNameEn, kPanPan2BcTaglineEn, kPanPan2BcDescEn }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameEn, kPrincessTippi1BcTaglineEn, kPrincessTippi1BcDescEn }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameEn, kPrincessTippi2BcTaglineEn, kPrincessTippi2BcDescEn }, /* #6 Princess Tippi */
+    { kKosmo1BcNameEn, kKosmo1BcTaglineEn, kKosmo1BcDescEn }, /* #7 Kosmo */
+    { kKosmo2BcNameEn, kKosmo2BcTaglineEn, kKosmo2BcDescEn }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameEn, kSirWaddlelot1BcTaglineEn, kSirWaddlelot1BcDescEn }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameEn, kSirWaddlelot2BcTaglineEn, kSirWaddlelot2BcDescEn }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameEn, kSparkyWhoosh1BcTaglineEn, kSparkyWhoosh1BcDescEn }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameEn, kSparkyWhoosh2BcTaglineEn, kSparkyWhoosh2BcDescEn }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameEn, kLunk1BcTaglineEn, kLunk1BcDescEn }, /* #13 Lunk */
+    { kLunk2BcNameEn, kLunk2BcTaglineEn, kLunk2BcDescEn }, /* #14 Lunk */
+    { kPappyBcNameEn, kPappyBcTaglineEn, kPappyBcDescEn }, /* #15 Pappy */
+    { kPepePappyPapooBcNameEn, kPepePappyPapooBcTaglineEn, kPepePappyPapooBcDescEn }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameEn, kGumbahGooBcTaglineEn, kGumbahGooBcDescEn }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameEn, kBubbleBcTaglineEn, kBubbleBcDescEn }, /* #18 Bubble */
+    { kFlyBcNameEn, kFlyBcTaglineEn, kFlyBcDescEn }, /* #19 Fly */
+    { kSpiderWebBcNameEn, kSpiderWebBcTaglineEn, kSpiderWebBcDescEn }, /* #20 Spider & Web */
+    { kSnakeBcNameEn, kSnakeBcTaglineEn, kSnakeBcDescEn }, /* #21 Snake */
+    { kDinoBirdBcNameEn, kDinoBirdBcTaglineEn, kDinoBirdBcDescEn }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameEn, kFrogLauncherBcTaglineEn, kFrogLauncherBcDescEn }, /* #23 Frog Launcher */
+    { kSalamanderBcNameEn, kSalamanderBcTaglineEn, kSalamanderBcDescEn }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameEn, kBlizzardMonsterBcTaglineEn, kBlizzardMonsterBcDescEn }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameEn, kTinyTeesBcTaglineEn, kTinyTeesBcDescEn }, /* #26 Tiny Tees */
+    { kChompBcNameEn, kChompBcTaglineEn, kChompBcDescEn }, /* #27 Chomp */
+    { kBlackHoleBcNameEn, kBlackHoleBcTaglineEn, kBlackHoleBcDescEn }, /* #28 Black Hole */
+    { kWoollyBcNameEn, kWoollyBcTaglineEn, kWoollyBcDescEn }, /* #29 Woolly */
+    { kSlimiesBcNameEn, kSlimiesBcTaglineEn, kSlimiesBcDescEn }, /* #30 Slimies */
+    { kDropsieBcNameEn, kDropsieBcTaglineEn, kDropsieBcDescEn }, /* #31 Dropsie */
+    { kBubbleGhostBcNameEn, kBubbleGhostBcTaglineEn, kBubbleGhostBcDescEn }, /* #32 Bubble Ghost */
+    { kSmushyBcNameEn, kSmushyBcTaglineEn, kSmushyBcDescEn }, /* #33 Smushy */
+    { kUFOBcNameEn, kUFOBcTaglineEn, kUFOBcDescEn }, /* #34 UFO */
+    { kBubbleTowerBcNameEn, kBubbleTowerBcTaglineEn, kBubbleTowerBcDescEn }, /* #35 Bubble Tower */
+    { kCloudBcNameEn, kCloudBcTaglineEn, kCloudBcDescEn }, /* #36 Cloud */
+    { kFrozoBcNameEn, kFrozoBcTaglineEn, kFrozoBcDescEn }, /* #37 Frozo */
+    { kFlyingWhaleBcNameEn, kFlyingWhaleBcTaglineEn, kFlyingWhaleBcDescEn }, /* #38 Flying Whale */
+    { kBombBcNameEn, kBombBcTaglineEn, kBombBcDescEn }, /* #39 Bomb */
+    { kClodBcNameEn, kClodBcTaglineEn, kClodBcDescEn }, /* #40 Clod */
+    { kSluggyBcNameEn, kSluggyBcTaglineEn, kSluggyBcDescEn }, /* #41 Sluggy */
+    { kKingBcNameEn, kKingBcTaglineEn, kKingBcDescEn }, /* #42 King */
+    { kChamberlainsBcNameEn, kChamberlainsBcTaglineEn, kChamberlainsBcDescEn }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameEn, kCaptainOinkaBcTaglineEn, kCaptainOinkaBcDescEn }, /* #44 Captain Oinka */
+    { kSnorkBcNameEn, kSnorkBcTaglineEn, kSnorkBcDescEn }, /* #45 Snork */
+    { kSkitter2BcNameEn, kSkitter2BcTaglineEn, kSkitter2BcDescEn }, /* #46 Skitter */
+    { kBlasterIIBcNameEn, kBlasterIIBcTaglineEn, kBlasterIIBcDescEn }, /* #47 Blaster II */
+    { kVendOMaticBcNameEn, kVendOMaticBcTaglineEn, kVendOMaticBcDescEn }, /* #48 Vend-o-matic */
+    { kFUVBcNameEn, kFUVBcTaglineEn, kFUVBcDescEn }, /* #49 FUV */
+    { kTheFrolfCupBcNameEn, kTheFrolfCupBcTaglineEn, kTheFrolfCupBcDescEn }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4284,56 +4284,56 @@ BottleCapEntry g_bottleCapTableEnglish[50] = {
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 BottleCapEntry g_bottleCapTableSpanish[50] = {
-    { (const char*)kScooterBcNameEs, (const char*)kScooterBcTaglineEs, (const char*)kScooterBcDescEs }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameEs, (const char*)kPicwickBcTaglineEs, (const char*)kPicwickBcDescEs }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameEs, (const char*)kPanPan1BcTaglineEs, (const char*)kPanPan1BcDescEs }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameEs, (const char*)kPanPan2BcTaglineEs, (const char*)kPanPan2BcDescEs }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameEs, (const char*)kPrincessTippi1BcTaglineEs, (const char*)kPrincessTippi1BcDescEs }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameEs, (const char*)kPrincessTippi2BcTaglineEs, (const char*)kPrincessTippi2BcDescEs }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameEs, (const char*)kKosmo1BcTaglineEs, (const char*)kKosmo1BcDescEs }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameEs, (const char*)kKosmo2BcTaglineEs, (const char*)kKosmo2BcDescEs }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameEs, (const char*)kSirWaddlelot1BcTaglineEs, (const char*)kSirWaddlelot1BcDescEs }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameEs, (const char*)kSirWaddlelot2BcTaglineEs, (const char*)kSirWaddlelot2BcDescEs }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameEs, (const char*)kSparkyWhoosh1BcTaglineEs, (const char*)kSparkyWhoosh1BcDescEs }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameEs, (const char*)kSparkyWhoosh2BcTaglineEs, (const char*)kSparkyWhoosh2BcDescEs }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameEs, (const char*)kLunk1BcTaglineEs, (const char*)kLunk1BcDescEs }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameEs, (const char*)kLunk2BcTaglineEs, (const char*)kLunk2BcDescEs }, /* #14 Lunk */
-    { (const char*)kPappyBcNameEs, (const char*)kPappyBcTaglineEs, (const char*)kPappyBcDescEs }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameEs, (const char*)kPepePappyPapooBcTaglineEs, (const char*)kPepePappyPapooBcDescEs }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameEs, (const char*)kGumbahGooBcTaglineEs, (const char*)kGumbahGooBcDescEs }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameEs, (const char*)kBubbleBcTaglineEs, (const char*)kBubbleBcDescEs }, /* #18 Bubble */
-    { (const char*)kFlyBcNameEs, (const char*)kFlyBcTaglineEs, (const char*)kFlyBcDescEs }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameEs, (const char*)kSpiderWebBcTaglineEs, (const char*)kSpiderWebBcDescEs }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameEs, (const char*)kSnakeBcTaglineEs, (const char*)kSnakeBcDescEs }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameEs, (const char*)kDinoBirdBcTaglineEs, (const char*)kDinoBirdBcDescEs }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameEs, (const char*)kFrogLauncherBcTaglineEs, (const char*)kFrogLauncherBcDescEs }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameEs, (const char*)kSalamanderBcTaglineEs, (const char*)kSalamanderBcDescEs }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameEs, (const char*)kBlizzardMonsterBcTaglineEs, (const char*)kBlizzardMonsterBcDescEs }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameEs, (const char*)kTinyTeesBcTaglineEs, (const char*)kTinyTeesBcDescEs }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameEs, (const char*)kChompBcTaglineEs, (const char*)kChompBcDescEs }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameEs, (const char*)kBlackHoleBcTaglineEs, (const char*)kBlackHoleBcDescEs }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameEs, (const char*)kWoollyBcTaglineEs, (const char*)kWoollyBcDescEs }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameEs, (const char*)kSlimiesBcTaglineEs, (const char*)kSlimiesBcDescEs }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameEs, (const char*)kDropsieBcTaglineEs, (const char*)kDropsieBcDescEs }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameEs, (const char*)kBubbleGhostBcTaglineEs, (const char*)kBubbleGhostBcDescEs }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameEs, (const char*)kSmushyBcTaglineEs, (const char*)kSmushyBcDescEs }, /* #33 Smushy */
-    { (const char*)kUFOBcNameEs, (const char*)kUFOBcTaglineEs, (const char*)kUFOBcDescEs }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameEs, (const char*)kBubbleTowerBcTaglineEs, (const char*)kBubbleTowerBcDescEs }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameEs, (const char*)kCloudBcTaglineEs, (const char*)kCloudBcDescEs }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameEs, (const char*)kFrozoBcTaglineEs, (const char*)kFrozoBcDescEs }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameEs, (const char*)kFlyingWhaleBcTaglineEs, (const char*)kFlyingWhaleBcDescEs }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameEs, (const char*)kBombBcTaglineEs, (const char*)kBombBcDescEs }, /* #39 Bomb */
-    { (const char*)kClodBcNameEs, (const char*)kClodBcTaglineEs, (const char*)kClodBcDescEs }, /* #40 Clod */
-    { (const char*)kSluggyBcNameEs, (const char*)kSluggyBcTaglineEs, (const char*)kSluggyBcDescEs }, /* #41 Sluggy */
-    { (const char*)kKingBcNameEs, (const char*)kKingBcTaglineEs, (const char*)kKingBcDescEs }, /* #42 King */
-    { (const char*)kChamberlainsBcNameEs, (const char*)kChamberlainsBcTaglineEs, (const char*)kChamberlainsBcDescEs }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameEs, (const char*)kCaptainOinkaBcTaglineEs, (const char*)kCaptainOinkaBcDescEs }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameEs, (const char*)kSnorkBcTaglineEs, (const char*)kSnorkBcDescEs }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameEs, (const char*)kSkitter2BcTaglineEs, (const char*)kSkitter2BcDescEs }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameEs, (const char*)kBlasterIIBcTaglineEs, (const char*)kBlasterIIBcDescEs }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameEs, (const char*)kVendOMaticBcTaglineEs, (const char*)kVendOMaticBcDescEs }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameEs, (const char*)kFUVBcTaglineEs, (const char*)kFUVBcDescEs }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameEs, (const char*)kTheFrolfCupBcTaglineEs, (const char*)kTheFrolfCupBcDescEs }, /* #50 The Frolf Cup */
+    { kScooterBcNameEs, kScooterBcTaglineEs, kScooterBcDescEs }, /* #1 Scooter */
+    { kPicwickBcNameEs, kPicwickBcTaglineEs, kPicwickBcDescEs }, /* #2 Picwick */
+    { kPanPan1BcNameEs, kPanPan1BcTaglineEs, kPanPan1BcDescEs }, /* #3 Pan-Pan */
+    { kPanPan2BcNameEs, kPanPan2BcTaglineEs, kPanPan2BcDescEs }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameEs, kPrincessTippi1BcTaglineEs, kPrincessTippi1BcDescEs }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameEs, kPrincessTippi2BcTaglineEs, kPrincessTippi2BcDescEs }, /* #6 Princess Tippi */
+    { kKosmo1BcNameEs, kKosmo1BcTaglineEs, kKosmo1BcDescEs }, /* #7 Kosmo */
+    { kKosmo2BcNameEs, kKosmo2BcTaglineEs, kKosmo2BcDescEs }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameEs, kSirWaddlelot1BcTaglineEs, kSirWaddlelot1BcDescEs }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameEs, kSirWaddlelot2BcTaglineEs, kSirWaddlelot2BcDescEs }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameEs, kSparkyWhoosh1BcTaglineEs, kSparkyWhoosh1BcDescEs }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameEs, kSparkyWhoosh2BcTaglineEs, kSparkyWhoosh2BcDescEs }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameEs, kLunk1BcTaglineEs, kLunk1BcDescEs }, /* #13 Lunk */
+    { kLunk2BcNameEs, kLunk2BcTaglineEs, kLunk2BcDescEs }, /* #14 Lunk */
+    { kPappyBcNameEs, kPappyBcTaglineEs, kPappyBcDescEs }, /* #15 Pappy */
+    { kPepePappyPapooBcNameEs, kPepePappyPapooBcTaglineEs, kPepePappyPapooBcDescEs }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameEs, kGumbahGooBcTaglineEs, kGumbahGooBcDescEs }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameEs, kBubbleBcTaglineEs, kBubbleBcDescEs }, /* #18 Bubble */
+    { kFlyBcNameEs, kFlyBcTaglineEs, kFlyBcDescEs }, /* #19 Fly */
+    { kSpiderWebBcNameEs, kSpiderWebBcTaglineEs, kSpiderWebBcDescEs }, /* #20 Spider & Web */
+    { kSnakeBcNameEs, kSnakeBcTaglineEs, kSnakeBcDescEs }, /* #21 Snake */
+    { kDinoBirdBcNameEs, kDinoBirdBcTaglineEs, kDinoBirdBcDescEs }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameEs, kFrogLauncherBcTaglineEs, kFrogLauncherBcDescEs }, /* #23 Frog Launcher */
+    { kSalamanderBcNameEs, kSalamanderBcTaglineEs, kSalamanderBcDescEs }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameEs, kBlizzardMonsterBcTaglineEs, kBlizzardMonsterBcDescEs }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameEs, kTinyTeesBcTaglineEs, kTinyTeesBcDescEs }, /* #26 Tiny Tees */
+    { kChompBcNameEs, kChompBcTaglineEs, kChompBcDescEs }, /* #27 Chomp */
+    { kBlackHoleBcNameEs, kBlackHoleBcTaglineEs, kBlackHoleBcDescEs }, /* #28 Black Hole */
+    { kWoollyBcNameEs, kWoollyBcTaglineEs, kWoollyBcDescEs }, /* #29 Woolly */
+    { kSlimiesBcNameEs, kSlimiesBcTaglineEs, kSlimiesBcDescEs }, /* #30 Slimies */
+    { kDropsieBcNameEs, kDropsieBcTaglineEs, kDropsieBcDescEs }, /* #31 Dropsie */
+    { kBubbleGhostBcNameEs, kBubbleGhostBcTaglineEs, kBubbleGhostBcDescEs }, /* #32 Bubble Ghost */
+    { kSmushyBcNameEs, kSmushyBcTaglineEs, kSmushyBcDescEs }, /* #33 Smushy */
+    { kUFOBcNameEs, kUFOBcTaglineEs, kUFOBcDescEs }, /* #34 UFO */
+    { kBubbleTowerBcNameEs, kBubbleTowerBcTaglineEs, kBubbleTowerBcDescEs }, /* #35 Bubble Tower */
+    { kCloudBcNameEs, kCloudBcTaglineEs, kCloudBcDescEs }, /* #36 Cloud */
+    { kFrozoBcNameEs, kFrozoBcTaglineEs, kFrozoBcDescEs }, /* #37 Frozo */
+    { kFlyingWhaleBcNameEs, kFlyingWhaleBcTaglineEs, kFlyingWhaleBcDescEs }, /* #38 Flying Whale */
+    { kBombBcNameEs, kBombBcTaglineEs, kBombBcDescEs }, /* #39 Bomb */
+    { kClodBcNameEs, kClodBcTaglineEs, kClodBcDescEs }, /* #40 Clod */
+    { kSluggyBcNameEs, kSluggyBcTaglineEs, kSluggyBcDescEs }, /* #41 Sluggy */
+    { kKingBcNameEs, kKingBcTaglineEs, kKingBcDescEs }, /* #42 King */
+    { kChamberlainsBcNameEs, kChamberlainsBcTaglineEs, kChamberlainsBcDescEs }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameEs, kCaptainOinkaBcTaglineEs, kCaptainOinkaBcDescEs }, /* #44 Captain Oinka */
+    { kSnorkBcNameEs, kSnorkBcTaglineEs, kSnorkBcDescEs }, /* #45 Snork */
+    { kSkitter2BcNameEs, kSkitter2BcTaglineEs, kSkitter2BcDescEs }, /* #46 Skitter */
+    { kBlasterIIBcNameEs, kBlasterIIBcTaglineEs, kBlasterIIBcDescEs }, /* #47 Blaster II */
+    { kVendOMaticBcNameEs, kVendOMaticBcTaglineEs, kVendOMaticBcDescEs }, /* #48 Vend-o-matic */
+    { kFUVBcNameEs, kFUVBcTaglineEs, kFUVBcDescEs }, /* #49 FUV */
+    { kTheFrolfCupBcNameEs, kTheFrolfCupBcTaglineEs, kTheFrolfCupBcDescEs }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4341,56 +4341,56 @@ BottleCapEntry g_bottleCapTableSpanish[50] = {
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 BottleCapEntry g_bottleCapTableFrench[50] = {
-    { (const char*)kScooterBcNameFr, (const char*)kScooterBcTaglineFr, (const char*)kScooterBcDescFr }, /* #1 Scooter */
-    { (const char*)kPicwickBcNameFr, (const char*)kPicwickBcTaglineFr, (const char*)kPicwickBcDescFr }, /* #2 Picwick */
-    { (const char*)kPanPan1BcNameFr, (const char*)kPanPan1BcTaglineFr, (const char*)kPanPan1BcDescFr }, /* #3 Pan-Pan */
-    { (const char*)kPanPan2BcNameFr, (const char*)kPanPan2BcTaglineFr, (const char*)kPanPan2BcDescFr }, /* #4 Pan-Pan */
-    { (const char*)kPrincessTippi1BcNameFr, (const char*)kPrincessTippi1BcTaglineFr, (const char*)kPrincessTippi1BcDescFr }, /* #5 Princess Tippi */
-    { (const char*)kPrincessTippi2BcNameFr, (const char*)kPrincessTippi2BcTaglineFr, (const char*)kPrincessTippi2BcDescFr }, /* #6 Princess Tippi */
-    { (const char*)kKosmo1BcNameFr, (const char*)kKosmo1BcTaglineFr, (const char*)kKosmo1BcDescFr }, /* #7 Kosmo */
-    { (const char*)kKosmo2BcNameFr, (const char*)kKosmo2BcTaglineFr, (const char*)kKosmo2BcDescFr }, /* #8 Kosmo */
-    { (const char*)kSirWaddlelot1BcNameFr, (const char*)kSirWaddlelot1BcTaglineFr, (const char*)kSirWaddlelot1BcDescFr }, /* #9 Sir Waddlelot */
-    { (const char*)kSirWaddlelot2BcNameFr, (const char*)kSirWaddlelot2BcTaglineFr, (const char*)kSirWaddlelot2BcDescFr }, /* #10 Sir Waddlelot */
-    { (const char*)kSparkyWhoosh1BcNameFr, (const char*)kSparkyWhoosh1BcTaglineFr, (const char*)kSparkyWhoosh1BcDescFr }, /* #11 Sparky & Whoosh */
-    { (const char*)kSparkyWhoosh2BcNameFr, (const char*)kSparkyWhoosh2BcTaglineFr, (const char*)kSparkyWhoosh2BcDescFr }, /* #12 Sparky & Whoosh */
-    { (const char*)kLunk1BcNameFr, (const char*)kLunk1BcTaglineFr, (const char*)kLunk1BcDescFr }, /* #13 Lunk */
-    { (const char*)kLunk2BcNameFr, (const char*)kLunk2BcTaglineFr, (const char*)kLunk2BcDescFr }, /* #14 Lunk */
-    { (const char*)kPappyBcNameFr, (const char*)kPappyBcTaglineFr, (const char*)kPappyBcDescFr }, /* #15 Pappy */
-    { (const char*)kPepePappyPapooBcNameFr, (const char*)kPepePappyPapooBcTaglineFr, (const char*)kPepePappyPapooBcDescFr }, /* #16 Pepe, Pappy & Papoo */
-    { (const char*)kGumbahGooBcNameFr, (const char*)kGumbahGooBcTaglineFr, (const char*)kGumbahGooBcDescFr }, /* #17 Gumbah-Goo */
-    { (const char*)kBubbleBcNameFr, (const char*)kBubbleBcTaglineFr, (const char*)kBubbleBcDescFr }, /* #18 Bubble */
-    { (const char*)kFlyBcNameFr, (const char*)kFlyBcTaglineFr, (const char*)kFlyBcDescFr }, /* #19 Fly */
-    { (const char*)kSpiderWebBcNameFr, (const char*)kSpiderWebBcTaglineFr, (const char*)kSpiderWebBcDescFr }, /* #20 Spider & Web */
-    { (const char*)kSnakeBcNameFr, (const char*)kSnakeBcTaglineFr, (const char*)kSnakeBcDescFr }, /* #21 Snake */
-    { (const char*)kDinoBirdBcNameFr, (const char*)kDinoBirdBcTaglineFr, (const char*)kDinoBirdBcDescFr }, /* #22 Dino-Bird */
-    { (const char*)kFrogLauncherBcNameFr, (const char*)kFrogLauncherBcTaglineFr, (const char*)kFrogLauncherBcDescFr }, /* #23 Frog Launcher */
-    { (const char*)kSalamanderBcNameFr, (const char*)kSalamanderBcTaglineFr, (const char*)kSalamanderBcDescFr }, /* #24 Salamander */
-    { (const char*)kBlizzardMonsterBcNameFr, (const char*)kBlizzardMonsterBcTaglineFr, (const char*)kBlizzardMonsterBcDescFr }, /* #25 Blizzard Monster */
-    { (const char*)kTinyTeesBcNameFr, (const char*)kTinyTeesBcTaglineFr, (const char*)kTinyTeesBcDescFr }, /* #26 Tiny Tees */
-    { (const char*)kChompBcNameFr, (const char*)kChompBcTaglineFr, (const char*)kChompBcDescFr }, /* #27 Chomp */
-    { (const char*)kBlackHoleBcNameFr, (const char*)kBlackHoleBcTaglineFr, (const char*)kBlackHoleBcDescFr }, /* #28 Black Hole */
-    { (const char*)kWoollyBcNameFr, (const char*)kWoollyBcTaglineFr, (const char*)kWoollyBcDescFr }, /* #29 Woolly */
-    { (const char*)kSlimiesBcNameFr, (const char*)kSlimiesBcTaglineFr, (const char*)kSlimiesBcDescFr }, /* #30 Slimies */
-    { (const char*)kDropsieBcNameFr, (const char*)kDropsieBcTaglineFr, (const char*)kDropsieBcDescFr }, /* #31 Dropsie */
-    { (const char*)kBubbleGhostBcNameFr, (const char*)kBubbleGhostBcTaglineFr, (const char*)kBubbleGhostBcDescFr }, /* #32 Bubble Ghost */
-    { (const char*)kSmushyBcNameFr, (const char*)kSmushyBcTaglineFr, (const char*)kSmushyBcDescFr }, /* #33 Smushy */
-    { (const char*)kUFOBcNameFr, (const char*)kUFOBcTaglineFr, (const char*)kUFOBcDescFr }, /* #34 UFO */
-    { (const char*)kBubbleTowerBcNameFr, (const char*)kBubbleTowerBcTaglineFr, (const char*)kBubbleTowerBcDescFr }, /* #35 Bubble Tower */
-    { (const char*)kCloudBcNameFr, (const char*)kCloudBcTaglineFr, (const char*)kCloudBcDescFr }, /* #36 Cloud */
-    { (const char*)kFrozoBcNameFr, (const char*)kFrozoBcTaglineFr, (const char*)kFrozoBcDescFr }, /* #37 Frozo */
-    { (const char*)kFlyingWhaleBcNameFr, (const char*)kFlyingWhaleBcTaglineFr, (const char*)kFlyingWhaleBcDescFr }, /* #38 Flying Whale */
-    { (const char*)kBombBcNameFr, (const char*)kBombBcTaglineFr, (const char*)kBombBcDescFr }, /* #39 Bomb */
-    { (const char*)kClodBcNameFr, (const char*)kClodBcTaglineFr, (const char*)kClodBcDescFr }, /* #40 Clod */
-    { (const char*)kSluggyBcNameFr, (const char*)kSluggyBcTaglineFr, (const char*)kSluggyBcDescFr }, /* #41 Sluggy */
-    { (const char*)kKingBcNameFr, (const char*)kKingBcTaglineFr, (const char*)kKingBcDescFr }, /* #42 King */
-    { (const char*)kChamberlainsBcNameFr, (const char*)kChamberlainsBcTaglineFr, (const char*)kChamberlainsBcDescFr }, /* #43 Chamberlains */
-    { (const char*)kCaptainOinkaBcNameFr, (const char*)kCaptainOinkaBcTaglineFr, (const char*)kCaptainOinkaBcDescFr }, /* #44 Captain Oinka */
-    { (const char*)kSnorkBcNameFr, (const char*)kSnorkBcTaglineFr, (const char*)kSnorkBcDescFr }, /* #45 Snork */
-    { (const char*)kSkitter2BcNameFr, (const char*)kSkitter2BcTaglineFr, (const char*)kSkitter2BcDescFr }, /* #46 Skitter */
-    { (const char*)kBlasterIIBcNameFr, (const char*)kBlasterIIBcTaglineFr, (const char*)kBlasterIIBcDescFr }, /* #47 Blaster II */
-    { (const char*)kVendOMaticBcNameFr, (const char*)kVendOMaticBcTaglineFr, (const char*)kVendOMaticBcDescFr }, /* #48 Vend-o-matic */
-    { (const char*)kFUVBcNameFr, (const char*)kFUVBcTaglineFr, (const char*)kFUVBcDescFr }, /* #49 FUV */
-    { (const char*)kTheFrolfCupBcNameFr, (const char*)kTheFrolfCupBcTaglineFr, (const char*)kTheFrolfCupBcDescFr }, /* #50 The Frolf Cup */
+    { kScooterBcNameFr, kScooterBcTaglineFr, kScooterBcDescFr }, /* #1 Scooter */
+    { kPicwickBcNameFr, kPicwickBcTaglineFr, kPicwickBcDescFr }, /* #2 Picwick */
+    { kPanPan1BcNameFr, kPanPan1BcTaglineFr, kPanPan1BcDescFr }, /* #3 Pan-Pan */
+    { kPanPan2BcNameFr, kPanPan2BcTaglineFr, kPanPan2BcDescFr }, /* #4 Pan-Pan */
+    { kPrincessTippi1BcNameFr, kPrincessTippi1BcTaglineFr, kPrincessTippi1BcDescFr }, /* #5 Princess Tippi */
+    { kPrincessTippi2BcNameFr, kPrincessTippi2BcTaglineFr, kPrincessTippi2BcDescFr }, /* #6 Princess Tippi */
+    { kKosmo1BcNameFr, kKosmo1BcTaglineFr, kKosmo1BcDescFr }, /* #7 Kosmo */
+    { kKosmo2BcNameFr, kKosmo2BcTaglineFr, kKosmo2BcDescFr }, /* #8 Kosmo */
+    { kSirWaddlelot1BcNameFr, kSirWaddlelot1BcTaglineFr, kSirWaddlelot1BcDescFr }, /* #9 Sir Waddlelot */
+    { kSirWaddlelot2BcNameFr, kSirWaddlelot2BcTaglineFr, kSirWaddlelot2BcDescFr }, /* #10 Sir Waddlelot */
+    { kSparkyWhoosh1BcNameFr, kSparkyWhoosh1BcTaglineFr, kSparkyWhoosh1BcDescFr }, /* #11 Sparky & Whoosh */
+    { kSparkyWhoosh2BcNameFr, kSparkyWhoosh2BcTaglineFr, kSparkyWhoosh2BcDescFr }, /* #12 Sparky & Whoosh */
+    { kLunk1BcNameFr, kLunk1BcTaglineFr, kLunk1BcDescFr }, /* #13 Lunk */
+    { kLunk2BcNameFr, kLunk2BcTaglineFr, kLunk2BcDescFr }, /* #14 Lunk */
+    { kPappyBcNameFr, kPappyBcTaglineFr, kPappyBcDescFr }, /* #15 Pappy */
+    { kPepePappyPapooBcNameFr, kPepePappyPapooBcTaglineFr, kPepePappyPapooBcDescFr }, /* #16 Pepe, Pappy & Papoo */
+    { kGumbahGooBcNameFr, kGumbahGooBcTaglineFr, kGumbahGooBcDescFr }, /* #17 Gumbah-Goo */
+    { kBubbleBcNameFr, kBubbleBcTaglineFr, kBubbleBcDescFr }, /* #18 Bubble */
+    { kFlyBcNameFr, kFlyBcTaglineFr, kFlyBcDescFr }, /* #19 Fly */
+    { kSpiderWebBcNameFr, kSpiderWebBcTaglineFr, kSpiderWebBcDescFr }, /* #20 Spider & Web */
+    { kSnakeBcNameFr, kSnakeBcTaglineFr, kSnakeBcDescFr }, /* #21 Snake */
+    { kDinoBirdBcNameFr, kDinoBirdBcTaglineFr, kDinoBirdBcDescFr }, /* #22 Dino-Bird */
+    { kFrogLauncherBcNameFr, kFrogLauncherBcTaglineFr, kFrogLauncherBcDescFr }, /* #23 Frog Launcher */
+    { kSalamanderBcNameFr, kSalamanderBcTaglineFr, kSalamanderBcDescFr }, /* #24 Salamander */
+    { kBlizzardMonsterBcNameFr, kBlizzardMonsterBcTaglineFr, kBlizzardMonsterBcDescFr }, /* #25 Blizzard Monster */
+    { kTinyTeesBcNameFr, kTinyTeesBcTaglineFr, kTinyTeesBcDescFr }, /* #26 Tiny Tees */
+    { kChompBcNameFr, kChompBcTaglineFr, kChompBcDescFr }, /* #27 Chomp */
+    { kBlackHoleBcNameFr, kBlackHoleBcTaglineFr, kBlackHoleBcDescFr }, /* #28 Black Hole */
+    { kWoollyBcNameFr, kWoollyBcTaglineFr, kWoollyBcDescFr }, /* #29 Woolly */
+    { kSlimiesBcNameFr, kSlimiesBcTaglineFr, kSlimiesBcDescFr }, /* #30 Slimies */
+    { kDropsieBcNameFr, kDropsieBcTaglineFr, kDropsieBcDescFr }, /* #31 Dropsie */
+    { kBubbleGhostBcNameFr, kBubbleGhostBcTaglineFr, kBubbleGhostBcDescFr }, /* #32 Bubble Ghost */
+    { kSmushyBcNameFr, kSmushyBcTaglineFr, kSmushyBcDescFr }, /* #33 Smushy */
+    { kUFOBcNameFr, kUFOBcTaglineFr, kUFOBcDescFr }, /* #34 UFO */
+    { kBubbleTowerBcNameFr, kBubbleTowerBcTaglineFr, kBubbleTowerBcDescFr }, /* #35 Bubble Tower */
+    { kCloudBcNameFr, kCloudBcTaglineFr, kCloudBcDescFr }, /* #36 Cloud */
+    { kFrozoBcNameFr, kFrozoBcTaglineFr, kFrozoBcDescFr }, /* #37 Frozo */
+    { kFlyingWhaleBcNameFr, kFlyingWhaleBcTaglineFr, kFlyingWhaleBcDescFr }, /* #38 Flying Whale */
+    { kBombBcNameFr, kBombBcTaglineFr, kBombBcDescFr }, /* #39 Bomb */
+    { kClodBcNameFr, kClodBcTaglineFr, kClodBcDescFr }, /* #40 Clod */
+    { kSluggyBcNameFr, kSluggyBcTaglineFr, kSluggyBcDescFr }, /* #41 Sluggy */
+    { kKingBcNameFr, kKingBcTaglineFr, kKingBcDescFr }, /* #42 King */
+    { kChamberlainsBcNameFr, kChamberlainsBcTaglineFr, kChamberlainsBcDescFr }, /* #43 Chamberlains */
+    { kCaptainOinkaBcNameFr, kCaptainOinkaBcTaglineFr, kCaptainOinkaBcDescFr }, /* #44 Captain Oinka */
+    { kSnorkBcNameFr, kSnorkBcTaglineFr, kSnorkBcDescFr }, /* #45 Snork */
+    { kSkitter2BcNameFr, kSkitter2BcTaglineFr, kSkitter2BcDescFr }, /* #46 Skitter */
+    { kBlasterIIBcNameFr, kBlasterIIBcTaglineFr, kBlasterIIBcDescFr }, /* #47 Blaster II */
+    { kVendOMaticBcNameFr, kVendOMaticBcTaglineFr, kVendOMaticBcDescFr }, /* #48 Vend-o-matic */
+    { kFUVBcNameFr, kFUVBcTaglineFr, kFUVBcDescFr }, /* #49 FUV */
+    { kTheFrolfCupBcNameFr, kTheFrolfCupBcTaglineFr, kTheFrolfCupBcDescFr }, /* #50 The Frolf Cup */
 };
 
 /* Real per-language string table, sibling of the g_bottleCapTableItalian family
@@ -4402,26 +4402,26 @@ BottleCapEntry g_bottleCapTableFrench[50] = {
    language instances below (g_stockedItemTableGerman/80251E28/80251EC8/80251F68)
    share this exact evidence - see this comment. */
 StockedItemEntry g_stockedItemTableItalian[20] = {
-    { (const char*)kFrogFuelItemNameIt, (const char*)kFrogFuelItemDescIt }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameIt, (const char*)kPowerFuelItemDescIt }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameIt, (const char*)kBetaRibbotinItemDescIt }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameIt, (const char*)kJumpPumpItemDescIt }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameIt, (const char*)kWingItemDescIt }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameIt, (const char*)kFlyDarItemDescIt }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameIt, (const char*)kFrogGuardItemDescIt }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameIt, (const char*)kSloMoMakerItemDescIt }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameIt, (const char*)kSuperSpringItemDescIt }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameIt, (const char*)kInstaIceItemDescIt }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameIt, (const char*)kFlyByeItemDescIt }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameIt, (const char*)kJumpPumpItemDescIt }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameIt, (const char*)kScubaFrogItemDescIt }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameIt, (const char*)kDeBouncerItemDescIt }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameIt, (const char*)kPowerStarItemDescIt }, /* #15 Power-Star */
-    { (const char*)kRockItemNameIt, (const char*)kRockItemDescIt }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameIt, (const char*)kLuckyPlaqueItemDescIt }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameIt, (const char*)kBig10BangItemDescIt }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameIt, (const char*)kSebastianItemDescIt }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameIt, (const char*)kSluggerItemDescIt }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameIt, kFrogFuelItemDescIt }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameIt, kPowerFuelItemDescIt }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameIt, kBetaRibbotinItemDescIt }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameIt, kJumpPumpItemDescIt }, /* #4  Jump-Pump */
+    { kWingItemNameIt, kWingItemDescIt }, /* #5  Wing */
+    { kFlyDarItemNameIt, kFlyDarItemDescIt }, /* #6  FlyDar */
+    { kFrogGuardItemNameIt, kFrogGuardItemDescIt }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameIt, kSloMoMakerItemDescIt }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameIt, kSuperSpringItemDescIt }, /* #9  Super-Spring */
+    { kInstaIceItemNameIt, kInstaIceItemDescIt }, /* #10 Insta-Ice */
+    { kFlyByeItemNameIt, kFlyByeItemDescIt }, /* #11 Fly-Bye */
+    { kFrocketItemNameIt, kJumpPumpItemDescIt }, /* #12 Frocket */
+    { kScubaFrogItemNameIt, kScubaFrogItemDescIt }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameIt, kDeBouncerItemDescIt }, /* #14 De-Bouncer */
+    { kPowerStarItemNameIt, kPowerStarItemDescIt }, /* #15 Power-Star */
+    { kRockItemNameIt, kRockItemDescIt }, /* #16 Rock */
+    { kLuckyPlaqueItemNameIt, kLuckyPlaqueItemDescIt }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameIt, kBig10BangItemDescIt }, /* #18 Big 10 Bang */
+    { kSebastianItemNameIt, kSebastianItemDescIt }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameIt, kSluggerItemDescIt }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4430,26 +4430,26 @@ StockedItemEntry g_stockedItemTableItalian[20] = {
    4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the same
    per-slot dtk data:string check. */
 StockedItemEntry g_stockedItemTableGerman[20] = {
-    { (const char*)kFrogFuelItemNameDe, (const char*)kFrogFuelItemDescDe }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameDe, (const char*)kPowerFuelItemDescDe }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameDe, (const char*)kBetaRibbotinItemDescDe }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameDe, (const char*)kJumpPumpItemDescDe }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameDe, (const char*)kWingItemDescDe }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameDe, (const char*)kFlyDarItemDescDe }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameDe, (const char*)kFrogGuardItemDescDe }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameDe, (const char*)kSloMoMakerItemDescDe }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameDe, (const char*)kSuperSpringItemDescDe }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameDe, (const char*)kInstaIceItemDescDe }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameDe, (const char*)kFlyByeItemDescDe }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameDe, (const char*)kFrocketItemDescDe }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameDe, (const char*)kScubaFrogItemDescDe }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameDe, (const char*)kDeBouncerItemDescDe }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameDe, (const char*)kPowerStarItemDescDe }, /* #15 Power-Star */
-    { (const char*)kRockItemNameDe, (const char*)kRockItemDescDe }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameDe, (const char*)kLuckyPlaqueItemDescDe }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameDe, (const char*)kBig10BangItemDescDe }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameDe, (const char*)kSebastianItemDescDe }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameDe, (const char*)kSluggerItemDescDe }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameDe, kFrogFuelItemDescDe }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameDe, kPowerFuelItemDescDe }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameDe, kBetaRibbotinItemDescDe }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameDe, kJumpPumpItemDescDe }, /* #4  Jump-Pump */
+    { kWingItemNameDe, kWingItemDescDe }, /* #5  Wing */
+    { kFlyDarItemNameDe, kFlyDarItemDescDe }, /* #6  FlyDar */
+    { kFrogGuardItemNameDe, kFrogGuardItemDescDe }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameDe, kSloMoMakerItemDescDe }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameDe, kSuperSpringItemDescDe }, /* #9  Super-Spring */
+    { kInstaIceItemNameDe, kInstaIceItemDescDe }, /* #10 Insta-Ice */
+    { kFlyByeItemNameDe, kFlyByeItemDescDe }, /* #11 Fly-Bye */
+    { kFrocketItemNameDe, kFrocketItemDescDe }, /* #12 Frocket */
+    { kScubaFrogItemNameDe, kScubaFrogItemDescDe }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameDe, kDeBouncerItemDescDe }, /* #14 De-Bouncer */
+    { kPowerStarItemNameDe, kPowerStarItemDescDe }, /* #15 Power-Star */
+    { kRockItemNameDe, kRockItemDescDe }, /* #16 Rock */
+    { kLuckyPlaqueItemNameDe, kLuckyPlaqueItemDescDe }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameDe, kBig10BangItemDescDe }, /* #18 Big 10 Bang */
+    { kSebastianItemNameDe, kSebastianItemDescDe }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameDe, kSluggerItemDescDe }, /* Slugger - Sluggy's frog */
 };
 
 /* CONFIRMED (2026-09) real identity: this is the "STOCKED" item
@@ -4527,26 +4527,26 @@ StockedItemEntry g_stockedItemTableGerman[20] = {
    not visibly split into 5 sub-ranges; that specific claim is NOT
    confirmed and may not exist. */
 StockedItemEntry g_stockedItemTableEnglish[20] = {
-    { (const char*)kFrogFuelItemNameEn, (const char*)kFrogFuelItemDescEn }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameEn, (const char*)kPowerFuelItemDescEn }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameEn, (const char*)kBetaRibbotinItemDescEn }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameEn, (const char*)kJumpPumpItemDescEn }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameEn, (const char*)kWingItemDescEn }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameEn, (const char*)kFlyDarItemDescEn }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameEn, (const char*)kFrogGuardItemDescEn }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameEn, (const char*)kSloMoMakerItemDescEn }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameEn, (const char*)kSuperSpringItemDescEn }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameEn, (const char*)kInstaIceItemDescEn }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameEn, (const char*)kFlyByeItemDescEn }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameEn, (const char*)kFrocketItemDescEn }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameEn, (const char*)kScubaFrogItemDescEn }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameEn, (const char*)kDeBouncerItemDescEn }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameEn, (const char*)kPowerStarItemDescEn }, /* #15 Power-Star */
-    { (const char*)kRockItemNameEn, (const char*)kRockItemDescEn }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameEn, (const char*)kLuckyPlaqueItemDescEn }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameEn, (const char*)kBig10BangItemDescEn }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameEn, (const char*)kSebastianItemDescEn }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameEn, (const char*)kSluggerItemDescEn }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameEn, kFrogFuelItemDescEn }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameEn, kPowerFuelItemDescEn }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameEn, kBetaRibbotinItemDescEn }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameEn, kJumpPumpItemDescEn }, /* #4  Jump-Pump */
+    { kWingItemNameEn, kWingItemDescEn }, /* #5  Wing */
+    { kFlyDarItemNameEn, kFlyDarItemDescEn }, /* #6  FlyDar */
+    { kFrogGuardItemNameEn, kFrogGuardItemDescEn }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameEn, kSloMoMakerItemDescEn }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameEn, kSuperSpringItemDescEn }, /* #9  Super-Spring */
+    { kInstaIceItemNameEn, kInstaIceItemDescEn }, /* #10 Insta-Ice */
+    { kFlyByeItemNameEn, kFlyByeItemDescEn }, /* #11 Fly-Bye */
+    { kFrocketItemNameEn, kFrocketItemDescEn }, /* #12 Frocket */
+    { kScubaFrogItemNameEn, kScubaFrogItemDescEn }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameEn, kDeBouncerItemDescEn }, /* #14 De-Bouncer */
+    { kPowerStarItemNameEn, kPowerStarItemDescEn }, /* #15 Power-Star */
+    { kRockItemNameEn, kRockItemDescEn }, /* #16 Rock */
+    { kLuckyPlaqueItemNameEn, kLuckyPlaqueItemDescEn }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameEn, kBig10BangItemDescEn }, /* #18 Big 10 Bang */
+    { kSebastianItemNameEn, kSebastianItemDescEn }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameEn, kSluggerItemDescEn }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4555,26 +4555,26 @@ StockedItemEntry g_stockedItemTableEnglish[20] = {
    2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the same
    per-slot dtk data:string check. */
 StockedItemEntry g_stockedItemTableSpanish[20] = {
-    { (const char*)kFrogFuelItemNameEs, (const char*)kFrogFuelItemDescEs }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameEs, (const char*)kPowerFuelItemDescEs }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameEs, (const char*)kBetaRibbotinItemDescEs }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameEs, (const char*)kJumpPumpItemDescEs }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameEs, (const char*)kWingItemDescEs }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameEs, (const char*)kFlyDarItemDescEs }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameEs, (const char*)kFrogGuardItemDescEs }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameEs, (const char*)kSloMoMakerItemDescEs }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameEs, (const char*)kSuperSpringItemDescEs }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameEs, (const char*)kInstaIceItemDescEs }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameEs, (const char*)kFlyByeItemDescEs }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameEs, (const char*)kFrocketItemDescEs }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameEs, (const char*)kScubaFrogItemDescEs }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameEs, (const char*)kDeBouncerItemDescEs }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameEs, (const char*)kPowerStarItemDescEs }, /* #15 Power-Star */
-    { (const char*)kRockItemNameEs, (const char*)kRockItemDescEs }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameEs, (const char*)kLuckyPlaqueItemDescEs }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameEs, (const char*)kBig10BangItemDescEs }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameEs, (const char*)kSebastianItemDescEs }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameEs, (const char*)kSluggerItemDescEs }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameEs, kFrogFuelItemDescEs }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameEs, kPowerFuelItemDescEs }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameEs, kBetaRibbotinItemDescEs }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameEs, kJumpPumpItemDescEs }, /* #4  Jump-Pump */
+    { kWingItemNameEs, kWingItemDescEs }, /* #5  Wing */
+    { kFlyDarItemNameEs, kFlyDarItemDescEs }, /* #6  FlyDar */
+    { kFrogGuardItemNameEs, kFrogGuardItemDescEs }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameEs, kSloMoMakerItemDescEs }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameEs, kSuperSpringItemDescEs }, /* #9  Super-Spring */
+    { kInstaIceItemNameEs, kInstaIceItemDescEs }, /* #10 Insta-Ice */
+    { kFlyByeItemNameEs, kFlyByeItemDescEs }, /* #11 Fly-Bye */
+    { kFrocketItemNameEs, kFrocketItemDescEs }, /* #12 Frocket */
+    { kScubaFrogItemNameEs, kScubaFrogItemDescEs }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameEs, kDeBouncerItemDescEs }, /* #14 De-Bouncer */
+    { kPowerStarItemNameEs, kPowerStarItemDescEs }, /* #15 Power-Star */
+    { kRockItemNameEs, kRockItemDescEs }, /* #16 Rock */
+    { kLuckyPlaqueItemNameEs, kLuckyPlaqueItemDescEs }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameEs, kBig10BangItemDescEs }, /* #18 Big 10 Bang */
+    { kSebastianItemNameEs, kSebastianItemDescEs }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameEs, kSluggerItemDescEs }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4583,26 +4583,26 @@ StockedItemEntry g_stockedItemTableSpanish[20] = {
    3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the same
    per-slot dtk data:string check. */
 StockedItemEntry g_stockedItemTableFrench[20] = {
-    { (const char*)kFrogFuelItemNameFr, (const char*)kFrogFuelItemDescFr }, /* #1  Frog-Fuel */
-    { (const char*)kPowerFuelItemNameFr, (const char*)kPowerFuelItemDescFr }, /* #2  Power-Fuel */
-    { (const char*)kBetaRibbotinItemNameFr, (const char*)kBetaRibbotinItemDescFr }, /* #3  Beta-Ribbotin */
-    { (const char*)kJumpPumpItemNameFr, (const char*)kJumpPumpItemDescFr }, /* #4  Jump-Pump */
-    { (const char*)kWingItemNameFr, (const char*)kWingItemDescFr }, /* #5  Wing */
-    { (const char*)kFlyDarItemNameFr, (const char*)kFlyDarItemDescFr }, /* #6  FlyDar */
-    { (const char*)kFrogGuardItemNameFr, (const char*)kFrogGuardItemDescFr }, /* #7  Frog-Guard */
-    { (const char*)kSloMoMakerItemNameFr, (const char*)kSloMoMakerItemDescFr }, /* #8  Slo-Mo Maker */
-    { (const char*)kSuperSpringItemNameFr, (const char*)kSuperSpringItemDescFr }, /* #9  Super-Spring */
-    { (const char*)kInstaIceItemNameFr, (const char*)kInstaIceItemDescFr }, /* #10 Insta-Ice */
-    { (const char*)kFlyByeItemNameFr, (const char*)kFlyByeItemDescFr }, /* #11 Fly-Bye */
-    { (const char*)kFrocketItemNameFr, (const char*)kFrocketItemDescFr }, /* #12 Frocket */
-    { (const char*)kScubaFrogItemNameFr, (const char*)kScubaFrogItemDescFr }, /* #13 Scuba-Frog */
-    { (const char*)kDeBouncerItemNameFr, (const char*)kDeBouncerItemDescFr }, /* #14 De-Bouncer */
-    { (const char*)kPowerStarItemNameFr, (const char*)kPowerStarItemDescFr }, /* #15 Power-Star */
-    { (const char*)kRockItemNameFr, (const char*)kRockItemDescFr }, /* #16 Rock */
-    { (const char*)kLuckyPlaqueItemNameFr, (const char*)kLuckyPlaqueItemDescFr }, /* #17 Lucky Plaque */
-    { (const char*)kBig10BangItemNameFr, (const char*)kBig10BangItemDescFr }, /* #18 Big 10 Bang */
-    { (const char*)kSebastianItemNameFr, (const char*)kSebastianItemDescFr }, /* Sebastian - Picwick's frog */
-    { (const char*)kSluggerItemNameFr, (const char*)kSluggerItemDescFr }, /* Slugger - Sluggy's frog */
+    { kFrogFuelItemNameFr, kFrogFuelItemDescFr }, /* #1  Frog-Fuel */
+    { kPowerFuelItemNameFr, kPowerFuelItemDescFr }, /* #2  Power-Fuel */
+    { kBetaRibbotinItemNameFr, kBetaRibbotinItemDescFr }, /* #3  Beta-Ribbotin */
+    { kJumpPumpItemNameFr, kJumpPumpItemDescFr }, /* #4  Jump-Pump */
+    { kWingItemNameFr, kWingItemDescFr }, /* #5  Wing */
+    { kFlyDarItemNameFr, kFlyDarItemDescFr }, /* #6  FlyDar */
+    { kFrogGuardItemNameFr, kFrogGuardItemDescFr }, /* #7  Frog-Guard */
+    { kSloMoMakerItemNameFr, kSloMoMakerItemDescFr }, /* #8  Slo-Mo Maker */
+    { kSuperSpringItemNameFr, kSuperSpringItemDescFr }, /* #9  Super-Spring */
+    { kInstaIceItemNameFr, kInstaIceItemDescFr }, /* #10 Insta-Ice */
+    { kFlyByeItemNameFr, kFlyByeItemDescFr }, /* #11 Fly-Bye */
+    { kFrocketItemNameFr, kFrocketItemDescFr }, /* #12 Frocket */
+    { kScubaFrogItemNameFr, kScubaFrogItemDescFr }, /* #13 Scuba-Frog */
+    { kDeBouncerItemNameFr, kDeBouncerItemDescFr }, /* #14 De-Bouncer */
+    { kPowerStarItemNameFr, kPowerStarItemDescFr }, /* #15 Power-Star */
+    { kRockItemNameFr, kRockItemDescFr }, /* #16 Rock */
+    { kLuckyPlaqueItemNameFr, kLuckyPlaqueItemDescFr }, /* #17 Lucky Plaque */
+    { kBig10BangItemNameFr, kBig10BangItemDescFr }, /* #18 Big 10 Bang */
+    { kSebastianItemNameFr, kSebastianItemDescFr }, /* Sebastian - Picwick's frog */
+    { kSluggerItemNameFr, kSluggerItemDescFr }, /* Slugger - Sluggy's frog */
 };
 
 /* CONFIRMED (2026-09) real identity: this is the "select a frog" roster
@@ -4675,21 +4675,21 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    language instances below (g_frogRosterTableGerman/802520F8/80252170/802521E8)
    share this exact evidence - see this comment. */
 FrogRosterEntry g_frogRosterTableItalian[15] = {
-    { (const char*)kSkitterFrogNameIt, (const char*)kSkitterFrogBioIt }, /* Skitter */
-    { (const char*)kSebastianFrogNameIt, (const char*)kSebastianFrogBioIt }, /* Sebastian */
-    { (const char*)kSluggerFrogNameIt, (const char*)kSluggerFrogBioIt }, /* Slugger */
-    { (const char*)kPouncerFrogNameIt, (const char*)kPouncerFrogBioIt }, /* Pouncer */
-    { (const char*)kDipsyFrogNameIt, (const char*)kDipsyFrogBioIt }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameIt, (const char*)kLilLunkFrogBioIt }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameIt, (const char*)kBinkyFrogBioIt }, /* Binky */
-    { (const char*)kWadsworthFrogNameIt, (const char*)kWadsworthFrogBioIt }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameIt, (const char*)kShakeyFrogBioIt }, /* Shakey */
-    { (const char*)kAtomFrogNameIt, (const char*)kAtomFrogBioIt }, /* Atom */
-    { (const char*)kFlippyFrogNameIt, (const char*)kFlippyFrogBioIt }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameIt, (const char*)kFlyGuyFrogBioIt }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameIt, (const char*)kScrappyFrogBioIt }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameIt, (const char*)kKingCroakyFrogBioIt }, /* King Croaky */
-    { (const char*)kPigStyFrogNameIt, (const char*)kPigStyFrogBioIt }, /* Pig Sty */
+    { kSkitterFrogNameIt, kSkitterFrogBioIt }, /* Skitter */
+    { kSebastianFrogNameIt, kSebastianFrogBioIt }, /* Sebastian */
+    { kSluggerFrogNameIt, kSluggerFrogBioIt }, /* Slugger */
+    { kPouncerFrogNameIt, kPouncerFrogBioIt }, /* Pouncer */
+    { kDipsyFrogNameIt, kDipsyFrogBioIt }, /* Dipsy */
+    { kLilLunkFrogNameIt, kLilLunkFrogBioIt }, /* Li'l Lunk */
+    { kBinkyFrogNameIt, kBinkyFrogBioIt }, /* Binky */
+    { kWadsworthFrogNameIt, kWadsworthFrogBioIt }, /* Wadsworth */
+    { kShakeyFrogNameIt, kShakeyFrogBioIt }, /* Shakey */
+    { kAtomFrogNameIt, kAtomFrogBioIt }, /* Atom */
+    { kFlippyFrogNameIt, kFlippyFrogBioIt }, /* Flippy */
+    { kFlyGuyFrogNameIt, kFlyGuyFrogBioIt }, /* Fly Guy */
+    { kScrappyFrogNameIt, kScrappyFrogBioIt }, /* Scrappy */
+    { kKingCroakyFrogNameIt, kKingCroakyFrogBioIt }, /* King Croaky */
+    { kPigStyFrogNameIt, kPigStyFrogBioIt }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4697,21 +4697,21 @@ FrogRosterEntry g_frogRosterTableItalian[15] = {
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 FrogRosterEntry g_frogRosterTableGerman[15] = {
-    { (const char*)kSkitterFrogNameDe, (const char*)kSkitterFrogBioDe }, /* Skitter */
-    { (const char*)kSebastianFrogNameDe, (const char*)kSebastianFrogBioDe }, /* Sebastian */
-    { (const char*)kSluggerFrogNameDe, (const char*)kSluggerFrogBioDe }, /* Slugger */
-    { (const char*)kPouncerFrogNameDe, (const char*)kPouncerFrogBioDe }, /* Pouncer */
-    { (const char*)kDipsyFrogNameDe, (const char*)kDipsyFrogBioDe }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameDe, (const char*)kLilLunkFrogBioDe }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameDe, (const char*)kBinkyFrogBioDe }, /* Binky */
-    { (const char*)kWadsworthFrogNameDe, (const char*)kWadsworthFrogBioDe }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameDe, (const char*)kShakeyFrogBioDe }, /* Shakey */
-    { (const char*)kAtomFrogNameDe, (const char*)kAtomFrogBioDe }, /* Atom */
-    { (const char*)kFlippyFrogNameDe, (const char*)kFlippyFrogBioDe }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameDe, (const char*)kFlyGuyFrogBioDe }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameDe, (const char*)kScrappyFrogBioDe }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameDe, (const char*)kKingCroakyFrogBioDe }, /* King Croaky */
-    { (const char*)kPigStyFrogNameDe, (const char*)kPigStyFrogBioDe }, /* Pig Sty */
+    { kSkitterFrogNameDe, kSkitterFrogBioDe }, /* Skitter */
+    { kSebastianFrogNameDe, kSebastianFrogBioDe }, /* Sebastian */
+    { kSluggerFrogNameDe, kSluggerFrogBioDe }, /* Slugger */
+    { kPouncerFrogNameDe, kPouncerFrogBioDe }, /* Pouncer */
+    { kDipsyFrogNameDe, kDipsyFrogBioDe }, /* Dipsy */
+    { kLilLunkFrogNameDe, kLilLunkFrogBioDe }, /* Li'l Lunk */
+    { kBinkyFrogNameDe, kBinkyFrogBioDe }, /* Binky */
+    { kWadsworthFrogNameDe, kWadsworthFrogBioDe }, /* Wadsworth */
+    { kShakeyFrogNameDe, kShakeyFrogBioDe }, /* Shakey */
+    { kAtomFrogNameDe, kAtomFrogBioDe }, /* Atom */
+    { kFlippyFrogNameDe, kFlippyFrogBioDe }, /* Flippy */
+    { kFlyGuyFrogNameDe, kFlyGuyFrogBioDe }, /* Fly Guy */
+    { kScrappyFrogNameDe, kScrappyFrogBioDe }, /* Scrappy */
+    { kKingCroakyFrogNameDe, kKingCroakyFrogBioDe }, /* King Croaky */
+    { kPigStyFrogNameDe, kPigStyFrogBioDe }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4719,21 +4719,21 @@ FrogRosterEntry g_frogRosterTableGerman[15] = {
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 FrogRosterEntry g_frogRosterTableEnglish[15] = {
-    { (const char*)kSkitterFrogNameEn, (const char*)kSkitterFrogBioEn }, /* Skitter */
-    { (const char*)kSebastianFrogNameEn, (const char*)kSebastianFrogBioEn }, /* Sebastian */
-    { (const char*)kSluggerFrogNameEn, (const char*)kSluggerFrogBioEn }, /* Slugger */
-    { (const char*)kPouncerFrogNameEn, (const char*)kPouncerFrogBioEn }, /* Pouncer */
-    { (const char*)kDipsyFrogNameEn, (const char*)kDipsyFrogBioEn }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameEn, (const char*)kLilLunkFrogBioEn }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameEn, (const char*)kBinkyFrogBioEn }, /* Binky */
-    { (const char*)kWadsworthFrogNameEn, (const char*)kWadsworthFrogBioEn }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameEn, (const char*)kShakeyFrogBioEn }, /* Shakey */
-    { (const char*)kAtomFrogNameEn, (const char*)kAtomFrogBioEn }, /* Atom */
-    { (const char*)kFlippyFrogNameEn, (const char*)kFlippyFrogBioEn }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameEn, (const char*)kFlyGuyFrogBioEn }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameEn, (const char*)kScrappyFrogBioEn }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameEn, (const char*)kKingCroakyFrogBioEn }, /* King Croaky */
-    { (const char*)kPigStyFrogNameEn, (const char*)kPigStyFrogBioEn }, /* Pig Sty */
+    { kSkitterFrogNameEn, kSkitterFrogBioEn }, /* Skitter */
+    { kSebastianFrogNameEn, kSebastianFrogBioEn }, /* Sebastian */
+    { kSluggerFrogNameEn, kSluggerFrogBioEn }, /* Slugger */
+    { kPouncerFrogNameEn, kPouncerFrogBioEn }, /* Pouncer */
+    { kDipsyFrogNameEn, kDipsyFrogBioEn }, /* Dipsy */
+    { kLilLunkFrogNameEn, kLilLunkFrogBioEn }, /* Li'l Lunk */
+    { kBinkyFrogNameEn, kBinkyFrogBioEn }, /* Binky */
+    { kWadsworthFrogNameEn, kWadsworthFrogBioEn }, /* Wadsworth */
+    { kShakeyFrogNameEn, kShakeyFrogBioEn }, /* Shakey */
+    { kAtomFrogNameEn, kAtomFrogBioEn }, /* Atom */
+    { kFlippyFrogNameEn, kFlippyFrogBioEn }, /* Flippy */
+    { kFlyGuyFrogNameEn, kFlyGuyFrogBioEn }, /* Fly Guy */
+    { kScrappyFrogNameEn, kScrappyFrogBioEn }, /* Scrappy */
+    { kKingCroakyFrogNameEn, kKingCroakyFrogBioEn }, /* King Croaky */
+    { kPigStyFrogNameEn, kPigStyFrogBioEn }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4741,21 +4741,21 @@ FrogRosterEntry g_frogRosterTableEnglish[15] = {
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 FrogRosterEntry g_frogRosterTableSpanish[15] = {
-    { (const char*)kSkitterFrogNameEs, (const char*)kSkitterFrogBioEs }, /* Skitter */
-    { (const char*)kSebastianFrogNameEs, (const char*)kSebastianFrogBioEs }, /* Sebastian */
-    { (const char*)kSluggerFrogNameEs, (const char*)kSluggerFrogBioEs }, /* Slugger */
-    { (const char*)kPouncerFrogNameEs, (const char*)kPouncerFrogBioEs }, /* Pouncer */
-    { (const char*)kDipsyFrogNameEs, (const char*)kDipsyFrogBioEs }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameEs, (const char*)kLilLunkFrogBioEs }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameEs, (const char*)kBinkyFrogBioEs }, /* Binky */
-    { (const char*)kWadsworthFrogNameEs, (const char*)kWadsworthFrogBioEs }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameEs, (const char*)kShakeyFrogBioEs }, /* Shakey */
-    { (const char*)kAtomFrogNameEs, (const char*)kAtomFrogBioEs }, /* Atom */
-    { (const char*)kFlippyFrogNameEs, (const char*)kFlippyFrogBioEs }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameEs, (const char*)kFlyGuyFrogBioEs }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameEs, (const char*)kScrappyFrogBioEs }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameEs, (const char*)kKingCroakyFrogBioEs }, /* King Croaky */
-    { (const char*)kPigStyFrogNameEs, (const char*)kPigStyFrogBioEs }, /* Pig Sty */
+    { kSkitterFrogNameEs, kSkitterFrogBioEs }, /* Skitter */
+    { kSebastianFrogNameEs, kSebastianFrogBioEs }, /* Sebastian */
+    { kSluggerFrogNameEs, kSluggerFrogBioEs }, /* Slugger */
+    { kPouncerFrogNameEs, kPouncerFrogBioEs }, /* Pouncer */
+    { kDipsyFrogNameEs, kDipsyFrogBioEs }, /* Dipsy */
+    { kLilLunkFrogNameEs, kLilLunkFrogBioEs }, /* Li'l Lunk */
+    { kBinkyFrogNameEs, kBinkyFrogBioEs }, /* Binky */
+    { kWadsworthFrogNameEs, kWadsworthFrogBioEs }, /* Wadsworth */
+    { kShakeyFrogNameEs, kShakeyFrogBioEs }, /* Shakey */
+    { kAtomFrogNameEs, kAtomFrogBioEs }, /* Atom */
+    { kFlippyFrogNameEs, kFlippyFrogBioEs }, /* Flippy */
+    { kFlyGuyFrogNameEs, kFlyGuyFrogBioEs }, /* Fly Guy */
+    { kScrappyFrogNameEs, kScrappyFrogBioEs }, /* Scrappy */
+    { kKingCroakyFrogNameEs, kKingCroakyFrogBioEs }, /* King Croaky */
+    { kPigStyFrogNameEs, kPigStyFrogBioEs }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
@@ -4763,21 +4763,21 @@ FrogRosterEntry g_frogRosterTableSpanish[15] = {
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
 FrogRosterEntry g_frogRosterTableFrench[15] = {
-    { (const char*)kSkitterFrogNameFr, (const char*)kSkitterFrogBioFr }, /* Skitter */
-    { (const char*)kSebastianFrogNameFr, (const char*)kSebastianFrogBioFr }, /* Sebastian */
-    { (const char*)kSluggerFrogNameFr, (const char*)kSluggerFrogBioFr }, /* Slugger */
-    { (const char*)kPouncerFrogNameFr, (const char*)kPouncerFrogBioFr }, /* Pouncer */
-    { (const char*)kDipsyFrogNameFr, (const char*)kDipsyFrogBioFr }, /* Dipsy */
-    { (const char*)kLilLunkFrogNameFr, (const char*)kLilLunkFrogBioFr }, /* Li'l Lunk */
-    { (const char*)kBinkyFrogNameFr, (const char*)kBinkyFrogBioFr }, /* Binky */
-    { (const char*)kWadsworthFrogNameFr, (const char*)kWadsworthFrogBioFr }, /* Wadsworth */
-    { (const char*)kShakeyFrogNameFr, (const char*)kShakeyFrogBioFr }, /* Shakey */
-    { (const char*)kAtomFrogNameFr, (const char*)kAtomFrogBioFr }, /* Atom */
-    { (const char*)kFlippyFrogNameFr, (const char*)kFlippyFrogBioFr }, /* Flippy */
-    { (const char*)kFlyGuyFrogNameFr, (const char*)kFlyGuyFrogBioFr }, /* Fly Guy */
-    { (const char*)kScrappyFrogNameFr, (const char*)kScrappyFrogBioFr }, /* Scrappy */
-    { (const char*)kKingCroakyFrogNameFr, (const char*)kKingCroakyFrogBioFr }, /* King Croaky */
-    { (const char*)kPigStyFrogNameFr, (const char*)kPigStyFrogBioFr }, /* Pig Sty */
+    { kSkitterFrogNameFr, kSkitterFrogBioFr }, /* Skitter */
+    { kSebastianFrogNameFr, kSebastianFrogBioFr }, /* Sebastian */
+    { kSluggerFrogNameFr, kSluggerFrogBioFr }, /* Slugger */
+    { kPouncerFrogNameFr, kPouncerFrogBioFr }, /* Pouncer */
+    { kDipsyFrogNameFr, kDipsyFrogBioFr }, /* Dipsy */
+    { kLilLunkFrogNameFr, kLilLunkFrogBioFr }, /* Li'l Lunk */
+    { kBinkyFrogNameFr, kBinkyFrogBioFr }, /* Binky */
+    { kWadsworthFrogNameFr, kWadsworthFrogBioFr }, /* Wadsworth */
+    { kShakeyFrogNameFr, kShakeyFrogBioFr }, /* Shakey */
+    { kAtomFrogNameFr, kAtomFrogBioFr }, /* Atom */
+    { kFlippyFrogNameFr, kFlippyFrogBioFr }, /* Flippy */
+    { kFlyGuyFrogNameFr, kFlyGuyFrogBioFr }, /* Fly Guy */
+    { kScrappyFrogNameFr, kScrappyFrogBioFr }, /* Scrappy */
+    { kKingCroakyFrogNameFr, kKingCroakyFrogBioFr }, /* King Croaky */
+    { kPigStyFrogNameFr, kPigStyFrogBioFr }, /* Pig Sty */
 };
 
 u8 lbl_80252260[0x300] = {
