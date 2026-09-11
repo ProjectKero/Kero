@@ -28,11 +28,12 @@ void PADControlMotor(s32 chan, u32 command);
  * toggle must live somewhere else (fn_8013F764's own hardcoded
  * activation, or upstream of this function).
  *
- * TRUE 100% - control flow and every field offset/argument confirmed
- * against ground-truth disasm (including the `M2C_FIELD(a, s32*, 0)`
- * master-enable read reusing the ORIGINAL array base, not the current
- * loop element - initially misread by m2c as a stray `*a` dereference),
- * rawdiff IDENTICAL.
+ * NonMatching, 40 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10, same
+ * audit/false-claim class as fn_8013F764.c's own comment. The field-
+ * offset/argument analysis above (including the `M2C_FIELD(a, s32*, 0)`
+ * master-enable read reusing the ORIGINAL array base) is still believed
+ * correct; real residual not yet characterized.
  */
 void fn_8013F7B8(void *a, s32 b) {
     void *elem;

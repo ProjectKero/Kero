@@ -20,9 +20,15 @@ extern f32 lbl_8029FF28; /* 0.0f */
  * confirmed/named. Quantizes the final +0x14 value to the output byte
  * (+0x3).
  *
- * TRUE 100% - control flow and every field offset confirmed against
- * ground-truth disasm, including both `cror eq,lt,eq` <= branch
- * conditions m2c misread as `==`, rawdiff IDENTICAL.
+ * NonMatching, 40 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10, same
+ * audit/false-claim class as fn_8013F764.c's own comment. Field offsets
+ * and both `cror eq,lt,eq` <= branch conditions still believed correct.
+ * Same real residual class as fn_8013F9E8.c's own comment: retail loads
+ * `lbl_8029FF28` (0.0f) once and reuses the register across the whole
+ * function; this compile reloads it at each use. Tried the same
+ * hoisted-local fix as that sibling - zero effect here (40 -> 40, not a
+ * regression but not an improvement either). Not chased further.
  */
 void fn_8013FAC8(void *arg0, f32 farg0) {
     f32 temp_f0;

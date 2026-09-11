@@ -28,13 +28,19 @@ extern void (*lbl_80261AE8[4])(void *, f32);
  * own first-cut guessed). See lbl_80261AE8's own comment above for the
  * table contents/indexing scheme.
  *
- * TRUE 100% - control flow and every field offset/argument confirmed
- * against ground-truth disasm, rawdiff IDENTICAL.
+ * TRUE 100%, independently rawdiff-verified 2026-09-10 (the prior "TRUE
+ * 100%" claim here was never actually checked and was false - 1 real
+ * diff, found via a report.json audit of this whole cluster, see
+ * fn_8013F718.c's own comment). Real fix: `idx` needs `u8`, not `u32` -
+ * even though it's already masked to 0-127 via `& 0x7F` so the VALUE is
+ * identical either way, MWCC only emits retail's real `clrlslwi`
+ * (clear-then-shift) instead of a plain `slwi` when the local is
+ * declared byte-width.
  */
 void fn_8013F894(void *a, f32 dt) {
     void *elem;
     s32 i;
-    u32 idx;
+    u8 idx;
 
     if (a) {
         elem = a;

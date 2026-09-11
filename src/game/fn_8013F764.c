@@ -19,8 +19,14 @@
  * game/fn_80095BFC.c - see game/fn_8013F764.h's own doc comment for
  * known bugs in several of those callers' local externs, not yet swept.
  *
- * TRUE 100% - control flow and every field offset/argument confirmed
- * against ground-truth disasm, rawdiff IDENTICAL.
+ * NonMatching, 18 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10 after a
+ * report.json audit found the whole fn_8013F7xx-fn_8013FBxx cluster
+ * (7 siblings, all from the same unverified m2c_sweep batch) carrying
+ * the same false claim - see fn_8013F718.c's own comment for the first
+ * instance found. Control flow/field offsets believed correct (not
+ * independently re-derived this pass); real residual not yet
+ * characterized.
  */
 void fn_8013F764(void *a, s32 b, f32 c, f32 d, f32 e, f32 f) {
     void *elem;

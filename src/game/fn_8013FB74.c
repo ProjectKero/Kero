@@ -17,9 +17,15 @@ extern f32 lbl_8029FF28; /* 0.0f */
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  *
- * TRUE 100% - control flow and every field offset confirmed against
- * ground-truth disasm, including both `cror eq,gt/lt,eq` >=/<= branch
- * conditions m2c misread as `==`, rawdiff IDENTICAL.
+ * NonMatching, 14 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10, same
+ * audit/false-claim class as fn_8013F764.c's own comment. Field offsets
+ * and both `cror eq,gt/lt,eq` >=/<= branch conditions still believed
+ * correct. Real residual: the `& ~0xFE` bit-clear compiles to retail's
+ * `li r4,0; rlwimi r0,r4,1,24,30` here but a plain `clrlwi r0,r0,31` in
+ * this compile - tried the shifted-literal form (`~(0x7F << 1)`) per
+ * this project's usual bit-clear lever, zero effect. Also one small
+ * branch-target/length shift upstream of that. Not chased further.
  */
 void fn_8013FB74(void *arg0, f32 farg0) {
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {

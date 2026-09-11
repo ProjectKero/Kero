@@ -19,9 +19,16 @@ extern f32 lbl_8029FF28; /* 0.0f */
  * with an explicit zero short-circuit when it's at/below the +0x1C
  * bound.
  *
- * TRUE 100% - control flow and every field offset confirmed against
- * ground-truth disasm, including all 4 `cror eq,lt/gt,eq` <=/>= branch
- * conditions m2c misread as `==`, rawdiff IDENTICAL.
+ * NonMatching, 34 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10, same
+ * audit/false-claim class as fn_8013F764.c's own comment. Field offsets
+ * and all 4 `cror eq,lt/gt,eq` <=/>= branch conditions still believed
+ * correct. Real residual: retail loads `lbl_8029FF28` (0.0f) ONCE at
+ * function entry and reuses that same register for both the initial
+ * `<= 0` comparison and the later `field0x10 = 0.0f` store; this
+ * compile reloads it fresh at each use. Tried hoisting it into a single
+ * named `zero` local used at all 3 sites - regressed (34 -> 50 diffs),
+ * reverted. Not chased further.
  */
 void fn_8013F9E8(void *arg0, f32 farg0) {
     f32 temp_f0;

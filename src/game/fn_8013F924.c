@@ -26,10 +26,17 @@ f32 fn_80140A30(f32 a, f32 b);
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3).
  *
- * TRUE 100% - control flow and every field offset/argument confirmed
- * against ground-truth disasm (including 4 `cror eq,lt/gt,eq` <=/>=
- * branch conditions m2c misread as `==`, and the fn_80140A30
- * missing-arg bug above), rawdiff IDENTICAL.
+ * NonMatching, 49 real diffs - the "TRUE 100%" claim here was never
+ * actually rawdiff-verified and was false; corrected 2026-09-10, same
+ * audit/false-claim class as fn_8013F764.c's own comment. Field offsets/
+ * arguments (including the fn_80140A30 missing-arg fix) still believed
+ * correct. Two stacked real residuals: the same lbl_8029FF28 register-
+ * caching class as fn_8013F9E8.c/fn_8013FAC8.c's own comments (tried
+ * the same hoisted-local fix here too, zero effect); and a real 16-byte
+ * stack-frame gap (retail 0x20, this compile 0x30) from an extra saved
+ * f31 + `psq_st` our compile emits that retail doesn't, likely tied to
+ * how `lbl_8029FF2C` (0.5f) survives across the `fn_80140A30` call -
+ * not yet root-caused. Not chased further.
  */
 void fn_8013F924(void *arg0, f32 farg0) {
     f32 level;
