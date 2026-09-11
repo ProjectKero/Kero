@@ -88,40 +88,56 @@ BOOL PADInit(void) {
 }
 
 /**
- * 98.96% - direct port of the real Dolphin SDK PADRead (verbatim structural
- * match to tww's own real src/dolphin/pad/Pad.c PADRead - confirmed via m2c
- * before writing, not hand-disasm). PADDisable is inlined here (matches
- * tww's own -O4 inlining of it into this one caller) rather than landed as
- * its own function; Kero's own build additionally clears BarrelBits inside
- * it, unlike tww's reference PADDisable (confirmed via disasm).
+ * Direct port of the real Dolphin SDK PADRead (verbatim structural match to
+ * tww's own real src/dolphin/pad/Pad.c PADRead - confirmed via m2c before
+ * writing, not hand-disasm). PADDisable is inlined here (matches tww's own
+ * -O4 inlining of it into this one caller) rather than landed as its own
+ * function; Kero's own build additionally clears BarrelBits inside it,
+ * unlike tww's reference PADDisable (confirmed via disasm).
  *
- * RECHECKED 2026-09-10: this was previously described as "the same -O4
- * register-preference class... not chased further" - that framing
- * undersold the gap (178/1044 raw_bytes_match words differ across 57/193
- * mismatched instructions, not a small tie). Root-caused the actual
- * trigger: retail computes `chanBit = PAD_CHAN0_BIT >> chan` directly into
- * its long-lived register (`srw r27, r30, r25`), but this compile computes
- * it into a scratch register first and then copies it (`srw r3, r30, r25`
- * / `addi r26, r3, 0x0`) - one genuine extra instruction, which is also
- * exactly the file's whole +4-byte length delta (772 vs 768). That single
- * extra move then cascades into a consistent whole-function register
- * renumbering (r25/r26/r27/r28/r29 all shifted by one vs retail) for
- * every instruction after it - explains why the diff looks huge despite
- * being logically identical throughout. Tried: `register u32 chanBit`,
- * `int chan` vs `s32 chan` (the documented MWCC typedef-register-alloc
- * lever), and reordering `chanBit`/`chan`/`data`/`disableEnabled`
- * declarations to match pikmin2's real local order - none changed the
- * extra move or the offset. This is a good decomp-permuter candidate
- * (single clear extra-instruction target) but wasn't run this session;
- * flagged for a follow-up permuter pass rather than presented as a
- * confirmed-unfixable tie.
+ * RECHECKED 2026-09-10: previously 178/1044 raw_bytes_match words differed
+ * (57/193 mismatched instructions) from one genuine extra instruction -
+ * retail computes `chanBit = PAD_CHAN0_BIT >> chan` directly into its
+ * long-lived register, but this compile computed it into a scratch
+ * register first and then copied it, cascading into a whole-function
+ * register renumbering downstream. Closed via a dedicated decomp-permuter
+ * run (genetic mode, ~269,000 iterations, `-j 16 --stop-on-zero`): down to
+ * 5/1044 words (prologue/epilogue only - every real instruction body-wide
+ * now matches retail). The fix is 2 stacked, permuter-found artificial
+ * perturbations with no confirmed basis in retail's real source (flagged
+ * per this project's own "semantically-empty perturbation" precedent, see
+ * kero_permuter_playbook memory): merging `disableEnabled`/`chanBit` into
+ * one `BOOL slot[2]` array, and adding a 2nd, redundant `chanBitAlias`
+ * copy of `chanBit` used at 3 of the 6 masking sites in the inlined
+ * PADDisable block (which specific sites use which name is itself part of
+ * the perturbation, not meaningful). Manually re-verified real logic is
+ * unchanged (every operation/callee/mask is identical, just renamed/
+ * duplicated) before landing.
+ *
+ * Remaining 5 diffs are a pure stack-frame-size mismatch: this compile's
+ * frame is 8 bytes larger (0x48 vs retail's 0x40) from the extra locals'
+ * stack-alignment rounding, not a register-numbering issue - every
+ * mismatched word is a `stwu`/`stmw`/`lmw`/`lwz`/`addi` immediate operand
+ * in the prologue/epilogue, nothing in the body. Tried collapsing back to
+ * just the `slot[2]` array without `chanBitAlias` (regressed to 9 diffs)
+ * and dropping the array in favor of 2 loose scalars plus `chanBitAlias`
+ * (regressed to 176 diffs, back to the original register-renumbering
+ * cascade) - both worse than the landed combination. The permuter's own
+ * full search (269k+ iterations) never found a variant closing this last
+ * 8-byte gap either; a genuine plateau on the current structure, not
+ * chased further.
  */
 u32 PADRead(PADStatus *status) {
     BOOL enabled;
-    BOOL disableEnabled;
-    u32 chanBit;
+    /* [0] = disableEnabled (inlined-PADDisable's own OSDisableInterrupts
+     * result), [1] = chanBit - a permuter-found artificial 2-slot array
+     * merge (see this function's own doc comment for why). */
+    BOOL slot[2];
     s32 chan;
     u32 data[2];
+    /* A 2nd, redundant copy of chanBit - also permuter-found, no
+     * confirmed basis in retail's real source (see doc comment). */
+    BOOL chanBitAlias;
     u32 sr;
     u32 motor;
 
@@ -129,72 +145,76 @@ u32 PADRead(PADStatus *status) {
     motor = 0;
 
     for (chan = 0; chan < SI_MAX_CHAN; chan++, status++) {
-        chanBit = PAD_CHAN0_BIT >> chan;
+        slot[1] = PAD_CHAN0_BIT >> chan;
 
-        if (PendingBits & chanBit) {
+        if (PendingBits & slot[1]) {
             PADReset(0);
             status->err = PAD_ERR_NOT_READY;
             memset(status, 0, 0xA);
-        } else if ((ResettingBits & chanBit) || ResettingChan == chan) {
+        } else if ((ResettingBits & slot[1]) || ResettingChan == chan) {
             status->err = PAD_ERR_NOT_READY;
             memset(status, 0, 0xA);
-        } else if (!(EnabledBits & chanBit)) {
+        } else if (!(EnabledBits & slot[1])) {
             status->err = PAD_ERR_NO_CONTROLLER;
             memset(status, 0, 0xA);
-        } else if (SIIsChanBusy(chan)) {
-            status->err = PAD_ERR_TRANSFER;
-            memset(status, 0, 0xA);
         } else {
-            sr = SIGetStatus(chan);
-            if (sr & SI_ERROR_NO_RESPONSE) {
-                SIGetResponse(chan, data);
+            chanBitAlias = slot[1];
+            if (SIIsChanBusy(chan)) {
+                status->err = PAD_ERR_TRANSFER;
+                memset(status, 0, 0xA);
+            } else {
+                sr = SIGetStatus(chan);
+                if (sr & SI_ERROR_NO_RESPONSE) {
+                    SIGetResponse(chan, data);
 
-                if (WaitingBits & chanBit) {
-                    status->err = PAD_ERR_NONE;
-                    memset(status, 0, 0xA);
+                    if (WaitingBits & slot[1]) {
+                        status->err = PAD_ERR_NONE;
+                        memset(status, 0, 0xA);
 
-                    if (!(CheckingBits & chanBit)) {
-                        CheckingBits |= chanBit;
-                        SIGetTypeAsync(chan, PADReceiveCheckCallback);
+                        if (!(CheckingBits & chanBitAlias)) {
+                            CheckingBits |= chanBitAlias;
+                            SIGetTypeAsync(chan, PADReceiveCheckCallback);
+                        }
+                    } else {
+                        /* PADDisable(chan), inlined - Kero's own real build
+                         * also clears BarrelBits here, unlike tww's
+                         * reference PADDisable (confirmed via disasm, not a
+                         * guess). */
+                        slot[0] = OSDisableInterrupts();
+                        SIDisablePolling(slot[1]);
+                        EnabledBits &= ~chanBitAlias;
+                        WaitingBits &= ~slot[1];
+                        CheckingBits &= ~chanBitAlias;
+                        PendingBits &= ~chanBitAlias;
+                        BarrelBits &= ~slot[1];
+                        OSSetWirelessID(chan, 0);
+                        OSRestoreInterrupts(slot[0]);
+
+                        status->err = PAD_ERR_NO_CONTROLLER;
+                        memset(status, 0, 0xA);
                     }
                 } else {
-                    /* PADDisable(chan), inlined - Kero's own real build also
-                     * clears BarrelBits here, unlike tww's reference
-                     * PADDisable (confirmed via disasm, not a guess). */
-                    disableEnabled = OSDisableInterrupts();
-                    SIDisablePolling(chanBit);
-                    EnabledBits &= ~chanBit;
-                    WaitingBits &= ~chanBit;
-                    CheckingBits &= ~chanBit;
-                    PendingBits &= ~chanBit;
-                    BarrelBits &= ~chanBit;
-                    OSSetWirelessID(chan, 0);
-                    OSRestoreInterrupts(disableEnabled);
+                    if (!(SIGetType(chan) & SI_GC_NOMOTOR)) {
+                        motor |= slot[1];
+                    }
 
-                    status->err = PAD_ERR_NO_CONTROLLER;
-                    memset(status, 0, 0xA);
-                }
-            } else {
-                if (!(SIGetType(chan) & SI_GC_NOMOTOR)) {
-                    motor |= chanBit;
-                }
-
-                if (!SIGetResponse(chan, data)) {
-                    status->err = PAD_ERR_TRANSFER;
-                    memset(status, 0, 0xA);
-                } else if (data[0] & 0x80000000) {
-                    status->err = PAD_ERR_TRANSFER;
-                    memset(status, 0, 0xA);
-                } else {
-                    MakeStatus(chan, status, data);
-
-                    if (status->button & 0x2000) {
+                    if (!SIGetResponse(chan, data)) {
                         status->err = PAD_ERR_TRANSFER;
                         memset(status, 0, 0xA);
-                        SITransfer(chan, &CmdReadOrigin, 1, &Origin[chan], 10, PADOriginUpdateCallback, 0);
+                    } else if (data[0] & 0x80000000) {
+                        status->err = PAD_ERR_TRANSFER;
+                        memset(status, 0, 0xA);
                     } else {
-                        status->err = PAD_ERR_NONE;
-                        status->button &= ~0x0080;
+                        MakeStatus(chan, status, data);
+
+                        if (status->button & 0x2000) {
+                            status->err = PAD_ERR_TRANSFER;
+                            memset(status, 0, 0xA);
+                            SITransfer(chan, &CmdReadOrigin, 1, &Origin[chan], 10, PADOriginUpdateCallback, 0);
+                        } else {
+                            status->err = PAD_ERR_NONE;
+                            status->button &= ~0x0080;
+                        }
                     }
                 }
             }
