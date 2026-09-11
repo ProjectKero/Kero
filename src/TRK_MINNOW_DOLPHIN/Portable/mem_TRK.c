@@ -7,9 +7,10 @@
 #define SECTION_INIT
 #endif
 
-/* TRK_fill_mem: real name/size confirmed via disasm (0x800F5094, size
- * 0xBC vs the reference decomp's 0xB8 - a real, not-yet-understood
- * structural difference) - not ported yet. */
+/* TRK_fill_mem: landed in TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c (real
+ * address 0x800F5094, sandwiched between that file's own TRK_flush_cache
+ * and targimpl_2.c - not address-contiguous with this file's own .init
+ * range), see that file's own comment. */
 
 SECTION_INIT void *TRK_memset(void *dst, int val, u32 n) {
     TRK_fill_mem(dst, val, n);

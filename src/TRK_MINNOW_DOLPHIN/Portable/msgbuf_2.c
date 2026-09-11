@@ -4,6 +4,38 @@
 extern BOOL gTRKBigEndian;
 
 /**
+ * @note Address: 0x800F14AC
+ * @note Size: 0x88
+ *
+ * Landed against ac-decomp's real source (msgbuf.c) - prepended, exactly
+ * contiguous with TRKAppendBuffer1_ui32 below (this file's own former
+ * start).
+ */
+DSError TRKAppendBuffer1_ui64(MessageBuffer *buffer, u64 data) {
+    const u8 *byteData;
+    const u8 *bigEndianData;
+    u8 swapBuffer[8];
+
+    if (gTRKBigEndian) {
+        bigEndianData = (const u8 *) &data;
+    } else {
+        byteData = (const u8 *) &data;
+        bigEndianData = swapBuffer;
+
+        swapBuffer[0] = byteData[7];
+        swapBuffer[1] = byteData[6];
+        swapBuffer[2] = byteData[5];
+        swapBuffer[3] = byteData[4];
+        swapBuffer[4] = byteData[3];
+        swapBuffer[5] = byteData[2];
+        swapBuffer[6] = byteData[1];
+        swapBuffer[7] = byteData[0];
+    }
+
+    return TRKAppendBuffer(buffer, bigEndianData, 8);
+}
+
+/**
  * @note Address: 0x800F1534
  * @note Size: 0x64
  *
@@ -58,4 +90,34 @@ DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data) {
     }
 
     return TRKAppendBuffer(buffer, bigEndianData, 2);
+}
+
+/**
+ * @note Address: 0x800F15EC
+ * @note Size: 0x8C
+ *
+ * Landed against ac-decomp's real source (msgbuf.c) - appended, exactly
+ * contiguous with TRKAppendBuffer1_ui16 above AND with msgbuf.c's own
+ * start (TRKAppendBuffer) on the right - kept here rather than a 3rd
+ * file/prepended into msgbuf.c since it's sandwiched between 2 already-
+ * claimed files either way.
+ */
+DSError TRKReadBuffer(MessageBuffer *msg, void *data, u32 length) {
+    DSError error = DS_NoError;
+    u32 bytesLeft;
+
+    if (length == 0) {
+        return DS_NoError;
+    }
+
+    bytesLeft = msg->length - msg->position;
+
+    if (length > bytesLeft) {
+        error = DS_MessageBufferReadError;
+        length = bytesLeft;
+    }
+
+    TRK_memcpy(data, msg->data + msg->position, length);
+    msg->position += length;
+    return error;
 }

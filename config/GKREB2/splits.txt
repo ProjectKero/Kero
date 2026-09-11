@@ -2684,8 +2684,14 @@ TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c:
 TRK_MINNOW_DOLPHIN/Portable/nubinit.c:
 	.text       start:0x800F0BD0 end:0x800F0D50
 
+TRK_MINNOW_DOLPHIN/Portable/msg.c:
+	.text       start:0x800F0D50 end:0x800F0F2C
+
+TRK_MINNOW_DOLPHIN/Portable/msgbuf_3.c:
+	.text       start:0x800F119C end:0x800F139C
+
 TRK_MINNOW_DOLPHIN/Portable/msgbuf_2.c:
-	.text       start:0x800F1534 end:0x800F15EC
+	.text       start:0x800F14AC end:0x800F1678
 
 TRK_MINNOW_DOLPHIN/Portable/msgbuf.c:
 	.text       start:0x800F1678 end:0x800F1958
@@ -2695,7 +2701,7 @@ TRK_MINNOW_DOLPHIN/Portable/serpoll.c:
 	.bss        start:0x8026D254 end:0x8026D268
 
 TRK_MINNOW_DOLPHIN/Portable/usr_put.c:
-	.text       start:0x800F1D24 end:0x800F1D28
+	.text       start:0x800F1D24 end:0x800F1DB0
 
 TRK_MINNOW_DOLPHIN/Portable/dispatch.c:
 	.text       start:0x800F1DB0 end:0x800F1E4C
@@ -2709,17 +2715,20 @@ TRK_MINNOW_DOLPHIN/Portable/msghndlr.c:
 game/SetTrkDispatchWord.c:
 	.text       start:0x800F4690 end:0x800F46AC
 
+TRK_MINNOW_DOLPHIN/Portable/support.c:
+	.text       start:0x800F46AC end:0x800F4F6C
+
 TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c:
 	.text       start:0x800F4F6C end:0x800F505C
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c:
-	.text       start:0x800F505C end:0x800F5094
+	.text       start:0x800F505C end:0x800F5150
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c:
 	.text       start:0x800F5150 end:0x800F54F4
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
-	.text       start:0x800F5728 end:0x800F5748
+	.text       start:0x800F5710 end:0x800F5784
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 	.text       start:0x800F5784 end:0x800F598C
@@ -2728,7 +2737,7 @@ TRK_MINNOW_DOLPHIN/Portable/TargetGetPC.c:
 	.text       start:0x800F598C end:0x800F599C
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_9.c:
-	.text       start:0x800F5A84 end:0x800F5C54
+	.text       start:0x800F599C end:0x800F5C54
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 	.text       start:0x800F5C54 end:0x800F5E70
@@ -2743,7 +2752,7 @@ TRK_MINNOW_DOLPHIN/Portable/TargetVersions.c:
 	.text       start:0x800F5F74 end:0x800F5F98
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c:
-	.text       start:0x800F6770 end:0x800F6A00
+	.text       start:0x800F63D0 end:0x800F6A00
 	.rodata     start:0x80163918 end:0x80163928
 
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_impl.c:
@@ -2780,6 +2789,9 @@ TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c:
 
 MSL/CloseConsole.c:
 	.text       start:0x800F73F8 end:0x800F747C
+
+MSL/ReadWriteConsole.c:
+	.text       start:0x800F747C end:0x800F75F4
 
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800F75F4 end:0x800F76BC

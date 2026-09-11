@@ -207,14 +207,19 @@ extern s32 MaybeIsTRKConnected;
 DSError TRKTargetVersions(DSVersions *versions);
 DSError TRKTargetSupportMask(u8 *mask);
 DSError TRKTargetCPUType(DSCPUType *cpuType);
-DSError TRKTargetAccessDefault(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessFP(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessExtended1(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessExtended2(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+/* first/last are real u32 here (not u16, despite their sole real caller -
+ * msghndlr.c's TRKDoReadRegisters/TRKDoWriteRegisters - only ever holding
+ * u16 locals) - confirmed via disasm of TRKTargetAccessDefault/FP/
+ * Extended1: retail compares/uses the raw incoming register directly, no
+ * `clrlwi` mask, which a u16 parameter here would have cost. */
+DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended2(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
 DSError TRKTargetFlushCache(u8 options, void *start, void *end);
 DSError TRKTargetStop(void);
 u32 TRKTargetGetPC(void);
-DSError TRKTargetSingleStep(u8 count, BOOL isOver);
+DSError TRKTargetSingleStep(u32 count, BOOL isOver);
 DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL isOver);
 void SetUseSerialIO(u8 value);
 u8 GetUseSerialIO(void);
@@ -242,7 +247,7 @@ void *TRK_memset(void *dst, int val, u32 n);
 void TRK_fill_mem(void *dst, int val, u32 n);
 
 void usr_put_initialize(void);
-void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
+BOOL usr_puts_serial(const char *str);
 
 /* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
  * constant 0x54 - real signature confirmed via ac-decomp's own trk.h. */
