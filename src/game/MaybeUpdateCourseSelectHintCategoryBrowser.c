@@ -66,6 +66,15 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  * the detail-widget's poll result across its `== -1` test in case 2 -
  * tried scoping it to a fresh local, made things worse (2 -> 5 diffs),
  * reverted; not chased further.
+ *
+ * RE-CHECKED 2026-09-10: retried the residual with 3 more angles (block-
+ * scoping BOTH case 1's and case 2's `result` into their own case-local
+ * declarations instead of just case 2's; swapping `result`/`actorFieldC`
+ * declaration order; flipping the comparison to `-1 == result`) - the
+ * block-scope-both variant regressed identically to the earlier fresh-
+ * local attempt (2 -> 5 diffs), the other two were no-ops (still 2).
+ * Confirmed plateau, not a short-run false negative from casual manual
+ * tries; a real permuter run is the remaining lever.
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
