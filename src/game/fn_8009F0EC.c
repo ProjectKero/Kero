@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
 #include "game/GameState.h"
+#include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
 
 extern void *g_actorManager;
@@ -14,8 +16,13 @@ extern s32 fn_800AF1C4(void);
  * @note Size: 0x240
  *
  * Movie state's own per-frame update helper - real caller:
- * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), called alongside
- * fn_8009EF48 (game/fn_8009EF48.c). On `state->unk2==0` (first tick):
+ * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), entry 0 of its own
+ * 8-entry `lbl_80172BC0` function-pointer dispatch table (indexed by
+ * `state->unk0`, called `(state, pad, dt)` - `dt` unused here, kept for
+ * signature consistency with sibling entries per
+ * kero_dispatch_table_signature_consistency; `pad->trg` (newly-pressed
+ * buttons this frame, see include/game/GameSystem.h's PadSlot) IS used).
+ * On `state->unk2==0` (first tick):
  * sets a flag on `state->unk10`'s own `+0x20` field, releases
  * `state->unk14` via fn_800BC618 if set, sets `actor->unk44->unk14` to
  * either `0xA` (with `actor->unk18` copied from `state->unk71`) or `0`
@@ -26,8 +33,11 @@ extern s32 fn_800AF1C4(void);
  * playback (`fn_800AF078(0)`) on any other non-`-1` result. Then runs a
  * real 21-entry internal switch on `actor->unk44->unk14` (NOT `state`'s
  * own field) - a real per-phase sub-state machine, several cases play a
- * UI sound via MaybePlayUISound before advancing. Case semantics beyond
- * the traced control flow (which case does what gameplay-wise) are not
+ * UI sound via MaybePlayUISound before advancing. Cases 1/3 toggle
+ * `state->unk3` on any vertical-navigation input (real PAD_BUTTON_DOWN/
+ * UP plus their synthesized substick/stick equivalents) and advance the
+ * phase on PAD_BUTTON_A/B (confirm/cancel). Case semantics beyond the
+ * traced control flow (which case does what gameplay-wise) are not
  * independently confirmed. Case 20 increments a u16 counter at
  * `g_currentSaveSlot+0x84` up to 50, triggering `fn_80026D7C(0x29)` once
  * it hits the cap - real field name/purpose not confirmed beyond that.
@@ -39,7 +49,7 @@ extern s32 fn_800AF1C4(void);
  * object jump table, a known project limitation) - extracted directly
  * from the retail DOL's raw bytes instead.
  */
-s32 fn_8009F0EC(void *state, void *arg1) {
+s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0x44);
     s32 result;
     u32 bits;
@@ -87,20 +97,21 @@ s32 fn_8009F0EC(void *state, void *arg1) {
     case 3:
         *(u32 *) ((u8 *) state + 4) |= 1;
 
-        if ((*(u32 *) ((u8 *) arg1 + 8) & 0x33000C) != 0) {
+        if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
+                PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
             *(u8 *) ((u8 *) state + 3) ^= 1;
             MaybePlayUISound(0x177);
         }
 
-        bits = *(u32 *) ((u8 *) arg1 + 8) & 0x300;
+        bits = pad->trg & (PAD_BUTTON_B | PAD_BUTTON_A);
         if (bits == 0) {
             return -1;
         }
 
-        if (bits & 0x200) {
+        if (bits & PAD_BUTTON_B) {
             MaybePlayUISound(0x17B);
             *(s32 *) ((u8 *) actor + 0x18) = -1;
-        } else if (bits & 0x100) {
+        } else if (bits & PAD_BUTTON_A) {
             *(s32 *) ((u8 *) actor + 0x18) = (*(u8 *) ((u8 *) state + 3) == 0);
             MaybePlayUISound(0x178);
         }
