@@ -4,12 +4,7 @@
 #include "game/fn_8009D334.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
-
-extern void fn_8009C40C(void *ctx, s32 code); /* no shared header exists project-wide for this one yet -
-                                                * real 2-arg signature confirmed via this call site (r3 is
-                                                * never reloaded between function entry and the `bl`, so it's
-                                                * still the live `state` argument) - same call shape already
-                                                * confirmed by the address-adjacent game/fn_8009E2E8.c. */
+#include "game/fn_8009C40C.h"
 extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
                                                * call shape as game/fn_8009E2E8.c's own fn_80099F2C(0x1B3,
                                                * 0x154, 1) call (an "open/start something, cache the handle"

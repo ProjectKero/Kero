@@ -6,14 +6,11 @@
 #include "game/fn_8009D334.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
+#include "game/fn_8009C40C.h"
 
 extern s32 strcmp(const char *a, const char *b);
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.c's own top comment for the
                                          * full identification of this save-record validation magic string. */
-
-extern void fn_8009C40C(void *ctx, s32 code); /* no shared header exists project-wide for this one yet - see
-                                                * game/fn_8009E2E8.c's own comment for the real 2-arg
-                                                * signature confirmation. */
 extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
                                                * "open/start something, cache the handle" helper
                                                * game/fn_8009E2E8.c/game/fn_8009E868.c already use. */

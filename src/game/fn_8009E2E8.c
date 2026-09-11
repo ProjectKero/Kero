@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8009C40C.h"
 
-void fn_8009C40C(void *ctx, s32 code);              /* extern */
 s32 fn_80099F2C(s32 a, s32 b, s32 c);               /* extern */
 s32 fn_8009D334(void *ctx, s32 code);               /* extern */
 void fn_800AEF3C(s32 code);                         /* extern */
