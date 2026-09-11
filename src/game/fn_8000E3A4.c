@@ -8,23 +8,23 @@
 #include "game/FloatSplitUtil.h"
 #include "game/fn_800A5E64.h"
 #include "game/fn_80140A30.h"
+#include "game/fn_8000D4C4.h"
+#include "game/fn_8000DB20.h"
+#include "game/fn_8000E18C.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
  * auto_01_8000D4C4_text.o blob keep it neighboring) */
-extern void fn_8000D4C4(void *ctx, u8 slot, f32 x, f32 y, f32 z);
 
 /* real body at 0x8000DB20, still raw asm - draws the `.L_8000FEC0`-shared
  * post-switch tail for the "state 6" case (index 6 of jumptable_80166420,
  * see this function's own switch below) as well as a few
  * UpdateLevelState*-family callers directly. */
-extern void fn_8000DB20(void *ctx, void *activeRecord);
 
 /* real body at 0x8000E18C, still raw asm - the "state 10/results" case's
  * own text-banner draw helper (7 args confirmed via this call site's own
  * disasm: ctx, a level-result id, 2 packed string-table s32 pairs, and
  * the shared per-frame dt). */
-extern void fn_8000E18C(void *ctx, s32 resultId, s32 strA, s32 strB, s32 strC, s32 strD, f32 dt);
 
 /* real body at 0x800A1BE0, still raw asm - draws one localized rank/name
  * banner (id, dst rect, string table entry {ptr,len}, dt); called from

@@ -15,6 +15,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/MaybeSetSlotModeFlag.h"
+#include "game/fn_80009664.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -28,7 +29,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
  * game/fn_800966BC.c's own `fn_80095534(arg0, varR30, arg1, farg0)`
  * call, structurally identical shape/argument order at the analogous
  * call site). Not yet independently decompiled. */
-extern void fn_80009664(void *ctx, void *marker, PadSlot *pad, f32 dt);
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 extern void fn_800111F4(s32 a, s32 b);
 /* Real 1-arg (out-buffer) call shape confirmed via game/fn_80092000.c's

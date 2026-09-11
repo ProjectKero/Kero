@@ -11,6 +11,8 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_800191D4.h"
+#include "game/fn_80011DD0.h"
+#include "game/fn_8001211C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -42,8 +44,6 @@ extern f32 fn_801405A4(f32 x);
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/fn_800191D4 sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
-extern s32 fn_80011DD0(void *actor, void *obj, void *dst, f32 threshold);
-extern s32 fn_8001211C(void *actor, f32 threshold);
 extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
 
 /**

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/WorkerThread.h"
+#include "game/fn_8000D050.h"
 
 /* Real 4-arg call shape confirmed via this call site's own disasm - same
  * shadowed-header situation game/HubTransitionEntry.c's own top comment
@@ -9,7 +10,7 @@
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
-extern void fn_8000D050(void *ctx);                /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
+/* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
 extern s8 g_frameTimeNeedsReset;
 

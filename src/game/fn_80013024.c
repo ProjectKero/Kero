@@ -91,10 +91,7 @@ extern f32 lbl_8029CB30;
  * own codegen is left to decide the reload, matching the fact that
  * fn_80020134/fn_80020874/fn_8001AF10/fn_8001B718/fn_8001A7B8 (already
  * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-extern void fn_80020F78(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001FA6C(void *arg0, void *arg1, f32 farg0);
 extern void fn_8001E15C(void *arg0, void *arg1, f32 farg0);
-extern void fn_80018EF0(void *arg0, void *arg1, f32 farg0);
 /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
 /* fn_8001C7C8.h/fn_8001D348.h - real definitions both confirmed decompiled;
  * fn_8001C7C8's real return type is f32 (see its own header), discarded
@@ -103,11 +100,6 @@ extern void fn_80018EF0(void *arg0, void *arg1, f32 farg0);
  * flagged void by a scattered-extern scan; fixed to match). */
 #include "game/fn_8001C7C8.h" /* same note as fn_8001EF20 */
 #include "game/fn_8001D348.h"
-extern void fn_8001884C(void *arg0, void *arg1, f32 farg0);
-extern void fn_80016468(void *arg0, void *arg1, f32 farg0);
-extern void fn_80015C70(void *arg0, void *arg1, f32 farg0);
-extern void fn_800151E8(void *arg0, void *arg1, f32 farg0);
-extern void fn_80014928(void *arg0, void *arg1, f32 farg0);
 
 extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
@@ -125,6 +117,14 @@ extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8000716C.h"
 #include "game/fn_800071FC.h"
 #include "game/fn_80007420.h"
+#include "game/fn_80014928.h"
+#include "game/fn_800151E8.h"
+#include "game/fn_80015C70.h"
+#include "game/fn_80016468.h"
+#include "game/fn_8001884C.h"
+#include "game/fn_80018EF0.h"
+#include "game/fn_8001FA6C.h"
+#include "game/fn_80020F78.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern void fn_80050470(f32 *v);

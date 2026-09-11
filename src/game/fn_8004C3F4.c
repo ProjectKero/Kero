@@ -12,6 +12,7 @@
 #include "game/Fmodf.h"
 #include "game/MaybeSetRenderSlotFlags2.h"
 #include "game/fn_80042AE8.h"
+#include "game/fn_80032C58.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -53,7 +54,6 @@ extern void fn_8002F544(s32 a, u16 b, s32 c, f32 d);
  * anyway). Not yet independently reverified against retail bytes for
  * this specific residual. */
 extern void *fn_8002F588(void *ctx);
-extern void *fn_80032C58(void *ctx, s32 a);
 extern void fn_80042794(void *dst, void *src);
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (dst, out, src) confirmed at this function's own case-0 call site;

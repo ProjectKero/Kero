@@ -7,6 +7,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/fn_80011944.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -29,7 +30,6 @@ extern f32 lbl_8029CB08;
  * the rest are far below it - all left as evidenced externs, signatures
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
-extern s32 fn_80011944(void *actor, void *obj, f32 *out, s32 zero);
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_8003E3D4(void *a, void *b);

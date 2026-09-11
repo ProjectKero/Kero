@@ -129,6 +129,14 @@
 #include "game/Nop_800BE6B8.h"
 #include "game/Nop_800BEB88.h"
 #include "game/sweep_data/MaybeUpdateMusicStreamState.h"
+#include "game/sweep_data/fn_80032EF8.h"
+#include "game/sweep_data/fn_80037D54.h"
+#include "game/sweep_data/fn_8003851C.h"
+#include "game/sweep_data/fn_800391DC.h"
+#include "game/sweep_data/fn_8003BC88.h"
+#include "game/sweep_data/fn_8003C4A0.h"
+#include "game/sweep_data/fn_8003CEA4.h"
+#include "game/sweep_data/fn_8003DC4C.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1628,22 +1636,14 @@ extern void fn_8007C4D4(void);
 extern void fn_800786C8(void);
 extern void fn_80077818(void);
 extern void fn_800AB738(void);
-extern void fn_80037D54(void);
 extern void fn_800AB21C(void);
-extern void fn_8003DC4C(void);
-extern void fn_8003CEA4(void);
-extern void fn_8003C4A0(void);
 extern void fn_8004FEB8(void);
 extern void fn_80055D38(void);
 extern void fn_800556EC(void);
 extern void fn_800690F0(void);
 extern void fn_8004FA60(void);
 extern void fn_80050B00(void);
-extern void fn_80032EF8(void);
-extern void fn_800391DC(void);
-extern void fn_8003851C(void);
 extern void fn_8008F4C8(void);
-extern void fn_8003BC88(void);
 extern void fn_80055290(void);
 extern void fn_800AA834(void);
 extern void Nop_800AA830(void);

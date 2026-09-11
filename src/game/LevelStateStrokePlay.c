@@ -216,9 +216,9 @@ void InitLevelStateStrokePlay(void) {
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80007C20.h"
 #include "game/fn_80008058.h"
+#include "game/fn_80010238.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_800CC804(s32 channel);
-    extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);
     extern void fn_80134AC8(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7);
 /* real signature, game/fn_800ABFE0.c (no shared header) */

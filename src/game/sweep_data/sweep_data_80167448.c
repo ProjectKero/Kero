@@ -37,10 +37,10 @@
 
 #include <dolphin/types.h>
 #include "game/SongBank.h"
+#include "game/sweep_data/fn_8002F8D8.h"
 
 extern void OpDispatchLevelDataField(void);
 extern void OpStartChampionOrStrokePlayPreset(void);
-extern void fn_8002F8D8(void);
 extern void fn_80035650(void);
 extern void fn_8003E43C(void);
 extern void fn_8003E518(void);

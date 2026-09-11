@@ -20,6 +20,11 @@
 #include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
+#include "game/fn_80010B8C.h"
+#include "game/fn_800114F4.h"
+#include "game/fn_80021FE8.h"
+#include "game/fn_8002226C.h"
+#include "game/fn_80022368.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,11 +45,6 @@ extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BCC38(void *actor, void *anim, s32 flag);
 extern void fn_800BCD38(void *actor, void *anim);
 extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
-extern void fn_800114F4(void *anim, s32 rank);
-extern s32 fn_80010B8C(void *child1);
-extern void fn_80021FE8(void *anim, void *pos);
-extern void fn_8002226C(void *anim, void *pos, void *slotMode);
-extern void fn_80022368(void *anim, void *pos, void *slotMode);
 extern void fn_8004F678(void);
 /* 2 real declared shapes exist elsewhere for this address:
  * game/fn_80016ADC.c's own `(s32 a, f32 b, f32 c, f32 d, f32 e)` (no s8,

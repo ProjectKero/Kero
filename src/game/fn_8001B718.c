@@ -23,6 +23,8 @@ extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_800191D4.h"
 #include "game/fn_8001A7B8.h"
 #include "game/fn_80006F3C.h"
+#include "game/fn_80011DD0.h"
+#include "game/fn_8001211C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -57,8 +59,6 @@ extern f32 lbl_8029CB80;
  * site, not chased transitively. */
 extern void fn_8004F678(void *levelData);
 extern void fn_8004FA08(void *actor);
-extern s32 fn_80011DD0(void *actor, void *obj, void *dst, f32 threshold);
-extern s32 fn_8001211C(void *actor, f32 threshold);
 /* fn_8001C3B8's real arity is genuinely ambiguous across this cluster's
  * own call sites (fn_8001A7B8 calls it with just 3 args; here a 4th
  * float - the pre-update Y position, resident in f2 at the real `bl` -
