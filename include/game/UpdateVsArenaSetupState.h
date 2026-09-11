@@ -129,7 +129,17 @@ typedef struct VsArenaSetupState {
                                   * polarity as availableCharacterMask */
     struct {
         f32 value;         /* fed to fn_800C5A2C/fn_800C5A74 as the counter itself */
-        u8 pad[4];
+        u8 active;         /* NOT alignment padding - a real per-tab gate byte, confirmed
+                             * via game/MaybeUpdateVsArenaState.c: that function reads
+                             * tabGlow[0..3].active to conditionally call one of 4 still-
+                             * unclaimed per-tab update functions (fn_800C2FC0/fn_800C3314/
+                             * fn_800C3668/fn_800C3A08), and tabGlow[4..7].active to
+                             * conditionally call fn_800C3E7C(state, 0..3) - the real
+                             * per-player GET READY tab updater (tabs 4-7 == states 6-9,
+                             * GET READY for players 0-3, matching this field's own
+                             * per-tab state-index comment below). */
+        u8 padD[3];         /* remaining 3 bytes, never read by MaybeUpdateVsArenaState -
+                              * still genuinely unconfirmed */
     } tabGlow[8];          /* 0xBC: per-tab (state 0/1/2/{3,4,5}/6/7/8/9) highlight fade */
     f32 unkFC;             /* 0xFC: generic per-frame flash timer for the character/frog/item-pick states */
     u8 pad100[0x11C - 0x100];

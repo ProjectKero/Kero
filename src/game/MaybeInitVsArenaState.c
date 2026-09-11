@@ -15,7 +15,7 @@
 
 extern void *g_actorManager;
 extern void *g_currentSaveSlot;
-extern void *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
+extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 lbl_80167448[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 extern u8 lbl_80262520[0xA0];  /* shared progress-bar widget */
 extern u8 lbl_802624E0[0x40]; /* shared fade widget */

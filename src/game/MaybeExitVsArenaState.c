@@ -2,13 +2,12 @@
 #include "game/MaybeExitVsArenaState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
+#include "game/UpdateVsArenaSetupState.h"
 
-extern void *lbl_8029C198; /* VsArenaSetupState's own real backing storage global, see game/MaybeInitVsArenaState.c's own extern comment - real struct layout only partially confirmed, this function reads several fields none of the sibling VS-Arena functions have independently named yet */
+extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global, see game/MaybeInitVsArenaState.c's own extern comment. Retyped from void* to VsArenaSetupState* 2026-09-11 once game/MaybeUpdateVsArenaState.c confirmed the real struct type (include/game/UpdateVsArenaSetupState.h) - most of the fields THIS function reads (+0x65..0x80) still aren't individually named there yet, kept as raw offset casts below. */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup; own stride-0x24 per-player array starts at +4, confirmed via game/ResultsState.c/game/ScorecardStateUpdate.c/game/CharacterSelectState.c - this function WRITES into it (the inverse direction of game/MaybeExitVsSetupState.c, which reads it) */
 extern void *g_actorManager;
-
-extern void ClearPadSlotFlags(s32 slot);
 
 /**
  * @note Address: 0x800C4CA4
