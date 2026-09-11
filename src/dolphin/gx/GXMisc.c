@@ -12,9 +12,23 @@
 
 /* __GXSetVAT: writes the 8 dirty VAT slots' A/B/C registers (real BP groups
  * 0x70-0x77/0x80-0x87/0x90-0x97), then clears the dirty mask. Verified via
- * m2c + direct disasm (store widths confirmed u8,u8,u32 per register). */
+ * m2c + direct disasm (store widths confirmed u8,u8,u32 per register).
+ *
+ * Real SDK match confirmed against ac-decomp's src/static/dolphin/gx/
+ * GXAttr.c: loop counter is `u8 i`, not `s32` - the s32 version compiled
+ * a whole extra manual-loop-vs-... mismatch (28/65 raw diffs incl. a
+ * bound-check shape difference); switching to u8 (matching real source
+ * exactly) dropped it to 15/39, now instruction-count-identical to
+ * retail. Remaining 15-word residual is a pure 3-way register-role
+ * rotation (retail: r9=zero-extended loop index, r10=__GXData pointer,
+ * r11=running byte offset into the vat arrays; this compile picks
+ * r9=pointer, r10=offset, r11=index) - tried reproducing the real
+ * macro's own dead `regAddr` local (GX_WRITE_SOME_REG4 computes but
+ * never uses `regAddr = addr`) in case MWCC's allocator were sensitive
+ * to it, no effect (cleanly dead-code-eliminated). Not chased further;
+ * a permuter run is the natural next lever for the pure renumbering. */
 void __GXSetVAT(void) {
-    s32 i;
+    u8 i;
     for (i = 0; i < 8; i++) {
         if (__GXData->dirtyVAT & (1 << i)) {
             GXWGFifo.u8 = 8;
