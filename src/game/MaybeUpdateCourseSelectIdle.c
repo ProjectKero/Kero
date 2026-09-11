@@ -5,6 +5,7 @@
 #include "game/MTRandom.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
+#include "game/fn_800482D4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -46,7 +47,6 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  * own 3 call sites plus game/CourseSelectStateInit.c's own already-
  * decompiled sibling calls - sets an actor's own animation/bob clip index. */
 extern void fn_800478EC(void *handle, s32 index);
-extern void fn_800482D4(void *handle, s32 index);
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void there (a real Gekko paired-single in-place vector normalizer) but

@@ -164,7 +164,6 @@ void MaybeInitLevelStateAttractMode(void) {
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
-    extern s32 fn_80050788(void);
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/MaybeCreateFadeTask.h"
@@ -172,6 +171,7 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80008058.h"
 #include "game/fn_80010238.h"
+#include "game/fn_80050788.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_800B1B38(void *entity);
 /* real signature, game/fn_800ABFE0.c (no shared header) */

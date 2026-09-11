@@ -7,10 +7,10 @@
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
+#include "game/fn_80045F50.h"
 
 extern void *g_actorManager;
-extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
-extern void fn_80045F50(CourseSelectState *state); /* still-unclaimed neighbor immediately following this file's own substep-4 sibling (game/MaybeUpdateCourseSelectTransitionOut.c) in .text - real 1-arg (CourseSelectState*) signature confirmed via this file's own call site; return value (if any) discarded here */
+extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own/* still-unclaimed neighbor immediately following this file's own substep-4 sibling (game/MaybeUpdateCourseSelectTransitionOut.c) in .text - real 1-arg (CourseSelectState*) signature confirmed via this file's own call site; return value (if any) discarded here */
 
 /**
  * @note Address: 0x80046140

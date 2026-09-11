@@ -8,6 +8,7 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80011944.h"
+#include "game/fn_8003E3D4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -32,7 +33,6 @@ extern f32 lbl_8029CB08;
  * site, not chased transitively. */
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 

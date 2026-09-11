@@ -7,6 +7,8 @@
 #include "game/SetConfigStateWord.h"
 #include "game/PoolNodeList.h"
 #include "game/fn_80141044.h"
+#include "game/fn_8004B898.h"
+#include "game/fn_8004BEE4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -17,10 +19,8 @@
 /* Not yet decompiled (still an auto blob) - real 18-entry sub-state
  * dispatch handler for state 17 (see jumptable_80168840,
  * game/sweep_data/sweep_data_80167448.c). */
-extern void fn_8004B898(void *sub);
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
-extern void fn_8004BEE4(void *sub);
 
 extern u8 fn_80066E64(s8 slotIdx);
 /* Real courseId/dst/out 3-arg call shape confirmed at this function's own

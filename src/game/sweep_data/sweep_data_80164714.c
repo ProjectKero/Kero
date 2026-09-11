@@ -41,6 +41,8 @@
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/fn_80022B8C.h"
 #include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/fn_8003E518.h"
+#include "game/sweep_data/fn_80052798.h"
 
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
@@ -62,8 +64,6 @@ extern void fn_80022718(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
 extern void fn_8002299C(void);
-extern void fn_8003E518(void);
-extern void fn_80052798(void);
 extern void fn_800A075C(void);
 extern void fn_800A0870(void);
 extern void fn_800CC2D4(void);

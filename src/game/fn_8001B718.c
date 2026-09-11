@@ -25,6 +25,9 @@ extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_80006F3C.h"
 #include "game/fn_80011DD0.h"
 #include "game/fn_8001211C.h"
+#include "game/fn_8003E3D4.h"
+#include "game/fn_8004F6A4.h"
+#include "game/fn_8004FA08.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -58,7 +61,6 @@ extern f32 lbl_8029CB80;
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
 extern void fn_8004F678(void *levelData);
-extern void fn_8004FA08(void *actor);
 /* fn_8001C3B8's real arity is genuinely ambiguous across this cluster's
  * own call sites (fn_8001A7B8 calls it with just 3 args; here a 4th
  * float - the pre-update Y position, resident in f2 at the real `bl` -
@@ -66,7 +68,6 @@ extern void fn_8004FA08(void *actor);
  * own call, not reconciled against fn_8001A7B8.c's simpler one. */
 extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, f32 oldY);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
@@ -77,7 +78,6 @@ extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 th
  * (same unresolved ambiguity noted in game/fn_80020134.c), so kept at
  * this cluster's already-established 2-arg shape for consistency. */
 extern s32 fn_800AFFB4(void *out, s32 y);
-extern void fn_8004F6A4(void *a, void *b, void *levelData, f32 c);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 
 /**

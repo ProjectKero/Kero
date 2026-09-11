@@ -19,6 +19,7 @@
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80008FAC.h"
+#include "game/fn_80041610.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -28,7 +29,6 @@
 
 extern const f32 kRsqrtNRCoeffs;
 extern void fn_800111F4(s32 a, s32 b);
-extern s32 fn_80041610(void *a, void *b, u16 *out);
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_800BDCAC(void *ctx, s32 a, void *b, f32 c);
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape

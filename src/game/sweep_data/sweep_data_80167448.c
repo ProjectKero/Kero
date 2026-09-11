@@ -38,17 +38,20 @@
 #include <dolphin/types.h>
 #include "game/SongBank.h"
 #include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/fn_8003E518.h"
+#include "game/sweep_data/fn_80041CD4.h"
+#include "game/sweep_data/fn_80043EB4.h"
+#include "game/sweep_data/fn_80044B74.h"
+#include "game/sweep_data/fn_80044F3C.h"
+#include "game/sweep_data/fn_80047750.h"
+#include "game/sweep_data/fn_8004869C.h"
+#include "game/sweep_data/fn_8004DB6C.h"
 
 extern void OpDispatchLevelDataField(void);
 extern void OpStartChampionOrStrokePlayPreset(void);
 extern void fn_80035650(void);
 extern void fn_8003E43C(void);
-extern void fn_8003E518(void);
 extern void fn_8003E6B8(void);
-extern void fn_80041CD4(void);
-extern void fn_80043EB4(void);
-extern void fn_80044B74(void);
-extern void fn_80044F3C(void);
 extern void fn_800451CC(void);
 extern void MaybeUpdateCourseSelectSelection(void);
 extern void MaybeUpdateCourseSelectPlanetTilt(void);
@@ -57,12 +60,9 @@ extern void MaybeUpdateCourseSelectHintCategoryBrowser(void);
 extern void MaybeUpdateCourseSelectHintSubmenu(void);
 extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void MaybeUpdateCourseSelectIdle(void);
-extern void fn_80047750(void);
 extern void fn_800478EC(void);
-extern void fn_8004869C(void);
 extern void fn_8004ADBC(void);
 extern void fn_8004C3F4(void);
-extern void fn_8004DB6C(void);
 extern u8 lbl_801436D0[];
 extern u8 lbl_801436DC[];
 extern u8 lbl_801436E8[];

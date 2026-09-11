@@ -15,6 +15,7 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/MaybeFinishHitReaction.h"
 #include "game/fn_8004D4B8.h"
+#include "game/fn_8003E3D4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -33,7 +34,6 @@ extern f32 lbl_8029CB20;
 extern u8 lbl_80166450[0x28];
 
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 
 /* Still-undecompiled callees outside this pass's own scope - signatures

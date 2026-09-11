@@ -25,6 +25,9 @@
 #include "game/fn_800BC618.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800AD144.h"
+#include "game/fn_80043A74.h"
+#include "game/fn_8004443C.h"
+#include "game/fn_8004484C.h"
 
 extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern s32 g_actorManager;
@@ -41,9 +44,9 @@ extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_
 typedef s32 (*CourseSelectSubstepFn)(CourseSelectState *state, PadSlot *pad, f32 dt);
 extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/MaybeUpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/MaybeUpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/CourseSelectState.h's own `phase` field comment. */
 
-extern void fn_80043A74(CourseSelectState *state, PadSlot *pad, f32 dt); /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
-extern void fn_8004443C(CourseSelectState *state, s32 actorManager, f32 dt); /* phase-7 idle-draw step - still-unclaimed neighbor */
-extern void fn_8004484C(CourseSelectState *state); /* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
+/* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
+/* phase-7 idle-draw step - still-unclaimed neighbor */
+/* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
 extern void fn_800ACA70(s32 actorManager, f32 *vec4); /* still-unclaimed neighbor, real 2-arg (actorManager, f32[4]) signature confirmed via this call site */
 
 /**

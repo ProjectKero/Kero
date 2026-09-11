@@ -19,6 +19,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/fn_80008FAC.h"
+#include "game/fn_80041610.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -32,7 +33,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
  * sites (a field value + a constant 1 flag) - no other project-wide
  * caller exists yet to cross-check. */
 extern void fn_800111F4(s32 a, s32 b);
-extern s32 fn_80041610(void *a, void *b, u16 *out);
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (ctx, index, arg2) confirmed via this function's own 4 call sites. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);

@@ -125,12 +125,12 @@ extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_80018EF0.h"
 #include "game/fn_8001FA6C.h"
 #include "game/fn_80020F78.h"
+#include "game/fn_8003E3D4.h"
+#include "game/fn_80050470.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
-extern void fn_80050470(f32 *v);
 extern f32 fn_801405A4(f32 x);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_800224DC(s32 self, s32 index);

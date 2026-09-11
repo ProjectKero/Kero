@@ -151,13 +151,13 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 extern void fn_8013F764(s32 a, f32 b, f32 c, f32 d, f32 e);
 extern void fn_800224DC(s32 self, s32 index);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 #include "game/fn_80011BA8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/fn_800063B4.h"
+#include "game/fn_8003E3D4.h"
 
 /**
  * @note Address: 0x80016ADC

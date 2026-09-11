@@ -13,6 +13,9 @@
 #include "game/MaybeSetRenderSlotFlags2.h"
 #include "game/fn_80042AE8.h"
 #include "game/fn_80032C58.h"
+#include "game/fn_80042794.h"
+#include "game/fn_8004281C.h"
+#include "game/fn_8004298C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -54,14 +57,11 @@ extern void fn_8002F544(s32 a, u16 b, s32 c, f32 d);
  * anyway). Not yet independently reverified against retail bytes for
  * this specific residual. */
 extern void *fn_8002F588(void *ctx);
-extern void fn_80042794(void *dst, void *src);
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (dst, out, src) confirmed at this function's own case-0 call site;
  * a 2nd call site (case 6) only has 2 live registers at the real call -
  * the 3rd argument's register is unconfirmed/possibly dead there,
  * passed as NULL (known non-byte-exact residual). */
-extern void fn_8004281C(void *dst, void *out, void *src);
-extern f32 fn_8004298C(s32 a, f32 b, f32 c, f32 d);
 /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is fn_80141044()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed at this function's own case-6 call site. */

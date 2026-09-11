@@ -12,6 +12,8 @@
 #include "game/fn_80041A14.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_8012C180.h"
+#include "game/fn_8003E3D4.h"
+#include "game/fn_80050470.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -76,7 +78,6 @@ extern f32 lbl_8029CB38;
 extern f32 lbl_8029CB84;
 
 extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
-extern void fn_80050470(f32 *v);
 extern f32 fn_801405A4(f32 x);
 extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
@@ -89,7 +90,6 @@ extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 thres
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *out, f32 threshold);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern void fn_800128F8(void *arg0, void *arg1);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 

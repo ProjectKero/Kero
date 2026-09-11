@@ -32,7 +32,6 @@ extern f32 lbl_8029CB90;
 extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + fn_800063B4()*2] below */
 
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
@@ -42,11 +41,12 @@ extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 thres
 #include "game/fn_800063B4.h"
 #include "game/fn_80012BD4.h"
 #include "game/fn_80021620.h"
+#include "game/fn_8003E3D4.h"
+#include "game/fn_8004F7E4.h"
+#include "game/fn_8004F8B4.h"
 extern void fn_800128F8(void *actor, void *obj);
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 extern void fn_8004F678(void *levelData);
-extern void fn_8004F7E4(void *actor, f32 farg0);
-extern void fn_8004F8B4(void *pos, void *actor, f32 farg0);
 
 /**
  * @note Address: 0x8001D348

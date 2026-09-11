@@ -38,8 +38,10 @@
 #include "game/StoreDualSlotValue.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
+#include "game/fn_80043F9C.h"
+#include "game/fn_8004588C.h"
 
-extern void fn_80043F9C(void *state, void *actorManager, void *slotRec, f32 a, f32 b); /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
+/* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
@@ -146,7 +148,7 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
 extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see game/fn_8006F690.c's own identical local extern; include/game/fn_800BB0F4.h's shared header instead types it s32, a separate-compilation historical mismatch this project already tolerates rather than reconciling */
 /* see game/DrawableQuadSetters.c's own real definition */
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
-extern void fn_8004588C(s8 fromIndex, s8 toIndex, f32 blend); /* real 3-arg signature confirmed via this call site only - no other known caller yet */
+/* real 3-arg signature confirmed via this call site only - no other known caller yet */
 /* see game/StoreDualSlotValue.c */
 extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by MaybeCharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
 extern u8 lbl_80169560[6][2]; /* CONFIRMED via direct DOL byte read: {{0,1},{0,2},{1,0},{1,2},{2,0},{2,1}} - a 6-row table of distinct-pair byte values, indexed by a RANDOM 0-5 roll (see MaybeCharacterSelectPickPhase's own confirm-branch comment); real meaning of the pair itself unconfirmed */
