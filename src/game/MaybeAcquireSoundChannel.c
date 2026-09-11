@@ -4,11 +4,11 @@
 #include "game/MaybeReleaseSoundChannel.h"
 #include "game/MaybeSetSoundChannelVolume.h"
 #include "game/MaybeSetSoundObjectVolumeSafe.h"
+#include "game/MaybeFindAndAllocateSoundObject.h"
 #include "game/SongBank.h"
 
 extern u8 lbl_80269A00[0x480];
 
-extern s32 MaybeFindAndAllocateSoundObject(u16 arg0, u16 arg1, s32 arg2, void *arg3, u8 arg4);
 extern void MaybeReleaseSoundObjectSafe(s32 arg0);
 
 /* RESOLVED 2026-09-11: despite the "SoundChannel" name, `channel` here is
@@ -23,14 +23,19 @@ extern void MaybeReleaseSoundObjectSafe(s32 arg0);
  * MaybeFindAndAllocateSoundObject / MaybeReleaseSoundObjectSafe /
  * MaybeSetSoundObjectVolumeSafe.
  *
- * MaybeAcquireSoundChannel writes 3 fields into entry->pad (offsets 0xC/
- * 0x1A/0x1C relative to the entry, i.e. the first 3 bytes of an
- * MaybeFindAndAllocateSoundObject request block passed as its own arg3
- * out-param) before allocating - NOT the same fully-typed
+ * RESOLVED 2026-09-11 (was open): MaybeAcquireSoundChannel writes 3 fields
+ * into entry->pad (offsets 0xC/0x1A/0x1C relative to the entry, i.e. pad
+ * offsets 0x0/0xE/0x10) before allocating. dsp/MaybeFindAndAllocateSoundObject.c
+ * (now landed) forwards its own arg3 - this same `&entry->pad[0]` pointer -
+ * byte-identical (no offset added) into MaybeAllocateSoundObject's own
+ * already-documented `arg4` parameter, confirming this request block really
+ * IS that same arg4 struct (flags word at pad+0x0, with `flags & 4`'s own
+ * field range covering pad+0xE/+0x10 too) - NOT the fully-typed
  * SoundEventExtraParams struct src/dsp/MaybeDispatchSoundObjectEvent.c
- * already declares for a different caller (that struct's own 4 fields end
- * 2 bytes short of this call's 0xE offset), so left as raw M2C_FIELD
- * offsets here rather than guessing at a merged/extended struct shape.
+ * declares for a different, unrelated caller (that struct's own 4 fields
+ * end 2 bytes short of this call's 0xE offset). Left as raw M2C_FIELD
+ * offsets here rather than a named struct since MaybeAllocateSoundObject.c's
+ * own field widths past pad+0x0 aren't independently re-verified.
  * SongBankEntry.pad's remaining bytes (past 0x1C) are still unconfirmed.
  */
 

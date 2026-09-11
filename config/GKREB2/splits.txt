@@ -2979,6 +2979,9 @@ dsp/PitchRampState.c:
 game/sweep/sweep_8011467C.c:
 	.text       start:0x8011467C end:0x80114688
 
+dsp/MaybeFindAndAllocateSoundObject.c:
+	.text       start:0x801150B8 end:0x801151D4
+
 game/ClearScratchBuffer.c:
 	.text       start:0x80115588 end:0x801155C0
 
