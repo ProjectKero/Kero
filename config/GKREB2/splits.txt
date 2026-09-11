@@ -2392,7 +2392,7 @@ dolphin/os/OSRtc_2.c:
 	.text       start:0x800D5A20 end:0x800D5B48
 
 dolphin/os/OSSync.c:
-	.text       start:0x800D5B68 end:0x800D5BCC
+	.text       start:0x800D5B48 end:0x800D5BCC
 
 game/Nop_800D5BCC.c:
 	.text       start:0x800D5BCC end:0x800D5BD0
