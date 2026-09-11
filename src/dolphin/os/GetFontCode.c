@@ -152,7 +152,7 @@ static BOOL IsSjisTrailByte(u8 letter) {
  * TRUE 100% (raw_bytes_match: IDENTICAL), including both data tables.
  * NOT static (unlike pikmin2's own source) - OSLoadFont/
  * MaybeBlitErrorScreenGlyph, both still-unclaimed neighbors, reference
- * it by name too; see dolphin/os/OSFont.c's own lbl_8029BE28 comment
+ * it by name too; see dolphin/os/OSFont.c's own g_fontEncode comment
  * for the same real link-order constraint.
  */
 int GetFontCode(u16 code) {
@@ -211,7 +211,7 @@ int GetFontCode(u16 code) {
  * (mask-bit-driven literal-vs-back-reference chunk stream). NOT static
  * (unlike pikmin2's own source) - still-unclaimed neighbors reference
  * it by name too, same real link-order class as dolphin/os/OSFont.c's
- * own lbl_8029BE28 comment documents. Address-contiguous right after
+ * own g_fontEncode comment documents. Address-contiguous right after
  * GetFontCode above, so folded into this same file (also closes the
  * gap that used to force GetFontCode.c/OSFont.c into 2 non-contiguous-
  * range Objects()). TRUE 100% (raw_bytes_match: IDENTICAL) - the
