@@ -45,11 +45,11 @@ typedef struct SongBankSourceEntry {
     s32 w1;
 } SongBankSourceEntry;
 
-/* Lazily allocates (via the function pointer at lbl_80269A00+0x0, called
+/* Lazily allocates (via the function pointer at g_songBankState+0x0, called
  * with `count * sizeof(SongBankEntry)` as its own single argument -
  * presumably GameHeapAlloc or an equivalent wrapper, real target not
  * independently confirmed) and zero-initializes a `count`-entry
- * SongBankEntry table if lbl_80269A00+0x464 (the cached table pointer)
+ * SongBankEntry table if g_songBankState+0x464 (the cached table pointer)
  * isn't already set, then sets every entry's own `handle` field to -1.
  * No-op if the table already exists (a real once-only guard, not a fresh
  * decompile guess - retail never re-allocates or re-zeroes on a 2nd

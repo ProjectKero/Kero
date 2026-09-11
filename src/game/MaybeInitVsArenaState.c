@@ -17,8 +17,8 @@ extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 lbl_80167448[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
-extern u8 lbl_80262520[0xA0];  /* shared progress-bar widget */
-extern u8 lbl_802624E0[0x40]; /* shared fade widget */
+extern u8 g_colorFadeWidget[0xA0];  /* shared progress-bar widget */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
 
 extern s32 lbl_8014CA00[4]; /* .rodata progress-bar rect/threshold quad for this screen, same shape as game/LevelState.c's lbl_8014A720/lbl_8014A730 pair */
 extern s32 lbl_8014CA10[4]; /* .rodata progress-bar rect/threshold quad, see lbl_8014CA00 */
@@ -112,12 +112,12 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    functions (MaybeResetActorManager, ResetFontAtlases,
  *    SetDvdReadMode(1), fn_800AD458(g_actorManager, lbl_80167448+0xCC,
  *    0, 0), SetSyncDvdRead()) plus the same shared progress-bar-widget
- *    setup (fn_801400A0/fn_80140098 on lbl_80262520) already established
+ *    setup (fn_801400A0/fn_80140098 on g_colorFadeWidget) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
  *    MaybeInitVsSetupState.c's own identical call shape, here fed from
  *    2 dedicated 4-word .rodata tables (lbl_8014CA00/lbl_8014CA10)
  *    instead of one shared table's sub-offsets.
- * 10) Clears lbl_802624E0's own fade timer and calls
+ * 10) Clears g_fadeStateWidget's own fade timer and calls
  *     fn_8012ED64(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
  *     than the sibling wizard's own fn_8012ED64(1, ...) call, consistent
  *     with this screen supporting more simultaneous input sources.
@@ -322,10 +322,10 @@ void MaybeInitVsArenaState(void) {
     thresholdsB[2] = lbl_8014CA10[2];
     thresholdsB[3] = lbl_8014CA10[3];
 
-    fn_801400A0(lbl_80262520, 1, thresholdsA, thresholdsB,
+    fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                 lbl_8014CA10[2], lbl_8014CA10[1], lbl_8014CA10[0], lbl_8014CA10, 1.0f, 0.5f);
-    lbl_80262520[3] |= 1;
-    fn_80140098(lbl_80262520, 1);
-    lbl_802624E0[0] = 0;
+    g_colorFadeWidget[3] |= 1;
+    fn_80140098(g_colorFadeWidget, 1);
+    g_fadeStateWidget[0] = 0;
     fn_8012ED64(0x1F, 0xF, 8, 4);
 }

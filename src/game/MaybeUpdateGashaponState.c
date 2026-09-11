@@ -18,8 +18,8 @@ extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
-extern u8 lbl_80262520[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029E020;
 extern f32 lbl_8029E024;
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED via game/DrawHolePreviewModeSelector.c/include/game/LanguageStringTables.h */
@@ -219,10 +219,10 @@ void MaybeUpdateGashaponState(s32 arg) {
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
         MaybeSetTextRenderState();
-        if (lbl_80262520[0] != 0) {
-            fn_8013FD1C(lbl_80262520);
+        if (g_colorFadeWidget[0] != 0) {
+            fn_8013FD1C(g_colorFadeWidget);
         }
-        if (lbl_802624E0[0] != 0) {
+        if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

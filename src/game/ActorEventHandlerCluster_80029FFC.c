@@ -17,8 +17,8 @@
  * real extra zero-extend this call site's own bytes don't have). */
 extern s32 MaybeGetEndingStateByte(void);
 
-extern u8 lbl_80262520[0xa0];
-extern u8 lbl_802624E0[0x40];
+extern u8 g_colorFadeWidget[0xa0];
+extern u8 g_fadeStateWidget[0x40];
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
@@ -35,8 +35,8 @@ extern u8 lbl_8029C141;
  * ground-truth disasm. `list` is unused. Same "GrowState" progress
  * struct shape as GameBoot.c's `MaybeAdvanceGrowState` users
  * (`unk0` = active flag, `unk4`/`unk8` = progress/target floats):
- * if `lbl_80262520` is active, `record->result = (lbl_80262520+4 >=
- * lbl_80262520+8)`; else if `lbl_802624E0` is active, same compare on
+ * if `g_colorFadeWidget` is active, `record->result = (g_colorFadeWidget+4 >=
+ * g_colorFadeWidget+8)`; else if `g_fadeStateWidget` is active, same compare on
  * it; else `record->result = 1`.
  *
  * NonMatching (24/0x7C bytes): logic/values confirmed correct, but
@@ -46,16 +46,16 @@ extern u8 lbl_8029C141;
  * return); not chased further.
  */
 void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
-    if (lbl_80262520[0] != 0) {
-        if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
+    if (g_colorFadeWidget[0] != 0) {
+        if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
             record->result = 1;
         } else {
             record->result = 0;
         }
         return;
     }
-    if (lbl_802624E0[0] != 0) {
-        if (*(f32 *) (lbl_802624E0 + 4) >= *(f32 *) (lbl_802624E0 + 8)) {
+    if (g_fadeStateWidget[0] != 0) {
+        if (*(f32 *) (g_fadeStateWidget + 4) >= *(f32 *) (g_fadeStateWidget + 8)) {
             record->result = 1;
         } else {
             record->result = 0;
@@ -71,23 +71,23 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
  *
  * Entry 440 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Clears `lbl_80262520`'s
- * active flag, calls `fn_8013F684(lbl_802624E0, fn_800B9B10(5))`,
- * `fn_8013F718(lbl_802624E0, list[-1], lbl_8029CFCC, lbl_8029CFD0,
- * kActorEventFloatZero, lbl_8029CFD4)`, then `fn_8013F710(lbl_802624E0, 1)`.
- * If `lbl_802624E0`'s active flag came back exactly 1, also sets bit 0
+ * ground-truth disasm. `record` is dead. Clears `g_colorFadeWidget`'s
+ * active flag, calls `fn_8013F684(g_fadeStateWidget, fn_800B9B10(5))`,
+ * `fn_8013F718(g_fadeStateWidget, list[-1], lbl_8029CFCC, lbl_8029CFD0,
+ * kActorEventFloatZero, lbl_8029CFD4)`, then `fn_8013F710(g_fadeStateWidget, 1)`.
+ * If `g_fadeStateWidget`'s active flag came back exactly 1, also sets bit 0
  * of its own `unk3` byte. True 100%.
  */
 void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
-    lbl_80262520[0] = 0;
-    fn_8013F684(lbl_802624E0, fn_800B9B10(5));
-    fn_8013F718(lbl_802624E0, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
-    fn_8013F710((s8 *) lbl_802624E0, 1);
+    g_colorFadeWidget[0] = 0;
+    fn_8013F684(g_fadeStateWidget, fn_800B9B10(5));
+    fn_8013F718(g_fadeStateWidget, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
+    fn_8013F710((s8 *) g_fadeStateWidget, 1);
 
-    if (lbl_802624E0[0] == 1) {
-        lbl_802624E0[3] |= 1;
+    if (g_fadeStateWidget[0] == 1) {
+        g_fadeStateWidget[3] |= 1;
     }
 }
 
@@ -113,10 +113,10 @@ extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f
  * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
  * the load/dequantize direction), into 2 float-pair scratch buffers via
  * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
- * by `lbl_8029BFFC`, then calls `fn_801400A0(&lbl_80262520, list[-4],
+ * by `lbl_8029BFFC`, then calls `fn_801400A0(&g_colorFadeWidget, list[-4],
  * scratch1, scratch2, list[-1]_as_float, lbl_8029CFA8)` (the SAME
  * reduced-arg widget-setup call LevelStateUpdate.c/CharacterSelectState.c
- * use elsewhere) and sets `lbl_80262520`'s own active-flag bit if its
+ * use elsewhere) and sets `g_colorFadeWidget`'s own active-flag bit if its
  * mode byte reads 1. `record` (r3) is genuinely unused - overwritten
  * before its first real use. Real GQR2 math hand-transcribed as inline
  * asm per this project's established ps_* convention (m2c cannot decode
@@ -174,10 +174,10 @@ void fn_8002A110(ActorEventRecord *record, s32 *list) {
         }
     }
 
-    fn_801400A0(lbl_80262520, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+    fn_801400A0(g_colorFadeWidget, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
 
-    if (lbl_80262520[0] == 1) {
-        lbl_80262520[3] |= 1;
+    if (g_colorFadeWidget[0] == 1) {
+        g_colorFadeWidget[3] |= 1;
     }
 }
 

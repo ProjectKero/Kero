@@ -13,8 +13,8 @@ extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's ow
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
-extern u8 lbl_80262520[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
 /* All 4 still-unclaimed - real bodies not independently decompiled yet.
@@ -66,8 +66,8 @@ extern void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex);
  * fn_800C3E7C.c).
  *
  * Finishes with the same shared "flush progress-bar/fade widgets" tail
- * game/MaybeUpdateGashaponState.c's own tail uses (lbl_80262520/
- * lbl_802624E0's own dirty-byte-gated fn_8013FD1C/fn_8013F0F0 calls),
+ * game/MaybeUpdateGashaponState.c's own tail uses (g_colorFadeWidget/
+ * g_fadeStateWidget's own dirty-byte-gated fn_8013FD1C/fn_8013F0F0 calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
  * Z_COMPARE_ENABLE)/MaybeSetTextRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
@@ -149,10 +149,10 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             fn_800C3E7C(state, 3);
         }
 
-        if (lbl_80262520[0] != 0) {
-            fn_8013FD1C(lbl_80262520);
+        if (g_colorFadeWidget[0] != 0) {
+            fn_8013FD1C(g_colorFadeWidget);
         }
-        if (lbl_802624E0[0] != 0) {
+        if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

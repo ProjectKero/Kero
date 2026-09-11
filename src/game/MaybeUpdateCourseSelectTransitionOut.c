@@ -6,12 +6,12 @@
 #include "game/sweep_8013F710.h"
 #include "game/fn_8013F718.h"
 
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to fn_8013F718 */
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_8013F718 */
 
-/* already-headered (game/fn_8013F718.h) but with generic arg names - this call site confirms `ctx=lbl_802624E0`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
+/* already-headered (game/fn_8013F718.h) but with generic arg names - this call site confirms `ctx=g_fadeStateWidget`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
 
 /**
  * @note Address: 0x80045E18
@@ -21,9 +21,9 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
  * hint-menu family (game/MaybeUpdateCourseSelectHintMenu.c and its 2
  * siblings): one-time phase-entry setup starts the shared fade widget
- * (`lbl_802624E0`, same global CharacterSelectState/HubTransitionUpdate/etc
- * all share) via `fn_8013F718(lbl_802624E0, 2, ...)` then
- * `fn_8013F710(lbl_802624E0, 1)`.
+ * (`g_fadeStateWidget`, same global CharacterSelectState/HubTransitionUpdate/etc
+ * all share) via `fn_8013F718(g_fadeStateWidget, 2, ...)` then
+ * `fn_8013F710(g_fadeStateWidget, 1)`.
  *
  * Every frame, polls the fade widget's own progress (`+4 >= +8`, the same
  * "fade reached its target" test this project's other fade-consumers use)
@@ -75,11 +75,11 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
     if (state->phaseEntered == 0) {
         f32 zero = lbl_8029D390;
         state->phaseEntered = 1;
-        fn_8013F718(lbl_802624E0, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
-        fn_8013F710((s8 *) lbl_802624E0, 1);
+        fn_8013F718(g_fadeStateWidget, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
+        fn_8013F710((s8 *) g_fadeStateWidget, 1);
     }
 
-    if (*(f32 *) (lbl_802624E0 + 4) >= *(f32 *) (lbl_802624E0 + 8)) {
+    if (*(f32 *) (g_fadeStateWidget + 4) >= *(f32 *) (g_fadeStateWidget + 8)) {
         switch (state->pendingTransitionKind) {
         case 3:
             break;

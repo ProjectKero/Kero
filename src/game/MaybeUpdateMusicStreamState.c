@@ -3,8 +3,8 @@
 #include <dolphin/ai.h>
 #include "game/MaybeUpdateMusicStreamState.h"
 
-extern u8 lbl_80269990[0x70]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80269990[0x70]` - this music-stream state machine's own persistent state blob. Real per-field layout only partially confirmed: +0 dispatch case (0-6), +2 rate-select flag, +3/+4 request/cancel flags, +8 filename pointer, +0xc pending retry counter, +0xe/+0x10/+0x12 a ramped current/target/step value triplet (same "ramp toward target" idiom game/MaybeUpdateVsArenaState.c's own tab-highlight fields use, ticked once per call before the dispatch below), +0x14 a DVDFileInfo (the DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose calls below all address it there). */
-extern u8 lbl_80269A00[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80269A00[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
+extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_musicStreamState[0x70]` - this music-stream state machine's own persistent state blob. Real per-field layout only partially confirmed: +0 dispatch case (0-6), +2 rate-select flag, +3/+4 request/cancel flags, +8 filename pointer, +0xc pending retry counter, +0xe/+0x10/+0x12 a ramped current/target/step value triplet (same "ramp toward target" idiom game/MaybeUpdateVsArenaState.c's own tab-highlight fields use, ticked once per call before the dispatch below), +0x14 a DVDFileInfo (the DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose calls below all address it there). */
+extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
 
 /* Both still-unclaimed - real bodies not independently decompiled yet,
  * used here only as DVDCallback/DVDCBCallback function pointers
@@ -17,11 +17,11 @@ extern void fn_800CDD30(s32 result, DVDFileInfo *info);
  * @note Size: 0x294
  *
  * Real per-frame music-stream (background audio) state machine, driven
- * by a real jump table (jumptable_80251110) over `lbl_80269990`'s own
+ * by a real jump table (jumptable_80251110) over `g_musicStreamState`'s own
  * dispatch-case byte (+0). Only 1 real caller (0x800CBD20, unconditional,
  * 0-arg).
  *
- * Before dispatching, ramps `lbl_80269990`'s own +0xe "current" field
+ * Before dispatching, ramps `g_musicStreamState`'s own +0xe "current" field
  * toward its own +0x10 "target" field by its own +0x12 "step" field
  * (clamping at target, no-op once equal) - ticked unconditionally every
  * call regardless of dispatch case.
@@ -33,8 +33,8 @@ extern void fn_800CDD30(s32 result, DVDFileInfo *info);
  * advancing to case 6/4 respectively); case 2's real path otherwise
  * calls DVDPrepareStreamAsync (advancing to case 2->2, effectively
  * retrying, only on success) and case 3's real path instead computes a
- * volume from +0xe times a per-rate-mode scale byte (`lbl_80269990[2]`
- * selects `lbl_80269A00[8]` vs `[9]`) divided by 32512, applied via
+ * volume from +0xe times a per-rate-mode scale byte (`g_musicStreamState[2]`
+ * selects `g_songBankState[8]` vs `[9]`) divided by 32512, applied via
  * AISetStreamVolLeft/Right every call (no case advance - stays in case
  * 3, a continuous per-frame volume tick while streaming). Case 4 only
  * proceeds while +0xc's retry counter is nonzero (advancing to case 5
@@ -49,7 +49,7 @@ extern void fn_800CDD30(s32 result, DVDFileInfo *info);
  * NonMatching, 58/175 real instruction diffs (elfutil.py diff_symbol),
  * our compile 12 bytes longer than retail (672 vs 660). 3 real bugs
  * found and fixed during landing: (1) no cached base-address local -
- * every raw `lbl_80269990[...]` access recompiled its own `lis/addi`
+ * every raw `g_musicStreamState[...]` access recompiled its own `lis/addi`
  * instead of reusing one pointer the whole function, unlike retail's
  * real single r31-lifetime shape; fixed via a local `u8 *state`. (2)
  * `current`/`target`/`step` read via a SIGNED 16-bit cast produced an
@@ -58,15 +58,15 @@ extern void fn_800CDD30(s32 result, DVDFileInfo *info);
  * (3) the DVDPrepareStreamAsync success check was INVERTED - ground
  * truth advances to case 2 only when the call returns FALSE/0 (an
  * immediate synchronous failure), not on success as first guessed.
- * Remaining gap: case 3/4's `lbl_80269990[2]` rate-select read and the
- * `lbl_80269A00[8]`/`[9]` pick still schedule their 2 base-address
+ * Remaining gap: case 3/4's `g_musicStreamState[2]` rate-select read and the
+ * `g_songBankState[8]`/`[9]` pick still schedule their 2 base-address
  * `lis` pairs in a different relative order than retail (both of
  * retail's `lis`es appear back-to-back before either `lbz`; multiple
  * reorderings tried, none reproduced it exactly) - a scheduling tie-
  * break, not chased further by hand.
  */
 void MaybeUpdateMusicStreamState(void) {
-    u8 *state = lbl_80269990;
+    u8 *state = g_musicStreamState;
     s32 current = *(u16 *) &state[0xE];
     s32 target = *(u16 *) &state[0x10];
 
@@ -120,7 +120,7 @@ void MaybeUpdateMusicStreamState(void) {
             state[0] = 4;
         } else {
             s32 cur = *(u16 *) &state[0xE];
-            u8 rate = (lbl_80269990[2] != 0) ? lbl_80269A00[8] : lbl_80269A00[9];
+            u8 rate = (g_musicStreamState[2] != 0) ? g_songBankState[8] : g_songBankState[9];
             s32 vol = (cur * rate) / 32512;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
@@ -132,7 +132,7 @@ void MaybeUpdateMusicStreamState(void) {
             state[0] = 5;
         } else {
             s32 cur = *(u16 *) &state[0xE];
-            u8 rate = (lbl_80269990[2] != 0) ? lbl_80269A00[8] : lbl_80269A00[9];
+            u8 rate = (g_musicStreamState[2] != 0) ? g_songBankState[8] : g_songBankState[9];
             u16 pending = *(u16 *) &state[0xC];
             s32 vol;
 

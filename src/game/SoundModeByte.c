@@ -2,9 +2,9 @@
 #include <dolphin/os.h>
 #include "game/fn_8010A30C.h"
 
-extern u8 lbl_80269A00[0x480];
+extern u8 g_songBankState[0x480];
 
-/* lbl_80269A00+0xC9 is the game's own runtime sound-mode mirror byte -
+/* g_songBankState+0xC9 is the game's own runtime sound-mode mirror byte -
  * separate from the persisted g_gameSettings.soundModeOffset option
  * (see include/game/GameSettings.h), this is what's currently applied
  * to the hardware. Renamed 2026-09-10 from "DebugStateFlagByte"/
@@ -24,7 +24,7 @@ extern u8 lbl_80269A00[0x480];
  * a trivial no-arg thunk), not yet identified.
  */
 u8 GetSoundModeByte(void) {
-    return lbl_80269A00[0xC9];
+    return g_songBankState[0xC9];
 }
 
 /**
@@ -41,7 +41,7 @@ u8 GetSoundModeByte(void) {
  * identified.
  */
 void SetSoundModeByte(s32 arg0) {
-    lbl_80269A00[0xC9] = (u8) arg0;
+    g_songBankState[0xC9] = (u8) arg0;
     OSSetSoundMode(arg0 ^ 1);
     fn_8010A30C((u32) __cntlzw((u32) arg0) >> 5);
 }

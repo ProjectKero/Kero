@@ -31,8 +31,8 @@ extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
-extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget, see game/HubTransitionUpdate.c's own extern comment */
-extern u8 lbl_802624E0[0x40];
+extern u8 g_colorFadeWidget[0xA0]; /* shared ambient "grow state" progress-bar widget, see game/HubTransitionUpdate.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40];
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 
 /* NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
@@ -44,10 +44,10 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * pointer computation below into retail's real form.
  *
  * 2026-09-10: 98.17% -> 98.60% fuzzy, a real bug fixed (not a tie-break):
- * `if (lbl_802624E0 != 0)` compared the ARRAY's own address (always
+ * `if (g_fadeStateWidget != 0)` compared the ARRAY's own address (always
  * true - an array never decays to NULL) instead of dereferencing its
- * first byte, unlike the identical adjacent `lbl_80262520[0] != 0`
- * check right above it - fixed to `lbl_802624E0[0] != 0`, confirmed via
+ * first byte, unlike the identical adjacent `g_colorFadeWidget[0] != 0`
+ * check right above it - fixed to `g_fadeStateWidget[0] != 0`, confirmed via
  * disasm (retail's real `lbzu`+`cmplwi` load-and-compare, not the
  * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
  * 924 bytes; remaining 4-byte/25-instruction gap is the same
@@ -130,10 +130,10 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                     (void *) g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
             }
 
-            if (lbl_80262520[0] != 0) {
-                fn_8013FD1C(lbl_80262520);
+            if (g_colorFadeWidget[0] != 0) {
+                fn_8013FD1C(g_colorFadeWidget);
             }
-            if (lbl_802624E0[0] != 0) {
+            if (g_fadeStateWidget[0] != 0) {
                 fn_8013F0F0();
             }
 

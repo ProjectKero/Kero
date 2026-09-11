@@ -9,7 +9,7 @@
  * is a zero vector/color (likely a default marker position offset or
  * black default color), not a set of small nonzero flags. */
 extern s32 lbl_8014CC08[3];
-extern u8 lbl_80269A00[0x480];
+extern u8 g_songBankState[0x480];
 
 /**
  * @note Address: 0x800CD31C
@@ -19,7 +19,7 @@ extern u8 lbl_80269A00[0x480];
  * the stack layout is modeled as 2 adjacent local arrays). Copies the
  * 3-word constant lbl_8014CC08 onto the stack, copies `pos` onto the
  * stack too with its Y component negated, and forwards both copies -
- * plus `flags16`/`flags8` and a float read from lbl_80269A00+0xC4 -
+ * plus `flags16`/`flags8` and a float read from g_songBankState+0xC4 -
  * to fn_80119B10 (still auto-blob passthrough, not independently
  * landed; itself gated behind a debug/marker-enable flag at
  * -0x7698(r13), returning -1 immediately when unset - likely a
@@ -97,5 +97,5 @@ void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    fn_80119B10(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, *(f32 *) (lbl_80269A00 + 0xC4));
+    fn_80119B10(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, *(f32 *) (g_songBankState + 0xC4));
 }

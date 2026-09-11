@@ -34,8 +34,8 @@ extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
-extern u8 lbl_802624E0[0x40];   /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 lbl_80262520[0xA0];   /* shared ambient "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40];   /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0];   /* shared ambient "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
 extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
 extern f32 lbl_8029D390; /* 0.0 */
@@ -57,7 +57,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * GAME_STATE_COURSE_SELECT (3)'s real per-frame update. Structurally a
  * close sibling of game/CharacterSelectState.c's own
  * MaybeUpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
- * same tick>0-gated pad refresh, same shared lbl_80262520/lbl_802624E0
+ * same tick>0-gated pad refresh, same shared g_colorFadeWidget/g_fadeStateWidget
  * grow/fade-state ticks, same MaybeRestoreRenderState/MaybeFinishFrameCopy
  * tail. Real differences: this screen's own substep table
  * (lbl_8016850C[3..12], 10 entries vs CharacterSelectState's 2) can be
@@ -193,11 +193,11 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
         fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
 
-        if (lbl_80262520[0] != 0) {
-            MaybeAdvanceGrowState(lbl_80262520, lbl_8029D3F0);
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029D3F0);
         }
-        if (lbl_802624E0[0] != 0) {
-            MaybeUpdateFadeState(lbl_802624E0, lbl_8029D3F0);
+        if (g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029D3F0);
         }
     }
 
@@ -285,10 +285,10 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         }
 
-        if (lbl_80262520[0] != 0) {
-            fn_8013FD1C(lbl_80262520);
+        if (g_colorFadeWidget[0] != 0) {
+            fn_8013FD1C(g_colorFadeWidget);
         }
-        if (lbl_802624E0[0] != 0) {
+        if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

@@ -40,8 +40,8 @@ extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob - see
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0]; /* shared ambient "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D384; /* 1.0 */
@@ -355,10 +355,10 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     MaybeSetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    fn_8013F684(lbl_802624E0, fn_800B9B10(5));
-    fn_8013F718(lbl_802624E0, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
-    fn_8013F710((s8 *) lbl_802624E0, 1);
+    fn_8013F684(g_fadeStateWidget, fn_800B9B10(5));
+    fn_8013F718(g_fadeStateWidget, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
+    fn_8013F710((s8 *) g_fadeStateWidget, 1);
     g_frameTimeNeedsReset = 1;
-    lbl_802624E0[3] |= 1;
-    lbl_80262520[0] = 0;
+    g_fadeStateWidget[3] |= 1;
+    g_colorFadeWidget[0] = 0;
 }

@@ -51,13 +51,13 @@ extern f32 lbl_8029DBA8;
 extern f32 lbl_8029DBC8;
 
 /* Real type disagrees with game/PicwickState.c's own `extern void *
- * lbl_80262520;` (that file dereferences its STORED VALUE as a pointer;
+ * g_colorFadeWidget;` (that file dereferences its STORED VALUE as a pointer;
  * ground-truth disasm here instead takes ITS OWN ADDRESS - a fixed
  * lis/addi constant, no load - and reads its first byte directly). Not
  * reconciled across files, out of this function's own scope - kept as
  * ground truth requires here. */
-extern u8 lbl_80262520;
-extern s8 lbl_802624E0;
+extern u8 g_colorFadeWidget;
+extern s8 g_fadeStateWidget;
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
  * 4, see game/PicwickMenuGrid.c's own top comment for the full screen
@@ -70,8 +70,8 @@ extern s8 lbl_802624E0;
 /* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
 /* the OPTIONS tab's own draw half - gated on state+0x30 */
 /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
-/* real signature: include/game/fn_8013FD1C.h - gated on lbl_80262520's own first byte, still unclaimed */
-/* gated on lbl_802624E0, still unclaimed */
+/* real signature: include/game/fn_8013FD1C.h - gated on g_colorFadeWidget's own first byte, still unclaimed */
+/* gated on g_fadeStateWidget, still unclaimed */
 
 /**
  * @note Address: 0x8005DD34
@@ -126,9 +126,9 @@ extern s8 lbl_802624E0;
  *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
  *     own per-mode dispatch recomputes every frame) is set, draws an
  *     extra overlay via the still-unclaimed fn_8005EE90.
- *  9. 2 independent, unrelated flag-gated calls: `lbl_80262520`'s own
- *     first byte gates fn_8013FD1C(&lbl_80262520) (still unclaimed);
- *     `lbl_802624E0` gates fn_8013F0F0() (still unclaimed, no args).
+ *  9. 2 independent, unrelated flag-gated calls: `g_colorFadeWidget`'s own
+ *     first byte gates fn_8013FD1C(&g_colorFadeWidget) (still unclaimed);
+ *     `g_fadeStateWidget` gates fn_8013F0F0() (still unclaimed, no args).
  * 10. Restores render state and finishes the frame copy
  *     (MaybeRestoreRenderState, MaybeFinishFrameCopy).
  *
@@ -250,10 +250,10 @@ void fn_8005DD34(void *state) {
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
     }
 
-    if (lbl_80262520 != 0) {
-        fn_8013FD1C(&lbl_80262520);
+    if (g_colorFadeWidget != 0) {
+        fn_8013FD1C(&g_colorFadeWidget);
     }
-    if (lbl_802624E0 != 0) {
+    if (g_fadeStateWidget != 0) {
         fn_8013F0F0();
     }
 

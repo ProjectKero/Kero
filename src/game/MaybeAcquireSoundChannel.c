@@ -7,17 +7,17 @@
 #include "game/MaybeFindAndAllocateSoundObject.h"
 #include "game/SongBank.h"
 
-extern u8 lbl_80269A00[0x480];
+extern u8 g_songBankState[0x480];
 
 extern void MaybeReleaseSoundObjectSafe(s32 arg0);
 
 /* RESOLVED 2026-09-11: despite the "SoundChannel" name, `channel` here is
- * really an index into the SAME SongBankEntry table (lbl_80269A00+0x464,
+ * really an index into the SAME SongBankEntry table (g_songBankState+0x464,
  * 0x2C-byte stride) game/SongBankTable.c already confirmed - the
  * `entry->handle == -1` sentinel check matches SongBankEntry.handle
  * exactly. These 3 functions are the song bank's own lazy sound-object
  * acquire/release/volume-set trio, each indexing the table fresh from the
- * cached lbl_80269A00+0x464 pointer (same "reload every time, never cache
+ * cached g_songBankState+0x464 pointer (same "reload every time, never cache
  * across a call" convention SongBankTable.c's own functions use) and
  * driving a per-song sound-object handle through
  * MaybeFindAndAllocateSoundObject / MaybeReleaseSoundObjectSafe /
@@ -49,7 +49,7 @@ extern void MaybeReleaseSoundObjectSafe(s32 arg0);
  * already-allocated one if this call was a no-op.
  */
 s32 MaybeAcquireSoundChannel(s32 channel) {
-    SongBankEntry *entry = &((SongBankEntry *) *(void **) (lbl_80269A00 + 0x464))[channel];
+    SongBankEntry *entry = &((SongBankEntry *) *(void **) (g_songBankState + 0x464))[channel];
     u32 handle = entry->handle;
 
     if (handle == -1) {
@@ -70,7 +70,7 @@ s32 MaybeAcquireSoundChannel(s32 channel) {
  * and resets its handle back to the "not allocated" sentinel.
  */
 void MaybeReleaseSoundChannel(s32 channel) {
-    SongBankEntry *entry = &((SongBankEntry *) *(void **) (lbl_80269A00 + 0x464))[channel];
+    SongBankEntry *entry = &((SongBankEntry *) *(void **) (g_songBankState + 0x464))[channel];
 
     if (entry->handle != -1) {
         MaybeReleaseSoundObjectSafe(entry->handle);
@@ -104,7 +104,7 @@ void MaybeReleaseSoundChannel(s32 channel) {
  * further with a permuter given this file's scope.
  */
 s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume) {
-    SongBankEntry *table = *(void **) (lbl_80269A00 + 0x464);
+    SongBankEntry *table = *(void **) (g_songBankState + 0x464);
 
     if (table[channel].handle != -1) {
         u8 pab = (pan * 0x7F) >> 8;

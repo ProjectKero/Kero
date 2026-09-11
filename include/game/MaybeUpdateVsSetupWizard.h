@@ -143,7 +143,7 @@
  * IS the exact store an earlier exhaustive
  * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
  * already found (nextState = 1 = GAME_STATE_LOGO, gated on the same shared
- * `lbl_80262520` progress-bar-widget completion check used project-wide,
+ * `g_colorFadeWidget` progress-bar-widget completion check used project-wide,
  * e.g. game/GameBoot.c's own loading-bar fill) - confirmed via real disasm,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
  * STILL INFERRED, not directly observed: this project has already

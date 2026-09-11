@@ -21,8 +21,8 @@ extern s32 lbl_80262AD8[640];
  * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
-extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
-extern u8 lbl_802624E0[0x40]; /* shared fade widget */
+extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
 
 extern void fn_8013FD1C(u8 *widget);
 
@@ -490,10 +490,10 @@ void MaybeDrawVsSetupWizard(s32 a) {
         }
     }
 
-    if (lbl_80262520[0] != 0) {
-        fn_8013FD1C(lbl_80262520);
+    if (g_colorFadeWidget[0] != 0) {
+        fn_8013FD1C(g_colorFadeWidget);
     }
-    if (lbl_802624E0[0] != 0) {
+    if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();
     }
 

@@ -79,7 +79,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * toward whichever panel `mode` currently selects, advances the ambient
  * ticker (timer/frameCounter/useRandomRetarget - a randomized re-arm
  * period feeding the SAME MaybeAdvanceGrowState "grow state" ticker
- * Champion-mode gameplay uses on `lbl_80262520`, i.e. this screen keeps
+ * Champion-mode gameplay uses on `g_colorFadeWidget`, i.e. this screen keeps
  * background ambient animation running while the player decides), and
  * ticks the actor manager via fn_800AD144. */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);

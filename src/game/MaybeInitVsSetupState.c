@@ -22,8 +22,8 @@
 extern void *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
-extern u8 lbl_80262520[0xA0];   /* shared progress-bar widget, see game/LevelStateUpdate.c */
-extern u8 lbl_802624E0[0x40];  /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
+extern u8 g_colorFadeWidget[0xA0];   /* shared progress-bar widget, see game/LevelStateUpdate.c */
+extern u8 g_fadeStateWidget[0x40];  /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
 extern u8 lbl_80167448[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
@@ -160,11 +160,11 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *     +0xB24 + i*0x30.
  * 11) fn_8012ED64(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
  *     progress-bar-widget setup (fn_801400A0/fn_80140098 on
- *     lbl_80262520) already established by game/LevelState.c/game/
+ *     g_colorFadeWidget) already established by game/LevelState.c/game/
  *     ScorecardStateInit.c's own identical call shape - here fed from
  *     lbl_8014A740's own +0xC..+0x28 rect/threshold quad instead of a
  *     dedicated top-level symbol.
- * 12) Clears lbl_802624E0's own fade timer, and - only when the
+ * 12) Clears g_fadeStateWidget's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
  *     the ambient sound channel through MaybeSetAmbientSoundChannel/
  *     MaybeUpdateAmbientSoundChannel, matching the same
@@ -492,12 +492,12 @@ void MaybeInitVsSetupState(void) {
     thresholdsB[2] = *(s32 *) (table + 0x24);
     thresholdsB[3] = *(s32 *) (table + 0x28);
 
-    fn_801400A0(lbl_80262520, 1, thresholdsA, thresholdsB,
+    fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                 thresholdsB[2], thresholdsB[1], thresholdsB[0],
                 *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
-    lbl_80262520[3] |= 1;
-    fn_80140098(lbl_80262520, 1);
-    lbl_802624E0[0] = 0;
+    g_colorFadeWidget[3] |= 1;
+    fn_80140098(g_colorFadeWidget, 1);
+    g_fadeStateWidget[0] = 0;
 
     if (g_prevGameStateIndex != 0xC) {
         MaybeSetAmbientSoundChannel(0, 0);

@@ -65,8 +65,8 @@ extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (
 extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern u8 lbl_802624E0[0x40];
-extern u8 lbl_80262520[0xA0]; /* shared ambient "grow state" progress-bar widget */
+extern u8 g_fadeStateWidget[0x40];
+extern u8 g_colorFadeWidget[0xA0]; /* shared ambient "grow state" progress-bar widget */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
@@ -102,7 +102,7 @@ extern s32 lbl_8014A9D0[4];
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same fn_801400A0/fn_80140098 "loading-bar
  * completion gate" idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
- * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical lbl_80262520 widget,
+ * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical g_colorFadeWidget widget,
  * identical kind=2 call shape, identical ">=" progress-fill test). On its
  * own first tick (state->unk2==0, reset by the phase change into here) it
  * sets up the shared progress-bar widget once; every tick after that it
@@ -131,14 +131,14 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
         thresholdsB[1] = lbl_8014A9D0[1];
         thresholdsB[2] = lbl_8014A9D0[2];
         thresholdsB[3] = lbl_8014A9D0[3];
-        fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
+        fn_801400A0(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
             lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
             lbl_8029E54C, lbl_8029E558);
-        fn_80140098(lbl_80262520, 1);
+        fn_80140098(g_colorFadeWidget, 1);
         state->unk2 = 1;
     }
 
-    if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
+    if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
         g_nextGameStateIndex = GAME_STATE_LOGO;
         g_gameStateFlags |= 0x1000;
     }
@@ -481,14 +481,14 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         groupA[1] = lbl_8014A9B0[1];
         groupA[2] = lbl_8014A9B0[2];
         groupA[3] = lbl_8014A9B0[3];
-        fn_801400A0(lbl_80262520, 1, groupB, groupA,
+        fn_801400A0(g_colorFadeWidget, 1, groupB, groupA,
             lbl_8014A9B0[2], lbl_8014A9B0[1], lbl_8014A9B0[0], (void *) lbl_8014A9A0[3],
             lbl_8029E54C, lbl_8029E540);
     }
 
     g_frameTimeNeedsReset = 1;
-    lbl_80262520[3] |= 1;
-    lbl_802624E0[0] = 0;
+    g_colorFadeWidget[3] |= 1;
+    g_fadeStateWidget[0] = 0;
 }
 
 /* See game/CharacterSelectState.h for the full writeup. */
@@ -564,11 +564,11 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         fn_800AD144(actorManager, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
         fn_800BC998(input, lbl_8029E564);
-        if (lbl_80262520[0] != 0) {
-            MaybeAdvanceGrowState(lbl_80262520, lbl_8029E564);
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029E564);
         }
-        if (lbl_802624E0[0] != 0) {
-            MaybeUpdateFadeState(lbl_802624E0, lbl_8029E564);
+        if (g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029E564);
         }
     }
 
@@ -608,10 +608,10 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     fn_800BB32C();
     fn_800BC8B8();
-    if (lbl_80262520[0] != 0) {
-        fn_8013FD1C(lbl_80262520);
+    if (g_colorFadeWidget[0] != 0) {
+        fn_8013FD1C(g_colorFadeWidget);
     }
-    if (lbl_802624E0[0] != 0) {
+    if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();
     }
     MaybeRestoreRenderState();

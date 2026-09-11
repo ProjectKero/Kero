@@ -41,7 +41,7 @@
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
 extern s32 lbl_80167518[7];
-extern u8 lbl_80262520[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
+extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget struct - see game/GameBoot.c's own use of it */
 extern s32 g_textClearColor;
 extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
@@ -75,7 +75,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * if that load fails, falls back to `lbl_80167518[6]` unconditionally
  * (matches retail's real fallthrough, not modeled as a loop). Also sets
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
- * setting up the shared progress-bar widget (`lbl_80262520`, the SAME
+ * setting up the shared progress-bar widget (`g_colorFadeWidget`, the SAME
  * one `game/GameBoot.c`'s own boot sequence uses) via `fn_801400A0` with
  * 2 real rect constants (`lbl_80143650`/`lbl_80143660`).
  *
@@ -219,11 +219,11 @@ void InitLevelState(void) {
     rectA[1] = lbl_80143650[1];
     rectA[2] = lbl_80143650[2];
     rectA[3] = lbl_80143650[3];
-    fn_801400A0(lbl_80262520, 1, rectA, rectB,
+    fn_801400A0(g_colorFadeWidget, 1, rectA, rectB,
                 lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],
                 lbl_80143660, lbl_8029C8DC, lbl_8029C8C8);
 
     g_textClearColor = 0;
-    lbl_80262520[3] |= 1;
+    g_colorFadeWidget[3] |= 1;
     g_frameTimeNeedsReset = 1;
 }

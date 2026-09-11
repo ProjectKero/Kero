@@ -22,8 +22,8 @@ extern u8 lbl_80167448[0xD0]; /* g_levelAssetTable, see game/PicwickState.c's ow
 extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to fn_801400A0_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
-extern u8 lbl_80262520[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -131,8 +131,8 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * fields, each needing a real 16-byte-aligned stack slot (the cause of
  * this function's own dynamic stack-realignment prologue, see this
  * project's established `aligned(16)` local-array technique). Sets
- * `lbl_80262520[3] |= 1` and calls `fn_80140098(lbl_80262520, 1)`
- * (`SetProgressBarWidgetMode`), clears `lbl_802624E0[0]`, and finally
+ * `g_colorFadeWidget[3] |= 1` and calls `fn_80140098(g_colorFadeWidget, 1)`
+ * (`SetProgressBarWidgetMode`), clears `g_fadeStateWidget[0]`, and finally
  * `MaybeSetAmbientSoundChannel(0, 5)` (game/MaybeExitGashaponState.c's
  * own already-confirmed 2-arg signature).
  *
@@ -278,11 +278,11 @@ void MaybeInitGashaponState(void) {
     thresholdsB[1] = *(s32 *) (tbl + 0x20);
     thresholdsB[2] = *(s32 *) (tbl + 0x24);
     thresholdsB[3] = *(s32 *) (tbl + 0x28);
-    fn_801400A0_6arg(lbl_80262520, 1, thresholdsA, thresholdsB, lbl_8029E088, lbl_8029E078);
+    fn_801400A0_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, lbl_8029E088, lbl_8029E078);
 
-    lbl_80262520[3] |= 1;
-    fn_80140098(lbl_80262520, 1);
-    lbl_802624E0[0] = 0;
+    g_colorFadeWidget[3] |= 1;
+    fn_80140098(g_colorFadeWidget, 1);
+    g_fadeStateWidget[0] = 0;
 
     MaybeSetAmbientSoundChannel(0, 5);
 }

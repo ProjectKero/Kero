@@ -98,7 +98,7 @@
  * address inline at each call site instead of caching it in a shared local
  * reproduces that redundant-load shape - this alone closed the bulk of the
  * remaining gap (127 -> 41 word-diffs).
- * (4) `lbl_802624E0` was declared as a lone `u8`, but its real symbol size
+ * (4) `g_fadeStateWidget` was declared as a lone `u8`, but its real symbol size
  * is 0x40 (config/GKREB2/symbols.txt) - the undersized declaration made
  * MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where
  * retail's real (non-SDA, too-big-for-sdata) symbol uses full `lis`/`lbzu`
@@ -154,8 +154,8 @@ void MaybeUpdateShopState(s32 arg) {
     extern StockedItemEntry *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
-    extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
-    extern u8 lbl_802624E0[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - the undersized `u8` declaration this pass replaced made MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where retail's real (non-SDA, too-big) symbol uses full lis/lbzu addressing */
+    extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
+    extern u8 g_fadeStateWidget[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - the undersized `u8` declaration this pass replaced made MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where retail's real (non-SDA, too-big) symbol uses full lis/lbzu addressing */
 
     extern f32 lbl_8029DCD0, lbl_8029DCD4, lbl_8029DCD8, lbl_8029DCDC;
 
@@ -243,10 +243,10 @@ void MaybeUpdateShopState(s32 arg) {
                         angleScale);
         }
 
-        if (lbl_80262520[0] != 0) {
-            fn_8013FD1C(lbl_80262520);
+        if (g_colorFadeWidget[0] != 0) {
+            fn_8013FD1C(g_colorFadeWidget);
         }
-        if (lbl_802624E0[0] != 0) {
+        if (g_fadeStateWidget[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

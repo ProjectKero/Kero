@@ -4,7 +4,7 @@
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/fn_801400A0.h"
 
-extern u8 lbl_80262520[0xC];
+extern u8 g_colorFadeWidget[0xC];
 /* CONFIRMED via direct DOL byte read (.rodata:0x801436A0, 4 big-endian
  * u32 words): {0, 0, 0, 0} - an all-zero rect/threshold block. */
 extern u32 lbl_801436A0[4];
@@ -34,7 +34,7 @@ extern f32 lbl_8029CC04;
  * comment for the full phases 1/4/5 identification writeup. A loading-bar
  * completion gate: runs the exact same fn_801400A0/fn_80140098 progress-
  * bar-widget setup call as game/OptionsLanguageSetting.c's own phase 8
- * (identical lbl_80262520/lbl_801436A0/lbl_801436B0 globals and argument
+ * (identical g_colorFadeWidget/lbl_801436A0/lbl_801436B0 globals and argument
  * shape), then waits for that bar to fill before queuing a transition to
  * g_gameStates index 11 or 21 depending on the hub item's own byte 3 - both
  * indices hold byte-identical init/update/exit function pointers
@@ -75,14 +75,14 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
         thresholdsA[2] = lbl_801436A0[2];
         thresholdsA[3] = lbl_801436A0[3];
 
-        fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
+        fn_801400A0(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
                     lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                     lbl_8029CBE4, lbl_8029CC04);
-        fn_80140098(lbl_80262520, 1);
+        fn_80140098(g_colorFadeWidget, 1);
         M2C_FIELD(item, u8 *, 2) = 1;
     }
 
-    if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
+    if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;

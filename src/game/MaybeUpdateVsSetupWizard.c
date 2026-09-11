@@ -14,8 +14,8 @@
 #include "game/fn_80081D48.h"
 
 extern PadSlot *g_padStatus;
-extern u8 lbl_802624E0[0x40]; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
-extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
+extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
 
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
@@ -224,12 +224,12 @@ extern u8 lbl_8016CF90[0x5C];
  * genuine structural/control-flow correctness fix (this is really how
  * retail's source expressed the loop), not chosen for the score alone.
  *
- * THIRD REAL BUG FOUND AND FIXED (2026-09-06, same pass): `lbl_80262520`/
- * `lbl_802624E0` (the shared progress-bar/fade widgets checked at the very
+ * THIRD REAL BUG FOUND AND FIXED (2026-09-06, same pass): `g_colorFadeWidget`/
+ * `g_fadeStateWidget` (the shared progress-bar/fade widgets checked at the very
  * end of every per-frame tick) were declared as bare scalar `extern u8`
  * here, but the sibling file `game/MaybeDrawVsSetupWizard.c` (which
  * already names and comments them the same way) declares them correctly
- * as `u8 lbl_80262520[0xA0]`/`u8 lbl_802624E0[0x40]` - confirmed against
+ * as `u8 g_colorFadeWidget[0xA0]`/`u8 g_fadeStateWidget[0x40]` - confirmed against
  * `symbols.txt` (`size:0xA0`/`size:0x40`). Harmless for THIS file's own
  * runtime behavior (only byte 0 is ever read here), but a real type-
  * declaration bug per this project's extern-correctness convention, and
@@ -244,11 +244,11 @@ extern u8 lbl_8016CF90[0x5C];
  * documented "hoist a function's own repeated base-address computation"
  * exception, not the usual "don't cache a field" rule) - together these
  * make the ENTIRE prologue's 4 address materializations (`lbl_8016CF90`,
- * `g_levelTransitionParams`, `lbl_80262520`, `lbl_802624E0`) match retail
+ * `g_levelTransitionParams`, `g_colorFadeWidget`, `g_fadeStateWidget`) match retail
  * instruction-for-instruction, closing what had been the single biggest
  * remaining structural gap in the whole function. fuzzy_match_percent
  * 74.76% -> 76.07%. (Tried also hoisting `g_levelTransitionParams` and/or
- * `lbl_80262520`/`lbl_802624E0` into their own named locals the same way -
+ * `g_colorFadeWidget`/`g_fadeStateWidget` into their own named locals the same way -
  * every combination of that on top of the size fix REGRESSED relative to
  * hoisting `cf90` alone; the register scheduler's independent-instruction
  * reordering doesn't respond to source declaration order the way a
@@ -1189,11 +1189,11 @@ loop_167:
             var_r20_2 += 1;
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);
-        if ((u8) lbl_80262520[0] != 0) {
-            MaybeAdvanceGrowState(lbl_80262520, lbl_8029E4B0);
+        if ((u8) g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029E4B0);
         }
-        if ((u8) lbl_802624E0[0] != 0) {
-            MaybeUpdateFadeState(lbl_802624E0, lbl_8029E4B0);
+        if ((u8) g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029E4B0);
         }
         var_r31 += 1;
         goto loop_243;

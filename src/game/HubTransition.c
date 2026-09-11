@@ -89,8 +89,8 @@
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
  * a group of 5 - each step just re-runs the same `fn_801400A0`/
  * `fn_80140098` progress-bar-widget setup `MaybeInitLoadingScreenState`
- * itself already runs (same globals: `lbl_80262520`, the `lbl_80143680`/
- * `lbl_80143690` threshold-pair tables), or waits for that bar to fill
+ * itself already runs (same globals: `g_colorFadeWidget`, the `kFadeColorOpaqueBlack`/
+ * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that bar to fill
  * before advancing. No pad/button reads anywhere in it. This is a genuine
  * multi-stage LOADING sequence (several sequential asset streams, each
  * with its own progress bar segment), matching the state's existing

@@ -322,7 +322,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
      * `void *` below), later dereferenced for ITS OWN +0x3C field - see
      * `anchor` below. */
     extern s32 lbl_80262AD8[];
-    extern void *lbl_80262520; /* shared progress-bar widget */
+    extern void *g_colorFadeWidget; /* shared progress-bar widget */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records */
 
     extern f32 lbl_8029DCD4, lbl_8029DCE0, lbl_8029DCE4, lbl_8029DCE8, lbl_8029DCEC;
@@ -1011,6 +1011,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
         }
 
         fn_800AD144((s32) g_actorManager, lbl_8029DCE8);
-        MaybeAdvanceGrowState(&lbl_80262520, lbl_8029DCE8);
+        MaybeAdvanceGrowState(&g_colorFadeWidget, lbl_8029DCE8);
     }
 }

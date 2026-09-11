@@ -67,7 +67,7 @@ void MaybeExitPicwickState(void) {
  * comment for the confirmed polarity: this is NOT "force sync", the old
  * function names had it backwards), priming the first actor's
  * (`g_actorManager`'s own `+0xC` sub-object) render/sound parameters, and
- * driving the shared progress-bar widget (lbl_80262520, see
+ * driving the shared progress-bar widget (g_colorFadeWidget, see
  * game/SetProgressBarWidgetMode.c) through fn_801400A0/fn_80140098 into
  * its "Picwick loading" state.
  *
@@ -271,8 +271,8 @@ void MaybeInitPicwickState(void) {
     extern s32 lbl_80149EF0[4];    /* .rodata, size 0x10 */
     extern u8 lbl_80167448[0xD0];  /* .data */
     extern void *lbl_8029C0C0;
-    extern void *lbl_80262520; /* shared progress-bar widget, see game/SetProgressBarWidgetMode.c */
-    extern s8 lbl_802624E0;
+    extern void *g_colorFadeWidget; /* shared progress-bar widget, see game/SetProgressBarWidgetMode.c */
+    extern s8 g_fadeStateWidget;
     extern f32 lbl_8029DBA8;
     extern f32 lbl_8029DBB0;
     extern f32 lbl_8029DBD4;
@@ -550,11 +550,11 @@ void MaybeInitPicwickState(void) {
     rectB[1] = lbl_80149EF0[1];
     rectB[2] = lbl_80149EF0[2];
     rectB[3] = lbl_80149EF0[3];
-    fn_801400A0(lbl_80262520, 1, rectA, rectB, lbl_80149EF0[2], lbl_80149EF0[1], lbl_80149EF0[0],
+    fn_801400A0(g_colorFadeWidget, 1, rectA, rectB, lbl_80149EF0[2], lbl_80149EF0[1], lbl_80149EF0[0],
                 lbl_80149EF0, lbl_8029DBA8, lbl_8029DBE0);
-    M2C_FIELD(lbl_80262520, u8 *, 3) = (u8) (M2C_FIELD(lbl_80262520, u8 *, 3) | 1);
-    fn_80140098(lbl_80262520, 1);
+    M2C_FIELD(g_colorFadeWidget, u8 *, 3) = (u8) (M2C_FIELD(g_colorFadeWidget, u8 *, 3) | 1);
+    fn_80140098(g_colorFadeWidget, 1);
 
-    lbl_802624E0 = 0;
+    g_fadeStateWidget = 0;
     MaybeSetAmbientSoundChannel(0, 6);
 }

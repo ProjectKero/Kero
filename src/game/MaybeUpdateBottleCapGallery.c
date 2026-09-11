@@ -34,8 +34,8 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
 extern BottleCapEntry *g_activeBottleCapTable;
 
-extern u8 lbl_80262520; /* a shared progress-bar widget flag byte, see game/LevelStateUpdate.c's own use */
-extern u8 lbl_802624E0; /* sibling flag byte, same shape as lbl_80262520 */
+extern u8 g_colorFadeWidget; /* a shared progress-bar widget flag byte, see game/LevelStateUpdate.c's own use */
+extern u8 g_fadeStateWidget; /* sibling flag byte, same shape as g_colorFadeWidget */
 
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
@@ -142,7 +142,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     target.
  *  6. Runs 2 independent one-shot widget-flush hooks
  *     (`fn_8013FD1C`/`fn_8013F0F0`) gated by their own flag bytes
- *     (`lbl_80262520`/`lbl_802624E0`), then finishes the frame.
+ *     (`g_colorFadeWidget`/`g_fadeStateWidget`), then finishes the frame.
  *
  * NonMatching (74.4% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
  * control flow, field offsets and call arguments cross-checked directly
@@ -298,10 +298,10 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         }
     }
 
-    if (lbl_80262520 != 0) {
-        fn_8013FD1C(&lbl_80262520);
+    if (g_colorFadeWidget != 0) {
+        fn_8013FD1C(&g_colorFadeWidget);
     }
-    if (lbl_802624E0 != 0) {
+    if (g_fadeStateWidget != 0) {
         fn_8013F0F0();
     }
 

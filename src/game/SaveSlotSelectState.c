@@ -62,8 +62,8 @@ extern void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-extern u8 lbl_80262520[0xA0]; /* shared progress-bar/growth widget, see game/AdvanceGrowState.c */
-extern u8 lbl_802624E0[0x40]; /* shared fade-state widget - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
+extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar/growth widget, see game/AdvanceGrowState.c */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
@@ -283,13 +283,13 @@ void MaybeInitSaveSlotSelectState(void) {
             thresholdsB[i] = lbl_8014C850[i];
         }
 
-        fn_801400A0(lbl_80262520, 1, thresholdsA, thresholdsB,
+        fn_801400A0(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
                     thresholdsB[2], thresholdsB[1], thresholdsB[0], thresholdsB,
                     lbl_8029EAF0, lbl_8029EB04);
     }
-    lbl_80262520[3] |= 1;
-    fn_80140098(lbl_80262520, 1);
-    lbl_802624E0[0] = 0;
+    g_colorFadeWidget[3] |= 1;
+    fn_80140098(g_colorFadeWidget, 1);
+    g_fadeStateWidget[0] = 0;
     MaybeSetAmbientSoundChannel(0, 3);
     g_frameTimeNeedsReset = 1;
 }
@@ -325,7 +325,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
  * into 2 shared per-frame input-forwarding helpers
  * (fn_800BB594/fn_800BC998), and advances the shared grow/fade-state
- * widgets (`lbl_80262520`/`lbl_802624E0`) when active. After the loop:
+ * widgets (`g_colorFadeWidget`/`g_fadeStateWidget`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
  * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes the
  * grow/fade widgets' own pending draw calls (fn_8013FD1C/fn_8013F0F0, gated
@@ -356,7 +356,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * 2 independent rolls. Also moved the `handlers` (lbl_8016EFF0) base-address
  * computation from a top-of-function declaration down to immediately before
  * the loop, matching retail's real instruction placement (batched with
- * lbl_80262520/lbl_802624E0's own base addresses there).
+ * g_colorFadeWidget/g_fadeStateWidget's own base addresses there).
  *
  * Verified via tools/objdiff_check.py: 94.29% instruction match (224 real
  * instructions, 63 flagged). The large majority are plain register-number
@@ -371,7 +371,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
- * the fn_800B9B10 call; (4) the tail `lbl_802624E0[0] != 0` check compiles
+ * the fn_800B9B10 call; (4) the tail `g_fadeStateWidget[0] != 0` check compiles
  * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
  * same documented addressing-mode class already flagged in include/game/
  * fn_8013FD1C.h. None chased further this pass. `lbl_8016EFF0`'s own 18
@@ -389,7 +389,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         item->pulsePhase -= 37.699112f;
     }
 
-    /* Real disasm computes this, lbl_80262520's, and lbl_802624E0's own
+    /* Real disasm computes this, g_colorFadeWidget's, and g_fadeStateWidget's own
      * base addresses together right here (immediately before the loop),
      * not at function entry - moved down from an earlier top-of-function
      * declaration to match (that placement pushed this load ahead of the
@@ -479,11 +479,11 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
-        if (lbl_80262520[0] != 0) {
-            MaybeAdvanceGrowState(lbl_80262520, 1.0f / 30.0f);
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, 1.0f / 30.0f);
         }
-        if (lbl_802624E0[0] != 0) {
-            MaybeUpdateFadeState(lbl_802624E0, 1.0f / 30.0f);
+        if (g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, 1.0f / 30.0f);
         }
     }
 
@@ -492,10 +492,10 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     MaybeDrawSaveSlotSelectScreen(item);
     fn_800BB32C();
     fn_800BC8B8();
-    if (lbl_80262520[0] != 0) {
-        fn_8013FD1C(lbl_80262520);
+    if (g_colorFadeWidget[0] != 0) {
+        fn_8013FD1C(g_colorFadeWidget);
     }
-    if (lbl_802624E0[0] != 0) {
+    if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();
     }
     MaybeRestoreRenderState();

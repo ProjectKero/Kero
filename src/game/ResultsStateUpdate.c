@@ -35,8 +35,8 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx[0] */
 
-extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/LevelState.c's own use */
-extern u8 lbl_802624E0[0x40]; /* shared fade widget, see game/DolphinRuntimeState.c's own definition */
+extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget, see game/LevelState.c's own use */
+extern u8 g_fadeStateWidget[0x40]; /* shared fade widget, see game/DolphinRuntimeState.c's own definition */
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
 extern void fn_8013FD1C(u8 *widget);
@@ -74,7 +74,7 @@ extern void fn_8013FD1C(u8 *widget);
  * (`fn_800BB594`/`fn_800BC998`, passed 0 instead of the real `trg` bits
  * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
  * transition/overlay flag is active) plus the 2 shared progress-bar/fade
- * widgets (`lbl_80262520`/`lbl_802624E0`).
+ * widgets (`g_colorFadeWidget`/`g_fadeStateWidget`).
  *
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`MaybeResetTextWindows`/`fn_800ACD78`/
@@ -151,11 +151,11 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_800BB594(trg, lbl_8029E010);
         fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
-        if (lbl_80262520[0] != 0) {
-            MaybeAdvanceGrowState(lbl_80262520, lbl_8029E010);
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029E010);
         }
-        if (lbl_802624E0[0] != 0) {
-            MaybeUpdateFadeState(lbl_802624E0, lbl_8029E010);
+        if (g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029E010);
         }
     }
 
@@ -167,10 +167,10 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (lbl_80262520[0] != 0) {
-        fn_8013FD1C(lbl_80262520);
+    if (g_colorFadeWidget[0] != 0) {
+        fn_8013FD1C(g_colorFadeWidget);
     }
-    if (lbl_802624E0[0] != 0) {
+    if (g_fadeStateWidget[0] != 0) {
         fn_8013F0F0();
     }
 

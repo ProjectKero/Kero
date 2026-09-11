@@ -12,7 +12,7 @@
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
-extern u8 lbl_80262520[0xC];
+extern u8 g_colorFadeWidget[0xC];
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 extern u32 lbl_801436A0[4];
@@ -83,17 +83,17 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
                 thresholdsA[2] = lbl_801436A0[2];
                 thresholdsA[3] = lbl_801436A0[3];
 
-                fn_801400A0(lbl_80262520, 2, thresholdsA, thresholdsB,
+                fn_801400A0(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
                             lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                             lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             }
-            fn_80140098(lbl_80262520, 1);
+            fn_80140098(g_colorFadeWidget, 1);
             item->initialized += 1;
         }
         return -1;
     case 2:
         fn_8012ED64(1, 0xF, 0xA, 5);
-        if (*(f32 *) (lbl_80262520 + 4) >= *(f32 *) (lbl_80262520 + 8)) {
+        if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
             return 7;
         }
         return -1;

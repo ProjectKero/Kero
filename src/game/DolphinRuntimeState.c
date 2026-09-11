@@ -33,8 +33,8 @@
  * for the full derivation) rather than a raw u8[0x40] - this is a real
  * array of 8 per-hardware-channel entries, not a single struct. */
 
-u8 lbl_802624E0[0x40];
-u8 lbl_80262520[0xA0];
+u8 g_fadeStateWidget[0x40];
+u8 g_colorFadeWidget[0xA0];
 u8 lbl_802625C0[0xC];
 u8 g_levelTransitionParams[0xAC];
 u8 lbl_80262678[0x40];
@@ -71,8 +71,8 @@ u8 lbl_80268A28[0x318];
 Vec lbl_80268D40[0x100]; /* real type confirmed via game/fn_8012B604.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
-u8 lbl_80269990[0x70];
-u8 lbl_80269A00[0x480];
+u8 g_musicStreamState[0x70];
+u8 g_songBankState[0x480];
 DVDDriveInfo DriveInfo;
 DVDCommandBlock DriveBlock;
 u8 __OSErrorTable[0x44];

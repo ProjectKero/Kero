@@ -16,7 +16,7 @@
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
-extern u8 lbl_80262520[0xA0]; /* the shared ambient "grow state" progress-bar widget, see game/LevelStateUpdate.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0]; /* the shared ambient "grow state" progress-bar widget, see game/LevelStateUpdate.c's own extern comment */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30: fixed per-catch-up-frame delta */
@@ -166,6 +166,6 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         fn_800AD144(g_actorManager, lbl_8029EF70);
-        MaybeAdvanceGrowState(lbl_80262520, lbl_8029EF70);
+        MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029EF70);
     }
 }
