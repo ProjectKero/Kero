@@ -2401,12 +2401,21 @@ dolphin/vi/vi_5.c:
 dolphin/vi/vi_4.c:
 	.text       start:0x800DD35C end:0x800DD48C
 
+dolphin/vi/vi_8.c:
+	.text       start:0x800DD48C end:0x800DD4F8
+
 dolphin/vi/vi_3.c:
 	.text       start:0x800DD4F8 end:0x800DD57C
+
+dolphin/vi/vi_9.c:
+	.text       start:0x800DD57C end:0x800DD754
 
 dolphin/vi/vi_6.c:
 	.text       start:0x800DD754 end:0x800DD7BC
 	.data       start:0x802597C4 end:0x802597E0
+
+dolphin/vi/vi_10.c:
+	.text       start:0x800DD7BC end:0x800DD9D8
 
 dolphin/vi/vi_7.c:
 	.text       start:0x800DD9D8 end:0x800DDA38
