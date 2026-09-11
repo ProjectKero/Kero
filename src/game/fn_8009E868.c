@@ -4,7 +4,7 @@
 #include "game/fn_8009D334.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_8009C40C.h"
+#include "game/MaybeShowSaveScreenMessage.h"
 extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
                                                * call shape as game/fn_8009E2E8.c's own fn_80099F2C(0x1B3,
                                                * 0x154, 1) call (an "open/start something, cache the handle"
@@ -22,9 +22,9 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
  * kero_dispatch_table_signature_consistency).
  *
  * One-time init (guarded by the byte flag at `state->unk2`): calls
- * `fn_8009C40C(state, 0x11)`, opens/starts something via
+ * `MaybeShowSaveScreenMessage(state, 0x11)`, opens/starts something via
  * `fn_80099F2C(0x1B3, 0x154, 0)` caching its handle into `state->unk14` -
- * the SAME `fn_8009C40C`/`fn_80099F2C` "open" pair the address-adjacent
+ * the SAME `MaybeShowSaveScreenMessage`/`fn_80099F2C` "open" pair the address-adjacent
  * game/fn_8009E2E8.c's own state-0 case already uses (different trailing
  * constants: 0x11 vs 2, and a 0 vs 1 3rd `fn_80099F2C` arg).
  *
@@ -39,7 +39,7 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
  * `fn_800BC618(state->unk14)`, and clears `state->unk14`.
  *
  * Matching: TRUE 100% (0 real word diffs). m2c's raw guess had 2 real bugs:
- * dropped `fn_8009C40C`'s leading `state` argument (same bug class
+ * dropped `MaybeShowSaveScreenMessage`'s leading `state` argument (same bug class
  * game/fn_8009E2E8.c's own comment already documents for this exact
  * function), and reconstructed the switch without explicit `case 0:`/
  * `case 1:` no-op arms - m2c's own `default: case 2:` catch-all would have
@@ -55,7 +55,7 @@ s32 fn_8009E868(void *state, PadSlot *pad, f32 dt) {
     result = -1;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        fn_8009C40C(state, 0x11);
+        MaybeShowSaveScreenMessage(state, 0x11);
         *(s32 *) ((u8 *) state + 0x14) = fn_80099F2C(0x1B3, 0x154, 0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }

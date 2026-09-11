@@ -21,7 +21,7 @@ extern s32 MaybeGetLanguage(void);
  * Shared "immediately show a localized save-screen message" helper -
  * called from several `g_saveScreenStateHandlers` entries
  * (game/fn_8009E2E8.c/game/fn_8009E868.c/game/fn_8009DE74.c/
- * game/fn_8009E0C4.c) as `fn_8009C40C(state, code)` right before each
+ * game/fn_8009E0C4.c) as `MaybeShowSaveScreenMessage(state, code)` right before each
  * one's own `fn_80099F2C` "open" call, with a different constant `code`
  * per site (2/0x11/0xF/3). Real logic: flushes the state's own widget
  * at `+0x10` via `fn_800BA768`, then does the EXACT SAME
@@ -49,7 +49,7 @@ extern s32 MaybeGetLanguage(void);
  * pointer-then-`[-1]`-index rewrite; MWCC normalized it back to the
  * identical shape) - not chased further.
  */
-void fn_8009C40C(void *state, s32 code) {
+void MaybeShowSaveScreenMessage(void *state, s32 code) {
     s32 lang;
 
     fn_800BA768(*(void **) ((u8 *) state + 0x10));

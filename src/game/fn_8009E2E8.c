@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_8009C40C.h"
+#include "game/MaybeShowSaveScreenMessage.h"
 
 s32 fn_80099F2C(s32 a, s32 b, s32 c);               /* extern */
 s32 fn_8009D334(void *ctx, s32 code);               /* extern */
@@ -14,7 +14,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
  *
  * A 4-state (arg0+0x2 byte) start/poll/finish state machine, run once
  * per tick:
- *  - state 0: calls fn_8009C40C(arg0, 2), opens/starts something via
+ *  - state 0: calls MaybeShowSaveScreenMessage(arg0, 2), opens/starts something via
  *    fn_80099F2C(0x1B3, 0x154, 1) caching its handle into arg0's own
  *    +0x14, advances to state 1.
  *  - state 1: polls fn_8009D334(arg0, 0) (same family as the already-
@@ -36,7 +36,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
  * found yet.
  *
  * TRUE 100% via raw_bytes_match - m2c's own first-cut had dropped a
- * leading `arg0` argument from both the fn_8009C40C and fn_8009D334
+ * leading `arg0` argument from both the MaybeShowSaveScreenMessage and fn_8009D334
  * calls (both real 2-arg calls, confirmed via disasm: r3 is never
  * re-set between function entry and either `bl`, so it's still live
  * from the caller) - fixed.
@@ -48,7 +48,7 @@ s32 fn_8009E2E8(void *arg0) {
     result = -1;
     switch (*(u8 *) ((u8 *) arg0 + 2)) {
     case 0:
-        fn_8009C40C(arg0, 2);
+        MaybeShowSaveScreenMessage(arg0, 2);
         *(s32 *) ((u8 *) arg0 + 0x14) = fn_80099F2C(0x1B3, 0x154, 1);
         *(u8 *) ((u8 *) arg0 + 2) = 1;
         break;

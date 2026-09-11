@@ -1446,7 +1446,7 @@ game/sweep/sweep_8009BF64.c:
 game/sweep/sweep_8009C1A4.c:
 	.text       start:0x8009C1A4 end:0x8009C40C
 
-game/fn_8009C40C.c:
+game/MaybeShowSaveScreenMessage.c:
 	.text       start:0x8009C40C end:0x8009C48C
 
 game/sweep/sweep_8009C48C.c:
@@ -1520,6 +1520,9 @@ game/MaybeUpdateSaveScreenState.c:
 
 game/MaybeExitSaveScreenState.c:
 	.text       start:0x8009F5CC end:0x8009F668
+
+game/MaybeInitSaveScreenState.c:
+	.text       start:0x8009F668 end:0x8009F950
 
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044

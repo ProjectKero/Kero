@@ -5027,11 +5027,16 @@ char lbl_8014C88C[11] =
 char lbl_8014C897[1] = 
     "\000";
 
-char lbl_8014C898[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
+/* Real Vec4 RGBA float color data (same class as kSaveScreenFadeColorStart/
+ * End below - see that pair's own comment). Used by game/MaybeInitSaveScreenState.c
+ * as the FADE-IN (kind=1) thresholds: alpha 1.0->0.0, the reverse
+ * direction of kSaveScreenFadeColorStart/End's own fade-OUT (kind=2,
+ * alpha 0.0->1.0) - i.e. this screen fades FROM black on entry, TO
+ * black on exit, matching game/MaybeInitLoadingScreenState.c's own
+ * already-documented fade-from-black convention. */
+s32 kSaveScreenFadeInColorStart[4] = {0, 0, 0, 0x3F800000}; /* {0.0f, 0.0f, 0.0f, 1.0f} */
 
-char lbl_8014C8A8[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s32 kSaveScreenFadeInColorEnd[4] = {0, 0, 0, 0}; /* {0.0f, 0.0f, 0.0f, 0.0f} */
 
 /* Real Vec4 RGBA float color data (confirmed - see game/fn_8009EF48.c's own
  * top comment and kero_lbl_80262520_grow_widget_mechanism memory: the

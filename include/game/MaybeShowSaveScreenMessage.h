@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8009C40C(void *state, s32 code);
+void MaybeShowSaveScreenMessage(void *state, s32 code);
 
 #endif

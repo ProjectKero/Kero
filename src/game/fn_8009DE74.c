@@ -4,7 +4,7 @@
 #include "game/fn_8009D334.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_8009C40C.h"
+#include "game/MaybeShowSaveScreenMessage.h"
 extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
                                                * call shape as game/fn_8009E2E8.c/game/fn_8009E868.c's own
                                                * fn_80099F2C(0x1B3, 0x154, ...) "open" call. */
@@ -21,8 +21,8 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
  * kero_dispatch_table_signature_consistency).
  *
  * Byte-for-byte the SAME shape as game/fn_8009E868.c (entry 8 of this same
- * table) - one-time init calling `fn_8009C40C(state, 0xF)` /
- * `fn_80099F2C(0x1B3, 0x154, 0)` (only the trailing `fn_8009C40C` constant
+ * table) - one-time init calling `MaybeShowSaveScreenMessage(state, 0xF)` /
+ * `fn_80099F2C(0x1B3, 0x154, 0)` (only the trailing `MaybeShowSaveScreenMessage` constant
  * differs: 0xF here vs 0x11 there), the same `fn_8009D334`-family poll with
  * the identical case-0/1-no-op / case-3-sets-0x72 / default switch shape,
  * and the identical `fn_800BC10C` poll + `fn_800BC618`-close tail. See that
@@ -38,7 +38,7 @@ s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
     result = -1;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        fn_8009C40C(state, 0xF);
+        MaybeShowSaveScreenMessage(state, 0xF);
         *(s32 *) ((u8 *) state + 0x14) = fn_80099F2C(0x1B3, 0x154, 0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
