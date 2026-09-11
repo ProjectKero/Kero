@@ -145,6 +145,22 @@ extern void* __OSSavedRegionEnd;
  * (`void **regionPtr = ...; start = regionPtr[0]; end = regionPtr[-1];`)
  * made it strictly worse (10 diffs) and was reverted. Not chased further
  * with the permuter given the size of this residual.
+ *
+ * 2026-09-10: ran a dedicated isolated decomp-permuter scaffold (genetic
+ * mode, -j 18, ~103,500 iterations, stalled with no further improvement
+ * over base score 1030). Every candidate it found better than base
+ * (925/950/985/...) extracted the final `memset`'s size expression into
+ * either a named local or a small `inline` helper function - but EVERY
+ * one of them, hand-applied verbatim and rebuilt for real, actually
+ * REGRESSED the match badly (22-31 raw diffs and the object growing 4-8
+ * bytes, vs. the real baseline's 5 diffs/296 bytes) - a confirmed
+ * instance of the isolated-permuter-compile-diverges-from-the-real-build
+ * trap (this file's own surrounding sibling functions/TU context change
+ * MWCC's real inlining/register decisions in a way the single-function
+ * isolated scaffold can't reproduce, so its own internal score is not
+ * trustworthy here even before considering correctness). All hand-applied
+ * variants reverted, confirmed back to the original 5-diff baseline via
+ * real ninja rebuild + rawdiff. Confirmed plateau; not chased further.
  */
 void ClearArena(void)
 {
