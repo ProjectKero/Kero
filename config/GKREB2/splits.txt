@@ -1085,8 +1085,14 @@ game/ResultsStateExit.c:
 game/ResultsState.c:
 	.text       start:0x8007177C end:0x80071B94
 
+game/MaybeUpdateGashaponState.c:
+	.text       start:0x80071B94 end:0x80071E98
+
 game/MaybeExitGashaponState.c:
 	.text       start:0x80072D08 end:0x80072D7C
+
+game/MaybeInitGashaponState.c:
+	.text       start:0x80072D7C end:0x80073070
 
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
