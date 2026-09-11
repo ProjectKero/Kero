@@ -27,7 +27,7 @@
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
  * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
  * 0x80143xxx code/data region as lbl_80143650/lbl_80143660's rects, plus
- * one NULL slot (index 5). g_levelAssetTable (lbl_80167448, read the same
+ * one NULL slot (index 5). g_levelAssetTable (g_levelAssetTable, read the same
  * way) is ALSO an array of pointers into that same address range - so
  * this is structurally the SAME kind of pointer table as its immediate
  * predecessor, just a smaller 7-entry extension covering the special-case
@@ -66,7 +66,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * used instead of the direct linear mapping (a real special-case, not a
  * guess - confirmed by the 2 `cmpwi`+`beq` checks in the raw disasm) -
  * CONFIRMED 2026-09-05: course index 0x1D (29) is the game's tutorial
- * course (`g_levelAssetTable`/lbl_80167448 index 29 = "tutorial%s.db",
+ * course (`g_levelAssetTable`/g_levelAssetTable index 29 = "tutorial%s.db",
  * see game/ActorEventHandlerCluster_8002A358.c's own
  * `OpStartChampionOrStrokePlayPreset`, which is the only confirmed
  * source of courseIndex==29 anywhere in this project); 0x1C (28) is a

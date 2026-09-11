@@ -93,7 +93,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * course-index special-case and game/ResultsStateExit.c's own
  * `case 29: group = 0` course-group mapping): the hardcoded `stateId =
  * 0x1D` (29) below is the SAME 29 that indexes `g_levelAssetTable`
- * (lbl_80167448, game/sweep_data/sweep_data_80167448.c) to
+ * (g_levelAssetTable, game/sweep_data/sweep_data_80167448.c) to
  * `"tutorial%s.db"` - the game's one and only tutorial DVD asset. Since
  * this function ALWAYS writes 29 into both `lbl_8029C070` and
  * `g_levelTransitionParams[1]` regardless of the caller's `lbl_8029C156`

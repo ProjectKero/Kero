@@ -190,7 +190,7 @@ void MaybeInitShopState(void) {
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
     extern u8 g_fadeStateWidget[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
-    extern u8 lbl_80167448[0xD0]; /* .data, real g_levelAssetTable-style table - see game/PicwickState.c's own comment */
+    extern u8 g_levelAssetTable[0xD0]; /* .data, real g_levelAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
     extern s32 lbl_8014A290[4];   /* .rodata */
     extern s32 lbl_8014A2A0[4];   /* .rodata */
@@ -218,7 +218,7 @@ void MaybeInitShopState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, lbl_80167448 + 8, 0, 0);
+    fn_800AD458(actorManager, g_levelAssetTable + 8, 0, 0);
     MaybeInitObjectPoolNodes((s32) actorManager, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);

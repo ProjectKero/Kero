@@ -211,7 +211,7 @@
        tab-label table (JP/EN "Information"/ES "Información"/IT
        "Informazioni"; FR/DE slots look like placeholders, worth a second
        look).
-   11. lbl_80167448 (g_levelAssetTable), sweep_data_80167448.c:433-486, plus
+   11. g_levelAssetTable (g_levelAssetTable), sweep_data_80167448.c:433-486, plus
        15 sibling arrays lbl_80167518..lbl_80169560 at lines 488-1916: CONFIRMED
        structure - each slot is either a pointer to a DVD-asset filename
        format string in this file (e.g. "basket%s.db", "shop%s.db",
@@ -220,7 +220,7 @@
        runtime-buffer pointer (lbl_8029CCxx, past-DOL .bss), or an occasional
        literal 0/float constant. Matches the g_levelAssetTable name already
        used as an extern in ShopState.c/LevelState.c/ResultsState.c - only
-       the defining file itself hasn't been renamed from lbl_80167448 yet.
+       the defining file itself hasn't been renamed from g_levelAssetTable yet.
 
    IN THE 0x8016A5F8-0x80258A10 SPAN:
 
@@ -241,7 +241,7 @@
    Maybe{Init,Update,Exit}CourseSelectState bodies in src/game/GameStates.c
    don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
      - MaybeInitCourseSelectState (0x80047010, still undecompiled asm)
-       references g_levelAssetTable/lbl_80167448 directly at .text:0x80047088
+       references g_levelAssetTable/g_levelAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via fn_800AD458, second one
        passing lbl_80167548 = g_levelAssetTable+0x100).
      - MaybeUpdateCourseSelectState (0x80046A8C) dispatches per-frame via a

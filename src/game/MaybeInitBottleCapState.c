@@ -16,7 +16,7 @@
 extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
-extern u8 lbl_80167448[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
+extern u8 g_levelAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0];
 extern u8 g_fadeStateWidget[0x40];
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&lbl_80262AD8[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
@@ -49,7 +49,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * lbl_8029C138, resets the actor manager/font atlases, and runs the
  * same SetDvdReadMode(1)/fn_800AD458/SetSyncDvdRead sequence game/
  * MaybeInitVsArenaState.c's own comment already documents (here with
- * `lbl_80167448+0x18`, a different sub-field of that shared config
+ * `g_levelAssetTable+0x18`, a different sub-field of that shared config
  * table than VS Arena's own `+0xCC`).
  *
  * Builds the state's own 50-entry, 0xA0-byte-stride gallery slot array
@@ -118,7 +118,7 @@ void MaybeInitBottleCapState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, lbl_80167448 + 0x18, 0, 0);
+    fn_800AD458(actorManager, g_levelAssetTable + 0x18, 0, 0);
     SetSyncDvdRead();
 
     unlockedCount = 0;

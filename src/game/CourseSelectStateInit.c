@@ -34,7 +34,7 @@
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern s32 g_actorManager;
-extern u8 lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern u8 g_levelAssetTable[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
 extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob - see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment. Own +0x54 byte = course count for the currently-selected world, own +0x180+i*0x18 = per-course template array this function's own spawn loop walks (fields: +0 kind, +1 a byte copied to the actor's own +0x17, +2 a halfword bit-packed into +0x1a and also used (when <=0x280) as a lbl_80262AD8 render-slot index, +4 a halfword OR'd into the actor's own +0x10 flags, +6 a signed halfword copied to the actor's own +0x18, +8/+0xc/+0x10 a float (x,y,z) position copied to the actor's own +0x38/+0x3c/+0x40, +0x14 the per-course Y-axis carousel rotation ANGLE fed to fn_801420F8). */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
@@ -139,7 +139,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     state->phase = 0;
     SetDvdReadMode(1);
 
-    fn_800AD458((void *) actorManager, lbl_80167448, 0, 0);
+    fn_800AD458((void *) actorManager, g_levelAssetTable, 0, 0);
 
     primaryActor = fn_800ABFE0((void *) actorManager, lbl_80167548,
         (void *) *(s32 *) (lbl_80167548 + 4));

@@ -206,7 +206,7 @@ typedef enum GameStateIndex {
                                        * head-to-head ahead/behind/tied comparison), closing the open question
                                        * both GAME_STATE_ATTRACT_MODE (16) and GAME_STATE_STROKE_PLAY (17)'s own
                                        * enum comments left open. */
-    GAME_STATE_SAVE_SCREEN = 10,      /* RENAMED 2026-09-11 from "GAME_STATE_SAVE_SCREEN" - that name described the
+    GAME_STATE_SAVE_SCREEN = 10,      /* RENAMED 2026-09-11 from "GAME_STATE_MOVIE" - that name described the
                                        * mechanism (a real short looping background FMV, confirmed via disasm)
                                        * but not the actual screen: user-confirmed (from playing the game) this
                                        * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
@@ -218,21 +218,20 @@ typedef enum GameStateIndex {
                                        * once it hits the cap - almost certainly the trigger for the secret
                                        * bonus playable character the user described unlocking after 50 saves.
                                        *
-                                       * PROVEN (not just corroborating): `MaybeInitSaveScreenState` (0x8009F668,
-                                       * itself not yet landed) is one of 21 confirmed callers of a shared
-                                       * `lbl_80167448` per-state DVD-asset-filename table (.data, right after the
-                                       * already-known 508-entry actor-event table at 0x80166C58) - its own
-                                       * instructions at 0x8009f6e0 compute `&lbl_80167448[0x1c/4]`, the EXACT
-                                       * slot holding a pointer to the literal string "save.db", and pass that
-                                       * slot's address to `fn_800AD458` (the same generic "load this state's own
-                                       * asset file" helper every other MaybeInit*State in the table calls with
-                                       * its own slot - e.g. MaybeInitBottleCapState/bocap%s.db,
-                                       * MaybeInitShopState/shop%s.db, MaybeInitGashaponState/gashpong%s.db).
-                                       * orig/GKREB2/files/save.db (LZ-compressed, plain-zlib) independently
-                                       * contains save-prompt dialogue matching this exact user-described flow -
-                                       * see kero_save_screen_state_identity/kero_save_screen_bathroom_easter_egg
-                                       * memories for the full extracted text and the trace that found this link. */
-    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_SAVE_SCREEN2" - that name
+                                       * NOTE on save.db (revised - an earlier version of this comment overclaimed
+                                       * a proven link): `MaybeInitSaveScreenState` (0x8009F668, not yet landed)
+                                       * DOES compute `&g_levelAssetTable[0x1c/4]` (the table slot holding the literal
+                                       * string "save.db") and pass it to `fn_800AD458` - but fn_800AD458's own
+                                       * already-landed doc comment (game/fn_800AD458.c) confirms that argument is
+                                       * NEVER read by its body, at all. The real DVD load this same function DOES
+                                       * perform, via the already-landed `LoadDvdAssetEntry`, is for `savetex.cat`
+                                       * (a different, already-known 12-slot texture-catalog table) - the save
+                                       * screen's TEXTURE pack, not save.db. Where save.db (the dialogue/message
+                                       * pack) actually gets loaded is NOT yet found - the filename/content match
+                                       * to this screen (see kero_save_screen_bathroom_easter_egg memory) remains
+                                       * real and strong, but is not proven at the code level. Don't restate the
+                                       * "proven" framing from that memory's own stale first pass. */
+    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name
                                        * was never based on decompiled content, just a guessed label for "the
                                        * other half of a byte-identical function-pointer pair" (see
                                        * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
@@ -754,7 +753,7 @@ typedef enum GameStateIndex {
                                        * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
                                        * the recurring per-hole re-setup reached only via this state (19)'s own
                                        * dispatch - see include/game/MaybeUpdateVsSetupWizard.h for the evidence. */
-    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_SAVE_SCREEN2_ALIAS") - byte-identical
+    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
                                        * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
                                        * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
                                        * (see include/game/MainMenuState.h), this is the "Delete a saved game" main-

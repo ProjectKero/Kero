@@ -62,7 +62,7 @@ extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler tab
 /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/MaybeLoadSongBank.c's lbl_8029BC7C, same neighborhood) */
-extern void *lbl_80167448[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
+extern void *g_levelAssetTable[]; /* g_levelAssetTable, see game/LevelState.c's own extern comment */
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 g_fadeStateWidget[0x40];
@@ -431,7 +431,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     fn_800BB260();
     fn_800BC7EC();
     SetDvdReadMode(1);
-    fn_800AD458((void *) actorManager, lbl_80167448, 0, 0);
+    fn_800AD458((void *) actorManager, g_levelAssetTable, 0, 0);
 
     asset = LoadDvdAssetEntry(&lbl_8029BC60, &sizeOut);
     if (asset != NULL) {

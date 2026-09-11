@@ -24,7 +24,7 @@ extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0];   /* shared progress-bar widget, see game/LevelStateUpdate.c */
 extern u8 g_fadeStateWidget[0x40];  /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
-extern u8 lbl_80167448[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
+extern u8 g_levelAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
@@ -96,7 +96,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
  *    Init*State functions (MaybeResetActorManager, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_actorManager, lbl_80167448+0x14,
+ *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_levelAssetTable+0x14,
  *    0, 0)) plus one call to fn_80142330 building a rotation matrix
  *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
  *    confirmed dead output via disasm (r3 is not read again before the
@@ -214,7 +214,7 @@ void MaybeInitVsSetupState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, lbl_80167448 + 0x14, 0, 0);
+    fn_800AD458(actorManager, g_levelAssetTable + 0x14, 0, 0);
     fn_80142330(unusedMtx, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
     MaybeInitObjectPoolNodes((s32) actorManager, w + 0x1CE4, 4);
 
