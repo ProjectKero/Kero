@@ -1434,6 +1434,9 @@ game/sweep/sweep_8009CDCC.c:
 game/fn_8009D238.c:
 	.text       start:0x8009D238 end:0x8009D334
 
+game/SaveSlotSelectState.c:
+	.text       start:0x8009D3E4 end:0x8009DB04
+
 game/ForwardActorResultFromGameStateMovie.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 

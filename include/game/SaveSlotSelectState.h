@@ -44,38 +44,124 @@
  * hint/message-box widget factory `fn_800BFC14` for its own X-held help
  * overlay - the same generic factory HubItem.helpOverlayHandle uses).
  *
- * Only the fields this file's own 2 draw functions actually touch are
- * modeled below - `MaybeUpdateSaveSlotSelectState`'s own disasm shows several more
- * confirmed-real offsets not needed here (+0x1 prevPhase-style byte, +0x2
- * sub-step counter, +0x10 pointer to a sound-channel-like struct, +0x18 a
- * help-overlay-handle field mirroring HubItem's own +0xA4, +0x54 a pointer
- * freed once per elapsed-frame batch, +0x63 an xHeld-equivalent flag, +0x64/
- * +0x66 small animation-phase timers, +0x6D/+0x72 a language-change-detect
- * latch) - left out on purpose rather than guessed at, following this
- * project's own "leave unconfirmed fields as bare offsets, don't invent a
- * false total size" convention (see include/game/SaveSlotState.h). This
- * struct's REAL total size is therefore larger than `sizeof` reports here;
- * never allocate one from this header alone. */
+ * Every field below is now CONFIRMED via MaybeInitSaveSlotSelectState/
+ * MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState's own real
+ * disasm (game/SaveSlotSelectState.c) - fields with a real role are named;
+ * genuinely still-unconfirmed spans are left as bare `padXX` byte ranges,
+ * following this project's own "leave unconfirmed fields as bare offsets,
+ * don't invent a false total size" convention (see include/game/
+ * SaveSlotState.h). The struct's real total size is larger still than
+ * `sizeof` reports here - the confirmed 0x2E39E0-byte GameHeapAlloc extends
+ * past `messageKind` into a trailing MessageTextureCacheEntry[] array (see
+ * `bgTextureCacheIndex`'s own comment) and further asset/scratch space this
+ * pass didn't need to name; never allocate one from this header alone. */
 typedef struct SaveSlotSelectState {
-    u8 pad00[0x3];
+    u8 phase;     /* +0x0 - dispatch index (0-17) into the shared 18-entry
+                    * `lbl_8016EFF0` phase-handler table (see game/
+                    * SaveSlotSelectState.c's own top comment) - same
+                    * phase/prevPhase/result-driven-transition idiom as
+                    * HubItem.phase, but maintained by
+                    * MaybeUpdateSaveSlotSelectState itself rather than an
+                    * outer dispatcher. */
+    u8 prevPhase; /* +0x1 - the phase transitioned FROM, saved whenever
+                    * `phase` changes. */
+    s8 subStep;   /* +0x2 - reset to 0 every time `phase` changes; not
+                    * otherwise read/written in the 3 lifecycle functions
+                    * (presumably a per-phase-handler internal sub-step
+                    * counter, same role as HubItem.initialized). */
     u8 cursor;    /* +0x3 - selected save-slot cursor, 0-3; also the boolean
                     * source (`cursor == slotIndex`) for each slot's own
                     * highlighted/dimmed draw state in MaybeDrawSaveSlotBox. */
-    u8 pad04[0x8];
+    u8 pad04[0x8 - 0x4];
+    f32 pulsePhase; /* +0x8 - CONFIRMED separate field from `bgScrollPhase`
+                    * below: advanced ONCE per MaybeUpdateSaveSlotSelectState
+                    * call (not per elapsed-frame-loop iteration) by
+                    * `elapsedFrames / 30`, wrapping past 37.699112f (12*pi).
+                    * Not read anywhere in this struct's own 3 lifecycle
+                    * functions - likely feeds a continuous pulse/animation
+                    * elsewhere (same real-time-accumulator idiom as
+                    * MainMenuState.promptScale), not yet traced further. */
     u32 bgScrollPhase; /* +0xC - free-running counter MaybeUpdateSaveSlotSelectState
-                    * advances every real elapsed frame (wraps at 0x780,
-                    * same wrap value as HubItem.scrollPhase); drives the
-                    * scrolling background tile grid below via a rotate-
-                    * based offset, not a plain modulo. */
-    u8 pad10[0x28 - 0x10];
+                    * advances by 1 every real elapsed-frame LOOP ITERATION
+                    * (wraps at 0x780, same wrap value as HubItem.scrollPhase);
+                    * drives the scrolling background tile grid below via a
+                    * rotate-based offset, not a plain modulo. */
+    void *widget; /* +0x10 - an fn_800BB0F4-allocated UI widget/"record"
+                    * handle (same allocator/class as CharacterSelectState.
+                    * widget), used for the shared hint/message-box text via
+                    * fn_800BA768 + MaybeStoreDualSlotValue whenever
+                    * `messageKind` changes, and released via
+                    * FreeRecordHeapBuffers on exit (NOT the generic
+                    * fn_800BAFC4 teardown CharacterSelectState.widget
+                    * uses). */
+    u8 pad14[0x28 - 0x14];
+    /* NOTE: +0x18 is a 2nd real pointer field (the
+     * SetupHubTransitionHintWidget-allocated help-overlay handle, closed via
+     * fn_800BC618 - same role as HubItem.helpOverlayHandle) but is folded
+     * into pad14 here rather than double-declared; see game/
+     * SaveSlotSelectState.c for the raw-offset access. */
     s32 bgTextureCacheIndex; /* +0x28 - message-texture-cache slot index for
                     * the shared background/decoration atlas, same role as
                     * OptionsMenuState.bgTextureCacheIndex/HubItem's own
-                    * entries[4].boundIndex. */
-    u8 pad2C[0x60 - 0x2C];
+                    * entries[4].boundIndex. CONFIRMED this is really
+                    * `((MessageTextureCacheEntry *) (this + 0x20))[0].
+                    * boundIndex` - MaybeInitSaveSlotSelectState populates a
+                    * whole `MessageTextureCacheEntry[]` run starting at
+                    * +0x20 (one entry per loaded DVD sub-asset, see game/
+                    * SaveSlotSelectState.c's own fn_8009DA84), of which this
+                    * field is just entry 0's own `boundIndex`. */
+    u8 pad2C[0x50 - 0x2C];
+    void *dvdAssetList; /* +0x50 - the raw LoadDvdAssetEntry() return value
+                    * (a small header + N sub-asset offset table, see
+                    * fn_8009DA84), kept only so MaybeExitSaveSlotSelectState
+                    * can GameHeapFree it. */
+    s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> MaybeUpdateSaveSlotSelectState
+                    * passes this pointer to Thunk_800BEC64 once per
+                    * elapsed-frame batch, and MaybeExitSaveSlotSelectState
+                    * separately calls fn_800BEF70(this) on it at exit - same
+                    * "pending frame-copy" shape/name as CourseSelectState.
+                    * frameCopyPendingPtr/HolePreviewState.
+                    * frameCopyPendingPtr (real `s32 *` per game/
+                    * sweep_800BEC50.h). */
+    u8 pad58[0x60 - 0x58];
     u8 mode;      /* +0x60 - 0/nonzero mode flag, see this header's own top
-                    * comment; selects between 2 icon-quad sets here and 2
-                    * message-box "kind" values in MaybeUpdateSaveSlotSelectState. */
+                    * comment; CONFIRMED set at Init time to
+                    * `(g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE)`.
+                    * Selects between 2 icon-quad sets in
+                    * MaybeDrawSaveSlotSelectScreen and, in
+                    * MaybeUpdateSaveSlotSelectState, between 2 `kind` values
+                    * (1/2) passed to SetupHubTransitionHintWidget. */
+    s8 randPhaseA; /* +0x61 - re-rolled (mod 3) whenever `randTimerA` reloads. */
+    s8 randPhaseB; /* +0x62 - re-rolled (mod 2) whenever `randTimerB` reloads. */
+    u8 showHelpOverlay; /* +0x63 - CONFIRMED: gates the SetupHubTransitionHintWidget/
+                    * fn_800BC618 open/close pair at +0x18 (see above), reset
+                    * to 0 whenever `phase` changes (closing any open overlay
+                    * on a phase transition). Same functional role as
+                    * HubItem.xHeld but NOT the same field/mechanism (no
+                    * button-held polling found in this struct's own 3
+                    * lifecycle functions). */
+    u16 randTimerA; /* +0x64 - counts down to 0 (decorative background
+                    * animation pacing, decremented once per elapsed frame);
+                    * on reaching 0, reloads to `180 + MTRandomSmall() % 240`
+                    * and re-rolls `randPhaseA`. */
+    u16 randTimerB; /* +0x66 - same idiom as randTimerA, paired with
+                    * randPhaseB. */
+    u8 pad68[0x6A - 0x68];
+    u8 initialized; /* +0x6A - CONFIRMED written to 1 once at the end of
+                    * MaybeInitSaveSlotSelectState; not read anywhere in
+                    * this struct's own 3 lifecycle functions. */
+    u8 pad6B[0x6D - 0x6B];
+    u8 prevMessageKind; /* +0x6D - caches the last-applied `messageKind`
+                    * (truncated to u8 - CONFIRMED real load is `lbz`, zero-
+                    * extending, not `lbz`+sign-extend) so
+                    * MaybeUpdateSaveSlotSelectState can detect a change and
+                    * re-fetch/hide the localized hint message via `widget`
+                    * above. */
+    u8 pad6E[0x72 - 0x6E];
+    s16 messageKind; /* +0x72 - 0 = hide the shared hint/message widget;
+                    * N>0 = show localized message N of the per-language
+                    * table at `lbl_80169B4C[MaybeGetLanguage()]` (1-based -
+                    * the stored text is `((s32 *) lbl_80169B4C[lang])[N-1]`). */
 } SaveSlotSelectState;
 
 #endif
