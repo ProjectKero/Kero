@@ -4,15 +4,15 @@
 #include <dolphin/types.h>
 
 /* Real struct confirmed via ground-truth disasm of the dispatch function
- * fn_80134E70 (0x80134E70, not yet decompiled as real C, but read in full
- * to understand the mechanism below) that drives BOTH of two separate
+ * UpdateActorEventRecords (0x80134E70, now landed as real C - see
+ * game/UpdateActorEventRecords.c) that drives BOTH of two separate
  * handler tables: an array of these records lives at some owner+0x530
  * (count at owner+0x52E, a u16), each stride 0x42C. If code<0x100 it
  * calls a DIFFERENT, smaller 56-entry table at .data:0x8025EDD8 (real
  * bounds confirmed via a raw table-bytes scan: entries 0-54 are real
  * code pointers, entry 55 is a null terminator/sentinel) with `dest`
- * only (no `list`) - this is what game/DecrementActorEventArgSlotIndex.c
- * (index 28) and game/SetActorEventFlag0x80.c (index 46) actually are -
+ * only (no `list`) - this is what game/OpDecrementActorEventArgSlotIndex.c
+ * (index 28) and game/OpSetActorEventFlag0x80.c (index 46) actually are -
  * NOT entries of the 508-entry g_actorInitValueHandlers table below,
  * despite their function addresses being real. If code>=0x100, it calls
  * g_actorInitValueHandlers[code-0x100](record, &record->argSlots[argSlotIndex])
@@ -22,24 +22,75 @@
  * r5 = table_base + code*4, i.e. code-0x100 indexing), matching
  * symbols.txt's own pre-existing g_actorInitValueHandlers entry.
  *
+ * CORRECTED 2026-09-11: an earlier pass of this comment claimed the
+ * "lazy-bind"/magic-check step below happens INSIDE UpdateActorEventRecords
+ * itself, gated by `codes == NULL`. That's wrong - re-read the dispatcher's
+ * COMPLETE disasm end to end (it was fully landed by this point, not just
+ * partially read) and confirmed `codes == NULL` there ONLY ever means
+ * "skip this record, nothing to do" (`continue`) - it never binds/validates
+ * anything, and there is no 0x2a-literal comparison anywhere in that
+ * function's real machine code. The genuine bind/validate mechanism
+ * described below is REAL (confirmed via full disasm of both functions
+ * that actually implement it) but lives in two separate, still-
+ * undecompiled sibling functions immediately preceding the dispatcher in
+ * the same address range: `fn_80134D70(owner, eventIndex, arg3, arg4)`
+ * (looks up the starting codeIndex via `owner+0xC[eventIndex]`, a real
+ * per-course/state "event index -> starting offset" table - see below)
+ * and `fn_80134C74(owner, startingCodeIndex, arg3, arg4)` (takes the
+ * starting codeIndex directly, no table lookup; also accepts the
+ * literal opcode value 0x1F/31, not just 0x2a, as an alternate valid
+ * "fresh stream" magic - real difference from fn_80134D70, not yet
+ * understood). Both scan owner's record array for a free slot
+ * (`codes == NULL`), and only THAT scan is what the "lazy bind... first
+ * time it's touched" language below actually refers to - not anything
+ * inside the per-frame dispatcher. `owner` here is confirmed (via ~240
+ * combined real call sites across nearly the whole actor-behavior
+ * codebase, including game/ObjectTriggerCheck.c's
+ * `fn_80134D70(*(owner+0x44), trigger->0x18, trigger, 0)` and
+ * game/FinishHitReaction.c's near-identical call) to be
+ * `*(g_actorManager+0x44)` - i.e. every actor/trigger in the game shares
+ * this SAME 4-slot record pool, and a placed actor/trigger's own
+ * per-instance `+0x18` field is its assigned "event index" (level/course
+ * placement data, not a hardcoded constant).
+ *
+ * THE REAL CONTAINER FORMAT (found by tracing `owner+4`/`owner+0xC`'s
+ * only real writer, `fn_80134BC4(owner, blob)` - called from
+ * fn_800A150C, the real per-course/state actor-data loader invoked by
+ * the already-landed game/fn_800AD458.c via LoadDvdAssetEntry's LZ+zlib
+ * DVD-asset pipeline): `blob` is `u32 entryCount; u32
+ * offsetTable[entryCount]; u32 codeWordCount; s16 codes[codeWordCount]
+ * (4-byte padded); ...a 3rd resolved-offset table right after, used for
+ * strings (see game/OpStringEquals.c)`. fn_80134BC4 stores
+ * `owner->4 = &codes[0]` (the ENTIRE course/state's actor scripts share
+ * ONE codes stream) and `owner->0xC = &offsetTable[0]` (so
+ * `fn_80134D70`'s `eventIndex` is just an index into this same table).
+ * Confirmed structurally valid (plausible small `entryCount`, ascending
+ * in-range `offsetTable` entries, offset+size landing exactly on EOF)
+ * against every one of the 63 real retail `.db` DVD assets.
+ *
  * WHY THE BACKWARD `list[-N]` INDEXING EXISTS (confirmed 2026-09-03 by
  * reading the dispatcher's own machine code, not inferred): this is a
  * small stack-based bytecode interpreter for scripted actor init/events.
  * `codes[]` is a compact stream of signed 16-bit "event codes";
  * `codeIndex` is the read cursor into it. A record is lazily bound to
- * its owner's shared code stream the first time it's touched
- * (`codes == NULL` gates a one-time init block) - and the VERY FIRST
- * code read for a freshly-bound record MUST be the literal value 0x2a
- * (42), a magic stream-validity marker, not a real opcode: anything else
- * immediately aborts the stream (`codes` is reset to NULL, dispatcher
- * returns 0 - "nothing to do this record"). Passing that check seeds
+ * its owner's shared code stream the first time it's touched (by
+ * `fn_80134C74`/`fn_80134D70` above, scanning for a `codes == NULL`
+ * free slot) - and the VERY FIRST code read for a freshly-bound record
+ * MUST be the literal value 0x2a (42) (or, for fn_80134C74 only, 0x1F/31)
+ * a magic stream-validity marker, not a real opcode: anything else
+ * immediately aborts the bind (`codes` is reset to NULL, bind returns
+ * failure - "nothing to do this record"). Passing that check seeds
  * this call's owner-relative context by pushing exactly 3 words - the
- * dispatcher's own 3rd/4th incoming arguments plus a literal `2` - onto
- * `argSlots[]` (via a tiny shared push helper: store to
+ * bind function's own 3rd/4th incoming arguments plus a literal `2` -
+ * onto `argSlots[]` (via a tiny shared push helper: store to
  * `argSlots[argSlotIndex]`, then `argSlotIndex++`, repeated once per
  * pushed word - a literal software stack push) and setting `ownerPtr`/
  * `field0x1c`(=owner+0x14)/`bitFieldArray`(=owner+0x414) to
- * owner-relative pointers. Every SUBSEQUENT opcode has its own
+ * owner-relative pointers. Note the magic byte itself is never actually
+ * "skipped" afterward - low-table entry 42 (opcode value 0x2a) is simply
+ * a NOP (`Nop_8013615C`, the same function as entry 0), so the
+ * dispatcher's normal per-frame loop harmlessly re-reads and no-ops past
+ * it the first time it runs. Every SUBSEQUENT opcode has its own
  * hardcoded, fixed arity (known only inside that opcode's own handler
  * body, not looked up anywhere) - the dispatcher pushes that many words
  * via the same push helper, advancing `argSlotIndex` past them, then
@@ -70,7 +121,9 @@
  * tools/gen_actor_opcode_enum.py from configure.py's own comments - rerun
  * that script, don't hand-edit the header) for the real opcode enum;
  * table index N there is real opcode value 0x100+N. */
-#define ACTOR_EVENT_STREAM_MAGIC 0x2a /* required first code[] entry for a freshly-bound record - see above */
+#define ACTOR_EVENT_STREAM_MAGIC 0x2a /* required first code[] entry for a freshly-bound record - see
+                                        * above (fn_80134C74 also separately accepts 0x1F/31, unlike
+                                        * fn_80134D70 - not yet given its own named constant) */
 
 /* Reads a handler's own Nth-from-last pushed argument (1-based, matching
  * the `list[-N]` shape found throughout this table's real disasm - see
@@ -89,17 +142,19 @@
 typedef struct ActorEventRecord {
     s16 *codes;         /* +0x00: pending event/init-value code list */
     s32 codeIndex;      /* +0x04: cursor into codes[] */
-    s32 argSlotIndex;   /* +0x08: push-stack cursor into argSlots[] - see top comment. Zeroed by the
-                          * dispatcher's lazy-bind init step alongside +0xC/+0x10/+0x14/+0x16. */
-    s32 field0xC;       /* +0x0C: NOT padding - confirmed zeroed by the same lazy-bind init step that
+    s32 argSlotIndex;   /* +0x08: push-stack cursor into argSlots[] - see top comment. Zeroed by
+                          * fn_80134C74/fn_80134D70's own bind step alongside +0xC/+0x10/+0x14/+0x16
+                          * (NOT by UpdateActorEventRecords itself - see this header's top comment). */
+    s32 field0xC;       /* +0x0C: NOT padding - confirmed zeroed by the same bind step that
                           * resets argSlotIndex/result/flags1/flags2; real purpose still unconfirmed. */
     s32 result;         /* +0x10: shared scratch result slot most handlers write to */
     u16 flags1;         /* +0x14: bitfield, several individual bits tested/cleared by the dispatcher */
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
-    void *field0x1C;     /* +0x1C: NOT padding - confirmed set to owner+0x14 by the dispatcher's
-                           * "0x2a" lazy-bind init step (see top comment); real purpose unconfirmed. */
+    void *field0x1C;     /* +0x1C: NOT padding - confirmed set to owner+0x14 by fn_80134C74/
+                           * fn_80134D70's own "0x2a"/"0x1f" bind step (see top comment); real
+                           * purpose unconfirmed. */
     void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
                            * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */
     void *ptr0x24;       /* +0x24: passed to 2 unidentified helper calls (fn_800bc10c/fn_800bc618) */
