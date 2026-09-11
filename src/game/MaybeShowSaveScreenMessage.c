@@ -40,22 +40,21 @@ extern s32 MaybeGetLanguage(void);
  * game/MaybeExitMovieState.c's own comment already documents for this
  * cluster.
  *
- * NonMatching: real logic 100% confirmed (every call/global matches
- * ground-truth disasm instruction-for-instruction). Remaining 8/33 real
- * word diffs are the table[lang][code-1] lookup's own pointer-arithmetic
- * shape (`add+lwz -4` vs `subi+lwzx`) - the SAME confirmed -O4 register/
- * instruction-selection tie game/fn_8009E96C.c/game/fn_8009E0C4.c
- * already document for this exact table (tried an equivalent
- * pointer-then-`[-1]`-index rewrite; MWCC normalized it back to the
- * identical shape) - not chased further.
+ * TRUE 100% match. The `MaybeGetLanguage()` call must be inlined directly
+ * into the table subscript, not stored in its own `lang` local first -
+ * assigning it to a local first produces a logically-identical but
+ * byte-different `add+lwz -4` pointer-arithmetic shape instead of retail's
+ * `subi+lwzx`, confirmed via decomp-permuter (fn_8009E96C.c/fn_8009E0C4.c
+ * document the same register-tie CLASS for this table but haven't yet had
+ * this specific fix re-applied).
  */
 void MaybeShowSaveScreenMessage(void *state, s32 code) {
-    s32 lang;
+    u32 *ptr;
 
     fn_800BA768(*(void **) ((u8 *) state + 0x10));
-    lang = MaybeGetLanguage();
+    ptr = (u32 *) lbl_80169B4C[MaybeGetLanguage()];
     MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
-        ((u32 *) lbl_80169B4C[lang])[code - 1]);
+        ptr[code - 1]);
     *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~4;
     *(u8 *) ((u8 *) state + 0x6D) = 0;
     *(u16 *) ((u8 *) state + 0x72) = 0;
