@@ -2179,6 +2179,9 @@ game/Nop_800CDA28.c:
 game/SetDebugFlagByte0x4.c:
 	.text       start:0x800CDA60 end:0x800CDA74
 
+game/MaybeUpdateMusicStreamState.c:
+	.text       start:0x800CDA74 end:0x800CDD08
+
 game/SoundModeByte.c:
 	.text       start:0x800CDE24 end:0x800CDE7C
 
