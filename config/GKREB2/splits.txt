@@ -356,6 +356,9 @@ game/HubTransitionEntry.c:
 game/MaybeExitLoadingScreenState.c:
 	.text       start:0x8002599C end:0x80025A30
 
+game/MaybeInitLoadingScreenState.c:
+	.text       start:0x80025A30 end:0x80025B60
+
 game/ForwardExtraDataStateByte0x7A.c:
 	.text       start:0x80025B60 end:0x80025B74
 
