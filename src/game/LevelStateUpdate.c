@@ -52,7 +52,7 @@ extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
 extern s32 g_actorManager;
 
-/* real body has no args (game/ForwardVoidCallToGetDebugStateFlagByte.c) -
+/* real body has no args (game/ForwardVoidCallToGetSoundModeByte.c) -
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
@@ -382,7 +382,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             MaybeGetLanguage((s32) activeSlot * 4);
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
-                extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetDebugStateFlagByte.c)
+                extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetSoundModeByte.c)
                            takes no args - this generic wrapper still forwards a value
                            the same way as its unnamed-target siblings */
 

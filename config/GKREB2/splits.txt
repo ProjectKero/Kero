@@ -2059,7 +2059,7 @@ game/AmbientSoundChannel_2.c:
 game/ForwardVoidCallToFn800CDE7C.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
-game/ForwardVoidCallToGetDebugStateFlagByte.c:
+game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
 game/InvokeMarker.c:
@@ -2086,11 +2086,8 @@ game/Nop_800CDA28.c:
 game/SetDebugFlagByte0x4.c:
 	.text       start:0x800CDA60 end:0x800CDA74
 
-game/GetDebugStateFlagByte.c:
-	.text       start:0x800CDE24 end:0x800CDE34
-
-game/SetDebugStateFlagByte.c:
-	.text       start:0x800CDE34 end:0x800CDE7C
+game/SoundModeByte.c:
+	.text       start:0x800CDE24 end:0x800CDE7C
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
