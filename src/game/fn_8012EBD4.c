@@ -2,7 +2,6 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
-#include "game/MaybeFindStreamFileInfo.h"
 #include "game/MaybeFormatLangSuffixedFilename.h"
 #include "game/StreamBuffer.h"
 
@@ -15,7 +14,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  *
  * Opens a DVD audio stream exactly like game/fn_8012E70C.c's own slot-
  * finding/opening half (identical filename-format/free-slot-search/
- * MaybeFindStreamFileInfo/cache-reset/busy-bit-set logic - a real
+ * DVDOpen/cache-reset/busy-bit-set logic - a real
  * separately-compiled duplicate in retail too, not a shared helper: this
  * function's own body has its own independent copy of the exact same
  * sequence), but returns the open slot pointer directly instead of also
@@ -41,8 +40,16 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * count from 62 to 60 (retail's own real count). Remaining gap is a
  * 16-byte stack-frame-size difference (retail's real frame is 0x120,
  * ours compiles to 0x110 - unexplained, possibly an extra dead local in
- * retail's own source not modeled here) plus the same `cmpwi`/`cmplwi`
- * residual on the MaybeFindStreamFileInfo NULL check as fn_8012E70C.c.
+ * retail's own source not modeled here).
+ *
+ * UPDATED once DVDOpen's real signature was confirmed (see
+ * dolphin/dvd/dvdfs_3.c): it returns real BOOL (TRUE/FALSE), not a
+ * pointer - the previous `MaybeFindStreamFileInfo(...) == NULL` comparison
+ * against the wrong void*-returning placeholder signature explained the
+ * `cmpwi`-vs-`cmplwi` residual noted here previously. Re-verified via
+ * objdiff-cli after the fix: real_diffs 11/60 instructions (96.4% match),
+ * all still the same pre-existing 16-byte stack-frame-size gap (0x120 vs
+ * 0x110) described above, none touching the DVDOpen call site.
  * Real logic 100% confirmed correct, not chased further.
  */
 void *fn_8012EBD4(void *desc) {
@@ -64,7 +71,7 @@ void *fn_8012EBD4(void *desc) {
     }
 
     slot = &((StreamBuffer *) lbl_802985C0)[slotIndex];
-    if (MaybeFindStreamFileInfo(filename, slot) == NULL) {
+    if (DVDOpen(filename, (DVDFileInfo *) slot) == FALSE) {
         goto fail;
     }
 

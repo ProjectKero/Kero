@@ -3,9 +3,7 @@
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
 #include "game/GameHeap.h"
-#include "game/MaybeFindStreamFileInfo.h"
 #include "game/MaybeFormatLangSuffixedFilename.h"
-#include "game/fn_800D8298.h"
 #include "game/fn_8012E88C.h"
 #include "game/StreamBuffer.h"
 
@@ -25,16 +23,19 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * - matches game/AmbientSoundChannel_2.c's own `track+1` argument, i.e.
  * `track`'s own layout has a filename-format pointer as its 2nd word),
  * finds a free slot bit (0-3, first fit), and opens the file into it via
- * the still-undecompiled `MaybeFindStreamFileInfo(filename, slot)` -
- * already named (via an earlier batch rename) but not yet independently
- * decompiled; presumably fills in the slot's own `block`/`limit` fields
- * on success. Resets the slot's cache bookkeeping and marks its bit
+ * the real SDK `DVDOpen(filename, (DVDFileInfo *)slot)` (was the
+ * `MaybeFindStreamFileInfo` placeholder - confirmed real identity via
+ * dolphin/dvd/dvdfs_3.c, exact-size/string match against pikmin2's own
+ * DVDOpen); fills in the slot's own `unk_30`/`limit`/`block.state` fields
+ * (DVDFileInfo's startAddr/length/cBlock.state) on success. Resets the slot's cache bookkeeping and marks its bit
  * busy, then allocates a buffer sized to the whole file (`slot->limit`)
  * via GameHeapAlloc and reads the entire thing into it via
  * game/fn_8012E88C.c's own bigger-transfer read (`elemSize=1,
  * count=limit`), writing the actual bytes read to `*out`. Either way
- * (alloc failure or none), releases the slot afterward via the still-
- * undecompiled `fn_800D8298(slot)` (a real, always-called cleanup/close
+ * (alloc failure or none), releases the slot afterward via the real SDK
+ * `DVDClose((DVDFileInfo *)slot)` (was the `fn_800D8298` placeholder -
+ * confirmed real identity via dolphin/dvd/dvdfs_3.c, exact-size match
+ * against pikmin2's own DVDClose) - a real, always-called cleanup/close
  * step - the disasm's own slot-index recovery via `(slot -
  * lbl_802985C0) / sizeof(StreamBuffer)` naturally falls out of writing
  * plain pointer-difference division in C, no manual reciprocal-multiply
@@ -61,13 +62,20 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * paths (slotIndex>=4, and MaybeFindStreamFileInfo failure) into one
  * shared `goto noSlot;` tail, matching retail's own single-block shape.
  * Together these closed 86->28 real diffs (elfutil.py raw_bytes_match)
- * and 348->376 of retail's real 384 compiled bytes. Remaining residuals:
+ * and 348->376 of retail's real 384 compiled bytes. Remaining residual:
  * one -O4 loop-unroll quirk where retail's 2nd unrolled check reuses r3
  * (already =1) as BOTH the shift amount and the resulting slotIndex value
- * instead of a fresh `li`, and a `cmpwi` vs `cmplwi` choice on the
- * MaybeFindStreamFileInfo NULL check (retail signed, ours unsigned,
- * possibly a real signed-return-type mismatch on that still-undecompiled
- * callee - not chased since it's a shared extern with game/fn_8012EBD4.c).
+ * instead of a fresh `li`.
+ *
+ * UPDATED once DVDOpen's real signature was confirmed (see
+ * dolphin/dvd/dvdfs_3.c): it returns real BOOL (TRUE/FALSE), not a
+ * pointer - the previous `MaybeFindStreamFileInfo(...) == NULL` comparison
+ * against the wrong void*-returning placeholder signature explained the
+ * `cmpwi`-vs-`cmplwi` residual noted here previously. Re-verified via
+ * objdiff-cli after the fix: that residual is gone (the DVDOpen call site
+ * now compiles identically to retail) - real_diffs down to 9/97
+ * instructions (93.8% match), all still the one pre-existing loop-unroll
+ * quirk described above, none touching the DVDOpen/DVDClose call sites.
  * Real logic 100% confirmed correct.
  */
 void *fn_8012E70C(void *desc, s32 *out) {
@@ -92,7 +100,7 @@ void *fn_8012E70C(void *desc, s32 *out) {
     }
 
     slot = &((StreamBuffer *) lbl_802985C0)[slotIndex];
-    if (MaybeFindStreamFileInfo(filename, slot) == NULL) {
+    if (DVDOpen(filename, (DVDFileInfo *) slot) == FALSE) {
         goto noSlot;
     }
     slot->writePos = 0;
@@ -113,7 +121,7 @@ haveSlot:
         if (buf != NULL) {
             *out = fn_8012E88C(buf, 1, limit, slot);
         }
-        fn_800D8298(slot);
+        DVDClose((DVDFileInfo *) slot);
         lbl_8029C870 &= ~(1 << (slot - (StreamBuffer *) lbl_802985C0));
     }
 

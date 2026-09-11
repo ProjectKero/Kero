@@ -20,7 +20,7 @@ u8 BootInfo[0x4];  /* was lbl_8029C2F0 */
 u8 FstStart[0x4];  /* was lbl_8029C2F4 */
 u8 FstStringStart[0x4];  /* was lbl_8029C2F8 */
 u8 MaxEntryNum[0x4];  /* was lbl_8029C2FC */
-u8 lbl_8029C300[0x4];
+u8 currentDirectory[0x4];  /* was lbl_8029C300 */
 u8 __DVDLongFileNameFlag[0x4];  /* was lbl_8029C304 */
 u8 __DVDThreadQueue[0x8];  /* was lbl_8029C308 */
 u8 executing[0x4];  /* was lbl_8029C310 */

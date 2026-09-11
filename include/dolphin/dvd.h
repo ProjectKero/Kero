@@ -152,6 +152,10 @@ BOOL DVDGetCurrentDir(char* path, u32 maxLength);
 BOOL DVDChangeDir(char* dirName);
 s32 DVDConvertPathToEntrynum(char* path);
 
+BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCallback callback);
+BOOL DVDPrepareStreamAbsAsync(DVDCommandBlock* block, u32 length, u32 offset, DVDCBCallback callback);
+BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
+
 s32 DVDGetTransferredSize(DVDFileInfo* fileInfo);
 BOOL DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2);
 DVDLowCallback DVDLowClearCallback(void);
