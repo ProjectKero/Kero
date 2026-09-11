@@ -4,6 +4,7 @@
 #include "game/TransformPoints.h"
 #include "game/PSMathAsm.h"
 #include "game/ComputeTriangleNormal.h"
+#include "game/fn_80140EE0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,7 @@
 #endif
 
 extern void *g_actorManager;
-extern f32 fn_80140EE0(void *v); /* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
+/* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
 extern f32 lbl_8029ED60;
 extern f32 lbl_8029ED64;
 extern f32 lbl_8029ED6C;

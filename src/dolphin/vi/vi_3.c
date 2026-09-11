@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "dolphin/vi/setVerticalRegs.h"
 
 typedef struct VITiming {
     u8 equ;
@@ -23,7 +24,6 @@ typedef struct VIPositionInfo {
 } VIPositionInfo;
 
 extern VIPositionInfo HorVer;
-extern void setVerticalRegs(u16, u16, u8, u16, u16, u16, u16, u16, BOOL);
 extern u32 retraceCount;
 
 /* real SDK name, verbatim (tww/ac-decomp vi.c) - merged from vi_1.c (adjacent

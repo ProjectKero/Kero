@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/hw_regs.h>
+#include "dolphin/vi/getCurrentFieldEvenOdd.h"
 
 /* real SDK name, verbatim (tww vi.c) */
 BOOL IsInitialized;
@@ -288,7 +289,7 @@ static int VISetRegs(void)
     return 0;
 }
 
-extern BOOL getCurrentFieldEvenOdd(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
+/* real SDK name, verbatim (tww/ac-decomp vi.c) */
 extern void SIRefreshSamplingRate(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
 
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);

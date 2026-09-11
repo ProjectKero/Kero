@@ -13,6 +13,7 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/fn_80141740.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
@@ -41,7 +42,6 @@ extern Vec lbl_80166450[3];
  * (dereferences params4[0]/[1]/[2]/[3], all 4 slots, not just 1): looks like
  * a gradient/HSV-style color sampler (params4 = {t, 1.0f, 1.0f, 0.0f} at
  * every call site here, only the first slot varies per vertex). */
-extern void fn_80141740(f32 *out4, f32 *params4);
 
 /**
  * @note Address: 0x8003E8FC

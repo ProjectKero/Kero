@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "dsp/fn_80138B30.h"
+#include "dsp/fn_80142C0C.h"
 /* fn_80140DE4/fn_80143340's shared headers type their 2nd param f32* -
  * this file's own call sites pass a u8*-typed pointer expression
  * (`dst + 0x10` etc), which MWCC refuses to implicitly convert to f32*
@@ -10,7 +11,6 @@
  * local with the wider void* param instead of switching to the real
  * headers. */
 extern void fn_80140DE4(void *arg0, void *arg1);
-extern void fn_80142C0C(void *arg0, void *arg1, void *arg2);
 extern void fn_80143340(void *arg0, void *arg1);
 extern f32 lbl_8029FE60;
 
