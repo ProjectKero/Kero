@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MaybeCreateTextWindow.h"
 
 extern void *lbl_8029C0A8;
 
@@ -42,8 +43,6 @@ void *MaybeGetGlobalStateField(void) {
  * moved here from game/sweep/sweep_80043D68.c on that basis. */
 void fn_80043D68(s32 arg0) {
     void *MaybeAllocViewportState();                    /* extern */
-
-    u32 MaybeCreateTextWindow(s32, s32, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 
     s32 MaybeGetLanguage();                             /* extern */
 

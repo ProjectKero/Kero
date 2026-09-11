@@ -2155,6 +2155,9 @@ game/SetTextWindowBuffer.c:
 game/HeapFreeThunk.c:
 	.text       start:0x800CEC28 end:0x800CEC48
 
+game/MaybeCreateTextWindow.c:
+	.text       start:0x800CEC48 end:0x800CECD4
+
 dolphin/base/PPCArch.c:
 	.text       start:0x800CEDF4 end:0x800CEF08
 
