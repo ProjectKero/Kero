@@ -56,16 +56,18 @@ void MaybeUpdateAmbientSoundChannel(void) {
     }
 }
 
-/* NOT a plain getter, despite the name (kept for now - only one direct
- * caller found, game/ForwardZeroTwoValues1.c, a 0x30-byte trampoline
- * whose own purpose is not yet identified). Testing whether this
- * genuinely forwards 2 named params to MaybeSetSoundChannelVolume
- * (portable, well-formed C) rather than relying on left-over
- * caller-supplied r4/r5 through a narrower declaration (which would be
- * UB and non-portable) - both produce identical PPC bytes for THIS
- * function's own body, so only the explicit-forwarding form is used
- * here. */
-s32 MaybeGetAmbientSoundChannel(s32 unused, s32 pan, s32 volume) {
+/* RENAMED 2026-09-10: was MaybeGetAmbientSoundChannel, but this is not a
+ * getter at all - it forwards (pan, volume) straight through to
+ * MaybeSetSoundChannelVolume for the ambient channel, discarding the
+ * setter's return value at its only confirmed caller
+ * (game/ActorEventHandlerCluster_80029FFC.c's OpForwardZeroTwoValues1, a
+ * 0x30-byte trampoline). Testing whether this genuinely forwards 2 named
+ * params to MaybeSetSoundChannelVolume (portable, well-formed C) rather
+ * than relying on left-over caller-supplied r4/r5 through a narrower
+ * declaration (which would be UB and non-portable) - both produce
+ * identical PPC bytes for THIS function's own body, so only the
+ * explicit-forwarding form is used here. */
+s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume) {
     return MaybeSetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, pan, volume);
 }
 

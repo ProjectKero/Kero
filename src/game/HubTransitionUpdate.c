@@ -36,7 +36,7 @@ extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whol
 
 extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
-extern u8 lbl_80262520[0xA0]; /* generic progress-bar/growth widget, shared across several phases (see game/HubTransitionAwaitMovieState.c) - real symbol size is 0xA0 (config/GKREB2/symbols.txt), not the previous undersized [0xC] */
+extern u8 lbl_80262520[0xA0]; /* generic progress-bar/growth widget, shared across several phases (see game/HubTransitionAwaitSaveSlotSelectLoad.c) - real symbol size is 0xA0 (config/GKREB2/symbols.txt), not the previous undersized [0xC] */
 extern u8 lbl_802624E0[0x40]; /* generic fade-widget enable byte, shared likewise - real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte; the previous undersized `u8` declaration made MWCC wrongly treat it as SDA-eligible (a single `lbz .../stb ...@sda21` and a 1-instruction `li rX, ...@sda21` address materialization) where retail's real (non-SDA, too-big) symbol uses full lis/addi addressing and a cached base register across the loop - same class of bug as game/ShopStateUpdate.c's own identical fix. */
 
 extern void *g_padStatus;
@@ -356,7 +356,7 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
     DrawMenuItemList(item, base);
 }
 
-/* Phase 5 (MaybeHubTransitionAwaitMovieState) draw case - a loading-bar-
+/* Phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad) draw case - a loading-bar-
  * then-play-movie gate. The `prevPhase == 0xa` (10) early-out below is
  * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
  * has exactly one write site anywhere in the game (this same file's

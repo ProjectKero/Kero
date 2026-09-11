@@ -21,7 +21,7 @@
  *     `MaybePlayAmbientTrack(1, 0)` right after the language-select
  *     confirm - so indices 0 and 1 are exercised too. Combined with the
  *     0-7 sweep above, all 8 slots (0x40/8) are genuinely live.
- *   - MaybeUpdateAmbientSoundChannel/MaybeGetAmbientSoundChannel/
+ *   - MaybeUpdateAmbientSoundChannel/MaybeSetAmbientSoundChannelVolume/
  *     MaybeSetAmbientSoundChannel (retail 0x800CBA54/0x800CBB44/
  *     0x800CBB78, all TRUE 100% via `rawdiff obj vs src`) only ever touch
  *     FIXED offsets 0/1/2 from the global's base address - never indexed

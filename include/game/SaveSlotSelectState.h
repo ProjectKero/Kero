@@ -35,7 +35,7 @@
  * game", cursor 1) - both index the exact same
  * MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState triple
  * (confirmed via a raw g_gameStates table dump, see game/
- * HubTransitionAwaitMovieState.c's own top comment), which only makes sense
+ * HubTransitionAwaitSaveSlotSelectLoad.c's own top comment), which only makes sense
  * if one shared implementation serves both a "pick a slot to play" flow and
  * a "pick a slot to delete" flow, gated by a single mode-like field - `mode`
  * is the strongest candidate found so far (it also picks between 2 distinct

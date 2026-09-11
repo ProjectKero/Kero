@@ -31,7 +31,7 @@ typedef struct MainMenuState {
                           * handler - was `unk0[0]`. */
     u8 prevPhase;       /* 0x01 - CONFIRMED: the phase transitioned FROM,
                           * saved by the same outer dispatcher every time
-                          * `phase` changes; MaybeHubTransitionAwaitMovieState/
+                          * `phase` changes; MaybeHubTransitionAwaitSaveSlotSelectLoad/
                           * phase 5's own draw routine (game/HubTransitionUpdate.c)
                           * reads this as a from/entered-from discriminant, but
                           * CONFIRMED DEAD CODE for both branches it checks
@@ -47,7 +47,7 @@ typedef struct MainMenuState {
                           * differently by other phases (e.g. MaybeRunHubTransitionLoadSequence's
                           * own 0-14 internal step counter), not a MainMenuState-only concept. */
     u8 cursor;          /* 0x03 - selected item, 0-2 (also reused verbatim by
-                          * MaybeHubTransitionAwaitMovieState/phase 5 as "the
+                          * MaybeHubTransitionAwaitSaveSlotSelectLoad/phase 5 as "the
                           * hub item's own byte 3" to pick g_gameStates index
                           * 11 vs 21 on confirm) */
     f32 promptScale;    /* 0x04 - starts at g_menuCursorScaleMin, reset to
@@ -103,7 +103,7 @@ typedef struct MainMenuState {
  * (the "confirm" SFX, 0x179) computes `cursor < 2 ? 5 : 4` - i.e. cursor 2
  * ("Options") goes straight to phase 4 (the real Options menu, confirmed
  * elsewhere), while cursor 0 ("Start a game") OR cursor 1 ("Delete a saved
- * game") BOTH go to phase 5 (MaybeHubTransitionAwaitMovieState, a loading-
+ * game") BOTH go to phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad, a loading-
  * bar gate that then queues g_gameStates index 11 or 21 based on this same
  * cursor byte - 0=state 11, 1=state 21). States 11/21 share byte-identical
  * init/update/exit function pointers (MaybeInitSaveSlotSelectState/

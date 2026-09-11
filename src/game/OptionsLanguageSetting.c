@@ -13,10 +13,10 @@
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
 extern u8 lbl_80262520[0xC];
-/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitMovieState.c's
+/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 extern u32 lbl_801436A0[4];
-/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitMovieState.c's
+/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
  * args read here, rest as f32 - likely read internally by fn_801400A0
  * through the `d` pointer both call sites pass this same array as). */
@@ -39,7 +39,7 @@ extern f32 lbl_8029CC04;
  * phase 7 (the shared idle/entry phase).
  *
  * NonMatching (84.37% fuzzy, was 72.67%): same real fix as
- * game/HubTransitionAwaitMovieState.c's identical fn_801400A0 call site -
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical fn_801400A0 call site -
  * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
  * own stack and passes pointers to those local copies as the 3rd/4th
  * args, not the raw globals. Not chased further past this. */
@@ -68,7 +68,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             fn_800BCA38(8);
             {
                 /* Real stack-local copies (same technique as game/LevelState.c's
-                 * own rectA/rectB and game/HubTransitionAwaitMovieState.c's
+                 * own rectA/rectB and game/HubTransitionAwaitSaveSlotSelectLoad.c's
                  * own identical call site), NOT the raw globals passed by
                  * pointer. */
                 s32 thresholdsB[4];

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Real 10-arg signature, confirmed by 3 independently-agreeing call
- * sites (game/HubTransitionAwaitMovieState.c, game/
+ * sites (game/HubTransitionAwaitSaveSlotSelectLoad.c, game/
  * OptionsLanguageSetting.c, game/LevelState.c - all via direct disasm).
  * 8th param kept void* (matching 2 of the 3 real callers verbatim; the
  * 3rd, game/LevelState.c, casts its own s32* array through it - same

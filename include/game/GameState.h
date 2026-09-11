@@ -220,7 +220,7 @@ typedef enum GameStateIndex {
                                        * ExitSaveSlotSelectState, still raw asm - see include/game/
                                        * SaveSlotSelectState.h's own top comment) is reached from at least 3
                                        * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
-                                       * (via g_hubTransitionHandlers phase 5, game/HubTransitionAwaitMovieState.c),
+                                       * (via g_hubTransitionHandlers phase 5, game/HubTransitionAwaitSaveSlotSelectLoad.c),
                                        * MaybeUpdateHolePreviewLogic's own B-button "quit this round" path (game/
                                        * MaybeUpdateHolePreviewLogic.c), and MaybeUpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/

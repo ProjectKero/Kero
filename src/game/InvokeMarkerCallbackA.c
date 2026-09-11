@@ -19,7 +19,7 @@
  * at a different address - a real duplicate, not a mistake. 4 direct
  * `bl` callers found (0x80010AA8, 0x80010B2C, 0x8002B26C, 0x8002B370).
  * Real purpose unconfirmed - flags 0x7F suggests a distinct "kind" of
- * marker/event from MaybeInvokeMarkerCallbackC's 0x40.
+ * marker/event from Thunk_800CC5BC's 0x40.
  */
 void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos) {
     MaybeInvokeMarker(flags16, pos, 0x7F);

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Not yet independently decompiled. Real return type is s32: game/
- * AmbientSoundChannel.c's own MaybeGetAmbientSoundChannel meaningfully
+ * AmbientSoundChannel.c's own MaybeSetAmbientSoundChannelVolume meaningfully
  * returns this call's result (`return MaybeSetSoundChannelVolume(...)`),
  * while its sibling caller in the same file discards the result - a
  * void declaration there would just be the weaker, incomplete guess. */

@@ -151,8 +151,8 @@
  * through to the main menu.
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
- * Phase 5 (`MaybeHubTransitionAwaitMovieState`,
- * game/HubTransitionAwaitMovieState.c) is a loading-bar completion gate - once its bar fills, it queues a transition to
+ * Phase 5 (`MaybeHubTransitionAwaitSaveSlotSelectLoad`,
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c) is a loading-bar completion gate - once its bar fills, it queues a transition to
  * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/
  * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the hub item's own byte 3;
  * both indices hold byte-identical init/update/exit function pointers -

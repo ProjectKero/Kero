@@ -17,8 +17,8 @@ extern void Thunk_800CD3C8(u16 a, u8 b, u8 c);
  * @note Address: 0x800CC56C
  * @note Size: 0x28
  *
- * Confirmed via ground-truth disasm. Sibling of MaybeInvokeMarkerCallbackC
- * (game/InvokeMarkerCallbackC.c): same Thunk_800CD3C8(u16, u8, u8) target,
+ * Confirmed via ground-truth disasm. Sibling of Thunk_800CC5BC
+ * (game/Thunk_800CC5BC.c): same Thunk_800CD3C8(u16, u8, u8) target,
  * but with the fixed/forwarded argument roles swapped - here the middle
  * argument is the fixed 0x7F flags value (matching MaybeInvokeMarkerCallbackA/B's
  * flags8) and the caller's own 2nd argument is forwarded straight through

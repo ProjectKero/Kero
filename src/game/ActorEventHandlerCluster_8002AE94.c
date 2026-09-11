@@ -7,13 +7,13 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800CC540.h"
 
-/* fn_800CC56C/MaybeInvokeMarkerCallbackC's real signatures (u16,u8) are
+/* fn_800CC56C/Thunk_800CC5BC's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local
  * since matching the real headers' narrower types changes these
  * already-matched functions' generated code (register allocation is
  * sensitive to the exact declared types here). */
 extern void fn_800CC56C(s32 a, s32 b);
-extern void MaybeInvokeMarkerCallbackC(s32 a, s32 b);
+extern void Thunk_800CC5BC(s32 a, s32 b);
 
 extern void *g_actorManager;
 extern f32 lbl_8029CFD8;
@@ -620,7 +620,7 @@ void OpForwardTwoValues6(ActorEventRecord *dest, s32 *list) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues5(ActorEventRecord *dest, s32 *list) {
-    MaybeInvokeMarkerCallbackC(ARG(s32, 2), ARG(s32, 1));
+    Thunk_800CC5BC(ARG(s32, 2), ARG(s32, 1));
 }
 
 /**

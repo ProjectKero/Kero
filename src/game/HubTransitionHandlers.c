@@ -36,7 +36,7 @@ extern void MaybeHubTransitionForwardToConfirm(void);
 extern void UpdateTitleScreenState(void);
 extern void UpdateMainMenuState(void);
 extern void MaybeUpdateSoundOptionsMenu(void);
-extern void MaybeHubTransitionAwaitMovieState(void);
+extern void MaybeHubTransitionAwaitSaveSlotSelectLoad(void);
 extern void MaybeHubTransitionFirstBoot(void);
 extern void MaybeHubTransitionEntry(void);
 extern void MaybeUpdateLanguageSettingScreen(void);
@@ -48,7 +48,7 @@ void *g_hubTransitionHandlers[116] = {
     (void*) UpdateTitleScreenState,
     (void*) UpdateMainMenuState,
     (void*) MaybeUpdateSoundOptionsMenu,
-    (void*) MaybeHubTransitionAwaitMovieState,
+    (void*) MaybeHubTransitionAwaitSaveSlotSelectLoad,
     (void*) MaybeHubTransitionFirstBoot,
     (void*) MaybeHubTransitionEntry,
     (void*) MaybeUpdateLanguageSettingScreen,

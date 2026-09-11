@@ -5,7 +5,7 @@
  * @note Size: 0x8
  *
  * Sets a widget's own +1 byte field to `mode`. Confirmed callers
- * (game/HubTransitionAwaitMovieState.c, game/OptionsLanguageSetting.c,
+ * (game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c,
  * game/LevelStateUpdate.c, all cross-referenced against
  * game/HubTransition.c's own writeup) always pass the shared loading/
  * progress-bar widget `lbl_80262520`, paired with fn_801400A0's own

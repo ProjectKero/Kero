@@ -40,7 +40,7 @@
        not opaque bytes:
          * lbl_80143650/lbl_80143660 (s32[4] rects, game/LevelState.c)
          * lbl_801436A0/lbl_801436B0 (u32[4]/u32[8] threshold blocks,
-           game/HubTransitionAwaitMovieState.c, game/OptionsLanguageSetting.c)
+           game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
          * lbl_80149EE0/lbl_80149EF0/lbl_8014A290/lbl_8014A2A0 (s32[4]
            rects, same {0,0,0,0x3f800000}-shaped family as the pair above -
            more instances of the same shared progress-bar-widget rect

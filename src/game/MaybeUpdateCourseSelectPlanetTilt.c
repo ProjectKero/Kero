@@ -4,7 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/QuatSlerp.h"
 #include "game/HermiteBasis.h"
-#include "game/InvokeMarkerCallbackC.h"
+#include "game/Thunk_800CC5BC.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
@@ -68,7 +68,7 @@ extern void fn_800482D4(void *handle, s32 index);
  * game/MaybeUpdateCourseSelectSelection.c uses during a world-switch) up
  * to match; once the blend completes, kicks off a "flash" cadence
  * (`state->field0x224`, already named via that field's own Update-side
- * consumer) and calls `MaybeInvokeMarkerCallbackC(0x4F, 0x32)`, advancing
+ * consumer) and calls `Thunk_800CC5BC(0x4F, 0x32)`, advancing
  * to sub-state 2. Sub-state 2 just keeps re-arming that same flash
  * cadence; once `state->pulsePhase` (REUSED here as a local flash timer -
  * see that field's own header comment) exceeds `lbl_8029D3C8`, ORs bit
@@ -144,7 +144,7 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
                 *highlight = lbl_8029D384;
                 state->pulsePhase = lbl_8029D390;
                 state->field0x224 = (MTRandomSmall() & 7) + 2;
-                MaybeInvokeMarkerCallbackC(0x4F, 0x32);
+                Thunk_800CC5BC(0x4F, 0x32);
                 state->phaseEntered += 1;
             } else {
                 *highlight += dt;
