@@ -15,6 +15,7 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/MaybeResetActorManager.h"
+#include "game/fn_8008AEE4.h"
 
 extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
@@ -34,7 +35,6 @@ extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape
 extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* fn_8013F718's own rect/duration floats */
 
 extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
-extern s32 fn_8008AEE4(s32 flags);         /* allocates this state's own sound-source handle */
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
@@ -136,7 +136,7 @@ void MaybeInitResultsState(void) {
     fn_800BB260();
     fn_800BC7EC();
 
-    *(s32 *) (ctx + 0x13CC) = fn_8008AEE4(0x100);
+    *(void **) (ctx + 0x13CC) = fn_8008AEE4(0x100);
     SetDvdReadMode(1);
     fn_800AD458(actorManager, lbl_80167448[lbl_8029C070], 1, 0);
 

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include "game/fn_8008AEE4.h"
 #include "game/GameHeap.h"
 
 /**
