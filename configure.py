@@ -1701,6 +1701,7 @@ config.libs = [
             Object(Matching, "game/AllocStreamBuffer.c"),
             Object(Matching, "game/sweep/sweep_8012E58C.c"),
             Object(Matching, "game/sweep/sweep_8012EAD8.c"),
+            Object(NonMatching, "game/ActorEventLowOpCluster_80135394.c"),  # 8 functions covering address range 0x80135394-0x8013567C (previously a fully-unclaimed auto-blob gap), all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorInitValueHandlers): OpShiftRightArithmetic, OpShiftLeft, OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpPushImmediate32, OpInitOwnerHandleClearFlagAndForwardResolvedOffset - a coherent little stack-VM instruction family operating directly on record->argSlots/argSlotIndex (this table's handlers get only `dest`, no external `list`). 5/8 TRUE 100% (OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpInitOwnerHandleClearFlagAndForwardResolvedOffset). 3/8 NonMatching with honest documented register/scheduling residuals only (OpShiftRightArithmetic/OpShiftLeft: a shared address-computation scheduling tie; OpPushImmediate32: a pure r5/r6 register-tiebreak) - see each function's own doc comment for what was tried.
             Object(Matching, "game/OpSetActorEventFlag0x80.c"),
             Object(Matching, "game/CopyIndexedField0x2C.c"),
             Object(Matching, "game/OpDecrementActorEventArgSlotIndex.c"),

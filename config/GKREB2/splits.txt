@@ -3486,6 +3486,9 @@ game/NopCluster_80135218.c:
 game/ActorEventHandlerCluster_80135220.c:
 	.text       start:0x80135220 end:0x80135394
 
+game/ActorEventLowOpCluster_80135394.c:
+	.text       start:0x80135394 end:0x8013567C
+
 game/OpSetActorEventFlag0x80.c:
 	.text       start:0x8013567C end:0x8013568C
 
