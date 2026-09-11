@@ -68,7 +68,7 @@ extern void fn_8013FD1C(u8 *widget);
  * `game/ShopStateUpdate.c` uses for its own 2 confirmed UI-flash events).
  * `ctx+0x1F` reads like a "which hole/round are we showing" counter
  * (compared against the literal 4, matching the "after 4 holes" framing
- * from `lbl_801486C8`'s own Stroke Play rule text) and `ctx+0x18==2` reads
+ * from `kVsRuleTotalScoreDescEn`'s own Stroke Play rule text) and `ctx+0x18==2` reads
  * like "the head-to-head/2-player scorecard view is selected". This is
  * the ONLY place found anywhere in this investigation (across
  * the MaybeInit/Update/Exit trios for LevelState, LevelStateAttractMode, and

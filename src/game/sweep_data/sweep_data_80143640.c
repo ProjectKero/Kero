@@ -157,7 +157,7 @@
       07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for JP/EN/ES/FR/
       DE/IT) - no accessing code or confirmed pattern found for it, left
       unnamed/unclaimed rather than guessed.
-   3. lbl_8014AA20, lines ~4272-8841 (VERY HIGH): a 50-entry numbered
+   3. kScooterBcNameJp, lines ~4272-8841 (VERY HIGH): a 50-entry numbered
       name+catchphrase+flavor-text bio-card list, repeated in FULL for SIX
       languages back to back - Japanese (~4272-4791), Italian ("#1 Scooter"
       .. "#50 La coppa di Ranolf", ~5101-5867), German (~5867-6608), English
@@ -167,13 +167,13 @@
       (e.g. "Scooter") - reconcile these two before deep-diving: this may be
       the real source string pool that the Bottle Cap pointer table in the
       other span indexes into, or a related-but-distinct roster.
-   4. lbl_80155CC0 / lbl_80155D64, lines ~8843-9937 (HIGH): an in-game
+   4. kTheFrolfCupBcTaglineFr / kPowerFuelItemNameIt, lines ~8843-9937 (HIGH): an in-game
       item/power-up shop name+one-line-effect-description list, ~20 items x
       5 languages - "Jump-Pump", "Frog-Guard", "Slo-Mo Maker", "Super-Spring",
       "Insta-Ice", "Scuba-Frog", "De-Bouncer", "Power-Star", "Lucky Plaque",
       "Big 10 Bang" (English); Italian equivalents include "Pompa da salto",
       "Acchiappamosche", "Rallentatore", "Ghiaccio sprint".
-   5. lbl_801560D4 area, lines ~9937-10158 (HIGH): a playable-frog roster
+   5. kSebastianItemNameIt area, lines ~9937-10158 (HIGH): a playable-frog roster
       name+short-bio table x multiple languages, distinct from #2 and #3 -
       "Sebastian", "Wadsworth", "Li'l Lunk"/"Piccolo Lunk", "King
       Croaky"/"Re Gracida".
@@ -2952,14 +2952,14 @@ char lbl_80147B14[24] =
 char lbl_80147B2C[24] = 
     "\203f\203o\203L\203\205\201[\203u\201E\203c\203A\201[\000\000\000\000";
 
-char lbl_80147B44[48] = 
+char kOptionsStereoMonoDescJp[48] = 
     "\203T\203E\203\223\203h\202\314\203X\203e\203\214\203I\201^\203\202\203m\203\211\203\213\202\360\201@\202\253\202\350\202\251\202\246\202\334\202\267\201B\000\000";
 
-char lbl_80147B74[52] = 
+char kOptionsRumbleDescJp[52] = 
     "\202\265\202\361\202\307\202\244\202\253\202\314\202\244\202\314\202n\202m\201^\202n\202e\202e\202\360\201@\202\271\202\301\202\304\202\242\202\265\202\334\202\267\201B"
     "\000\000\000\000";
 
-char lbl_80147BA8[31] = 
+char kOptionsStereoMonoDescEn[31] = 
     "Switch between Stereo and Mono\000";
 
 char lbl_80147BC7[1] = 
@@ -2983,7 +2983,7 @@ char lbl_80147C0C[14] =
 char lbl_80147C1A[2] = 
     "\000\000";
 
-char lbl_80147C1C[28] = 
+char kOptionsStereoMonoDescEs[28] = 
     "Elegir entre mono y est\351reo\000";
 
 char lbl_80147C38[24] = 
@@ -2998,10 +2998,10 @@ char lbl_80147C64[34] =
 char lbl_80147C86[2] = 
     "\000\000";
 
-char lbl_80147C88[16] = 
+char kOptionsRumbleDescEs[16] = 
     "Vibraci\363n S\355/No\000";
 
-char lbl_80147C98[24] = 
+char kOptionsStereoMonoDescFr[24] = 
     "Contr\364le st\351r\351o/mono\000\000\000\000";
 
 char lbl_80147CB0[20] = 
@@ -3013,13 +3013,13 @@ char lbl_80147CC4[20] =
 char lbl_80147CD8[32] = 
     "R\351gler volume effets sonores\000\000\000\000";
 
-char lbl_80147CF8[18] = 
+char kOptionsRumbleDescFr[18] = 
     "Vibration Oui/Non\000";
 
 char lbl_80147D0A[2] = 
     "\000\000";
 
-char lbl_80147D0C[20] = 
+char kOptionsStereoMonoDescDe[20] = 
     "Stereo/Mono w\344hlen\000\000";
 
 char lbl_80147D20[28] = 
@@ -3031,13 +3031,13 @@ char lbl_80147D3C[24] =
 char lbl_80147D54[28] = 
     "Effektlautst\344rke einstellen\000";
 
-char lbl_80147D70[14] = 
+char kOptionsRumbleDescDe[14] = 
     "Rumble An/Aus\000";
 
 char lbl_80147D7E[2] = 
     "\000\000";
 
-char lbl_80147D80[21] = 
+char kOptionsStereoMonoDescIt[21] = 
     "Scegli stereo o mono\000";
 
 char lbl_80147D95[3] = 
@@ -3295,113 +3295,113 @@ char lbl_801482BC[63] =
 char lbl_801482FB[1] = 
     "\000";
 
-char lbl_801482FC[32] = 
+char kShopPromptJp[32] = 
     "\202\271\202\361\202\275\202\255\012\202\242\202\352\202\351\201^\202\315\202\270\202\267\012\202\340\202\307\202\351\000\000";
 
-char lbl_8014831C[68] = 
+char kOptionsBgmVolumeDescJp[68] = 
     "\202a\202f\202l\202\314\202\250\202\361\202\350\202\345\202\244\202\360\201@\202\271\202\301\202\304\202\242\202\265\202\334\202\267\201B\012\202\277\202\242\202\263\202\242\201"
     "@\201E\201E\201E\201E\201@\202\250\202\250\202\253\202\242\000";
 
-char lbl_80148360[68] = 
+char kOptionsSfxVolumeDescJp[68] = 
     "\202r\202d\202\314\202\250\202\361\202\350\202\345\202\244\202\360\201@\202\271\202\301\202\304\202\242\202\265\202\334\202\267\201B\012\202\277\202\242\202\263\202\242\201@\201"
     "E\201E\201E\201E\201@\202\250\202\250\202\253\202\242\000\000\000";
 
-char lbl_801483A4[16] = 
+char kChangeReturnPromptJp[16] = 
     "\202\326\202\361\202\261\202\244\012\202\340\202\307\202\351\000";
 
-char lbl_801483B4[112] = 
+char kVsRuleTotalScoreDescJp[112] = 
     "\202S\203z\201[\203\213\202\314\201@\203g\201[\203^\203\213\203X\203R\203A\202\252\201@\202\242\202\277\202\316\202\361\012\202\275\202\251\202\251\202\301\202"
     "\275\201@\203v\203\214\201[\203\204\201[\202\252\201@\202\251\202\277\202\334\202\267\201B\012\201i\202P\201`\202S\203v\203\214\201[\203\204\201[\202\305"
     "\201@\202\240\202\273\202\327\202\334\202\267\201j\000\000";
 
-char lbl_80148424[112] = 
+char kVsRuleMostHolesDescJp[112] = 
     "\203z\201[\203\213\202\262\202\306\202\314\203X\203R\203A\202\305\201@\202\251\202\277\202\334\202\257\202\360\202\253\202\337\202\304\202\242\202\253\012\202\251\202\301\202"
     "\275\203z\201[\203\213\202\252\201@\202\250\202\250\202\242\203v\203\214\201[\203\204\201[\202\252\202\251\202\277\202\334\202\267\201B\012\201i\202Q\203v\203\214"
     "\201[\203\204\201[\202\346\202\244\201j\000\000\000\000";
 
-char lbl_80148494[12] = 
+char kSelectOkReturnPromptJp[12] = 
     "-VSETHELP1 \000";
 
-char lbl_801484A0[12] = 
+char kSelectAddRemoveDonePromptJp[12] = 
     "-VSETHELP2 \000";
 
-char lbl_801484AC[24] = 
+char kNeedMoreCoinsMsgJp[24] = 
     "\202\250\202\251\202\313\202\252\201@\202\275\202\350\202\334\202\271\202\361\000\000\000\000";
 
-char lbl_801484C4[64] = 
+char kInventoryFullMsgJp[64] = 
     "\202\261\202\314\203A\203C\203e\203\200\202\315\201@\202X\202X\202\261\201@\202\240\202\350\202\334\202\267\202\314\202\305\012\202\261\202\352\202\242\202\266\202\345\202"
     "\244\201@\202\340\202\304\202\334\202\271\202\361\000\000\000";
 
-char lbl_80148504[28] = 
+char kItemGalleryHeaderPromptJp[28] = 
     "\202\271\202\361\202\275\202\255\012\202\257\202\301\202\304\202\242\012\202\340\202\307\202\351\000\000\000\000";
 
-char lbl_80148520[24] = 
+char kItemActionFeedFrogsJp[24] = 
     "\203J\203G\203\213\202\311\201@\202\275\202\327\202\263\202\271\202\351\000\000\000\000";
 
-char lbl_80148538[20] = 
+char kItemActionUseItemsJp[20] = 
     "\203A\203C\203e\203\200\202\360\201@\202\302\202\251\202\244\000\000";
 
-char lbl_8014854C[20] = 
+char kItemActionRemoveFromListJp[20] = 
     "\203A\203C\203e\203\200\202\360\201@\202\315\202\270\202\267\000\000";
 
-char lbl_80148560[24] = 
+char kItemActionSwapItemsJp[24] = 
     "\203A\203C\203e\203\200\202\360\201@\202\306\202\350\202\251\202\246\202\351\000\000";
 
-char lbl_80148578[24] = 
+char kItemActionNoItemJp[24] = 
     "\203A\203C\203e\203\200\202\252\201@\202\240\202\350\202\334\202\271\202\361\000\000";
 
-char lbl_80148590[16] = 
+char kFrogActionInUseJp[16] = 
     "\202\265\202\346\202\244\202\277\202\343\202\244\000\000\000\000";
 
-char lbl_801485A0[24] = 
+char kFrogActionSwapFrogsJp[24] = 
     "\203J\203G\203\213\202\360\201@\202\306\202\350\202\251\202\246\202\351\000\000\000\000";
 
-char lbl_801485B8[56] = 
+char kModeDescChampionJp[56] = 
     "\203P\203\215\203t\203`\203\203\203\223\203s\203I\203\223\202\360\202\337\202\264\202\267\203\202\201[\203h\202\305\202\267\201B\012\201i\202\320\202\306\202\350\202"
     "\346\202\244\201j\000\000\000";
 
-char lbl_801485F0[60] = 
+char kModeDescVsArenaJp[60] = 
     "\203L\203\203\203\211\203N\203^\201[\202\360\202\246\202\347\202\361\202\305\221\316\220\355\202\265\202\334\202\267\201B\012\201i\202\320\202\306\202\350\201`\202S\202"
     "\311\202\361\202\346\202\244\201j\000\000\000";
 
-char lbl_8014862C[9] = 
+char kModeDescSuddenDeathJp[9] = 
     "-MODEOPT\000";
 
 char lbl_80148635[3] = 
     "\000\000\000";
 
-char lbl_80148638[25] = 
+char kShopPromptEn[25] = 
     "Select\012Add/Remove\012Return\000";
 
 char lbl_80148651[3] = 
     "\000\000\000";
 
-char lbl_80148654[36] = 
+char kOptionsBgmVolumeDescEn[36] = 
     "Adjust BGM Volume\012Low \267 \267 \267 \267 High\000\000";
 
-char lbl_80148678[48] = 
+char kOptionsSfxVolumeDescEn[48] = 
     "Adjust Sound Effects Volume\012Low \267 \267 \267 \267 High\000\000\000\000";
 
-char lbl_801486A8[15] = 
+char kOptionsRumbleDescEn[15] = 
     "Rumble On/Off \000";
 
 char lbl_801486B7[1] = 
     "\000";
 
-char lbl_801486B8[14] = 
+char kChangeReturnPromptEn[14] = 
     "Change\012Return\000";
 
 char lbl_801486C6[2] = 
     "\000\000";
 
-char lbl_801486C8[77] = 
+char kVsRuleTotalScoreDescEn[77] = 
     "The player with the highest total score\012after 4 "
     "holes wins. (1 to 4 players)\000";
 
 char lbl_80148715[3] = 
     "\000\000\000";
 
-char lbl_80148718[110] = 
+char kVsRuleMostHolesDescEn[110] = 
     "After each hole, a winner is picked by high\012scor"
     "e. Whoever wins the most holes wins\012the game. (F"
     "or 2 players)\000";
@@ -3409,414 +3409,414 @@ char lbl_80148718[110] =
 char lbl_80148786[2] = 
     "\000\000";
 
-char lbl_80148788[17] = 
+char kSelectOkReturnPromptEn[17] = 
     "Select\012OK\012Return\000";
 
 char lbl_80148799[3] = 
     "\000\000\000";
 
-char lbl_8014879C[24] = 
+char kSelectAddRemoveDonePromptEn[24] = 
     "Select\012Add/Remove\012Done!\000";
 
-char lbl_801487B4[14] = 
+char kNeedMoreCoinsMsgEn[14] = 
     "Need more C's\000";
 
 char lbl_801487C2[2] = 
     "\000\000";
 
-char lbl_801487C4[51] = 
+char kInventoryFullMsgEn[51] = 
     "You have 99 of these items\012and can't hold anymor"
     "e.\000";
 
 char lbl_801487F7[1] = 
     "\000";
 
-char lbl_801487F8[11] = 
+char kItemActionFeedFrogsEn[11] = 
     "Feed frogs\000";
 
 char lbl_80148803[1] = 
     "\000";
 
-char lbl_80148804[10] = 
+char kItemActionUseItemsEn[10] = 
     "Use items\000";
 
 char lbl_8014880E[2] = 
     "\000\000";
 
-char lbl_80148810[17] = 
+char kItemActionRemoveFromListEn[17] = 
     "Remove from list\000";
 
 char lbl_80148821[3] = 
     "\000\000\000";
 
-char lbl_80148824[11] = 
+char kItemActionSwapItemsEn[11] = 
     "Swap items\000";
 
 char lbl_8014882F[1] = 
     "\000";
 
-char lbl_80148830[11] = 
+char kFrogActionSwapFrogsEn[11] = 
     "Swap frogs\000";
 
 char lbl_8014883B[1] = 
     "\000";
 
-char lbl_8014883C[45] = 
+char kModeDescChampionEn[45] = 
     "Try to become the Frolf Champion!\012(1 player)\000";
 
 char lbl_80148869[3] = 
     "\000\000\000";
 
-char lbl_8014886C[49] = 
+char kModeDescVsArenaEn[49] = 
     "Select a character and compete.\012(1 to 4 players)"
     "\000";
 
 char lbl_8014889D[3] = 
     "\000\000\000";
 
-char lbl_801488A0[70] = 
+char kModeDescSuddenDeathEn[70] = 
     "Rule: The first player to win one hole\012wins the "
     "game. (Up to 4 holes)\000";
 
 char lbl_801488E6[2] = 
     "\000\000";
 
-char lbl_801488E8[32] = 
+char kShopPromptEs[32] = 
     "Selecc.\012A\361adir/Borrar\012Volver\000\000\000\000";
 
-char lbl_80148908[44] = 
+char kOptionsBgmVolumeDescEs[44] = 
     "Ajustar volumen m\372sica\012Bajo \267 \267 \267 \267 Alto\000\000\000\000";
 
-char lbl_80148934[52] = 
+char kOptionsSfxVolumeDescEs[52] = 
     "Regular volumen efectos de sonido\012Bajo \267 \267 \267 \267 A"
     "lto\000";
 
-char lbl_80148968[15] = 
+char kChangeReturnPromptEs[15] = 
     "Cambiar\012Volver\000";
 
 char lbl_80148977[1] = 
     "\000";
 
-char lbl_80148978[92] = 
+char kVsRuleTotalScoreDescEs[92] = 
     "El jugador con la puntuaci\363n total m\341s alta\012tras"
     " hacer 4 hoyos gana.\012(De 1 a 4 jugadores)\000\000\000";
 
-char lbl_801489D4[104] = 
+char kVsRuleMostHolesDescEs[104] = 
     "Tras cada hoyo, se elige al ganador con m\341s\012punt"
     "os. El que tenga\012m\341s hoyos gana. (Para 2 jugador"
     "es).\000\000\000\000";
 
-char lbl_80148A3C[23] = 
+char kSelectOkReturnPromptEs[23] = 
     "Selecc.\012Aceptar\012Volver\000";
 
 char lbl_80148A53[1] = 
     "\000";
 
-char lbl_80148A54[32] = 
+char kSelectAddRemoveDonePromptEs[32] = 
     "Selecc.\012A\361adir/Borrar\012\241Hecho!\000\000\000";
 
-char lbl_80148A74[16] = 
+char kNeedMoreCoinsMsgEs[16] = 
     "Necesit. m\341s C\000\000";
 
-char lbl_80148A84[44] = 
+char kInventoryFullMsgEs[44] = 
     "Tienes 99 objetos. No\012puedes guardar m\341s.\000\000\000";
 
-char lbl_80148AB0[16] = 
+char kItemActionFeedFrogsEs[16] = 
     "Alimentar ranas\000";
 
-char lbl_80148AC0[13] = 
+char kItemActionUseItemsEs[13] = 
     "Usar objetos\000";
 
 char lbl_80148ACD[3] = 
     "\000\000\000";
 
-char lbl_80148AD0[19] = 
+char kItemActionRemoveFromListEs[19] = 
     "Quitar de la lista\000";
 
 char lbl_80148AE3[1] = 
     "\000";
 
-char lbl_80148AE4[16] = 
+char kItemActionSwapItemsEs[16] = 
     "Cambiar objetos\000";
 
-char lbl_80148AF4[11] = 
+char kItemActionNoItemEs[11] = 
     "Sin objeto\000";
 
 char lbl_80148AFF[1] = 
     "\000";
 
-char lbl_80148B00[14] = 
+char kFrogActionSwapFrogsEs[14] = 
     "Cambiar ranas\000";
 
 char lbl_80148B0E[2] = 
     "\000\000";
 
-char lbl_80148B10[72] = 
+char kModeDescChampionEs[72] = 
     "En este modo, intenta convertirte en el\012Campe\363n "
     "de Frolf. (1 jugador)\000\000\000";
 
-char lbl_80148B58[51] = 
+char kModeDescVsArenaEs[51] = 
     "Elige un personaje y compite.\012(De 1 a 4 jugadore"
     "s)\000";
 
 char lbl_80148B8B[1] = 
     "\000";
 
-char lbl_80148B8C[74] = 
+char kModeDescSuddenDeathEs[74] = 
     "Regla: el primer jugador que haga un\012hoyo gana l"
     "a partida (Hasta 4 hoyos)\000";
 
 char lbl_80148BD6[2] = 
     "\000\000";
 
-char lbl_80148BD8[31] = 
+char kShopPromptFr[31] = 
     "Choisir\012Ajouter/Retirer\012Retour\000";
 
 char lbl_80148BF7[1] = 
     "\000";
 
-char lbl_80148BF8[40] = 
+char kOptionsBgmVolumeDescFr[40] = 
     "R\351gler volume MdF\012Faible \267 \267 \267 \267 Fort\000\000\000";
 
-char lbl_80148C20[52] = 
+char kOptionsSfxVolumeDescFr[52] = 
     "R\351gler volume effets sonores\012Faible \267 \267 \267 \267 Fort"
     "\000\000\000\000";
 
-char lbl_80148C54[15] = 
+char kChangeReturnPromptFr[15] = 
     "Changer\012Retour\000";
 
 char lbl_80148C63[1] = 
     "\000";
 
-char lbl_80148C64[76] = 
+char kVsRuleTotalScoreDescFr[76] = 
     "Le joueur poss\351dant le meilleur total\012apr\350s 4 tr"
     "ous gagne. (1 \340 4 joueurs)\000\000";
 
-char lbl_80148CB0[124] = 
+char kVsRuleMostHolesDescFr[124] = 
     "Apr\350s chaque trou, un vainqueur est\012d\351sign\351 selo"
     "n le score. Celui qui fait\012le plus de trous gagn"
     "e la partie. (2 joueurs)\000\000\000\000";
 
-char lbl_80148D2C[18] = 
+char kSelectOkReturnPromptFr[18] = 
     "Choisir\012OK\012Retour\000";
 
 char lbl_80148D3E[2] = 
     "\000\000";
 
-char lbl_80148D40[36] = 
+char kSelectAddRemoveDonePromptFr[36] = 
     "Choisir\012Ajouter/Retirer\012Termin\351 !\000\000\000";
 
-char lbl_80148D64[15] = 
+char kNeedMoreCoinsMsgFr[15] = 
     "Il faut + de K\000";
 
 char lbl_80148D73[1] = 
     "\000";
 
-char lbl_80148D74[68] = 
+char kInventoryFullMsgFr[68] = 
     "Tu poss\350des 99 objets comme celui-ci\012et ne peux "
     "plus en prendre.\000\000\000\000";
 
-char lbl_80148DB8[20] = 
+char kItemActionFeedFrogsFr[20] = 
     "Nourrir grenouilles\000";
 
-char lbl_80148DCC[20] = 
+char kItemActionUseItemsFr[20] = 
     "Utiliser les objets\000";
 
-char lbl_80148DE0[20] = 
+char kItemActionRemoveFromListFr[20] = 
     "Retirer de la liste\000";
 
-char lbl_80148DF4[20] = 
+char kItemActionSwapItemsFr[20] = 
     "Echanger les objets\000";
 
-char lbl_80148E08[12] = 
+char kFrogActionInUseFr[12] = 
     "Utilis\351 \000\000\000\000";
 
-char lbl_80148E14[21] = 
+char kFrogActionSwapFrogsFr[21] = 
     "Echanger grenouilles\000";
 
 char lbl_80148E29[3] = 
     "\000\000\000";
 
-char lbl_80148E2C[62] = 
+char kModeDescChampionFr[62] = 
     "Dans ce mode, essaie de devenir champion\012de Grol"
     "f. (1 joueur)\000";
 
 char lbl_80148E6A[2] = 
     "\000\000";
 
-char lbl_80148E6C[64] = 
+char kModeDescVsArenaFr[64] = 
     "Choisis un personnage et affronte \012les autres. ("
     "1 \340 4 joueurs)\000\000";
 
-char lbl_80148EAC[84] = 
+char kModeDescSuddenDeathFr[84] = 
     "R\350gle : le premier joueur \340 remporter un trou\012ga"
     "gne la partie. (Jusqu'\340 4 trous)\000\000\000\000";
 
-char lbl_80148F00[28] = 
+char kShopPromptDe[28] = 
     "W\344hlen\012Hinzuf./Entf.\012Zur\374ck\000";
 
-char lbl_80148F1C[48] = 
+char kOptionsBgmVolumeDescDe[48] = 
     "Musiklautst\344rke einstellen\012Niedrig \267 \267 \267 \267 Hoch\000";
 
-char lbl_80148F4C[52] = 
+char kOptionsSfxVolumeDescDe[52] = 
     "Effektlautst\344rke einstellen\012Niedrig \267 \267 \267 \267 Hoch"
     "\000\000\000\000";
 
-char lbl_80148F80[16] = 
+char kChangeReturnPromptDe[16] = 
     "\304ndern\012Zur\374ck\000\000\000";
 
-char lbl_80148F90[76] = 
+char kVsRuleTotalScoreDescDe[76] = 
     "Der Spieler mit den meisten\012Punkten nach 4 L\366che"
     "rn gewinnt.\012 (1-4 Spieler)\000\000";
 
-char lbl_80148FDC[136] = 
+char kVsRuleMostHolesDescDe[136] = 
     "Nach jedem Loch wird ein Gewinner\012mit den meiste"
     "n Punkten ermittelt. \012Wer die meisten L\366cher gew"
     "innt,\012gewinnt das Spiel. (2 Spieler)\000\000\000\000";
 
-char lbl_80149064[20] = 
+char kSelectOkReturnPromptDe[20] = 
     "W\344hlen\012OK\012Zur\374ck\000\000\000\000";
 
-char lbl_80149078[32] = 
+char kSelectAddRemoveDonePromptDe[32] = 
     "W\344hlen\012Hinzuf./Entf.\012Fertig!\000\000\000\000";
 
-char lbl_80149098[16] = 
+char kNeedMoreCoinsMsgDe[16] = 
     "Brauche mehr Cs\000";
 
-char lbl_801490A8[68] = 
+char kInventoryFullMsgDe[68] = 
     "Du hast 99 dieser Gegenst\344nde\012und kannst nicht n"
     "och mehr tragen.\000\000\000\000";
 
-char lbl_801490EC[16] = 
+char kItemActionFeedFrogsDe[16] = 
     "Fr\366sche f\374ttern\000";
 
-char lbl_801490FC[20] = 
+char kItemActionUseItemsDe[20] = 
     "Gegenst\344nde nutzen\000\000";
 
-char lbl_80149110[20] = 
+char kItemActionRemoveFromListDe[20] = 
     "Aus Liste entfernen\000";
 
-char lbl_80149124[24] = 
+char kItemActionSwapItemsDe[24] = 
     "Gegenst\344nde tauschen\000\000\000\000";
 
-char lbl_8014913C[15] = 
+char kItemActionNoItemDe[15] = 
     "Keine Gegenst.\000";
 
 char lbl_8014914B[1] = 
     "\000";
 
-char lbl_8014914C[14] = 
+char kFrogActionInUseDe[14] = 
     "In Verwendung\000";
 
 char lbl_8014915A[2] = 
     "\000\000";
 
-char lbl_8014915C[65] = 
+char kModeDescChampionDe[65] = 
     "Versuche in diesem Modus, Frolf-\012Champion zu wer"
     "den. (1 Spieler)\000";
 
 char lbl_8014919D[3] = 
     "\000\000\000";
 
-char lbl_801491A0[56] = 
+char kModeDescVsArenaDe[56] = 
     "W\344hle einen Charakter f\374r den\012Wettkampf. (1-4 Sp"
     "ieler)\000\000";
 
-char lbl_801491D8[88] = 
+char kModeDescSuddenDeathDe[88] = 
     "Regel: Der erste Spieler, der ein\012Loch gewinnt, "
     "gewinnt das Spiel.\012(Bis zu 4 L\366cher)\000\000\000\000";
 
-char lbl_80149230[33] = 
+char kShopPromptIt[33] = 
     "Scegli\012Aggiungi/Rimuovi\012Indietro\000";
 
 char lbl_80149251[3] = 
     "\000\000\000";
 
-char lbl_80149254[52] = 
+char kOptionsBgmVolumeDescIt[52] = 
     "Regola il volume della musica\012Basso \267 \267 \267 \267 Alto"
     "\000\000\000\000";
 
-char lbl_80149288[52] = 
+char kOptionsSfxVolumeDescIt[52] = 
     "Regola il volume degli effetti\012Basso \267 \267 \267 \267 Alt"
     "o\000\000\000";
 
-char lbl_801492BC[33] = 
+char kOptionsRumbleDescIt[33] = 
     "Attiva/disattiva la funz. Rumble\000";
 
 char lbl_801492DD[3] = 
     "\000\000\000";
 
-char lbl_801492E0[16] = 
+char kChangeReturnPromptIt[16] = 
     "Cambia\012Indietro\000";
 
-char lbl_801492F0[76] = 
+char kVsRuleTotalScoreDescIt[76] = 
     "Vince il giocatore con il punteggio pi\371 alto\012dop"
     "o 4 buche (1-4 giocatori).\000\000";
 
-char lbl_8014933C[80] = 
+char kVsRuleMostHolesDescIt[80] = 
     "Ogni buca \350 aggiudicata ai punti. Vince\012chi ha f"
     "atto pi\371 buche (2 giocatori).\000\000\000";
 
-char lbl_8014938C[19] = 
+char kSelectOkReturnPromptIt[19] = 
     "Scegli\012OK\012Indietro\000";
 
 char lbl_8014939F[1] = 
     "\000";
 
-char lbl_801493A0[31] = 
+char kSelectAddRemoveDonePromptIt[31] = 
     "Scegli\012Aggiungi/Rimuovi\012Fatto!\000";
 
 char lbl_801493BF[1] = 
     "\000";
 
-char lbl_801493C0[16] = 
+char kNeedMoreCoinsMsgIt[16] = 
     "Servono altri C\000";
 
-char lbl_801493D0[41] = 
+char kInventoryFullMsgIt[41] = 
     "Hai 99 oggetti e non\012puoi tenerne altri.\000";
 
 char lbl_801493F9[3] = 
     "\000\000\000";
 
-char lbl_801493FC[14] = 
+char kItemActionFeedFrogsIt[14] = 
     "Sfama le rane\000";
 
 char lbl_8014940A[2] = 
     "\000\000";
 
-char lbl_8014940C[12] = 
+char kItemActionUseItemsIt[12] = 
     "Usa oggetti\000";
 
-char lbl_80149418[20] = 
+char kItemActionRemoveFromListIt[20] = 
     "Elimina dall'elenco\000";
 
-char lbl_8014942C[15] = 
+char kItemActionSwapItemsIt[15] = 
     "Cambia oggetti\000";
 
 char lbl_8014943B[1] = 
     "\000";
 
-char lbl_8014943C[11] = 
+char kItemActionNoItemIt[11] = 
     "No oggetto\000";
 
 char lbl_80149447[1] = 
     "\000";
 
-char lbl_80149448[12] = 
+char kFrogActionSwapFrogsIt[12] = 
     "Cambia rane\000";
 
-char lbl_80149454[76] = 
+char kModeDescChampionIt[76] = 
     "In questa modalit\340 cerchi di diventare\012il campio"
     "ne di Ranolf (1 giocatore).\000";
 
-char lbl_801494A0[53] = 
+char kModeDescVsArenaIt[53] = 
     "Seleziona un personaggio e gareggia\012(1-4 giocato"
     "ri).\000";
 
 char lbl_801494D5[3] = 
     "\000\000\000";
 
-char lbl_801494D8[88] = 
+char kModeDescSuddenDeathIt[88] = 
     "Regola: si aggiudica la partita il primo\012giocato"
     "re che vince una buca (fino a\0124 buche).\000";
 
@@ -4181,109 +4181,109 @@ s32 lbl_80149EE0[4] = {0, 0, 0, 0x3f800000};
 
 s32 lbl_80149EF0[4] = {0, 0, 0, 0};
 
-char lbl_80149F00[44] = 
+char kFrogFuelItemDescJp[44] = 
     "\203J\203G\203\213\202\252\202\260\202\361\202\253\202\311\015\202\310\202\301\202\304\201A\012\202\320\202\253\202\345\202\350\015\202\252\202\323\202\246\202\351\000";
 
-char lbl_80149F2C[16] = 
+char kPowerFuelItemNameJp[16] = 
     "\203G\203T\203p\203\217\201[\203h\000\000\000\000";
 
-char lbl_80149F3C[40] = 
+char kPowerFuelItemDescJp[40] = 
     "\203G\203T\202\314\202Q\203R\202\324\202\361\201A\015\012\203J\203G\203\213\202\252\202\260\202\361\202\253\015\202\311\202\310\202\351\000";
 
-char lbl_80149F64[16] = 
+char kBetaRibbotinItemNameJp[16] = 
     "\203x\201[\203^\203P\203\215\203`\203\223\000\000";
 
-char lbl_80149F74[48] = 
+char kBetaRibbotinItemDescJp[48] = 
     "\202\260\202\361\202\253\202\314\202\310\202\242\202\306\202\253\015\202\311\202\302\202\251\202\246\202\316\201A\015\012\202\323\202\302\202\244\202\311\202\340\202\307\202\271\202\351\000";
 
-char lbl_80149FA4[16] = 
+char kJumpPumpItemNameJp[16] = 
     "\203C\203\223\203v\203\211\203\223\203g\000\000\000\000";
 
-char lbl_80149FB4[48] = 
+char kJumpPumpItemDescJp[48] = 
     "\202\320\202\253\202\345\202\350\202\252\202\314\202\321\202\351\015\202\257\202\307\201A\012\203J\203G\203\213\202\252\015\203t\203\211\203t\203\211\202\311\202\310\202\351\000";
 
-char lbl_80149FE4[40] = 
+char kWingItemDescJp[40] = 
     "\202\242\202\302\202\340\202\346\202\350\202\302\202\346\202\255\015\203J\201[\203u\202\360\202\251\202\257\202\347\202\352\202\351\012\000\000\000\000";
 
-char lbl_8014A00C[16] = 
+char kFlyDarItemNameJp[16] = 
     "\203n\203G\203\214\201[\203_\201[\000\000\000\000";
 
-char lbl_8014A01C[40] = 
+char kFlyDarItemDescJp[40] = 
     "\202\306\202\250\202\255\202\314\203n\203G\202\340\015\012\202\275\202\327\202\347\202\352\202\351\202\346\202\244\202\311\015\202\310\202\351\000\000\000";
 
-char lbl_8014A044[12] = 
+char kFrogGuardItemNameJp[12] = 
     "\203v\203\215\203e\203N\203^\000\000";
 
-char lbl_8014A050[32] = 
+char kFrogGuardItemDescJp[32] = 
     "\202\265\202\345\202\244\202\260\202\253\202\251\202\347\015\203J\203G\203\213\202\360\202\334\202\340\202\351\000\000\000";
 
-char lbl_8014A070[20] = 
+char kSloMoMakerItemNameJp[20] = 
     "\203^\203C\203\200\203X\203\215\201[\203\202\201[\000\000\000\000";
 
-char lbl_8014A084[32] = 
+char kSloMoMakerItemDescJp[32] = 
     "\203Q\201[\203W\203X\203s\201[\203h\202\360\015\202\344\202\301\202\255\202\350\202\311\202\267\202\351\000";
 
-char lbl_8014A0A4[12] = 
+char kSuperSpringItemNameJp[12] = 
     "\203X\203v\203\212\203\223\203O\000\000";
 
-char lbl_8014A0B0[28] = 
+char kSuperSpringItemDescJp[28] = 
     "\203\211\203\223\202\252\202\346\202\255\202\305\202\351\015\202\346\202\244\202\311\202\310\202\351\000\000\000";
 
-char lbl_8014A0CC[16] = 
+char kInstaIceItemNameJp[16] = 
     "\203}\203W\203b\203N\203A\203C\203X\000\000";
 
-char lbl_8014A0DC[32] = 
+char kInstaIceItemDescJp[32] = 
     "\202\346\202\244\202\252\202\361\202\360\015\202\250\202\346\202\260\202\351\202\346\202\244\202\311\015\202\310\202\351\000\000";
 
-char lbl_8014A0FC[12] = 
+char kFlyByeItemNameJp[12] = 
     "\203n\203G\203C\203\211\203Y\000\000";
 
-char lbl_8014A108[28] = 
+char kFlyByeItemDescJp[28] = 
     "\203J\203G\203\213\202\252\203n\203G\202\360\015\202\275\202\327\202\310\202\255\202\310\202\351\000";
 
-char lbl_8014A124[12] = 
+char kFrocketItemNameJp[12] = 
     "\203\215\203P\203b\203g\000\000\000\000";
 
-char lbl_8014A130[48] = 
+char kFrocketItemDescJp[48] = 
     "\202\320\202\253\202\345\202\350\202\252\202\314\202\321\202\351\015\202\257\202\307\201A\012\203J\203G\203\213\202\252\015\202\302\202\251\202\352\202\304\202\265\202\334\202\244\000";
 
-char lbl_8014A160[40] = 
+char kScubaFrogItemDescJp[40] = 
     "\202\251\202\355\202\342\202\335\202\270\202\244\202\335\202\311\015\012\202\340\202\256\202\352\202\351\202\346\202\244\202\311\202\310\202\351\000\000\000\000";
 
-char lbl_8014A188[20] = 
+char kDeBouncerItemNameJp[20] = 
     "\203J\203G\203\213\203X\203g\203b\203p\201[\000\000\000\000";
 
-char lbl_8014A19C[20] = 
+char kDeBouncerItemDescJp[20] = 
     "\203\211\203\223\202\252\202\305\202\310\202\255\202\310\202\351\000\000\000\000";
 
-char lbl_8014A1B0[24] = 
+char kPowerStarItemDescJp[24] = 
     "\203J\203G\203\213\202\252\202\336\202\304\202\253\202\311\015\202\310\202\351\000\000\000";
 
-char lbl_8014A1C8[24] = 
+char kRockItemDescJp[24] = 
     "\202\250\202\340\202\255\202\310\202\301\202\304\015\202\267\202\327\202\347\202\310\202\242\000";
 
-char lbl_8014A1E0[16] = 
+char kLuckyPlaqueItemNameJp[16] = 
     "\202\276\202\242\202\253\202\277\202\323\202\276\000\000\000\000";
 
-char lbl_8014A1F0[16] = 
+char kLuckyPlaqueItemDescJp[16] = 
     "\202\244\202\361\202\252\202\346\202\255\202\310\202\351\000\000";
 
-char lbl_8014A200[20] = 
+char kBig10BangItemNameJp[20] = 
     "\201~\202P\202O\203N\203\211\203b\203J\201[\000\000\000\000";
 
-char lbl_8014A214[48] = 
+char kBig10BangItemDescJp[48] = 
     "\202P\202O\202\316\202\242\202\314\202\250\202\250\202\253\202\263\202\311\202\267\202\351\201@\202\323\202\265\202\254\202\310\203N\203\211\203b\203J\201[\000\000\000\000";
 
-char lbl_8014A244[16] = 
+char kSebastianItemNameJp[16] = 
     "\203Z\203o\203X\203`\203\203\203\223\000\000\000\000";
 
-char lbl_8014A254[24] = 
+char kSebastianItemDescJp[24] = 
     "\203o\203X\203P\203b\203g\202\255\202\361\015\202\314\203J\203G\203\213\000";
 
-char lbl_8014A26C[12] = 
+char kSluggerItemNameJp[12] = 
     "\202\312\202\351\202\322\202\361\000\000\000\000";
 
-char lbl_8014A278[24] = 
+char kSluggerItemDescJp[24] = 
     "\202\312\202\351\202\333\202\361\202\314\015\203J\203G\203\213\000\000\000\000\000\000\000";
 
 s32 lbl_8014A290[4] = {0, 0, 0, 0x3f800000};
@@ -4297,99 +4297,99 @@ char lbl_8014A2C0[56] =
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000gash"
     "apong\000\000\000";
 
-char lbl_8014A2F8[60] = 
+char kSkitterFrogBioJp[60] = 
     "\202\250\202\244\202\263\202\334\202\311\203o\201[\203Q\203\223\203Z\201[\203\213\202\305\015\202\251\202\301\202\304\202\340\202\347\202\301\202\275\203v\203\212\203v\203"
     "\212\202\314\203J\203G\203\213\000\000\000";
 
-char lbl_8014A334[16] = 
+char kSebastianFrogNameJp[16] = 
     "\203Z\203o\203X\203`\203\203\203\223\000\000\000\000";
 
-char lbl_8014A344[60] = 
+char kSebastianFrogBioJp[60] = 
     "\202\251\202\347\202\276\202\252\202\306\202\244\202\305\202\240\202\361\202\305\202\240\202\351\015\203n\203\223\203h\203N\203\211\203t\203g\203t\203\214\203C\203o\201"
     "[\202\310\203J\203G\203\213\000\000\000";
 
-char lbl_8014A380[12] = 
+char kSluggerFrogNameJp[12] = 
     "\202\312\202\351\202\322\202\361\000\000\000\000";
 
-char lbl_8014A38C[60] = 
+char kSluggerFrogBioJp[60] = 
     "\202\277\202\345\202\244\203\214\203A\202\310\202\312\202\351\202\333\202\361\202\314\203J\203G\203\213\201A\015\202\310\202\272\202\276\202\251\202\335\202\270\202\315\202\311\202"
     "\252\202\304\202\310\202\314\202\361\000\000\000";
 
-char lbl_8014A3C8[12] = 
+char kPouncerFrogNameJp[12] = 
     "\203s\201[\203^\203\223\000\000\000\000";
 
-char lbl_8014A3D4[60] = 
+char kPouncerFrogBioJp[60] = 
     "\202\277\202\343\202\244\202\262\202\255\202\244\202\334\202\352\202\314\203p\203\223\203_\203K\203G\203\213\201A\015\202\263\202\263\202\314\202\315\202\301\202\317\202\252\202"
     "\276\202\242\203X\203L\201I\000\000\000";
 
-char lbl_8014A410[60] = 
+char kDipsyFrogBioJp[60] = 
     "\202\261\202\244\202\335\202\246\202\304\202\340\202\250\202\361\202\310\202\314\202\261\201A\015\202\267\202\242\202\277\202\343\202\244\203o\203u\203\213\202\340\202\346\202\344\202"
     "\244\202\305\203Q\203b\203g\000\000\000";
 
-char lbl_8014A44C[12] = 
+char kLilLunkFrogNameJp[12] = 
     "\203S\203\213\203]\201[\000\000\000\000";
 
-char lbl_8014A458[60] = 
+char kLilLunkFrogBioJp[60] = 
     "\202\346\202\244\202\252\202\361\202\276\202\301\202\304\202\326\202\301\202\277\202\341\202\347\202\346\201[\201A\015\202\276\202\301\202\304\202\251\202\347\202\276\202\252\202\242\202"
     "\355\202\276\202\251\202\347\201I\000\000\000";
 
-char lbl_8014A494[12] = 
+char kBinkyFrogNameJp[12] = 
     "\203}\203\201\203L\203`\000\000\000\000";
 
-char lbl_8014A4A0[60] = 
+char kBinkyFrogBioJp[60] = 
     "\202\251\202\347\202\276\202\315\203v\203`\202\277\202\301\202\277\202\341\202\242\202\257\202\307\015\202\335\202\270\202\311\202\315\202\242\202\352\202\316\202\260\202\361\202\253\202"
     "P\202O\202O\202\316\202\242\000\000\000";
 
-char lbl_8014A4DC[12] = 
+char kWadsworthFrogNameJp[12] = 
     "\203n\203V\203m\203X\203P\000\000";
 
-char lbl_8014A4E8[60] = 
+char kWadsworthFrogBioJp[60] = 
     "\203\215\203{\203b\203g\202\305\202\250\202\334\202\267\202\263\202\251\202\242\201A\015\203I\203C\203\213\202\342\202\305\202\361\202\253\202\315\202\276\202\242\202\267\202"
     "\253\202\305\202\301\202\271\201[\000\000\000";
 
-char lbl_8014A524[12] = 
+char kShakeyFrogNameJp[12] = 
     "\203q\203\205\201[\203h\203\215\000\000";
 
-char lbl_8014A530[60] = 
+char kShakeyFrogBioJp[60] = 
     "\202\315\202\301\202\253\202\350\202\242\202\301\202\304\202\265\202\361\202\305\202\351\202\274\201[\015\202\276\202\251\202\347\202\346\202\244\202\252\202\361\202\340\202\240\202\302\202"
     "\255\202\310\202\242\202\274\201[\000\000\000";
 
-char lbl_8014A56C[60] = 
+char kAtomFrogBioJp[60] = 
     "\203A\203\223\203e\203i\202\251\202\347\202\263\202\302\202\266\202\361\203r\201[\203\200\202\360\015\202\276\202\267\202\347\202\265\202\242\201A\202\335\202\275\202\261\202"
     "\306\202\310\202\242\202\257\202\307\000\000\000";
 
-char lbl_8014A5A8[12] = 
+char kFlippyFrogNameJp[12] = 
     "\203|\203J\203`\203\223\000\000\000\000";
 
-char lbl_8014A5B4[60] = 
+char kFlippyFrogBioJp[60] = 
     "\202\251\202\347\202\276\202\252\203K\203V\203\203\203|\203\223\202\314\203J\203v\203Z\203\213\202\276\201I\015\202\346\202\255\202\335\202\351\202\306\202\251\202\347\202"
     "\301\202\333\202\255\202\263\202\242\000\000\000";
 
-char lbl_8014A5F0[20] = 
+char kFlyGuyFrogNameJp[20] = 
     "\203z\203b\203g\203i\203\223\203o\201[\202P\000\000\000\000";
 
-char lbl_8014A604[60] = 
+char kFlyGuyFrogBioJp[60] = 
     "\203u\203b\203`\203M\203\212\202\310\203X\201[\203p\201[\203J\203G\203\213\201B\015\203X\203^\203~\203i\202\254\202\352\202\252\202\265\202\361\202"
     "\317\202\242\202\276\202\272\201I\000\000\000";
 
-char lbl_8014A640[12] = 
+char kScrappyFrogNameJp[12] = 
     "\203N\203T\203b\203e\203\223\000\000";
 
-char lbl_8014A64C[60] = 
+char kScrappyFrogBioJp[60] = 
     "\202\277\202\345\202\301\202\306\202\255\202\263\202\301\202\304\202\334\202\267\201A\203]\203\223\203r\015\202\305\202\267\202\251\202\347\201B\202\353\202\301\202\261\202\302\202"
     "\335\202\246\202\304\202\334\202\267\000\000\000";
 
-char lbl_8014A688[16] = 
+char kKingCroakyFrogNameJp[16] = 
     "\203A\203\223\203h\203\212\203\205\201[\000\000\000\000";
 
-char lbl_8014A698[60] = 
+char kKingCroakyFrogBioJp[60] = 
     "\203\215\203C\203\204\203\213\203}\203W\203F\203X\203e\203B\201[\202\310\203J\203G\203\213\202\314\015\202\253\202\274\202\255\201E\201E\202\306\202\242\202"
     "\246\202\334\202\265\202\345\202\244\000\000\000";
 
-char lbl_8014A6D4[12] = 
+char kPigStyFrogNameJp[12] = 
     "\203u\201[\203`\203\207\203\223\000\000";
 
-char lbl_8014A6E0[64] = 
+char kPigStyFrogBioJp[64] = 
     "\203u\203^\202\266\202\341\202\310\202\242\202\346\203J\203G\203\213\202\276\202\346\201A\015\203J\203G\203\213\202\266\202\341\202\310\202\242\202\346\203u\201[\203"
     "`\203\207\203\223\202\263\201B\000\000\000\000\000\000\000";
 
@@ -4462,525 +4462,525 @@ char lbl_8014AA00[16] =
 char lbl_8014AA10[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014AA20[16] = 
+char kScooterBcNameJp[16] = 
     "#1  \203v\203\212\203v\203\212\000\000\000\000";
 
-char lbl_8014AA30[40] = 
+char kScooterBcTaglineJp[40] = 
     "\203\211\203r\203b\203g\203r\203b\203g\202\271\202\242\202\314\203s\203\223\203`\202\360\202\267\202\255\202\246\201I\000\000\000\000";
 
-char lbl_8014AA58[80] = 
+char kScooterBcDescJp[80] = 
     "\203\211\203r\203b\203g\203r\203b\203g\202\271\202\242\202\311\202\267\202\336\015\202\276\202\242\202\255\202\263\202\361\202\314\202\265\202\345\202\244\202\313\202\361\015"
     "\203P\203\215\203P\203\215\203L\203\223\203O\202\315\202\261\202\314\202\332\202\255\202\276\201I\000\000\000\000";
 
-char lbl_8014AAA8[20] = 
+char kPicwickBcNameJp[20] = 
     "#2  \203o\203X\203P\203b\203g\202\255\202\361\000\000";
 
-char lbl_8014AABC[44] = 
+char kPicwickBcTaglineJp[44] = 
     "\202\267\202\327\202\304\202\314\203R\201[\203X\202\305\202\265\202\345\202\244\202\324\202\267\202\351\202\305\202\267\203P\203b\203g\201I\000\000\000\000";
 
-char lbl_8014AAE8[80] = 
+char kPicwickBcDescJp[80] = 
     "\203\211\203r\203b\203g\202\250\202\244\202\252\202\251\202\301\202\304\202\255\202\352\202\275\015\203v\203\212\203v\203\212\202\314\203P\203\215\203t\202\314\203R\201"
     "[\203`\015\201E\201E\201E\202\305\201A\202\250\202\271\202\355\202\252\202\251\202\350\201B\000\000\000\000";
 
-char lbl_8014AB38[16] = 
+char kPanPan1BcNameJp[16] = 
     "#3  \203y\203C\203y\203C\000\000\000\000";
 
-char lbl_8014AB48[48] = 
+char kPanPan1BcTaglineJp[48] = 
     "\203A\203`\203\207\203b\201I\202\275\202\250\202\271\202\351\202\340\202\314\202\310\202\347\201A\202\275\202\250\202\265\202\304\202\335\202\351\203A\203\213\201I\000\000";
 
-char lbl_8014AB78[76] = 
+char kPanPan1BcDescJp[76] = 
     "\203v\201[\203A\201[\203\213\202\271\202\242\202\251\202\347\202\253\202\275\015\203J\203\223\203t\201[\201E\203P\203\215\203t\203@\201[\015\202\240\202\275"
     "\202\334\202\340\202\251\202\351\202\242\202\252\201A\202\335\202\340\202\251\202\351\202\242\201B\000\000";
 
-char lbl_8014ABC4[16] = 
+char kPanPan2BcNameJp[16] = 
     "#4  \203y\203C\203y\203C\000\000\000\000";
 
-char lbl_8014ABD4[48] = 
+char kPanPan2BcTaglineJp[48] = 
     "\203\212\203x\203\223\203W\203A\203\213\201I\202\334\202\246\202\346\202\350\202\251\202\310\202\350\201A\202\304\202\262\202\355\202\242\203A\203\213\202\346\201I\000\000";
 
-char lbl_8014AC04[92] = 
+char kPanPan2BcDescJp[92] = 
     "\202\260\202\361\202\265\202\266\202\276\202\242\202\251\202\347\201A\202\265\202\361\202\251\202\265\202\275\015\203X\203y\201[\203X\203p\203\223\203_\201E\201E\201"
     "E\202\301\202\304\202\344\201[\202\251\015\202\244\202\277\202\343\202\244\202\323\202\255\201A\202\253\202\275\202\276\202\257\201E\201E\201E\201B\000\000";
 
-char lbl_8014AC60[16] = 
+char kPrincessTippi1BcNameJp[16] = 
     "#5  \203_\203\213\202\320\202\337\000\000\000\000";
 
-char lbl_8014AC70[40] = 
+char kPrincessTippi1BcTaglineJp[40] = 
     "\202\240\202\275\202\334\203N\203\211\203N\203\211\201`\201c\202\310\203A\203^\203V\202\360\202\275\202\250\202\271\202\351\201H\000\000";
 
-char lbl_8014AC98[84] = 
+char kPrincessTippi1BcDescJp[84] = 
     "\202\331\202\361\202\335\202\345\202\244\201A\203A\203i\203X\203^\203V\203A\201E\203_\203\213\201[\015\203T\203\223\203_\203\213\202\271\202\242\202\314\202"
     "\250\202\320\202\337\202\263\202\334\201B\015\203`\203\207\201[\202\304\202\242\202\257\202\302\202\240\202\302\201B\000\000\000\000";
 
-char lbl_8014ACEC[16] = 
+char kPrincessTippi2BcNameJp[16] = 
     "#6  \203_\203\213\202\320\202\337\000\000\000\000";
 
-char lbl_8014ACFC[48] = 
+char kPrincessTippi2BcTaglineJp[48] = 
     "\202\306\202\255\202\242\202\355\202\264\202\315\201A\202\275\202\277\202\255\202\347\202\335\203X\201[\203p\201[\203V\203\207\203b\203g\202\346\201I\000\000\000\000";
 
-char lbl_8014AD2C[64] = 
+char kPrincessTippi2BcDescJp[64] = 
     "\202\240\202\275\202\334\202\311\202\251\202\324\202\301\202\304\202\351\202\314\202\315\015\203t\203B\203b\203V\203\205\201B\015\203_\203\213\202\320\202\337\202\314\202\250"
     "\202\337\202\302\202\257\202\342\202\255\201B\000\000\000\000";
 
-char lbl_8014AD6C[16] = 
+char kKosmo1BcNameJp[16] = 
     "#7  \203A\203_\203\200\203X\203L\000\000";
 
-char lbl_8014AD7C[44] = 
+char kKosmo1BcTaglineJp[44] = 
     "\202\261\202\244\202\271\202\361\202\266\202\343\202\244\202\252\201A\202\250\202\253\202\311\202\242\202\350\201I\203r\203r\203r\203r\203r\201I\000\000";
 
-char lbl_8014ADA8[88] = 
+char kKosmo1BcDescJp[88] = 
     "\203G\203\212\203A\202Q\202P\202\271\202\242\202\244\202\361\202\251\202\347\202\342\202\301\202\304\202\253\202\275\015\202\315\202\266\202\337\202\304\202\240\202\301\202\275\202"
     "\320\202\306\202\315\015\202\306\202\350\202\240\202\246\202\270\201A\202\266\202\343\202\244\202\305\202\244\202\301\202\304\202\335\202\351\201B\000\000";
 
-char lbl_8014AE00[16] = 
+char kKosmo2BcNameJp[16] = 
     "#8  \203A\203_\203\200\203X\203L\000\000";
 
-char lbl_8014AE10[52] = 
+char kKosmo2BcTaglineJp[52] = 
     "\203A\203\215\203n\202\305\203L\203\201\202\275\201A\203C\203L\202\310\203\204\203c\201I\203E\203N\203\214\203\214\201A\203|\203\215\201`\203\223\201B"
     "\000\000\000\000";
 
-char lbl_8014AE44[64] = 
+char kKosmo2BcDescJp[64] = 
     "\203I\203V\203\203\203\214\202\311\202\337\202\264\202\337\202\275\203A\203_\203\200\203X\203L\015\202\275\202\276\202\242\202\334\203J\203m\203W\203\207\202\332\202"
     "\265\202\343\202\244\202\277\202\343\202\244\201B\015\000\000";
 
-char lbl_8014AE84[20] = 
+char kSirWaddlelot1BcNameJp[20] = 
     "#9  \203y\203\223\203M\203\223\203\215\203{\000\000\000\000";
 
-char lbl_8014AE98[56] = 
+char kSirWaddlelot1BcTaglineJp[56] = 
     "\203\215\203{\203b\203g\202\276\202\257\202\307\202\267\202\256\202\306\202\334\202\351\201B\202\276\202\301\202\304\203[\203\223\203}\203C\202\266\202\251\202\257\202\276"
     "\202\340\202\361\201B\000\000";
 
-char lbl_8014AED0[64] = 
+char kSirWaddlelot1BcDescJp[64] = 
     "\203N\203\212\203I\203l\202\252\202\302\202\255\202\301\202\275\015\203y\203\223\203M\203\223\202\252\202\275\203\215\203{\203b\203g\015\203X\203p\203i\203n"
     "\203\223\203}\201[\203\202\203f\203\213\201B\000\000";
 
-char lbl_8014AF10[20] = 
+char kSirWaddlelot2BcNameJp[20] = 
     "#10  \203y\203\223\203M\203\223\203\215\203{\000\000\000";
 
-char lbl_8014AF24[48] = 
+char kSirWaddlelot2BcTaglineJp[48] = 
     "\203[\203\223\203}\203C\202\315\201A\202\342\202\263\202\265\202\255\202\334\202\242\202\304\202\313\201A\202\250\202\352\202\351\202\251\202\347\201c\201B\000\000\000\000";
 
-char lbl_8014AF54[84] = 
+char kSirWaddlelot2BcDescJp[84] = 
     "\203y\203\223\203M\203\223\202\276\202\257\202\307\201A\202\250\202\346\202\260\202\310\202\242\015\202\276\202\301\202\304\201A\202\250\202\346\202\256\202\306\203T\203r\202"
     "\277\202\341\202\244\202\314\201B\015\203T\203J\203i\203n\203\223\203}\201[\203\202\203f\203\213\201B\000\000\000\000";
 
-char lbl_8014AFA8[16] = 
+char kSparkyWhoosh1BcNameJp[16] = 
     "#11  \203|\203`\201\225\203^\203}\000";
 
-char lbl_8014AFB8[48] = 
+char kSparkyWhoosh1BcTaglineJp[48] = 
     "\203Q\201[\203\200\202\242\202\314\202\277\201I\201c\202\276\202\257\202\307\201A\202\242\202\314\202\277\202\315\202\340\202\301\202\304\202\310\202\242\201c\201B\000\000";
 
-char lbl_8014AFE8[80] = 
+char kSparkyWhoosh1BcDescJp[80] = 
     "\202\334\202\251\202\242\202\314\203Q\201[\203}\201[\203P\203\215\203t\203@\201[\203R\203\223\203r\015\203|\203`\202\315\203A\203N\203V\203\207\203"
     "\223\202\257\202\242\201A\015\203^\203}\202\315RPG\202\257\202\242\202\252\202\306\202\255\202\242\201B\000";
 
-char lbl_8014B038[16] = 
+char kSparkyWhoosh2BcNameJp[16] = 
     "#12  \203|\203`\201\225\203^\203}\000";
 
-char lbl_8014B048[56] = 
+char kSparkyWhoosh2BcTaglineJp[56] = 
     "\203Q\201[\203\200\202\252\202\310\202\255\202\277\202\341\202\265\202\361\202\266\202\341\202\244\202\346\201c\202\301\202\304\201A\202\340\202\244\202\265\202\361\202\305\202\351"
     "\202\301\202\304\201B\000\000";
 
-char lbl_8014B080[92] = 
+char kSparkyWhoosh2BcDescJp[92] = 
     "\203Q\201[\203\200\202\265\202\310\202\252\202\347\203P\203\215\203t\202\360\202\267\202\351\202\314\202\315\015\203^\203C\203w\203\223\202\310\202\314\202\305\201A\203"
     "P\203\215\203t\202\314\203Q\201[\203\200\202\252\015\202\305\202\351\202\314\202\360\202\334\202\277\202\314\202\274\202\361\202\305\202\242\202\351\201B\000\000";
 
-char lbl_8014B0DC[20] = 
+char kLunk1BcNameJp[20] = 
     "#13  \203S\203\213\203S\203\223\203]\201[\203\211\000";
 
-char lbl_8014B0F0[48] = 
+char kLunk1BcTaglineJp[48] = 
     "\202\320\202\306\202\360\201A\202\250\202\307\202\251\202\267\202\314\202\252\202\265\202\343\202\335\202\305\202\267\201c\202\250\202\307\202\353\202\242\202\304\201I\000\000\000\000";
 
-char lbl_8014B120[80] = 
+char kLunk1BcDescJp[80] = 
     "\203\215\203P\203\223\203\215\201[\203\213\202\271\202\242\202\251\202\347\202\253\202\275\015\203C\203\217\202\305\202\305\202\253\202\304\202\351\203C\203\217\203I\203g\203"
     "R\015\202\253\202\315\202\342\202\263\202\265\202\255\202\304\201A\202\277\202\251\202\347\202\340\202\277\201I\000\000";
 
-char lbl_8014B170[20] = 
+char kLunk2BcNameJp[20] = 
     "#14  \203S\203\213\203S\203\223\203]\201[\203\211\000";
 
-char lbl_8014B184[56] = 
+char kLunk2BcTaglineJp[56] = 
     "\202\326\202\361\202\273\202\244\202\265\202\304\202\305\202\340\201A\202\250\202\307\202\251\202\265\202\334\202\267\201c\202\250\202\313\202\252\202\242\201A\202\250\202\307\202\353"
     "\202\242\202\304\201B\000\000";
 
-char lbl_8014B1BC[84] = 
+char kLunk2BcDescJp[84] = 
     "\202\335\202\275\202\337\202\315\202\262\202\301\202\302\202\242\202\257\202\307\015\202\265\202\343\202\335\202\315\201A\202\240\202\335\202\256\202\351\202\335\202\303\202\255\202\350\015"
     "\202\263\202\242\202\253\202\361\201A\202\251\202\275\202\261\202\350\202\311\202\310\202\342\202\361\202\305\202\351\201B\000\000\000\000";
 
-char lbl_8014B210[12] = 
+char kPappyBcNameJp[12] = 
     "#15  \203`\203\207\203L\000";
 
-char lbl_8014B21C[44] = 
+char kPappyBcTaglineJp[44] = 
     "\202P\202O\202\316\202\242\202\311\201A\202\250\202\250\202\253\202\255\202\265\202\304\202\340\201A\202\334\202\276\202\277\202\242\202\263\202\242\201B\000\000";
 
-char lbl_8014B248[84] = 
+char kPappyBcDescJp[84] = 
     "\203P\203\213\203P\203\215\203\223\202\271\202\242\202\311\202\315\202\246\202\351\015\203W\203\203\203J\203W\203\203\203J\203v\203\211\203\223\203g\202\314\202\275\202"
     "\313\015\202\255\202\277\202\315\202\355\202\351\202\242\202\252\201A\202\253\202\334\202\246\202\315\202\242\202\242\201I\000\000\000\000";
 
-char lbl_8014B29C[24] = 
+char kPepePappyPapooBcNameJp[24] = 
     "#16  \203O\201[\201E\203`\203\207\203L\201E\203p\201[\000";
 
-char lbl_8014B2B4[36] = 
+char kPepePappyPapooBcTaglineJp[36] = 
     "\202R\202\265\202\345\202\255\202\273\202\353\202\244\202\306\201A\202\304\202\262\202\355\202\242\202\274\201[\201I\000\000\000\000";
 
-char lbl_8014B2D8[76] = 
+char kPepePappyPapooBcDescJp[76] = 
     "\202\275\202\313\202R\202\253\202\345\202\244\202\276\202\242\015\202\240\202\251\202\242\202\314\202\252\201A\202\266\202\310\202\361\202\314\203p\201[\202\305\015\202\240\202\250"
     "\202\242\202\314\202\252\201A\202\263\202\361\202\310\202\361\202\314\203O\201[\201B\000\000\000\000";
 
-char lbl_8014B324[24] = 
+char kGumbahGooBcNameJp[24] = 
     "#17  \203K\203V\203\203\203|\203\223\201E\203\200\203b\203N\000";
 
-char lbl_8014B33C[56] = 
+char kGumbahGooBcTaglineJp[56] = 
     "\203I\203\214\202\263\202\334\202\252\203P\203\215\203P\203\215\203L\203\223\203O\202\276\201I\202\265\202\345\202\244\202\275\202\242\202\315\203q\201E\203~\201E"
     "\203c\201I\000\000\000\000";
 
-char lbl_8014B374[92] = 
+char kGumbahGooBcDescJp[92] = 
     "\203P\203\215\203t\203g\201[\203i\203\201\203\223\203g\202\314\202\255\202\353\202\334\202\255\015\203P\203\215\203t\202\252\202\336\202\277\202\341\202\255\202\277\202"
     "\341\202\302\202\346\202\242\202\314\202\315\015\202\307\202\361\202\307\202\361\203A\203C\203e\203\200\202\276\202\271\202\351\202\251\202\347\201H\201H\000\000";
 
-char lbl_8014B3D0[12] = 
+char kBubbleBcNameJp[12] = 
     "#18  \203o\203u\203\213\000";
 
-char lbl_8014B3DC[40] = 
+char kBubbleBcTaglineJp[40] = 
     "\202\242\202\277\202\316\202\361\202\305\202\301\202\251\202\242\203o\203u\203\213\202\360\203Q\203b\203g\202\265\202\346\202\244\201I\000\000";
 
-char lbl_8014B404[84] = 
+char kBubbleBcDescJp[84] = 
     "\203Z\203b\203P\203\223\202\271\202\242\202\311\202\250\202\250\202\240\202\337\202\252\202\323\202\351\202\306\015\203u\203N\203u\203N\202\244\202\334\202\352\202\304\201"
     "A\202\342\202\301\202\304\202\255\202\351\015\203i\203]\202\314\202\265\202\341\202\332\202\361\202\276\202\334\201B\000\000\000\000";
 
-char lbl_8014B458[12] = 
+char kFlyBcNameJp[12] = 
     "#19  \203n\203G\000\000\000";
 
-char lbl_8014B464[52] = 
+char kFlyBcTaglineJp[52] = 
     "\203J\203G\203\213\202\314\202\262\202\277\202\273\202\244\201A\202\307\202\361\202\307\202\361\202\307\202\361\202\307\202\361\202\275\202\327\202\263\202\271\202\346\202\244\201I"
     "\000\000\000\000";
 
-char lbl_8014B498[72] = 
+char kFlyBcDescJp[72] = 
     "\203L\203\223\202\306\203h\203N\202\305\202\315\202\250\202\250\202\277\202\252\202\242\015\203E\203\223\202\277\202\341\202\361\202\314\202\334\202\355\202\350\202\305\015\203n"
     "\203G\203R\203\223\203{\201A\203Q\203b\203g\202\276\201I\000\000\000\000";
 
-char lbl_8014B4E0[20] = 
+char kSpiderWebBcNameJp[20] = 
     "#20  \203N\203\202\201{\203N\203\202\202\314\202\267\000";
 
-char lbl_8014B4F4[56] = 
+char kSpiderWebBcTaglineJp[56] = 
     "\202\334\202\351\202\305\203J\203G\203\213\202\314\203g\203\211\203\223\203|\203\212\203\223\201B\203s\203\207\203\223\203s\203\207\203\223\202\315\202\313\202\263\202\271"
     "\202\346\202\244\201B\000\000";
 
-char lbl_8014B52C[88] = 
+char kSpiderWebBcDescJp[88] = 
     "\202\275\202\276\202\314\203N\203\202\202\266\202\341\202\310\202\242\202\346\015\203N\203\202\201[\203\213\202\266\202\361\202\301\202\304\202\242\202\244\202\244\202\277\202\343\202"
     "\244\202\266\202\361\015\203J\203G\203\213\202\360\202\302\202\251\202\334\202\246\202\275\202\252\202\301\202\304\202\242\202\351\201B\000\000\000\000";
 
-char lbl_8014B584[12] = 
+char kSnakeBcNameJp[12] = 
     "#21  \203w\203r\000\000\000";
 
-char lbl_8014B590[48] = 
+char kSnakeBcTaglineJp[48] = 
     "\202\251\202\334\202\352\202\304\202\340\201A\202\251\202\334\202\352\202\304\202\340\201A\203\214\203o\203K\203`\203\203\202\305\202\311\202\260\202\353\201I\000\000\000\000";
 
-char lbl_8014B5C0[80] = 
+char kSnakeBcDescJp[80] = 
     "\202\275\202\276\202\314\203w\203r\202\266\202\341\202\310\202\242\202\346\015\202\265\202\345\202\244\202\275\202\242\202\315\201A\203w\203r\203r\202\271\202\242\202\266\202"
     "\361\015\203J\203G\203\213\202\360\202\275\202\327\202\275\202\252\202\301\202\304\202\242\202\351\201B\000\000\000\000";
 
-char lbl_8014B610[12] = 
+char kDinoBirdBcNameJp[12] = 
     "#22  \203v\203e\203\211\000";
 
-char lbl_8014B61C[48] = 
+char kDinoBirdBcTaglineJp[48] = 
     "\202\250\202\251\202\314\202\244\202\246\202\311\202\242\202\253\202\275\202\251\202\301\202\275\202\347\201A\203^\203}\203S\202\252\202\337\202\266\202\351\202\265\201B\000\000";
 
-char lbl_8014B64C[72] = 
+char kDinoBirdBcDescJp[72] = 
     "\202\250\202\250\202\336\202\251\202\265\202\314\201A\202\253\202\345\202\244\202\350\202\343\202\244\015\203N\203\212\203I\203l\202\252\202\251\202\252\202\255\202\314\202\277\202"
     "\251\202\347\202\305\015\202\346\202\335\202\252\202\246\202\347\202\271\202\275\201B\000\000";
 
-char lbl_8014B694[28] = 
+char kFrogLauncherBcNameJp[28] = 
     "#23  \203t\203\215\203b\203M\201[\201E\203L\203\203\203m\203\223\000\000\000";
 
-char lbl_8014B6B0[36] = 
+char kFrogLauncherBcTaglineJp[36] = 
     "\203p\203b\203N\203\223\201I\203h\203J\203\223\201I\202\305\201A\202\320\202\306\202\301\202\306\202\321\201I\000\000";
 
-char lbl_8014B6D4[72] = 
+char kFrogLauncherBcDescJp[72] = 
     "\203p\203b\203s\203\223\203y\203b\203g\203\223\202\311\202\242\202\351\015\202\250\202\273\202\244\202\266\203\215\203{\203b\203g\015\203S\203~\202\315\202\250"
     "\202\265\202\350\202\251\202\347\201A\202\323\202\301\202\306\202\316\202\267\201I\000\000";
 
-char lbl_8014B71C[20] = 
+char kSalamanderBcNameJp[20] = 
     "#24  \203T\203\223\203V\203\207\203E\203E\203I\000";
 
-char lbl_8014B730[48] = 
+char kSalamanderBcTaglineJp[48] = 
     "\202\267\202\242\202\277\202\343\202\244\202\251\202\347\201A\202\242\202\253\202\310\202\350\203p\203N\203b\202\306\202\255\202\242\202\302\202\255\202\274\201I\000\000\000\000";
 
-char lbl_8014B760[96] = 
+char kSalamanderBcDescJp[96] = 
     "\203P\203\213\203P\203\215\203\223\202\271\202\242\202\314\202\242\202\257\202\311\202\242\202\351\015\202\306\202\350\202\240\202\246\202\270\203J\203G\203\213\202\311\202\255\202"
     "\242\202\302\202\255\202\257\202\307\015\202\250\202\242\202\265\202\255\202\310\202\242\202\251\202\347\201A\202\315\202\253\202\276\202\265\202\277\202\341\202\244\201B\000\000\000\000";
 
-char lbl_8014B7C0[20] = 
+char kBlizzardMonsterBcNameJp[20] = 
     "#25  \203u\203\212\203U\201[\203h\203\223\000\000\000";
 
-char lbl_8014B7D4[48] = 
+char kBlizzardMonsterBcTaglineJp[48] = 
     "\202\277\202\251\202\303\202\255\203J\203G\203\213\202\315\203O\203\213\203O\203\213\202\334\202\355\202\265\202\304\202\323\202\301\202\306\202\316\202\267\201I\000\000\000\000";
 
-char lbl_8014B804[92] = 
+char kBlizzardMonsterBcDescJp[92] = 
     "\202\275\202\302\202\334\202\253\202\252\201A\202\265\202\361\202\251\202\265\202\275\201A\202\242\202\253\202\340\202\314\015\202\257\202\301\202\261\202\244\203A\203^\203}\202"
     "\315\202\242\202\242\202\347\202\265\202\255\015\202\335\202\361\202\310\201A\202\307\202\255\202\265\202\345\202\252\202\276\202\242\202\267\202\253\201I\000\000\000\000";
 
-char lbl_8014B860[16] = 
+char kTinyTeesBcNameJp[16] = 
     "#26  \203}\203^\203}\203^\000\000\000";
 
-char lbl_8014B870[40] = 
+char kTinyTeesBcTaglineJp[40] = 
     "\203P\203\213\203P\203\215\203\223\202\314\202\340\202\350\202\314\201A\202\323\202\265\202\254\202\310\202\242\202\253\202\340\202\314\201B\000\000";
 
-char lbl_8014B898[88] = 
+char kTinyTeesBcDescJp[88] = 
     "\202\307\202\261\202\251\202\347\202\306\202\340\202\310\202\255\201A\202\240\202\302\202\334\202\301\202\304\202\253\202\304\015\203P\203\213\203P\203\215\203\223\202\314\202\251\202"
     "\335\202\263\202\334\202\311\015\202\310\202\347\202\361\202\305\202\242\202\314\202\350\202\360\202\263\202\263\202\260\202\304\202\242\202\351\201B\000\000";
 
-char lbl_8014B8F0[20] = 
+char kChompBcNameJp[20] = 
     "#27  \203I\203I\203O\203`\203A\203i\000\000\000";
 
-char lbl_8014B904[44] = 
+char kChompBcTaglineJp[44] = 
     "\202\273\202\361\202\310\202\311\202\261\202\355\202\252\202\347\202\310\202\242\202\305\201A\202\275\202\327\202\347\202\352\202\304\202\335\202\352\202\316\201H\000\000";
 
-char lbl_8014B930[68] = 
+char kChompBcDescJp[68] = 
     "\202\255\202\277\202\321\202\351\202\311\202\323\202\352\202\351\202\306\015\203p\203N\203b\202\301\202\306\202\320\202\306\202\314\202\335\015\202\305\202\340\202\242\202\252\202\242"
     "\202\311\203\215\203}\203\223\203`\203X\203g\201B\000\000\000\000";
 
-char lbl_8014B974[20] = 
+char kBlackHoleBcNameJp[20] = 
     "#28  \203u\203\211\203b\203N\203z\201[\203\213\000";
 
-char lbl_8014B988[44] = 
+char kBlackHoleBcTaglineJp[44] = 
     "\202\273\202\316\202\360\202\306\202\250\202\301\202\275\202\276\202\257\202\305\201A\202\267\202\242\202\261\202\334\202\352\202\277\202\341\202\244\201B\000\000\000\000";
 
-char lbl_8014B9B4[96] = 
+char kBlackHoleBcDescJp[96] = 
     "\202\310\202\251\202\346\202\265\202\323\202\275\202\350\202\256\202\335\202\305\202\244\202\251\202\361\202\305\202\351\015\202\305\202\340\202\273\202\316\202\311\202\315\202\277\202\251\202"
     "\303\202\257\202\310\202\242\202\314\015\202\250\202\275\202\252\202\242\202\314\202\261\202\306\202\267\202\242\202\261\202\361\202\266\202\341\202\244\202\251\202\347\201B\000\000\000\000";
 
-char lbl_8014BA14[16] = 
+char kWoollyBcNameJp[16] = 
     "#29  \203}\203\223\203\202\203X\000\000\000";
 
-char lbl_8014BA24[40] = 
+char kWoollyBcTaglineJp[40] = 
     "\203p\203I\201[\201I\203p\203I\203p\203I\203b\201I\203p\203I\201[\201[\201[\201[\203b\201I\000\000\000\000";
 
-char lbl_8014BA4C[92] = 
+char kWoollyBcDescJp[92] = 
     "\203N\203\212\203I\203l\202\252\202\251\202\252\202\255\202\314\202\277\202\251\202\347\202\305\015\202\346\202\335\202\252\202\246\202\347\202\271\202\304\203P\203\213\203P\203"
     "\215\203\223\202\271\202\242\202\305\015\202\251\202\301\202\304\202\242\202\351\202\250\202\250\202\336\202\251\202\265\202\314\202\242\202\253\202\340\202\314\201B\000\000";
 
-char lbl_8014BAA8[24] = 
+char kSlimiesBcNameJp[24] = 
     "#30  \202\244\202\277\202\343\202\244\203X\203\211\203C\203\200\000\000\000";
 
-char lbl_8014BAC0[56] = 
+char kSlimiesBcTaglineJp[56] = 
     "\202\320\202\347\202\275\202\255\202\301\202\304\202\340\201A\202\275\202\301\202\304\202\304\202\340\201A\202\253\202\301\202\306\203v\203\214\201[\202\314\202\342\202\255\202\311"
     "\202\275\202\302\201B\000\000";
 
-char lbl_8014BAF8[96] = 
+char kSlimiesBcDescJp[96] = 
     "\203o\203C\203I\203e\203N\203m\203\215\203W\201[\202\305\202\302\202\255\202\347\202\352\202\275\015\202\244\202\275\202\301\202\304\202\250\202\307\202\352\202\351\203"
     "`\203\205\201[\203C\203\223\203K\203\200\015\202\275\202\327\202\347\202\352\202\351\202\314\202\252\203C\203\204\202\305\202\311\202\260\202\276\202\265\202\275\201B\000\000";
 
-char lbl_8014BB58[16] = 
+char kDropsieBcNameJp[16] = 
     "#31  \203N\203\212\203I\203l\000\000\000";
 
-char lbl_8014BB68[48] = 
+char kDropsieBcTaglineJp[48] = 
     "\203X\203\213\203X\203m\201[\203X\202\314\202\250\202\342\202\334\202\314\202\304\202\301\202\330\202\361\202\311\202\242\202\301\202\304\202\335\202\275\201H\000\000\000\000";
 
-char lbl_8014BB98[96] = 
+char kDropsieBcDescJp[96] = 
     "\202\261\202\244\202\307\202\310\201A\202\270\202\314\202\244\202\360\202\340\202\301\202\275\202\242\202\253\202\340\202\314\015\203P\203\213\203P\203\215\203\223\202\271\202\242\202"
     "\360\202\253\202\345\202\244\202\350\202\343\202\244\202\314\015\202\347\202\255\202\246\202\361\202\311\202\265\202\346\202\244\202\306\202\265\202\304\202\242\202\351\201B\000\000\000\000";
 
-char lbl_8014BBF8[20] = 
+char kBubbleGhostBcNameJp[20] = 
     "#32  \203o\203u\203\213\202\250\202\316\202\257\000\000\000";
 
-char lbl_8014BC0C[40] = 
+char kBubbleGhostBcTaglineJp[40] = 
     "\203o\203u\203\213\202\305\202\263\202\273\202\301\202\304\201A\203E\203q\203\207\203q\203\207\203q\203\207\203q\203\207\201I\000\000";
 
-char lbl_8014BC34[80] = 
+char kBubbleGhostBcDescJp[80] = 
     "\202\336\202\251\202\265\202\263\202\251\202\246\202\275\201A\202\334\202\332\202\353\202\265\202\314\015\203K\203}\203h\203\211\203h\202\250\202\244\202\261\202\255\202\314\015"
     "\202\326\202\242\202\275\202\242\202\275\202\277\202\314\202\344\202\244\202\352\202\242\202\347\202\265\202\242\201B\000\000";
 
-char lbl_8014BC84[24] = 
+char kSmushyBcNameJp[24] = 
     "#33  \203\210\203b\203p\203\211\203C\202\253\202\314\202\261\000\000\000";
 
-char lbl_8014BC9C[36] = 
+char kSmushyBcTaglineJp[36] = 
     "\203o\203b\203t\203\223\202\263\202\352\202\352\202\316\203J\203G\203\213\202\315\203S\203L\203Q\203\223\201I\000\000";
 
-char lbl_8014BCC0[92] = 
+char kSmushyBcDescJp[92] = 
     "\202\340\202\306\202\340\202\306\202\315\201A\203K\203}\203h\203\211\203h\202\250\202\244\202\261\202\255\202\305\015\203N\203X\203\212\202\360\202\306\202\351\202\275\202"
     "\337\202\311\202\263\202\242\202\316\202\242\202\263\202\352\202\275\015\202\253\202\345\202\276\202\242\202\320\202\306\202\302\202\337\203L\203m\203R\201B\000\000";
 
-char lbl_8014BD1C[12] = 
+char kUFOBcNameJp[12] = 
     "#34  \202t\202e\202n\000";
 
-char lbl_8014BD28[56] = 
+char kUFOBcTaglineJp[56] = 
     "\203A\203\204\203V\203N\202\320\202\251\202\351\203i\203]\202\314\202\320\202\261\202\244\202\324\202\301\202\275\202\242\201B\202\263\202\355\202\301\202\277\202\341\203_"
     "\203\201\202\346\201B\000\000";
 
-char lbl_8014BD60[96] = 
+char kUFOBcDescJp[96] = 
     "\203A\203_\203\200\203X\203L\202\314\202\314\202\351\203n\203C\203p\201[UFO\015\202\277\202\345\202\244\202\262\202\244\202\253\202\361\202\305\202\302\202\255"
     "\202\347\202\352\202\304\202\351\202\257\202\307\015\203J\203G\203\213\202\252\202\263\202\355\202\351\202\306\202\316\202\255\202\315\202\302\202\265\202\277\202\341\202\244\201B\000";
 
-char lbl_8014BDC0[20] = 
+char kBubbleTowerBcNameJp[20] = 
     "#35  \203o\203u\203\213\203^\203\217\201[\000\000\000";
 
-char lbl_8014BDD4[56] = 
+char kBubbleTowerBcTaglineJp[56] = 
     "\202\255\202\351\202\255\202\351\202\334\202\355\202\351\203o\203u\203\213\201E\203\201\203\212\201[\203S\201[\203\211\203\223\203h\201I\202\314\202\301\202\304\202\335"
     "\202\351\201H\000\000\000\000";
 
-char lbl_8014BE0C[96] = 
+char kBubbleTowerBcDescJp[96] = 
     "\203p\203b\203s\203\223\203y\203b\203g\203\223\202\360\202\334\202\340\202\351\202\275\202\337\202\311\015\202\302\202\255\202\347\202\352\202\275\201A\202\244\202\277\202"
     "\343\202\244\202\360\202\335\202\315\202\351\015\202\253\202\345\202\276\202\242\202\310\203\214\201[\203_\201[\201E\201E\201E\202\347\202\265\202\242\201B\000\000\000\000";
 
-char lbl_8014BE6C[12] = 
+char kCloudBcNameJp[12] = 
     "#36  \202\255\202\340\000\000\000";
 
-char lbl_8014BE78[56] = 
+char kCloudBcTaglineJp[56] = 
     "\202\323\202\355\202\323\202\355\202\244\202\251\202\361\202\305\203W\203\203\203}\202\310\202\342\202\302\201A\203J\203G\203\213\202\314\202\304\202\253\201H\202\335\202\251"
     "\202\275\201H\000\000\000\000";
 
-char lbl_8014BEB0[96] = 
+char kCloudBcDescJp[96] = 
     "\202\255\202\340\202\266\202\341\202\310\202\242\202\346\201A\203N\203\202\201[\203\213\202\266\202\361\202\276\202\346\015\203P\203\215\203t\202\276\202\242\202\267\202\253\202"
     "\310\202\244\202\277\202\343\202\244\202\266\202\361\015\202\273\202\347\202\251\202\347\203P\203\215\203t\202\360\202\257\202\361\202\324\202\302\202\265\202\304\202\351\201B\000\000";
 
-char lbl_8014BF10[16] = 
+char kFrozoBcNameJp[16] = 
     "#37  \203\206\203L\203I\203g\203R\000";
 
-char lbl_8014BF20[40] = 
+char kFrozoBcTaglineJp[40] = 
     "\202\261\202\361\202\332\202\244\201A\202\320\202\306\202\323\202\350\201A\202\266\202\337\202\361\202\252\202\344\202\352\202\351\201I\000\000\000\000";
 
-char lbl_8014BF48[96] = 
+char kFrozoBcDescJp[96] = 
     "\203X\203\213\203X\203m\201[\203X\202\311\202\267\202\361\202\305\202\351\202\250\202\250\202\250\202\306\202\261\015\202\346\202\255\203N\203\212\203I\203l\203R\203"
     "\215\203j\201[\202\360\202\250\202\273\202\244\202\314\202\305\015\203N\203\212\203I\203l\202\311\202\253\202\347\202\355\202\352\202\304\202\242\202\351\201B\000\000\000\000";
 
-char lbl_8014BFA8[20] = 
+char kFlyingWhaleBcNameJp[20] = 
     "#38  \202\273\202\347\202\306\202\324\203N\203W\203\211\000";
 
-char lbl_8014BFBC[56] = 
+char kFlyingWhaleBcTaglineJp[56] = 
     "\203N\203W\203\211\203}\201[\203N\202\315\202Q\202\265\202\343\202\351\202\242\201I\203N\203W\203\211\202\315\202\272\202\361\202\324\202\305\202\310\202\361\202\321"
     "\202\253\201H\000\000\000\000";
 
-char lbl_8014BFF4[88] = 
+char kFlyingWhaleBcDescJp[88] = 
     "\202\250\202\250\202\253\202\310\202\275\202\253\202\252\202\240\202\351\202\306\202\261\202\353\015\202\273\202\347\202\306\202\324\203N\203W\203\211\202\252\202\267\202\361\202\305\202"
     "\242\202\351\015\202\273\202\347\202\314\202\275\202\321\202\310\202\347\202\250\202\334\202\251\202\271\202\255\202\276\202\263\202\242\201B\000\000\000\000";
 
-char lbl_8014C04C[16] = 
+char kBombBcNameJp[16] = 
     "#39  \203o\203N\203_\203\223\000\000\000";
 
-char lbl_8014C05C[36] = 
+char kBombBcTaglineJp[36] = 
     "\203v\201[\203b\202\306\202\323\202\255\202\352\202\304\203{\203J\203\223\202\306\202\316\202\255\202\315\202\302\201I\000\000";
 
-char lbl_8014C080[96] = 
+char kBombBcDescJp[96] = 
     "\202\316\202\255\202\276\202\361\202\276\202\257\202\307\202\266\202\302\202\315\203\215\203{\203b\203g\015\202\266\202\324\202\361\202\306\202\250\202\310\202\266\202\340\202\314\202"
     "\360\202\302\202\255\202\352\202\351\202\314\202\305\015\202\316\202\255\202\315\202\302\202\265\202\304\202\340\202\277\202\301\202\306\202\340\202\326\202\347\202\310\202\242\201B\000\000";
 
-char lbl_8014C0E0[20] = 
+char kClodBcNameJp[20] = 
     "#40  \202\250\202\250\202\276\202\334\202\255\202\361\000\000\000";
 
-char lbl_8014C0F4[52] = 
+char kClodBcTaglineJp[52] = 
     "\203A\203\204\203V\203C\202\255\202\332\202\335\202\311\201A\202\277\202\251\202\303\202\255\202\310\201I\202\302\202\324\202\263\202\352\202\277\202\341\202\244\202\274\201I"
     "\201I\000\000";
 
-char lbl_8014C128[92] = 
+char kClodBcDescJp[92] = 
     "\202\335\202\275\202\337\202\315\202\261\202\361\202\310\202\305\203R\203\217\203C\202\257\202\307\015\202\266\202\302\202\315\201A\202\257\202\301\202\261\202\244\202\320\202\345\202"
     "\244\202\253\202\361\202\340\202\314\015\203R\203\223\203r\202\305\202\250\203o\203J\202\310\203R\203\223\203g\202\360\202\267\202\351\201B\000\000\000\000";
 
-char lbl_8014C184[16] = 
+char kSluggyBcNameJp[16] = 
     "#41  \202\312\202\351\202\333\202\361\000\000\000";
 
-char lbl_8014C194[56] = 
+char kSluggyBcTaglineJp[56] = 
     "\202\244\202\334\202\255\202\310\202\350\202\275\202\251\202\301\202\275\202\347\201A\202\320\202\306\202\350\202\305\202\352\202\361\202\265\202\343\202\244\202\267\202\351\202\314\202\346"
     "\202\361\201I\000\000\000\000";
 
-char lbl_8014C1CC[84] = 
+char kSluggyBcDescJp[84] = 
     "\203P\203\215\203t\202\314\202\265\202\361\202\317\202\361\202\305\015\203P\203\215\203t\201E\203c\203A\201[\202\314\203K\203C\203h\202\263\202\361\015\202\310"
     "\202\361\202\306\201I\202\261\202\307\202\340\202\252\202R\202\311\202\361\202\242\202\351\202\347\202\265\202\242\201B\000\000\000\000";
 
-char lbl_8014C220[16] = 
+char kKingBcNameJp[16] = 
     "#42  \202\250\202\244\202\263\202\334\000\000\000";
 
-char lbl_8014C230[40] = 
+char kKingBcTaglineJp[40] = 
     "\202\261\202\261\202\334\202\305\202\314\202\266\202\361\202\271\202\242\201A\203Z\201[\203u\202\267\202\351\202\251\201`\201H\000\000\000\000";
 
-char lbl_8014C258[92] = 
+char kKingBcDescJp[92] = 
     "\203\211\203r\203b\203g\203r\203b\203g\202\271\202\242\202\314\202\250\202\244\202\263\202\334\015\202\242\202\260\202\361\202\252\202\240\202\350\202\273\202\305\201A\202"
     "\266\202\302\202\315\202\310\202\242\015\202\242\202\302\202\340\202\310\202\311\202\251\202\306\201A\202\310\202\260\202\242\202\304\202\242\202\351\201B\000\000\000\000";
 
-char lbl_8014C2B4[16] = 
+char kChamberlainsBcNameJp[16] = 
     "#43  \202\266\202\266\202\343\202\244\000\000\000";
 
-char lbl_8014C2C4[48] = 
+char kChamberlainsBcTaglineJp[48] = 
     "\203v\203\212\203v\203\212\201A\202\334\202\257\202\351\202\252\202\251\202\277\202\266\202\341\201B\203N\203\210\203N\203\210\202\267\202\351\202\310\201I\000\000\000\000";
 
-char lbl_8014C2F4[100] = 
+char kChamberlainsBcDescJp[100] = 
     "\203\211\203r\203b\203g\202\250\202\244\202\311\202\302\202\251\202\246\202\351\201A\202\266\202\266\202\343\202\244\015\202\250\202\244\202\263\202\334\202\314\202\271\202\355\202"
     "\315\203\200\203`\203\203\202\275\202\242\202\326\202\361\015\202\276\202\257\202\307\202\253\202\343\202\244\202\350\202\345\202\244\202\315\203}\203W\202\342\202\267\202\242\201I"
     "\000\000\000\000";
 
-char lbl_8014C358[16] = 
+char kCaptainOinkaBcNameJp[16] = 
     "#44  \203u\201[\203`\203\223\000\000\000";
 
-char lbl_8014C368[44] = 
+char kCaptainOinkaBcTaglineJp[44] = 
     "\203P\203\215\203t\202\252\202\244\202\334\202\255\202\310\202\351\202\311\202\315\201A\202\265\202\240\202\242\202\240\202\351\202\314\202\335\201I\000\000\000\000";
 
-char lbl_8014C394[88] = 
+char kCaptainOinkaBcDescJp[88] = 
     "\203f\203o\203L\203\205\201[\203u\202\271\202\242\202\314\202\250\202\244\202\263\202\334\015\202\244\202\277\202\343\202\244\202\242\202\277\202\314\202\240\202\316\202\352\202"
     "\361\202\332\202\244\015\202\265\202\343\202\335\202\315\202\272\202\361\203N\203\212\203f\201[\203^\202\240\202\302\202\337\201B\000\000\000\000";
 
-char lbl_8014C3EC[20] = 
+char kSnorkBcNameJp[20] = 
     "#45  \203u\201[\203`\203\223\202\314\202\324\202\251\000";
 
-char lbl_8014C400[44] = 
+char kSnorkBcTaglineJp[44] = 
     "\202\307\202\361\202\307\202\361\202\265\202\240\202\242\202\265\202\304\201A\202\307\202\361\202\307\202\361\202\251\202\277\202\267\202\267\202\337\201I\000\000\000\000";
 
-char lbl_8014C42C[96] = 
+char kSnorkBcDescJp[96] = 
     "\202\272\202\361\203N\203\212\203f\201[\203^\202\360\202\302\202\255\202\351\202\275\202\337\015\202\334\202\242\202\311\202\277\203Q\201[\203\200\202\360\202\263\202\271\202"
     "\347\202\352\202\304\202\242\202\351\015\203u\201[\203`\203\223\202\314\202\324\202\251\201B\203Q\201[\203\200\202\315\202\326\202\275\202\301\202\322\201B\000\000\000\000";
 
-char lbl_8014C48C[12] = 
+char kSkitter2BcNameJp[12] = 
     "#46  \203v\203\212\203\223\000";
 
-char lbl_8014C498[56] = 
+char kSkitter2BcTaglineJp[56] = 
     "\203J\203G\203\213\202\360\202\302\202\251\202\242\202\355\202\257\202\351\202\314\202\340\201A\203P\203\215\203t\202\314\203\217\203U\202\314\202\320\202\306\202\302\202\305"
     "\202\267\201B\000\000\000\000";
 
-char lbl_8014C4D0[96] = 
+char kSkitter2BcDescJp[96] = 
     "\203\211\203r\203b\203g\202\250\202\244\202\252\202\251\202\301\202\304\202\255\202\352\202\275\015\203P\203\215\203t\203Z\203b\203g\202\311\202\315\202\242\202\301\202"
     "\304\202\242\202\275\203J\203G\203\213\015\202\313\202\276\202\361\202\315\202\275\202\251\202\242\202\331\202\244\202\251\202\347\202W\202\316\202\361\202\337\201B\000\000\000\000";
 
 /* CONFIRMED (2026-09-05, user): the Japanese name here (Shift-JIS,
  * romanizes to "Woopee (Mk-II)") is the original working title -
- * localized to "Blaster II" everywhere else (see e.g. lbl_80152154
+ * localized to "Blaster II" everywhere else (see e.g. kBlasterIIBcNameEn
  * below) because "Woopee" reads oddly as an English spaceship name. */
-char lbl_8014C530[24] =
+char kBlasterIIBcNameJp[24] =
     "#47  \203E\201[\203s\201[\201iMk-II\201j\000\000";
 
-char lbl_8014C548[56] = 
+char kBlasterIIBcTaglineJp[56] = 
     "\202\240\202\301\202\277\202\261\202\301\202\277\202\314\202\331\202\265\202\305\202\320\202\306\202\350\202\305\202\352\202\361\202\265\202\343\202\244\202\265\202\304\202\335\202\334\202\265"
     "\202\345\202\244\201B\000\000";
 
-char lbl_8014C580[96] = 
+char kBlasterIIBcDescJp[96] = 
     "\203v\203\212\203v\203\212\202\314\202\266\202\251\202\346\202\244\202\244\202\277\202\343\202\244\202\271\202\361\015\202\320\202\251\202\350\202\314\202Q\202\316\202\242\202\314\202"
     "\315\202\342\202\263\202\305\202\306\202\327\202\351\015\202\313\202\361\202\350\202\345\202\244\202\315\202\250\202\335\202\270\202\306\202\250\202\263\202\306\202\244\201B\000\000\000\000";
 
-char lbl_8014C5E0[24] = 
+char kVendOMaticBcNameJp[24] = 
     "#48  \202\266\202\307\202\244\202\315\202\361\202\316\202\242\202\253\000\000\000";
 
-char lbl_8014C5F8[44] = 
+char kVendOMaticBcTaglineJp[44] = 
     "\202\334\202\242\202\307\201A\202\250\202\251\202\242\202\240\202\260\202\240\202\350\202\252\202\306\202\244\202\262\202\264\202\242\202\334\202\267\201B\000\000\000\000";
 
-char lbl_8014C624[96] = 
+char kVendOMaticBcDescJp[96] = 
     "\203A\203C\203e\203\200\202\314\202\253\202\331\202\361\202\315\203G\203T\202\306\203N\203X\203\212\015\203G\203T\202\315\203n\203G\202\314\202\267\202\350\202"
     "\335\202\305\202\305\202\253\202\304\202\242\202\351\015\201E\201E\201E\202\306\202\250\202\340\202\244\202\306\202\277\202\345\202\301\202\306\203L\203\202\202\242\201B\000\000";
 
-char lbl_8014C684[24] = 
+char kFUVBcNameJp[24] = 
     "#49  \203P\203\215\203t\203c\203A\201[\203o\203X\000\000\000";
 
-char lbl_8014C69C[44] = 
+char kFUVBcTaglineJp[44] = 
     "\202\275\202\242\202\255\202\302\202\265\202\275\202\347\201A\203K\203V\203\203\203|\203\223\202\305\202\340\202\342\202\301\202\304\202\335\202\304\201B\000\000";
 
-char lbl_8014C6C8[96] = 
+char kFUVBcDescJp[96] = 
     "\203P\203\215\203t\203@\201[\202\360\203R\201[\203X\202\334\202\305\202\315\202\261\202\324\203o\203X\015\202\327\202\361\202\350\202\310\202\314\202\311\202\335\202"
     "\361\202\310\202\314\202\347\202\310\202\242\202\314\202\315\015\202\320\202\345\202\301\202\306\202\265\202\304\203K\203C\203h\202\263\202\361\202\314\202\271\202\242\201H\000\000";
 
-char lbl_8014C728[24] = 
+char kTheFrolfCupBcNameJp[24] = 
     "#50  \203P\203\215\203L\203\223\203g\203\215\203t\203B\201[\000";
 
-char lbl_8014C740[56] = 
+char kTheFrolfCupBcTaglineJp[56] = 
     "\202\344\202\244\202\265\202\345\202\244\202\265\202\345\202\244\202\320\202\361\202\315\203n\203C\203p\201[\203P\203\215\203X\203g\203\223\202\276\202\257\202\266\202\341"
     "\202\310\202\242\201B\000\000";
 
-char lbl_8014C778[104] = 
+char kTheFrolfCupBcDescJp[104] = 
     "\203P\203\215\203X\203g\203\223\202\360\202\277\202\350\202\316\202\337\202\275\203g\203\215\203t\203B\201[\015\202\312\202\351\202\333\202\361\202\252\202\242\202\302\202"
     "\340\202\335\202\252\202\242\202\304\202\242\202\275\202\314\202\305\015\203s\203b\203J\203s\203J\201I\202\266\202\251\202P\202\250\202\255\203P\201[\203\215\201I"
     "\201I\000\000\000\000\000\000";
@@ -5295,174 +5295,174 @@ char lbl_8014CC14[12] =
 char lbl_8014CC20[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
-char lbl_8014CC30[12] = 
+char kScooterBcNameIt[12] = 
     "#1  Scooter\000";
 
-char lbl_8014CC3C[44] = 
+char kScooterBcTaglineIt[44] = 
     "Salva il pianeta Hippitron in difficolt\340!\000\000\000";
 
-char lbl_8014CC68[70] = 
+char kScooterBcDescIt[70] = 
     "Io, il piccolo carpentiere \015del pianeta Hippitro"
     "n, sono \015Ribbit King!\000";
 
 char lbl_8014CCAE[2] = 
     "\000\000";
 
-char lbl_8014CCB0[12] = 
+char kPicwickBcNameIt[12] = 
     "#2  Picwick\000";
 
-char lbl_8014CCBC[51] = 
+char kPicwickBcTaglineIt[51] = 
     "Noi giochiamo sempre pulito. E io sono qui per t"
     "e!\000";
 
 char lbl_8014CCEF[1] = 
     "\000";
 
-char lbl_8014CCF0[96] = 
+char kPicwickBcDescIt[96] = 
     "Sono l'istruttore di Ranolf di \015Scooter! Re Pon-"
     "pon conta su \015di me perch\351 mi occupi di lui.\000\000\000\000";
 
-char lbl_8014CD50[12] = 
+char kPanPan1BcNameIt[12] = 
     "#3  Pan-Pan\000";
 
-char lbl_8014CD5C[43] = 
+char kPanPan1BcTaglineIt[43] = 
     "Tah! Se pensi di potermi battere, provaci!\000";
 
 char lbl_8014CD87[1] = 
     "\000";
 
-char lbl_8014CD88[93] = 
+char kPanPan1BcDescIt[93] = 
     "Sono un esperto di Ranolf del \015pianeta Pow-Pow. "
     "Volo come una \015farfalla e pungo come un'ape!\000";
 
 char lbl_8014CDE5[3] = 
     "\000\000\000";
 
-char lbl_8014CDE8[12] = 
+char kPanPan2BcNameIt[12] = 
     "#4  Pan-Pan\000";
 
-char lbl_8014CDF4[44] = 
+char kPanPan2BcTaglineIt[44] = 
     "Ki-yah! Mi vendicher\362! Ora sono pi\371 forte!\000\000";
 
-char lbl_8014CE20[87] = 
+char kPanPan2BcDescIt[87] = 
     "Sono un super-panda mutante \015dai poteri straordi"
     "nari. Ho \015indossato una tuta spaziale.\000";
 
 char lbl_8014CE77[1] = 
     "\000";
 
-char lbl_8014CE78[22] = 
+char kPrincessTippi1BcNameIt[22] = 
     "#5  Principessa Tippi\000";
 
 char lbl_8014CE8E[2] = 
     "\000\000";
 
-char lbl_8014CE90[58] = 
+char kPrincessTippi1BcTaglineIt[58] = 
     "Credi di poter battere una fanciulla vertiginosa"
     " come me\?\000";
 
 char lbl_8014CECA[2] = 
     "\000\000";
 
-char lbl_8014CECC[90] = 
+char kPrincessTippi1BcDescIt[90] = 
     "Mi chiamo Anastasia e sono la \015principessa del p"
     "ianeta Tippi \015Toenail. Ho le vertigini...\000";
 
 char lbl_8014CF26[2] = 
     "\000\000";
 
-char lbl_8014CF28[22] = 
+char kPrincessTippi2BcNameIt[22] = 
     "#6  Principessa Tippi\000";
 
 char lbl_8014CF3E[2] = 
     "\000\000";
 
-char lbl_8014CF40[46] = 
+char kPrincessTippi2BcTaglineIt[46] = 
     "Ammira il mio super-tiro \"Vertigine\"! Oooh...\000";
 
 char lbl_8014CF6E[2] = 
     "\000\000";
 
-char lbl_8014CF70[56] = 
+char kPrincessTippi2BcDescIt[56] = 
     "Indossa un cappello da \015pescatore. \310 il suo \015alt"
     "er ego.\000";
 
-char lbl_8014CFA8[10] = 
+char kKosmo1BcNameIt[10] = 
     "#7  Kosmo\000";
 
 char lbl_8014CFB2[2] = 
     "\000\000";
 
-char lbl_8014CFB4[49] = 
+char kKosmo1BcTaglineIt[49] = 
     "Adoro i cannoni a raggi! Rzzzzzz! Prendi questo!"
     "\000";
 
 char lbl_8014CFE5[3] = 
     "\000\000\000";
 
-char lbl_8014CFE8[88] = 
+char kKosmo1BcDescIt[88] = 
     "Viene dalla galassia Area 21. \015Quando incontra q"
     "ualcuno, come \015prima cosa spara sempre.\000";
 
-char lbl_8014D040[10] = 
+char kKosmo2BcNameIt[10] = 
     "#8  Kosmo\000";
 
 char lbl_8014D04A[2] = 
     "\000\000";
 
-char lbl_8014D04C[60] = 
+char kKosmo2BcTaglineIt[60] = 
     "Sono cos\354 bello quando suono l'ukelele in camici"
     "a hawaiana!\000";
 
-char lbl_8014D088[72] = 
+char kKosmo2BcDescIt[72] = 
     "Kosmo sta molto attento alla \015moda, perch\351 sta c"
     "ercando \015una ragazza.\000\000\000";
 
-char lbl_8014D0D0[18] = 
+char kSirWaddlelot1BcNameIt[18] = 
     "#9  Sir Waddlelot\000";
 
 char lbl_8014D0E2[2] = 
     "\000\000";
 
-char lbl_8014D0E4[56] = 
+char kSirWaddlelot1BcTaglineIt[56] = 
     "Sono un robot caricato a molla, cos\354 mi fermo sp"
     "esso.\000\000\000";
 
-char lbl_8014D11C[67] = 
+char kSirWaddlelot1BcDescIt[67] = 
     "Dropsie ha inventato \015questo speciale martello, "
     "\015il Sir Waddlelot.\000";
 
 char lbl_8014D15F[1] = 
     "\000";
 
-char lbl_8014D160[19] = 
+char kSirWaddlelot2BcNameIt[19] = 
     "#10  Sir Waddlelot\000";
 
 char lbl_8014D173[1] = 
     "\000";
 
-char lbl_8014D174[68] = 
+char kSirWaddlelot2BcTaglineIt[68] = 
     "Carica la mia molla con delicatezza, perch\351 potr"
     "ebbe \012rompersi...\000\000\000";
 
-char lbl_8014D1B8[80] = 
+char kSirWaddlelot2BcDescIt[80] = 
     "\310 un pinguino, ma se nuota si \015arrugginisce. \310 u"
     "n modello \015di pesce martello.\000\000\000";
 
-char lbl_8014D208[21] = 
+char kSparkyWhoosh1BcNameIt[21] = 
     "#11  Sparky e Whoosh\000";
 
 char lbl_8014D21D[3] = 
     "\000\000\000";
 
-char lbl_8014D220[51] = 
+char kSparkyWhoosh1BcTaglineIt[51] = 
     "I giochi sono la nostra vita! Ma non siamo vivi."
     "..\000";
 
 char lbl_8014D253[1] = 
     "\000";
 
-char lbl_8014D254[109] = 
+char kSparkyWhoosh1BcDescIt[109] = 
     "Duo videogiocatori dell' aldila'. \015Sparky e' un "
     "frequentatore delle sale \015giochi. Whoosh e' un a"
     "sso dei GDR.\000";
@@ -5470,590 +5470,590 @@ char lbl_8014D254[109] =
 char lbl_8014D2C1[3] = 
     "\000\000\000";
 
-char lbl_8014D2C4[21] = 
+char kSparkyWhoosh2BcNameIt[21] = 
     "#12  Sparky e Whoosh\000";
 
 char lbl_8014D2D9[3] = 
     "\000\000\000";
 
-char lbl_8014D2DC[53] = 
+char kSparkyWhoosh2BcTaglineIt[53] = 
     "Non possiamo vivere senza giochi, ma non siamo v"
     "ivi!\000";
 
 char lbl_8014D311[3] = 
     "\000\000\000";
 
-char lbl_8014D314[84] = 
+char kSparkyWhoosh2BcDescIt[84] = 
     "\310 difficile giocare a Ranolf \015e ai videogiochi i"
     "nsieme. \015Voglio giocare a Ranolf!\000\000\000";
 
-char lbl_8014D368[10] = 
+char kLunk1BcNameIt[10] = 
     "#13  Lunk\000";
 
 char lbl_8014D372[2] = 
     "\000\000";
 
-char lbl_8014D374[53] = 
+char kLunk1BcTaglineIt[53] = 
     "Adoro stupire la gente. Rrrarr! Ti ho stupito, v"
     "ero\?\000";
 
 char lbl_8014D3A9[3] = 
     "\000\000\000";
 
-char lbl_8014D3AC[92] = 
+char kLunk1BcDescIt[92] = 
     "Questo grosso essere che viene \015dal pianeta Rock"
     "-N-Roll \350 forte \015ma anche molto gentile!\000\000\000\000";
 
-char lbl_8014D408[10] = 
+char kLunk2BcNameIt[10] = 
     "#14  Lunk\000";
 
 char lbl_8014D412[2] = 
     "\000\000";
 
-char lbl_8014D414[35] = 
+char kLunk2BcTaglineIt[35] = 
     "Mi travesto anche, pur di stupire.\000";
 
 char lbl_8014D437[1] = 
     "\000";
 
-char lbl_8014D438[89] = 
+char kLunk2BcDescIt[89] = 
     "Sembra un duro, ma per hobby \015crea animali gioca"
     "ttolo. Di \015recente, ha male alle spalle.\000";
 
 char lbl_8014D491[3] = 
     "\000\000\000";
 
-char lbl_8014D494[11] = 
+char kPappyBcNameIt[11] = 
     "#15  Pappy\000";
 
 char lbl_8014D49F[1] = 
     "\000";
 
-char lbl_8014D4A0[52] = 
+char kPappyBcTaglineIt[52] = 
     "Sono piccolo anche quando sono 10 volte pi\371 gran"
     "de.\000";
 
-char lbl_8014D4D4[88] = 
+char kPappyBcDescIt[88] = 
     "\310 un seme della pianta Yaka-Yaka \015sul pianeta Ri"
     "bbetopia. \310 \015strampalato, ma generoso. \000";
 
-char lbl_8014D52C[25] = 
+char kPepePappyPapooBcNameIt[25] = 
     "#16  Pepe, Pappy e Papoo\000";
 
 char lbl_8014D545[3] = 
     "\000\000\000";
 
-char lbl_8014D548[58] = 
+char kPepePappyPapooBcTaglineIt[58] = 
     "Quando ci sono tutti i tre colori, siamo piuttos"
     "to forti.\000";
 
 char lbl_8014D582[2] = 
     "\000\000";
 
-char lbl_8014D584[88] = 
+char kPepePappyPapooBcDescIt[88] = 
     "3 fratelli semi. Pappy \350 rosa ed \015\350 quello inter"
     "medio, Pepe \350 blu \015ed \350 il pi\371 giovane.\000";
 
-char lbl_8014D5DC[16] = 
+char kGumbahGooBcNameIt[16] = 
     "#17  Gumbah-Goo\000";
 
-char lbl_8014D5EC[56] = 
+char kGumbahGooBcTaglineIt[56] = 
     "Io sono Ribbit King! La mia vera identit\340 \350 segr"
     "eta!\000\000\000\000";
 
-char lbl_8014D624[64] = 
+char kGumbahGooBcDescIt[64] = 
     "\310 cos\354 bravo a Ranolf perch\351 \015sa maneggiare tutt"
     "i gli \015oggetti\?\000";
 
-char lbl_8014D664[11] = 
+char kBubbleBcNameIt[11] = 
     "#18  Bolla\000";
 
 char lbl_8014D66F[1] = 
     "\000";
 
-char lbl_8014D670[32] = 
+char kBubbleBcTaglineIt[32] = 
     "Prendiamo la bolla pi\371 grossa!\000\000";
 
-char lbl_8014D690[75] = 
+char kBubbleBcDescIt[75] = 
     "Quando sul pianeta Sapone piove, \015queste misteri"
     "ose bolle \015diventano vive.\000";
 
 char lbl_8014D6DB[1] = 
     "\000";
 
-char lbl_8014D6DC[11] = 
+char kFlyBcNameIt[11] = 
     "#19  Mosca\000";
 
 char lbl_8014D6E7[1] = 
     "\000";
 
-char lbl_8014D6E8[48] = 
+char kFlyBcTaglineIt[48] = 
     "Le rane le adorano. Dagliene molte da mangiare!\000";
 
-char lbl_8014D718[91] = 
+char kFlyBcDescIt[91] = 
     "Le mosche velenose e quelle \015d'oro sono diverse."
     " Presso un \015macigno fangoso valgono MOLTO!\000";
 
 char lbl_8014D773[1] = 
     "\000";
 
-char lbl_8014D774[23] = 
+char kSpiderWebBcNameIt[23] = 
     "#20  Ragno e Ragnatela\000";
 
 char lbl_8014D78B[1] = 
     "\000";
 
-char lbl_8014D78C[32] = 
+char kSpiderWebBcTaglineIt[32] = 
     "\310 come un trampolino per rane.\000\000";
 
-char lbl_8014D7AC[72] = 
+char kSpiderWebBcDescIt[72] = 
     "Non \350 un ragno normale: \350 un \015ragno alieno! E ad"
     "ora catturare \015le rane.\000";
 
-char lbl_8014D7F4[14] = 
+char kSnakeBcNameIt[14] = 
     "#21  Serpente\000";
 
 char lbl_8014D802[2] = 
     "\000\000";
 
-char lbl_8014D804[47] = 
+char kSnakeBcTaglineIt[47] = 
     "Quando morde, agita la Stick C per sfuggirgli!\000";
 
 char lbl_8014D833[1] = 
     "\000";
 
-char lbl_8014D834[44] = 
+char kSnakeBcDescIt[44] = 
     "\310 un serpente alieno, \015mai sazio di rane.\000\000\000";
 
-char lbl_8014D860[18] = 
+char kDinoBirdBcNameIt[18] = 
     "#22  Dino-uccello\000";
 
 char lbl_8014D872[2] = 
     "\000\000";
 
-char lbl_8014D874[52] = 
+char kDinoBirdBcTaglineIt[52] = 
     "Usa l'uovo come segnaposto quando scali la colli"
     "na.\000";
 
-char lbl_8014D8A8[96] = 
+char kDinoBirdBcDescIt[96] = 
     "\310 un antico dinosauro, riportato \015in vita da Dro"
     "psie grazie a una \015tecnologia avanzatissima.\000\000\000\000";
 
-char lbl_8014D908[17] = 
+char kFrogLauncherBcNameIt[17] = 
     "#23  Lancia-rane\000";
 
 char lbl_8014D919[3] = 
     "\000\000\000";
 
-char lbl_8014D91C[31] = 
+char kFrogLauncherBcTaglineIt[31] = 
     "Mangia! Lancia! E schizza via!\000";
 
 char lbl_8014D93B[1] = 
     "\000";
 
-char lbl_8014D93C[76] = 
+char kFrogLauncherBcDescIt[76] = 
     "\310 un robot pulitore del pianeta \015Techtron. Espel"
     "le i rifiuti dal \015retro.\000\000\000\000";
 
-char lbl_8014D988[16] = 
+char kSalamanderBcNameIt[16] = 
     "#24  Salamandra\000";
 
-char lbl_8014D998[45] = 
+char kSalamanderBcTaglineIt[45] = 
     "Emergo dall'acqua all'improvviso e ti mordo!\000";
 
 char lbl_8014D9C5[3] = 
     "\000\000\000";
 
-char lbl_8014D9C8[90] = 
+char kSalamanderBcDescIt[90] = 
     "Vive in uno stagno del pianeta \015Ribbetopia. Mord"
     "e le rane, poi \015le sputa. Sono indigeste!\000";
 
 char lbl_8014DA22[2] = 
     "\000\000";
 
-char lbl_8014DA24[21] = 
+char kBlizzardMonsterBcNameIt[21] = 
     "#25  Mostro blizzard\000";
 
 char lbl_8014DA39[3] = 
     "\000\000\000";
 
-char lbl_8014DA3C[56] = 
+char kBlizzardMonsterBcTaglineIt[56] = 
     "Mi piace far turbinare le rane e scaraventarle l"
     "ontano!\000";
 
-char lbl_8014DA74[84] = 
+char kBlizzardMonsterBcDescIt[84] = 
     "Creature evolute da un tornado. \015Devono essere i"
     "ntelligenti, \015perch\351 amano leggere!\000";
 
-char lbl_8014DAC8[17] = 
+char kTinyTeesBcNameIt[17] = 
     "#26  Piccoli Tee\000";
 
 char lbl_8014DAD9[3] = 
     "\000\000\000";
 
-char lbl_8014DADC[60] = 
+char kTinyTeesBcTaglineIt[60] = 
     "Creature sorprendenti nella foresta del pianeta "
     "Ribbetopia.\000";
 
-char lbl_8014DB18[82] = 
+char kTinyTeesBcDescIt[82] = 
     "Si riuniscono e compiono un \015rito speciale per r"
     "afforzare il \015pianeta Ribbetopia.\000";
 
 char lbl_8014DB6A[2] = 
     "\000\000";
 
-char lbl_8014DB6C[16] = 
+char kChompBcNameIt[16] = 
     "#27  Divoratore\000";
 
-char lbl_8014DB7C[47] = 
+char kChompBcTaglineIt[47] = 
     "Non aver paura. Coraggio, lascia che ti mangi!\000";
 
 char lbl_8014DBAB[1] = 
     "\000";
 
-char lbl_8014DBAC[80] = 
+char kChompBcDescIt[80] = 
     "Se gli sfiori le labbra, ti \015divora in un boccon"
     "e. Ma in \015fondo \350 un romantico.\000";
 
-char lbl_8014DBFC[15] = 
+char kBlackHoleBcNameIt[15] = 
     "#28  Buco nero\000";
 
 char lbl_8014DC0B[1] = 
     "\000";
 
-char lbl_8014DC0C[30] = 
+char kBlackHoleBcTaglineIt[30] = 
     "Se ti avvicini, ti risucchia.\000";
 
 char lbl_8014DC2A[2] = 
     "\000\000";
 
-char lbl_8014DC2C[76] = 
+char kBlackHoleBcDescIt[76] = 
     "Due amici che fluttuano \015in aria troppo vicini p"
     "ossono \015venire risucchiati.\000";
 
-char lbl_8014DC78[12] = 
+char kWoollyBcNameIt[12] = 
     "#29  Lanuto\000";
 
-char lbl_8014DC84[16] = 
+char kWoollyBcTaglineIt[16] = 
     "PRRRAAAAHHHHHH!\000";
 
-char lbl_8014DC94[88] = 
+char kWoollyBcDescIt[88] = 
     "Dropsie ha riportato in vita \015questa antica crea"
     "tura e si \015occupa di lei su Ribbetopia.\000";
 
-char lbl_8014DCEC[13] = 
+char kSlimiesBcNameIt[13] = 
     "#30  Gommina\000";
 
 char lbl_8014DCF9[3] = 
     "\000\000\000";
 
-char lbl_8014DCFC[44] = 
+char kSlimiesBcTaglineIt[44] = 
     "Ti sar\340 utile, sia sdraiato sia in piedi.\000\000\000";
 
-char lbl_8014DD28[80] = 
+char kSlimiesBcDescIt[80] = 
     "Una gomma da masticare che \015canta e balla. \310 fug"
     "gita per \015non essere masticata.\000";
 
-char lbl_8014DD78[13] = 
+char kDropsieBcNameIt[13] = 
     "#31  Dropsie\000";
 
 char lbl_8014DD85[3] = 
     "\000\000\000";
 
-char lbl_8014DD88[63] = 
+char kDropsieBcTaglineIt[63] = 
     "Sei mai stato in cima alla montagna del pianeta "
     "\012Geloghiaccio\?\000";
 
 char lbl_8014DDC7[1] = 
     "\000";
 
-char lbl_8014DDC8[96] = 
+char kDropsieBcDescIt[96] = 
     "Una creatura super-intelligente \015decisa a trasfo"
     "rmare Ribbetopia \015in un paradiso per dinosauri.\000";
 
-char lbl_8014DE28[25] = 
+char kBubbleGhostBcNameIt[25] = 
     "#32  Spettro delle bolle\000";
 
 char lbl_8014DE41[3] = 
     "\000\000\000";
 
-char lbl_8014DE44[46] = 
+char kBubbleGhostBcTaglineIt[46] = 
     "Uso le bollicine come esca e poi... eh eh eh!\000";
 
 char lbl_8014DE72[2] = 
     "\000\000";
 
-char lbl_8014DE74[75] = 
+char kBubbleGhostBcDescIt[75] = 
     "Secondo le leggende, sono \015soldati dell'antico e"
     " ricco \015regno di Lavatron.\000";
 
 char lbl_8014DEBF[1] = 
     "\000";
 
-char lbl_8014DEC0[12] = 
+char kSmushyBcNameIt[12] = 
     "#33  Smushy\000";
 
-char lbl_8014DECC[60] = 
+char kSmushyBcTaglineIt[60] = 
     "Le rane si divertono a essere lanciate in alto d"
     "al suo gas!\000";
 
-char lbl_8014DF08[90] = 
+char kSmushyBcDescIt[90] = 
     "Un gigantesco fungo monocolo \015che cresce su Lava"
     "tron e viene \015usato per produrre farmaci.\000";
 
 char lbl_8014DF62[2] = 
     "\000\000";
 
-char lbl_8014DF64[9] = 
+char kUFOBcNameIt[9] = 
     "#34  UFO\000";
 
 char lbl_8014DF6D[3] = 
     "\000\000\000";
 
-char lbl_8014DF70[58] = 
+char kUFOBcTaglineIt[58] = 
     "Un misterioso e luminoso oggetto volante. Non lo"
     " toccare!\000";
 
 char lbl_8014DFAA[2] = 
     "\000\000";
 
-char lbl_8014DFAC[92] = 
+char kUFOBcDescIt[92] = 
     "L'UFO iperveloce di Kosmo. \310 \015fatto di un superm"
     "etallo, ma \015esplode se una rana lo tocca.\000\000\000";
 
-char lbl_8014E008[20] = 
+char kBubbleTowerBcNameIt[20] = 
     "#35  Torre di bolle\000";
 
-char lbl_8014E01C[48] = 
+char kBubbleTowerBcTaglineIt[48] = 
     "Una veloce giostra di bolle. Vuoi un passaggio\?\000";
 
-char lbl_8014E04C[91] = 
+char kBubbleTowerBcDescIt[91] = 
     "Potrebbe essere un enorme radar \015che sorveglia l"
     "'universo e \015protegge il pianeta Techtron.\000";
 
 char lbl_8014E0A7[1] = 
     "\000";
 
-char lbl_8014E0A8[12] = 
+char kCloudBcNameIt[12] = 
     "#36  Nuvola\000";
 
-char lbl_8014E0B4[45] = 
+char kCloudBcTaglineIt[45] = 
     "Fluttua e si mette di mezzo. Amica o nemica\?\000";
 
 char lbl_8014E0E1[3] = 
     "\000\000\000";
 
-char lbl_8014E0E4[84] = 
+char kCloudBcDescIt[84] = 
     "Non \350 una nuvola, bens\354 un \015alieno che ama il Ra"
     "nolf e \015segue le partite dall'alto.\000";
 
-char lbl_8014E138[11] = 
+char kFrozoBcNameIt[11] = 
     "#37  Frozo\000";
 
 char lbl_8014E143[1] = 
     "\000";
 
-char lbl_8014E144[46] = 
+char kFrozoBcTaglineIt[46] = 
     "Un colpo della sua mazza fa tremare la terra!\000";
 
 char lbl_8014E172[2] = 
     "\000\000";
 
-char lbl_8014E174[96] = 
+char kFrozoBcDescIt[96] = 
     "I Dropsie non amano questo \015gigante del pianeta "
     "Geloghiaccio \015perch\351 attacca la loro colonia.\000\000\000";
 
-char lbl_8014E1D4[20] = 
+char kFlyingWhaleBcNameIt[20] = 
     "#38  Balena volante\000";
 
-char lbl_8014E1E8[59] = 
+char kFlyingWhaleBcTaglineIt[59] = 
     "2 tipi di icone di balena! Quante balene ci sono"
     " in tutto\?\000";
 
 char lbl_8014E223[1] = 
     "\000";
 
-char lbl_8014E224[88] = 
+char kFlyingWhaleBcDescIt[88] = 
     "La puoi trovare presso una \015grande cascata. Cont"
     "a su du lei \015se devi spostarti in volo.\000";
 
-char lbl_8014E27C[11] = 
+char kBombBcNameIt[11] = 
     "#39  Bomba\000";
 
 char lbl_8014E287[1] = 
     "\000";
 
-char lbl_8014E288[28] = 
+char kBombBcTaglineIt[28] = 
     "Prima compare, poi esplode!\000";
 
-char lbl_8014E2A4[80] = 
+char kBombBcDescIt[80] = 
     "Non \350 solo una bomba, ma anche \015un robot. Si ric"
     "ompone dopo \015essere esplosa.\000\000\000\000";
 
-char lbl_8014E2F4[13] = 
+char kClodBcNameIt[13] = 
     "#40  Macigno\000";
 
 char lbl_8014E301[3] = 
     "\000\000\000";
 
-char lbl_8014E304[52] = 
+char kClodBcTaglineIt[52] = 
     "Attento alle buche nel terreno! Verrai schiaccia"
     "to!\000";
 
-char lbl_8014E338[76] = 
+char kClodBcDescIt[76] = 
     "Sembra pauroso, ma in effetti \350 \015molto buffo e p"
     "arla come un \015cabarettista.\000";
 
-char lbl_8014E384[12] = 
+char kSluggyBcNameIt[12] = 
     "#41  Sluggy\000";
 
-char lbl_8014E390[44] = 
+char kSluggyBcTaglineIt[44] = 
     "Allenati per diventare pi\371 bravo a Ranolf!\000\000";
 
-char lbl_8014E3BC[81] = 
+char kSluggyBcDescIt[81] = 
     "Uno stranissimo arbitro e \015istruttore di Ranolf."
     " \015Incredibilmente, ha tre figli!\000";
 
 char lbl_8014E40D[3] = 
     "\000\000\000";
 
-char lbl_8014E410[39] = 
+char kKingBcTaglineIt[39] = 
     "Vuoi salvare la storia della tua vita\?\000";
 
 char lbl_8014E437[1] = 
     "\000";
 
-char lbl_8014E438[82] = 
+char kKingBcDescIt[82] = 
     "Il re del pianeta Ribbitron. \015Sembra distinto, m"
     "a si lamenta \015sempre di qualcosa!\000";
 
 char lbl_8014E48A[2] = 
     "\000\000";
 
-char lbl_8014E48C[17] = 
+char kChamberlainsBcNameIt[17] = 
     "#43  Ciambellani\000";
 
 char lbl_8014E49D[3] = 
     "\000\000\000";
 
-char lbl_8014E4A0[60] = 
+char kChamberlainsBcTaglineIt[60] = 
     "Ricorda: a volte, perdere \350 il modo migliore per"
     " vincere.\000\000\000";
 
-char lbl_8014E4DC[73] = 
+char kChamberlainsBcDescIt[73] = 
     "Sono i servitori del Re \015Pon-pon. Lavorano molto"
     " e \015vengono pagati poco!\000";
 
 char lbl_8014E525[3] = 
     "\000\000\000";
 
-char lbl_8014E528[19] = 
+char kCaptainOinkaBcNameIt[19] = 
     "#44  Capitan Oinka\000";
 
 char lbl_8014E53B[1] = 
     "\000";
 
-char lbl_8014E53C[57] = 
+char kCaptainOinkaBcTaglineIt[57] = 
     "Resta nel torneo per diventare veramente bravo a"
     " Ranolf!\000";
 
 char lbl_8014E575[3] = 
     "\000\000\000";
 
-char lbl_8014E578[93] = 
+char kCaptainOinkaBcDescIt[93] = 
     "Il duro e potente re del pianeta \015Oinka-Tron. Co"
     "lleziona guide \015strategiche dei videogiochi.\000";
 
 char lbl_8014E5D5[3] = 
     "\000\000\000";
 
-char lbl_8014E5D8[11] = 
+char kSnorkBcNameIt[11] = 
     "#45  Snork\000";
 
 char lbl_8014E5E3[1] = 
     "\000";
 
-char lbl_8014E5E4[42] = 
+char kSnorkBcTaglineIt[42] = 
     "Continua a giocare ai giochi e a vincere!\000";
 
 char lbl_8014E60E[2] = 
     "\000\000";
 
-char lbl_8014E610[80] = 
+char kSnorkBcDescIt[80] = 
     "Non gioca bene, ma lo fa ogni \015giorno per raccog"
     "liere guide \015per Capitan Oinka.\000";
 
-char lbl_8014E660[13] = 
+char kSkitter2BcNameIt[13] = 
     "#46  Skitter\000";
 
 char lbl_8014E66D[3] = 
     "\000\000\000";
 
-char lbl_8014E670[56] = 
+char kSkitter2BcTaglineIt[56] = 
     "A Ranolf \350 essenziale saper scegliere la rana gi"
     "usta.\000\000\000";
 
-char lbl_8014E6A8[86] = 
+char kSkitter2BcDescIt[86] = 
     "Faceva parte dell'economico \015Kit di Ranolf compr"
     "ato da quel \015taccagno del Re Pon-pon.\000";
 
 char lbl_8014E6FE[2] = 
     "\000\000";
 
-char lbl_8014E700[12] = 
+char kBlasterIIBcNameIt[12] = 
     "#47  Luce 2\000";
 
-char lbl_8014E70C[63] = 
+char kBlasterIIBcTaglineIt[63] = 
     "Ora raggiungiamo qualche altro pianeta per allen"
     "arci da \012soli.\000";
 
 char lbl_8014E74B[1] = 
     "\000";
 
-char lbl_8014E74C[88] = 
+char kBlasterIIBcDescIt[88] = 
     "L'astronave di Scooter. \310 due \015volte pi\371 veloce "
     "della luce e \015consuma acqua e zucchero.\000";
 
-char lbl_8014E7A4[18] = 
+char kVendOMaticBcNameIt[18] = 
     "#48  Distributore\000";
 
 char lbl_8014E7B6[2] = 
     "\000\000";
 
-char lbl_8014E7B8[36] = 
+char kVendOMaticBcTaglineIt[36] = 
     "\310 sempre bello fare affari con te.\000\000";
 
-char lbl_8014E7DC[85] = 
+char kVendOMaticBcDescIt[85] = 
     "I suoi oggetti sono fatti di \015farmaci ed esche r"
     "ealizzate \015con mosche. Brutto, vero\?\000";
 
 char lbl_8014E831[3] = 
     "\000\000\000";
 
-char lbl_8014E834[9] = 
+char kFUVBcNameIt[9] = 
     "#49  VSR\000";
 
 char lbl_8014E83D[3] = 
     "\000\000\000";
 
-char lbl_8014E840[70] = 
+char kFUVBcTaglineIt[70] = 
     "Se ti annoi, che ne dici di giocare con un veico"
     "lo a forma di \012bolla\?\000";
 
 char lbl_8014E886[2] = 
     "\000\000";
 
-char lbl_8014E888[92] = 
+char kFUVBcDescIt[92] = 
     "\310 il veicolo per i giocatori di \015Ranolf, ma ness"
     "uno lo usa. \015Forse \350 troppo strampalato\?\000\000\000\000";
 
-char lbl_8014E8E4[24] = 
+char kTheFrolfCupBcNameIt[24] = 
     "#50  La coppa di Ranolf\000";
 
-char lbl_8014E8FC[48] = 
+char kTheFrolfCupBcTaglineIt[48] = 
     "La Cracrite non \350 l'unica cosa che vincerai.\000\000\000\000";
 
-char lbl_8014E92C[98] = 
+char kTheFrolfCupBcDescIt[98] = 
     "Un trofeo placcato in Cracrite \015che vale 100 mil"
     "ioni di CraCra. \015Sluggy l'ha lucidato a specchio"
     ".\000";
@@ -6061,1468 +6061,1468 @@ char lbl_8014E92C[98] =
 char lbl_8014E98E[2] = 
     "\000\000";
 
-char lbl_8014E990[12] = 
+char kScooterBcNameDe[12] = 
     "#1  Scooter\000";
 
-char lbl_8014E99C[38] = 
+char kScooterBcTaglineDe[38] = 
     "Rette Planet Hippitron aus der Krise!\000";
 
 char lbl_8014E9C2[2] = 
     "\000\000";
 
-char lbl_8014E9C4[85] = 
+char kScooterBcDescDe[85] = 
     "Ich bin der kleine Schreiner \015vom Planeten Hippi"
     "tron - \015und ich bin der Ribbit King!\000";
 
 char lbl_8014EA19[3] = 
     "\000\000\000";
 
-char lbl_8014EA1C[12] = 
+char kPicwickBcNameDe[12] = 
     "#2  Picwick\000";
 
-char lbl_8014EA28[46] = 
+char kPicwickBcTaglineDe[46] = 
     "Wir haben immer fair gespielt. Ich helfe dir!\000";
 
 char lbl_8014EA56[2] = 
     "\000\000";
 
-char lbl_8014EA58[92] = 
+char kPicwickBcDescDe[92] = 
     "Ich bin Scooters Frolf-Trainer! \015K\366nig Hippity-H"
     "op will, dass \015ich mich um Scooter k\374mmere.\000";
 
-char lbl_8014EAB4[12] = 
+char kPanPan1BcNameDe[12] = 
     "#3  Pan-Pan\000";
 
-char lbl_8014EAC0[53] = 
+char kPanPan1BcTaglineDe[53] = 
     "Tahh! Glaubst du wirklich, du kannst mich schlag"
     "en\?!\000";
 
 char lbl_8014EAF5[3] = 
     "\000\000\000";
 
-char lbl_8014EAF8[81] = 
+char kPanPan1BcDescDe[81] = 
     "Ich bin Kung Fu Frolf-Experte \015vom Planeten Pow-"
     "Pow. \015Ich steche wie eine Biene!\000";
 
 char lbl_8014EB49[3] = 
     "\000\000\000";
 
-char lbl_8014EB4C[12] = 
+char kPanPan2BcNameDe[12] = 
     "#4  Pan-Pan\000";
 
-char lbl_8014EB58[51] = 
+char kPanPan2BcTaglineDe[51] = 
     "Ki-yah! Rache! Ich bin jetzt schwerer zu schlage"
     "n!\000";
 
 char lbl_8014EB8B[1] = 
     "\000";
 
-char lbl_8014EB8C[88] = 
+char kPanPan2BcDescDe[88] = 
     "Ich bin ein Mutanten-Panda \015mit Superkr\344ften! Ne"
     "in, ich \015habe blo\337 ein Raumanzug an!\000\000\000\000";
 
-char lbl_8014EBE4[21] = 
+char kPrincessTippi1BcNameDe[21] = 
     "#5  Prinzessin Tippi\000";
 
 char lbl_8014EBF9[3] = 
     "\000\000\000";
 
-char lbl_8014EBFC[37] = 
+char kPrincessTippi1BcTaglineDe[37] = 
     "Du glaubst, du kannst mich schlagen\?\000";
 
 char lbl_8014EC21[3] = 
     "\000\000\000";
 
-char lbl_8014EC24[92] = 
+char kPrincessTippi1BcDescDe[92] = 
     "Mein echter Name ist Anastasia \015Prinzessin vom P"
     "laneten Tippi. \015Ich f\374hle mich benebelt...\000\000";
 
-char lbl_8014EC80[21] = 
+char kPrincessTippi2BcNameDe[21] = 
     "#6  Prinzessin Tippi\000";
 
 char lbl_8014EC95[3] = 
     "\000\000\000";
 
-char lbl_8014EC98[51] = 
+char kPrincessTippi2BcTaglineDe[51] = 
     "Hier mein schwindelerregender Superschlag! Oooh."
     "..\000";
 
 char lbl_8014ECCB[1] = 
     "\000";
 
-char lbl_8014ECCC[64] = 
+char kPrincessTippi2BcDescDe[64] = 
     "Sie hat einen Fischhut \015auf ihrem Kopf. \015Das ist"
     " ihr Alter Ego.\000";
 
-char lbl_8014ED0C[10] = 
+char kKosmo1BcNameDe[10] = 
     "#7  Kosmo\000";
 
 char lbl_8014ED16[2] = 
     "\000\000";
 
-char lbl_8014ED18[46] = 
+char kKosmo1BcTaglineDe[46] = 
     "Ich liebe Strahlenkanonen! Rzzzzzz! Nimm das!\000";
 
 char lbl_8014ED46[2] = 
     "\000\000";
 
-char lbl_8014ED48[92] = 
+char kKosmo1BcDescDe[92] = 
     "Er kommt aus der Galaxie Area \01521. Er verschie\337t"
     " Strahlen, \015wenn er jemand neues trifft.\000\000\000\000";
 
-char lbl_8014EDA4[10] = 
+char kKosmo2BcNameDe[10] = 
     "#8  Kosmo\000";
 
 char lbl_8014EDAE[2] = 
     "\000\000";
 
-char lbl_8014EDB0[44] = 
+char kKosmo2BcTaglineDe[44] = 
     "Mit Ukulele und Aloha-Hemd bin ich so cool!\000";
 
-char lbl_8014EDDC[73] = 
+char kKosmo2BcDescDe[73] = 
     "Kosmos ist immer modisch \015gekleidet, weil er nac"
     "h \015einer Freundin sucht.\000";
 
 char lbl_8014EE25[3] = 
     "\000\000\000";
 
-char lbl_8014EE28[19] = 
+char kSirWaddlelot1BcNameDe[19] = 
     "#9  Sir Watschelot\000";
 
 char lbl_8014EE3B[1] = 
     "\000";
 
-char lbl_8014EE3C[52] = 
+char kSirWaddlelot1BcTaglineDe[52] = 
     "Ich bin ein Aufzieh-Roboter, ich bleibe oft steh"
     "en.\000";
 
-char lbl_8014EE70[73] = 
+char kSirWaddlelot1BcDescDe[73] = 
     "Dropsie hat diesen speziellen \015Sir Watschelot-Sc"
     "hraub- \015Hammer erfunden.\000";
 
 char lbl_8014EEB9[3] = 
     "\000\000\000";
 
-char lbl_8014EEBC[20] = 
+char kSirWaddlelot2BcNameDe[20] = 
     "#10  Sir Watschelot\000";
 
-char lbl_8014EED0[52] = 
+char kSirWaddlelot2BcTaglineDe[52] = 
     "Zieh mich vorsichtig auf, sonst bricht die Feder"
     "...\000";
 
-char lbl_8014EF04[89] = 
+char kSirWaddlelot2BcDescDe[89] = 
     "Er ist ein Pinguin, aber er \015wird vom Schwimmen "
     "rostig. \015Er ist ein Fisch-Hammer-Modell.\000";
 
 char lbl_8014EF5D[3] = 
     "\000\000\000";
 
-char lbl_8014EF60[21] = 
+char kSparkyWhoosh1BcNameDe[21] = 
     "#11  Sparky & Whoosh\000";
 
 char lbl_8014EF75[3] = 
     "\000\000\000";
 
-char lbl_8014EF78[53] = 
+char kSparkyWhoosh1BcTaglineDe[53] = 
     "Spiele sind unser Leben! Aber wir leben gar nich"
     "t...\000";
 
 char lbl_8014EFAD[3] = 
     "\000\000\000";
 
-char lbl_8014EFB0[78] = 
+char kSparkyWhoosh1BcDescDe[78] = 
     "Spielefans aus der Unterwelt. \015Sparky mag Action"
     ", und Woosh \015ist ein RPG-Ass.\000";
 
 char lbl_8014EFFE[2] = 
     "\000\000";
 
-char lbl_8014F000[21] = 
+char kSparkyWhoosh2BcNameDe[21] = 
     "#12  Sparky & Whoosh\000";
 
 char lbl_8014F015[3] = 
     "\000\000\000";
 
-char lbl_8014F018[36] = 
+char kSparkyWhoosh2BcTaglineDe[36] = 
     "Ohne Spiele k\366nnen wir nicht leben!\000";
 
-char lbl_8014F03C[91] = 
+char kSparkyWhoosh2BcDescDe[91] = 
     "Es ist schwer, Frolf und gleich- \015zeitig am Comp"
     "uter zu spielen. \015Ich freu mich auf Frolf.\000";
 
 char lbl_8014F097[1] = 
     "\000";
 
-char lbl_8014F098[10] = 
+char kLunk1BcNameDe[10] = 
     "#13  Lunk\000";
 
 char lbl_8014F0A2[2] = 
     "\000\000";
 
-char lbl_8014F0A4[53] = 
+char kLunk1BcTaglineDe[53] = 
     "Ich liebe Leute zu erschrecken. Rrrarr! ...Erwis"
     "cht!\000";
 
 char lbl_8014F0D9[3] = 
     "\000\000\000";
 
-char lbl_8014F0DC[72] = 
+char kLunk1BcDescDe[72] = 
     "Der gro\337e Steintyp vom \015Planeten Rock-N-Roll \015is"
     "t stark, aber sanft.\000\000\000\000";
 
-char lbl_8014F124[10] = 
+char kLunk2BcNameDe[10] = 
     "#14  Lunk\000";
 
 char lbl_8014F12E[2] = 
     "\000\000";
 
-char lbl_8014F130[44] = 
+char kLunk2BcTaglineDe[44] = 
     "Ich mich sogar verkleiden zur \334berraschung.\000";
 
-char lbl_8014F15C[96] = 
+char kLunk2BcDescDe[96] = 
     "Er sieht hart aus, aber h\344kelt \015Stofftiere als H"
     "obby. Er hat in \015letzter Zeit steife Schultern.\000";
 
-char lbl_8014F1BC[11] = 
+char kPappyBcNameDe[11] = 
     "#15  Pappy\000";
 
 char lbl_8014F1C7[1] = 
     "\000";
 
-char lbl_8014F1C8[40] = 
+char kPappyBcTaglineDe[40] = 
     "10x gr\366\337er bin ich immer noch winzig.\000\000\000";
 
-char lbl_8014F1F0[96] = 
+char kPappyBcDescDe[96] = 
     "Er ist ein Samen von der Yaka- \015Yaka-Pflanze auf"
     " Ribbetron. \015Er grummelt, ist aber gro\337z\374gig.\000\000\000";
 
-char lbl_8014F250[24] = 
+char kPepePappyPapooBcNameDe[24] = 
     "#16  Pepe,Pappy & Papoo\000";
 
-char lbl_8014F268[52] = 
+char kPepePappyPapooBcTaglineDe[52] = 
     "Wenn du alle 3 Farben hast, sind wir richtig sta"
     "rk.\000";
 
-char lbl_8014F29C[96] = 
+char kPepePappyPapooBcDescDe[96] = 
     "3 Samen-Br\374der - Der pinke \015Samen Papoois ist de"
     "r mittlere, \015der blaue Pepe ist der J\374ngste.\000\000\000\000";
 
-char lbl_8014F2FC[16] = 
+char kGumbahGooBcNameDe[16] = 
     "#17  Gumbah-Goo\000";
 
-char lbl_8014F30C[56] = 
+char kGumbahGooBcTaglineDe[56] = 
     "Ich bin der Ribbit King! Meine Identit\344t ist geh"
     "eim!\000\000\000\000";
 
-char lbl_8014F344[60] = 
+char kGumbahGooBcDescDe[60] = 
     "Ist er so gut in Frolf, weil er \015so viele Gegens"
     "t\344nde hat\?\000\000";
 
-char lbl_8014F380[11] = 
+char kBubbleBcNameDe[11] = 
     "#18  Blase\000";
 
 char lbl_8014F38B[1] = 
     "\000";
 
-char lbl_8014F38C[36] = 
+char kBubbleBcTaglineDe[36] = 
     "Lass uns die gr\366\337te Blase kriegen!\000\000";
 
-char lbl_8014F3B0[83] = 
+char kBubbleBcDescDe[83] = 
     "Wenn es auf den Planeten Seife \015regnet, tauchen "
     "diese \015geheimnisvollen Blasen auf.\000";
 
 char lbl_8014F403[1] = 
     "\000";
 
-char lbl_8014F404[12] = 
+char kFlyBcNameDe[12] = 
     "#19  Fliege\000";
 
-char lbl_8014F410[48] = 
+char kFlyBcTaglineDe[48] = 
     "Fr\366sche lieben sie. F\374ttere die Fr\366sche damit!\000\000";
 
-char lbl_8014F440[96] = 
+char kFlyBcDescDe[96] = 
     "Gold- und Giftfliegen sind sehr \015verschieden. Um"
     "schwirren sie \015einen Erdklumpen, gibt's PUNKTE!\000";
 
-char lbl_8014F4A0[26] = 
+char kSpiderWebBcNameDe[26] = 
     "#20  Spinne & Spinnennetz\000";
 
 char lbl_8014F4BA[2] = 
     "\000\000";
 
-char lbl_8014F4BC[34] = 
+char kSpiderWebBcTaglineDe[34] = 
     "Das ist wie ein Frosch-Trampolin.\000";
 
 char lbl_8014F4DE[2] = 
     "\000\000";
 
-char lbl_8014F4E0[84] = 
+char kSpiderWebBcDescDe[84] = 
     "Keine normale Spinne, sondern \015eine Alien-Spinne"
     "! Sie liebt es, \015Fr\366sche zu fangen.\000";
 
-char lbl_8014F534[14] = 
+char kSnakeBcNameDe[14] = 
     "#21  Schlange\000";
 
 char lbl_8014F542[2] = 
     "\000\000";
 
-char lbl_8014F544[52] = 
+char kSnakeBcTaglineDe[52] = 
     "Nutze den C-Stick wenn er bei\337t, um zu entkommen"
     "\000\000\000\000";
 
-char lbl_8014F578[56] = 
+char kSnakeBcDescDe[56] = 
     "Eine Alien-Schlange mit \015gro\337em Appetit auf Fr\366s"
     "che.\000\000\000\000";
 
-char lbl_8014F5B0[16] = 
+char kDinoBirdBcNameDe[16] = 
     "#22  Dino-Vogel\000";
 
-char lbl_8014F5C0[52] = 
+char kDinoBirdBcTaglineDe[52] = 
     "Achte auf das Ei, wenn du auf den H\374gel steigst."
     "\000\000\000\000";
 
-char lbl_8014F5F4[77] = 
+char kDinoBirdBcDescDe[77] = 
     "Ein uralter Dinosaurier, den \015Dropsie durch High"
     "tech zum \015Leben erweckt hat.\000";
 
 char lbl_8014F641[3] = 
     "\000\000\000";
 
-char lbl_8014F644[18] = 
+char kFrogLauncherBcNameDe[18] = 
     "#23  Froschwerfer\000";
 
 char lbl_8014F656[2] = 
     "\000\000";
 
-char lbl_8014F658[27] = 
+char kFrogLauncherBcTaglineDe[27] = 
     "Zack! Start! Fliege davon!\000";
 
 char lbl_8014F673[1] = 
     "\000";
 
-char lbl_8014F674[80] = 
+char kFrogLauncherBcDescDe[80] = 
     "Ein Putzroboter vom Planeten \015Technotron. Er bl\344"
     "st M\374ll \015aus seinem Hinterteil.\000";
 
-char lbl_8014F6C4[16] = 
+char kSalamanderBcNameDe[16] = 
     "#24  Salamander\000";
 
-char lbl_8014F6D4[52] = 
+char kSalamanderBcTaglineDe[52] = 
     "Ich komme auf einmal aus dem Wasser und bei\337e di"
     "ch!\000";
 
-char lbl_8014F708[100] = 
+char kSalamanderBcDescDe[100] = 
     "Aus einem T\374mpel auf Ribbetopia. \015Er bei\337t Fr\366sc"
     "he und spuckt sie \015wieder aus: sie schmecken nic"
     "ht!\000";
 
-char lbl_8014F76C[21] = 
+char kBlizzardMonsterBcNameDe[21] = 
     "#25  Blizzardmonster\000";
 
 char lbl_8014F781[3] = 
     "\000\000\000";
 
-char lbl_8014F784[52] = 
+char kBlizzardMonsterBcTaglineDe[52] = 
     "Ich wirbele Fr\366sche herum und schleudere sie dav"
     "on!\000";
 
-char lbl_8014F7B8[96] = 
+char kBlizzardMonsterBcDescDe[96] = 
     "Diese Kreaturen haben sich aus \015Tornados entwick"
     "elt. Sie sind \015echt clever und lieben B\374cher!\000\000\000";
 
-char lbl_8014F818[15] = 
+char kTinyTeesBcNameDe[15] = 
     "#26  Tiny Tees\000";
 
 char lbl_8014F827[1] = 
     "\000";
 
-char lbl_8014F828[52] = 
+char kTinyTeesBcTaglineDe[52] = 
     "Aufregende Kreaturen in Planet Ribbetopias W\344lde"
     "rn.\000";
 
-char lbl_8014F85C[88] = 
+char kTinyTeesBcDescDe[88] = 
     "Sie versammeln sich f\374r ein \015geheimes Ritual, um"
     " Planet \015Ribbetopia stark zu machen.\000\000\000\000";
 
-char lbl_8014F8B4[11] = 
+char kChompBcNameDe[11] = 
     "#27  Chomp\000";
 
 char lbl_8014F8BF[1] = 
     "\000";
 
-char lbl_8014F8C0[50] = 
+char kChompBcTaglineDe[50] = 
     "Keine Angst. Komm schon - ich will dich aufessen"
     "!\000";
 
 char lbl_8014F8F2[2] = 
     "\000\000";
 
-char lbl_8014F8F4[96] = 
+char kChompBcDescDe[96] = 
     "Wenn du seine Lippen ber\374hrst, \015verschluckt er d"
     "ich in einem \015Bissen. Er ist sehr romantisch!\000\000\000";
 
-char lbl_8014F954[20] = 
+char kBlackHoleBcNameDe[20] = 
     "#28  Schwarzes Loch\000";
 
-char lbl_8014F968[43] = 
+char kBlackHoleBcTaglineDe[43] = 
     "Ich saug dich ein, wenn du zu nahe kommst.\000";
 
 char lbl_8014F993[1] = 
     "\000";
 
-char lbl_8014F994[76] = 
+char kBlackHoleBcDescDe[76] = 
     "Zwei Freunde k\366nnen eingesaugt \015werden, wenn sie"
     " zu nahe \015beieinander sind!\000";
 
-char lbl_8014F9E0[12] = 
+char kWoollyBcNameDe[12] = 
     "#29  Woolly\000";
 
-char lbl_8014F9EC[16] = 
+char kWoollyBcTaglineDe[16] = 
     "PRRRAAAAHHHHHH!\000";
 
-char lbl_8014F9FC[96] = 
+char kWoollyBcDescDe[96] = 
     "Dropsie hat diese uralte Kreatur \015zum Leben erwe"
     "ckt und k\374mmert \015sich auf Ribbetopia um sie.\000\000\000\000";
 
-char lbl_8014FA5C[13] = 
+char kSlimiesBcNameDe[13] = 
     "#30  Slimies\000";
 
 char lbl_8014FA69[3] = 
     "\000\000\000";
 
-char lbl_8014FA6C[46] = 
+char kSlimiesBcTaglineDe[46] = 
     "Dieser Typ ist liegend und stehend hilfreich.\000";
 
 char lbl_8014FA9A[2] = 
     "\000\000";
 
-char lbl_8014FA9C[90] = 
+char kSlimiesBcDescDe[90] = 
     "Singendes, tanzendes Kaugummi- \015Experiment. Es i"
     "st abgehauen, \015um nicht gekaut zu werden.\000";
 
 char lbl_8014FAF6[2] = 
     "\000\000";
 
-char lbl_8014FAF8[13] = 
+char kDropsieBcNameDe[13] = 
     "#31  Dropsie\000";
 
 char lbl_8014FB05[3] = 
     "\000\000\000";
 
-char lbl_8014FB08[52] = 
+char kDropsieBcTaglineDe[52] = 
     "Warst du am Gipfel des Berges auf Planet Frostik"
     "el\?\000";
 
-char lbl_8014FB3C[90] = 
+char kDropsieBcDescDe[90] = 
     "Eine superschlaue Kreatur, die \015Ribbetopia in ei"
     "n Dinosaurier- \015Paradies verwandeln will.\000";
 
 char lbl_8014FB96[2] = 
     "\000\000";
 
-char lbl_8014FB98[17] = 
+char kBubbleGhostBcNameDe[17] = 
     "#32  Blasengeist\000";
 
 char lbl_8014FBA9[3] = 
     "\000\000\000";
 
-char lbl_8014FBAC[48] = 
+char kBubbleGhostBcTaglineDe[48] = 
     "Ich nutze Blasen als K\366der... hee, hee, hee!\000\000\000\000";
 
-char lbl_8014FBDC[88] = 
+char kBubbleGhostBcDescDe[88] = 
     "Laut den Legenden sind sie \015Geister von Soldaten"
     " eines \015uralten Lavatron-K\366nigreichs.\000\000\000";
 
-char lbl_8014FC34[12] = 
+char kSmushyBcNameDe[12] = 
     "#33  Smushy\000";
 
-char lbl_8014FC40[44] = 
+char kSmushyBcTaglineDe[44] = 
     "Fr\366sche lieben es, auf dem Gas zu fliegen!\000\000";
 
-char lbl_8014FC6C[96] = 
+char kSmushyBcDescDe[96] = 
     "Riesiger Pilz mit roten Augen, \015wurde zuerst auf"
     " Lavatron ge- \015z\374chtet, um Medizin zu machen.\000\000\000";
 
-char lbl_8014FCCC[9] = 
+char kUFOBcNameDe[9] = 
     "#34  UFO\000";
 
 char lbl_8014FCD5[3] = 
     "\000\000\000";
 
-char lbl_8014FCD8[52] = 
+char kUFOBcTaglineDe[52] = 
     "Ein geheimnisvoll gl\374hendes Objekt. Nicht anfass"
     "en!\000";
 
-char lbl_8014FD0C[84] = 
+char kUFOBcDescDe[84] = 
     "Kosmos HyperDrive-UFO. Das \015Supermetall explodie"
     "rt, wenn ein \015Frosch es ber\374hrt.\000\000\000\000";
 
-char lbl_8014FD60[16] = 
+char kBubbleTowerBcNameDe[16] = 
     "#35  Blasenturm\000";
 
-char lbl_8014FD70[43] = 
+char kBubbleTowerBcTaglineDe[43] = 
     "Ein Blasen-Karussell. Willst du mitfahren\?\000";
 
 char lbl_8014FD9B[1] = 
     "\000";
 
-char lbl_8014FD9C[96] = 
+char kBubbleTowerBcDescDe[96] = 
     "Vielleicht ein Riesenradar, das \015das Universum \374"
     "berwacht und \015auf Planet Technotron aufpasst.\000\000\000";
 
-char lbl_8014FDFC[11] = 
+char kCloudBcNameDe[11] = 
     "#36  Wolke\000";
 
 char lbl_8014FE07[1] = 
     "\000";
 
-char lbl_8014FE08[49] = 
+char kCloudBcTaglineDe[49] = 
     "Es treibt immer im Weg herum. Freund oder Feind\?"
     "\000";
 
 char lbl_8014FE39[3] = 
     "\000\000\000";
 
-char lbl_8014FE3C[93] = 
+char kCloudBcDescDe[93] = 
     "Es ist keine Wolke - Es ist \015ein Alien, das Frol"
     "f liebt. Er \015beobachtet Frolf von weit oben.\000";
 
 char lbl_8014FE99[3] = 
     "\000\000\000";
 
-char lbl_8014FE9C[11] = 
+char kFrozoBcNameDe[11] = 
     "#37  Frozo\000";
 
 char lbl_8014FEA7[1] = 
     "\000";
 
-char lbl_8014FEA8[30] = 
+char kFrozoBcTaglineDe[30] = 
     "Ein Schlag und die Erde bebt!\000";
 
 char lbl_8014FEC6[2] = 
     "\000\000";
 
-char lbl_8014FEC8[95] = 
+char kFrozoBcDescDe[95] = 
     "Ein Gigant aus Frostikel. Dropsie \015kann ihn nich"
     "t leiden, weil \015er immer die Kolonie angreift.\000";
 
 char lbl_8014FF27[1] = 
     "\000";
 
-char lbl_8014FF28[13] = 
+char kFlyingWhaleBcNameDe[13] = 
     "#38  Flugwal\000";
 
 char lbl_8014FF35[3] = 
     "\000\000\000";
 
-char lbl_8014FF38[52] = 
+char kFlyingWhaleBcTaglineDe[52] = 
     "2 Arten von Wal-Symbolen! Wie viele Wale insgesa"
     "mt\?\000";
 
-char lbl_8014FF6C[88] = 
+char kFlyingWhaleBcDescDe[88] = 
     "Du findest ihn beim gro\337en \015Wasserfall. Er kann "
     "dir helfen, \015wenn du fliegen willst.\000\000\000\000";
 
-char lbl_8014FFC4[11] = 
+char kBombBcNameDe[11] = 
     "#39  Bombe\000";
 
 char lbl_8014FFCF[1] = 
     "\000";
 
-char lbl_8014FFD0[32] = 
+char kBombBcTaglineDe[32] = 
     "Erst Qualm, dann die Explosion!\000";
 
-char lbl_8014FFF0[95] = 
+char kBombBcDescDe[95] = 
     "Nicht nur eine Bombe, sondern \015auch ein Roboter."
     " Nach dem Knall \015baut er sich wieder zusammen.\000";
 
 char lbl_8015004F[1] = 
     "\000";
 
-char lbl_80150050[13] = 
+char kClodBcNameDe[13] = 
     "#40  Klumpen\000";
 
 char lbl_8015005D[3] = 
     "\000\000\000";
 
-char lbl_80150060[48] = 
+char kClodBcTaglineDe[48] = 
     "Pass auf Schlagl\366cher auf! Sonst bist du platt!\000";
 
-char lbl_80150090[71] = 
+char kClodBcDescDe[71] = 
     "Sieht gruselig aus, ist aber \015sehr lustig und ma"
     "cht \015die besten Witze.\000";
 
 char lbl_801500D7[1] = 
     "\000";
 
-char lbl_801500D8[12] = 
+char kSluggyBcNameDe[12] = 
     "#41  Sluggy\000";
 
-char lbl_801500E4[52] = 
+char kSluggyBcTaglineDe[52] = 
     "Du brauchst \334bung, um besser im Frolf zu werden!"
     "\000\000\000\000";
 
-char lbl_80150118[88] = 
+char kSluggyBcDescDe[88] = 
     "Ein seltsamer Schiedsrichter \015und Frolf-Tourf\374hr"
     "er. Das \015Unglaubliche: Er hat 3 Kinder!\000";
 
-char lbl_80150170[24] = 
+char kKingBcNameDe[24] = 
     "#42  K\366nig Hippity-Hop\000\000";
 
-char lbl_80150188[44] = 
+char kKingBcTaglineDe[44] = 
     "Willst du deine Lebensgeschichte speichern\?\000";
 
-char lbl_801501B4[84] = 
+char kKingBcDescDe[84] = 
     "K\366nig des Planeten Ribbetron. \015Er sieht w\374rdevol"
     "l aus, \015ist aber immer am jammern.\000\000";
 
-char lbl_80150208[18] = 
+char kChamberlainsBcNameDe[18] = 
     "#43  Chamberlains\000";
 
 char lbl_8015021A[2] = 
     "\000\000";
 
-char lbl_8015021C[67] = 
+char kChamberlainsBcTaglineDe[67] = 
     "Vergiss nicht - Verlieren ist manchmal der beste"
     " Weg zu \012gewinnen.\000";
 
 char lbl_8015025F[1] = 
     "\000";
 
-char lbl_80150260[80] = 
+char kChamberlainsBcDescDe[80] = 
     "Das sind K\366nig Hippity-Hops \015Diener. Das ist vie"
     "l Arbeit - \015aber wenig Gehalt!\000\000";
 
-char lbl_801502B0[20] = 
+char kCaptainOinkaBcNameDe[20] = 
     "#44  Kapit\344n Oinka\000\000";
 
-char lbl_801502C4[50] = 
+char kCaptainOinkaBcTaglineDe[50] = 
     "Im Turnier kannst du richtig gut im Frolf werden"
     "!\000";
 
 char lbl_801502F6[2] = 
     "\000\000";
 
-char lbl_801502F8[100] = 
+char kCaptainOinkaBcDescDe[100] = 
     "Der wilde und harte K\366nig vom \015Planeten Oinka-Tr"
     "on. Er sammelt \015Tipps&Tricks zu Computerspielen."
     "\000\000\000\000";
 
-char lbl_8015035C[11] = 
+char kSnorkBcNameDe[11] = 
     "#45  Snork\000";
 
 char lbl_80150367[1] = 
     "\000";
 
-char lbl_80150368[26] = 
+char kSnorkBcTaglineDe[26] = 
     "Spiel weiter und gewinne!\000";
 
 char lbl_80150382[2] = 
     "\000\000";
 
-char lbl_80150384[92] = 
+char kSnorkBcDescDe[92] = 
     "Er ist kein guter Spieler, \015aber er spielt, um T"
     "ipps&Tricks \015f\374r Kapit\344n Oinka zu sammeln.\000\000";
 
-char lbl_801503E0[13] = 
+char kSkitter2BcNameDe[13] = 
     "#46  Skitter\000";
 
 char lbl_801503ED[3] = 
     "\000\000\000";
 
-char lbl_801503F0[52] = 
+char kSkitter2BcTaglineDe[52] = 
     "Den richtigen Frosch zu w\344hlen ist entscheidend."
     "\000\000\000\000";
 
-char lbl_80150424[92] = 
+char kSkitter2BcDescDe[92] = 
     "Er war Teil des billigen Frolf- \015Sets, dass der "
     "knauserige \015K\366nig Hippity-Hop gekauft hat.\000\000";
 
-char lbl_80150480[16] = 
+char kBlasterIIBcNameDe[16] = 
     "#47  Blaster II\000";
 
-char lbl_80150490[52] = 
+char kBlasterIIBcTaglineDe[52] = 
     "Lass uns zu ein paar Planeten fliegen, um zu \374be"
     "n.\000\000";
 
-char lbl_801504C4[90] = 
+char kBlasterIIBcDescDe[90] = 
     "Scooters Raumschiff. Schneller \015als das Licht - "
     "und das mit \015Zuckerwasser als Treibstoff!\000";
 
 char lbl_8015051E[2] = 
     "\000\000";
 
-char lbl_80150520[18] = 
+char kVendOMaticBcNameDe[18] = 
     "#48  Vend-o-matic\000";
 
 char lbl_80150532[2] = 
     "\000\000";
 
-char lbl_80150534[36] = 
+char kVendOMaticBcTaglineDe[36] = 
     "Sch\366n, mit dir Gesch\344fte zu machen.\000";
 
-char lbl_80150558[96] = 
+char kVendOMaticBcDescDe[96] = 
     "Die Gegenst\344nde sind aus K\366dern \015und Medizin gem"
     "acht. Die K\366der \015sind aus Fliegen. Eklig, oder\?\000";
 
-char lbl_801505B8[9] = 
+char kFUVBcNameDe[9] = 
     "#49  FUV\000";
 
 char lbl_801505C1[3] = 
     "\000\000\000";
 
-char lbl_801505C4[49] = 
+char kFUVBcTaglineDe[49] = 
     "Langeweile\? Spiel doch mit der Gumball-Maschine."
     "\000";
 
 char lbl_801505F5[3] = 
     "\000\000\000";
 
-char lbl_801505F8[94] = 
+char kFUVBcDescDe[94] = 
     "Bringt die Frolf-Spieler zu den \015Bahnen, aber ni"
     "emand benutzt \015es. Vielleicht ist es zu irre\?\000";
 
 char lbl_80150656[2] = 
     "\000\000";
 
-char lbl_80150658[19] = 
+char kTheFrolfCupBcNameDe[19] = 
     "#50  Der Frolf Cup\000";
 
 char lbl_8015066B[1] = 
     "\000";
 
-char lbl_8015066C[45] = 
+char kTheFrolfCupBcTaglineDe[45] = 
     "Super-Ribbinit ist nicht der einzige Preis. \000";
 
 char lbl_80150699[3] = 
     "\000\000\000";
 
-char lbl_8015069C[92] = 
+char kTheFrolfCupBcDescDe[92] = 
     "Eine Ribbinit-Troph\344e, die \015100 Millionen Ribbit"
     "s wert ist. \015Sluggy hat sie poliert.\000\000\000\000\000\000\000\000";
 
-char lbl_801506F8[12] = 
+char kScooterBcNameEn[12] = 
     "#1  Scooter\000";
 
-char lbl_80150704[39] = 
+char kScooterBcTaglineEn[39] = 
     "Rescue Planet Hippitron in the crunch!\000";
 
 char lbl_8015072B[1] = 
     "\000";
 
-char lbl_8015072C[75] = 
+char kScooterBcDescEn[75] = 
     "I'm the little carpenter\015from Planet Hippitron -"
     "\015and I AM the Ribbit King!\000";
 
 char lbl_80150777[1] = 
     "\000";
 
-char lbl_80150778[12] = 
+char kPicwickBcNameEn[12] = 
     "#2  Picwick\000";
 
-char lbl_80150784[46] = 
+char kPicwickBcTaglineEn[46] = 
     "We'll always play fair. I've got you covered!\000";
 
 char lbl_801507B2[2] = 
     "\000\000";
 
-char lbl_801507B4[82] = 
+char kPicwickBcDescEn[82] = 
     "I'm Scooter's Frolf coach!\015King Hippity-Hop reli"
     "es on me\015to take care of Scooter.\000";
 
 char lbl_80150806[2] = 
     "\000\000";
 
-char lbl_80150808[12] = 
+char kPanPan1BcNameEn[12] = 
     "#3  Pan-Pan\000";
 
-char lbl_80150814[47] = 
+char kPanPan1BcTaglineEn[47] = 
     "Tahh! If you think you can beat me - just try!\000";
 
 char lbl_80150843[1] = 
     "\000";
 
-char lbl_80150844[95] = 
+char kPanPan1BcDescEn[95] = 
     "I'm a Kung-Fu Frolf expert from\015Planet Pow-Pow. "
     "I float like a\015butterfly and sting like a bee!\000";
 
 char lbl_801508A3[1] = 
     "\000";
 
-char lbl_801508A4[12] = 
+char kPanPan2BcNameEn[12] = 
     "#4  Pan-Pan\000";
 
-char lbl_801508B0[49] = 
+char kPanPan2BcTaglineEn[49] = 
     "Ki-yah! Revenge is mine! I'm harder to beat now!"
     "\000";
 
 char lbl_801508E1[3] = 
     "\000\000\000";
 
-char lbl_801508E4[86] = 
+char kPanPan2BcDescEn[86] = 
     "I'm a mutant super-panda bear\015with amazing power"
     "s... Nah!\015I just put on a space suit.\000";
 
 char lbl_8015093A[2] = 
     "\000\000";
 
-char lbl_8015093C[19] = 
+char kPrincessTippi1BcNameEn[19] = 
     "#5  Princess Tippi\000";
 
 char lbl_8015094F[1] = 
     "\000";
 
-char lbl_80150950[47] = 
+char kPrincessTippi1BcTaglineEn[47] = 
     "Do you think you can beat a dizzy gal like me\?\000";
 
 char lbl_8015097F[1] = 
     "\000";
 
-char lbl_80150980[74] = 
+char kPrincessTippi1BcDescEn[74] = 
     "My real name's Anastasia,\015princess of Planet Tip"
     "pi\015Toenail. I feel woozy.\000";
 
 char lbl_801509CA[2] = 
     "\000\000";
 
-char lbl_801509CC[19] = 
+char kPrincessTippi2BcNameEn[19] = 
     "#6  Princess Tippi\000";
 
 char lbl_801509DF[1] = 
     "\000";
 
-char lbl_801509E0[47] = 
+char kPrincessTippi2BcTaglineEn[47] = 
     "Check out my \"Dizzy Missy\" Super Shot! Oooh...\000";
 
 char lbl_80150A0F[1] = 
     "\000";
 
-char lbl_80150A10[58] = 
+char kPrincessTippi2BcDescEn[58] = 
     "She's wearing a\015fish hat on her head.\015It's her a"
     "lter ego.\000";
 
 char lbl_80150A4A[2] = 
     "\000\000";
 
-char lbl_80150A4C[10] = 
+char kKosmo1BcNameEn[10] = 
     "#7  Kosmo\000";
 
 char lbl_80150A56[2] = 
     "\000\000";
 
-char lbl_80150A58[43] = 
+char kKosmo1BcTaglineEn[43] = 
     "I just love a ray gun! Rzzzzzz! Take that!\000";
 
 char lbl_80150A83[1] = 
     "\000";
 
-char lbl_80150A84[88] = 
+char kKosmo1BcDescEn[88] = 
     "He's from the Area 21 Galaxy.\015He always shoots h"
     "is ray gun\015when he first meets someone.\000";
 
-char lbl_80150ADC[10] = 
+char kKosmo2BcNameEn[10] = 
     "#8  Kosmo\000";
 
 char lbl_80150AE6[2] = 
     "\000\000";
 
-char lbl_80150AE8[52] = 
+char kKosmo2BcTaglineEn[52] = 
     "I'm so cool strumming my ukelele in my Aloha shi"
     "rt!\000";
 
-char lbl_80150B1C[74] = 
+char kKosmo2BcDescEn[74] = 
     "Kosmo's seriously into fashion\015now because he's "
     "looking\015for a girlfriend.\000";
 
 char lbl_80150B66[2] = 
     "\000\000";
 
-char lbl_80150B68[18] = 
+char kSirWaddlelot1BcNameEn[18] = 
     "#9  Sir Waddlelot\000";
 
 char lbl_80150B7A[2] = 
     "\000\000";
 
-char lbl_80150B7C[45] = 
+char kSirWaddlelot1BcTaglineEn[45] = 
     "I'm a wind-up robot, so I stop moving a lot.\000";
 
 char lbl_80150BA9[3] = 
     "\000\000\000";
 
-char lbl_80150BAC[60] = 
+char kSirWaddlelot1BcDescEn[60] = 
     "Dropsie invented this special\015Sir Waddlelot Span"
     "ner-Hammer.\000";
 
-char lbl_80150BE8[19] = 
+char kSirWaddlelot2BcNameEn[19] = 
     "#10  Sir Waddlelot\000";
 
 char lbl_80150BFB[1] = 
     "\000";
 
-char lbl_80150BFC[51] = 
+char kSirWaddlelot2BcTaglineEn[51] = 
     "Please wind my spring gently, or it might break."
     "..\000";
 
 char lbl_80150C2F[1] = 
     "\000";
 
-char lbl_80150C30[74] = 
+char kSirWaddlelot2BcDescEn[74] = 
     "He's a penguin but he'll\015get rusty if he swims.\015"
     "He's a Fish Hammer model.\000";
 
 char lbl_80150C7A[2] = 
     "\000\000";
 
-char lbl_80150C7C[21] = 
+char kSparkyWhoosh1BcNameEn[21] = 
     "#11  Sparky & Whoosh\000";
 
 char lbl_80150C91[3] = 
     "\000\000\000";
 
-char lbl_80150C94[43] = 
+char kSparkyWhoosh1BcTaglineEn[43] = 
     "Games are our life! But we're not alive...\000";
 
 char lbl_80150CBF[1] = 
     "\000";
 
-char lbl_80150CC0[96] = 
+char kSparkyWhoosh1BcDescEn[96] = 
     "Big-time gamers from the under-\015world. Sparky's "
     "an Action game\015expert and Whoosh is an RPG ace.\000";
 
-char lbl_80150D20[21] = 
+char kSparkyWhoosh2BcNameEn[21] = 
     "#12  Sparky & Whoosh\000";
 
 char lbl_80150D35[3] = 
     "\000\000\000";
 
-char lbl_80150D38[51] = 
+char kSparkyWhoosh2BcTaglineEn[51] = 
     "We can't live without games - but we're not aliv"
     "e!\000";
 
 char lbl_80150D6B[1] = 
     "\000";
 
-char lbl_80150D6C[87] = 
+char kSparkyWhoosh2BcDescEn[87] = 
     "It's tough playing Frolf and\015videogames at the s"
     "ame time.\015Can't wait for a Frolf game!\000";
 
 char lbl_80150DC3[1] = 
     "\000";
 
-char lbl_80150DC4[10] = 
+char kLunk1BcNameEn[10] = 
     "#13  Lunk\000";
 
 char lbl_80150DCE[2] = 
     "\000\000";
 
-char lbl_80150DD0[52] = 
+char kLunk1BcTaglineEn[52] = 
     "Me love surprising people. Rrrarr! ...Gotcha, hu"
     "h\?!\000";
 
-char lbl_80150E04[71] = 
+char kLunk1BcDescEn[71] = 
     "The big rock dude from\015Planet Rock-N-Roll is\015str"
     "ong but really gentle!\000";
 
 char lbl_80150E4B[1] = 
     "\000";
 
-char lbl_80150E4C[10] = 
+char kLunk2BcNameEn[10] = 
     "#14  Lunk\000";
 
 char lbl_80150E56[2] = 
     "\000\000";
 
-char lbl_80150E58[39] = 
+char kLunk2BcTaglineEn[39] = 
     "Me even make disguise to surprise you.\000";
 
 char lbl_80150E7F[1] = 
     "\000";
 
-char lbl_80150E80[89] = 
+char kLunk2BcDescEn[89] = 
     "He looks tough, but he knits\015toy animals for fun"
     ". He's had\015sore, stiff shoulders lately.\000";
 
 char lbl_80150ED9[3] = 
     "\000\000\000";
 
-char lbl_80150EDC[11] = 
+char kPappyBcNameEn[11] = 
     "#15  Pappy\000";
 
 char lbl_80150EE7[1] = 
     "\000";
 
-char lbl_80150EE8[46] = 
+char kPappyBcTaglineEn[46] = 
     "I'm still tiny even when I'm 10 times bigger.\000";
 
 char lbl_80150F16[2] = 
     "\000\000";
 
-char lbl_80150F18[92] = 
+char kPappyBcDescEn[92] = 
     "He's a seed from the Yaka-Yaka\015plant on Planet R"
     "ibbetopia.\015He's cranky, but he's generous. \000";
 
-char lbl_80150F74[25] = 
+char kPepePappyPapooBcNameEn[25] = 
     "#16  Pepe, Pappy & Papoo\000";
 
 char lbl_80150F8D[3] = 
     "\000\000\000";
 
-char lbl_80150F90[48] = 
+char kPepePappyPapooBcTaglineEn[48] = 
     "When you have all 3 colors, we're pretty tough.\000";
 
-char lbl_80150FC0[93] = 
+char kPepePappyPapooBcDescEn[93] = 
     "Three seed brothers - pink seed\015Papoo is the mid"
     "dle kid, and\015blue seed Pepe is the youngest.\000";
 
 char lbl_8015101D[3] = 
     "\000\000\000";
 
-char lbl_80151020[16] = 
+char kGumbahGooBcNameEn[16] = 
     "#17  Gumbah-Goo\000";
 
-char lbl_80151030[49] = 
+char kGumbahGooBcTaglineEn[49] = 
     "I'm the Ribbit King! My true identity is secret!"
     "\000";
 
 char lbl_80151061[3] = 
     "\000\000\000";
 
-char lbl_80151064[65] = 
+char kGumbahGooBcDescEn[65] = 
     "Is he great at Frolf because\015he can dispense all"
     " kinds of\015items\?\000";
 
 char lbl_801510A5[3] = 
     "\000\000\000";
 
-char lbl_801510A8[12] = 
+char kBubbleBcNameEn[12] = 
     "#18  Bubble\000";
 
-char lbl_801510B4[30] = 
+char kBubbleBcTaglineEn[30] = 
     "Let's get the biggest bubble!\000";
 
 char lbl_801510D2[2] = 
     "\000\000";
 
-char lbl_801510D4[88] = 
+char kBubbleBcDescEn[88] = 
     "When it rains on Planet Soap,\015these mysterious b"
     "ubbles\015come to life, one after another.\000";
 
-char lbl_8015112C[9] = 
+char kFlyBcNameEn[9] = 
     "#19  Fly\000";
 
 char lbl_80151135[3] = 
     "\000\000\000";
 
-char lbl_80151138[49] = 
+char kFlyBcTaglineEn[49] = 
     "Frogs love them. Keep feeding them to the frogs!"
     "\000";
 
 char lbl_80151169[3] = 
     "\000\000\000";
 
-char lbl_8015116C[95] = 
+char kFlyBcDescEn[95] = 
     "Gold and Poison Flies are very\015different. When t"
     "hey fly around\015a dirt clod, you can score BIG!\000";
 
 char lbl_801511CB[1] = 
     "\000";
 
-char lbl_801511CC[18] = 
+char kSpiderWebBcNameEn[18] = 
     "#20  Spider & Web\000";
 
 char lbl_801511DE[2] = 
     "\000\000";
 
-char lbl_801511E0[34] = 
+char kSpiderWebBcTaglineEn[34] = 
     "It's just like a frog trampoline.\000";
 
 char lbl_80151202[2] = 
     "\000\000";
 
-char lbl_80151204[78] = 
+char kSpiderWebBcDescEn[78] = 
     "He's no ordinary spider -\015he's an alien spider!\015"
     "He just loves to catch frogs.\000";
 
 char lbl_80151252[2] = 
     "\000\000";
 
-char lbl_80151254[11] = 
+char kSnakeBcNameEn[11] = 
     "#21  Snake\000";
 
 char lbl_8015125F[1] = 
     "\000";
 
-char lbl_80151260[46] = 
+char kSnakeBcTaglineEn[46] = 
     "When he bites, shake the C stick to get away!\000";
 
 char lbl_8015128E[2] = 
     "\000\000";
 
-char lbl_80151290[56] = 
+char kSnakeBcDescEn[56] = 
     "He's an alien snake who's got\015a big appetite for"
     " frogs.\000";
 
-char lbl_801512C8[15] = 
+char kDinoBirdBcNameEn[15] = 
     "#22  Dino-Bird\000";
 
 char lbl_801512D7[1] = 
     "\000";
 
-char lbl_801512D8[50] = 
+char kDinoBirdBcTaglineEn[50] = 
     "Use the egg as a landmark when climbing the hill"
     ".\000";
 
 char lbl_8015130A[2] = 
     "\000\000";
 
-char lbl_8015130C[71] = 
+char kDinoBirdBcDescEn[71] = 
     "He's an ancient dinosaur\015Dropsie brought to life"
     "\015with hi-tech science.\000";
 
 char lbl_80151353[1] = 
     "\000";
 
-char lbl_80151354[19] = 
+char kFrogLauncherBcNameEn[19] = 
     "#23  Frog Launcher\000";
 
 char lbl_80151367[1] = 
     "\000";
 
-char lbl_80151368[29] = 
+char kFrogLauncherBcTaglineEn[29] = 
     "Chomp! Launch! And fly away!\000";
 
 char lbl_80151385[3] = 
     "\000\000\000";
 
-char lbl_80151388[78] = 
+char kFrogLauncherBcDescEn[78] = 
     "He's a cleaning robot on\015Planet Techtron. He blo"
     "ws\015trash out of his rear end.\000";
 
 char lbl_801513D6[2] = 
     "\000\000";
 
-char lbl_801513D8[16] = 
+char kSalamanderBcNameEn[16] = 
     "#24  Salamander\000";
 
-char lbl_801513E8[47] = 
+char kSalamanderBcTaglineEn[47] = 
     "I suddenly come out of the water and bite you!\000";
 
 char lbl_80151417[1] = 
     "\000";
 
-char lbl_80151418[89] = 
+char kSalamanderBcDescEn[89] = 
     "Lives in a pond on Planet\015Ribbetopia. He bites f"
     "rogs but\015spits them out. They taste bad!\000";
 
 char lbl_80151471[3] = 
     "\000\000\000";
 
-char lbl_80151474[22] = 
+char kBlizzardMonsterBcNameEn[22] = 
     "#25  Blizzard Monster\000";
 
 char lbl_8015148A[2] = 
     "\000\000";
 
-char lbl_8015148C[49] = 
+char kBlizzardMonsterBcTaglineEn[49] = 
     "I like to spin frogs around and fling them away!"
     "\000";
 
 char lbl_801514BD[3] = 
     "\000\000\000";
 
-char lbl_801514C0[82] = 
+char kBlizzardMonsterBcDescEn[82] = 
     "Creatures evolved from a tor-\015nado. They must be"
     " smart\015because they love to read!\000";
 
 char lbl_80151512[2] = 
     "\000\000";
 
-char lbl_80151514[15] = 
+char kTinyTeesBcNameEn[15] = 
     "#26  Tiny Tees\000";
 
 char lbl_80151523[1] = 
     "\000";
 
-char lbl_80151524[49] = 
+char kTinyTeesBcTaglineEn[49] = 
     "Amazing creatures in Planet Ribbetopia's forest."
     "\000";
 
 char lbl_80151555[3] = 
     "\000\000\000";
 
-char lbl_80151558[85] = 
+char kTinyTeesBcDescEn[85] = 
     "They gather together and do a\015special ritual to "
     "keep Planet\015Ribbetopia going strong.\000";
 
 char lbl_801515AD[3] = 
     "\000\000\000";
 
-char lbl_801515B0[11] = 
+char kChompBcNameEn[11] = 
     "#27  Chomp\000";
 
 char lbl_801515BB[1] = 
     "\000";
 
-char lbl_801515BC[44] = 
+char kChompBcTaglineEn[44] = 
     "Don't be scared. Go ahead - let me eat you!\000";
 
-char lbl_801515E8[83] = 
+char kChompBcDescEn[83] = 
     "Touch his lips, and he'll\015devour you in one gulp"
     "... \015but he's a romantic at heart.\000";
 
 char lbl_8015163B[1] = 
     "\000";
 
-char lbl_8015163C[16] = 
+char kBlackHoleBcNameEn[16] = 
     "#28  Black Hole\000";
 
-char lbl_8015164C[37] = 
+char kBlackHoleBcTaglineEn[37] = 
     "It'll suck you in if you go near it.\000";
 
 char lbl_80151671[3] = 
     "\000\000\000";
 
-char lbl_80151674[87] = 
+char kBlackHoleBcDescEn[87] = 
     "Two friends floating together\015could get sucked i"
     "n if they're\015too close to one another.\000";
 
 char lbl_801516CB[1] = 
     "\000";
 
-char lbl_801516CC[12] =
+char kWoollyBcNameEn[12] =
     "#29  Woolly\000";
 
 /* CONFIRMED (2026-09-05, user screenshot of the real in-game Bottle Cap
  * gallery): Woolly is an elephant-shaped ancient creature/course hazard -
  * this "catchphrase" is simply a trumpeting roar, not a verbal quip (the
  * only bio card in the 50-entry roster that isn't). */
-char lbl_801516D8[16] =
+char kWoollyBcTaglineEn[16] =
     "PRRRAAAAHHHHHH!\000";
 
-char lbl_801516E8[86] = 
+char kWoollyBcDescEn[86] = 
     "Dropsie brought this ancient\015creature to life an"
     "d cares\015for him on Planet Ribbetopia.\000";
 
 char lbl_8015173E[2] = 
     "\000\000";
 
-char lbl_80151740[13] = 
+char kSlimiesBcNameEn[13] = 
     "#30  Slimies\000";
 
 char lbl_8015174D[3] = 
     "\000\000\000";
 
-char lbl_80151750[48] = 
+char kSlimiesBcTaglineEn[48] = 
     "This guy is helpful, lying flat or standing up.\000";
 
-char lbl_80151780[85] = 
+char kSlimiesBcDescEn[85] = 
     "Singing, dancing chewing gum\015made in a lab. It r"
     "an away to\015escape getting chewed-up.\000";
 
 char lbl_801517D5[3] = 
     "\000\000\000";
 
-char lbl_801517D8[13] = 
+char kDropsieBcNameEn[13] = 
     "#31  Dropsie\000";
 
 char lbl_801517E5[3] = 
     "\000\000\000";
 
-char lbl_801517E8[53] = 
+char kDropsieBcTaglineEn[53] = 
     "Have you been to top of Planet Frosticle's mount"
     "ain\?\000";
 
 char lbl_8015181D[3] = 
     "\000\000\000";
 
-char lbl_80151820[83] = 
+char kDropsieBcDescEn[83] = 
     "A super-smart creature trying\015to turn Planet Rib"
     "betopia\015into a dinosaur paradise. \000";
 
 char lbl_80151873[1] = 
     "\000";
 
-char lbl_80151874[18] = 
+char kBubbleGhostBcNameEn[18] = 
     "#32  Bubble Ghost\000";
 
 char lbl_80151886[2] = 
     "\000\000";
 
-char lbl_80151888[50] = 
+char kBubbleGhostBcTaglineEn[50] = 
     "I'll use bubbles as a bait and...  hee, hee, hee"
     "!\000";
 
 char lbl_801518BA[2] = 
     "\000\000";
 
-char lbl_801518BC[85] = 
+char kBubbleGhostBcDescEn[85] = 
     "Legend has it they're ghosts\015of soldiers from th"
     "e ancient \015wealthy Lavatron Kingdom.\000";
 
 char lbl_80151911[3] = 
     "\000\000\000";
 
-char lbl_80151914[12] = 
+char kSmushyBcNameEn[12] = 
     "#33  Smushy\000";
 
-char lbl_80151920[50] = 
+char kSmushyBcTaglineEn[50] = 
     "Frogs get happy when they're blown up by its gas"
     "!\000";
 
 char lbl_80151952[2] = 
     "\000\000";
 
-char lbl_80151954[69] = 
+char kSmushyBcDescEn[69] = 
     "Giant one-eyed mushroom\015first grown on Lavatron\015"
     "for making medicine.\000";
 
 char lbl_80151999[3] = 
     "\000\000\000";
 
-char lbl_8015199C[9] = 
+char kUFOBcNameEn[9] = 
     "#34  UFO\000";
 
 char lbl_801519A5[3] = 
     "\000\000\000";
 
-char lbl_801519A8[50] = 
+char kUFOBcTaglineEn[50] = 
     "A mysterious, glowing flying object. Don't touch"
     "!\000";
 
 char lbl_801519DA[2] = 
     "\000\000";
 
-char lbl_801519DC[92] = 
+char kUFOBcDescEn[92] = 
     "Kosmo's HyperDrive UFO. It's\015made of super metal"
     ", but if a\015frog touches it, it'll blow up .\000";
 
-char lbl_80151A38[18] = 
+char kBubbleTowerBcNameEn[18] = 
     "#35  Bubble Tower\000";
 
 char lbl_80151A4A[2] = 
     "\000\000";
 
-char lbl_80151A4C[51] = 
+char kBubbleTowerBcTaglineEn[51] = 
     "A spinning bubble carousel. Would you like a rid"
     "e\?\000";
 
 char lbl_80151A7F[1] = 
     "\000";
 
-char lbl_80151A80[84] = 
+char kBubbleTowerBcDescEn[84] = 
     "Might be a giant radar that\015watches over the uni"
     "verse\015and protects Planet Techtron.\000";
 
-char lbl_80151AD4[11] = 
+char kCloudBcNameEn[11] = 
     "#36  Cloud\000";
 
 char lbl_80151ADF[1] = 
     "\000";
 
-char lbl_80151AE0[53] = 
+char kCloudBcTaglineEn[53] = 
     "It floats around and gets in the way. Friend or "
     "foe\?\000";
 
 char lbl_80151B15[3] = 
     "\000\000\000";
 
-char lbl_80151B18[94] = 
+char kCloudBcDescEn[94] = 
     "It's not a cloud - it's really an\015alien who love"
     "s Frolf. He's\015watching Frolf from high above.\000";
 
 char lbl_80151B76[2] = 
     "\000\000";
 
-char lbl_80151B78[11] = 
+char kFrozoBcNameEn[11] = 
     "#37  Frozo\000";
 
 char lbl_80151B83[1] = 
     "\000";
 
-char lbl_80151B84[45] = 
+char kFrozoBcTaglineEn[45] = 
     "One swing of his club makes the earth shake!\000";
 
 char lbl_80151BB1[3] = 
     "\000\000\000";
 
-char lbl_80151BB4[93] = 
+char kFrozoBcDescEn[93] = 
     "A giant from Planet Frosticle.\015Dropsies dislike "
     "him because\015he keeps attacking their colony.\000";
 
 char lbl_80151C11[3] = 
     "\000\000\000";
 
-char lbl_80151C14[18] = 
+char kFlyingWhaleBcNameEn[18] = 
     "#38  Flying Whale\000";
 
 char lbl_80151C26[2] = 
     "\000\000";
 
-char lbl_80151C28[48] = 
+char kFlyingWhaleBcTaglineEn[48] = 
     "2 types of whale icons! How many whales in all\?\000";
 
-char lbl_80151C58[89] = 
+char kFlyingWhaleBcDescEn[89] = 
     "You can find him living near\015a big waterfall. Co"
     "unt on him\015if you need to travel by air.\000";
 
 char lbl_80151CB1[3] = 
     "\000\000\000";
 
-char lbl_80151CB4[10] = 
+char kBombBcNameEn[10] = 
     "#39  Bomb\000";
 
 char lbl_80151CBE[2] = 
     "\000\000";
 
-char lbl_80151CC0[41] = 
+char kBombBcTaglineEn[41] = 
     "First it puffs up, and then it blows up!\000";
 
 char lbl_80151CE9[3] = 
     "\000\000\000";
 
-char lbl_80151CEC[82] = 
+char kBombBcDescEn[82] = 
     "Not only a bomb, but a robot\015too. It puts itself"
     " back\015together after it blows up.\000";
 
 char lbl_80151D3E[2] = 
     "\000\000";
 
-char lbl_80151D40[10] = 
+char kClodBcNameEn[10] = 
     "#40  Clod\000";
 
 char lbl_80151D4A[2] = 
     "\000\000";
 
-char lbl_80151D4C[45] = 
+char kClodBcTaglineEn[45] = 
     "Look out for pot-holes! You'll get squished!\000";
 
 char lbl_80151D79[3] = 
     "\000\000\000";
 
-char lbl_80151D7C[77] = 
+char kClodBcDescEn[77] = 
     "It looks scary, but it's\015actually very silly and"
     " raps\015like a stand-up comic.\000";
 
 char lbl_80151DC9[3] = 
     "\000\000\000";
 
-char lbl_80151DCC[12] = 
+char kSluggyBcNameEn[12] = 
     "#41  Sluggy\000";
 
-char lbl_80151DD8[45] = 
+char kSluggyBcTaglineEn[45] = 
     "Practice by yourself to get better at Frolf!\000";
 
 char lbl_80151E05[3] = 
     "\000\000\000";
 
-char lbl_80151E08[83] = 
+char kSluggyBcDescEn[83] = 
     "A very strange Frolf referee\015and tour guide. Bel"
     "ieve\015it or not, he has three kids!\000";
 
 char lbl_80151E5B[1] = 
     "\000";
 
-char lbl_80151E5C[10] = 
+char kKingBcNameEn[10] = 
     "#42  King\000";
 
 char lbl_80151E66[2] = 
@@ -7533,880 +7533,880 @@ char lbl_80151E66[2] =
  * joke, since saving the game is done by calling the King on your
  * in-game phone. Still an unusually meta line for a bio card, but not a
  * random non-sequitur once you know that mechanic. */
-char lbl_80151E68[46] =
+char kKingBcTaglineEn[46] =
     "Do you want to save the history of your life\?\000";
 
 char lbl_80151E96[2] = 
     "\000\000";
 
-char lbl_80151E98[90] = 
+char kKingBcDescEn[90] = 
     "King of Planet Hippitron. He\015may look dignified,"
     " but he's\015always whining about something!\000";
 
 char lbl_80151EF2[2] = 
     "\000\000";
 
-char lbl_80151EF4[18] = 
+char kChamberlainsBcNameEn[18] = 
     "#43  Chamberlains\000";
 
 char lbl_80151F06[2] = 
     "\000\000";
 
-char lbl_80151F08[52] = 
+char kChamberlainsBcTaglineEn[52] = 
     "Remember - losing is sometimes the best way to w"
     "in.\000";
 
-char lbl_80151F3C[82] = 
+char kChamberlainsBcDescEn[82] = 
     "They're King Hippity-Hop's\015attendants. It's a lo"
     "t of work -\015with very little pay!\000";
 
 char lbl_80151F8E[2] = 
     "\000\000";
 
-char lbl_80151F90[19] = 
+char kCaptainOinkaBcNameEn[19] = 
     "#44  Captain Oinka\000";
 
 char lbl_80151FA3[1] = 
     "\000";
 
-char lbl_80151FA4[52] = 
+char kCaptainOinkaBcTaglineEn[52] = 
     "Stay in the tournament to get really good at Fro"
     "lf!\000";
 
-char lbl_80151FD8[89] = 
+char kCaptainOinkaBcDescEn[89] = 
     "The rough, tough King of\015Planet Oinka-Tron. He l"
     "oves to\015collect videogame Hints & Clues.\000";
 
 char lbl_80152031[3] = 
     "\000\000\000";
 
-char lbl_80152034[11] = 
+char kSnorkBcNameEn[11] = 
     "#45  Snork\000";
 
 char lbl_8015203F[1] = 
     "\000";
 
-char lbl_80152040[41] = 
+char kSnorkBcTaglineEn[41] = 
     "Keep playing the games and keep winning!\000";
 
 char lbl_80152069[3] = 
     "\000\000\000";
 
-char lbl_8015206C[84] = 
+char kSnorkBcDescEn[84] = 
     "He's no good at games but\015plays 'em every day to"
     " get\015Hints & Clues for Capt. Oinka.\000";
 
-char lbl_801520C0[13] = 
+char kSkitter2BcNameEn[13] = 
     "#46  Skitter\000";
 
 char lbl_801520CD[3] = 
     "\000\000\000";
 
-char lbl_801520D0[50] = 
+char kSkitter2BcTaglineEn[50] = 
     "Choosing the right frog for Frolf is a key skill"
     ".\000";
 
 char lbl_80152102[2] = 
     "\000\000";
 
-char lbl_80152104[80] = 
+char kSkitter2BcDescEn[80] = 
     "He was part of the cheap\015Frolf Kit bought by pen"
     "ny-\015pinching King Hippity-Hop. \000";
 
-char lbl_80152154[16] = 
+char kBlasterIIBcNameEn[16] = 
     "#47  Blaster II\000";
 
-char lbl_80152164[51] = 
+char kBlasterIIBcTaglineEn[51] = 
     "Let's fly to different planets and practice alon"
     "e.\000";
 
 char lbl_80152197[1] = 
     "\000";
 
-char lbl_80152198[91] = 
+char kBlasterIIBcDescEn[91] = 
     "Scooter's spaceship. It flies\015at twice the speed"
     " of light\015and uses water & sugar for fuel.\000";
 
 char lbl_801521F3[1] = 
     "\000";
 
-char lbl_801521F4[18] = 
+char kVendOMaticBcNameEn[18] = 
     "#48  Vend-o-matic\000";
 
 char lbl_80152206[2] = 
     "\000\000";
 
-char lbl_80152208[38] = 
+char kVendOMaticBcTaglineEn[38] = 
     "Always great doing business with you.\000";
 
 char lbl_8015222E[2] = 
     "\000\000";
 
-char lbl_80152230[93] = 
+char kVendOMaticBcDescEn[93] = 
     "Its items are made out of bait\015and medicine. The"
     " bait's made\015from ground flies. Gross, huh\?!\000";
 
 char lbl_8015228D[3] = 
     "\000\000\000";
 
-char lbl_80152290[9] = 
+char kFUVBcNameEn[9] = 
     "#49  FUV\000";
 
 char lbl_80152299[3] = 
     "\000\000\000";
 
-char lbl_8015229C[51] = 
+char kFUVBcTaglineEn[51] = 
     "Maybe play with a gumball machine if you're bore"
     "d\?\000";
 
 char lbl_801522CF[1] = 
     "\000";
 
-char lbl_801522D0[89] = 
+char kFUVBcDescEn[89] = 
     "It takes Frolf players to the\015courses, but no on"
     "e uses it.\015Maybe the guide is too weird\?\000";
 
 char lbl_80152329[3] = 
     "\000\000\000";
 
-char lbl_8015232C[19] = 
+char kTheFrolfCupBcNameEn[19] = 
     "#50  The Frolf Cup\000";
 
 char lbl_8015233F[1] = 
     "\000";
 
-char lbl_80152340[47] = 
+char kTheFrolfCupBcTaglineEn[47] = 
     "Super-Ribbinite isn't the only thing you win. \000";
 
 char lbl_8015236F[1] = 
     "\000";
 
-char lbl_80152370[85] = 
+char kTheFrolfCupBcDescEn[85] = 
     "A Ribbinite-plated trophy,\015worth 100 million Rib"
     "bits.\015Sluggy polished it to a shine.\000";
 
 char lbl_801523C5[3] = 
     "\000\000\000";
 
-char lbl_801523C8[12] = 
+char kScooterBcNameEs[12] = 
     "#1  Scooter\000";
 
-char lbl_801523D4[44] = 
+char kScooterBcTaglineEs[44] = 
     "\241Salva al Planeta Hippitron del peligro!\000\000\000\000";
 
-char lbl_80152400[72] = 
+char kScooterBcDescEs[72] = 
     "Soy el peque\361o carpintero \015de Hippitron. \241Y adem"
     "\341s \015SOY King Ribbit!\000\000\000\000";
 
-char lbl_80152448[12] = 
+char kPicwickBcNameEs[12] = 
     "#2  Picwick\000";
 
-char lbl_80152454[40] = 
+char kPicwickBcTaglineEs[40] = 
     "Nunca haremos trampas. \241Yo cuido de ti!\000";
 
-char lbl_8015247C[84] = 
+char kPicwickBcDescEs[84] = 
     "Soy el entrenador de Scooter. \015El Rey Hippity-Ho"
     "p me ha pedido \015que cuide de \351l.\000\000\000\000";
 
-char lbl_801524D0[12] = 
+char kPanPan1BcNameEs[12] = 
     "#3  Pan-Pan\000";
 
-char lbl_801524DC[48] = 
+char kPanPan1BcTaglineEs[48] = 
     "\277Te crees que vas a poder conmigo\? \241Int\351ntalo!\000\000";
 
-char lbl_8015250C[88] = 
+char kPanPan1BcDescEs[88] = 
     "Soy un experto en Kung-fu Frolf. \015Vengo del plan"
     "eta Pow-Pow. \015\241Soy r\341pido como un rayo!\000";
 
-char lbl_80152564[12] = 
+char kPanPan2BcNameEs[12] = 
     "#4  Pan-Pan\000";
 
-char lbl_80152570[56] = 
+char kPanPan2BcTaglineEs[56] = 
     "\241Kia! \241Me vengar\351! \241Ahora soy m\341s dif\355cil de ven"
     "cer!\000\000\000\000";
 
-char lbl_801525A8[80] = 
+char kPanPan2BcDescEs[80] = 
     "Soy un panda mutante con s\372per \015poderes. No, es "
     "que llevo \015un traje espacial.\000\000\000";
 
-char lbl_801525F8[19] = 
+char kPrincessTippi1BcNameEs[19] = 
     "#5  Princesa Tippi\000";
 
 char lbl_8015260B[1] = 
     "\000";
 
-char lbl_8015260C[44] = 
+char kPrincessTippi1BcTaglineEs[44] = 
     "\277Podr\341s con una chica tan guapa como yo\?\000\000\000\000";
 
-char lbl_80152638[80] = 
+char kPrincessTippi1BcDescEs[80] = 
     "Mi verdadero nombre es \015Anastasia, princesa de \015"
     "Tippy Toenail. Ay, qu\351 mareo...\000";
 
-char lbl_80152688[19] = 
+char kPrincessTippi2BcNameEs[19] = 
     "#6  Princesa Tippi\000";
 
 char lbl_8015269B[1] = 
     "\000";
 
-char lbl_8015269C[48] = 
+char kPrincessTippi2BcTaglineEs[48] = 
     "\241Mira mi s\372per-disparo \"Chica guapa\"! Oooh..\000\000\000\000";
 
-char lbl_801526CC[55] = 
+char kPrincessTippi2BcDescEs[55] = 
     "Lleva un sombrero con \015forma de pez. Es su \015alte"
     "r ego.\000";
 
 char lbl_80152703[1] = 
     "\000";
 
-char lbl_80152704[10] = 
+char kKosmo1BcNameEs[10] = 
     "#7  Kosmo\000";
 
 char lbl_8015270E[2] = 
     "\000\000";
 
-char lbl_80152710[52] = 
+char kKosmo1BcTaglineEs[52] = 
     "\241Me encantan las pistolas de rayos! \241Rzzz! \241Toma"
     "!\000\000\000";
 
-char lbl_80152744[88] = 
+char kKosmo1BcDescEs[88] = 
     "Viene de la Galaxia \301rea 21. \015Cuando conoce a al"
     "guien, \015dispara su pistola de rayos.\000\000\000\000";
 
-char lbl_8015279C[10] = 
+char kKosmo2BcNameEs[10] = 
     "#8  Kosmo\000";
 
 char lbl_801527A6[2] = 
     "\000\000";
 
-char lbl_801527A8[52] = 
+char kKosmo2BcTaglineEs[52] = 
     "\241Qu\351 guapo con mi ukelele con mi camisa hawaiana"
     "!\000\000\000";
 
-char lbl_801527DC[56] = 
+char kKosmo2BcDescEs[56] = 
     "Kosmo va a la \372ltima \015moda porque anda \015buscando"
     " novia.\000";
 
-char lbl_80152814[18] = 
+char kSirWaddlelot1BcNameEs[18] = 
     "#9  Sir Waddlelot\000";
 
 char lbl_80152826[2] = 
     "\000\000";
 
-char lbl_80152828[42] = 
+char kSirWaddlelot1BcTaglineEs[42] = 
     "Funciono a cuerda, por eso me paro tanto.\000";
 
 char lbl_80152852[2] = 
     "\000\000";
 
-char lbl_80152854[56] = 
+char kSirWaddlelot1BcDescEs[56] = 
     "Dropsie invent\363 este martillo \015especial Sir Wadd"
     "lelot.\000\000";
 
-char lbl_8015288C[19] = 
+char kSirWaddlelot2BcNameEs[19] = 
     "#10  Sir Waddlelot\000";
 
 char lbl_8015289F[1] = 
     "\000";
 
-char lbl_801528A0[47] = 
+char kSirWaddlelot2BcTaglineEs[47] = 
     "Dame cuerda con cuidado, que si no me rompo...\000";
 
 char lbl_801528CF[1] = 
     "\000";
 
-char lbl_801528D0[72] = 
+char kSirWaddlelot2BcDescEs[72] = 
     "Es un ping\374ino, pero se oxida \015al nadar. Es un m"
     "odelo de \015Pez martillo.\000";
 
-char lbl_80152918[21] = 
+char kSparkyWhoosh1BcNameEs[21] = 
     "#11  Sparky y Whoosh\000";
 
 char lbl_8015292D[3] = 
     "\000\000\000";
 
-char lbl_80152930[52] = 
+char kSparkyWhoosh1BcTaglineEs[52] = 
     "\241Jugar es nuestra vida! Pero no estamos vivos..."
     "\000\000\000\000";
 
-char lbl_80152964[104] = 
+char kSparkyWhoosh1BcDescEs[104] = 
     "Los reyes del juego del m\341s all\341. \015Sparky es un "
     "experto en juegos de \015acci\363n, Whoosh en juegos d"
     "e rol.\000\000";
 
-char lbl_801529CC[21] = 
+char kSparkyWhoosh2BcNameEs[21] = 
     "#12  Sparky y Whoosh\000";
 
 char lbl_801529E1[3] = 
     "\000\000\000";
 
-char lbl_801529E4[52] = 
+char kSparkyWhoosh2BcTaglineEs[52] = 
     "No podemos vivir sin jugar. \241Pero no estamos viv"
     "os!\000";
 
-char lbl_80152A18[96] = 
+char kSparkyWhoosh2BcDescEs[96] = 
     "Es muy dif\355cil jugar al Frolf \015 y a los videojue"
     "gos a la vez. \015\241Qu\351 ganas de jugar al Frolf!\000\000\000\000";
 
-char lbl_80152A78[10] = 
+char kLunk1BcNameEs[10] = 
     "#13  Lunk\000";
 
 char lbl_80152A82[2] = 
     "\000\000";
 
-char lbl_80152A84[52] = 
+char kLunk1BcTaglineEs[52] = 
     "Me gustan las sorpresas... \241Rrarr! Te pill\351, \277no"
     "\?\000\000\000";
 
-char lbl_80152AB8[84] = 
+char kLunk1BcDescEs[84] = 
     "Este gigantesco habitante \015del planeta Rock-N-Ro"
     "ll parece \015duro pero es muy amable.\000";
 
-char lbl_80152B0C[10] = 
+char kLunk2BcNameEs[10] = 
     "#14  Lunk\000";
 
 char lbl_80152B16[2] = 
     "\000\000";
 
-char lbl_80152B18[45] = 
+char kLunk2BcTaglineEs[45] = 
     " Yo, incluso, me disfrazo para sorprenderte.\000";
 
 char lbl_80152B45[3] = 
     "\000\000\000";
 
-char lbl_80152B48[96] = 
+char kLunk2BcDescEs[96] = 
     "Parece muy duro, pero su hobby \015es fabricar pelu"
     "ches. Sufre de \015dolor de hombros \372ltimamente.\000\000\000";
 
-char lbl_80152BA8[11] = 
+char kPappyBcNameEs[11] = 
     "#15  Pappy\000";
 
 char lbl_80152BB3[1] = 
     "\000";
 
-char lbl_80152BB4[52] = 
+char kPappyBcTaglineEs[52] = 
     "Soy peque\361ito hasta cuando soy 10 veces m\341s gran"
     "de.\000";
 
-char lbl_80152BE8[86] = 
+char kPappyBcDescEs[86] = 
     "Es una semilla de la planta \015Yaka-Yaka de Ribbat"
     "opia. Es \015un poco raro pero generoso.\000";
 
 char lbl_80152C3E[2] = 
     "\000\000";
 
-char lbl_80152C40[24] = 
+char kPepePappyPapooBcNameEs[24] = 
     "#16  Pepe, Pappy, Papoo\000";
 
-char lbl_80152C58[46] = 
+char kPepePappyPapooBcTaglineEs[46] = 
     "Cuando tienes los 3 colores, somos muy duros.\000";
 
 char lbl_80152C86[2] = 
     "\000\000";
 
-char lbl_80152C88[80] = 
+char kPepePappyPapooBcDescEs[80] = 
     "3 hermanos-semilla. Papoo \015(rosa) es el mediano."
     " Pepe \015(azul) es el m\341s joven.\000\000";
 
-char lbl_80152CD8[16] = 
+char kGumbahGooBcNameEs[16] = 
     "#17  Gumbah-Goo\000";
 
-char lbl_80152CE8[48] = 
+char kGumbahGooBcTaglineEs[48] = 
     "\241Soy el Ribbit King! \241Mi identidad es secreta!\000\000";
 
-char lbl_80152D18[68] = 
+char kGumbahGooBcDescEs[68] = 
     "\277Se le da tan bien el Frolf \015porque tiene todo \015"
     "tipo de objetos\?\000\000\000\000";
 
-char lbl_80152D5C[14] = 
+char kBubbleBcNameEs[14] = 
     "#18  Burbujas\000";
 
 char lbl_80152D6A[2] = 
     "\000\000";
 
-char lbl_80152D6C[44] = 
+char kBubbleBcTaglineEs[44] = 
     "\241A ver qui\351n hace la burbuja m\341s grande!\000\000\000\000";
 
-char lbl_80152D98[88] = 
+char kBubbleBcDescEs[88] = 
     "Cuando llueve en el Planeta \015Jab\363n, las burbujas"
     " misteriosas \015nacen una detr\341s de otra.\000";
 
-char lbl_80152DF0[11] = 
+char kFlyBcNameEs[11] = 
     "#19  Mosca\000";
 
 char lbl_80152DFB[1] = 
     "\000";
 
-char lbl_80152DFC[40] = 
+char kFlyBcTaglineEs[40] = 
     "\241D\341selas a las ranas, que les encantan!\000";
 
-char lbl_80152E24[92] = 
+char kFlyBcDescEs[92] = 
     "Moscas doradas y venenosas \015son distintas. Al vo"
     "lar sobre \015una bo\361iga, dan MUCHOS puntos.\000\000\000";
 
-char lbl_80152E80[24] = 
+char kSpiderWebBcNameEs[24] = 
     "#20  Ara\361a y telara\361a\000\000\000";
 
-char lbl_80152E98[36] = 
+char kSpiderWebBcTaglineEs[36] = 
     "Es como un trampol\355n para ranas.\000\000\000\000";
 
-char lbl_80152EBC[72] = 
+char kSpiderWebBcDescEs[72] = 
     "No es una ara\361a cualquiera...\015\241Es alien\355gena! \015L"
     "e encanta cazar ranas.\000\000";
 
-char lbl_80152F04[15] = 
+char kSnakeBcNameEs[15] = 
     "#21  Serpiente\000";
 
 char lbl_80152F13[1] = 
     "\000";
 
-char lbl_80152F14[45] = 
+char kSnakeBcTaglineEs[45] = 
     "Si te muerde, mueve el Stick C para escapar.\000";
 
 char lbl_80152F41[3] = 
     "\000\000\000";
 
-char lbl_80152F44[44] = 
+char kSnakeBcDescEs[44] = 
     "Serpiente extraterrestre \015que devora ranas.\000";
 
-char lbl_80152F70[15] = 
+char kDinoBirdBcNameEs[15] = 
     "#22  Dino-Bird\000";
 
 char lbl_80152F7F[1] = 
     "\000";
 
-char lbl_80152F80[48] = 
+char kDinoBirdBcTaglineEs[48] = 
     "Usa el huevo como marca cuando subas la colina.\000";
 
-char lbl_80152FB0[76] = 
+char kDinoBirdBcDescEs[76] = 
     "Dinosaurio del pasado. Dropsie \015le dio vida en u"
     "n experimento \015cient\355fico.\000\000";
 
-char lbl_80152FFC[17] = 
+char kFrogLauncherBcNameEs[17] = 
     "#23  Lanzarranas\000";
 
 char lbl_8015300D[3] = 
     "\000\000\000";
 
-char lbl_80153010[28] = 
+char kFrogLauncherBcTaglineEs[28] = 
     "\241Traga! \241L\341nzate! \241Y vuela!\000";
 
-char lbl_8015302C[76] = 
+char kFrogLauncherBcDescEs[76] = 
     "Robot de limpieza del planeta \015Techtron. Echa ba"
     "sura por su \015parte trasera.\000";
 
-char lbl_80153078[16] = 
+char kSalamanderBcNameEs[16] = 
     "#24  Salamandra\000";
 
-char lbl_80153088[40] = 
+char kSalamanderBcTaglineEs[40] = 
     "\241De repente salgo del agua y te muerdo!\000";
 
-char lbl_801530B0[91] = 
+char kSalamanderBcDescEs[91] = 
     "Vive en un lago del planeta \015Ribbetopia. Come ra"
     "nas y luego \015las escupe, porque saben mal.\000";
 
 char lbl_8015310B[1] = 
     "\000";
 
-char lbl_8015310C[23] = 
+char kBlizzardMonsterBcNameEs[23] = 
     "#25  Monstruo Ventisca\000";
 
 char lbl_80153123[1] = 
     "\000";
 
-char lbl_80153124[36] = 
+char kBlizzardMonsterBcTaglineEs[36] = 
     "\241Me gusta lanzar a las ranas lejos!\000";
 
-char lbl_80153148[82] = 
+char kBlizzardMonsterBcDescEs[82] = 
     "Criaturas procedentes de un \015tornado. Deben de s"
     "er muy \015listas porque leen mucho.\000";
 
 char lbl_8015319A[2] = 
     "\000\000";
 
-char lbl_8015319C[15] = 
+char kTinyTeesBcNameEs[15] = 
     "#26  Mini-tees\000";
 
 char lbl_801531AB[1] = 
     "\000";
 
-char lbl_801531AC[48] = 
+char kTinyTeesBcTaglineEs[48] = 
     "Criaturas incre\355bles del bosque de Ribbetopia.\000\000";
 
-char lbl_801531DC[76] = 
+char kTinyTeesBcDescEs[76] = 
     "Se re\372nen y celebran un \015ritual para preservar l"
     "a \015fuerza de Ribbetopia.\000\000\000\000";
 
-char lbl_80153228[11] = 
+char kChompBcNameEs[11] = 
     "#27  Chomp\000";
 
 char lbl_80153233[1] = 
     "\000";
 
-char lbl_80153234[44] = 
+char kChompBcTaglineEs[44] = 
     "No tengas miedo. \241Ven que te coma un poco!\000\000";
 
-char lbl_80153260[80] = 
+char kChompBcDescEs[80] = 
     "Toca sus labios y te comer\341 \015de un trago. Pero e"
     "n el fondo \015es un sentimental.\000\000";
 
-char lbl_801532B0[19] = 
+char kBlackHoleBcNameEs[19] = 
     "#28  Agujero negro\000";
 
 char lbl_801532C3[1] = 
     "\000";
 
-char lbl_801532C4[32] = 
+char kBlackHoleBcTaglineEs[32] = 
     "Si te acercas, te absorber\341.\000\000\000\000";
 
-char lbl_801532E4[72] = 
+char kBlackHoleBcDescEs[72] = 
     "Dos amigos que flotan juntos \015pueden ser absorbi"
     "dos si van \015muy juntos.\000";
 
-char lbl_8015332C[12] = 
+char kWoollyBcNameEs[12] = 
     "#29  Woolly\000";
 
-char lbl_80153338[20] = 
+char kWoollyBcTaglineEs[20] = 
     "\241PRRRAAAAHHHHHH!\000\000\000\000";
 
-char lbl_8015334C[88] = 
+char kWoollyBcDescEs[88] = 
     "Dropsie le devolvi\363 la vida a \015esta criatura mil"
     "enaria y cuida \015de \351l en Ribbetopia.\000\000\000\000";
 
-char lbl_801533A4[13] = 
+char kSlimiesBcNameEs[13] = 
     "#30  Slimies\000";
 
 char lbl_801533B1[3] = 
     "\000\000\000";
 
-char lbl_801533B4[40] = 
+char kSlimiesBcTaglineEs[40] = 
     "Te ser\341 de utilidad, tumbado o de pie.\000\000";
 
-char lbl_801533DC[92] = 
+char kSlimiesBcDescEs[92] = 
     "Un chicle de laboratorio que \015canta y baila. Se "
     "escap\363 porque \015no quiere que le mastiquen.\000\000";
 
-char lbl_80153438[13] = 
+char kDropsieBcNameEs[13] = 
     "#31  Dropsie\000";
 
 char lbl_80153445[3] = 
     "\000\000\000";
 
-char lbl_80153448[52] = 
+char kDropsieBcTaglineEs[52] = 
     "\277Has subido a la cima de la monta\361a de Frosticle"
     "\?\000\000\000";
 
-char lbl_8015347C[92] = 
+char kDropsieBcDescEs[92] = 
     "Criatura s\372per inteligente que \015quiere convertir"
     " Ribbetopia en \015un para\355so de dinosaurios.\000\000";
 
-char lbl_801534D8[22] = 
+char kBubbleGhostBcNameEs[22] = 
     "#32  Fantasma burbuja\000";
 
 char lbl_801534EE[2] = 
     "\000\000";
 
-char lbl_801534F0[38] = 
+char kBubbleGhostBcTaglineEs[38] = 
     "Uso burbujas de cebo y... Je, je, je.\000";
 
 char lbl_80153516[2] = 
     "\000\000";
 
-char lbl_80153518[84] = 
+char kBubbleGhostBcDescEs[84] = 
     "Una leyenda dice que son \015espectros o soldados d"
     "el \015viejo y rico reino de Lavatron.\000";
 
-char lbl_8015356C[12] = 
+char kSmushyBcNameEs[12] = 
     "#33  Smushy\000";
 
-char lbl_80153578[51] = 
+char kSmushyBcTaglineEs[51] = 
     "Las ranas se alegran cuando se hinchan con su ga"
     "s.\000";
 
 char lbl_801535AB[1] = 
     "\000";
 
-char lbl_801535AC[76] = 
+char kSmushyBcDescEs[76] = 
     "Champi\361\363n gigante de un ojo.\015Fue creado en Lavat"
     "ron con fines \015medicinales.\000";
 
-char lbl_801535F8[10] = 
+char kUFOBcNameEs[10] = 
     "#34  OVNI\000";
 
 char lbl_80153602[2] = 
     "\000\000";
 
-char lbl_80153604[52] = 
+char kUFOBcTaglineEs[52] = 
     "Misterioso objeto brillante que vuela. \241No toque"
     "s!\000\000";
 
-char lbl_80153638[96] = 
+char kUFOBcDescEs[96] = 
     "El Ovni hiperveloz de Kosmo. \015Est\341 hecho de s\372pe"
     "r metal, pero \015explotar\341 si una rana lo toca.\000\000\000";
 
-char lbl_80153698[19] = 
+char kBubbleTowerBcNameEs[19] = 
     "#35  Torre burbuja\000";
 
 char lbl_801536AB[1] = 
     "\000";
 
-char lbl_801536AC[44] = 
+char kBubbleTowerBcTaglineEs[44] = 
     "Un carrusel hecho de burbujas. \277Te subes\?\000\000\000";
 
-char lbl_801536D8[84] = 
+char kBubbleTowerBcDescEs[84] = 
     "Podr\355a ser un radar gigante que \015vigila el unive"
     "rso y protege \015al planeta Techtron.\000";
 
-char lbl_8015372C[10] = 
+char kCloudBcNameEs[10] = 
     "#36  Nube\000";
 
 char lbl_80153736[2] = 
     "\000\000";
 
-char lbl_80153738[44] = 
+char kCloudBcTaglineEs[44] = 
     "Anda por ah\355 flotando. \277Es bueno o malo\?\000\000\000\000";
 
-char lbl_80153764[95] = 
+char kCloudBcDescEs[95] = 
     "No es una nube de verdad; es \015un alien al que le"
     " encanta ver \015torneos de Frolf desde el cielo.\000";
 
 char lbl_801537C3[1] = 
     "\000";
 
-char lbl_801537C4[11] = 
+char kFrozoBcNameEs[11] = 
     "#37  Frozo\000";
 
 char lbl_801537CF[1] = 
     "\000";
 
-char lbl_801537D0[50] = 
+char kFrozoBcTaglineEs[50] = 
     "Hace temblar la tierra con un solo golpe de maza"
     ".\000";
 
 char lbl_80153802[2] = 
     "\000\000";
 
-char lbl_80153804[94] = 
+char kFrozoBcDescEs[94] = 
     "Gigante del Planeta Frosticle. \015A Dropsies no le"
     " gusta porque \015ataca su colonia sin descanso.\000";
 
 char lbl_80153862[2] = 
     "\000\000";
 
-char lbl_80153864[13] = 
+char kFlyingWhaleBcNameEs[13] = 
     "#38  Ballena\000";
 
 char lbl_80153871[3] = 
     "\000\000\000";
 
-char lbl_80153874[56] = 
+char kFlyingWhaleBcTaglineEs[56] = 
     "2 tipos de iconos de ballena. \277Cu\341ntas ballenas "
     "hay\?\000\000\000\000";
 
-char lbl_801538AC[88] = 
+char kFlyingWhaleBcDescEs[88] = 
     "Le encontrar\341s cerca de una \015catarata. Cuenta co"
     "n \351l si \015tienes que viajar por aire.\000\000\000\000";
 
-char lbl_80153904[11] = 
+char kBombBcNameEs[11] = 
     "#39  Bomba\000";
 
 char lbl_8015390F[1] = 
     "\000";
 
-char lbl_80153910[29] = 
+char kBombBcTaglineEs[29] = 
     "Se hincha, y luego revienta.\000";
 
 char lbl_8015392D[3] = 
     "\000\000\000";
 
-char lbl_80153930[84] = 
+char kBombBcDescEs[84] = 
     "Bomba y robot, todo en uno. \015Despu\351s de explotar"
     ", sus \015piezas se juntan de nuevo.\000\000\000";
 
-char lbl_80153984[12] = 
+char kClodBcNameEs[12] = 
     "#40  Bo\361iga\000";
 
-char lbl_80153990[40] = 
+char kClodBcTaglineEs[40] = 
     "\241Cuidado con las cuevas! Te aplastar\341n.\000";
 
-char lbl_801539B8[92] = 
+char kClodBcDescEs[92] = 
     "Da un poco de miedo, pero en \015realidad es tonto."
     " Habla sin \015parar, como un actor c\363mico.\000\000\000\000";
 
-char lbl_80153A14[12] = 
+char kSluggyBcNameEs[12] = 
     "#41  Sluggy\000";
 
-char lbl_80153A20[44] = 
+char kSluggyBcTaglineEs[44] = 
     "Practica t\372 solo para mejorar en el Frolf.\000\000";
 
-char lbl_80153A4C[80] = 
+char kSluggyBcDescEs[80] = 
     "Un \341rbitro de Frolf un poco \015rarito. Aunque no t"
     "e lo creas \015tiene tres hijos.\000\000\000";
 
-char lbl_80153A9C[9] = 
+char kKingBcNameEs[9] = 
     "#42  Rey\000";
 
 char lbl_80153AA5[3] = 
     "\000\000\000";
 
-char lbl_80153AA8[44] = 
+char kKingBcTaglineEs[44] = 
     "\277Quieres guardar la historia de tu vida\?\000\000\000\000";
 
-char lbl_80153AD4[88] = 
+char kKingBcDescEs[88] = 
     "El Rey del planeta Hippitron. \015Ser\341 muy digno, p"
     "ero se pasa \015todo el d\355a quej\341ndose.\000\000\000\000";
 
-char lbl_80153B2C[17] = 
+char kChamberlainsBcNameEs[17] = 
     "#43  Chambelanes\000";
 
 char lbl_80153B3D[3] = 
     "\000\000\000";
 
-char lbl_80153B40[50] = 
+char kChamberlainsBcTaglineEs[50] = 
     "Recuerda que a veces perder es la mejor victoria"
     ".\000";
 
 char lbl_80153B72[2] = 
     "\000\000";
 
-char lbl_80153B74[76] = 
+char kChamberlainsBcDescEs[76] = 
     "Los asistentes del Rey \015Hippity-Hop. Un trabajo "
     "\015duro, y encima mal pagado.\000";
 
-char lbl_80153BC0[20] = 
+char kCaptainOinkaBcNameEs[20] = 
     "#44  Capit\341n Oinka\000\000";
 
-char lbl_80153BD4[48] = 
+char kCaptainOinkaBcTaglineEs[48] = 
     "Qu\351date en el torneo y ser\341s un gran Frolfista.\000";
 
-char lbl_80153C04[69] = 
+char kCaptainOinkaBcDescEs[69] = 
     "El implacable Rey de \015Oinka-Tron. Colecciona \015tr"
     "ucos de videojuegos.\000";
 
 char lbl_80153C49[3] = 
     "\000\000\000";
 
-char lbl_80153C4C[11] = 
+char kSnorkBcNameEs[11] = 
     "#45  Snork\000";
 
 char lbl_80153C57[1] = 
     "\000";
 
-char lbl_80153C58[32] = 
+char kSnorkBcTaglineEs[32] = 
     "\241Sigue jugando y sigue ganando!\000";
 
-char lbl_80153C78[88] = 
+char kSnorkBcDescEs[88] = 
     "No le gusta jugar pero tiene \015que hacerlo para c"
     "onseguirle \015trucos al Capit\341n Oinka. \000\000\000";
 
-char lbl_80153CD0[13] = 
+char kSkitter2BcNameEs[13] = 
     "#46  Skitter\000";
 
 char lbl_80153CDD[3] = 
     "\000\000\000";
 
-char lbl_80153CE0[52] = 
+char kSkitter2BcTaglineEs[52] = 
     "Elegir la rana adecuada es fundamental en el Fro"
     "lf.\000";
 
-char lbl_80153D14[76] = 
+char kSkitter2BcDescEs[76] = 
     "Parte de un kit barato de \015Frolf que se compr\363 e"
     "l avaro \015Rey Hippity-Hop.\000\000\000";
 
-char lbl_80153D60[16] = 
+char kBlasterIIBcNameEs[16] = 
     "#47  Blaster II\000";
 
-char lbl_80153D70[40] = 
+char kBlasterIIBcTaglineEs[40] = 
     "Vuela a otros planetas y practica solo.\000";
 
-char lbl_80153D98[80] = 
+char kBlasterIIBcDescEs[80] = 
     "La nave espacial de Scooter. \015Va con az\372car y ag"
     "ua, y \015es m\341s veloz que la luz.\000";
 
-char lbl_80153DE8[18] = 
+char kVendOMaticBcNameEs[18] = 
     "#48  Vend-o-matic\000";
 
 char lbl_80153DFA[2] = 
     "\000\000";
 
-char lbl_80153DFC[42] = 
+char kVendOMaticBcTaglineEs[42] = 
     "Siempre haciendo buenos negocios contigo.\000";
 
 char lbl_80153E26[2] = 
     "\000\000";
 
-char lbl_80153E28[96] = 
+char kVendOMaticBcDescEs[96] = 
     "Sus objetos hechos de cebo y \015medicinas. El cebo"
     " est\341 hecho de \015moscas muertas. Qu\351 asco, \277no\?\000\000";
 
-char lbl_80153E88[9] = 
+char kFUVBcNameEs[9] = 
     "#49  FUV\000";
 
 char lbl_80153E91[3] = 
     "\000\000\000";
 
-char lbl_80153E94[56] = 
+char kFUVBcTaglineEs[56] = 
     "Si te aburres puedes jugar con una m\341quina de ch"
     "icles.\000\000";
 
-char lbl_80153ECC[92] = 
+char kFUVBcDescEs[92] = 
     "Lleva a los frolfistas a los \015cursos, pero nadie"
     " lo usa. \015\277Ser\341 que el gu\355a es muy raro\?\000\000\000\000";
 
-char lbl_80153F28[19] = 
+char kTheFrolfCupBcNameEs[19] = 
     "#50  La copa Frolf\000";
 
 char lbl_80153F3B[1] = 
     "\000";
 
-char lbl_80153F3C[44] = 
+char kTheFrolfCupBcTaglineEs[44] = 
     "S\372per-Ribbinite no es lo \372nico que ganas.\000\000\000";
 
-char lbl_80153F68[88] = 
+char kTheFrolfCupBcDescEs[88] = 
     "Un trofeo hecho de Ribbinite, \015de 100 millones d"
     "e Ribbits. \015Sluggy le ha sacado brillo.\000";
 
-char lbl_80153FC0[12] = 
+char kScooterBcNameFr[12] = 
     "#1  Scooter\000";
 
-char lbl_80153FCC[44] = 
+char kScooterBcTaglineFr[44] = 
     "Sauve la plan\350te Hippitron in extremis !\000\000\000\000";
 
-char lbl_80153FF8[84] = 
+char kScooterBcDescFr[84] = 
     "Je suis le petit charpentier \015de la plan\350te Hipp"
     "itron, et \015JE SUIS Ribbit King !\000\000\000\000";
 
-char lbl_8015404C[12] = 
+char kPicwickBcNameFr[12] = 
     "#2  Picwick\000";
 
-char lbl_80154058[44] = 
+char kPicwickBcTaglineFr[44] = 
     "On sera toujours sympas. Je suis avec toi !\000";
 
-char lbl_80154084[92] = 
+char kPicwickBcDescFr[92] = 
     "Je suis l'entra\356neur de Scooter. \015Hippity-Hop co"
     "mpte sur moi \015pour prendre soin de Scooter.\000";
 
-char lbl_801540E0[12] = 
+char kPanPan1BcNameFr[12] = 
     "#3  Pan-Pan\000";
 
-char lbl_801540EC[49] = 
+char kPanPan1BcTaglineFr[49] = 
     "Ah ! Si tu crois que tu peux me battre, essaie !"
     "\000";
 
 char lbl_8015411D[3] = 
     "\000\000\000";
 
-char lbl_80154120[92] = 
+char kPanPan1BcDescFr[92] = 
     "Je viens de la plan\350te Pow-Pow. \015Je volette comm"
     "e un papillon et \015pique comme une abeille !\000";
 
-char lbl_8015417C[12] = 
+char kPanPan2BcNameFr[12] = 
     "#4  Pan-Pan\000";
 
-char lbl_80154188[56] = 
+char kPanPan2BcTaglineFr[56] = 
     "Ki-yah ! J'ai gagn\351 ! Je suis plus fort maintena"
     "nt !\000\000\000\000";
 
-char lbl_801541C0[97] = 
+char kPanPan2BcDescFr[97] = 
     "Je suis un mutant avec plein de \015pouvoirs. Non, "
     "je rigole, j'ai \015mis une combinaison spatiale..."
     "\000";
@@ -8414,982 +8414,982 @@ char lbl_801541C0[97] =
 char lbl_80154221[3] = 
     "\000\000\000";
 
-char lbl_80154224[20] = 
+char kPrincessTippi1BcNameFr[20] = 
     "#5  Princesse Tippi\000";
 
-char lbl_80154238[52] = 
+char kPrincessTippi1BcTaglineFr[52] = 
     "Tu penses pouvoir battre une \351tourdie comme moi "
     "\?\000\000\000";
 
-char lbl_8015426C[76] = 
+char kPrincessTippi1BcDescFr[76] = 
     "Mon vrai nom est Anastasia, \015princesse de la pla"
     "n\350te Tippi \015Ongledorteil.\000\000\000";
 
-char lbl_801542B8[20] = 
+char kPrincessTippi2BcNameFr[20] = 
     "#6  Princesse Tippi\000";
 
-char lbl_801542CC[48] = 
+char kPrincessTippi2BcTaglineFr[48] = 
     "Regarde le Super coup \"Miss \351tourdie\" ! Oh...\000\000\000";
 
-char lbl_801542FC[68] = 
+char kPrincessTippi2BcDescFr[68] = 
     "Elle porte un chapeau \015poisson sur la t\352te. \015C'e"
     "st son alter ego.\000\000\000";
 
-char lbl_80154340[10] = 
+char kKosmo1BcNameFr[10] = 
     "#7  Kosmo\000";
 
 char lbl_8015434A[2] = 
     "\000\000";
 
-char lbl_8015434C[52] = 
+char kKosmo1BcTaglineFr[52] = 
     "J'adore les pistolets laser ! Ziiip ! Prends \347a "
     "!\000\000\000";
 
-char lbl_80154380[92] = 
+char kKosmo1BcDescFr[92] = 
     "Il vient de la galaxie de la \015zone 21. Il tire t"
     "oujours son \015pistolet pour se pr\351senter.\000\000\000\000";
 
-char lbl_801543DC[10] = 
+char kKosmo2BcNameFr[10] = 
     "#8  Kosmo\000";
 
 char lbl_801543E6[2] = 
     "\000\000";
 
-char lbl_801543E8[56] = 
+char kKosmo2BcTaglineFr[56] = 
     "Je suis cool avec mon banjo et ma chemise \340 fleu"
     "rs !\000\000\000\000";
 
-char lbl_80154420[68] = 
+char kKosmo2BcDescFr[68] = 
     "Kosmo suit la mode de tr\350s \015pr\350s depuis qu'il ch"
     "erche \015une fianc\351e.\000";
 
-char lbl_80154464[23] = 
+char kSirWaddlelot1BcNameFr[23] = 
     "#9  Chevalier Dandelot\000";
 
 char lbl_8015447B[1] = 
     "\000";
 
-char lbl_8015447C[56] = 
+char kSirWaddlelot1BcTaglineFr[56] = 
     "Je suis un robot m\351canique, \015j'adore la gymnasti"
     "que.\000\000\000\000";
 
-char lbl_801544B4[72] = 
+char kSirWaddlelot1BcDescFr[72] = 
     "Dropsie a invent\351 ce maillet \015tournant expr\350s po"
     "ur Chevalier \015Dandelot.\000";
 
-char lbl_801544FC[24] = 
+char kSirWaddlelot2BcNameFr[24] = 
     "#10  Chevalier Dandelot\000";
 
-char lbl_80154514[52] = 
+char kSirWaddlelot2BcTaglineFr[52] = 
     "Remonte doucement mon ressort, il risque de cass"
     "er.\000";
 
-char lbl_80154548[89] = 
+char kSirWaddlelot2BcDescFr[89] = 
     "C'est un pingouin, mais il \015va rouiller s'il nag"
     "e. Il peut \015utiliser un maillet-poisson.\000";
 
 char lbl_801545A1[3] = 
     "\000\000\000";
 
-char lbl_801545A4[21] = 
+char kSparkyWhoosh1BcNameFr[21] = 
     "#11  Sparky & Whoosh\000";
 
 char lbl_801545B9[3] = 
     "\000\000\000";
 
-char lbl_801545BC[53] = 
+char kSparkyWhoosh1BcTaglineFr[53] = 
     "Les jeux sont notre vie ! Mais on n'est pas en v"
     "ie !\000";
 
 char lbl_801545F1[3] = 
     "\000\000\000";
 
-char lbl_801545F4[72] = 
+char kSparkyWhoosh1BcDescFr[72] = 
     "Ce sont des fans de jeux \015vid\351o qui viennent d'u"
     "n \015monde souterrain.\000\000\000\000";
 
-char lbl_8015463C[21] = 
+char kSparkyWhoosh2BcNameFr[21] = 
     "#12  Sparky & Whoosh\000";
 
 char lbl_80154651[3] = 
     "\000\000\000";
 
-char lbl_80154654[56] = 
+char kSparkyWhoosh2BcTaglineFr[56] = 
     "Sans jeux, on meurt, mais on n'est m\352me pas en v"
     "ie !\000\000\000\000";
 
-char lbl_8015468C[96] = 
+char kSparkyWhoosh2BcDescFr[96] = 
     "C'est dur de jouer au Grolf et \015aux jeux vid\351o e"
     "n m\352me temps. \015J'ai envie de jouer au Grolf !\000\000\000";
 
-char lbl_801546EC[10] = 
+char kLunk1BcNameFr[10] = 
     "#13  Lunk\000";
 
 char lbl_801546F6[2] = 
     "\000\000";
 
-char lbl_801546F8[53] = 
+char kLunk1BcTaglineFr[53] = 
     "Moi aime faire surprise. Rrarr ! Moi t'ai eu, he"
     "in \?\000";
 
 char lbl_8015472D[3] = 
     "\000\000\000";
 
-char lbl_80154730[84] = 
+char kLunk1BcDescFr[84] = 
     "Il arrive direct de la plan\350te \015Rock'n'Roll. Il "
     "est fort, mais \015aussi tr\350s gentil !\000";
 
-char lbl_80154784[10] = 
+char kLunk2BcNameFr[10] = 
     "#14  Lunk\000";
 
 char lbl_8015478E[2] = 
     "\000\000";
 
-char lbl_80154790[52] = 
+char kLunk2BcTaglineFr[52] = 
     "Moi met des d\351guisements pour faire surprise \340 t"
     "oi.\000";
 
-char lbl_801547C4[75] = 
+char kLunk2BcDescFr[75] = 
     "Il a l'air d'un gros dur mais \015comme passe-temps"
     ", il \015tricote des animaux.\000";
 
 char lbl_8015480F[1] = 
     "\000";
 
-char lbl_80154810[10] = 
+char kPappyBcNameFr[10] = 
     "#15  Papy\000";
 
 char lbl_8015481A[2] = 
     "\000\000";
 
-char lbl_8015481C[52] = 
+char kPappyBcTaglineFr[52] = 
     "M\352me 10 fois plus gros, je suis toujours minuscu"
     "le.\000";
 
-char lbl_80154850[92] = 
+char kPappyBcDescFr[92] = 
     "C'est une graine de la plante \015Yaka-Yaka de Ribb"
     "etopia. \015Il est loufoque, mais g\351n\351reux.\000\000\000\000";
 
-char lbl_801548AC[24] = 
+char kPepePappyPapooBcNameFr[24] = 
     "#16  P\351p\351, Papy & Papou\000";
 
-char lbl_801548C4[49] = 
+char kPepePappyPapooBcTaglineFr[49] = 
     "Quand tu auras les 3 couleurs, on sera balaises."
     "\000";
 
 char lbl_801548F5[3] = 
     "\000\000\000";
 
-char lbl_801548F8[92] = 
+char kPepePappyPapooBcDescFr[92] = 
     "3 graines du m\352me fruit. Papou \015est celle du mil"
     "ieu, et la bleue, \015P\351p\351, est la plus jeune.\000";
 
-char lbl_80154954[16] = 
+char kGumbahGooBcNameFr[16] = 
     "#17  Gumbah-Goo\000";
 
-char lbl_80154964[56] = 
+char kGumbahGooBcTaglineFr[56] = 
     "C'est moi le Ribbit King, mon identit\351 est secr\350"
     "te !\000\000\000\000";
 
-char lbl_8015499C[84] = 
+char kGumbahGooBcDescFr[84] = 
     "Est-ce qu'il est bon au Grolf \015parce qu'il distr"
     "ibue plein \015d'objets diff\351rents \?\000\000\000";
 
-char lbl_801549F0[11] = 
+char kBubbleBcNameFr[11] = 
     "#18  Bulle\000";
 
 char lbl_801549FB[1] = 
     "\000";
 
-char lbl_801549FC[42] = 
+char kBubbleBcTaglineFr[42] = 
     "Il faut trouver la bulle la plus grosse !\000";
 
 char lbl_80154A26[2] = 
     "\000\000";
 
-char lbl_80154A28[96] = 
+char kBubbleBcDescFr[96] = 
     "Quand il pleut sur la plan\350te \015Savon, ces myst\351r"
     "ieuses bulles \015naissent l'une apr\350s l'autre.\000\000\000\000";
 
-char lbl_80154A88[12] = 
+char kFlyBcNameFr[12] = 
     "#19  Mouche\000";
 
-char lbl_80154A94[52] = 
+char kFlyBcTaglineFr[52] = 
     "Les grenouilles les adorent. Donnes-en leur plei"
     "n !\000";
 
-char lbl_80154AC8[96] = 
+char kFlyBcDescFr[96] = 
     "Les Mouches or et poison sont \015diff\351rentes. Pr\350s"
     " des mottes, \015elles valent beaucoup de points.\000\000";
 
-char lbl_80154B28[24] = 
+char kSpiderWebBcNameFr[24] = 
     "#20  Araign\351e et toile\000\000";
 
-char lbl_80154B40[49] = 
+char kSpiderWebBcTaglineFr[49] = 
     "Pour les grenouilles, c'est comme un trampoline."
     "\000";
 
 char lbl_80154B71[3] = 
     "\000\000\000";
 
-char lbl_80154B74[76] = 
+char kSpiderWebBcDescFr[76] = 
     "C'est une araign\351e \015extraterrestre ! Elle adore "
     "\015attraper les grenouilles.\000\000";
 
-char lbl_80154BC0[13] = 
+char kSnakeBcNameFr[13] = 
     "#21  Serpent\000";
 
 char lbl_80154BCD[3] = 
     "\000\000\000";
 
-char lbl_80154BD0[56] = 
+char kSnakeBcTaglineFr[56] = 
     "M\352me s'il te mord, secoue le stick C pour t'enfu"
     "ir !\000\000\000\000";
 
-char lbl_80154C08[80] = 
+char kSnakeBcDescFr[80] = 
     "C'est un serpent extraterrestre \015qui a un gros a"
     "pp\351tit pour les \015grenouilles.\000\000\000";
 
-char lbl_80154C58[17] = 
+char kDinoBirdBcNameFr[17] = 
     "#22  Dino-oiseau\000";
 
 char lbl_80154C69[3] = 
     "\000\000\000";
 
-char lbl_80154C6C[56] = 
+char kDinoBirdBcTaglineFr[56] = 
     "L'\?uf est un point de rep\350re en grimpant la coll"
     "ine.\000\000\000\000";
 
-char lbl_80154CA4[72] = 
+char kDinoBirdBcDescFr[72] = 
     "C'est un dinosaure que \015Dropsie a ramen\351 \340 la vi"
     "e \015gr\342ce \340 sa science.\000\000";
 
-char lbl_80154CEC[23] = 
+char kFrogLauncherBcNameFr[23] = 
     "#23  Lance-grenouilles\000";
 
 char lbl_80154D03[1] = 
     "\000";
 
-char lbl_80154D04[27] = 
+char kFrogLauncherBcTaglineFr[27] = 
     "Chargez ! Lancez ! Volez !\000";
 
 char lbl_80154D1F[1] = 
     "\000";
 
-char lbl_80154D20[92] = 
+char kFrogLauncherBcDescFr[92] = 
     "C'est un robot de nettoyage sur \015la plan\350te Tech"
     "tron. Il rejette \015les d\351chets par derri\350re.\000";
 
-char lbl_80154D7C[16] = 
+char kSalamanderBcNameFr[16] = 
     "#24  Salamandre\000";
 
-char lbl_80154D8C[41] = 
+char kSalamanderBcTaglineFr[41] = 
     "Je surgis hors de l'eau et je te mords !\000";
 
 char lbl_80154DB5[3] = 
     "\000\000\000";
 
-char lbl_80154DB8[91] = 
+char kSalamanderBcDescFr[91] = 
     "Elle vit sur Ribbetopia. Elle \015attrape les greno"
     "uilles mais les \015recrache. C'est pas bon !\000";
 
 char lbl_80154E13[1] = 
     "\000";
 
-char lbl_80154E14[22] = 
+char kBlizzardMonsterBcNameFr[22] = 
     "#25  Monstre du froid\000";
 
 char lbl_80154E2A[2] = 
     "\000\000";
 
-char lbl_80154E2C[53] = 
+char kBlizzardMonsterBcTaglineFr[53] = 
     "J'aime faire tourner les grenouilles et les lanc"
     "er !\000";
 
 char lbl_80154E61[3] = 
     "\000\000\000";
 
-char lbl_80154E64[96] = 
+char kBlizzardMonsterBcDescFr[96] = 
     "Cr\351atures sorties d'une tornade. \015Elles doivent "
     "\352tre instruites, \015parce qu'elles adorent lire !\000";
 
-char lbl_80154EC4[17] = 
+char kTinyTeesBcNameFr[17] = 
     "#26  Petits tees\000";
 
 char lbl_80154ED5[3] = 
     "\000\000\000";
 
-char lbl_80154ED8[52] = 
+char kTinyTeesBcTaglineFr[52] = 
     "Des cr\351atures incroyables de la plan\350te Ribbetop"
     "ia.\000";
 
-char lbl_80154F0C[84] = 
+char kTinyTeesBcDescFr[84] = 
     "Ils organisent un rituel sp\351cial \015pour donner de"
     " la force \340 \015la plan\350te Ribbetopia.\000";
 
-char lbl_80154F60[11] = 
+char kChompBcNameFr[11] = 
     "#27  Chomp\000";
 
 char lbl_80154F6B[1] = 
     "\000";
 
-char lbl_80154F6C[43] = 
+char kChompBcTaglineFr[43] = 
     "N'aie pas peur, allez, laisse-toi manger !\000";
 
 char lbl_80154F97[1] = 
     "\000";
 
-char lbl_80154F98[96] = 
+char kChompBcDescFr[96] = 
     "Touche ses l\350vres, et il te \015d\351vorera en une bou"
     "ch\351e. C'est \015quand m\352me un grand romantique.\000\000\000\000";
 
-char lbl_80154FF8[15] = 
+char kBlackHoleBcNameFr[15] = 
     "#28  Trou noir\000";
 
 char lbl_80155007[1] = 
     "\000";
 
-char lbl_80155008[36] = 
+char kBlackHoleBcTaglineFr[36] = 
     "Il t'aspirera si tu t'en approches.\000";
 
-char lbl_8015502C[44] = 
+char kBlackHoleBcDescFr[44] = 
     "Attention \340 ne pas \015trop s'en approcher !\000\000\000";
 
-char lbl_80155058[12] = 
+char kWoollyBcNameFr[12] = 
     "#29  Woolly\000";
 
-char lbl_80155064[16] = 
+char kWoollyBcTaglineFr[16] = 
     "PRRRAAAAHHHHHH!\000";
 
-char lbl_80155074[80] = 
+char kWoollyBcDescFr[80] = 
     "Dropsie a invent\351 cette cr\351ature \015et s'en occupe"
     " sur la plan\350te \015Ribbetopia.\000\000\000\000";
 
-char lbl_801550C4[12] = 
+char kSlimiesBcNameFr[12] = 
     "#30  Gluant\000";
 
-char lbl_801550D0[32] = 
+char kSlimiesBcTaglineFr[32] = 
     "Il t'aidera, couch\351 ou debout.\000\000";
 
-char lbl_801550F0[96] = 
+char kSlimiesBcDescFr[96] = 
     "Du chewing-gum chantant fabriqu\351 \015en laboratoire"
     ". Il s'est enfui \015pour ne pas se faire m\342cher.\000\000";
 
-char lbl_80155150[13] = 
+char kDropsieBcNameFr[13] = 
     "#31  Dropsie\000";
 
 char lbl_8015515D[3] = 
     "\000\000\000";
 
-char lbl_80155160[52] = 
+char kDropsieBcTaglineFr[52] = 
     "Tu as \351t\351 au sommet de la montagne de Frosticle "
     "\?\000\000\000";
 
-char lbl_80155194[84] = 
+char kDropsieBcDescFr[84] = 
     "Une cr\351ature g\351niale qui \015essaie de faire de Rib"
     "betopia \015le paradis des dinosaures.\000";
 
-char lbl_801551E8[20] = 
+char kBubbleGhostBcNameFr[20] = 
     "#32  Fant\364me bulle\000\000";
 
-char lbl_801551FC[52] = 
+char kBubbleGhostBcTaglineFr[52] = 
     "J'utiliserai les bulles comme app\342t et...h\351 h\351 h"
     "\351 !\000";
 
-char lbl_80155230[88] = 
+char kBubbleGhostBcDescFr[88] = 
     "La l\351gende veut qu'ils soient \015des fant\364mes du v"
     "ieux et \015puissant Royaume de Lavatron.\000\000";
 
-char lbl_80155288[12] = 
+char kSmushyBcNameFr[12] = 
     "#33  Smushy\000";
 
-char lbl_80155294[53] = 
+char kSmushyBcTaglineFr[53] = 
     "Les grenouilles aiment se faire gonfler par son "
     "gaz.\000";
 
 char lbl_801552C9[3] = 
     "\000\000\000";
 
-char lbl_801552CC[80] = 
+char kSmushyBcDescFr[80] = 
     "Champignon cyclope g\351ant, \015cultiv\351 sur Lavatron "
     "pour \015ses vertus m\351dicinales.\000\000\000";
 
-char lbl_8015531C[10] = 
+char kUFOBcNameFr[10] = 
     "#34  OVNI\000";
 
 char lbl_80155326[2] = 
     "\000\000";
 
-char lbl_80155328[48] = 
+char kUFOBcTaglineFr[48] = 
     "Un objet volant myst\351rieux. A ne pas toucher !\000\000";
 
-char lbl_80155358[88] = 
+char kUFOBcDescFr[88] = 
     "Le super OVNI de Kosmo, tout en \015m\351tal, mais si "
     "une grenouille \015le touche, il explose.\000\000";
 
-char lbl_801553B0[20] = 
+char kBubbleTowerBcNameFr[20] = 
     "#35  Tour de bulles\000";
 
-char lbl_801553C4[48] = 
+char kBubbleTowerBcTaglineFr[48] = 
     "Un man\350ge de bulles. Tu veux faire un tour \?\000\000\000\000";
 
-char lbl_801553F4[72] = 
+char kBubbleTowerBcDescFr[72] = 
     "Peut-\352tre un radar g\351ant \015qui observe l'univers "
     "et \015prot\350ge Techtron.\000\000\000";
 
-char lbl_8015543C[11] = 
+char kCloudBcNameFr[11] = 
     "#36  Nuage\000";
 
 char lbl_80155447[1] = 
     "\000";
 
-char lbl_80155448[52] = 
+char kCloudBcTaglineFr[52] = 
     "Il flotte et se met sur ton chemin. Ami ou ennem"
     "i \?\000";
 
-char lbl_8015547C[94] = 
+char kCloudBcDescFr[94] = 
     "Ce n'est pas un nuage, c'est un \015extraterrestre "
     "qui adore le \015Grolf. Il le regarde d'en haut.\000";
 
 char lbl_801554DA[2] = 
     "\000\000";
 
-char lbl_801554DC[11] = 
+char kFrozoBcNameFr[11] = 
     "#37  Frozo\000";
 
 char lbl_801554E7[1] = 
     "\000";
 
-char lbl_801554E8[46] = 
+char kFrozoBcTaglineFr[46] = 
     "Un swing de son club fait trembler la terre !\000";
 
 char lbl_80155516[2] = 
     "\000\000";
 
-char lbl_80155518[79] = 
+char kFrozoBcDescFr[79] = 
     "Les Dropsies ne l'aiment pas \015parce qu'il attaqu"
     "e tout le \015temps leur colonie.\000";
 
 char lbl_80155567[1] = 
     "\000";
 
-char lbl_80155568[21] = 
+char kFlyingWhaleBcNameFr[21] = 
     "#38  Baleine volante\000";
 
 char lbl_8015557D[3] = 
     "\000\000\000";
 
-char lbl_80155580[49] = 
+char kFlyingWhaleBcTaglineFr[49] = 
     "2 types d'icones de baleine ! Combien au total \?"
     "\000";
 
 char lbl_801555B1[3] = 
     "\000\000\000";
 
-char lbl_801555B4[92] = 
+char kFlyingWhaleBcDescFr[92] = 
     "Tu la trouveras pr\350s d'une \015grande chute d'eau. "
     "Compte sur \015elle pour les voyages a\351riens.\000\000";
 
-char lbl_80155610[11] = 
+char kBombBcNameFr[11] = 
     "#39  Bombe\000";
 
 char lbl_8015561B[1] = 
     "\000";
 
-char lbl_8015561C[42] = 
+char kBombBcTaglineFr[42] = 
     "D'abord elle fume, ensuite elle explose !\000";
 
 char lbl_80155646[2] = 
     "\000\000";
 
-char lbl_80155648[84] = 
+char kBombBcDescFr[84] = 
     "Pas seulement une bombe, \015c'est aussi un robot. "
     "Il se \015reconstitue apr\350s explosion.\000";
 
-char lbl_8015569C[12] = 
+char kClodBcNameFr[12] = 
     "#40  Boulet\000";
 
-char lbl_801556A8[48] = 
+char kClodBcTaglineFr[48] = 
     "Attention aux trous ! Tu vas te faire \351craser !\000";
 
-char lbl_801556D8[76] = 
+char kClodBcDescFr[76] = 
     "Ca fait peur, mais en fait c'est \015idiot et \347a pa"
     "sse son temps \015\340 papoter.\000\000\000";
 
-char lbl_80155724[12] = 
+char kSluggyBcNameFr[12] = 
     "#41  Sluggy\000";
 
-char lbl_80155730[48] = 
+char kSluggyBcTaglineFr[48] = 
     "Entra\356ne-toi seul pour t'am\351liorer au Grolf !\000\000\000";
 
-char lbl_80155760[84] = 
+char kSluggyBcDescFr[84] = 
     "Un arbitre et guide de Grolf \015tr\350s curieux. Croi"
     "s-le ou non, \015il a trois enfants !\000\000";
 
-char lbl_801557B4[9] = 
+char kKingBcNameFr[9] = 
     "#42  Roi\000";
 
 char lbl_801557BD[3] = 
     "\000\000\000";
 
-char lbl_801557C0[32] = 
+char kKingBcTaglineFr[32] = 
     "Veux-tu perp\351tuer ta lign\351e \?\000\000\000";
 
-char lbl_801557E0[93] = 
+char kKingBcDescFr[93] = 
     "Le roi de Ribbitron. Il a l'air \015majestueux, mai"
     "s il est toujours \015en train de pleurnicher !\000";
 
 char lbl_8015583D[3] = 
     "\000\000\000";
 
-char lbl_80155840[18] = 
+char kChamberlainsBcNameFr[18] = 
     "#43  Chamberlains\000";
 
 char lbl_80155852[2] = 
     "\000\000";
 
-char lbl_80155854[48] = 
+char kChamberlainsBcTaglineFr[48] = 
     "Perdre est parfois le meilleur moyen de gagner.\000";
 
-char lbl_80155884[96] = 
+char kChamberlainsBcDescFr[96] = 
     "Les assistants d'Hippity-Hop \0151er. Cela veut dir"
     "e beaucoup de \015travail et tr\350s peu d'argent !\000\000\000";
 
-char lbl_801558E4[21] = 
+char kCaptainOinkaBcNameFr[21] = 
     "#44  Capitaine Oinka\000";
 
 char lbl_801558F9[3] = 
     "\000\000\000";
 
-char lbl_801558FC[51] = 
+char kCaptainOinkaBcTaglineFr[51] = 
     "Participe au tournoi pour devenir un as du Grolf"
     " !\000";
 
 char lbl_8015592F[1] = 
     "\000";
 
-char lbl_80155930[96] = 
+char kCaptainOinkaBcDescFr[96] = 
     "Le s\351v\350re roi de la plan\350te \015Oinka-Tron. Il coll"
     "ectionne les \015trucs et astuces des jeux vid\351o.\000\000";
 
-char lbl_80155990[11] = 
+char kSnorkBcNameFr[11] = 
     "#45  Snork\000";
 
 char lbl_8015599B[1] = 
     "\000";
 
-char lbl_8015599C[50] = 
+char kSnorkBcTaglineFr[50] = 
     "Joue le plus possible et gagne le plus possible "
     "!\000";
 
 char lbl_801559CE[2] = 
     "\000\000";
 
-char lbl_801559D0[96] = 
+char kSnorkBcDescFr[96] = 
     "Il est nul aux jeux vid\351o, mais \015doit y jouer to"
     "us les jours pour \015aider le Capitaine Oinka.\000\000\000\000";
 
-char lbl_80155A30[13] = 
+char kSkitter2BcNameFr[13] = 
     "#46  Skitter\000";
 
 char lbl_80155A3D[3] = 
     "\000\000\000";
 
-char lbl_80155A40[52] = 
+char kSkitter2BcTaglineFr[52] = 
     "Le choix de la bonne grenouille est d\351terminant."
     "\000\000\000\000";
 
-char lbl_80155A74[84] = 
+char kSkitter2BcDescFr[84] = 
     "Il \351tait dans le kit de Grolf \340 \01520 centimes ach"
     "et\351 par \015Hippity-Hop 1er, le Radin.\000";
 
-char lbl_80155AC8[16] = 
+char kBlasterIIBcNameFr[16] = 
     "#47  Blaster II\000";
 
-char lbl_80155AD8[56] = 
+char kBlasterIIBcTaglineFr[56] = 
     "Allons sur diverses plan\350tes et entra\356nons-nous "
     "seuls.\000\000";
 
-char lbl_80155B10[100] = 
+char kBlasterIIBcDescFr[100] = 
     "Le vaisseau spatial de Scooter. \015Vole \340 2 fois l"
     "a vitesse de la \015lumi\350re, marche \340 l'eau sucr\351e."
     "\000\000\000\000";
 
-char lbl_80155B74[19] = 
+char kVendOMaticBcNameFr[19] = 
     "#48  Distrimatique\000";
 
 char lbl_80155B87[1] = 
     "\000";
 
-char lbl_80155B88[52] = 
+char kVendOMaticBcTaglineFr[52] = 
     "Toujours un plaisir de faire des affaires avec t"
     "oi.\000";
 
-char lbl_80155BBC[88] = 
+char kVendOMaticBcDescFr[88] = 
     "Il vend des app\342ts et des \015m\351dicaments. Les app\342"
     "ts sont en \015mouches-de-terre. Berk !\000\000\000\000";
 
-char lbl_80155C14[15] = 
+char kFUVBcNameFr[15] = 
     "#49  Grolfette\000";
 
 char lbl_80155C23[1] = 
     "\000";
 
-char lbl_80155C24[52] = 
+char kFUVBcTaglineFr[52] = 
     "Joue avec une machine \340 bonbons si tu en as marr"
     "e.\000\000";
 
-char lbl_80155C58[84] = 
+char kFUVBcDescFr[84] = 
     "Elle emm\350ne les joueurs de Grolf \015sur les parcou"
     "rs, mais personne \015ne s'en sert.\000\000\000\000";
 
-char lbl_80155CAC[20] = 
+char kTheFrolfCupBcNameFr[20] = 
     "#50  La coupe Grolf\000";
 
-char lbl_80155CC0[47] = 
+char kTheFrolfCupBcTaglineFr[47] = 
     "Tu n'y gagneras pas que de la Super-Ribbinite.\000";
 
 char lbl_80155CEF[1] = 
     "\000";
 
-char lbl_80155CF0[72] = 
+char kTheFrolfCupBcDescFr[72] = 
     "Un troph\351e plaqu\351 Ribbinite, \015d'une valeur de 10"
     "0 millions \015de Ribbits.\000";
 
-char lbl_80155D38[44] = 
+char kFrogFuelItemDescIt[44] = 
     "Cura le rane e \015le fa volare \015pi\371 \012lontano.\000";
 
-char lbl_80155D64[13] = 
+char kPowerFuelItemNameIt[13] = 
     "Super-ranite\000";
 
 char lbl_80155D71[3] = 
     "\000\000\000";
 
-char lbl_80155D74[42] = 
+char kPowerFuelItemDescIt[42] = 
     "Raddoppia \015l'energia data \015dalla \012Ranite.\000";
 
 char lbl_80155D9E[2] = 
     "\000\000";
 
-char lbl_80155DA0[16] = 
+char kBetaRibbotinItemNameIt[16] = 
     "Beta-batrachina\000";
 
-char lbl_80155DB0[44] = 
+char kBetaRibbotinItemDescIt[44] = 
     "Normalizza \015l'energia delle \015rane \012stanche.\000";
 
-char lbl_80155DDC[15] = 
+char kJumpPumpItemNameIt[15] = 
     "Pompa da salto\000";
 
 char lbl_80155DEB[1] = 
     "\000";
 
-char lbl_80155DEC[52] = 
+char kJumpPumpItemDescIt[52] = 
     "Fa volare le \015rane pi\371 lontano \015ma le \012affatica."
     "\000\000\000\000";
 
-char lbl_80155E20[40] = 
+char kWingItemDescIt[40] = 
     "Permette tiri \015pi\371 curvi del \015normale.\000\000";
 
-char lbl_80155E48[16] = 
+char kFlyDarItemNameIt[16] = 
     "Acchiappamosche\000";
 
-char lbl_80155E58[50] = 
+char kFlyDarItemDescIt[50] = 
     "Permette alle \015rane di prendere \015mosche \012lontane"
     ".\000";
 
 char lbl_80155E8A[2] = 
     "\000\000";
 
-char lbl_80155E8C[10] = 
+char kFrogGuardItemNameIt[10] = 
     "Para-rane\000";
 
 char lbl_80155E96[2] = 
     "\000\000";
 
-char lbl_80155E98[30] = 
+char kFrogGuardItemDescIt[30] = 
     "Protegge le \015rane dagli urti.\000";
 
 char lbl_80155EB6[2] = 
     "\000\000";
 
-char lbl_80155EB8[13] = 
+char kSloMoMakerItemNameIt[13] = 
     "Rallentatore\000";
 
 char lbl_80155EC5[3] = 
     "\000\000\000";
 
-char lbl_80155EC8[33] = 
+char kSloMoMakerItemDescIt[33] = 
     "Rallenta \015l'indicatore \015di tiro.\000";
 
 char lbl_80155EE9[3] = 
     "\000\000\000";
 
-char lbl_80155EEC[12] = 
+char kSuperSpringItemNameIt[12] = 
     "Super-molla\000";
 
-char lbl_80155EF8[35] = 
+char kSuperSpringItemDescIt[35] = 
     "Migliora il \015rimbalzo delle \015rane.\000";
 
 char lbl_80155F1B[1] = 
     "\000";
 
-char lbl_80155F1C[16] = 
+char kInstaIceItemNameIt[16] = 
     "Ghiaccio sprint\000";
 
-char lbl_80155F2C[44] = 
+char kInstaIceItemDescIt[44] = 
     "Permette alle \015rane di nuotare \015nella lava.\000";
 
-char lbl_80155F58[10] = 
+char kFlyByeItemNameIt[10] = 
     "Moscaddio\000";
 
 char lbl_80155F62[2] = 
     "\000\000";
 
-char lbl_80155F64[46] = 
+char kFlyByeItemDescIt[46] = 
     "Impedisce alle \015rane di mangiare \015le \012mosche.\000";
 
 char lbl_80155F92[2] = 
     "\000\000";
 
-char lbl_80155F94[12] = 
+char kFrocketItemNameIt[12] = 
     "Ranamissile\000";
 
-char lbl_80155FA0[9] = 
+char kScubaFrogItemNameIt[9] = 
     "Rana sub\000";
 
 char lbl_80155FA9[3] = 
     "\000\000\000";
 
-char lbl_80155FAC[49] = 
+char kScubaFrogItemDescIt[49] = 
     "Permette alle \015rane di nuotare \015in \012fiumi/laghi."
     "\000";
 
 char lbl_80155FDD[3] = 
     "\000\000\000";
 
-char lbl_80155FE0[13] = 
+char kDeBouncerItemNameIt[13] = 
     "Antirimbalzo\000";
 
 char lbl_80155FED[3] = 
     "\000\000\000";
 
-char lbl_80155FF0[33] = 
+char kDeBouncerItemDescIt[33] = 
     "Smorza il \015rimbalzo delle \015rane.\000";
 
 char lbl_80156011[3] = 
     "\000\000\000";
 
-char lbl_80156014[13] = 
+char kPowerStarItemNameIt[13] = 
     "Potenziatore\000";
 
 char lbl_80156021[3] = 
     "\000\000\000";
 
-char lbl_80156024[28] = 
+char kPowerStarItemDescIt[28] = 
     "Rende le rane \015invincibili.\000";
 
-char lbl_80156040[51] = 
+char kRockItemDescIt[51] = 
     "Appesantisce le \015rane in modo che \015non \012scivolin"
     "o.\000";
 
 char lbl_80156073[1] = 
     "\000";
 
-char lbl_80156074[13] = 
+char kLuckyPlaqueItemNameIt[13] = 
     "Portafortuna\000";
 
 char lbl_80156081[3] = 
     "\000\000\000";
 
-char lbl_80156084[26] = 
+char kLuckyPlaqueItemDescIt[26] = 
     "Rende fortunate \015le rane.\000";
 
 char lbl_8015609E[2] = 
     "\000\000";
 
-char lbl_801560A0[14] = 
+char kBig10BangItemNameIt[14] = 
     "Decuplicatore\000";
 
 char lbl_801560AE[2] = 
     "\000\000";
 
-char lbl_801560B0[36] = 
+char kBig10BangItemDescIt[36] = 
     "Ingrandisce \01510 volte gli \015oggetti.\000";
 
-char lbl_801560D4[10] = 
+char kSebastianItemNameIt[10] = 
     "Sebastian\000";
 
 char lbl_801560DE[2] = 
     "\000\000";
 
-char lbl_801560E0[18] = 
+char kSebastianItemDescIt[18] = 
     "Rana \015di Picwick.\000";
 
 char lbl_801560F2[2] = 
     "\000\000";
 
-char lbl_801560F4[17] = 
+char kSluggerItemDescIt[17] = 
     "Rana \015di Sluggy.\000";
 
 char lbl_80156105[3] = 
     "\000\000\000";
 
-char lbl_80156108[16] = 
+char kFrogFuelItemNameDe[16] = 
     "Frosch-Treibst.\000";
 
-char lbl_80156118[48] = 
+char kFrogFuelItemDescDe[48] = 
     "Heilt Fr\366sche \015und l\344sst sie \015\012weiter fliegen.\000\000";
 
-char lbl_80156148[17] = 
+char kPowerFuelItemNameDe[17] = 
     "Power-Treibstoff\000";
 
 char lbl_80156159[3] = 
     "\000\000\000";
 
-char lbl_8015615C[48] = 
+char kPowerFuelItemDescDe[48] = 
     "Verdoppelt die \015Energie durch \015\012Frosch-Treibst.\000";
 
-char lbl_8015618C[14] = 
+char kBetaRibbotinItemNameDe[14] = 
     "Beta-Ribbotin\000";
 
 char lbl_8015619A[2] = 
     "\000\000";
 
-char lbl_8015619C[44] = 
+char kBetaRibbotinItemDescDe[44] = 
     "Gibt m\374den \015Fr\366schen norm. \015\012Energie-Level.\000";
 
-char lbl_801561C8[12] = 
+char kJumpPumpItemNameDe[12] = 
     "Springpumpe\000";
 
-char lbl_801561D4[48] = 
+char kJumpPumpItemDescDe[48] = 
     "L\344sst Fr\366sche \015weiter fliegen, \015schw\344cht \012sie.\000\000";
 
-char lbl_80156204[37] = 
+char kWingItemDescDe[37] = 
     "Macht eine \015Kurve enger \015als normal.\000";
 
 char lbl_80156229[3] = 
     "\000\000\000";
 
-char lbl_8015622C[48] = 
+char kFlyDarItemDescDe[48] = 
     "Fr\366sche k\366nnen \015weit entfernte \015Fliegen \012essen.\000";
 
-char lbl_8015625C[13] = 
+char kFrogGuardItemNameDe[13] = 
     "Frosch-Wache\000";
 
 char lbl_80156269[3] = 
     "\000\000\000";
 
-char lbl_8015626C[36] = 
+char kFrogGuardItemDescDe[36] = 
     "Sch\374tzt Fr\366sche \015vor dem \015Aufprall.\000";
 
-char lbl_80156290[16] = 
+char kSloMoMakerItemNameDe[16] = 
     "Zeitlupenmacher\000";
 
-char lbl_801562A0[30] = 
+char kSloMoMakerItemDescDe[30] = 
     "Verlangsamt das \015Schlagmeter.\000";
 
 char lbl_801562BE[2] = 
     "\000\000";
 
-char lbl_801562C0[12] = 
+char kSuperSpringItemNameDe[12] = 
     "Super-Feder\000";
 
-char lbl_801562CC[52] = 
+char kSuperSpringItemDescDe[52] = 
     "L\344sst den Frosch \015nach der Landung \015besser \012h\374pf"
     "en.\000";
 
-char lbl_80156300[10] = 
+char kInstaIceItemNameDe[10] = 
     "Insta-Eis\000";
 
 char lbl_8015630A[2] = 
     "\000\000";
 
-char lbl_8015630C[48] = 
+char kInstaIceItemDescDe[48] = 
     "Erlaubt es dem \015Frosch, in Lava \015zu \012schwimmen.\000";
 
-char lbl_8015633C[44] = 
+char kFlyByeItemDescDe[44] = 
     "H\344lt Fr\366sche \015davon ab, \015Fliegen zu essen.\000\000";
 
-char lbl_80156368[52] = 
+char kFrocketItemDescDe[52] = 
     "L\344sst Fr\366sche \015weiter fliegen, \015macht sie \012m\374de."
     "\000\000\000\000";
 
-char lbl_8015639C[12] = 
+char kScubaFrogItemNameDe[12] = 
     "Tauchfrosch\000";
 
-char lbl_801563A8[48] = 
+char kScubaFrogItemDescDe[48] = 
     "Fr\366schen k\366nnen \015in Fl\374ssen und \015Seen \012tauchen.\000";
 
-char lbl_801563D8[11] = 
+char kDeBouncerItemNameDe[11] = 
     "De-Bouncer\000";
 
 char lbl_801563E3[1] = 
     "\000";
 
-char lbl_801563E4[48] = 
+char kDeBouncerItemDescDe[48] = 
     "Der Frosch h\374pft \015nach der Landung \015\012weniger.\000\000\000";
 
-char lbl_80156414[11] = 
+char kPowerStarItemNameDe[11] = 
     "Power-Star\000";
 
 char lbl_8015641F[1] = 
     "\000";
 
-char lbl_80156420[32] = 
+char kPowerStarItemDescDe[32] = 
     "Macht \015den Frosch \015unbesiegbar.\000";
 
-char lbl_80156440[47] = 
+char kRockItemDescDe[47] = 
     "Der Frosch wird \015schwerer und \015rutscht \012nicht.\000";
 
 char lbl_8015646F[1] = 
     "\000";
 
-char lbl_80156470[12] = 
+char kLuckyPlaqueItemNameDe[12] = 
     "Gl\374ckstafel\000";
 
-char lbl_8015647C[28] = 
+char kLuckyPlaqueItemDescDe[28] = 
     "Bringt dem \015Frosch Gl\374ck.\000\000\000";
 
-char lbl_80156498[12] = 
+char kBig10BangItemNameDe[12] = 
     "Big 10 Bang\000";
 
-char lbl_801564A4[28] = 
+char kBig10BangItemDescDe[28] = 
     "Macht Gegenst. \01510x gr\366\337er.\000";
 
-char lbl_801564C0[10] = 
+char kSebastianItemNameDe[10] = 
     "Sebastian\000";
 
 char lbl_801564CA[2] = 
     "\000\000";
 
-char lbl_801564CC[16] = 
+char kSebastianItemDescDe[16] = 
     "Picwicks Frosch\000";
 
-char lbl_801564DC[15] = 
+char kSluggerItemDescDe[15] = 
     "Sluggys Frosch\000";
 
 char lbl_801564EB[5] = 
     "\000\000\000\000\000";
 
-char lbl_801564F0[10] = 
+char kFrogFuelItemNameEn[10] = 
     "Frog-Fuel\000";
 
 char lbl_801564FA[2] = 
     "\000\000";
 
-char lbl_801564FC[43] = 
+char kFrogFuelItemDescEn[43] = 
     "Heals frogs \015and makes \012them \015fly farther.\000";
 
 char lbl_80156527[1] = 
     "\000";
 
-char lbl_80156528[11] = 
+char kPowerFuelItemNameEn[11] = 
     "Power-Fuel\000";
 
 char lbl_80156533[1] = 
     "\000";
 
-char lbl_80156534[48] = 
+char kPowerFuelItemDescEn[48] = 
     "Doubles the \015energy frogs \012get \015from Frog-Fuel.\000";
 
 /* CONFIRMED (2026-09-05, user): "Beta-Ribbotin" is a pun on "beta-
@@ -9397,969 +9397,969 @@ char lbl_80156534[48] =
  * item's own effect below (restores tired frogs) and the same joke
  * pattern as this shop's other puns (Frog-Fuel, Jump-Pump), not leftover
  * dev/placeholder naming. */
-char lbl_80156564[14] =
+char kBetaRibbotinItemNameEn[14] =
     "Beta-Ribbotin\000";
 
 char lbl_80156572[2] =
     "\000\000";
 
-char lbl_80156574[33] =
+char kBetaRibbotinItemDescEn[33] =
     "Returns tired \015frogs \012to normal.\000";
 
 char lbl_80156595[3] = 
     "\000\000\000";
 
-char lbl_80156598[10] = 
+char kJumpPumpItemNameEn[10] = 
     "Jump-Pump\000";
 
 char lbl_801565A2[2] = 
     "\000\000";
 
-char lbl_801565A4[53] = 
+char kJumpPumpItemDescEn[53] = 
     "Makes frogs fly \015further \012but feel \015tired afterw"
     "ard.\000";
 
 char lbl_801565D9[3] = 
     "\000\000\000";
 
-char lbl_801565DC[37] = 
+char kWingItemDescEn[37] = 
     "Makes a curve \015tighter \012than \015usual.\000";
 
 char lbl_80156601[3] = 
     "\000\000\000";
 
-char lbl_80156604[38] = 
+char kFlyDarItemDescEn[38] = 
     "Allows frogs \015to eat \015\012a faraway fly.\000";
 
 char lbl_8015662A[2] = 
     "\000\000";
 
-char lbl_8015662C[11] = 
+char kFrogGuardItemNameEn[11] = 
     "Frog-Guard\000";
 
 char lbl_80156637[1] = 
     "\000";
 
-char lbl_80156638[37] = 
+char kFrogGuardItemDescEn[37] = 
     "Protects frogs \015from \012impact \015shock.\000";
 
 char lbl_8015665D[3] = 
     "\000\000\000";
 
-char lbl_80156660[13] = 
+char kSloMoMakerItemNameEn[13] = 
     "Slo-Mo Maker\000";
 
 char lbl_8015666D[3] = 
     "\000\000\000";
 
-char lbl_80156670[29] = 
+char kSloMoMakerItemDescEn[29] = 
     "Slows down \015the speed gauge.\000";
 
 char lbl_8015668D[3] = 
     "\000\000\000";
 
-char lbl_80156690[13] = 
+char kSuperSpringItemNameEn[13] = 
     "Super-Spring\000";
 
 char lbl_8015669D[3] = 
     "\000\000\000";
 
-char lbl_801566A0[42] = 
+char kSuperSpringItemDescEn[42] = 
     "Makes frogs hop \015\012further after \015landing.\000";
 
 char lbl_801566CA[2] = 
     "\000\000";
 
-char lbl_801566CC[10] = 
+char kInstaIceItemNameEn[10] = 
     "Insta-Ice\000";
 
 char lbl_801566D6[2] = 
     "\000\000";
 
-char lbl_801566D8[31] = 
+char kInstaIceItemDescEn[31] = 
     "Allows frogs \015to swim in lava.\000";
 
 char lbl_801566F7[1] = 
     "\000";
 
-char lbl_801566F8[33] = 
+char kFlyByeItemDescEn[33] = 
     "Keeps frogs \015from eating \015flies.\000";
 
 char lbl_80156719[3] = 
     "\000\000\000";
 
-char lbl_8015671C[53] = 
+char kFrocketItemDescEn[53] = 
     "Makes frogs fly \015further \012but feel \015dizzy afterw"
     "ard.\000";
 
 char lbl_80156751[3] = 
     "\000\000\000";
 
-char lbl_80156754[11] = 
+char kScubaFrogItemNameEn[11] = 
     "Scuba-Frog\000";
 
 char lbl_8015675F[1] = 
     "\000";
 
-char lbl_80156760[45] = 
+char kScubaFrogItemDescEn[45] = 
     "Allows frogs \015to dive in \015\012rivers and lakes.\000";
 
 char lbl_8015678D[3] = 
     "\000\000\000";
 
-char lbl_80156790[11] = 
+char kDeBouncerItemNameEn[11] = 
     "De-Bouncer\000";
 
 char lbl_8015679B[1] = 
     "\000";
 
-char lbl_8015679C[39] = 
+char kDeBouncerItemDescEn[39] = 
     "Makes frogs \015hop less \012after \015landing.\000";
 
 char lbl_801567C3[1] = 
     "\000";
 
-char lbl_801567C4[11] = 
+char kPowerStarItemNameEn[11] = 
     "Power-Star\000";
 
 char lbl_801567CF[1] = 
     "\000";
 
-char lbl_801567D0[25] = 
+char kPowerStarItemDescEn[25] = 
     "Makes frogs \015invincible.\000";
 
 char lbl_801567E9[3] = 
     "\000\000\000";
 
-char lbl_801567EC[41] = 
+char kRockItemDescEn[41] = 
     "Makes frogs \015so heavy \015\012they don't slip.\000";
 
 char lbl_80156815[3] = 
     "\000\000\000";
 
-char lbl_80156818[13] = 
+char kLuckyPlaqueItemNameEn[13] = 
     "Lucky Plaque\000";
 
 char lbl_80156825[3] = 
     "\000\000\000";
 
-char lbl_80156828[22] = 
+char kLuckyPlaqueItemDescEn[22] = 
     "Makes frogs \015luckier.\000";
 
 char lbl_8015683E[2] = 
     "\000\000";
 
-char lbl_80156840[12] = 
+char kBig10BangItemNameEn[12] = 
     "Big 10 Bang\000";
 
-char lbl_8015684C[30] = 
+char kBig10BangItemDescEn[30] = 
     "Makes items \01510 times bigger.\000";
 
 char lbl_8015686A[2] = 
     "\000\000";
 
-char lbl_8015686C[10] = 
+char kSebastianItemNameEn[10] = 
     "Sebastian\000";
 
 char lbl_80156876[2] = 
     "\000\000";
 
-char lbl_80156878[15] = 
+char kSebastianItemDescEn[15] = 
     "Picwick's frog\000";
 
 char lbl_80156887[1] = 
     "\000";
 
-char lbl_80156888[14] = 
+char kSluggerItemDescEn[14] = 
     "Sluggy's frog\000";
 
 char lbl_80156896[2] = 
     "\000\000";
 
-char lbl_80156898[10] = 
+char kFrogFuelItemNameEs[10] = 
     "Frog-Fuel\000";
 
 char lbl_801568A2[2] = 
     "\000\000";
 
-char lbl_801568A4[40] = 
+char kFrogFuelItemDescEs[40] = 
     "Cura a las \015ranas y \012saltan \015m\341s lejos.\000";
 
-char lbl_801568CC[36] = 
+char kPowerFuelItemDescEs[36] = 
     "Duplica energ\355a \015del \012Frog-Fuel.\000\000\000\000";
 
-char lbl_801568F0[14] = 
+char kBetaRibbotinItemNameEs[14] = 
     "Beta-Ribbotin\000";
 
 char lbl_801568FE[2] = 
     "\000\000";
 
-char lbl_80156900[48] = 
+char kBetaRibbotinItemDescEs[48] = 
     "Da a las ranas \015un nivel \012de \015energ\355a normal.\000\000\000";
 
-char lbl_80156930[9] = 
+char kJumpPumpItemNameEs[9] = 
     "Saltador\000";
 
 char lbl_80156939[3] = 
     "\000\000\000";
 
-char lbl_8015693C[52] = 
+char kJumpPumpItemDescEs[52] = 
     "Las ranas saltan \015m\341s \012pero despu\351s \015se cansan. "
     "\000\000\000\000";
 
-char lbl_80156970[28] = 
+char kWingItemDescEs[28] = 
     "Hace curvas \015m\341s \012cerradas.\000";
 
-char lbl_8015698C[37] = 
+char kFlyDarItemDescEs[37] = 
     "Permite cazar \015moscas \012desde \015lejos.\000";
 
 char lbl_801569B1[3] = 
     "\000\000\000";
 
-char lbl_801569B4[12] = 
+char kFrogGuardItemNameEs[12] = 
     "Guardarrana\000";
 
-char lbl_801569C0[38] = 
+char kFrogGuardItemDescEs[38] = 
     "Protege a las \015ranas de \012los \015golpes.\000";
 
 char lbl_801569E6[2] = 
     "\000\000";
 
-char lbl_801569E8[16] = 
+char kSloMoMakerItemNameEs[16] = 
     "C\341mara lenta\000\000\000\000";
 
-char lbl_801569F8[30] = 
+char kSloMoMakerItemDescEs[30] = 
     "Ralentiza la \015barra de \012tiro.\000";
 
 char lbl_80156A16[2] = 
     "\000\000";
 
-char lbl_80156A18[16] = 
+char kSuperSpringItemNameEs[16] = 
     "S\372per-muelle\000\000\000\000";
 
-char lbl_80156A28[40] = 
+char kSuperSpringItemDescEs[40] = 
     "Las ranas saltan \015mejor \012al \015aterrizar.\000";
 
-char lbl_80156A50[12] = 
+char kInstaIceItemNameEs[12] = 
     "Insta-hielo\000";
 
-char lbl_80156A5C[38] = 
+char kInstaIceItemDescEs[38] = 
     "Permite a las \015ranas nadar \012en \015lava.\000";
 
 char lbl_80156A82[2] = 
     "\000\000";
 
-char lbl_80156A84[36] = 
+char kFlyByeItemDescEs[36] = 
     "Impide a las \015ranas comer \015\012moscas.\000";
 
-char lbl_80156AA8[52] = 
+char kFrocketItemDescEs[52] = 
     "Hace que las \015ranas salten \012m\341s \015pero las cansa."
     "\000\000\000\000";
 
-char lbl_80156ADC[11] = 
+char kScubaFrogItemNameEs[11] = 
     "Scuba-Frog\000";
 
 char lbl_80156AE7[1] = 
     "\000";
 
-char lbl_80156AE8[48] = 
+char kScubaFrogItemDescEs[48] = 
     "Permite a las \015ranas nadar \012en \015r\355os y lagos.\000\000\000";
 
-char lbl_80156B18[10] = 
+char kDeBouncerItemNameEs[10] = 
     "De-rebote\000";
 
 char lbl_80156B22[2] = 
     "\000\000";
 
-char lbl_80156B24[34] = 
+char kDeBouncerItemDescEs[34] = 
     "Las ranas saltan \015menos \012al caer.\000";
 
 char lbl_80156B46[2] = 
     "\000\000";
 
-char lbl_80156B48[15] = 
+char kPowerStarItemNameEs[15] = 
     "Super-estrella\000";
 
 char lbl_80156B57[1] = 
     "\000";
 
-char lbl_80156B58[32] = 
+char kPowerStarItemDescEs[32] = 
     "Hace invencibles \015a las \012ranas.\000";
 
-char lbl_80156B78[35] = 
+char kRockItemDescEs[35] = 
     "Hace que las \015ranas no \015\012resbalen.\000";
 
 char lbl_80156B9B[1] = 
     "\000";
 
-char lbl_80156B9C[16] = 
+char kLuckyPlaqueItemNameEs[16] = 
     "Placa de suerte\000";
 
-char lbl_80156BAC[24] = 
+char kLuckyPlaqueItemDescEs[24] = 
     "Da suerte a \015las ranas.\000";
 
-char lbl_80156BC4[13] = 
+char kBig10BangItemNameEs[13] = 
     "Gran 10 Bang\000";
 
 char lbl_80156BD1[3] = 
     "\000\000\000";
 
-char lbl_80156BD4[36] = 
+char kBig10BangItemDescEs[36] = 
     "Objetos 10 \015veces m\341s \015\012grandes.\000\000\000\000";
 
-char lbl_80156BF8[10] = 
+char kSebastianItemNameEs[10] = 
     "Sebastian\000";
 
 char lbl_80156C02[2] = 
     "\000\000";
 
-char lbl_80156C04[16] = 
+char kSebastianItemDescEs[16] = 
     "Rana de Picwick\000";
 
-char lbl_80156C14[15] = 
+char kSluggerItemDescEs[15] = 
     "Rana de Sluggy\000";
 
 char lbl_80156C23[5] = 
     "\000\000\000\000\000";
 
-char lbl_80156C28[10] = 
+char kFrogFuelItemNameFr[10] = 
     "Grenergie\000";
 
 char lbl_80156C32[2] = 
     "\000\000";
 
-char lbl_80156C34[48] = 
+char kFrogFuelItemDescFr[48] = 
     "Gu\351rit les \015grenouilles et \015allonge \012le vol.\000\000\000\000";
 
-char lbl_80156C64[16] = 
+char kPowerFuelItemNameFr[16] = 
     "Super-grenergie\000";
 
-char lbl_80156C74[22] = 
+char kPowerFuelItemDescFr[22] = 
     "Double \015la grenergie.\000";
 
 char lbl_80156C8A[2] = 
     "\000\000";
 
-char lbl_80156C8C[16] = 
+char kBetaRibbotinItemNameFr[16] = 
     "B\352ta-Ribbotin\000\000\000";
 
-char lbl_80156C9C[40] = 
+char kBetaRibbotinItemDescFr[40] = 
     "Enl\350ve \015la fatigue \015des \012grenouilles.\000\000\000";
 
-char lbl_80156CC4[16] = 
+char kJumpPumpItemNameFr[16] = 
     "Pompe \340 saut\000\000\000\000";
 
-char lbl_80156CD4[52] = 
+char kJumpPumpItemDescFr[52] = 
     "Les grenouilles \015vont loin, mais \015sont \012ext\351nu\351e"
     "s.\000\000";
 
-char lbl_80156D08[23] = 
+char kWingItemDescFr[23] = 
     "Resserre \015les courbes.\000";
 
 char lbl_80156D1F[1] = 
     "\000";
 
-char lbl_80156D20[14] = 
+char kFlyDarItemNameFr[14] = 
     "Chope-mouches\000";
 
 char lbl_80156D2E[2] = 
     "\000\000";
 
-char lbl_80156D30[44] = 
+char kFlyDarItemDescFr[44] = 
     "Les mouches \015\351loign\351es sont \015attrapables.\000\000\000";
 
-char lbl_80156D5C[10] = 
+char kFrogGuardItemNameFr[10] = 
     "Anti-choc\000";
 
 char lbl_80156D66[2] = 
     "\000\000";
 
-char lbl_80156D68[48] = 
+char kFrogGuardItemDescFr[48] = 
     "Prot\350ge les \015grenouilles du \015choc de \012l'impact.\000";
 
-char lbl_80156D98[13] = 
+char kSloMoMakerItemNameFr[13] = 
     "Ralentisseur\000";
 
 char lbl_80156DA5[3] = 
     "\000\000\000";
 
-char lbl_80156DA8[36] = 
+char kSloMoMakerItemDescFr[36] = 
     "Fait baisser \015la barre \015de vitesse.\000";
 
-char lbl_80156DCC[11] = 
+char kSuperSpringItemNameFr[11] = 
     "Super-saut\000";
 
 char lbl_80156DD7[1] = 
     "\000";
 
-char lbl_80156DD8[52] = 
+char kSuperSpringItemDescFr[52] = 
     "La grenouille saute \015mieux apr\350s \015\012l'atterrissag"
     "e.\000\000";
 
-char lbl_80156E0C[10] = 
+char kInstaIceItemNameFr[10] = 
     "Pare-lave\000";
 
 char lbl_80156E16[2] = 
     "\000\000";
 
-char lbl_80156E18[41] = 
+char kInstaIceItemDescFr[41] = 
     "La grenouille \015peut nager \015dans la lave.\000";
 
 char lbl_80156E41[3] = 
     "\000\000\000";
 
-char lbl_80156E44[14] = 
+char kFlyByeItemNameFr[14] = 
     "Adieu-mouches\000";
 
 char lbl_80156E52[2] = 
     "\000\000";
 
-char lbl_80156E54[42] = 
+char kFlyByeItemDescFr[42] = 
     "La grenouille \015ne mangera pas \015de mouche.\000";
 
 char lbl_80156E7E[2] = 
     "\000\000";
 
-char lbl_80156E80[10] = 
+char kFrocketItemNameFr[10] = 
     "Groquette\000";
 
 char lbl_80156E8A[2] = 
     "\000\000";
 
-char lbl_80156E8C[52] = 
+char kFrocketItemDescFr[52] = 
     "Les grenouilles \015vont loin, mais \015sont \012fatigu\351e"
     "s.\000\000";
 
-char lbl_80156EC0[16] = 
+char kScubaFrogItemNameFr[16] = 
     "Grenouille-tuba\000";
 
-char lbl_80156ED0[37] = 
+char kScubaFrogItemDescFr[37] = 
     "Permet \015aux grenouilles \015de plonger.\000";
 
 char lbl_80156EF5[3] = 
     "\000\000\000";
 
-char lbl_80156EF8[11] = 
+char kDeBouncerItemNameFr[11] = 
     "Dessauteur\000";
 
 char lbl_80156F03[1] = 
     "\000";
 
-char lbl_80156F04[52] = 
+char kDeBouncerItemDescFr[52] = 
     "La grenouille saute \015moins apr\350s \015\012l'atterrissag"
     "e.\000\000";
 
-char lbl_80156F38[16] = 
+char kPowerStarItemNameFr[16] = 
     "M\351ga-grenergie\000\000";
 
-char lbl_80156F48[36] = 
+char kPowerStarItemDescFr[36] = 
     "Rend \015les grenouilles \015invincibles.\000";
 
-char lbl_80156F6C[36] = 
+char kRockItemDescFr[36] = 
     "Emp\352che la \015grenouille \015de glisser.\000";
 
-char lbl_80156F90[17] = 
+char kLuckyPlaqueItemNameFr[17] = 
     "Plaque de chance\000";
 
 char lbl_80156FA1[3] = 
     "\000\000\000";
 
-char lbl_80156FA4[38] = 
+char kLuckyPlaqueItemDescFr[38] = 
     "Donne \015de la chance \015aux grenouilles.\000";
 
 char lbl_80156FCA[2] = 
     "\000\000";
 
-char lbl_80156FCC[12] = 
+char kBig10BangItemNameFr[12] = 
     "Big 10 Bang\000";
 
-char lbl_80156FD8[40] = 
+char kBig10BangItemDescFr[40] = 
     "D\351cuple \015la taille \015des grenouilles.\000\000\000\000";
 
-char lbl_80157000[12] = 
+char kSebastianItemNameFr[12] = 
     "S\351bastien\000\000\000";
 
-char lbl_8015700C[23] = 
+char kSebastianItemDescFr[23] = 
     "Grenouille \015de Picwick\000";
 
 char lbl_80157023[1] = 
     "\000";
 
-char lbl_80157024[22] = 
+char kSluggerItemDescFr[22] = 
     "Grenouille \015de Sluggy\000";
 
 char lbl_8015703A[6] = 
     "\000\000\000\000\000\000";
 
-char lbl_80157040[56] = 
+char kSkitterFrogBioIt[56] = 
     "La rana di Scooter, acquistata a una \015svendita \012"
     "del Re.\000";
 
-char lbl_80157078[10] = 
+char kSebastianFrogNameIt[10] = 
     "Sebastian\000";
 
 char lbl_80157082[2] = 
     "\000\000";
 
-char lbl_80157084[33] = 
+char kSebastianFrogBioIt[33] = 
     "Una rana di vimini fatta a mano.\000";
 
 char lbl_801570A5[3] = 
     "\000\000\000";
 
-char lbl_801570A8[52] = 
+char kSluggerFrogBioIt[52] = 
     "Chiss\340 perch\351, la rana di Sluggy odia \015\012l'acqua."
     "..\000\000";
 
-char lbl_801570DC[56] = 
+char kPouncerFrogBioIt[56] = 
     "Questa rana nata in Cina adora le foglie \015di \012ba"
     "mb\371!\000\000\000\000";
 
-char lbl_80157114[60] = 
+char kDipsyFrogBioIt[60] = 
     "Non sottovalutare questa rana: \350 un \015fulmine a \012"
     "nuotare!\000\000\000\000";
 
-char lbl_80157150[13] = 
+char kLilLunkFrogNameIt[13] = 
     "Piccolo Lunk\000";
 
 char lbl_8015715D[3] = 
     "\000\000\000";
 
-char lbl_80157160[60] = 
+char kLilLunkFrogBioIt[60] = 
     "Questa rana dalla pelle coriacea pu\362 \015\012resistere"
     " alla lava!\000";
 
-char lbl_8015719C[52] = 
+char kBinkyFrogBioIt[52] = 
     "Questa rana \350 piccola, ma in acqua fa \015\012meravigl"
     "ie.\000";
 
-char lbl_801571D0[10] = 
+char kWadsworthFrogNameIt[10] = 
     "Wadsworth\000";
 
 char lbl_801571DA[2] = 
     "\000\000";
 
-char lbl_801571DC[56] = 
+char kWadsworthFrogBioIt[56] = 
     "Questa rana meccanica adora l'olio e \015\012l'elettri"
     "cit\340!\000\000\000";
 
-char lbl_80157214[64] = 
+char kShakeyFrogBioIt[64] = 
     "Questa \350 una rana fantasma, quindi la \015lava \012non"
     " le fa nulla!\000\000\000";
 
-char lbl_80157254[57] = 
+char kAtomFrogBioIt[57] = 
     "Le sue antenne dovrebbero proiettare \015raggi. \012Ma"
     "i visti!\000";
 
 char lbl_8015728D[3] = 
     "\000\000\000";
 
-char lbl_80157290[64] = 
+char kFlippyFrogBioIt[64] = 
     "Una rana capsula! Chiss\340 se dentro c'\350 \015qualcosa"
     " \012di buono...\000\000\000";
 
-char lbl_801572D0[56] = 
+char kFlyGuyFrogBioIt[56] = 
     "Una super-rana! Meglio non esaurire \015presto \012l'e"
     "nergia!\000";
 
-char lbl_80157308[60] = 
+char kScrappyFrogBioIt[60] = 
     "Una rana dall'aspetto sinistro. \015A guardarla \012d\340"
     " i brividi.\000";
 
-char lbl_80157344[11] = 
+char kKingCroakyFrogNameIt[11] = 
     "Re Gracida\000";
 
 char lbl_8015734F[1] = 
     "\000";
 
-char lbl_80157350[50] = 
+char kKingCroakyFrogBioIt[50] = 
     "Il re delle rane. Non \015occorre \012aggiungere altro"
     ".\000";
 
 char lbl_80157382[2] = 
     "\000\000";
 
-char lbl_80157384[52] = 
+char kPigStyFrogBioIt[52] = 
     "Non \350 un maiale, non \350 un Oinka, \015\012che cos'\350\?\000\000\000"
     "\000\000\000\000";
 
-char lbl_801573B8[60] = 
+char kSkitterFrogBioDe[60] = 
     "Scooters Frosch, den der K\366nig im \015\012Ausverkauf g"
     "ekauft hat.\000";
 
-char lbl_801573F4[10] = 
+char kSebastianFrogNameDe[10] = 
     "Sebastian\000";
 
 char lbl_801573FE[2] = 
     "\000\000";
 
-char lbl_80157400[31] = 
+char kSebastianFrogBioDe[31] = 
     "Ein handgemachter Korb-Frosch.\000";
 
 char lbl_8015741F[1] = 
     "\000";
 
-char lbl_80157420[64] = 
+char kSluggerFrogBioDe[64] = 
     "Sluggys Frosch hasst aus irgendwelchen \015\012Gr\374nden"
     " das Wasser.\000\000\000\000";
 
-char lbl_80157460[56] = 
+char kPouncerFrogBioDe[56] = 
     "Dieser Frosch ist aus China und liebt \015\012Bambusbl"
     "\344tter.\000\000";
 
-char lbl_80157498[64] = 
+char kDipsyFrogBioDe[64] = 
     "Lass dich nicht t\344uschen! Dieser Frosch \015kann \012g"
     "ut schwimmen.\000\000\000";
 
-char lbl_801574D8[10] = 
+char kLilLunkFrogNameDe[10] = 
     "Li'l Lunk\000";
 
 char lbl_801574E2[2] = 
     "\000\000";
 
-char lbl_801574E4[64] = 
+char kLilLunkFrogBioDe[64] = 
     "Der Frosch hat dank seiner z\344hen Haut \015kein \012Pro"
     "blem mit Lava!\000\000";
 
-char lbl_80157524[56] = 
+char kBinkyFrogBioDe[56] = 
     "Dieser Frosch ist winzig, aber im Wasser \015\012unsch"
     "lagbar.\000";
 
-char lbl_8015755C[10] = 
+char kWadsworthFrogNameDe[10] = 
     "Wadsworth\000";
 
 char lbl_80157566[2] = 
     "\000\000";
 
-char lbl_80157568[56] = 
+char kWadsworthFrogBioDe[56] = 
     "Dieser mechanische Frosch liebt \326l und \015\012Elektri"
     "zit\344t.\000\000";
 
-char lbl_801575A0[63] = 
+char kShakeyFrogBioDe[63] = 
     "Dieser Frosch ist ein Geist, also macht \015Lava \012i"
     "hm nichts aus.\000";
 
 char lbl_801575DF[1] = 
     "\000";
 
-char lbl_801575E0[52] = 
+char kAtomFrogBioDe[52] = 
     "Seine F\374hler k\366nnen angeblich Strahlen \015\012aussend"
     "en.\000";
 
-char lbl_80157614[55] = 
+char kFlippyFrogBioDe[55] = 
     "Ein Kapsel-Frosch! Hast du was Gutes \015darin \012gef"
     "unden\?\000";
 
 char lbl_8015764B[1] = 
     "\000";
 
-char lbl_8015764C[11] = 
+char kFlyGuyFrogNameDe[11] = 
     "Fliegentyp\000";
 
 char lbl_80157657[1] = 
     "\000";
 
-char lbl_80157658[48] = 
+char kFlyGuyFrogBioDe[48] = 
     "Ein Super-Frosch! Pass auf deine Energie \015\012auf!\000";
 
-char lbl_80157688[48] = 
+char kScrappyFrogBioDe[48] = 
     "Ein gruseliger Frosch\? Nicht sch\366n \015\012anzusehen.\000";
 
-char lbl_801576B8[16] = 
+char kKingCroakyFrogNameDe[16] = 
     "K\366nig Croaky\000\000\000\000";
 
-char lbl_801576C8[52] = 
+char kKingCroakyFrogBioDe[52] = 
     "Der K\366nig der Fr\366sche, mehr muss man \015\012nicht sag"
     "en.\000";
 
-char lbl_801576FC[55] = 
+char kPigStyFrogBioDe[55] = 
     "Es ist kein Schwein, es ist nicht Oinka\? \015\012Was i"
     "st es\?\000";
 
 char lbl_80157733[5] = 
     "\000\000\000\000\000";
 
-char lbl_80157738[62] = 
+char kSkitterFrogBioEn[62] = 
     "Scooter's frog purchased during \015a bargain \012sale"
     " by the king.\000";
 
 char lbl_80157776[2] = 
     "\000\000";
 
-char lbl_80157778[10] = 
+char kSebastianFrogNameEn[10] = 
     "Sebastian\000";
 
 char lbl_80157782[2] = 
     "\000\000";
 
-char lbl_80157784[37] = 
+char kSebastianFrogBioEn[37] = 
     "A hand-crafted frog \015made of wicker.\000";
 
 char lbl_801577A9[3] = 
     "\000\000\000";
 
-char lbl_801577AC[44] = 
+char kSluggerFrogBioEn[44] = 
     "Sluggy's frog hates water \015for some reason.\000";
 
-char lbl_801577D8[48] = 
+char kPouncerFrogBioEn[48] = 
     "Born in China, this frog loves \015bamboo \012leaves!\000";
 
-char lbl_80157808[61] = 
+char kDipsyFrogBioEn[61] = 
     "Don't be fooled by this frog. \015She'll swim laps "
     "\012around you!\000";
 
 char lbl_80157845[3] = 
     "\000\000\000";
 
-char lbl_80157848[10] = 
+char kLilLunkFrogNameEn[10] = 
     "Li'l Lunk\000";
 
 char lbl_80157852[2] = 
     "\000\000";
 
-char lbl_80157854[53] = 
+char kLilLunkFrogBioEn[53] = 
     "This frog can handle lava \015with its tough \012exter"
     "ior!\000";
 
 char lbl_80157889[3] = 
     "\000\000\000";
 
-char lbl_8015788C[56] = 
+char kBinkyFrogBioEn[56] = 
     "This frog is small, but it does \015wonders in the "
     "\012water.\000";
 
-char lbl_801578C4[10] = 
+char kWadsworthFrogNameEn[10] = 
     "Wadsworth\000";
 
 char lbl_801578CE[2] = 
     "\000\000";
 
-char lbl_801578D0[50] = 
+char kWadsworthFrogBioEn[50] = 
     "This mechanical frog loves \015oil and \012electricity"
     "!\000";
 
 char lbl_80157902[2] = 
     "\000\000";
 
-char lbl_80157904[56] = 
+char kShakeyFrogBioEn[56] = 
     "This frog is a ghost, so lava \015won't affect \012it "
     "at all!\000";
 
-char lbl_8015793C[64] = 
+char kAtomFrogBioEn[64] = 
     "His antennas supposedly emit \015beams, but I \012have"
     " yet to see it.\000";
 
-char lbl_8015797C[45] = 
+char kFlippyFrogBioEn[45] = 
     "A capsule frog! \015Find anything good inside\?!\000";
 
 char lbl_801579A9[3] = 
     "\000\000\000";
 
-char lbl_801579AC[55] = 
+char kFlyGuyFrogBioEn[55] = 
     "A super frog! Better not \015run out of energy \012too"
     " fast!\000";
 
 char lbl_801579E3[1] = 
     "\000";
 
-char lbl_801579E4[57] = 
+char kScrappyFrogBioEn[57] = 
     "A creepy looking frog... \015not very pleasing \012to "
     "look at.\000";
 
 char lbl_80157A1D[3] = 
     "\000\000\000";
 
-char lbl_80157A20[12] = 
+char kKingCroakyFrogNameEn[12] = 
     "King Croaky\000";
 
-char lbl_80157A2C[31] = 
+char kKingCroakyFrogBioEn[31] = 
     "The king of frogs. 'Nuff said.\000";
 
 char lbl_80157A4B[1] = 
     "\000";
 
-char lbl_80157A4C[49] = 
+char kPigStyFrogBioEn[49] = 
     "It's not a pig, it's not Oinka... \015What is it\?\?\?"
     "\000";
 
 char lbl_80157A7D[3] = 
     "\000\000\000";
 
-char lbl_80157A80[48] = 
+char kSkitterFrogBioEs[48] = 
     "Scooter se la compr\363 al \015Rey en unas \012rebajas.\000\000";
 
-char lbl_80157AB0[10] = 
+char kSebastianFrogNameEs[10] = 
     "Sebastian\000";
 
 char lbl_80157ABA[2] = 
     "\000\000";
 
-char lbl_80157ABC[34] = 
+char kSebastianFrogBioEs[34] = 
     "Una rana de mimbre \015hecha a mano.\000";
 
 char lbl_80157ADE[2] = 
     "\000\000";
 
-char lbl_80157AE0[56] = 
+char kSluggerFrogBioEs[56] = 
     "La rana de Sluggy odia el agua \015no se sabe \012por "
     "qu\351...\000\000";
 
-char lbl_80157B18[52] = 
+char kPouncerFrogBioEs[52] = 
     "A esta rana nacida en China \015le encanta \012el bamb"
     "\372.\000\000";
 
-char lbl_80157B4C[56] = 
+char kDipsyFrogBioEs[56] = 
     "Que no te enga\361e su aspecto: \015esta rana \012nada de"
     " miedo.\000";
 
-char lbl_80157B84[10] = 
+char kLilLunkFrogNameEs[10] = 
     "Li'l Lunk\000";
 
 char lbl_80157B8E[2] = 
     "\000\000";
 
-char lbl_80157B90[40] = 
+char kLilLunkFrogBioEs[40] = 
     "Su piel dura soporta \015muy bien la lava.\000";
 
-char lbl_80157BB8[48] = 
+char kBinkyFrogBioEs[48] = 
     "Ser\341 peque\361a pero hace \015maravillas en el \012agua.\000";
 
-char lbl_80157BE8[10] = 
+char kWadsworthFrogNameEs[10] = 
     "Wadsworth\000";
 
 char lbl_80157BF2[2] = 
     "\000\000";
 
-char lbl_80157BF4[60] = 
+char kWadsworthFrogBioEs[60] = 
     "Rana mec\341nica. Le encanta \015el aceite y la \012elect"
     "ricidad.\000\000\000\000";
 
-char lbl_80157C30[56] = 
+char kShakeyFrogBioEs[56] = 
     "Una rana fantasma. La lava \015no le hace ning\372n \012e"
     "fecto.\000\000";
 
-char lbl_80157C68[64] = 
+char kAtomFrogBioEs[64] = 
     "En teor\355a sus antenas emiten \015rayos  pero \012esto "
     "est\341 por ver.\000\000\000";
 
-char lbl_80157CA8[40] = 
+char kFlippyFrogBioEs[40] = 
     "\241Una rana c\341psula! \015\277Qu\351 tendr\341 dentro\?\000";
 
-char lbl_80157CD0[12] = 
+char kFlyGuyFrogNameEs[12] = 
     "Chico mosca\000";
 
-char lbl_80157CDC[40] = 
+char kFlyGuyFrogBioEs[40] = 
     "El rey de las ranas. \015Ah\355 queda eso.\000\000\000\000";
 
-char lbl_80157D04[44] = 
+char kScrappyFrogBioEs[44] = 
     "No es un cerdo  no es \015Oinka... \277Qu\351 es\?\000\000\000\000";
 
-char lbl_80157D30[11] = 
+char kKingCroakyFrogNameEs[11] = 
     "Rey Croaky\000";
 
 char lbl_80157D3B[1] = 
     "\000";
 
-char lbl_80157D3C[48] = 
+char kKingCroakyFrogBioEs[48] = 
     "\241Una s\372per rana! Que \015no se quede sin energ\355a.\000\000";
 
-char lbl_80157D6C[52] = 
+char kPigStyFrogBioEs[52] = 
     "Una rana muy extra\361a \015no muy bonita que \012digamos"
     ".\000\000\000";
 
-char lbl_80157DA0[64] = 
+char kSkitterFrogBioFr[64] = 
     "Grenouille de Scooter, achet\351e par le Roi \015\012pend"
     "ant les soldes.\000";
 
-char lbl_80157DE0[12] = 
+char kSebastianFrogNameFr[12] = 
     "S\351bastien\000\000\000";
 
-char lbl_80157DEC[32] = 
+char kSebastianFrogBioFr[32] = 
     "Grenouille en osier faite main.\000";
 
-char lbl_80157E0C[68] = 
+char kSluggerFrogBioFr[68] = 
     "La grenouille de Sluggy d\351teste l'eau. \015On ne \012s"
     "ait pas pourquoi.\000\000\000";
 
-char lbl_80157E50[64] = 
+char kPouncerFrogBioFr[64] = 
     "N\351e en Chine, cette grenouille adore les \015\012feuil"
     "les de bambou !\000";
 
-char lbl_80157E90[48] = 
+char kDipsyFrogBioFr[48] = 
     "Cette grenouille a les palmes de la \015natation !\000";
 
-char lbl_80157EC0[11] = 
+char kLilLunkFrogNameFr[11] = 
     "P'tit Lunk\000";
 
 char lbl_80157ECB[1] = 
     "\000";
 
-char lbl_80157ECC[60] = 
+char kLilLunkFrogBioFr[60] = 
     "La duret\351 de sa peau lui permet de \015\012supporter l"
     "a lave !\000\000\000\000";
 
-char lbl_80157F08[61] = 
+char kBinkyFrogBioFr[61] = 
     "Elle est petite, mais elle fait des \015merveilles "
     "\012dans l'eau.\000";
 
 char lbl_80157F45[3] = 
     "\000\000\000";
 
-char lbl_80157F48[11] = 
+char kWadsworthFrogNameFr[11] = 
     "Dandelette\000";
 
 char lbl_80157F53[1] = 
     "\000";
 
-char lbl_80157F54[68] = 
+char kWadsworthFrogBioFr[68] = 
     "Cette grenouille m\351canique adore le \015\012p\351trole et"
     " l'\351lectricit\351 !\000\000\000\000";
 
-char lbl_80157F98[64] = 
+char kShakeyFrogBioFr[64] = 
     "Cette grenouille est un fant\364me, la lave \015ne \012lu"
     "i fera rien !\000\000\000";
 
-char lbl_80157FD8[68] = 
+char kAtomFrogBioFr[68] = 
     "On dit que ses antennes \351mettent des \015rayons, \012\347"
     "a reste \340 prouver.\000\000";
 
-char lbl_8015801C[60] = 
+char kFlippyFrogBioFr[60] = 
     "Une grenouille capsule ! Y a un cadeau \340 \015\012l'int"
     "\351rieur \?\000\000\000\000";
 
-char lbl_80158058[17] = 
+char kFlyGuyFrogNameFr[17] = 
     "Super-grenouille\000";
 
 char lbl_80158069[3] = 
     "\000\000\000";
 
-char lbl_8015806C[68] = 
+char kFlyGuyFrogBioFr[68] = 
     "Une super grenouille ! Attention \340 \012sa \015consomma"
     "tion d'\351nergie !\000\000\000\000";
 
-char lbl_801580B0[60] = 
+char kScrappyFrogBioFr[60] = 
     "Une grenouille terrifiante... pas tr\350s jolie \015\340 "
     "\012regarder.\000\000";
 
-char lbl_801580EC[13] = 
+char kKingCroakyFrogNameFr[13] = 
     "Croa premier\000";
 
 char lbl_801580F9[3] = 
     "\000\000\000";
 
-char lbl_801580FC[38] = 
+char kKingCroakyFrogBioFr[38] = 
     "La reine des grenouilles, selon Nuff.\000";
 
 char lbl_80158122[2] = 
     "\000\000";
 
-char lbl_80158124[9] = 
+char kPigStyFrogNameFr[9] = 
     "Pagaille\000";
 
 char lbl_8015812D[3] = 
     "\000\000\000";
 
-char lbl_80158130[68] = 
+char kPigStyFrogBioFr[68] = 
     "Ce n'est pas un cochon, ce n'est \015\012pas Oinka... "
     "C'est quoi, alors \?\000";
 

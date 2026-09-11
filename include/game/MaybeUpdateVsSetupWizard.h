@@ -34,15 +34,15 @@
  *   state 1/2 - THE REAL "VS SETTINGS" RULESET PICKER SCREEN. A 2-item
  *     vertical list toggled by a boolean at +0x33 (D-pad up/down),
  *     confirmed via the exact retail rule-description strings this
- *     screen shows: lbl_801486C8 ("The player with the highest total
+ *     screen shows: kVsRuleTotalScoreDescEn ("The player with the highest total
  *     score after 4 holes wins...") for choice 0 = Stroke, and
- *     lbl_80148718 ("After each hole, a winner is picked by high
+ *     kVsRuleMostHolesDescEn ("After each hole, a winner is picked by high
  *     score...") for choice 1 = Match Play - both entries 6/7 of the
  *     same shared 24-entry per-language UI string table
  *     (g_vsSetupStringTableEnglish English / g_vsSetupStringTableSpanish Spanish, in
  *     game/sweep_data/sweep_data_801696EC.c) that also holds the
  *     SELECT MODE screen's own Champion/VS Mode description strings
- *     (indices 20/21: lbl_8014883C/lbl_8014886C) at different indices -
+ *     (indices 20/21: kModeDescChampionEn/kModeDescVsArenaEn) at different indices -
  *     one shared localized-text table serving multiple menu screens.
  *     Confirm (A) branches to state 3 or 2 depending on the +0x33
  *     choice; state 2 is a 2nd page of the same picker (back returns to
@@ -68,7 +68,7 @@
  *     (its own switch on +0x38) for browsing/buying/selling a per-slot
  *     item list, confirmed via the real "Need more C's" /
  *     "You have 99 of these items and can't hold anymore." purchase-
- *     limit strings it's built around (lbl_801487B4/lbl_801487C4).
+ *     limit strings it's built around (kNeedMoreCoinsMsgEn/kInventoryFullMsgEn).
  *
  * RELATIONSHIP TO UpdateVsArenaSetupState.c RESOLVED 2026-09-05: this is a
  * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState.c

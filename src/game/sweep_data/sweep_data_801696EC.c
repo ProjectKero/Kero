@@ -288,29 +288,29 @@ extern u8 lbl_80147AF0[];
 extern u8 lbl_80147B04[];
 extern u8 lbl_80147B14[];
 extern u8 lbl_80147B2C[];
-extern u8 lbl_80147B44[];
-extern u8 lbl_80147B74[];
-extern u8 lbl_80147BA8[];
+extern u8 kOptionsStereoMonoDescJp[];
+extern u8 kOptionsRumbleDescJp[];
+extern u8 kOptionsStereoMonoDescEn[];
 extern u8 lbl_80147BC8[];
 extern u8 lbl_80147BDC[];
 extern u8 lbl_80147BF0[];
 extern u8 lbl_80147C0C[];
-extern u8 lbl_80147C1C[];
+extern u8 kOptionsStereoMonoDescEs[];
 extern u8 lbl_80147C38[];
 extern u8 lbl_80147C50[];
 extern u8 lbl_80147C64[];
-extern u8 lbl_80147C88[];
-extern u8 lbl_80147C98[];
+extern u8 kOptionsRumbleDescEs[];
+extern u8 kOptionsStereoMonoDescFr[];
 extern u8 lbl_80147CB0[];
 extern u8 lbl_80147CC4[];
 extern u8 lbl_80147CD8[];
-extern u8 lbl_80147CF8[];
-extern u8 lbl_80147D0C[];
+extern u8 kOptionsRumbleDescFr[];
+extern u8 kOptionsStereoMonoDescDe[];
 extern u8 lbl_80147D20[];
 extern u8 lbl_80147D3C[];
 extern u8 lbl_80147D54[];
-extern u8 lbl_80147D70[];
-extern u8 lbl_80147D80[];
+extern u8 kOptionsRumbleDescDe[];
+extern u8 kOptionsStereoMonoDescIt[];
 extern u8 lbl_80147D98[];
 extern u8 lbl_80147DB8[];
 extern u8 lbl_80147DCC[];
@@ -366,123 +366,123 @@ extern u8 lbl_80148230[];
 extern u8 lbl_8014826C[];
 extern u8 lbl_80148280[];
 extern u8 lbl_801482BC[];
-extern u8 lbl_801482FC[];
-extern u8 lbl_8014831C[];
-extern u8 lbl_80148360[];
-extern u8 lbl_801483A4[];
-extern u8 lbl_801483B4[];
-extern u8 lbl_80148424[];
-extern u8 lbl_80148494[];
-extern u8 lbl_801484A0[];
-extern u8 lbl_801484AC[];
-extern u8 lbl_801484C4[];
-extern u8 lbl_80148504[];
-extern u8 lbl_80148520[];
-extern u8 lbl_80148538[];
-extern u8 lbl_8014854C[];
-extern u8 lbl_80148560[];
-extern u8 lbl_80148578[];
-extern u8 lbl_80148590[];
-extern u8 lbl_801485A0[];
-extern u8 lbl_801485B8[];
-extern u8 lbl_801485F0[];
-extern u8 lbl_8014862C[];
-extern u8 lbl_80148638[];
-extern u8 lbl_80148654[];
-extern u8 lbl_80148678[];
-extern u8 lbl_801486A8[];
-extern u8 lbl_801486B8[];
-extern u8 lbl_801486C8[];
-extern u8 lbl_80148718[];
-extern u8 lbl_80148788[];
-extern u8 lbl_8014879C[];
-extern u8 lbl_801487B4[];
-extern u8 lbl_801487C4[];
-extern u8 lbl_801487F8[];
-extern u8 lbl_80148804[];
-extern u8 lbl_80148810[];
-extern u8 lbl_80148824[];
-extern u8 lbl_80148830[];
-extern u8 lbl_8014883C[];
-extern u8 lbl_8014886C[];
-extern u8 lbl_801488A0[];
-extern u8 lbl_801488E8[];
-extern u8 lbl_80148908[];
-extern u8 lbl_80148934[];
-extern u8 lbl_80148968[];
-extern u8 lbl_80148978[];
-extern u8 lbl_801489D4[];
-extern u8 lbl_80148A3C[];
-extern u8 lbl_80148A54[];
-extern u8 lbl_80148A74[];
-extern u8 lbl_80148A84[];
-extern u8 lbl_80148AB0[];
-extern u8 lbl_80148AC0[];
-extern u8 lbl_80148AD0[];
-extern u8 lbl_80148AE4[];
-extern u8 lbl_80148AF4[];
-extern u8 lbl_80148B00[];
-extern u8 lbl_80148B10[];
-extern u8 lbl_80148B58[];
-extern u8 lbl_80148B8C[];
-extern u8 lbl_80148BD8[];
-extern u8 lbl_80148BF8[];
-extern u8 lbl_80148C20[];
-extern u8 lbl_80148C54[];
-extern u8 lbl_80148C64[];
-extern u8 lbl_80148CB0[];
-extern u8 lbl_80148D2C[];
-extern u8 lbl_80148D40[];
-extern u8 lbl_80148D64[];
-extern u8 lbl_80148D74[];
-extern u8 lbl_80148DB8[];
-extern u8 lbl_80148DCC[];
-extern u8 lbl_80148DE0[];
-extern u8 lbl_80148DF4[];
-extern u8 lbl_80148E08[];
-extern u8 lbl_80148E14[];
-extern u8 lbl_80148E2C[];
-extern u8 lbl_80148E6C[];
-extern u8 lbl_80148EAC[];
-extern u8 lbl_80148F00[];
-extern u8 lbl_80148F1C[];
-extern u8 lbl_80148F4C[];
-extern u8 lbl_80148F80[];
-extern u8 lbl_80148F90[];
-extern u8 lbl_80148FDC[];
-extern u8 lbl_80149064[];
-extern u8 lbl_80149078[];
-extern u8 lbl_80149098[];
-extern u8 lbl_801490A8[];
-extern u8 lbl_801490EC[];
-extern u8 lbl_801490FC[];
-extern u8 lbl_80149110[];
-extern u8 lbl_80149124[];
-extern u8 lbl_8014913C[];
-extern u8 lbl_8014914C[];
-extern u8 lbl_8014915C[];
-extern u8 lbl_801491A0[];
-extern u8 lbl_801491D8[];
-extern u8 lbl_80149230[];
-extern u8 lbl_80149254[];
-extern u8 lbl_80149288[];
-extern u8 lbl_801492BC[];
-extern u8 lbl_801492E0[];
-extern u8 lbl_801492F0[];
-extern u8 lbl_8014933C[];
-extern u8 lbl_8014938C[];
-extern u8 lbl_801493A0[];
-extern u8 lbl_801493C0[];
-extern u8 lbl_801493D0[];
-extern u8 lbl_801493FC[];
-extern u8 lbl_8014940C[];
-extern u8 lbl_80149418[];
-extern u8 lbl_8014942C[];
-extern u8 lbl_8014943C[];
-extern u8 lbl_80149448[];
-extern u8 lbl_80149454[];
-extern u8 lbl_801494A0[];
-extern u8 lbl_801494D8[];
+extern u8 kShopPromptJp[];
+extern u8 kOptionsBgmVolumeDescJp[];
+extern u8 kOptionsSfxVolumeDescJp[];
+extern u8 kChangeReturnPromptJp[];
+extern u8 kVsRuleTotalScoreDescJp[];
+extern u8 kVsRuleMostHolesDescJp[];
+extern u8 kSelectOkReturnPromptJp[];
+extern u8 kSelectAddRemoveDonePromptJp[];
+extern u8 kNeedMoreCoinsMsgJp[];
+extern u8 kInventoryFullMsgJp[];
+extern u8 kItemGalleryHeaderPromptJp[];
+extern u8 kItemActionFeedFrogsJp[];
+extern u8 kItemActionUseItemsJp[];
+extern u8 kItemActionRemoveFromListJp[];
+extern u8 kItemActionSwapItemsJp[];
+extern u8 kItemActionNoItemJp[];
+extern u8 kFrogActionInUseJp[];
+extern u8 kFrogActionSwapFrogsJp[];
+extern u8 kModeDescChampionJp[];
+extern u8 kModeDescVsArenaJp[];
+extern u8 kModeDescSuddenDeathJp[];
+extern u8 kShopPromptEn[];
+extern u8 kOptionsBgmVolumeDescEn[];
+extern u8 kOptionsSfxVolumeDescEn[];
+extern u8 kOptionsRumbleDescEn[];
+extern u8 kChangeReturnPromptEn[];
+extern u8 kVsRuleTotalScoreDescEn[];
+extern u8 kVsRuleMostHolesDescEn[];
+extern u8 kSelectOkReturnPromptEn[];
+extern u8 kSelectAddRemoveDonePromptEn[];
+extern u8 kNeedMoreCoinsMsgEn[];
+extern u8 kInventoryFullMsgEn[];
+extern u8 kItemActionFeedFrogsEn[];
+extern u8 kItemActionUseItemsEn[];
+extern u8 kItemActionRemoveFromListEn[];
+extern u8 kItemActionSwapItemsEn[];
+extern u8 kFrogActionSwapFrogsEn[];
+extern u8 kModeDescChampionEn[];
+extern u8 kModeDescVsArenaEn[];
+extern u8 kModeDescSuddenDeathEn[];
+extern u8 kShopPromptEs[];
+extern u8 kOptionsBgmVolumeDescEs[];
+extern u8 kOptionsSfxVolumeDescEs[];
+extern u8 kChangeReturnPromptEs[];
+extern u8 kVsRuleTotalScoreDescEs[];
+extern u8 kVsRuleMostHolesDescEs[];
+extern u8 kSelectOkReturnPromptEs[];
+extern u8 kSelectAddRemoveDonePromptEs[];
+extern u8 kNeedMoreCoinsMsgEs[];
+extern u8 kInventoryFullMsgEs[];
+extern u8 kItemActionFeedFrogsEs[];
+extern u8 kItemActionUseItemsEs[];
+extern u8 kItemActionRemoveFromListEs[];
+extern u8 kItemActionSwapItemsEs[];
+extern u8 kItemActionNoItemEs[];
+extern u8 kFrogActionSwapFrogsEs[];
+extern u8 kModeDescChampionEs[];
+extern u8 kModeDescVsArenaEs[];
+extern u8 kModeDescSuddenDeathEs[];
+extern u8 kShopPromptFr[];
+extern u8 kOptionsBgmVolumeDescFr[];
+extern u8 kOptionsSfxVolumeDescFr[];
+extern u8 kChangeReturnPromptFr[];
+extern u8 kVsRuleTotalScoreDescFr[];
+extern u8 kVsRuleMostHolesDescFr[];
+extern u8 kSelectOkReturnPromptFr[];
+extern u8 kSelectAddRemoveDonePromptFr[];
+extern u8 kNeedMoreCoinsMsgFr[];
+extern u8 kInventoryFullMsgFr[];
+extern u8 kItemActionFeedFrogsFr[];
+extern u8 kItemActionUseItemsFr[];
+extern u8 kItemActionRemoveFromListFr[];
+extern u8 kItemActionSwapItemsFr[];
+extern u8 kFrogActionInUseFr[];
+extern u8 kFrogActionSwapFrogsFr[];
+extern u8 kModeDescChampionFr[];
+extern u8 kModeDescVsArenaFr[];
+extern u8 kModeDescSuddenDeathFr[];
+extern u8 kShopPromptDe[];
+extern u8 kOptionsBgmVolumeDescDe[];
+extern u8 kOptionsSfxVolumeDescDe[];
+extern u8 kChangeReturnPromptDe[];
+extern u8 kVsRuleTotalScoreDescDe[];
+extern u8 kVsRuleMostHolesDescDe[];
+extern u8 kSelectOkReturnPromptDe[];
+extern u8 kSelectAddRemoveDonePromptDe[];
+extern u8 kNeedMoreCoinsMsgDe[];
+extern u8 kInventoryFullMsgDe[];
+extern u8 kItemActionFeedFrogsDe[];
+extern u8 kItemActionUseItemsDe[];
+extern u8 kItemActionRemoveFromListDe[];
+extern u8 kItemActionSwapItemsDe[];
+extern u8 kItemActionNoItemDe[];
+extern u8 kFrogActionInUseDe[];
+extern u8 kModeDescChampionDe[];
+extern u8 kModeDescVsArenaDe[];
+extern u8 kModeDescSuddenDeathDe[];
+extern u8 kShopPromptIt[];
+extern u8 kOptionsBgmVolumeDescIt[];
+extern u8 kOptionsSfxVolumeDescIt[];
+extern u8 kOptionsRumbleDescIt[];
+extern u8 kChangeReturnPromptIt[];
+extern u8 kVsRuleTotalScoreDescIt[];
+extern u8 kVsRuleMostHolesDescIt[];
+extern u8 kSelectOkReturnPromptIt[];
+extern u8 kSelectAddRemoveDonePromptIt[];
+extern u8 kNeedMoreCoinsMsgIt[];
+extern u8 kInventoryFullMsgIt[];
+extern u8 kItemActionFeedFrogsIt[];
+extern u8 kItemActionUseItemsIt[];
+extern u8 kItemActionRemoveFromListIt[];
+extern u8 kItemActionSwapItemsIt[];
+extern u8 kItemActionNoItemIt[];
+extern u8 kFrogActionSwapFrogsIt[];
+extern u8 kModeDescChampionIt[];
+extern u8 kModeDescVsArenaIt[];
+extern u8 kModeDescSuddenDeathIt[];
 extern u8 lbl_80149530[];
 extern u8 lbl_8016956C[];
 extern u8 lbl_801695AC[];
@@ -557,11 +557,11 @@ extern u8 lbl_8029D79C[];
 extern u8 lbl_8029D7A4[];
 extern u8 lbl_8029D7AC[];
 extern u8 lbl_8029D7BC[];
-extern u8 lbl_8029D7C0[];
-extern u8 lbl_8029D7C8[];
-extern u8 lbl_8029D7D0[];
-extern u8 lbl_8029D7D8[];
-extern u8 lbl_8029D7E0[];
+extern u8 kItemActionNoItemEn[];
+extern u8 kFrogActionInUseEn[];
+extern u8 kFrogActionInUseEs[];
+extern u8 kItemActionNoItemFr[];
+extern u8 kFrogActionInUseIt[];
 extern u8 lbl_8029D7E8[];
 extern u8 lbl_8029D7F0[];
 extern u8 lbl_8029D7F8[];
@@ -1379,7 +1379,7 @@ void *lbl_80169E58[6] = {
 };
 
 void *lbl_80169E70[8] = {
-    (void*)lbl_80147BA8,
+    (void*)kOptionsStereoMonoDescEn,
     (void*)0x00000000,
     (void*)lbl_80147BC8,
     (void*)lbl_80147BDC,
@@ -1390,40 +1390,40 @@ void *lbl_80169E70[8] = {
 };
 
 void *lbl_80169E90[8] = {
-    (void*)lbl_80147C1C,
+    (void*)kOptionsStereoMonoDescEs,
     (void*)0x00000000,
     (void*)lbl_80147C38,
     (void*)lbl_80147C50,
     (void*)lbl_80147C64,
     (void*)lbl_80147C50,
-    (void*)lbl_80147C88,
+    (void*)kOptionsRumbleDescEs,
     (void*)0x00000000,
 };
 
 void *lbl_80169EB0[8] = {
-    (void*)lbl_80147C98,
+    (void*)kOptionsStereoMonoDescFr,
     (void*)0x00000000,
     (void*)lbl_80147CB0,
     (void*)lbl_80147CC4,
     (void*)lbl_80147CD8,
     (void*)lbl_80147CC4,
-    (void*)lbl_80147CF8,
+    (void*)kOptionsRumbleDescFr,
     (void*)0x00000000,
 };
 
 void *lbl_80169ED0[8] = {
-    (void*)lbl_80147D0C,
+    (void*)kOptionsStereoMonoDescDe,
     (void*)0x00000000,
     (void*)lbl_80147D20,
     (void*)lbl_80147D3C,
     (void*)lbl_80147D54,
     (void*)lbl_80147D3C,
-    (void*)lbl_80147D70,
+    (void*)kOptionsRumbleDescDe,
     (void*)0x00000000,
 };
 
 void *lbl_80169EF0[8] = {
-    (void*)lbl_80147D80,
+    (void*)kOptionsStereoMonoDescIt,
     (void*)0x00000000,
     (void*)lbl_80147D98,
     (void*)lbl_80147DB8,
@@ -1588,123 +1588,123 @@ void *lbl_8016A0A0[18] = {
  * merely look adjacent. Sibling of the 3 other parallel per-language
  * families this same switch drives - see sweep_data_8024B138.c. */
 VsSetupStringTable g_vsSetupStringTableJapanese = {
-    (const char*)lbl_801482FC, /* shopPrompt */
-    (const char*)lbl_80147B44, /* optionsStereoMonoDesc */
-    (const char*)lbl_8014831C, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80148360, /* optionsSfxVolumeDesc */
-    (const char*)lbl_80147B74, /* optionsRumbleDesc */
-    (const char*)lbl_801483A4, /* changeReturnPrompt */
-    (const char*)lbl_801483B4, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_80148424, /* vsRuleMostHolesDesc */
-    (const char*)lbl_80148494, /* selectOkReturnPrompt */
-    (const char*)lbl_801484A0, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_801484AC, /* needMoreCoinsMsg */
-    (const char*)lbl_801484C4, /* inventoryFullMsg */
-    (const char*)lbl_80148504, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_80148520, (const char*)lbl_80148538, (const char*)lbl_8014854C, (const char*)lbl_80148560, (const char*)lbl_80148578 }, /* itemActionPrompt */
-    { (const char*)lbl_80148590, (const char*)lbl_801485A0 }, /* frogActionPrompt */
-    { (const char*)lbl_801485B8, (const char*)lbl_801485F0, (const char*)lbl_8014862C }, /* modeDescription */
-    (const char*)lbl_80148504, /* holePreviewPrompt */
+    (const char*)kShopPromptJp, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescJp, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescJp, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescJp, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescJp, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptJp, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescJp, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescJp, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptJp, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptJp, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgJp, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgJp, /* inventoryFullMsg */
+    (const char*)kItemGalleryHeaderPromptJp, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsJp, (const char*)kItemActionUseItemsJp, (const char*)kItemActionRemoveFromListJp, (const char*)kItemActionSwapItemsJp, (const char*)kItemActionNoItemJp }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseJp, (const char*)kFrogActionSwapFrogsJp }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionJp, (const char*)kModeDescVsArenaJp, (const char*)kModeDescSuddenDeathJp }, /* modeDescription */
+    (const char*)kItemGalleryHeaderPromptJp, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableEnglish = {
-    (const char*)lbl_80148638, /* shopPrompt */
-    (const char*)lbl_80147BA8, /* optionsStereoMonoDesc */
-    (const char*)lbl_80148654, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80148678, /* optionsSfxVolumeDesc */
-    (const char*)lbl_801486A8, /* optionsRumbleDesc */
-    (const char*)lbl_801486B8, /* changeReturnPrompt */
-    (const char*)lbl_801486C8, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_80148718, /* vsRuleMostHolesDesc */
-    (const char*)lbl_80148788, /* selectOkReturnPrompt */
-    (const char*)lbl_8014879C, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_801487B4, /* needMoreCoinsMsg */
-    (const char*)lbl_801487C4, /* inventoryFullMsg */
-    (const char*)lbl_80148788, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_801487F8, (const char*)lbl_80148804, (const char*)lbl_80148810, (const char*)lbl_80148824, (const char*)lbl_8029D7C0 }, /* itemActionPrompt */
-    { (const char*)lbl_8029D7C8, (const char*)lbl_80148830 }, /* frogActionPrompt */
-    { (const char*)lbl_8014883C, (const char*)lbl_8014886C, (const char*)lbl_801488A0 }, /* modeDescription */
-    (const char*)lbl_80148788, /* holePreviewPrompt */
+    (const char*)kShopPromptEn, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescEn, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescEn, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescEn, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescEn, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptEn, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescEn, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescEn, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptEn, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptEn, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgEn, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgEn, /* inventoryFullMsg */
+    (const char*)kSelectOkReturnPromptEn, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsEn, (const char*)kItemActionUseItemsEn, (const char*)kItemActionRemoveFromListEn, (const char*)kItemActionSwapItemsEn, (const char*)kItemActionNoItemEn }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseEn, (const char*)kFrogActionSwapFrogsEn }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionEn, (const char*)kModeDescVsArenaEn, (const char*)kModeDescSuddenDeathEn }, /* modeDescription */
+    (const char*)kSelectOkReturnPromptEn, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableSpanish = {
-    (const char*)lbl_801488E8, /* shopPrompt */
-    (const char*)lbl_80147C1C, /* optionsStereoMonoDesc */
-    (const char*)lbl_80148908, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80148934, /* optionsSfxVolumeDesc */
-    (const char*)lbl_80147C88, /* optionsRumbleDesc */
-    (const char*)lbl_80148968, /* changeReturnPrompt */
-    (const char*)lbl_80148978, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_801489D4, /* vsRuleMostHolesDesc */
-    (const char*)lbl_80148A3C, /* selectOkReturnPrompt */
-    (const char*)lbl_80148A54, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_80148A74, /* needMoreCoinsMsg */
-    (const char*)lbl_80148A84, /* inventoryFullMsg */
-    (const char*)lbl_80148A3C, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_80148AB0, (const char*)lbl_80148AC0, (const char*)lbl_80148AD0, (const char*)lbl_80148AE4, (const char*)lbl_80148AF4 }, /* itemActionPrompt */
-    { (const char*)lbl_8029D7D0, (const char*)lbl_80148B00 }, /* frogActionPrompt */
-    { (const char*)lbl_80148B10, (const char*)lbl_80148B58, (const char*)lbl_80148B8C }, /* modeDescription */
-    (const char*)lbl_80148A3C, /* holePreviewPrompt */
+    (const char*)kShopPromptEs, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescEs, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescEs, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescEs, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescEs, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptEs, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescEs, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescEs, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptEs, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptEs, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgEs, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgEs, /* inventoryFullMsg */
+    (const char*)kSelectOkReturnPromptEs, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsEs, (const char*)kItemActionUseItemsEs, (const char*)kItemActionRemoveFromListEs, (const char*)kItemActionSwapItemsEs, (const char*)kItemActionNoItemEs }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseEs, (const char*)kFrogActionSwapFrogsEs }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionEs, (const char*)kModeDescVsArenaEs, (const char*)kModeDescSuddenDeathEs }, /* modeDescription */
+    (const char*)kSelectOkReturnPromptEs, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableFrench = {
-    (const char*)lbl_80148BD8, /* shopPrompt */
-    (const char*)lbl_80147C98, /* optionsStereoMonoDesc */
-    (const char*)lbl_80148BF8, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80148C20, /* optionsSfxVolumeDesc */
-    (const char*)lbl_80147CF8, /* optionsRumbleDesc */
-    (const char*)lbl_80148C54, /* changeReturnPrompt */
-    (const char*)lbl_80148C64, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_80148CB0, /* vsRuleMostHolesDesc */
-    (const char*)lbl_80148D2C, /* selectOkReturnPrompt */
-    (const char*)lbl_80148D40, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_80148D64, /* needMoreCoinsMsg */
-    (const char*)lbl_80148D74, /* inventoryFullMsg */
-    (const char*)lbl_80148D2C, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_80148DB8, (const char*)lbl_80148DCC, (const char*)lbl_80148DE0, (const char*)lbl_80148DF4, (const char*)lbl_8029D7D8 }, /* itemActionPrompt */
-    { (const char*)lbl_80148E08, (const char*)lbl_80148E14 }, /* frogActionPrompt */
-    { (const char*)lbl_80148E2C, (const char*)lbl_80148E6C, (const char*)lbl_80148EAC }, /* modeDescription */
-    (const char*)lbl_80148D2C, /* holePreviewPrompt */
+    (const char*)kShopPromptFr, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescFr, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescFr, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescFr, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescFr, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptFr, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescFr, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescFr, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptFr, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptFr, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgFr, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgFr, /* inventoryFullMsg */
+    (const char*)kSelectOkReturnPromptFr, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsFr, (const char*)kItemActionUseItemsFr, (const char*)kItemActionRemoveFromListFr, (const char*)kItemActionSwapItemsFr, (const char*)kItemActionNoItemFr }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseFr, (const char*)kFrogActionSwapFrogsFr }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionFr, (const char*)kModeDescVsArenaFr, (const char*)kModeDescSuddenDeathFr }, /* modeDescription */
+    (const char*)kSelectOkReturnPromptFr, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableGerman = {
-    (const char*)lbl_80148F00, /* shopPrompt */
-    (const char*)lbl_80147D0C, /* optionsStereoMonoDesc */
-    (const char*)lbl_80148F1C, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80148F4C, /* optionsSfxVolumeDesc */
-    (const char*)lbl_80147D70, /* optionsRumbleDesc */
-    (const char*)lbl_80148F80, /* changeReturnPrompt */
-    (const char*)lbl_80148F90, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_80148FDC, /* vsRuleMostHolesDesc */
-    (const char*)lbl_80149064, /* selectOkReturnPrompt */
-    (const char*)lbl_80149078, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_80149098, /* needMoreCoinsMsg */
-    (const char*)lbl_801490A8, /* inventoryFullMsg */
-    (const char*)lbl_80149064, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_801490EC, (const char*)lbl_801490FC, (const char*)lbl_80149110, (const char*)lbl_80149124, (const char*)lbl_8014913C }, /* itemActionPrompt */
-    { (const char*)lbl_8014914C, (const char*)lbl_80149124 }, /* frogActionPrompt */
-    { (const char*)lbl_8014915C, (const char*)lbl_801491A0, (const char*)lbl_801491D8 }, /* modeDescription */
-    (const char*)lbl_80149064, /* holePreviewPrompt */
+    (const char*)kShopPromptDe, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescDe, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescDe, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescDe, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescDe, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptDe, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescDe, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescDe, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptDe, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptDe, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgDe, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgDe, /* inventoryFullMsg */
+    (const char*)kSelectOkReturnPromptDe, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsDe, (const char*)kItemActionUseItemsDe, (const char*)kItemActionRemoveFromListDe, (const char*)kItemActionSwapItemsDe, (const char*)kItemActionNoItemDe }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseDe, (const char*)kItemActionSwapItemsDe }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionDe, (const char*)kModeDescVsArenaDe, (const char*)kModeDescSuddenDeathDe }, /* modeDescription */
+    (const char*)kSelectOkReturnPromptDe, /* holePreviewPrompt */
 };
 
 VsSetupStringTable g_vsSetupStringTableItalian = {
-    (const char*)lbl_80149230, /* shopPrompt */
-    (const char*)lbl_80147D80, /* optionsStereoMonoDesc */
-    (const char*)lbl_80149254, /* optionsBgmVolumeDesc */
-    (const char*)lbl_80149288, /* optionsSfxVolumeDesc */
-    (const char*)lbl_801492BC, /* optionsRumbleDesc */
-    (const char*)lbl_801492E0, /* changeReturnPrompt */
-    (const char*)lbl_801492F0, /* vsRuleTotalScoreDesc */
-    (const char*)lbl_8014933C, /* vsRuleMostHolesDesc */
-    (const char*)lbl_8014938C, /* selectOkReturnPrompt */
-    (const char*)lbl_801493A0, /* selectAddRemoveDonePrompt */
-    (const char*)lbl_801493C0, /* needMoreCoinsMsg */
-    (const char*)lbl_801493D0, /* inventoryFullMsg */
-    (const char*)lbl_8014938C, /* itemGalleryHeaderPrompt */
-    { (const char*)lbl_801493FC, (const char*)lbl_8014940C, (const char*)lbl_80149418, (const char*)lbl_8014942C, (const char*)lbl_8014943C }, /* itemActionPrompt */
-    { (const char*)lbl_8029D7E0, (const char*)lbl_80149448 }, /* frogActionPrompt */
-    { (const char*)lbl_80149454, (const char*)lbl_801494A0, (const char*)lbl_801494D8 }, /* modeDescription */
-    (const char*)lbl_8014938C, /* holePreviewPrompt */
+    (const char*)kShopPromptIt, /* shopPrompt */
+    (const char*)kOptionsStereoMonoDescIt, /* optionsStereoMonoDesc */
+    (const char*)kOptionsBgmVolumeDescIt, /* optionsBgmVolumeDesc */
+    (const char*)kOptionsSfxVolumeDescIt, /* optionsSfxVolumeDesc */
+    (const char*)kOptionsRumbleDescIt, /* optionsRumbleDesc */
+    (const char*)kChangeReturnPromptIt, /* changeReturnPrompt */
+    (const char*)kVsRuleTotalScoreDescIt, /* vsRuleTotalScoreDesc */
+    (const char*)kVsRuleMostHolesDescIt, /* vsRuleMostHolesDesc */
+    (const char*)kSelectOkReturnPromptIt, /* selectOkReturnPrompt */
+    (const char*)kSelectAddRemoveDonePromptIt, /* selectAddRemoveDonePrompt */
+    (const char*)kNeedMoreCoinsMsgIt, /* needMoreCoinsMsg */
+    (const char*)kInventoryFullMsgIt, /* inventoryFullMsg */
+    (const char*)kSelectOkReturnPromptIt, /* itemGalleryHeaderPrompt */
+    { (const char*)kItemActionFeedFrogsIt, (const char*)kItemActionUseItemsIt, (const char*)kItemActionRemoveFromListIt, (const char*)kItemActionSwapItemsIt, (const char*)kItemActionNoItemIt }, /* itemActionPrompt */
+    { (const char*)kFrogActionInUseIt, (const char*)kFrogActionSwapFrogsIt }, /* frogActionPrompt */
+    { (const char*)kModeDescChampionIt, (const char*)kModeDescVsArenaIt, (const char*)kModeDescSuddenDeathIt }, /* modeDescription */
+    (const char*)kSelectOkReturnPromptIt, /* holePreviewPrompt */
 };
 
 void *lbl_8016A328[6] = {

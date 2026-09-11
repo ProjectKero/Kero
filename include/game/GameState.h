@@ -168,7 +168,7 @@ typedef enum GameStateIndex {
                                        * or Stroke Play):
                                        *
                                        * - STROKE PLAY ranking ("highest total after 4 holes wins",
-                                       *   `lbl_801486C8`): the normal-round path runs a real descending
+                                       *   `kVsRuleTotalScoreDescEn`): the normal-round path runs a real descending
                                        *   SELECTION SORT of every player by their own `+0x10` field (the same
                                        *   `field0x7C` "score/time value" `game/LevelStateExit.c`'s own
                                        *   per-player copy-out already writes), correctly giving tied scores the
@@ -176,7 +176,7 @@ typedef enum GameStateIndex {
                                        *   best value actually changes between picks) - a genuine "who has the
                                        *   higher total" computation, not just a display copy.
                                        *
-                                       * - MATCH PLAY tally ("most holes won, 2-player", `lbl_80148718`): the
+                                       * - MATCH PLAY tally ("most holes won, 2-player", `kVsRuleMostHolesDescEn`): the
                                        *   head-to-head path compares the 2 players' own RUNNING CUMULATIVE
                                        *   hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]` - the
                                        *   SAME 2 byte offsets, reused for a completely different purpose than
@@ -243,7 +243,7 @@ typedef enum GameStateIndex {
                                        * own header comment for the full real state-machine breakdown) - a single
                                        * state byte at +0x30 there drives not just the VS SETTINGS ruleset picker
                                        * itself (states 1/2, confirmed via the exact real Stroke/Match Play rule
-                                       * description strings lbl_801486C8/lbl_80148718) but the entire rest of the
+                                       * description strings kVsRuleTotalScoreDescEn/kVsRuleMostHolesDescEn) but the entire rest of the
                                        * VS setup flow after it too (Assign Players/Character+Frog select/Get
                                        * Ready item shop - states 3-6). Not yet decompiled byte-for-byte (real
                                        * address/size/behavior confirmed via m2c + ground-truth disasm only - an
@@ -611,7 +611,7 @@ typedef enum GameStateIndex {
                                        * Champion run or a Stroke Play run via one parameter. This is a single
                                        * binary mode selector (Champion vs Stroke Play), not anything requiring a
                                        * 2-player-only comparison - which is one real piece of evidence against
-                                       * "Match Play" (`lbl_80148718`'s own 2-player-only wording) being the
+                                       * "Match Play" (`kVsRuleMostHolesDescEn`'s own 2-player-only wording) being the
                                        * better name here.
                                        *
                                        * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
@@ -654,8 +654,8 @@ typedef enum GameStateIndex {
                                        *
                                        * THE SPECIFIC QUESTION THIS INVESTIGATION SET OUT TO ANSWER: does state 17
                                        * implement EITHER remaining unimplemented string-table ruleset - Stroke
-                                       * Play's own "highest total score after 4 holes wins" (`lbl_801486C8`) or
-                                       * Match Play's "2-player, most holes won" (`lbl_80148718`)? NEITHER was
+                                       * Play's own "highest total score after 4 holes wins" (`kVsRuleTotalScoreDescEn`) or
+                                       * Match Play's "2-player, most holes won" (`kVsRuleMostHolesDescEn`)? NEITHER was
                                        * found in these 3 functions: no per-player running-total-score field, no
                                        * "have we played 4 holes yet" check, no highest-score/most-holes-won
                                        * comparison, and no 2-player-only gating anywhere in init/update/exit.

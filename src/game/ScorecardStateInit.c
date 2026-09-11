@@ -65,7 +65,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * `ctx+0x24..0x27` bytes equal 2, i.e. "holes actually won so far") -
  * i.e. this function is BOTH the reader AND the writer of the real
  * cumulative "most holes won" tally the Match Play rule text
- * (`lbl_80148718`) describes, called once per hole as the scorecard is
+ * (`kVsRuleMostHolesDescEn`) describes, called once per hole as the scorecard is
  * shown between holes.
  *
  * If `ctx+0x18 == 0` (the normal, non-head-to-head scorecard - Stroke
@@ -81,7 +81,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * to `ctx+0x1FC`, and their `+0x10` score/time value is clamped to 99999
  * and split into a per-digit array (`ctx+0x1E0..`) plus a digit count
  * (`ctx+0x1F4`) for the scorecard's own numeric display. THIS is the real
- * "highest total after 4 holes wins" Stroke Play ranking (`lbl_801486C8`)
+ * "highest total after 4 holes wins" Stroke Play ranking (`kVsRuleTotalScoreDescEn`)
  * - a genuine descending sort by score/time, computed once per scorecard
  * showing, not incrementally during gameplay.
  *
