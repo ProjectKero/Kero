@@ -51,11 +51,12 @@
 #include "game/MaybeInitShopState.h"
 #include "game/MaybeInitVsArenaState.h"
 #include "game/MaybeInitVsSetupState.h"
+#include "game/MaybeUpdateLogoState.h"
+#include "game/Nop_80006238.h"
 
 extern void MaybeInitLoadingScreenState(void);
 extern void MaybeUpdateLoadingScreenState(void);
 extern void MaybeExitLoadingScreenState(void);
-extern void MaybeUpdateLogoState(void);
 extern void UpdateLevelState(void);
 extern void MaybeInitCourseSelectState(void);
 extern void MaybeUpdateCourseSelectState(void);
@@ -100,7 +101,6 @@ extern void MaybeInitHolePreviewState(void);
 extern void MaybeUpdateHolePreviewState(void);
 extern void MaybeUpdateVsArenaState(void);
 extern void MaybeExitVsArenaState(void);
-extern void Nop_80006238(void);
 
 GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) MaybeExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */

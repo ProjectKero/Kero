@@ -17,8 +17,8 @@
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
+#include "game/Nop_800E1AEC.h"
 
-extern void Nop_800E1AEC(void);
 extern s32 fn_800DFFBC(s32, s32, s32, s32); /* real signature confirmed here: 4 args, not 3 - unclaimed, real address 0x800DFFBC */
 extern void fn_800E19EC(void); /* unclaimed, real address only */
 

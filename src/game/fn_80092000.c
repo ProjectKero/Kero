@@ -13,6 +13,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_800ABF8C.h"
+#include "game/MaybeSetSlotModeFlag.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
@@ -20,7 +21,6 @@
  * +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE, else
  * returns FALSE. Does not read/use any float argument register. */
 extern s32 fn_800ABDD4(void *out);
-extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);

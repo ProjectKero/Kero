@@ -6,6 +6,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ResetConfigStateByte2.h"
 #include "game/fn_8006E288.h"
+#include "game/Nop_80069BDC.h"
 
 /**
  * @note Address: 0x8002AC68
@@ -81,7 +82,6 @@ void MaybeForwardActorInitValue9(s32 unused, void *ctx) {
  * sweep pile.
  */
 void Thunk_8002AD0C(ActorEventRecord *dest, s32 *list) {
-    extern void Nop_80069BDC(s32 a, s32 b, s32 c);
 
     Nop_80069BDC((s32) g_levelData + 0x808, ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4, (s32) g_levelData);
 }

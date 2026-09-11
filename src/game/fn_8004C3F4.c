@@ -10,6 +10,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
+#include "game/MaybeSetRenderSlotFlags2.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -34,7 +35,6 @@ extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
  * would make that line a compile error. Not yet independently
  * reverified against retail bytes for this specific residual. */
 extern void *MaybeSetActorExtraDataShortField0x28(void *ctx, s32 value);
-extern void MaybeSetRenderSlotFlags2(void *ctx, s32 flag);
 /* Real 4-arg call shape observed here doesn't match the position of
  * the existing shared header's own float/int slots (game/fn_8002F544.h
  * declares (s32,u16,f32,s32)) - this function's own real disasm always

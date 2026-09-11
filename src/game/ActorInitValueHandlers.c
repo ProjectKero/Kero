@@ -51,6 +51,32 @@
 #include "game/MaybeGetGrowStateProgressComplete.h"
 #include "game/MaybeInitOwnerHandleAndForwardResolvedOffset.h"
 #include "game/MaybeInitSecondGrowState.h"
+#include "game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.h"
+#include "game/MaybeRotateAndSetActorExtraDataOrientationFields.h"
+#include "game/MaybeSetActorExtraDataOrientationVectorFields.h"
+#include "game/MaybeSetActorExtraDataScaledPositionFields0x10.h"
+#include "game/MaybeSpawnActorExtended1.h"
+#include "game/MaybeSpawnActorExtended2.h"
+#include "game/MaybeSpawnActorWithColor2.h"
+#include "game/MaybeUpdateLevelTallySoundAndCounter.h"
+#include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.h"
+#include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2.h"
+#include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1.h"
+#include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2.h"
+#include "game/OpAccumulateVec3Field0x38.h"
+#include "game/OpAdvanceSoundEngineByteCountersAndNotify.h"
+#include "game/OpAdvanceStateByteAndStorePayload0x150.h"
+#include "game/OpAllocTaskAndApplyExtendedSpawnFields1.h"
+#include "game/OpAllocTaskAndApplyExtendedSpawnFields2.h"
+#include "game/OpAllocTaskAndApplySpawnTemplate.h"
+#include "game/OpAllocTaskAndApplySpawnTemplateInline1.h"
+#include "game/OpAllocTaskAndApplySpawnTemplateInlineQuantized1.h"
+#include "game/OpAllocTaskWithRateBlockAndSpawnTemplate.h"
+#include "game/OpAndcActorExtraDataFlagBits.h"
+#include "game/OpAppendMotionTrailHistoryEntries.h"
+#include "game/OpAppendTrailBufferEntry.h"
+#include "game/OpApplyActorFlagAndSetExtraDataShortField0x1C.h"
+#include "game/OpApplyAxisAngleRotationToTaskSlots.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
@@ -439,10 +465,6 @@ extern void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *re
 extern void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
 extern void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list);
 extern void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list);
-extern void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
-extern void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list);
-extern void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *list);
-extern void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *list);
 extern void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list);
 extern void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list);
 extern void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list);
@@ -455,12 +477,7 @@ extern void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, v
 extern void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *list);
 extern void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list);
-extern void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *list);
-extern void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *list);
-extern void MaybeSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *list);
 extern void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list);
-extern void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *list);
-extern void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list);
 extern void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
 extern void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
@@ -473,31 +490,17 @@ extern void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list);
 extern void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list);
 extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
-extern void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list);
 extern void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list);
-extern void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list);
-extern void MaybeSpawnActorExtended2(ActorEventRecord *record, void *list);
-extern void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *list);
-extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *list);
-extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *list);
-extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *list);
-extern void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *list);
 extern void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *list);
 extern void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *list);
 extern void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *list);
 extern void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *list);
-extern void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, void *list);
 extern void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *list);
 extern void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *list);
 extern void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *list);
 extern void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *list);
-extern void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *list);
-extern void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *list);
-extern void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *list);
-extern void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *list);
-extern void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *list);
 extern void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *list);
 extern void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *list);
 extern void OpForwardValueAndFloat1(ActorEventRecord *record, void *list);
@@ -505,7 +508,6 @@ extern void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *lis
 extern void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *list);
 extern void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *list);
 extern void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *list);
-extern void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *list);
 extern void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void *list);
 extern void OpForwardFourValues3(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *list);
@@ -531,9 +533,7 @@ extern void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, vo
 extern void OpForwardIntVec3Float3(ActorEventRecord *record, void *list);
 extern void OpForwardIntVec3Float4(ActorEventRecord *record, void *list);
 extern void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list);
-extern void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *list);
 extern void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list);
-extern void OpAppendTrailBufferEntry(ActorEventRecord *record, void *list);
 extern void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list);
 extern void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list);
 extern void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list);

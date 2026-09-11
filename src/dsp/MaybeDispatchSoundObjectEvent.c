@@ -2,6 +2,9 @@
 #include "m2c_macros.h"
 #include "game/MaybeStartVoiceFade.h"
 #include "game/MaybeActivateSoundObjectSafe.h"
+#include "game/MaybeSetSoundObjectPositionSafe.h"
+#include "game/MaybeSetSoundObjectTrackParamSafe.h"
+#include "game/MaybeSetSoundObjectVolumeSafe.h"
 
 /* lbl_80271530 is the fixed 16-slot (stride 0x1868) sound-object pool
  * array MaybeAllocateSoundObject.c allocates from and fn_80105FEC.c
@@ -20,9 +23,6 @@ extern void *lbl_8029C5A0;
 extern void *lbl_8029C5A4;
 extern u8 lbl_80271530[0x1868 * 16];
 
-extern void MaybeSetSoundObjectPositionSafe(s32 arg0, s32 arg1, s32 arg2);
-extern void MaybeSetSoundObjectTrackParamSafe(s32 arg0, s32 arg1);
-extern void MaybeSetSoundObjectVolumeSafe(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* The 4th argument is really the address of a small on-stack struct
  * (flags word + y + x + pan, matching this file's own sp8/spC/sp10/sp14
  * layout), not a bare s32* - m2c's own guess only saw the first word. */

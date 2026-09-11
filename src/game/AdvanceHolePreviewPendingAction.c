@@ -9,11 +9,11 @@
 #include "game/HeapFreeThunk.h"
 #include "game/MaybeAllocViewportState.h"
 #include "game/MaybeMarkSlotType2.h"
+#include "game/MaybeSetTextWindowBuffer.h"
 
 extern void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 fn_800BEDD8(void *arg0, void **arg1, s32 arg2, s32 arg3);
 extern u32 MaybeCreateTextWindow(s32 msgSet, s32 language, s32 a, s32 b, s32 c, s32 d);
-extern void MaybeSetTextWindowBuffer(s32 *arg0, s32 arg1);
 extern void fn_800BECD8(s32 *arg0);
 extern void MaybeUpdateTextScrollTimer(s32 *textWindow, s32 *frameCopyPendingPtr);
 extern void ReleaseGameHeapResourceEntry(void *a);

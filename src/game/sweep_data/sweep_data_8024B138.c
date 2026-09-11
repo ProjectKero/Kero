@@ -110,6 +110,24 @@
 #include "game/MaybeReturnThirdArg36.h"
 #include "game/MaybeReturnThirdArg37.h"
 #include "game/MaybeReturnThirdArg38.h"
+#include "game/MaybeReturnThirdArg39.h"
+#include "game/MaybeReturnThirdArg4.h"
+#include "game/MaybeReturnThirdArg40.h"
+#include "game/MaybeReturnThirdArg5.h"
+#include "game/MaybeReturnThirdArg6.h"
+#include "game/MaybeReturnThirdArg7.h"
+#include "game/MaybeReturnThirdArg8.h"
+#include "game/MaybeReturnThirdArg9.h"
+#include "game/Nop_80059F54.h"
+#include "game/Nop_80083198.h"
+#include "game/Nop_80083CBC.h"
+#include "game/Nop_800AAB18.h"
+#include "game/Nop_800AB218.h"
+#include "game/Nop_800B9C20.h"
+#include "game/Nop_800B9C24.h"
+#include "game/Nop_800B9C28.h"
+#include "game/Nop_800BE6B8.h"
+#include "game/Nop_800BEB88.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1592,7 +1610,6 @@ extern void fn_800AA4D4(void);
 extern void fn_800AA480(void);
 extern void fn_800AA430(void);
 extern void fn_800AAB1C(void);
-extern void Nop_800AAB18(void);
 extern void fn_80033380(void);
 extern void fn_80033378(void);
 extern void fn_800343F8(void);
@@ -1602,7 +1619,6 @@ extern void fn_8005435C(void);
 extern void fn_800561B0(void);
 extern void fn_800566CC(void);
 extern void fn_80059F58(void);
-extern void Nop_80059F54(void);
 extern void fn_80042B18(void);
 extern void fn_80062008(void);
 extern void fn_800619FC(void);
@@ -1617,7 +1633,6 @@ extern void fn_8003DC4C(void);
 extern void fn_8003CEA4(void);
 extern void fn_8003C4A0(void);
 extern void fn_8004FEB8(void);
-extern void Nop_800AB218(void);
 extern void fn_80055D38(void);
 extern void fn_800556EC(void);
 extern void fn_800690F0(void);
@@ -1637,22 +1652,9 @@ extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
 extern void fn_800AE8A4(void);
 extern void fn_800B1C58(void);
-extern void* MaybeReturnThirdArg40(s32, s32, void*);
-extern void* MaybeReturnThirdArg39(s32, s32, void*);
-extern void* MaybeReturnThirdArg9(s32, s32, void*);
-extern void* MaybeReturnThirdArg8(s32, s32, void*);
-extern void* MaybeReturnThirdArg7(s32, s32, void*);
-extern void* MaybeReturnThirdArg6(s32, s32, void*);
-extern void* MaybeReturnThirdArg5(s32, s32, void*);
-extern void* MaybeReturnThirdArg4(s32, s32, void*);
 extern void fn_800B9C2C(void);
-extern void Nop_800B9C28(void);
-extern void Nop_800B9C24(void);
-extern void Nop_800B9C20(void);
 extern void fn_800BA844(void);
-extern void Nop_800BEB88(void);
 extern void fn_800BE6BC(void);
-extern void Nop_800BE6B8(void);
 extern void fn_800BE478(void);
 extern void fn_800BE398(void);
 extern void fn_800BE17C(void);
@@ -1663,10 +1665,8 @@ extern void fn_800BDF60(void);
 extern void fn_800BDE9C(void);
 extern void fn_80082ECC(void);
 extern void fn_80083CC0(void);
-extern void Nop_80083CBC(void);
 extern void fn_800BDDA4(void);
 extern void fn_80083794(void);
-extern void Nop_80083198(void);
 extern void fn_800831D0(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);

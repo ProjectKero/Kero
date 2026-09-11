@@ -15,6 +15,8 @@
 #include "game/fn_800A1E9C.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
+#include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
+#include "game/MaybeSetSlotModeFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -23,9 +25,7 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void fn_800111F4(s32 a, s32 b);
-extern void MaybeSetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s8 field0x7E);
 
 /* Same cross-file extern-mismatch situation game/fn_80095BFC.c's own
  * comment already documents for this address - kept in the 3-arg shape

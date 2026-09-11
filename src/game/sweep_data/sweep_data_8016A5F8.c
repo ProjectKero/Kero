@@ -111,6 +111,8 @@
 #include "game/DrawQuad.h"
 #include "game/ShopMenuGrid.h"
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
+#include "game/MaybeTryClaimFlaggedSlot.h"
+#include "game/MaybeTryClaimFlaggedSlot2.h"
 
 extern u8 lbl_8029DC98[];
 extern u8 lbl_80149F00[];
@@ -405,7 +407,6 @@ extern void fn_80091080(void);
 extern void fn_80090420(void);
 extern void fn_800901FC(void);
 extern void fn_80093C88(void);
-extern s32 MaybeTryClaimFlaggedSlot(void*);
 extern void fn_8008FE64(void);
 extern void fn_80096EE4(void);
 extern void fn_800966BC(void);
@@ -414,7 +415,6 @@ extern void fn_80095BFC(void);
 extern void fn_80095B94(void);
 extern void fn_80095194(void);
 extern void fn_80094F40(void);
-extern s32 MaybeTryClaimFlaggedSlot2(void*);
 extern void fn_80094BFC(void);
 extern void fn_8009D238(void);
 extern void fn_8009D064(void);

@@ -17,6 +17,8 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
+#include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
+#include "game/MaybeSetSlotModeFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,9 +27,7 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void fn_800111F4(s32 a, s32 b);
-extern void MaybeSetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s8 field0x7E);
 
 /* 3 call sites in this function all agree on this shape (void* actor,
  * void* anim, s32 flag) - confirmed via THIS file's own ground-truth

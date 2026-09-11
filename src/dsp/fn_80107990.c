@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_801087D0.h"
+#include "game/MaybeScaleU16ToInt.h"
 
 /* Sound-object voice-state array base pointer: fn_80107990 indexes it as
  * `(u8 *) lbl_8029C5D8 + arg0 * 0x404`, a 0x404-byte-stride record per
@@ -24,7 +25,6 @@ extern u16 fn_8011C7BC(void *arg0);
 extern u16 fn_8011C84C(void *arg0);
 extern u16 fn_8011BCEC(s32 arg0, u8 arg1, u8 arg2);
 extern s32 fn_80113624(u8 arg0, s32 arg1);
-extern s32 MaybeScaleU16ToInt(u16 value);
 extern u16 fn_8011C804(void *arg0, s32 arg1);
 extern void fn_8011DA08(s32 arg0, u16 arg1);
 

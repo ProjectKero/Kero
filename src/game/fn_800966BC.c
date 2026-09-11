@@ -12,6 +12,7 @@
 #include "game/fn_80095534.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_800ABF8C.h"
+#include "game/MaybeSetSlotModeFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -19,7 +20,6 @@
 #define ASM
 #endif
 
-extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 /* Real 3-arg call shape (ctx, index, arg2) confirmed via this
  * function's own 2 call sites - see game/fn_8004ADBC.c/game/fn_8000BAFC.c

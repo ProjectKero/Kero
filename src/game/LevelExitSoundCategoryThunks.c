@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/LevelExitSoundCategoryThunks.h"
+#include "game/MaybeSafeCallFn80108FFC.h"
+#include "game/MaybeSafeCallFn801090E0.h"
 
 /* Real functions are game/SoundCriticalSectionWrapperTriple.c's
  * MaybeSafeCallFn80108FFC/MaybeSafeCallFn801090E0 - critical-section-guarded
  * forwarders to still-undecompiled fn_80108FFC/fn_801090E0. Both of those
  * doc comments already name this exact cluster of thin per-category
  * wrappers as their (formerly still-undecompiled) sole call sites. */
-extern s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2);
-extern s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2);
 
 /**
  * @note Address: 0x800CD3C8

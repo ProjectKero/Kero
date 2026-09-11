@@ -14,6 +14,7 @@
 #include "game/fn_8012F588.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/MaybeSetSlotModeFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -21,7 +22,6 @@
 #define ASM
 #endif
 
-extern void MaybeSetSlotModeFlag(void *ctx, s32 flag);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 /* Real (ctx, marker, pad, dt) 4-arg call shape - same "resolve tail
  * delegate" role this whole aim/turn subsystem shares (compare
