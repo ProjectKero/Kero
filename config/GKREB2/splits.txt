@@ -1488,6 +1488,9 @@ game/fn_8009EF48.c:
 game/fn_8009F0EC.c:
 	.text       start:0x8009F0EC end:0x8009F32C
 
+game/MaybeUpdateMovieState.c:
+	.text       start:0x8009F32C end:0x8009F5CC
+
 game/MaybeExitMovieState.c:
 	.text       start:0x8009F5CC end:0x8009F668
 

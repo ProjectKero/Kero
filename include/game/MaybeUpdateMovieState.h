@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeUpdateMovieState(void);
+void MaybeUpdateMovieState(s32 elapsedFrames);
 
 #endif

@@ -1,0 +1,228 @@
+#include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/GameSystem.h"
+#include "game/RenderPipelineState.h"
+#include "game/StoreDualSlotValue.h"
+#include "game/AdvanceGrowState.h"
+#include "game/UpdateFadeState.h"
+#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/fn_800AD144.h"
+#include "game/fn_800BB594.h"
+#include "game/fn_800BC998.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
+#include "game/fn_8013F0F0.h"
+#include "game/fn_800BECD8.h"
+#include "game/fn_8008A920.h"
+#include "game/fn_8008ABF4.h"
+#include "game/fn_800BEC88.h"
+#include "game/sweep/fn_800BA768.h"
+#include "game/sweep_800BEC50.h"
+
+extern s32 g_actorManager;
+extern PadSlot *g_padStatus;
+extern s32 g_frameUpdateSuspended;
+extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitMovieState.c's own extern comment */
+extern u8 g_colorFadeWidget[0xA0];
+extern u8 g_fadeStateWidget[0x40];
+extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
+
+/* 15-entry function-pointer dispatch table indexed by `state->unk0`,
+ * shared by fn_8009EF48.c/fn_8009F0EC.c (entries 0/3/4 already landed)
+ * - see this file's own top comment for the remaining 11 unclaimed
+ * entries. */
+extern void *g_movieStateHandlers[15];
+typedef s32 (*MovieStateHandler)(void *state, PadSlot *pad, f32 dt);
+
+/* fn_800BA768's own real signature is `void fn_800BA768(void *widget)`
+ * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
+ * store is to `widget+0x2C`, leaving whatever value that store used in
+ * r3 at return, which THIS caller's very next instruction (a `bl` to
+ * MaybeGetLanguage with no intervening r3 load, confirmed via ground-
+ * truth disasm) genuinely relies on being left alone. Rather than
+ * fabricate a fake argument, MaybeGetLanguage is locally re-declared
+ * 0-arg here (matching the real `s32 MaybeGetLanguage(s32 unused)` from
+ * include/game/GetLanguage.h, with its own dead `unused` argument
+ * dropped) - same technique already used by game/SaveSlotSelectState.c
+ * for this exact fn_800BA768-then-MaybeGetLanguage call pair. */
+extern s32 MaybeGetLanguage(void);
+
+/* Real 1-arg signature confirmed via this call site (called once per
+ * elapsed-frame loop iteration with just `state`, return value unused) -
+ * not yet independently landed; size 0x2C4 suggests real per-frame movie
+ * UI/text-crawl work, not confirmed further. */
+extern void fn_8009DBB0(void *state);
+
+/**
+ * @note Address: 0x8009F32C
+ * @note Size: 0x2A0
+ *
+ * GAME_STATE_MOVIE (10)'s real per-frame update handler - see
+ * game/GameStates.c's own dispatch table. Real signature is
+ * `(s32 elapsedFrames)` (NOT the stale 0-arg prototype
+ * include/game/MaybeUpdateMovieState.h previously had - fixed alongside
+ * this file), same "elapsed-frame catch-up loop" convention already
+ * confirmed for game/SaveSlotSelectState.c's own
+ * MaybeUpdateSaveSlotSelectState - this function is in fact
+ * near-byte-identical in shape to that one (same field offsets for
+ * `widget`/+0x10, `frameCopyPendingPtr`/+0x54, `prevMessageKind`/+0x6D,
+ * `messageKind`/+0x72, same shared g_colorFadeWidget/g_fadeStateWidget/
+ * lbl_80169B4C globals, same tail housekeeping sequence), strongly
+ * suggesting this is a shared "hub state" update idiom reused across
+ * several game states (also seen in game/CharacterSelectState.c,
+ * game/CourseSelectStateUpdate.c, game/HubTransitionUpdate.c,
+ * game/LevelStateUpdate.c).
+ *
+ * First advances `state->unk8` (a continuously-running phase
+ * accumulator, same role/wrap-at-`12*pi` idiom as
+ * SaveSlotSelectState.pulsePhase) by `elapsedFrames * (1/30)`. Then runs
+ * the elapsed-frame catch-up loop: advances `state->unkC` (a free-
+ * running counter wrapping at 0x780, same role as
+ * SaveSlotSelectState.bgScrollPhase), refreshes `g_padStatus` via
+ * UpdatePadSystem(0) on every iteration after the first, dispatches
+ * through `g_movieStateHandlers[state->unk0](state, g_padStatus, 1/30)`
+ * and applies any non-`-1`/non-same-index result as a phase transition
+ * (saving the old index to `state->unk1`, resetting `state->unk2`'s
+ * own first-tick flag - see fn_8009EF48.c/fn_8009F0EC.c's own use of
+ * both), updates the shared hint/message widget at `state->unk10`
+ * whenever `state->unk72` (current message kind) differs from
+ * `state->unk6D` (the last-applied one) via fn_800BA768 +
+ * MaybeStoreDualSlotValue(widget, lbl_80169B4C[MaybeGetLanguage()]
+ * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
+ * when messageKind is 0 - runs the sound-source per-frame tick
+ * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
+ * (frameCopyPendingPtr) is set, fn_800BECD8(state->unk54); ticks
+ * `fn_800AD144(actorManager, dt)`/fn_800BB594/fn_800BC998(g_padStatus->
+ * trg, dt) (generic per-tick actor/pad housekeeping, same calls
+ * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
+ * update loops make) and advances g_colorFadeWidget/g_fadeStateWidget
+ * via MaybeAdvanceGrowState/MaybeUpdateFadeState when each is active.
+ *
+ * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
+ * text-window/render-state reset (MaybeResetTextWindows/
+ * MaybeSetTextRenderState), ticks `state->unk54`'s pending frame-copy
+ * via fn_800BEC88 (0-arg, gated), calls fn_8009DBB0(state) (real per-
+ * frame movie UI work, not independently decompiled), conditionally
+ * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
+ * exact same "flush render queue" tail every sibling hub-state update
+ * shares: fn_800BB32C(); fn_800BC8B8(); draw g_colorFadeWidget/
+ * g_fadeStateWidget if active (MaybeDrawColorFadeWidget/fn_8013F0F0);
+ * MaybeRestoreRenderState(); MaybeFinishFrameCopy(); and finally
+ * Thunk_800BEC64(state->unk54) if set.
+ *
+ * NonMatching: real logic 100% confirmed - every one of the 27 distinct
+ * call/global targets this function references appears exactly once on
+ * each side of tools/elfutil.py's own diff_symbol output (no missing or
+ * extra calls), including hand-mapping all 3 shared sda2 float-pool
+ * constants used throughout (the 0x4330000080000000 int-to-float magic
+ * double, 1.0f/30.0f the fixed per-tick delta, 37.699112f/12*pi the
+ * phase-wrap threshold) via a direct DOL byte dump. One real structural
+ * fix landed: caching `g_actorManager` and computing `handlers` right
+ * before the loop (not at function entry) to match retail's own real
+ * instruction placement - same technique game/SaveSlotSelectState.c's
+ * own comment documents for its near-identical shape. Remaining gap
+ * (142 real word diffs) is plain register-allocation/scheduling - not
+ * chased further given the size of this cluster (11 of
+ * g_movieStateHandlers' 15 entries remain unclaimed `fn_`-named
+ * functions), same bar as fn_8009EF48.c/fn_8009F0EC.c above and
+ * MaybeUpdateSaveSlotSelectState's own documented residuals.
+ */
+void MaybeUpdateMovieState(s32 elapsedFrames) {
+    void *state = lbl_8029C168;
+    s32 actorManager = g_actorManager;
+    MovieStateHandler *handlers;
+    s32 i;
+
+    *(f32 *) ((u8 *) state + 8) += (f32) elapsedFrames * (1.0f / 30.0f);
+    if (*(f32 *) ((u8 *) state + 8) > 37.699112f) {
+        *(f32 *) ((u8 *) state + 8) -= 37.699112f;
+    }
+
+    /* Real disasm computes handlers', g_colorFadeWidget's and
+     * g_fadeStateWidget's own base addresses together right here
+     * (immediately before the loop), not at function entry - same
+     * placement game/SaveSlotSelectState.c's own MaybeUpdateSaveSlotSelectState
+     * documents for its identical lbl_8016EFF0/g_colorFadeWidget/
+     * g_fadeStateWidget triple. */
+    handlers = (MovieStateHandler *) g_movieStateHandlers;
+
+    for (i = 0; i < elapsedFrames; i++) {
+        s32 result;
+
+        *(u32 *) ((u8 *) state + 0xC) += 1;
+        if (*(u32 *) ((u8 *) state + 0xC) >= 0x780) {
+            *(u32 *) ((u8 *) state + 0xC) = 0;
+        }
+
+        if (i > 0) {
+            g_padStatus = UpdatePadSystem(0);
+        }
+
+        result = handlers[*(u8 *) ((u8 *) state + 0)](state, g_padStatus, 1.0f / 30.0f);
+        if (result >= 0 && result != *(u8 *) ((u8 *) state + 0)) {
+            *(u8 *) ((u8 *) state + 1) = *(u8 *) ((u8 *) state + 0);
+            *(u8 *) ((u8 *) state + 0) = (u8) result;
+            *(u8 *) ((u8 *) state + 2) = 0;
+        }
+
+        if (*(s16 *) ((u8 *) state + 0x72) != *(u8 *) ((u8 *) state + 0x6D)) {
+            fn_800BA768(*(void **) ((u8 *) state + 0x10));
+            if (*(s16 *) ((u8 *) state + 0x72) > 0) {
+                s32 lang = MaybeGetLanguage();
+
+                MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
+                    ((u32 *) lbl_80169B4C[lang])[*(s16 *) ((u8 *) state + 0x72) - 1]);
+                *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~4;
+            } else {
+                *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) |= 4;
+            }
+            *(u8 *) ((u8 *) state + 0x6D) = (u8) *(s16 *) ((u8 *) state + 0x72);
+        }
+
+        fn_800AD144(actorManager, 1.0f / 30.0f);
+        fn_800BB594((s32) g_padStatus->trg, 1.0f / 30.0f);
+        fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
+
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeAdvanceGrowState(g_colorFadeWidget, 1.0f / 30.0f);
+        }
+        if (g_fadeStateWidget[0] != 0) {
+            MaybeUpdateFadeState(g_fadeStateWidget, 1.0f / 30.0f);
+        }
+
+        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
+            fn_800BECD8((s32 *) *(void **) ((u8 *) state + 0x54));
+        }
+
+        fn_8008ABF4(*(s32 *) ((u8 *) state + 0x1C), 1.0f / 30.0f);
+    }
+
+    if (g_frameUpdateSuspended == 0) {
+        MaybeResetTextWindows();
+        MaybeSetTextRenderState();
+
+        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
+            fn_800BEC88();
+        }
+
+        fn_8009DBB0(state);
+
+        if (*(u8 *) ((u8 *) state + 0) == 0) {
+            fn_8008A920(*(s32 *) ((u8 *) state + 0x1C));
+        }
+
+        fn_800BB32C();
+        fn_800BC8B8();
+        if (g_colorFadeWidget[0] != 0) {
+            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        }
+        if (g_fadeStateWidget[0] != 0) {
+            fn_8013F0F0();
+        }
+        MaybeRestoreRenderState();
+        MaybeFinishFrameCopy();
+        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
+            Thunk_800BEC64((s32 *) *(void **) ((u8 *) state + 0x54));
+        }
+    }
+}

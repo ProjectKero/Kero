@@ -139,7 +139,7 @@ struct {
     void* p13;
     void* p14;
     void* p15;
-} lbl_80172BC0 = {
+} g_movieStateHandlers = {
     (void*)((u8*)fn_8009F0EC),
     (void*)((u8*)InitConfigDependentState),
     (void*)((u8*)fn_8009ED88),
