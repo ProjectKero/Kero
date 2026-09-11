@@ -78,15 +78,22 @@ extern void fn_800AEDDC(s32 a, s32 b, void *c); /* no shared header exists proje
  * against ground-truth disasm - no missing/extra logic; the switch's case
  * bodies were even reordered in source to reproduce retail's own real
  * compare-chain block layout exactly, which alone closed the diff from 102
- * down to 12 real word diffs). The remaining 12/584 real words are two
- * confirmed pure register/instruction-selection ties MWCC's own -O4 chose
- * differently regardless of source rephrasing (both tried extensively:
- * pointer-accumulator vs index-multiply vs array-of-row-typed indexing for
- * the matched-record field read, and multiple XOR/OR operand orderings for
- * the g_saveDataBuffer cross-check) - `add+lwz` vs `addi+lwzx` for the
- * matched record's `+0x5F60` field read, and a 2-register swap (r0/r4 vs
- * r3/r5) in the g_saveDataBuffer+8/+0xC XOR-then-OR block. Not chased
- * further.
+ * down to 12 real word diffs).
+ *
+ * The matched record's `+0x5F60` field read's `add+lwz` vs `addi+lwzx`
+ * register/instruction-selection tie (3 of those 12 diffs) is now CLOSED:
+ * computing `rec` via two SEQUENTIAL statements instead of one combined
+ * pointer-arithmetic expression - `rec = (u8 *) state; rec = rec +
+ * index * 0x5B40;` rather than `rec = (u8 *) state + index * 0x5B40;` -
+ * makes MWCC's -O4 pick retail's real `add+lwz` shape (confirmed via a
+ * real project rebuild, same technique that also fixed the identical tie
+ * in game/fn_8009E0C4.c). Remaining 9/584 real words are a single
+ * confirmed pure register-selection tie: a 2-register swap (r0/r4 vs
+ * r3/r5) in the g_saveDataBuffer+8/+0xC XOR-then-OR block. Tried multiple
+ * XOR/OR operand orderings by hand plus 2 separate decomp-permuter genetic
+ * runs (~4,450 combined tie-or-better candidates, ~100 minutes of search,
+ * best score never beat 70/0 in either run) - a confirmed plateau, not
+ * chased further.
  */
 s32 fn_8009E96C(void *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -110,7 +117,8 @@ s32 fn_8009E96C(void *state, PadSlot *pad, f32 dt) {
             return 8;
         }
 
-        rec = (u8 *) state + index * 0x5B40;
+        rec = (u8 *) state;
+        rec = rec + index * 0x5B40;
         fieldVal = *(s32 *) (rec + 0x5F60);
         fn_800AEDDC(0, fieldVal, (u8 *) state + 0x2DF9E0);
         *(u8 *) ((u8 *) state + 2) = 1;
