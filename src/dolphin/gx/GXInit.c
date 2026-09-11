@@ -51,6 +51,19 @@ void* __cpReg = NULL;
 void* __peReg = NULL;
 void* __memReg = NULL;
 
+/* GX_GET_MEM_REG: real SDK macro (dolphin/gx/GXData.h), kept file-local
+ * rather than pulled in via that header - GXData.h's own static-inline
+ * GXReadMEMReg wrapper (whose real caller, __GXShutdown below, is the only
+ * confirmed real Kero use of any of it) does NOT get auto-inlined by MWCC
+ * here even though it's marked "inline" (confirmed: including GXData.h and
+ * calling GXReadMEMReg(addrLo, addrHi) directly compiles to a real `bl
+ * GXReadMEMReg` at both call sites, 320 bytes vs retail's real 400 - retail
+ * genuinely inlines it, per direct disasm). __GXShutdown below hand-inlines
+ * the same tearing-safe 64-bit split-read loop GXReadMEMReg's real body
+ * uses, via this macro directly, to reproduce retail's real inlined shape
+ * instead of relying on the auto-inliner. */
+#define GX_GET_MEM_REG(offset) (*(volatile u16*)((volatile u16*)(__memReg) + (offset)))
+
 static u16 DefaultTexData[] ATTRIBUTE_ALIGN(32) = {
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
@@ -81,11 +94,6 @@ static u32 GXTexRegionAddrTable[] = {
     0x40000, 0x90000, 0x60000, 0xB0000, 0x80000, 0x10000, 0xA0000, 0x30000, 0x80000, 0x50000, 0xA0000, 0x70000,
 };
 
-/* __GXShutdown/__GXDefaultTexRegionCallback/__GXDefaultTlutRegionCallback:
- * their Kero addresses (0x800E92D8/0x800E93D4/0x800E93F8, contiguous, end
- * exactly at GXInit's start 0x800E9588) sit OUTSIDE this file's claimed
- * 0x800E9588-0x800EA658 range (still an unclaimed auto blob) - real bodies
- * not yet ported, see their prototypes in GXInit.h. */
 static OSResetFunctionInfo GXResetFuncInfo = { __GXShutdown, 127 };
 
 /* render-mode data objects: real names/addresses confirmed via the
@@ -114,6 +122,138 @@ static void DisableWriteGatherPipe(void) {
     hid2 = PPCMfhid2();
     hid2 &= ~0x40000000;
     PPCMthid2(hid2);
+}
+
+/**
+ * @note Address: 0x800E92D8
+ * @note Size: 0xFC
+ *
+ * Direct port of pikmin2's real GXInit.c __GXDefaultTexRegionCallback.
+ * Prepended here since contiguous with __GXDefaultTlutRegionCallback below
+ * (which is itself contiguous with __GXShutdown, then GXInit).
+ */
+GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj* obj, GXTexMapID id) {
+    GXTexFmt format;
+    GXBool isMipMap;
+
+    format = GXGetTexObjFmt(obj);
+    isMipMap = GXGetTexObjMipMap(obj);
+    id = (GXTexMapID)(id % GX_MAX_TEXMAP);
+
+    switch (format) {
+    case GX_TF_RGBA8:
+        if (isMipMap) {
+            return &__GXData->TexRegions2[id];
+        }
+        return &__GXData->TexRegions1[id];
+
+    case GX_TF_C4:
+    case GX_TF_C8:
+    case GX_TF_C14X2:
+        return &__GXData->TexRegions0[id];
+
+    default:
+        if (isMipMap) {
+            return &__GXData->TexRegions1[id];
+        }
+        return &__GXData->TexRegions0[id];
+    }
+}
+
+/**
+ * @note Address: 0x800E93D4
+ * @note Size: 0x24
+ *
+ * Direct port of pikmin2's real GXInit.c __GXDefaultTlutRegionCallback.
+ * Contiguous with __GXDefaultTexRegionCallback above.
+ */
+GXTlutRegion* __GXDefaultTlutRegionCallback(u32 tlut) {
+    if (tlut >= GX_MAX_TLUT_ALL) {
+        return NULL;
+    }
+
+    return &__GXData->TlutRegions[tlut];
+}
+
+/**
+ * @note Address: 0x800E93F8
+ * @note Size: 0x190
+ *
+ * Direct port of pikmin2's real GXInit.c __GXShutdown. Contiguous with
+ * __GXDefaultTlutRegionCallback above; also referenced by GXResetFuncInfo
+ * near the top of this file.
+ */
+BOOL __GXShutdown(BOOL final) {
+    static u32 peCount;
+    static OSTime time;
+    static u32 calledOnce = 0;
+
+    u32 newPeCount;
+    OSTime newTime;
+
+    if (!final) {
+        if (!calledOnce) {
+            /* hand-inlined GXReadMEMReg(0x28, 0x27) - see GX_GET_MEM_REG's
+             * own comment above for why this isn't a real function call. */
+            u32 hiStart, hiNew, lo;
+            hiStart = GX_GET_MEM_REG(0x27);
+            do {
+                hiNew = hiStart;
+                lo = GX_GET_MEM_REG(0x28);
+                hiStart = GX_GET_MEM_REG(0x27);
+            } while (hiStart != hiNew);
+            peCount = (hiStart << 16) | lo;
+
+            time = OSGetTime();
+            calledOnce = 1;
+            return GX_FALSE;
+        }
+
+        newTime = OSGetTime();
+        {
+            /* hand-inlined GXReadMEMReg(0x28, 0x27), 2nd call site. */
+            u32 hiStart, hiNew, lo;
+            hiStart = GX_GET_MEM_REG(0x27);
+            do {
+                hiNew = hiStart;
+                lo = GX_GET_MEM_REG(0x28);
+                hiStart = GX_GET_MEM_REG(0x27);
+            } while (hiStart != hiNew);
+            newPeCount = (hiStart << 16) | lo;
+        }
+
+        if (newTime - time < 10) {
+            return GX_FALSE;
+        }
+
+        if (newPeCount != peCount) {
+            peCount = newPeCount;
+            time = newTime;
+            return GX_FALSE;
+        }
+
+    } else {
+        GXSetBreakPtCallback(NULL);
+        GXSetDrawSyncCallback(NULL);
+        GXSetDrawDoneCallback(NULL);
+
+        GX_WRITE_U32(0);
+        GX_WRITE_U32(0);
+        GX_WRITE_U32(0);
+        GX_WRITE_U32(0);
+        GX_WRITE_U32(0);
+
+        PPCSync();
+
+        GX_SET_CP_REG(1, 0);
+        GX_SET_CP_REG(2, 3);
+
+        __GXData->abtWaitPECopy = GX_TRUE;
+
+        __GXAbort();
+    }
+
+    return GX_TRUE;
 }
 
 /**

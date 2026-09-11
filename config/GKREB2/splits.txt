@@ -2596,21 +2596,21 @@ dolphin/card/CARDRename.c:
 	.text       start:0x800E9094 end:0x800E92D8
 
 dolphin/gx/GXInit.c:
-	.text       start:0x800E9588 end:0x800EA658
+	.text       start:0x800E92D8 end:0x800EA658
 	.data       start:0x80259CE0 end:0x80259F1C
 	.bss        start:0x8026B240 end:0x8026B870
 	.sdata      start:0x8029BEE0 end:0x8029BEE8
 
 dolphin/gx/GXFifo.c:
-	.text       start:0x800EA78C end:0x800EAD90
+	.text       start:0x800EA658 end:0x800EAD90
 	.sbss       start:0x8029C4D8 end:0x8029C4F0
 
 game/OSInternalStateGap5.c:
 	.sbss       start:0x8029C4F0 end:0x8029C510
 
 dolphin/gx/GXAttr.c:
-	.text       start:0x800EAD90 end:0x800EB470
-	.data       start:0x80259F1C end:0x80259FCC
+	.text       start:0x800EAD90 end:0x800EB6F0
+	.data       start:0x80259F1C end:0x8025A010
 	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
@@ -2621,7 +2621,7 @@ dolphin/gx/GXGeometry.c:
 	.text       start:0x800EC30C end:0x800EC648
 
 dolphin/gx/GXFrameBuf_4.c:
-	.text       start:0x800EC648 end:0x800EC8B8
+	.text       start:0x800EC648 end:0x800EC9E8
 
 dolphin/gx/GXFrameBuf_2.c:
 	.text       start:0x800EC9E8 end:0x800ECA64
