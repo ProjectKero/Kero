@@ -737,6 +737,9 @@ game/CalcProjectileRange.c:
 game/SetActorSubStateAnglesAt0x44.c:
 	.text       start:0x80041B08 end:0x80041B44
 
+game/fn_80041C40.c:
+	.text       start:0x80041C40 end:0x80041C88
+
 game/fn_80041C88.c:
 	.text       start:0x80041C88 end:0x80041CD4
 
@@ -1268,6 +1271,9 @@ game/BottleCapState.c:
 
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
+
+game/fn_8008CAB0.c:
+	.text       start:0x8008CAB0 end:0x8008CB1C
 
 game/SetSlotVec3Field.c:
 	.text       start:0x8008DD60 end:0x8008DE7C
@@ -3118,6 +3124,9 @@ game/fn_8012BF64.c:
 
 game/fn_8012C180.c:
 	.text       start:0x8012C180 end:0x8012C2B0
+
+game/fn_8012C2B0.c:
+	.text       start:0x8012C2B0 end:0x8012C390
 
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
