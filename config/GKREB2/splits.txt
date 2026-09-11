@@ -2105,7 +2105,7 @@ game/DrawHolePreviewModeSelector.c:
 	.text       start:0x800C64B8 end:0x800C66CC
 
 game/HolePreviewState.c:
-	.text       start:0x800C66CC end:0x800C6708
+	.text       start:0x800C66CC end:0x800C6888
 
 game/MaybeUpdateSoundTestState.c:
 	.text       start:0x800C6888 end:0x800C69D4
