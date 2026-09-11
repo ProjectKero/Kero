@@ -2080,6 +2080,12 @@ game/PlayUISound.c:
 game/StereoMonoModeThunk.c:
 	.text       start:0x800CC608 end:0x800CC628
 
+game/MaybeSetSeVolume.c:
+	.text       start:0x800CC628 end:0x800CC658
+
+game/MaybeSetBgmVolume.c:
+	.text       start:0x800CC658 end:0x800CC688
+
 game/GetActorType13ExtraDataSize.c:
 	.text       start:0x800CC688 end:0x800CC690
 
@@ -3184,6 +3190,9 @@ game/fn_8012D2B4.c:
 
 game/sweep/sweep_8012D48C.c:
 	.text       start:0x8012D48C end:0x8012D4A0
+
+game/fn_8012D4A0.c:
+	.text       start:0x8012D4A0 end:0x8012D4F8
 
 game/InitCounterState.c:
 	.text       start:0x8012D4F8 end:0x8012D560

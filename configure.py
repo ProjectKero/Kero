@@ -1453,6 +1453,8 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValues35Target.c"),  # Thunk_800CBC24: true 100% - target of game/ForwardTwoValues35.c.
             Object(Matching, "game/PlayUISound.c"),  # MaybePlayUISound: TRUE 100% - forwards soundId to fn_800CD3C8(soundId, 0x7f, 0x40).
             Object(Matching, "game/StereoMonoModeThunk.c"),  # Thunk_800CC608: true 100% - caller game/OptionsMenu.c.
+            Object(Matching, "game/MaybeSetSeVolume.c"),  # m2c_sweep gap scan: real name already assigned via symbols.txt, body freshly landed - see file's own top comment. TRUE 100%.
+            Object(Matching, "game/MaybeSetBgmVolume.c"),  # m2c_sweep gap scan: real name already assigned via symbols.txt, body freshly landed - see file's own top comment. TRUE 100%.
             Object(Matching, "game/GetActorType13ExtraDataSize.c"),  # fn_800CC688: true 100% - caller game/AllocActor.c.
             Object(Matching, "game/ForwardVoidCallToFn800CDE7C.c"),  # Thunk_800CCF74: true 100% - caller game/GameBoot.c.
         ],
@@ -1622,6 +1624,7 @@ config.libs = [
             Object(Matching, "game/fn_8012D284.c"),  # fn_8012D284: resets a 3x3 float block (+0xC..+0x2C) to identity. TRUE 100%. Found via m2c_sweep automated scan.
             Object(NonMatching, "game/fn_8012D2B4.c"),  # fn_8012D2B4: first-time decompile - caller MaybeInitPicwickState (game/PicwickState.c), passed its own actor manager's +0xC "player" sub-object. Per-actor fog/curve-parameter setup (SetRenderOption FOG_NEAR_Z/FOG_FAR_Z at the end). Fixed 2 real m2c argument-count bugs by hand (a 2nd SinCosPoly call's dropped 3rd argument, and fn_80140A30's call here over-guessed at 4 args instead of its own confirmed 2) plus a real float-to-int-conversion bug (SetRenderOption's 2nd arg is a raw word read, not a numeric cast) - logic fully confirmed; remaining gap is a register-allocation tie around one value's cross-call lifetime - see file's own comment.
             Object(Matching, "game/sweep/sweep_8012D48C.c"),
+            Object(Matching, "game/fn_8012D4A0.c"),  # m2c_sweep gap scan: viewport-progress-widget setup helper - see file's own top comment. TRUE 100% (raw_bytes_match's only reported diff is the anonymous-vs-named pooled int-to-float bias-double-constant relocation, same accepted class as ansi_fp.c/frexp.c/ldexp.c/k_cos.c/Pad_6.c elsewhere in this project).
             Object(Matching, "game/InitCounterState.c"),  # MaybeInitCounterState (was fn_8012D4F8): true 100% - memset(ctx, 0, 0x28) then sets 6 small flag/counter fields to their initial values. Merged with its address-contiguous neighbor GetMessageTexCacheSlot (was fn_8012D54C, formerly game/GetMessageTexCacheSlot.c): TRUE 100%, 5/5 instructions - tiny slot-pointer helper (base + index*0x24 + 0x14). Called from BindTextRenderState.c/MessageTextureCache.c/FlushMessageTextureCacheEntry.c.
             Object(Matching, "game/sweep/sweep_8012D744.c"),
             Object(Matching, "game/sweep/sweep_8012D7D0.c"),
