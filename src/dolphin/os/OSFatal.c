@@ -5,7 +5,18 @@
 #include <dolphin/gx/GXMisc.h>
 #include <dolphin/ai.h>
 #include <dolphin/hw_regs.h>
+#include <string.h>
 #include "dolphin/os/OSFatal.h"
+
+/* Only the EXI prototypes actually needed here - dolphin/exi/EXIBios.h's
+ * own __EXIRegs redeclaration conflicts with hw_regs.h's (both already
+ * included transitively project-wide; a real pre-existing header issue,
+ * not touched here). */
+BOOL EXISync(s32 chan);
+BOOL EXIDeselect(s32 chan);
+BOOL EXILock(s32 chan, u32 dev, void *unlockedCallback);
+BOOL EXIUnlock(s32 chan);
+void *EXISetExiCallback(s32 chan, void *callback);
 
 /**
  * @note Address: 0x800D1FE4
@@ -123,4 +134,166 @@ void OSFatal(GXColor *fg, GXColor *bg, const char *msg, u32 bgValue) {
     state->param.msg = msg;
 
     OSSwitchFiber((u32) MaybeRenderErrorScreen, (u32) OSGetArenaHi());
+}
+
+/* Real named .sdata2 constants - the standard ITU-R BT.601-style RGB to
+ * YUV (YCbCr) conversion coefficients dolsdk2004's own RGB2YUV uses
+ * verbatim; confirmed byte-for-byte via a direct retail-DOL float dump,
+ * not just structural similarity. kYuvCoeffB0439 is genuinely reused for
+ * both Cb's b-coefficient and Cr's r-coefficient (same real literal
+ * value in both places in dolsdk2004's own source), matching this
+ * project's own anonymous-vs-named pooled constant rule. */
+extern const f32 kYuvOffsetHalf;   /* 0.5f */
+extern const f32 kYuvOffset16;     /* 16.0f */
+extern const f32 kYuvCoeffB0098;   /* 0.098f */
+extern const f32 kYuvCoeffR0257;   /* 0.257f */
+extern const f32 kYuvCoeffG0504;   /* 0.504f */
+extern const f32 kYuvOffset128;    /* 128.0f */
+extern const f32 kYuvCoeffB0439;   /* 0.439f */
+extern const f32 kYuvCoeffR0148Neg; /* -0.148f */
+extern const f32 kYuvCoeffG0291;   /* 0.291f */
+extern const f32 kYuvCoeffG0368;   /* 0.368f */
+extern const f32 kYuvCoeffB0071;   /* 0.071f */
+extern const f32 kYuvMax235;       /* 235.0f */
+extern const f32 kYuvMax240;       /* 240.0f */
+
+/**
+ * @note Address: N/A
+ * @note Size: N/A
+ *
+ * Real SDK name/body, verbatim (dolsdk2004's src/os/OSFatal.c RGB2YUV) -
+ * fully inlined by -inline auto (2 real call sites, both in
+ * MaybeRenderErrorScreen below).
+ */
+static GXColor RGB2YUV(GXColor rgb) {
+    f32 y, cb, cr;
+    GXColor yuv;
+
+    y = kYuvOffsetHalf + (kYuvOffset16 + ((kYuvCoeffB0098 * (f32) rgb.b) + ((kYuvCoeffR0257 * (f32) rgb.r) + (kYuvCoeffG0504 * (f32) rgb.g))));
+    cb = kYuvOffsetHalf + (kYuvOffset128 + ((kYuvCoeffB0439 * (f32) rgb.b) + ((kYuvCoeffR0148Neg * (f32) rgb.r) - (kYuvCoeffG0291 * (f32) rgb.g))));
+    cr = kYuvOffsetHalf + (kYuvOffset128 + (((kYuvCoeffB0439 * (f32) rgb.r) - (kYuvCoeffG0368 * (f32) rgb.g)) - (kYuvCoeffB0071 * (f32) rgb.b)));
+
+    yuv.r = (y > kYuvMax235) ? kYuvMax235 : (y < kYuvOffset16) ? kYuvOffset16 : y;
+    yuv.g = (cb > kYuvMax240) ? kYuvMax240 : (cb < kYuvOffset16) ? kYuvOffset16 : cb;
+    yuv.b = (cr > kYuvMax240) ? kYuvMax240 : (cr < kYuvOffset16) ? kYuvOffset16 : cr;
+    yuv.a = 0;
+
+    return yuv;
+}
+
+extern void MaybeDrawErrorScreenText(void *xfb, s32 width, s32 height, GXColor *color, s32 x, s32 y, u16 leading, const char *msg); /* 0x800D1C08, still unclaimed */
+
+/**
+ * @note Address: N/A
+ * @note Size: N/A
+ *
+ * Real SDK name/body, verbatim (dolsdk2004's src/os/OSFatal.c
+ * ScreenClear) - fills a YUY2 framebuffer with a solid color (Y,Cb,Y,Cr
+ * repeating every 4 bytes = 2 pixels). Fully inlined by -inline auto
+ * (single call site, MaybeRenderErrorScreen below).
+ */
+static void ScreenClear(void *xfb, u16 xfbW, u16 xfbH, GXColor yuv) {
+    int i, j;
+    u8 *ptr = xfb;
+
+    for (i = 0; i < xfbH; i++) {
+        for (j = 0; j < xfbW; j += 2) {
+            *ptr++ = yuv.r;
+            *ptr++ = yuv.g;
+            *ptr++ = yuv.r;
+            *ptr++ = yuv.b;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800D2234
+ * @note Size: 0x684
+ *
+ * Real SDK name unconfirmed (dolsdk2004 calls its own counterpart
+ * `Halt`, a `static` function with no independent SDK-canonical name) -
+ * matches its overall shape closely: relocate the fatal message into a
+ * fresh arena buffer, allocate a font+framebuffer, clear the framebuffer
+ * to RGB2YUV(bg), configure video, draw the message via
+ * MaybeDrawErrorScreenText (dolsdk2004's own equivalent, ScreenReport,
+ * calls OSGetFontTexel per-glyph instead of MaybeDrawErrorScreenText's
+ * own MaybeBlitErrorScreenGlyph - a real, already-documented difference,
+ * see that function's own comment), flush, un-black the screen, report
+ * to the console, and halt. The real EXI-lock/unlock loop dolsdk2004
+ * keeps in OSFatal lives HERE instead in this build (confirmed via
+ * disasm - EXISetExiCallback/EXILock/EXIUnlock/EXISync all real,
+ * addressed calls) - not a simplification, just moved relative to the
+ * reference. The font allocation size is real and SJIS/ANSI-aware
+ * (OS_FONT_DATA_SIZE_SJIS/ANSI, dolphin/os/OSFont.h) unlike dolsdk2004's
+ * fixed 0xA1004 - a genuine, confirmed difference from that older/newer
+ * reference revision.
+ *
+ * NonMatching: real logic 100% confirmed (every call target/argument,
+ * the RGB2YUV coefficients - confirmed via a direct retail-DOL float
+ * dump, not just structural similarity -, the EXI sequence, and the
+ * MaybeDrawErrorScreenText 8-argument call site all verified against
+ * ground-truth disasm). The real gap is concentrated in RGB2YUV's own
+ * float scheduling: MWCC's `-fp_contract on` fused-multiply-add
+ * selection for the Y/Cb/Cr expressions doesn't reproduce retail's
+ * exact instruction grouping even though every intermediate value's
+ * real formula matches dolsdk2004's source verbatim - a notoriously
+ * fragile class of gap (exact source-level parenthesization/statement
+ * order can flip which fmadds/fmsubs/fnmsubs the compiler picks), not
+ * chased to byte-parity this pass. `g_osFatalState`'s address also
+ * isn't materialized as early as retail's own prologue does (a
+ * cross-call-boundary register-pressure scheduling difference on a
+ * function this large, unlike the much smaller OSFatal where the same
+ * lever worked immediately) - not resolved either.
+ */
+void MaybeRenderErrorScreen(void) {
+    OSFatalState *state = &g_osFatalState;
+    OSFontHeader *fontData;
+    u8 *xfb;
+    u32 len;
+    u32 count;
+    GXColor color;
+
+    OSEnableInterrupts();
+
+    len = strlen(state->param.msg) + 1;
+    state->param.msg = memmove(OSAllocFromArenaLo(len, 0x20), state->param.msg, len);
+
+    EXISetExiCallback(0, NULL);
+    EXISetExiCallback(2, NULL);
+    while (!EXILock(0, 1, NULL)) {
+        EXISync(0);
+        EXIDeselect(0);
+        EXIUnlock(0);
+    }
+    EXIUnlock(0);
+    while ((__EXIRegs[3] & 1) == 1) {
+    }
+
+    fontData = OSAllocFromArenaLo(OSGetFontEncode() == OS_FONT_ENCODE_SJIS ? OS_FONT_DATA_SIZE_SJIS : OS_FONT_DATA_SIZE_ANSI, 0x20);
+    OSLoadFont(fontData, OSGetArenaLo());
+
+    xfb = OSAllocFromArenaLo(0x96000, 0x20);
+    color = RGB2YUV(state->param.bg);
+    ScreenClear(xfb, 640, 480, color);
+    VISetNextFrameBuffer(xfb);
+    ConfigureVideo(640, 480);
+    VIFlush();
+
+    count = VIGetRetraceCount();
+    while ((s32) (VIGetRetraceCount() - count) < 2) {
+    }
+
+    color = RGB2YUV(state->param.fg);
+    MaybeDrawErrorScreenText(xfb, 640, 480, &color, 0x30, 0x64, fontData->leading, state->param.msg);
+    DCFlushRange(xfb, 0x96000);
+    VISetBlack(FALSE);
+    VIFlush();
+
+    count = VIGetRetraceCount();
+    while ((s32) (VIGetRetraceCount() - count) < 1) {
+    }
+
+    OSDisableInterrupts();
+    OSReport("%s\n", state->param.msg);
+    PPCHalt();
 }
