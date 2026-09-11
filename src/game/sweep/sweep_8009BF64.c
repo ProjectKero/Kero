@@ -58,6 +58,7 @@
  * without breaking the rest of the match. Not chased further this
  * pass. */
 #include <dolphin/types.h>
+#include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 
@@ -71,7 +72,6 @@ M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
-s32 fn_800E66A8(s32, s32 *, s32 *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -122,7 +122,7 @@ s32 fn_8009BF64(void *arg0) {
         M2C_FIELD(arg0, void **, 0x14) = temp_r3;
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
-    temp_r3_2 = fn_800E66A8(0, &sp8, &spC);
+    temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3_2) {
     case -1:
         var_r3 = 0;

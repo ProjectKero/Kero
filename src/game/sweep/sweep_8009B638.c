@@ -11,7 +11,8 @@
  * setup entries (no state sub-machine, no search loop) - straight-line
  * fn_800BC6D0 config-build + per-language/per-slot table lookups
  * (same lbl_80169FF8 6x8-byte table as fn_8009BC80/fn_8009B8C4's own
- * case 0), then an fn_800E66A8/fn_800BC10C completion poll identical in
+ * case 0), then a CARDProbeEx (2026-09-10: real name, was fn_800E66A8)
+ * /fn_800BC10C completion poll identical in
  * shape to those same sibling entries' own case 1 - this poll's "confirm
  * erase" branch clears the selected slot's own "KD" magic bit in
  * g_saveDataBuffer (the same 4-slot save-data buffer sweep_8009C960.c/
@@ -85,6 +86,7 @@
  * residual shape confirmed on sibling sweep_8009BC80.c/sweep_8009BF64.c.
  * Not chased further this pass. */
 #include <dolphin/types.h>
+#include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
 #include "game/fn_8009A02C.h"
@@ -99,7 +101,6 @@ M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK fn_800BC618(void *);
 void *fn_800BC6D0(void *, s32, void *);
-s32 fn_800E66A8(s32, s32 *, s32 *);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern u8 g_saveDataBuffer[0x418];
@@ -148,7 +149,7 @@ s32 fn_8009B638(void *arg0) {
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
     var_r29 = -1;
-    temp_r3_2 = fn_800E66A8(0, &sp8, &spC);
+    temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3_2) {
     case -1:
         var_r3 = 0;
