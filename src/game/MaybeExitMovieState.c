@@ -43,36 +43,35 @@ extern void fn_800BC7EC(void);
  * the actor manager; frees the whole state blob via GameHeapFree;
  * clears the state pointer.
  *
- * NonMatching, 17/42 real word diffs, the SAME root cause already
- * documented in game/MaybeExitGashaponState.c/game/MaybeExitSlideshowState.c:
- * retail spills `state` into a callee-saved register (r31) and keeps it
- * live across every call, while this compile reloads the global fresh
- * at each use site. One real bug caught and fixed via elfutil.py
+ * TRUE 100% match. One real bug caught and fixed via elfutil.py
  * diff_symbol's own relocation-name check: FreeRecordHeapBuffers was
  * initially mis-declared as `fn_800BB074` despite symbols.txt already
- * naming it. The remaining gap is not re-tried by hand (declaration-
- * order and the `register` keyword both already confirmed zero effect
- * on this exact residual class on 2 sibling functions) - a permuter run
- * is the real next step.
+ * naming it. The remaining gap (an earlier pass's doc comment here had
+ * it backwards) was not a register-allocation tie-break either: retail
+ * never spills `state` into a callee-saved register at all - it
+ * re-reads `lbl_8029C168` fresh via `@sda21` at each of its 6 real use
+ * sites, including deferring the very first read until AFTER the
+ * MaybeSetAmbientSoundChannel call (this file's old top-of-function
+ * `void *state = lbl_8029C168;` local forced an eager load before that
+ * call plus the r31 spill/wider stack frame that didn't match). Same
+ * fix as game/MaybeExitGashaponState.c/game/MaybeExitSlideshowState.c.
  */
 void MaybeExitMovieState(void) {
-    void *state = lbl_8029C168;
-
     MaybeSetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) state + 0x10) != NULL) {
-        FreeRecordHeapBuffers(*(void **) ((u8 *) state + 0x10));
+    if (*(void **) ((u8 *) lbl_8029C168 + 0x10) != NULL) {
+        FreeRecordHeapBuffers(*(void **) ((u8 *) lbl_8029C168 + 0x10));
     }
-    if (*(void **) ((u8 *) state + 0x54) != NULL) {
-        fn_800BEF70(*(void **) ((u8 *) state + 0x54));
+    if (*(void **) ((u8 *) lbl_8029C168 + 0x54) != NULL) {
+        fn_800BEF70(*(void **) ((u8 *) lbl_8029C168 + 0x54));
     }
-    if (*(void **) ((u8 *) state + 0x50) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) state + 0x50));
-        *(void **) ((u8 *) state + 0x50) = NULL;
+    if (*(void **) ((u8 *) lbl_8029C168 + 0x50) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x50));
+        *(void **) ((u8 *) lbl_8029C168 + 0x50) = NULL;
     }
-    MaybeConditionalHeapFree(*(void **) ((u8 *) state + 0x1c));
+    MaybeConditionalHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x1c));
     fn_800BB260();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(state);
+    GameHeapFree(lbl_8029C168);
     lbl_8029C168 = NULL;
 }
