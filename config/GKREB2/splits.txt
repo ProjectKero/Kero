@@ -1467,6 +1467,9 @@ game/fn_8009ED88.c:
 game/InitConfigDependentState.c:
 	.text       start:0x8009EE6C end:0x8009EF48
 
+game/MaybeExitMovieState.c:
+	.text       start:0x8009F5CC end:0x8009F668
+
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0044
 

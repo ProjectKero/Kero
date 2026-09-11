@@ -9,11 +9,19 @@ extern void *g_actorManager;
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
 extern void fn_800BAFC4(void *arg);
-/* Real 1-arg signature confirmed via this call site (called with `state`
- * itself); not yet independently landed. */
+/* Real argument count NOT actually confirmed, despite `state` happening
+ * to sit in r3 at both call sites (2026-09-11 correction - the same 2
+ * functions are ALSO called from game/MaybeExitMovieState.c, where NO
+ * explicit register load precedes either call and r3 holds an unrelated
+ * leftover value instead; either both call sites are genuinely 0-arg
+ * and this file's own r3=state is pure coincidence from the preceding
+ * `stw` reload, or both are genuinely 1-arg and MovieState's call sites
+ * just don't need to set it up freshly - can't distinguish without
+ * landing one of them). Declared 1-arg here since it reproduces the
+ * real bytes at these 2 specific call sites either way (the argument
+ * setup, or lack of it, is unaffected by which interpretation is true
+ * when the value's already sitting in r3 from other work). */
 extern void fn_800BB260(void *state);
-/* Real 1-arg signature confirmed via this call site (called with `state`
- * itself); not yet independently landed. */
 extern void fn_800BC7EC(void *state);
 
 /**
