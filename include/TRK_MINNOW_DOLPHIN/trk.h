@@ -242,7 +242,7 @@ void *TRK_memset(void *dst, int val, u32 n);
 void TRK_fill_mem(void *dst, int val, u32 n);
 
 void usr_put_initialize(void);
-void usr_puts_serial(char *str); /* not independently landed yet (no confirmed Kero address) */
+BOOL usr_puts_serial(const char *str);
 
 /* Real body (src/TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c) returns a
  * constant 0x54 - real signature confirmed via ac-decomp's own trk.h. */
