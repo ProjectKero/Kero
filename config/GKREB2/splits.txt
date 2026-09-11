@@ -3250,6 +3250,9 @@ game/GetSlotRecordField0x9C.c:
 game/UnlinkTaskFromChannelListBySlotIndex.c:
 	.text       start:0x8011DDF4 end:0x8011DE20
 
+game/MaybeSetChannelRecordFields.c:
+	.text       start:0x8011DE20 end:0x8011DE48
+
 game/sweep/sweep_8011DE48.c:
 	.text       start:0x8011DE48 end:0x8011DE88
 
