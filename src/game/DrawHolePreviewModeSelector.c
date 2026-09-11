@@ -9,7 +9,7 @@
 
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern void *lbl_8029BDF0; /* real shape unconfirmed - only specific fields are read at each call site, see game/ScorecardStateUpdate.c's own comment */
+extern void *g_activeVsSetupStringTable; /* real shape unconfirmed - only specific fields are read at each call site, see game/ScorecardStateUpdate.c's own comment */
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 
 /* GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
@@ -44,7 +44,7 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * mode 1) - i.e. whichever mode is currently selected gets the "at
  * corners" highlighted treatment, the other gets the plain small quad.
  * Finishes with the mode-specific text label (MaybeForwardSimpleEvent1,
- * data pointer indexed by state->mode into lbl_8029BDF0's own +0x50
+ * data pointer indexed by state->mode into g_activeVsSetupStringTable's own +0x50
  * field - "Course Select" vs "VS Arena", not independently confirmed
  * which is which).
  *
@@ -53,7 +53,7 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * diffs remain, both instances of the SAME class: retail computes a
  * pointer to a struct
  * (either `entry = nested + idx*8` for the render-slot lookup, or
- * `lbl_8029BDF0 + state->mode*4` for the label-table lookup) into its
+ * `g_activeVsSetupStringTable + state->mode*4` for the label-table lookup) into its
  * own register and then dereferences it with a plain fixed-offset `lwz`,
  * while this compile folds the trailing `+8`/`+0x50` constant into the
  * index computation itself and uses an indexed `lwzx` instead - fewer
@@ -108,5 +108,5 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 
     SetFontAtlas(0);
     MaybeForwardSimpleEvent1(0x78, 0x15F, 0x12, 0x1A, 1,
-        *(void **) ((u8 *) lbl_8029BDF0 + state->mode * 4 + 0x50), 0xFFFFFFFF);
+        *(void **) ((u8 *) g_activeVsSetupStringTable + state->mode * 4 + 0x50), 0xFFFFFFFF);
 }

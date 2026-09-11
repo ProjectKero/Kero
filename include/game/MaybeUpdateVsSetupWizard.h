@@ -39,7 +39,7 @@
  *     lbl_80148718 ("After each hole, a winner is picked by high
  *     score...") for choice 1 = Match Play - both entries 6/7 of the
  *     same shared 24-entry per-language UI string table
- *     (lbl_8016A148 English / lbl_8016A1A8 Spanish, in
+ *     (g_vsSetupStringTableEnglish English / g_vsSetupStringTableSpanish Spanish, in
  *     game/sweep_data/sweep_data_801696EC.c) that also holds the
  *     SELECT MODE screen's own Champion/VS Mode description strings
  *     (indices 20/21: lbl_8014883C/lbl_8014886C) at different indices -

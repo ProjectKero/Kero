@@ -195,12 +195,12 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * 50-bit (7-byte, ceil(50/8)) bitmask, one bit per Bottle Cap ID
  * (0-based, IDs 0-49 correspond to the in-game "#1".."#50" labels found
  * in the 5-language, 50-entry x {name,tagline,description} string table
- * at game/sweep_data/sweep_data_8024B138.c's lbl_802515E0 (English)/
- * lbl_80251130 (Italian)/lbl_80251388 (German)/lbl_80251838 (Spanish)/
- * lbl_80251A90 (French) - see that file's own top comment for the full
+ * at game/sweep_data/sweep_data_8024B138.c's g_bottleCapTableEnglish (English)/
+ * g_bottleCapTableItalian (Italian)/g_bottleCapTableGerman (German)/g_bottleCapTableSpanish (Spanish)/
+ * g_bottleCapTableFrench (French) - see that file's own top comment for the full
  * #1-50 identity list and the language-select mechanism
  * (MaybeSetLanguageStringTables) that picks one of these 5 tables into
- * lbl_8029BD70). This SAME bit array is read directly (inline, not via
+ * g_activeBottleCapTable). This SAME bit array is read directly (inline, not via
  * this Op) by the real gallery screen itself: game/BottleCapState.c's
  * MaybeInitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
  * flag at init) and game/MaybeDrawBottleCapGalleryPanel.c (0x8008BEFC, its

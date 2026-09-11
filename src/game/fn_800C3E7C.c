@@ -10,7 +10,7 @@
 
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
-extern void *lbl_8029BD20;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/fn_8006B074.c's own extern comment - indexed here by itemId*8, {namePtr, descPtr} pairs */
+extern void *g_activeStockedItemTable;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/fn_8006B074.c's own extern comment - indexed here by itemId*8, {namePtr, descPtr} pairs */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern const f32 lbl_8029EEB0; /* 1.0 */
@@ -98,7 +98,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
  *    OTHER active player's own `pickedItems[..][pickedCursor[
  *    playerIndex]]` - exact cross-player indexing not fully resolved
- *    here) looked up in the shared `lbl_8029BD20` name/desc table.
+ *    here) looked up in the shared `g_activeStockedItemTable` name/desc table.
  * 7) If `state->unk56` (menu-input-locked flag) is set, forwards to
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
@@ -320,7 +320,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
 
             if (state->stockedItemCounts[stockedId] != 0) {
                 MaybeForwardSimpleEvent1(0x41, 0x17F, 0x12, 0x14, 0,
-                                          *(void **) ((u8 *) lbl_8029BD20 + stockedId * 8 + 4),
+                                          *(void **) ((u8 *) g_activeStockedItemTable + stockedId * 8 + 4),
                                           (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
             }
             break;
@@ -329,7 +329,7 @@ void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex) {
             u8 pickedId = state->pickedItems[playerIndex][state->pickedCursor[playerIndex]];
 
             MaybeForwardSimpleEvent1(0x41, 0x17F, 0x12, 0x14, 0,
-                                      *(void **) ((u8 *) lbl_8029BD20 + pickedId * 8 + 4),
+                                      *(void **) ((u8 *) g_activeStockedItemTable + pickedId * 8 + 4),
                                       (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
             break;
         }

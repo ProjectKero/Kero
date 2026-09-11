@@ -31,7 +31,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table -
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
-extern void *lbl_8029BD70;
+extern void *g_activeBottleCapTable;
 
 extern u8 lbl_80262520; /* a shared progress-bar widget flag byte, see game/LevelStateUpdate.c's own use */
 extern u8 lbl_802624E0; /* sibling flag byte, same shape as lbl_80262520 */
@@ -284,7 +284,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
             f32 growth = M2C_FIELD(slot, f32 *, 0xC);
 
             if ((growth > lbl_8029E774) && (growth < lbl_8029E778)) {
-                void *entry = (u8 *) lbl_8029BD70 + i * 0xC;
+                void *entry = (u8 *) g_activeBottleCapTable + i * 0xC;
                 s32 x = (s32) (lbl_8029E780 + M2C_FIELD(ctx, f32 *, 0x3C) - lbl_8029E784);
 
                 MaybeForwardSimpleEvent1((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,

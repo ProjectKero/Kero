@@ -101,13 +101,14 @@
    game/ResolveRelOffsetEntry.c's real resolver (confirmed via
    fn_8008FE64/fn_80094BFC); lbl_8016E7B0 is a real
    struct{u8 r,g,b,a;}[8] color palette (confirmed via fn_80096EE4);
-   lbl_8016B698/lbl_8016C938/lbl_8016E208 were cross-referenced as three of
+   g_stockedItemTableJapanese/g_frogRosterTableJapanese/g_bottleCapTableJapanese were cross-referenced as three of
    MaybeSetLanguageStringTables' four real language-0 default-table
    pointer slots (a data-to-data/control-flow confirmation, not a new
    type). See each object's own comment for the exact disasm addresses. */
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/LanguageStringTables.h"
 #include "game/DrawQuad.h"
 #include "game/ShopMenuGrid.h"
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
@@ -944,8 +945,8 @@ struct {
  * the default/first language) case
  * at 0x800ce124-0x800ce154 loads FOUR pointer constants and stores them
  * into four fixed SDA-relative global slots (the project's "current active
- * localized table" pointers): this object (lbl_8016B698, stored to
- * -0x7f20(r13)), plus lbl_8016C938 and lbl_8016E208 later in this file
+ * localized table" pointers): this object (g_stockedItemTableJapanese, stored to
+ * -0x7f20(r13)), plus g_frogRosterTableJapanese and g_bottleCapTableJapanese later in this file
  * (stored to -0x7ed0(r13) and -0x7ef0(r13)), plus one more table outside
  * this file's own range. Every OTHER language id (1-5) points these same
  * four slots at a completely different address range (0x8025xxxx) instead
@@ -954,88 +955,27 @@ struct {
  * pointers themselves mostly target un-owned addresses in the
  * still-unclaimed span below this file (lbl_80149F00 etc.) so their own
  * pointee content isn't independently confirmed here. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
-} lbl_8016B698 = {
-    (void*)((u8*)lbl_8029DC98),
-    (void*)((u8*)lbl_80149F00),
-    (void*)((u8*)lbl_80149F2C),
-    (void*)((u8*)lbl_80149F3C),
-    (void*)((u8*)lbl_80149F64),
-    (void*)((u8*)lbl_80149F74),
-    (void*)((u8*)lbl_80149FA4),
-    (void*)((u8*)lbl_80149FB4),
-    (void*)((u8*)lbl_8029DCA0),
-    (void*)((u8*)lbl_80149FE4),
-    (void*)((u8*)lbl_8014A00C),
-    (void*)((u8*)lbl_8014A01C),
-    (void*)((u8*)lbl_8014A044),
-    (void*)((u8*)lbl_8014A050),
-    (void*)((u8*)lbl_8014A070),
-    (void*)((u8*)lbl_8014A084),
-    (void*)((u8*)lbl_8014A0A4),
-    (void*)((u8*)lbl_8014A0B0),
-    (void*)((u8*)lbl_8014A0CC),
-    (void*)((u8*)lbl_8014A0DC),
-    (void*)((u8*)lbl_8014A0FC),
-    (void*)((u8*)lbl_8014A108),
-    (void*)((u8*)lbl_8014A124),
-    (void*)((u8*)lbl_8014A130),
-    (void*)((u8*)lbl_8029DCA8),
-    (void*)((u8*)lbl_8014A160),
-    (void*)((u8*)lbl_8014A188),
-    (void*)((u8*)lbl_8014A19C),
-    (void*)((u8*)lbl_8029DCB0),
-    (void*)((u8*)lbl_8014A1B0),
-    (void*)((u8*)lbl_8029DCB8),
-    (void*)((u8*)lbl_8014A1C8),
-    (void*)((u8*)lbl_8014A1E0),
-    (void*)((u8*)lbl_8014A1F0),
-    (void*)((u8*)lbl_8014A200),
-    (void*)((u8*)lbl_8014A214),
-    (void*)((u8*)lbl_8014A244),
-    (void*)((u8*)lbl_8014A254),
-    (void*)((u8*)lbl_8014A26C),
-    (void*)((u8*)lbl_8014A278)
+StockedItemEntry g_stockedItemTableJapanese[20] = {
+    { (const char*)lbl_8029DC98, (const char*)lbl_80149F00 }, /* #1  Frog-Fuel */
+    { (const char*)lbl_80149F2C, (const char*)lbl_80149F3C }, /* #2  Power-Fuel */
+    { (const char*)lbl_80149F64, (const char*)lbl_80149F74 }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_80149FA4, (const char*)lbl_80149FB4 }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029DCA0, (const char*)lbl_80149FE4 }, /* #5  Wing */
+    { (const char*)lbl_8014A00C, (const char*)lbl_8014A01C }, /* #6  FlyDar */
+    { (const char*)lbl_8014A044, (const char*)lbl_8014A050 }, /* #7  Frog-Guard */
+    { (const char*)lbl_8014A070, (const char*)lbl_8014A084 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_8014A0A4, (const char*)lbl_8014A0B0 }, /* #9  Super-Spring */
+    { (const char*)lbl_8014A0CC, (const char*)lbl_8014A0DC }, /* #10 Insta-Ice */
+    { (const char*)lbl_8014A0FC, (const char*)lbl_8014A108 }, /* #11 Fly-Bye */
+    { (const char*)lbl_8014A124, (const char*)lbl_8014A130 }, /* #12 Frocket */
+    { (const char*)lbl_8029DCA8, (const char*)lbl_8014A160 }, /* #13 Scuba-Frog */
+    { (const char*)lbl_8014A188, (const char*)lbl_8014A19C }, /* #14 De-Bouncer */
+    { (const char*)lbl_8029DCB0, (const char*)lbl_8014A1B0 }, /* #15 Power-Star */
+    { (const char*)lbl_8029DCB8, (const char*)lbl_8014A1C8 }, /* #16 Rock */
+    { (const char*)lbl_8014A1E0, (const char*)lbl_8014A1F0 }, /* #17 Lucky Plaque */
+    { (const char*)lbl_8014A200, (const char*)lbl_8014A214 }, /* #18 Big 10 Bang */
+    { (const char*)lbl_8014A244, (const char*)lbl_8014A254 }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8014A26C, (const char*)lbl_8014A278 }, /* Slugger - Sluggy's frog */
 };
 
 /* struct { f32 x, y, z; }[3]: REAL, independently confirmed via already-
@@ -1827,71 +1767,25 @@ struct {
     (void*)((u8*)fn_80071E98 + 0x618)
 };
 
-/* Same language-0 default-table cluster as lbl_8016B698 above (see that
+/* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
  * table's own comment for the MaybeSetLanguageStringTables citation) - this
  * is the slot stored to -0x7ed0(r13) at 0x800ce144. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-} lbl_8016C938 = {
-    (void*)((u8*)lbl_8029E128),
-    (void*)((u8*)lbl_8014A2F8),
-    (void*)((u8*)lbl_8014A334),
-    (void*)((u8*)lbl_8014A344),
-    (void*)((u8*)lbl_8014A380),
-    (void*)((u8*)lbl_8014A38C),
-    (void*)((u8*)lbl_8014A3C8),
-    (void*)((u8*)lbl_8014A3D4),
-    (void*)((u8*)lbl_8029E130),
-    (void*)((u8*)lbl_8014A410),
-    (void*)((u8*)lbl_8014A44C),
-    (void*)((u8*)lbl_8014A458),
-    (void*)((u8*)lbl_8014A494),
-    (void*)((u8*)lbl_8014A4A0),
-    (void*)((u8*)lbl_8014A4DC),
-    (void*)((u8*)lbl_8014A4E8),
-    (void*)((u8*)lbl_8014A524),
-    (void*)((u8*)lbl_8014A530),
-    (void*)((u8*)lbl_8029E138),
-    (void*)((u8*)lbl_8014A56C),
-    (void*)((u8*)lbl_8014A5A8),
-    (void*)((u8*)lbl_8014A5B4),
-    (void*)((u8*)lbl_8014A5F0),
-    (void*)((u8*)lbl_8014A604),
-    (void*)((u8*)lbl_8014A640),
-    (void*)((u8*)lbl_8014A64C),
-    (void*)((u8*)lbl_8014A688),
-    (void*)((u8*)lbl_8014A698),
-    (void*)((u8*)lbl_8014A6D4),
-    (void*)((u8*)lbl_8014A6E0)
+FrogRosterEntry g_frogRosterTableJapanese[15] = {
+    { (const char*)lbl_8029E128, (const char*)lbl_8014A2F8 }, /* Skitter */
+    { (const char*)lbl_8014A334, (const char*)lbl_8014A344 }, /* Sebastian */
+    { (const char*)lbl_8014A380, (const char*)lbl_8014A38C }, /* Slugger */
+    { (const char*)lbl_8014A3C8, (const char*)lbl_8014A3D4 }, /* Pouncer */
+    { (const char*)lbl_8029E130, (const char*)lbl_8014A410 }, /* Dipsy */
+    { (const char*)lbl_8014A44C, (const char*)lbl_8014A458 }, /* Li'l Lunk */
+    { (const char*)lbl_8014A494, (const char*)lbl_8014A4A0 }, /* Binky */
+    { (const char*)lbl_8014A4DC, (const char*)lbl_8014A4E8 }, /* Wadsworth */
+    { (const char*)lbl_8014A524, (const char*)lbl_8014A530 }, /* Shakey */
+    { (const char*)lbl_8029E138, (const char*)lbl_8014A56C }, /* Atom */
+    { (const char*)lbl_8014A5A8, (const char*)lbl_8014A5B4 }, /* Flippy */
+    { (const char*)lbl_8014A5F0, (const char*)lbl_8014A604 }, /* Fly Guy */
+    { (const char*)lbl_8014A640, (const char*)lbl_8014A64C }, /* Scrappy */
+    { (const char*)lbl_8014A688, (const char*)lbl_8014A698 }, /* King Croaky */
+    { (const char*)lbl_8014A6D4, (const char*)lbl_8014A6E0 }, /* Pig Sty */
 };
 
 /* Accessor search done: real callers found (disasm, across a large function
@@ -2664,312 +2558,61 @@ struct {
     (void*)((u8*)fn_8008CB1C + 0x690)
 };
 
-/* Same language-0 default-table cluster as lbl_8016B698 above (see that
+/* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
  * table's own comment for the MaybeSetLanguageStringTables citation) - this
  * is the largest of the four (150 pointers), the slot stored to
  * -0x7e50(r13) at 0x800ce150. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-    void* p27;
-    void* p28;
-    void* p29;
-    void* p30;
-    void* p31;
-    void* p32;
-    void* p33;
-    void* p34;
-    void* p35;
-    void* p36;
-    void* p37;
-    void* p38;
-    void* p39;
-    void* p40;
-    void* p41;
-    void* p42;
-    void* p43;
-    void* p44;
-    void* p45;
-    void* p46;
-    void* p47;
-    void* p48;
-    void* p49;
-    void* p50;
-    void* p51;
-    void* p52;
-    void* p53;
-    void* p54;
-    void* p55;
-    void* p56;
-    void* p57;
-    void* p58;
-    void* p59;
-    void* p60;
-    void* p61;
-    void* p62;
-    void* p63;
-    void* p64;
-    void* p65;
-    void* p66;
-    void* p67;
-    void* p68;
-    void* p69;
-    void* p70;
-    void* p71;
-    void* p72;
-    void* p73;
-    void* p74;
-    void* p75;
-    void* p76;
-    void* p77;
-    void* p78;
-    void* p79;
-    void* p80;
-    void* p81;
-    void* p82;
-    void* p83;
-    void* p84;
-    void* p85;
-    void* p86;
-    void* p87;
-    void* p88;
-    void* p89;
-    void* p90;
-    void* p91;
-    void* p92;
-    void* p93;
-    void* p94;
-    void* p95;
-    void* p96;
-    void* p97;
-    void* p98;
-    void* p99;
-    void* p100;
-    void* p101;
-    void* p102;
-    void* p103;
-    void* p104;
-    void* p105;
-    void* p106;
-    void* p107;
-    void* p108;
-    void* p109;
-    void* p110;
-    void* p111;
-    void* p112;
-    void* p113;
-    void* p114;
-    void* p115;
-    void* p116;
-    void* p117;
-    void* p118;
-    void* p119;
-    void* p120;
-    void* p121;
-    void* p122;
-    void* p123;
-    void* p124;
-    void* p125;
-    void* p126;
-    void* p127;
-    void* p128;
-    void* p129;
-    void* p130;
-    void* p131;
-    void* p132;
-    void* p133;
-    void* p134;
-    void* p135;
-    void* p136;
-    void* p137;
-    void* p138;
-    void* p139;
-    void* p140;
-    void* p141;
-    void* p142;
-    void* p143;
-    void* p144;
-    void* p145;
-    void* p146;
-    void* p147;
-    void* p148;
-    void* p149;
-    void* p150;
-} lbl_8016E208 = {
-    (void*)((u8*)lbl_8014AA20),
-    (void*)((u8*)lbl_8014AA30),
-    (void*)((u8*)lbl_8014AA58),
-    (void*)((u8*)lbl_8014AAA8),
-    (void*)((u8*)lbl_8014AABC),
-    (void*)((u8*)lbl_8014AAE8),
-    (void*)((u8*)lbl_8014AB38),
-    (void*)((u8*)lbl_8014AB48),
-    (void*)((u8*)lbl_8014AB78),
-    (void*)((u8*)lbl_8014ABC4),
-    (void*)((u8*)lbl_8014ABD4),
-    (void*)((u8*)lbl_8014AC04),
-    (void*)((u8*)lbl_8014AC60),
-    (void*)((u8*)lbl_8014AC70),
-    (void*)((u8*)lbl_8014AC98),
-    (void*)((u8*)lbl_8014ACEC),
-    (void*)((u8*)lbl_8014ACFC),
-    (void*)((u8*)lbl_8014AD2C),
-    (void*)((u8*)lbl_8014AD6C),
-    (void*)((u8*)lbl_8014AD7C),
-    (void*)((u8*)lbl_8014ADA8),
-    (void*)((u8*)lbl_8014AE00),
-    (void*)((u8*)lbl_8014AE10),
-    (void*)((u8*)lbl_8014AE44),
-    (void*)((u8*)lbl_8014AE84),
-    (void*)((u8*)lbl_8014AE98),
-    (void*)((u8*)lbl_8014AED0),
-    (void*)((u8*)lbl_8014AF10),
-    (void*)((u8*)lbl_8014AF24),
-    (void*)((u8*)lbl_8014AF54),
-    (void*)((u8*)lbl_8014AFA8),
-    (void*)((u8*)lbl_8014AFB8),
-    (void*)((u8*)lbl_8014AFE8),
-    (void*)((u8*)lbl_8014B038),
-    (void*)((u8*)lbl_8014B048),
-    (void*)((u8*)lbl_8014B080),
-    (void*)((u8*)lbl_8014B0DC),
-    (void*)((u8*)lbl_8014B0F0),
-    (void*)((u8*)lbl_8014B120),
-    (void*)((u8*)lbl_8014B170),
-    (void*)((u8*)lbl_8014B184),
-    (void*)((u8*)lbl_8014B1BC),
-    (void*)((u8*)lbl_8014B210),
-    (void*)((u8*)lbl_8014B21C),
-    (void*)((u8*)lbl_8014B248),
-    (void*)((u8*)lbl_8014B29C),
-    (void*)((u8*)lbl_8014B2B4),
-    (void*)((u8*)lbl_8014B2D8),
-    (void*)((u8*)lbl_8014B324),
-    (void*)((u8*)lbl_8014B33C),
-    (void*)((u8*)lbl_8014B374),
-    (void*)((u8*)lbl_8014B3D0),
-    (void*)((u8*)lbl_8014B3DC),
-    (void*)((u8*)lbl_8014B404),
-    (void*)((u8*)lbl_8014B458),
-    (void*)((u8*)lbl_8014B464),
-    (void*)((u8*)lbl_8014B498),
-    (void*)((u8*)lbl_8014B4E0),
-    (void*)((u8*)lbl_8014B4F4),
-    (void*)((u8*)lbl_8014B52C),
-    (void*)((u8*)lbl_8014B584),
-    (void*)((u8*)lbl_8014B590),
-    (void*)((u8*)lbl_8014B5C0),
-    (void*)((u8*)lbl_8014B610),
-    (void*)((u8*)lbl_8014B61C),
-    (void*)((u8*)lbl_8014B64C),
-    (void*)((u8*)lbl_8014B694),
-    (void*)((u8*)lbl_8014B6B0),
-    (void*)((u8*)lbl_8014B6D4),
-    (void*)((u8*)lbl_8014B71C),
-    (void*)((u8*)lbl_8014B730),
-    (void*)((u8*)lbl_8014B760),
-    (void*)((u8*)lbl_8014B7C0),
-    (void*)((u8*)lbl_8014B7D4),
-    (void*)((u8*)lbl_8014B804),
-    (void*)((u8*)lbl_8014B860),
-    (void*)((u8*)lbl_8014B870),
-    (void*)((u8*)lbl_8014B898),
-    (void*)((u8*)lbl_8014B8F0),
-    (void*)((u8*)lbl_8014B904),
-    (void*)((u8*)lbl_8014B930),
-    (void*)((u8*)lbl_8014B974),
-    (void*)((u8*)lbl_8014B988),
-    (void*)((u8*)lbl_8014B9B4),
-    (void*)((u8*)lbl_8014BA14),
-    (void*)((u8*)lbl_8014BA24),
-    (void*)((u8*)lbl_8014BA4C),
-    (void*)((u8*)lbl_8014BAA8),
-    (void*)((u8*)lbl_8014BAC0),
-    (void*)((u8*)lbl_8014BAF8),
-    (void*)((u8*)lbl_8014BB58),
-    (void*)((u8*)lbl_8014BB68),
-    (void*)((u8*)lbl_8014BB98),
-    (void*)((u8*)lbl_8014BBF8),
-    (void*)((u8*)lbl_8014BC0C),
-    (void*)((u8*)lbl_8014BC34),
-    (void*)((u8*)lbl_8014BC84),
-    (void*)((u8*)lbl_8014BC9C),
-    (void*)((u8*)lbl_8014BCC0),
-    (void*)((u8*)lbl_8014BD1C),
-    (void*)((u8*)lbl_8014BD28),
-    (void*)((u8*)lbl_8014BD60),
-    (void*)((u8*)lbl_8014BDC0),
-    (void*)((u8*)lbl_8014BDD4),
-    (void*)((u8*)lbl_8014BE0C),
-    (void*)((u8*)lbl_8014BE6C),
-    (void*)((u8*)lbl_8014BE78),
-    (void*)((u8*)lbl_8014BEB0),
-    (void*)((u8*)lbl_8014BF10),
-    (void*)((u8*)lbl_8014BF20),
-    (void*)((u8*)lbl_8014BF48),
-    (void*)((u8*)lbl_8014BFA8),
-    (void*)((u8*)lbl_8014BFBC),
-    (void*)((u8*)lbl_8014BFF4),
-    (void*)((u8*)lbl_8014C04C),
-    (void*)((u8*)lbl_8014C05C),
-    (void*)((u8*)lbl_8014C080),
-    (void*)((u8*)lbl_8014C0E0),
-    (void*)((u8*)lbl_8014C0F4),
-    (void*)((u8*)lbl_8014C128),
-    (void*)((u8*)lbl_8014C184),
-    (void*)((u8*)lbl_8014C194),
-    (void*)((u8*)lbl_8014C1CC),
-    (void*)((u8*)lbl_8014C220),
-    (void*)((u8*)lbl_8014C230),
-    (void*)((u8*)lbl_8014C258),
-    (void*)((u8*)lbl_8014C2B4),
-    (void*)((u8*)lbl_8014C2C4),
-    (void*)((u8*)lbl_8014C2F4),
-    (void*)((u8*)lbl_8014C358),
-    (void*)((u8*)lbl_8014C368),
-    (void*)((u8*)lbl_8014C394),
-    (void*)((u8*)lbl_8014C3EC),
-    (void*)((u8*)lbl_8014C400),
-    (void*)((u8*)lbl_8014C42C),
-    (void*)((u8*)lbl_8014C48C),
-    (void*)((u8*)lbl_8014C498),
-    (void*)((u8*)lbl_8014C4D0),
-    (void*)((u8*)lbl_8014C530),
-    (void*)((u8*)lbl_8014C548),
-    (void*)((u8*)lbl_8014C580),
-    (void*)((u8*)lbl_8014C5E0),
-    (void*)((u8*)lbl_8014C5F8),
-    (void*)((u8*)lbl_8014C624),
-    (void*)((u8*)lbl_8014C684),
-    (void*)((u8*)lbl_8014C69C),
-    (void*)((u8*)lbl_8014C6C8),
-    (void*)((u8*)lbl_8014C728),
-    (void*)((u8*)lbl_8014C740),
-    (void*)((u8*)lbl_8014C778)
+BottleCapEntry g_bottleCapTableJapanese[50] = {
+    { (const char*)lbl_8014AA20, (const char*)lbl_8014AA30, (const char*)lbl_8014AA58 }, /* #1 Scooter */
+    { (const char*)lbl_8014AAA8, (const char*)lbl_8014AABC, (const char*)lbl_8014AAE8 }, /* #2 Picwick */
+    { (const char*)lbl_8014AB38, (const char*)lbl_8014AB48, (const char*)lbl_8014AB78 }, /* #3 Pan-Pan */
+    { (const char*)lbl_8014ABC4, (const char*)lbl_8014ABD4, (const char*)lbl_8014AC04 }, /* #4 Pan-Pan */
+    { (const char*)lbl_8014AC60, (const char*)lbl_8014AC70, (const char*)lbl_8014AC98 }, /* #5 Princess Tippi */
+    { (const char*)lbl_8014ACEC, (const char*)lbl_8014ACFC, (const char*)lbl_8014AD2C }, /* #6 Princess Tippi */
+    { (const char*)lbl_8014AD6C, (const char*)lbl_8014AD7C, (const char*)lbl_8014ADA8 }, /* #7 Kosmo */
+    { (const char*)lbl_8014AE00, (const char*)lbl_8014AE10, (const char*)lbl_8014AE44 }, /* #8 Kosmo */
+    { (const char*)lbl_8014AE84, (const char*)lbl_8014AE98, (const char*)lbl_8014AED0 }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_8014AF10, (const char*)lbl_8014AF24, (const char*)lbl_8014AF54 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_8014AFA8, (const char*)lbl_8014AFB8, (const char*)lbl_8014AFE8 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_8014B038, (const char*)lbl_8014B048, (const char*)lbl_8014B080 }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_8014B0DC, (const char*)lbl_8014B0F0, (const char*)lbl_8014B120 }, /* #13 Lunk */
+    { (const char*)lbl_8014B170, (const char*)lbl_8014B184, (const char*)lbl_8014B1BC }, /* #14 Lunk */
+    { (const char*)lbl_8014B210, (const char*)lbl_8014B21C, (const char*)lbl_8014B248 }, /* #15 Pappy */
+    { (const char*)lbl_8014B29C, (const char*)lbl_8014B2B4, (const char*)lbl_8014B2D8 }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_8014B324, (const char*)lbl_8014B33C, (const char*)lbl_8014B374 }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_8014B3D0, (const char*)lbl_8014B3DC, (const char*)lbl_8014B404 }, /* #18 Bubble */
+    { (const char*)lbl_8014B458, (const char*)lbl_8014B464, (const char*)lbl_8014B498 }, /* #19 Fly */
+    { (const char*)lbl_8014B4E0, (const char*)lbl_8014B4F4, (const char*)lbl_8014B52C }, /* #20 Spider & Web */
+    { (const char*)lbl_8014B584, (const char*)lbl_8014B590, (const char*)lbl_8014B5C0 }, /* #21 Snake */
+    { (const char*)lbl_8014B610, (const char*)lbl_8014B61C, (const char*)lbl_8014B64C }, /* #22 Dino-Bird */
+    { (const char*)lbl_8014B694, (const char*)lbl_8014B6B0, (const char*)lbl_8014B6D4 }, /* #23 Frog Launcher */
+    { (const char*)lbl_8014B71C, (const char*)lbl_8014B730, (const char*)lbl_8014B760 }, /* #24 Salamander */
+    { (const char*)lbl_8014B7C0, (const char*)lbl_8014B7D4, (const char*)lbl_8014B804 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_8014B860, (const char*)lbl_8014B870, (const char*)lbl_8014B898 }, /* #26 Tiny Tees */
+    { (const char*)lbl_8014B8F0, (const char*)lbl_8014B904, (const char*)lbl_8014B930 }, /* #27 Chomp */
+    { (const char*)lbl_8014B974, (const char*)lbl_8014B988, (const char*)lbl_8014B9B4 }, /* #28 Black Hole */
+    { (const char*)lbl_8014BA14, (const char*)lbl_8014BA24, (const char*)lbl_8014BA4C }, /* #29 Woolly */
+    { (const char*)lbl_8014BAA8, (const char*)lbl_8014BAC0, (const char*)lbl_8014BAF8 }, /* #30 Slimies */
+    { (const char*)lbl_8014BB58, (const char*)lbl_8014BB68, (const char*)lbl_8014BB98 }, /* #31 Dropsie */
+    { (const char*)lbl_8014BBF8, (const char*)lbl_8014BC0C, (const char*)lbl_8014BC34 }, /* #32 Bubble Ghost */
+    { (const char*)lbl_8014BC84, (const char*)lbl_8014BC9C, (const char*)lbl_8014BCC0 }, /* #33 Smushy */
+    { (const char*)lbl_8014BD1C, (const char*)lbl_8014BD28, (const char*)lbl_8014BD60 }, /* #34 UFO */
+    { (const char*)lbl_8014BDC0, (const char*)lbl_8014BDD4, (const char*)lbl_8014BE0C }, /* #35 Bubble Tower */
+    { (const char*)lbl_8014BE6C, (const char*)lbl_8014BE78, (const char*)lbl_8014BEB0 }, /* #36 Cloud */
+    { (const char*)lbl_8014BF10, (const char*)lbl_8014BF20, (const char*)lbl_8014BF48 }, /* #37 Frozo */
+    { (const char*)lbl_8014BFA8, (const char*)lbl_8014BFBC, (const char*)lbl_8014BFF4 }, /* #38 Flying Whale */
+    { (const char*)lbl_8014C04C, (const char*)lbl_8014C05C, (const char*)lbl_8014C080 }, /* #39 Bomb */
+    { (const char*)lbl_8014C0E0, (const char*)lbl_8014C0F4, (const char*)lbl_8014C128 }, /* #40 Clod */
+    { (const char*)lbl_8014C184, (const char*)lbl_8014C194, (const char*)lbl_8014C1CC }, /* #41 Sluggy */
+    { (const char*)lbl_8014C220, (const char*)lbl_8014C230, (const char*)lbl_8014C258 }, /* #42 King */
+    { (const char*)lbl_8014C2B4, (const char*)lbl_8014C2C4, (const char*)lbl_8014C2F4 }, /* #43 Chamberlains */
+    { (const char*)lbl_8014C358, (const char*)lbl_8014C368, (const char*)lbl_8014C394 }, /* #44 Captain Oinka */
+    { (const char*)lbl_8014C3EC, (const char*)lbl_8014C400, (const char*)lbl_8014C42C }, /* #45 Snork */
+    { (const char*)lbl_8014C48C, (const char*)lbl_8014C498, (const char*)lbl_8014C4D0 }, /* #46 Skitter */
+    { (const char*)lbl_8014C530, (const char*)lbl_8014C548, (const char*)lbl_8014C580 }, /* #47 Blaster II */
+    { (const char*)lbl_8014C5E0, (const char*)lbl_8014C5F8, (const char*)lbl_8014C624 }, /* #48 Vend-o-matic */
+    { (const char*)lbl_8014C684, (const char*)lbl_8014C69C, (const char*)lbl_8014C6C8 }, /* #49 FUV */
+    { (const char*)lbl_8014C728, (const char*)lbl_8014C740, (const char*)lbl_8014C778 }, /* #50 The Frolf Cup */
 };
 
 struct {

@@ -90,7 +90,7 @@
    sweep_data_80164714.c/80166828.c/80167448.c/801696EC.c/8016A354.c, and the
    0x8016A5F8-0x80258A10 span covering sweep_data_8016A5F8.c through
    sweep_data_80257ED0.c). This followed up on 3 tables already found and
-   named in an earlier pass (lbl_8016A148 24-entry golf-mode-name+description
+   named in an earlier pass (g_vsSetupStringTableEnglish 24-entry golf-mode-name+description
    table and lbl_8016977C 5-entry "pick a planet" table, both in
    sweep_data_801696EC.c; the 50-entry numbered "Bottle Cap" list in
    sweep_data_8024B138.c). Each candidate below is flagged for a FUTURE pass
@@ -188,16 +188,16 @@
    sweep_data_8016A354.c):
 
    6. A previously-unflagged 6-language family sitting right next to the
-      already-named lbl_8016A148: lbl_8016A0E8 (Japanese, sweep_data_801696EC.c
-      lines 1478-1503), lbl_8016A148 (English, already named, lines
-      1505-1530), lbl_8016A1A8 (Spanish, 1532-1557), lbl_8016A208 (French,
-      1559-1584), lbl_8016A268 (German, 1586-1611), lbl_8016A2C8 (Italian,
-      1613-1638). All share lbl_8016A148's exact 24-entry shape (options-menu
+      already-named g_vsSetupStringTableEnglish: g_vsSetupStringTableJapanese (Japanese, sweep_data_801696EC.c
+      lines 1478-1503), g_vsSetupStringTableEnglish (English, already named, lines
+      1505-1530), g_vsSetupStringTableSpanish (Spanish, 1532-1557), g_vsSetupStringTableFrench (French,
+      1559-1584), g_vsSetupStringTableGerman (German, 1586-1611), g_vsSetupStringTableItalian (Italian,
+      1613-1638). All share g_vsSetupStringTableEnglish's exact 24-entry shape (options-menu
       button labels - "Select"/"Add/Remove"/"Return" - plus per-golf-mode
       rule-description help text like "The player with the highest total
       score after 4 holes wins."). HIGH confidence, byte-verified against the
       real char[] definitions in this file (sweep_data_80143640.c).
-      NOTE: no "table of tables" indexing lbl_8016A148 and lbl_8016977C
+      NOTE: no "table of tables" indexing g_vsSetupStringTableEnglish and lbl_8016977C
       together was found - they are ~0x9B4 bytes apart with unrelated data
       between them and are consumed independently.
    7. lbl_8016A0A0[18], sweep_data_801696EC.c:1457-1476 (HIGH): "analog

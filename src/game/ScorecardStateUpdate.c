@@ -18,7 +18,7 @@ extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, 
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 extern u8 lbl_80262520[0xA0];  /* shared progress-bar widget */
 extern u8 lbl_802624E0[0x40];  /* shared fade widget */
-extern void *lbl_8029BDF0;     /* real shape unconfirmed - only its own +0x58 field is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument */
+extern void *g_activeVsSetupStringTable;     /* real shape unconfirmed - only its own +0x58 field is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
 /* game/SetTevPresetA.c, no header export yet */
@@ -161,7 +161,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) lbl_8029BDF0 + 0x58), (u32) -1);
+                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) g_activeVsSetupStringTable + 0x58), (u32) -1);
                 }
             } else {
                 if (ctx[0x1F] == 4 && *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34)) {
@@ -169,7 +169,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) lbl_8029BDF0 + 0x58), (u32) -1);
+                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, *(void **) ((u8 *) g_activeVsSetupStringTable + 0x58), (u32) -1);
                 }
             }
         } else {

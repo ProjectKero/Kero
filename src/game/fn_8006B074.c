@@ -15,9 +15,9 @@
 
 extern void *g_actorManager;
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
-extern u8 lbl_8029BD20[];
-extern u8 lbl_8029BD50[];
-extern u8 lbl_8029BDF0[];
+extern u8 g_activeStockedItemTable[];
+extern u8 g_activeFrogRosterTable[];
+extern u8 g_activeVsSetupStringTable[];
 extern f32 lbl_8029DECC, lbl_8029DEE8;
 extern f32 lbl_8029DF10, lbl_8029DF14, lbl_8029DF18, lbl_8029DF1C, lbl_8029DF20, lbl_8029DF24, lbl_8029DF28;
 
@@ -65,13 +65,13 @@ typedef struct {
  *     per-index texture-handle table, real shape unconfirmed).
  *  5. `MaybeForwardSimpleEvent1` calls that draw hole-number/par-style
  *     small overlay glyphs via `SetFontAtlas(0)`, keyed off `ctx->unkA`:
- *     case 1 looks up an item ID (0-16) into `lbl_8029BD20`, the
+ *     case 1 looks up an item ID (0-16) into `g_activeStockedItemTable`, the
  *     language-selected copy of the "STOCKED" item {name,desc} table
- *     (see game/sweep_data/sweep_data_8024B138.c's `lbl_80251E28`
+ *     (see game/sweep_data/sweep_data_8024B138.c's `g_stockedItemTableEnglish`
  *     family's own comment - same table ShopStateUpdate.c reads for the
- *     Shop screen); case 2 looks up a frog ID (0-14) into `lbl_8029BD50`,
+ *     Shop screen); case 2 looks up a frog ID (0-14) into `g_activeFrogRosterTable`,
  *     the language-selected copy of the 15-frog "select a frog" roster
- *     (see that same file's `lbl_80252008` family's own comment). Both
+ *     (see that same file's `g_frogRosterTableItalian` family's own comment). Both
  *     draw the looked-up name then description as 2 stacked overlay
  *     captions - CONFIRMED 2026-09 (previously flagged as unconfirmed).
  *  6. A final "shake"-style quad using the same `lbl_8029DF14..DF28`
@@ -357,11 +357,11 @@ void fn_8006B074(void *ctx) {
             kind = 3;
         }
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, *(void **) (lbl_8029BDF0 + kind * 4 + 0x34), 0xFFFF);
+            0x12, 0x14, 0, *(void **) (g_activeVsSetupStringTable + kind * 4 + 0x34), 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
         itemId = *(u8 *) (p2 + slot + 0x85) - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
-            u8 *e = lbl_8029BD20 + itemId * 8;
+            u8 *e = g_activeStockedItemTable + itemId * 8;
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
                 0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
@@ -381,11 +381,11 @@ void fn_8006B074(void *ctx) {
         par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
         MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, *(void **) (lbl_8029BDF0 + (dir + 6) * 4 + 0x34), 0xFFFF);
+            0x12, 0x14, 0, *(void **) (g_activeVsSetupStringTable + (dir + 6) * 4 + 0x34), 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
-            u8 *e = lbl_8029BD50 + frogId * 8;
+            u8 *e = g_activeFrogRosterTable + frogId * 8;
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
                 0x12, 0x15, 0, *(void **) e, 0xF8588FFF);
             MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,

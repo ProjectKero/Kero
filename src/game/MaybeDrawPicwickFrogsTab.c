@@ -51,9 +51,9 @@ extern u8 lbl_8016AF8C[0x2D0];
  * consumer this table was always missing until now (the only other
  * confirmed reader, game/fn_8006B074.c's Attract Mode throw-marker
  * overlay, is a minor secondary user of the same data). */
-extern u8 lbl_8029BD50[];
+extern u8 g_activeFrogRosterTable[];
 
-/* Local-only view of lbl_8029BD50's real {name, bio} entry shape (not
+/* Local-only view of g_activeFrogRosterTable's real {name, bio} entry shape (not
  * declared project-wide - fn_8006B074.c's own convention of a raw u8[]
  * base + explicit byte offsets stays as-is there) used ONLY to reproduce
  * retail's own real indexing shape for the 1-based `frogId` lookup below:
@@ -130,7 +130,7 @@ typedef struct {
  *     browse/pick sub-mode"): if the cursor's own reordered slot
  *     (`g_currentSaveSlot[cursor+6]`, the SAME "anchor" field that file's
  *     own mode-4 handler shifts/reassigns) names a nonzero frog id, draws
- *     that frog's name (`MaybeForwardSimpleEvent1`, `lbl_8029BD50`'s own
+ *     that frog's name (`MaybeForwardSimpleEvent1`, `g_activeFrogRosterTable`'s own
  *     field0 at `(id-1)*8`) then its bio (`fn_800A5F68` direct, field1 at
  *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
  *     `fn_801378AC`).
@@ -143,7 +143,7 @@ typedef struct {
  * THE primary "select a frog, see its name+bio" screen this table was
  * always missing a proven direct consumer for (see game/fn_8006B074.c's
  * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
- * against `lbl_8029BD50`'s own real address, then ground-truth disasm +
+ * against `g_activeFrogRosterTable`'s own real address, then ground-truth disasm +
  * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
  * body. `g_actorManager`'s own struct shape and the various small
  * per-index tables above are NOT independently confirmed - kept as raw
@@ -160,7 +160,7 @@ typedef struct {
  * retail's own disasm show a DIFFERENT symbol name than this file's
  * real `DrawColoredQuadAtCorners` call at the exact same address -
  * fixed project-wide in symbols.txt, not just here. (2) The mode-4
- * (FROGS browse/pick) frog name/bio lookup computed `lbl_8029BD50 +
+ * (FROGS browse/pick) frog name/bio lookup computed `g_activeFrogRosterTable +
  * (frogId - 1) * 8` directly; real disasm shows retail instead computes
  * `table + frogId * 8` ONCE then folds the "-1 entry" into the LOAD's
  * own `-8`/`-4` immediate offset - i.e. real source indexes
@@ -232,7 +232,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
     SetFontAtlas(0);
 
-    /* Both branches below re-read the frog-id byte (and the lbl_8029BD50
+    /* Both branches below re-read the frog-id byte (and the g_activeFrogRosterTable
      * table base pointer) a SECOND time from memory for the bio lookup,
      * rather than reusing a cached pointer/index from the name lookup
      * just above it - confirmed via m2c re-decompile (the same "retail
@@ -242,12 +242,12 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     cursor = *((u8 *) state + 0x7E2);
     if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
         u8 fadeByte = *((u8 *) state + 0x20);
-        FrogEntry *entry = (FrogEntry *) lbl_8029BD50 + frogId;
+        FrogEntry *entry = (FrogEntry *) g_activeFrogRosterTable + frogId;
         void *namePtr = entry[-1].name;
 
         MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
         {
-            FrogEntry *entry2 = (FrogEntry *) lbl_8029BD50 + saveSlot[cursor + 6];
+            FrogEntry *entry2 = (FrogEntry *) g_activeFrogRosterTable + saveSlot[cursor + 6];
             fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
                 entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
@@ -258,11 +258,11 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
         if (saveSlot[idx5 + 9] != 0) {
             u8 fadeByte = *((u8 *) state + 0x20);
-            void *namePtr = *(void **) (lbl_8029BD50 + idx5 * 8);
+            void *namePtr = *(void **) (g_activeFrogRosterTable + idx5 * 8);
 
             MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
             fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                *(void **) (lbl_8029BD50 + *((u8 *) state + 0x7E3) * 8 + 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
+                *(void **) (g_activeFrogRosterTable + *((u8 *) state + 0x7E3) * 8 + 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 }

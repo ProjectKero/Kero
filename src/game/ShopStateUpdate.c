@@ -91,9 +91,9 @@
  * closed the whole-function stack-frame size gap (0x60 vs retail's real
  * 0x70) that this reuse was hiding.
  * (3) The 2 `MaybeForwardSimpleEvent1` calls do NOT share one cached
- * `tableEntry` pointer - retail reloads `lbl_8029BD20` fresh and
+ * `tableEntry` pointer - retail reloads `g_activeStockedItemTable` fresh and
  * re-derives the index address independently for EACH call (2 separate
- * `lwz ...,lbl_8029BD20@sda21`, confirmed via disasm). Recomputing the
+ * `lwz ...,g_activeStockedItemTable@sda21`, confirmed via disasm). Recomputing the
  * address inline at each call site instead of caching it in a shared local
  * reproduces that redundant-load shape - this alone closed the bulk of the
  * remaining gap (127 -> 41 word-diffs).
@@ -142,7 +142,7 @@ void MaybeUpdateShopState(s32 arg) {
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern void *g_actorManager;
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
-    extern void *lbl_8029BD20; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of lbl_80251E28 (English)/lbl_80251EC8 (Spanish)/lbl_80251F68 (French)/lbl_80251D88 (German)/lbl_80251CE8 (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte * 8 (8 bytes/entry = {name ptr, desc ptr}) to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
+    extern void *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte * 8 (8 bytes/entry = {name ptr, desc ptr}) to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     extern u8 lbl_80262520[0xA0]; /* shared progress-bar widget, see game/ShopMenuGrid.c's own comment */
@@ -178,16 +178,16 @@ void MaybeUpdateShopState(s32 arg) {
         SetFontAtlas(0);
 
         /* Retail does NOT cache a single `tableEntry` pointer across both
-         * calls below - it reloads `lbl_8029BD20` fresh and re-derives the
+         * calls below - it reloads `g_activeStockedItemTable` fresh and re-derives the
          * index address independently for EACH forward call (confirmed via
-         * disasm: 2 separate `lwz ...,lbl_8029BD20@sda21` instructions, one
+         * disasm: 2 separate `lwz ...,g_activeStockedItemTable@sda21` instructions, one
          * per call site). Recomputing the address inline at each call site
          * (instead of a shared local) reproduces that redundant-load shape. */
         MaybeForwardSimpleEvent1(0x36, 0x170, 0x12, 0x14, 0,
-                                  M2C_FIELD((u8 *) lbl_8029BD20 + itemTabByte * 8, void **, 0),
+                                  M2C_FIELD((u8 *) g_activeStockedItemTable + itemTabByte * 8, void **, 0),
                                   0xE758A5FF);
         MaybeForwardSimpleEvent1(0x36, 0x185, 0x12, 0x15, 1,
-                                  M2C_FIELD((u8 *) lbl_8029BD20 + itemTabByte * 8, void **, 4),
+                                  M2C_FIELD((u8 *) g_activeStockedItemTable + itemTabByte * 8, void **, 4),
                                   0x5757FF);
         MaybeRestoreRenderState();
         fn_800ACD78((s32) g_actorManager);

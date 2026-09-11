@@ -631,7 +631,7 @@ void *lbl_801696EC[6] = {
  * stored addresses of those rows (confirmed via dtk's own relocations
  * against these exact symbols) - collapsing this into one flat `[6][5]`
  * declaration would drop that real outer indirection object and change
- * retail's actual byte layout (see this file's own `lbl_8016A0E8`
+ * retail's actual byte layout (see this file's own `g_vsSetupStringTableJapanese`
  * comment below for a real example of a table that LOOKED similarly
  * mergeable by address alone but turned out to need 6 separate symbols
  * for a real reason - always verify, don't assume from shape alone).
@@ -1560,8 +1560,8 @@ void *lbl_8016A0A0[18] = {
 };
 
 /* Real per-language VS-setup UI string table, 24 entries: 6 top-level
- * globals below (`lbl_8016A0E8` JP / `lbl_8016A148` EN / `lbl_8016A1A8`
- * ES / `lbl_8016A208` FR / `lbl_8016A268` DE / `lbl_8016A2C8` IT), each
+ * globals below (`g_vsSetupStringTableJapanese` JP / `g_vsSetupStringTableEnglish` EN / `g_vsSetupStringTableSpanish`
+ * ES / `g_vsSetupStringTableFrench` FR / `g_vsSetupStringTableGerman` DE / `g_vsSetupStringTableItalian` IT), each
  * independently selected by the real per-language switch
  * MaybeSetLanguageStringTables (0x800CE0F0, game/sweep_data/
  * sweep_data_8024B138.c's own Bottle-Cap top comment has the full
@@ -1569,7 +1569,7 @@ void *lbl_8016A0A0[18] = {
  * (build/GKREB2/asm/auto_01_800CDE34_text.s, 0x800CE130-0x800CE244):
  * each of the 6 cases does an independent `lis`/`addi` pair loading
  * ONE of these 6 symbol addresses by name into r0, then
- * `stw r0, lbl_8029BDF0@sda21(r0)`.
+ * `stw r0, g_activeVsSetupStringTable@sda21(r0)`.
  *
  * IMPORTANT: even though these 6 arrays happen to sit byte-contiguous
  * in this file (each exactly 24*sizeof(void*)=0x60 bytes apart, zero
@@ -1586,7 +1586,7 @@ void *lbl_8016A0A0[18] = {
  * code (or a real link failure, as here) before merging tables that
  * merely look adjacent. Sibling of the 3 other parallel per-language
  * families this same switch drives - see sweep_data_8024B138.c. */
-void *lbl_8016A0E8[24] = {
+void *g_vsSetupStringTableJapanese[24] = {
     (void*)lbl_801482FC,
     (void*)lbl_80147B44,
     (void*)lbl_8014831C,
@@ -1613,7 +1613,7 @@ void *lbl_8016A0E8[24] = {
     (void*)lbl_80148504,
 };
 
-void *lbl_8016A148[24] = {
+void *g_vsSetupStringTableEnglish[24] = {
     (void*)lbl_80148638,
     (void*)lbl_80147BA8,
     (void*)lbl_80148654,
@@ -1640,7 +1640,7 @@ void *lbl_8016A148[24] = {
     (void*)lbl_80148788,
 };
 
-void *lbl_8016A1A8[24] = {
+void *g_vsSetupStringTableSpanish[24] = {
     (void*)lbl_801488E8,
     (void*)lbl_80147C1C,
     (void*)lbl_80148908,
@@ -1667,7 +1667,7 @@ void *lbl_8016A1A8[24] = {
     (void*)lbl_80148A3C,
 };
 
-void *lbl_8016A208[24] = {
+void *g_vsSetupStringTableFrench[24] = {
     (void*)lbl_80148BD8,
     (void*)lbl_80147C98,
     (void*)lbl_80148BF8,
@@ -1694,7 +1694,7 @@ void *lbl_8016A208[24] = {
     (void*)lbl_80148D2C,
 };
 
-void *lbl_8016A268[24] = {
+void *g_vsSetupStringTableGerman[24] = {
     (void*)lbl_80148F00,
     (void*)lbl_80147D0C,
     (void*)lbl_80148F1C,
@@ -1721,7 +1721,7 @@ void *lbl_8016A268[24] = {
     (void*)lbl_80149064,
 };
 
-void *lbl_8016A2C8[24] = {
+void *g_vsSetupStringTableItalian[24] = {
     (void*)lbl_80149230,
     (void*)lbl_80147D80,
     (void*)lbl_80149254,

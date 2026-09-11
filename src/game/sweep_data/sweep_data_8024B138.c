@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/AllocActor.h"
+#include "game/LanguageStringTables.h"
 #include "game/MaybeDrawAlternatingQuadStream.h"
 #include "game/MaybeDrawAlternatingTriStream.h"
 #include "game/MaybeDrawAscendingQuadStream.h"
@@ -4068,8 +4069,8 @@ u8 gap_05_8025112C_data[0x4] = {
    site but its own address/body is fully disassembled here): given a
    `language` parameter (0=unhandled/other-blob default, 1..5 = the 5 real
    cases), the function sets a real .sbss global (r13-0x7ed0, i.e.
-   lbl_8029BD70) to `&lbl_802515E0`/`&lbl_80251838`/`&lbl_80251A90`/
-   `&lbl_80251388`/`&lbl_80251130` for language 1/2/3/4/5 respectively
+   g_activeBottleCapTable) to `&g_bottleCapTableEnglish`/`&g_bottleCapTableSpanish`/`&g_bottleCapTableFrench`/
+   `&g_bottleCapTableGerman`/`&g_bottleCapTableItalian` for language 1/2/3/4/5 respectively
    (0x800CE158-0x800CE258, one `lis`/`addi` pair per case, each address
    independently confirmed via find_address_taken_refs). CONFIRMED (2026-09,
    via direct string-content read at each table's own base address) which
@@ -4085,19 +4086,19 @@ u8 gap_05_8025112C_data[0x4] = {
    and drives FOUR parallel .sbss globals per case, not the 2 previously
    guessed - i.e. 4 parallel per-language table families selected
    together by one language index, not 3:
-     - r13-0x7ed0 (lbl_8029BD70) = THIS Bottle-Cap family
-       (lbl_802515E0/80251838/80251A90/80251388/80251130, JP=lbl_8016E208)
-     - r13-0x7f20 (lbl_8029BD20) = the STOCKED-item family, this same
-       file's own confirmed `lbl_80251E28` cluster below
-       (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=lbl_8016B698)
-     - r13-0x7ef0 (lbl_8029BD50) = the 15-frog name/bio table (CONFIRMED
+     - r13-0x7ed0 (g_activeBottleCapTable) = THIS Bottle-Cap family
+       (g_bottleCapTableEnglish/80251838/80251A90/80251388/80251130, JP=g_bottleCapTableJapanese)
+     - r13-0x7f20 (g_activeStockedItemTable) = the STOCKED-item family, this same
+       file's own confirmed `g_stockedItemTableEnglish` cluster below
+       (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=g_stockedItemTableJapanese)
+     - r13-0x7ef0 (g_activeFrogRosterTable) = the 15-frog name/bio table (CONFIRMED
        2026-09-05 via game/fn_8006B074.c's Attract Mode overlay and
        game/MaybeDrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
        the frog-select roster, user-confirmed against the shipped game)
-       (802520F8/80252170/802521E8/80252080/80252008, JP=lbl_8016C938)
-     - r13-0x7e50 (lbl_8029BDF0) = a 4th family, the 24-entry per-language
+       (802520F8/80252170/802521E8/80252080/80252008, JP=g_frogRosterTableJapanese)
+     - r13-0x7e50 (g_activeVsSetupStringTable) = a 4th family, the 24-entry per-language
        VS-setup UI string table in game/sweep_data/sweep_data_801696EC.c
-       (`lbl_8016A148`/`lbl_8016A1A8`/.../`lbl_8016A2C8` - see that
+       (`g_vsSetupStringTableEnglish`/`g_vsSetupStringTableSpanish`/.../`g_vsSetupStringTableItalian` - see that
        array's own top comment) - CONFIRMED genuinely separate (not a
        real 2D array) by this exact same real switch, not just
        address-gap inference.
@@ -4108,1724 +4109,347 @@ u8 gap_05_8025112C_data[0x4] = {
    `data:string` in symbols.txt - a real, mechanical, per-slot check (not
    assumed uniformly); slots that stayed `void*` point at non-string
    objects (dtk did not flag them), a real and meaningful difference, not
-   an oversight. The other 4 language instances below (lbl_80251388/
+   an oversight. The other 4 language instances below (g_bottleCapTableGerman/
    802515E0/80251838/80251A90) share this exact evidence - see this
    comment. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    const char* str8;
-    const char* str9;
-    const char* str10;
-    void* p11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    void* p23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    const char* str28;
-    void* p29;
-    void* p30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    void* p36;
-    const char* str37;
-    const char* str38;
-    void* p39;
-    const char* str40;
-    const char* str41;
-    const char* str42;
-    const char* str43;
-    void* p44;
-    void* p45;
-    const char* str46;
-    const char* str47;
-    void* p48;
-    const char* str49;
-    void* p50;
-    void* p51;
-    const char* str52;
-    void* p53;
-    const char* str54;
-    const char* str55;
-    const char* str56;
-    const char* str57;
-    const char* str58;
-    void* p59;
-    void* p60;
-    const char* str61;
-    const char* str62;
-    void* p63;
-    const char* str64;
-    const char* str65;
-    void* p66;
-    const char* str67;
-    const char* str68;
-    void* p69;
-    const char* str70;
-    const char* str71;
-    const char* str72;
-    const char* str73;
-    const char* str74;
-    void* p75;
-    const char* str76;
-    const char* str77;
-    const char* str78;
-    const char* str79;
-    const char* str80;
-    void* p81;
-    const char* str82;
-    const char* str83;
-    const char* str84;
-    const char* str85;
-    const char* str86;
-    const char* str87;
-    const char* str88;
-    void* p89;
-    void* p90;
-    const char* str91;
-    const char* str92;
-    const char* str93;
-    const char* str94;
-    const char* str95;
-    const char* str96;
-    const char* str97;
-    const char* str98;
-    const char* str99;
-    const char* str100;
-    const char* str101;
-    void* p102;
-    const char* str103;
-    const char* str104;
-    const char* str105;
-    const char* str106;
-    const char* str107;
-    void* p108;
-    const char* str109;
-    const char* str110;
-    void* p111;
-    const char* str112;
-    const char* str113;
-    const char* str114;
-    const char* str115;
-    const char* str116;
-    void* p117;
-    const char* str118;
-    const char* str119;
-    void* p120;
-    const char* str121;
-    void* p122;
-    const char* str123;
-    const char* str124;
-    const char* str125;
-    const char* str126;
-    const char* str127;
-    void* p128;
-    const char* str129;
-    const char* str130;
-    const char* str131;
-    const char* str132;
-    const char* str133;
-    const char* str134;
-    const char* str135;
-    const char* str136;
-    void* p137;
-    const char* str138;
-    const char* str139;
-    const char* str140;
-    void* p141;
-    const char* str142;
-    void* p143;
-    const char* str144;
-    const char* str145;
-    const char* str146;
-    void* p147;
-    const char* str148;
-    void* p149;
-    const char* str150;
-} lbl_80251130 = {
-    (const char*)lbl_8014CC30,
-    (void*)((u8*)lbl_8014CC3C),
-    (const char*)lbl_8014CC68,
-    (const char*)lbl_8014CCB0,
-    (const char*)lbl_8014CCBC,
-    (void*)((u8*)lbl_8014CCF0),
-    (const char*)lbl_8014CD50,
-    (const char*)lbl_8014CD5C,
-    (const char*)lbl_8014CD88,
-    (const char*)lbl_8014CDE8,
-    (void*)((u8*)lbl_8014CDF4),
-    (const char*)lbl_8014CE20,
-    (const char*)lbl_8014CE78,
-    (const char*)lbl_8014CE90,
-    (const char*)lbl_8014CECC,
-    (const char*)lbl_8014CF28,
-    (const char*)lbl_8014CF40,
-    (void*)((u8*)lbl_8014CF70),
-    (const char*)lbl_8014CFA8,
-    (const char*)lbl_8014CFB4,
-    (const char*)lbl_8014CFE8,
-    (const char*)lbl_8014D040,
-    (void*)((u8*)lbl_8014D04C),
-    (void*)((u8*)lbl_8014D088),
-    (const char*)lbl_8014D0D0,
-    (void*)((u8*)lbl_8014D0E4),
-    (const char*)lbl_8014D11C,
-    (const char*)lbl_8014D160,
-    (void*)((u8*)lbl_8014D174),
-    (void*)((u8*)lbl_8014D1B8),
-    (const char*)lbl_8014D208,
-    (const char*)lbl_8014D220,
-    (const char*)lbl_8014D254,
-    (const char*)lbl_8014D2C4,
-    (const char*)lbl_8014D2DC,
-    (void*)((u8*)lbl_8014D314),
-    (const char*)lbl_8014D368,
-    (const char*)lbl_8014D374,
-    (void*)((u8*)lbl_8014D3AC),
-    (const char*)lbl_8014D408,
-    (const char*)lbl_8014D414,
-    (const char*)lbl_8014D438,
-    (const char*)lbl_8014D494,
-    (void*)((u8*)lbl_8014D4A0),
-    (void*)((u8*)lbl_8014D4D4),
-    (const char*)lbl_8014D52C,
-    (const char*)lbl_8014D548,
-    (void*)((u8*)lbl_8014D584),
-    (const char*)lbl_8014D5DC,
-    (void*)((u8*)lbl_8014D5EC),
-    (void*)((u8*)lbl_8014D624),
-    (const char*)lbl_8014D664,
-    (void*)((u8*)lbl_8014D670),
-    (const char*)lbl_8014D690,
-    (const char*)lbl_8014D6DC,
-    (const char*)lbl_8014D6E8,
-    (const char*)lbl_8014D718,
-    (const char*)lbl_8014D774,
-    (void*)((u8*)lbl_8014D78C),
-    (void*)((u8*)lbl_8014D7AC),
-    (const char*)lbl_8014D7F4,
-    (const char*)lbl_8014D804,
-    (void*)((u8*)lbl_8014D834),
-    (const char*)lbl_8014D860,
-    (const char*)lbl_8014D874,
-    (void*)((u8*)lbl_8014D8A8),
-    (const char*)lbl_8014D908,
-    (const char*)lbl_8014D91C,
-    (void*)((u8*)lbl_8014D93C),
-    (const char*)lbl_8014D988,
-    (const char*)lbl_8014D998,
-    (const char*)lbl_8014D9C8,
-    (const char*)lbl_8014DA24,
-    (const char*)lbl_8014DA3C,
-    (void*)((u8*)lbl_8014DA74),
-    (const char*)lbl_8014DAC8,
-    (const char*)lbl_8014DADC,
-    (const char*)lbl_8014DB18,
-    (const char*)lbl_8014DB6C,
-    (const char*)lbl_8014DB7C,
-    (void*)((u8*)lbl_8014DBAC),
-    (const char*)lbl_8014DBFC,
-    (const char*)lbl_8014DC0C,
-    (const char*)lbl_8014DC2C,
-    (const char*)lbl_8014DC78,
-    (const char*)lbl_8014DC84,
-    (const char*)lbl_8014DC94,
-    (const char*)lbl_8014DCEC,
-    (void*)((u8*)lbl_8014DCFC),
-    (void*)((u8*)lbl_8014DD28),
-    (const char*)lbl_8014DD78,
-    (const char*)lbl_8014DD88,
-    (const char*)lbl_8014DDC8,
-    (const char*)lbl_8014DE28,
-    (const char*)lbl_8014DE44,
-    (const char*)lbl_8014DE74,
-    (const char*)lbl_8014DEC0,
-    (const char*)lbl_8014DECC,
-    (const char*)lbl_8014DF08,
-    (const char*)lbl_8014DF64,
-    (const char*)lbl_8014DF70,
-    (void*)((u8*)lbl_8014DFAC),
-    (const char*)lbl_8014E008,
-    (const char*)lbl_8014E01C,
-    (const char*)lbl_8014E04C,
-    (const char*)lbl_8014E0A8,
-    (const char*)lbl_8014E0B4,
-    (void*)((u8*)lbl_8014E0E4),
-    (const char*)lbl_8014E138,
-    (const char*)lbl_8014E144,
-    (void*)((u8*)lbl_8014E174),
-    (const char*)lbl_8014E1D4,
-    (const char*)lbl_8014E1E8,
-    (const char*)lbl_8014E224,
-    (const char*)lbl_8014E27C,
-    (const char*)lbl_8014E288,
-    (void*)((u8*)lbl_8014E2A4),
-    (const char*)lbl_8014E2F4,
-    (const char*)lbl_8014E304,
-    (void*)((u8*)lbl_8014E338),
-    (const char*)lbl_8014E384,
-    (void*)((u8*)lbl_8014E390),
-    (const char*)lbl_8014E3BC,
-    (const char*)lbl_8029F170,
-    (const char*)lbl_8014E410,
-    (const char*)lbl_8014E438,
-    (const char*)lbl_8014E48C,
-    (void*)((u8*)lbl_8014E4A0),
-    (const char*)lbl_8014E4DC,
-    (const char*)lbl_8014E528,
-    (const char*)lbl_8014E53C,
-    (const char*)lbl_8014E578,
-    (const char*)lbl_8014E5D8,
-    (const char*)lbl_8014E5E4,
-    (const char*)lbl_8014E610,
-    (const char*)lbl_8014E660,
-    (void*)((u8*)lbl_8014E670),
-    (const char*)lbl_8014E6A8,
-    (const char*)lbl_8014E700,
-    (const char*)lbl_8014E70C,
-    (void*)((u8*)lbl_8014E74C),
-    (const char*)lbl_8014E7A4,
-    (void*)((u8*)lbl_8014E7B8),
-    (const char*)lbl_8014E7DC,
-    (const char*)lbl_8014E834,
-    (const char*)lbl_8014E840,
-    (void*)((u8*)lbl_8014E888),
-    (const char*)lbl_8014E8E4,
-    (void*)((u8*)lbl_8014E8FC),
-    (const char*)lbl_8014E92C
+BottleCapEntry g_bottleCapTableItalian[50] = {
+    { (const char*)lbl_8014CC30, (const char*)lbl_8014CC3C, (const char*)lbl_8014CC68 }, /* #1 Scooter */
+    { (const char*)lbl_8014CCB0, (const char*)lbl_8014CCBC, (const char*)lbl_8014CCF0 }, /* #2 Picwick */
+    { (const char*)lbl_8014CD50, (const char*)lbl_8014CD5C, (const char*)lbl_8014CD88 }, /* #3 Pan-Pan */
+    { (const char*)lbl_8014CDE8, (const char*)lbl_8014CDF4, (const char*)lbl_8014CE20 }, /* #4 Pan-Pan */
+    { (const char*)lbl_8014CE78, (const char*)lbl_8014CE90, (const char*)lbl_8014CECC }, /* #5 Princess Tippi */
+    { (const char*)lbl_8014CF28, (const char*)lbl_8014CF40, (const char*)lbl_8014CF70 }, /* #6 Princess Tippi */
+    { (const char*)lbl_8014CFA8, (const char*)lbl_8014CFB4, (const char*)lbl_8014CFE8 }, /* #7 Kosmo */
+    { (const char*)lbl_8014D040, (const char*)lbl_8014D04C, (const char*)lbl_8014D088 }, /* #8 Kosmo */
+    { (const char*)lbl_8014D0D0, (const char*)lbl_8014D0E4, (const char*)lbl_8014D11C }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_8014D160, (const char*)lbl_8014D174, (const char*)lbl_8014D1B8 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_8014D208, (const char*)lbl_8014D220, (const char*)lbl_8014D254 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_8014D2C4, (const char*)lbl_8014D2DC, (const char*)lbl_8014D314 }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_8014D368, (const char*)lbl_8014D374, (const char*)lbl_8014D3AC }, /* #13 Lunk */
+    { (const char*)lbl_8014D408, (const char*)lbl_8014D414, (const char*)lbl_8014D438 }, /* #14 Lunk */
+    { (const char*)lbl_8014D494, (const char*)lbl_8014D4A0, (const char*)lbl_8014D4D4 }, /* #15 Pappy */
+    { (const char*)lbl_8014D52C, (const char*)lbl_8014D548, (const char*)lbl_8014D584 }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_8014D5DC, (const char*)lbl_8014D5EC, (const char*)lbl_8014D624 }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_8014D664, (const char*)lbl_8014D670, (const char*)lbl_8014D690 }, /* #18 Bubble */
+    { (const char*)lbl_8014D6DC, (const char*)lbl_8014D6E8, (const char*)lbl_8014D718 }, /* #19 Fly */
+    { (const char*)lbl_8014D774, (const char*)lbl_8014D78C, (const char*)lbl_8014D7AC }, /* #20 Spider & Web */
+    { (const char*)lbl_8014D7F4, (const char*)lbl_8014D804, (const char*)lbl_8014D834 }, /* #21 Snake */
+    { (const char*)lbl_8014D860, (const char*)lbl_8014D874, (const char*)lbl_8014D8A8 }, /* #22 Dino-Bird */
+    { (const char*)lbl_8014D908, (const char*)lbl_8014D91C, (const char*)lbl_8014D93C }, /* #23 Frog Launcher */
+    { (const char*)lbl_8014D988, (const char*)lbl_8014D998, (const char*)lbl_8014D9C8 }, /* #24 Salamander */
+    { (const char*)lbl_8014DA24, (const char*)lbl_8014DA3C, (const char*)lbl_8014DA74 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_8014DAC8, (const char*)lbl_8014DADC, (const char*)lbl_8014DB18 }, /* #26 Tiny Tees */
+    { (const char*)lbl_8014DB6C, (const char*)lbl_8014DB7C, (const char*)lbl_8014DBAC }, /* #27 Chomp */
+    { (const char*)lbl_8014DBFC, (const char*)lbl_8014DC0C, (const char*)lbl_8014DC2C }, /* #28 Black Hole */
+    { (const char*)lbl_8014DC78, (const char*)lbl_8014DC84, (const char*)lbl_8014DC94 }, /* #29 Woolly */
+    { (const char*)lbl_8014DCEC, (const char*)lbl_8014DCFC, (const char*)lbl_8014DD28 }, /* #30 Slimies */
+    { (const char*)lbl_8014DD78, (const char*)lbl_8014DD88, (const char*)lbl_8014DDC8 }, /* #31 Dropsie */
+    { (const char*)lbl_8014DE28, (const char*)lbl_8014DE44, (const char*)lbl_8014DE74 }, /* #32 Bubble Ghost */
+    { (const char*)lbl_8014DEC0, (const char*)lbl_8014DECC, (const char*)lbl_8014DF08 }, /* #33 Smushy */
+    { (const char*)lbl_8014DF64, (const char*)lbl_8014DF70, (const char*)lbl_8014DFAC }, /* #34 UFO */
+    { (const char*)lbl_8014E008, (const char*)lbl_8014E01C, (const char*)lbl_8014E04C }, /* #35 Bubble Tower */
+    { (const char*)lbl_8014E0A8, (const char*)lbl_8014E0B4, (const char*)lbl_8014E0E4 }, /* #36 Cloud */
+    { (const char*)lbl_8014E138, (const char*)lbl_8014E144, (const char*)lbl_8014E174 }, /* #37 Frozo */
+    { (const char*)lbl_8014E1D4, (const char*)lbl_8014E1E8, (const char*)lbl_8014E224 }, /* #38 Flying Whale */
+    { (const char*)lbl_8014E27C, (const char*)lbl_8014E288, (const char*)lbl_8014E2A4 }, /* #39 Bomb */
+    { (const char*)lbl_8014E2F4, (const char*)lbl_8014E304, (const char*)lbl_8014E338 }, /* #40 Clod */
+    { (const char*)lbl_8014E384, (const char*)lbl_8014E390, (const char*)lbl_8014E3BC }, /* #41 Sluggy */
+    { (const char*)lbl_8029F170, (const char*)lbl_8014E410, (const char*)lbl_8014E438 }, /* #42 King */
+    { (const char*)lbl_8014E48C, (const char*)lbl_8014E4A0, (const char*)lbl_8014E4DC }, /* #43 Chamberlains */
+    { (const char*)lbl_8014E528, (const char*)lbl_8014E53C, (const char*)lbl_8014E578 }, /* #44 Captain Oinka */
+    { (const char*)lbl_8014E5D8, (const char*)lbl_8014E5E4, (const char*)lbl_8014E610 }, /* #45 Snork */
+    { (const char*)lbl_8014E660, (const char*)lbl_8014E670, (const char*)lbl_8014E6A8 }, /* #46 Skitter */
+    { (const char*)lbl_8014E700, (const char*)lbl_8014E70C, (const char*)lbl_8014E74C }, /* #47 Blaster II */
+    { (const char*)lbl_8014E7A4, (const char*)lbl_8014E7B8, (const char*)lbl_8014E7DC }, /* #48 Vend-o-matic */
+    { (const char*)lbl_8014E834, (const char*)lbl_8014E840, (const char*)lbl_8014E888 }, /* #49 FUV */
+    { (const char*)lbl_8014E8E4, (const char*)lbl_8014E8FC, (const char*)lbl_8014E92C }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    const char* str2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    const char* str8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    const char* str14;
-    void* p15;
-    const char* str16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    void* p21;
-    const char* str22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    void* p35;
-    const char* str36;
-    const char* str37;
-    const char* str38;
-    void* p39;
-    const char* str40;
-    void* p41;
-    void* p42;
-    const char* str43;
-    void* p44;
-    void* p45;
-    const char* str46;
-    const char* str47;
-    void* p48;
-    const char* str49;
-    void* p50;
-    void* p51;
-    const char* str52;
-    void* p53;
-    const char* str54;
-    const char* str55;
-    void* p56;
-    const char* str57;
-    const char* str58;
-    const char* str59;
-    void* p60;
-    const char* str61;
-    void* p62;
-    void* p63;
-    const char* str64;
-    void* p65;
-    const char* str66;
-    const char* str67;
-    const char* str68;
-    void* p69;
-    const char* str70;
-    void* p71;
-    void* p72;
-    const char* str73;
-    void* p74;
-    void* p75;
-    const char* str76;
-    void* p77;
-    void* p78;
-    const char* str79;
-    const char* str80;
-    void* p81;
-    const char* str82;
-    const char* str83;
-    void* p84;
-    const char* str85;
-    const char* str86;
-    void* p87;
-    const char* str88;
-    const char* str89;
-    const char* str90;
-    const char* str91;
-    const char* str92;
-    const char* str93;
-    const char* str94;
-    void* p95;
-    void* p96;
-    const char* str97;
-    void* p98;
-    void* p99;
-    const char* str100;
-    void* p101;
-    void* p102;
-    const char* str103;
-    const char* str104;
-    void* p105;
-    const char* str106;
-    const char* str107;
-    const char* str108;
-    const char* str109;
-    const char* str110;
-    const char* str111;
-    const char* str112;
-    const char* str113;
-    void* p114;
-    const char* str115;
-    const char* str116;
-    const char* str117;
-    const char* str118;
-    void* p119;
-    const char* str120;
-    const char* str121;
-    void* p122;
-    void* p123;
-    void* p124;
-    const char* str125;
-    void* p126;
-    const char* str127;
-    const char* str128;
-    void* p129;
-    void* p130;
-    const char* str131;
-    void* p132;
-    const char* str133;
-    const char* str134;
-    void* p135;
-    const char* str136;
-    void* p137;
-    void* p138;
-    const char* str139;
-    void* p140;
-    const char* str141;
-    const char* str142;
-    void* p143;
-    void* p144;
-    const char* str145;
-    const char* str146;
-    const char* str147;
-    const char* str148;
-    const char* str149;
-    void* p150;
-} lbl_80251388 = {
-    (const char*)lbl_8014E990,
-    (const char*)lbl_8014E99C,
-    (const char*)lbl_8014E9C4,
-    (const char*)lbl_8014EA1C,
-    (const char*)lbl_8014EA28,
-    (void*)((u8*)lbl_8014EA58),
-    (const char*)lbl_8014EAB4,
-    (const char*)lbl_8014EAC0,
-    (const char*)lbl_8014EAF8,
-    (const char*)lbl_8014EB4C,
-    (const char*)lbl_8014EB58,
-    (void*)((u8*)lbl_8014EB8C),
-    (const char*)lbl_8014EBE4,
-    (const char*)lbl_8014EBFC,
-    (void*)((u8*)lbl_8014EC24),
-    (const char*)lbl_8014EC80,
-    (const char*)lbl_8014EC98,
-    (const char*)lbl_8014ECCC,
-    (const char*)lbl_8014ED0C,
-    (const char*)lbl_8014ED18,
-    (void*)((u8*)lbl_8014ED48),
-    (const char*)lbl_8014EDA4,
-    (const char*)lbl_8014EDB0,
-    (const char*)lbl_8014EDDC,
-    (const char*)lbl_8014EE28,
-    (const char*)lbl_8014EE3C,
-    (const char*)lbl_8014EE70,
-    (const char*)lbl_8014EEBC,
-    (const char*)lbl_8014EED0,
-    (const char*)lbl_8014EF04,
-    (const char*)lbl_8014EF60,
-    (const char*)lbl_8014EF78,
-    (const char*)lbl_8014EFB0,
-    (const char*)lbl_8014F000,
-    (void*)((u8*)lbl_8014F018),
-    (const char*)lbl_8014F03C,
-    (const char*)lbl_8014F098,
-    (const char*)lbl_8014F0A4,
-    (void*)((u8*)lbl_8014F0DC),
-    (const char*)lbl_8014F124,
-    (void*)((u8*)lbl_8014F130),
-    (void*)((u8*)lbl_8014F15C),
-    (const char*)lbl_8014F1BC,
-    (void*)((u8*)lbl_8014F1C8),
-    (void*)((u8*)lbl_8014F1F0),
-    (const char*)lbl_8014F250,
-    (const char*)lbl_8014F268,
-    (void*)((u8*)lbl_8014F29C),
-    (const char*)lbl_8014F2FC,
-    (void*)((u8*)lbl_8014F30C),
-    (void*)((u8*)lbl_8014F344),
-    (const char*)lbl_8014F380,
-    (void*)((u8*)lbl_8014F38C),
-    (const char*)lbl_8014F3B0,
-    (const char*)lbl_8014F404,
-    (void*)((u8*)lbl_8014F410),
-    (const char*)lbl_8014F440,
-    (const char*)lbl_8014F4A0,
-    (const char*)lbl_8014F4BC,
-    (void*)((u8*)lbl_8014F4E0),
-    (const char*)lbl_8014F534,
-    (void*)((u8*)lbl_8014F544),
-    (void*)((u8*)lbl_8014F578),
-    (const char*)lbl_8014F5B0,
-    (void*)((u8*)lbl_8014F5C0),
-    (const char*)lbl_8014F5F4,
-    (const char*)lbl_8014F644,
-    (const char*)lbl_8014F658,
-    (void*)((u8*)lbl_8014F674),
-    (const char*)lbl_8014F6C4,
-    (void*)((u8*)lbl_8014F6D4),
-    (void*)((u8*)lbl_8014F708),
-    (const char*)lbl_8014F76C,
-    (void*)((u8*)lbl_8014F784),
-    (void*)((u8*)lbl_8014F7B8),
-    (const char*)lbl_8014F818,
-    (void*)((u8*)lbl_8014F828),
-    (void*)((u8*)lbl_8014F85C),
-    (const char*)lbl_8014F8B4,
-    (const char*)lbl_8014F8C0,
-    (void*)((u8*)lbl_8014F8F4),
-    (const char*)lbl_8014F954,
-    (const char*)lbl_8014F968,
-    (void*)((u8*)lbl_8014F994),
-    (const char*)lbl_8014F9E0,
-    (const char*)lbl_8014F9EC,
-    (void*)((u8*)lbl_8014F9FC),
-    (const char*)lbl_8014FA5C,
-    (const char*)lbl_8014FA6C,
-    (const char*)lbl_8014FA9C,
-    (const char*)lbl_8014FAF8,
-    (const char*)lbl_8014FB08,
-    (const char*)lbl_8014FB3C,
-    (const char*)lbl_8014FB98,
-    (void*)((u8*)lbl_8014FBAC),
-    (void*)((u8*)lbl_8014FBDC),
-    (const char*)lbl_8014FC34,
-    (void*)((u8*)lbl_8014FC40),
-    (void*)((u8*)lbl_8014FC6C),
-    (const char*)lbl_8014FCCC,
-    (void*)((u8*)lbl_8014FCD8),
-    (void*)((u8*)lbl_8014FD0C),
-    (const char*)lbl_8014FD60,
-    (const char*)lbl_8014FD70,
-    (void*)((u8*)lbl_8014FD9C),
-    (const char*)lbl_8014FDFC,
-    (const char*)lbl_8014FE08,
-    (const char*)lbl_8014FE3C,
-    (const char*)lbl_8014FE9C,
-    (const char*)lbl_8014FEA8,
-    (const char*)lbl_8014FEC8,
-    (const char*)lbl_8014FF28,
-    (const char*)lbl_8014FF38,
-    (void*)((u8*)lbl_8014FF6C),
-    (const char*)lbl_8014FFC4,
-    (const char*)lbl_8014FFD0,
-    (const char*)lbl_8014FFF0,
-    (const char*)lbl_80150050,
-    (void*)((u8*)lbl_80150060),
-    (const char*)lbl_80150090,
-    (const char*)lbl_801500D8,
-    (void*)((u8*)lbl_801500E4),
-    (void*)((u8*)lbl_80150118),
-    (void*)((u8*)lbl_80150170),
-    (const char*)lbl_80150188,
-    (void*)((u8*)lbl_801501B4),
-    (const char*)lbl_80150208,
-    (const char*)lbl_8015021C,
-    (void*)((u8*)lbl_80150260),
-    (void*)((u8*)lbl_801502B0),
-    (const char*)lbl_801502C4,
-    (void*)((u8*)lbl_801502F8),
-    (const char*)lbl_8015035C,
-    (const char*)lbl_80150368,
-    (void*)((u8*)lbl_80150384),
-    (const char*)lbl_801503E0,
-    (void*)((u8*)lbl_801503F0),
-    (void*)((u8*)lbl_80150424),
-    (const char*)lbl_80150480,
-    (void*)((u8*)lbl_80150490),
-    (const char*)lbl_801504C4,
-    (const char*)lbl_80150520,
-    (void*)((u8*)lbl_80150534),
-    (void*)((u8*)lbl_80150558),
-    (const char*)lbl_801505B8,
-    (const char*)lbl_801505C4,
-    (const char*)lbl_801505F8,
-    (const char*)lbl_80150658,
-    (const char*)lbl_8015066C,
-    (void*)((u8*)lbl_8015069C)
+BottleCapEntry g_bottleCapTableGerman[50] = {
+    { (const char*)lbl_8014E990, (const char*)lbl_8014E99C, (const char*)lbl_8014E9C4 }, /* #1 Scooter */
+    { (const char*)lbl_8014EA1C, (const char*)lbl_8014EA28, (const char*)lbl_8014EA58 }, /* #2 Picwick */
+    { (const char*)lbl_8014EAB4, (const char*)lbl_8014EAC0, (const char*)lbl_8014EAF8 }, /* #3 Pan-Pan */
+    { (const char*)lbl_8014EB4C, (const char*)lbl_8014EB58, (const char*)lbl_8014EB8C }, /* #4 Pan-Pan */
+    { (const char*)lbl_8014EBE4, (const char*)lbl_8014EBFC, (const char*)lbl_8014EC24 }, /* #5 Princess Tippi */
+    { (const char*)lbl_8014EC80, (const char*)lbl_8014EC98, (const char*)lbl_8014ECCC }, /* #6 Princess Tippi */
+    { (const char*)lbl_8014ED0C, (const char*)lbl_8014ED18, (const char*)lbl_8014ED48 }, /* #7 Kosmo */
+    { (const char*)lbl_8014EDA4, (const char*)lbl_8014EDB0, (const char*)lbl_8014EDDC }, /* #8 Kosmo */
+    { (const char*)lbl_8014EE28, (const char*)lbl_8014EE3C, (const char*)lbl_8014EE70 }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_8014EEBC, (const char*)lbl_8014EED0, (const char*)lbl_8014EF04 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_8014EF60, (const char*)lbl_8014EF78, (const char*)lbl_8014EFB0 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_8014F000, (const char*)lbl_8014F018, (const char*)lbl_8014F03C }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_8014F098, (const char*)lbl_8014F0A4, (const char*)lbl_8014F0DC }, /* #13 Lunk */
+    { (const char*)lbl_8014F124, (const char*)lbl_8014F130, (const char*)lbl_8014F15C }, /* #14 Lunk */
+    { (const char*)lbl_8014F1BC, (const char*)lbl_8014F1C8, (const char*)lbl_8014F1F0 }, /* #15 Pappy */
+    { (const char*)lbl_8014F250, (const char*)lbl_8014F268, (const char*)lbl_8014F29C }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_8014F2FC, (const char*)lbl_8014F30C, (const char*)lbl_8014F344 }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_8014F380, (const char*)lbl_8014F38C, (const char*)lbl_8014F3B0 }, /* #18 Bubble */
+    { (const char*)lbl_8014F404, (const char*)lbl_8014F410, (const char*)lbl_8014F440 }, /* #19 Fly */
+    { (const char*)lbl_8014F4A0, (const char*)lbl_8014F4BC, (const char*)lbl_8014F4E0 }, /* #20 Spider & Web */
+    { (const char*)lbl_8014F534, (const char*)lbl_8014F544, (const char*)lbl_8014F578 }, /* #21 Snake */
+    { (const char*)lbl_8014F5B0, (const char*)lbl_8014F5C0, (const char*)lbl_8014F5F4 }, /* #22 Dino-Bird */
+    { (const char*)lbl_8014F644, (const char*)lbl_8014F658, (const char*)lbl_8014F674 }, /* #23 Frog Launcher */
+    { (const char*)lbl_8014F6C4, (const char*)lbl_8014F6D4, (const char*)lbl_8014F708 }, /* #24 Salamander */
+    { (const char*)lbl_8014F76C, (const char*)lbl_8014F784, (const char*)lbl_8014F7B8 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_8014F818, (const char*)lbl_8014F828, (const char*)lbl_8014F85C }, /* #26 Tiny Tees */
+    { (const char*)lbl_8014F8B4, (const char*)lbl_8014F8C0, (const char*)lbl_8014F8F4 }, /* #27 Chomp */
+    { (const char*)lbl_8014F954, (const char*)lbl_8014F968, (const char*)lbl_8014F994 }, /* #28 Black Hole */
+    { (const char*)lbl_8014F9E0, (const char*)lbl_8014F9EC, (const char*)lbl_8014F9FC }, /* #29 Woolly */
+    { (const char*)lbl_8014FA5C, (const char*)lbl_8014FA6C, (const char*)lbl_8014FA9C }, /* #30 Slimies */
+    { (const char*)lbl_8014FAF8, (const char*)lbl_8014FB08, (const char*)lbl_8014FB3C }, /* #31 Dropsie */
+    { (const char*)lbl_8014FB98, (const char*)lbl_8014FBAC, (const char*)lbl_8014FBDC }, /* #32 Bubble Ghost */
+    { (const char*)lbl_8014FC34, (const char*)lbl_8014FC40, (const char*)lbl_8014FC6C }, /* #33 Smushy */
+    { (const char*)lbl_8014FCCC, (const char*)lbl_8014FCD8, (const char*)lbl_8014FD0C }, /* #34 UFO */
+    { (const char*)lbl_8014FD60, (const char*)lbl_8014FD70, (const char*)lbl_8014FD9C }, /* #35 Bubble Tower */
+    { (const char*)lbl_8014FDFC, (const char*)lbl_8014FE08, (const char*)lbl_8014FE3C }, /* #36 Cloud */
+    { (const char*)lbl_8014FE9C, (const char*)lbl_8014FEA8, (const char*)lbl_8014FEC8 }, /* #37 Frozo */
+    { (const char*)lbl_8014FF28, (const char*)lbl_8014FF38, (const char*)lbl_8014FF6C }, /* #38 Flying Whale */
+    { (const char*)lbl_8014FFC4, (const char*)lbl_8014FFD0, (const char*)lbl_8014FFF0 }, /* #39 Bomb */
+    { (const char*)lbl_80150050, (const char*)lbl_80150060, (const char*)lbl_80150090 }, /* #40 Clod */
+    { (const char*)lbl_801500D8, (const char*)lbl_801500E4, (const char*)lbl_80150118 }, /* #41 Sluggy */
+    { (const char*)lbl_80150170, (const char*)lbl_80150188, (const char*)lbl_801501B4 }, /* #42 King */
+    { (const char*)lbl_80150208, (const char*)lbl_8015021C, (const char*)lbl_80150260 }, /* #43 Chamberlains */
+    { (const char*)lbl_801502B0, (const char*)lbl_801502C4, (const char*)lbl_801502F8 }, /* #44 Captain Oinka */
+    { (const char*)lbl_8015035C, (const char*)lbl_80150368, (const char*)lbl_80150384 }, /* #45 Snork */
+    { (const char*)lbl_801503E0, (const char*)lbl_801503F0, (const char*)lbl_80150424 }, /* #46 Skitter */
+    { (const char*)lbl_80150480, (const char*)lbl_80150490, (const char*)lbl_801504C4 }, /* #47 Blaster II */
+    { (const char*)lbl_80150520, (const char*)lbl_80150534, (const char*)lbl_80150558 }, /* #48 Vend-o-matic */
+    { (const char*)lbl_801505B8, (const char*)lbl_801505C4, (const char*)lbl_801505F8 }, /* #49 FUV */
+    { (const char*)lbl_80150658, (const char*)lbl_8015066C, (const char*)lbl_8015069C }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    const char* str2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    const char* str6;
-    const char* str7;
-    const char* str8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    const char* str36;
-    const char* str37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-    const char* str41;
-    const char* str42;
-    const char* str43;
-    const char* str44;
-    const char* str45;
-    const char* str46;
-    const char* str47;
-    const char* str48;
-    const char* str49;
-    const char* str50;
-    const char* str51;
-    const char* str52;
-    const char* str53;
-    const char* str54;
-    const char* str55;
-    const char* str56;
-    const char* str57;
-    const char* str58;
-    const char* str59;
-    const char* str60;
-    const char* str61;
-    const char* str62;
-    const char* str63;
-    const char* str64;
-    const char* str65;
-    const char* str66;
-    const char* str67;
-    const char* str68;
-    const char* str69;
-    const char* str70;
-    const char* str71;
-    const char* str72;
-    const char* str73;
-    const char* str74;
-    const char* str75;
-    const char* str76;
-    const char* str77;
-    const char* str78;
-    const char* str79;
-    const char* str80;
-    const char* str81;
-    const char* str82;
-    const char* str83;
-    const char* str84;
-    const char* str85;
-    const char* str86;
-    const char* str87;
-    const char* str88;
-    const char* str89;
-    const char* str90;
-    const char* str91;
-    const char* str92;
-    const char* str93;
-    const char* str94;
-    const char* str95;
-    const char* str96;
-    const char* str97;
-    const char* str98;
-    const char* str99;
-    const char* str100;
-    const char* str101;
-    const char* str102;
-    const char* str103;
-    const char* str104;
-    const char* str105;
-    const char* str106;
-    const char* str107;
-    const char* str108;
-    const char* str109;
-    const char* str110;
-    const char* str111;
-    const char* str112;
-    const char* str113;
-    const char* str114;
-    const char* str115;
-    const char* str116;
-    const char* str117;
-    const char* str118;
-    const char* str119;
-    const char* str120;
-    const char* str121;
-    const char* str122;
-    const char* str123;
-    const char* str124;
-    const char* str125;
-    const char* str126;
-    const char* str127;
-    const char* str128;
-    const char* str129;
-    const char* str130;
-    const char* str131;
-    const char* str132;
-    const char* str133;
-    const char* str134;
-    const char* str135;
-    const char* str136;
-    const char* str137;
-    const char* str138;
-    const char* str139;
-    const char* str140;
-    const char* str141;
-    const char* str142;
-    const char* str143;
-    const char* str144;
-    const char* str145;
-    const char* str146;
-    const char* str147;
-    const char* str148;
-    const char* str149;
-    const char* str150;
-} lbl_802515E0 = {
-    (const char*)lbl_801506F8,
-    (const char*)lbl_80150704,
-    (const char*)lbl_8015072C,
-    (const char*)lbl_80150778,
-    (const char*)lbl_80150784,
-    (const char*)lbl_801507B4,
-    (const char*)lbl_80150808,
-    (const char*)lbl_80150814,
-    (const char*)lbl_80150844,
-    (const char*)lbl_801508A4,
-    (const char*)lbl_801508B0,
-    (const char*)lbl_801508E4,
-    (const char*)lbl_8015093C,
-    (const char*)lbl_80150950,
-    (const char*)lbl_80150980,
-    (const char*)lbl_801509CC,
-    (const char*)lbl_801509E0,
-    (const char*)lbl_80150A10,
-    (const char*)lbl_80150A4C,
-    (const char*)lbl_80150A58,
-    (const char*)lbl_80150A84,
-    (const char*)lbl_80150ADC,
-    (const char*)lbl_80150AE8,
-    (const char*)lbl_80150B1C,
-    (const char*)lbl_80150B68,
-    (const char*)lbl_80150B7C,
-    (const char*)lbl_80150BAC,
-    (const char*)lbl_80150BE8,
-    (const char*)lbl_80150BFC,
-    (const char*)lbl_80150C30,
-    (const char*)lbl_80150C7C,
-    (const char*)lbl_80150C94,
-    (const char*)lbl_80150CC0,
-    (const char*)lbl_80150D20,
-    (const char*)lbl_80150D38,
-    (const char*)lbl_80150D6C,
-    (const char*)lbl_80150DC4,
-    (const char*)lbl_80150DD0,
-    (const char*)lbl_80150E04,
-    (const char*)lbl_80150E4C,
-    (const char*)lbl_80150E58,
-    (const char*)lbl_80150E80,
-    (const char*)lbl_80150EDC,
-    (const char*)lbl_80150EE8,
-    (const char*)lbl_80150F18,
-    (const char*)lbl_80150F74,
-    (const char*)lbl_80150F90,
-    (const char*)lbl_80150FC0,
-    (const char*)lbl_80151020,
-    (const char*)lbl_80151030,
-    (const char*)lbl_80151064,
-    (const char*)lbl_801510A8,
-    (const char*)lbl_801510B4,
-    (const char*)lbl_801510D4,
-    (const char*)lbl_8015112C,
-    (const char*)lbl_80151138,
-    (const char*)lbl_8015116C,
-    (const char*)lbl_801511CC,
-    (const char*)lbl_801511E0,
-    (const char*)lbl_80151204,
-    (const char*)lbl_80151254,
-    (const char*)lbl_80151260,
-    (const char*)lbl_80151290,
-    (const char*)lbl_801512C8,
-    (const char*)lbl_801512D8,
-    (const char*)lbl_8015130C,
-    (const char*)lbl_80151354,
-    (const char*)lbl_80151368,
-    (const char*)lbl_80151388,
-    (const char*)lbl_801513D8,
-    (const char*)lbl_801513E8,
-    (const char*)lbl_80151418,
-    (const char*)lbl_80151474,
-    (const char*)lbl_8015148C,
-    (const char*)lbl_801514C0,
-    (const char*)lbl_80151514,
-    (const char*)lbl_80151524,
-    (const char*)lbl_80151558,
-    (const char*)lbl_801515B0,
-    (const char*)lbl_801515BC,
-    (const char*)lbl_801515E8,
-    (const char*)lbl_8015163C,
-    (const char*)lbl_8015164C,
-    (const char*)lbl_80151674,
-    (const char*)lbl_801516CC,
-    (const char*)lbl_801516D8,
-    (const char*)lbl_801516E8,
-    (const char*)lbl_80151740,
-    (const char*)lbl_80151750,
-    (const char*)lbl_80151780,
-    (const char*)lbl_801517D8,
-    (const char*)lbl_801517E8,
-    (const char*)lbl_80151820,
-    (const char*)lbl_80151874,
-    (const char*)lbl_80151888,
-    (const char*)lbl_801518BC,
-    (const char*)lbl_80151914,
-    (const char*)lbl_80151920,
-    (const char*)lbl_80151954,
-    (const char*)lbl_8015199C,
-    (const char*)lbl_801519A8,
-    (const char*)lbl_801519DC,
-    (const char*)lbl_80151A38,
-    (const char*)lbl_80151A4C,
-    (const char*)lbl_80151A80,
-    (const char*)lbl_80151AD4,
-    (const char*)lbl_80151AE0,
-    (const char*)lbl_80151B18,
-    (const char*)lbl_80151B78,
-    (const char*)lbl_80151B84,
-    (const char*)lbl_80151BB4,
-    (const char*)lbl_80151C14,
-    (const char*)lbl_80151C28,
-    (const char*)lbl_80151C58,
-    (const char*)lbl_80151CB4,
-    (const char*)lbl_80151CC0,
-    (const char*)lbl_80151CEC,
-    (const char*)lbl_80151D40,
-    (const char*)lbl_80151D4C,
-    (const char*)lbl_80151D7C,
-    (const char*)lbl_80151DCC,
-    (const char*)lbl_80151DD8,
-    (const char*)lbl_80151E08,
-    (const char*)lbl_80151E5C,
-    (const char*)lbl_80151E68,
-    (const char*)lbl_80151E98,
-    (const char*)lbl_80151EF4,
-    (const char*)lbl_80151F08,
-    (const char*)lbl_80151F3C,
-    (const char*)lbl_80151F90,
-    (const char*)lbl_80151FA4,
-    (const char*)lbl_80151FD8,
-    (const char*)lbl_80152034,
-    (const char*)lbl_80152040,
-    (const char*)lbl_8015206C,
-    (const char*)lbl_801520C0,
-    (const char*)lbl_801520D0,
-    (const char*)lbl_80152104,
-    (const char*)lbl_80152154,
-    (const char*)lbl_80152164,
-    (const char*)lbl_80152198,
-    (const char*)lbl_801521F4,
-    (const char*)lbl_80152208,
-    (const char*)lbl_80152230,
-    (const char*)lbl_80152290,
-    (const char*)lbl_8015229C,
-    (const char*)lbl_801522D0,
-    (const char*)lbl_8015232C,
-    (const char*)lbl_80152340,
-    (const char*)lbl_80152370
+BottleCapEntry g_bottleCapTableEnglish[50] = {
+    { (const char*)lbl_801506F8, (const char*)lbl_80150704, (const char*)lbl_8015072C }, /* #1 Scooter */
+    { (const char*)lbl_80150778, (const char*)lbl_80150784, (const char*)lbl_801507B4 }, /* #2 Picwick */
+    { (const char*)lbl_80150808, (const char*)lbl_80150814, (const char*)lbl_80150844 }, /* #3 Pan-Pan */
+    { (const char*)lbl_801508A4, (const char*)lbl_801508B0, (const char*)lbl_801508E4 }, /* #4 Pan-Pan */
+    { (const char*)lbl_8015093C, (const char*)lbl_80150950, (const char*)lbl_80150980 }, /* #5 Princess Tippi */
+    { (const char*)lbl_801509CC, (const char*)lbl_801509E0, (const char*)lbl_80150A10 }, /* #6 Princess Tippi */
+    { (const char*)lbl_80150A4C, (const char*)lbl_80150A58, (const char*)lbl_80150A84 }, /* #7 Kosmo */
+    { (const char*)lbl_80150ADC, (const char*)lbl_80150AE8, (const char*)lbl_80150B1C }, /* #8 Kosmo */
+    { (const char*)lbl_80150B68, (const char*)lbl_80150B7C, (const char*)lbl_80150BAC }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_80150BE8, (const char*)lbl_80150BFC, (const char*)lbl_80150C30 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_80150C7C, (const char*)lbl_80150C94, (const char*)lbl_80150CC0 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_80150D20, (const char*)lbl_80150D38, (const char*)lbl_80150D6C }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_80150DC4, (const char*)lbl_80150DD0, (const char*)lbl_80150E04 }, /* #13 Lunk */
+    { (const char*)lbl_80150E4C, (const char*)lbl_80150E58, (const char*)lbl_80150E80 }, /* #14 Lunk */
+    { (const char*)lbl_80150EDC, (const char*)lbl_80150EE8, (const char*)lbl_80150F18 }, /* #15 Pappy */
+    { (const char*)lbl_80150F74, (const char*)lbl_80150F90, (const char*)lbl_80150FC0 }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_80151020, (const char*)lbl_80151030, (const char*)lbl_80151064 }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_801510A8, (const char*)lbl_801510B4, (const char*)lbl_801510D4 }, /* #18 Bubble */
+    { (const char*)lbl_8015112C, (const char*)lbl_80151138, (const char*)lbl_8015116C }, /* #19 Fly */
+    { (const char*)lbl_801511CC, (const char*)lbl_801511E0, (const char*)lbl_80151204 }, /* #20 Spider & Web */
+    { (const char*)lbl_80151254, (const char*)lbl_80151260, (const char*)lbl_80151290 }, /* #21 Snake */
+    { (const char*)lbl_801512C8, (const char*)lbl_801512D8, (const char*)lbl_8015130C }, /* #22 Dino-Bird */
+    { (const char*)lbl_80151354, (const char*)lbl_80151368, (const char*)lbl_80151388 }, /* #23 Frog Launcher */
+    { (const char*)lbl_801513D8, (const char*)lbl_801513E8, (const char*)lbl_80151418 }, /* #24 Salamander */
+    { (const char*)lbl_80151474, (const char*)lbl_8015148C, (const char*)lbl_801514C0 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_80151514, (const char*)lbl_80151524, (const char*)lbl_80151558 }, /* #26 Tiny Tees */
+    { (const char*)lbl_801515B0, (const char*)lbl_801515BC, (const char*)lbl_801515E8 }, /* #27 Chomp */
+    { (const char*)lbl_8015163C, (const char*)lbl_8015164C, (const char*)lbl_80151674 }, /* #28 Black Hole */
+    { (const char*)lbl_801516CC, (const char*)lbl_801516D8, (const char*)lbl_801516E8 }, /* #29 Woolly */
+    { (const char*)lbl_80151740, (const char*)lbl_80151750, (const char*)lbl_80151780 }, /* #30 Slimies */
+    { (const char*)lbl_801517D8, (const char*)lbl_801517E8, (const char*)lbl_80151820 }, /* #31 Dropsie */
+    { (const char*)lbl_80151874, (const char*)lbl_80151888, (const char*)lbl_801518BC }, /* #32 Bubble Ghost */
+    { (const char*)lbl_80151914, (const char*)lbl_80151920, (const char*)lbl_80151954 }, /* #33 Smushy */
+    { (const char*)lbl_8015199C, (const char*)lbl_801519A8, (const char*)lbl_801519DC }, /* #34 UFO */
+    { (const char*)lbl_80151A38, (const char*)lbl_80151A4C, (const char*)lbl_80151A80 }, /* #35 Bubble Tower */
+    { (const char*)lbl_80151AD4, (const char*)lbl_80151AE0, (const char*)lbl_80151B18 }, /* #36 Cloud */
+    { (const char*)lbl_80151B78, (const char*)lbl_80151B84, (const char*)lbl_80151BB4 }, /* #37 Frozo */
+    { (const char*)lbl_80151C14, (const char*)lbl_80151C28, (const char*)lbl_80151C58 }, /* #38 Flying Whale */
+    { (const char*)lbl_80151CB4, (const char*)lbl_80151CC0, (const char*)lbl_80151CEC }, /* #39 Bomb */
+    { (const char*)lbl_80151D40, (const char*)lbl_80151D4C, (const char*)lbl_80151D7C }, /* #40 Clod */
+    { (const char*)lbl_80151DCC, (const char*)lbl_80151DD8, (const char*)lbl_80151E08 }, /* #41 Sluggy */
+    { (const char*)lbl_80151E5C, (const char*)lbl_80151E68, (const char*)lbl_80151E98 }, /* #42 King */
+    { (const char*)lbl_80151EF4, (const char*)lbl_80151F08, (const char*)lbl_80151F3C }, /* #43 Chamberlains */
+    { (const char*)lbl_80151F90, (const char*)lbl_80151FA4, (const char*)lbl_80151FD8 }, /* #44 Captain Oinka */
+    { (const char*)lbl_80152034, (const char*)lbl_80152040, (const char*)lbl_8015206C }, /* #45 Snork */
+    { (const char*)lbl_801520C0, (const char*)lbl_801520D0, (const char*)lbl_80152104 }, /* #46 Skitter */
+    { (const char*)lbl_80152154, (const char*)lbl_80152164, (const char*)lbl_80152198 }, /* #47 Blaster II */
+    { (const char*)lbl_801521F4, (const char*)lbl_80152208, (const char*)lbl_80152230 }, /* #48 Vend-o-matic */
+    { (const char*)lbl_80152290, (const char*)lbl_8015229C, (const char*)lbl_801522D0 }, /* #49 FUV */
+    { (const char*)lbl_8015232C, (const char*)lbl_80152340, (const char*)lbl_80152370 }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    void* p3;
-    const char* str4;
-    void* p5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    void* p9;
-    const char* str10;
-    void* p11;
-    void* p12;
-    const char* str13;
-    void* p14;
-    void* p15;
-    const char* str16;
-    void* p17;
-    const char* str18;
-    const char* str19;
-    void* p20;
-    void* p21;
-    const char* str22;
-    void* p23;
-    void* p24;
-    const char* str25;
-    const char* str26;
-    void* p27;
-    const char* str28;
-    const char* str29;
-    void* p30;
-    const char* str31;
-    void* p32;
-    void* p33;
-    const char* str34;
-    void* p35;
-    void* p36;
-    const char* str37;
-    void* p38;
-    const char* str39;
-    const char* str40;
-    const char* str41;
-    void* p42;
-    const char* str43;
-    void* p44;
-    const char* str45;
-    const char* str46;
-    const char* str47;
-    void* p48;
-    const char* str49;
-    void* p50;
-    void* p51;
-    const char* str52;
-    void* p53;
-    void* p54;
-    const char* str55;
-    void* p56;
-    void* p57;
-    void* p58;
-    void* p59;
-    void* p60;
-    const char* str61;
-    const char* str62;
-    const char* str63;
-    const char* str64;
-    const char* str65;
-    void* p66;
-    const char* str67;
-    void* p68;
-    const char* str69;
-    const char* str70;
-    void* p71;
-    const char* str72;
-    const char* str73;
-    void* p74;
-    const char* str75;
-    const char* str76;
-    void* p77;
-    void* p78;
-    const char* str79;
-    void* p80;
-    void* p81;
-    const char* str82;
-    void* p83;
-    const char* str84;
-    const char* str85;
-    void* p86;
-    void* p87;
-    const char* str88;
-    void* p89;
-    void* p90;
-    const char* str91;
-    void* p92;
-    void* p93;
-    const char* str94;
-    const char* str95;
-    const char* str96;
-    const char* str97;
-    const char* str98;
-    void* p99;
-    const char* str100;
-    void* p101;
-    void* p102;
-    const char* str103;
-    void* p104;
-    void* p105;
-    const char* str106;
-    void* p107;
-    const char* str108;
-    const char* str109;
-    const char* str110;
-    const char* str111;
-    const char* str112;
-    void* p113;
-    void* p114;
-    const char* str115;
-    const char* str116;
-    void* p117;
-    void* p118;
-    void* p119;
-    void* p120;
-    const char* str121;
-    void* p122;
-    void* p123;
-    const char* str124;
-    void* p125;
-    void* p126;
-    const char* str127;
-    const char* str128;
-    const char* str129;
-    void* p130;
-    void* p131;
-    const char* str132;
-    const char* str133;
-    void* p134;
-    void* p135;
-    const char* str136;
-    const char* str137;
-    void* p138;
-    const char* str139;
-    const char* str140;
-    void* p141;
-    const char* str142;
-    const char* str143;
-    void* p144;
-    const char* str145;
-    void* p146;
-    void* p147;
-    const char* str148;
-    void* p149;
-    const char* str150;
-} lbl_80251838 = {
-    (const char*)lbl_801523C8,
-    (void*)((u8*)lbl_801523D4),
-    (void*)((u8*)lbl_80152400),
-    (const char*)lbl_80152448,
-    (void*)((u8*)lbl_80152454),
-    (void*)((u8*)lbl_8015247C),
-    (const char*)lbl_801524D0,
-    (void*)((u8*)lbl_801524DC),
-    (void*)((u8*)lbl_8015250C),
-    (const char*)lbl_80152564,
-    (void*)((u8*)lbl_80152570),
-    (void*)((u8*)lbl_801525A8),
-    (const char*)lbl_801525F8,
-    (void*)((u8*)lbl_8015260C),
-    (void*)((u8*)lbl_80152638),
-    (const char*)lbl_80152688,
-    (void*)((u8*)lbl_8015269C),
-    (const char*)lbl_801526CC,
-    (const char*)lbl_80152704,
-    (void*)((u8*)lbl_80152710),
-    (void*)((u8*)lbl_80152744),
-    (const char*)lbl_8015279C,
-    (void*)((u8*)lbl_801527A8),
-    (void*)((u8*)lbl_801527DC),
-    (const char*)lbl_80152814,
-    (const char*)lbl_80152828,
-    (void*)((u8*)lbl_80152854),
-    (const char*)lbl_8015288C,
-    (const char*)lbl_801528A0,
-    (void*)((u8*)lbl_801528D0),
-    (const char*)lbl_80152918,
-    (void*)((u8*)lbl_80152930),
-    (void*)((u8*)lbl_80152964),
-    (const char*)lbl_801529CC,
-    (void*)((u8*)lbl_801529E4),
-    (void*)((u8*)lbl_80152A18),
-    (const char*)lbl_80152A78,
-    (void*)((u8*)lbl_80152A84),
-    (const char*)lbl_80152AB8,
-    (const char*)lbl_80152B0C,
-    (const char*)lbl_80152B18,
-    (void*)((u8*)lbl_80152B48),
-    (const char*)lbl_80152BA8,
-    (void*)((u8*)lbl_80152BB4),
-    (const char*)lbl_80152BE8,
-    (const char*)lbl_80152C40,
-    (const char*)lbl_80152C58,
-    (void*)((u8*)lbl_80152C88),
-    (const char*)lbl_80152CD8,
-    (void*)((u8*)lbl_80152CE8),
-    (void*)((u8*)lbl_80152D18),
-    (const char*)lbl_80152D5C,
-    (void*)((u8*)lbl_80152D6C),
-    (void*)((u8*)lbl_80152D98),
-    (const char*)lbl_80152DF0,
-    (void*)((u8*)lbl_80152DFC),
-    (void*)((u8*)lbl_80152E24),
-    (void*)((u8*)lbl_80152E80),
-    (void*)((u8*)lbl_80152E98),
-    (void*)((u8*)lbl_80152EBC),
-    (const char*)lbl_80152F04,
-    (const char*)lbl_80152F14,
-    (const char*)lbl_80152F44,
-    (const char*)lbl_80152F70,
-    (const char*)lbl_80152F80,
-    (void*)((u8*)lbl_80152FB0),
-    (const char*)lbl_80152FFC,
-    (void*)((u8*)lbl_80153010),
-    (const char*)lbl_8015302C,
-    (const char*)lbl_80153078,
-    (void*)((u8*)lbl_80153088),
-    (const char*)lbl_801530B0,
-    (const char*)lbl_8015310C,
-    (void*)((u8*)lbl_80153124),
-    (const char*)lbl_80153148,
-    (const char*)lbl_8015319C,
-    (void*)((u8*)lbl_801531AC),
-    (void*)((u8*)lbl_801531DC),
-    (const char*)lbl_80153228,
-    (void*)((u8*)lbl_80153234),
-    (void*)((u8*)lbl_80153260),
-    (const char*)lbl_801532B0,
-    (void*)((u8*)lbl_801532C4),
-    (const char*)lbl_801532E4,
-    (const char*)lbl_8015332C,
-    (void*)((u8*)lbl_80153338),
-    (void*)((u8*)lbl_8015334C),
-    (const char*)lbl_801533A4,
-    (void*)((u8*)lbl_801533B4),
-    (void*)((u8*)lbl_801533DC),
-    (const char*)lbl_80153438,
-    (void*)((u8*)lbl_80153448),
-    (void*)((u8*)lbl_8015347C),
-    (const char*)lbl_801534D8,
-    (const char*)lbl_801534F0,
-    (const char*)lbl_80153518,
-    (const char*)lbl_8015356C,
-    (const char*)lbl_80153578,
-    (void*)((u8*)lbl_801535AC),
-    (const char*)lbl_801535F8,
-    (void*)((u8*)lbl_80153604),
-    (void*)((u8*)lbl_80153638),
-    (const char*)lbl_80153698,
-    (void*)((u8*)lbl_801536AC),
-    (void*)((u8*)lbl_801536D8),
-    (const char*)lbl_8015372C,
-    (void*)((u8*)lbl_80153738),
-    (const char*)lbl_80153764,
-    (const char*)lbl_801537C4,
-    (const char*)lbl_801537D0,
-    (const char*)lbl_80153804,
-    (const char*)lbl_80153864,
-    (void*)((u8*)lbl_80153874),
-    (void*)((u8*)lbl_801538AC),
-    (const char*)lbl_80153904,
-    (const char*)lbl_80153910,
-    (void*)((u8*)lbl_80153930),
-    (void*)((u8*)lbl_80153984),
-    (void*)((u8*)lbl_80153990),
-    (void*)((u8*)lbl_801539B8),
-    (const char*)lbl_80153A14,
-    (void*)((u8*)lbl_80153A20),
-    (void*)((u8*)lbl_80153A4C),
-    (const char*)lbl_80153A9C,
-    (void*)((u8*)lbl_80153AA8),
-    (void*)((u8*)lbl_80153AD4),
-    (const char*)lbl_80153B2C,
-    (const char*)lbl_80153B40,
-    (const char*)lbl_80153B74,
-    (void*)((u8*)lbl_80153BC0),
-    (void*)((u8*)lbl_80153BD4),
-    (const char*)lbl_80153C04,
-    (const char*)lbl_80153C4C,
-    (void*)((u8*)lbl_80153C58),
-    (void*)((u8*)lbl_80153C78),
-    (const char*)lbl_80153CD0,
-    (const char*)lbl_80153CE0,
-    (void*)((u8*)lbl_80153D14),
-    (const char*)lbl_80153D60,
-    (const char*)lbl_80153D70,
-    (void*)((u8*)lbl_80153D98),
-    (const char*)lbl_80153DE8,
-    (const char*)lbl_80153DFC,
-    (void*)((u8*)lbl_80153E28),
-    (const char*)lbl_80153E88,
-    (void*)((u8*)lbl_80153E94),
-    (void*)((u8*)lbl_80153ECC),
-    (const char*)lbl_80153F28,
-    (void*)((u8*)lbl_80153F3C),
-    (const char*)lbl_80153F68
+BottleCapEntry g_bottleCapTableSpanish[50] = {
+    { (const char*)lbl_801523C8, (const char*)lbl_801523D4, (const char*)lbl_80152400 }, /* #1 Scooter */
+    { (const char*)lbl_80152448, (const char*)lbl_80152454, (const char*)lbl_8015247C }, /* #2 Picwick */
+    { (const char*)lbl_801524D0, (const char*)lbl_801524DC, (const char*)lbl_8015250C }, /* #3 Pan-Pan */
+    { (const char*)lbl_80152564, (const char*)lbl_80152570, (const char*)lbl_801525A8 }, /* #4 Pan-Pan */
+    { (const char*)lbl_801525F8, (const char*)lbl_8015260C, (const char*)lbl_80152638 }, /* #5 Princess Tippi */
+    { (const char*)lbl_80152688, (const char*)lbl_8015269C, (const char*)lbl_801526CC }, /* #6 Princess Tippi */
+    { (const char*)lbl_80152704, (const char*)lbl_80152710, (const char*)lbl_80152744 }, /* #7 Kosmo */
+    { (const char*)lbl_8015279C, (const char*)lbl_801527A8, (const char*)lbl_801527DC }, /* #8 Kosmo */
+    { (const char*)lbl_80152814, (const char*)lbl_80152828, (const char*)lbl_80152854 }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_8015288C, (const char*)lbl_801528A0, (const char*)lbl_801528D0 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_80152918, (const char*)lbl_80152930, (const char*)lbl_80152964 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_801529CC, (const char*)lbl_801529E4, (const char*)lbl_80152A18 }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_80152A78, (const char*)lbl_80152A84, (const char*)lbl_80152AB8 }, /* #13 Lunk */
+    { (const char*)lbl_80152B0C, (const char*)lbl_80152B18, (const char*)lbl_80152B48 }, /* #14 Lunk */
+    { (const char*)lbl_80152BA8, (const char*)lbl_80152BB4, (const char*)lbl_80152BE8 }, /* #15 Pappy */
+    { (const char*)lbl_80152C40, (const char*)lbl_80152C58, (const char*)lbl_80152C88 }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_80152CD8, (const char*)lbl_80152CE8, (const char*)lbl_80152D18 }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_80152D5C, (const char*)lbl_80152D6C, (const char*)lbl_80152D98 }, /* #18 Bubble */
+    { (const char*)lbl_80152DF0, (const char*)lbl_80152DFC, (const char*)lbl_80152E24 }, /* #19 Fly */
+    { (const char*)lbl_80152E80, (const char*)lbl_80152E98, (const char*)lbl_80152EBC }, /* #20 Spider & Web */
+    { (const char*)lbl_80152F04, (const char*)lbl_80152F14, (const char*)lbl_80152F44 }, /* #21 Snake */
+    { (const char*)lbl_80152F70, (const char*)lbl_80152F80, (const char*)lbl_80152FB0 }, /* #22 Dino-Bird */
+    { (const char*)lbl_80152FFC, (const char*)lbl_80153010, (const char*)lbl_8015302C }, /* #23 Frog Launcher */
+    { (const char*)lbl_80153078, (const char*)lbl_80153088, (const char*)lbl_801530B0 }, /* #24 Salamander */
+    { (const char*)lbl_8015310C, (const char*)lbl_80153124, (const char*)lbl_80153148 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_8015319C, (const char*)lbl_801531AC, (const char*)lbl_801531DC }, /* #26 Tiny Tees */
+    { (const char*)lbl_80153228, (const char*)lbl_80153234, (const char*)lbl_80153260 }, /* #27 Chomp */
+    { (const char*)lbl_801532B0, (const char*)lbl_801532C4, (const char*)lbl_801532E4 }, /* #28 Black Hole */
+    { (const char*)lbl_8015332C, (const char*)lbl_80153338, (const char*)lbl_8015334C }, /* #29 Woolly */
+    { (const char*)lbl_801533A4, (const char*)lbl_801533B4, (const char*)lbl_801533DC }, /* #30 Slimies */
+    { (const char*)lbl_80153438, (const char*)lbl_80153448, (const char*)lbl_8015347C }, /* #31 Dropsie */
+    { (const char*)lbl_801534D8, (const char*)lbl_801534F0, (const char*)lbl_80153518 }, /* #32 Bubble Ghost */
+    { (const char*)lbl_8015356C, (const char*)lbl_80153578, (const char*)lbl_801535AC }, /* #33 Smushy */
+    { (const char*)lbl_801535F8, (const char*)lbl_80153604, (const char*)lbl_80153638 }, /* #34 UFO */
+    { (const char*)lbl_80153698, (const char*)lbl_801536AC, (const char*)lbl_801536D8 }, /* #35 Bubble Tower */
+    { (const char*)lbl_8015372C, (const char*)lbl_80153738, (const char*)lbl_80153764 }, /* #36 Cloud */
+    { (const char*)lbl_801537C4, (const char*)lbl_801537D0, (const char*)lbl_80153804 }, /* #37 Frozo */
+    { (const char*)lbl_80153864, (const char*)lbl_80153874, (const char*)lbl_801538AC }, /* #38 Flying Whale */
+    { (const char*)lbl_80153904, (const char*)lbl_80153910, (const char*)lbl_80153930 }, /* #39 Bomb */
+    { (const char*)lbl_80153984, (const char*)lbl_80153990, (const char*)lbl_801539B8 }, /* #40 Clod */
+    { (const char*)lbl_80153A14, (const char*)lbl_80153A20, (const char*)lbl_80153A4C }, /* #41 Sluggy */
+    { (const char*)lbl_80153A9C, (const char*)lbl_80153AA8, (const char*)lbl_80153AD4 }, /* #42 King */
+    { (const char*)lbl_80153B2C, (const char*)lbl_80153B40, (const char*)lbl_80153B74 }, /* #43 Chamberlains */
+    { (const char*)lbl_80153BC0, (const char*)lbl_80153BD4, (const char*)lbl_80153C04 }, /* #44 Captain Oinka */
+    { (const char*)lbl_80153C4C, (const char*)lbl_80153C58, (const char*)lbl_80153C78 }, /* #45 Snork */
+    { (const char*)lbl_80153CD0, (const char*)lbl_80153CE0, (const char*)lbl_80153D14 }, /* #46 Skitter */
+    { (const char*)lbl_80153D60, (const char*)lbl_80153D70, (const char*)lbl_80153D98 }, /* #47 Blaster II */
+    { (const char*)lbl_80153DE8, (const char*)lbl_80153DFC, (const char*)lbl_80153E28 }, /* #48 Vend-o-matic */
+    { (const char*)lbl_80153E88, (const char*)lbl_80153E94, (const char*)lbl_80153ECC }, /* #49 FUV */
+    { (const char*)lbl_80153F28, (const char*)lbl_80153F3C, (const char*)lbl_80153F68 }, /* #50 The Frolf Cup */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    void* p3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    const char* str8;
-    void* p9;
-    const char* str10;
-    void* p11;
-    const char* str12;
-    const char* str13;
-    void* p14;
-    void* p15;
-    const char* str16;
-    void* p17;
-    void* p18;
-    const char* str19;
-    void* p20;
-    void* p21;
-    const char* str22;
-    void* p23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    void* p27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    void* p33;
-    const char* str34;
-    void* p35;
-    void* p36;
-    const char* str37;
-    const char* str38;
-    void* p39;
-    const char* str40;
-    void* p41;
-    const char* str42;
-    const char* str43;
-    void* p44;
-    void* p45;
-    void* p46;
-    const char* str47;
-    void* p48;
-    const char* str49;
-    void* p50;
-    void* p51;
-    const char* str52;
-    const char* str53;
-    void* p54;
-    const char* str55;
-    const char* str56;
-    void* p57;
-    void* p58;
-    const char* str59;
-    void* p60;
-    const char* str61;
-    void* p62;
-    void* p63;
-    const char* str64;
-    void* p65;
-    void* p66;
-    const char* str67;
-    const char* str68;
-    void* p69;
-    const char* str70;
-    const char* str71;
-    const char* str72;
-    const char* str73;
-    const char* str74;
-    void* p75;
-    const char* str76;
-    void* p77;
-    void* p78;
-    const char* str79;
-    const char* str80;
-    void* p81;
-    const char* str82;
-    const char* str83;
-    void* p84;
-    const char* str85;
-    const char* str86;
-    void* p87;
-    const char* str88;
-    void* p89;
-    void* p90;
-    const char* str91;
-    void* p92;
-    void* p93;
-    void* p94;
-    void* p95;
-    void* p96;
-    const char* str97;
-    const char* str98;
-    void* p99;
-    const char* str100;
-    void* p101;
-    void* p102;
-    const char* str103;
-    void* p104;
-    void* p105;
-    const char* str106;
-    const char* str107;
-    const char* str108;
-    const char* str109;
-    const char* str110;
-    const char* str111;
-    const char* str112;
-    const char* str113;
-    void* p114;
-    const char* str115;
-    const char* str116;
-    void* p117;
-    const char* str118;
-    void* p119;
-    void* p120;
-    const char* str121;
-    void* p122;
-    void* p123;
-    const char* str124;
-    void* p125;
-    const char* str126;
-    const char* str127;
-    const char* str128;
-    void* p129;
-    const char* str130;
-    const char* str131;
-    void* p132;
-    const char* str133;
-    const char* str134;
-    void* p135;
-    const char* str136;
-    void* p137;
-    void* p138;
-    const char* str139;
-    void* p140;
-    void* p141;
-    const char* str142;
-    const char* str143;
-    void* p144;
-    const char* str145;
-    void* p146;
-    void* p147;
-    const char* str148;
-    const char* str149;
-    void* p150;
-} lbl_80251A90 = {
-    (const char*)lbl_80153FC0,
-    (void*)((u8*)lbl_80153FCC),
-    (void*)((u8*)lbl_80153FF8),
-    (const char*)lbl_8015404C,
-    (const char*)lbl_80154058,
-    (void*)((u8*)lbl_80154084),
-    (const char*)lbl_801540E0,
-    (const char*)lbl_801540EC,
-    (void*)((u8*)lbl_80154120),
-    (const char*)lbl_8015417C,
-    (void*)((u8*)lbl_80154188),
-    (const char*)lbl_801541C0,
-    (const char*)lbl_80154224,
-    (void*)((u8*)lbl_80154238),
-    (void*)((u8*)lbl_8015426C),
-    (const char*)lbl_801542B8,
-    (void*)((u8*)lbl_801542CC),
-    (void*)((u8*)lbl_801542FC),
-    (const char*)lbl_80154340,
-    (void*)((u8*)lbl_8015434C),
-    (void*)((u8*)lbl_80154380),
-    (const char*)lbl_801543DC,
-    (void*)((u8*)lbl_801543E8),
-    (void*)((u8*)lbl_80154420),
-    (const char*)lbl_80154464,
-    (void*)((u8*)lbl_8015447C),
-    (void*)((u8*)lbl_801544B4),
-    (const char*)lbl_801544FC,
-    (const char*)lbl_80154514,
-    (const char*)lbl_80154548,
-    (const char*)lbl_801545A4,
-    (const char*)lbl_801545BC,
-    (void*)((u8*)lbl_801545F4),
-    (const char*)lbl_8015463C,
-    (void*)((u8*)lbl_80154654),
-    (void*)((u8*)lbl_8015468C),
-    (const char*)lbl_801546EC,
-    (const char*)lbl_801546F8,
-    (void*)((u8*)lbl_80154730),
-    (const char*)lbl_80154784,
-    (void*)((u8*)lbl_80154790),
-    (const char*)lbl_801547C4,
-    (const char*)lbl_80154810,
-    (void*)((u8*)lbl_8015481C),
-    (void*)((u8*)lbl_80154850),
-    (void*)((u8*)lbl_801548AC),
-    (const char*)lbl_801548C4,
-    (void*)((u8*)lbl_801548F8),
-    (const char*)lbl_80154954,
-    (void*)((u8*)lbl_80154964),
-    (void*)((u8*)lbl_8015499C),
-    (const char*)lbl_801549F0,
-    (const char*)lbl_801549FC,
-    (void*)((u8*)lbl_80154A28),
-    (const char*)lbl_80154A88,
-    (const char*)lbl_80154A94,
-    (void*)((u8*)lbl_80154AC8),
-    (void*)((u8*)lbl_80154B28),
-    (const char*)lbl_80154B40,
-    (void*)((u8*)lbl_80154B74),
-    (const char*)lbl_80154BC0,
-    (void*)((u8*)lbl_80154BD0),
-    (void*)((u8*)lbl_80154C08),
-    (const char*)lbl_80154C58,
-    (void*)((u8*)lbl_80154C6C),
-    (void*)((u8*)lbl_80154CA4),
-    (const char*)lbl_80154CEC,
-    (const char*)lbl_80154D04,
-    (void*)((u8*)lbl_80154D20),
-    (const char*)lbl_80154D7C,
-    (const char*)lbl_80154D8C,
-    (const char*)lbl_80154DB8,
-    (const char*)lbl_80154E14,
-    (const char*)lbl_80154E2C,
-    (void*)((u8*)lbl_80154E64),
-    (const char*)lbl_80154EC4,
-    (void*)((u8*)lbl_80154ED8),
-    (void*)((u8*)lbl_80154F0C),
-    (const char*)lbl_80154F60,
-    (const char*)lbl_80154F6C,
-    (void*)((u8*)lbl_80154F98),
-    (const char*)lbl_80154FF8,
-    (const char*)lbl_80155008,
-    (void*)((u8*)lbl_8015502C),
-    (const char*)lbl_80155058,
-    (const char*)lbl_80155064,
-    (void*)((u8*)lbl_80155074),
-    (const char*)lbl_801550C4,
-    (void*)((u8*)lbl_801550D0),
-    (void*)((u8*)lbl_801550F0),
-    (const char*)lbl_80155150,
-    (void*)((u8*)lbl_80155160),
-    (void*)((u8*)lbl_80155194),
-    (void*)((u8*)lbl_801551E8),
-    (void*)((u8*)lbl_801551FC),
-    (void*)((u8*)lbl_80155230),
-    (const char*)lbl_80155288,
-    (const char*)lbl_80155294,
-    (void*)((u8*)lbl_801552CC),
-    (const char*)lbl_8015531C,
-    (void*)((u8*)lbl_80155328),
-    (void*)((u8*)lbl_80155358),
-    (const char*)lbl_801553B0,
-    (void*)((u8*)lbl_801553C4),
-    (void*)((u8*)lbl_801553F4),
-    (const char*)lbl_8015543C,
-    (const char*)lbl_80155448,
-    (const char*)lbl_8015547C,
-    (const char*)lbl_801554DC,
-    (const char*)lbl_801554E8,
-    (const char*)lbl_80155518,
-    (const char*)lbl_80155568,
-    (const char*)lbl_80155580,
-    (void*)((u8*)lbl_801555B4),
-    (const char*)lbl_80155610,
-    (const char*)lbl_8015561C,
-    (void*)((u8*)lbl_80155648),
-    (const char*)lbl_8015569C,
-    (void*)((u8*)lbl_801556A8),
-    (void*)((u8*)lbl_801556D8),
-    (const char*)lbl_80155724,
-    (void*)((u8*)lbl_80155730),
-    (void*)((u8*)lbl_80155760),
-    (const char*)lbl_801557B4,
-    (void*)((u8*)lbl_801557C0),
-    (const char*)lbl_801557E0,
-    (const char*)lbl_80155840,
-    (const char*)lbl_80155854,
-    (void*)((u8*)lbl_80155884),
-    (const char*)lbl_801558E4,
-    (const char*)lbl_801558FC,
-    (void*)((u8*)lbl_80155930),
-    (const char*)lbl_80155990,
-    (const char*)lbl_8015599C,
-    (void*)((u8*)lbl_801559D0),
-    (const char*)lbl_80155A30,
-    (void*)((u8*)lbl_80155A40),
-    (void*)((u8*)lbl_80155A74),
-    (const char*)lbl_80155AC8,
-    (void*)((u8*)lbl_80155AD8),
-    (void*)((u8*)lbl_80155B10),
-    (const char*)lbl_80155B74,
-    (const char*)lbl_80155B88,
-    (void*)((u8*)lbl_80155BBC),
-    (const char*)lbl_80155C14,
-    (void*)((u8*)lbl_80155C24),
-    (void*)((u8*)lbl_80155C58),
-    (const char*)lbl_80155CAC,
-    (const char*)lbl_80155CC0,
-    (void*)((u8*)lbl_80155CF0)
+BottleCapEntry g_bottleCapTableFrench[50] = {
+    { (const char*)lbl_80153FC0, (const char*)lbl_80153FCC, (const char*)lbl_80153FF8 }, /* #1 Scooter */
+    { (const char*)lbl_8015404C, (const char*)lbl_80154058, (const char*)lbl_80154084 }, /* #2 Picwick */
+    { (const char*)lbl_801540E0, (const char*)lbl_801540EC, (const char*)lbl_80154120 }, /* #3 Pan-Pan */
+    { (const char*)lbl_8015417C, (const char*)lbl_80154188, (const char*)lbl_801541C0 }, /* #4 Pan-Pan */
+    { (const char*)lbl_80154224, (const char*)lbl_80154238, (const char*)lbl_8015426C }, /* #5 Princess Tippi */
+    { (const char*)lbl_801542B8, (const char*)lbl_801542CC, (const char*)lbl_801542FC }, /* #6 Princess Tippi */
+    { (const char*)lbl_80154340, (const char*)lbl_8015434C, (const char*)lbl_80154380 }, /* #7 Kosmo */
+    { (const char*)lbl_801543DC, (const char*)lbl_801543E8, (const char*)lbl_80154420 }, /* #8 Kosmo */
+    { (const char*)lbl_80154464, (const char*)lbl_8015447C, (const char*)lbl_801544B4 }, /* #9 Sir Waddlelot */
+    { (const char*)lbl_801544FC, (const char*)lbl_80154514, (const char*)lbl_80154548 }, /* #10 Sir Waddlelot */
+    { (const char*)lbl_801545A4, (const char*)lbl_801545BC, (const char*)lbl_801545F4 }, /* #11 Sparky & Whoosh */
+    { (const char*)lbl_8015463C, (const char*)lbl_80154654, (const char*)lbl_8015468C }, /* #12 Sparky & Whoosh */
+    { (const char*)lbl_801546EC, (const char*)lbl_801546F8, (const char*)lbl_80154730 }, /* #13 Lunk */
+    { (const char*)lbl_80154784, (const char*)lbl_80154790, (const char*)lbl_801547C4 }, /* #14 Lunk */
+    { (const char*)lbl_80154810, (const char*)lbl_8015481C, (const char*)lbl_80154850 }, /* #15 Pappy */
+    { (const char*)lbl_801548AC, (const char*)lbl_801548C4, (const char*)lbl_801548F8 }, /* #16 Pepe, Pappy & Papoo */
+    { (const char*)lbl_80154954, (const char*)lbl_80154964, (const char*)lbl_8015499C }, /* #17 Gumbah-Goo */
+    { (const char*)lbl_801549F0, (const char*)lbl_801549FC, (const char*)lbl_80154A28 }, /* #18 Bubble */
+    { (const char*)lbl_80154A88, (const char*)lbl_80154A94, (const char*)lbl_80154AC8 }, /* #19 Fly */
+    { (const char*)lbl_80154B28, (const char*)lbl_80154B40, (const char*)lbl_80154B74 }, /* #20 Spider & Web */
+    { (const char*)lbl_80154BC0, (const char*)lbl_80154BD0, (const char*)lbl_80154C08 }, /* #21 Snake */
+    { (const char*)lbl_80154C58, (const char*)lbl_80154C6C, (const char*)lbl_80154CA4 }, /* #22 Dino-Bird */
+    { (const char*)lbl_80154CEC, (const char*)lbl_80154D04, (const char*)lbl_80154D20 }, /* #23 Frog Launcher */
+    { (const char*)lbl_80154D7C, (const char*)lbl_80154D8C, (const char*)lbl_80154DB8 }, /* #24 Salamander */
+    { (const char*)lbl_80154E14, (const char*)lbl_80154E2C, (const char*)lbl_80154E64 }, /* #25 Blizzard Monster */
+    { (const char*)lbl_80154EC4, (const char*)lbl_80154ED8, (const char*)lbl_80154F0C }, /* #26 Tiny Tees */
+    { (const char*)lbl_80154F60, (const char*)lbl_80154F6C, (const char*)lbl_80154F98 }, /* #27 Chomp */
+    { (const char*)lbl_80154FF8, (const char*)lbl_80155008, (const char*)lbl_8015502C }, /* #28 Black Hole */
+    { (const char*)lbl_80155058, (const char*)lbl_80155064, (const char*)lbl_80155074 }, /* #29 Woolly */
+    { (const char*)lbl_801550C4, (const char*)lbl_801550D0, (const char*)lbl_801550F0 }, /* #30 Slimies */
+    { (const char*)lbl_80155150, (const char*)lbl_80155160, (const char*)lbl_80155194 }, /* #31 Dropsie */
+    { (const char*)lbl_801551E8, (const char*)lbl_801551FC, (const char*)lbl_80155230 }, /* #32 Bubble Ghost */
+    { (const char*)lbl_80155288, (const char*)lbl_80155294, (const char*)lbl_801552CC }, /* #33 Smushy */
+    { (const char*)lbl_8015531C, (const char*)lbl_80155328, (const char*)lbl_80155358 }, /* #34 UFO */
+    { (const char*)lbl_801553B0, (const char*)lbl_801553C4, (const char*)lbl_801553F4 }, /* #35 Bubble Tower */
+    { (const char*)lbl_8015543C, (const char*)lbl_80155448, (const char*)lbl_8015547C }, /* #36 Cloud */
+    { (const char*)lbl_801554DC, (const char*)lbl_801554E8, (const char*)lbl_80155518 }, /* #37 Frozo */
+    { (const char*)lbl_80155568, (const char*)lbl_80155580, (const char*)lbl_801555B4 }, /* #38 Flying Whale */
+    { (const char*)lbl_80155610, (const char*)lbl_8015561C, (const char*)lbl_80155648 }, /* #39 Bomb */
+    { (const char*)lbl_8015569C, (const char*)lbl_801556A8, (const char*)lbl_801556D8 }, /* #40 Clod */
+    { (const char*)lbl_80155724, (const char*)lbl_80155730, (const char*)lbl_80155760 }, /* #41 Sluggy */
+    { (const char*)lbl_801557B4, (const char*)lbl_801557C0, (const char*)lbl_801557E0 }, /* #42 King */
+    { (const char*)lbl_80155840, (const char*)lbl_80155854, (const char*)lbl_80155884 }, /* #43 Chamberlains */
+    { (const char*)lbl_801558E4, (const char*)lbl_801558FC, (const char*)lbl_80155930 }, /* #44 Captain Oinka */
+    { (const char*)lbl_80155990, (const char*)lbl_8015599C, (const char*)lbl_801559D0 }, /* #45 Snork */
+    { (const char*)lbl_80155A30, (const char*)lbl_80155A40, (const char*)lbl_80155A74 }, /* #46 Skitter */
+    { (const char*)lbl_80155AC8, (const char*)lbl_80155AD8, (const char*)lbl_80155B10 }, /* #47 Blaster II */
+    { (const char*)lbl_80155B74, (const char*)lbl_80155B88, (const char*)lbl_80155BBC }, /* #48 Vend-o-matic */
+    { (const char*)lbl_80155C14, (const char*)lbl_80155C24, (const char*)lbl_80155C58 }, /* #49 FUV */
+    { (const char*)lbl_80155CAC, (const char*)lbl_80155CC0, (const char*)lbl_80155CF0 }, /* #50 The Frolf Cup */
 };
 
-/* Real per-language string table, sibling of the lbl_80251130 family
+/* Real per-language string table, sibling of the g_bottleCapTableItalian family
    (selected together by the same MaybeSetLanguageStringTables call, into
-   the r13-0x7f20/lbl_8029BD20 global) - see lbl_80251130's own top comment
+   the r13-0x7f20/g_activeStockedItemTable global) - see g_bottleCapTableItalian's own top comment
    for the full evidence. This is the language-5 case
    (0x800CE228-0x800CE258 sets this exact address). Fields retyped
    const char* using the same per-slot dtk data:string check. The other 4
-   language instances below (lbl_80251D88/80251E28/80251EC8/80251F68)
+   language instances below (g_stockedItemTableGerman/80251E28/80251EC8/80251F68)
    share this exact evidence - see this comment. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    const char* str6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    void* p10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    const char* str36;
-    const char* str37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-} lbl_80251CE8 = {
-    (const char*)lbl_8029F178,
-    (void*)((u8*)lbl_80155D38),
-    (const char*)lbl_80155D64,
-    (const char*)lbl_80155D74,
-    (const char*)lbl_80155DA0,
-    (const char*)lbl_80155DB0,
-    (const char*)lbl_80155DDC,
-    (void*)((u8*)lbl_80155DEC),
-    (const char*)lbl_8029F180,
-    (void*)((u8*)lbl_80155E20),
-    (const char*)lbl_80155E48,
-    (const char*)lbl_80155E58,
-    (const char*)lbl_80155E8C,
-    (const char*)lbl_80155E98,
-    (const char*)lbl_80155EB8,
-    (const char*)lbl_80155EC8,
-    (const char*)lbl_80155EEC,
-    (const char*)lbl_80155EF8,
-    (const char*)lbl_80155F1C,
-    (const char*)lbl_80155F2C,
-    (const char*)lbl_80155F58,
-    (const char*)lbl_80155F64,
-    (const char*)lbl_80155F94,
-    (void*)((u8*)lbl_80155DEC),
-    (const char*)lbl_80155FA0,
-    (const char*)lbl_80155FAC,
-    (const char*)lbl_80155FE0,
-    (const char*)lbl_80155FF0,
-    (const char*)lbl_80156014,
-    (const char*)lbl_80156024,
-    (const char*)lbl_8029F184,
-    (const char*)lbl_80156040,
-    (const char*)lbl_80156074,
-    (const char*)lbl_80156084,
-    (const char*)lbl_801560A0,
-    (const char*)lbl_801560B0,
-    (const char*)lbl_801560D4,
-    (const char*)lbl_801560E0,
-    (const char*)lbl_8029F18C,
-    (const char*)lbl_801560F4
+StockedItemEntry g_stockedItemTableItalian[20] = {
+    { (const char*)lbl_8029F178, (const char*)lbl_80155D38 }, /* #1  Frog-Fuel */
+    { (const char*)lbl_80155D64, (const char*)lbl_80155D74 }, /* #2  Power-Fuel */
+    { (const char*)lbl_80155DA0, (const char*)lbl_80155DB0 }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_80155DDC, (const char*)lbl_80155DEC }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029F180, (const char*)lbl_80155E20 }, /* #5  Wing */
+    { (const char*)lbl_80155E48, (const char*)lbl_80155E58 }, /* #6  FlyDar */
+    { (const char*)lbl_80155E8C, (const char*)lbl_80155E98 }, /* #7  Frog-Guard */
+    { (const char*)lbl_80155EB8, (const char*)lbl_80155EC8 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_80155EEC, (const char*)lbl_80155EF8 }, /* #9  Super-Spring */
+    { (const char*)lbl_80155F1C, (const char*)lbl_80155F2C }, /* #10 Insta-Ice */
+    { (const char*)lbl_80155F58, (const char*)lbl_80155F64 }, /* #11 Fly-Bye */
+    { (const char*)lbl_80155F94, (const char*)lbl_80155DEC }, /* #12 Frocket */
+    { (const char*)lbl_80155FA0, (const char*)lbl_80155FAC }, /* #13 Scuba-Frog */
+    { (const char*)lbl_80155FE0, (const char*)lbl_80155FF0 }, /* #14 De-Bouncer */
+    { (const char*)lbl_80156014, (const char*)lbl_80156024 }, /* #15 Power-Star */
+    { (const char*)lbl_8029F184, (const char*)lbl_80156040 }, /* #16 Rock */
+    { (const char*)lbl_80156074, (const char*)lbl_80156084 }, /* #17 Lucky Plaque */
+    { (const char*)lbl_801560A0, (const char*)lbl_801560B0 }, /* #18 Big 10 Bang */
+    { (const char*)lbl_801560D4, (const char*)lbl_801560E0 }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8029F18C, (const char*)lbl_801560F4 }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
-   lbl_80251130's own top comment for the full evidence (this is the
+   (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
+   g_bottleCapTableItalian's own top comment for the full evidence (this is the
    4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the same
    per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    void* p9;
-    const char* str10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    void* p14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    void* p22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    void* p28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    void* p33;
-    void* p34;
-    const char* str35;
-    void* p36;
-    const char* str37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-} lbl_80251D88 = {
-    (const char*)lbl_80156108,
-    (void*)((u8*)lbl_80156118),
-    (const char*)lbl_80156148,
-    (const char*)lbl_8015615C,
-    (const char*)lbl_8015618C,
-    (void*)((u8*)lbl_8015619C),
-    (const char*)lbl_801561C8,
-    (void*)((u8*)lbl_801561D4),
-    (void*)((u8*)lbl_8029F198),
-    (const char*)lbl_80156204,
-    (const char*)lbl_8029F1A0,
-    (void*)((u8*)lbl_8015622C),
-    (const char*)lbl_8015625C,
-    (void*)((u8*)lbl_8015626C),
-    (const char*)lbl_80156290,
-    (const char*)lbl_801562A0,
-    (const char*)lbl_801562C0,
-    (void*)((u8*)lbl_801562CC),
-    (const char*)lbl_80156300,
-    (const char*)lbl_8015630C,
-    (const char*)lbl_8029F1A8,
-    (void*)((u8*)lbl_8015633C),
-    (const char*)lbl_8029F1B0,
-    (void*)((u8*)lbl_80156368),
-    (const char*)lbl_8015639C,
-    (void*)((u8*)lbl_801563A8),
-    (const char*)lbl_801563D8,
-    (void*)((u8*)lbl_801563E4),
-    (const char*)lbl_80156414,
-    (const char*)lbl_80156420,
-    (const char*)lbl_8029F1B8,
-    (const char*)lbl_80156440,
-    (void*)((u8*)lbl_80156470),
-    (void*)((u8*)lbl_8015647C),
-    (const char*)lbl_80156498,
-    (void*)((u8*)lbl_801564A4),
-    (const char*)lbl_801564C0,
-    (const char*)lbl_801564CC,
-    (const char*)lbl_8029F1C0,
-    (const char*)lbl_801564DC
+StockedItemEntry g_stockedItemTableGerman[20] = {
+    { (const char*)lbl_80156108, (const char*)lbl_80156118 }, /* #1  Frog-Fuel */
+    { (const char*)lbl_80156148, (const char*)lbl_8015615C }, /* #2  Power-Fuel */
+    { (const char*)lbl_8015618C, (const char*)lbl_8015619C }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_801561C8, (const char*)lbl_801561D4 }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029F198, (const char*)lbl_80156204 }, /* #5  Wing */
+    { (const char*)lbl_8029F1A0, (const char*)lbl_8015622C }, /* #6  FlyDar */
+    { (const char*)lbl_8015625C, (const char*)lbl_8015626C }, /* #7  Frog-Guard */
+    { (const char*)lbl_80156290, (const char*)lbl_801562A0 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_801562C0, (const char*)lbl_801562CC }, /* #9  Super-Spring */
+    { (const char*)lbl_80156300, (const char*)lbl_8015630C }, /* #10 Insta-Ice */
+    { (const char*)lbl_8029F1A8, (const char*)lbl_8015633C }, /* #11 Fly-Bye */
+    { (const char*)lbl_8029F1B0, (const char*)lbl_80156368 }, /* #12 Frocket */
+    { (const char*)lbl_8015639C, (const char*)lbl_801563A8 }, /* #13 Scuba-Frog */
+    { (const char*)lbl_801563D8, (const char*)lbl_801563E4 }, /* #14 De-Bouncer */
+    { (const char*)lbl_80156414, (const char*)lbl_80156420 }, /* #15 Power-Star */
+    { (const char*)lbl_8029F1B8, (const char*)lbl_80156440 }, /* #16 Rock */
+    { (const char*)lbl_80156470, (const char*)lbl_8015647C }, /* #17 Lucky Plaque */
+    { (const char*)lbl_80156498, (const char*)lbl_801564A4 }, /* #18 Big 10 Bang */
+    { (const char*)lbl_801564C0, (const char*)lbl_801564CC }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8029F1C0, (const char*)lbl_801564DC }, /* Slugger - Sluggy's frog */
 };
 
 /* CONFIRMED (2026-09) real identity: this is the "STOCKED" item
@@ -5839,13 +4463,13 @@ struct {
    which is exactly this table's own English item #1 description below).
 
    One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
-   lbl_80251130's own top comment for the full evidence (this is the
+   (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
+   g_bottleCapTableItalian's own top comment for the full evidence (this is the
    1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the same
    per-slot dtk data:string check. Confirmed real accessor:
    game/ShopStateUpdate.c's MaybeUpdateShopState reads the language-selected
-   copy of this exact table through the .sbss global lbl_8029BD20 (see that
-   file's own comment on lbl_8029BD20), indexing it `itemTabByte * 8`
+   copy of this exact table through the .sbss global g_activeStockedItemTable (see that
+   file's own comment on g_activeStockedItemTable), indexing it `itemTabByte * 8`
    (8 bytes/entry = {name ptr, desc ptr}) to draw the highlighted item's
    name and description at 2 fixed screen positions on the Shop menu - the
    same {name, desc} pair layout confirmed here field-by-field.
@@ -5902,266 +4526,83 @@ struct {
    18 items - `stockedItemCounts` is a single flat 17-slot count array,
    not visibly split into 5 sub-ranges; that specific claim is NOT
    confirmed and may not exist. */
-struct {
-    const char* str1;
-    const char* str2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    const char* str6;
-    const char* str7;
-    const char* str8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    const char* str36;
-    const char* str37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-} lbl_80251E28 = {
-    (const char*)lbl_801564F0,
-    (const char*)lbl_801564FC,
-    (const char*)lbl_80156528,
-    (const char*)lbl_80156534,
-    (const char*)lbl_80156564,
-    (const char*)lbl_80156574,
-    (const char*)lbl_80156598,
-    (const char*)lbl_801565A4,
-    (const char*)lbl_8029F1C8,
-    (const char*)lbl_801565DC,
-    (const char*)lbl_8029F1D0,
-    (const char*)lbl_80156604,
-    (const char*)lbl_8015662C,
-    (const char*)lbl_80156638,
-    (const char*)lbl_80156660,
-    (const char*)lbl_80156670,
-    (const char*)lbl_80156690,
-    (const char*)lbl_801566A0,
-    (const char*)lbl_801566CC,
-    (const char*)lbl_801566D8,
-    (const char*)lbl_8029F1D8,
-    (const char*)lbl_801566F8,
-    (const char*)lbl_8029F1E0,
-    (const char*)lbl_8015671C,
-    (const char*)lbl_80156754,
-    (const char*)lbl_80156760,
-    (const char*)lbl_80156790,
-    (const char*)lbl_8015679C,
-    (const char*)lbl_801567C4,
-    (const char*)lbl_801567D0,
-    (const char*)lbl_8029F1E8,
-    (const char*)lbl_801567EC,
-    (const char*)lbl_80156818,
-    (const char*)lbl_80156828,
-    (const char*)lbl_80156840,
-    (const char*)lbl_8015684C,
-    (const char*)lbl_8015686C,
-    (const char*)lbl_80156878,
-    (const char*)lbl_8029F1F0,
-    (const char*)lbl_80156888
+StockedItemEntry g_stockedItemTableEnglish[20] = {
+    { (const char*)lbl_801564F0, (const char*)lbl_801564FC }, /* #1  Frog-Fuel */
+    { (const char*)lbl_80156528, (const char*)lbl_80156534 }, /* #2  Power-Fuel */
+    { (const char*)lbl_80156564, (const char*)lbl_80156574 }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_80156598, (const char*)lbl_801565A4 }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029F1C8, (const char*)lbl_801565DC }, /* #5  Wing */
+    { (const char*)lbl_8029F1D0, (const char*)lbl_80156604 }, /* #6  FlyDar */
+    { (const char*)lbl_8015662C, (const char*)lbl_80156638 }, /* #7  Frog-Guard */
+    { (const char*)lbl_80156660, (const char*)lbl_80156670 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_80156690, (const char*)lbl_801566A0 }, /* #9  Super-Spring */
+    { (const char*)lbl_801566CC, (const char*)lbl_801566D8 }, /* #10 Insta-Ice */
+    { (const char*)lbl_8029F1D8, (const char*)lbl_801566F8 }, /* #11 Fly-Bye */
+    { (const char*)lbl_8029F1E0, (const char*)lbl_8015671C }, /* #12 Frocket */
+    { (const char*)lbl_80156754, (const char*)lbl_80156760 }, /* #13 Scuba-Frog */
+    { (const char*)lbl_80156790, (const char*)lbl_8015679C }, /* #14 De-Bouncer */
+    { (const char*)lbl_801567C4, (const char*)lbl_801567D0 }, /* #15 Power-Star */
+    { (const char*)lbl_8029F1E8, (const char*)lbl_801567EC }, /* #16 Rock */
+    { (const char*)lbl_80156818, (const char*)lbl_80156828 }, /* #17 Lucky Plaque */
+    { (const char*)lbl_80156840, (const char*)lbl_8015684C }, /* #18 Big 10 Bang */
+    { (const char*)lbl_8015686C, (const char*)lbl_80156878 }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8029F1F0, (const char*)lbl_80156888 }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
-   lbl_80251130's own top comment for the full evidence (this is the
+   (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
+   g_bottleCapTableItalian's own top comment for the full evidence (this is the
    2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the same
    per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    void* p3;
-    void* p4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    void* p10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    void* p15;
-    const char* str16;
-    void* p17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-    const char* str31;
-    const char* str32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    void* p36;
-    const char* str37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-} lbl_80251EC8 = {
-    (const char*)lbl_80156898,
-    (void*)((u8*)lbl_801568A4),
-    (void*)((u8*)lbl_8029F1F8),
-    (void*)((u8*)lbl_801568CC),
-    (const char*)lbl_801568F0,
-    (void*)((u8*)lbl_80156900),
-    (const char*)lbl_80156930,
-    (void*)((u8*)lbl_8015693C),
-    (const char*)lbl_8029F200,
-    (void*)((u8*)lbl_80156970),
-    (const char*)lbl_8029F204,
-    (const char*)lbl_8015698C,
-    (const char*)lbl_801569B4,
-    (const char*)lbl_801569C0,
-    (void*)((u8*)lbl_801569E8),
-    (const char*)lbl_801569F8,
-    (void*)((u8*)lbl_80156A18),
-    (const char*)lbl_80156A28,
-    (const char*)lbl_80156A50,
-    (const char*)lbl_80156A5C,
-    (const char*)lbl_8029F20C,
-    (const char*)lbl_80156A84,
-    (const char*)lbl_8029F214,
-    (void*)((u8*)lbl_80156AA8),
-    (const char*)lbl_80156ADC,
-    (void*)((u8*)lbl_80156AE8),
-    (const char*)lbl_80156B18,
-    (const char*)lbl_80156B24,
-    (const char*)lbl_80156B48,
-    (const char*)lbl_80156B58,
-    (const char*)lbl_8029F21C,
-    (const char*)lbl_80156B78,
-    (const char*)lbl_80156B9C,
-    (const char*)lbl_80156BAC,
-    (const char*)lbl_80156BC4,
-    (void*)((u8*)lbl_80156BD4),
-    (const char*)lbl_80156BF8,
-    (const char*)lbl_80156C04,
-    (const char*)lbl_8029F224,
-    (const char*)lbl_80156C14
+StockedItemEntry g_stockedItemTableSpanish[20] = {
+    { (const char*)lbl_80156898, (const char*)lbl_801568A4 }, /* #1  Frog-Fuel */
+    { (const char*)lbl_8029F1F8, (const char*)lbl_801568CC }, /* #2  Power-Fuel */
+    { (const char*)lbl_801568F0, (const char*)lbl_80156900 }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_80156930, (const char*)lbl_8015693C }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029F200, (const char*)lbl_80156970 }, /* #5  Wing */
+    { (const char*)lbl_8029F204, (const char*)lbl_8015698C }, /* #6  FlyDar */
+    { (const char*)lbl_801569B4, (const char*)lbl_801569C0 }, /* #7  Frog-Guard */
+    { (const char*)lbl_801569E8, (const char*)lbl_801569F8 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_80156A18, (const char*)lbl_80156A28 }, /* #9  Super-Spring */
+    { (const char*)lbl_80156A50, (const char*)lbl_80156A5C }, /* #10 Insta-Ice */
+    { (const char*)lbl_8029F20C, (const char*)lbl_80156A84 }, /* #11 Fly-Bye */
+    { (const char*)lbl_8029F214, (const char*)lbl_80156AA8 }, /* #12 Frocket */
+    { (const char*)lbl_80156ADC, (const char*)lbl_80156AE8 }, /* #13 Scuba-Frog */
+    { (const char*)lbl_80156B18, (const char*)lbl_80156B24 }, /* #14 De-Bouncer */
+    { (const char*)lbl_80156B48, (const char*)lbl_80156B58 }, /* #15 Power-Star */
+    { (const char*)lbl_8029F21C, (const char*)lbl_80156B78 }, /* #16 Rock */
+    { (const char*)lbl_80156B9C, (const char*)lbl_80156BAC }, /* #17 Lucky Plaque */
+    { (const char*)lbl_80156BC4, (const char*)lbl_80156BD4 }, /* #18 Big 10 Bang */
+    { (const char*)lbl_80156BF8, (const char*)lbl_80156C04 }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8029F224, (const char*)lbl_80156C14 }, /* Slugger - Sluggy's frog */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0), sibling of the lbl_80251130/lbl_80251CE8 families - see
-   lbl_80251130's own top comment for the full evidence (this is the
+   (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
+   g_bottleCapTableItalian's own top comment for the full evidence (this is the
    3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the same
    per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    void* p14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    void* p28;
-    void* p29;
-    const char* str30;
-    const char* str31;
-    void* p32;
-    const char* str33;
-    const char* str34;
-    const char* str35;
-    void* p36;
-    void* p37;
-    const char* str38;
-    const char* str39;
-    const char* str40;
-} lbl_80251F68 = {
-    (const char*)lbl_80156C28,
-    (void*)((u8*)lbl_80156C34),
-    (const char*)lbl_80156C64,
-    (const char*)lbl_80156C74,
-    (void*)((u8*)lbl_80156C8C),
-    (void*)((u8*)lbl_80156C9C),
-    (void*)((u8*)lbl_80156CC4),
-    (void*)((u8*)lbl_80156CD4),
-    (const char*)lbl_8029F230,
-    (const char*)lbl_80156D08,
-    (const char*)lbl_80156D20,
-    (void*)((u8*)lbl_80156D30),
-    (const char*)lbl_80156D5C,
-    (void*)((u8*)lbl_80156D68),
-    (const char*)lbl_80156D98,
-    (const char*)lbl_80156DA8,
-    (const char*)lbl_80156DCC,
-    (void*)((u8*)lbl_80156DD8),
-    (const char*)lbl_80156E0C,
-    (const char*)lbl_80156E18,
-    (const char*)lbl_80156E44,
-    (const char*)lbl_80156E54,
-    (const char*)lbl_80156E80,
-    (void*)((u8*)lbl_80156E8C),
-    (const char*)lbl_80156EC0,
-    (const char*)lbl_80156ED0,
-    (const char*)lbl_80156EF8,
-    (void*)((u8*)lbl_80156F04),
-    (void*)((u8*)lbl_80156F38),
-    (const char*)lbl_80156F48,
-    (const char*)lbl_8029F238,
-    (void*)((u8*)lbl_80156F6C),
-    (const char*)lbl_80156F90,
-    (const char*)lbl_80156FA4,
-    (const char*)lbl_80156FCC,
-    (void*)((u8*)lbl_80156FD8),
-    (void*)((u8*)lbl_80157000),
-    (const char*)lbl_8015700C,
-    (const char*)lbl_8029F240,
-    (const char*)lbl_80157024
+StockedItemEntry g_stockedItemTableFrench[20] = {
+    { (const char*)lbl_80156C28, (const char*)lbl_80156C34 }, /* #1  Frog-Fuel */
+    { (const char*)lbl_80156C64, (const char*)lbl_80156C74 }, /* #2  Power-Fuel */
+    { (const char*)lbl_80156C8C, (const char*)lbl_80156C9C }, /* #3  Beta-Ribbotin */
+    { (const char*)lbl_80156CC4, (const char*)lbl_80156CD4 }, /* #4  Jump-Pump */
+    { (const char*)lbl_8029F230, (const char*)lbl_80156D08 }, /* #5  Wing */
+    { (const char*)lbl_80156D20, (const char*)lbl_80156D30 }, /* #6  FlyDar */
+    { (const char*)lbl_80156D5C, (const char*)lbl_80156D68 }, /* #7  Frog-Guard */
+    { (const char*)lbl_80156D98, (const char*)lbl_80156DA8 }, /* #8  Slo-Mo Maker */
+    { (const char*)lbl_80156DCC, (const char*)lbl_80156DD8 }, /* #9  Super-Spring */
+    { (const char*)lbl_80156E0C, (const char*)lbl_80156E18 }, /* #10 Insta-Ice */
+    { (const char*)lbl_80156E44, (const char*)lbl_80156E54 }, /* #11 Fly-Bye */
+    { (const char*)lbl_80156E80, (const char*)lbl_80156E8C }, /* #12 Frocket */
+    { (const char*)lbl_80156EC0, (const char*)lbl_80156ED0 }, /* #13 Scuba-Frog */
+    { (const char*)lbl_80156EF8, (const char*)lbl_80156F04 }, /* #14 De-Bouncer */
+    { (const char*)lbl_80156F38, (const char*)lbl_80156F48 }, /* #15 Power-Star */
+    { (const char*)lbl_8029F238, (const char*)lbl_80156F6C }, /* #16 Rock */
+    { (const char*)lbl_80156F90, (const char*)lbl_80156FA4 }, /* #17 Lucky Plaque */
+    { (const char*)lbl_80156FCC, (const char*)lbl_80156FD8 }, /* #18 Big 10 Bang */
+    { (const char*)lbl_80157000, (const char*)lbl_8015700C }, /* Sebastian - Picwick's frog */
+    { (const char*)lbl_8029F240, (const char*)lbl_80157024 }, /* Slugger - Sluggy's frog */
 };
 
 /* CONFIRMED (2026-09) real identity: this is the "select a frog" roster
@@ -6172,13 +4613,13 @@ struct {
    table's real entry count. Real confirmed accessor: game/fn_8006B074.c's
    Attract Mode "throw marker board" draw helper reads the
    language-selected copy of this exact table through the .sbss global
-   lbl_8029BD50 (its `ctx->unkA == 2` case), indexing it `frogId * 8`
+   g_activeFrogRosterTable (its `ctx->unkA == 2` case), indexing it `frogId * 8`
    (8 bytes/entry = {name ptr, desc ptr}, frogId bounds-checked to 0-14)
    to draw a per-throw-slot frog's name/description as an overlay caption
    - the same {name, desc} pair layout confirmed here field-by-field, and
    the same per-language-table convention as the sibling item table
-   (lbl_80251E28 family, this file's own comment above) whose analogous
-   `ctx->unkA == 1` case reads lbl_8029BD20 the same way. The VS Arena
+   (g_stockedItemTableEnglish family, this file's own comment above) whose analogous
+   `ctx->unkA == 1` case reads g_activeStockedItemTable the same way. The VS Arena
    frog-select screen's OWN draw call (presumably showing the same info
    while the cursor cycles) has NOT been traced to a specific caller -
    game/UpdateVsArenaSetupState.c's own still-undecompiled callees
@@ -6225,348 +4666,118 @@ struct {
    independent, shorter owner-bio strings reused as items 19-20 of the
    STOCKED item picker, not this roster's own longer ability-bio text.
 
-   Real per-language string table, sibling of the lbl_80251130/lbl_80251CE8
+   Real per-language string table, sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian
    families (selected together by the same MaybeSetLanguageStringTables
-   call, into the r13-0x7ef0/lbl_8029BD50 global) - see lbl_80251130's own
+   call, into the r13-0x7ef0/g_activeFrogRosterTable global) - see g_bottleCapTableItalian's own
    top comment for the full mechanism evidence. This is the language-5
    case (0x800CE228-0x800CE258 sets this exact address). Fields retyped
    const char* using the same per-slot dtk data:string check. The other 4
-   language instances below (lbl_80252080/802520F8/80252170/802521E8)
+   language instances below (g_frogRosterTableGerman/802520F8/80252170/802521E8)
    share this exact evidence - see this comment. */
-struct {
-    const char* str1;
-    const char* str2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    void* p10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    void* p14;
-    const char* str15;
-    void* p16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    void* p22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    void* p30;
-} lbl_80252008 = {
-    (const char*)lbl_8029F248,
-    (const char*)lbl_80157040,
-    (const char*)lbl_80157078,
-    (const char*)lbl_80157084,
-    (const char*)lbl_8029F250,
-    (void*)((u8*)lbl_801570A8),
-    (const char*)lbl_8029F258,
-    (void*)((u8*)lbl_801570DC),
-    (const char*)lbl_8029F260,
-    (void*)((u8*)lbl_80157114),
-    (const char*)lbl_80157150,
-    (void*)((u8*)lbl_80157160),
-    (const char*)lbl_8029F268,
-    (void*)((u8*)lbl_8015719C),
-    (const char*)lbl_801571D0,
-    (void*)((u8*)lbl_801571DC),
-    (const char*)lbl_8029F270,
-    (void*)((u8*)lbl_80157214),
-    (const char*)lbl_8029F278,
-    (const char*)lbl_80157254,
-    (const char*)lbl_8029F280,
-    (void*)((u8*)lbl_80157290),
-    (const char*)lbl_8029F288,
-    (const char*)lbl_801572D0,
-    (const char*)lbl_8029F290,
-    (void*)((u8*)lbl_80157308),
-    (const char*)lbl_80157344,
-    (const char*)lbl_80157350,
-    (const char*)lbl_8029F298,
-    (void*)((u8*)lbl_80157384)
+FrogRosterEntry g_frogRosterTableItalian[15] = {
+    { (const char*)lbl_8029F248, (const char*)lbl_80157040 }, /* Skitter */
+    { (const char*)lbl_80157078, (const char*)lbl_80157084 }, /* Sebastian */
+    { (const char*)lbl_8029F250, (const char*)lbl_801570A8 }, /* Slugger */
+    { (const char*)lbl_8029F258, (const char*)lbl_801570DC }, /* Pouncer */
+    { (const char*)lbl_8029F260, (const char*)lbl_80157114 }, /* Dipsy */
+    { (const char*)lbl_80157150, (const char*)lbl_80157160 }, /* Li'l Lunk */
+    { (const char*)lbl_8029F268, (const char*)lbl_8015719C }, /* Binky */
+    { (const char*)lbl_801571D0, (const char*)lbl_801571DC }, /* Wadsworth */
+    { (const char*)lbl_8029F270, (const char*)lbl_80157214 }, /* Shakey */
+    { (const char*)lbl_8029F278, (const char*)lbl_80157254 }, /* Atom */
+    { (const char*)lbl_8029F280, (const char*)lbl_80157290 }, /* Flippy */
+    { (const char*)lbl_8029F288, (const char*)lbl_801572D0 }, /* Fly Guy */
+    { (const char*)lbl_8029F290, (const char*)lbl_80157308 }, /* Scrappy */
+    { (const char*)lbl_80157344, (const char*)lbl_80157350 }, /* King Croaky */
+    { (const char*)lbl_8029F298, (const char*)lbl_80157384 }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    void* p10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    void* p16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    void* p20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    void* p26;
-    void* p27;
-    void* p28;
-    const char* str29;
-    const char* str30;
-} lbl_80252080 = {
-    (const char*)lbl_8029F2A0,
-    (void*)((u8*)lbl_801573B8),
-    (const char*)lbl_801573F4,
-    (const char*)lbl_80157400,
-    (const char*)lbl_8029F2A8,
-    (void*)((u8*)lbl_80157420),
-    (const char*)lbl_8029F2B0,
-    (void*)((u8*)lbl_80157460),
-    (const char*)lbl_8029F2B8,
-    (void*)((u8*)lbl_80157498),
-    (const char*)lbl_801574D8,
-    (void*)((u8*)lbl_801574E4),
-    (const char*)lbl_8029F2C0,
-    (const char*)lbl_80157524,
-    (const char*)lbl_8015755C,
-    (void*)((u8*)lbl_80157568),
-    (const char*)lbl_8029F2C8,
-    (const char*)lbl_801575A0,
-    (const char*)lbl_8029F2D0,
-    (void*)((u8*)lbl_801575E0),
-    (const char*)lbl_8029F2D8,
-    (const char*)lbl_80157614,
-    (const char*)lbl_8015764C,
-    (const char*)lbl_80157658,
-    (const char*)lbl_8029F2E0,
-    (void*)((u8*)lbl_80157688),
-    (void*)((u8*)lbl_801576B8),
-    (void*)((u8*)lbl_801576C8),
-    (const char*)lbl_8029F2E8,
-    (const char*)lbl_801576FC
+FrogRosterEntry g_frogRosterTableGerman[15] = {
+    { (const char*)lbl_8029F2A0, (const char*)lbl_801573B8 }, /* Skitter */
+    { (const char*)lbl_801573F4, (const char*)lbl_80157400 }, /* Sebastian */
+    { (const char*)lbl_8029F2A8, (const char*)lbl_80157420 }, /* Slugger */
+    { (const char*)lbl_8029F2B0, (const char*)lbl_80157460 }, /* Pouncer */
+    { (const char*)lbl_8029F2B8, (const char*)lbl_80157498 }, /* Dipsy */
+    { (const char*)lbl_801574D8, (const char*)lbl_801574E4 }, /* Li'l Lunk */
+    { (const char*)lbl_8029F2C0, (const char*)lbl_80157524 }, /* Binky */
+    { (const char*)lbl_8015755C, (const char*)lbl_80157568 }, /* Wadsworth */
+    { (const char*)lbl_8029F2C8, (const char*)lbl_801575A0 }, /* Shakey */
+    { (const char*)lbl_8029F2D0, (const char*)lbl_801575E0 }, /* Atom */
+    { (const char*)lbl_8029F2D8, (const char*)lbl_80157614 }, /* Flippy */
+    { (const char*)lbl_8015764C, (const char*)lbl_80157658 }, /* Fly Guy */
+    { (const char*)lbl_8029F2E0, (const char*)lbl_80157688 }, /* Scrappy */
+    { (const char*)lbl_801576B8, (const char*)lbl_801576C8 }, /* King Croaky */
+    { (const char*)lbl_8029F2E8, (const char*)lbl_801576FC }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    const char* str2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    const char* str6;
-    const char* str7;
-    const char* str8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    const char* str16;
-    const char* str17;
-    const char* str18;
-    const char* str19;
-    const char* str20;
-    const char* str21;
-    const char* str22;
-    const char* str23;
-    const char* str24;
-    const char* str25;
-    const char* str26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-} lbl_802520F8 = {
-    (const char*)lbl_8029F2F0,
-    (const char*)lbl_80157738,
-    (const char*)lbl_80157778,
-    (const char*)lbl_80157784,
-    (const char*)lbl_8029F2F8,
-    (const char*)lbl_801577AC,
-    (const char*)lbl_8029F300,
-    (const char*)lbl_801577D8,
-    (const char*)lbl_8029F308,
-    (const char*)lbl_80157808,
-    (const char*)lbl_80157848,
-    (const char*)lbl_80157854,
-    (const char*)lbl_8029F310,
-    (const char*)lbl_8015788C,
-    (const char*)lbl_801578C4,
-    (const char*)lbl_801578D0,
-    (const char*)lbl_8029F318,
-    (const char*)lbl_80157904,
-    (const char*)lbl_8029F320,
-    (const char*)lbl_8015793C,
-    (const char*)lbl_8029F328,
-    (const char*)lbl_8015797C,
-    (const char*)lbl_8029F330,
-    (const char*)lbl_801579AC,
-    (const char*)lbl_8029F338,
-    (const char*)lbl_801579E4,
-    (const char*)lbl_80157A20,
-    (const char*)lbl_80157A2C,
-    (const char*)lbl_8029F340,
-    (const char*)lbl_80157A4C
+FrogRosterEntry g_frogRosterTableEnglish[15] = {
+    { (const char*)lbl_8029F2F0, (const char*)lbl_80157738 }, /* Skitter */
+    { (const char*)lbl_80157778, (const char*)lbl_80157784 }, /* Sebastian */
+    { (const char*)lbl_8029F2F8, (const char*)lbl_801577AC }, /* Slugger */
+    { (const char*)lbl_8029F300, (const char*)lbl_801577D8 }, /* Pouncer */
+    { (const char*)lbl_8029F308, (const char*)lbl_80157808 }, /* Dipsy */
+    { (const char*)lbl_80157848, (const char*)lbl_80157854 }, /* Li'l Lunk */
+    { (const char*)lbl_8029F310, (const char*)lbl_8015788C }, /* Binky */
+    { (const char*)lbl_801578C4, (const char*)lbl_801578D0 }, /* Wadsworth */
+    { (const char*)lbl_8029F318, (const char*)lbl_80157904 }, /* Shakey */
+    { (const char*)lbl_8029F320, (const char*)lbl_8015793C }, /* Atom */
+    { (const char*)lbl_8029F328, (const char*)lbl_8015797C }, /* Flippy */
+    { (const char*)lbl_8029F330, (const char*)lbl_801579AC }, /* Fly Guy */
+    { (const char*)lbl_8029F338, (const char*)lbl_801579E4 }, /* Scrappy */
+    { (const char*)lbl_80157A20, (const char*)lbl_80157A2C }, /* King Croaky */
+    { (const char*)lbl_8029F340, (const char*)lbl_80157A4C }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    const char* str3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    void* p10;
-    const char* str11;
-    const char* str12;
-    const char* str13;
-    void* p14;
-    const char* str15;
-    void* p16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    void* p20;
-    const char* str21;
-    void* p22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    void* p28;
-    const char* str29;
-    void* p30;
-} lbl_80252170 = {
-    (const char*)lbl_8029F348,
-    (void*)((u8*)lbl_80157A80),
-    (const char*)lbl_80157AB0,
-    (const char*)lbl_80157ABC,
-    (const char*)lbl_8029F350,
-    (void*)((u8*)lbl_80157AE0),
-    (const char*)lbl_8029F358,
-    (void*)((u8*)lbl_80157B18),
-    (const char*)lbl_8029F360,
-    (void*)((u8*)lbl_80157B4C),
-    (const char*)lbl_80157B84,
-    (const char*)lbl_80157B90,
-    (const char*)lbl_8029F368,
-    (void*)((u8*)lbl_80157BB8),
-    (const char*)lbl_80157BE8,
-    (void*)((u8*)lbl_80157BF4),
-    (const char*)lbl_8029F370,
-    (void*)((u8*)lbl_80157C30),
-    (const char*)lbl_8029F378,
-    (void*)((u8*)lbl_80157C68),
-    (const char*)lbl_8029F380,
-    (void*)((u8*)lbl_80157CA8),
-    (const char*)lbl_80157CD0,
-    (void*)((u8*)lbl_80157CDC),
-    (const char*)lbl_8029F388,
-    (void*)((u8*)lbl_80157D04),
-    (const char*)lbl_80157D30,
-    (void*)((u8*)lbl_80157D3C),
-    (const char*)lbl_8029F390,
-    (void*)((u8*)lbl_80157D6C)
+FrogRosterEntry g_frogRosterTableSpanish[15] = {
+    { (const char*)lbl_8029F348, (const char*)lbl_80157A80 }, /* Skitter */
+    { (const char*)lbl_80157AB0, (const char*)lbl_80157ABC }, /* Sebastian */
+    { (const char*)lbl_8029F350, (const char*)lbl_80157AE0 }, /* Slugger */
+    { (const char*)lbl_8029F358, (const char*)lbl_80157B18 }, /* Pouncer */
+    { (const char*)lbl_8029F360, (const char*)lbl_80157B4C }, /* Dipsy */
+    { (const char*)lbl_80157B84, (const char*)lbl_80157B90 }, /* Li'l Lunk */
+    { (const char*)lbl_8029F368, (const char*)lbl_80157BB8 }, /* Binky */
+    { (const char*)lbl_80157BE8, (const char*)lbl_80157BF4 }, /* Wadsworth */
+    { (const char*)lbl_8029F370, (const char*)lbl_80157C30 }, /* Shakey */
+    { (const char*)lbl_8029F378, (const char*)lbl_80157C68 }, /* Atom */
+    { (const char*)lbl_8029F380, (const char*)lbl_80157CA8 }, /* Flippy */
+    { (const char*)lbl_80157CD0, (const char*)lbl_80157CDC }, /* Fly Guy */
+    { (const char*)lbl_8029F388, (const char*)lbl_80157D04 }, /* Scrappy */
+    { (const char*)lbl_80157D30, (const char*)lbl_80157D3C }, /* King Croaky */
+    { (const char*)lbl_8029F390, (const char*)lbl_80157D6C }, /* Pig Sty */
 };
 
 /* One of the 5 language instances selected by MaybeSetLanguageStringTables
-   (0x800CE0F0) - see lbl_80251130's own top comment for the full evidence
+   (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
-struct {
-    const char* str1;
-    void* p2;
-    void* p3;
-    const char* str4;
-    const char* str5;
-    void* p6;
-    const char* str7;
-    void* p8;
-    const char* str9;
-    const char* str10;
-    const char* str11;
-    void* p12;
-    const char* str13;
-    const char* str14;
-    const char* str15;
-    void* p16;
-    const char* str17;
-    void* p18;
-    const char* str19;
-    void* p20;
-    const char* str21;
-    void* p22;
-    const char* str23;
-    void* p24;
-    const char* str25;
-    void* p26;
-    const char* str27;
-    const char* str28;
-    const char* str29;
-    const char* str30;
-} lbl_802521E8 = {
-    (const char*)lbl_8029F398,
-    (void*)((u8*)lbl_80157DA0),
-    (void*)((u8*)lbl_80157DE0),
-    (const char*)lbl_80157DEC,
-    (const char*)lbl_8029F3A0,
-    (void*)((u8*)lbl_80157E0C),
-    (const char*)lbl_8029F3A8,
-    (void*)((u8*)lbl_80157E50),
-    (const char*)lbl_8029F3B0,
-    (const char*)lbl_80157E90,
-    (const char*)lbl_80157EC0,
-    (void*)((u8*)lbl_80157ECC),
-    (const char*)lbl_8029F3B8,
-    (const char*)lbl_80157F08,
-    (const char*)lbl_80157F48,
-    (void*)((u8*)lbl_80157F54),
-    (const char*)lbl_8029F3C0,
-    (void*)((u8*)lbl_80157F98),
-    (const char*)lbl_8029F3C8,
-    (void*)((u8*)lbl_80157FD8),
-    (const char*)lbl_8029F3D0,
-    (void*)((u8*)lbl_8015801C),
-    (const char*)lbl_80158058,
-    (void*)((u8*)lbl_8015806C),
-    (const char*)lbl_8029F3D8,
-    (void*)((u8*)lbl_801580B0),
-    (const char*)lbl_801580EC,
-    (const char*)lbl_801580FC,
-    (const char*)lbl_80158124,
-    (const char*)lbl_80158130
+FrogRosterEntry g_frogRosterTableFrench[15] = {
+    { (const char*)lbl_8029F398, (const char*)lbl_80157DA0 }, /* Skitter */
+    { (const char*)lbl_80157DE0, (const char*)lbl_80157DEC }, /* Sebastian */
+    { (const char*)lbl_8029F3A0, (const char*)lbl_80157E0C }, /* Slugger */
+    { (const char*)lbl_8029F3A8, (const char*)lbl_80157E50 }, /* Pouncer */
+    { (const char*)lbl_8029F3B0, (const char*)lbl_80157E90 }, /* Dipsy */
+    { (const char*)lbl_80157EC0, (const char*)lbl_80157ECC }, /* Li'l Lunk */
+    { (const char*)lbl_8029F3B8, (const char*)lbl_80157F08 }, /* Binky */
+    { (const char*)lbl_80157F48, (const char*)lbl_80157F54 }, /* Wadsworth */
+    { (const char*)lbl_8029F3C0, (const char*)lbl_80157F98 }, /* Shakey */
+    { (const char*)lbl_8029F3C8, (const char*)lbl_80157FD8 }, /* Atom */
+    { (const char*)lbl_8029F3D0, (const char*)lbl_8015801C }, /* Flippy */
+    { (const char*)lbl_80158058, (const char*)lbl_8015806C }, /* Fly Guy */
+    { (const char*)lbl_8029F3D8, (const char*)lbl_801580B0 }, /* Scrappy */
+    { (const char*)lbl_801580EC, (const char*)lbl_801580FC }, /* King Croaky */
+    { (const char*)lbl_80158124, (const char*)lbl_80158130 }, /* Pig Sty */
 };
 
 u8 lbl_80252260[0x300] = {

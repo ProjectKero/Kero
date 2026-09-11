@@ -120,7 +120,7 @@ typedef enum GameStateIndex {
                                        * "Buy an item"/"Stock it"/"Open Picwick" UI - real confirmed item
                                        * description shown ("Power-Fuel - Doubles the energy frogs get from
                                        * Frog-Fuel.") matches this session's already-landed item table
-                                       * (sweep_data_8024B138.c's lbl_80251E28) word-for-word. Kept the enum
+                                       * (sweep_data_8024B138.c's g_stockedItemTableEnglish) word-for-word. Kept the enum
                                        * name as-is (Shop/vending-machine are the same real concept, unlike the
                                        * Bocap/Bottle-Cap case), but the real in-universe framing is a vending
                                        * machine, not a staffed shop. */
@@ -912,7 +912,7 @@ extern s16 g_prevGameStateIndex;
  * `g_levelData+activePlayer*0xA0+slot+0x8C` (`slot` = the SAME "3-slot
  * cursor" byte the `+0x90` field's own comment below already references)
  * as a 1-based frog ID, looking it up in the language-selected 15-frog
- * roster table (`lbl_8029BD50`) - i.e. this stores which frog was thrown
+ * roster table (`g_activeFrogRosterTable`) - i.e. this stores which frog was thrown
  * for each of (at least) 3 "recent throw" slots, parallel to
  * `throwOutcomeCode` but frog identity instead of outcome/item code. The
  * same file's own "+0x73.." loop (`code2 = player[i+0x73]` for i=5..7,
@@ -1048,7 +1048,7 @@ typedef struct PlayerRecord {
      * (`slot` = the same "3-slot cursor" byte `highlightedThrowSlot`'s own
      * comment below references) as `frogId-1`, indexing the
      * language-selected 15-frog "select a frog" roster table
-     * (`lbl_8029BD50`); the same file's own "+0x73.." loop
+     * (`g_activeFrogRosterTable`); the same file's own "+0x73.." loop
      * (`code2 = player[i+0x73]` for i=5..7, relative to the +0x14
      * sub-base, i.e. absolute +0x8C..+0x8E) reaches the same 3 bytes to
      * pick a per-index render-slot texture instead. */
