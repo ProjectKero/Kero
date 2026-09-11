@@ -19,7 +19,7 @@ extern void *lbl_8027D870;
 extern u8 lbl_8027E604[0x100];
 
 extern s32 fn_80104D30(u8 arg0);
-extern void MaybeDispatchSoundObjectEvent(void *arg0, s32 arg1, s32 arg2);
+extern void MaybeDispatchSoundObjectEvent(void *arg0, s32 *arg1, s32 arg2);
 extern void fn_8011B4D0(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
 extern void fn_8011BAD8(s32 arg0, u8 arg1, u8 arg2, u16 arg3);
 extern void fn_8011BBFC(u8 arg0, u8 arg1, s32 arg2);
@@ -262,7 +262,13 @@ s32 fn_80104F48(void *arg0, u16 arg1, s32 *arg2) {
                     switch (sub) {
                     case 0x68:
                         if (M2C_FIELD(lbl_8029C598, u8 *, 0xEE0) != 0) {
-                            MaybeDispatchSoundObjectEvent((u8 *) lbl_8029C598 + 0xEB4, M2C_FIELD(lbl_8029C598, s32 *, 0xEDC), 1);
+                            /* +0xEDC genuinely stores a pointer (dsp/
+                             * MaybeDispatchSoundObjectEvent.c writes it via
+                             * M2C_FIELD(dst, s32 **, 0xEDC) = arg1) - read
+                             * it back the same way, matching the real
+                             * function's own s32* out-param. Same 4-byte
+                             * word load either way, zero codegen effect. */
+                            MaybeDispatchSoundObjectEvent((u8 *) lbl_8029C598 + 0xEB4, M2C_FIELD(lbl_8029C598, s32 **, 0xEDC), 1);
                             M2C_FIELD(lbl_8029C598, u8 *, 0xEE0) = 0;
                         }
                         break;
