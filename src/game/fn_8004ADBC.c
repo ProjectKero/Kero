@@ -9,6 +9,7 @@
 #include "game/fn_80141044.h"
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
+#include "game/fn_80066E64.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -22,7 +23,6 @@
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
 
-extern u8 fn_80066E64(s8 slotIdx);
 /* Real courseId/dst/out 3-arg call shape confirmed at this function's own
  * case 0 (no float register live before the call); a 4th and 5th float
  * are genuinely live (and presumably real parameters) at this function's

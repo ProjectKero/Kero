@@ -17,6 +17,7 @@
 #include "game/fn_801400A0.h"
 #include "game/game.h"
 #include "m2c_macros.h"
+#include "game/fn_80063B10.h"
 
 extern void *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
@@ -69,7 +70,6 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  * own 0x300-byte text-panel buffers) only, out of this function's own
  * scope. Return value is a single confirmed byte (stored to the
  * wizard's own +0x81/+0x82/+0x83), real meaning not determined. */
-extern s8 fn_80063B10(void *dst, void *src, s32 dstSize, s32 width, s32 height);
 
 /**
  * @note Address: 0x800815F4

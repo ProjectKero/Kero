@@ -148,6 +148,12 @@
 #include "game/sweep_data/fn_800556EC.h"
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
+#include "game/sweep_data/fn_800566CC.h"
+#include "game/sweep_data/fn_80059F58.h"
+#include "game/sweep_data/fn_8005FBEC.h"
+#include "game/sweep_data/fn_800619FC.h"
+#include "game/sweep_data/fn_80062008.h"
+#include "game/sweep_data/fn_800690F0.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1635,20 +1641,14 @@ extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void fn_8005435C(void);
-extern void fn_800566CC(void);
-extern void fn_80059F58(void);
-extern void fn_80062008(void);
-extern void fn_800619FC(void);
 extern void fn_8007C4D4(void);
 extern void fn_800786C8(void);
 extern void fn_80077818(void);
 extern void fn_800AB738(void);
 extern void fn_800AB21C(void);
-extern void fn_800690F0(void);
 extern void fn_8008F4C8(void);
 extern void fn_800AA834(void);
 extern void Nop_800AA830(void);
-extern void fn_8005FBEC(void);
 extern void fn_8008C654(void);
 extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);

@@ -10,6 +10,7 @@
 #include "game/fn_80141044.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "m2c_macros.h"
+#include "game/fn_800699A8.h"
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
@@ -62,7 +63,7 @@ extern s8 fn_800C2E80(void *state, u8 padSlot);             /* cycles a player's
 extern s8 fn_800C2F00(void *state, u8 padSlot);             /* cycles a player's assigned controller/COM port the other way (ASSIGN PLAYERS) */
 extern PadSlot *fn_800C2F80(void *state, s8 playerIndex);  /* state's own cached PadSlot for playerIndex (NULL if playerIndex > 3) */
 /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c */
-extern s32 fn_800699A8(f32 *approach);                      /* confirmed real signature, see game/MaybeTickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
+/* confirmed real signature, see game/MaybeTickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
 
 /* Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

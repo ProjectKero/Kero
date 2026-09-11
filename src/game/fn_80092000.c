@@ -14,6 +14,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_800ABF8C.h"
 #include "game/MaybeSetSlotModeFlag.h"
+#include "game/fn_8006CCF0.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
@@ -24,7 +25,6 @@ extern s32 fn_800ABDD4(void *out);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);
-extern void fn_8006CCF0(void *ctx);
 extern void fn_800BD6A8(void *ctx, void *pos);
 extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);

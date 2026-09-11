@@ -7,6 +7,7 @@
 #include "game/PicwickMenuGrid.h"
 #include "game/fn_8005B4A8.h"
 #include "game/fn_800C5A74.h"
+#include "game/fn_800699A8.h"
 
 extern PadSlot *g_padStatus;
 
@@ -18,7 +19,6 @@ extern PadSlot *g_padStatus;
  * comment already documents for this exact state block (state+0xCC
  * onward), just not yet modeled as a named struct here (matching that
  * file's own established convention for this state block). */
-extern s32 fn_800699A8(f32 *approach);
 
 /* Shared "progress-bar widget" - see game/SetProgressBarWidgetMode.c and
  * game/PicwickState.c's own comment (which declares this the same way).

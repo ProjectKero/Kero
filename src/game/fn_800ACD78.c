@@ -5,6 +5,7 @@
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/fn_8012C874.h"
 #include "game/RenderPipelineState.h"
+#include "game/fn_80063760.h"
 
 extern u8 lbl_80262718[0x15C]; /* real per-fog-zone record, field offsets 0x150/0x154/0x158 read below */
 extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
@@ -14,7 +15,6 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
 extern void fn_800A61D8(s32 a, void *b);
 extern s32 fn_800AE1AC(s32 a);
 extern void fn_8013A5B8(void *a);
-extern void fn_80063760(void *a, void *node, s32 b, f32 c);
 extern void fn_8012DD0C(void *a, s32 b);
 extern void fn_800AC740(s32 actorManager); /* static, game/sweep_data's own auto-blob neighbor - not decompiled here, out of this function's own scope */
 extern void MaybeClearStreamBuffer(s32 a);

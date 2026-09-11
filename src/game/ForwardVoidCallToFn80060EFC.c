@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/fn_80060EFC.h"
 
-extern void fn_80060EFC(void); /* real body not yet ported */
+/* real body not yet ported */
 
 /**
  * @note Address: 0x8002E28C

@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/MaybeTickChannelApproachValues.h"
+#include "game/fn_800699A8.h"
 
 /* Real signature confirmed via disasm: a 4-float "approach" integrator
  * (current@0, target@4, rate@8, threshold@0xC) - if |target-current| is
  * still past the threshold, nudges current toward target by rate and
  * returns TRUE; otherwise snaps current to target and returns FALSE. Not
  * independently landed yet (0x48 bytes, unclaimed). */
-extern s32 fn_800699A8(f32 *approach);
 
 extern f32 lbl_8029DEB4; /* 0.0f - the fixed-timestep loop threshold */
 extern f32 lbl_8029DEE8; /* 255.0f - UNORM8 color-channel scale, matches

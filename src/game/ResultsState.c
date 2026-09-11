@@ -36,8 +36,9 @@ extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled
 extern s32 fn_8008AEE4(s32 flags);         /* allocates this state's own sound-source handle */
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
+#include "game/fn_8006E930.h"
 extern void fn_800CC770(s32 a, s32 b);     /* real signature unconfirmed */
-extern void fn_8006E930(void *ctx, u8 flag, void *widget); /* real signature unconfirmed */
+/* real signature unconfirmed */
 
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and

@@ -11,6 +11,10 @@
 #include "game/AdvanceGrowState.h"
 #include "game/fn_8005DD34.h"
 #include "game/fn_8013F0F0.h"
+#include "game/fn_8005E0DC.h"
+#include "game/fn_8005E240.h"
+#include "game/fn_8005EA24.h"
+#include "game/fn_8005EE90.h"
 
 extern void *g_actorManager;
 
@@ -61,10 +65,10 @@ extern s8 lbl_802624E0;
  * decompiled here (out of this function's own scope, matching this
  * project's established "well-evidenced local extern" tolerance for
  * transitively-reached siblings). */
-extern void fn_8005E0DC(void *state); /* the tab BAR itself - called unconditionally, every frame */
-extern void fn_8005E240(void *state); /* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
-extern void fn_8005EA24(void *state); /* the OPTIONS tab's own draw half - gated on state+0x30 */
-extern void fn_8005EE90(void *state); /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
+/* the tab BAR itself - called unconditionally, every frame */
+/* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
+/* the OPTIONS tab's own draw half - gated on state+0x30 */
+/* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
 extern void fn_8013FD1C(void *ptr);   /* gated on lbl_80262520's own first byte, still unclaimed */
 /* gated on lbl_802624E0, still unclaimed */
 

@@ -16,6 +16,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_80009664.h"
+#include "game/fn_8006CCF0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -48,7 +49,6 @@ extern void fn_800BD73C(void *ctx, s32 flag);
  * as this call site's own real, independently re-derived shape rather
  * than copying the sibling's possibly-wrong one. */
 extern void fn_800BD990(void *marker, void *dst, void *src, f32 angle);
-extern void fn_8006CCF0(void *ctx);
 
 extern void *g_actorManager;
 extern u8 g_levelTransitionParams[0xAC];

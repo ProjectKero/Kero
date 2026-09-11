@@ -6,6 +6,7 @@
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/fn_800638D4.h"
 
 /* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
  * confirmed via ground-truth disasm (build/GKREB2/asm/game/
@@ -27,7 +28,6 @@ extern void Thunk_800CBD38(void *a); /* see game/ActorInitValueSecondHopTargets.
                                          void(void) - documented dead-but-real
                                          parameter case, this file's own comment
                                          above. */
-extern void fn_800638D4(void *a);
 extern void MaybeReleaseAllPoolNodesInArray(s32 a);
 extern void fn_8012D744(s32 a);
 extern void fn_8012A53C(s32 a);

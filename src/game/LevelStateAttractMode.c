@@ -161,9 +161,6 @@ void MaybeInitLevelStateAttractMode(void) {
 /* real 0-arg signature, game/ConditionalHeapFree2.c */
 /* real 0-arg signature, game/CreateFadeTask.c */
     extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only */
-    extern void fn_8006D57C(void *ctx);
-    extern void fn_80066F10(void *ctx);
-    extern void fn_8006E3AC(void);
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/MaybeCreateFadeTask.h"
@@ -172,6 +169,9 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/fn_80008058.h"
 #include "game/fn_80010238.h"
 #include "game/fn_80050788.h"
+#include "game/fn_80066F10.h"
+#include "game/fn_8006D57C.h"
+#include "game/fn_8006E3AC.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_800B1B38(void *entity);
 /* real signature, game/fn_800ABFE0.c (no shared header) */

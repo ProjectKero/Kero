@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/fn_8005ADB8.h"
 
-extern void fn_8005ADB8(void); /* real body not yet ported */
+/* real body not yet ported */
 
 /**
  * @note Address: 0x8002E5C8

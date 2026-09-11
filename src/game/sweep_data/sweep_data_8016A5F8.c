@@ -113,6 +113,24 @@
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
 #include "game/MaybeTryClaimFlaggedSlot.h"
 #include "game/MaybeTryClaimFlaggedSlot2.h"
+#include "game/sweep_data/fn_800596A4.h"
+#include "game/sweep_data/fn_800599EC.h"
+#include "game/sweep_data/fn_80059C44.h"
+#include "game/sweep_data/fn_8005FCD8.h"
+#include "game/sweep_data/fn_800628AC.h"
+#include "game/sweep_data/fn_80067A94.h"
+#include "game/sweep_data/fn_8006BD1C.h"
+#include "game/sweep_data/fn_8006BD98.h"
+#include "game/sweep_data/fn_8006C144.h"
+#include "game/sweep_data/fn_8006C4F0.h"
+#include "game/sweep_data/fn_8006C580.h"
+#include "game/sweep_data/fn_8006C68C.h"
+#include "game/sweep_data/fn_8006C71C.h"
+#include "game/sweep_data/fn_8006C7D4.h"
+#include "game/sweep_data/fn_8006C8D0.h"
+#include "game/sweep_data/fn_8006C9C8.h"
+#include "game/sweep_data/fn_8006CA88.h"
+#include "game/sweep_data/fn_8006CAF4.h"
 
 extern u8 lbl_8029DC98[];
 extern u8 lbl_80149F00[];
@@ -337,25 +355,7 @@ extern u8 lbl_8014C6C8[];
 extern u8 lbl_8014C728[];
 extern u8 lbl_8014C740[];
 extern u8 lbl_8014C778[];
-extern void fn_800596A4(void);
-extern void fn_800599EC(void);
-extern void fn_80059C44(void);
 extern void MaybeUpdatePicwickMenuGrid(void);
-extern void fn_8005FCD8(void);
-extern void fn_800628AC(void);
-extern void fn_80067A94(void);
-extern void fn_8006CA88(void);
-extern void fn_8006CAF4(void);
-extern void fn_8006C8D0(void);
-extern void fn_8006C9C8(void);
-extern void fn_8006C7D4(void);
-extern void fn_8006C68C(void);
-extern void fn_8006C71C(void);
-extern void fn_8006C4F0(void);
-extern void fn_8006C580(void);
-extern void fn_8006BD1C(void);
-extern void fn_8006BD98(void);
-extern void fn_8006C144(void);
 extern void fn_8006BC50(void);
 extern void fn_80071020(void);
 extern void fn_80070E3C(void);
