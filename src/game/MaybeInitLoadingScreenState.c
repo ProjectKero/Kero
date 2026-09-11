@@ -11,8 +11,8 @@
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup */
 extern void *g_actorManager;
 extern void MaybeInitSoundEngineState(void); /* defined game/InitSoundEngineState.c */
-extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitMovieState.c's own extern comment */
-extern void fn_800BC7EC(void); /* real 0-arg signature, see game/MaybeExitMovieState.c's own extern comment */
+extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitSaveScreenState.c's own extern comment */
+extern void fn_800BC7EC(void); /* real 0-arg signature, see game/MaybeExitSaveScreenState.c's own extern comment */
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
 extern u8 g_colorFadeWidget[0xA0]; /* shared UI transition widget - CONFIRMED mechanism (traced game/MaybeDrawColorFadeWidget.c's own still-unclaimed body, see memory kero_lbl_80262520_grow_widget_mechanism for the full writeup): MaybeSetColorFadeWidgetThresholds's thresholdsA/thresholdsB args are 2 endpoint value-pairs (start/end) stored into this widget at +0x10/+0x20; MaybeDrawColorFadeWidget lerps them (real paired-single `ps_sub`/`ps_madds0`, MaybeLerpColorFadeWidget) by an elapsed/duration ratio, then quantizes the result to bytes via this project's own established GQR2/`g_colorQuantizeScale255` color-quantize idiom (same one game/fn_8003E8FC.c already documents) - i.e. this IS a lerped RGBA color, fed as one vertex attribute of a real `GXBegin(0x80 [GX_QUADS], 0, 4)` draw via raw write-gather-pipe FIFO writes (0xCC008000), not a call to any named `GXColor` wrapper. NOT a loading-progress bar (the game has no such visual - an existing "progress-bar" nickname elsewhere is a misread). */
@@ -32,7 +32,7 @@ extern u8 g_frameTimeNeedsReset;
  * exit handlers - see game/MaybeExitVsArenaState.c/game/
  * MaybeExitVsSetupState.c's own comments), resets the actor manager,
  * calls the 2 still-unclaimed 0-arg siblings fn_800BB260/fn_800BC7EC
- * (same pair game/MaybeExitMovieState.c/game/MaybeExitSlideshowState.c
+ * (same pair game/MaybeExitSaveScreenState.c/game/MaybeExitSlideshowState.c
  * call), then MaybeInitSoundEngineState/ResetFontAtlases - the same
  * generic per-level-entry cleanup sequence game/MaybeInitGashaponState.c/
  * game/MaybeInitVsArenaState.c's own comments already document.

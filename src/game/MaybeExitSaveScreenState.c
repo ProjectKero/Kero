@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MaybeExitMovieState.h"
+#include "game/MaybeExitSaveScreenState.h"
 #include "game/MaybeConditionalHeapFree.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
@@ -33,7 +33,7 @@ extern void fn_800BC7EC(void);
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
  *
- * GAME_STATE_MOVIE (10)'s real exit handler - see game/GameStates.c's
+ * GAME_STATE_SAVE_SCREEN (10)'s real exit handler - see game/GameStates.c's
  * own dispatch table. Mutes the ambient sound channel; conditionally
  * releases the state's own +0x10 field via FreeRecordHeapBuffers and
  * its +0x54 field via fn_800BEF70; conditionally frees the state's own
@@ -56,7 +56,7 @@ extern void fn_800BC7EC(void);
  * call plus the r31 spill/wider stack frame that didn't match). Same
  * fix as game/MaybeExitGashaponState.c/game/MaybeExitSlideshowState.c.
  */
-void MaybeExitMovieState(void) {
+void MaybeExitSaveScreenState(void) {
     MaybeSetAmbientSoundChannel(0, 0);
     if (*(void **) ((u8 *) lbl_8029C168 + 0x10) != NULL) {
         FreeRecordHeapBuffers(*(void **) ((u8 *) lbl_8029C168 + 0x10));

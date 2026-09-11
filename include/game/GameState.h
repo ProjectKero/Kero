@@ -206,8 +206,33 @@ typedef enum GameStateIndex {
                                        * head-to-head ahead/behind/tied comparison), closing the open question
                                        * both GAME_STATE_ATTRACT_MODE (16) and GAME_STATE_STROKE_PLAY (17)'s own
                                        * enum comments left open. */
-    GAME_STATE_MOVIE = 10,            /* movie/FMV playback */
-    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name
+    GAME_STATE_SAVE_SCREEN = 10,      /* RENAMED 2026-09-11 from "GAME_STATE_SAVE_SCREEN" - that name described the
+                                       * mechanism (a real short looping background FMV, confirmed via disasm)
+                                       * but not the actual screen: user-confirmed (from playing the game) this
+                                       * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
+                                       * prompt, then a 2nd Yes/No "quit to title?" prompt. Also confirms a real
+                                       * secret achievement: `fn_8009F0EC` (game/fn_8009F0EC.c, dispatch slot 0)
+                                       * increments a u16 counter at `g_currentSaveSlot+0x84` (currently unnamed,
+                                       * inside SaveSlotState.h's pad80 gap) every time the player saves, capped
+                                       * at 50, firing a shared "game-progress event" notifier (`fn_80026D7C`)
+                                       * once it hits the cap - almost certainly the trigger for the secret
+                                       * bonus playable character the user described unlocking after 50 saves.
+                                       *
+                                       * PROVEN (not just corroborating): `MaybeInitSaveScreenState` (0x8009F668,
+                                       * itself not yet landed) is one of 21 confirmed callers of a shared
+                                       * `lbl_80167448` per-state DVD-asset-filename table (.data, right after the
+                                       * already-known 508-entry actor-event table at 0x80166C58) - its own
+                                       * instructions at 0x8009f6e0 compute `&lbl_80167448[0x1c/4]`, the EXACT
+                                       * slot holding a pointer to the literal string "save.db", and pass that
+                                       * slot's address to `fn_800AD458` (the same generic "load this state's own
+                                       * asset file" helper every other MaybeInit*State in the table calls with
+                                       * its own slot - e.g. MaybeInitBottleCapState/bocap%s.db,
+                                       * MaybeInitShopState/shop%s.db, MaybeInitGashaponState/gashpong%s.db).
+                                       * orig/GKREB2/files/save.db (LZ-compressed, plain-zlib) independently
+                                       * contains save-prompt dialogue matching this exact user-described flow -
+                                       * see kero_save_screen_state_identity/kero_save_screen_bathroom_easter_egg
+                                       * memories for the full extracted text and the trace that found this link. */
+    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_SAVE_SCREEN2" - that name
                                        * was never based on decompiled content, just a guessed label for "the
                                        * other half of a byte-identical function-pointer pair" (see
                                        * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
@@ -228,7 +253,7 @@ typedef enum GameStateIndex {
                                        * the top-level save/profile picker" exits, a coherent single role, not a
                                        * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
                                        * the shared-implementation "Delete a saved game" sibling. */
-    GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_MOVIE) - moderate confidence */
+    GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_SAVE_SCREEN) - moderate confidence */
     GAME_STATE_VS_SETUP = 13,         /* CONFIRMED 2026-09-05 - this IS the real "VS SETTINGS" ruleset-picker
                                        * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
                                        * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real
@@ -729,7 +754,7 @@ typedef enum GameStateIndex {
                                        * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
                                        * the recurring per-hole re-setup reached only via this state (19)'s own
                                        * dispatch - see include/game/MaybeUpdateVsSetupWizard.h for the evidence. */
-    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
+    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_SAVE_SCREEN2_ALIAS") - byte-identical
                                        * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
                                        * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
                                        * (see include/game/MainMenuState.h), this is the "Delete a saved game" main-

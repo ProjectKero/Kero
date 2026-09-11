@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeExitMovieState(void);
+void MaybeExitSaveScreenState(void);
 
 #endif

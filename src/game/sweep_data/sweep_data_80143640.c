@@ -5033,10 +5033,10 @@ char lbl_8014C898[16] =
 char lbl_8014C8A8[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
-char kMovieFadeColorStart[16] = 
+char kSaveScreenFadeColorStart[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
-char kMovieFadeColorEnd[16] = 
+char kSaveScreenFadeColorEnd[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
 char lbl_8014C8D8[11] = 

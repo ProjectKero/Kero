@@ -42,7 +42,7 @@ void MaybeUpdateLogoState(void) {
             return;
         }
     } else if ((s32) lbl_8029C070 == 7) {
-        g_nextGameStateIndex = GAME_STATE_MOVIE;
+        g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
         g_gameStateFlags |= 0x1000;
         return;
     } else if ((s32) lbl_8029C070 < 0x25) {

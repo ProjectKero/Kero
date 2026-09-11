@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/ConfigureSoundSource.h"
-#include "game/ForwardActorResultFromGameStateMovie.h"
+#include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/PlayUISound.h"
 #include "game/fn_8006FB68.h"
 #include "game/fn_80070E44.h"
@@ -46,8 +46,8 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
  * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
- * MaybeConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_MOVIE, same
- * lookup/resolve shape but forwards to MaybeInitMovieSoundSource.
+ * MaybeConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_SAVE_SCREEN, same
+ * lookup/resolve shape but forwards to MaybeInitSaveScreenSoundSource.
  * g_gameStateIndex is re-read fresh at each check (never cached).
  */
 void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list) {
@@ -72,13 +72,13 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
+    } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeInitMovieSoundSource(0);
+            MaybeInitSaveScreenSoundSource(0);
         } else {
-            MaybeInitMovieSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     }
 }
@@ -114,13 +114,13 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
+    } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeInitMovieSoundSource(0);
+            MaybeInitSaveScreenSoundSource(0);
         } else {
-            MaybeInitMovieSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     }
 }
@@ -134,10 +134,10 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
  * OpPlayUISoundAndRouteLanguageIndexedSoundSource/
  * OpForwardValueAndRouteLanguageIndexedSoundSource above (no
  * language-table lookup): if `list[-2] > 0`, forwards it to fn_800CC4C8.
- * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_MOVIE,
+ * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_SAVE_SCREEN,
  * forwards `list[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
- * MaybeConfigureSoundSource / MaybeInitMovieSoundSource respectively.
+ * MaybeConfigureSoundSource / MaybeInitSaveScreenSoundSource respectively.
  */
 void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
@@ -154,13 +154,13 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *l
         } else {
             MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
-    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
+    } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[-1];
 
         if (val == 0) {
-            MaybeInitMovieSoundSource(0);
+            MaybeInitSaveScreenSoundSource(0);
         } else {
-            MaybeInitMovieSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     }
 }

@@ -15,7 +15,7 @@ extern const f32 kSoundSourceParamOffset;
  * setup sequence (loop mode/pan/volume/pitch defaults) - sets a sound
  * handle's own +8 field to `param0` verbatim, and +0xC to
  * `param1 - kSoundSourceParamOffset`. Also called from
- * game/ForwardActorResultFromGameStateMovie.c's MaybeInitMovieSoundSource
+ * game/ForwardActorResultFromGameStateSaveScreen.c's MaybeInitSaveScreenSoundSource
  * (same setup sequence, different handle/constants). Real struct/field
  * names (likely pan/volume or pitch-related) unconfirmed. See
  * game/SetSoundSourceFieldSetters.c for the rest of this same handle's

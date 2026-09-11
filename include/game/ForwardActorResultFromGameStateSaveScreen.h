@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitMovieSoundSource(s32 enable);
+void MaybeInitSaveScreenSoundSource(s32 enable);
 
 s32 Thunk_8009DB04(void);
 

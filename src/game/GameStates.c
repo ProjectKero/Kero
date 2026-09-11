@@ -55,7 +55,7 @@
 #include "game/Nop_80006238.h"
 #include "game/MaybeExitGashaponState.h"
 #include "game/MaybeExitLoadingScreenState.h"
-#include "game/MaybeExitMovieState.h"
+#include "game/MaybeExitSaveScreenState.h"
 #include "game/MaybeExitSaveSlotSelectState.h"
 #include "game/MaybeExitSlideshowState.h"
 #include "game/MaybeExitVsArenaState.h"
@@ -65,13 +65,13 @@
 #include "game/MaybeInitGashaponState.h"
 #include "game/MaybeInitHolePreviewState.h"
 #include "game/MaybeInitLoadingScreenState.h"
-#include "game/MaybeInitMovieState.h"
+#include "game/MaybeInitSaveScreenState.h"
 #include "game/MaybeInitSaveSlotSelectState.h"
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeInitSoundTestState.h"
 #include "game/MaybeUpdateEndingState.h"
 #include "game/MaybeUpdateGashaponState.h"
-#include "game/MaybeUpdateMovieState.h"
+#include "game/MaybeUpdateSaveScreenState.h"
 #include "game/MaybeUpdateSaveSlotSelectState.h"
 #include "game/MaybeUpdateSlideshowState.h"
 #include "game/MaybeUpdateSoundTestState.h"
@@ -113,7 +113,7 @@ GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitResultsState, (GameStateFunc) MaybeUpdateResultsState, (GameStateFunc) MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
     {(GameStateFunc) MaybeInitGashaponState, (GameStateFunc) MaybeUpdateGashaponState, (GameStateFunc) MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
     {(GameStateFunc) MaybeInitScorecardState, (GameStateFunc) MaybeUpdateScorecardState, (GameStateFunc) MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
-    {(GameStateFunc) MaybeInitMovieState, (GameStateFunc) MaybeUpdateMovieState, (GameStateFunc) MaybeExitMovieState}, /* 10 GAME_STATE_MOVIE */
+    {(GameStateFunc) MaybeInitSaveScreenState, (GameStateFunc) MaybeUpdateSaveScreenState, (GameStateFunc) MaybeExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
     {(GameStateFunc) MaybeInitSaveSlotSelectState, (GameStateFunc) MaybeUpdateSaveSlotSelectState, (GameStateFunc) MaybeExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
     {(GameStateFunc) MaybeInitSlideshowState, (GameStateFunc) MaybeUpdateSlideshowState, (GameStateFunc) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
     {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) UpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */

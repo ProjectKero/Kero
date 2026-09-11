@@ -1464,7 +1464,7 @@ game/fn_8009D238.c:
 game/SaveSlotSelectState.c:
 	.text       start:0x8009D3E4 end:0x8009DB04
 
-game/ForwardActorResultFromGameStateMovie.c:
+game/ForwardActorResultFromGameStateSaveScreen.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 
 game/fn_8009DF78.c:
@@ -1488,10 +1488,10 @@ game/fn_8009EF48.c:
 game/fn_8009F0EC.c:
 	.text       start:0x8009F0EC end:0x8009F32C
 
-game/MaybeUpdateMovieState.c:
+game/MaybeUpdateSaveScreenState.c:
 	.text       start:0x8009F32C end:0x8009F5CC
 
-game/MaybeExitMovieState.c:
+game/MaybeExitSaveScreenState.c:
 	.text       start:0x8009F5CC end:0x8009F668
 
 game/EndingState.c:

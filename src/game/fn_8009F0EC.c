@@ -16,14 +16,14 @@ extern s32 fn_800AF1C4(void); /* no shared header exists project-wide for this o
  * @note Size: 0x240
  *
  * Movie state's own per-frame update helper - real caller:
- * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), entry 0 of its own
- * 15-entry `g_movieStateHandlers` function-pointer dispatch table (indexed by
+ * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 0 of its own
+ * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; `pad->trg` (newly-pressed
  * buttons this frame, see include/game/GameSystem.h's PadSlot) IS used;
  * 7 of the table's other 13 distinct entries are still unclaimed
- * `fn_`-named functions, see game/MaybeUpdateMovieState.c's own top
+ * `fn_`-named functions, see game/MaybeUpdateSaveScreenState.c's own top
  * comment for the full list). On `state->unk2==0` (first tick):
  * sets a flag on `state->unk10`'s own `+0x20` field, releases
  * `state->unk14` via fn_800BC618(state->unk14) if set (this file

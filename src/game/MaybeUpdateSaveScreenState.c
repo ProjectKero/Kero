@@ -22,7 +22,7 @@
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
-extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitMovieState.c's own extern comment */
+extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern u8 g_colorFadeWidget[0xA0];
 extern u8 g_fadeStateWidget[0x40];
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
@@ -39,8 +39,8 @@ extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, 
  * fn_8009E0C4 (slot 9), fn_8009E46C (slot 11), fn_8009DE74 (slot 14) -
  * see src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
  * definition. */
-extern void *g_movieStateHandlers[15];
-typedef s32 (*MovieStateHandler)(void *state, PadSlot *pad, f32 dt);
+extern void *g_saveScreenStateHandlers[15];
+typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
 
 /* fn_800BA768's own real signature is `void fn_800BA768(void *widget)`
  * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
@@ -65,10 +65,10 @@ extern void fn_8009DBB0(void *state);
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
  *
- * GAME_STATE_MOVIE (10)'s real per-frame update handler - see
+ * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
  * `(s32 elapsedFrames)` (NOT the stale 0-arg prototype
- * include/game/MaybeUpdateMovieState.h previously had - fixed alongside
+ * include/game/MaybeUpdateSaveScreenState.h previously had - fixed alongside
  * this file), same "elapsed-frame catch-up loop" convention already
  * confirmed for game/SaveSlotSelectState.c's own
  * MaybeUpdateSaveSlotSelectState - this function is in fact
@@ -88,7 +88,7 @@ extern void fn_8009DBB0(void *state);
  * running counter wrapping at 0x780, same role as
  * SaveSlotSelectState.bgScrollPhase), refreshes `g_padStatus` via
  * UpdatePadSystem(0) on every iteration after the first, dispatches
- * through `g_movieStateHandlers[state->unk0](state, g_padStatus, 1/30)`
+ * through `g_saveScreenStateHandlers[state->unk0](state, g_padStatus, 1/30)`
  * and applies any non-`-1`/non-same-index result as a phase transition
  * (saving the old index to `state->unk1`, resetting `state->unk2`'s
  * own first-tick flag - see fn_8009EF48.c/fn_8009F0EC.c's own use of
@@ -131,15 +131,15 @@ extern void fn_8009DBB0(void *state);
  * own comment documents for its near-identical shape. Remaining gap
  * (142 real word diffs) is plain register-allocation/scheduling - not
  * chased further given the size of this cluster (7 of
- * g_movieStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
+ * g_saveScreenStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
  * functions - see this file's own extern comment above for the full
  * list), same bar as fn_8009EF48.c/fn_8009F0EC.c above and
  * MaybeUpdateSaveSlotSelectState's own documented residuals.
  */
-void MaybeUpdateMovieState(s32 elapsedFrames) {
+void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
     void *state = lbl_8029C168;
     s32 actorManager = g_actorManager;
-    MovieStateHandler *handlers;
+    SaveScreenStateHandler *handlers;
     s32 i;
 
     *(f32 *) ((u8 *) state + 8) += (f32) elapsedFrames * (1.0f / 30.0f);
@@ -153,7 +153,7 @@ void MaybeUpdateMovieState(s32 elapsedFrames) {
      * placement game/SaveSlotSelectState.c's own MaybeUpdateSaveSlotSelectState
      * documents for its identical lbl_8016EFF0/g_colorFadeWidget/
      * g_fadeStateWidget triple. */
-    handlers = (MovieStateHandler *) g_movieStateHandlers;
+    handlers = (SaveScreenStateHandler *) g_saveScreenStateHandlers;
 
     for (i = 0; i < elapsedFrames; i++) {
         s32 result;

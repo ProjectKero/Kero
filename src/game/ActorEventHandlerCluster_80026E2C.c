@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
-#include "game/ForwardActorResultFromGameStateMovie.h"
+#include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
 #include "game/fn_8006FF98.h"
 
@@ -60,7 +60,7 @@ void OpReadTableField(ActorEventRecord *record, void *list) {
  * return value into `dest->result`, state 10 stores Thunk_8009DB04()'s
  * instead; any other state leaves `dest->result` untouched. Both
  * thunks are now landed (game/ForwardActorResultFromGameStateResults.c,
- * game/ForwardActorResultFromGameStateMovie.c) - each is a genuine
+ * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine
  * tail call forwarding MaybeTestFlagBit1's (game/TestFlagBit1.c) real
  * s32 return value. Both were previously mis-declared `void` in their
  * auto-integrated m2c-sweep files even though each really returns a
@@ -72,7 +72,7 @@ void OpReadTableField(ActorEventRecord *record, void *list) {
 void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *list) {
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = Thunk_8006F76C();
-    } else if (g_gameStateIndex == GAME_STATE_MOVIE) {
+    } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         dest->result = Thunk_8009DB04();
     }
 }

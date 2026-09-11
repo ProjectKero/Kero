@@ -8,8 +8,8 @@
 
 extern void *g_actorManager;
 
-extern s32 kMovieFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
-extern s32 kMovieFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
+extern s32 kSaveScreenFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
+extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
 extern f32 lbl_8029EB38; /* MaybeSetColorFadeWidgetThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
@@ -28,22 +28,22 @@ extern void fn_80140098(void *widget, s32 mode); /* no shared header exists proj
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
  *
- * Movie state (GAME_STATE_MOVIE)'s own "wait for playback to finish,
+ * Movie state (GAME_STATE_SAVE_SCREEN)'s own "wait for playback to finish,
  * then fade to black and transition" sub-state handler - real caller:
- * MaybeUpdateMovieState (game/MaybeUpdateMovieState.c), entries 3 and 4
- * of its own 15-entry `g_movieStateHandlers` function-pointer dispatch table
+ * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entries 3 and 4
+ * of its own 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table
  * (indexed by `state->unk0`, called `(state, pad, dt)` - `pad`/`dt`
  * unused here, kept for signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; 7 of the table's other 13
  * distinct entries are still unclaimed `fn_`-named functions, see
- * game/MaybeUpdateMovieState.c's own top comment for the full list).
+ * game/MaybeUpdateSaveScreenState.c's own top comment for the full list).
  * Uses the SAME
  * shared `g_colorFadeWidget` lerped-RGBA-color/GX_QUADS-draw mechanism
  * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for
  * the full traced MaybeSetColorFadeWidgetThresholds->MaybeDrawColorFadeWidget->MaybeLerpColorFadeWidget chain), with
- * real confirmed data kMovieFadeColorStart{0,0,0,0} ->
- * kMovieFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
+ * real confirmed data kSaveScreenFadeColorStart{0,0,0,0} ->
+ * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
  * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
  * own `+0x6C` byte gates an actual movie-playback wait
  * (MaybeGetConfigField0x30 polls completion); the final transition
@@ -67,17 +67,17 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         s32 thresholdsA[4] __attribute__((aligned(16)));
         s32 thresholdsB[4] __attribute__((aligned(16)));
 
-        thresholdsA[0] = kMovieFadeColorStart[0];
-        thresholdsA[1] = kMovieFadeColorStart[1];
-        thresholdsA[2] = kMovieFadeColorStart[2];
-        thresholdsA[3] = kMovieFadeColorStart[3];
-        thresholdsB[0] = kMovieFadeColorEnd[0];
-        thresholdsB[1] = kMovieFadeColorEnd[1];
-        thresholdsB[2] = kMovieFadeColorEnd[2];
-        thresholdsB[3] = kMovieFadeColorEnd[3];
+        thresholdsA[0] = kSaveScreenFadeColorStart[0];
+        thresholdsA[1] = kSaveScreenFadeColorStart[1];
+        thresholdsA[2] = kSaveScreenFadeColorStart[2];
+        thresholdsA[3] = kSaveScreenFadeColorStart[3];
+        thresholdsB[0] = kSaveScreenFadeColorEnd[0];
+        thresholdsB[1] = kSaveScreenFadeColorEnd[1];
+        thresholdsB[2] = kSaveScreenFadeColorEnd[2];
+        thresholdsB[3] = kSaveScreenFadeColorEnd[3];
 
         MaybeSetColorFadeWidgetThresholds(widget, 2, thresholdsA, thresholdsB,
-            kMovieFadeColorEnd[2], kMovieFadeColorEnd[1], kMovieFadeColorEnd[0], kMovieFadeColorEnd,
+            kSaveScreenFadeColorEnd[2], kSaveScreenFadeColorEnd[1], kSaveScreenFadeColorEnd[0], kSaveScreenFadeColorEnd,
             lbl_8029EB38, lbl_8029EB4C);
         fn_80140098(widget, 1);
 

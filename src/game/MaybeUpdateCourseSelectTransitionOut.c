@@ -31,7 +31,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_
  * destination game state (value 3 is a genuine no-op here: the entire
  * dispatch below is skipped that frame, real retail dead-looking but
  * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
- * 2 -> GAME_STATE_MOVIE, 5 -> GAME_STATE_BOTTLE_CAP, any other value
+ * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
  * (including the one CONFIRMED real caller, 4) -> GAME_STATE_LOADING -
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
  * "transition pending" bit (see include/game/GameState.h's own writeup).
@@ -93,7 +93,7 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
             break;
         case 2:
             g_gameStateFlags |= 0x1000;
-            g_nextGameStateIndex = GAME_STATE_MOVIE;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
             break;
         case 4:
             g_gameStateFlags |= 0x1000;

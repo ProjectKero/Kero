@@ -15,7 +15,7 @@ extern void fn_800BAFC4(void *arg);
  * on `bl fn_800BB260` with no register load anywhere before either
  * this call or the following `bl fn_800BC7EC` - genuinely 0-arg, not a
  * coincidental r3=state carryover from the preceding `stw`. Matches
- * game/MaybeExitMovieState.c's own already-corrected declaration for
+ * game/MaybeExitSaveScreenState.c's own already-corrected declaration for
  * the same 2 functions. */
 extern void fn_800BB260(void);
 extern void fn_800BC7EC(void);
@@ -46,7 +46,7 @@ extern void fn_800BC7EC(void);
  * `bl fn_800BB260` with no register load before either call; the old
  * "1-arg, r3=state" reading was a coincidental leftover-register
  * misread (see the externs' own corrected comment). Matches
- * game/MaybeExitMovieState.c's already-correct declaration for the
+ * game/MaybeExitSaveScreenState.c's already-correct declaration for the
  * same 2 functions.
  */
 void MaybeExitSlideshowState(void) {

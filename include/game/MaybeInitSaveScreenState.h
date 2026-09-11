@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitMovieState(void);
+void MaybeInitSaveScreenState(void);
 
 #endif

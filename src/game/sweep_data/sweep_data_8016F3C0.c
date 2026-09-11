@@ -139,7 +139,7 @@ struct {
     void* p13;
     void* p14;
     void* p15;
-} g_movieStateHandlers = {
+} g_saveScreenStateHandlers = {
     (void*)((u8*)fn_8009F0EC),
     (void*)((u8*)InitConfigDependentState),
     (void*)((u8*)fn_8009ED88),
