@@ -2231,6 +2231,9 @@ game/OSInternalStateGap1d.c:
 dolphin/os/OSLink.c:
 	.text       start:0x800D3B50 end:0x800D3B68
 
+dolphin/os/OSMessage.c:
+	.text       start:0x800D3B68 end:0x800D3D6C
+
 dolphin/os/OSMemory.c:
 	.text       start:0x800D3D6C end:0x800D4044
 	.data       start:0x80258A10 end:0x80258A20
