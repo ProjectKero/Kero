@@ -583,6 +583,23 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
  * original form - zero effect, byte-identical output. Reconfirmed
  * genuinely not source-fixable under this compiler; still a real
  * decomp-permuter candidate, not yet run.
+ *
+ * 2026-09-10: ran decomp-permuter (single-function isolated base.c,
+ * `-j 20 --best-only --stop-on-zero --genetic`, real GC/1.2.5n
+ * compile.sh cross-checked against build.ninja) - 147,017 iterations
+ * over ~8 minutes wall clock, auto-stopped by the stall-timeout guard
+ * (487s with no new best-scoring candidate past the first one). Base
+ * score 115; best found was score 100 (`output-100-1`), but reading
+ * its diff shows it's a BROKEN candidate, not a real improvement: it
+ * hoists `new_var = card` ONCE before the loop and rewrites the loop
+ * body to use `new_var` instead of `card`, while the loop header still
+ * does `card++` - so `new_var` never advances and the candidate would
+ * write CARD(0)'s result/threadQueue/alarm fields twice instead of
+ * CARD(0) then CARD(1), silently corrupting CARD(1)'s init. Rejected,
+ * not landed (same false-positive class the scorer is known to produce
+ * - see kero_permuter_playbook memory). No valid candidate beat base
+ * in this run; still flagged as a good candidate for a future,
+ * longer/differently-seeded permuter pass, not confirmed unfixable.
  */
 void CARDInit(void) {
     CARDControl *card = CARD(0);

@@ -326,6 +326,21 @@ void __DSP_boot_task(DSPTaskInfo *task) {
  * differs), and both reset blocks' own register numbering for the
  * curr_task/lbl_8029C494/zero values (same shape, different physical
  * registers). Not chased further - a permuter run is the next lever.
+ *
+ * 2026-09-11: ran decomp-permuter (-j 20, genetic, real GC/1.2.5n
+ * compile.sh) for ~9 minutes/-j20, 6 candidates saved. None were
+ * valid: the best-scoring one (score 155 vs base 470) replaces
+ * `DSPTaskInfo *next = lbl_8029C494;` with `DSPTaskInfo *next = 0;` -
+ * a real bug that would null out __DSP_curr_task instead of advancing
+ * it to the pending task, caught by reading the diff before landing.
+ * The other 5 are inert scorer-fooling noise (dead `if
+ * (!__DSP_curr_task) {}` blocks, a `__DSP_curr_task->next =
+ * __DSP_curr_task->next;` self-assignment, redundant `& 0xFFFFFFFF`/`&
+ * 0xFFFF` masking chains on the compile-time-constant register index
+ * 5, a duplicate `lbl_8029C494 = 0;`) - none touch the 3 real
+ * register-role/stack-slot spots described above. Rejected, not
+ * landed. Not exhaustively confirmed unfixable; a longer or
+ * differently-seeded pass may still find the real 3-spot tiebreak.
  */
 void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
     OSContext exceptionContext;
