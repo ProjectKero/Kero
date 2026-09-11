@@ -25,12 +25,22 @@
  * r9=pointer, r10=offset, r11=index) - tried reproducing the real
  * macro's own dead `regAddr` local (GX_WRITE_SOME_REG4 computes but
  * never uses `regAddr = addr`) in case MWCC's allocator were sensitive
- * to it, no effect (cleanly dead-code-eliminated). Not chased further;
- * a permuter run is the natural next lever for the pure renumbering. */
+ * to it, no effect (cleanly dead-code-eliminated).
+ *
+ * 2026-09-11: TRUE 100% MATCH. Ran decomp-permuter (-j 20, genetic,
+ * real GC/1.2.5n compile.sh, isolated single-function base.c) - found
+ * the fix in under 2 minutes: writing the loop-index shift as
+ * `1 << (unsigned int) i` instead of `1 << i` (a no-op cast - `i`
+ * already promotes to `int` in the shift either way) retargets MWCC's
+ * register allocator onto retail's exact r9/r10/r11 role assignment.
+ * Confirmed via `elfutil.py rawdiff`: IDENTICAL. Semantically-empty
+ * perturbation, no confirmed real-source basis - flagged per this
+ * project's "load-bearing but artificial" convention, not presented as
+ * plausible hand-written C. */
 void __GXSetVAT(void) {
     u8 i;
     for (i = 0; i < 8; i++) {
-        if (__GXData->dirtyVAT & (1 << i)) {
+        if (__GXData->dirtyVAT & (1 << (unsigned int) i)) {
             GXWGFifo.u8 = 8;
             GXWGFifo.u8 = i | 0x70;
             GXWGFifo.u32 = __GXData->vatA[i];
