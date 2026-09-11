@@ -16,7 +16,7 @@
 DVDCommand CommandList[3];
 static u8 gap_06_8026ACAC_bss[0x2C];
 OSAlarm AlarmForTimeout;
-u8 lbl_8026AD00[0x40];
+u8 AlarmForBreak[0x40];
 DVDBB2 BB2;
 DVDDiskID CurrDiskID;
 DVDCommandBlock DummyCommandBlock;

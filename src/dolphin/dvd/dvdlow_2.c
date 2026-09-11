@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSInterrupt.h>
+#include <dolphin/os/OSAlarm.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
 #include <dolphin/hw_regs.h>
@@ -46,4 +47,28 @@ void __DVDLowSetWAType(u32 type, u32 location) {
     WorkAroundType = type;
     WorkAroundSeekLocation = location;
     OSRestoreInterrupts(enabled);
+}
+
+extern u8 AlarmForBreak[0x40]; /* real storage: game/DvdRuntimeState.c's own `u8 AlarmForBreak[0x40]` - oversized vs a single real OSAlarm (0x28), boundary/neighbor not independently investigated; only ever used here as a pointer-identity comparison, so the exact extra-byte ownership doesn't affect this function */
+extern OSAlarm AlarmForTimeout; /* see dolphin/dvd/dvdlow.c's own extern declaration */
+
+/**
+ * @note Address: 0x800D7E6C
+ * @note Size: 0x38
+ *
+ * Real verbatim port of pikmin2's own dvdlow.c __DVDLowTestAlarm (same
+ * exact 0x38 size, same AlarmForBreak/AlarmForTimeout identity checks).
+ * Previously-unclaimed gap, address-contiguous right after this file's
+ * own __DVDLowSetWAType, was only reachable as a raw fn_800D7E6C
+ * `bl` target inside dolphin/dvd/dvd.c's own __DVDTestAlarm (also
+ * unclaimed until this same pass - see that file's own comment).
+ */
+BOOL __DVDLowTestAlarm(OSAlarm *alarm) {
+    if (alarm == (OSAlarm *) AlarmForBreak) {
+        return TRUE;
+    } else if (alarm == &AlarmForTimeout) {
+        return TRUE;
+    } else {
+        return FALSE;
+    }
 }
