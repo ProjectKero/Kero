@@ -347,6 +347,9 @@ game/TitleScreenState.c:
 game/HubTransitionForwardToConfirm.c:
 	.text       start:0x80024850 end:0x80024858
 
+game/MaybeRunHubTransitionLoadSequence.c:
+	.text       start:0x80024858 end:0x80024BA0
+
 game/HubTransitionUpdate.c:
 	.text       start:0x80024D28 end:0x80025874
 
