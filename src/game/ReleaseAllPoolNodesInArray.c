@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/GameHeap.h"
 
 extern void (*g_poolNodeReleaseHook)(void *node);

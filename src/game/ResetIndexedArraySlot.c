@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ResetIndexedArraySlot.h"
 #include "game/FreeIndexedElementArray.h"
 
 /**
