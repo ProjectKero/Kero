@@ -448,7 +448,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
+                MaybeLerpColorFadeWidget(out4, in4, (f32 *) (ctx + 0x440), t);
 
                 {
                     register f32 ps0, ps1, ps2;
