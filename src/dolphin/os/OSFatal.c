@@ -70,9 +70,10 @@ extern void MaybeRenderErrorScreen(void); /* 0x800D2234, still unclaimed */
  * context, stop audio, black the screen, wait a retrace, run reset
  * callbacks with a real 1-second timeout, install the default exception
  * handler, reset the heap arena, then fiber-switch into the actual
- * renderer), but this build's simpler (no EXI-lock loop, no
- * pre/post-retrace callback clearing, no __OSUnmaskInterrupts) and its
- * real parameter shape differs - see dolphin/os/OSFatal.h's own comment.
+ * renderer). The real EXI-lock loop dolsdk2004 keeps HERE turns out to
+ * live in MaybeRenderErrorScreen instead in this build (confirmed via
+ * that function's own disasm) - not a simplification, just moved.
+ * Real parameter shape differs - see dolphin/os/OSFatal.h's own comment.
  * Real caller: dolphin/dvd/dvdFatal.c's `fn_800DB564` (tww's real
  * ShowMessage, still unclaimed itself). TRUE 100% - needed `g_osFatalState`
  * and `bootInfo` materialized into their own locals at function-top
@@ -82,7 +83,7 @@ extern void MaybeRenderErrorScreen(void); /* 0x800D2234, still unclaimed */
  * it recomputes `state + 0x10` fresh) - same "don't cache a pointer for
  * cleanliness" class as kero_register_tiebreak_playbook's own entry.
  */
-void OSFatal(GXColor *bg, GXColor *fg, const char *msg, u32 bgValue) {
+void OSFatal(GXColor *fg, GXColor *bg, const char *msg, u32 bgValue) {
     OSFatalState *state = &g_osFatalState;
     OSBootInfo *bootInfo = (OSBootInfo *) OSPhysicalToCached(0);
     OSTime start;
@@ -117,8 +118,8 @@ void OSFatal(GXColor *bg, GXColor *fg, const char *msg, u32 bgValue) {
     OSSetArenaLo((void *) 0x81200000);
     OSSetArenaHi(bootInfo->fst_location);
 
-    state->param.bg = *bg;
     state->param.fg = *fg;
+    state->param.bg = *bg;
     state->param.msg = msg;
 
     OSSwitchFiber((u32) MaybeRenderErrorScreen, (u32) OSGetArenaHi());
