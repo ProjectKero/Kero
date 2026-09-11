@@ -17,6 +17,7 @@
 #include "game/fn_800BCBF8.h"
 #include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
 #include "game/MaybeSetSlotModeFlag.h"
+#include "game/fn_8001149C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -33,7 +34,6 @@ extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BCC38(void *actor, void *anim, s32 flag);
 extern void fn_800BCD38(void *actor, void *anim);
 extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
-extern s32 fn_8001149C(void *anim, s32 arg1);
 extern void fn_800114F4(void *anim, s32 rank);
 extern s32 fn_80010B8C(void *child1);
 extern void fn_80021FE8(void *anim, void *pos);

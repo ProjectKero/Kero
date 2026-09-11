@@ -137,6 +137,54 @@
 #include "game/OpForwardVec3AndOneValue1.h"
 #include "game/OpForwardVec3AndTwoValues1.h"
 #include "game/OpForwardVec3FromLevelData.h"
+#include "game/OpGetActorManagerElementField0x70Component.h"
+#include "game/OpGetMappedHeldButtonValue.h"
+#include "game/OpGetMappedPressedButtonValue.h"
+#include "game/OpGetRenderSlotHandle.h"
+#include "game/OpGetResolvedOffsetArrayElementPlusOne.h"
+#include "game/OpIncrementSoundCategoryCounter.h"
+#include "game/OpOrActorExtraDataFlagBits.h"
+#include "game/OpOrChainElementField.h"
+#include "game/OpOrChainElementFieldAlt.h"
+#include "game/OpOrSoundEngineField.h"
+#include "game/OpPlayUISoundAndRouteLanguageIndexedSoundSource.h"
+#include "game/OpReadSoundEngineField.h"
+#include "game/OpReadTableField.h"
+#include "game/OpRecordLevelTransitionValueSlot.h"
+#include "game/OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter.h"
+#include "game/OpRequestEndingTransition.h"
+#include "game/OpRequestGameStateTransition.h"
+#include "game/OpRequestScorecardTransition.h"
+#include "game/OpResetTrailBufferAndComputeScale.h"
+#include "game/OpScaleActorField0x160IntoField0x164.h"
+#include "game/OpSelectLevelTransitionCandidates.h"
+#include "game/OpSetActorExtraDataField0x1CPacked.h"
+#include "game/OpSetActorExtraDataFlagBit0x40000000.h"
+#include "game/OpSetActorExtraDataRotationMatrix3x3Fields.h"
+#include "game/OpSetActorExtraDataVec3AndAngleField0x1C.h"
+#include "game/OpSetActorFieldBitsAndRegisterRenderSlotHandle.h"
+#include "game/OpSetActorManagerPositionFromRotatedOffset.h"
+#include "game/OpSetActorManagerRotationFromEulerAngles.h"
+#include "game/OpSetActorManagerSlotAndMaskField0x10.h"
+#include "game/OpSetActorManagerVec3Field.h"
+#include "game/OpSetInnerRecordCallbacksAndClearField0x8.h"
+#include "game/OpSetLevelTransitionByte.h"
+#include "game/OpSetMessageTexCacheSlotField0x8.h"
+#include "game/OpSetTaskAngleField0x78AndCallbackField0x14.h"
+#include "game/OpSetTrailBufferPairKindsAndMode.h"
+#include "game/OpSpawnActorFromDirectionVector.h"
+#include "game/OpStoreQuantizedColorByFlag.h"
+#include "game/OpTestBitFlagInRecordArray1.h"
+#include "game/OpTestBottleCapUnlocked.h"
+#include "game/OpTransformActorExtraDataVec3Pair.h"
+#include "game/OpTrySpendClampedCounterField0x13D8.h"
+#include "game/Thunk_8002770C.h"
+#include "game/Thunk_80029FD4.h"
+#include "game/Thunk_8002D420.h"
+#include "game/Thunk_8002D9B4.h"
+#include "game/Thunk_8002DC04.h"
+#include "game/Thunk_8002E28C.h"
+#include "game/Thunk_8002E5C8.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
@@ -454,16 +502,7 @@ extern void OpGetSlotByteField0x84(ActorEventRecord *record, void *list);
 extern void OpInitActorExtraDataPositionFields(ActorEventRecord *record, void *list);
 extern void OpInstallEasedValueInterpolator(ActorEventRecord *record, void *list);
 extern void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *record, void *list);
-extern void OpOrChainElementField(ActorEventRecord *record, void *list);
-extern void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list);
-extern void OpOrSoundEngineField(ActorEventRecord *record, void *list);
-extern void OpReadSoundEngineField(ActorEventRecord *record, void *list);
-extern void OpReadTableField(ActorEventRecord *record, void *list);
 extern void OpRelinkActorPoolNode(ActorEventRecord *record, void *list);
-extern void OpRequestEndingTransition(ActorEventRecord *record, void *list);
-extern void OpRequestGameStateTransition(ActorEventRecord *record, void *list);
-extern void OpRequestScorecardTransition(ActorEventRecord *record, void *list);
-extern void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataFloatField0xC(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *record, void *list);
@@ -473,7 +512,6 @@ extern void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *record, vo
 extern void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *record, void *list);
 extern void OpSetActorFieldsIfType2(ActorEventRecord *record, void *list);
-extern void OpSetActorManagerVec3Field(ActorEventRecord *record, void *list);
 extern void OpSetActorMessageTexCacheSlot(ActorEventRecord *record, void *list);
 extern void OpSetActorResultFromGameStateThunk(ActorEventRecord *record, void *list);
 extern void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *record, void *list);
@@ -487,58 +525,20 @@ extern void OpSetChannelFloatField0x6C(ActorEventRecord *record, void *list);
 extern void OpSetChannelFourFloatField0xF0(ActorEventRecord *record, void *list);
 extern void OpSetChannelShortField0xC(ActorEventRecord *record, void *list);
 extern void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *record, void *list);
-extern void OpSetLevelTransitionByte(ActorEventRecord *record, void *list);
 extern void OpSetSlotByteField0x70(ActorEventRecord *record, void *list);
 extern void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *record, void *list);
 extern void OpSpawnTaskWithResolvedOffset(ActorEventRecord *record, void *list);
-extern void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list);
 extern void OpToggleGameSystemFlag0x400(ActorEventRecord *record, void *list);
 extern void Thunk_8002764C(ActorEventRecord *record, void *list);
 extern void Thunk_80027670(ActorEventRecord *record, void *list);
-extern void Thunk_8002770C(ActorEventRecord *record, void *list);
-extern void Thunk_80029FD4(ActorEventRecord *record, void *list);
 extern void Thunk_8002ABF4(ActorEventRecord *record, void *list);
 extern void Thunk_8002AD0C(ActorEventRecord *record, void *list);
 extern void Thunk_8002B5E8(ActorEventRecord *record, void *list);
-extern void Thunk_8002D420(ActorEventRecord *record, void *list);
 extern void Thunk_8002D68C(ActorEventRecord *record, void *list);
 extern void Thunk_8002D6E0(ActorEventRecord *record, void *list);
 extern void Thunk_8002D730(ActorEventRecord *record, void *list);
-extern void Thunk_8002D9B4(ActorEventRecord *record, void *list);
-extern void Thunk_8002DC04(ActorEventRecord *record, void *list);
-extern void Thunk_8002E28C(ActorEventRecord *record, void *list);
-extern void Thunk_8002E5C8(ActorEventRecord *record, void *list);
-extern void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list);
-extern void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
-extern void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list);
-extern void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list);
-extern void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
-extern void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list);
-extern void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list);
-extern void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list);
-extern void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list);
-extern void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list);
-extern void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list);
-extern void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *list);
-extern void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list);
-extern void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list);
-extern void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list);
-extern void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
-extern void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *list);
-extern void OpGetRenderSlotHandle(ActorEventRecord *record, void *list);
-extern void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list);
-extern void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list);
-extern void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list);
 extern void fn_8002A110(ActorEventRecord *record, void *list);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
-extern void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
-extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
-extern void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list);
-extern void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *list);
-extern void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void *list);
-extern void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list);
-extern void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list);
-extern void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list);
 
 void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeInitOwnerHandleAndForwardResolvedOffset, /* 0 */

@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/fn_801087D0.h"
 #include "game/MaybeScaleU16ToInt.h"
+#include "game/TableSin.h"
 
 /* Sound-object voice-state array base pointer: fn_80107990 indexes it as
  * `(u8 *) lbl_8029C5D8 + arg0 * 0x404`, a 0x404-byte-stride record per
@@ -19,7 +20,6 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
                           * hi/lo halves reconstructed via shift-or) */
 
 extern u32 fn_8011D548(s32 arg0);
-extern s16 TableSin(s32 arg0);
 extern u32 fn_80113E44(void *arg0, void *outArg1, void *outArg2);
 extern u16 fn_8011C7BC(void *arg0);
 extern u16 fn_8011C84C(void *arg0);

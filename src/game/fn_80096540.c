@@ -3,6 +3,8 @@
 #include "game/fn_800ABF8C.h"
 #include "game/fn_80141044.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/sweep/fn_80010130.h"
+#include "game/fn_8001013C.h"
 
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 /* Real 2-arg (dst, src) signature confirmed via game/fn_8001013C.c's own
@@ -10,8 +12,6 @@ extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
  * live-but-dead 3rd register (the per-player record pointer, only
  * actually used for the immediately-preceding `->0x58` field read just
  * above this call, not passed to it). */
-extern void fn_8001013C(void *dst, void *src);
-extern void fn_80010130(s8 *arg0);
 
 extern void *g_actorManager;
 extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick sequence, -1 = idle - see game/NewGameSetup.c's own extern comment */

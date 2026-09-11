@@ -37,8 +37,9 @@ extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 thres
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
-extern s32 fn_800063B4(void); /* returns a small player/mode index used both as a bool and as a table column selector */
+/* returns a small player/mode index used both as a bool and as a table column selector */
 #include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
+#include "game/fn_800063B4.h"
 extern void fn_800128F8(void *actor, void *obj);
 extern void *fn_80012BD4(void *actor, void *obj, void *outPos, s32 *outFlags); /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 extern s32 fn_80021620(void *actor, void *obj, u16 state114);

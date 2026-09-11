@@ -2,10 +2,10 @@
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/sweep/fn_80010130.h"
+#include "game/fn_8001013C.h"
 
 extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
-extern void fn_8001013C(void *dst, void *src);
-extern void fn_80010130(s8 *arg0);
 
 extern s32 g_actorManager;
 

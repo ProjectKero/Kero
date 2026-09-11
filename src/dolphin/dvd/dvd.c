@@ -5,6 +5,7 @@
 #include <dolphin/dvd/dvdstate.h>
 #include <dolphin/hw_regs.h>
 #include <string.h>
+#include "dolphin/dvd/cbForStateMotorStopped.h"
 
 /* Confirmed byte-identical via raw_bytes_match across every one of its 9
  * real call sites in this file: cbForStateGettingError, cbForStateCoverClosed,
@@ -655,7 +656,6 @@ void cbForStateCoverClosed(u32 intType) {
     DVDLowRequestError(cbForStateGettingError);
 }
 
-extern void cbForStateMotorStopped(u32 p1);
 
 /**
  * @note Address: 0x800D9780

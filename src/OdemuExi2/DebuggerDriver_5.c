@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "OdemuExi2/DebuggerDriver.h"
+#include "OdemuExi2/_DBGReadStatus.h"
 
 /* _DBGReadStatus here refers to DebuggerDriver_3.c's real, non-static
  * cross-file instance - deliberately NOT in the shared header, since
  * DebuggerDriver.c has its own separate `static` per-TU copy of the
  * same name (see that file's own comment) that a shared declaration
  * would collide with. */
-extern BOOL _DBGReadStatus(u32 *p1);
 /* CheckMailBox (pikmin2, Address: N/A) has no real address of its own -
  * retail's -O4/-inline auto fully inlines it here, confirmed via disasm
  * before writing. */

@@ -157,7 +157,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * sibling file.
  */
 void MaybeInitLevelStateAttractMode(void) {
-    extern s32 fn_800063B4(void); /* real 0-arg, s32-returning signature, game/fn_800063B4.c */
+/* real 0-arg, s32-returning signature, game/fn_800063B4.c */
 /* real 0-arg signature, game/ConditionalHeapFree2.c */
 /* real 0-arg signature, game/CreateFadeTask.c */
     extern void fn_80095334(void); /* still-unclaimed callback target, passed by address only */
@@ -168,6 +168,7 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/MaybeCreateFadeTask.h"
+#include "game/fn_800063B4.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);

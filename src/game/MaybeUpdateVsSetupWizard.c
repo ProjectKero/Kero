@@ -7,6 +7,7 @@
 #include "game/UpdateFadeState.h"
 #include "game/MaybeUpdateVsSetupWizard.h"
 #include "m2c_macros.h"
+#include "game/UpdateVsWizardCursorWidgetPos.h"
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_802624E0[0x40]; /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
@@ -54,7 +55,7 @@ extern s32 fn_80081290(void *wizard, u8 slotByte); /* per-slot pad-trigger aggre
 extern void fn_800810F0(void *wizard);             /* "VS SETTINGS" ruleset-picker per-frame housekeeping (states 1/2) */
 extern void fn_800811C8(void *param);              /* clears one g_levelTransitionParams per-player sub-record (state 5, "no controller assigned" case) */
 extern void fn_80081D48(void *wizard, u8 playerIndex); /* seeds a newly-joined player's GET READY item-shop UI (states 5/6 entry) */
-extern void UpdateVsWizardCursorWidgetPos(void *wizard);             /* landed: game/UpdateVsWizardCursorWidgetPos.c */
+/* landed: game/UpdateVsWizardCursorWidgetPos.c */
 
 /**
  * @note Address: 0x8007F544
