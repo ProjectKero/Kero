@@ -207,10 +207,15 @@ extern s32 MaybeIsTRKConnected;
 DSError TRKTargetVersions(DSVersions *versions);
 DSError TRKTargetSupportMask(u8 *mask);
 DSError TRKTargetCPUType(DSCPUType *cpuType);
-DSError TRKTargetAccessDefault(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessFP(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessExtended1(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
-DSError TRKTargetAccessExtended2(u16 first, u16 last, MessageBuffer *msg, u32 *length, BOOL read);
+/* first/last are real u32 here (not u16, despite their sole real caller -
+ * msghndlr.c's TRKDoReadRegisters/TRKDoWriteRegisters - only ever holding
+ * u16 locals) - confirmed via disasm of TRKTargetAccessDefault/FP/
+ * Extended1: retail compares/uses the raw incoming register directly, no
+ * `clrlwi` mask, which a u16 parameter here would have cost. */
+DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
+DSError TRKTargetAccessExtended2(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read);
 DSError TRKTargetFlushCache(u8 options, void *start, void *end);
 DSError TRKTargetStop(void);
 u32 TRKTargetGetPC(void);

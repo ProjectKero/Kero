@@ -2743,7 +2743,7 @@ TRK_MINNOW_DOLPHIN/Portable/TargetVersions.c:
 	.text       start:0x800F5F74 end:0x800F5F98
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c:
-	.text       start:0x800F6770 end:0x800F6A00
+	.text       start:0x800F63D0 end:0x800F6A00
 	.rodata     start:0x80163918 end:0x80163928
 
 TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_impl.c:

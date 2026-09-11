@@ -24,6 +24,184 @@ typedef struct TRKExceptionStatus {
 
 extern TRKExceptionStatus gTRKExceptionStatus;
 extern u8 gTRKCPUState[0x430];
+extern u8 gTRKRestoreFlags[9];
+
+/* still-unclaimed msgbuf.c-cluster array-loop/64-bit helpers (ac-decomp's
+ * own TRKAppendBuffer_ui32/TRKReadBuffer_ui32/TRKReadBuffer1_ui64, real
+ * addresses 0x800F139C/0x800F0F2C/0x800F10B4 confirmed via direct disasm
+ * of this file's own TRKTargetAccessDefault/Extended1/FP bl targets) -
+ * not yet independently named in symbols.txt, referenced by their
+ * current fn_ placeholder names. */
+extern DSError fn_800F139C(MessageBuffer *msg, u32 *data, u32 count); /* TRKAppendBuffer_ui32 */
+extern DSError fn_800F0F2C(MessageBuffer *msg, u32 *data, u32 count); /* TRKReadBuffer_ui32 */
+extern DSError fn_800F10B4(MessageBuffer *msg, u64 *data); /* TRKReadBuffer1_ui64 */
+
+/* Real SDK function, verbatim (ac-decomp/pikmin2's own targimpl.c) - real
+ * address 0x800F54F4, confirmed via disasm of TRKTargetAccessFP's own
+ * bl targets (called in both the read and !read branches). Fills the
+ * whole unclaimed gap between targimpl_2.c and this file's own former
+ * start - still not independently landed (out of this pass's scope), but
+ * this exact call shape (arg1 &temp, arg2 register index, arg3 read) is
+ * now confirmed. */
+extern DSError fn_800F54F4(u64 *value, u32 registerNum, BOOL read); /* TRKPPCAccessFPRegister */
+
+extern u32 __TRK_set_MSR(u32 v);
+
+/**
+ * @note Address: 0x800F667C
+ * @note Size: 0xF4
+ *
+ * Landed against ac-decomp's real source (targimpl.c) - prepended,
+ * exactly contiguous with gTRKMemMap/TRKValidMemory32 below (this file's
+ * own former start). Real Kero signature (see trk.h) names the params
+ * first/last/msg/length, not ac-decomp's firstRegister/lastRegister/b/
+ * registersLengthPtr.
+ */
+DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read) {
+    DSError error;
+    u32 count;
+    u32 *data;
+    TRKExceptionStatus tempExceptionStatus;
+
+    if (last > 0x24) {
+        return DS_InvalidRegister;
+    }
+
+    tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = FALSE;
+
+    data = (u32 *) gTRKCPUState + first;
+
+    count = (last - first) + 1;
+
+    *length = count * sizeof(u32);
+
+    if (read) {
+        error = fn_800F139C(msg, data, count);
+    } else {
+        error = fn_800F0F2C(msg, data, count);
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *length = 0;
+        error = DS_CWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}
+
+/**
+ * @note Address: 0x800F6540
+ * @note Size: 0x13C
+ *
+ * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
+ * contiguous with TRKTargetAccessDefault above.
+ */
+DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read) {
+    u64 temp;
+    DSError error;
+    TRKExceptionStatus tempExceptionStatus;
+    u32 current;
+
+    if (last > 0x21) {
+        return DS_InvalidRegister;
+    }
+
+    tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = FALSE;
+
+    __TRK_set_MSR(__TRK_get_MSR() | 0x2000);
+
+    *length = 0;
+    error = DS_NoError;
+
+    for (current = first; (current <= last) && (error == DS_NoError); current++, *length += sizeof(f64)) {
+        if (read) {
+            fn_800F54F4(&temp, current, read);
+            error = TRKAppendBuffer1_ui64(msg, temp);
+        } else {
+            fn_800F10B4(msg, &temp);
+            error = fn_800F54F4(&temp, current, read);
+        }
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *length = 0;
+        error = DS_CWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}
+
+/**
+ * @note Address: 0x800F63D0
+ * @note Size: 0x170
+ *
+ * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
+ * contiguous with TRKTargetAccessFP above. Extended1's own real struct
+ * starts at gTRKCPUState+0x1a8 (confirmed via disasm); TBU/TBL/DEC are at
+ * +0x1ec/+0x1e8/+0x278 respectively (also disasm-confirmed - real offsets,
+ * not hand computed). gTRKRestoreFlags.TBR/DEC are real plain u8 fields at
+ * offsets 0/1 (confirmed via disasm: a bare `stb`, not a bitfield insert).
+ * `error` is genuinely left uninitialized on the `first > last` early-out
+ * path, matching ac-decomp's own source exactly (no else-branch init) -
+ * a real retail quirk, not a bug introduced here. NonMatching: real
+ * logic/control-flow 100% confirmed, 70/93 instructions match (75%).
+ * Retail does NOT share the `data + count - 1` computation between the
+ * TBU/TBL and DEC boundary checks (recomputes it fresh the 2nd time,
+ * confirmed via disasm - a genuinely separate `slwi`/`subi` sequence, not
+ * reusing the first check's cached register) where MWCC's own -O4 CSEs
+ * the 2 textually-identical source expressions into one shared
+ * computation; writing the 2nd occurrence as `data + (count - 1)`
+ * (differently parenthesized) reduced this from 43 to 23 raw
+ * differences but didn't fully separate them. Not chased further - low-
+ * priority cluster.
+ */
+DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read) {
+    TRKExceptionStatus tempExceptionStatus;
+    DSError error;
+    u32 *data;
+    u32 count;
+
+    if (last > 0x60) {
+        return DS_InvalidRegister;
+    }
+
+    tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = FALSE;
+
+    *length = 0;
+
+    if (first <= last) {
+        data = (u32 *) (gTRKCPUState + 0x1a8) + first;
+        count = last - first + 1;
+        *length += count * sizeof(u32);
+
+        if (read) {
+            error = fn_800F139C(msg, data, count);
+        } else {
+            if (data <= (u32 *) (gTRKCPUState + 0x1ec) && (data + count - 1) >= (u32 *) (gTRKCPUState + 0x1e8)) {
+                gTRKRestoreFlags[0] = 1;
+            }
+
+            if (data <= (u32 *) (gTRKCPUState + 0x278) && (data + (count - 1)) >= (u32 *) (gTRKCPUState + 0x278)) {
+                gTRKRestoreFlags[1] = 1;
+            }
+
+            error = fn_800F0F2C(msg, data, count);
+        }
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *length = 0;
+        error = DS_CWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}
 
 /**
  * CLOSED 2026-09-05: true 100% (raw_bytes_match confirmed, full DOL link
