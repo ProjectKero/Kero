@@ -18,6 +18,103 @@ BOOL EXILock(s32 chan, u32 dev, void *unlockedCallback);
 BOOL EXIUnlock(s32 chan);
 void *EXISetExiCallback(s32 chan, void *callback);
 
+extern const char *MaybeBlitErrorScreenGlyph(const char *string, u8 *dest, s32 x, s32 destWidth, s32 *width); /* dolphin/os/OSFont.c */
+
+/**
+ * @note Address: 0x800D1C08
+ * @note Size: 0x3DC
+ *
+ * Real SDK name unconfirmed (dolsdk2004 calls its own counterpart
+ * `ScreenReport`, a `static` function with no independent SDK-canonical
+ * name) - matches its overall shape closely: word-wraps `msg` at a
+ * fixed 48-pixel-from-edge margin, renders each glyph via
+ * MaybeBlitErrorScreenGlyph (dolsdk2004's own equivalent calls
+ * OSGetFontTexel instead - a real, confirmed difference, and its own
+ * call site here independently confirms that function's real
+ * `(string, image, x=0, destWidth=6, &width)` signature, already landed
+ * in dolphin/os/OSFont.c), then unpacks each of the returned 24x24
+ * 4-bit-per-texel glyph image's nibbles into the YUY2 destination
+ * framebuffer directly (not through MaybeBlitErrorScreenGlyph itself,
+ * which only writes into its own OWN small working buffer - this
+ * function does the actual screen blit). `image`'s real size (72 u32 =
+ * 0x120 bytes) matches dolsdk2004's own `image[72]` declaration exactly.
+ * TRUE 100% - needed `width`/`height` typed `u16` (not `s32`) and
+ * `leading` typed `s32` (not `u16`), matching dolsdk2004's own exact
+ * parameter types verbatim (`void ScreenReport(void*, u16, u16, GXColor,
+ * s32, s32, s32, const char*)`) - guessing the widths from the call
+ * site's register usage alone gave the wrong types and cascaded into a
+ * completely different register footprint; and needed `k`/`l` declared
+ * AFTER `image` (matching dolsdk2004's own declaration order exactly),
+ * not before alongside `i`/`j` - shifted every `image`-relative stack
+ * offset by 4 bytes otherwise.
+ */
+void MaybeDrawErrorScreenText(void *xfb, u16 width, u16 height, GXColor *color, s32 x, s32 y, s32 leading, const char *msg) {
+    u8 *ptr;
+    s32 glyphWidth;
+    u32 i;
+    u32 j;
+    u32 image[72];
+    u32 k;
+    u32 l;
+    u8 texel;
+    u32 pixel;
+    s32 col;
+
+loop:
+    if (height - 24 >= y) {
+        ptr = (u8 *) xfb + ((x + (y * width)) * 2);
+        col = x;
+
+        while ((s8) *msg != 0) {
+            if ((s8) *msg == '\n') {
+                msg++;
+                y += leading;
+                goto loop;
+            }
+
+            if (width - 48 < col) {
+                y += leading;
+                goto loop;
+            }
+
+            for (i = 0; i < 24; i++) {
+                j = (i & 7) + ((i >> 3) * 24);
+                image[j + 0] = 0;
+                image[j + 8] = 0;
+                image[j + 16] = 0;
+            }
+
+            msg = MaybeBlitErrorScreenGlyph(msg, (u8 *) image, 0, 6, &glyphWidth);
+
+            for (i = 0; i < 24; i++) {
+                j = (i & 7) + ((i >> 3) * 24);
+
+                for (k = 0; k < 24; k++) {
+                    l = j + (k & 0xFFFFFFF8);
+
+                    texel = (image[l] >> ((7 - (k & 7)) * 4)) & 0xF;
+                    if (texel != 0) {
+                        texel = (((color->r * (texel * 0xEF)) / 255) / 15) + 0x10;
+                        pixel = k + (i * width);
+                        ptr[pixel * 2] = texel;
+
+                        if ((col + k) & 1) {
+                            ptr[(pixel * 2) - 1] = color->g;
+                            ptr[(pixel * 2) + 1] = color->b;
+                        } else {
+                            ptr[(pixel * 2) - 1] = color->b;
+                            ptr[(pixel * 2) + 1] = color->g;
+                        }
+                    }
+                }
+            }
+
+            ptr += glyphWidth * 2;
+            col += glyphWidth;
+        }
+    }
+}
+
 /**
  * @note Address: 0x800D1FE4
  * @note Size: 0xFC
@@ -180,8 +277,6 @@ static GXColor RGB2YUV(GXColor rgb) {
 
     return yuv;
 }
-
-extern void MaybeDrawErrorScreenText(void *xfb, s32 width, s32 height, GXColor *color, s32 x, s32 y, u16 leading, const char *msg); /* 0x800D1C08, still unclaimed */
 
 /**
  * @note Address: N/A
