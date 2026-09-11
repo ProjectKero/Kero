@@ -6,7 +6,16 @@
  * file per gap (not merged, not a single "OSInternalState.c") and why the
  * declarations stay static. */
 
-u8 lbl_8029C4F0[0x8];
+/* __GXOverflowCount/__GXCurrentBP: real dolphin/gx/GXFifo.c statics
+ * (pikmin2's own GXFifo.c - __GXCurrentBP is a genuinely dead field there,
+ * "unused and removed" per its own doc comment, but Kero's real SDK build
+ * still reserves the slot) - referenced as extern from GXFifo.c's own real
+ * GXOverflowHandler/GXCPInterruptHandler bodies. Kept declared in this
+ * generic gap file rather than moved into GXFifo.c's own claim (would need
+ * a physical file/address-range split, see kero_data_graduation_link_order_
+ * constraint memory) since GXFifo.c doesn't otherwise own this address. */
+u32 __GXOverflowCount;
+u32 __GXCurrentBP;
 u8 lbl_8029C4F8[0x4];
 u8 lbl_8029C4FC[0x4];
 u8 DrawDone[0x1];  /* was lbl_8029C500 */
