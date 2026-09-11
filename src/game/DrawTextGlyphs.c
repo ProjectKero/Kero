@@ -14,8 +14,9 @@ extern FontAtlasContext *g_activeFontAtlas;
  * @note Address: 0x800BBF04
  * @note Size: 0x208
  *
- * A real, explicit-atlas sibling of game/Message.c's own static
- * MaybeDrawGlyphQuads - same per-glyph POS3f32+COLOR4u8+TEXCOORD2s16
+ * A real, explicit-atlas sibling of game/Message.c's own
+ * MaybeDrawGlyphQuads (not static - also called cross-TU from game/
+ * MaybeInitTextRenderState.c) - same per-glyph POS3f32+COLOR4u8+TEXCOORD2s16
  * TL/TR/BR/BL vertex-emission loop (advancing `x` by each glyph's own
  * `advance` field, confirmed field-for-field identical against
  * MaybeDrawGlyphQuads's own glyphs->unk0/unk2/advance and

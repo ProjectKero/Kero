@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitTextRenderState(void);
+void MaybeInitTextRenderState(s32 *textWindow);
 
 #endif

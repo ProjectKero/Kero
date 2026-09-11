@@ -153,7 +153,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             fn_800BEC88();
         }
         if (state->needsInitTextRenderState != 0) {
-            MaybeInitTextRenderState();
+            MaybeInitTextRenderState((s32 *) state->needsInitTextRenderState);
         }
         MaybeRestoreRenderState();
         MaybeFinishFrameCopy();

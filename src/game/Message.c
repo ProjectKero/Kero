@@ -15,7 +15,20 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
 extern void* lbl_8029C1BC;
 
 
-static void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
+/**
+ * @note Address: 0x800CE25C
+ * @note Size: 0x1C4
+ *
+ * NOT static despite the local-looking name - CONFIRMED called cross-TU
+ * from game/MaybeInitTextRenderState.c's own real disasm (`bl
+ * MaybeDrawGlyphQuads` resolves to this exact address, symbols.txt), a
+ * genuine wrong-linkage bug in this file's original port, fixed here.
+ * See DrawTextLine/DrawTextLineById below for this cluster's own
+ * "measure, set up GX state, then emit quads" callers, and game/
+ * DrawTextGlyphs.c's DrawGlyphQuadsForAtlas for the explicit-atlas
+ * sibling that does its own GX setup instead of relying on the caller.
+ */
+void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
     union {
         s32 i;
         u8 b[4];

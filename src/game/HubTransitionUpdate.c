@@ -783,7 +783,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     if (item->frameCopyPending != 0) {
         fn_800BEC88();
         if (item->textRenderPending != 0) {
-            MaybeInitTextRenderState();
+            MaybeInitTextRenderState(item->textRenderPending);
         }
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);

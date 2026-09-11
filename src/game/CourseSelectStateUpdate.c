@@ -216,8 +216,8 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             if (state->frameCopyPendingPtr != NULL) {
                 fn_800BEC88();
             }
-            if (state->field0x1B4 != NULL) {
-                MaybeInitTextRenderState();
+            if (state->textWindowPtr != NULL) {
+                MaybeInitTextRenderState(state->textWindowPtr);
             }
             goto afterDraw;
         } else if (state->phase == 7) {

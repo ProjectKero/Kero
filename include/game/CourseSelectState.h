@@ -88,7 +88,7 @@ typedef struct CourseSelectState {
     void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
     s32 *frameCopyPendingPtr; /* 0x1AC: nonzero -> Update calls fn_800BEC88() then later Thunk_800BEC64(this) - same "pending frame-copy" shape as HolePreviewState's own field of the same name */
     u8 pad1B0[0x1B4 - 0x1B0]; /* 0x1B0: unconfirmed */
-    void *field0x1B4; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState() */
+    s32 *textWindowPtr; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState(textWindowPtr) */
     void *msgTexCacheSlot; /* 0x1B8: a GetMessageTexCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
     s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */
     /* 0x1C0-0x1EC: 3 identical 0x10-byte "pulse animation" records (u8

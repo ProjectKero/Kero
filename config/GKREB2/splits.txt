@@ -2149,6 +2149,9 @@ game/Message.c:
 game/MaybeInitTextStringData.c:
 	.text       start:0x800CE7A8 end:0x800CE8A0
 
+game/MaybeInitTextRenderState.c:
+	.text       start:0x800CE8A0 end:0x800CEBF4
+
 game/SetTextWindowBuffer.c:
 	.text       start:0x800CEBF4 end:0x800CEC28
 

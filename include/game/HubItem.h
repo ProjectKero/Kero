@@ -107,9 +107,11 @@ typedef struct HubItem {
                             * its STRUCTURAL role (a dispatcher-level pending-
                             * frame-copy-ish flag, not any one phase's own
                             * state) is confirmed via disasm. */
-    s32 textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
+    s32 *textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
                              * when frameCopyPending is also non-zero) gates a
-                             * call to MaybeInitTextRenderState. */
+                             * call to MaybeInitTextRenderState(textRenderPending) -
+                             * really a TextWindowState* (game/
+                             * MaybeInitTextRenderState.c), stored generically. */
     u8 pad10[0x14];       /* 0x10-0x23 - per-phase highlight-scale scratch;
                             * see MainMenuState.cursorScale[3] (phase 3) /
                             * OptionsMenuState.rowScale[5] (phase 4) - same
