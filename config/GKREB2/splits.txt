@@ -2427,6 +2427,12 @@ dolphin/pad/Pad_6.c:
 	.text       start:0x800DDA38 end:0x800DDC7C
 	.rodata     start:0x801638C8 end:0x801638D8
 
+dolphin/pad/Pad_7.c:
+	.text       start:0x800DDEE4 end:0x800DDFB0
+
+dolphin/pad/Pad_8.c:
+	.text       start:0x800DE088 end:0x800DE4F4
+
 dolphin/pad/Pad_3.c:
 	.text       start:0x800DE4F4 end:0x800DE604
 
@@ -2438,6 +2444,9 @@ dolphin/pad/PADControlMotor.c:
 
 dolphin/pad/Pad_5.c:
 	.text       start:0x800DECEC end:0x800DED4C
+
+dolphin/pad/Pad_9.c:
+	.text       start:0x800DED4C end:0x800DF4A4
 
 dolphin/pad/Pad_2.c:
 	.text       start:0x800DF614 end:0x800DF690

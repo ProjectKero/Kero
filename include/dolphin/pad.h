@@ -94,17 +94,17 @@ BOOL PADRecalibrate(u32 mask); /* real body not yet ported */
 BOOL PADSync(void); /* real body not yet ported */
 void PADSetAnalogMode(u32 mode); /* real body not yet ported */
 void PADSetSpec(u32 spec);
-void PADTypeAndStatusCallback(s32 chan, u32 type); /* real body not yet ported */
+void PADTypeAndStatusCallback(s32 chan, u32 type);
 
 typedef void (*PADSamplingCallback)(void);
 PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback); /* real body not yet ported */
 
 extern u32 __PADFixBits;
 
-void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context); /* real body not yet ported */
-void PADReceiveCheckCallback(s32 chan, u32 type); /* real body not yet ported */
-void SPEC0_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
-void SPEC1_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
-void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]); /* real body not yet ported */
+void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context);
+void PADReceiveCheckCallback(s32 chan, u32 type);
+void SPEC0_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
+void SPEC1_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
+void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
 
 #endif
