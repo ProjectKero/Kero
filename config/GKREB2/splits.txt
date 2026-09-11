@@ -2790,7 +2790,7 @@ Runtime.PPCEABI.H/eabi.s:
 	.text       start:0x800F7760 end:0x800F7890
 
 Runtime.PPCEABI.H/runtime.c:
-	.text       start:0x800F7890 end:0x800F7BE0
+	.text       start:0x800F7890 end:0x800F7CD4
 
 dolphin/Runtime/GCN_mem_alloc.c:
 	.text       start:0x800F7CD4 end:0x800F7D8C
