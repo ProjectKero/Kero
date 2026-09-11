@@ -2,6 +2,11 @@
 #include "game/RenderSlotFlags.h"
 #include "game/fn_80141044.h"
 
+extern const f32 kThreePointZero; /* 3.0f */
+extern const f32 kNegativeOnePointZero; /* -1.0f */
+extern const f32 kTenPointZero; /* 10.0f */
+extern const f32 kTwoPointZero; /* 2.0f */
+
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
@@ -23,12 +28,15 @@
  * call site in the disasm; the "3.0f" m2c invented was actually just
  * `lfs f0, 0x40(r27)` feeding a completely separate, earlier store).
  * Needed local declaration order `sub, outer` (not source-usage order)
- * to match retail's real r30/r31 register assignment. The remaining
- * 4 apparent object-level "relocation differs" hits are pooled-float-
- * literal relocation-target NAME artifacts only (our fresh compile's
- * own anonymous literal-pool entries vs retail's dtk-recovered
- * lbl_8029D4CC/D0/E0/FC names) - same accepted class as
- * dolphin/pad/Pad_6.c's own PADClamp/game/fn_80050F90.c.
+ * to match retail's real r30/r31 register assignment. The 4 float
+ * literals (3.0f/-1.0f/10.0f/2.0f) are declared as named `extern const
+ * f32` globals (kThreePointZero/kNegativeOnePointZero/kTenPointZero/
+ * kTwoPointZero) against their real dtk-recovered .sdata2 addresses
+ * instead of bare literals - this project's standard "always extern
+ * const, never a bare literal" pooled-constant technique (see
+ * game/fn_80052ED0.c) - which resolves the relocation-target NAME to
+ * retail's own, not just an equivalent anonymous pool entry. rawdiff
+ * IDENTICAL, not just relocation-name-equivalent.
  */
 void *fn_8004C2B4(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     void *sub;
@@ -43,12 +51,12 @@ void *fn_8004C2B4(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     *(s32 *) ((u8 *) sub + 0x2C) = arg2;
     *(f32 *) ((u8 *) sub + 0x34) = farg0;
     *(f32 *) ((u8 *) sub + 0x38) = farg1;
-    *(f32 *) ((u8 *) sub + 0x3C) = 3.0f;
-    *(f32 *) ((u8 *) sub + 0x40) = -1.0f;
+    *(f32 *) ((u8 *) sub + 0x3C) = kThreePointZero;
+    *(f32 *) ((u8 *) sub + 0x40) = kNegativeOnePointZero;
     *(f32 *) ((u8 *) sub + 0x44) = *(f32 *) ((u8 *) arg0 + 0x38);
     *(f32 *) ((u8 *) sub + 0x48) = *(f32 *) ((u8 *) arg0 + 0x3C);
     *(f32 *) ((u8 *) sub + 0x4C) = *(f32 *) ((u8 *) arg0 + 0x40);
-    *(f32 *) ((u8 *) sub + 0x50) = 10.0f * fn_80141044() + 2.0f;
+    *(f32 *) ((u8 *) sub + 0x50) = kTenPointZero * fn_80141044() + kTwoPointZero;
     *(s32 *) ((u8 *) arg0 + 0x10) |= 0x40;
     *(s32 *) ((u8 *) arg1 + 0x10) |= 4;
     kind = *(u16 *) ((u8 *) outer + 0x78);
