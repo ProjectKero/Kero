@@ -62,6 +62,17 @@ static s32 ResolveSoundHandle(s32 handle) {
     return r;
 }
 
+/* FOLLOW-UP (2026-09-10): the lbl_80271530 0x1868-byte slot record this
+ * function (and its caller, dsp/fn_80104F48.c) touches via dozens of raw
+ * M2C_FIELD offset casts (+0x0/+0x8/+0xC/+0xEB0..+0xEE0/+0x11C/+0x120/
+ * the +0x151A-range pan table/...) is a real, if still-unnamed, struct -
+ * a genuine SoundObjectSlot type with named fields (confirmed real
+ * pointer field at +0xEDC while fixing a caller-side type mismatch, see
+ * dsp/fn_80104F48.c's own comment) would be a much more faithful
+ * representation than continuing to patch individual offset casts one
+ * at a time. Not undertaken here - out of scope for a signature-only
+ * fix - but worth a dedicated pass. */
+
 /**
  * @note Address: 0x801041D8
  * @note Size: 0xB58

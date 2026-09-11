@@ -35,7 +35,23 @@ extern f32 lbl_8029CB3C;
 extern void fn_800BCC38(s32 a, void *actor, s32 zero);
 extern s32 fn_800C7A3C(void *track, f32 *pos, f32 *velAccum, f32 *normalOut, f32 threshold, f32 posY, f32 posX);
 extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
+/* TODO real definition (game/QueryCollisionTreeRange.c, itself confirmed
+ * decompiled - see its own header) is 4-arg void*(void *root, void
+ * *queryMin, void *queryMax, s32 mask) - this call site's own 5th
+ * `radius` argument has NOT been independently disasm-verified against
+ * retail; could be a genuine extra-argument bug (same class as the
+ * MTRandom/AxisAngleToMtx44 K&R phantom-arg bugs found elsewhere this
+ * session) or a real divergent call-site shape - left as-is pending
+ * ground-truth verification, not silently "fixed" by guessing. */
 extern void *QueryCollisionTreeRange(u32 treeHandle, f32 *pos, f32 *out, s32 zero, f32 radius);
+/* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
+ * its 3rd/4th params as generic void* - this file's own narrower f32*
+ * pair here is the semantically correct match, not a disagreement:
+ * the definition's own body immediately casts the 3rd param to f32* and
+ * does f32*-scaled pointer arithmetic on it (c1+0/c1+1/c1+2), and the
+ * 4th param is passed straight through as an opaque address to
+ * MaybeAccumulateRecordOutput (raw asm byte offsets, works identically
+ * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
 extern void *fn_800CB860(u32 treeHandle, f32 *pos);
 extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 y, f32 dt, f32 posY, f32 normalY, f32 normalD);
