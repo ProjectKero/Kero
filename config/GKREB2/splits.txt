@@ -3498,6 +3498,9 @@ game/ActorEventLowOpCluster_8013568C.c:
 game/CopyIndexedField0x2C.c:
 	.text       start:0x80135750 end:0x80135768
 
+game/ActorEventLowOpCluster_80135768.c:
+	.text       start:0x80135768 end:0x80135B1C
+
 game/OpDecrementActorEventArgSlotIndex.c:
 	.text       start:0x80135B1C end:0x80135B2C
 
