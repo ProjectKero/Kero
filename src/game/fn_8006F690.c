@@ -15,7 +15,7 @@
  * since function addresses are always far-addressed. Declaring it with
  * its real function signature and taking its address as a function
  * pointer fixes this to match retail's lis/addi exactly.
- * Fix 2: `fn_800BAF1C(ptr, lbl_8029DFD4, lbl_8029DFD4)` passes the same
+ * Fix 2: `fn_800BAF1C(ptr, kFloatHalf, kFloatHalf)` passes the same
  * global float twice; m2c's inline double-reference reloads it, but
  * MWCC's real codegen loads it once (f1) and copies to the 2nd arg
  * register (f2) via `fmr`. Materializing 2 locals (f1 = the load, f2 =
@@ -44,7 +44,7 @@ M2C_UNK fn_800BAF78(void *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 void *fn_800BB0F4(s32, s32, s32, s32);              /* extern */
 s32 fn_8006F5A4(void *, s32);                       /* extern */
 extern void *lbl_8029C0D8;
-extern f32 lbl_8029DFD4;
+extern const f32 kFloatHalf;
 
 void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     void *temp_r31;
@@ -57,7 +57,7 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         M2C_FIELD(temp_r31, void **, 0xC) = NULL;
     }
     M2C_FIELD(temp_r31, void **, 0xC) = fn_800BB0F4(arg0, arg1, arg2, arg3);
-    f1 = lbl_8029DFD4;
+    f1 = kFloatHalf;
     f2 = f1;
     M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), u16 *, 0x20) =
         (u16) (M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), u16 *, 0x20) | 0x400);

@@ -29,7 +29,8 @@ extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own mes
 extern u8 lbl_802624E0[0x40];  /* shared fade widget */
 extern u8 lbl_80262520[0xA0];  /* shared progress-bar widget, see game/LevelState.c's own use */
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
-extern f32 lbl_8029DFC8, lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own fn_800BDC50 callers */
+extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
+extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own fn_800BDC50 callers */
 extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* fn_8013F718's own rect/duration floats */
 
 extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
@@ -184,7 +185,7 @@ void MaybeInitResultsState(void) {
 
     ctx[3] = g_levelTransitionParams[3];
     *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
-    fn_800BDC50(viewport, lbl_8029DFC8, lbl_8029E014, lbl_8029E018);
+    fn_800BDC50(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
     fn_8012D284(viewport);
 
     {
@@ -222,7 +223,7 @@ void MaybeInitResultsState(void) {
     *(void **) (ctx + 0x13C8) = AllocScaleRecord();
 
     fn_8013F684(lbl_802624E0, fn_800B9B10(5));
-    fn_8013F718(lbl_802624E0, 1, lbl_8029E000, lbl_8029E01C, lbl_8029DFC8, lbl_8029E008);
+    fn_8013F718(lbl_802624E0, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     fn_8013F710((s8 *) lbl_802624E0, 1);
     lbl_80262520[0] = 0;
     lbl_802624E0[3] |= 1;
