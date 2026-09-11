@@ -302,12 +302,30 @@ void __DSP_boot_task(DSPTaskInfo *task) {
  * real per-state acks (matching dolphin/dsp.h's DSP_TASK_STATE_* order -
  * INIT/RESUME/YIELD/DONE, plus a REQUEST case) and the `0xCDD1000x` values
  * sent back are the matching host->DSP commands (exec-next/resume-same/
- * yield-ack) - no reference source exists for this function in either
- * pikmin2 or tww to verify field names against beyond what dolphin/dsp.h
- * and __DSP_exec_task/__DSP_remove_task's own already-confirmed field
- * layout provide, so this transcription is m2c's own control flow taken at
- * face value, cross-checked instruction-by-instruction against the real
- * disassembly, not independently source-verified.
+ * yield-ack) - pikmin2 has no C source; tww's src/JSystem/JAudio/
+ * osdsp_task.c DOES have a real __DSPHandler body, but it's JAudio's own
+ * reworked variant (extra DSP_prior_task/DSP_prior_yield/sync-frame
+ * fields Kero's simpler dsp_task.c has no trace of) - not directly
+ * portable, though its case-body shape (state transitions + callback
+ * dispatch per mail value) corroborates this file's own control-flow
+ * structure. Field names beyond what dolphin/dsp.h and __DSP_exec_task/
+ * __DSP_remove_task's own already-confirmed layout provide are still
+ * this transcription's own inference from m2c's control flow, cross-
+ * checked instruction-by-instruction against the real disassembly, not
+ * independently source-verified.
+ *
+ * NonMatching, 13/? raw diffs (was 18 - a genuine 8-byte stack-frame
+ * gap closed by giving the 2 "swap curr_task/lbl_8029C494" reset blocks
+ * (case 0xDCD10002's yield path, case 0xDCD10003's done path) each a
+ * real named `next` intermediate instead of reading lbl_8029C494 inline
+ * at the assignment point - same class of fix as dolphin/card/
+ * CARDBlock.c's EraseCallback this session. Remaining residual is
+ * confined to 3 spots, all pure register-role/stack-slot tiebreaks, no
+ * more logic differences: exceptionContext's stack position (retail
+ * r1+0x10, this compile r1+0x18 - some other local's slot ordering
+ * differs), and both reset blocks' own register numbering for the
+ * curr_task/lbl_8029C494/zero values (same shape, different physical
+ * registers). Not chased further - a permuter run is the next lever.
  */
 void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
     OSContext exceptionContext;
@@ -357,10 +375,13 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
                 while (DSPCheckMailToDSP() != 0)
                     ;
                 __DSP_exec_task(__DSP_curr_task, lbl_8029C494);
-                __DSP_curr_task->state = DSP_TASK_STATE_YIELD;
-                lbl_8029C490 = 0;
-                __DSP_curr_task = lbl_8029C494;
-                lbl_8029C494 = NULL;
+                {
+                    DSPTaskInfo *next = lbl_8029C494;
+                    __DSP_curr_task->state = DSP_TASK_STATE_YIELD;
+                    lbl_8029C490 = 0;
+                    __DSP_curr_task = next;
+                    lbl_8029C494 = NULL;
+                }
             }
         } else if (__DSP_curr_task->next == NULL) {
             if (__DSP_curr_task == __DSP_first_task) {
@@ -397,9 +418,12 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
                 ;
             __DSP_exec_task(NULL, lbl_8029C494);
             __DSP_remove_task(__DSP_curr_task);
-            lbl_8029C490 = 0;
-            __DSP_curr_task = lbl_8029C494;
-            lbl_8029C494 = NULL;
+            {
+                DSPTaskInfo *next = lbl_8029C494;
+                lbl_8029C490 = 0;
+                __DSP_curr_task = next;
+                lbl_8029C494 = NULL;
+            }
         } else if (__DSP_curr_task->next == NULL) {
             if (__DSP_curr_task == __DSP_first_task) {
                 if (__DSP_curr_task->done_cb != NULL) {
