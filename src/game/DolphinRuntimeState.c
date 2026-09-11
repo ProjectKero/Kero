@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vec.h>
+#include <dolphin/os/OSFatal.h>
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannelState.h"
@@ -77,4 +78,4 @@ DVDDriveInfo DriveInfo;
 DVDCommandBlock DriveBlock;
 u8 __OSErrorTable[0x44];
 static u8 gap_06_80269F14_bss[0x4];
-u8 lbl_80269F18[0x2E8];
+OSFatalState g_osFatalState; /* real type: dolphin/os/OSFatal.h */

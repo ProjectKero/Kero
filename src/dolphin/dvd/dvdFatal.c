@@ -1,14 +1,13 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXTypes.h>
-#include "dolphin/dvd/MaybeShowErrorScreen.h"
+#include <dolphin/os/OSFatal.h>
 
-/* real name unconfirmed - MaybeShowErrorScreen (0x800D20E0, symbols.txt-only
- * so far, not independently landed) is Kero's own OSFatal-equivalent
- * wrapper. Real disasm confirms the call passes &bg/&fg (address-of, not
- * by-value like tww's real OSFatal(fg, bg, message) call) plus a 4th raw
- * u32 arg that reloads the exact same bg-slot value a second time - not
- * modeled as semantically meaningful here, just reproduced byte-for-byte. */
+/* real name CONFIRMED - OSFatal (0x800D20E0, dolphin/os/OSFatal.c), the
+ * real Dolphin SDK's fatal-error-screen entry point (cross-checked
+ * against dolsdk2004's own src/os/OSFatal.c, see that file's own comment
+ * for the real parameter-order/dead-4th-arg differences from the
+ * reference). */
 
 /* real backing storage: game/sweep_data/sweep_data_80143640.c's own
  * `char lbl_801638B0[24]` (6 raw pointers, still typed as an opaque byte
@@ -29,9 +28,10 @@ extern const char* const lbl_8029BE64; /* English message pointer - same unclaim
  * extra temporaries at sp+0x10/sp+0x14 before copying them into the actual
  * call-arg slots at sp+0x8/sp+0xc, this compile passes &bg/&fg directly) -
  * not chased further this pass; also depends on several still-unclaimed
- * globals (the message pointers, the bg/fg color constants, and
- * MaybeShowErrorScreen itself) so it couldn't reach Matching status even if
- * the scheduling gap were closed. Own file (split out from
+ * globals (the message pointers, the bg/fg color constants) so it
+ * couldn't reach Matching status even if the scheduling gap were closed
+ * (OSFatal itself is landed now, dolphin/os/OSFatal.c). Own file (split
+ * out from
  * dvdidutils.c/dvdFatal_2.c) so its NonMatching status doesn't drag down
  * its two real 100%-match neighbors. */
 void fn_800DB564(void) {
@@ -49,5 +49,5 @@ void fn_800DB564(void) {
         message = lbl_801638B0[OSGetLanguage()];
     }
 
-    MaybeShowErrorScreen(&bg, &fg, message, GXCOLOR_AS_U32(bg));
+    OSFatal(&bg, &fg, message, GXCOLOR_AS_U32(bg));
 }

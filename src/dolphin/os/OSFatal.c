@@ -1,7 +1,11 @@
 #include <dolphin/types.h>
+#include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXMisc.h>
+#include <dolphin/ai.h>
 #include <dolphin/hw_regs.h>
+#include "dolphin/os/OSFatal.h"
 
 /**
  * @note Address: 0x800D1FE4
@@ -53,4 +57,69 @@ void ConfigureVideo(u16 xfbW, u16 xfbH) {
 
     VIConfigure(&mode);
     VIConfigurePan(0, 0, 640, 480);
+}
+
+extern void MaybeRenderErrorScreen(void); /* 0x800D2234, still unclaimed */
+
+/**
+ * @note Address: 0x800D20E0
+ * @note Size: 0x154
+ *
+ * Real SDK name/body - matches dolsdk2004's src/os/OSFatal.c OSFatal in
+ * overall shape (disable interrupts/scheduler, clear+set a fatal-only
+ * context, stop audio, black the screen, wait a retrace, run reset
+ * callbacks with a real 1-second timeout, install the default exception
+ * handler, reset the heap arena, then fiber-switch into the actual
+ * renderer), but this build's simpler (no EXI-lock loop, no
+ * pre/post-retrace callback clearing, no __OSUnmaskInterrupts) and its
+ * real parameter shape differs - see dolphin/os/OSFatal.h's own comment.
+ * Real caller: dolphin/dvd/dvdFatal.c's `fn_800DB564` (tww's real
+ * ShowMessage, still unclaimed itself). TRUE 100% - needed `g_osFatalState`
+ * and `bootInfo` materialized into their own locals at function-top
+ * (matching dolsdk2004's own early `bootInfo = OSPhysicalToCached(0);`)
+ * rather than recomputed inline at each use site, and the fatal context
+ * pointer NOT cached into a shared local (each of the 2 calls that need
+ * it recomputes `state + 0x10` fresh) - same "don't cache a pointer for
+ * cleanliness" class as kero_register_tiebreak_playbook's own entry.
+ */
+void OSFatal(GXColor *bg, GXColor *fg, const char *msg, u32 bgValue) {
+    OSFatalState *state = &g_osFatalState;
+    OSBootInfo *bootInfo = (OSBootInfo *) OSPhysicalToCached(0);
+    OSTime start;
+    u32 count;
+    BOOL resetDone;
+
+    OSDisableInterrupts();
+    OSDisableScheduler();
+    OSClearContext(&state->context);
+    OSSetCurrentContext(&state->context);
+    __OSStopAudioSystem();
+    AISetStreamVolLeft(0);
+    AISetStreamVolRight(0);
+    VIInit();
+    VISetBlack(TRUE);
+    VIFlush();
+    OSEnableInterrupts();
+
+    count = VIGetRetraceCount();
+    while ((s32) (VIGetRetraceCount() - count) < 1) {
+    }
+
+    start = OSGetTime();
+    do {
+        resetDone = __OSCallResetFunctions(FALSE);
+    } while (!resetDone && OSGetTime() - start < OSMillisecondsToTicks(1000));
+
+    OSDisableInterrupts();
+    __OSCallResetFunctions(TRUE);
+    __OSSetExceptionHandler(8, OSDefaultExceptionHandler);
+    GXAbortFrame();
+    OSSetArenaLo((void *) 0x81200000);
+    OSSetArenaHi(bootInfo->fst_location);
+
+    state->param.bg = *bg;
+    state->param.fg = *fg;
+    state->param.msg = msg;
+
+    OSSwitchFiber((u32) MaybeRenderErrorScreen, (u32) OSGetArenaHi());
 }
