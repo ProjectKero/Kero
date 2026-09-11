@@ -165,7 +165,7 @@ void MaybeInitLevelStateAttractMode(void) {
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
     extern s32 fn_80050788(void);
-    extern s32 fn_800CCDE4(s32 a);
+#include "game/fn_800CCDE4.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_80010238(void *ctx);
     extern void fn_800B1B38(void *entity);

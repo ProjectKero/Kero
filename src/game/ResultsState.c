@@ -35,7 +35,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* fn_8013F718's own rect/d
 extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
 extern void *AllocScaleRecord(void);
 extern s32 fn_8008AEE4(s32 flags);         /* allocates this state's own sound-source handle */
-extern s32 fn_800CCDE4(void *record);      /* real signature unconfirmed */
+#include "game/fn_800CCDE4.h"
 extern void fn_800CC770(s32 a, s32 b);     /* real signature unconfirmed */
 extern void fn_8006E930(void *ctx, u8 flag, void *widget); /* real signature unconfirmed */
 
@@ -203,7 +203,13 @@ void MaybeInitResultsState(void) {
     for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
         u8 costume = lbl_8016C458[g_levelTransitionParams[4 + i * 0x24]];
 
-        if (fn_800CCDE4(lbl_801677F8 + costume * 8) == -1) {
+        /* Real bug fixed: was passing the raw record address instead of
+         * dereferencing it - fn_800CCDE4's real signature takes a plain
+         * s32 value (see its own header), matching the SAME
+         * `*(s32 *)(lbl_801677F8 + idx * 8)` pattern already used by
+         * LevelStateAttractMode.c/LevelStateStrokePlay.c's own identical
+         * costume-claim loops against this same table. */
+        if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + costume * 8)) == -1) {
             fn_800CC770(i + 4, costume);
         }
     }
