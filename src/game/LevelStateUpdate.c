@@ -489,7 +489,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         in4[1] = lbl_8029C8DC;
                         in4[2] = lbl_8029C8DC;
                         in4[3] = lbl_8029C8DC;
-                        MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
+                        MaybeLerpColorFadeWidget(out4, in4, (f32 *) (ctx + 0x440), t);
 
                         /* Real Gekko paired-single quantized-store, undecodable
                          * by m2c (see kero_ps_math_asm_blocks memory): multiply

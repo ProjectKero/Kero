@@ -3,6 +3,12 @@
 
 #include <dolphin/types.h>
 
-void fn_8012DA44(void *texCacheBase, void *entryPlus0x20, void *entry);
+/* Real return type is void*, not void - the previously-existing local
+ * extern dropped it entirely (a real bug, found and fixed while landing
+ * game/ResetFontAtlas.c: that function's own real disasm stores this
+ * call's r3 result into its own FontAtlasContext.fontTexHandle field).
+ * game/fn_8013B5C4.c's own call site already discards the result, so this
+ * doesn't change its codegen - just corrects the signature. */
+void *fn_8012DA44(void *texCacheBase, void *entryPlus0x20, void *entry);
 
 #endif

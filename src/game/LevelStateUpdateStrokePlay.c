@@ -449,7 +449,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = lbl_8029E8B4;
                 in4[2] = lbl_8029E8B4;
                 in4[3] = lbl_8029E8B4;
-                MaybeLerpColorFadeWidget(out4, in4, ctx + 0x440);
+                MaybeLerpColorFadeWidget(out4, in4, (f32 *) (ctx + 0x440), t);
 
                 {
                     register f32 ps0, ps1, ps2;

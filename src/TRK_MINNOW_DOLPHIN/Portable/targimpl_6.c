@@ -2,6 +2,93 @@
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 
+/* Instruction-encoding macros for TRKPPCAccessSPR/TRKPPCAccessPairedSingleRegister/
+ * TRKPPCAccessSpecialReg below - real ac-decomp source (TRK_MINNOW_DOLPHIN/
+ * targimpl.c), verbatim. */
+#define INSTR_NOP 0x60000000
+#define INSTR_BLR 0x4E800020
+#define INSTR_PSQ_ST(psr, offset, rDest, w, gqr) \
+    (0xF0000000 | ((psr) << 21) | ((rDest) << 16) | ((w) << 15) | ((gqr) << 12) | (offset))
+#define INSTR_PSQ_L(psr, offset, rSrc, w, gqr) \
+    (0xE0000000 | ((psr) << 21) | ((rSrc) << 16) | ((w) << 15) | ((gqr) << 12) | (offset))
+#define INSTR_STW(rSrc, offset, rDest) (0x90000000 | ((rSrc) << 21) | ((rDest) << 16) | (offset))
+#define INSTR_LWZ(rDest, offset, rSrc) (0x80000000 | ((rDest) << 21) | ((rSrc) << 16) | (offset))
+#define INSTR_MFSPR(rDest, spr) (0x7C000000 | ((rDest) << 21) | (((spr) & 0xFE0) << 6) | (((spr) & 0x1F) << 16) | 0x2A6)
+#define INSTR_MTSPR(spr, rSrc) (0x7C000000 | ((rSrc) << 21) | (((spr) & 0xFE0) << 6) | (((spr) & 0x1F) << 16) | 0x3A6)
+
+typedef void (*AsmAccessFunc)(void *value, void *scratch);
+
+/* real 0x14-byte object (symbols.txt), a scratch buffer TRKPPCAccessSpecialReg's
+ * synthesized trampoline is always called with as its 2nd arg - real ac-decomp
+ * name/type is `u128 TRKvalue128_temp` (16 bytes); kept as a plain byte array
+ * here since Kero's real object is 0x14 (20) bytes, not independently
+ * re-derived. */
+extern u8 TRKvalue128_temp[0x14];
+
+/* Real ac-decomp source (TRK_MINNOW_DOLPHIN/targimpl.c), verbatim: builds a
+ * tiny self-modifying trampoline (`access_func`) to perform an access that
+ * can't be parameterized at runtime (the SPR/register number is embedded
+ * directly in the instruction encoding), flushes the icache over it, and
+ * calls it. -O4 fully inlines all 3 of these into each of
+ * TRKTargetAccessExtended2's own 4 real call sites (3 setup SPR accesses +
+ * 1 per paired-single-register loop iteration) - confirmed via disasm (no
+ * `bl` to any of these 3 names anywhere in that function's own compiled
+ * body, only to TRK_flush_cache and through the synthesized trampoline
+ * itself). Kept as real separate functions here (matching ac-decomp's own
+ * source shape) rather than hand-duplicating the inlined pattern, relying
+ * on `-O4,p`/`-inline auto` to fold them the same way retail's own build
+ * did.
+ */
+static DSError TRKPPCAccessSpecialReg(void *value, u32 *access_func, BOOL read) {
+    AsmAccessFunc asm_access;
+
+    access_func[9] = INSTR_BLR;
+    asm_access = (AsmAccessFunc) access_func;
+
+    TRK_flush_cache((u32) access_func, sizeof(u32) * 10);
+    (*asm_access)(value, TRKvalue128_temp);
+
+    return DS_NoError;
+}
+
+static DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
+    u32 accessFunc[10] = {
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
+    };
+
+    if (read) {
+        accessFunc[0] = INSTR_MFSPR(4, sprRegisterNum);
+        accessFunc[1] = (u32) INSTR_STW(4, 0, 3);
+    } else {
+        accessFunc[0] = (u32) INSTR_LWZ(4, 0, 3);
+        accessFunc[1] = INSTR_MTSPR(sprRegisterNum, 4);
+    }
+
+    return TRKPPCAccessSpecialReg(value, accessFunc, read);
+}
+
+static DSError TRKPPCAccessPairedSingleRegister(void *srcDestPtr, u32 psr, BOOL read) {
+    u32 instructionData[10] = {
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
+    };
+
+    if (read) {
+        instructionData[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);
+    } else {
+        instructionData[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);
+    }
+
+    return TRKPPCAccessSpecialReg(srcDestPtr, instructionData, read);
+}
+
+/* TRKTargetAccessExtended2 itself (0x800F5F98) is defined further below,
+ * right after this file's own TRKExceptionStatus/gTRKExceptionStatus
+ * declaration - it needs that real type, and this function is prepended
+ * ahead of it textually. */
+extern DSError fn_800F10B4(MessageBuffer *msg, u64 *data); /* TRKReadBuffer1_ui64, see this file's own extern below */
+
 /* real SDK data, verbatim (projectPiki/pikmin2's own
  * MetroTRK/memmap.h) - a single all-encompassing range, which is why
  * TRKValidMemory32's real compiled size (0x124) is much smaller than
@@ -25,6 +112,73 @@ typedef struct TRKExceptionStatus {
 extern TRKExceptionStatus gTRKExceptionStatus;
 extern u8 gTRKCPUState[0x430];
 extern u8 gTRKRestoreFlags[9];
+
+/**
+ * @note Address: 0x800F5F98
+ * @note Size: 0x438
+ *
+ * Real Dolphin SDK function (ac-decomp's own TRK_MINNOW_DOLPHIN/targimpl.c
+ * TRKTargetAccessExtended2), ported verbatim - reads/writes the 0x20 real
+ * paired-single (`ps0`/`ps1` pair, as one 8-byte value) registers 0-0x1f
+ * via TRKPPCAccessPairedSingleRegister's own JIT trampoline mechanism (see
+ * that function's own comment above), after 3 setup accesses via
+ * TRKPPCAccessSPR (HID2 read, HID2|=0xA0000000 write [enables
+ * paired-single hardware], GQR0=0 write).
+ *
+ * NonMatching - real mechanism/control-flow/instruction-encoding-macro
+ * usage 100% confirmed against ac-decomp's own source and this function's
+ * own ground-truth disasm (the self-modifying-trampoline JIT pattern, the
+ * exact instruction encodings synthesized at each of the 4 real call
+ * sites, and the TRKvalue128_temp/access_func template pooling all
+ * cross-checked address-by-address) - not byte-matched. This is a deeply
+ * -O4-inlining-dependent function (3 small static helpers each inlined 4
+ * separate times with different constant instruction data baked in per
+ * site) and getting the exact retail inlined shape/register allocation
+ * right wasn't pursued further given the size of the 15-function batch
+ * this landed alongside.
+ */
+DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuffer *b, u32 *registerStorageSize, BOOL read) {
+    TRKExceptionStatus savedException;
+    u32 i;
+    u64 valueBuf;
+    DSError err;
+
+    if (lastRegister > 0x1f) {
+        return DS_InvalidRegister;
+    }
+
+    savedException = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = 0;
+
+    TRKPPCAccessSPR(&valueBuf, 920 /* SPR_HID2 */, TRUE);
+    *(u32 *) &valueBuf |= 0xA0000000;
+    TRKPPCAccessSPR(&valueBuf, 920 /* SPR_HID2 */, FALSE);
+    *(u32 *) &valueBuf = 0;
+    TRKPPCAccessSPR(&valueBuf, 912 /* SPR_GQR0 */, FALSE);
+
+    *registerStorageSize = 0;
+    err = DS_NoError;
+
+    for (i = firstRegister; i <= lastRegister && err == DS_NoError; i++) {
+        if (read) {
+            TRKPPCAccessPairedSingleRegister(&valueBuf, i, read);
+            err = TRKAppendBuffer1_ui64(b, valueBuf);
+        } else {
+            fn_800F10B4(b, &valueBuf);
+            TRKPPCAccessPairedSingleRegister(&valueBuf, i, read);
+        }
+
+        *registerStorageSize += sizeof(u64);
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *registerStorageSize = 0;
+        err = DS_CWDSException;
+    }
+
+    gTRKExceptionStatus = savedException;
+    return err;
+}
 
 /* still-unclaimed msgbuf.c-cluster array-loop/64-bit helpers (ac-decomp's
  * own TRKAppendBuffer_ui32/TRKReadBuffer_ui32/TRKReadBuffer1_ui64, real
