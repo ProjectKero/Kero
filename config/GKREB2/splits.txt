@@ -2236,7 +2236,7 @@ dolphin/os/OSArena.c:
 	.sbss       start:0x8029C218 end:0x8029C21C
 
 game/OSInternalStateGap1c.c:
-	.sbss       start:0x8029C21C end:0x8029C230
+	.sbss       start:0x8029C21C end:0x8029C220
 
 dolphin/os/OSAudioSystem.c:
 	.text       start:0x800D03B0 end:0x800D0644
@@ -2267,8 +2267,9 @@ dolphin/os/GetFontCode.c:
 	.data       start:0x80257ED0 end:0x802589E0
 
 dolphin/os/OSFont.c:
-	.text       start:0x800D2BC8 end:0x800D2CAC
+	.text       start:0x800D2BC8 end:0x800D2FE0
 	.sdata      start:0x8029BE28 end:0x8029BE30
+	.sbss       start:0x8029C220 end:0x8029C230
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800D32E4 end:0x800D3B50

@@ -78,3 +78,125 @@ void ReadROM(void *string, int len, int offset) {
         string = (u8 *) string + inc;
     }
 }
+
+int GetFontCode(u16 code); /* dolphin/os/GetFontCode.c, no shared header - same local-extern convention as this project's other cross-file OS calls */
+void Decode(u8 *src, u8 *dst); /* dolphin/os/GetFontCode.c */
+
+/* real storage for pikmin2's own static FontData/SheetImage/WidthTable/
+ * CharsInSheet globals - graduated out of game/OSInternalStateGap1c.c once
+ * OSLoadFont below identified them. NOT static (unlike pikmin2's own
+ * source): still-unclaimed neighbors OSInitFont/OSGetFontTexture reference
+ * them by name too, same real link-order constraint as lbl_8029BE28 above. */
+OSFontHeader *FontData;
+u8 *SheetImage;
+u8 *WidthTable;
+s32 CharsInSheet;
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x38
+ *
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontSize -
+ * the font ROM image starts with a 3-byte "Yay" magic followed by a
+ * u32 size field; returns 0 (a real decode failure code, not a "no
+ * font" edge case) if the magic doesn't match. Fully inlined into
+ * OSLoadFont below by -inline auto (single call site).
+ */
+static u32 GetFontSize(u8 *in) {
+    if (in[0] == 'Y' && in[1] == 'a' && in[2] == 'y') {
+        return *(u32 *) (in + 0x4);
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x16C
+ *
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c ReadFont -
+ * reads the SJIS or ANSI font ROM image into `img` depending on
+ * OSGetFontEncode() vs the caller-supplied `encode`, then returns
+ * GetFontSize(img). Fully inlined into OSLoadFont below by -inline
+ * auto (single call site, always called with fontInfo=NULL and
+ * encode=OS_FONT_ENCODE_SJIS - both fold to compile-time constants,
+ * which is why OSLoadFont's real disasm shows a plain `stw 0` for
+ * `SheetImage = fontInfo;` and no runtime `encode` comparison).
+ */
+static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
+    SheetImage = fontInfo;
+    if (OSGetFontEncode() == encode) {
+        ReadROM(img, OS_FONT_ROM_SIZE_SJIS, 0x1AFF00);
+    } else {
+        ReadROM(img, OS_FONT_ROM_SIZE_ANSI, 0x1FCF00);
+    }
+
+    return GetFontSize(img);
+}
+
+/**
+ * @note Address: 0x800D2CAC
+ * @note Size: 0x334
+ *
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c OSLoadFont
+ * (same exact size). Reads the SJIS font ROM image into `temp` (via
+ * the inlined ReadFont/GetFontSize helpers above), decompresses it
+ * into `fontInfo` (Decode, dolphin/os/GetFontCode.c), then - SJIS only
+ * - patches 4 texels of the 'T' glyph's texture sheet with a fixed
+ * 0x2ABE/0x003D/0x003D/0x003D pattern. Real pikmin2 comment ("what is
+ * this even doing") kept verbatim; not otherwise understood, but this
+ * project's own established policy (comments_facts_not_process) is to
+ * port real retail behavior even when its purpose is opaque, not to
+ * paraphrase around it.
+ *
+ * Real logic 100% confirmed (raw_bytes_match: 203/205 real instructions
+ * IDENTICAL). 2 documented residuals at +0x130/+0x138: the local `const
+ * u16 codes[4]` initializer above compiles to one merged 8-byte
+ * anonymous literal-pool blob here, vs 2 separate named 4-byte .sdata2
+ * objects in retail (lbl_8029F798/lbl_8029F79C, still unclaimed) - the
+ * standard named-pooled-constant fix was tried 2 ways and both made the
+ * match strictly worse (see configure.py's own comment for this file),
+ * consistent with kero_register_tiebreak_playbook's existing "multi-
+ * element local-aggregate initializer" caveat on that technique.
+ */
+u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
+    u8 *image;
+    u8 *ptr;
+    int fontCodeT, sheet, numChars, row, column, x, y;
+
+    u32 fontSize = ReadFont(temp, OS_FONT_ENCODE_SJIS, NULL);
+    if (fontSize) {
+        Decode(temp, (void *) fontInfo);
+        FontData = fontInfo;
+        WidthTable = (u8 *) FontData + fontInfo->widthTable;
+        CharsInSheet = fontInfo->sheetColumn * fontInfo->sheetRow;
+        if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
+            /* what is this even doing */
+
+            const u16 codes[4] = { 0x2ABE, 0x003D, 0x003D, 0x003D };
+
+            fontCodeT = GetFontCode('T');
+            sheet = fontCodeT / CharsInSheet;
+            numChars = fontCodeT - sheet * CharsInSheet;
+            row = numChars / FontData->sheetColumn;
+            column = numChars - row * FontData->sheetColumn;
+            row *= FontData->cellHeight;
+            column *= FontData->cellWidth;
+
+            image = (u8 *) FontData + FontData->sheetImage;
+            image += sheet * FontData->sheetSize / 2;
+
+            for (y = 4; y < 8; y++) {
+                x = 0;
+                ptr = image + (((FontData->sheetWidth / 8) * 32) / 2) * ((row + y) / 8);
+                ptr += 16 * ((column + x) / 8);
+                ptr += 2 * ((row + y) % 8);
+                ptr += ((column + x) % 8) / 4;
+
+                *(u16 *) ptr = codes[y - 4];
+            }
+        }
+    }
+
+    return fontSize;
+}
