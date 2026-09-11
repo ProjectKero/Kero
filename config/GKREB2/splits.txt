@@ -1202,8 +1202,14 @@ game/MaybeExitVsSetupState.c:
 game/MaybeInitVsSetupState.c:
 	.text       start:0x800815F4 end:0x80081D48
 
+game/MaybeUpdateSlideshowState.c:
+	.text       start:0x80082AB4 end:0x80082CAC
+
 game/MaybeExitSlideshowState.c:
 	.text       start:0x80082CAC end:0x80082D30
+
+game/MaybeInitSlideshowState.c:
+	.text       start:0x80082D30 end:0x80082ECC
 
 game/SetSharedFloatField0x8.c:
 	.text       start:0x80083178 end:0x8008319C
