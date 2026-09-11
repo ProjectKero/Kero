@@ -34,10 +34,9 @@ extern void fn_80140098(void *widget, s32 mode); /* no shared header exists proj
  * of its own 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table
  * (indexed by `state->unk0`, called `(state, pad, dt)` - `pad`/`dt`
  * unused here, kept for signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency; 7 of the table's other 13
- * distinct entries are still unclaimed `fn_`-named functions, see
- * game/MaybeUpdateSaveScreenState.c's own top comment for the full list).
- * Uses the SAME
+ * kero_dispatch_table_signature_consistency; all 14 distinct entries of
+ * the table are now landed, see game/MaybeUpdateSaveScreenState.c's own
+ * top comment for the full list). Uses the SAME
  * shared `g_colorFadeWidget` lerped-RGBA-color/GX_QUADS-draw mechanism
  * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for

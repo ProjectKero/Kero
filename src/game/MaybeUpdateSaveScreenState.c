@@ -30,14 +30,13 @@ extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
  * (14 DISTINCT entries - slots 3/4 both point at fn_8009EF48, a real
  * shared-handler duplication, not a mistake), shared by
- * fn_8009EF48.c/fn_8009F0EC.c. 7 of the 14 distinct entries are already
- * landed: fn_8009F0EC (slot 0), InitConfigDependentState (slot 1),
- * fn_8009ED88 (slot 2), fn_8009EF48 (slots 3/4), fn_8009E2E8 (slot 10),
- * fn_8009E03C (slot 12), fn_8009DF78 (slot 13). The remaining 7 are
- * still unclaimed `fn_`-named functions: fn_8009EC90 (slot 5),
- * fn_8009EBB4 (slot 6), fn_8009E96C (slot 7), fn_8009E868 (slot 8),
- * fn_8009E0C4 (slot 9), fn_8009E46C (slot 11), fn_8009DE74 (slot 14) -
- * see src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
+ * fn_8009EF48.c/fn_8009F0EC.c. All 14 distinct entries are now landed:
+ * fn_8009F0EC (slot 0), InitConfigDependentState (slot 1), fn_8009ED88
+ * (slot 2), fn_8009EF48 (slots 3/4), fn_8009EC90 (slot 5), fn_8009EBB4
+ * (slot 6), fn_8009E96C (slot 7), fn_8009E868 (slot 8), fn_8009E0C4
+ * (slot 9), fn_8009E2E8 (slot 10), fn_8009E46C (slot 11), fn_8009E03C
+ * (slot 12), fn_8009DF78 (slot 13), fn_8009DE74 (slot 14) - see
+ * src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
  * definition. */
 extern void *g_saveScreenStateHandlers[15];
 typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);

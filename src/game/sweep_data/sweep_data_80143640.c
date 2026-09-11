@@ -5039,7 +5039,7 @@ char kSaveScreenFadeColorStart[16] =
 char kSaveScreenFadeColorEnd[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014C8D8[11] = 
+char kRibbitKingSaveMagic[11] =
     "RibbitKing\000";
 
 char lbl_8014C8E3[5] = 
