@@ -31,13 +31,18 @@ KNOWN_TYPE_HEADERS = {
     'VITVMode': 'dolphin/vi.h',
     'DSError': 'TRK_MINNOW_DOLPHIN/trkenum.h',
     'MessageCommandID': 'TRK_MINNOW_DOLPHIN/trkenum.h',
+    'GXColor': 'dolphin/gx/GXTypes.h',
+    'PadSlot': 'game/GameSystem.h',
+    'CourseSelectState': 'game/CourseSelectState.h',
+    'CharacterSelectState': 'game/CharacterSelectState.h',
+    'Vec': 'dolphin/vec.h',
 }
 
 # Types that are file-local (not exported by any header) - an entry whose
 # signature references one of these is NOT safe to mechanically headerize
 # (the type itself would need exporting first, a bigger change than this
 # pass should make). Skip such entries entirely rather than guess.
-LOCAL_ONLY_TYPES = {'print_format', 'VITiming'}
+LOCAL_ONLY_TYPES = {'print_format', 'VITiming', 'SoundEventExtraParams', 'FoundNodeResult'}
 
 
 def split_ret_name(ret):
