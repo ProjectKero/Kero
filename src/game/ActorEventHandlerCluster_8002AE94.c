@@ -53,17 +53,31 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  * fn_8012D274 (Vec3 setter, see game/SetVec3Fields.c) into the
  * pointer stored at g_actorManager's own +0xC field.
  *
- * NOT byte-matched (7/51 real instructions differ per raw_bytes_match,
- * improved from 8/49 via a decomp-permuter run, ~10,700 genetic-mode
- * iterations, base score 65 -> 50): pre-computing `dz * sinVal` into
- * `rotZ` as a scratch BEFORE `rotZ` is overwritten with its real value
- * mirrors retail's own real register program, which computes that same
- * product first (into what becomes retail's `f1`) so it's available as
- * the subtrahend for a single `fmsubs` - MWCC's register allocator
- * visibly keys off this decl/use order, not just final value, same
- * lever already catalogued project-wide. Residual 7 diffs are pure
- * register-number rotation (f1/f3/f4/f5) across the same
- * rotX/rotZ/x/z chain, not chased further this session.
+ * NOT byte-matched (4/51 real instructions differ per raw_bytes_match,
+ * 99.41% fuzzy - improved from 8/49 via an earlier decomp-permuter run,
+ * ~10,700 genetic-mode iterations, base score 65 -> 50): pre-computing
+ * `dz * sinVal` into `rotZ` as a scratch BEFORE `rotZ` is overwritten
+ * with its real value mirrors retail's own real register program, which
+ * computes that same product first (into what becomes retail's `f1`) so
+ * it's available as the subtrahend for a single `fmsubs` - MWCC's
+ * register allocator visibly keys off this decl/use order, not just
+ * final value, same lever already catalogued project-wide.
+ *
+ * 2026-09-10: 2 more dedicated decomp-permuter passes (~70,000 then
+ * ~115,000 genetic-mode iterations, the 2nd re-seeded from this file's
+ * own improved state) found and confirmed 2 more real fixes via ninja
+ * rebuild + rawdiff: (1) reusing `rotZ` as scratch for the raw
+ * `*(base+0x40)` load before `z = rotZ` (instead of loading straight
+ * into `z`) shrank 7->5 diffs; (2) rewriting the final `z += rotZ;` as
+ * `z = rotZ + z;` - a source-level commutative-operand-order swap that
+ * DID move MWCC's own `fadds` operand order here (unlike the AND/OR
+ * case documented elsewhere in this project, where operand swaps don't
+ * help and only relative computation order does) - shrank 5->4 diffs.
+ * Manually tried reordering `x`'s load earlier/later relative to the
+ * `rotZ`/`rotX` computation chain and swapping `x`'s declaration
+ * position - both regressed or had no effect, reverted. Residual 4
+ * diffs are pure f1/f3/f5 register-number rotation across the
+ * rotZ(first assignment)/x/rotX chain, not chased further this pass.
  */
 void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -73,13 +87,14 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
     f32 dx = *(f32 *) (base + 0x64);
     f32 dz = *(f32 *) (base + 0x5C);
     f32 cosVal, sinVal;
-    f32 rotX, rotZ, radius, x, y, z;
+    f32 rotZ, rotX, radius, x, y, z;
 
     SinCosPoly(&sinVal, &cosVal, angle);
 
     radius = *(f32 *) &args[-2];
     x = *(f32 *) (base + 0x38);
-    z = *(f32 *) (base + 0x40);
+    rotZ = *(f32 *) (base + 0x40);
+    z = rotZ;
     rotZ = dz * sinVal;
     rotX = dx * cosVal - rotZ;
     rotZ = dz * cosVal + dx * sinVal;
@@ -87,7 +102,7 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
     rotX *= radius;
     rotZ *= radius;
     x += rotX;
-    z += rotZ;
+    z = rotZ + z;
 
     fn_8012D274(dest, x, y, z);
 }

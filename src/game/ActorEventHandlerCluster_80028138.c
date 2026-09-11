@@ -78,23 +78,28 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
  * const-over-const ratio, then scatters the resulting 3x3 rotation
  * submatrix into g_actorManager's own +0xC nested struct's own
  * +0xC..+0x2C fields - the exact same scatter shape
- * game/ForwardAxisAngleToActorManagerRotation.c uses. NonMatching:
- * correct control flow/values throughout. 2026-09-04: declaration-order
+ * game/ForwardAxisAngleToActorManagerRotation.c uses. TRUE 100%
+ * (2026-09-10, rawdiff-confirmed IDENTICAL). 2026-09-04: declaration-order
  * fix (c2/kHalfCircleDegrees declared before c1/kPi) closed 3 of 8 raw
- * diffs by getting kPi's own FPR to match retail exactly. Remaining
- * 5-word gap is c2 and the first `c1*listF[-3]` product swapped onto
- * each other's FPR (f3/f4) - naming that product (and all 3 products)
- * as explicit locals in various declaration positions made no further
- * difference, not chased further.
+ * diffs by getting kPi's own FPR to match retail exactly. 2026-09-10:
+ * decomp-permuter (genetic, -j 18, ~12,300 iterations) found the last
+ * fix - splitting the first `c1 * listF[-3]` product into 2 statements
+ * (`product = c1; product = product * listF[-3];`) instead of one
+ * expression, matching this project's own documented "computation-order"
+ * register-tiebreak lever (see kero_register_tiebreak_playbook). Closed
+ * the final 5-word gap to a real byte-exact match.
  */
 void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
     Mtx44 mtx __attribute__((aligned(16)));
     f32 c2 = kHalfCircleDegrees;
+    f32 product;
     f32 c1 = kPi;
     u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
 
-    fn_801421E8(mtx, (c1 * listF[-3]) / c2, (c1 * listF[-2]) / c2, (c1 * listF[-1]) / c2);
+    product = c1;
+    product = product * listF[-3];
+    fn_801421E8(mtx, product / c2, (c1 * listF[-2]) / c2, (c1 * listF[-1]) / c2);
 
     *(f32 *) (rot + 0xC) = mtx[0][0];
     *(f32 *) (rot + 0x10) = mtx[1][0];
