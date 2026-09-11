@@ -1859,6 +1859,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "MSL/buffer_io.c"),
+            Object(Matching, "MSL/ctype.c"),  # toupper (0x800F91D8, size 0x24): first-time decompile of a previously fully-unclaimed gap - real MSL runtime toupper. Same shape as pikmin2's own (there dead-stripped/commented as "UNUSED FUNCTION" - this binary genuinely links it in). TRUE 100%.
             Object(Matching, "MSL/abort_exit.c"),
             Object(Matching, "MSL/alloc.c", extra_cflags=["-inline noauto"]),
             Object(Matching, "MSL/ansi_files.c"),
