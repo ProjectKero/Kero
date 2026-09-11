@@ -161,6 +161,7 @@
 #include "game/sweep_data/fn_800831D0.h"
 #include "game/sweep_data/fn_80083794.h"
 #include "game/sweep_data/fn_80083CC0.h"
+#include "game/sweep_data/fn_8008F4C8.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1650,7 +1651,6 @@ extern void fn_800343F0(void);
 extern void fn_8005435C(void);
 extern void fn_800AB738(void);
 extern void fn_800AB21C(void);
-extern void fn_8008F4C8(void);
 extern void fn_800AA834(void);
 extern void Nop_800AA830(void);
 extern void fn_8008C654(void);

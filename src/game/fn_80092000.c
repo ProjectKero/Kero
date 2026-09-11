@@ -15,6 +15,7 @@
 #include "game/fn_800ABF8C.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
+#include "game/fn_800907C0.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
@@ -34,7 +35,6 @@ extern void fn_8012C2B0(s32 index, s32 a);
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
-extern void fn_800907C0(void *ctx, void *actor, void *buf, f32 dt);
 
 extern void *g_actorManager;
 extern const f32 kStateFieldC150Zero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */

@@ -11,6 +11,9 @@
 #include "game/fn_8000D4C4.h"
 #include "game/fn_8000DB20.h"
 #include "game/fn_8000E18C.h"
+#include "game/fn_800A1BE0.h"
+#include "game/fn_800A5B20.h"
+#include "game/fn_800A5D30.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -30,7 +33,6 @@
  * banner (id, dst rect, string table entry {ptr,len}, dt); called from
  * this function's own switch below for champion-mode "vs" transition
  * states 1/2/3/4. */
-extern void fn_800A1BE0(s32 bannerId, void *dstRect, s32 strPtr, s32 strLen, f32 dt);
 
 /* real body at 0x800A210C, still raw asm - reads back which banner id
  * (if any) is currently animating into `bannerId`'s slot; compared against
@@ -47,7 +49,6 @@ extern void fn_800A2114(s32 bannerId, u16 mode, s32 flag);
 /* real body at 0x800A5B20, still raw asm - draws one small fixed-size
  * decorative glyph/icon quad (dst, x, y, z); called 4-8 times in a row
  * below for a fixed icon row, always with the same 3 float args. */
-extern void fn_800A5B20(void *dst, f32 x, f32 y, f32 z);
 
 /* real body at 0x800A5D30, still raw asm - draws an already-filled
  * ARGB-colored quad/diamond rank badge: real 3-arg signature (dst, color,
@@ -60,7 +61,6 @@ extern void fn_800A5B20(void *dst, f32 x, f32 y, f32 z);
  * `dt` is consistently the shared `lbl_8029C9AC` per-frame constant
  * (even at the one call site, the "no active player" loop variant, where
  * an unrelated dead register - `sp21C` - briefly sits ahead of it). */
-extern void fn_800A5D30(void *dst, s32 color, f32 dt);
 
 extern f32 *g_actorManager;
 extern void *g_currentSaveSlot;

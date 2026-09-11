@@ -35,6 +35,8 @@
 #include "game/fn_80066D40.h"
 #include "game/fn_8006E1CC.h"
 #include "game/SetProgressBarWidgetMode.h"
+#include "game/fn_80098FBC.h"
+#include "game/fn_80099064.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
@@ -254,8 +256,6 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     extern s32 MaybeGetLevelStateByte(void);
     extern void Nop_8000B67C(PadSlot *pad);
     extern void Nop_8000B678(PadSlot *pad);
-    extern void fn_80099064(void);
-    extern void fn_80098FBC(void);
 
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFn *table = (LevelSubStateFn *) lbl_8016E4BC;

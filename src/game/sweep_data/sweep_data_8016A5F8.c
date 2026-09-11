@@ -152,6 +152,23 @@
 #include "game/sweep_data/fn_80088C90.h"
 #include "game/sweep_data/fn_80089068.h"
 #include "game/sweep_data/fn_8008951C.h"
+#include "game/sweep_data/fn_800899C8.h"
+#include "game/sweep_data/fn_80089E84.h"
+#include "game/sweep_data/fn_8008A218.h"
+#include "game/sweep_data/fn_8008CB1C.h"
+#include "game/sweep_data/fn_8008DF74.h"
+#include "game/sweep_data/fn_8008EEF4.h"
+#include "game/sweep_data/fn_8008FE64.h"
+#include "game/sweep_data/fn_800901FC.h"
+#include "game/sweep_data/fn_80090420.h"
+#include "game/sweep_data/fn_80091080.h"
+#include "game/sweep_data/fn_80091460.h"
+#include "game/sweep_data/fn_80091E3C.h"
+#include "game/sweep_data/fn_80092EF0.h"
+#include "game/sweep_data/fn_80093C88.h"
+#include "game/sweep_data/fn_80094BFC.h"
+#include "game/sweep_data/fn_8009CEDC.h"
+#include "game/sweep_data/fn_8009D064.h"
 
 extern u8 lbl_8029DC98[];
 extern u8 lbl_80149F00[];
@@ -384,11 +401,8 @@ extern void fn_8006FB68(void);
 extern void fn_80075838(void);
 extern void MaybeUpdateVsSetupWizard(void);
 extern void fn_8008A4CC(void);
-extern void fn_8008A218(void);
 extern void fn_8008A130(void);
-extern void fn_80089E84(void);
 extern void fn_80089CF4(void);
-extern void fn_800899C8(void);
 extern void fn_80089840(void);
 extern void fn_80089390(void);
 extern void fn_80088ED8(void);
@@ -396,18 +410,7 @@ extern void fn_80088B34(void);
 extern void fn_800886B0(void);
 extern void fn_80088B04(void);
 extern void fn_80088680(void);
-extern void fn_8008CB1C(void);
-extern void fn_8008DF74(void);
-extern void fn_8008EEF4(void);
-extern void fn_80092EF0(void);
 extern void fn_80092000(void);
-extern void fn_80091E3C(void);
-extern void fn_80091460(void);
-extern void fn_80091080(void);
-extern void fn_80090420(void);
-extern void fn_800901FC(void);
-extern void fn_80093C88(void);
-extern void fn_8008FE64(void);
 extern void fn_80096EE4(void);
 extern void fn_800966BC(void);
 extern void fn_80096540(void);
@@ -415,10 +418,7 @@ extern void fn_80095BFC(void);
 extern void fn_80095B94(void);
 extern void fn_80095194(void);
 extern void fn_80094F40(void);
-extern void fn_80094BFC(void);
 extern void fn_8009D238(void);
-extern void fn_8009D064(void);
-extern void fn_8009CEDC(void);
 extern void fn_8009CDCC(void);
 extern void fn_8009CCE8(void);
 extern void fn_8009C960(void);

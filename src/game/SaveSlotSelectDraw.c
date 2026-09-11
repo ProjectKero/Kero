@@ -14,6 +14,7 @@
 #include "game/game.h"
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
+#include "game/fn_800A5D30.h"
 
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
@@ -92,7 +93,6 @@ extern void *lbl_8016A088[6];
  * family as game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw/
  * fn_800A5E64 but with its own internal color+dt-driven pulse instead of a
  * precomputed scale factor. Not independently decompiled yet. */
-extern void fn_800A5D30(void *dst, s32 color, f32 dt);
 
 /* Scales `*rect` about `pivot` by `scale` in place - the exact same
  * ps_sub/ps_madds0 paired-single idiom as game/HubTransitionUpdate.c's own

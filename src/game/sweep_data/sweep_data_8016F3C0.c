@@ -51,20 +51,20 @@
 #include <dolphin/gx.h>
 #include "game/InitConfigDependentState.h"
 #include "game/sweep_data/fn_80007D50.h"
+#include "game/sweep_data/fn_8009DE74.h"
+#include "game/sweep_data/fn_8009E0C4.h"
+#include "game/sweep_data/fn_8009E46C.h"
+#include "game/sweep_data/fn_8009E868.h"
+#include "game/sweep_data/fn_8009E96C.h"
+#include "game/sweep_data/fn_8009EBB4.h"
+#include "game/sweep_data/fn_8009EC90.h"
+#include "game/sweep_data/fn_8009EF48.h"
+#include "game/sweep_data/fn_8009F0EC.h"
 
-extern void fn_8009F0EC(void);
 extern void fn_8009ED88(void);
-extern void fn_8009EF48(void);
-extern void fn_8009EC90(void);
-extern void fn_8009EBB4(void);
-extern void fn_8009E96C(void);
-extern void fn_8009E868(void);
-extern void fn_8009E0C4(void);
 extern void fn_8009E2E8(void);
-extern void fn_8009E46C(void);
 extern void fn_8009E03C(void);
 extern void fn_8009DF78(void);
-extern void fn_8009DE74(void);
 extern void fn_800A0870(void);
 
 struct {
