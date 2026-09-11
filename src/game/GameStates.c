@@ -29,37 +29,43 @@
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/ExitLevelState.h"
+#include "game/ExitLevelStateStrokePlay.h"
+#include "game/InitLevelState.h"
+#include "game/InitLevelStateStrokePlay.h"
+#include "game/MaybeExitBottleCapState.h"
+#include "game/MaybeExitEndingState.h"
+#include "game/MaybeExitHolePreviewState.h"
+#include "game/MaybeExitLevelStateAttractMode.h"
+#include "game/MaybeExitLogoState.h"
+#include "game/MaybeExitPicwickState.h"
+#include "game/MaybeExitResultsState.h"
+#include "game/MaybeExitScorecardState.h"
+#include "game/MaybeExitShopState.h"
+#include "game/MaybeExitSoundTestState.h"
 
 extern void MaybeInitLoadingScreenState(void);
 extern void MaybeUpdateLoadingScreenState(void);
 extern void MaybeExitLoadingScreenState(void);
 extern void MaybeInitLogoState(void);
 extern void MaybeUpdateLogoState(void);
-extern void MaybeExitLogoState(void);
-extern void InitLevelState(void);
 extern void UpdateLevelState(void);
-extern void ExitLevelState(void);
 extern void MaybeInitCourseSelectState(void);
 extern void MaybeUpdateCourseSelectState(void);
 extern void MaybeExitCourseSelectState(void);
 extern void MaybeInitPicwickState(void);
 extern void UpdatePicwickState(void);
-extern void MaybeExitPicwickState(void);
 extern void MaybeInitShopState(void);
 extern void MaybeUpdateShopState(void);
-extern void MaybeExitShopState(void);
 extern void MaybeInitSoundTestState(void);
 extern void MaybeUpdateSoundTestState(void);
-extern void MaybeExitSoundTestState(void);
 extern void MaybeInitResultsState(void);
 extern void MaybeUpdateResultsState(void);
-extern void MaybeExitResultsState(void);
 extern void MaybeInitGashaponState(void);
 extern void MaybeUpdateGashaponState(void);
 extern void MaybeExitGashaponState(void);
 extern void MaybeInitScorecardState(void);
 extern void MaybeUpdateScorecardState(void);
-extern void MaybeExitScorecardState(void);
 extern void MaybeInitMovieState(void);
 extern void MaybeUpdateMovieState(void);
 extern void MaybeExitMovieState(void);
@@ -84,19 +90,13 @@ extern void UpdateCharacterSelectState(void);
 extern void ExitCharacterSelectState(void);
 extern void MaybeInitBottleCapState(void);
 extern void UpdateBottleCapState(void);
-extern void MaybeExitBottleCapState(void);
 extern void MaybeInitLevelStateAttractMode(void);
 extern void MaybeUpdateLevelStateAttractMode(void);
-extern void MaybeExitLevelStateAttractMode(void);
-extern void InitLevelStateStrokePlay(void);
 extern void UpdateLevelStateStrokePlay(void);
-extern void ExitLevelStateStrokePlay(void);
 extern void MaybeInitEndingState(void);
 extern void MaybeUpdateEndingState(void);
-extern void MaybeExitEndingState(void);
 extern void MaybeInitHolePreviewState(void);
 extern void MaybeUpdateHolePreviewState(void);
-extern void MaybeExitHolePreviewState(void);
 extern void MaybeInitVsArenaState(void);
 extern void MaybeUpdateVsArenaState(void);
 extern void MaybeExitVsArenaState(void);

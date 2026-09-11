@@ -3,6 +3,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012F588.h"
 #include "game/DrawEngineFlush.h"
+#include "game/MaybeDrawActorMarkerGeometry.h"
 
 extern void *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
@@ -13,7 +14,6 @@ extern f32 lbl_8029ED20;
  * every other first-time-decompile file in this project. */
 extern s32 fn_800B9AEC(s32 slot);
 extern void fn_800B9AAC(s32 slot);
-extern void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale);
 /* No shared header (game/GetIndirectArrayField0x8.c's own definition
  * is the only prior use, and it doesn't declare one either) - same
  * local-extern convention as every other undeclared-in-a-header

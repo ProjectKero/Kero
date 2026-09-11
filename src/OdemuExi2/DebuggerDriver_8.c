@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "OdemuExi2/DBGHandler.h"
+#include "OdemuExi2/MWCallback.h"
 
 extern void (*DBGCallback)(s16 a, OSContext *b);
-extern void DBGHandler(s16 a, OSContext *b);
-extern void MWCallback(s16 a, OSContext *b);
 
 /* DBGHandler/MWCallback (0x800FEE4C/0x800FEE8C) are referenced by real
  * address only here, not landed - this project's earlier notes on a real

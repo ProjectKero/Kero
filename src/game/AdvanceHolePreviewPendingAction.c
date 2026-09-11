@@ -6,8 +6,9 @@
 #include "game/sweep_800BEC50.h"
 #include "game/ActorEventRecord.h"
 #include "m2c_macros.h"
+#include "game/HeapFreeThunk.h"
+#include "game/MaybeAllocViewportState.h"
 
-extern void *MaybeAllocViewportState(void);
 extern void MaybeMarkSlotType2(void *ctx);
 extern void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 fn_800BEDD8(void *arg0, void **arg1, s32 arg2, s32 arg3);
@@ -17,7 +18,6 @@ extern void fn_800BECD8(s32 *arg0);
 extern void MaybeUpdateTextScrollTimer(s32 *textWindow, s32 *frameCopyPendingPtr);
 extern void ReleaseGameHeapResourceEntry(void *a);
 extern void fn_800BEF70(s32 *arg0);
-extern void HeapFreeThunk(void *ptr);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */

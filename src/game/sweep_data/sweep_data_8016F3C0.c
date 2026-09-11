@@ -49,10 +49,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/InitConfigDependentState.h"
 
 extern void fn_80007D50(void);
 extern void fn_8009F0EC(void);
-extern s32 InitConfigDependentState(void*);
 extern void fn_8009ED88(void);
 extern void fn_8009EF48(void);
 extern void fn_8009EC90(void);

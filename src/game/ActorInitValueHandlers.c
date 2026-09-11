@@ -37,6 +37,8 @@
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/MaybeApplyVec3AndFixedAxisToBaseFields1.h"
+#include "game/MaybeDispatchOneArgByFlag1.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
@@ -450,7 +452,6 @@ extern void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *r
 extern void MaybeSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *list);
 extern void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list);
 extern void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *list);
-extern void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list);
 extern void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list);
 extern void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list);
 extern void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list);
@@ -469,7 +470,6 @@ extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *li
 extern void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list);
 extern void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
 extern void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
-extern void MaybeDispatchOneArgByFlag1(ActorEventRecord *record, void *list);
 extern void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list);
 extern void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list);
 extern void MaybeSpawnActorExtended2(ActorEventRecord *record, void *list);

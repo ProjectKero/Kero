@@ -13,6 +13,7 @@
 #include "game/GroundProbeAsm.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
+#include "game/MaybeFinishHitReaction.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -48,7 +49,6 @@ extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zer
 extern void fn_80140D50(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* see game/fn_8001E15C.c's own doc comment for this implicit-argument gap */
 /* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
-extern void MaybeFinishHitReaction(void *hitNode);
 extern void fn_8004D4B8(void *hitNode);
 
 /**

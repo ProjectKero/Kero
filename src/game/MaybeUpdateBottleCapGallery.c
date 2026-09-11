@@ -13,6 +13,7 @@
 #include "game/fn_8013FD1C.h"
 #include "game/fn_8013F0F0.h"
 #include "game/ForwardSimpleEvent1.h"
+#include "game/MaybeDrawBottleCapGalleryPanel.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,7 +37,7 @@ extern u8 lbl_80262520; /* a shared progress-bar widget flag byte, see game/Leve
 extern u8 lbl_802624E0; /* sibling flag byte, same shape as lbl_80262520 */
 
 
-extern void MaybeDrawBottleCapGalleryPanel(void *ctx); /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
+/* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
 M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after fn_800BDC50 */
 M2C_UNK fn_80140174(void *dstMtx, void *vec); /* still-undecompiled orientation helper, sibling of fn_801402A8 (MtxRowConcat.h) */

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "dsp/MaybeDispatchSoundObjectEvent.h"
 
 /* Sound-object MIDI-style event handler. arg0 is an event record: +0x14
  * is the event type (switched on below), +0xC/+0x10/+0x15/+0x8 are other
@@ -19,7 +20,6 @@ extern void *lbl_8027D870;
 extern u8 lbl_8027E604[0x100];
 
 extern s32 fn_80104D30(u8 arg0);
-extern void MaybeDispatchSoundObjectEvent(void *arg0, s32 *arg1, s32 arg2);
 extern void fn_8011B4D0(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
 extern void fn_8011BAD8(s32 arg0, u8 arg1, u8 arg2, u16 arg3);
 extern void fn_8011BBFC(u8 arg0, u8 arg1, s32 arg2);

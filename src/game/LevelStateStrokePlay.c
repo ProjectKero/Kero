@@ -203,14 +203,16 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * or a structural lever (see kero_register_tiebreak_playbook).
  */
 void InitLevelStateStrokePlay(void) {
-    extern void *AllocScaleRecord(void); /* real 0-arg signature, game/ConditionalHeapFree2.c */
-    extern void *MaybeCreateFadeTask(void); /* real 0-arg signature, game/CreateFadeTask.c */
+/* real 0-arg signature, game/ConditionalHeapFree2.c */
+/* real 0-arg signature, game/CreateFadeTask.c */
     extern s32 fn_80050788(void);
     extern void fn_800905C0(void); /* still-unclaimed callback target, passed by address only - confirmed via ground-truth disasm reloc at +0xe2/+0xee, NOT fn_80095334 (that's Attract Mode's own distinct callback, confirmed separately) */
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
 #include "game/fn_800CCDE4.h"
+#include "game/AllocScaleRecord.h"
+#include "game/MaybeCreateFadeTask.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_800CC804(s32 channel);
     extern void fn_80010238(void *ctx);

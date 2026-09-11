@@ -50,6 +50,34 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/AllocActor.h"
+#include "game/MaybeDrawAlternatingQuadStream.h"
+#include "game/MaybeDrawAlternatingTriStream.h"
+#include "game/MaybeDrawAscendingQuadStream.h"
+#include "game/MaybeDrawAscendingTriStream.h"
+#include "game/MaybeDrawDescendingQuadStream.h"
+#include "game/MaybeDrawDoubledQuadStream.h"
+#include "game/MaybeDrawDoubledTriStream.h"
+#include "game/MaybeDrawQuadrupledQuadStream.h"
+#include "game/MaybeDrawQuadrupledQuadStream2.h"
+#include "game/MaybeDrawQuadrupledTriStream.h"
+#include "game/MaybeDrawQuadrupledTriStream2.h"
+#include "game/MaybeDrawQuintupledQuadStream.h"
+#include "game/MaybeDrawQuintupledQuadStream2.h"
+#include "game/MaybeDrawQuintupledTriStream.h"
+#include "game/MaybeDrawQuintupledTriStream2.h"
+#include "game/MaybeDrawSextupledQuadStream.h"
+#include "game/MaybeDrawSextupledTriStream.h"
+#include "game/MaybeDrawSparseQuadStream.h"
+#include "game/MaybeDrawSparseTriStream.h"
+#include "game/MaybeDrawTripledQuadStream.h"
+#include "game/MaybeDrawTripledSmallQuadStream.h"
+#include "game/MaybeDrawTripledSmallQuadStream2.h"
+#include "game/MaybeDrawTripledTriStream.h"
+#include "game/MaybeDrawUnrolledDescendingTriStream.h"
+#include "game/MaybeDrawUnrolledDoubledQuadStream.h"
+#include "game/MaybeDrawUnrolledDoubledTriStream.h"
+#include "game/MaybeDrawUnrolledTripledSmallTriStream.h"
+#include "game/MaybeDrawUnrolledTripledSmallTriStream2.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1577,69 +1605,41 @@ extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
 extern void fn_800AE8A4(void);
 extern void fn_800B1C58(void);
-extern void* MaybeDrawUnrolledDoubledTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawUnrolledTripledSmallTriStream2(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuadrupledTriStream2(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuintupledTriStream2(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg40(s32, s32, void*);
 extern void* MaybeReturnThirdArg39(s32, s32, void*);
 extern void* MaybeReturnThirdArg38(s32, s32, void*);
 extern void* MaybeReturnThirdArg37(s32, s32, void*);
 extern void* MaybeReturnThirdArg36(s32, s32, void*);
-extern void* MaybeDrawUnrolledTripledSmallTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuadrupledTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuintupledTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawSextupledTriStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg30(s32, s32, void*);
 extern void* MaybeReturnThirdArg29(s32, s32, void*);
 extern void* MaybeReturnThirdArg28(s32, s32, void*);
 extern void* MaybeReturnThirdArg27(s32, s32, void*);
 extern void* MaybeReturnThirdArg26(s32, s32, void*);
-extern void* MaybeDrawUnrolledDescendingTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawDoubledTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawAscendingTriStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg20(s32, s32, void*);
 extern void* MaybeReturnThirdArg19(s32, s32, void*);
 extern void* MaybeReturnThirdArg18(s32, s32, void*);
 extern void* MaybeReturnThirdArg17(s32, s32, void*);
 extern void* MaybeReturnThirdArg16(s32, s32, void*);
-extern void* MaybeDrawSparseTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawAlternatingTriStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawTripledTriStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg10(s32, s32, void*);
 extern void* MaybeReturnThirdArg9(s32, s32, void*);
 extern void* MaybeReturnThirdArg8(s32, s32, void*);
 extern void* MaybeReturnThirdArg7(s32, s32, void*);
 extern void* MaybeReturnThirdArg6(s32, s32, void*);
-extern void* MaybeDrawUnrolledDoubledQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawTripledSmallQuadStream2(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuadrupledQuadStream2(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuintupledQuadStream2(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg35(s32, s32, void*);
 extern void* MaybeReturnThirdArg34(s32, s32, void*);
 extern void* MaybeReturnThirdArg33(s32, s32, void*);
 extern void* MaybeReturnThirdArg32(s32, s32, void*);
 extern void* MaybeReturnThirdArg31(s32, s32, void*);
-extern void* MaybeDrawTripledSmallQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuadrupledQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawQuintupledQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawSextupledQuadStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg25(s32, s32, void*);
 extern void* MaybeReturnThirdArg24(s32, s32, void*);
 extern void* MaybeReturnThirdArg23(s32, s32, void*);
 extern void* MaybeReturnThirdArg22(s32, s32, void*);
 extern void* MaybeReturnThirdArg21(s32, s32, void*);
-extern void* MaybeDrawDescendingQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawDoubledQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawAscendingQuadStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg15(s32, s32, void*);
 extern void* MaybeReturnThirdArg14(s32, s32, void*);
 extern void* MaybeReturnThirdArg13(s32, s32, void*);
 extern void* MaybeReturnThirdArg12(s32, s32, void*);
 extern void* MaybeReturnThirdArg11(s32, s32, void*);
-extern void* MaybeDrawSparseQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawAlternatingQuadStream(GXVtxFmt, s32, u8*);
-extern void* MaybeDrawTripledQuadStream(GXVtxFmt, s32, u8*);
 extern void* MaybeReturnThirdArg5(s32, s32, void*);
 extern void* MaybeReturnThirdArg4(s32, s32, void*);
 extern void* MaybeReturnThirdArg3(s32, s32, void*);

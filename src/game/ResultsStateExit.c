@@ -9,6 +9,7 @@
 #include "game/fn_800BC618.h"
 #include "game/MaybeSetUnlockFlag.h"
 #include "game/fn_80026D7C.h"
+#include "game/MaybeConditionalHeapFree.h"
 
 extern s32 g_actorManager;
 extern void *g_currentSaveSlot;
@@ -16,7 +17,7 @@ extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState
 extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
 
 extern s32 fn_8006FA00(void);          /* returns the locally-active player's index into g_levelTransitionParams' rank array */
-extern void MaybeConditionalHeapFree(void *ptr); /* game/ConditionalHeapFree.c, no header yet */
+/* game/ConditionalHeapFree.c, no header yet */
 
 /* Retail's own disasm reloads BOTH g_currentSaveSlot and lbl_8029C0D8 fresh
  * (a full re-derivation via their real SDA-relative symbol, never a stack

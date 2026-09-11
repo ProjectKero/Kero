@@ -117,7 +117,6 @@ extern f32 lbl_8029CB74;
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-extern void AddPlayerSlotCounterDelta(s32 index, s32 delta);
 extern s32 fn_800063B4(void);
 extern void fn_800128F8(void *arg0, void *arg1);
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
@@ -158,6 +157,7 @@ extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 thres
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 #include "game/fn_80011BA8.h"
+#include "game/AddPlayerSlotCounterDelta.h"
 
 /**
  * @note Address: 0x80016ADC

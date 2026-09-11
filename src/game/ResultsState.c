@@ -33,9 +33,9 @@ extern f32 lbl_8029DFC8, lbl_8029E014, lbl_8029E018; /* 3 position/rotation floa
 extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* fn_8013F718's own rect/duration floats */
 
 extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
-extern void *AllocScaleRecord(void);
 extern s32 fn_8008AEE4(s32 flags);         /* allocates this state's own sound-source handle */
 #include "game/fn_800CCDE4.h"
+#include "game/AllocScaleRecord.h"
 extern void fn_800CC770(s32 a, s32 b);     /* real signature unconfirmed */
 extern void fn_8006E930(void *ctx, u8 flag, void *widget); /* real signature unconfirmed */
 
