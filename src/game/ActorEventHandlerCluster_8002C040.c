@@ -81,20 +81,20 @@ typedef struct {
                            way as its unnamed-target siblings */
 extern f32 lbl_8029CFE0;
 extern void *g_actorManager;
-/* fn_800C6F68's real body (build/GKREB2/asm/auto_01_800C6E0C_text.s @
- * 0x800C6F68) only ever reads r3 (poolCtx), r4 (a struct pointer) and f1
- * (a float) - a 4th int/pointer arg would land in r5, which the body
- * never touches. This call site's own compiled bytes genuinely set up
- * only those same 3 registers, one word narrower than game/
- * NotifyActorSoundEvent.c's 4-arg declaration (its extra `extraData`
- * pointer arg is equally dead inside the callee, just still set up by
- * that call site) - same "historical prototype had more/fewer params
- * than the callee's real minimal behavior needs" pattern as game/
- * ReleasePoolNode.c's callers. Both independently verified
+/* MaybeSpawnMarkerDecalSlot (formerly fn_800C6F68 - now landed, see
+ * game/MaybeSpawnMarkerDecalSlot.c) only ever reads r3 (poolCtx), r4 (a
+ * struct pointer) and f1 (a float) - a 4th int/pointer arg would land in
+ * r5, which the body never touches. This call site's own compiled bytes
+ * genuinely set up only those same 3 registers, one word narrower than
+ * game/NotifyActorSoundEvent.c's 4-arg declaration (its extra
+ * `extraData` pointer arg is equally dead inside the callee, just still
+ * set up by that call site) - same "historical prototype had more/fewer
+ * params than the callee's real minimal behavior needs" pattern as
+ * game/ReleasePoolNode.c's callers. Both independently verified
  * raw_bytes_match-identical; not reconciled onto one shared header
  * since doing so would change register setup at one site or the
  * other. */
-extern void fn_800C6F68(s32 a, s32 b, f32 c);
+extern void MaybeSpawnMarkerDecalSlot(s32 a, s32 b, f32 c);
 extern f32 lbl_8029CFE4;
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
@@ -553,7 +553,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *list
  * independently landed.
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, s32 *list) {
-    fn_800C6F68(*(s32 *) ((u8 *) g_actorManager + 0x1C), ARG(s32, 2), ARG(f32, 1));
+    MaybeSpawnMarkerDecalSlot(*(s32 *) ((u8 *) g_actorManager + 0x1C), ARG(s32, 2), ARG(f32, 1));
 }
 
 /**
