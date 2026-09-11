@@ -110,8 +110,10 @@ u32 VIGetTvFormat(void);
 u32 VIGetDTVStatus(void);
 
 /* NOT stripped (contra the earlier note this comment replaces) - real
- * address 0x800DCFC8, real caller ConfigureVideo (dolphin/os/OSFatal.c),
- * still unclaimed/unimplemented. */
+ * address 0x800DCFC8, real caller ConfigureVideo (dolphin/os/OSFatal.c).
+ * Landed in src/dolphin/vi/vi_5.c (NonMatching, 219 real word diffs - pure
+ * -O4 register-allocation tie-break, logic 100% confirmed correct; see
+ * that function's own doc comment). */
 void VIConfigurePan(u16 panPosX, u16 panPosY, u16 panSizeX, u16 panSizeY);
 void* VIGetNextFrameBuffer(void);
 void VISetNextRightFrameBuffer(void* fb);

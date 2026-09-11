@@ -2466,7 +2466,7 @@ game/OSInternalStateGap4b.c:
 	.sbss       start:0x8029C3C0 end:0x8029C4B0
 
 dolphin/vi/vi_5.c:
-	.text       start:0x800DC32C end:0x800DCFC8
+	.text       start:0x800DC32C end:0x800DD35C
 
 dolphin/vi/vi_4.c:
 	.text       start:0x800DD35C end:0x800DD48C

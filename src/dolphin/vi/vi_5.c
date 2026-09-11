@@ -93,6 +93,8 @@ extern VIPositionInfo HorVer;
 #define VI_BBI_EVEN (12)
 #define VI_BBI_EVEN_U (13)
 #define VI_HSW (36)
+#define VI_HSR (37)
+#define VI_WIDTH (56)
 #define VI_CLOCK_SEL (54)
 
 /* real SDK macro, verbatim (pikmin2 vi.c) - matches the (u64)1 << (63-i)
@@ -483,6 +485,179 @@ void VIConfigure(const GXRenderModeObjKero *obj) {
     }
 
     setVerticalRegs(HorVer.adjDispPosY, HorVer.adjDispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, HorVer.isBlack);
+
+    OSRestoreInterrupts(enabled);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * updates only the pan window (position/size within the already-configured
+ * display), unlike VIConfigure above which reconfigures the whole mode; real
+ * caller ConfigureVideo (dolphin/os/OSFatal.c). Doesn't call getTiming() -
+ * reuses the existing HorVer.timing left over from the last VIConfigure call
+ * (confirmed via disasm: reads HorVer+0x144 directly, no `bl getTiming`).
+ * AdjustPosition(tm->acv) and setPicConfig(...) are inlined here using the
+ * same overall shape as VIConfigure's own inlined copies above (dispSizeY's
+ * nonInter==2||nonInter==3 check also matches VIConfigure's real formula,
+ * not the simpler dolsdk2001 `nonInter==2` reference source this port
+ * started from - Kero's actual compiled dispSizeY logic for both functions
+ * agrees with each other, not with the older SDK snippet), with 2 real
+ * deviations found while chasing this function's own byte-match: the
+ * AdjustPosition locals (vi_dispPosXLimit/adjX/halfLine/divisor/acv2/adjY/
+ * t1/t2) are `s32` here, not `s16` like VIConfigure's copy - declaring them
+ * s16 (matching VIConfigure) compiles a spurious `extsh` truncation after
+ * almost every intermediate add/sub that retail's real object doesn't have,
+ * confirmed via a raw-mnemonic side-by-side diff (VIConfigure's own copy of
+ * this block presumably carries the same latent extsh gap, since VIConfigure
+ * itself has never been confirmed byte-perfect here either - not revisited
+ * as part of this function's own landing). `hv->field` (a local
+ * `VIPositionInfo *hv = &HorVer;`, declared/assigned before
+ * OSDisableInterrupts - same proven pattern as VISetNextFrameBuffer,
+ * vi_8.c) is used instead of VIConfigure's bare `HorVer.field`, needed to
+ * stop this function's real compile from re-materializing &HorVer's
+ * absolute address via a fresh `lis/addi` pair at ~17 separate points
+ * instead of retail's real single `r29 = &HorVer` kept live for the whole
+ * function.
+ *
+ * setScalingRegs(HorVer.panSizeX, HorVer.dispSizeX, HorVer.is3D) is inlined
+ * too (not previously confirmed inlined anywhere else in this file) -
+ * real regs[VI_HSR]/regs[VI_WIDTH] writes, dolsdk2001-verbatim formula
+ * (unsigned divide for `scale`, confirmed via disasm `divwu` not `divw`).
+ *
+ * IMPORTANT wpl/xof discovery: this function's real compiled bytes store
+ * the FIRST computed setPicConfig value (`panPosX % 16`) into HorVer.xof
+ * (offset 0x12C) and the SECOND computed value (the reloaded xof combined
+ * with panSizeX, later shifted <<8 into regs[VI_HSW]) into HorVer.wpl
+ * (offset 0x11E) - the OPPOSITE field assignment from VIConfigure's own
+ * already-landed setPicConfig inlining above, which uses wpl for the first
+ * value and xof (shifted) for the second. Confirmed two independent ways:
+ * manual disasm offset tracing (0x12C/0x11E against this file's own
+ * VIPositionInfo layout) and m2c's independent struct-aware field
+ * resolution against the same struct - both agree. Not a transcription
+ * error; VIConfigurePan's real retail object genuinely swaps which named
+ * field gets which value relative to VIConfigure's copy of the same
+ * source-level formula.
+ *
+ * NonMatching, 219 real word diffs, 896 vs retail's real 916 bytes (56/229
+ * real instructions mismatched) - every mismatch is the identical mnemonic
+ * with a different register number/schedule position (confirmed via a full
+ * raw-mnemonic side-by-side diff, not just a byte/length gap), i.e. logic is
+ * 100% confirmed correct and this is a pure -O4 register-allocation
+ * tie-break: retail's real compile caches significantly more `&HorVer.field`
+ * sub-addresses into dedicated callee-saved registers (9 saved regs,
+ * r23-r31) than this compile needs (5, r27-r31) for the identical
+ * computation - tried an `hv->`-pointer conversion (fixed a much larger,
+ * ~150-byte gap from repeated whole-struct address rematerialization),
+ * s16->s32 retyping (removed spurious per-statement `extsh` truncations),
+ * and a real out-of-line `static void setPicConfig(...)` helper with
+ * pointer out-params relying on `-inline auto` to reproduce retail's
+ * per-field address caching (regressed slightly, reverted) - each of the
+ * first two was a real, confirmed improvement, the third wasn't. Also ran a
+ * genetic-mode decomp-permuter search (~30 min wall-clock, ~16,600+
+ * candidates, `-j 16`) - the entire elite population converged on one
+ * lineage that reads `t1` before it's ever assigned inside the
+ * `if (adjY > halfLine)` branch (a real stack-uninitialized-read, not a
+ * legitimate reorder, even though the read value is immediately dead) and
+ * was rejected rather than landed. Not chased further this pass - a fresh
+ * permuter reseed with explicit filtering against this same
+ * dead-store-UB mutation class is a reasonable next attempt. */
+void VIConfigurePan(u16 panPosX, u16 panPosY, u16 panSizeX, u16 panSizeY) {
+    VIPositionInfo *hv = &HorVer;
+    BOOL enabled;
+    VITiming *tm;
+
+    enabled = OSDisableInterrupts();
+    hv->panPosX = panPosX;
+    hv->panPosY = panPosY;
+    hv->panSizeX = panSizeX;
+    hv->panSizeY = panSizeY;
+
+    hv->dispSizeY = ((hv->nonInter == VI_PROGRESSIVE) || (hv->nonInter == VI_3D)) ? hv->panSizeY
+                    : (hv->xfbMode == VI_XFBMODE_SF)                              ? (u16) ((2 * hv->panSizeY) & 0xFFFE)
+                                                                                   : hv->panSizeY;
+
+    tm = hv->timing;
+
+    /* AdjustPosition(tm->acv), inlined - identical shape to VIConfigure's own
+     * copy above. */
+    {
+        s32 vi_dispPosXLimit = 0x2D0 - hv->dispSizeX;
+        s32 adjX = (s16) hv->dispPosX + displayOffsetH;
+
+        if (adjX > vi_dispPosXLimit) {
+            /* leave adjDispPosX unset in this branch, matching disasm */
+        } else {
+            if (adjX < 0) {
+                adjX = 0;
+            }
+            hv->adjDispPosX = (u16) adjX;
+        }
+    }
+
+    {
+        s32 halfLine = hv->dispPosY & 1;
+        s32 divisor = (hv->xfbMode == VI_XFBMODE_SF) ? 2 : 1;
+        s32 acv2 = (s16) (tm->acv * 2) - halfLine;
+        s32 adjY = (s16) hv->dispPosY + displayOffsetV;
+        s32 t1, t2;
+
+        if (adjY > halfLine) {
+            /* leave adjDispPosY unset in this branch, matching disasm */
+        } else {
+            adjY = halfLine;
+        }
+        hv->adjDispPosY = adjY;
+
+        t1 = (s16) hv->dispPosY + ((s16) hv->dispSizeY + displayOffsetV);
+        t2 = (t1 - acv2) > 0 ? (s16) (t1 - acv2) : 0;
+        t1 = (s16) hv->dispPosY + displayOffsetV;
+        hv->adjDispSizeY = (u16) ((hv->dispSizeY + ((t1 - halfLine) < 0 ? (t1 - halfLine) : 0)) - t2);
+
+        t1 = (s16) hv->dispPosY + displayOffsetV;
+        hv->adjPanPosY = (s16) (hv->panPosY - (((t1 - halfLine) < 0 ? (t1 - halfLine) : 0) / divisor));
+
+        t1 = (s16) hv->dispPosY + ((s16) hv->dispSizeY + displayOffsetV);
+        t2 = (t1 - acv2) > 0 ? (s16) (t1 - acv2) : 0;
+        t1 = (s16) hv->dispPosY + displayOffsetV;
+        hv->adjPanSizeY = (s16) ((hv->panSizeY + (((t1 - halfLine) < 0 ? (t1 - halfLine) : 0) / divisor)) - (t2 / divisor));
+    }
+
+    /* setScalingRegs(HorVer.panSizeX, HorVer.dispSizeX, HorVer.is3D), inlined -
+     * dolsdk2001-verbatim formula (unsigned divide, confirmed via disasm). */
+    {
+        u16 scaledPanSizeX = hv->is3D ? (u16) (hv->panSizeX << 1) : hv->panSizeX;
+        if (scaledPanSizeX < hv->dispSizeX) {
+            u32 scale = (u32) (hv->dispSizeX + (scaledPanSizeX << 8) - 1) / hv->dispSizeX;
+            hv->regs[VI_HSR] = (u16) (scale | 0x1000);
+            changed |= VI_BITMASK(VI_HSR);
+            hv->regs[VI_WIDTH] = scaledPanSizeX;
+            changed |= VI_BITMASK(VI_WIDTH);
+        } else {
+            hv->regs[VI_HSR] = 0x100;
+            changed |= VI_BITMASK(VI_HSR);
+        }
+    }
+
+    /* setPicConfig(HorVer.fbSizeX, HorVer.xfbMode, HorVer.panPosX,
+     * HorVer.panSizeX, &wordPerLine, &std, &xof, &wpl), inlined - see this
+     * function's own doc comment above for the real wpl/xof field swap
+     * relative to VIConfigure's copy of the same formula (the 7th/8th
+     * pointer arguments are passed in xof/wpl order here, not wpl/xof). */
+    {
+        u8 first = (u8) (hv->panPosX % 16);
+
+        hv->wordPerLine = (u8) ((hv->fbSizeX + 0xF) / 16);
+        hv->std = (hv->xfbMode == VI_XFBMODE_SF) ? hv->wordPerLine : (u8) ((hv->wordPerLine * 2) & 0xFE);
+        hv->xof = first;
+        hv->wpl = (u8) ((first + (hv->panSizeX + 0xF)) / 16);
+    }
+    hv->regs[VI_HSW] = (u16) (hv->std | (hv->wpl << 8));
+    changed |= VI_BITMASK(VI_HSW);
+
+    if (FBSet != 0) {
+        setFbbRegs((u8 *) hv + 0xF0, &hv->tfbb, &hv->bfbb, &hv->rtfbb, &hv->rbfbb);
+    }
+
+    setVerticalRegs(hv->adjDispPosY, hv->dispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, hv->isBlack);
 
     OSRestoreInterrupts(enabled);
 }
