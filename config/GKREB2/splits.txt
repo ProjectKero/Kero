@@ -2590,7 +2590,7 @@ dolphin/card/CARDRename.c:
 	.text       start:0x800E9094 end:0x800E92D8
 
 dolphin/gx/GXInit.c:
-	.text       start:0x800E9588 end:0x800EA658
+	.text       start:0x800E92D8 end:0x800EA658
 	.data       start:0x80259CE0 end:0x80259F1C
 	.bss        start:0x8026B240 end:0x8026B870
 	.sdata      start:0x8029BEE0 end:0x8029BEE8
