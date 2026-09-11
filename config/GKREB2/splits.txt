@@ -2071,7 +2071,7 @@ game/InvokeMarkerCallbackD.c:
 game/InvokeMarkerCallbackE.c:
 	.text       start:0x800CC594 end:0x800CC5BC
 
-game/InvokeMarkerCallbackC.c:
+game/Thunk_800CC5BC.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
 
 game/PlayUISound.c:

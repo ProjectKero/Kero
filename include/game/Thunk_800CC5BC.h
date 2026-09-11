@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInvokeMarkerCallbackC(u16 a, u8 b);
+void Thunk_800CC5BC(u16 a, u8 b);
 
 #endif
