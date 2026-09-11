@@ -185,8 +185,8 @@
 #include "game/Thunk_8002DC04.h"
 #include "game/Thunk_8002E28C.h"
 #include "game/Thunk_8002E5C8.h"
-#include "game/fn_8002A110.h"
 
+extern void fn_8002A110(ActorEventRecord *record, void *list); /* real def is (ActorEventRecord*, s32*) in game/ActorEventHandlerCluster_80029FFC.c - re-declared here to match this table's own shared void* convention, same pattern as this file's own MaybeForwardSetActorFlagsAndField0x18 below */
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *list);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *list);
 extern void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *list);

@@ -91,26 +91,94 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
     }
 }
 
+extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
+extern f32 lbl_8029CFA8;
+extern void fn_801400A0(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/fn_801400A0.h's own note about other reduced-arg call sites */
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
  *
  * Entry 8 of the 508-entry g_actorInitValueHandlers dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Left as an empty stub: disasm
- * shows a dynamically-realigned Vec4-sized stack frame built from 2
- * overlapping `psq_l ..., 0, qr2` DEQUANTIZE loads per output (offsets
- * differing by only 2 bytes, e.g. reading samples at +0x14 and +0x16
- * as one pair, then +0x16 and +0x18 as the next) against a real scale
- * pair at `lbl_8029BFFC`, applied twice (from `list[-3]`/`list[-2]`,
- * each a single word holding 2+ packed 16-bit samples) into 2 Vec4
- * scratch buffers, then `fn_801400A0(list[-4], list[-1]_as_float,
- * scratch1, scratch2)` and a `lbl_80262520`-active-flag byte set.
- * Reads like a packed-rotation/quaternion decompression - real GQR2
- * quantize-load format and exact field semantics not confirmed enough
- * to hand-write correctly; not guessed.
+ * table-bytes scan of the retail DOL. Unpacks 2 words (`list[-3]`,
+ * `list[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
+ * configured for byte dequantize project-wide, same idiom as
+ * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
+ * the load/dequantize direction), into 2 float-pair scratch buffers via
+ * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
+ * by `lbl_8029BFFC`, then calls `fn_801400A0(&lbl_80262520, list[-4],
+ * scratch1, scratch2, list[-1]_as_float, lbl_8029CFA8)` (the SAME
+ * reduced-arg widget-setup call LevelStateUpdate.c/CharacterSelectState.c
+ * use elsewhere) and sets `lbl_80262520`'s own active-flag bit if its
+ * mode byte reads 1. `record` (r3) is genuinely unused - overwritten
+ * before its first real use. Real GQR2 math hand-transcribed as inline
+ * asm per this project's established ps_* convention (m2c cannot decode
+ * `psq_l`/`ps_mul`/`psq_st`).
+ *
+ * TRUE 100% match (was a 2.2%-fuzzy empty stub). 2 real levers needed
+ * beyond a literal instruction transcription: `scratch1`/`scratch2` need
+ * `__attribute__((aligned(16)))` to reproduce retail's dynamic 16-byte
+ * stack-realignment prologue (`clrlwi`/`subfic`/`stwux`, not a plain
+ * `stwu`) - same class as this project's other aligned-local-array
+ * cases; and each pointer-register local (`src1`/`src2`/`scalep`/
+ * `dst2`) needed its own `{ }`-scoped declaration placed exactly where
+ * retail first materializes that address, not hoisted to the top of one
+ * flat block - same "split the asm islands to control hoisting" lesson
+ * as game/Vec3NormalizeH.c's own fn_80140E6C.
  */
-void fn_8002A110(ActorEventRecord *record, void *list) {
+void fn_8002A110(ActorEventRecord *record, s32 *list) {
+    f32 scratch1[4] __attribute__((aligned(16)));
+    f32 scratch2[4] __attribute__((aligned(16)));
+    register f32 *dst1 = scratch1;
+    s32 word1 = list[-3];
+    register f32 ps0, ps1, ps2, ps3;
+
+    {
+        register u8 *src1 = (u8 *) &word1;
+        ASM {
+            psq_l ps2, 0(src1), 0, 2
+            psq_l ps1, 2(src1), 0, 2
+        }
+    }
+
+    {
+        register f32 *scalep = lbl_8029BFFC;
+        register f32 *dst2 = scratch2;
+
+        ASM {
+            psq_l ps0, 0(scalep), 0, 0
+            ps_mul ps2, ps2, ps0
+            ps_mul ps1, ps1, ps0
+            psq_st ps2, 0(dst1), 0, 0
+            psq_st ps1, 8(dst1), 0, 0
+        }
+
+        {
+            s32 word2 = list[-2];
+            register u8 *src2 = (u8 *) &word2;
+            ASM {
+                psq_l ps3, 0(src2), 0, 2
+                psq_l ps1, 2(src2), 0, 2
+                ps_mul ps3, ps3, ps0
+                ps_mul ps1, ps1, ps0
+                psq_st ps3, 0(dst2), 0, 0
+                psq_st ps1, 8(dst2), 0, 0
+            }
+        }
+    }
+
+    fn_801400A0(lbl_80262520, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+
+    if (lbl_80262520[0] == 1) {
+        lbl_80262520[3] |= 1;
+    }
 }
 
 /**
