@@ -210,7 +210,7 @@ void InitLevelStateStrokePlay(void) {
     extern void fn_8006D57C(void *ctx);
     extern void fn_80066F10(void *ctx);
     extern void fn_8006E3AC(void);
-    extern s32 fn_800CCDE4(s32 a);
+#include "game/fn_800CCDE4.h"
     extern void fn_800CC770(s32 a, s32 b);
     extern void fn_800CC804(s32 channel);
     extern void fn_80010238(void *ctx);

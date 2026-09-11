@@ -102,10 +102,15 @@ extern void fn_80016ADC(void *arg0, void *arg1, f32 farg0);
 extern void fn_80020F78(void *arg0, void *arg1, f32 farg0);
 extern void fn_8001FA6C(void *arg0, void *arg1, f32 farg0);
 extern void fn_8001E15C(void *arg0, void *arg1, f32 farg0);
-extern void fn_8001D348(void *arg0, void *arg1, f32 farg0);
 extern void fn_80018EF0(void *arg0, void *arg1, f32 farg0);
 /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
-extern void fn_8001C7C8(void *arg0, void *arg1, f32 farg0); /* same note as fn_8001EF20 */
+/* fn_8001C7C8.h/fn_8001D348.h - real definitions both confirmed decompiled;
+ * fn_8001C7C8's real return type is f32 (see its own header), discarded
+ * here since this dispatch call site uses it as a void statement - headers
+ * used directly instead of local externs to keep the real signature (was
+ * flagged void by a scattered-extern scan; fixed to match). */
+#include "game/fn_8001C7C8.h" /* same note as fn_8001EF20 */
+#include "game/fn_8001D348.h"
 extern void fn_8001884C(void *arg0, void *arg1, f32 farg0);
 extern void fn_80016468(void *arg0, void *arg1, f32 farg0);
 extern void fn_80015C70(void *arg0, void *arg1, f32 farg0);
@@ -116,7 +121,7 @@ extern s32 fn_8000716C(void);
 extern void fn_800071FC(void *a, void *self, void *obj);
 extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
-extern s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut);
+#include "game/fn_8001267C.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern void fn_80050470(f32 *v);

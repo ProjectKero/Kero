@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <dolphin/vec.h>
 #include "game/fn_8012BF64.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -122,13 +123,33 @@ extern void fn_800128F8(void *arg0, void *arg1);
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 flag, s32 y);
 extern void fn_8004F678(void *levelData);
-extern void fn_800BDC50(void *ctx, f32 a, f32 b, f32 c);
-extern void fn_800BDC60(void *ctx, f32 a, f32 b, f32 c);
-extern u32 fn_800C98EC(void *tree, s32 handle, s32 *pos, f32 *out);
-extern s32 fn_800CA24C(void *tree, void *pos, s32 *out);
+/* fn_800BDC50.h/fn_800BDC60.h - real headers, used directly (was flagged
+ * by a scattered-extern scan: local externs here disagreed with both on
+ * type AND arg count - see the fn_800BDC60 call site's own comment for the
+ * real bug this uncovered). */
+#include "game/fn_800BDC50.h"
+#include "game/fn_800BDC60.h"
+/* fn_800C98EC.h/fn_800CA24C.h - real headers, used directly. Both are
+ * confirmed TRUE/fully decompiled; this file's own local externs
+ * disagreed on return/arg type only (u32 vs void*, s32 vs void* for the
+ * value fn_800CA24C returns and fn_800C98EC's arg1 - ground-truth disasm
+ * at 0x800170d0/0x800170e8 confirms retail really does forward that exact
+ * s32 return value into fn_800C98EC's arg1 unchanged, matching this
+ * file's own call chain; the type-only mismatch is harmless on this
+ * platform (raw register copy either way) but fixed for correctness). */
+#include "game/fn_800C98EC.h"
+#include "game/fn_800CA24C.h"
 extern void *fn_800CB860(void *tree, void *pos);
 extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
-extern void fn_80134D70(s32 a, s32 b, s32 c);
+/* fn_80134D70.h - real header (confirmed via other real callers
+ * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
+ * of this file's own call sites (0x80017178/0x800174d0) confirms retail
+ * really does pass the `lbl_80262718+0x6a` s16 value already being read
+ * for the surrounding `!= 0` gate as the real 2nd argument, plus a 3rd
+ * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
+ * missing that 2nd argument entirely (dropping the gate value on the
+ * floor instead of forwarding it), a real bug now fixed. */
+#include "game/fn_80134D70.h"
 extern void fn_8013F764(s32 a, f32 b, f32 c, f32 d, f32 e);
 extern void fn_800224DC(s32 self, s32 index);
 extern s32 fn_8003E43C(void *a, void *b);
@@ -136,7 +157,7 @@ extern void fn_8003E3D4(void *a, void *b);
 extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
 extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
-extern s32 fn_80011BA8(void *actor, void *obj, void **hitOut);
+#include "game/fn_80011BA8.h"
 
 /**
  * @note Address: 0x80016ADC
@@ -252,7 +273,14 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
                 fn_800ABE58(actorManager, 2, 0);
                 fx = fn_800ABF8C(actorManager, 2);
             }
-            fn_800BDC60(arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
+            /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
+             * passes (fx, arg0, ...) - r3 is fn_800ABF8C's just-returned
+             * value (fx), NOT the original arg0, and r4 (arg0, still live
+             * in the callee-saved r30 from this function's own prologue)
+             * is a real 2nd `srcVec` pointer argument that was missing
+             * entirely - matches fn_800BDC60's real 5-arg header, used
+             * identically at every OTHER call site in the project. */
+            fn_800BDC60(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
             fn_800BDC50(fx, delta[0], lbl_8029CADC + delta[1], delta[2]);
             fn_8012CEC0(fx, fx, self + 0x38, lbl_80166450 + 0xc);
             *(u8 *) ((u8 *) fx + 0x2f0) = 4;
@@ -354,10 +382,10 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
 
         if (!atEnd) {
             void *tree = *(void **) ((u8 *) g_actorManager + 0x1c);
-            s32 handle = fn_800CA24C(tree, self + 0x38, (s32 *) pos0);
+            s32 handle = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (handle != 0) {
                 f32 planeY;
-                if (fn_800C98EC(tree, handle, (s32 *) pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {
+                if (fn_800C98EC(tree, (void *) handle, (void *) pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {
                     /* nudge pos0 toward the plane - not independently
                      * derived, transcribed structurally only. */
                 }
@@ -370,7 +398,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
 
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                 if (*(s16 *) (lbl_80262718 + 0x6a) != 0) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), 2, 0);
+                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6a), (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -491,7 +519,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
                 if (hitNode != NULL) {
                     if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                         if (*(s16 *) (lbl_80262718 + 0x6a) != 0) {
-                            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), 2, 0);
+                            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6a), (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }
