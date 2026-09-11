@@ -3776,6 +3776,9 @@ game/ComputeNormalizedXZDelta.c:
 game/Vec3NormalizeH.c:
 	.text       start:0x80140E6C end:0x80140EE0
 
+game/ComputeXZInverseDistance.c:
+	.text       start:0x80140EE0 end:0x80140F1C
+
 game/ComputeDistanceHelpers.c:
 	.text       start:0x80140F1C end:0x80140FA0
 

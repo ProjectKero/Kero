@@ -16,4 +16,9 @@ f32 ComputeXZDistance(f32 *delta);
  * distance. See game/ComputeDistanceHelpers.c's own doc comment. */
 f32 ComputeDistance3D(f32 *delta);
 
+/* 1 / sqrt(delta[0]^2 + delta[2]^2) - the reciprocal of ComputeXZDistance's
+ * own XZ-plane distance. See game/ComputeXZInverseDistance.c's own doc
+ * comment. */
+f32 ComputeXZInverseDistance(f32 *delta);
+
 #endif

@@ -4,7 +4,7 @@
 #include "game/TransformPoints.h"
 #include "game/PSMathAsm.h"
 #include "game/ComputeTriangleNormal.h"
-#include "game/fn_80140EE0.h"
+#include "game/ComputeDistanceHelpers.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -67,7 +67,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  * finds the closest point to the origin on segment [vtxA,vtxB] in the
  * XZ plane (Y ignored throughout, a ground-plane game) via the standard
  * clamped-projection formula, calling the still-undecompiled
- * fn_80140EE0 for the interior-projection case. Returns 1 immediately
+ * ComputeXZInverseDistance for the interior-projection case. Returns 1 immediately
  * if any edge's closest-point distance-squared is under radiusSq.
  *
  * Loop 2 (6 iterations, `lbl_8024FE18`'s 6 cube faces): for each face,
@@ -160,7 +160,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
 
                     cross = delta[0] * az;
                     cross = -delta[2] * ax + cross;
-                    distSq = cross * fn_80140EE0(delta);
+                    distSq = cross * ComputeXZInverseDistance(delta);
                     distSq = distSq * distSq;
                 }
             }
