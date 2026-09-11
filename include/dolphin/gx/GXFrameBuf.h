@@ -27,11 +27,11 @@ void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height);
 void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height);
 void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap); /* real body not yet ported */
 u16 GXGetNumXfbLines(u16 efbHeight, f32 yScale); /* real body not yet ported - distinct from the always-inlined __GXGetNumXfbLines already folded into GXSetDispCopyYScale */
-f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight); /* real body not yet ported */
+f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight);
 void GXSetDispCopyDst(u16 width, u16 height);
 u32 GXSetDispCopyYScale(f32 vertScale);
 void GXSetCopyClear(GXColor color, u32 clearZ);
-void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]); /* real body not yet ported */
+void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
 void GXReadBoundingBox(u16 *left, u16 *top, u16 *right, u16 *bottom); /* real body not yet ported */
 
 #ifdef __cplusplus

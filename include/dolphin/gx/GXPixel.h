@@ -18,8 +18,8 @@ void GXSetDither(GXBool dither);
 void GXSetDstAlpha(GXBool enable, u8 alpha);
 void GXSetFieldMask(GXBool enableEven, GXBool enableOdd); /* real SDK order is (doOddMask, doEvenMask) - see GXPixel_3.c's own comment */
 void GXSetFieldMode(GXBool texLOD, GXBool adjustAR);
-void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color); /* real body not yet ported */
-void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table); /* real body not yet ported */
+void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color);
+void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table);
 
 #ifdef __cplusplus
 }

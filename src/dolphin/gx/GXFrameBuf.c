@@ -3,6 +3,98 @@
 #include <dolphin/gx/GXFrameBuf.h>
 
 /**
+ * @note Address: 0x800ECDE0
+ * @note Size: 0x208
+ *
+ * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyFilter. Prepended
+ * here - was the unclaimed gap between GXFrameBuf_5.c's end and this
+ * file's previous start (0x800ECDE0-0x800ECFE8), contiguous with
+ * GXSetDispCopyGamma below. TRUE 100% - raw_bytes_match confirms 0 real
+ * differences (tools/elfutil.py rawdiff: IDENTICAL).
+ */
+void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]) {
+    u32 vals[4];
+    u32 unk1;
+    u32 unk2;
+
+    if (useAA) {
+        vals[0] = 0;
+        GX_SET_REG(vals[0], samplePattern[0][0], 28, 31);
+        GX_SET_REG(vals[0], samplePattern[0][1], 24, 27);
+        GX_SET_REG(vals[0], samplePattern[1][0], 20, 23);
+        GX_SET_REG(vals[0], samplePattern[1][1], 16, 19);
+        GX_SET_REG(vals[0], samplePattern[2][0], 12, 15);
+        GX_SET_REG(vals[0], samplePattern[2][1], 8, 11);
+        GX_SET_REG(vals[0], 1, 0, 7);
+
+        vals[1] = 0;
+        GX_SET_REG(vals[1], samplePattern[3][0], 28, 31);
+        GX_SET_REG(vals[1], samplePattern[3][1], 24, 27);
+        GX_SET_REG(vals[1], samplePattern[4][0], 20, 23);
+        GX_SET_REG(vals[1], samplePattern[4][1], 16, 19);
+        GX_SET_REG(vals[1], samplePattern[5][0], 12, 15);
+        GX_SET_REG(vals[1], samplePattern[5][1], 8, 11);
+        GX_SET_REG(vals[1], 2, 0, 7);
+
+        vals[2] = 0;
+        GX_SET_REG(vals[2], samplePattern[6][0], 28, 31);
+        GX_SET_REG(vals[2], samplePattern[6][1], 24, 27);
+        GX_SET_REG(vals[2], samplePattern[7][0], 20, 23);
+        GX_SET_REG(vals[2], samplePattern[7][1], 16, 19);
+        GX_SET_REG(vals[2], samplePattern[8][0], 12, 15);
+        GX_SET_REG(vals[2], samplePattern[8][1], 8, 11);
+        GX_SET_REG(vals[2], 3, 0, 7);
+
+        vals[3] = 0;
+        GX_SET_REG(vals[3], samplePattern[9][0], 28, 31);
+        GX_SET_REG(vals[3], samplePattern[9][1], 24, 27);
+        GX_SET_REG(vals[3], samplePattern[10][0], 20, 23);
+        GX_SET_REG(vals[3], samplePattern[10][1], 16, 19);
+        GX_SET_REG(vals[3], samplePattern[11][0], 12, 15);
+        GX_SET_REG(vals[3], samplePattern[11][1], 8, 11);
+        GX_SET_REG(vals[3], 4, 0, 7);
+    } else {
+        vals[0] = 0x01666666;
+        vals[1] = 0x02666666;
+        vals[2] = 0x03666666;
+        vals[3] = 0x04666666;
+    }
+
+    GX_BP_LOAD_REG(vals[0]);
+    GX_BP_LOAD_REG(vals[1]);
+    GX_BP_LOAD_REG(vals[2]);
+    GX_BP_LOAD_REG(vals[3]);
+
+    unk1 = 0;
+    GX_SET_REG(unk1, 0x53, 0, 7);
+    unk2 = 0;
+    GX_SET_REG(unk2, 0x54, 0, 7);
+
+    if (doVertFilt) {
+        GX_SET_REG(unk1, vFilt[0], 26, 31);
+        GX_SET_REG(unk1, vFilt[1], 20, 25);
+        GX_SET_REG(unk1, vFilt[2], 14, 19);
+        GX_SET_REG(unk1, vFilt[3], 8, 13);
+        GX_SET_REG(unk2, vFilt[4], 26, 31);
+        GX_SET_REG(unk2, vFilt[5], 20, 25);
+        GX_SET_REG(unk2, vFilt[6], 14, 19);
+    } else {
+        GX_SET_REG(unk1, 0, 26, 31);
+        GX_SET_REG(unk1, 0, 20, 25);
+        GX_SET_REG(unk1, 21, 14, 19);
+        GX_SET_REG(unk1, 22, 8, 13);
+        GX_SET_REG(unk2, 21, 26, 31);
+        GX_SET_REG(unk2, 0, 20, 25);
+        GX_SET_REG(unk2, 0, 14, 19);
+    }
+
+    GX_BP_LOAD_REG(unk1);
+    GX_BP_LOAD_REG(unk2);
+
+    __GXData->bpSentNot = 0;
+}
+
+/**
  * @note Address: 0x800ECFE8
  * @note Size: 0x14
  *
