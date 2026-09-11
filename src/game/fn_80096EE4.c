@@ -20,6 +20,8 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
+#include "game/fn_800BDAA8.h"
+#include "game/fn_800BDCAC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -29,8 +31,6 @@
 
 extern const f32 kRsqrtNRCoeffs;
 extern void fn_800111F4(s32 a, s32 b);
-extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
-extern void fn_800BDCAC(void *ctx, s32 a, void *b, f32 c);
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed via this function's own tail call. */
 extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);

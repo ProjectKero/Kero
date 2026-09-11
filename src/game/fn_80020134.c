@@ -14,6 +14,8 @@
 #include "game/fn_80006F3C.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -65,8 +67,6 @@ extern s32 fn_800AFFB4(void *out, s32 x);
  * memory, which is why m2c cannot infer them. fn_800B32D0 additionally
  * takes a leading node pointer (the hit result from a prior
  * fn_800B7328 call) ahead of `self`. */
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);

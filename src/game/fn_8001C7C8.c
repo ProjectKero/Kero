@@ -20,6 +20,8 @@
 #include "game/fn_8004F858.h"
 #include "game/fn_8004F884.h"
 #include "game/fn_8003E3D4.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -55,8 +57,6 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/fn_8001AF10.c's
  * game/fn_80020134.c's own sibling movement-state handler where the same
  * callees are shared. */
 extern s32 fn_8003E43C(void *a, void *b);
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 
 /* fn_80012E04(actor, obj, pos, threshold): confirmed 4-arg via disasm at
  * both real call sites below (r3/r4/r5 GPRs plus a single f1 float

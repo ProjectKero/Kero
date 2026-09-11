@@ -28,6 +28,8 @@ extern void fn_80140DE4(void *heading, void *out);
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
 #include "game/fn_8004FA08.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -68,8 +70,6 @@ extern void fn_8004F678(void *levelData);
  * own call, not reconciled against fn_8001A7B8.c's simpler one. */
 extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, f32 oldY);
 extern s32 fn_8003E43C(void *a, void *b);
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
  * caller-owned scratch record (see game/fn_80020134.c's own doc
  * comment for the full writeup of this cluster-wide idiom). Some call

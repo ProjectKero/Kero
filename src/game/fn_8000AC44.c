@@ -17,6 +17,9 @@
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_80009664.h"
 #include "game/fn_8006CCF0.h"
+#include "game/fn_800ABDD4.h"
+#include "game/fn_800BD6A8.h"
+#include "game/fn_800BD73C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,9 +40,6 @@ extern void fn_800111F4(s32 a, s32 b);
  * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its
  * own +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE,
  * else returns FALSE. */
-extern s32 fn_800ABDD4(void *out);
-extern void fn_800BD6A8(void *ctx, void *pos);
-extern void fn_800BD73C(void *ctx, s32 flag);
 /* Real 4-arg call shape - ground-truth disasm at THIS call site shows a
  * live r3 (the marker actor just returned by `fn_800ABF8C(actorManager,
  * 1)` immediately above) as a genuine leading argument, distinct from

@@ -28,6 +28,7 @@
 #include "game/fn_80043A74.h"
 #include "game/fn_8004443C.h"
 #include "game/fn_8004484C.h"
+#include "game/fn_800ACA70.h"
 
 extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern s32 g_actorManager;
@@ -47,7 +48,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
 /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
 /* phase-7 idle-draw step - still-unclaimed neighbor */
 /* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
-extern void fn_800ACA70(s32 actorManager, f32 *vec4); /* still-unclaimed neighbor, real 2-arg (actorManager, f32[4]) signature confirmed via this call site */
+/* still-unclaimed neighbor, real 2-arg (actorManager, f32[4]) signature confirmed via this call site */
 
 /**
  * @note Address: 0x80046A8C

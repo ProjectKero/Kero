@@ -16,20 +16,20 @@
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800907C0.h"
+#include "game/fn_800ABDD4.h"
+#include "game/fn_800BD6A8.h"
+#include "game/fn_800BD73C.h"
+#include "game/fn_800BDAA8.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
  * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its own
  * +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE, else
  * returns FALSE. Does not read/use any float argument register. */
-extern s32 fn_800ABDD4(void *out);
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);
-extern void fn_800BD6A8(void *ctx, void *pos);
-extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);
-extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_8012C2B0(s32 index, s32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own

@@ -162,6 +162,24 @@
 #include "game/sweep_data/fn_80083794.h"
 #include "game/sweep_data/fn_80083CC0.h"
 #include "game/sweep_data/fn_8008F4C8.h"
+#include "game/sweep_data/fn_800AA430.h"
+#include "game/sweep_data/fn_800AA480.h"
+#include "game/sweep_data/fn_800AA4D4.h"
+#include "game/sweep_data/fn_800AA528.h"
+#include "game/sweep_data/fn_800AA57C.h"
+#include "game/sweep_data/fn_800AA5C4.h"
+#include "game/sweep_data/fn_800AA610.h"
+#include "game/sweep_data/fn_800AA65C.h"
+#include "game/sweep_data/fn_800AAB1C.h"
+#include "game/sweep_data/fn_800AB21C.h"
+#include "game/sweep_data/fn_800AB738.h"
+#include "game/sweep_data/fn_800AE8A4.h"
+#include "game/fn_800B1C58.h"
+#include "game/sweep_data/fn_800B9C2C.h"
+#include "game/sweep_data/fn_800BA844.h"
+#include "game/sweep_data/fn_800BDDA4.h"
+#include "game/sweep_data/fn_800BDE9C.h"
+#include "game/sweep_data/fn_800BDF60.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1635,40 +1653,22 @@ extern u8 lbl_80159330[];
 extern u8 lbl_80159340[];
 extern u8 lbl_8015934C[];
 extern void fn_800A2114(void);
-extern void fn_800AA65C(void);
-extern void fn_800AA610(void);
-extern void fn_800AA5C4(void);
-extern void fn_800AA57C(void);
-extern void fn_800AA528(void);
-extern void fn_800AA4D4(void);
-extern void fn_800AA480(void);
-extern void fn_800AA430(void);
-extern void fn_800AAB1C(void);
 extern void fn_80033380(void);
 extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void fn_8005435C(void);
-extern void fn_800AB738(void);
-extern void fn_800AB21C(void);
 extern void fn_800AA834(void);
 extern void Nop_800AA830(void);
 extern void fn_8008C654(void);
 extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
-extern void fn_800AE8A4(void);
-extern void fn_800B1C58(void);
-extern void fn_800B9C2C(void);
-extern void fn_800BA844(void);
 extern void fn_800BE6BC(void);
 extern void fn_800BE478(void);
 extern void fn_800BE398(void);
 extern void fn_800BE17C(void);
 extern void fn_800BE088(void);
 extern void fn_800BDFC0(void);
-extern void fn_800BDF60(void);
-extern void fn_800BDE9C(void);
-extern void fn_800BDDA4(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
 extern void SetupHubTransitionHintWidget(void);

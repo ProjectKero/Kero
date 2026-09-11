@@ -10,6 +10,8 @@
 #include "game/fn_80141044.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/fn_8003E3D4.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -53,8 +55,6 @@ extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern void fn_800128F8(void *arg0, void *arg1);
 extern void fn_800224DC(s32 self, s32 index);
 extern s32 fn_8003E43C(void *a, void *b);
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 
 /**
  * @note Address: 0x80013E44

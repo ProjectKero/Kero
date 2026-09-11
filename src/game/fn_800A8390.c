@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include "game/fn_800A8E64.h"
 
 extern f32 lbl_8029ECB0; /* FLT_MAX - AABB min-init constant */
 extern f32 lbl_8029ECB4; /* -FLT_MAX - AABB max-init constant */
@@ -13,7 +14,6 @@ extern void *fn_8012F47C(void *pool);
  * previously-unclaimed blob - tail-called with this function's own
  * `temp_r21` (arg0->0x380's own 0x14 field) as a 7th argument. Out of
  * this claim's own scope. */
-extern s32 fn_800A8E64(void *arg0, void *arg1, s16 arg2, void *arg3, s16 arg4, void *arg5, void *arg6);
 
 /**
  * @note Address: 0x800A8390

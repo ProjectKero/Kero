@@ -173,8 +173,8 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/fn_8006D57C.h"
 #include "game/fn_8006E3AC.h"
 #include "game/fn_80095334.h"
+#include "game/fn_800B1B38.h"
     extern void fn_800CC770(s32 a, s32 b);
-    extern void fn_800B1B38(void *entity);
 /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;

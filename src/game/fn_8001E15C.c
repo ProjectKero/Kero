@@ -26,8 +26,6 @@ extern f32 lbl_8029CB74;
 extern u8 lbl_80166450[0x28];
 
 extern s32 fn_8003E43C(void *a, void *b);
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
@@ -43,6 +41,8 @@ extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflection
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_800C98EC.h"
 #include "game/fn_8003E3D4.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - fn_80020134.c/fn_8001AF10.c's own sibling calls pass only (out, x), so this one genuinely differs */

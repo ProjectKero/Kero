@@ -4,8 +4,8 @@
 #include "game/FreeIndexedElementArray.h"
 #include "game/sweep/fn_80010130.h"
 #include "game/fn_8001013C.h"
+#include "game/fn_800BDAA8.h"
 
-extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 
 extern s32 g_actorManager;
 

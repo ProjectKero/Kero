@@ -19,6 +19,8 @@
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
+#include "game/fn_800AE208.h"
+#include "game/fn_800B1C58.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
@@ -64,7 +66,6 @@ extern void *fn_8012D754(s32 count);
  * already-in-use slot back to this same freshly-allocated baseline.
  * Stored at g_actorManager+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
-extern void *fn_800AE208(s32 count);
 
 extern s32 fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
@@ -99,7 +100,6 @@ extern f32 lbl_8029ED14;
 /* Real signature/purpose unconfirmed - only ever referenced here by its
  * address (never called), to register as a callback via
  * MaybeSetPoolNodeReleaseHook below. */
-extern void fn_800B1C58(void);
 
 /**
  * @note Address: 0x800AD8F8

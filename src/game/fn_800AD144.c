@@ -2,11 +2,11 @@
 #include "game/fn_800AD144.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/fn_800CBD58.h"
+#include "game/fn_800A6118.h"
+#include "game/fn_800BDD28.h"
 
 /* real signature, game/ActorInitValueSecondHopTargets.c */
 extern void fn_80022718(s32 actorManager);
-extern void fn_800BDD28(s32 actorManager);
-extern void fn_800A6118(s32 a, f32 dt);
 
 /**
  * @note Address: 0x800AD144

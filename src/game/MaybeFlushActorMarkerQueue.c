@@ -5,6 +5,8 @@
 #include "game/DrawEngineFlush.h"
 #include "game/MaybeDrawActorMarkerGeometry.h"
 #include "game/MaybeGetIndirectArrayField0x8.h"
+#include "game/fn_800B9AAC.h"
+#include "game/fn_800B9AEC.h"
 
 extern void *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
@@ -13,8 +15,6 @@ extern f32 lbl_8029ED20;
 /* Real signatures unconfirmed - each one's arg count/type is derived
  * directly from this function's own call sites, same convention as
  * every other first-time-decompile file in this project. */
-extern s32 fn_800B9AEC(s32 slot);
-extern void fn_800B9AAC(s32 slot);
 /* No shared header (game/GetIndirectArrayField0x8.c's own definition
  * is the only prior use, and it doesn't declare one either) - same
  * local-

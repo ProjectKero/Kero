@@ -25,6 +25,7 @@
 #include "game/fn_80021FE8.h"
 #include "game/fn_8002226C.h"
 #include "game/fn_80022368.h"
+#include "game/fn_800BCD38.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -43,7 +44,6 @@ extern void fn_800111F4(s32 a, s32 b);
  * class as game/fn_80095194.c's own documented fn_800BC6D0 case), not
  * reconciled here, flagged honestly rather than guessed. */
 extern void fn_800BCC38(void *actor, void *anim, s32 flag);
-extern void fn_800BCD38(void *actor, void *anim);
 extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
 extern void fn_8004F678(void);
 /* 2 real declared shapes exist elsewhere for this address:

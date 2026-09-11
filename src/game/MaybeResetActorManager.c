@@ -7,6 +7,7 @@
 #include "game/SetVec3Fields.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/fn_800638D4.h"
+#include "game/fn_800B9B20.h"
 
 /* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
  * confirmed via ground-truth disasm (build/GKREB2/asm/game/
@@ -38,7 +39,6 @@ extern void fn_8013BA7C(s32 a);
 extern void MaybeResetIndexedArraySlot(s32 a);
 extern void fn_80136408(void);
 extern void fn_8013AFD4(void *a);
-extern void fn_800B9B20(void);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
  * onto the call's own stack argument area, confirmed via disasm) - a

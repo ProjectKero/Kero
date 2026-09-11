@@ -23,6 +23,7 @@
 #include "game/fn_80021FE8.h"
 #include "game/fn_8002226C.h"
 #include "game/fn_80022368.h"
+#include "game/fn_800BCD38.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,7 +38,6 @@ extern void fn_800111F4(s32 a, s32 b);
  * comment already documents for this address - kept in the 3-arg shape
  * this call site's own ground-truth disasm confirms (actor, anim, flag). */
 extern void fn_800BCC38(void *actor, void *anim, s32 flag);
-extern void fn_800BCD38(void *actor, void *anim);
 extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
 /* This cluster's own already-established 0-arg shape (game/fn_80095BFC.c) -
  * a DIFFERENT, 1-arg shape (`fn_8004F678(void *levelData)`) exists at

@@ -14,6 +14,9 @@
 #include "game/fn_800ABF8C.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
+#include "game/fn_800BD6A8.h"
+#include "game/fn_800BD73C.h"
+#include "game/fn_800BDAA8.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,10 +30,7 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
  * for the same still-undecompiled callee's other confirmed call sites. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 extern void fn_800111F4(s32 a, s32 b);
-extern void fn_800BD6A8(void *ctx, void *pos);
-extern void fn_800BD73C(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);
-extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
 extern void fn_8012C2B0(void *ctx, s32 a);
 extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */

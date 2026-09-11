@@ -6,8 +6,9 @@
 #include "game/fn_8000DA6C.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/MaybeGetIndirectArrayField0x8.h"
+#include "game/fn_800B9AEC.h"
 
-extern s32 fn_800B9AEC(s32 slot); /* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
+/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 /* game/GetIndirectArrayField0x8.c's own extern */
 extern u8 lbl_801662F8[0x108]; /* array of 0x18-byte "box" records, same stride fn_8000E3A4.c's own fn_800A5E64 call sites use */
 extern f32 lbl_8029C9AC;

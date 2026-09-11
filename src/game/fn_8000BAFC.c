@@ -20,6 +20,8 @@
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
+#include "game/fn_800BDAA8.h"
+#include "game/fn_800BDCAC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,8 +38,6 @@ extern void fn_800111F4(s32 a, s32 b);
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (ctx, index, arg2) confirmed via this function's own 4 call sites. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
-extern void fn_800BDAA8(void *ctx, void *pos, s32 flag);
-extern void fn_800BDCAC(void *ctx, s32 a, void *b, f32 c);
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
  * dead/reused value at this call site (game/lbl_80262718's own +0x6A
  * field, left over from the preceding `fn_80134D70` block above), not a

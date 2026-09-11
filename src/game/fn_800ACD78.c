@@ -6,13 +6,13 @@
 #include "game/fn_8012C874.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_80063760.h"
+#include "game/fn_800A61D8.h"
 
 extern u8 lbl_80262718[0x15C]; /* real per-fog-zone record, field offsets 0x150/0x154/0x158 read below */
 extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
 extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average */
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
 
-extern void fn_800A61D8(s32 a, void *b);
 extern s32 fn_800AE1AC(s32 a);
 extern void fn_8013A5B8(void *a);
 extern void fn_8012DD0C(void *a, s32 b);

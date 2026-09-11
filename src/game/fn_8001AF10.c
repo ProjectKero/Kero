@@ -17,6 +17,8 @@
 #include "game/fn_80006F3C.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
+#include "game/fn_800B32D0.h"
+#include "game/fn_800B7328.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -48,8 +50,6 @@ extern f32 lbl_8029CB80;
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
 extern s32 fn_800AFFB4(void *out, s32 x);
-extern s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
-extern s32 fn_800B32D0(void *hitNode, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 /* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
