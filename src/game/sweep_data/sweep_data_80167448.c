@@ -24,7 +24,16 @@
  * arbitrary chunking). Also cross-referenced every symbol name
  * against the whole existing codebase for an already-known real
  * type/accessor before finalizing - see individual symbol comments
- * below where one was found and retyped accordingly. */
+ * below where one was found and retyped accordingly.
+ *
+ * Every local `extern void Name(void);` below is a pure address-taking
+ * placeholder for a `(void*)Name` (or `(void*)((u8*)Name + offset)`)
+ * relocation-table entry, never actually called through this
+ * declaration - so it doesn't matter that several of these targets'
+ * real, independently-decompiled signatures elsewhere take real
+ * arguments; only the address is ever used here. Same convention as
+ * game/ActorInitValueHandlers.c's own top comment for the same
+ * pattern. */
 
 #include <dolphin/types.h>
 #include "game/SongBank.h"

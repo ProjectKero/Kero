@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/fn_8009D334.h"
+#include "game/fn_800AF078.h"
 
 extern s32 MaybeGetConfigField0x30(void);
-extern s32 fn_8009D334(void *ctx, s32 code);
-extern void fn_800AF078(s32 a);
 
 /**
  * @note Address: 0x8009DF78

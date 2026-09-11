@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/fn_8009D334.h"
 
-extern s32 fn_8009D334(void *a, s32 b);
 
 /**
  * @note Address: 0x8009E03C

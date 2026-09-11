@@ -72,6 +72,13 @@ extern void MaybeExitSlideshowState(void);
 extern void MaybeInitVsSetupState(void);
 extern void UpdateVsSetupState(void);
 extern void MaybeExitVsSetupState(void);
+/* Real signature is 4-arg (include/game/CharacterSelectState.h) - this
+ * 0-arg `void(void)` shape matches every other entry's own local extern
+ * here, since all of g_gameStates' entries are stored/cast through the
+ * single uniform `GameStateFunc` (`void (*)(void)`) pointer type
+ * (game/GameState.h) and only ever invoked through that cast, never
+ * called directly with this declaration's own signature. Same
+ * intentional pattern as every sibling entry above. */
 extern void InitCharacterSelectState(void);
 extern void UpdateCharacterSelectState(void);
 extern void ExitCharacterSelectState(void);
