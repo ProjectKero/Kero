@@ -2704,13 +2704,13 @@ TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c:
 	.text       start:0x800F4F6C end:0x800F505C
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c:
-	.text       start:0x800F505C end:0x800F5094
+	.text       start:0x800F505C end:0x800F5150
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c:
 	.text       start:0x800F5150 end:0x800F54F4
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
-	.text       start:0x800F5728 end:0x800F5748
+	.text       start:0x800F5710 end:0x800F5784
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c:
 	.text       start:0x800F5784 end:0x800F598C
@@ -2719,7 +2719,7 @@ TRK_MINNOW_DOLPHIN/Portable/TargetGetPC.c:
 	.text       start:0x800F598C end:0x800F599C
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_9.c:
-	.text       start:0x800F5A84 end:0x800F5C54
+	.text       start:0x800F599C end:0x800F5C54
 
 TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c:
 	.text       start:0x800F5C54 end:0x800F5E70

@@ -214,7 +214,7 @@ DSError TRKTargetAccessExtended2(u16 first, u16 last, MessageBuffer *msg, u32 *l
 DSError TRKTargetFlushCache(u8 options, void *start, void *end);
 DSError TRKTargetStop(void);
 u32 TRKTargetGetPC(void);
-DSError TRKTargetSingleStep(u8 count, BOOL isOver);
+DSError TRKTargetSingleStep(u32 count, BOOL isOver);
 DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL isOver);
 void SetUseSerialIO(u8 value);
 u8 GetUseSerialIO(void);

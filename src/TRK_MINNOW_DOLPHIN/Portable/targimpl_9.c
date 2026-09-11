@@ -10,6 +10,11 @@
  * exceptionDetected@0xd) - each TU views the fields it actually needs. */
 extern u8 gTRKExceptionStatus[0x10];
 
+/* real total size 0x430 confirmed via symbols.txt; used below by
+ * TRKTargetEnableTrace/AddExceptionInfo/AddStopInfo, see the 2nd extern
+ * further down for the full field-offset documentation. */
+extern u8 gTRKCPUState[0x430];
+
 /* real pikmin2 address 0x800BF5F8/size 0x4C - kept as its own static
  * function (matching ac-decomp's real source) so -inline auto folds it at
  * this call site exactly like retail, same N/A-address-inline pattern as
@@ -23,6 +28,90 @@ static DSError TRKTargetReadInstruction(void *data, u32 start) {
 
     if (error == DS_NoError && registersLength != 4) {
         error = DS_InvalidMemory;
+    }
+
+    return error;
+}
+
+/* TRKTargetEnableTrace/TRKTargetDoStep (pikmin2/ac-decomp both Address:
+ * N/A) have no real address of their own - a separate TU needs its own
+ * static copy for -inline auto to fold them away at their call sites here,
+ * same N/A-function pattern as targimpl_7.c's own copies (that file's own
+ * comment documents the 2 real divergences from pikmin2/ac-decomp's
+ * literal source: gTRKState.isStopped is set directly, not via
+ * TRKTargetSetStopped(), and TRKStepStatus.type is really a single byte). */
+static DSError TRKTargetEnableTrace(BOOL val) {
+    if (val) {
+        *(u32 *) (gTRKCPUState + 0x1f8) = (*(u32 *) (gTRKCPUState + 0x1f8) | 0x400);
+    } else {
+        *(u32 *) (gTRKCPUState + 0x1f8) = (*(u32 *) (gTRKCPUState + 0x1f8) & ~0x400);
+    }
+    return DS_NoError;
+}
+
+static DSError TRKTargetDoStep(void) {
+    gTRKStepStatus.active = TRUE;
+    TRKTargetEnableTrace(TRUE);
+
+    if (gTRKStepStatus.type == DSSTEP_IntoCount || gTRKStepStatus.type == DSSTEP_OverCount) {
+        gTRKStepStatus.count--;
+    }
+
+    /* real Kero disasm: gTRKState.isStopped set directly here, not via a
+     * TRKTargetSetStopped() call - that function lives in a different
+     * translation unit (targimpl_3.c) so -inline auto can't fold a call
+     * to it here even though it's trivial; same divergence already
+     * documented at targimpl_7.c's own copy of this exact helper. */
+    gTRKState.isStopped = FALSE;
+    return DS_NoError;
+}
+
+/**
+ * @note Address: 0x800F599C
+ * @note Size: 0x7C
+ *
+ * Landed against ac-decomp's real source (targimpl.c) - prepended, exactly
+ * contiguous with TRKTargetSingleStep below (own file, not contiguous with
+ * targimpl_8.c/TargetGetPC.c on the other side). Real Kero signature (see
+ * trk.h) uses `isOver` for ac-decomp's `stepOver`.
+ */
+DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL isOver) {
+    DSError error = DS_NoError;
+
+    if (isOver) {
+        error = DS_UnsupportedError;
+    } else {
+        gTRKStepStatus.type = DSSTEP_IntoRange;
+        gTRKStepStatus.rangeStart = rangeStart;
+        gTRKStepStatus.rangeEnd = rangeEnd;
+        error = TRKTargetDoStep();
+    }
+
+    return error;
+}
+
+/**
+ * @note Address: 0x800F5A18
+ * @note Size: 0x6C
+ *
+ * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
+ * contiguous with TRKTargetStepOutOfRange above and with
+ * TRKTargetAddExceptionInfo below. `count` really is u32 at this level
+ * (matching ac-decomp) despite its sole real caller (msghndlr.c's
+ * TRKDoStep) only ever passing a u8 local - retail stores the raw
+ * incoming register straight into gTRKStepStatus.count with no defensive
+ * mask, confirmed via disasm/raw_bytes_match (a u8 parameter here would
+ * cost an extra clrlwi retail doesn't have).
+ */
+DSError TRKTargetSingleStep(u32 count, BOOL isOver) {
+    DSError error = DS_NoError;
+
+    if (isOver) {
+        error = DS_UnsupportedError;
+    } else {
+        gTRKStepStatus.type = DSSTEP_IntoCount;
+        gTRKStepStatus.count = count;
+        error = TRKTargetDoStep();
     }
 
     return error;
