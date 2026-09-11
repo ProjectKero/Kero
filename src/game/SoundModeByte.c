@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/fn_8010A30C.h"
 
 extern u8 lbl_80269A00[0x480];
-extern void fn_8010A30C(s32); /* still undecompiled */
 
 /* lbl_80269A00+0xC9 is the game's own runtime sound-mode mirror byte -
  * separate from the persisted g_gameSettings.soundModeOffset option

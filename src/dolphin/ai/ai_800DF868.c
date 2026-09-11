@@ -5,6 +5,7 @@
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
+#include "dolphin/ai/fn_800DFD94.h"
 
 vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 
@@ -14,7 +15,7 @@ vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 #define AI_CONTROL_STREAM_SAMPLE_COUNT (0x20)
 #define AI_CONTROL_DSP_SAMPLE_RATE (0x40)
 
-extern void fn_800DFD94(void); /* __AI_SRC_INIT, not yet decompiled */
+/* __AI_SRC_INIT, not yet decompiled */
 
 /**
  * @note Address: 0x800F6A38 (pikmin2)

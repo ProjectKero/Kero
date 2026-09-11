@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800C98EC.h"
+#include "game/fn_800C99F0.h"
 
 /* fn_800C99F0: real signature confirmed via disasm (self-owned node ptr,
  * a caller-owned pointer forwarded through unchanged - real callers of
@@ -8,7 +9,6 @@
  * re-reads through &sp8 each iteration). Still-undecompiled (0x800C99F0,
  * size 0x544) - left as an evidenced extern, outside this pass's own
  * scope. */
-extern void *fn_800C99F0(void *node, void *arg2, f32 *outDist);
 extern f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for the search below */
 
 /* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for

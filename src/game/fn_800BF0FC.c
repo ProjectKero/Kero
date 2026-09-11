@@ -9,10 +9,10 @@
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"
 #include "game/fn_8012D7E0.h"
+#include "game/fn_800C0294.h"
+#include "game/fn_800C06AC.h"
 
 extern u64 __shl2i(s32 hi, s32 lo, u16 shift);
-extern void fn_800C0294(void *dst, s32 a, s32 b, u8 c);
-extern void fn_800C06AC(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 
 extern void *g_currentSaveSlot;
 extern s32 lbl_80169D30[]; /* real array shape unconfirmed */

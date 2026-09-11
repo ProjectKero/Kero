@@ -1,5 +1,9 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "dsp/fn_80108FFC.h"
+#include "dsp/fn_801090E0.h"
+#include "dsp/fn_80118BF8.h"
+#include "dsp/fn_801190AC.h"
 
 /* extern-sweep note: args confirmed real via ground-truth disasm (see
  * game/sweep/sweep_8010A6E8.c's own comment on both). Declared f32 return
@@ -12,12 +16,8 @@
 extern f32 Thunk_8010A6E8(u8 arg0, void *arg1);
 extern f32 Thunk_8010A708(u8 arg0, void *arg1, s32 arg2);
 extern s32 fn_80108F34(u16 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
-extern void fn_80108FFC(s32 arg0, u8 arg1, s32 arg2);
-extern void fn_801090E0(s32 arg0, u16 arg1, u16 arg2);
 extern void fn_80109248(s32 arg0);
 extern s32 fn_8010A1D8(s32 arg0);
-extern f32 fn_80118BF8(void);
-extern void fn_801190AC(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5);
 extern u32 fn_8011A274(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 extern void fn_8011A3C0(void);
 

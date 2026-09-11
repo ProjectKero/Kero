@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/vec.h>
 #include "game/fn_800CA24C.h"
+#include "game/fn_800C9F34.h"
 
 /* fn_800C9F34: real signature confirmed via disasm - a real but unused
  * leading ABI parameter (forwarded straight through from this function's
@@ -9,7 +10,6 @@
  * own local `box` below, min and max adjacent in memory), and a
  * caller-owned s32 out-flag. Still-undecompiled (0x800C9F34, size 0x2A8) -
  * left as an evidenced extern, outside this pass's own scope. */
-extern s32 fn_800C9F34(void *arg0, Vec *box, s32 *outFlag);
 
 /**
  * @note Address: 0x800CA24C

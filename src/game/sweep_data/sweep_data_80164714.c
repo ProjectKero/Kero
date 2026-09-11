@@ -43,6 +43,7 @@
 #include "game/sweep_data/fn_8002F8D8.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
+#include "game/sweep_data/fn_800CC2D4.h"
 
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
@@ -66,7 +67,6 @@ extern void fn_80022850(void);
 extern void fn_8002299C(void);
 extern void fn_800A075C(void);
 extern void fn_800A0870(void);
-extern void fn_800CC2D4(void);
 extern u8 lbl_8029BC40[];
 
 /* Real localized-asset-filename language-suffix table (found via this

@@ -18,8 +18,9 @@
  * residuals project-wide. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep/fn_800C7AFC.h"
 
-extern void fn_800C7AFC(void); /* still undecompiled */
+/* still undecompiled */
 
 void fn_800C98C0(void) {
     register s32 gqr6 = 0x0E070E07;

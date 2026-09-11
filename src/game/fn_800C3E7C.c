@@ -6,6 +6,7 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
+#include "game/fn_800C4910.h"
 
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
@@ -25,7 +26,7 @@ extern const f32 lbl_8029EF18; /* 255.0 */
  * offsets off the same base per that file's own established convention. */
 extern u8 lbl_802502B0[0x50];
 
-extern void fn_800C4910(void *state, s32 flag, s32 *color, u8 value); /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
+/* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
 
 /* Real per-render-slot texture-cache icon lookup (10 call sites in this
  * function, each preceding a Thunk_800A52D8/BindTextTexture/

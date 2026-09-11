@@ -180,6 +180,12 @@
 #include "game/sweep_data/fn_800BDDA4.h"
 #include "game/sweep_data/fn_800BDE9C.h"
 #include "game/sweep_data/fn_800BDF60.h"
+#include "game/sweep_data/fn_800BDFC0.h"
+#include "game/sweep_data/fn_800BE088.h"
+#include "game/sweep_data/fn_800BE17C.h"
+#include "game/sweep_data/fn_800BE398.h"
+#include "game/sweep_data/fn_800BE478.h"
+#include "game/sweep_data/fn_800BE6BC.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1663,12 +1669,6 @@ extern void Nop_800AA830(void);
 extern void fn_8008C654(void);
 extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
-extern void fn_800BE6BC(void);
-extern void fn_800BE478(void);
-extern void fn_800BE398(void);
-extern void fn_800BE17C(void);
-extern void fn_800BE088(void);
-extern void fn_800BDFC0(void);
 extern void fn_800BCF70(void);
 extern void fn_800BF0FC(void);
 extern void SetupHubTransitionHintWidget(void);

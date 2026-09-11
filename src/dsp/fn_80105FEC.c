@@ -2,6 +2,9 @@
 #include <math.h>
 #include "m2c_macros.h"
 #include "dsp/fn_80105FEC.h"
+#include "dsp/fn_80105B50.h"
+#include "dsp/fn_80106B88.h"
+#include "dsp/fn_80109800.h"
 
 /* Sound-object record fields confirmed by cross-reference against
  * dsp/MaybeAllocateSoundObject.c (same struct, same lbl_8029C59C free-list/
@@ -29,10 +32,7 @@ extern f32 lbl_8029FB3C;
 extern f32 lbl_8029FB40;
 extern f64 lbl_8029FB48;
 
-extern s8 fn_80109800(u8 arg0);
-extern void fn_80106B88(u32 arg0, u8 arg1, u8 arg2);
 extern f64 Thunk_800FE98C(f32 arg0);
-extern u32 fn_80105B50(u8 arg0, u32 arg1, s32 arg2);
 extern void fn_80109248(s32 arg0);
 extern s32 fn_8010A1D8(void);
 

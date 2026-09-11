@@ -12,6 +12,7 @@
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/fn_800C7A3C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,7 +38,6 @@ extern f32 lbl_8029CB3C;
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
 extern void fn_800BCC38(s32 a, void *actor, s32 zero);
-extern s32 fn_800C7A3C(void *track, f32 *pos, f32 *velAccum, f32 *normalOut, f32 threshold, f32 posY, f32 posX);
 extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
 /* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
  * its 3rd/4th params as generic void* - this file's own narrower f32*

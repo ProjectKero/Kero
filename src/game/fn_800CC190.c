@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
 #include "game/fn_800CC190.h"
+#include "game/fn_800CD290.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -14,7 +15,6 @@
  * that is passed but never read (tail-forwards to the still-undecompiled
  * marker builder fn_80119B10). Still-undecompiled (0x800CD290, size
  * 0x8C) - left as an evidenced extern, outside this pass's own scope. */
-extern void fn_800CD290(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0);
 extern f32 lbl_8029F140;
 
 /**

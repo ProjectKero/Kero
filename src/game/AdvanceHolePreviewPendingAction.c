@@ -14,10 +14,10 @@
 #include "game/sweep/fn_800BEC50.h"
 #include "game/MaybeCreateTextWindow.h"
 #include "game/MaybeUpdateTextScrollTimer.h"
+#include "game/fn_800BECD8.h"
+#include "game/fn_800BEDD8.h"
+#include "game/fn_800BEF70.h"
 
-extern s32 fn_800BEDD8(void *arg0, void **arg1, s32 arg2, s32 arg3);
-extern void fn_800BECD8(s32 *arg0);
-extern void fn_800BEF70(s32 *arg0);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */

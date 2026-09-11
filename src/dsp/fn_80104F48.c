@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "dsp/MaybeDispatchSoundObjectEvent.h"
+#include "dsp/fn_80104D30.h"
+#include "dsp/fn_80107534.h"
 
 /* Sound-object MIDI-style event handler. arg0 is an event record: +0x14
  * is the event type (switched on below), +0xC/+0x10/+0x15/+0x8 are other
@@ -19,7 +21,6 @@ extern u8 lbl_8029C58C;
 extern void *lbl_8027D870;
 extern u8 lbl_8027E604[0x100];
 
-extern s32 fn_80104D30(u8 arg0);
 extern void fn_8011B4D0(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
 extern void fn_8011BAD8(s32 arg0, u8 arg1, u8 arg2, u16 arg3);
 extern void fn_8011BBFC(u8 arg0, u8 arg1, s32 arg2);
@@ -29,8 +30,6 @@ extern void fn_80109248(s32 arg0);
  * argument split past register 6 is not independently re-verified beyond
  * m2c's own register-liveness-based reconstruction - see this file's own
  * doc comment. */
-extern s32 fn_80107534(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5,
-                        s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12);
 
 /**
  * @note Address: 0x80104F48

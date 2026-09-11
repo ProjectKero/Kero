@@ -37,7 +37,8 @@ extern s32 fn_8008AEE4(s32 flags);         /* allocates this state's own sound-s
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
-extern void fn_800CC770(s32 a, s32 b);     /* real signature unconfirmed */
+#include "game/fn_800CC770.h"
+/* real signature unconfirmed */
 /* real signature unconfirmed */
 
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
