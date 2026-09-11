@@ -21,7 +21,12 @@ extern const u8 lbl_8029BEDA;
  * at 0x800F9B30, immediately before that file's own current 0x800F9B7C
  * split boundary - out of this claim's own scope to fix). Called here
  * under its own disasm address instead so this file's own relocations
- * match retail exactly. */
+ * match retail exactly. Declared with plain `int`/`unsigned long` (not
+ * this project's own s32/u32) deliberately - real memcmp's own ANSI
+ * prototype, matching the `#define memcmp` substitution below; identical
+ * types on this platform either way, not a real disagreement with
+ * include/dolphin/dvd/dvdlow.h's own s32/u32 declaration of the same
+ * address for its own (different) real caller. */
 extern int fn_800F9B30(const void *lhs, const void *rhs, unsigned long count);
 #define memcmp fn_800F9B30
 
