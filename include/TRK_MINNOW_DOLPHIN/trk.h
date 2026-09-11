@@ -293,4 +293,24 @@ int InitMetroTRKCommTable(int hwId);
 void ReserveEXI2Port(void);
 void UnreserveEXI2Port(void);
 
+/* Real names/shapes confirmed 2026-09-10 via ac-decomp's own
+ * TRK_MINNOW_DOLPHIN/targsupp.s (identical `twui r0, 0x0`/`blr`
+ * unconditional-trap bodies, same 4-symbol source order) - this
+ * target's own compiled bodies are ALSO a bare `twi 31, r0, 0`/`blr`
+ * (an "unimplemented on this SDK build" stub family), matching byte-
+ * for-byte. TRKAccessFile's own real prototype is independently
+ * confirmed via ac-decomp's own trk.h. TRKCloseFile's own real caller
+ * (game/MSL/CloseConsole.c's __close_console) genuinely sets up 2 live
+ * registers (r3=DSMSG_CloseFile, r4=handle) before this exact `bl`, so
+ * that's this call site's own confirmed real shape - the trap body
+ * itself never reads either. TRKOpenFile/TRKPositionFile have NO
+ * confirmed C-level caller in either codebase (raw .s symbol only),
+ * so kept as plain void(void) - accurate to what's actually confirmed
+ * (their own bodies read nothing), not an asserted-but-unverified
+ * argument count. */
+u32 TRKAccessFile(u32 cmd, u32 handle, u32 *count, u8 *buffer);
+void TRKOpenFile(void);
+u32 TRKCloseFile(MessageCommandID cmd, u32 handle);
+void TRKPositionFile(void);
+
 #endif

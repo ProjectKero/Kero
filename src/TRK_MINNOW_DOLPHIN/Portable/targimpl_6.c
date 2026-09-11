@@ -152,17 +152,19 @@ DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOp
  * @note Size: 0x8
  *
  * TRK glue, real body: `twi 31, r0, 0` (unconditional trap) then `blr`.
- * Sandwiched between TRKValidMemory32 and InitMetroTRK; called (per
- * ground-truth disasm) as if it were a normal function returning a
- * DSError-style value, but its body always traps - almost certainly an
- * "unimplemented on this target" TRK protocol stub that's dead in
- * practice (TRK's message dispatch is only reachable with a debugger
- * actually attached). Real name/semantics unconfirmed - 4 byte-identical
- * siblings at 0x800F69E8/F0/F8. Appended here (address-contiguous, was
- * its own file TRK_MINNOW_DOLPHIN/Portable/targimpl_9.c before this
- * contiguity was confirmed).
+ * Sandwiched between TRKValidMemory32 and InitMetroTRK. Real name/
+ * prototype confirmed 2026-09-10 via ac-decomp's own TRK_MINNOW_DOLPHIN/
+ * targsupp.s (`TRKAccessFile: twui r0, 0x0 / blr` - the same
+ * unconditional-trap "unimplemented on this SDK build" stub, and
+ * include/TRK_MINNOW_DOLPHIN/trk.h's own confirmed C prototype) - one
+ * of 4 byte-identical siblings at 0x800F69E0/E8/F0/F8, matching
+ * ac-decomp's own 4-symbol source order exactly (TRKAccessFile/
+ * TRKOpenFile/TRKCloseFile/TRKPositionFile). Appended here (address-
+ * contiguous, was its own file TRK_MINNOW_DOLPHIN/Portable/
+ * targimpl_9.c before this contiguity was confirmed). No confirmed
+ * Kero caller for this one specifically.
  */
-ASM void MaybeTrkUnimplementedTrap1(void) {
+ASM u32 TRKAccessFile(u32 cmd, u32 handle, u32 *count, u8 *buffer) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     twi 31, r0, 0
@@ -174,9 +176,11 @@ ASM void MaybeTrkUnimplementedTrap1(void) {
  * @note Address: 0x800F69E8
  * @note Size: 0x8
  *
- * Byte-identical sibling of MaybeTrkUnimplementedTrap1.
+ * Byte-identical sibling of TRKAccessFile - see that function's own
+ * comment. No confirmed C-level prototype for this one in either
+ * codebase, kept void(void).
  */
-ASM void MaybeTrkUnimplementedTrap2(void) {
+ASM void TRKOpenFile(void) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     twi 31, r0, 0
@@ -188,17 +192,15 @@ ASM void MaybeTrkUnimplementedTrap2(void) {
  * @note Address: 0x800F69F0
  * @note Size: 0x8
  *
- * Byte-identical sibling of MaybeTrkUnimplementedTrap1. Called from
- * __close_console (formerly fn_800F73F8, identified via
- * MSL/uart_console_io.c's own cross-reference-decomp investigation as
- * the MSL __files[] console device's `close` handler - fittingly
- * unimplemented, since a debug console can't really be closed) with
- * r3=0xd3 (a message/SPR-like code) and r4=a pointer, with the return
- * value classified into 0-3 afterward - consistent with a
- * DSError-returning TRK protocol handler that this target doesn't
- * implement.
+ * Byte-identical sibling of TRKAccessFile - see that function's own
+ * comment. Called from __close_console (formerly fn_800F73F8,
+ * identified via MSL/uart_console_io.c's own cross-reference-decomp
+ * investigation as the MSL __files[] console device's `close` handler
+ * - fittingly unimplemented, since a debug console can't really be
+ * closed) with r3=DSMSG_CloseFile and r4=handle, with the return
+ * value classified into 0-3 afterward.
  */
-ASM void MaybeTrkUnimplementedTrap3(void) {
+ASM u32 TRKCloseFile(MessageCommandID cmd, u32 handle) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     twi 31, r0, 0
@@ -210,9 +212,11 @@ ASM void MaybeTrkUnimplementedTrap3(void) {
  * @note Address: 0x800F69F8
  * @note Size: 0x8
  *
- * Byte-identical sibling of MaybeTrkUnimplementedTrap1.
+ * Byte-identical sibling of TRKAccessFile - see that function's own
+ * comment. No confirmed C-level prototype for this one in either
+ * codebase, kept void(void).
  */
-ASM void MaybeTrkUnimplementedTrap4(void) {
+ASM void TRKPositionFile(void) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     twi 31, r0, 0

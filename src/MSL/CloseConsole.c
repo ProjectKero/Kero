@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <MSL/uart_console_io.h>
+#include <TRK_MINNOW_DOLPHIN/trk.h>
 
 extern s32 MaybeGetTrkDispatchWord(void); /* game/SetTrkDispatchWord.c - real IsTRKConnected getter */
-extern u8 MaybeTrkUnimplementedTrap3(s32 code, s32 handle); /* TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c - real ASM trap, own comment there already names this as __close_console's real caller/args (r3=0xd3, r4=handle). Intentional divergence from the real definition's own void(void): the asm body is an unconditional `twi 31,r0,0` that never reads any register, so void(void) is the correct signature for what the trap ITSELF does, while this richer prototype documents the calling convention this target would need if the trap were ever implemented for real - confirmed Matching (100%) either way, since the linker only resolves the symbol address. */
 
 /**
  * __close_console (was fn_800F73F8) - the MSL C runtime's `close` handler
@@ -12,10 +12,14 @@ extern u8 MaybeTrkUnimplementedTrap3(s32 code, s32 handle); /* TRK_MINNOW_DOLPHI
  * __files[] table's `close` function-pointer slot, +0x44 of each of the 3
  * stdin/stdout/stderr entries - just not independently landed until now).
  * Not address-contiguous with uart_console_io.c's own claimed range, own
- * file. Real logic: issues MaybeTrkUnimplementedTrap3(DSMSG_CloseFile=0xD3,
- * handle) - a real DSError-returning TRK protocol trap this target doesn't
- * implement (see targimpl_6.c's own comment on MaybeTrkUnimplementedTrap3)
- * - and classifies the result byte, matching the shape of ac-decomp's real
+ * file. Real logic: issues TRKCloseFile(DSMSG_CloseFile, handle) - a real
+ * TRK protocol call this target's SDK build never implements (see
+ * TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c's own comment on TRKCloseFile,
+ * and include/TRK_MINNOW_DOLPHIN/trk.h's own comment on the whole
+ * TRKAccessFile/TRKOpenFile/TRKCloseFile/TRKPositionFile family - real
+ * names/shapes confirmed via ac-decomp's own targsupp.s, byte-identical
+ * unconditional-trap bodies in the same source order) - and classifies the
+ * result byte, matching the shape of ac-decomp's real
  * TRK_MINNOW_DOLPHIN/mslsupp.c __access_file (GetTRKConnected check, trap
  * call, switch on result byte).
  */
@@ -26,7 +30,7 @@ s32 __close_console(s32 handle) {
         return 1;
     }
 
-    result = MaybeTrkUnimplementedTrap3(0xD3, handle);
+    result = (u8) TRKCloseFile(DSMSG_CloseFile, handle);
     switch (result) {
     case 0:
         return 0;
