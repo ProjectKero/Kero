@@ -54,7 +54,7 @@ DSError TRKTargetSupportRequest(void) {
         TRKPostEvent(&event);
         return DS_NoError;
     } else if ((u32) commandId == DSMSG_OpenFile) {
-        error = HandleOpenFileSupportRequest(gTRKCPUState.gpr[4], (u8) gTRKCPUState.gpr[5], gTRKCPUState.gpr[6], &ioResult);
+        error = HandleOpenFileSupportRequest((const char *) gTRKCPUState.gpr[4], (u8) gTRKCPUState.gpr[5], (u32 *) gTRKCPUState.gpr[6], &ioResult);
 
         if (ioResult == DS_IONoError && error != DS_NoError) {
             ioResult = DS_IOError;
