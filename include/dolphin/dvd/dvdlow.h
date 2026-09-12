@@ -25,6 +25,7 @@ void DVDLowReset(void);
 void __DVDInitWA(void);
 void __DVDLowSetWAType(u32 type, u32 unused);
 void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context);
+void ProcessNextCommand(void);
 BOOL DVDLowStopMotor(DVDLowCallback callback);
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
 BOOL DVDLowBreak(void);
@@ -50,9 +51,10 @@ BOOL fn_800DA414(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVD
 BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
 void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
 
-/* ProcessNextCommand()'s two dispatch targets (src/dolphin/dvd/dvdlow_6.c) -
- * real address confirmed (Read()/DVDLowSeek() call sites), not yet
- * independently landed/named. */
+/* ProcessNextCommand()'s "Read" dispatch target (real name per pikmin2's
+ * own dvdlow.c static Read()) - real address confirmed (both
+ * dolphin/dvd/dvdlow_6.c's inlined copy and dolphin/dvd/ProcessNextCommand.c's
+ * own real call site), not yet independently landed/decompiled itself. */
 void fn_800D743C(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
 /* Not yet independently landed - assigned to DVDLastState, same

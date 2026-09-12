@@ -2483,6 +2483,9 @@ dolphin/dvd/dvdlow_1.c:
 dolphin/dvd/dvdlow_6.c:
 	.text       start:0x800D7068 end:0x800D7348
 
+dolphin/dvd/ProcessNextCommand.c:
+	.text       start:0x800D7348 end:0x800D73CC
+
 dolphin/dvd/dvdlow_5.c:
 	.text       start:0x800D73CC end:0x800D743C
 
