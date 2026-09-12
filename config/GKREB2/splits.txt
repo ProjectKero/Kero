@@ -2738,12 +2738,9 @@ dolphin/gx/GXBump.c:
 	.text       start:0x800EED0C end:0x800EEDEC
 	.data       start:0x8025A2C0 end:0x8025A310
 
-dolphin/gx/GXTev_2.c:
-	.text       start:0x800EEDEC end:0x800EF49C
-	.data       start:0x8025A310 end:0x8025A338
-
 dolphin/gx/GXTev.c:
-	.text       start:0x800EF49C end:0x800EF4C4
+	.text       start:0x800EEDEC end:0x800EF4C4
+	.data       start:0x8025A310 end:0x8025A338
 
 dolphin/gx/GXPixel_2.c:
 	.text       start:0x800EF4C4 end:0x800EF80C
