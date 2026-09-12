@@ -1,6 +1,6 @@
 /* Real Dolphin SDK functions (dolphin/pad/Pad.c), all TRUE 100% (except
  * PADTypeAndStatusCallback's own documented residual) and byte-contiguous
- * with each other (0x800DDEE4-0x800DE604) - fused from 4 one-or-more-
+ * with each other (0x800DDC7C-0x800DE604) - fused from 4 one-or-more-
  * function-per-file splits (this file, PADProbeCallback.c, Pad_8.c,
  * Pad_3.c) into one file, matching pikmin2's own real single-file layout
  * (see kero_pikmin2_sdk_match memory) - per this project's standing
@@ -10,7 +10,11 @@
  * kero_sdk_gap_lifting_technique memory). Collapsed the 3
  * independently-duplicated PADDisable/PADEnable static copies (one per
  * split file) back into pikmin2's own real single shared copy of each,
- * matching pikmin2's real source exactly. */
+ * matching pikmin2's real source exactly. Also landed 2 more previously
+ * fully-unclaimed real SDK functions sitting immediately before this
+ * range (UpdateOrigin/PADOriginCallback) - both were already flagged as
+ * disasm-confirmed structural matches via extern placeholders
+ * (fn_800DDC7C/fn_800DDE20) but never landed as real C source. */
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/si.h>
@@ -31,6 +35,7 @@ extern u32 Spec;
 extern u32 CmdReadOrigin;
 extern u32 CmdCalibrate;
 extern u32 AnalogMode;
+extern u32 XPatchBits;
 
 /* PADDisable (pikmin2, Address: N/A) has no real address of its own -
  * fully inlined at both its own real call sites below (PADOriginUpdateCallback,
@@ -54,10 +59,58 @@ static void PADDisable(s32 chan) {
     OSRestoreInterrupts(enabled);
 }
 
-/* UpdateOrigin (real address 0x800DDC7C, size 0x1A4) is still unclaimed
- * (symbols.txt: fn_800DDC7C) - disasm-confirmed structural match to
- * pikmin2's own Pad.c UpdateOrigin, not landed as C source in this pass. */
-extern void fn_800DDC7C(s32 chan);
+/**
+ * @note Address: 0x800DDC7C
+ * @note Size: 0x1A4
+ *
+ * Direct port of pikmin2's real Dolphin/pad/Pad.c UpdateOrigin -
+ * confirmed via disasm cross-check against pikmin2's own source (exact
+ * 0x1A4-byte size match) before writing.
+ */
+static void UpdateOrigin(s32 chan) {
+    PADStatus *origin;
+    u32 chanBit = PAD_CHAN0_BIT >> chan;
+
+    origin = &Origin[chan];
+    switch (AnalogMode & 0x700) {
+    case 0x0:
+    case 0x500:
+    case 0x600:
+    case 0x700:
+        origin->triggerLeft &= ~15;
+        origin->triggerRight &= ~15;
+        origin->analogA &= ~15;
+        origin->analogB &= ~15;
+        break;
+    case 0x100:
+        origin->substickX &= ~15;
+        origin->substickY &= ~15;
+        origin->analogA &= ~15;
+        origin->analogB &= ~15;
+        break;
+    case 0x200:
+        origin->substickX &= ~15;
+        origin->substickY &= ~15;
+        origin->triggerLeft &= ~15;
+        origin->triggerRight &= ~15;
+        break;
+    case 0x300:
+        break;
+    case 0x400:
+        break;
+    }
+
+    origin->stickX -= 128;
+    origin->stickY -= 128;
+    origin->substickX -= 128;
+    origin->substickY -= 128;
+
+    if (XPatchBits & chanBit) {
+        if (64 < origin->stickX && (SIGetType(chan) & 0xFFFF0000) == SI_GC_CONTROLLER) {
+            origin->stickX = 0;
+        }
+    }
+}
 
 /**
  * @note Address: 0x800DDEE4
@@ -73,7 +126,7 @@ void PADOriginUpdateCallback(s32 chan, u32 error, OSContext *context) {
     }
 
     if (!(error & (SI_ERROR_UNDER_RUN | SI_ERROR_OVER_RUN | SI_ERROR_NO_RESPONSE | SI_ERROR_COLLISION))) {
-        fn_800DDC7C(chan);
+        UpdateOrigin(chan);
     }
 
     if (error & SI_ERROR_NO_RESPONSE) {
@@ -179,11 +232,21 @@ static void DoResetTypeBase(u32 *typeBase) {
     SIGetTypeAsync(ResettingChan, (SITypeAndStatusCallback) PADTypeAndStatusCallback);
 }
 
-/* PADOriginCallback (real address 0x800DDE20, size 0xC4) is still
- * unclaimed (symbols.txt: fn_800DDE20) - disasm-confirmed structural/
- * size match to pikmin2's own Pad.c PADOriginCallback, not landed as
- * C source in this pass. */
-extern void fn_800DDE20(s32 chan, u32 error, OSContext *context);
+/**
+ * @note Address: 0x800DDE20
+ * @note Size: 0xC4
+ *
+ * Direct port of pikmin2's real Dolphin/pad/Pad.c PADOriginCallback -
+ * confirmed via disasm cross-check against pikmin2's own source (exact
+ * 0xC4-byte size match) before writing.
+ */
+static void PADOriginCallback(s32 chan, u32 error, OSContext *context) {
+    if (!(error & (SI_ERROR_UNDER_RUN | SI_ERROR_OVER_RUN | SI_ERROR_NO_RESPONSE | SI_ERROR_COLLISION))) {
+        UpdateOrigin(ResettingChan);
+        PADEnable(ResettingChan);
+    }
+    DoReset();
+}
 
 /**
  * @note Address: 0x800DE088
@@ -280,13 +343,13 @@ void PADTypeAndStatusCallback(s32 chan, u32 type) {
 
     if (!(type & SI_GC_WIRELESS) || (type & SI_WIRELESS_IR)) {
         if (recalibrate) {
-            rc = SITransfer(resettingChan, &CmdCalibrate, 3, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) fn_800DDE20, 0);
+            rc = SITransfer(resettingChan, &CmdCalibrate, 3, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) PADOriginCallback, 0);
         } else {
-            rc = SITransfer(resettingChan, &CmdReadOrigin, 1, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) fn_800DDE20, 0);
+            rc = SITransfer(resettingChan, &CmdReadOrigin, 1, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) PADOriginCallback, 0);
         }
     } else if ((type & SI_WIRELESS_FIX_ID) && (type & SI_WIRELESS_CONT_MASK) == SI_WIRELESS_CONT && !(type & SI_WIRELESS_LITE)) {
         if (type & SI_WIRELESS_RECEIVED) {
-            rc = SITransfer(resettingChan, &CmdReadOrigin, 1, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) fn_800DDE20, 0);
+            rc = SITransfer(resettingChan, &CmdReadOrigin, 1, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback) PADOriginCallback, 0);
         } else {
             rc = SITransfer(resettingChan, &CmdProbeDevice(typeBase, resettingChan), 3, TypeBaseOrigin(typeBase, resettingChan), 8, (SICallback) PADProbeCallback, 0);
         }

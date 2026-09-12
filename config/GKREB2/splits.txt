@@ -2654,7 +2654,7 @@ dolphin/pad/Pad_6.c:
 	.rodata     start:0x801638C8 end:0x801638D8
 
 dolphin/pad/Pad_7.c:
-	.text       start:0x800DDEE4 end:0x800DE604
+	.text       start:0x800DDC7C end:0x800DE604
 
 dolphin/pad/Pad_4.c:
 	.text       start:0x800DE718 end:0x800DEB68
