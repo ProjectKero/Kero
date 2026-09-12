@@ -2480,16 +2480,7 @@ game/OSInternalStateGap4a.c:
 	.sbss       start:0x8029C2C4 end:0x8029C3BC
 
 dolphin/dvd/dvdfs.c:
-	.text       start:0x800D7EA4 end:0x800D7EDC
-
-dolphin/dvd/dvdfs_3.c:
-	.text       start:0x800D7EDC end:0x800D84E0
-
-dolphin/dvd/dvdfs_2.c:
-	.text       start:0x800D84E0 end:0x800D870C
-
-dolphin/dvd/dvdfs_4.c:
-	.text       start:0x800D870C end:0x800D8828
+	.text       start:0x800D7EA4 end:0x800D8828
 
 game/Nop_800D8828.c:
 	.text       start:0x800D8828 end:0x800D882C
