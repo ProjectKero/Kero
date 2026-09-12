@@ -2,17 +2,18 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/hw_regs.h>
+#include <dolphin/gx/GXInit.h>
 #include "dolphin/vi/getCurrentFieldEvenOdd.h"
 
 /* real SDK name, verbatim (tww vi.c) */
 BOOL IsInitialized;
 u32 retraceCount;
-BOOL flushFlag; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush (vi_4.c) can reference it */
-OSThreadQueue retraceQueue; /* real SDK name, verbatim (ac-decomp vi.c); non-static so VIWaitForRetrace (vi_2.c) can reference it */
+BOOL flushFlag; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush below can reference it */
+OSThreadQueue retraceQueue; /* real SDK name, verbatim (ac-decomp vi.c); non-static so VIWaitForRetrace (merged from vi_2.c) can reference it */
 static VIRetraceCallback PreCB;
 static VIRetraceCallback PostCB;
 
-/* real SDK names, verbatim (tww vi.c); non-static so VIFlush (vi_4.c) can reference them */
+/* real SDK names, verbatim (tww vi.c); non-static so VIFlush below can reference them */
 u32 encoderType; /* getEncoderType() always returns 1 in tww and is inlined away in VIInit here */
 s16 displayOffsetH;
 s16 displayOffsetV;
@@ -23,10 +24,10 @@ u32 changeMode;
  * changed with nothing in between */
 
 /* shdwChangeMode/shdwChanged real names verbatim (tww/ac-decomp vi.c);
- * non-static so VIFlush (vi_4.c) can reference them */
+ * non-static so VIFlush below can reference them */
 u32 shdwChangeMode;
 u64 shdwChanged;
-u64 changed; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush (vi_4.c) can reference it */
+u64 changed; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush below can reference it */
 
 /* real SDK struct, verbatim (tww vi.c) - full field list confirmed via
  * getTiming()'s real per-entry stride (0x26/38 bytes, matches exactly) and
@@ -68,7 +69,12 @@ typedef struct VITiming {
  * offset is a fixed +0xF0 from Pikmin 2's, exactly the size of that prefix;
  * regs[]'s own presence confirmed by VIInit writing regs[VI_DISP_CONFIG] at
  * this struct's offset 2, matching Pikmin 2's real `regs[VI_DISP_CONFIG] =
- * dspCfg;` line exactly). */
+ * dspCfg;` line exactly). Every function below in this file is a genuine
+ * fragment of this one real SDK vi.c TU (confirmed via address contiguity,
+ * numbered-suffix file history, and per-function doc comments below) - all
+ * previously-separate per-function partial views of this struct (each
+ * modeling only the fields it needed) have been consolidated into this one
+ * real definition as part of that fusion. */
 typedef struct VIPositionInfo {
     u16 regs[60];
     u16 shdwRegs[60];
@@ -108,9 +114,11 @@ typedef struct VIPositionInfo {
 VIPositionInfo HorVer;
 
 extern VITiming* CurrTiming;
-u32 CurrTvMode;  /* real backing storage - scope:local per symbols.txt, but dolphin/vi/vi_6.c's own extern also needs it visible; see game/OSInternalStateGap1a.c's top comment for the general "scope:local fields need a real owning-file definition" pattern this follows */
+u32 CurrTvMode;  /* real backing storage - scope:local per symbols.txt, but this file's own VIGetTvFormat needs it visible; see game/OSInternalStateGap1a.c's top comment for the general "scope:local fields need a real owning-file definition" pattern this follows */
 extern u32 CurrBufAddr;
 extern u32 NextBufAddr;
+extern u32 FBSet; /* real SDK name, verbatim (pikmin2 vi.c: `static u32 FBSet;`) */
+extern u32 g_printedDebugPalCaution; /* one-shot guard for the VIConfigure caution message below - inlined there rather than a separate PrintDebugPalCaution call, unlike pikmin2's own source */
 
 /* real SDK name/string, verbatim (tww vi.c) - byte content confirmed directly
  * from the retail DOL at 0x80259410 (build date differs from tww's, real SDK
@@ -151,10 +159,10 @@ static const u16 taps[25] = {
 
 /* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
  * exact SDK build match, see [[kero_pikmin2_sdk_match]] memory). Real SDK
- * declares this `static` too, but VIConfigure (src/dolphin/vi/vi_5.c, a
- * separate TU in this project's per-function file split) is a second real
- * caller, so it's non-static here purely as a decomp-tooling necessity -
- * same pattern already used for other cross-file HorVer dependencies. */
+ * declares this `static` too, but VIConfigure below is a second real caller
+ * (this project's per-function decomp file split previously put it in a
+ * separate TU, since fused back into this one file - non-static kept as-is
+ * for now, not yet re-verified as safe to revert to static). */
 VITiming* getTiming(VITVMode mode) {
     switch (mode) {
     case 0: /* VI_TVMODE_NTSC_INT */
@@ -251,7 +259,12 @@ void __VIInit(s32 mode) {
     }
 }
 
-/* real SDK name, verbatim (tww/ac-decomp vi.c) */
+/* real SDK name, verbatim (tww/ac-decomp vi.c) - shared by both VISetRegs
+ * below and VIFlush below (this project's per-function decomp file split
+ * previously duplicated this same body into 2 separate TUs, each fully
+ * inlining its own copy with no out-of-line symbol - confirmed via nm on
+ * both prior .o files - so collapsing to one shared definition here doesn't
+ * change either call site's codegen). */
 static s32 cntlzd(u64 bit)
 {
     u32 hi;
@@ -551,4 +564,697 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
     OSWakeupThread(&retraceQueue);
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(context);
+}
+
+/* real SDK macro, verbatim (pikmin2 vi.c) - matches the (u64)1 << (63-i)
+ * pattern already used directly in VIFlush below. The individual register-
+ * index macros VIConfigure/VIConfigurePan/setFbbRegs/setVerticalRegs below
+ * use (VI_DISP_CONFIG, VI_HORIZ_TIMING_*, VI_VERT_TIMING*, VI_BBI_*,
+ * VI_TOP_FIELD_BASE_*, VI_BTTM_FIELD_BASE_*, VI_HSW, VI_HSR, VI_WIDTH,
+ * VI_CLOCK_SEL, VI_DISP_INT_0/0U) all come from dolphin/hw_regs.h, already
+ * included above - this file's per-function decomp split previously
+ * red-defined local copies of the same macros in a now-removed separate TU
+ * that didn't include hw_regs.h itself; fusing back into this file made
+ * those local copies redundant with hw_regs.h's real ones. */
+#define VI_BITMASK(index) (1ull << (63 - (index)))
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * confirmed live caller: VIConfigure below. Writes the shadow `regs[]`
+ * (HorVer.regs, not the live __VIRegs MMIO) - confirmed via disasm
+ * (HorVer-relative offset 0x6c, matching regs[VI_CLOCK_SEL]'s byte
+ * offset).
+ *
+ * 2026-09-06: permuter-assisted register-allocation improvement, 82.84%
+ * -> 92.49% fuzzy (78/107 -> 41/107 mismatched instructions). All 3
+ * applied changes are value-identical to the original code (verified via
+ * a real rebuild + objdiff-cli instruction comparison, not the
+ * permuter's own score alone): a self-assignment `regs[VI_VERT_TIMING_ODD_U]
+ * = regs[VI_VERT_TIMING_ODD_U] << 0` inside the `black` branch (the real
+ * value is unconditionally overwritten right after regardless of branch,
+ * so this has no observable effect - it only nudges scheduling); dropping
+ * a redundant `<< 0` on that same later real write; and caching
+ * `d * dispPosY` (as a plain `int`, matching retail's own promoted type -
+ * declaring it `s32`/`long` instead measurably regressed the match,
+ * a real MWCC int-vs-long codegen distinction at identical bit width)
+ * across its 2 uses in the odd-dispPosY branch. A separate
+ * higher-scoring permuter candidate that changed the function's return
+ * type from `void` to `unsigned char` (still never returning a value)
+ * was REJECTED despite scoring lower - it would misrepresent the real,
+ * pikmin2-confirmed `void` signature purely to trick the scheduler.
+ * Remaining residual is a genuine register-role rotation (r11/r12 vs
+ * r29-r31) plus one real scheduling difference where retail re-derives
+ * the HorVer struct's base address a second time mid-function (implying
+ * r11 gets reused as scratch there in retail but not in this compile) -
+ * not chased further this pass. */
+static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black) {
+    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c;
+    int cachedDPosScaled;
+    u16 d;
+
+    if (HorVer.regs[VI_CLOCK_SEL] & 1) {
+        c = 1;
+        d = 2;
+    } else {
+        c = 2;
+        d = 1;
+    }
+
+    if (dispPosY % 2 == 0) {
+        actualPrbOdd = (u16) (prbOdd + d * dispPosY);
+        actualPsbOdd = (u16) (psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
+        actualPrbEven = (u16) (prbEven + d * dispPosY);
+        actualPsbEven = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
+    } else {
+        cachedDPosScaled = d * dispPosY;
+        actualPrbOdd = (u16) (prbEven + cachedDPosScaled);
+        actualPsbOdd = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
+        actualPrbEven = (u16) (prbOdd + cachedDPosScaled);
+        actualPsbEven = (u16) (psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
+    }
+
+    actualAcv = (u16) (dispSizeY / c);
+
+    if (black) {
+        actualPrbOdd += 2 * actualAcv - 2;
+        actualPsbOdd += 2;
+        actualPrbEven += 2 * actualAcv - 2;
+        actualPsbEven += 2;
+        actualAcv = 0;
+        HorVer.regs[VI_VERT_TIMING_ODD_U] = HorVer.regs[VI_VERT_TIMING_ODD_U] << 0;
+    }
+
+    HorVer.regs[VI_VERT_TIMING] = (u16) (equ | actualAcv << 4);
+    changed |= VI_BITMASK(VI_VERT_TIMING);
+
+    HorVer.regs[VI_VERT_TIMING_ODD_U] = (u16) actualPrbOdd;
+    changed |= VI_BITMASK(VI_VERT_TIMING_ODD_U);
+
+    HorVer.regs[VI_VERT_TIMING_ODD] = (u16) actualPsbOdd << 0;
+    changed |= VI_BITMASK(VI_VERT_TIMING_ODD);
+
+    HorVer.regs[VI_VERT_TIMING_EVEN_U] = (u16) actualPrbEven << 0;
+    changed |= VI_BITMASK(VI_VERT_TIMING_EVEN_U);
+
+    HorVer.regs[VI_VERT_TIMING_EVEN] = (u16) actualPsbEven << 0;
+    changed |= VI_BITMASK(VI_VERT_TIMING_EVEN);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * `hv` is passed by VIConfigure/VIConfigurePan below as
+ * `(u8*)&HorVer + 0xF0`, i.e. pikmin2's OWN (no regs/shdwRegs prefix) struct
+ * addressing, NOT this file's Kero-absolute VIPositionInfo (which is
+ * +0xF0 shifted) - every field below is confirmed via disasm using
+ * PIKMIN2-relative offsets (Kero-absolute minus 0xF0): 0x2C=wordPerLine,
+ * 0x30=bufAddr, 0x16=panPosX, 0xE=adjPanPosY, 0x20=xfbMode, 0x3C=xof,
+ * 0x44=is3D, 0x48=rbufAddr - all match VIConfigure's own already-confirmed
+ * field roles exactly. The 4 written HorVer.regs[] indices (14/15/18/19 for
+ * tfbb/bfbb, 16/17/20/21 for rtfbb/rbfbb, only in 3D) are the real
+ * VI_TOP_FIELD_BASE_LEFT/_U, VI_BTTM_FIELD_BASE_LEFT/_U, and their RIGHT
+ * counterparts per hw_regs.h - an exact semantic match (top/bottom field
+ * framebuffer base registers, left=2D/main, right=3D second eye). */
+void setFbbRegs(u8 *hv, u32 *tfbb, u32 *bfbb, u32 *rtfbb, u32 *rbfbb) {
+    u32 rowStride = *(u8 *) (hv + 0x2C) << 5;
+    BOOL swapFields;
+    BOOL overflow;
+
+    *tfbb = (u32) (*(s32 *) (hv + 0x30) + (((*(u16 *) (hv + 0x16) * 2) & 0xFFFFFFE0) + (rowStride * *(u16 *) (hv + 0xE))));
+    *bfbb = (*(s32 *) (hv + 0x20) == 0) ? *tfbb : *tfbb + rowStride;
+
+    swapFields = (*(u16 *) (hv + 0xA) % 2) == 1;
+    if (swapFields) {
+        u32 tmp = *tfbb;
+        *tfbb = *bfbb;
+        *bfbb = tmp;
+    }
+    *tfbb &= 0x3FFFFFFF;
+    *bfbb &= 0x3FFFFFFF;
+
+    if (*(s32 *) (hv + 0x44) != 0) {
+        *rtfbb = (u32) (*(s32 *) (hv + 0x48) + (((*(u16 *) (hv + 0x16) * 2) & 0xFFFFFFE0) + (rowStride * *(u16 *) (hv + 0xE))));
+        *rbfbb = (*(s32 *) (hv + 0x20) == 0) ? *rtfbb : *rtfbb + rowStride;
+
+        if (swapFields) {
+            u32 tmp = *rtfbb;
+            *rtfbb = *rbfbb;
+            *rbfbb = tmp;
+        }
+        *rtfbb &= 0x3FFFFFFF;
+        *rbfbb &= 0x3FFFFFFF;
+    }
+
+    overflow = !((*tfbb < 0x01000000U) && (*bfbb < 0x01000000U) && (*rtfbb < 0x01000000U) && (*rbfbb < 0x01000000U));
+    if (overflow) {
+        *tfbb >>= 5;
+        *bfbb >>= 5;
+        *rtfbb >>= 5;
+        *rbfbb >>= 5;
+    }
+
+    HorVer.regs[VI_TOP_FIELD_BASE_LEFT_U] = (u16) *tfbb;
+    changed |= VI_BITMASK(VI_TOP_FIELD_BASE_LEFT_U);
+    HorVer.regs[VI_TOP_FIELD_BASE_LEFT] = (u16) ((overflow << 0xC) | ((*tfbb >> 0x10) | (*(u8 *) (hv + 0x3C) << 8)));
+    changed |= VI_BITMASK(VI_TOP_FIELD_BASE_LEFT);
+    HorVer.regs[VI_BTTM_FIELD_BASE_LEFT_U] = (u16) *bfbb;
+    changed |= VI_BITMASK(VI_BTTM_FIELD_BASE_LEFT_U);
+    HorVer.regs[VI_BTTM_FIELD_BASE_LEFT] = (u16) (*bfbb >> 0x10);
+    changed |= VI_BITMASK(VI_BTTM_FIELD_BASE_LEFT);
+
+    if (*(s32 *) (hv + 0x44) != 0) {
+        HorVer.regs[VI_TOP_FIELD_BASE_RIGHT_U] = (u16) *rtfbb;
+        changed |= VI_BITMASK(VI_TOP_FIELD_BASE_RIGHT_U);
+        HorVer.regs[VI_TOP_FIELD_BASE_RIGHT] = (u16) (*rtfbb >> 0x10);
+        changed |= VI_BITMASK(VI_TOP_FIELD_BASE_RIGHT);
+        HorVer.regs[VI_BTTM_FIELD_BASE_RIGHT_U] = (u16) *rbfbb;
+        changed |= VI_BITMASK(VI_BTTM_FIELD_BASE_RIGHT_U);
+        HorVer.regs[VI_BTTM_FIELD_BASE_RIGHT] = (u16) (*rbfbb >> 0x10);
+        changed |= VI_BITMASK(VI_BTTM_FIELD_BASE_RIGHT);
+    }
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * CONFIRMED beyond any structural doubt: an OSPanic call inside embeds both
+ * the real filename ("vi.c") and this exact function name verbatim
+ * ("VIConfigure(): Tried to change mode from (%d) to (%d), which is
+ * forbidden\n" - byte-identical to pikmin2's own OSErrorLine message, with
+ * Kero's build substituting plain OSPanic for OSErrorLine). Every touched
+ * HorVer field/regs[] index below lines up exactly with pikmin2's real
+ * VIConfigure, cross-checked field-by-field (see also VIInit above, which
+ * shares the identical adjDispPosX/Y clamp formula verbatim).
+ * pikmin2's separate AdjustPosition/setInterruptRegs/setPicConfig helper
+ * calls are inlined directly here instead - no separate `bl` to any of them
+ * appears in the real disasm, so Kero's build (or a later/optimized SDK
+ * revision) folds them into VIConfigure itself, same as VIInit already does
+ * for its own copy of the position-clamp logic. */
+void VIConfigure(const GXRenderModeObjKero *obj) {
+    BOOL enabled;
+    u32 newNonInter, tvInGame, tvInBootrom;
+    VITiming *tm;
+    u16 regDspCfg;
+    u16 hbeAdj;
+
+    enabled = OSDisableInterrupts();
+    newNonInter = (u32) obj->viTVmode & 3;
+
+    if (HorVer.nonInter != newNonInter) {
+        changeMode = 1;
+        HorVer.nonInter = newNonInter;
+    }
+
+    tvInBootrom = *(u32 *) 0x800000CC;
+    tvInGame = (u32) obj->viTVmode >> 2;
+
+    if ((tvInGame == VI_DEBUG_PAL) && (g_printedDebugPalCaution == 0)) {
+        g_printedDebugPalCaution = 1;
+        OSReport("***************************************\n");
+        OSReport(" ! ! ! C A U T I O N ! ! !             \n");
+        OSReport("This TV format \"DEBUG_PAL\" is only for \n");
+        OSReport("temporary solution until PAL DAC board \n");
+        OSReport("is available. Please do NOT use this   \n");
+        OSReport("mode in real games!!!                  \n");
+        OSReport("***************************************\n");
+    }
+
+    switch (tvInBootrom) {
+    case VI_MPAL:
+    case VI_NTSC:
+    case VI_GCA:
+        if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == VI_GCA) {
+            break;
+        }
+        OSPanic("vi.c", 0x774, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
+        break;
+    case VI_PAL:
+    case VI_EURGB60:
+        if (tvInGame == VI_PAL || tvInGame == VI_EURGB60) {
+            break;
+        }
+    default:
+        OSPanic("vi.c", 0x774, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
+    }
+
+    HorVer.tv = (tvInGame == VI_NTSC || tvInGame == VI_MPAL) ? tvInBootrom : tvInGame;
+
+    HorVer.dispPosX = obj->viXOrigin;
+    HorVer.dispPosY = (HorVer.nonInter == VI_NON_INTERLACE) ? (u16) ((obj->viYOrigin * 2) & 0xFFFE) : obj->viYOrigin;
+    HorVer.dispSizeX = obj->viWidth;
+    HorVer.fbSizeX = obj->fbWidth;
+    HorVer.fbSizeY = obj->xfbHeight;
+    HorVer.xfbMode = (VIXFBMode) obj->xFBmode;
+    HorVer.panSizeX = HorVer.fbSizeX;
+    HorVer.panSizeY = HorVer.fbSizeY;
+    HorVer.panPosX = 0;
+    HorVer.panPosY = 0;
+
+    HorVer.dispSizeY = ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) ? HorVer.panSizeY
+                       : (HorVer.xfbMode == VI_XFBMODE_SF)                                 ? (u16) ((2 * HorVer.panSizeY) & 0xFFFE)
+                                                                                            : HorVer.panSizeY;
+
+    HorVer.is3D = (HorVer.nonInter == VI_3D) ? TRUE : FALSE;
+
+    tm = getTiming((s32) (HorVer.tv * 4 + HorVer.nonInter));
+    HorVer.timing = tm;
+
+    /* AdjustPosition(tm->acv), inlined - identical formula to VIInit's own
+     * copy above (adjDispPosX/adjDispPosY/adjDispSizeY/adjPanPosY/
+     * adjPanSizeY), just driven by this freshly-fetched `tm` instead of the
+     * shared CurrTiming. */
+    {
+        u16 vi_dispPosXLimit = 0x2D0 - HorVer.dispSizeX;
+        s16 adjX = (s16) HorVer.dispPosX + displayOffsetH;
+
+        if (adjX > vi_dispPosXLimit) {
+            /* leave adjDispPosX unset in this branch, matching disasm */
+        } else {
+            if (adjX < 0) {
+                adjX = 0;
+            }
+            HorVer.adjDispPosX = adjX;
+        }
+    }
+
+    {
+        s16 halfLine = HorVer.dispPosY & 1;
+        s16 divisor = (HorVer.xfbMode == VI_XFBMODE_SF) ? 2 : 1;
+        s16 acv2 = (s16) (tm->acv * 2) - halfLine;
+        s16 adjY = (s16) HorVer.dispPosY + displayOffsetV;
+        s16 t1, t2;
+
+        if (adjY > halfLine) {
+            /* leave adjDispPosY unset in this branch, matching disasm */
+        } else {
+            adjY = halfLine;
+        }
+        HorVer.adjDispPosY = adjY;
+
+        t1 = (s16) HorVer.dispPosY + ((s16) HorVer.dispSizeY + displayOffsetV);
+        t2 = (t1 - acv2) > 0 ? (s16) (t1 - acv2) : 0;
+        t1 = (s16) HorVer.dispPosY + displayOffsetV;
+        HorVer.adjDispSizeY = (u16) ((HorVer.dispSizeY + ((t1 - halfLine) < 0 ? (t1 - halfLine) : 0)) - t2);
+
+        t1 = (s16) HorVer.dispPosY + displayOffsetV;
+        HorVer.adjPanPosY = (s16) (HorVer.panPosY - (((t1 - halfLine) < 0 ? (t1 - halfLine) : 0) / divisor));
+
+        t1 = (s16) HorVer.dispPosY + ((s16) HorVer.dispSizeY + displayOffsetV);
+        t2 = (t1 - acv2) > 0 ? (s16) (t1 - acv2) : 0;
+        t1 = (s16) HorVer.dispPosY + displayOffsetV;
+        HorVer.adjPanSizeY = (s16) ((HorVer.panSizeY + (((t1 - halfLine) < 0 ? (t1 - halfLine) : 0) / divisor)) - (t2 / divisor));
+    }
+
+    if (encoderType == 0) {
+        HorVer.tv = VI_DEBUG;
+    }
+
+    /* setInterruptRegs(tm), inlined - real regs[VI_DISP_INT_0]/[_0U] indices
+     * confirmed via hw_regs.h arithmetic (byte offsets 0x30/0x32). */
+    HorVer.regs[VI_DISP_INT_0U] = (u16) (((tm->nhlines % 2 != 0) ? tm->hlw : 0) + 1);
+    changed |= VI_BITMASK(VI_DISP_INT_0U);
+    HorVer.regs[VI_DISP_INT_0] = (u16) (((tm->nhlines / 2) + 1) | 0x1000);
+    changed |= VI_BITMASK(VI_DISP_INT_0);
+
+    regDspCfg = HorVer.regs[VI_DISP_CONFIG];
+    if ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) {
+        regDspCfg = (u16) ((regDspCfg & ~4) | (1 << 2));
+    } else {
+        regDspCfg = (u16) ((regDspCfg & ~4) | ((HorVer.nonInter << 2) & 4));
+    }
+    regDspCfg = (u16) ((regDspCfg & ~8) | (HorVer.is3D << 3));
+    if ((HorVer.tv == VI_DEBUG_PAL) || (HorVer.tv == VI_EURGB60) || (HorVer.tv == VI_GCA)) {
+        regDspCfg = (u16) (regDspCfg & ~0x300);
+    } else {
+        regDspCfg = (u16) ((regDspCfg & ~0x300) | (HorVer.tv << 8));
+    }
+    HorVer.regs[VI_DISP_CONFIG] = regDspCfg;
+    changed |= VI_BITMASK(VI_DISP_CONFIG);
+
+    regDspCfg = HorVer.regs[VI_CLOCK_SEL];
+    if (obj->viTVmode == 2 || obj->viTVmode == 3 || obj->viTVmode == 0x1A) {
+        /* VI_TVMODE_NTSC_PROG(2)/VI_TVMODE_NTSC_3D(3)/VI_TVMODE_GCA_PROG(0x1A) */
+        regDspCfg = (u16) ((regDspCfg & ~1) | 1);
+    } else {
+        regDspCfg = (u16) (regDspCfg & ~1);
+    }
+    HorVer.regs[VI_CLOCK_SEL] = regDspCfg;
+    changed |= 0x200;
+
+    /* setHorizontalRegs(tm, ...), inlined - real regs[VI_HORIZ_TIMING_*]
+     * indices/field packing confirmed exact match to pikmin2's own
+     * setHorizontalRegs body. */
+    HorVer.regs[VI_HORIZ_TIMING_0U] = tm->hlw;
+    changed |= VI_BITMASK(VI_HORIZ_TIMING_0U);
+    HorVer.regs[VI_HORIZ_TIMING_0L] = (u16) (tm->hce | (tm->hcs << 8));
+    changed |= VI_BITMASK(VI_HORIZ_TIMING_0L);
+    /* real formula also folds in adjDispPosX and a fixed 0x28 offset - not a
+     * plain hbe640 split, confirmed via direct disasm (not just m2c's own
+     * rendering, which obscured the adjDispPosX dependency by inlining it
+     * as a raw HorVer offset read). */
+    hbeAdj = (u16) ((tm->hbe640 + HorVer.adjDispPosX) - 0x28);
+    HorVer.regs[VI_HORIZ_TIMING_1U] = (u16) (tm->hsy | ((hbeAdj << 7) & 0xFF80));
+    changed |= VI_BITMASK(VI_HORIZ_TIMING_1U);
+    HorVer.regs[VI_HORIZ_TIMING_1L] = (u16) ((hbeAdj >> 9) | (u16) ((tm->hbs640 + HorVer.adjDispPosX + 0x28 - (0x2D0 - HorVer.dispSizeX)) * 2));
+    changed |= VI_BITMASK(VI_HORIZ_TIMING_1L);
+
+    /* setBBIntervalRegs(tm), inlined. */
+    HorVer.regs[VI_BBI_ODD_U] = (u16) (tm->bs1 | (tm->be1 << 5));
+    changed |= VI_BITMASK(VI_BBI_ODD_U);
+    HorVer.regs[VI_BBI_ODD] = (u16) (tm->bs3 | (tm->be3 << 5));
+    changed |= VI_BITMASK(VI_BBI_ODD);
+    HorVer.regs[VI_BBI_EVEN_U] = (u16) (tm->bs2 | (tm->be2 << 5));
+    changed |= VI_BITMASK(VI_BBI_EVEN_U);
+    HorVer.regs[VI_BBI_EVEN] = (u16) (tm->bs4 | (tm->be4 << 5));
+    changed |= VI_BITMASK(VI_BBI_EVEN);
+
+    /* setPicConfig(HorVer.fbSizeX, HorVer.xfbMode, HorVer.panPosX,
+     * HorVer.panSizeX, &wordPerLine, &std, &wpl, &xof), inlined. */
+    HorVer.wordPerLine = (u8) ((HorVer.fbSizeX + 0xF) / 16);
+    HorVer.std = (HorVer.xfbMode == VI_XFBMODE_SF) ? HorVer.wordPerLine : (u8) ((HorVer.wordPerLine * 2) & 0xFE);
+    HorVer.wpl = (u8) (HorVer.panPosX % 16);
+    HorVer.xof = (u8) ((HorVer.wpl + (HorVer.panSizeX + 0xF)) / 16);
+    HorVer.regs[VI_HSW] = (u16) (HorVer.std | (HorVer.xof << 8));
+    changed |= VI_BITMASK(VI_HSW);
+
+    if (FBSet) {
+        setFbbRegs((u8 *) &HorVer + 0xF0, &HorVer.tfbb, &HorVer.bfbb, &HorVer.rtfbb, &HorVer.rbfbb);
+    }
+
+    setVerticalRegs(HorVer.adjDispPosY, HorVer.adjDispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, HorVer.isBlack);
+
+    OSRestoreInterrupts(enabled);
+}
+
+/* pikmin2's real source (projectPiki/pikmin2 src/Dolphin/vi/vi.c) writes this
+ * as direct HorVer.field access with no local pointer - tried verbatim here
+ * and it measurably REGRESSED Kero's match (87 instrs, 69 mismatches vs
+ * better with the pointer form below) - Kero's specific -O4 compile wants a
+ * persistent base-address register kept live across the loop, same class of
+ * gap as VISetBlack below (matching literal C source style doesn't guarantee
+ * matching codegen - the permuter is still the right tool for this).
+ *
+ * INVESTIGATED 2026-09-06: reviewed a full decomp-permuter scaffold
+ * (best saved score 2255) for this function - REJECTED THE WHOLE
+ * SCAFFOLD, not just the top candidate. Every one of the 12+ lowest-
+ * scoring outputs sampled (2255 through 2750) carried a real bug, not
+ * just a register tie-break: most collapse `shdwChangeMode |=
+ * changeMode; changeMode = 0;` into either `changeMode = (shdwChangeMode
+ * = 0);` or reorder `changeMode = 0` to before the `|=`/before
+ * OSDisableInterrupts(), both of which discard shdwChangeMode's real
+ * accumulated bits instead of OR-ing them in (confirmed wrong via
+ * target.o disasm: retail's real 0x28-0x40 block does the OR into
+ * shdwChangeMode THEN zeroes changeMode); others read `regIndex`
+ * uninitialized before its first real assignment (via a `* 0` no-op
+ * multiply meant to be dead but still evaluated, or an uninitialized
+ * `VIPositionInfo*`/`u64` local used before being set) - genuine UB, not
+ * just cosmetic; one moved `changeMode = 0` inside the while loop so it
+ * never executes at all if `changed` starts at 0; one changed the loop
+ * condition to key off `shdwChanged` instead of `changed`, which can
+ * both loop when it shouldn't and index `regs[]`/`shdwRegs[]` out of
+ * bounds via `cntlzd(0)`; one added an early duplicate `NextBufAddr =
+ * p->bufAddr` store that retail's real disasm confirms doesn't exist
+ * (only one store, right before OSRestoreInterrupts). Do not re-land
+ * from this scaffold without re-verifying against target.o disasm
+ * line-by-line first - see kero_permuter_playbook memory. */
+void VIFlush(void) {
+    VIPositionInfo* p = &HorVer;
+    BOOL enabled;
+    s32 regIndex;
+
+    enabled = OSDisableInterrupts();
+    shdwChangeMode |= changeMode;
+    changeMode = 0;
+    shdwChanged |= changed;
+
+    while (changed != 0) {
+        regIndex = cntlzd(changed);
+        p->shdwRegs[regIndex] = p->regs[regIndex];
+        changed &= ~((u64)1 << (63 - regIndex));
+    }
+
+    flushFlag = 1;
+    NextBufAddr = p->bufAddr;
+    OSRestoreInterrupts(enabled);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * same setFbbRegs call convention already confirmed by VIConfigure above
+ * (pikmin2-relative `(u8*)&HorVer + 0xF0` first argument, not this struct's
+ * Kero-absolute addressing). TRUE 100% (raw_bytes_match confirmed): retail
+ * computes `&HorVer` into a saved register (r31) BEFORE OSDisableInterrupts(),
+ * keeping `fb` itself in a second saved register (r30) across that call -
+ * declaring the local `p = &HorVer` pointer before OSDisableInterrupts()
+ * (not after, and not as a bare `HorVer.bufAddr = fb` field access, both of
+ * which recompute the address later using a scratch reg) reproduces this
+ * exact register-allocation order with zero other source changes. */
+void VISetNextFrameBuffer(void* fb) {
+    VIPositionInfo* p = &HorVer;
+    BOOL enabled = OSDisableInterrupts();
+    p->bufAddr = (u32) fb;
+    FBSet = 1;
+    setFbbRegs((u8*) p + 0xF0, &p->tfbb, &p->bfbb, &p->rtfbb, &p->rbfbb);
+    OSRestoreInterrupts(enabled);
+}
+
+/* real SDK name, verbatim (tww/ac-decomp vi.c) - merged from vi_1.c (adjacent
+ * 0x800DD574-0x800DD57C block, immediately following this file's own range) */
+u32 VIGetRetraceCount(void) {
+    return retraceCount;
+}
+
+/* 100% byte-match, found via decomp-permuter (see tools/permuter_work/VISetBlack/output-0-1)
+ * once the real GC/1.2.5n compiler was used (this file's real mw_version - see
+ * kero_permuter_setup memory) - the VIPositionInfo* alias is pure register-allocation
+ * shaping, not a real semantic difference. */
+void VISetBlack(BOOL black) {
+    VITiming* tm;
+    VIPositionInfo* p;
+    BOOL wasEnabled;
+    BOOL enabled;
+    p = &HorVer;
+    wasEnabled = OSDisableInterrupts();
+    HorVer.isBlack = black;
+    enabled = wasEnabled;
+    tm = p->timing;
+    setVerticalRegs(p->adjDispPosY, p->dispSizeY,
+                tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven,
+                p->isBlack);
+    OSRestoreInterrupts(enabled);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * a real, STANDALONE function here (unlike __VIGetCurrentPosition's own
+ * call site below: that site inlines this same body instead of calling it).
+ * Real name/size confirmed by the exact 0x3C-byte gap this fills between
+ * VIGetRetraceCount above (ends 0x800DD57C) and getCurrentFieldEvenOdd below
+ * (starts 0x800DD5B8) - matches pikmin2's own GetCurrentDisplayPosition size
+ * (0x3C) exactly, and is a real (not inlined) call from getCurrentHalfLine
+ * below, confirmed by that address math working out with no slack left
+ * over. */
+static void GetCurrentDisplayPosition(u32* hct, u32* vct) {
+    u32 hcount, vcount0, vcount;
+
+    vcount = __VIRegs[VI_VERT_COUNT] & 0x7FF;
+    do {
+        vcount0 = vcount;
+        hcount = __VIRegs[VI_HORIZ_COUNT] & 0x7FF;
+        vcount = __VIRegs[VI_VERT_COUNT] & 0x7FF;
+    } while (vcount0 != vcount);
+
+    *hct = hcount;
+    *vct = vcount;
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 vi.c) - has no standalone
+ * address in pikmin2's own build either (its doc comment there also reads
+ * "Address: N/A"), so this project's -O4 build inlining it into both real
+ * callers below (getCurrentFieldEvenOdd/VIGetCurrentLine) matches pikmin2's
+ * own compiler behavior, not a Kero-specific quirk. */
+static u32 getCurrentHalfLine(void) {
+    u32 hcount, vcount;
+    GetCurrentDisplayPosition(&hcount, &vcount);
+    return ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 vi.c) */
+BOOL getCurrentFieldEvenOdd(void) {
+    return (getCurrentHalfLine() < CurrTiming->nhlines) ? 1 : 0;
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 vi.c). Only remaining
+ * gap (objdiff-cli confirmed, see this project's own verification
+ * standard): retail's real compiled HorVer.adjDispPosY access splits its
+ * address as a materialized `HorVer+0xf0` intermediate (lis/addi) then a
+ * +0xa D-form load offset, exactly the same final address (HorVer+0xfa)
+ * this file's own direct `HorVer.adjDispPosY` produces as a single
+ * `HorVer@ha/@l` + 0xfa load - tried both an inline
+ * `((VIPositionInfo*)((u8*)&HorVer+0xF0))->adjDispPosY` cast (pikmin2's own
+ * no-prefix field offset, mirroring setFbbRegs' own call convention above)
+ * and the same cast stored in an explicit local pointer variable (both
+ * right after OSRestoreInterrupts, matching source order) - MWCC
+ * constant-folds the +0xF0/+0xA split back into one +0xfa offset either
+ * way, so this exact retail split isn't reachable via source
+ * restructuring alone. Only 3 real diffs (2 DIFF_ARG_MISMATCH relocation
+ * addends + the resulting load immediate byte), same final semantic
+ * address on both sides - a genuine addressing-split residual, not a
+ * logic gap. */
+u32 VIGetNextField(void) {
+    u32 nextField;
+    BOOL interrupt;
+
+    interrupt = OSDisableInterrupts();
+    nextField = getCurrentFieldEvenOdd() ^ 1;
+    OSRestoreInterrupts(interrupt);
+    return nextField ^ (HorVer.adjDispPosY & 1);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 vi.c) */
+u32 VIGetCurrentLine(void) {
+    u32 line;
+    VITiming* tm;
+    BOOL interrupt;
+
+    tm = CurrTiming;
+    interrupt = OSDisableInterrupts();
+    line = getCurrentHalfLine();
+    OSRestoreInterrupts(interrupt);
+
+    if (line >= tm->nhlines) {
+        line -= tm->nhlines;
+    }
+
+    return (line >> 1);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) */
+u32 VIGetTvFormat(void) {
+    u32 fmt;
+    int interrupt;
+
+    interrupt = OSDisableInterrupts();
+
+    switch (CurrTvMode) {
+    case VI_NTSC:
+    case VI_DEBUG:
+    case VI_GCA:
+        fmt = VI_NTSC;
+        break;
+    case VI_PAL:
+    case VI_DEBUG_PAL:
+        fmt = VI_PAL;
+        break;
+    case VI_EURGB60:
+    case VI_MPAL:
+        fmt = CurrTvMode;
+        break;
+    }
+
+    OSRestoreInterrupts(interrupt);
+    return fmt;
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * real address/size independently confirmed via disasm (0x800DD7BC/0x21C,
+ * immediately after VIGetTvFormat above) before this body was ported;
+ * __VIGetCurrentPosition below is this function's one real caller. 99.92%
+ * fuzzy (objdiff-cli confirmed, only 3/135 instructions flagged): same
+ * addressing-split residual class as VIGetNextField above - retail's first
+ * `HorVer.nonInter` read materializes `HorVer+0xf0` as its own relocation
+ * then a +0x24 load offset, this file's direct access folds the same final
+ * address (HorVer+0x114) into one `HorVer@ha/@l` + 0x114 load. Tried
+ * hoisting a local `VIPositionInfo* p = &HorVer;` to the top (same
+ * technique that fixed VISetNextFrameBuffer's own real register-order gap
+ * above) and rewriting all 3 `HorVer.nonInter` reads through it - MWCC
+ * folds the split back to +0x114 either way here (no intervening call
+ * forces the address to survive in a saved register the way
+ * VISetNextFrameBuffer's OSDisableInterrupts() call does), so this exact
+ * retail split isn't reachable via source restructuring alone. Same final
+ * semantic address both sides - not a logic gap. */
+void __VIDisplayPositionToXY(u32 hcount, u32 vcount, s16* x, s16* y) {
+    u32 halfLine = ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
+
+    if (HorVer.nonInter == VI_INTERLACE) {
+        if (halfLine < CurrTiming->nhlines) {
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) {
+                *y = -1;
+            } else {
+                *y = (s16) ((halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1);
+            }
+        } else {
+            halfLine -= CurrTiming->nhlines;
+
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbEven) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbEven) {
+                *y = -1;
+            } else {
+                *y = (s16) (((halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1) + 1);
+            }
+        }
+    } else if (HorVer.nonInter == VI_NON_INTERLACE) {
+        if (halfLine >= CurrTiming->nhlines) {
+            halfLine -= CurrTiming->nhlines;
+        }
+
+        if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) {
+            *y = -1;
+        } else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) {
+            *y = -1;
+        } else {
+            *y = (s16) ((halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1);
+        }
+    } else if (HorVer.nonInter == VI_PROGRESSIVE) {
+        if (halfLine < CurrTiming->nhlines) {
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) {
+                *y = -1;
+            } else {
+                *y = (s16) (halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd);
+            }
+        } else {
+            halfLine -= CurrTiming->nhlines;
+
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbEven) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbEven) {
+                *y = -1;
+            } else {
+                *y = (s16) ((halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1);
+            }
+        }
+    }
+
+    *x = (s16) (hcount - 1);
+}
+
+/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * GetCurrentDisplayPosition is confirmed inlined here (not a real call) via
+ * disasm: this function reads __VIRegs[VI_VERT_COUNT]/[VI_HORIZ_COUNT]
+ * directly with the same stable-read retry loop as pikmin2's real
+ * GetCurrentDisplayPosition body above, rather than calling it.
+ *
+ * 2026-09-04: retail materializes the loop's final hcount/vcount values
+ * into 2 explicit `mr`s right before the __VIDisplayPositionToXY call
+ * (not a fresh recompute) - adding named `finalH`/`finalV` locals
+ * assigned right after the loop, passed to the call instead of
+ * hcount/vcount directly, matches this and also fixes a real 2-
+ * instruction length gap (was 18/24 raw diffs incl. a length mismatch,
+ * now 8/24, same length as retail). Remaining gap is a pure r8/r9
+ * register-number swap - tried both declaration orders for the new
+ * locals and both statement orders for their assignment, no further
+ * effect; ran the permuter (~4200 iterations, base score 295) with only
+ * a marginal improvement, not chased further. */
+void __VIGetCurrentPosition(s16* x, s16* y) {
+    u32 hcount, vcount0, vcount;
+    u32 finalH, finalV;
+
+    vcount = __VIRegs[VI_VERT_COUNT] & 0x7FF;
+    do {
+        vcount0 = vcount;
+        hcount = __VIRegs[VI_HORIZ_COUNT] & 0x7FF;
+        vcount = __VIRegs[VI_VERT_COUNT] & 0x7FF;
+    } while (vcount0 != vcount);
+
+    finalH = hcount;
+    finalV = vcount;
+    __VIDisplayPositionToXY(finalH, finalV, x, y);
 }
