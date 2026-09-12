@@ -3101,6 +3101,9 @@ dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 	.data       start:0x8025AE58 end:0x8025AEF0
 
+dsp/MaybeResolveSoundHandle.c:
+	.text       start:0x80102C18 end:0x80102C80
+
 dsp/MaybeAllocateSoundObject.c:
 	.text       start:0x80102C80 end:0x80103744
 
