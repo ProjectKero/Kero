@@ -20,15 +20,12 @@ extern f32 kMtxZero;
 /**
  * @note Address: 0x80141FA0
  * @note Size: 0xE0
+ * @note Match: 100%
  *
  * Builds a combined 2-angle rotation matrix: starts from
  * Mtx44Identity, computes sin/cos of both `farg0` and `farg1` via
  * SinCosPoly, then fills 8 of the matrix's 16 cells with products of
- * those 4 values - the same Mtx44Identity+SinCosPoly-based
- * rotation-matrix-builder shape as the 3 single-axis siblings below
- * (fn_80142080/fn_801420F8/fn_80142170, retail-contiguous), but
- * combining 2 angles into one matrix instead of 1. No confirmed
- * caller found yet. True 100%. Graduated out of the sweep pile.
+ * those 4 values.
  */
 void *fn_80141FA0(Mtx44 dst, f32 farg0, f32 farg1) {
     f32 sp14;
@@ -333,21 +330,16 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
 /**
  * @note Address: 0x8014257C
  * @note Size: 0x1EC
+ * @note Match: 100%
  *
  * Inverts an affine row-vector transform matrix (rotation/scale in rows
- * 0-2, translation in row 3, implicit column 3 = (0,0,0,1) - the same
- * row-vector convention used by game/MtxRowConcat.c's fn_801402A8):
- * computes the cofactor/determinant inverse of the upper-left 3x3 block,
- * then the new translation row as -(t . R^-1). NOT the SDK's PSMTXInverse
- * (checked pikmin2's src/Dolphin/mtx/mtx.c - that one uses fres/Newton-
- * Raphson paired-single approximation and column-vector convention; this
- * is plain scalar FPU code with a real fdivs, a distinct game-specific
- * routine). Called from game/DrawEngineFlush.c's MaybeFlushChannelState
- * as fn_8014257C(viewMtx, base + 0x80) to build the camera view matrix
- * from the camera's world transform. Also called from
- * game/LevelStateUpdate.c's UpdateLevelState (billboard-camera-rect
- * block) as fn_8014257C(invCameraMtx, cameraMtx) - confirmed via the real
- * retail `bl` at that exact call site. TRUE 100% match.
+ * 0-2, translation in row 3, implicit column 3 = (0,0,0,1)): computes
+ * the cofactor/determinant inverse of the upper-left 3x3 block, then
+ * the new translation row as -(t . R^-1). Plain scalar FPU code (a
+ * real fdivs), NOT the SDK's PSMTXInverse. Called from
+ * game/DrawEngineFlush.c's MaybeFlushChannelState to build the camera
+ * view matrix, and from game/LevelStateUpdate.c's UpdateLevelState for
+ * its billboard-camera-rect block.
  */
 void fn_8014257C(Mtx44 dst, Mtx44 src) {
     f32 zero, one;

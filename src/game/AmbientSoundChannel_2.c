@@ -36,6 +36,7 @@ extern void fn_800CC804(void); /* real body not yet ported */
 /**
  * @note Address: 0x800CC690
  * @note Size: 0xE0
+ * @note Match: 79%
  *
  * Loads and starts an ambient/music track (from lbl_801677F8[trackIndex])
  * on the given ambient sound channel slot, unless that slot is already

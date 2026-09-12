@@ -52,18 +52,15 @@ void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list)
 /**
  * @note Address: 0x80028B58
  * @note Size: 0x88
+ * @note Match: 100%
  *
  * Entry 256 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `actor = list[-2]`; if
- * non-NULL, calls `fn_8003E6B8(actor, 0x1F)` then reads `val =
- * list[-1]` (re-read fresh from memory, not cached). If `val` has bit
- * 0x8000 set, stores the low 15 bits into `actor->unk74->unk1C` (a u16)
- * and sets bit 0 of `actor->unk74->unk1F` (a real single-bit bitfield -
- * confirmed via the exact `rlwimi` MWCC emits for it); otherwise stores
- * `val` verbatim (truncated to u16) into `actor->unk74->unk1C`.
- * `actor->unk74` is re-read fresh from memory for each use, never
- * cached. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `actor = list[-2]`; if non-NULL, calls `fn_8003E6B8(actor, 0x1F)`
+ * then reads `val = list[-1]`. If `val` has bit 0x8000 set, stores the
+ * low 15 bits into `actor->unk74->unk1C` (a u16) and sets bit 0 of
+ * `actor->unk74->unk1F`; otherwise stores `val` verbatim (truncated to
+ * u16) into `actor->unk74->unk1C`.
  */
 void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -91,17 +88,13 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80028BE0
  * @note Size: 0x80
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8002860C_text.s).
- * Reached through g_actorInitValueHandlers (see game/ActorEventRecord.h) -
- * `dest`/`list` are the real record/argSlots pair, not independent
- * pointers (`list[-2]` is a node pointer, `list[-1]` is the relative
- * offset forwarded to ResolveRelOffsetEntry(dest->ownerPtr, ...), same
- * idiom as the sweep_8002*.c cluster's own `ResolveRelOffsetEntry((s32)
- * dest->ownerPtr, ...)` calls). Pushes `list[-2]`'s node onto the front of
- * g_actorManager's own list at +0x24, after first unlinking it from
- * wherever it currently lives. Sibling of MaybeQueueActorSpawnB just
- * below, identical but for g_actorManager's +0x20 list instead. True 100%.
+ * Reached through g_actorInitValueHandlers (see game/ActorEventRecord.h).
+ * `list[-2]` is a node pointer, `list[-1]` is a relative offset
+ * forwarded to ResolveRelOffsetEntry(dest->ownerPtr, ...). Pushes
+ * `list[-2]`'s node onto the front of g_actorManager's own list at
+ * +0x24, after first unlinking it from wherever it currently lives.
  */
 void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *list) {
     u8 *node = (u8 *) list[-2];
@@ -156,16 +149,15 @@ void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028CFC
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Reached through g_actorInitValueHandlers. `dest` (K&R dead first
  * param) is never touched. `list[-4]` is an "actor" pointer; its own
- * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
- * manages and game/GetActorExtraDataField.c reads, no NULL check here)
- * gets `-list[-3]` and `-list[-2]` (negated f32) written to
- * `+0x10`/`+0x14`, then `list[-1]` unmodified (plain s32, not negated)
- * to `+0x18`. The negation on only the first 2 of 3 consecutive fields
- * is a genuine asymmetry in retail's own code, not a transcription
- * choice here. TRUE 100%, confirmed via raw_bytes_match.
+ * `+0x74` extra-data buffer gets `-list[-3]` and `-list[-2]` (negated
+ * f32) written to `+0x10`/`+0x14`, then `list[-1]` unmodified (plain
+ * s32, not negated) to `+0x18`. The negation on only the first 2 of 3
+ * consecutive fields is a genuine asymmetry in retail's own code, not a
+ * transcription choice here.
  */
 void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) {
     void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);
@@ -426,15 +418,14 @@ void MaybeSpawnActorFromList(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002900C
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Looks up a message-texture-cache slot via GetMessageTexCacheSlot
  * (the same lbl_8029A810+0x1168 base game/BindTextRenderState.c and
  * game/FlushMessageTextureCacheEntry.c use) keyed by `list[-1]`,
  * stores the resulting slot pointer into `list[-2]`'s (the actor)
  * extra-data buffer (+0x74)'s own first word, and sets bit 0x200 in
- * that buffer's +6 flags field - same extra-data-buffer convention as
- * game/ForwardExtraDataClearFlags0x6.c. TRUE 100% match, confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_8002900C_text.s).
+ * that buffer's +6 flags field.
  */
 void OpSetActorMessageTexCacheSlot(void *owner, void *list) {
     void *actor = ARG(void *, 2);
@@ -473,16 +464,16 @@ void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list) {
     *(f32 *) (inner + 0x28) = vec[2];
 }
 
-/* Both functions batch-mined from g_actorInitValueHandlers. `dest`
- * (K&R dead first param) is never touched. Both target `list[-5]`'s
- * own `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
- * manages, no NULL check here) and write 4 consecutive f32 fields
- * from `list[-4]/list[-3]/list[-2]/list[-1]`; they differ only in the
- * target offset. Both TRUE 100%, confirmed via raw_bytes_match. */
+/* Both functions below are reached through g_actorInitValueHandlers.
+ * `dest` (K&R dead first param) is never touched. Both target
+ * `list[-5]`'s own `+0x74` extra-data buffer and write 4 consecutive
+ * f32 fields from `list[-4]/list[-3]/list[-2]/list[-1]`; they differ
+ * only in the target offset. */
 
 /**
  * @note Address: 0x800290E0
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Writes to `+0x20/+0x24/+0x28/+0x2C`.
  */
@@ -498,9 +489,9 @@ void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002910C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Sibling of OpSetActorExtraDataFourFloatField0x20 (same shape):
- * writes to `+0x10/+0x14/+0x18/+0x1C`.
+ * Writes to `+0x10/+0x14/+0x18/+0x1C`.
  */
 void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, s32 *list) {
     void *extraData = *(void **) ((u8 *) ARG(s32, 5) + 0x74);

@@ -8,15 +8,10 @@
 /**
  * @note Address: 0x80135220
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * True 100%. Byte-for-byte identical shape to
- * game/ClearBitFlagInRecordArray1.c, but SETS (retail uses `or`, not
- * `andc`) bit `list[-1] & 7` of byte `list[-1] >> 3` in
- * dest->bitFieldArray instead of clearing it. Needed the old byte
- * value named as its own local (`old`) rather than inlined directly
- * into the `|` expression to get retail's register allocation - a
- * pure register-tie between the OR and ANDC forms, Clear's `~`
- * expression didn't need this but Set's plain `|` did.
+ * Sets bit `list[-1] & 7` of byte `list[-1] >> 3` in
+ * dest->bitFieldArray, storing the updated byte into dest->result.
  */
 void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
     u8 *bits = (u8 *) dest->bitFieldArray;
@@ -64,6 +59,7 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801352A8
  * @note Size: 0xEC
+ * @note Match: 100%
  *
  * Lazily allocates/registers something on record->ownerPtr (owner):
  * if owner's own +0x4D8 field is 0, looks up a 4x-u16 entry at
@@ -82,18 +78,6 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
  * calls fn_800BA7E8(*slot, resolved, 0) - `*slot` (the same owner+0x4D8
  * object fn_800BB0F4 registered), NOT the resolved offset pointer, is
  * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
- *
- * TRUE 100% match. Was NOT byte-matched (17 words) until 3 real bugs
- * were found and fixed: the u32 vs s32 `!= 0` compare polarity
- * (cmplwi vs cmpwi), re-reading record->ownerPtr fresh in the 2nd
- * block instead of reusing the cached `owner`, and - found while
- * reconciling fn_800BA7E8's disagreeing local externs across this
- * file and game/ActorEventHandlerCluster_80029A40.c against its real
- * 3-arg header (game/sweep_800BA7E8.h) - this call itself was passing
- * the wrong value as arg0 and dropping arg1/arg2 entirely. Naming
- * `*slot` into a local (`slotObj`) so it's read once and reused for
- * both the +0x20 write and the call closed the remaining register-
- * allocation residual, matching retail's own caching.
  */
 void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

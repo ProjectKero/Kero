@@ -4,16 +4,13 @@
 /**
  * @note Address: 0x80135B2C
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
  * table at 0x8025EDD8 (NOT g_actorInitValueHandlers - see
  * include/game/ActorEventRecord.h's top comment). Reads one inline
  * 16-bit operand and pushes `field0xC + operand` itself (a local-
- * variable REFERENCE/index, not its dereferenced value) - the
- * "address-of local" sibling of OpPushLocal in
- * game/ActorEventLowOpCluster_80135394.c, producing the kind of
- * reference value OpDereferenceTop/OpStoreTopToIndirect/etc. (in
- * game/ActorEventLowOpCluster_80135768.c) consume. True 100%.
+ * variable REFERENCE/index, not its dereferenced value).
  */
 void OpPushLocalRef(ActorEventRecord *dest) {
     s32 operand;
@@ -68,20 +65,18 @@ void OpPushImmediate16(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135C04
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * A real control-flow opcode. If argSlotIndex > 3 (i.e. there is at
- * least one OpEnterFrame-style call frame active below the initial
- * 3-word "0x2a" seed pushed by the dispatcher's lazy-bind step - see
+ * least one call frame active below the initial 3-word "0x2a" seed
+ * pushed by the dispatcher's lazy-bind step - see
  * include/game/ActorEventRecord.h's top comment), pops the top
  * argSlots value and jumps to it (`codeIndex = value - 1`, the `-1`
  * cancelling the dispatcher's own unconditional post-handler
  * `codeIndex += 1`) - a real "return"/unconditional-jump-to-popped-
  * address opcode. Otherwise (at the outermost frame, nothing left to
- * return to), sets flags1's 0x80 bit instead - the same bit
- * UpdateActorEventRecords' own dispatch loop tests to end this
- * record's opcode stream for the frame (`while (record->flags1 == 0)`
- * - see that function's own doc comment), i.e. "yield/finish" instead
- * of returning. True 100%.
+ * return to), sets flags1's 0x80 bit instead, ending this record's
+ * opcode stream for the frame.
  */
 void OpJumpOrTerminate(ActorEventRecord *dest) {
     if (dest->argSlotIndex > 3) {
