@@ -47,11 +47,11 @@ void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002A3BC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_80094BD8 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_80094BD8 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
     fn_80094BD8(*(s32 *) ((u8 *) ctx - 4));

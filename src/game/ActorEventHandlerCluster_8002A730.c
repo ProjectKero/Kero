@@ -35,13 +35,12 @@ void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002A784
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeSetActorExtraDataByteFlag0x10 (game/
- * NopActorInitTargetCluster_80087868.c) instead. Same per-actor-type
- * dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)),
- * no direct `bl` callers found.
+ * Forwards to MaybeSetActorExtraDataByteFlag0x10 (same shape as
+ * MaybeForwardActorInitValue, game/ForwardActorInitValue.c). Reached
+ * through the g_actorInitValueHandlers dispatch table (0x80166C58, 508
+ * entries).
  */
 void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
     MaybeSetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
