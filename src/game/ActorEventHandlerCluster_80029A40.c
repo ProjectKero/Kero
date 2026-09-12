@@ -109,12 +109,14 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029ACC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry 17 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. The read-counterpart of OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
+ * (.data:0x80166C58, see game/ActorEventRecord.h). The
+ * read-counterpart of
+ * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
  * `record->result = (list[-1] <= 0x280) ? lbl_80262AD8[list[-1] - 1]
- * : 0`. True 100%.
+ * : 0`.
  */
 void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -148,12 +150,13 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list
 /**
  * @note Address: 0x80029B54
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry 129 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record`/`list` beyond `list[-1]` are dead. If
- * `list[-1]` is non-zero, calls `fn_8012ED64(1, 0xF0000F, 0xA, 5)`;
- * otherwise calls `ClearPadSlotFlags(1)`. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`list`
+ * beyond `list[-1]` are dead. If `list[-1]` is non-zero, calls
+ * `fn_8012ED64(1, 0xF0000F, 0xA, 5)`; otherwise calls
+ * `ClearPadSlotFlags(1)`.
  */
 void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

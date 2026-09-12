@@ -35,12 +35,13 @@ void MaybeForwardActorInitValue24(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002BDCC
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
  * into a callee), calling fn_80059090 here. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80059090(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);

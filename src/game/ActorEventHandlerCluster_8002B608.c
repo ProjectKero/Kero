@@ -75,12 +75,11 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B6C8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100%. Byte-for-byte identical shape to game/ForwardOneValue1.c
- * (including the 2 always-zero unused trailing args - fn_800512A8
- * likely takes the same real 3-param signature as
- * MaybeCheckAndMarkSlotFlag), forwarding to fn_800512A8 instead.
- * Target not independently landed.
+ * Byte-for-byte identical shape to game/ForwardOneValue1.c (including
+ * the 2 always-zero unused trailing args), forwarding to fn_800512A8
+ * instead.
  */
 void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *list) {
     fn_800512A8(list[-1], 0, 0);
@@ -145,12 +144,13 @@ void MaybeForwardActorInitValue14(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B790
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 3 int argSlots, the `list` pointer itself,
  * and 2 float argSlots into fn_80051DF4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80051DF4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);
@@ -159,12 +159,11 @@ void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B7D8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardPoolFieldToReleaseNode.c, forwarding to the
- * already-named-but-unimplemented MaybeReleasePoolNodeChain instead
- * (likely the same 2-param, first-arg-unused ABI as MaybeReleasePoolNode
- * - see game/ReleasePoolNode.c - but not independently confirmed).
+ * Byte-for-byte identical shape to game/ForwardPoolFieldToReleaseNode.c,
+ * forwarding to MaybeReleasePoolNodeChain
+ * (game/MaybeReleasePoolNodeChain.c) instead.
  */
 void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, s32 *list) {
     MaybeReleasePoolNodeChain(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) list[-1]);
@@ -186,12 +185,13 @@ void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B838
  * @note Size: 0x4C
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal, and
- * 3 more int argSlots into fn_800529E4, storing its return in
+ * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal,
+ * and 3 more int argSlots into fn_800529E4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_800529E4(list[-5], list[-4], 0, list[-3], list[-2], list[-1]);
@@ -200,12 +200,13 @@ void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B884
  * @note Size: 0x44
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 3 int argSlots, the `list` pointer itself,
- * and 1 float argSlot into fn_8004A3CC, storing its return in
+ * Event-forwarder: forwards 3 int argSlots, the `list` pointer
+ * itself, and 1 float argSlot into fn_8004A3CC, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004A3CC(list[-4], list[-3], list[-2], (void *) list, *(f32 *) &list[-1]);
@@ -266,12 +267,13 @@ void MaybeForwardActorInitValue16(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B944
  * @note Size: 0x48
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 3 int argSlots, the `list` pointer itself,
- * and 2 float argSlots into fn_8004C2B4, storing its return in
- * dest->result. Same "spawn"-shaped argument pattern as the other
+ * Event-forwarder: forwards 3 int argSlots, the `list` pointer
+ * itself, and 2 float argSlots into fn_8004C2B4, storing its return
+ * in dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004C2B4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);

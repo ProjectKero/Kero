@@ -124,12 +124,13 @@ void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800296C8
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. If
- * `list[-2]` (an actor pointer) is non-NULL, reads its own +0x17 byte
- * into dest->result (same field game/ForwardActorFields0x16And0x17.c's
- * MaybeForwardActorField0x17 reads) then overwrites it with `list[-1]` -
- * a read-then-swap on that byte. Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. If `list[-2]` (an
+ * actor pointer) is non-NULL, reads its own +0x17 byte into
+ * dest->result (same field game/ForwardActorFields0x16And0x17.c's
+ * MaybeForwardActorField0x17 reads) then overwrites it with
+ * `list[-1]` - a read-then-swap on that byte.
  */
 void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-2];
@@ -166,12 +167,12 @@ void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *lis
 /**
  * @note Address: 0x8002973C
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Entry 443 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-2])->
- * unk74`; if non-NULL, clears the bits of `list[-1]` from `inner`'s own
- * first word. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-2])->unk74`; if non-NULL, clears the bits of
+ * `list[-1]` from `inner`'s own first word.
  */
 void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -187,12 +188,13 @@ void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80029760
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Entry 442 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-2])->
- * unk74`; if non-NULL, ORs the bits of `list[-1]` into `inner`'s own
- * first word - the OR-counterpart of OpAndcActorExtraDataFlagBits.c's ANDC. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-2])->unk74`; if non-NULL, ORs the bits of
+ * `list[-1]` into `inner`'s own first word - the OR-counterpart of
+ * OpAndcActorExtraDataFlagBits above.
  */
 void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

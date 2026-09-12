@@ -255,12 +255,14 @@ void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002729C
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * Shifts the message-channel history at lbl_8029C0A8: current byte moves
- * to [1] (the "previous" slot), [0] is reset to 1, and the third byte
- * (a signed flag) is cleared. Sibling of MaybeForwardMessageChannelByte
- * above and game/ActorEventHandlerCluster_80027300.c's MaybeForwardMessageChannelIsNine, all sharing the same
- * global. True 100%.
+ * Shifts the message-channel history at lbl_8029C0A8: current byte
+ * moves to [1] (the "previous" slot), [0] is reset to 1, and the
+ * third byte (a signed flag) is cleared. Sibling of
+ * MaybeForwardMessageChannelByte above and
+ * game/ActorEventHandlerCluster_80027300.c's
+ * MaybeForwardMessageChannelIsNine, all sharing the same global.
  */
 void MaybeShiftMessageChannelHistory(void) {
     lbl_8029C0A8[1] = lbl_8029C0A8[0];

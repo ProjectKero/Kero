@@ -140,9 +140,10 @@ void OpForwardFourValues1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80026BD0
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_80026630.c's
+ * Byte-for-byte identical shape to
+ * game/ActorEventHandlerCluster_80026630.c's
  * OpGetIndirectU16ArrayField0x46, reading offset +0x94 instead -
  * re-derived as index+74's own element (`index*2 + 0x94 ==
  * (index+74)*2 + 0`, remainder 0).

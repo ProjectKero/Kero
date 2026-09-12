@@ -288,12 +288,12 @@ void MaybeForwardValueToDestField0x10_1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002C2A8
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
- * MaybeForwardValueToDestField0x10_N cluster, but calls the already-named
+ * MaybeForwardValueToDestField0x10_N cluster, but calls
  * MaybeGetLanguage(dest) directly instead of going through list[-1].
- * Reached only through g_actorInitValueHandlers. True 100%. Graduated
- * out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers.
  */
 void MaybeForwardLanguageToDestField0x10(ActorEventRecord *dest) {
     dest->result = MaybeGetLanguage((s32) dest);

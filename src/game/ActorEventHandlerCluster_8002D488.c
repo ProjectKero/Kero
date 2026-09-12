@@ -252,12 +252,10 @@ void MaybeForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D6E0
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed no-op
- * Nop_8007D640 (game/Nop_8007D640.c). Sandwiched among the
- * g_actorInitValueHandlers-adjacent ForwardXXX wrapper cluster around
- * 0x8002D5xx-0x8002D7xx. No confirmed caller found. True 100%.
- * Graduated out of the sweep pile.
+ * Transparent void(void) forwarder to the no-op Nop_8007D640
+ * (game/Nop_8007D640.c).
  */
 void Thunk_8002D6E0(void) {
     Nop_8007D640();
