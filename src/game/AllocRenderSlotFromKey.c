@@ -33,45 +33,28 @@ typedef struct {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
+ * @note Match: 100%
  *
- * Sibling of game/InitRenderSlotFromTemplate.c (same previously-unclaimed
- * cluster) - shares that function's exact AllocExtraBuffer(actor,0x180,0)
- * fill-in tail (scale from kRenderSlotDefaultScale at +0x18/+0xc4, sentinel -1 at
- * +0xc0, `link` stored at +0xd0, `link`'s own +0x58/+0x5a copied to
- * +0xe0/+0xe2, fn_8012C428(link) at +0xdc, finishing fn_8012C2B0(actor,0))
- * but instead of being handed a ready-made template pointer, first
- * derives `link` (and two Vec3s later copied into the new actor's own
- * +0x20/+0x2c) from `key` via g_actorManager's own `+0x60` sub-manager:
- * fast path fn_8013B4D0(mgr->0x60, key, &vecA, &vecB) if it finds a live
- * entry, in which case a second lookup fn_8013B410(mgr->0x60, key,
- * link+0x50) additionally overwrites `link`'s own +0x10..+0x2c (8 words)
- * from its returned record. Slow path (fast path returned NULL): loads a
- * resource blob via LoadDvdAssetEntry(a, &size) (same helper as
- * game/LevelState.c, now independently decompiled - see
- * game/LoadDvdAssetEntry.c), then treats it as an offset table
+ * Allocates a render-slot actor identified by `key`. Fast path:
+ * fn_8013B4D0(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
+ * found, a second lookup fn_8013B410(mgr->0x60, key, link+0x50)
+ * overwrites `link`'s own +0x10..+0x2c (8 words) from its returned
+ * record. Slow path (fast path returned NULL): loads a resource blob
+ * via LoadDvdAssetEntry(a, &size), treats it as an offset table
  * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
  * fn_8013B968(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
- * &vecB) for `link` itself and the second to fn_8013B860(mgr->0x60, key,
- * blob+blob[2], blob[3]-blob[2], link+0x50) for the same +0x10..+0x2c
- * overwrite as the fast path, freeing the blob afterward either way.
+ * &vecB) for `link` itself and the second to fn_8013B860(mgr->0x60,
+ * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
+ * +0x10..+0x2c overwrite, freeing the blob afterward either way.
  * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
- * +0x20..+0x28/+0x2c..+0x34 from vecA/vecB, sets +0x14=0/+0x16=4 (same
- * "type 4" tag as InitRenderSlotFromTemplate), and LinkPoolNode(mgr->
- * 0x10, actor) - identical registration call. Real struct/field names
- * beyond the confirmed offsets, and fn_8013B4D0/fn_8013B410/fn_8013B968/
- * fn_8013B860's exact roles, are unconfirmed (none yet decompiled - out
- * of this cluster's own address range). `link` is read unconditionally
- * at +0x58/+0x5a before the NULL check that guards only the
- * fn_8012C428 call, matching InitRenderSlotFromTemplate's own established
- * (non-crashing in practice) convention. TRUE 100% match - needed the
- * 8-word/3-word bulk copies written as raw struct assignments (not
- * per-field stores) to get retail's real 2-register load/store pairing,
- * and the final LinkPoolNode owner arg to re-fetch g_actorManager fresh
- * via sda21 rather than reuse the already-cached `mgr` local (its
- * register apparently goes dead/gets reused across the vecA/vecB copies
- * in retail's own allocation, same as kRenderSlotDefaultScale needing caching into
- * a single `scale` local for its 2 uses, matching
- * InitRenderSlotFromTemplate's own established pattern).
+ * +0x20..+0x28/+0x2c..+0x34 from vecA/vecB, sets +0x14=0/+0x16=4, and
+ * links it into the manager's pool via LinkPoolNode(mgr->0x10, actor).
+ * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
+ * 0x180, 0)): scale from kRenderSlotDefaultScale at +0x18/+0xc4,
+ * sentinel -1 at +0xc0, `link` stored at +0xd0, `link`'s own
+ * +0x58/+0x5a copied to +0xe0/+0xe2 (read unconditionally, even when
+ * `link` is NULL), fn_8012C428(link) at +0xdc if `link` is non-NULL,
+ * finishing with fn_8012C2B0(actor, 0).
  */
 void *AllocRenderSlotFromKey(void *a, s32 key) {
     void *mgr = g_actorManager;

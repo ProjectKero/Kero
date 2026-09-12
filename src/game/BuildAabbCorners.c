@@ -4,18 +4,7 @@
 /**
  * @note Address: 0x8012C780
  * @note Size: 0xF4
- *
- * Confirmed via ground-truth disasm (registers, not just m2c's guess):
- * entry does `mr r7,r3` / `mr r3,r6` - i.e. the real incoming r3 is saved
- * off as the store destination (moved out of the way so r3 is free for
- * the tail call below), r4/r5 are only ever read from (lfs), and the
- * real incoming r6 becomes the tail call's own first argument. So the
- * real parameter order is (dest, minVec, maxVec, mtx), matching m2c's
- * own arg0/arg1/arg2/arg3 exactly - NOT the `(s32, void*, void*, void*)`
- * extern declaration game/RenderSlotItems.c had guessed for this
- * function (harmless there: C passes arguments positionally by
- * register regardless of declared type, so that mismatched prototype
- * never affected codegen, only readability).
+ * @note Match: 100%
  *
  * Writes the 8 corners of the axis-aligned box spanned by minVec/maxVec
  * into dest (24 floats, 0x60 bytes = 8 * vec3), picking minVec or maxVec
@@ -28,29 +17,8 @@
  *   dest[5] = (maxVec.x, minVec.y, maxVec.z)
  *   dest[6] = (maxVec.x, minVec.y, minVec.z)
  *   dest[7] = (minVec.x, minVec.y, minVec.z)
- * then tail-calls TransformPoints(mtx, dest, dest, 8) - see game/
- * TransformPoints.c (now landed, TRUE 100%) for its confirmed real 4-arg
- * (mtx, dst, src, count) N-point-by-matrix transform, dst==src here
- * making it in-place. The 5th "extra" arg this file previously declared
- * was never real - TransformPoints only ever reads r3-r6.
- *
- * Sole confirmed caller: game/RenderSlotItems.c's MaybeFlushRenderSlotItems,
- * as `fn_8012C780(arg6, item, item + 0x10, ctx + 0xD0)` - i.e. dest=arg6
- * (MaybeFlushRenderSlotItems' own 7th parameter, currently mistyped
- * `s32`; real type is a pointer to a 0x60-byte scratch buffer), minVec/
- * maxVec = the current item's own stored min/max 3-float points, and
- * mtx = ctx+0xD0 - the SAME buffer SetChannelMtxMirrored fills with the
- * slot's position matrix just before the loop, reused here as the
- * transform for testing/repositioning each item's box. This reconciles
- * configure.py's existing note about ctx+0xD0 being "used once before
- * the loop... and again inside it" - it is deliberately read back as a
- * matrix argument, not a leftover artifact. 20 other bl call sites exist
- * across the project (0x8001211C/0x8003F13C/0x80040A14/0x8005731C/
- * 0x80062174/0x80063760/0x800B5674/0x80128750 and others), all still
- * undecompiled, consistent with this being a small generic "AABB corner
- * generation + transform" utility reused throughout gameplay/collision/
- * culling code, not a one-off. Real name beyond the confirmed math is
- * unconfirmed.
+ * then tail-calls TransformPoints(mtx, dest, dest, 8), transforming the
+ * corners in place by `mtx`.
  */
 void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
 
