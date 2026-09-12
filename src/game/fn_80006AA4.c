@@ -20,6 +20,7 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
 /**
  * @note Address: 0x80006AA4
  * @note Size: 0x498
+ * @note Match: 100%
  *
  * Attract Mode throw-result "advance to outcome `kind`" step - called by
  * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71
@@ -67,58 +68,7 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
  *
  * Real struct shapes not independently confirmed - kept as raw offset
  * casts, same convention as game/LevelStateUpdateAttractMode.c's own top
- * comment. Confirmed via m2c + ground-truth disasm
- * (build/GKREB2/asm/auto_01_80006AA4_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass): the m2c first
- * cut had several real structural gaps, all fixed here (82.7% ->
- * matched_functions_percent 100%):
- *   1) `*(ctx+0x298)` (the caption pool node) is NEVER cached in a local
- *      anywhere in this function - retail re-reads it fresh from memory
- *      at every single use (confirmed: separate `lwz` at each site, even
- *      across statements with no intervening call). The first cut cached
- *      it once per block, which forced `kind` into a SECOND callee-saved
- *      register (r28) for the whole function instead of staying resident
- *      in one (r29, matching retail) the entire time.
- *   2) Cases 1/2's `rec+0x67` countdown byte was similarly cached in a
- *      local instead of re-read fresh via `lbz` before every check/
- *      decrement - same "don't cache a scalar field" pattern.
- *   3) The post-call re-check of the pending-outcome field (`ctx+0x29C
- *      == 0xC/4`) must be a FRESH re-read, not a reuse of the `pending`
- *      local from the earlier switch dispatch - `pending`'s register
- *      (r0) is caller-saved and doesn't survive the intervening
- *      `fn_80041A14` call, so reusing the named local forces an extra
- *      spill register; retail's real disasm reloads via `lwz` instead.
- *   4) case 5 and case 4/12 physically swap layout position: retail
- *      places case 5's store OUT OF LINE (right after case 3's body)
- *      and jumps into the shared dispatch body with an explicit branch,
- *      while case 4/12's scaling code sits immediately adjacent to that
- *      shared body and falls into it with no branch at all - the
- *      opposite of a naive top-to-bottom case-value source order.
- *   5) `*(ctx+0x804) = *(ctx+0x38C)` in case 5 is a raw `u32` word copy
- *      (`lwz`/`stw`), not `f32` (`lfs`/`stfs`) - the OTHER copy direction
- *      elsewhere in this function IS a real float load/store as-is.
- *   6) The final per-outcome Actor mirror's item-table lookup is a real
- *      array-of-2-word-struct index (`ActorManagerEntryPair`), not raw
- *      `idx*8+8` pointer arithmetic - the struct shape forces retail's
- *      real 2-stage address computation (an array-index `add`, then a
- *      separate immediate-offset load for the struct's 2nd field)
- *      instead of one folded index.
- *   7) `lbl_8029C8CC`/`lbl_8029C8D0` need `extern const` (not a bare
- *      `extern`) - closed a 1-instruction-pair scheduling swap in case 3
- *      (see kero_register_tiebreak_playbook's pooled-constant lever).
- *   8) Removed a redundant outer `if (kind <= 17)` range guard before the
- *      switch - retail's switch generates its own jumptable bounds
- *      check; the extra guard compiled to a genuine duplicate `bgt`.
- * Only remaining residual: `jumptable_801648C0`'s own generated table
- * compiles as an anonymous local MWCC pool blob (`@74`) instead of
- * resolving to the real named data symbol (game/sweep_data/
- * sweep_data_80164714.c) - the accepted "compiler-synthesized switch
- * jumptable with no direct symbols.txt claim" residual class, same as
- * MaybeUpdateSuddenDeathThrowResult's own jumptable_8016C2D8/
- * jumptable_8016C310 (confirmed byte-identical content, size 0x48/18
- * entries, only the symbol name/scope differs). matched_functions_percent
- * 100%.
+ * comment.
  */
 s32 fn_80006AA4(s32 kind) {
     u8 *ctx = (u8 *) g_levelData;

@@ -75,6 +75,7 @@ extern s32 fn_80018320(void *actor, void *obj, f32 farg0);
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
+ * @note Match: 46%
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
