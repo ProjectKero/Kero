@@ -3440,6 +3440,9 @@ game/GameHeap.c:
 game/BuildNodeWorldToLocalMtx.c:
 	.text       start:0x8012A03C end:0x8012A190
 
+game/fn_8012A190.c:
+	.text       start:0x8012A190 end:0x8012A244
+
 game/BuildNodeLocalToWorldMtx.c:
 	.text       start:0x8012A244 end:0x8012A2EC
 
