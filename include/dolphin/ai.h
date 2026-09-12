@@ -14,12 +14,12 @@ void AIStopDMA(void); /* real body not yet ported */
 u32 AIGetDMABytesLeft(void); /* real body not yet ported */
 u32 AIGetDMAStartAddr(void);
 u32 AIGetDMALength(void); /* real body not yet ported */
-u32 AIGetDSPSampleRate(void); /* real body not yet ported */
+u32 AIGetDSPSampleRate(void);
 void AISetDSPSampleRate(u32 rate);
 AISCallback AIRegisterStreamCallback(AISCallback callback); /* real body not yet ported */
 u32 AIGetStreamSampleCount(void); /* real body not yet ported */
-void AIResetStreamSampleCount(void); /* real body not yet ported */
-void AISetStreamTrigger(u32 trigger); /* real body not yet ported */
+void AIResetStreamSampleCount(void);
+void AISetStreamTrigger(u32 trigger);
 u32 AIGetStreamTrigger(void); /* real body not yet ported */
 void AISetStreamPlayState(u32 state);
 u32 AIGetStreamPlayState(void);
@@ -29,7 +29,7 @@ void AISetStreamVolLeft(u8 vol);
 void AISetStreamVolRight(u8 vol);
 u8 AIGetStreamVolLeft(void);
 u8 AIGetStreamVolRight(void);
-void AIInit(u8* stack); /* real body not yet ported */
+void AIInit(u8* stack);
 BOOL AICheckInit(void); /* real body not yet ported */
 void AIReset(void); /* real body not yet ported */
 

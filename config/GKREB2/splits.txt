@@ -2681,11 +2681,8 @@ dolphin/pad/PADSetSamplingCallback.c:
 dolphin/pad/Pad_2.c:
 	.text       start:0x800DF614 end:0x800DF690
 
-dolphin/sweep/sweep_800DF690.c:
-	.text       start:0x800DF690 end:0x800DF6D4
-
 dolphin/ai/ai.c:
-	.text       start:0x800DF6D4 end:0x800DFAA8
+	.text       start:0x800DF690 end:0x800DFF78
 
 dolphin/ai/ai_800DFF78.c:
 	.text       start:0x800DFF78 end:0x800DFFBC

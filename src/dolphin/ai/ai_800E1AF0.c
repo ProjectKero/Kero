@@ -1,6 +1,7 @@
-/* Custom audio-DMA request queue layered on top of the real Dolphin SDK's
- * AIRegisterDMACallback (dolphin/ai/ai_800DFF78.c) - not raw Dolphin SDK
- * source itself (no equivalent found in pikmin2's identical SDK build), but
+/* Custom audio-DMA request queue layered on top of fn_800DFF78
+ * (dolphin/ai/ai_800DFF78.c, real identity/name not yet confirmed - see
+ * that file's own comment) - not raw Dolphin SDK source itself (no
+ * equivalent found in pikmin2's identical SDK build), but
  * genuinely understood: two singly-linked FIFO queues of pending DMA
  * request nodes (struct layout: +0x00 next, +0x04/+0x08 opaque fields
  * copied straight from the enqueue call's own arguments, +0x08 doubles as
@@ -20,6 +21,7 @@
 #include "game/Nop_800E1AEC.h"
 #include "dolphin/ai/fn_800DFFBC.h"
 #include "dolphin/ai/fn_800E19EC.h"
+#include "dolphin/ai/fn_800DFF78.h"
 
 /* real signature confirmed here: 4 args, not 3 - unclaimed, real address 0x800DFFBC */
 /* unclaimed, real address only */
@@ -42,7 +44,7 @@ extern s32 (*lbl_8029C47C)(s32);
  * @note Address: 0x800E1AF0
  * @note Size: 0xCC
  *
- * Runs as AIRegisterDMACallback's registered callback (see
+ * Runs as fn_800DFF78's registered callback (see
  * MaybeInitAudioDmaQueue below): fires the completion callback for
  * whichever node just finished, dequeues+dispatches the next pending node
  * (if any) via fn_800DFFBC, and kicks fn_800E19EC if the queue is now
@@ -91,7 +93,7 @@ void MaybeProcessAudioDmaQueue(void) {
  *
  * One-time init: registers the SDK version string, resets both queues and
  * the in-flight bookkeeping, and installs MaybeProcessAudioDmaQueue as the
- * real Dolphin AI DMA callback via AIRegisterDMACallback. TRUE 100% match.
+ * DMA callback via fn_800DFF78. TRUE 100% match.
  */
 void MaybeInitAudioDmaQueue(void) {
     extern char lbl_802598C8; /* version string, real name/text not yet identified */
@@ -104,7 +106,7 @@ void MaybeInitAudioDmaQueue(void) {
         lbl_8029C468 = NULL;
         lbl_8029C460 = NULL;
         lbl_8029C480 = 0x1000;
-        AIRegisterDMACallback(MaybeProcessAudioDmaQueue);
+        fn_800DFF78(MaybeProcessAudioDmaQueue);
         lbl_8029C470 = NULL;
         lbl_8029C474 = 0;
         lbl_8029C478 = NULL;

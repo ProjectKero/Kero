@@ -31,22 +31,17 @@ u8 lbl_8029C3F0[0x4];
 u8 lbl_8029C3F4[0x4];
 u8 __PADSpec[0x4];  /* was lbl_8029C3F8 */
 static u8 gap4_2_8029C3FC_bss[0x4];
-u8 lbl_8029C400[0x4];
-u8 lbl_8029C404[0x4];
-u8 lbl_8029C408[0x4];
-u8 lbl_8029C40C[0x4];
-u8 lbl_8029C410[0x4];
-u8 lbl_8029C414[0x4];
-u8 lbl_8029C418[0x4];
-u8 lbl_8029C41C[0x4];
-u8 lbl_8029C420[0x4];
-u8 lbl_8029C424[0x4];
-u8 lbl_8029C428[0x4];
-u8 lbl_8029C42C[0x4];
-u8 lbl_8029C430[0x4];
-u8 lbl_8029C434[0x4];
-u8 lbl_8029C438[0x4];
-u8 lbl_8029C43C[0x4];
+u8 __AIS_Callback[0x4];  /* was lbl_8029C400 */
+u8 __AID_Callback[0x4];  /* was lbl_8029C404 */
+u8 __CallbackStack[0x4];  /* was lbl_8029C408 */
+u8 __OldStack[0x4];  /* was lbl_8029C40C */
+u8 __AI_init_flag[0x4];  /* was lbl_8029C410 */
+u8 __AID_Active[0x4];  /* was lbl_8029C414 */
+u8 bound_32KHz[0x8];  /* was lbl_8029C418/lbl_8029C41C */
+u8 bound_48KHz[0x8];  /* was lbl_8029C420/lbl_8029C424 */
+u8 min_wait[0x8];  /* was lbl_8029C428/lbl_8029C42C */
+u8 max_wait[0x8];  /* was lbl_8029C430/lbl_8029C434 */
+u8 buffer[0x8];  /* was lbl_8029C438/lbl_8029C43C */
 u8 lbl_8029C440[0x4];
 u8 lbl_8029C444[0x4];
 u8 lbl_8029C448[0x4];

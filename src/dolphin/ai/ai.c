@@ -1,5 +1,5 @@
 /* Real Dolphin SDK functions (dolphin/ai/ai.c), all TRUE 100% and
- * byte-contiguous with each other (0x800DF6D4-0x800DFAA8) - fused from 7
+ * byte-contiguous with each other (0x800DF690-0x800DFF78) - fused from 7
  * one-function(s)-per-file splits (AIInitDMA.c, ai_800DF75C.c,
  * AISetStreamPlayState.c, ai_800DF868.c, ai_800DF958.c,
  * __AI_set_stream_sample_rate.c, plus this file's own earlier 5-function
@@ -9,11 +9,23 @@
  * shape once its gaps are filled" policy (fusing has historically also
  * fixed hidden register-allocation/scheduling ties by restoring the
  * real -inline auto same-translation-unit visibility the split files
- * couldn't provide - see kero_sdk_gap_lifting_technique memory). */
+ * couldn't provide - see kero_sdk_gap_lifting_technique memory).
+ * AIInit/__AISHandler/__AIDHandler/__AICallbackStackSwitch/__AI_SRC_INIT
+ * (0x800DFAA8-0x800DFF78) fill the previously-unclaimed gap right after
+ * this file's own original end, replacing the fn_800DFD94 placeholder
+ * (__AI_SRC_INIT) that AISetStreamPlayState/AISetDSPSampleRate/
+ * __AI_set_stream_sample_rate above already called. */
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
 #include <dolphin/hw_regs.h>
-#include "dolphin/ai/fn_800DFD94.h"
+#include <dolphin/os/OSContext.h>
+#include <dolphin/os/OSTime.h>
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
 
 /* Declared locally rather than pulling in <dolphin/os.h> - that header's
  * own OSInterrupt.h re-declares __PIRegs (already declared by this
@@ -22,15 +34,64 @@
  * redeclaration diagnostic. */
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL enable);
+extern void OSRegisterVersion(char *version);
+extern void __OSSetInterruptHandler(s16 interrupt, void (*handler)(s16, OSContext *));
+extern void __OSUnmaskInterrupts(u32 mask);
 
 vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 
 #define AI_CONTROL (0)
 #define AI_VOLUME (1)
+#define AI_SAMPLE_COUNTER (2)
 #define AI_CONTROL_PLAY_STATE (0x1)
 #define AI_CONTROL_STREAM_SAMPLE_RATE (0x2)
 #define AI_CONTROL_STREAM_SAMPLE_COUNT (0x20)
 #define AI_CONTROL_DSP_SAMPLE_RATE (0x40)
+
+#define OS_INTERRUPTMASK_DSP_AI 0x00000400
+#define OS_INTERRUPTMASK_AI 0x00000080
+
+extern char *__AIVersion;
+extern AISCallback __AIS_Callback;
+extern AIDCallback __AID_Callback;
+extern u8 *__CallbackStack;
+extern u8 *__OldStack;
+extern vs32 __AI_init_flag;
+extern vs32 __AID_Active;
+
+extern OSTime bound_32KHz;
+extern OSTime bound_48KHz;
+extern OSTime min_wait;
+extern OSTime max_wait;
+extern OSTime buffer;
+
+static void __AI_SRC_INIT(void);
+static void __AISHandler(s16 interrupt, OSContext *context);
+static void __AIDHandler(s16 interrupt, OSContext *context);
+static void __AICallbackStackSwitch(register AIDCallback cb);
+
+/**
+ * @note Address: 0x800DF690
+ * @note Size: 0x44
+ *
+ * Real verbatim port of pikmin2's own AIRegisterDMACallback - confirmed
+ * via exact 0x44-byte size match (was previously an m2c-guessed
+ * placeholder, dolphin/sweep/sweep_800DF690.c's own fn_800DF690, which
+ * already byte-matched but under unconfirmed names/types). Moved into
+ * this file (real single contiguous range starts here, not at
+ * AIInitDMA) matching pikmin2's own real layout - it's genuinely the
+ * first function in pikmin2's ai.c.
+ */
+AIDCallback AIRegisterDMACallback(AIDCallback callback) {
+    AIDCallback old = __AID_Callback;
+    s32 previousInterruptState;
+
+    previousInterruptState = OSDisableInterrupts();
+    __AID_Callback = callback;
+    OSRestoreInterrupts(previousInterruptState);
+
+    return old;
+}
 
 /**
  * @note Address: 0x800DF6D4
@@ -88,7 +149,7 @@ void AISetStreamPlayState(u32 playState) {
         AISetStreamVolLeft(0);
 
         previousInterruptState = OSDisableInterrupts();
-        fn_800DFD94(); /* __AI_SRC_INIT - real 0x1E4-byte function, still not independently decompiled anywhere in this project */
+        __AI_SRC_INIT();
 
         __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~AI_CONTROL_STREAM_SAMPLE_COUNT) | AI_CONTROL_STREAM_SAMPLE_COUNT;
         __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~AI_CONTROL_PLAY_STATE) | AI_CONTROL_PLAY_STATE;
@@ -137,7 +198,7 @@ void AISetDSPSampleRate(u32 rate) {
         AISetStreamVolRight(0);
 
         previousInterruptState = OSDisableInterrupts();
-        fn_800DFD94();
+        __AI_SRC_INIT();
 
         __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~AI_CONTROL_STREAM_SAMPLE_COUNT) | AI_CONTROL_STREAM_SAMPLE_COUNT;
         __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~AI_CONTROL_STREAM_SAMPLE_RATE) | (streamSampleRate * 2);
@@ -198,7 +259,7 @@ void __AI_set_stream_sample_rate(u32 rate) {
     __AIRegs[AI_CONTROL] &= ~AI_CONTROL_DSP_SAMPLE_RATE;
 
     previousInterruptState = OSDisableInterrupts();
-    fn_800DFD94();
+    __AI_SRC_INIT();
 
     __AIRegs[AI_CONTROL] |= dspSampleRateState;
 
@@ -250,4 +311,220 @@ void AISetStreamVolRight(u8 volume) {
  */
 u8 AIGetStreamVolRight(void) {
     return __AIRegs[AI_VOLUME] >> 8;
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0x18
+ *
+ * Real Dolphin SDK function (dolphin/ai/ai.c), inlined below into
+ * AIInit's own single call site (no standalone address in pikmin2
+ * either).
+ */
+void AIResetStreamSampleCount(void) {
+    __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~AI_CONTROL_STREAM_SAMPLE_COUNT) | AI_CONTROL_STREAM_SAMPLE_COUNT;
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0xC
+ *
+ * Real Dolphin SDK function (dolphin/ai/ai.c), inlined below into
+ * AIInit's own single call site (no standalone address in pikmin2
+ * either).
+ */
+void AISetStreamTrigger(u32 trigger) {
+    __AIRegs[AI_INTRPT_TIMING] = trigger;
+}
+
+/**
+ * @note Address: 0x800DFAA8
+ * @note Size: 0x16C
+ *
+ * Real verbatim port of pikmin2's own AIInit - confirmed via disasm
+ * cross-check (exact 0x16C-byte size match, same 5-constant
+ * OSNanosecondsToTicks initialization and interrupt-handler wiring).
+ */
+void AIInit(u8 *stack) {
+    if (__AI_init_flag == TRUE) {
+        return;
+    }
+
+    OSRegisterVersion(__AIVersion);
+
+    bound_32KHz = OSNanosecondsToTicks(31524);
+    bound_48KHz = OSNanosecondsToTicks(42024);
+    min_wait = OSNanosecondsToTicks(42000);
+    max_wait = OSNanosecondsToTicks(63000);
+    buffer = OSNanosecondsToTicks(3000);
+
+    AISetStreamVolRight(0);
+    AISetStreamVolLeft(0);
+    AISetStreamTrigger(0);
+    AIResetStreamSampleCount();
+    __AI_set_stream_sample_rate(1);
+    AISetDSPSampleRate(0);
+
+    __AIS_Callback = 0;
+    __AID_Callback = 0;
+    __CallbackStack = stack;
+
+    __OSSetInterruptHandler(5, __AIDHandler);
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_DSP_AI);
+    __OSSetInterruptHandler(8, __AISHandler);
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_AI);
+
+    __AI_init_flag = TRUE;
+}
+
+/**
+ * @note Address: 0x800DFC14
+ * @note Size: 0x7C
+ *
+ * Real verbatim port of pikmin2's own static __AISHandler - confirmed
+ * via disasm cross-check (exact 0x7C-byte size match).
+ */
+static void __AISHandler(s16 interrupt, OSContext *context) {
+    OSContext tmpContext;
+    __AIRegs[AI_CONTROL] |= 8;
+    OSClearContext(&tmpContext);
+    OSSetCurrentContext(&tmpContext);
+    if (__AIS_Callback != NULL) {
+        __AIS_Callback(__AIRegs[AI_SAMPLE_COUNTER]);
+    }
+    OSClearContext(&tmpContext);
+    OSSetCurrentContext(context);
+}
+
+/**
+ * @note Address: 0x800DFC90
+ * @note Size: 0xAC
+ *
+ * Real verbatim port of pikmin2's own static __AIDHandler - confirmed
+ * via disasm cross-check (exact 0xAC-byte size match).
+ */
+static void __AIDHandler(s16 interrupt, OSContext *context) {
+    OSContext tempContext;
+    u32 temp = __DSPRegs[5];
+    __DSPRegs[5] = (temp & ~0xA0) | 8;
+    OSClearContext(&tempContext);
+    OSSetCurrentContext(&tempContext);
+    if (__AID_Callback && !__AID_Active) {
+        __AID_Active = TRUE;
+        if (__CallbackStack) {
+            __AICallbackStackSwitch(__AID_Callback);
+        } else {
+            __AID_Callback();
+        }
+
+        __AID_Active = FALSE;
+    }
+
+    OSClearContext(&tempContext);
+    OSSetCurrentContext(context);
+}
+
+/**
+ * @note Address: 0x800DFD3C
+ * @note Size: 0x58
+ *
+ * Real verbatim port of pikmin2's own static __AICallbackStackSwitch -
+ * confirmed via disasm cross-check (exact 0x58-byte size match). Genuine
+ * asm-only function (raw stack-pointer switch), matches pikmin2's own
+ * ASM-qualified source exactly.
+ */
+ASM static void __AICallbackStackSwitch(register AIDCallback cb) {
+#ifdef __MWERKS__ // clang-format off
+    fralloc
+
+    lis r5, __OldStack@ha
+    addi r5, r5, __OldStack@l
+    stw r1, 0(r5)
+
+    lis r5, __CallbackStack@ha
+    addi r5, r5, __CallbackStack@l
+    lwz r1, 0(r5)
+
+    subi r1, r1, 8
+    mtlr cb
+    blrl
+
+    lis r5, __OldStack@ha
+    addi r5, r5, __OldStack@l
+    lwz r1, 0(r5)
+
+    frfree
+
+    blr
+#endif // clang-format on
+}
+
+/**
+ * @note Address: 0x800DFD94
+ * @note Size: 0x1E4
+ *
+ * Real verbatim port of pikmin2's own static __AI_SRC_INIT - confirmed
+ * via disasm cross-check (exact 0x1E4-byte size match, same 32KHz/48KHz
+ * rising-edge timing measurement loop). Was previously called (as
+ * fn_800DFD94) from AISetStreamPlayState/AISetDSPSampleRate/
+ * __AI_set_stream_sample_rate above before its own body was landed here.
+ */
+static void __AI_SRC_INIT(void) {
+    OSTime rising_32khz = 0;
+    OSTime rising_48khz = 0;
+    OSTime diff = 0;
+    OSTime t1 = 0;
+    OSTime temp = 0;
+    u32 temp0 = 0;
+    u32 temp1 = 0;
+    u32 done = 0;
+    u32 volume = 0;
+    u32 Init_Cnt = 0;
+    u32 walking = 0;
+
+    walking = 0;
+    Init_Cnt = 0;
+    temp = 0;
+
+    while (!done) {
+        __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~0x20) | 0x20;
+        __AIRegs[AI_CONTROL] &= ~2;
+        __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~1) | 1;
+
+        temp0 = __AIRegs[AI_SAMPLE_COUNTER];
+
+        while (temp0 == __AIRegs[AI_SAMPLE_COUNTER])
+            ;
+        rising_32khz = OSGetTime();
+
+        __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~2) | 2;
+        __AIRegs[AI_CONTROL] = (__AIRegs[AI_CONTROL] & ~1) | 1;
+
+        temp1 = __AIRegs[AI_SAMPLE_COUNTER];
+        while (temp1 == __AIRegs[AI_SAMPLE_COUNTER])
+            ;
+
+        rising_48khz = OSGetTime();
+
+        diff = rising_48khz - rising_32khz;
+        __AIRegs[AI_CONTROL] &= ~2;
+        __AIRegs[AI_CONTROL] &= ~1;
+
+        if (diff < (bound_32KHz - buffer)) {
+            temp = min_wait;
+            done = 1;
+            ++Init_Cnt;
+        } else if (diff >= (bound_32KHz + buffer) && diff < (bound_48KHz - buffer)) {
+            temp = max_wait;
+            done = 1;
+            ++Init_Cnt;
+        } else {
+            done = 0;
+            walking = 1;
+            ++Init_Cnt;
+        }
+    }
+
+    while ((rising_48khz + temp) > OSGetTime())
+        ;
 }
