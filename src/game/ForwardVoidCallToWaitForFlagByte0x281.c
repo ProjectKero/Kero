@@ -18,9 +18,10 @@ void Thunk_8011E210(void) {
 /**
  * @note Address: 0x8011E230
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of Thunk_8011E210 above: a real no-op
- * stub. No confirmed caller found yet. True 100%.
+ * stub.
  */
 void Nop_8011E230(void) {
 }

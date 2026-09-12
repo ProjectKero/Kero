@@ -8,8 +8,9 @@ typedef struct { u32 a, b; } RawButtonPair;
 /**
  * @note Address: 0x8012EE24
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * True 100%.
+ * Calls PADInit() and zeroes the 0xD0-byte PadSlotTable.
  */
 void InitPadSystem(int unused) {
     PADInit();

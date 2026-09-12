@@ -33,10 +33,11 @@ void Thunk_800CB970(void) {
 /**
  * @note Address: 0x800CB990
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues12.c's OpForwardTwoValues12: same
  * ignore-args-and-tail-call shape as Thunk_800CB970 above, target
- * Thunk_800CD424. True 100%.
+ * Thunk_800CD424.
  */
 void Thunk_800CB990(void) {
     Thunk_800CD424();
@@ -45,9 +46,10 @@ void Thunk_800CB990(void) {
 /**
  * @note Address: 0x800CB9B0
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues11.c's OpForwardTwoValues11: same
- * shape, target Thunk_800CD450. True 100%.
+ * shape, target Thunk_800CD450.
  */
 void Thunk_800CB9B0(void) {
     Thunk_800CD450();
@@ -56,9 +58,10 @@ void Thunk_800CB9B0(void) {
 /**
  * @note Address: 0x800CB9D0
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues10.c's OpForwardTwoValues10: same
- * shape, target Thunk_800CD47C. True 100%.
+ * shape, target Thunk_800CD47C.
  */
 void Thunk_800CB9D0(void) {
     Thunk_800CD47C();
@@ -67,9 +70,10 @@ void Thunk_800CB9D0(void) {
 /**
  * @note Address: 0x800CB9F0
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues9.c's OpForwardTwoValues9: same
- * shape, target Thunk_800CD4A8. True 100%.
+ * shape, target Thunk_800CD4A8.
  */
 void Thunk_800CB9F0(void) {
     Thunk_800CD4A8();
@@ -78,9 +82,10 @@ void Thunk_800CB9F0(void) {
 /**
  * @note Address: 0x800CBA10
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues8.c's OpForwardTwoValues8: same
- * shape, target Thunk_800CD4D4. True 100%.
+ * shape, target Thunk_800CD4D4.
  */
 void Thunk_800CBA10(void) {
     Thunk_800CD4D4();
@@ -89,9 +94,10 @@ void Thunk_800CBA10(void) {
 /**
  * @note Address: 0x800CBA30
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Target of game/ForwardTwoValues7.c's OpForwardTwoValues7: same
- * shape, target Thunk_800CD500. True 100%.
+ * shape, target Thunk_800CD500.
  */
 void Thunk_800CBA30(void) {
     Thunk_800CD500();
