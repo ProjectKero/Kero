@@ -869,6 +869,9 @@ game/BindTextureFromNestedActorExtraDataField0x32.c:
 game/fn_8004F678.c:
 	.text       start:0x8004F678 end:0x8004F6A4
 
+game/fn_8004F6A4.c:
+	.text       start:0x8004F6A4 end:0x8004F704
+
 game/fn_8004F704.c:
 	.text       start:0x8004F704 end:0x8004F73C
 
