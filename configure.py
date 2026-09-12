@@ -797,6 +797,7 @@ config.libs = [
             Object(Matching, "game/ForwardSpawnParams.c"),
             Object(Matching, "game/ActorCounterByte0x1D_1.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x58.c"),
+            Object(NonMatching, "game/fn_80037184.c"),  # 5/32 real word diffs, pure instruction-scheduling tie - see file's own doc comment for what was tried.
             Object(Matching, "game/fn_80037204.c"),
             Object(Matching, "game/ActorCounterByte0x32.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
