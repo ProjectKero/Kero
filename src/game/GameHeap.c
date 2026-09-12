@@ -2,26 +2,21 @@
 
 GameHeap *g_gameHeap;
 
-/* real address 0x8012822C, size 0xB8. TRUE 100% (raw_bytes_match:
- * IDENTICAL). Reserves a chunk of the OS memory arena (from OSGetArenaLo()
- * upward, at most 0x1800000/24MB) for a custom free-list heap, moves the
- * OS's own ArenaLo past that reservation via OSSetArenaLo so the general-
- * purpose OSAlloc allocator can't also claim it, then initializes the heap
- * struct's sentinel/first-free-block circular list in place at the
- * reserved address and calls OSInitMutex on the shared heap mutex.
- * Confirmed via disasm - not a guess. `heap = g_gameHeap;` mid-function (a
- * re-read of the global just written) is real, not a simplification error -
- * matches retail's own reload, confirmed via ground-truth disasm
- * (objdiff-cli's pretty-printed register names can relabel registers for
- * readability and looked like retail avoided the reload - that was a
- * display artifact, not the real bytes). `size` is declared `s32`
- * (signed), not `u32`, despite always holding a non-negative byte count -
- * six different explicit-unsigned-cast/comparison rewrites all failed to
- * reproduce retail's `cmplw` (unsigned compare) instruction while `size`
- * was typed `u32`; the isolated permuter (tools/permuter_work/InitGameHeap)
- * found in ~270 iterations that declaring it signed instead is what
- * actually flips MWCC's chosen compare instruction - confirmed empirically,
- * not obvious from first principles, don't second-guess it. */
+/**
+ * @note Address: 0x8012822C
+ * @note Size: 0xB8
+ * @note Match: 100%
+ *
+ * Reserves a chunk of the OS memory arena (from OSGetArenaLo() upward,
+ * at most 0x1800000/24MB) for a custom free-list heap, moves the OS's
+ * own ArenaLo past that reservation via OSSetArenaLo so the general-
+ * purpose OSAlloc allocator can't also claim it, then initializes the
+ * heap struct's sentinel/first-free-block circular list in place at
+ * the reserved address and calls OSInitMutex on the shared heap mutex.
+ * `size` is deliberately `s32`, not `u32`, despite always holding a
+ * non-negative byte count - this affects MWCC's compare-instruction
+ * choice and must not be "corrected" to unsigned.
+ */
 void InitGameHeap(void) {
     GameHeap *heap = (GameHeap *)OSGetArenaLo();
     void *arenaHi = OSGetArenaHi();

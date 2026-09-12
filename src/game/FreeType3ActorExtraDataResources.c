@@ -26,17 +26,13 @@ typedef struct SpawnRanges {
 /**
  * @note Address: 0x800638D4
  * @note Size: 0x78
+ * @note Match: 100%
  *
- * Walks an actor pool-node list starting at `actor` (same node shape as
- * game/PoolNodeList.c/game/AllocActor.c: +0x4 next sibling, +0x10 flags,
- * +0x16 type byte). For each node whose type is 3 and whose flags word
- * has neither of bits 0x40/0x80 set, frees its extra-data buffer's
- * (+0x74) own +0x34 resource pointer via GameHeapFree if non-NULL, then
- * zeroes it - the standard "GameHeapFree(ptr); ptr = 0;" idiom (see
- * include/game/GameHeap.h). Real struct/field names beyond the ones
- * already confirmed by the sibling files above are unconfirmed.
- *
- * TRUE 100% - confirmed via raw_bytes_match, 0/30 instructions differ.
+ * Walks an actor pool-node list starting at `actor` (+0x4 next
+ * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
+ * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
+ * extra-data buffer's (+0x74) own +0x34 resource pointer via
+ * GameHeapFree if non-NULL, then zeroes it.
  */
 void MaybeFreeType3ActorExtraDataResources(void *actor) {
     void *node = actor;
@@ -56,29 +52,15 @@ void MaybeFreeType3ActorExtraDataResources(void *actor) {
 /**
  * @note Address: 0x8006394C
  * @note Size: 0xBC
+ * @note Match: 100%
  *
- * Allocates a 0x38-byte "extra buffer" on `node` (via AllocExtraBuffer
- * - real 3-arg call confirmed via disasm: `node`, this function's own
- * 1st param, is still live in r3 at the call site, a K&R dead-register
- * case m2c's own decompile missed) and populates it from `template`
- * (whose real pointer type was previously assumed to be a plain `s32`
- * at every call site - a real bug, since it's genuinely a struct
- * pointer, not an integer). Builds 6 (min,max) range pairs by zipping 2
- * separate runs of 6 consecutive floats from `template` (+0x4..+0x18 as
- * every range's min, +0x1C..+0x30 as every range's max - see
- * SpawnRanges' own comment; NOT a transform matrix despite this
- * function's own m2c-derived name, kept for now since the real per-range
- * meaning, e.g. position/rotation, isn't confirmed), plus
- * `dst->templateId = template->0x0` and `dst->unk34 = 0`. Stores the
- * new buffer at `node->0x74` (the same "extra buffer" slot
- * game/AllocExtraBuffer.c's own callers use) on success; does nothing
- * if allocation fails. Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8006312C_text.s). Called from
- * game/ActorSpawnQueue.c/ActorSpawnQueueB.c, both passing
- * `ResolveRelOffsetEntry(...) + 4` as `template` - i.e. a resolved
- * table-entry address, offset by 4 (skipping its own leading field).
- * Address-contiguous with MaybeFreeType3ActorExtraDataResources above,
- * fused into this file. TRUE 100%, confirmed via raw_bytes_match.
+ * Allocates a 0x38-byte "extra buffer" on `node` via AllocExtraBuffer
+ * and populates it from `template`: builds 6 (min,max) range pairs by
+ * zipping 2 separate runs of 6 consecutive floats from `template`
+ * (+0x4..+0x18 as every range's min, +0x1C..+0x30 as every range's
+ * max), plus `dst->templateId = template->0x0` and `dst->unk34 = 0`.
+ * Stores the new buffer at `node->0x74` on success; does nothing if
+ * allocation fails.
  */
 void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
     SpawnRanges *dst = (SpawnRanges *) AllocExtraBuffer(node, 0x38, 0);
