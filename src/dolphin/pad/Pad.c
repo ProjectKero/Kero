@@ -13,19 +13,53 @@ extern u32 PendingBits;
 extern u32 BarrelBits;
 extern u32 ResettingBits;
 extern u32 RecalibrateBits;
-extern s32 ResettingChan;
-extern u32 Spec;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static s32 ResettingChan = 32;` / tww's `= 0x20;`) - retail's own
+ * static image at 0x8029BE8C is 0x20, exact match. Real backing storage:
+ * this file's own .sdata claim now starts at 0x8029BE8C (immediately
+ * after the still-unclaimed __PADVersion word below - see that global's
+ * own comment, and kero_data_gap_sweep_2026_09_12 memory). */
+s32 ResettingChan = 32;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static u32 Spec = 5;`) - retail's own static image at 0x8029BE98 is
+ * 5, exact match. */
+u32 Spec = 5;
 extern u32 CmdReadOrigin;
 extern u32 CmdCalibrate;
-extern u32 AnalogMode;
-extern u32 XPatchBits;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static u32 AnalogMode = 0x00000300u;` / tww's `= 0x300;`) - retail's
+ * own static image at 0x8029BE94 is 0x300, exact match. */
+u32 AnalogMode = 0x300;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static u32 XPatchBits = PAD_CHAN0_BIT | PAD_CHAN1_BIT | PAD_CHAN2_BIT
+ * | PAD_CHAN3_BIT;`, i.e. the top 4 channel-enable bits) - retail's own
+ * static image at 0x8029BE90 is 0xF0000000, exact match. */
+u32 XPatchBits = 0xF0000000;
 extern u8 GameChoice AT_ADDRESS(0x800030E3);
 extern BOOL Initialized;
+/* Real __PADVersion (`const char* __PADVersion = "<< Dolphin SDK - PAD\t
+ * release build: Aug  6 2003 04:30:02 (0x2301) >>";`) - still-unclaimed
+ * .sdata word holding the version string pointer; confirmed via raw DOL
+ * bytes at 0x8029BE88 (0x802597E0, pointing to that exact string,
+ * byte-for-byte, in this project's own .data). Kept as an extern
+ * reference to the existing still-unclaimed word (not a freshly-
+ * initialized local, same convention as dolphin/card/CARDBios.c's own
+ * lbl_8029BEC8/__CARDVersion) - a fresh string literal or a hardcoded
+ * raw address cast were both tried and reverted (the former pools at a
+ * different address than retail; the latter measurably regressed sibling
+ * globals' own fuzzy-match% in dolphin/vi/vi.c/dolphin/dvd/dvdFatal.c
+ * when applied there, so not repeated here). Same still-unclaimed .data
+ * blob as dolphin/dvd/dvd.c's __DVDVersion - out of this pass's scope. */
 extern const char *__PADVersion;
 extern u32 __PADSpec;
 extern OSResetFunctionInfo ResetFunctionInfo;
 extern u16 __OSWirelessPadFixMode AT_ADDRESS(0x800030E0);
-extern void (*MakeStatus)(s32, PADStatus *, u32[2]);
+void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
+/* real initial value CONFIRMED via direct DOL byte read at 0x8029BE9C
+ * (0x800DF4A4, immediately confirmed as SPEC2_MakeStatus's own real
+ * address below) - matches pikmin2/tww's own `static SPECCallback
+ * MakeStatus = SPEC2_MakeStatus;` exactly. */
+void (*MakeStatus)(s32, PADStatus *, u32[2]) = SPEC2_MakeStatus;
 
 /* real Kero disasm: CmdProbeDevice (a separate static array in pikmin2's
  * literal source) is NOT independently relocated here - it's addressed as

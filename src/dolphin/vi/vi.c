@@ -120,10 +120,24 @@ extern u32 NextBufAddr;
 extern u32 FBSet; /* real SDK name, verbatim (pikmin2 vi.c: `static u32 FBSet;`) */
 extern u32 g_printedDebugPalCaution; /* one-shot guard for the VIConfigure caution message below - inlined there rather than a separate PrintDebugPalCaution call, unlike pikmin2's own source */
 
-/* real SDK name/string, verbatim (tww vi.c) - byte content confirmed directly
- * from the retail DOL at 0x80259410 (build date differs from tww's, real SDK
- * data, not guessed) */
-const char* __VIVersion = "<< Dolphin SDK - VI\trelease build: Apr 17 2003 12:33:22 (0x2301) >>";
+/* Real __VIVersion (`const char* __VIVersion = "<< Dolphin SDK - VI\t
+ * release build: Apr 17 2003 12:33:22 (0x2301) >>";`, matching pikmin2's
+ * own build date, not tww's) - still-unclaimed .sdata word holding the
+ * version string pointer; confirmed via raw DOL bytes at 0x8029BE78
+ * (0x80259410, pointing to that exact string, byte-for-byte, in this
+ * project's own .data). Kept as an extern reference to the existing
+ * still-unclaimed word (not a freshly-initialized local, same
+ * convention as dolphin/card/CARDBios.c's own lbl_8029BEC8/
+ * __CARDVersion) - a fresh string literal here compiles to a
+ * *different*, freshly-pooled address and no longer byte-matches this
+ * global's own .sdata slot, and a hardcoded raw address cast was tried
+ * and reverted: it measurably regressed this file's own fuzzy-match%
+ * (a real codegen difference at the call site, not just a data-value
+ * concern) for no byte-matching benefit. The string's own .data backing
+ * storage, like timing[]/taps[] below, is a separate still-unclaimed
+ * blob spanning roughly 0x80258A20-0x80259604 - out of this pass's
+ * scope. */
+extern const char *__VIVersion;
 
 /* real SDK data, verbatim (tww vi.c) - every value below confirmed byte-for-
  * byte identical against the retail DOL at 0x80259454 (timing[]) and

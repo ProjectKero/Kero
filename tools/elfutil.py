@@ -416,8 +416,9 @@ def find_sda_refs(
                     idx = data.find(pattern, pos)
                     if idx == -1:
                         break
-                    hits.append((text_addr + idx, mnem, reg, is_store, base_reg))
-                    pos = idx + 4
+                    if idx % 4 == 0:
+                        hits.append((text_addr + idx, mnem, reg, is_store, base_reg))
+                    pos = idx + 1  # step by 1, not 4: a real hit can start right after a misaligned false match
     hits.sort()
     return hits
 

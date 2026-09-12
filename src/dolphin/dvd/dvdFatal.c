@@ -31,8 +31,23 @@ extern const char* const lbl_801638B0[6];
 
 extern const GXColor lbl_8029F7A0; /* fg (corrected - see OSFatal.h's own comment on the real fg/bg field order) - real backing storage not yet claimed (still lives in an unclaimed .sdata2 auto blob) */
 extern const GXColor lbl_8029F7A4; /* bg (corrected) - same unclaimed .sdata2 auto blob */
-extern const char* const lbl_8029BE60; /* Japanese message pointer - real backing storage not yet claimed (unclaimed .sdata auto blob) */
-extern const char* const lbl_8029BE64; /* English message pointer - same unclaimed .sdata auto blob */
+/* real name/identity CONFIRMED via pikmin2/tww's own real source
+ * (`const char* Japanese = "...";` / `const char* English = "...";` in
+ * ShowMessage): a direct DOL byte read at 0x80258FF0/0x80259060 shows the
+ * exact same Shift-JIS Japanese and English GameCube fatal-error
+ * boilerplate text as tww's own copy, byte-for-byte, confirming this is
+ * the same real Nintendo-licensed SDK message pair. Still-unclaimed
+ * .sdata words - kept as extern references (not freshly-initialized
+ * locals), same convention as dolphin/card/CARDBios.c's own
+ * lbl_8029BEC8/__CARDVersion: a fresh string literal would pool at a
+ * different address, and a hardcoded raw address cast was tried and
+ * reverted (it measurably regressed this file's own fuzzy-match% - a
+ * real codegen difference at fn_800DB564's own call site, not just a
+ * data-value concern). Both pointers' pointees live in the same large
+ * still-unclaimed .data blob as dolphin/dvd/dvd.c's __DVDVersion (see
+ * that file's own comment) - out of this pass's scope. */
+extern const char *const Japanese;
+extern const char *const English;
 
 /* fn_800DB564 (was ShowMessage in tww's real dvdFatal.c) - logic ported
  * directly from that reference (VIGetTvFormat/OSGetFontEncode/OSGetLanguage
@@ -42,7 +57,7 @@ extern const char* const lbl_8029BE64; /* English message pointer - same unclaim
  * extra temporaries at sp+0x10/sp+0x14 before copying them into the actual
  * call-arg slots at sp+0x8/sp+0xc, this compile passes &bg/&fg directly) -
  * not chased further this pass; also depends on several still-unclaimed
- * globals (the message pointers, the bg/fg color constants) so it
+ * globals (Japanese/English above, the bg/fg color constants) so it
  * couldn't reach Matching status even if the scheduling gap were closed
  * (OSFatal itself is landed now, dolphin/os/OSFatal.c). */
 void fn_800DB564(void) {
@@ -52,9 +67,9 @@ void fn_800DB564(void) {
 
     if (VIGetTvFormat() == 0) {
         if (OSGetFontEncode() == 1) {
-            message = lbl_8029BE60;
+            message = Japanese;
         } else {
-            message = lbl_8029BE64;
+            message = English;
         }
     } else {
         message = lbl_801638B0[OSGetLanguage()];

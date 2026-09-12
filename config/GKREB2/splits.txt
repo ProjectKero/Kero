@@ -2454,6 +2454,7 @@ game/Nop_800D5BCC.c:
 dolphin/os/OSThread.c:
 	.text       start:0x800D5BD0 end:0x800D6E20
 	.bss        start:0x8026A278 end:0x8026AC70
+	.sdata      start:0x8029BE30 end:0x8029BE38
 	.sbss       start:0x8029C288 end:0x8029C294
 
 dolphin/dvd/DvdRuntimeState.c:
@@ -2480,6 +2481,7 @@ game/OSInternalStateGap3b.c:
 
 dolphin/dvd/dvdlow.c:
 	.text       start:0x800D7028 end:0x800D7EA4
+	.sdata      start:0x8029BE38 end:0x8029BE40
 	.sbss       start:0x8029C2B8 end:0x8029C2C4
 
 game/OSInternalStateGap4a.c:
@@ -2487,6 +2489,7 @@ game/OSInternalStateGap4a.c:
 
 dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D8828
+	.sdata      start:0x8029BE40 end:0x8029BE48
 
 game/Nop_800D8828.c:
 	.text       start:0x800D8828 end:0x800D882C
@@ -2494,6 +2497,7 @@ game/Nop_800D8828.c:
 dolphin/dvd/dvd.c:
 	.text       start:0x800D882C end:0x800DA414
 	.data       start:0x80258EB0 end:0x80258EF0
+	.sdata      start:0x8029BE4C end:0x8029BE60
 
 dolphin/dvd/dvd_5.c:
 	.text       start:0x800DA414 end:0x800DAE88
@@ -2519,6 +2523,7 @@ dolphin/dvd/dvdFatal.c:
 
 dolphin/dvd/fstload.c:
 	.text       start:0x800DB690 end:0x800DB8D0
+	.sdata      start:0x8029BE68 end:0x8029BE78
 
 dolphin/vi/vi.c:
 	.text       start:0x800DB8D0 end:0x800DDA38
@@ -2536,7 +2541,7 @@ dolphin/pad/Pad_6.c:
 dolphin/pad/Pad.c:
 	.text       start:0x800DDC7C end:0x800DF690
 	.data       start:0x80259828 end:0x80259838
-	.sdata      start:0x8029BE9C end:0x8029BEA0
+	.sdata      start:0x8029BE8C end:0x8029BEA0
 
 dolphin/ai/ai.c:
 	.text       start:0x800DF690 end:0x800DFF78

@@ -42,11 +42,17 @@ extern OSAlarm AlarmForWA;
 extern volatile OSTime LastResetEnd;
 extern vu32 ResetOccurred;
 extern u8 AlarmForBreak[0x40]; /* real storage: game/DvdRuntimeState.c's own `u8 AlarmForBreak[0x40]` - oversized vs a single real OSAlarm (0x28), boundary/neighbor not independently investigated; only ever used here as a pointer-identity comparison, so the exact extra-byte ownership doesn't affect this function */
-/* single write only (`= FALSE`) - matches pikmin2's `FirstRead = FALSE;`
- * here, but not independently confirmed as FirstRead since this .sdata
- * slot's neighbors don't obviously match pikmin2's dvdlow.c declaration
- * order (see kero_undecompiled_leads memory). */
-extern BOOL lbl_8029BE38;
+/* real name/identity CONFIRMED: retail's static image at 0x8029BE38 is
+ * 1 (TRUE), exactly matching pikmin2/tww's own `static BOOL FirstRead =
+ * TRUE;`; this file's own single write site below (`= FALSE`) and its
+ * lone read site (below) match both references' real usage shape
+ * exactly. Given real backing storage here (this file's own .sdata claim
+ * now covers 0x8029BE38-0x8029BE40, immediately after
+ * dolphin/os/OSThread.c's own SwitchThreadCallback and before
+ * dolphin/dvd/dvdfs.c's own pooled "dvdfs.c" OSPanic-filename literal -
+ * see kero_data_gap_sweep_2026_09_12 memory for the full 8-file gap this
+ * closes). */
+BOOL FirstRead = TRUE;
 
 void __DVDInitWA(void) {
     NextCommandNumber = 0;
@@ -98,7 +104,7 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 
     if (LastCommandWasRead) {
         LastReadFinished = __OSGetSystemTime();
-        lbl_8029BE38 = FALSE;
+        FirstRead = FALSE;
         Prev(cmdList).addr = Curr(cmdList).addr;
         Prev(cmdList).length = Curr(cmdList).length;
         Prev(cmdList).offset = Curr(cmdList).offset;
@@ -385,7 +391,7 @@ BOOL DVDLowRead(void *addr, u32 length, u32 offset, DVDLowCallback callback) {
     if (WorkAroundType == 0) {
         DoJustRead(addr, length, offset, callback);
     } else if (WorkAroundType == 1) {
-        if (lbl_8029BE38) {
+        if (FirstRead) {
             SeekTwiceBeforeRead(addr, length, offset, callback);
         } else {
             if (!HitCache(&Curr(CommandList), &Prev(CommandList))) {

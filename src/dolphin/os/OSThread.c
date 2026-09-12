@@ -22,8 +22,20 @@ static vu32 RunQueueBits;
 static volatile long RunQueueHint;
 static volatile s32 Reschedule;
 
-static void DefaultSwitchThreadCallback(OSThread* from, OSThread* to) {}
-static OSSwitchThreadCallback SwitchThreadCallback = DefaultSwitchThreadCallback;
+/* Real retail value CONFIRMED via direct DOL byte read at 0x8029BE30
+ * (immediately before this file's own .sdata claim below): the real
+ * DefaultSwitchThreadCallback body is `{}` (empty), which retail's build
+ * folded into the same shared single-`blr` stub as Nop_800D5BCC (this
+ * project's own game/Nop_800D5BCC.c, address-contiguous immediately
+ * before this file's own .text) rather than emitting its own out-of-line
+ * copy - same pattern as dolphin/dvd/dvd.c's checkOptionalCommand, whose
+ * real default value folds into Nop_800D8828 the same way. Referencing
+ * the existing stub directly (instead of defining a fresh empty function
+ * here, which would add real .text bytes to this file's own already-
+ * fully-claimed range and shift every later function's address) keeps
+ * this file's own codegen unaffected. */
+extern void Nop_800D5BCC(void);
+static OSSwitchThreadCallback SwitchThreadCallback = (OSSwitchThreadCallback)Nop_800D5BCC;
 
 /* __OSErrorTable is really OSErrorHandler[16] (see OSError.h) - byte offset
  * 0x40 below is one past the real 16-entry array (0x40/4 == 16), reading

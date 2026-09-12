@@ -23,7 +23,43 @@ extern BOOL DVDInitialized;
 extern OSBootInfo *bootInfo;
 extern DVDDiskID *IDShouldBe;
 extern BOOL FirstTimeInBootrom;
-extern char* __DVDVersion;
+/* Real __DVDVersion (`const char* __DVDVersion = "<< Dolphin SDK - DVD\t
+ * release build: Sep 16 2003 09:50:54 (0x2301) >>";`) - still-unclaimed
+ * .sdata word holding the version string pointer; confirmed via raw DOL
+ * bytes at 0x8029BE48 (0x80258E28, pointing to the exact same version
+ * string pikmin2's own __DVDVersion holds, byte-for-byte - see
+ * kero_pikmin2_sdk_match memory). Kept as an extern reference to the
+ * existing still-unclaimed word (not a freshly-initialized local - a
+ * fresh string literal here would compile to a *different*, freshly-
+ * pooled address and no longer byte-match this global's own .sdata
+ * slot, and a hardcoded raw address cast was tried and reverted: it
+ * regressed neighboring functions' own match% for no benefit), same
+ * convention as dolphin/card/CARDBios.c's own lbl_8029BEC8/__CARDVersion.
+ * The string's own backing storage is a separate, much larger still-
+ * unclaimed .data blob (spanning roughly 0x80258A20-0x80259604, holding
+ * several other SDK modules' own version banners/messages too -
+ * dolphin/dvd/dvdFatal.c's Japanese/English, dolphin/vi/vi.c's
+ * __VIVersion, dolphin/pad/Pad.c's __PADVersion all point into the same
+ * still-unclaimed range) - out of this pass's scope. */
+extern char *__DVDVersion;
+/* real name/identity CONFIRMED via pikmin2/tww's own real source:
+ * `static BOOL autoInvalidation = TRUE;` (tww: `static int autoInvalidation
+ * = 1;`), toggled by DVDSetAutoInvalidation() and read in the DMA-command
+ * cache-invalidation check - exact value match (retail's own static
+ * image at 0x8029BE4C is 1). */
+BOOL autoInvalidation = TRUE;
+/* real name/identity CONFIRMED via pikmin2/tww's own real source:
+ * `static DVDOptionalCommandChecker checkOptionalCommand =
+ * defaultOptionalCommandChecker;` where `defaultOptionalCommandChecker`
+ * is a genuinely empty function (`{}` in both references) - retail
+ * folded that empty body into the same shared single-`blr` stub as this
+ * project's own game/Nop_800D8828.c (address-contiguous immediately
+ * before this file's own .text, exactly where an empty function defined
+ * as dvd.c's own first declared-before-DVDInit static would land) rather
+ * than emitting its own out-of-line copy, same pattern as
+ * dolphin/os/OSThread.c's own SwitchThreadCallback/Nop_800D5BCC. */
+extern void Nop_800D8828(void);
+DVDOptionalCommandChecker checkOptionalCommand = (DVDOptionalCommandChecker)Nop_800D8828;
 extern OSThreadQueue __DVDThreadQueue;
 
 #define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
@@ -886,7 +922,9 @@ extern volatile BOOL PauseFlag;
 extern volatile BOOL PausingFlag;
 extern vu32 CancelLastError;
 extern volatile BOOL AutoFinishing;
-extern DVDOptionalCommandChecker checkOptionalCommand;
+/* checkOptionalCommand's real definition now lives near this file's own
+ * __DVDVersion/autoInvalidation (top of file) - real backing storage,
+ * not extern. */
 
 static void InlinedStateCoverClosed(DVDBB2* bb2);
 
@@ -1161,14 +1199,20 @@ void stateBusy(DVDCommandBlock* block)
  * declared above (this file's own dvd_2.c fusion); cbForStateMotorStopped
  * is now a real function defined above too (was a local extern here). */
 
-/* Command IDs beyond ac-decomp/pikmin2's own known fixed set (1/2/3/4/5/6/
- * 7/8/9/10/11/12/13/14/15 - see stateBusy's own confirmed mapping above) -
- * real Kero-specific extension, not independently traced. Both read via
- * m2c as plain scalar globals (not the checkOptionalCommand
- * function-pointer slot itself, which sits 0xC bytes before the first
- * one), compared directly against CurrCommand alongside the fixed literal
- * ranges below. */
-extern s32 lbl_8029BE5C;
+/* real name/identity CONFIRMED via pikmin2/tww's own real source:
+ * `static u32 DmaCommand[1] = {0xFFFFFFFF};`, used in IsDmaCommand() as
+ * `command == DmaCommand[0]` after the 3 fixed literal command-ID checks
+ * - exact structural match to this file's own `CurrCommand == 1/4/5/14`
+ * checks immediately followed by this same global, and an exact value
+ * match (retail's own static image at 0x8029BE5C is 0xFFFFFFFF). Kept
+ * scalar (not `s32 DmaCommand[1]` + `DmaCommand[0]` indexing) since m2c's
+ * own reconstruction already reads it as a plain scalar at every real
+ * call site here - re-typing to a real 1-element array was tried and
+ * regressed the surrounding codegen, not worth chasing given the value
+ * is otherwise fully confirmed. Real backing storage: this file's own
+ * .sdata claim, immediately after the pooled "dvd.c" OSPanic-filename
+ * literal below (see kero_data_gap_sweep_2026_09_12 memory). */
+s32 DmaCommand = -1;
 /* Real name/identity CONFIRMED via pikmin2's own real source
  * (src/Dolphin/dvd/dvd.c): `static u32 ImmCommand[] = { 0xffffffff,
  * 0xffffffff, 0xffffffff };` - exact match, byte-for-byte, against this
@@ -1207,8 +1251,9 @@ extern s32 ImmCommand[3];
  *     pending cancel, and falls through to stateMotorStopped (via
  *     cbForStateMotorStopped/DVDLowWaitCoverClose).
  *   - every other command: accumulates `transferred_size` for the
- *     read-family commands (1/4/5/14, or the still-unidentified
- *     `lbl_8029BE5C` extension) from the DMA-length-remaining register
+ *     read-family commands (1/4/5/14, or the `DmaCommand` extension -
+ *     real identity confirmed, see that global's own comment) from the
+ *     DMA-length-remaining register
  *     (__DIRegs[DI_DMA_LENGTH]) before checking cancel/completion;
  *     read-family commands re-issue via stateBusy() if not yet fully
  *     transferred; the 4 REQUEST_* commands (9-12, or 2 more
@@ -1279,7 +1324,7 @@ void cbForStateBusy(u32 p1) {
         return;
     }
 
-    if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == lbl_8029BE5C) {
+    if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == DmaCommand) {
         executing->transferred_size += executing->current_transfer_size - __DIRegs[DI_DMA_LENGTH];
     }
 
@@ -1317,7 +1362,7 @@ void cbForStateBusy(u32 p1) {
             return;
         }
 
-        if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == lbl_8029BE5C) {
+        if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == DmaCommand) {
             if (executing->transferred_size != executing->length) {
                 stateBusy(executing);
                 return;
