@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/dvd/dvdlow.h>
+#include <dolphin/dvd/dvdqueue.h>
 #include <dolphin/dvd/dvdstate.h>
 #include <dolphin/hw_regs.h>
 #include <string.h>
@@ -789,11 +790,305 @@ void cbForStateCoverClosed(u32 intType) {
  * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateMotorStopped (address N/A there, exact 0x28-byte size match).
  * Trivial one-line state entry: hands off to DVDLowWaitCoverClose with
- * cbForStateMotorStopped (defined in dvd_2.c) as the completion callback.
- * Address-contiguous with this file's own range on both sides - directly
- * follows cbForStateCoverClosed above, and dvd_2.c's cbForStateMotorStopped
- * begins exactly where this function ends (0x800D9780+0x28 == 0x800D97A8).
+ * cbForStateMotorStopped (defined below in this same file) as the
+ * completion callback. Address-contiguous with this file's own range on
+ * both sides - directly follows cbForStateCoverClosed above, and
+ * cbForStateMotorStopped begins exactly where this function ends
+ * (0x800D9780+0x28 == 0x800D97A8).
  */
 void stateMotorStopped(void) {
     DVDLowWaitCoverClose(cbForStateMotorStopped);
+}
+
+/* Fused 2026-09-12 from dvd_2.c (address-contiguous immediately after this
+ * file's own range, 0x800D97A8-0x800D9DDC) - both real fragments of the
+ * same retail dvd.c TU. Real names/addresses/layout confirmed via
+ * projectPiki/pikmin2 src/Dolphin/dvd/dvd.c (exact SDK build match, see
+ * kero_pikmin2_sdk_match memory) cross-referenced field-by-field against
+ * config/GKREB2/symbols.txt. FatalErrorFlag already has a non-volatile
+ * `extern BOOL FatalErrorFlag;` declaration above (added by the dvd_3.c
+ * fusion, used by cbForStateError - verified TRUE 100% under that
+ * qualifier) - reused here rather than re-declared `volatile`, since a
+ * conflicting extern for the same identifier in one TU is invalid; verified
+ * this doesn't affect either function's own codegen (cbForStateError
+ * unaffected since it isn't touched by this merge, stateReady/
+ * cbForStateMotorStopped/stateBusy re-verified byte-identical to their
+ * pre-merge baseline below - none was ever TRUE 100% under `volatile`
+ * either, so no evidence the qualifier was ever load-bearing for them). */
+
+/* idk why this file insists on doing this in the opposite order (comment
+ * kept from the pikmin2 reference source, see kero_pikmin2_sdk_match memory) */
+#define DVDMIN(a, b) (((a) > (b)) ? (b) : (a))
+
+#define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
+#define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
+extern volatile BOOL PauseFlag;
+extern volatile BOOL PausingFlag;
+extern vu32 CancelLastError;
+extern volatile BOOL AutoFinishing;
+extern DVDOptionalCommandChecker checkOptionalCommand;
+
+static void InlinedStateCoverClosed(DVDBB2* bb2);
+
+/**
+ * @note Address: N/A (always inlined into its two callers, exactly as in
+ * pikmin2's own retail build - see cbForStateMotorStopped/stateReady)
+ *
+ * Takes `bb2` as a parameter (rather than computing its own `&BB2` local,
+ * as this file's own true out-of-line stateCoverClosed does) so that at
+ * each inlined call site the caller's own already-materialized BB2
+ * pointer is reused instead of getting recomputed - matches stateReady's
+ * real instruction sequence, which reuses the r31 already loaded at
+ * function entry rather than reloading it inside the inlined body (see
+ * stateReady's own doc comment).
+ */
+static void InlinedStateCoverClosed(DVDBB2* bb2)
+{
+    DVDCommandBlock* cmdBlock;
+    switch (CurrCommand) {
+    case 4:
+    case 5:
+    case 13:
+    case 15:
+        __DVDClearWaitingQueue();
+        cmdBlock = executing;
+        executing = &TheDummyCommandBlock(bb2);
+        if (cmdBlock->callback) {
+            (cmdBlock->callback)(-4, cmdBlock);
+        }
+        stateReady();
+        break;
+    default:
+        DVDReset();
+        OSCreateAlarm(&TheResetAlarm(bb2));
+        OSSetAlarm(&TheResetAlarm(bb2), OSMillisecondsToTicks(1150), AlarmHandler);
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x800D97A8
+ * @note Size: 0xE4
+ *
+ * 98.14% fuzzy (was 90.95%, 18/60 mismatched instructions, before
+ * InlinedStateCoverClosed was parameterized to take `bb2` - see that
+ * function's own doc comment). Remaining 12/58 mismatches are entirely the
+ * same known-accepted default-branch `&TheResetAlarm(bb2)` CSE gap
+ * documented on this file's own real out-of-line stateCoverClosed (retail
+ * recomputes `addi r3,r31,0x70` fresh for each of its 2 uses; our compile
+ * CSEs it into one destructive `addi r31,r31,0x70` + a cheap copy) -
+ * genuinely need to DEFEAT the optimizer's CSE across an identical macro
+ * expansion, not something reachable by reordering/relocals; not chased
+ * further here since the sibling function's comment already documents this
+ * exact pattern as exhausted. Every field offset, branch target, and
+ * callee confirmed against pikmin2's cbForStateMotorStopped/
+ * stateCoverClosed via m2c.
+ */
+void cbForStateMotorStopped(u32 p1)
+{
+    DVDBB2* bb2 = &BB2;
+    __DIRegs[DI_COVER_STATUS] = 0;
+    executing->state = 3;
+    InlinedStateCoverClosed(bb2);
+}
+
+/**
+ * @note Address: 0x800D988C
+ * @note Size: 0x230
+ *
+ * 99.24% fuzzy (was 97.81%, 39/145 mismatched instructions, before
+ * InlinedStateCoverClosed was parameterized to take `bb2` - see that
+ * function's own doc comment; this was the function that motivated the
+ * change, since retail reuses the r31 already loaded at function entry for
+ * the ResumeFromHere==1/7/6 case instead of recomputing `&BB2` the way our
+ * old un-parameterized static helper's own local did). Remaining 34/141
+ * mismatches are the same known-accepted default-branch `&TheResetAlarm`
+ * CSE gap described on cbForStateMotorStopped above (this file's own real
+ * out-of-line stateCoverClosed already documents this exact pattern as
+ * exhausted) plus its downstream branch-offset ripple; logic/field-offsets/
+ * branch-targets confirmed 100% against pikmin2's stateReady via m2c).
+ * ResumeFromHere==5's stateError() call is hand-inlined exactly as
+ * pikmin2's own retail build inlines it (its @note Address there is N/A).
+ */
+void stateReady(void)
+{
+    DVDBB2* bb2 = &BB2;
+    DVDCommandBlock* finished;
+
+    if (!__DVDCheckWaitingQueue()) {
+        executing = (DVDCommandBlock*)0;
+        return;
+    }
+
+    if (PauseFlag) {
+        PausingFlag = TRUE;
+        executing = (DVDCommandBlock*)0;
+        return;
+    }
+
+    executing = (DVDCommandBlock*)__DVDPopWaitingQueue();
+
+    if (FatalErrorFlag) {
+        executing->state = -1;
+        finished = executing;
+        executing = &TheDummyCommandBlock(bb2);
+        if (finished->callback) {
+            (finished->callback)(-1, finished);
+        }
+        stateReady();
+        return;
+    }
+
+    CurrCommand = executing->command;
+
+    if (ResumeFromHere) {
+        switch (ResumeFromHere) {
+        case 2:
+            executing->state = 11;
+            DVDLowWaitCoverClose(cbForStateMotorStopped);
+            break;
+
+        case 3:
+            executing->state = 4;
+            DVDLowWaitCoverClose(cbForStateMotorStopped);
+            break;
+
+        case 4:
+            executing->state = 5;
+            DVDLowWaitCoverClose(cbForStateMotorStopped);
+            break;
+        case 1:
+        case 7:
+        case 6:
+            executing->state = 3;
+            InlinedStateCoverClosed(bb2);
+            break;
+
+        case 5:
+            executing->state = -1;
+            __DVDStoreErrorCode(CancelLastError);
+            DVDLowStopMotor(cbForStateError);
+            break;
+        }
+
+        ResumeFromHere = 0;
+
+    } else {
+        executing->state = 1;
+        stateBusy(executing);
+    }
+}
+
+/**
+ * @note Address: 0x800D9ABC
+ * @note Size: 0x320
+ *
+ * 58% instruction match (89/210 mismatched). Logic/field-offsets/branch
+ * targets/callees confirmed 100% against pikmin2's stateBusy via m2c (every
+ * case's DI_COVER_STATUS self-assign idiom, DVDMIN clamp, and callee
+ * argument list matches exactly). Remaining gap is a real, not-yet-resolved
+ * -O4 pattern: cbForStateBusy's address gets computed via a different
+ * register-allocation strategy per call site than what MWCC chose here
+ * (also the switch's jump table doesn't land at the real jumptable_80258EB0
+ * address - claiming that .data range in splits.txt for this file did not
+ * fix it, see kero_undecompiled_leads memory for what was tried).
+ */
+void stateBusy(DVDCommandBlock* block)
+{
+    DVDCommandBlock* finished;
+    DVDLastState = stateBusy;
+    switch (block->command) {
+    case 5:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        block->current_transfer_size = sizeof(DVDDiskID);
+        DVDLowReadDiskID(block->buffer, cbForStateBusy);
+        break;
+    case 1:
+    case 4:
+        if (!block->length) {
+            finished = executing;
+            executing = &DummyCommandBlock;
+            finished->state = 0;
+            if (finished->callback) {
+                finished->callback(0, finished);
+            }
+            stateReady();
+        } else {
+            __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+            block->current_transfer_size = DVDMIN(block->length - block->transferred_size, 0x80000);
+            DVDLowRead((u8*)block->buffer + block->transferred_size, block->current_transfer_size,
+                        block->offset + block->transferred_size, cbForStateBusy);
+        }
+        break;
+
+    case 2:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowSeek(block->offset, cbForStateBusy);
+        break;
+
+    case 3:
+        DVDLowStopMotor(cbForStateBusy);
+        break;
+
+    case 15:
+        DVDLowStopMotor(cbForStateBusy);
+        break;
+
+    case 6:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        if (AutoFinishing) {
+            executing->current_transfer_size = 0;
+            DVDLowRequestAudioStatus(0, cbForStateBusy);
+        } else {
+            executing->current_transfer_size = 1;
+            DVDLowAudioStream(0, block->length, block->offset, cbForStateBusy);
+        }
+        break;
+
+    case 7:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowAudioStream(0x10000, 0, 0, cbForStateBusy);
+        break;
+
+    case 8:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        AutoFinishing = TRUE;
+        DVDLowAudioStream(0, 0, 0, cbForStateBusy);
+        break;
+
+    case 9:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowRequestAudioStatus(0, cbForStateBusy);
+        break;
+
+    case 10:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowRequestAudioStatus(0x10000, cbForStateBusy);
+        break;
+
+    case 11:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowRequestAudioStatus(0x20000, cbForStateBusy);
+        break;
+
+    case 12:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowRequestAudioStatus(0x30000, cbForStateBusy);
+        break;
+
+    case 13:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        DVDLowAudioBufferConfig(block->offset, block->length, cbForStateBusy);
+        break;
+
+    case 14:
+        __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+        block->current_transfer_size = sizeof(DVDDriveInfo);
+        DVDLowInquiry(block->buffer, cbForStateBusy);
+        break;
+
+    default:
+        checkOptionalCommand(block, cbForStateBusy);
+        break;
+    }
 }
