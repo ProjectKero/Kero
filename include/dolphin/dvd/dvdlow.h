@@ -44,13 +44,11 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
 /* Higher-level DVD API (not DVDLow*), real names per
- * src/dolphin/os/OSReboot.c's own comment (its sole real caller) - none
- * independently landed/confirmed yet. DVDResume (was fn_800DAAEC) landed in
- * dolphin/dvd/dvd_1.c - real prototype now lives in dolphin/dvd.h.
- * DVDReadAbsAsyncPrio (was fn_800DA414) landed in dolphin/dvd/dvd_5.c -
- * real prototype now lives in dolphin/dvd.h. */
-BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
-void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
+ * src/dolphin/os/OSReboot.c's own comment (its sole real caller). DVDResume
+ * (was fn_800DAAEC) landed in dolphin/dvd/dvd_1.c, DVDReadAbsAsyncPrio (was
+ * fn_800DA414) landed in dolphin/dvd/dvd_5.c, DVDCheckDisk (was
+ * fn_800DAE90) and __DVDPrepareResetAsync (was fn_800DAF88) landed in
+ * dolphin/dvd/dvd_10.c - real prototypes now live in dolphin/dvd.h. */
 
 /* ProcessNextCommand()'s "Read" dispatch target (real name per pikmin2's
  * own dvdlow.c static Read()) - real address confirmed (both

@@ -137,6 +137,8 @@ BOOL DVDReadAbsAsyncPrio(DVDCommandBlock* block, void* addr, s32 length, s32 off
 BOOL DVDClose(DVDFileInfo* fileInfo);
 
 void DVDResume(void);
+BOOL DVDCheckDisk(void);
+void __DVDPrepareResetAsync(DVDCBCallback callback);
 
 s32 DVDCancel(DVDCommandBlock* block);
 

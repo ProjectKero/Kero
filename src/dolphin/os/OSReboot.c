@@ -24,18 +24,13 @@ extern u32 BOOT_REGION_END AT_ADDRESS(0x812FDFEC);
 extern u32 OS_RESET_CODE AT_ADDRESS(0x800030F0);
 extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
 
-/* Real SDK dependencies confirmed (real names + addresses cross-referenced
+/* Real SDK dependency confirmed (real name + address cross-referenced
  * against pikmin2's literal source, via disasm of this function's own call
- * sites) but not independently landed yet - each lives inside dvd.c's
- * internal state machine cluster (DVDResume calls the static stateReady(),
- * DVDCancelStreamAsync/DVDCheckDisk/__DVDPrepareResetAsync are similarly
- * coupled) or has real branching logic of its own (AISetStreamPlayState) -
- * out of scope for landing __OSReboot itself, see kero_pikmin2_port_worklist
- * memory for the tracked worklist entries. Referenced by their current
- * symbols.txt fn_800Dxxxx placeholder names (not the real names in the
- * comments) since this file links from src/ - a real-name extern here
- * without a matching symbols.txt rename fails link ("undefined: ..."),
- * confirmed the hard way. */
+ * site) but not independently landed yet - DVDCancelStreamAsync has real
+ * branching logic of its own, out of scope for landing __OSReboot itself,
+ * see kero_pikmin2_port_worklist memory for the tracked worklist entries.
+ * DVDResume, DVDCheckDisk, and __DVDPrepareResetAsync are landed (dvd_1.c,
+ * dvd_10.c) and called by their real names below via dolphin/dvd.h. */
 
 /* Landed this pass as tiny dependencies (their own files, see
  * dolphin/ai/ai_800DFA50.c / ai_800DFA7C.c / game/sweep/sweep_800DAE88.c). */
@@ -95,7 +90,7 @@ static void RebootCallback(void)
  */
 void ReadApploader(OSTime time1)
 {
-    if (!fn_800DAE90() || OSGetTime() - time1 > OS_TIMER_CLOCK) {
+    if (!DVDCheckDisk() || OSGetTime() - time1 > OS_TIMER_CLOCK) {
         __OSDoHotReset(0);
     }
 }
@@ -139,7 +134,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
     DVDResume();
 
     Prepared = FALSE;
-    fn_800DAF88((DVDCBCallback)RebootCallback);
+    __DVDPrepareResetAsync((DVDCBCallback)RebootCallback);
 
     __OSMaskInterrupts(0xffffffe0);
     __OSUnmaskInterrupts(0x400);
