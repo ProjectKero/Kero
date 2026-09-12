@@ -3794,6 +3794,9 @@ game/MaybeSetColorFadeWidgetThresholds.c:
 game/MtxTranspose44.c:
 	.text       start:0x801401E0 end:0x80140244
 
+game/fn_80140244.c:
+	.text       start:0x80140244 end:0x801402A8
+
 game/MtxRowConcat.c:
 	.text       start:0x801402A8 end:0x8014038C
 
