@@ -3760,6 +3760,9 @@ game/GetGlyphTableEntry.c:
 game/LayoutTextLine.c:
 	.text       start:0x80137788 end:0x801378AC
 
+game/fn_801378AC.c:
+	.text       start:0x801378AC end:0x80137938
+
 game/LayoutText.c:
 	.text       start:0x80137938 end:0x80137A50
 
