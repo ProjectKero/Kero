@@ -100,7 +100,7 @@ const memRange gTRKMemMap[1] = { { (u8 *)0, (u8 *)-1, TRUE, TRUE } };
  * this function actually touches (exceptionDetected@0xd) are named, the
  * rest (StopInfo_PPC exceptionInfo@0x0/inTRK@0xc) is unconfirmed-shape
  * padding here - other files use a raw u8[0x10] + hex offsets instead
- * (see targimpl_4.c), this file needs a real struct so a plain C struct
+ * (see targimpl_2.c/targimpl_9.c), this file needs a real struct so a plain C struct
  * assignment reproduces the confirmed 4-word inline copy/restore. */
 typedef struct TRKExceptionStatus {
     u8 pad0[0xd];
@@ -179,14 +179,11 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
     return err;
 }
 
-/* Real SDK function, verbatim (ac-decomp/pikmin2's own targimpl.c) - real
- * address 0x800F54F4, confirmed via disasm of TRKTargetAccessFP's own
- * bl targets (called in both the read and !read branches). Fills the
- * whole unclaimed gap between targimpl_2.c and this file's own former
- * start - still not independently landed (out of this pass's scope), but
- * this exact call shape (arg1 &temp, arg2 register index, arg3 read) is
- * now confirmed. */
-extern DSError fn_800F54F4(u64 *value, u32 registerNum, BOOL read); /* TRKPPCAccessFPRegister */
+/* Real SDK function (ac-decomp's own targimpl.c) - landed as
+ * dolphin/TRK_MINNOW_DOLPHIN/Portable/targimpl_1.c (address-contiguous,
+ * fills the whole former unclaimed gap between targimpl_2.c and this
+ * file's own start), was fn_800F54F4. */
+extern DSError TRKPPCAccessFPRegister(void *srcDestPtr, u32 fpr, BOOL read);
 
 extern u32 __TRK_set_MSR(u32 v);
 
@@ -261,11 +258,11 @@ DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, 
 
     for (current = first; (current <= last) && (error == DS_NoError); current++, *length += sizeof(f64)) {
         if (read) {
-            fn_800F54F4(&temp, current, read);
+            TRKPPCAccessFPRegister(&temp, current, read);
             error = TRKAppendBuffer1_ui64(msg, temp);
         } else {
             TRKReadBuffer1_ui64(msg, &temp);
-            error = fn_800F54F4(&temp, current, read);
+            error = TRKPPCAccessFPRegister(&temp, current, read);
         }
     }
 
@@ -418,7 +415,7 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
  * is a genuine 4-word struct copy in the real compiled output (confirmed
  * via disasm), reproduced here via a real struct assignment rather than
  * this project's usual raw u8[0x10] + hex-offset convention for this
- * global (see targimpl_4.c) - a memcpy() call risks not inlining the same
+ * global (see targimpl_2.c/targimpl_9.c) - a memcpy() call risks not inlining the same
  * way. gTRKCPUState.Extended1.MSR is at real offset 0x1f8 (confirmed via
  * disasm, not the nested-struct-arithmetic value - see
  * kero_pikmin2_port_worklist memory for why hand computation is off by 4

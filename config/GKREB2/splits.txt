@@ -2704,6 +2704,9 @@ TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c:
 TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c:
 	.text       start:0x800F5150 end:0x800F54F4
 
+TRK_MINNOW_DOLPHIN/Portable/targimpl_1.c:
+	.text       start:0x800F54F4 end:0x800F5710
+
 TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c:
 	.text       start:0x800F5710 end:0x800F5784
 
