@@ -90,10 +90,11 @@ void MaybeProcessAudioDmaQueue(void) {
 /**
  * @note Address: 0x800E1BBC
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * One-time init: registers the SDK version string, resets both queues and
  * the in-flight bookkeeping, and installs MaybeProcessAudioDmaQueue as the
- * DMA callback via fn_800DFF78. TRUE 100% match.
+ * DMA callback via fn_800DFF78.
  */
 void MaybeInitAudioDmaQueue(void) {
     extern char lbl_802598C8; /* version string, real name/text not yet identified */

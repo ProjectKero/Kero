@@ -8,6 +8,7 @@ extern const f32 lbl_8029FD84; /* 2.0f */
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
+ * @note Match: 100%
  *
  * NOT pikmin2-verbatim (pikmin2's own C_MTXOrtho is a different, much
  * smaller 0x98-byte SDK revision - see
@@ -30,8 +31,7 @@ extern const f32 lbl_8029FD84; /* 2.0f */
  * relocation with a literal `r0` placeholder, patched to r2 only at
  * link time) - `r0` is required here to byte-match the .o dtk produces,
  * even though the real linked DOL byte (confirmed directly at
- * 0x8012CDCC) is r2 on both sides once actually linked. TRUE 100%
- * (0/67 instructions, raw_bytes_match-confirmed).
+ * 0x8012CDCC) is r2 on both sides once actually linked.
  */
 asm void C_MTXOrtho(register Mtx44 m, register f32 t, register f32 b,
                      register f32 l, register f32 r, register f32 n,

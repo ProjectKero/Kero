@@ -20,8 +20,7 @@ static s32 VerifyFAT(CARDControl *card, int *outCurrent);
  * independently confirmed by 2 already-landed siblings' own relocations
  * (dolphin/card/CARDBlock.c's __CARDUpdateFatBlock and
  * dolphin/card/CARDDir.c's __CARDUpdateDir both call it - their own
- * "target=__CARDCheckSum" relocation pinned this exact address). Ported
- * directly from pikmin2's identically-built src/Dolphin/card/CARDCheck.c.
+ * "target=__CARDCheckSum" relocation pinned this exact address).
  */
 void __CARDCheckSum(void *ptr, int length, u16 *checksum, u16 *checksumInv) {
     u16 *p;
@@ -46,8 +45,6 @@ void __CARDCheckSum(void *ptr, int length, u16 *checksum, u16 *checksumInv) {
  * @note Size: 0x284
  *
  * Real SDK function `VerifyID` (Dolphin CARD library, file-static).
- * Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDCheck.c.
  *
  * NonMatching: 2/161 instructions (159/161 byte-identical) - both real
  * `rand = (rand * 1103515245 + 12345) >> 16;` shift sites call the
@@ -103,8 +100,6 @@ static s32 VerifyID(CARDControl *card) {
  * @note Size: 0x240
  *
  * Real SDK function `VerifyDir` (Dolphin CARD library, file-static).
- * Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDCheck.c.
  */
 static s32 VerifyDir(CARDControl *card, int *outCurrent) {
     CARDDirectoryBlock *dir[2];
@@ -152,8 +147,6 @@ static s32 VerifyDir(CARDControl *card, int *outCurrent) {
  * @note Size: 0x284
  *
  * Real SDK function `VerifyFAT` (Dolphin CARD library, file-static).
- * Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDCheck.c.
  */
 static s32 VerifyFAT(CARDControl *card, int *outCurrent) {
     CARDFatBlock *fat[2];
@@ -215,8 +208,7 @@ static s32 VerifyFAT(CARDControl *card, int *outCurrent) {
  * @note Address: 0x800E5F6C
  * @note Size: 0x8C
  *
- * Real SDK function `__CARDVerify` (Dolphin CARD library). Ported
- * directly from pikmin2's identically-built src/Dolphin/card/CARDCheck.c.
+ * Real SDK function `__CARDVerify` (Dolphin CARD library).
  */
 s32 __CARDVerify(CARDControl *card) {
     s32 result;
@@ -243,8 +235,7 @@ s32 __CARDVerify(CARDControl *card) {
  * @note Address: 0x800E5FF8
  * @note Size: 0x590
  *
- * Real SDK function `CARDCheckExAsync` (Dolphin CARD library). Ported
- * directly from pikmin2's identically-built src/Dolphin/card/CARDCheck.c.
+ * Real SDK function `CARDCheckExAsync` (Dolphin CARD library).
  */
 s32 CARDCheckExAsync(s32 channel, s32 *xferBytes, CARDCallback callback) {
     CARDControl *card;
@@ -384,8 +375,7 @@ s32 CARDCheckExAsync(s32 channel, s32 *xferBytes, CARDCallback callback) {
  * layers - those don't appear as their own real addresses in this
  * project's own gap, matching pikmin2's own equally-flat
  * src/Dolphin/card/CARDCheck.c rather than ac-decomp's own
- * further-layered version). Ported directly from pikmin2's
- * identically-built source.
+ * further-layered version).
  */
 s32 CARDCheck(s32 channel) {
     s32 result;
