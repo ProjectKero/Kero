@@ -2502,16 +2502,7 @@ dolphin/dvd/cbForStateBusy.c:
 	.text       start:0x800D9DDC end:0x800DA414
 
 dolphin/dvd/dvd_5.c:
-	.text       start:0x800DA414 end:0x800DA694
-
-dolphin/dvd/dvd_6.c:
-	.text       start:0x800DA694 end:0x800DA8D0
-
-dolphin/dvd/dvd_1.c:
-	.text       start:0x800DA8D0 end:0x800DAB3C
-
-dolphin/dvd/dvd_7.c:
-	.text       start:0x800DAB3C end:0x800DAE88
+	.text       start:0x800DA414 end:0x800DAE88
 	.data       start:0x80258F40 end:0x80258F74
 
 dolphin/dvd/dvd_9.c:
