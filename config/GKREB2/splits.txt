@@ -3426,6 +3426,9 @@ game/fn_8012C180.c:
 game/fn_8012C2B0.c:
 	.text       start:0x8012C2B0 end:0x8012C390
 
+game/fn_8012C390.c:
+	.text       start:0x8012C390 end:0x8012C3E0
+
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
 
