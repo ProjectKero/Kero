@@ -98,18 +98,18 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * If `field0 >= lbl_8029D884(0.8) * field4`, recomputes `field_0x4c`
- * as `(field4 - field0) / (lbl_8029D888(0.2) * field4)`. Always
+ * If `field0 >= kPointEight * field4`, recomputes `field_0x4c`
+ * as `(field4 - field0) / (kPointTwo * field4)`. Always
  * returns 1. Real struct/field names are unconfirmed.
  */
-extern f32 lbl_8029D884;
-extern f32 lbl_8029D888;
+extern f32 kPointEight;
+extern f32 kPointTwo;
 
 s32 fn_8004F704(void *self, void *data) {
     f32 *f = (f32 *) data;
 
-    if (f[0] >= lbl_8029D884 * f[1]) {
-        *(f32 *) ((u8 *) data + 0x4c) = (f[1] - f[0]) / (lbl_8029D888 * f[1]);
+    if (f[0] >= kPointEight * f[1]) {
+        *(f32 *) ((u8 *) data + 0x4c) = (f[1] - f[0]) / (kPointTwo * f[1]);
     }
     return 1;
 }
