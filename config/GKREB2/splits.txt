@@ -1046,6 +1046,12 @@ game/MaybeTickFadeOutCountdown.c:
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
 
+game/fn_80069974.c:
+	.text       start:0x80069974 end:0x800699A8
+
+game/fn_800699A8.c:
+	.text       start:0x800699A8 end:0x800699F0
+
 game/MaybeReleasePoolNodeChain.c:
 	.text       start:0x800699F0 end:0x80069B20
 

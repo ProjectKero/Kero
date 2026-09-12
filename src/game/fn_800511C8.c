@@ -1,14 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_8005A3B0.h"
+#include "game/fn_80069974.h"
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-
-/* fn_80069974's own real signature unconfirmed beyond this call site's
- * disasm - 2nd arg is always the literal 0x15 (an actor-type constant?)
- * here, return value's own +0x74 field is treated as a real actor's
- * extra-data sub-object (same pattern as many already-landed actor
- * helpers). */
-extern void *fn_80069974(void *arg0, s32 arg1);
 
 /**
  * @note Address: 0x800511C8
@@ -22,11 +16,12 @@ extern void *fn_80069974(void *arg0, s32 arg1);
  * result into `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields.
  * Then sets that same sub-object's own +0x24 field to `arg1` (a real
  * pointer, not a scalar - it's also `fn_80069974`'s own first
- * argument), and calls the still-undecompiled `fn_80069974(arg1,
- * 0x15)` - if it returns non-NULL, links the result's own `+0x74`
- * sub-object's own +0x10 field to point at the 4-slot array just
- * filled in (a "register observer" pattern). Real struct/field names
- * and function name unconfirmed; no caller found yet.
+ * argument, i.e. `arg1`'s own +0x8 field is a linked list `fn_80069974`
+ * searches), and calls `fn_80069974(arg1, 0x15)` - if it returns
+ * non-NULL, links the result's own `+0x74` sub-object's own +0x10
+ * field to point at the 4-slot array just filled in (a "register
+ * observer" pattern). Real struct/field names and function name
+ * unconfirmed; no caller found yet.
  */
 void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
