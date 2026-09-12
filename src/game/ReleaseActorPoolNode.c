@@ -21,18 +21,15 @@ extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
 /**
  * @note Address: 0x8002F588
  * @note Size: 0x38
- * @note TRUE 100%
+ * @note Match: 100%
  *
- * Initializes a record pointed to by arg0's own +0x74 field: clears its
- * +5 byte, sets +8/+0xC f32 fields from 2 shared constants (and +0x14
- * to the same value as +8), sets +6 s16 to 0x2000, and clears +0x28
- * s16/+0x25/+0x24 bytes. Real logic confirmed via ground-truth disasm;
- * struct/field semantics unconfirmed, no caller identified yet (12
- * unclaimed bl sites found project-wide). The lbl_8029D014 load needs
- * its own named local (`value2`) declared before `record`/`value`, with
- * the load itself positioned right after the +5 byte clear - matches
- * retail's real instruction order (load lbl_8029D014 before storing
- * +8's value), confirmed via permuter search.
+ * Initializes a record pointed to by arg0's own +0x74 field: clears
+ * its +5 byte, sets +8/+0xC f32 fields from 2 shared constants (and
+ * +0x14 to the same value as +8), sets +6 s16 to 0x2000, and clears
+ * +0x28 s16/+0x25/+0x24 bytes. The lbl_8029D014 load needs its own
+ * named local (`value2`) declared before `record`/`value`, with the
+ * load itself positioned right after the +5 byte clear, to match
+ * retail's real instruction order.
  */
 void fn_8002F588(void *arg0) {
     f32 value2;
@@ -53,27 +50,16 @@ void fn_8002F588(void *arg0) {
 /**
  * @note Address: 0x8002F5C0
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Per-actor pool-node teardown: `*nodeRef` is the actor object itself
- * (same struct as game/AllocActor.c/AllocExtraBuffer.c - `+0x74` is the
- * extra-data buffer pointer, `+0x10`'s bit 0x80000000 is the "borrowed,
- * don't free" flag also referenced there). If the actor's own type
- * byte (`+0x16`) is exactly 0xC, only clears flag bit 0x04000000;
- * otherwise also clears `+0x74` to 0 (the extra-data pointer, without
- * freeing whatever it pointed to - that's presumably already been
- * handled by the caller) and clears BOTH 0x04000000 and 0x80000000.
- * Always finishes by calling the already-named-but-unimplemented
- * MaybeReleasePoolNode (0x8012CAB0, still auto-blob passthrough) via
- * `g_actorManager`'s own pool (the same global actor pool
- * AllocActor/AllocActorSlot use), passing its `+0x48` allocator
- * context. TRUE 100% match, confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8002F544_text.s) - the actor's own type
- * byte at `+0x16` is real `s8`, not `u8` (retail uses a signed
- * compare). Sole caller is MaybeForwardActorInitValue38 (was
- * fn_8002C250, game/ActorEventHandlerCluster_8002C040.c) - one of the
- * per-actor-type dispatch table's forwarding wrappers, itself not
- * telling us anything new about purpose/type-0xC meaning, hence the
- * Maybe prefix stays.
+ * (`+0x74` is the extra-data buffer pointer, `+0x10`'s bit
+ * 0x80000000 is the "borrowed, don't free" flag). If the actor's own
+ * type byte (`+0x16`, real `s8`) is exactly 0xC, only clears flag bit
+ * 0x04000000; otherwise also clears `+0x74` to 0 (without freeing
+ * whatever it pointed to) and clears both 0x04000000 and 0x80000000.
+ * Always finishes by calling MaybeReleasePoolNode via g_actorManager's
+ * own pool, passing its `+0x48` allocator context.
  */
 void MaybeReleaseActorPoolNode(void **nodeRef) {
     void *actor = *nodeRef;
