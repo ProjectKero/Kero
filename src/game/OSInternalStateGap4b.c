@@ -42,14 +42,14 @@ u8 bound_48KHz[0x8];  /* was lbl_8029C420/lbl_8029C424 */
 u8 min_wait[0x8];  /* was lbl_8029C428/lbl_8029C42C */
 u8 max_wait[0x8];  /* was lbl_8029C430/lbl_8029C434 */
 u8 buffer[0x8];  /* was lbl_8029C438/lbl_8029C43C */
-u8 lbl_8029C440[0x4];
-u8 lbl_8029C444[0x4];
-u8 lbl_8029C448[0x4];
-u8 lbl_8029C44C[0x4];
-u8 lbl_8029C450[0x4];
-u8 lbl_8029C454[0x4];
-u8 lbl_8029C458[0x4];
-u8 lbl_8029C45C[0x4];
+u8 __AR_Callback[0x4];  /* was lbl_8029C440 */
+u8 lbl_8029C444[0x4];  /* likely __AR_Size, per pikmin2 dolphin/ar/ar.c field order - only written by the still-undecompiled __ARChecksize (fn_800E01F8), not renamed */
+u8 lbl_8029C448[0x4];  /* likely __AR_InternalSize, same caveat as above */
+u8 lbl_8029C44C[0x4];  /* likely __AR_ExpansionSize, same caveat as above */
+u8 __AR_StackPointer[0x4];  /* was lbl_8029C450 */
+u8 __AR_FreeBlocks[0x4];  /* was lbl_8029C454 */
+u8 __AR_BlockLength[0x4];  /* was lbl_8029C458 */
+u8 __AR_init_flag[0x4];  /* was lbl_8029C45C */
 u8 lbl_8029C460[0x4];
 u8 lbl_8029C464[0x4];
 u8 lbl_8029C468[0x4];

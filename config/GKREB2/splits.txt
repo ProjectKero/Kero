@@ -2552,8 +2552,8 @@ dolphin/pad/Pad.c:
 dolphin/ai/ai.c:
 	.text       start:0x800DF690 end:0x800DFF78
 
-dolphin/ai/ai_800DFF78.c:
-	.text       start:0x800DFF78 end:0x800DFFBC
+dolphin/ar/ar.c:
+	.text       start:0x800DFF78 end:0x800E0170
 
 game/sweep/sweep_800E0170.c:
 	.text       start:0x800E0170 end:0x800E0180

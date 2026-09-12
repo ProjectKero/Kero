@@ -1,30 +1,27 @@
-/* Custom audio-DMA request queue layered on top of fn_800DFF78
- * (dolphin/ai/ai_800DFF78.c, real identity/name not yet confirmed - see
- * that file's own comment) - not raw Dolphin SDK source itself (no
- * equivalent found in pikmin2's identical SDK build), but
+/* Custom audio-DMA request queue layered on top of ARRegisterDMACallback
+ * (dolphin/ar/ar.c - was fn_800DFF78, real identity now confirmed AR's own
+ * function, see that file's own comment) - not raw Dolphin SDK source
+ * itself (no equivalent found in pikmin2's identical SDK build), but
  * genuinely understood: two singly-linked FIFO queues of pending DMA
  * request nodes (struct layout: +0x00 next, +0x04/+0x08 opaque fields
  * copied straight from the enqueue call's own arguments, +0x08 doubles as
  * a "which argument order" flag, +0x10/+0x14/+0x18 the 3 real payload
- * words handed to fn_800DFFBC (still unclaimed - real 4-arg signature
- * confirmed here: flag, then the 2 payload words in flag-dependent order,
- * then the +0x18 word), +0x1C completion callback, defaulting to the real
- * Nop_800E1AEC stub when the caller passes none). fn_800DFFBC dispatches
- * the actual DMA/mixer work; this file only manages the request queue and
- * the "is anything in flight" bookkeeping (lbl_8029C470/lbl_8029C474/
- * lbl_8029C478/lbl_8029C47C). Struct/field names unconfirmed - all 3
- * function addresses/sizes here are confirmed via tools/m2c_sweep.py plus
- * direct disasm cross-check, not guessed. */
+ * words handed to ARStartDMA (dolphin/ar/ar.c - was fn_800DFFBC, real
+ * 4-arg signature confirmed here: flag/type, then the 2 payload words in
+ * flag-dependent order, then the +0x18 length word), +0x1C completion
+ * callback, defaulting to the real Nop_800E1AEC stub when the caller
+ * passes none). ARStartDMA dispatches the actual DMA/mixer work; this file
+ * only manages the request queue and the "is anything in flight"
+ * bookkeeping (lbl_8029C470/lbl_8029C474/lbl_8029C478/lbl_8029C47C).
+ * Struct/field names unconfirmed - all 3 function addresses/sizes here are
+ * confirmed via tools/m2c_sweep.py plus direct disasm cross-check, not
+ * guessed. */
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
+#include <dolphin/ar.h>
 #include <dolphin/os.h>
 #include "game/Nop_800E1AEC.h"
-#include "dolphin/ai/fn_800DFFBC.h"
 #include "dolphin/ai/fn_800E19EC.h"
-#include "dolphin/ai/fn_800DFF78.h"
-
-/* real signature confirmed here: 4 args, not 3 - unclaimed, real address 0x800DFFBC */
-/* unclaimed, real address only */
 
 /* Queue "1" (head/tail): lbl_8029C460/lbl_8029C464. */
 extern void *lbl_8029C460;
@@ -44,10 +41,10 @@ extern s32 (*lbl_8029C47C)(s32);
  * @note Address: 0x800E1AF0
  * @note Size: 0xCC
  *
- * Runs as fn_800DFF78's registered callback (see
+ * Runs as ARRegisterDMACallback's registered callback (see
  * MaybeInitAudioDmaQueue below): fires the completion callback for
  * whichever node just finished, dequeues+dispatches the next pending node
- * (if any) via fn_800DFFBC, and kicks fn_800E19EC if the queue is now
+ * (if any) via ARStartDMA, and kicks fn_800E19EC if the queue is now
  * empty (real name/purpose not yet identified).
  *
  * NonMatching, 1/0xCC bytes differ (cmpwi vs cmplwi for the zero-equality
@@ -74,9 +71,9 @@ void MaybeProcessAudioDmaQueue(void) {
     if (lbl_8029C460 != NULL) {
         flag = *(s32 *) ((u8 *) lbl_8029C460 + 8);
         if (flag == 0) {
-            fn_800DFFBC(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
+            ARStartDMA(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
         } else {
-            fn_800DFFBC(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
+            ARStartDMA(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
         }
         lbl_8029C478 = *(s32 (**)(void *)) ((u8 *) lbl_8029C460 + 0x1C);
         lbl_8029C470 = lbl_8029C460;
@@ -94,7 +91,7 @@ void MaybeProcessAudioDmaQueue(void) {
  *
  * One-time init: registers the SDK version string, resets both queues and
  * the in-flight bookkeeping, and installs MaybeProcessAudioDmaQueue as the
- * DMA callback via fn_800DFF78.
+ * DMA callback via ARRegisterDMACallback.
  */
 void MaybeInitAudioDmaQueue(void) {
     /* Real __ARQVersion string (`const char* __ARQVersion = "<< Dolphin
@@ -116,7 +113,7 @@ void MaybeInitAudioDmaQueue(void) {
         lbl_8029C468 = NULL;
         lbl_8029C460 = NULL;
         lbl_8029C480 = 0x1000;
-        fn_800DFF78(MaybeProcessAudioDmaQueue);
+        ARRegisterDMACallback(MaybeProcessAudioDmaQueue);
         lbl_8029C470 = NULL;
         lbl_8029C474 = 0;
         lbl_8029C478 = NULL;
@@ -180,9 +177,9 @@ void MaybeEnqueueAudioDmaRequest(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
         if (lbl_8029C460 != NULL) {
             flag = *(s32 *) ((u8 *) lbl_8029C460 + 8);
             if (flag == 0) {
-                fn_800DFFBC(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
+                ARStartDMA(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
             } else {
-                fn_800DFFBC(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
+                ARStartDMA(flag, *(s32 *) ((u8 *) lbl_8029C460 + 0x14), *(s32 *) ((u8 *) lbl_8029C460 + 0x10), *(s32 *) ((u8 *) lbl_8029C460 + 0x18));
             }
             lbl_8029C478 = *(s32 (**)(void *)) ((u8 *) lbl_8029C460 + 0x1C);
             lbl_8029C470 = lbl_8029C460;
