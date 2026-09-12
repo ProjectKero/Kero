@@ -72,6 +72,131 @@
         } \
     } while (0)
 
+/* Fused 2026-09-12 from dvd_3.c (address-contiguous immediately before
+ * this file's own range, 0x800D88F8-0x800D8B20) - both real fragments of
+ * the same retail dvd.c TU (confirmed via the embedded OSPanic string
+ * "dvd.c"/"DVDChangeDisk(): FST in the new disc is too big." shared with
+ * this file's own cbForStateCheckID2). All 5 functions' prototypes were
+ * already visible project-wide via dolphin/dvd/dvdstate.h (already
+ * included above), so no new declarations were needed for them - only
+ * the data globals they touch (BB2/bootInfo/FatalErrorFlag) needed to
+ * move up here ahead of first use; this file's own later re-declarations
+ * of BB2/bootInfo are now redundant duplicates, left in place rather than
+ * risk an unrelated edit. */
+extern OSBootInfo *bootInfo;
+extern DVDBB2 BB2;
+extern BOOL FatalErrorFlag;
+
+/**
+ * @note Address: 0x800D88F8
+ * @note Size: 0x94
+ *
+ * First-time decompile of a previously fully-unclaimed gap, already
+ * referenced (as `fn_800D88F8`) from this file's own cbForStateCheckID2 -
+ * confirmed here as pikmin2's real static stateReadingFST (exact
+ * 0x94-byte size match, embedded OSPanic string "dvd.c"/"DVDChangeDisk():
+ * FST in the new disc is too big.   " matches this file's own doc comment
+ * on cbForStateCheckID2). Takes a genuinely-dead `cmdBlock` parameter -
+ * same `DVDStateFunc`-compatible-signature convention already confirmed
+ * on this file's own sibling stateCheckID3.
+ *
+ * NonMatching, 5/37 raw_bytes_match word-diffs, 8 bytes longer than
+ * retail (0x98 vs retail's real 0x94) - a pure stack-frame-size tie:
+ * retail's real frame is 0x10 bytes (r31 saved at +0xc), this compile's
+ * is 0x18 (r31 saved at +0x14) - every non-prologue/epilogue instruction
+ * is byte-identical. Tried `register`-qualifying the dead `cmdBlock`
+ * parameter - no effect. Not chased further.
+ */
+void stateReadingFST(DVDCommandBlock *cmdBlock) {
+    DVDLastState = stateReadingFST;
+
+    if (bootInfo->fst_max_length < BB2.fst_length) {
+        OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+    }
+
+    DVDLowRead(bootInfo->fst_location, (BB2.fst_length + 0x1F) & ~0x1F, BB2.fst_position, cbForStateReadingFST);
+}
+
+/**
+ * @note Address: 0x800D898C
+ * @note Size: 0x8C
+ *
+ * Direct port of pikmin2's real static cbForStateReadingFST - confirmed
+ * via disasm cross-check against pikmin2's own source (exact 0x8C-byte
+ * size match), already referenced (as `fn_800D898C`) from this file's own
+ * cbForStateCheckID2.
+ */
+void cbForStateReadingFST(u32 intType) {
+    DVDCommandBlock *cmdBlock;
+
+    if (intType == 0x10) {
+        executing->state = -1;
+        stateTimeout();
+    } else if (intType & 1) {
+        NumInternalRetry = 0;
+        __DVDFSInit();
+        cmdBlock = executing;
+        executing = &DummyCommandBlock;
+        cmdBlock->state = 0;
+        if (cmdBlock->callback) {
+            (cmdBlock->callback)(0, cmdBlock);
+        }
+        stateReady();
+    } else {
+        stateGettingError();
+    }
+}
+
+void cbForStateError(u32 intType) {
+    DVDCommandBlock *finished;
+
+    if (intType == 16) {
+        executing->state = -1;
+        stateTimeout();
+        return;
+    }
+
+    Maybe__DVDPrintFatalMessage();
+
+    FatalErrorFlag = TRUE;
+    finished = executing;
+    executing = &DummyCommandBlock;
+    if (finished->callback) {
+        (finished->callback)(-1, finished);
+    }
+
+    if (Canceling) {
+        Canceling = FALSE;
+        if (CancelCallback) {
+            (CancelCallback)(0, finished);
+        }
+    }
+
+    stateReady();
+}
+
+void stateTimeout(void) {
+    __DVDStoreErrorCode(0x1234568);
+    DVDReset();
+    cbForStateError(0);
+}
+
+/**
+ * @note Address: 0x800D8AF8
+ * @note Size: 0x28
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * stateGettingError (address N/A there, but exact 0x28-byte size match).
+ * Trivial one-line state entry: hands off to DVDLowRequestError with
+ * cbForStateGettingError (dvd.c) as the completion callback. Address-
+ * contiguous with this file's own stateTimeout immediately above
+ * (0x800D8AF8) and with this file's own range immediately after
+ * (0x800D8AF8+0x28 == 0x800D8B20).
+ */
+void stateGettingError(void) {
+    DVDLowRequestError(cbForStateGettingError);
+}
+
 extern vu32 LastError;
 
 /* real pikmin2 helper (Address: N/A there - matches this project's own
@@ -374,7 +499,7 @@ void stateCheckID(void) {
  * `void (*)(DVDCommandBlock*)`) and calls it directly with `executing`,
  * so the real signature must accept the pointer even though this body
  * never reads it (same "DVDStateFunc-compatible-signature convention"
- * already noted on stateReadingFST's own declaration, dolphin/dvd/dvd_3.c). */
+ * already noted on stateReadingFST's own declaration above). */
 void stateCheckID3(DVDCommandBlock *cmdBlock) {
     DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID3);
 }
@@ -483,7 +608,7 @@ extern OSBootInfo *bootInfo;
  * bootInfo->fst_max_length budget) or re-reads the FST from disc
  * (DVDLowRead, BB2.fst_position for BB2.fst_length bytes
  * rounded up to 32, into bootInfo->fst_location, chaining to
- * cbForStateReadingFST - both landed in dolphin/dvd/dvd_3.c).
+ * cbForStateReadingFST - both landed above in this same file).
  */
 void cbForStateCheckID2(u32 intType) {
     DVD_FATAL_RESET_CHECK(intType);
@@ -636,7 +761,7 @@ void stateCoverClosed_CMD(DVDCommandBlock *cmdBlock) {
  * body inlined here, same pattern as cbForStateGettingError/
  * cbForUnrecoveredError/cbForUnrecoveredErrorRetry - MWCC inlines
  * stateTimeout at some call sites and not others, not source-fixable, see
- * dvd_3.c's own stateTimeout), otherwise resets the internal-retry counter
+ * this file's own stateTimeout above), otherwise resets the internal-retry counter
  * and moves on to stateCheckID, or (intType==0, i.e. a real DI error) falls
  * through to stateGettingError's own work via a direct
  * DVDLowRequestError(cbForStateGettingError) call - stateGettingError
