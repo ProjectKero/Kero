@@ -297,7 +297,7 @@ void __DSP_boot_task(DSPTaskInfo *task) {
  * (dolphin/dsp/dsp.c), matching pikmin2's own `__OSSetInterruptHandler(7,
  * __DSPHandler)` call exactly. Saves/restores the current OSContext around
  * dispatch (same shape as every other handler in this project - see e.g.
- * dolphin/dvd/dvdlow_5.c's AlarmHandlerForTimeout). Reads one mailbox word
+ * dolphin/dvd/dvdlow.c's AlarmHandlerForTimeout). Reads one mailbox word
  * from the DSP and dispatches on it: the 5 `0xDCD1000x` values are the
  * real per-state acks (matching dolphin/dsp.h's DSP_TASK_STATE_* order -
  * INIT/RESUME/YIELD/DONE, plus a REQUEST case) and the `0xCDD1000x` values

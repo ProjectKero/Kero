@@ -25,7 +25,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
  * then reusing that already-advanced register for the later store to
  * +0x0) - closed by writing the C as an explicit pointer pre-advance
  * (`oldHead = *(void **) (headPtr += 0x48);` then `*(void **) headPtr =
- * a;`, no `+0x48` re-added), same idiom as dolphin/dvd/dvdlow_6.c's
+ * a;`, no `+0x48` re-added), same idiom as dolphin/dvd/dvdlow.c's
  * DI_COVER_STATUS fix. The remaining 2/40-word register-preference gap
  * (base-address computation split as `headPtr = lbl_8028CDC0; headPtr +=
  * channelIdx * 0xbc;` two statements instead of one combined

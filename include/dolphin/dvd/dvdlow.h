@@ -38,7 +38,7 @@ BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callba
 BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
 BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 
-/* Real body landed in dolphin/dvd/dvdlow_5.c (was fn_800D75CC) - confirmed
+/* Real body landed in dolphin/dvd/dvdlow.c (was fn_800D75CC) - confirmed
  * via disasm cross-check against pikmin2's own dvdlow.c DVDLowRead. */
 BOOL DVDLowRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
@@ -52,9 +52,10 @@ BOOL DVDLowRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 /* ProcessNextCommand()'s "Read" dispatch target (pikmin2's own dvdlow.c
  * calls this static Read() - renamed IssueRead here since a bare "Read"
  * is dangerously generic for a real global symbol). Real body landed in
- * dolphin/dvd/dvdlow_5.c (was fn_800D743C) - confirmed via disasm
- * cross-check (both dolphin/dvd/dvdlow_6.c's inlined copy and
- * dolphin/dvd/ProcessNextCommand.c's own real call site). */
+ * dolphin/dvd/dvdlow.c (was fn_800D743C) - confirmed via disasm
+ * cross-check (both __DVDInterruptHandler's own inlined copy and
+ * ProcessNextCommand's own real call site, both now in the same fused
+ * file). */
 void IssueRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
 #endif

@@ -4,7 +4,7 @@
 #include <dolphin/dvd/dvdlow.h>
 
 extern OSAlarm ResetAlarm; /* see dolphin/dvd/DvdRuntimeState.c's own real storage definition */
-extern BOOL __DVDLowTestAlarm(OSAlarm *alarm); /* see dolphin/dvd/dvdlow_2.c */
+extern BOOL __DVDLowTestAlarm(OSAlarm *alarm); /* see dolphin/dvd/dvdlow.c */
 
 /**
  * @note Address: 0x800DB0A4
