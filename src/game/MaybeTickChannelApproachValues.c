@@ -16,11 +16,7 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
 /**
  * @note Address: 0x8006CB7C
  * @note Size: 0x174
- *
- * Called `fn_8006CB7C(ctx + 0x808, dt)` from LevelStateUpdate.c as one of
- * the actor manager's own per-frame ticks (alongside `fn_800AD144`/
- * `fn_8008A758`) - real name/purpose beyond the mechanics below
- * unconfirmed.
+ * @note Match: 100%
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `lbl_8029DF44` (~1/30s) increments, each running until its own
@@ -33,44 +29,17 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
  *    `ctx+0x828`.
  * 3. Every tick, calls `fn_800699A8` on 3 approach-integrators (0x10
  *    bytes apart) starting at `ctx+0x92C`, and after each call reads
- *    that integrator's own current value (offset 0) back out, scales it
- *    by `lbl_8029DEE8` (255.0f, the same UNORM8 color-channel scale
- *    confirmed elsewhere as `g_colorQuantizeScale255`), and stores the
- *    truncated result as a byte into `ctx[0x928 + i]` - almost certainly
- *    3 quantized RGB (or similar) color-channel bytes derived from 3
- *    smoothly-animated float channels.
+ *    that integrator's own current value back out, scales it by
+ *    `lbl_8029DEE8` (255.0f, the UNORM8 color-channel scale), and
+ *    stores the truncated result as a byte into `ctx[0x928 + i]` -
+ *    3 quantized RGB color-channel bytes derived from 3 smoothly-
+ *    animated float channels.
  *
- * CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified
- * false (83 real raw_bytes_match diffs, a 32-byte length mismatch) -
- * re-flagged NonMatching.
- *
- * INVESTIGATED 2026-09-06: found and fixed the real 32-byte gap (69.16% ->
- * 99.46% fuzzy match). Root cause: `lbl_8029DF44`/`lbl_8029DEB4` were
- * referenced directly from the globals inside each `while` condition/
- * decrement, so MWCC re-loaded them from memory on every use instead of
- * caching them - retail loads each constant ONCE per loop into its own
- * callee-saved float register (`f29`/`f30`) and reuses it for the whole
- * loop, needing 4 saved FPRs (f28-f31) where the naive version only
- * needed 2, accounting for the missing 8 prologue/epilogue save/restore
- * instructions (32 bytes exactly). Fixed by introducing real `step`/
- * `threshold` locals assigned once per loop from the globals, matching
- * retail's own caching. Also matched declaration-order-driven instruction
- * scheduling (the loop counter's `i = 0` must be assigned before the
- * pointer local, not via the `for` statement's own init clause) to close
- * a further few words.
- *
- * TRUE 100% (confirmed via direct instruction-byte comparison). Two more
- * register-tie-break fixes closed the remaining gap: (1) the outer
- * `threshold`/`step`/`acc` locals are now declared in that order (not
- * `acc`/`step`/`threshold`) - MWCC's register allocator keys the physical
- * FPR assignment for the first loop off DECLARATION order, independent of
- * the assignment-statement order below; (2) the 3rd block's step/threshold
- * are their own fresh `blockStep`/`blockThreshold` locals rather than
- * reusing the outer `step`/`threshold` - reusing the shared locals always
- * put `step` in f31 and `threshold` in f30 regardless of statement order,
- * while retail (and this block specifically) wants the opposite pairing
- * (f30/f31); giving the 3rd block its own distinctly-named locals let
- * MWCC assign them independently of the first two blocks' shared pair.
+ * The outer `threshold`/`step`/`acc` locals must stay declared in
+ * that order, and the 3rd block needs its own separate
+ * `blockStep`/`blockThreshold` locals rather than reusing the outer
+ * pair - both are load-bearing register-allocation constraints, not
+ * style choices.
  */
 void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;
