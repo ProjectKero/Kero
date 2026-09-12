@@ -6,7 +6,7 @@
 #include "zlib/zutil.h"
 #include "zlib/infblock.h"
 #include "game/MaybeAllocZeroedByteBuffer.h"
-#include "game/fn_8013F06C.h"
+#include "game/MaybeFreeByteBuffer.h"
 
 /* Real zlib default allocator/deallocator, confirmed via disasm: the two
  * `z->zalloc == Z_NULL` / `z->zfree == Z_NULL` fallback branches below
@@ -15,10 +15,11 @@
  * (game/MaybeAllocZeroedByteBuffer.c, a GameHeapAlloc+memset wrapper - a
  * plausible real zcalloc if this project's own calloc()/malloc() got
  * inlined together with zcalloc's own `return calloc(items,size);` body)
- * and fn_8013F06C (still undecompiled, a tiny 0x34-byte function -
- * plausibly zcfree's own `free(ptr);` one-liner). Referenced by these
- * project names directly rather than real zlib's own "zcalloc"/"zcfree"
- * identifiers, since those aren't real symbols anywhere in this project. */
+ * and MaybeFreeByteBuffer (game/MaybeFreeByteBuffer.c, a plain
+ * GameHeapFree wrapper - zcfree's own `free(ptr);` one-liner). Referenced
+ * by these project names directly rather than real zlib's own
+ * "zcalloc"/"zcfree" identifiers, since those aren't real symbols
+ * anywhere in this project. */
 
 struct inflate_blocks_state {int dummy;}; /* for buggy compilers */
 
@@ -111,7 +112,7 @@ int stream_size;
     z->zalloc = (alloc_func) MaybeAllocZeroedByteBuffer;
     z->opaque = (voidpf)0;
   }
-  if (z->zfree == Z_NULL) z->zfree = (free_func) fn_8013F06C;
+  if (z->zfree == Z_NULL) z->zfree = (free_func) MaybeFreeByteBuffer;
   if ((z->state = (struct internal_state FAR *)
        ZALLOC(z,1,sizeof(struct internal_state))) == Z_NULL)
     return Z_MEM_ERROR;
