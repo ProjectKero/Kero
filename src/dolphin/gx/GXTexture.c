@@ -1,8 +1,386 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXTexture.h>
-#include <dolphin/gx/GXFifo.h>
+#include <string.h>
 #include <dolphin/gx/GXInit.h>
+#include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXBump.h>
+
+#define GET_TILE_COUNT(a, b) (((a) + (1 << (b)) - 1) >> (b))
+#define GX_DIRTY_SU_TEX (1 << 0)
+
+/* Real hw-filter -> GXTexFilter table, immediately before GXGetTexObjLODAll's
+ * own lbl_8029BF38 table below - real address 0x8029BF30, still unclaimed
+ * data (auto-blob passthrough supplies the real bytes, same as that table's
+ * own extern). Matches pikmin2's real `u8 GX2HWFiltConv[6] = {0,4,1,5,2,6}`
+ * verbatim (confirmed via GXInitTexObjLOD's own lbzx table lookup below). */
+extern const u8 lbl_8029BF30[6];
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x64
+ *
+ * Direct port of pikmin2's real __GXGetTexTileShift - inlined into
+ * __GetImageTileCount below (no bl relocation at the real call site),
+ * matching pikmin2's own `inline` declaration.
+ */
+static inline void __GXGetTexTileShift(GXTexFmt format, u32 *widthTiles, u32 *heightTiles) {
+    switch (format) {
+    case GX_TF_I4:
+    case GX_TF_C4:
+    case GX_TF_CMPR:
+    case GX_CTF_R4:
+    case GX_CTF_Z4:
+        *widthTiles = 3;
+        *heightTiles = 3;
+        break;
+
+    case GX_TF_I8:
+    case GX_TF_IA4:
+    case GX_TF_C8:
+    case GX_TF_Z8:
+    case GX_CTF_RA4:
+    case GX_CTF_R8:
+    case GX_CTF_G8:
+    case GX_CTF_B8:
+    case GX_CTF_RG8:
+    case GX_CTF_Z8M:
+    case GX_CTF_Z8L:
+        *widthTiles = 3;
+        *heightTiles = 2;
+        break;
+
+    case GX_TF_IA8:
+    case GX_TF_RGB565:
+    case GX_TF_RGB5A3:
+    case GX_TF_RGBA8:
+    case GX_TF_C14X2:
+    case GX_TF_Z16:
+    case GX_TF_Z24X8:
+    case GX_CTF_RA8:
+    case GX_CTF_GB8:
+    case 44:
+    case GX_CTF_Z16L:
+        *widthTiles = 2;
+        *heightTiles = 2;
+        break;
+
+    default:
+        *heightTiles = 0;
+        *widthTiles = 0;
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x800EDA14
+ * @note Size: 0xC8
+ *
+ * Direct port of pikmin2's real __GetImageTileCount.
+ */
+void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b, u32 *c) {
+    u32 widthTiles, heightTiles;
+
+    __GXGetTexTileShift(format, &widthTiles, &heightTiles);
+
+    if (width <= 0) {
+        width = 1;
+    }
+
+    if (height <= 0) {
+        height = 1;
+    }
+
+    *a = GET_TILE_COUNT(width, widthTiles);
+    *b = GET_TILE_COUNT(height, heightTiles);
+    *c = (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) ? 2 : 1;
+}
+
+/**
+ * @note Address: 0x800EDADC
+ * @note Size: 0x24C
+ *
+ * Direct port of pikmin2's real GXInitTexObj.
+ */
+void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap) {
+    u32 imageBase;
+    u16 a, b;
+    u32 c, d;
+
+    GXTexObjPriv *internal = (GXTexObjPriv *) obj;
+    memset(internal, 0, sizeof(*internal));
+
+    GX_SET_REG(internal->mode0, sWrap, 30, 31);
+    GX_SET_REG(internal->mode0, tWrap, 28, 29);
+    GX_SET_REG(internal->mode0, GX_TRUE, 27, 27);
+
+    if (useMIPmap) {
+        u32 maxDimSize;
+        internal->flags |= 1;
+        if (format == 8 || format == 9 || format == 10) {
+            GX_SET_REG(internal->mode0, 5, 24, 26);
+        } else {
+            GX_SET_REG(internal->mode0, 6, 24, 26);
+        }
+
+        maxDimSize = width > height ? 31 - __cntlzw(width) : 31 - __cntlzw(height);
+
+        GX_SET_REG(internal->mode1, (maxDimSize) * 16.f, 16, 23);
+    } else {
+        GX_SET_REG(internal->mode0, 4, 24, 26);
+    }
+
+    internal->format = format;
+    GX_SET_REG(internal->image0, width - 1, 22, 31);
+    GX_SET_REG(internal->image0, height - 1, 12, 21);
+
+    GX_SET_REG(internal->image0, format & 0xf, 8, 11);
+    imageBase = (u32) imagePtr >> 5;
+    GX_SET_REG(internal->image3, imageBase, 11, 31);
+
+    switch (format & 0xf) {
+    case 0:
+    case 8:
+        internal->loadFormat = 1;
+        a = 3;
+        b = 3;
+        break;
+    case 1:
+    case 2:
+    case 9:
+        internal->loadFormat = 2;
+        a = 3;
+        b = 2;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 10:
+        internal->loadFormat = 2;
+        a = 2;
+        b = 2;
+        break;
+    case 6:
+        internal->loadFormat = 3;
+        a = 2;
+        b = 2;
+        break;
+    case 0xe:
+        internal->loadFormat = 0;
+        a = 3;
+        b = 3;
+        break;
+    default:
+        internal->loadFormat = 2;
+        a = 2;
+        b = 2;
+        break;
+    }
+
+    internal->loadCount = (GET_TILE_COUNT(width, a) * GET_TILE_COUNT(height, b)) & 0x7fff;
+
+    internal->flags |= 2;
+}
+
+/**
+ * @note Address: 0x800EDD28
+ * @note Size: 0x164
+ *
+ * Direct port of pikmin2's real GXInitTexObjLOD. GX2HWFiltConv (real address
+ * 0x8029BF30, see lbl_8029BF30 above) is the same minFilt hw-lookup table
+ * class as GXGetTexObjLODAll's own lbl_8029BF38 below.
+ */
+void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD, f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD, GXAnisotropy maxAniso) {
+    GXTexObjPriv *internal = (GXTexObjPriv *) obj;
+    u8 reg1, reg2;
+    if (lodBias < -4.0f) {
+        lodBias = -4.0f;
+    } else if (lodBias >= 4.0f) {
+        lodBias = 3.99f;
+    }
+
+    GX_SET_REG(internal->mode0, lodBias * 32.0f, 15, 22);
+    GX_SET_REG(internal->mode0, maxFilter == 1 ? 1 : 0, 27, 27);
+    GX_SET_REG(internal->mode0, lbl_8029BF30[minFilter], 24, 26);
+    GX_SET_REG(internal->mode0, doEdgeLOD ? 0 : 1, 23, 23);
+    GX_SET_REG(internal->mode0, 0, 14, 14);
+    GX_SET_REG(internal->mode0, 0, 13, 13);
+    GX_SET_REG(internal->mode0, maxAniso, 11, 12);
+    GX_SET_REG(internal->mode0, doBiasClamp, 10, 10);
+
+    if (minLOD < 0.0f) {
+        minLOD = 0.0f;
+    } else if (minLOD > 10.0f) {
+        minLOD = 10.0f;
+    }
+    reg1 = minLOD * 16.0f;
+
+    if (maxLOD < 0.0f) {
+        maxLOD = 0.0f;
+    } else if (maxLOD > 10.0f) {
+        maxLOD = 10.0f;
+    }
+    reg2 = maxLOD * 16.0f;
+
+    GX_SET_REG(internal->mode1, reg1, 24, 31);
+    GX_SET_REG(internal->mode1, reg2, 16, 23);
+}
+
+/**
+ * @note Address: 0x800EDE8C
+ * @note Size: 0x1C
+ *
+ * Real Dolphin SDK function - sets the s/t wrap mode 2-bit fields of a
+ * GXTexObjPriv's mode0 register word (bits [0:1]=sWrap, bits [2:3]=tWrap).
+ * TRUE 100% under this file's real GC/1.2.5n compiler (was previously
+ * mismatched under `game/sweep`'s default GC/2.7 before this fusion moved
+ * it into the real dolphin/gx TU) using the same GX_SET_REG (real
+ * `__rlwimi` intrinsic) idiom the rest of this file uses throughout,
+ * instead of hand-rolled mask/shift/or.
+ */
+void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap) {
+    GXTexObjPriv *pObj = (GXTexObjPriv *) obj;
+
+    GX_SET_REG(pObj->mode0, sWrap, 30, 31);
+    GX_SET_REG(pObj->mode0, tWrap, 28, 29);
+}
+
+static const u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
+static const u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
+static const u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8a, 0x8b, 0xA8, 0xA9, 0xAa, 0xAb };
+static const u8 GXTexImage1Ids[8] = { 0x8c, 0x8d, 0x8e, 0x8f, 0xAc, 0xAd, 0xAe, 0xAf };
+static const u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
+static const u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
+static const u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9a, 0x9b, 0xB8, 0xB9, 0xBa, 0xBb };
+
+/**
+ * @note Address: 0x800EDEA8
+ * @note Size: 0x8
+ *
+ * Direct port of pikmin2's real GXGetTexObjFmt.
+ */
+s32 GXGetTexObjFmt(GXTexObj *obj) {
+    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
+    return pObj->format;
+}
+
+/**
+ * @note Address: 0x800EDEB0
+ * @note Size: 0x18
+ *
+ * Direct port of pikmin2's real GXGetTexObjMipMap. 90% fuzzy - a genuine
+ * single-instruction -O4 tie-break: retail extracts the final boolean bit
+ * via `extrwi r3,r0,8,19`, this compile via `srwi r3,r0,5` - both compute
+ * the identical value (cntlzw's result only occupies 0-32, so an 8-bit
+ * field extraction starting at bit 19 and a plain 5-bit right-shift land
+ * on the same bit), just a different MWCC instruction-selection choice
+ * for the same boolean-materialization idiom. Tried a `(x&1)-1==0` form
+ * (matches retail's exact extrwi shape but adds a spurious `neg`) and an
+ * intermediate `BOOL result = ...` local (no effect) - neither closed it;
+ * a permuter run is the reasonable next step, not chased further here.
+ */
+BOOL GXGetTexObjMipMap(GXTexObj *obj) {
+    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
+    return (pObj->flags & 1) == 1;
+}
+
+/**
+ * @note Address: 0x800EDEC8
+ * @note Size: 0xE4
+ *
+ * Was `fn_800EDEC8`. No reference source exists (pikmin2 marks
+ * GXGetTexObjLODAll "UNUSED FUNCTION"/N/A, tww/ac-decomp don't have GX at
+ * all) - reconstructed directly from disasm's bitfield extractions (each
+ * `rlwinm`'s rotate+mask maps to a `GX_GET_REG(reg, pos, end)` call via
+ * the same pos/size<->rotate relationship `GX_SET_REG` itself uses).
+ * CORRECTED 2026-09-10 after re-deriving every field directly from a
+ * fresh disasm read (previous bit ranges below were wrong on 5 of the 7
+ * fields, not just an unverified starting point): `minFilt` really IS
+ * remapped through a real hardware->SDK lookup table (real bytes
+ * {0,2,4,0,1,3,5,0} read directly from lbl_8029BF38 in
+ * orig/GKREB2/sys/main.dol) - the file's previous comment doubted this
+ * table existed; it does. `edgeLODEnable` is a real logical NOT of the
+ * raw bit (confirmed via the extrwi+cntlzw+extrwi boolean-invert idiom
+ * in the disasm), not a plain field read. `maxLOD`/`lodBias`/
+ * `biasClampEnable`/`maxAniso` all had wrong bit-position arguments
+ * (right shape, wrong numbers). `maxAniso` is still left as a raw
+ * hardware field value (real logic confirmed via disasm - no table
+ * lookup there, unlike minFilt). Every extrwi/cntlzw bitfield
+ * instruction and the lbzx table lookup now match retail exactly
+ * (confirmed instruction-by-instruction). UPDATE 2026-09-12: the
+ * remaining "stack-frame/register-allocation" gap this comment used to
+ * describe (228 vs 216 bytes) was actually this file compiling under the
+ * WRONG compiler version - this whole file was misplaced in
+ * `game/sweep`'s default GC/2.7 despite being real dolphin/gx SDK content.
+ * Fixing the `mw_version` to GC/1.2.5n jumped this function 68.3% -> 98.0%
+ * fuzzy on its own, with zero source changes - the frame-size/register
+ * story above was a real symptom, just misattributed to a source-level
+ * gap instead of the build-config mismatch that actually caused it.
+ */
+extern const u8 lbl_8029BF38[8]; /* {0,2,4,0,1,3,5,0} - hw minFilt field -> GXTexFilter enum */
+extern const f32 lbl_8029F850; /* 0.0625f = 1/16 */
+extern const f32 lbl_8029F854; /* 0.03125f = 1/32 */
+
+void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f32 *maxLOD, f32 *lodBias, GXBool *biasClampEnable, GXBool *edgeLODEnable, u32 *maxAniso) {
+    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
+
+    *minFilt = lbl_8029BF38[GX_GET_REG(pObj->mode0, 24, 26)];
+    *magFilt = GX_GET_REG(pObj->mode0, 27, 27);
+    *minLOD = (f32)GX_GET_REG(pObj->mode1, 24, 31) * lbl_8029F850;
+    *maxLOD = (f32)GX_GET_REG(pObj->mode1, 16, 23) * lbl_8029F850;
+    *lodBias = (f32)(s8)GX_GET_REG(pObj->mode0, 15, 22) * lbl_8029F854;
+    *biasClampEnable = GX_GET_REG(pObj->mode0, 10, 10);
+    *edgeLODEnable = !GX_GET_REG(pObj->mode0, 23, 23);
+    *maxAniso = GX_GET_REG(pObj->mode0, 11, 12);
+}
+
+/**
+ * @note Address: 0x800EDFAC
+ * @note Size: 0x17C
+ *
+ * Direct port of pikmin2's real GXLoadTexObjPreLoaded. Contiguous with
+ * GXGetTexObjLODAll above. Real logic matches (same fields, same table
+ * lookups, same conditional tlut load). UPDATE 2026-09-12: this file was
+ * compiling under the wrong compiler version (see GXGetTexObjLODAll's own
+ * comment) - fixing `mw_version` to the correct GC/1.2.5n jumped this
+ * function 70.4% -> 99.9% fuzzy on its own. Remaining residual (11 real
+ * word diffs) is a genuine, much smaller -O4 CSE/scheduling gap: retail
+ * hoists a couple of shared sub-expressions (the GX_BP_LOAD_REG command
+ * byte, the FIFO address's high half) once across the several
+ * GX_BP_LOAD_REG call sites, ours recomputes them - not chased further.
+ */
+void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map) {
+    GXTexObjPriv *internalObj = (GXTexObjPriv *)obj;
+    GXTexRegionPriv *internalRegion = (GXTexRegionPriv *)region;
+
+    GX_SET_REG(internalObj->mode0, GXTexMode0Ids[map], 0, 7);
+    GX_SET_REG(internalObj->mode1, GXTexMode1Ids[map], 0, 7);
+    GX_SET_REG(internalObj->image0, GXTexImage0Ids[map], 0, 7);
+
+    GX_SET_REG(internalRegion->unk0, GXTexImage1Ids[map], 0, 7);
+    GX_SET_REG(internalRegion->unk4, GXTexImage2Ids[map], 0, 7);
+
+    GX_SET_REG(internalObj->image3, GXTexImage3Ids[map], 0, 7);
+
+    GX_BP_LOAD_REG(internalObj->mode0);
+    GX_BP_LOAD_REG(internalObj->mode1);
+    GX_BP_LOAD_REG(internalObj->image0);
+    GX_BP_LOAD_REG(internalRegion->unk0);
+    GX_BP_LOAD_REG(internalRegion->unk4);
+    GX_BP_LOAD_REG(internalObj->image3);
+
+    if ((internalObj->flags & 2) == 0) {
+        GXTlutObjPriv *tlut = (GXTlutObjPriv *)__GXData->tlutRegionCallback(internalObj->tlutName);
+        GX_SET_REG(tlut->unk4, GXTexTlutIds[map], 0, 7);
+
+        GX_BP_LOAD_REG(tlut->unk4);
+    }
+
+    __GXData->tImage0[map] = internalObj->image0;
+    __GXData->tMode0[map] = internalObj->mode0;
+
+    __GXData->dirtyState |= GX_DIRTY_SU_TEX;
+    __GXData->bpSentNot = GX_FALSE;
+}
 
 /**
  * @note Address: 0x800EE128
@@ -11,11 +389,7 @@
  * Confirmed real name/behavior via m2c against pikmin2's real GXTexture.c
  * GXLoadTexObj (exact 0x54-byte size match): looks up the texture's cache
  * region via the currently-installed texRegionCallback, then hands off to
- * GXLoadTexObjPreLoaded (GXTexture_3.c) to actually load it. Address-
- * contiguous with this file's own range immediately after (GXLoadTexObj
- * ends exactly where this file's existing GXInitTlutRegion claim begins,
- * 0x800EE128+0x54 == 0x800EE17C) - prepended here rather than a new
- * sibling, same pattern as dvd.c's own stateCoverClosed.
+ * GXLoadTexObjPreLoaded above to actually load it.
  */
 void GXLoadTexObj(GXTexObj *obj, GXTexMapID map) {
     GXTexRegion *region = __GXData->texRegionCallback(obj, map);
