@@ -6,15 +6,18 @@
 #include <dolphin/gx/GXAttr.h>
 #include <dolphin/gx/GXMisc.h>
 #include <dolphin/gx/GXIntrinsics.h>
-#include "game/Nop_800EED08.h"
+#include <dolphin/gx/GXBump.h>
 
 /* MERGED 2026-09-04 from the former GXGeometry_2.c (real address 0x800EC30C,
  * size 0x80) once it became address-contiguous with this file's own GXBegin
  * claim (0x800EC38C immediately follows it) - pure file-fusion, re-verified
  * raw_bytes_match-identical after the merge. __GXUpdateBPMask (pikmin2) is a
- * real no-op in this retail build - already landed under its auto-assigned
- * name (Nop_800EED08, confirmed via disasm: its call slot here is a literal
- * blr-only stub), not a naming coincidence. */
+ * real no-op in this retail build, confirmed via disasm: its call slot here
+ * is a literal blr-only stub. Real identity confirmed 2026-09-12 (pikmin2's
+ * own GXBump.c defines it, real address/size match) - was landed earlier
+ * under dtk's own auto-assigned placeholder name (Nop_800EED08.c) before
+ * that confirmation; now fused into dolphin/gx/GXBump.c under its real
+ * name. */
 void __GXSetDirtyState(void) {
     u32 dirtyFlags = __GXData->dirtyState;
 
@@ -22,7 +25,7 @@ void __GXSetDirtyState(void) {
         __GXSetSUTexRegs();
     }
     if (dirtyFlags & 2) {
-        Nop_800EED08();
+        __GXUpdateBPMask();
     }
     if (dirtyFlags & 4) {
         __GXSetGenMode();
@@ -68,7 +71,7 @@ static void __GXSetDirtyStateInlined(void) {
         __GXSetSUTexRegs();
     }
     if (dirtyFlags & 2) {
-        Nop_800EED08();
+        __GXUpdateBPMask();
     }
     if (dirtyFlags & 4) {
         __GXSetGenMode();

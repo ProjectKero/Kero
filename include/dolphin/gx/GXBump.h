@@ -18,6 +18,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTex
 void GXSetTevDirect(GXTevStageID stage);
 void __GXSetIndirectMask(u32 mask);
 void __GXFlushTextureState(void);
+void __GXUpdateBPMask(void);
 
 #ifdef __cplusplus
 }
