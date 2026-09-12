@@ -238,11 +238,10 @@ void MaybeForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002728C
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Reads the message-channel history byte at *lbl_8029C0A8 into
- * dest->result. Reached only through g_actorInitValueHandlers. True
- * 100%. Graduated out of the sweep pile as one unit with its sibling
- * below, which shifts the same history byte.
+ * dest->result. Reached only through g_actorInitValueHandlers.
  */
 void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
     dest->result = *lbl_8029C0A8;
@@ -255,10 +254,7 @@ void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
  *
  * Shifts the message-channel history at lbl_8029C0A8: current byte
  * moves to [1] (the "previous" slot), [0] is reset to 1, and the
- * third byte (a signed flag) is cleared. Sibling of
- * MaybeForwardMessageChannelByte above and
- * game/ActorEventHandlerCluster_80027300.c's
- * MaybeForwardMessageChannelIsNine, all sharing the same global.
+ * third byte (a signed flag) is cleared.
  */
 void MaybeShiftMessageChannelHistory(void) {
     lbl_8029C0A8[1] = lbl_8029C0A8[0];

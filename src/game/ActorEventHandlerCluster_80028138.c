@@ -20,17 +20,15 @@ extern u8 lbl_80166450[];
 
 /**
  * @note Address: 0x80028138
- * @note Size: 0xA0 total (8 functions, 0x14/0x14/0x14/0x14/0x14/0x14/0x14/0x14)
+ * @note Size: 0xA0 total (8 functions, 0x14 each)
+ * @note Match: 100%
  *
- * A cohesive, retail-contiguous cluster of 8 byte-identical-shape
- * two-value arithmetic ops on argSlots, all reached only through
- * g_actorInitValueHandlers: each reads `list[-2]`/`list[-1]` (as f32 or
- * s32 depending on the op), combines them, and stores the result into
- * dest->result (float results reinterpreted via `*(f32 *) &dest->result`,
- * matching the shared-scratch-slot convention documented in
- * game/ActorEventRecord.h). Math/algorithm reduction (plain arithmetic) -
- * no further ambiguity about intent. All 8 confirmed TRUE 100%. Graduated
- * out of the sweep pile as one unit.
+ * A retail-contiguous cluster of 8 two-value arithmetic ops on
+ * argSlots, all reached only through g_actorInitValueHandlers: each
+ * reads `list[-2]`/`list[-1]` (as f32 or s32 depending on the op),
+ * combines them, and stores the result into dest->result (float
+ * results reinterpreted via `*(f32 *) &dest->result`, matching the
+ * shared-scratch-slot convention documented in game/ActorEventRecord.h).
  */
 void MaybeForwardFloatDiv(ActorEventRecord *dest, s32 *list) {
     *(f32 *) &dest->result = *(f32 *) &list[-2] / *(f32 *) &list[-1];
@@ -67,27 +65,15 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800281D8
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Entry 441 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: builds a 3-Euler-angle rotation matrix via
- * fn_801421E8 (real 4-arg signature confirmed via its own disasm at
- * build/GKREB2/asm/auto_01_801421E8_text.s - 3 SinCosPoly calls, same
- * family as game/BuildRotationMatrices.c's 1/2-angle siblings) from
- * `list[-3]`/`list[-2]`/`list[-1]` each scaled by a shared
- * const-over-const ratio, then scatters the resulting 3x3 rotation
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a
+ * 3-Euler-angle rotation matrix via fn_801421E8 from
+ * `list[-3]`/`list[-2]`/`list[-1]` (each scaled by a shared
+ * const-over-const ratio), then scatters the resulting 3x3 rotation
  * submatrix into g_actorManager's own +0xC nested struct's own
- * +0xC..+0x2C fields - the exact same scatter shape
- * game/ForwardAxisAngleToActorManagerRotation.c uses. TRUE 100%
- * (2026-09-10, rawdiff-confirmed IDENTICAL). 2026-09-04: declaration-order
- * fix (c2/kHalfCircleDegrees declared before c1/kPi) closed 3 of 8 raw
- * diffs by getting kPi's own FPR to match retail exactly. 2026-09-10:
- * decomp-permuter (genetic, -j 18, ~12,300 iterations) found the last
- * fix - splitting the first `c1 * listF[-3]` product into 2 statements
- * (`product = c1; product = product * listF[-3];`) instead of one
- * expression, matching this project's own documented "computation-order"
- * register-tiebreak lever (see kero_register_tiebreak_playbook). Closed
- * the final 5-word gap to a real byte-exact match.
+ * +0xC..+0x2C fields.
  */
 void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
@@ -148,27 +134,13 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x800282F4
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry 187 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: forwards g_actorManager's own +0xC actor
- * pointer, `(list[-3]*c1)/c2`, `(list[-2]*c1)/c2` and `list[-1]`
- * directly (unscaled) to fn_800BD57C (not independently landed).
- *
- * TRUE 100% (raw_bytes_match confirmed byte-identical, cross-checked
- * against objdiff-cli - not just a rounded report.json percentage).
- * Found via decomp-permuter (genetic mode, 66 iterations, base score
- * 30 -> 0): the first division reads `kHalfCircleDegrees` directly
- * rather than through the cached `c2` local (the second division still
- * goes through `c2`) - both read the exact same value, so this is
- * behaviorally identical to using `c2` in both places, but it changes
- * which register MWCC allocates for `kPi`'s own local (`c1`), letting
- * it get reused for `arg` the way retail's own register program does.
- * This asymmetric local-vs-global usage is very likely just a compiler
- * codegen artifact (retail plausibly cached the global into a register
- * once per division site rather than reusing one across both, same net
- * effect) rather than evidence retail's source literally wrote it this
- * inconsistently - not chased further to disambiguate.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
+ * g_actorManager's own +0xC actor pointer, `(list[-3]*c1)/c2`,
+ * `(list[-2]*c1)/c2` and `list[-1]` directly (unscaled) to fn_800BD57C
+ * (not independently landed).
  */
 void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list) {
     f32 *listF = (f32 *) list;
@@ -198,29 +170,14 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028370
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * A tiny forwarding wrapper: passes the global actor pool
- * (`g_actorManager`, same pool game/AllocActor.c/MaybeReleaseActorPoolNode
- * use) and `*(arg1-4)` (a field just BEFORE the incoming pointer -
- * classic "get the enclosing header from an embedded field" shape) to
- * fn_800ABF8C (still auto-blob passthrough, not independently landed).
- * Real signature takes 2 params - the first (`unused`) is genuinely
- * dead, confirmed via disasm (retail never touches r3, only reads
- * r4 directly - the classic K&R-dead-first-argument shape this
- * project has hit before, e.g. game/LoadDvdAssetEntry.c never reading
- * its own `tableEntry` argument directly - though there it's still
- * forwarded on, read one level down by fn_8012E70C).
- * Not called via any direct `bl` in this binary - referenced only
- * through a real function-pointer table at g_actorInitValueHandlers (0x80166C58, 508 entries) (a big
- * per-actor-type dispatch table; immediate neighbors OpForwardActorTwoScaledFloatsOneFloat1/28398/
- * 2840C/28448/28484 in that same table remain unclaimed and may still be
- * near-identical wrappers, but 4 others originally lumped in with them
- * turned out to be independently-landed, behaviorally distinct functions,
- * not the same wrapper pattern: MaybeForwardAspectRatio (0x800283E0, an
- * aspect-ratio division), OpForwardPtrThreeFloats1 (0x800284D8),
- * OpForwardAxisAngleToActorManagerRotation (0x8002850C), and
- * MaybeSetGameContextByte0x2F0 (0x800285BC)). TRUE 100% match, confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_800281D8_text.s).
+ * A tiny forwarding wrapper reached only through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries):
+ * passes the global actor pool (`g_actorManager`) and `*(arg1-4)` (a
+ * field just before the incoming pointer) to fn_800ABF8C (not
+ * independently landed). The first parameter (`unused`) is genuinely
+ * dead - retail never touches r3, only reads r4 directly.
  */
 void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
     fn_800ABF8C(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
@@ -261,15 +218,12 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) 
 /**
  * @note Address: 0x800283E0
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Reads the RenderState pointer off g_actorManager's own
- * +0xC field (see game/RenderState field naming work) and computes its
- * projection aspect ratio (+0x164/+0x160, scaled by the shared
- * kPi/lbl_8029CFC0 constants) into dest->result. Graduated out
- * of the sweep pile - math reduction (aspect-ratio division) makes the
- * intent clear even though the RenderState field names aren't confirmed
- * beyond their offsets here.
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list` use).
+ * Reads the RenderState pointer off g_actorManager's own +0xC field and
+ * computes its projection aspect ratio (+0x164/+0x160, scaled by the
+ * shared kPi/lbl_8029CFC0 constants) into dest->result.
  */
 void MaybeForwardAspectRatio(ActorEventRecord *dest) {
     extern void *g_actorManager;
@@ -285,21 +239,15 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002840C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Entry 182 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: forwards g_actorManager's own +0xC actor
- * pointer (same field game/ForwardAxisAngleToActorManagerRotation.c
- * uses), `list[-2]` (as a pointer), a shared float constant, `list[-1]`
- * (as a float), and the same constant again to fn_800BDC60 (real 5-arg
- * signature confirmed via its own disasm at build/GKREB2/asm/auto_01_
- * 800BDC60_text.s - stores srcVec + 3 floats into the actor's own
- * +0x300/+0x2F4/+0x2F8/+0x2FC fields, then derives +0x304/+0x30C from
- * them). TRUE 100% (raw_bytes_match confirmed against target.o extracted
- * from the real DOL) - the previously-documented "5-byte instruction-
- * scheduling residual" was stale; a from-scratch isolated permuter-setup
- * compile with the file's real GC/2.7 flags (`-use_lmw_stmw on -lang=c`)
- * reproduces retail byte-for-byte with zero diffs.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
+ * g_actorManager's own +0xC actor pointer, `list[-2]` (as a pointer), a
+ * shared float constant, `list[-1]` (as a float), and the same constant
+ * again to fn_800BDC60 (real 5-arg signature: stores srcVec + 3 floats
+ * into the actor's own +0x300/+0x2F4/+0x2F8/+0x2FC fields, then derives
+ * +0x304/+0x30C from them; not independently landed).
  */
 void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list) {
     fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC),

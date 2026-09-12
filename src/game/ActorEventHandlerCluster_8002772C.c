@@ -142,9 +142,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * Reached only through g_actorInitValueHandlers. Forwards 2 argSlots
- * values to fn_80006888, storing its return into dest->result - same
- * 2-value-forward shape as the ForwardTwoValuesN cluster (see
- * game/ForwardTwoValues1.c).
+ * values to fn_80006888, storing its return into dest->result.
  */
 void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
 

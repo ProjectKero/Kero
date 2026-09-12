@@ -88,21 +88,12 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80026B38
  * @note Size: 0x44
+ * @note Match: 100%
  *
- * Confirmed member of the g_actorInitValueHandlers dispatch table
- * (0x80166C58, 508 entries, see include/game/ActorEventRecord.h) - no
- * direct `bl` callers found (expected, called only through the table),
- * but this exact function's address is present in the table at index
- * 439. Same "(ActorEventRecord *dest, s32 *list)" handler shape as
- * every other landed table entry: `list[-1]`/`list[-2]`/`list[-3]` are
- * `argSlots[argSlotIndex-1]` etc (real array indexing into `dest`'s own
- * argSlots), and `arg0[10]` is `dest->ownerPtr` (offset 0x28, s32 index
- * 10) - confirmed real usage of ResolveRelOffsetEntry(ownerPtr, relOffset)
- * exactly as ActorEventRecord.h's own ownerPtr field comment documents.
- * Forwards `(list[-3], list[-2], ResolveRelOffsetEntry(ownerPtr, list[-1]))`
- * to fn_8006F550 (still undecompiled, real purpose unconfirmed). True
- * 100%. Real name unconfirmed beyond the table membership and confirmed
- * field usage above.
+ * Entry 439 of the 508-entry g_actorInitValueHandlers dispatch table
+ * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
+ * `(list[-3], list[-2], ResolveRelOffsetEntry(dest->ownerPtr, list[-1]))`
+ * to fn_8006F550 (still undecompiled).
  */
 void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *list) {
     fn_8006F550(ARG(s32, 3), ARG(s32, 2), ResolveRelOffsetEntry((s32) dest->ownerPtr, ARG(s32, 1)));
@@ -111,15 +102,11 @@ void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *list
 /**
  * @note Address: 0x80026B7C
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * Sibling table entry (index 438, code 0x1B6) right before
- * OpForwardActorInitValueWithResolvedOffset above in the
- * g_actorInitValueHandlers table (0x1B7) - a trivial void(void)
- * forwarder to fn_8006F650 (still undecompiled), ignoring both of the
- * dispatcher's own (dest, list) arguments entirely - same "handler
- * doesn't need its own args" shape as this project's other bare
- * `Thunk_XXXXXXXX(void)` table-entry forwarders (e.g. Thunk_8002ABF4 ->
- * Thunk_800CC500). True 100%.
+ * Entry 438 of the g_actorInitValueHandlers dispatch table - a trivial
+ * void(void) forwarder to fn_8006F650 (still undecompiled), ignoring
+ * both of the dispatcher's own (dest, list) arguments entirely.
  */
 void OpForwardActorInitValueWithResolvedOffsetAlt(void) {
     fn_8006F650();
@@ -142,11 +129,9 @@ void OpForwardFourValues1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-for-byte identical shape to
- * game/ActorEventHandlerCluster_80026630.c's
- * OpGetIndirectU16ArrayField0x46, reading offset +0x94 instead -
- * re-derived as index+74's own element (`index*2 + 0x94 ==
- * (index+74)*2 + 0`, remainder 0).
+ * Reads g_currentSaveSlot's own u16 array element at index
+ * `list[-1]+74` (byte offset 0x94) into dest->result, or 0 if
+ * g_currentSaveSlot is NULL.
  */
 void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
     if (g_currentSaveSlot != NULL) {
@@ -278,58 +263,19 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80026CC0
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Entry 427 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h).
- *
- * CONFIRMED (2026-09) to be the real, game-wide "unlock Bottle Cap #N"
- * trigger - the single ROSETTA-STONE function the collectible "Bottle
- * Cap" encyclopedia system hangs off of. `ARG(s32,1)` is the 0-based
- * Bottle Cap ID (IDs 0-49 = in-game "#1".."#50"; the full 50-name list,
- * covering #1-17 playable characters and #18-50 environmental
- * objects/creatures/items, is documented at the top of
- * game/sweep_data/sweep_data_8024B138.c next to the real 5-language
- * string table it indexes). Sets bit `idx & 7` of byte
- * g_currentSaveSlot[(idx>>3)+0x32] - see OpTestBottleCapUnlocked above
- * for the full cross-reference writeup (gallery screen, string table,
- * language tables). This is ONLY reached through the 508-entry dispatch
- * table (find_bl_callers against 0x80026CC0 found zero direct `bl`
- * callers project-wide) - i.e. every "you just discovered/unlocked
- * Bottle Cap N" trigger in the game is a scripted actor-event record
- * (entry 427 + a literal N argument) living in still-largely-opaque
- * per-level actor/event script DATA, not a C call site with a visible
- * literal argument. This means the "cross-reference every call site's
- * literal ID to identify anonymous handlers" approach doesn't apply
- * here as hoped - there is no in-.text caller to chase; the IDs are
- * baked into level-script bytecode that hasn't been decoded into named
- * C tables yet (a separate, larger reverse-engineering task).
- *
- * Bonus confirmed behavior: also drives a SEPARATE small "how many caps
- * unlocked so far" milestone tracker at g_currentSaveSlot's own +0xF8
- * u16 counter (capped at 30, incremented once per NEWLY-unlocked cap -
- * already-unlocked caps take the early return above and don't
- * increment it) - crossing 10/20/30 fires MaybeSetUnlockFlag(1)/(4)/(6)
- * respectively (a genuinely different, unrelated 8-flag byte-array at
- * g_currentSaveSlot+0xF0/+0xF1, confirmed via that function's own
- * disasm - NOT the same mechanism as the 50-bit Bottle Cap array despite
- * the similar bit-test/set shape). g_currentSaveSlot is deliberately
- * re-read fresh at each step (never cached across calls), matching
- * retail's own repeated sda21 reloads.
- *
- * (The task memory's original SetUnlockRecordFlag1/3 lead -
- * game/SetUnlockRecordFlag3.c's `g_currentSaveSlot[dynamicIdx+9] = 1/3`
- * - was checked and RULED OUT as the Bottle Cap mechanism: it writes a
- * plain byte VALUE at a different offset with no bit-shift at all, a
- * structurally different and unrelated flag scheme.)
- *
- * TRUE 100% (raw_bytes_match 47/47). Two independent register-allocation
- * fixes were needed: declaring `idx`/`mask` BEFORE the cached
- * `g_currentSaveSlot` pointer local (declaration order, not fill
- * order - same class as game/ActorEventHandlerCluster_8002E2AC.c) closed
- * 7 of 8 diffs; the last (a pure `and r0,r3,r4` vs `and r0,r4,r3`
- * operand-order tie-break) needed reading the bitmask byte into its own
- * temp BEFORE computing `mask` - permuter-found insight, applied here
- * in clean form rather than its raw messy diff.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). The real, game-wide
+ * "unlock Bottle Cap #N" trigger for the collectible "Bottle Cap"
+ * encyclopedia system: `ARG(s32,1)` is the 0-based Bottle Cap ID (IDs
+ * 0-49 = in-game "#1".."#50", see game/sweep_data/sweep_data_8024B138.c's
+ * string table). Sets bit `idx & 7` of byte
+ * g_currentSaveSlot[(idx>>3)+0x32] (see OpTestBottleCapUnlocked above
+ * for the matching test side). On a newly-unlocked cap, also increments
+ * a "how many caps unlocked so far" milestone counter at
+ * g_currentSaveSlot+0xF8 (capped at 30), firing
+ * MaybeSetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
  */
 void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
     s32 idx;
