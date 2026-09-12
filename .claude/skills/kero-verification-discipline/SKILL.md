@@ -66,21 +66,15 @@ create one from a `git worktree add <path> <parent-commit>` checkout built
 with the same flags, before claiming a structural change didn't regress
 anything.
 
-## Known benign false positives from `raw_bytes_match`
+## A "relocation differs" hit isn't always real
 
-Two classes of "relocation differs" report on functions `report.json`
-independently confirms are 100%:
-- An anonymous MWCC pool label (`@19`) vs. retail's own auto-named symbol
-  (`jumptable_ADDR`/`lbl_ADDR`) at the same address/value.
-- A `static` global defined in the same file with no `symbols.txt` entry
-  and no dtk auto-suffix, which neither side's name-resolution can map to
-  an address.
-
-Before treating a "relocation differs" hit as real, resolve both sides'
-relocation target to a real numeric address. If they match, it's one of
-the classes above; cross-check against `report.json`'s
-`fuzzy_match_percent` for that function rather than trusting the isolated
-diff.
+Before treating one as real, resolve both sides' relocation target to a
+real numeric address yourself and compare those, not the raw names -
+`raw_bytes_match` already does this automatically for known aliasing
+patterns (dtk auto-suffixed names, symbols.txt names, section-relative
+same-object references), but cross-check against `report.json`'s
+`fuzzy_match_percent` for that function too if a hit still looks
+suspicious.
 
 ## Merging a batch or agent-claimed landing
 

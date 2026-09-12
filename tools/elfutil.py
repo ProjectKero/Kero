@@ -699,19 +699,14 @@ def raw_bytes_match(target_path: str, base_path: str, symbol: str):
        All 24 false positives from the sweep were confirmed to be this bug,
        not real regressions - fixing it made 8 of them line back up with
        dtk's own 100% verdict.
-    KNOWN RESIDUAL LIMITATION (checked, not chased further): 16 functions
-    still show a false "relocation differs" after both fixes above - all
-    confirmed dtk-100% via report.json, so still false positives, not real
-    regressions. Root cause: a `static` global DEFINED in the same file
-    (e.g. `HeapArray` in OSAlloc.c) with no symbols.txt entry (none needed -
-    it's a real compiled definition, not a placeholder) and no dtk
-    auto-suffix (it's OUR name, not retail's anonymous one) can't be
-    resolved to an absolute address by either method above; doing so
-    properly would need computing this SPECIFIC object's own .sbss/.sdata
-    section placement (from splits.txt) plus the symbol's section-relative
-    offset from its own local symtab entry - real but meaningfully more
-    complex, and left undone since the current fixes already close the
-    large majority of cases.
+    FIXED: a same-object `static`/non-`static` global reference (e.g.
+    `Scb` in OSRtc.c, `HeapArray` in OSAlloc.c) can compile to a
+    section-relative relocation (`...bss.0`, meaning ".bss section, offset
+    0") instead of a reference to the real named symbol - `_reloc_key`
+    resolves this side of the comparison too now, via
+    `_resolve_section_local_symbol` (looks up which real symbol in that
+    SAME object occupies that exact section+offset before the usual
+    dtk-suffix/symbols.txt resolution runs).
     Returns (identical: bool, diffs: [(word_offset, reason), ...])."""
     # Relocation types whose immediate field is ONLY the lower half-word of
     # its 4-byte instruction word: R_PPC_ADDR16_LO, _HI, _HA, R_PPC_EMB_SDA21.
