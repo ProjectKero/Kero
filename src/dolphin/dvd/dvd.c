@@ -1169,7 +1169,21 @@ void stateBusy(DVDCommandBlock* block)
  * one), compared directly against CurrCommand alongside the fixed literal
  * ranges below. */
 extern s32 lbl_8029BE5C;
-extern s32 lbl_80258EF0[]; /* real 0x50-byte object per symbols.txt - only its first 3 words (all -1 in retail, confirmed via direct DOL read - unregistered sentinel slots) are read here, at consecutive offsets 0/4/8 (confirmed via disasm: lwzu/lwzu/lwz, not any larger stride) */
+/* Real name/identity CONFIRMED via pikmin2's own real source
+ * (src/Dolphin/dvd/dvd.c): `static u32 ImmCommand[] = { 0xffffffff,
+ * 0xffffffff, 0xffffffff };` - exact match, byte-for-byte, against this
+ * project's own retail DOL read at 0x80258EF0. The old `lbl_80258EF0`
+ * placeholder carried a wrong dtk-guessed size (0x50, now corrected to
+ * the real 0xC) - dtk had merged this real 3-word array with the
+ * immediately-following, separate real string literal for an unlanded
+ * sibling function, `DVDChangeDiskAsync()`'s own
+ * "DVDChangeDiskAsync(): You can't specify NULL to compare any name.  \n"
+ * OSPanic message (pikmin2's own analogous string differs slightly:
+ * "...to company name.  \n" - a genuine Kero wording difference, not a
+ * misread) - confirmed via direct DOL byte read at 0x80258EFC, still
+ * unclaimed. See kero_lbl_80258ef0_mis_sized_lead memory for the full
+ * derivation and the DVDChangeDiskAsync landing this unblocks. */
+extern s32 ImmCommand[3];
 
 /**
  * @note Address: 0x800D9DDC
@@ -1198,7 +1212,7 @@ extern s32 lbl_80258EF0[]; /* real 0x50-byte object per symbols.txt - only its f
  *     (__DIRegs[DI_DMA_LENGTH]) before checking cancel/completion;
  *     read-family commands re-issue via stateBusy() if not yet fully
  *     transferred; the 4 REQUEST_* commands (9-12, or 2 more
- *     `lbl_80258EF0`-table extensions) finish immediately with a result
+ *     `ImmCommand`-table extensions) finish immediately with a result
  *     read from __DIRegs[DI_MM_BUF] (x4 for START/PLAY addr); command 6
  *     (audio-stream init) either finishes as ignored/ended or kicks off
  *     the real stream via DVDLowAudioStream; on error (no TC bit),
@@ -1318,7 +1332,7 @@ void cbForStateBusy(u32 p1) {
             return;
         }
 
-        if ((CurrCommand - 9) <= 3 || CurrCommand == lbl_80258EF0[0] || CurrCommand == lbl_80258EF0[1] || CurrCommand == lbl_80258EF0[2]) {
+        if ((CurrCommand - 9) <= 3 || CurrCommand == ImmCommand[0] || CurrCommand == ImmCommand[1] || CurrCommand == ImmCommand[2]) {
             s32 result;
 
             if (CurrCommand == 10 || CurrCommand == 11) {
