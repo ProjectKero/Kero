@@ -119,9 +119,9 @@ void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor
 /**
  * @note Address: 0x800EF6E8
  * @note Size: 0x124
+ * @note Match: 100%
  *
- * Direct port of pikmin2's real GXPixel.c GXSetFogRangeAdj. TRUE 100% -
- * raw_bytes_match confirms 0 real differences.
+ * Direct port of pikmin2's real GXPixel.c GXSetFogRangeAdj.
  */
 void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table) {
     u32 fogRangeReg;
@@ -171,13 +171,9 @@ void GXSetBlendMode(GXBlendMode type, GXBlendFactor srcFactor, GXBlendFactor dst
 /**
  * @note Address: 0x800EF860
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetColorUpdate exactly
- * (GX_SET_REG(gx->cmode0, updateEnable, 28, 28); GX_BP_LOAD_REG(gx->cmode0);
- * gx->bpSentNot = GX_FALSE;). Real address/size confirmed via m2c/disasm
- * while landing GXInit.c/__GXInitGX - was referenced as fn_800EF860 in
- * game/RenderPipelineState.c's SetRenderOption (fixed to call this real
- * name).
+ * Direct port of pikmin2's real GXPixel.c GXSetColorUpdate.
  */
 void GXSetColorUpdate(GXBool updateEnable) {
     u32 blendModeReg = __GXData->cmode0;
@@ -190,10 +186,9 @@ void GXSetColorUpdate(GXBool updateEnable) {
 /**
  * @note Address: 0x800EF88C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetAlphaUpdate exactly.
- * Was referenced as fn_800EF88C in game/RenderPipelineState.c's
- * SetRenderOption (fixed to call this real name).
+ * Direct port of pikmin2's real GXPixel.c GXSetAlphaUpdate.
  */
 void GXSetAlphaUpdate(GXBool updateEnable) {
     u32 blendModeReg = __GXData->cmode0;
@@ -222,8 +217,9 @@ void GXSetZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
 /**
  * @note Address: 0x800EF8EC
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetZCompLoc exactly.
+ * Direct port of pikmin2's real GXPixel.c GXSetZCompLoc.
  */
 void GXSetZCompLoc(GXBool beforeTex) {
     GX_SET_REG(__GXData->peCtrl, beforeTex, 25, 25);
@@ -242,11 +238,9 @@ static u32 lbl_8025A338[8] = { 0, 1, 2, 3, 4, 4, 4, 5 }; /* GX_PF_RGB8_Z24, GX_P
 /**
  * @note Address: 0x800EF920
  * @note Size: 0xD4
+ * @note Match: 100%
  *
- * True 100% - direct port of pikmin2's real GXPixel.c GXSetPixelFmt,
- * matching pikmin2's own `GXBool isZ16` local type exactly (was `s32`
- * here, which flipped a register role - r0 vs r5 - across the whole
- * genMode-patch block below it).
+ * Direct port of pikmin2's real GXPixel.c GXSetPixelFmt.
  */
 void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
     GXBool isZ16;
@@ -274,8 +268,9 @@ void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
 /**
  * @note Address: 0x800EF9F4
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetDither exactly.
+ * Direct port of pikmin2's real GXPixel.c GXSetDither.
  */
 void GXSetDither(GXBool dither) {
     u32 blendModeReg = __GXData->cmode0;
@@ -288,8 +283,9 @@ void GXSetDither(GXBool dither) {
 /**
  * @note Address: 0x800EFA20
  * @note Size: 0x3C
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetDstAlpha exactly.
+ * Direct port of pikmin2's real GXPixel.c GXSetDstAlpha.
  */
 void GXSetDstAlpha(GXBool enable, u8 alpha) {
     u32 dstAlpha = __GXData->cmode1;
@@ -303,23 +299,13 @@ void GXSetDstAlpha(GXBool enable, u8 alpha) {
 /**
  * @note Address: 0x800EFA5C
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetFieldMask exactly.
- * pikmin2's own source never caches `__GXData` into a real local pointer
- * here at all; its `gx->bpSentNot` is just its usual `#define gx __GXData`
- * macro alias used directly on the global (include/Dolphin/GX/GXData.h), a
- * single dereference at the very end of the function, not a cached
- * pointer with a live range spanning the whole body - a local
- * `GXData* gx = __GXData;` here perturbs fieldMaskReg's own register
- * assignment; dereferencing `__GXData` directly at the one real use site
- * reproduces retail's r4 (__GXData)/r5 (fieldMaskReg) role assignment
- * exactly.
- *
- * NOTE: real SDK signature is GXSetFieldMask(GXBool doOddMask, GXBool
- * doEvenMask) - odd first, even second - kept as
- * (enableEven, enableOdd) here since that's this project's existing
- * external naming; the sole call site (GXInit.c) passes symmetric
- * (1, 1) so this is a purely cosmetic divergence.
+ * Direct port of pikmin2's real GXPixel.c GXSetFieldMask. Real SDK
+ * signature is GXSetFieldMask(GXBool doOddMask, GXBool doEvenMask) - odd
+ * first, even second - kept as (enableEven, enableOdd) here since that's
+ * this project's existing external naming; the sole call site (GXInit.c)
+ * passes symmetric (1, 1) so this is a purely cosmetic divergence.
  */
 void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
     u32 fieldMaskReg = 0;
@@ -334,8 +320,9 @@ void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
 /**
  * @note Address: 0x800EFA94
  * @note Size: 0x78
+ * @note Match: 100%
  *
- * True 100% - matches pikmin2's real GXPixel.c GXSetFieldMode exactly.
+ * Direct port of pikmin2's real GXPixel.c GXSetFieldMode.
  */
 void GXSetFieldMode(GXBool texLOD, GXBool adjustAR) {
     GX_SET_REG(__GXData->lpSize, adjustAR, 9, 9);

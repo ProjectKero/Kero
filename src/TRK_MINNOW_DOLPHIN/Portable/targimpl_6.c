@@ -468,19 +468,10 @@ DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOp
 /**
  * @note Address: 0x800F69E0
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * TRK glue, real body: `twi 31, r0, 0` (unconditional trap) then `blr`.
- * Sandwiched between TRKValidMemory32 and InitMetroTRK. Real name/
- * prototype confirmed 2026-09-10 via ac-decomp's own TRK_MINNOW_DOLPHIN/
- * targsupp.s (`TRKAccessFile: twui r0, 0x0 / blr` - the same
- * unconditional-trap "unimplemented on this SDK build" stub, and
- * include/TRK_MINNOW_DOLPHIN/trk.h's own confirmed C prototype) - one
- * of 4 byte-identical siblings at 0x800F69E0/E8/F0/F8, matching
- * ac-decomp's own 4-symbol source order exactly (TRKAccessFile/
- * TRKOpenFile/TRKCloseFile/TRKPositionFile). Appended here (address-
- * contiguous, was its own file TRK_MINNOW_DOLPHIN/Portable/
- * targimpl_9.c before this contiguity was confirmed). No confirmed
- * Kero caller for this one specifically.
+ * TRK glue stub, unimplemented on this SDK build: unconditional trap
+ * (`twi 31, r0, 0`) then `blr`.
  */
 ASM u32 TRKAccessFile(u32 cmd, u32 handle, u32 *count, u8 *buffer) {
 #ifdef __MWERKS__ // clang-format off
@@ -493,10 +484,10 @@ ASM u32 TRKAccessFile(u32 cmd, u32 handle, u32 *count, u8 *buffer) {
 /**
  * @note Address: 0x800F69E8
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Byte-identical sibling of TRKAccessFile - see that function's own
- * comment. No confirmed C-level prototype for this one in either
- * codebase, kept void(void).
+ * TRK glue stub, unimplemented on this SDK build: unconditional trap
+ * (`twi 31, r0, 0`) then `blr`.
  */
 ASM void TRKOpenFile(void) {
 #ifdef __MWERKS__ // clang-format off
@@ -509,14 +500,12 @@ ASM void TRKOpenFile(void) {
 /**
  * @note Address: 0x800F69F0
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Byte-identical sibling of TRKAccessFile - see that function's own
- * comment. Called from __close_console (formerly fn_800F73F8,
- * identified via MSL/uart_console_io.c's own cross-reference-decomp
- * investigation as the MSL __files[] console device's `close` handler
- * - fittingly unimplemented, since a debug console can't really be
- * closed) with r3=DSMSG_CloseFile and r4=handle, with the return
- * value classified into 0-3 afterward.
+ * TRK glue stub, unimplemented on this SDK build: unconditional trap
+ * (`twi 31, r0, 0`) then `blr`. Called from __close_console with
+ * r3=DSMSG_CloseFile and r4=handle; the return value is then classified
+ * into 0-3.
  */
 ASM u32 TRKCloseFile(MessageCommandID cmd, u32 handle) {
 #ifdef __MWERKS__ // clang-format off
@@ -529,10 +518,10 @@ ASM u32 TRKCloseFile(MessageCommandID cmd, u32 handle) {
 /**
  * @note Address: 0x800F69F8
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Byte-identical sibling of TRKAccessFile - see that function's own
- * comment. No confirmed C-level prototype for this one in either
- * codebase, kept void(void).
+ * TRK glue stub, unimplemented on this SDK build: unconditional trap
+ * (`twi 31, r0, 0`) then `blr`.
  */
 ASM void TRKPositionFile(void) {
 #ifdef __MWERKS__ // clang-format off
