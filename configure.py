@@ -1659,6 +1659,7 @@ config.libs = [
             Object(Matching, "game/CompareU16Field0A.c"),
             Object(Matching, "game/CompareU16Field4B.c"),
             Object(Matching, "game/CompareU16Field4C.c"),
+            Object(Matching, "game/fn_8010CDAC.c"),
             Object(Matching, "game/CompareU16Field0B.c"),
             Object(Matching, "game/AdjustClampedFieldFromEvent.c"),
             Object(Matching, "game/sweep/sweep_80112084.c"),
