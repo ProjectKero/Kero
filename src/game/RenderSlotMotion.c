@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
-#include <game/RenderSlot.h>
+#include "game/RenderSlot.h"
 
 /**
  * @note Address: 0x8005426C

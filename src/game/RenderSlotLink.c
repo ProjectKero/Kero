@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/GameState.h>
-#include <game/RenderSlot.h>
+#include "game/RenderSlot.h"
 
 /**
  * @note Address: 0x80057150
