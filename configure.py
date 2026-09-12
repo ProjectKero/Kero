@@ -800,15 +800,13 @@ config.libs = [
             Object(Matching, "game/SetMessageBlendState.c"),
             Object(Matching, "game/CalcProjectileRange.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x44.c"),
-            Object(Matching, "game/fn_80041C40.c"),
-            Object(Matching, "game/fn_80041C88.c"),
+            Object(Matching, "game/fn_80041C40.c"),  # fn_80041C88 fused in, address-contiguous (0x80041C40-0x80041CD4) - both TRUE 100%.
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
             Object(Matching, "game/GetGlobalStateField.c"),  # fused with sweep_80043D68 (address-contiguous, both TRUE 100%, both use lbl_8029C0A8): MaybeGetGlobalStateField (was fn_80043D4C) returns lbl_8029C0A8's own +0x1C field if non-NULL, else 0 (1 bl caller found, not yet identified); fn_80043D68 is still raw un-narrowed m2c_sweep output, not yet graduated. (The initial merge attempt showed a false "relocation differs" on fn_80043D68's static local lbl_80167B98 - MWCC's own $N disambiguator got glued onto the tail of an address-derived name, e.g. lbl_80167B98$11, which tools/elfutil.py's _resolve_symbol_name_to_addr couldn't parse; fixed there, not a real code regression - see its docstring.)
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),  # fn_8004C2B4 (m2c_sweep gap scan): TRUE 100% - initializes arg1's own +0x74 substruct (cached args, fixed constants, 3 fields copied from arg0, a computed +0x50 value) and picks a fixed ARGB color by arg0's own +0x74 substruct's +0x78 field. m2c's own first-cut had wrongly attributed a bogus 3.0f argument to the fn_80141044 call (real header is a confirmed 0-arg function - no float register is ever loaded for that call site). Needed local declaration order `sub, outer` to match retail's real register assignment. See file's own comment.
             Object(NonMatching, "game/fn_8004C3F4.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8002F544/fn_8004281C/fn_80041A14).
-            Object(Matching, "game/fn_8004D254.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(NonMatching, "game/fn_8004E574.c"),    # fn_8004E574 (0x8004E574-0x8004EA90, size 0x51C): the 2nd of the 2 final deferred paired-single-math callees of LevelStateUpdate.c UpdateLevelState (see sibling fn_8003E8FC.c). Champion mode per-frame trail marker decal draw helper: builds an orthonormal decal-projection basis from a/b/c args (a right axis via Gram-Schmidt orthogonalization against c, an up axis via cross(c,right) - the same real cross-product idiom as ComputeTriangleNormal.c/fn_8003E8FC.c), packs {-right,-up,right,up,-c,c} into a local 24-float struct and forwards it plus g_actorManager->0x1C and widget to the still-undecompiled fn_800C98C0 (real 4-argument call confirmed via disasm). If widget->8 (a point count) is >0, walks widget->0x14 variable-length record list (kind 3/4 = GX_TRIANGLES/GX_QUADS, no default case, matches retail), emitting each vertex position+uvw plus a decal UV projected onto the right/up basis. m2c fails outright on this function own dynamic stack-realignment prologue (same class as fn_80088198.c/fn_8003E8FC.c) - confirmed via full ground-truth disasm instead. NonMatching, 55.8% fuzzy - every field/global/call/asm-block instruction verified correct via disasm; remaining gap is register/stack-slot allocation, expected given the size and register pressure (13+ live paired-single values), not chased further.
@@ -816,8 +814,7 @@ config.libs = [
             Object(Matching, "game/fn_8004F678.c"),
             Object(Matching, "game/fn_8004F6A4.c"),  # TRUE 100%, closed via permuter (was 14/24 real word diffs) - see file's own doc comment.
             Object(Matching, "game/fn_8004F704.c"),
-            Object(Matching, "game/fn_8004F858.c"),
-            Object(Matching, "game/fn_8004F884.c"),
+            Object(Matching, "game/fn_8004F858.c"),  # fn_8004F884 fused in, address-contiguous (0x8004F858-0x8004F8B4) - both TRUE 100%.
             Object(Matching, "game/fn_80050F90.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
@@ -1330,8 +1327,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8003E8FC.c"),  # fn_8003E8FC (0x8003E8FC-0x8003ED64, size 0x468): previously an unclaimed auto-blob gap. Champion mode's fading motion-trail ribbon draw helper - one of the 2 final "deferred, has real Gekko paired-single math" callees of game/LevelStateUpdate.c's own UpdateLevelState (see that file's own top comment). Draws a GX_TRIANGLESTRIP ribbon of count*2 vertices walking a point-history array backward, sampling a gradient color per point (still-unnamed fn_80141740), quantizing+fading it to RGBA bytes (same g_colorQuantizeScale255/GQR2 idiom as game/ActorEventHandlerCluster_8002866C.c's OpStoreQuantizedColorByFlag), and computing a per-point perpendicular-to-travel offset via cross(YAxis, delta) - the SAME real Gekko paired-single cross-product shuffle idiom as game/ComputeTriangleNormal.c (ps_merge10/ps_msub/ps_merge11/ps_merge01/ps_neg), hand-transcribed directly from disasm (m2c fails outright on this function's own dynamic stack-realignment prologue, same class as game/fn_80088198.c). See file's own top comment for the full derivation. NonMatching, 87.45% fuzzy match (objdiff-cli) - every field/global/asm block verified correct via ground-truth disasm; remaining gap is register/stack-slot allocation around the GXPosition3f32/GXColor4u8 FIFO-write tails, not chased further given the size.
             Object(Matching, "game/sweep/sweep_8003F12C.c"),
             Object(Matching, "game/ResetLevelExitGlobals.c"),
-            Object(Matching, "game/AllocActorWithBytes.c"),
-            Object(Matching, "game/fn_80042AE8.c"),
+            Object(Matching, "game/AllocActorWithBytes.c"),  # fn_80042AE8 (random-sign helper) fused in, address-contiguous (0x80042A88-0x80042B18) - both TRUE 100%.
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(Matching, "game/sweep/sweep_800451CC.c"),
             Object(NonMatching, "game/MaybeUpdateCourseSelectSelection.c"),  # was fn_800451D4 (real address 0x800451D4, size 0x6B8) - GAME_STATE_COURSE_SELECT (3)'s real substep-7 handler (lbl_8016850C[3+7]): one-time phase-entry setup (opens a cursor widget, looks up + stores the current world's localized name via MaybeGetLanguage()->lbl_8016977C[lang][idx]->MaybeStoreDualSlotValue - the exact chain game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT" writeup had already traced here), THE REAL 3D CAROUSEL ROTATION (rebuilds the shared render slot lbl_80262AD8[2]'s own Y-axis rotation submatrix every frame during a world-switch transition, blending between 2 of lbl_80168548's 5 real 72-degree-apart carousel-slot angles via GetHermiteWeight01 - see include/game/CourseSelectState.h's own struct-level writeup for the full evidence), and pad-driven course-cursor/world-switch navigation. First-time decompile via ground-truth disasm; real control flow/field offsets/pad-bit masks confirmed, the paired-single matrix rebuild reproduced as equivalent plain scalar C (not proven byte-identical) - honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
@@ -1358,7 +1354,7 @@ config.libs = [
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
             Object(NonMatching, "game/fn_8004ADBC.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
-            Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
+            Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),  # fn_8004D254 (list-append helper) fused in, address-contiguous (0x8004D254-0x8004D280) - both TRUE 100%.
             Object(NonMatching, "game/fn_8004D4B8.c"),  # fn_8004D4B8: first-time decompile (found via a cold m2c sweep). Same node-release idiom as game/FinishHitReaction.c's MaybeFinishHitReaction below (real r4 at the MaybeReleasePoolNode call still holds the earlier sub->0x40 load), then copies sub's own +0x30/+0x34/+0x38 into ctx's own +0x38/+0x3c/+0x40 and zeroes sub's +0x23/+0x26 bytes. 2 bl callers found (0x8001fa24, 0x800225b0), neither independently landed - real name/purpose not confirmed. NonMatching: 3/30 words differ, a pure load/store-scheduling tie-break on the +0x30/+0x34 copy (see file's own comment) - tried the usual 2-named-locals batching fix, made it worse, reverted.
             Object(Matching, "game/FinishHitReaction.c"),
             Object(Matching, "game/IsChainedFieldClear.c"),
@@ -1766,8 +1762,7 @@ config.libs = [
             Object(Matching, "game/fn_8012D754.c"),  # first-time decompile of a previously fully-unclaimed gap; signature already confirmed by game/InitActorManager.c's own real caller
             Object(Matching, "game/sweep/sweep_8012D7D0.c"),
             Object(Matching, "game/GetTexCacheEntryPtr.c"),  # GetTexCacheEntryPtr (was fn_8012DA30): TRUE 100%, 5/5 instructions - tiny slot-pointer helper (base + index*0x40 + 8). Called from game/DrawEngineFlush.c and game/DrawItemListSetup.c (both had a real missing/mistyped-argument bug fixed at their call sites).
-            Object(Matching, "game/AllocCounted64ByteArray.c"),
-            Object(Matching, "game/fn_8012DD0C.c"),
+            Object(Matching, "game/AllocCounted64ByteArray.c"),  # fn_8012DD0C fused in, address-contiguous (0x8012DCA8-0x8012DD44) - both TRUE 100%.
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),
             Object(Matching, "game/sweep/sweep_8012E58C.c"),

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x80042A88
@@ -36,4 +37,18 @@ u32 MaybeAllocActorWithBytes(s32 initData, s8 a, s8 b) {
     }
 
     return (u32) actor;
+}
+
+/**
+ * @note Address: 0x80042AE8
+ * @note Size: 0x30
+ *
+ * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
+ * Address-contiguous with MaybeAllocActorWithBytes above, fused into
+ * this file.
+ *
+ * True 100%.
+ */
+s32 fn_80042AE8(void) {
+    return (MTRandomSmall() & 1) ? 1 : -1;
 }

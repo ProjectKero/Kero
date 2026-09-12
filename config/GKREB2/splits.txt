@@ -768,10 +768,7 @@ game/SetActorSubStateAnglesAt0x44.c:
 	.text       start:0x80041B08 end:0x80041B44
 
 game/fn_80041C40.c:
-	.text       start:0x80041C40 end:0x80041C88
-
-game/fn_80041C88.c:
-	.text       start:0x80041C88 end:0x80041CD4
+	.text       start:0x80041C40 end:0x80041CD4
 
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
@@ -780,10 +777,7 @@ game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042794
 
 game/AllocActorWithBytes.c:
-	.text       start:0x80042A88 end:0x80042AE8
-
-game/fn_80042AE8.c:
-	.text       start:0x80042AE8 end:0x80042B18
+	.text       start:0x80042A88 end:0x80042B18
 
 game/ResetActorCounterByte0x1D.c:
 	.text       start:0x800432D0 end:0x800432E4
@@ -854,11 +848,8 @@ game/fn_8004C2B4.c:
 game/fn_8004C3F4.c:
 	.text       start:0x8004C3F4 end:0x8004CC7C
 
-game/fn_8004D254.c:
-	.text       start:0x8004D254 end:0x8004D280
-
 game/SetActorExtraDataVec3Field0x54.c:
-	.text       start:0x8004D280 end:0x8004D2A0
+	.text       start:0x8004D254 end:0x8004D2A0
 
 game/fn_8004D4B8.c:
 	.text       start:0x8004D4B8 end:0x8004D530
@@ -888,10 +879,7 @@ game/fn_8004F704.c:
 	.text       start:0x8004F704 end:0x8004F73C
 
 game/fn_8004F858.c:
-	.text       start:0x8004F858 end:0x8004F884
-
-game/fn_8004F884.c:
-	.text       start:0x8004F884 end:0x8004F8B4
+	.text       start:0x8004F858 end:0x8004F8B4
 
 game/fn_80050F90.c:
 	.text       start:0x80050F90 end:0x80051084
@@ -3569,10 +3557,7 @@ game/GetTexCacheEntryPtr.c:
 	.text       start:0x8012DA30 end:0x8012DA44
 
 game/AllocCounted64ByteArray.c:
-	.text       start:0x8012DCA8 end:0x8012DD0C
-
-game/fn_8012DD0C.c:
-	.text       start:0x8012DD0C end:0x8012DD44
+	.text       start:0x8012DCA8 end:0x8012DD44
 
 game/ClearStreamBuffer.c:
 	.text       start:0x8012E4DC end:0x8012E504
