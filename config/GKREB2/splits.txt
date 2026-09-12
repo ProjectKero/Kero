@@ -2233,6 +2233,9 @@ game/fabsf.c:
 game/fn_800CB860.c:
 	.text       start:0x800CB860 end:0x800CB8D8
 
+game/fn_800CB8D8.c:
+	.text       start:0x800CB8D8 end:0x800CB970
+
 game/ForwardTwoValuesHandlerCluster_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
