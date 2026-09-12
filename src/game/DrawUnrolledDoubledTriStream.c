@@ -4,26 +4,16 @@
 /**
  * @note Address: 0x800B97C4
  * @note Size: 0x114
+ * @note Match: 100%
  *
- * true 100% - not manually unrolled at the source level despite the
- * "Unrolled" name (see game/DrawUnrolledDescendingTriStream.c for the
- * base mechanism, and game/DrawUnrolledDoubledQuadStream.c for the
- * small-body auto-unroll-factor gotcha): a plain per-record `for`
- * loop, where MWCC's own -O4 auto-unroller doubles the body into the
- * ctr-counted main+remainder loop pair retail has. This record's
- * natural 6-write body needed two perturbations (found via decomp-
- * permuter) to flip the unroller's chosen factor from 8 to the
- * correct 2: hoisting the middle field's address into `tmp` (reused
- * for both of its writes) AND re-reading the loop index through a
- * pointer inside the loop condition (`*(ip = &i) < count`) - forcing
- * `i` to look address-taken changes the unroller's internal cost
- * count too. Both are otherwise-inert; only their side effect on the
- * heuristic matters. GX_TRIANGLES sibling of
- * MaybeDrawUnrolledDoubledQuadStream - the 3-field/6-byte record's
- * own "Doubled" (2x) pattern. Real purpose and struct/field names
- * unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Draws a GX_TRIANGLES stream from packed 6-byte records (POS/NRM/
+ * CLR0, all GX_INDEX16), each field written twice per record. Despite
+ * the "Unrolled" name, this is a plain per-record `for` loop - MWCC's
+ * own -O4 auto-unroller doubles the body into retail's mtctr/bdnz
+ * main+remainder pair. Both the `tmp` hoist of the middle field's
+ * address and the `*(ip = &i) < count` address-taken loop index are
+ * semantically inert but required to flip the auto-unroller's chosen
+ * factor from 8 to the correct 2 - do not remove them as dead code.
  */
 void *MaybeDrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 *ip;

@@ -91,27 +91,14 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 /**
  * @note Address: 0x800BBE74
  * @note Size: 0x90
+ * @note Match: 100%
  *
- * A float-coordinate sibling of the already-landed DrawTextLine (game/
- * Message.c): same LayoutText-then-draw-glyphs shape, but skips
- * DrawTextLine's own BindTextTexture/MaybeSetChannelParams/
- * MaybeSetTevStageParam setup (this function's only confirmed caller,
- * game/SoundOptionsMenuDraw.c, does that itself before calling this) and
- * takes x/y/scale as real f32 arguments instead of s32.
- *
- * Real 5-argument (color, text, x, y, scale) signature confirmed via
- * direct disasm - a 3rd "styleId" argument both of this function's real
- * call sites pass (always the literal 0x12) is dead: retail clobbers that
- * argument register with a stack-buffer address before ever reading it,
- * the same class of bogus/unused-argument bug this project has hit
- * several times before (see e.g. game/DrawOffsetQuad.c's own
- * DrawQuadOffsetY/DrawQuadOffsetX comments). Delegates the actual glyph
- * emission to DrawGlyphQuadsForAtlas above (real address/size confirmed
- * contiguous, landed alongside it in this same file).
- *
- * TRUE 100% (raw_bytes_match) - caching `g_activeFontAtlas` into `atlas`
- * before the LayoutText() call matches retail's real register save/
- * reload shape.
+ * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
+ * out `text` via LayoutText, then delegates the actual glyph emission
+ * to DrawGlyphQuadsForAtlas above. Real 5-argument (color, text, x, y,
+ * scale) signature - callers also pass a dead 3rd "styleId" argument
+ * that retail clobbers with a stack-buffer address before ever
+ * reading it.
  */
 void DrawTextGlyphs(u32 colorInt, char *text, f32 x, f32 y, f32 scale) {
     GlyphMetric glyphs[256];
