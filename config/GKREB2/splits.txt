@@ -2489,11 +2489,8 @@ dolphin/dvd/dvd_4.c:
 	.text       start:0x800D882C end:0x800D88F8
 
 dolphin/dvd/dvd.c:
-	.text       start:0x800D88F8 end:0x800D9DDC
+	.text       start:0x800D88F8 end:0x800DA414
 	.data       start:0x80258EB0 end:0x80258EF0
-
-dolphin/dvd/cbForStateBusy.c:
-	.text       start:0x800D9DDC end:0x800DA414
 
 dolphin/dvd/dvd_5.c:
 	.text       start:0x800DA414 end:0x800DAE88
