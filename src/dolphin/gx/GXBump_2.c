@@ -161,6 +161,53 @@ void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
 }
 
 /**
+ * @note Address: 0x800EEA6C
+ * @note Size: 0x144
+ *
+ * Direct port of pikmin2's real GXBump.c GXSetIndTexCoordScale - was the
+ * only still-unclaimed gap in this file (previously kept it NonMatching
+ * on its own). Fills the gap exactly between GXSetIndTexMtx above and
+ * GXSetIndTexOrder below.
+ */
+void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
+    switch (stage) {
+    case GX_IND_TEX_STAGE_0:
+        GX_SET_REG(__GXData->IndTexScale0, scaleS, GX_BP_RAS1_SS0_S0_ST, GX_BP_RAS1_SS0_S0_END);
+        GX_SET_REG(__GXData->IndTexScale0, scaleT, GX_BP_RAS1_SS0_T0_ST, GX_BP_RAS1_SS0_T0_END);
+        GX_SET_REG(__GXData->IndTexScale0, 0x25, 0, 7);
+
+        GX_BP_LOAD_REG(__GXData->IndTexScale0);
+        break;
+
+    case GX_IND_TEX_STAGE_1:
+        GX_SET_REG(__GXData->IndTexScale0, scaleS, GX_BP_RAS1_SS0_S1_ST, GX_BP_RAS1_SS0_S1_END);
+        GX_SET_REG(__GXData->IndTexScale0, scaleT, GX_BP_RAS1_SS0_T1_ST, GX_BP_RAS1_SS0_T1_END);
+        GX_SET_REG(__GXData->IndTexScale0, 0x25, 0, 7);
+
+        GX_BP_LOAD_REG(__GXData->IndTexScale0);
+        break;
+
+    case GX_IND_TEX_STAGE_2:
+        GX_SET_REG(__GXData->IndTexScale1, scaleS, GX_BP_RAS1_SS1_S2_ST, GX_BP_RAS1_SS1_S2_END);
+        GX_SET_REG(__GXData->IndTexScale1, scaleT, GX_BP_RAS1_SS1_T2_ST, GX_BP_RAS1_SS1_T2_END);
+        GX_SET_REG(__GXData->IndTexScale1, 0x26, 0, 7);
+
+        GX_BP_LOAD_REG(__GXData->IndTexScale1);
+        break;
+
+    case GX_IND_TEX_STAGE_3:
+        GX_SET_REG(__GXData->IndTexScale1, scaleS, GX_BP_RAS1_SS1_S3_ST, GX_BP_RAS1_SS1_S3_END);
+        GX_SET_REG(__GXData->IndTexScale1, scaleT, GX_BP_RAS1_SS1_T3_ST, GX_BP_RAS1_SS1_T3_END);
+        GX_SET_REG(__GXData->IndTexScale1, 0x26, 0, 7);
+
+        GX_BP_LOAD_REG(__GXData->IndTexScale1);
+        break;
+    }
+
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+/**
  * @note Address: 0x800EEBB0
  * @note Size: 0xEC
  *
