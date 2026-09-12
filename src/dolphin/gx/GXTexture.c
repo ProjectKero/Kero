@@ -342,13 +342,17 @@ void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f
  * lookups, same conditional tlut load). UPDATE 2026-09-12: this file was
  * compiling under the wrong compiler version (see GXGetTexObjLODAll's own
  * comment) - fixing `mw_version` to the correct GC/1.2.5n jumped this
- * function 70.4% -> 99.9% fuzzy on its own. Remaining residual (11 real
- * word diffs) is a genuine, much smaller -O4 CSE/scheduling gap: retail
- * hoists a couple of shared sub-expressions (the GX_BP_LOAD_REG command
- * byte, the FIFO address's high half) once across the several
- * GX_BP_LOAD_REG call sites, ours recomputes them - not chased further.
+ * function 70.4% -> 99.9% fuzzy on its own. The remaining residual (11
+ * real word diffs, all in the stack frame size/prologue-epilogue offsets)
+ * was NOT a CSE/scheduling gap as previously theorized here - it was a
+ * missing unused local: pikmin2's real source declares a dead
+ * `u8 stackManipulation[0x18]` local (never read) that pads the frame by
+ * exactly the observed 0x18-byte gap (0x40 vs 0x28). Byte-identical once
+ * ported verbatim.
  */
 void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map) {
+    u8 stackManipulation[0x18];
+
     GXTexObjPriv *internalObj = (GXTexObjPriv *)obj;
     GXTexRegionPriv *internalRegion = (GXTexRegionPriv *)region;
 
