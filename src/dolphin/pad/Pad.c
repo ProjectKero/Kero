@@ -410,7 +410,24 @@ BOOL PADReset(u32 mask) {
  * `GameChoice & 0x40` instead of `Spec == PAD_SPEC_4` - a real
  * difference already present in pikmin2's own source, not
  * Kero-specific).
+ *
+ * `#pragma auto_inline off` (below)/`reset` (after the closing brace) wraps
+ * this function to stop MWCC's -O4 auto-inliner from pulling its whole body
+ * into PADOnReset's own tail-position call to it, now that they share a TU
+ * (see PADOnReset's own comment for the full story). Deliberately NOT
+ * `#pragma dont_inline` (the fix used for the analogous PADReset case on
+ * PADInit/PADRead below): `dont_inline` disables ALL auto-inline decisions
+ * touching the wrapped span, including this function's OWN required
+ * internal inlining of DoReset just below (confirmed via direct test - the
+ * exact same failure mode documented for PADReset) - `auto_inline off` is a
+ * separate, more surgical MWCC pragma (found via the compiler binary's own
+ * string table alongside `dont_inline`/`always_inline`) that only suppresses
+ * this function being inlined INTO other callers, leaving its own internal
+ * auto-inlining of DoReset untouched. Confirmed via direct rebuild:
+ * PADRecalibrate stays TRUE 276/276 bytes (DoReset still folded in) AND
+ * PADOnReset drops from 420 back to its correct 188 bytes.
  */
+#pragma auto_inline off
 BOOL PADRecalibrate(u32 mask) {
     BOOL enabled;
     u32 disableBits;
@@ -436,6 +453,7 @@ BOOL PADRecalibrate(u32 mask) {
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
+#pragma auto_inline reset
 
 /**
  * @note Address: 0x800DE718
@@ -966,22 +984,37 @@ static void SamplingHandler(__OSInterrupt interrupt, OSContext *context);
  * table (a data blob in a different translation unit) takes its
  * address directly by name.
  *
- * REGRESSED by the 2026-09-12 Pad.c fusion: was TRUE 100% (188 bytes)
- * standalone; now 420 bytes (46 real diffs) - MWCC's -O4 auto-inliner
- * wrongly inlines PADRecalibrate's whole body into this function's own
- * tail-position call to it, now that they're in the same TU (matching
- * the PADReset-into-PADInit/PADRead issue documented on PADInit, but
- * NOT solved the same way here): wrapping PADRecalibrate itself with
- * `#pragma dont_inline` fixes this call site but breaks PADRecalibrate's
- * OWN required internal inlining of DoReset (confirmed via direct test,
- * same mechanism as PADReset); wrapping PADOnReset itself analogously
- * breaks ITS OWN required internal inlining of PADSync above. A
+ * REGRESSED then RE-FIXED by the 2026-09-12 Pad.c fusion: briefly 420 bytes
+ * (46 real diffs) - MWCC's -O4 auto-inliner wrongly inlined PADRecalibrate's
+ * whole body into this function's own tail-position call to it, once they
+ * shared a TU (matching the PADReset-into-PADInit/PADRead issue documented
+ * on PADInit, but NOT fixable the same way here): wrapping PADRecalibrate
+ * itself with `#pragma dont_inline` fixed this call site but broke
+ * PADRecalibrate's OWN required internal inlining of DoReset (confirmed via
+ * direct test, same mechanism as PADReset); wrapping PADOnReset itself
+ * analogously broke ITS OWN required internal inlining of PADSync above. A
  * mid-statement `#pragma dont_inline on/reset` pair around just the
- * `PADRecalibrate(...)` call site was also tried and had no effect - the
- * pragma appears to apply per function definition, not per statement.
- * Needs either a permuter-assisted structural rewrite or a hand-inlined
- * DoReset-equivalent inside a protected PADRecalibrate verified byte-exact
- * against ground truth - not resolved this pass.
+ * `PADRecalibrate(...)` call site had no effect either - `dont_inline`
+ * applies per function definition, not per statement.
+ *
+ * Real fix: `#pragma auto_inline off`/`reset` (a separate, more surgical
+ * MWCC pragma than `dont_inline` - see PADRecalibrate's own comment) wraps
+ * PADRecalibrate's definition instead. Back to TRUE 188/188 bytes, same
+ * size and same instructions as retail, with neither side effect: this
+ * function's own PADSync inlining is untouched (auto_inline's scope is the
+ * wrapped function only), and PADRecalibrate's own DoReset stays inlined
+ * (auto_inline only suppresses OTHER callers from pulling this function's
+ * body in, unlike dont_inline's blanket "no auto-inline touching this
+ * region" behavior). The only remaining `raw_bytes_match` hits (4, all
+ * `relocation differs`) are the same pre-existing cosmetic class already on
+ * PADSetSamplingCallback/SamplingHandler in this exact file: retail's own
+ * `SamplingCallback`/this function's own static `recalibrated` local
+ * currently only have anonymous `lbl_8029C3F0`/`lbl_8029C3F4` names in
+ * symbols.txt (real address confirmed identical both sides, resolved by
+ * hand: same .sbss offset, same size) - not a new gap and not something
+ * this fix could introduce or close, since those 2 bytes are currently
+ * claimed by the unrelated `src/game/OSInternalStateGap4b.c` gap-filler TU
+ * (a real name-recovery/file-split task of its own, out of scope here).
  */
 BOOL PADOnReset(BOOL f) {
     static BOOL recalibrated = FALSE;
