@@ -65,6 +65,27 @@ purely from register-pressure/scheduling context changing. Always try to
 close the blocking gap and recombine rather than accepting a permanent
 split, once the gap is solvable.
 
+**Fusing can also REGRESS a previously-correct function via over-inlining
+- always check function LENGTH, not just diff count, after merging.** A
+function with exactly one call site in its old, smaller TU can be a
+tempting target for MWCC's `-O4` auto-inliner once merged into a bigger
+TU with more surrounding functions calling it; the callee gets folded
+whole into the caller even though retail's real (also-one-TU) build
+doesn't do this - often because retail's real source carries `ASSERTMSG`-
+style calls that keep the callee just above the inliner's size threshold,
+while Kero's NDEBUG-stripped build doesn't have that natural size floor.
+Symptom: a function's compiled byte LENGTH balloons by roughly another
+function's whole size, and `raw_bytes_match` reports a huge, cascading
+diff count. Fix with `#pragma dont_inline on`/`reset` wrapped around the
+CALLERS, not the callee - wrapping the callee also suppresses its own
+required internal inlining of whatever IT calls (confirmed directly: it
+disables the auto-inliner for the whole wrapped region, both directions,
+not just "this function is non-inlinable at outside call sites"). If the
+callee is itself only reachable from ONE caller that also needs something
+else inlined internally, this can become a genuine unresolved conflict
+(wrapping either side breaks the other requirement) - documented as a
+real open residual is fine when this happens, don't force a bad tradeoff.
+
 ## Mechanics
 
 1. Merge the C source in real ADDRESS order - order matters, MWCC emits in

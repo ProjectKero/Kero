@@ -109,3 +109,18 @@ merged file before committing, don't trust the mechanical merge alone.
 `<old>.h`, and `splits.txt`/`configure.py`/`symbols.txt` - including
 DATA-object symbols (pooled float literals, plain globals), not just
 functions.
+
+**Renaming a data symbol directly in `symbols.txt` (bypassing the `rename`
+subcommand's own collision check) can break the link** if `<new>` matches
+a name already used elsewhere in the project for a genuinely different
+symbol - dtk needs every retail-side symbol name to be globally unique
+across the whole binary, not just unique within one file, so picking a
+name that collides with an unrelated `static` of the same name (even in a
+completely different subsystem) produces an `undefined: 'name_ADDRESS'`
+link error, not a compile error, when a generic gap-filler file elsewhere
+happens to reference the exact same address under dtk's own old
+auto-generated name. Always do a full clean rebuild
+(`rm -f build/GKREB2/config.json; python configure.py; ninja
+build/GKREB2/main.dol`) after any manual `symbols.txt` rename, not just a
+recompile of the one object you touched - a real regression here shows up
+only at the final link step.
