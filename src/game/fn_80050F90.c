@@ -16,6 +16,7 @@ extern const f32 kFadeRateB; /* -0.20000002f */
 /**
  * @note Address: 0x80050F90
  * @note Size: 0xF4
+ * @note Match: 100%
  *
  * Fills `arg1`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +
@@ -24,18 +25,6 @@ extern const f32 kFadeRateB; /* -0.20000002f */
  * subtract a shared `0.2f * fn_80141044()` jitter term from the first 3
  * thresholds. Real struct/field names and function name unconfirmed; no
  * caller found yet.
- *
- * TRUE 100% - m2c's own first-cut guess was unmodified-correct. The 11
- * float literals are really retail's own dtk-recovered .sdata2 globals
- * (a private per-function literal pool referenced nowhere else),
- * declared as named `extern const f32` globals (kFadeZero/
- * kFadeJitterScale/kFadeOne/kFade095/kFade085/kFade080/kFadeRateA/
- * kFade070/kFade090/kFade060/kFadeRateB) instead of bare literals -
- * this project's standard "always extern const, never a bare literal"
- * pooled-constant technique (see game/fn_80052ED0.c) - which resolves
- * the relocation-target NAME to retail's own, not just an equivalent
- * anonymous pool entry. rawdiff IDENTICAL, not just
- * relocation-name-equivalent.
  */
 void fn_80050F90(void *arg0, void *arg1, f32 farg0) {
     void *sub = *(void **) ((u8 *) arg0 + 0x74);

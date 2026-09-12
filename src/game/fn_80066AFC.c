@@ -21,6 +21,7 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
 /**
  * @note Address: 0x80066AFC
  * @note Size: 0x244
+ * @note Match: 100%
  *
  * Called once per frame from `UpdateLevelState` with no arguments. A
  * no-op unless `g_levelData` is set and `lbl_80263D90`'s own offset-0
@@ -31,16 +32,10 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
  * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
  * `lbl_80263D90`'s own `+0xC` field's bits 3-4 (a 2-bit `preset` code
- * remapped 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`.
- *
- * TRUE 100% (raw_bytes_match confirmed byte-identical, cross-checked
- * against objdiff-cli - not just a rounded report.json percentage).
- * Found via decomp-permuter: retail computes `entry = g_levelData +
- * 0x500` BEFORE the `g_levelData == NULL` early-return check, not
- * after it - a real instruction-scheduling choice (the computation has
- * no side effects and doesn't depend on the branch, so MWCC hoisted it
- * above the branch), not a logic difference (`entry` is still never
- * read before that same check would have already returned).
+ * remapped 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`. `entry =
+ * g_levelData + 0x500` is computed BEFORE the `g_levelData == NULL`
+ * early-return check (a harmless instruction-scheduling artifact, not
+ * a logic difference) - do not move it after the check.
  */
 void fn_80066AFC(void) {
     u8 *cfg;

@@ -20,6 +20,7 @@ extern TexturedRect lbl_8016C348[3];
 /**
  * @note Address: 0x8006DEA4
  * @note Size: 0x328
+ * @note Match: 100%
  *
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
@@ -46,16 +47,10 @@ extern TexturedRect lbl_8016C348[3];
  * guessing - see game/fn_8006E288.c's own top comment for what else is
  * known about this struct.
  *
- * Confirmed via m2c + ground-truth disasm
- * (build/GKREB2/asm/auto_01_8006DEA4_text.s) - every field offset/call arg/
- * branch matches. TRUE 100% (2026-09-10): rawdiff-verified IDENTICAL,
- * 96.26% -> 100%. The only real bug was reading `lbl_80263DA8[0]` and
- * `lbl_80263DA8[1]` as 2 separate global-array accesses far apart in the
- * function (many `bl`s in between) - retail materializes the array's base
- * address once into a callee-saved register and holds it live across the
- * whole gap. Introducing an explicit `u8 *state = lbl_80263DA8;` local
- * used for both reads reproduced that exactly (0/202 instruction
- * mismatches, 808 bytes both sides).
+ * `lbl_80263DA8`'s base address is cached once into `state` and used
+ * for both the [0] and [1] reads, matching retail's own register
+ * allocation across the many `bl`s between them - do not re-derive it
+ * separately at each site.
  */
 void fn_8006DEA4(void) {
     u8 *ctx = (u8 *) g_levelData + 0x4F4;

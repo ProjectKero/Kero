@@ -4,17 +4,12 @@
 /**
  * @note Address: 0x80041C40
  * @note Size: 0x48
+ * @note Match: 100%
  *
- * Address-contiguous with the already-landed game/fn_80041C88.c, same
- * arg0+0x8 nested-pointer chain (also shared with fn_8008F994/
- * fn_8008F9CC) - reads the same 2 sibling fields (+0x68/+0x6C) off it,
- * but sums each one's own +0x38 s32 field instead of setting a flag
- * bit. Returns 1 if arg0+0x8 is NULL or the summed total is 0, else 0.
- * Real struct/field names unconfirmed, no caller found yet.
- *
- * TRUE 100% via raw_bytes_match - `return !total;` reproduces retail's
- * real `cntlzw`+`srwi` "is zero" idiom; `return total == 0;` instead
- * compiles to a different (also correct) `neg`+`cntlzw` idiom.
+ * Reads arg0+0x8's own 2 sibling fields (+0x68/+0x6C), summing each
+ * one's own +0x38 s32 field. Returns 1 if arg0+0x8 is NULL or the
+ * summed total is 0, else 0. Real struct/field names unconfirmed, no
+ * caller found yet.
  */
 s32 fn_80041C40(void *arg0) {
     void *ptr;
@@ -41,15 +36,11 @@ s32 fn_80041C40(void *arg0) {
 /**
  * @note Address: 0x80041C88
  * @note Size: 0x4C
+ * @note Match: 100%
  *
- * TRUE 100% - confirmed via raw_bytes_match (objdiff-cli's side-by-side
- * display shows 3 branch-offset "mismatches" that are display artifacts
- * only, since this .o isn't linked yet). Same arg0+0x8 nested-pointer
- * chain as fn_8008F994/fn_8008F9CC (game/fn_8008F994.c,
- * game/fn_8008F9CC.c) but reads TWO sibling fields off it (+0x68 and
- * +0x6C) and sets bit 0x4 of each one's own +0x18 u16 field when
- * non-NULL. Real struct/field names unconfirmed, no caller found yet.
- * Address-contiguous with fn_80041C40 above, fused into this file.
+ * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit
+ * 0x4 of each one's own +0x18 u16 field when non-NULL. Real
+ * struct/field names unconfirmed, no caller found yet.
  */
 s32 fn_80041C88(void *arg0) {
     void *temp_r3;

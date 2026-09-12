@@ -10,6 +10,7 @@ extern const f32 kTwoPointZero; /* 2.0f */
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
+ * @note Match: 100%
  *
  * Calls fn_8003E6B8(arg1, 0xC), then initializes arg1's own +0x74
  * substruct: clears +0x1C, caches arg0/arg2/farg0/farg1 into
@@ -21,22 +22,6 @@ extern const f32 kTwoPointZero; /* 2.0f */
  * +0x74 substruct's own +0x78 u16 field (11/12/15, else a default).
  * Returns arg1. Real struct/field names and function name unconfirmed;
  * no caller found yet.
- *
- * TRUE 100% - m2c's own first-cut had wrongly attributed a bogus 3.0f
- * argument to the fn_80141044 call (real header is a confirmed 0-arg
- * `f32 fn_80141044(void)` - no float register is ever loaded for this
- * call site in the disasm; the "3.0f" m2c invented was actually just
- * `lfs f0, 0x40(r27)` feeding a completely separate, earlier store).
- * Needed local declaration order `sub, outer` (not source-usage order)
- * to match retail's real r30/r31 register assignment. The 4 float
- * literals (3.0f/-1.0f/10.0f/2.0f) are declared as named `extern const
- * f32` globals (kThreePointZero/kNegativeOnePointZero/kTenPointZero/
- * kTwoPointZero) against their real dtk-recovered .sdata2 addresses
- * instead of bare literals - this project's standard "always extern
- * const, never a bare literal" pooled-constant technique (see
- * game/fn_80052ED0.c) - which resolves the relocation-target NAME to
- * retail's own, not just an equivalent anonymous pool entry. rawdiff
- * IDENTICAL, not just relocation-name-equivalent.
  */
 void *fn_8004C2B4(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     void *sub;

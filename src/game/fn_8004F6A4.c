@@ -28,47 +28,25 @@ void fn_8004F678(void) {
 /**
  * @note Address: 0x8004F6A4
  * @note Size: 0x60
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap, address-
- * contiguous with the already-landed fn_8004F678.c/fn_8004F858.c/
- * fn_8004F884.c cluster (same `g_levelData->0x2A0` "maybe absent"
- * pointer, same +0x74 sub-object fn_8004F678.c already operates on).
- * If that sub-object exists, copies `arg0`'s own 3 leading words into
- * its own +0x88/+0x8C/+0x90 fields, stores `farg0`/lbl_8029D858/
- * lbl_8029D85C into its own +0x44/+0x48/+0x50 float fields, clears bit
- * 0x4 of its own +0x18 flags field (the same bit fn_8004F678.c/
- * fn_8004F858.c set and fn_8004F884.c queries), stores `arg1` into its
- * own +0xA0 field, and returns 1; returns 0 if the sub-object is
- * absent. Real struct/field names and function name unconfirmed.
- *
- * TRUE 100% (was NonMatching: 14/24 real word diffs - retail computes
- * `inner` into a fresh register (r6) while keeping the leading
- * pointer-load register (r5) free for the +0x88 word copy, and
- * interleaves the two float-constant loads between the three word
- * stores; this compile reused the leading register for `inner`
- * instead and scheduled both constant loads back-to-back before the
- * first store). Closed via permuter (seeded from an intermediate
- * score-20 candidate found in an earlier run, then run further to
- * score 0): the fix is a pure register-allocator perturbation with NO
- * confirmed basis in retail's real source - two tiny `static inline`
- * helpers wrapping a `*(s32*)`/`*(void**)` dereference, called instead
- * of dereferencing directly for `w0`/`w1`/`w2`; `w0`'s value
- * recomputed a 2nd time (dead, same value, no intervening store);
- * `outer` redundantly re-read from `g_levelData->0x2A0` right after
- * entry to the `if` (also dead - never used again); and the final
- * flags store split into a named `flagsPtr` local with a redundant
- * `*flagsPtr = flags` write-back of the unchanged value before the
- * real `*flagsPtr = flags & ~4` store. None of these reorder a
- * side-effecting statement past another read/write of the same data,
- * delete any real statement, or change any stored value - verified
- * byte-for-byte identical to retail via elfutil.py rawdiff after a
- * real `ninja build/GKREB2/main.dol` rebuild.
+ * Address-contiguous with the already-landed fn_8004F678.c/
+ * fn_8004F858.c/fn_8004F884.c cluster (same `g_levelData->0x2A0`
+ * "maybe absent" pointer, same +0x74 sub-object fn_8004F678.c already
+ * operates on). If that sub-object exists, copies `arg0`'s own 3
+ * leading words into its own +0x88/+0x8C/+0x90 fields, stores
+ * `farg0`/lbl_8029D858/lbl_8029D85C into its own +0x44/+0x48/+0x50
+ * float fields, clears bit 0x4 of its own +0x18 flags field, stores
+ * `arg1` into its own +0xA0 field, and returns 1; returns 0 if the
+ * sub-object is absent. Real struct/field names and function name
+ * unconfirmed.
  */
 extern f32 lbl_8029D858;
 extern f32 lbl_8029D85C;
 
-/* Permuter-found register-allocation perturbations (see doc comment
- * above) - not confirmed to reflect retail's real source shape. */
+/* Permuter-found register-allocation perturbations, needed to keep the
+ * function above byte-exact - not confirmed to reflect retail's real
+ * source shape. */
 static inline volatile u32 PermReadS32(void *arg0) {
     return *(s32 *) arg0;
 }
@@ -118,14 +96,11 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
 /**
  * @note Address: 0x8004F704
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * Given a struct pointer (in the same field-layout family as
- * fn_8004F678's neighbors), if `field0 >= lbl_8029D884(0.8) * field4`,
- * recomputes `field_0x4c` as `(field4 - field0) / (lbl_8029D888(0.2) * field4)`.
- * Always returns 1. Real struct/field names are unconfirmed.
- * Address-contiguous with fn_8004F6A4 above, fused into this file.
- *
- * True 100%.
+ * If `field0 >= lbl_8029D884(0.8) * field4`, recomputes `field_0x4c`
+ * as `(field4 - field0) / (lbl_8029D888(0.2) * field4)`. Always
+ * returns 1. Real struct/field names are unconfirmed.
  */
 extern f32 lbl_8029D884;
 extern f32 lbl_8029D888;
