@@ -3384,6 +3384,9 @@ game/PoolNodeList.c:
 game/SetPoolNodeListHead.c:
 	.text       start:0x8012A4AC end:0x8012A4B4
 
+game/MaybeLinkPoolNodeToChain.c:
+	.text       start:0x8012A4B4 end:0x8012A4F8
+
 game/GetArrayElementField0xC.c:
 	.text       start:0x8012A4F8 end:0x8012A508
 

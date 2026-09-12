@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
-#include "game/fn_8012A4B4.h"
+#include "game/MaybeLinkPoolNodeToChain.h"
 #include "game/ResolveRelOffsetEntry.h"
 
 extern void *g_currentSaveSlot;
@@ -75,7 +75,7 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: walks the linked list at `list[-1]`'s own
  * +0x8 field (each node's own +0x4 is the next pointer), calling
- * fn_8012A4B4(g_actorManager's own +0x4C field, `list[-2]`'s own +0x14
+ * MaybeLinkPoolNodeToChain(g_actorManager's own +0x4C field, `list[-2]`'s own +0x14
  * u16, node's own +0x14 u16) for each node (not independently landed -
  * a pool/link-table helper); if the node's own +0x10 bit 0x4 is set, ORs
  * 0x20 into the returned pointer's own +0xC byte. After the loop, ORs
@@ -89,7 +89,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {
-        void *ret = fn_8012A4B4(*(void **) ((u8 *) g_actorManager + 0x4C),
+        void *ret = MaybeLinkPoolNodeToChain(*(void **) ((u8 *) g_actorManager + 0x4C),
                                  *(u16 *) (arg1 + 0x14),
                                  *(u16 *) (node + 0x14));
 
