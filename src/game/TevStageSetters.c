@@ -47,13 +47,13 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
 /**
  * @note Address: 0x80132510
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
  * sentinel), dirtying `unk6E9` bit `1<<slot` only when any field
- * actually changes. TRUE 100%, confirmed via raw_bytes_match. Called
- * from game/TevSlotPresets.c (twice, slots 0/1) and
- * game/SetTexturedBlendState.c (both confirmed unregressed).
+ * actually changes. Called from game/TevSlotPresets.c (twice, slots
+ * 0/1) and game/SetTexturedBlendState.c.
  */
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
     u8 *base = lbl_8029A810;

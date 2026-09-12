@@ -37,13 +37,13 @@ s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x8010A0B4
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Sibling of MaybeSafeCallFn80108FFC above - identical shape, wraps
  * `fn_801090E0` (also still undecompiled/unnamed) instead. Confirmed
- * callers (true 100%): game/LevelExitSoundCategoryThunks.c's
- * Thunk_800CD450 and Thunk_800CD47C (hardcoded category ids 0x1 and
- * 0x80, both with a 16-bit rather than 8-bit masked 2nd argument),
- * same level-exit cluster as above.
+ * callers: game/LevelExitSoundCategoryThunks.c's Thunk_800CD450 and
+ * Thunk_800CD47C (hardcoded category ids 0x1 and 0x80, both with a
+ * 16-bit rather than 8-bit masked 2nd argument).
  */
 s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_801090E0(s32, s32, s32); /* still undecompiled */
