@@ -58,10 +58,10 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
     case 1:
         if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
             u8 mapped = ((u8 *) &codes)[item->languageMenu.cursor];
-            if (mapped == 1 || mapped == 2) {
+            if (mapped == GAME_LANGUAGE_ENGLISH || mapped == GAME_LANGUAGE_SPANISH) {
                 g_gameSettings.language = mapped;
             } else {
-                g_gameSettings.language = 1;
+                g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
             }
             MaybeSetLanguageStringTables(g_gameSettings.language);
             fn_800B9B84();

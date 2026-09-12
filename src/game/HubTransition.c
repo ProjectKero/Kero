@@ -189,9 +189,9 @@ s32 MaybeHubTransitionIdle(void) {
  * then returns to phase 7 (the same "waiting" entry state) - a one-time
  * default-language bootstrap, not a menu selection itself. */
 s32 MaybeHubTransitionFirstBoot(void) {
-    g_gameSettings.language = 1;
+    g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 
-    MaybeSetLanguageStringTables(1);
+    MaybeSetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
 
     return HUB_PHASE_ENTRY;
 }

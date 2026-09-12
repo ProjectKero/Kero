@@ -12,10 +12,10 @@
  * MaybeSetLanguageStringTables.
  */
 void SetGameLanguage(s32 language) {
-    if (language == 1 || language == 2) {
+    if (language == GAME_LANGUAGE_ENGLISH || language == GAME_LANGUAGE_SPANISH) {
         g_gameSettings.language = (u8) language;
     } else {
-        g_gameSettings.language = 1;
+        g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
     }
     MaybeSetLanguageStringTables(g_gameSettings.language);
 }
