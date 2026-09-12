@@ -20,10 +20,10 @@ void SetDebugMarkerActiveSlotIndex(s8 slotIndex) {
 /**
  * @note Address: 0x8011D540
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Sibling getter for lbl_8029C6E0 (retail-contiguous, immediately
- * following SetDebugMarkerActiveSlotIndex above). No confirmed caller
- * found yet. True 100%.
+ * Getter for lbl_8029C6E0 (paired setter:
+ * SetDebugMarkerActiveSlotIndex, immediately above).
  */
 u8 GetDebugMarkerActiveSlotIndex(void) {
     return lbl_8029C6E0;

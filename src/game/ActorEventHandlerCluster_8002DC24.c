@@ -101,9 +101,10 @@ void OpForwardIntEvent1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DD08
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Same shape as OpForwardIntEvent1 above, forwarding to fn_800830CC.
- * True 100%.
+ * `dest` is a real argument at the call site but never read here;
+ * forwards `list`'s own field -4 to fn_800830CC.
  */
 void OpForwardIntEvent2(ActorEventRecord *dest, s32 *list) {
     fn_800830CC(ARG(s32, 1));
@@ -112,9 +113,10 @@ void OpForwardIntEvent2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DD2C
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Same shape as OpForwardIntEvent1 above, but the forwarded field is a
- * float and the target is MaybeSetSharedFloatField0x8. True 100%.
+ * float and the target is MaybeSetSharedFloatField0x8.
  */
 void OpForwardFloatEvent1(ActorEventRecord *dest, s32 *list) {
     MaybeSetSharedFloatField0x8(ARG(f32, 1));
@@ -123,9 +125,10 @@ void OpForwardFloatEvent1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DD50
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Same shape as OpForwardFloatEvent1 above, forwarding to
- * MaybeSetSharedFloatField0x4. True 100%.
+ * MaybeSetSharedFloatField0x4.
  */
 void OpForwardFloatEvent2(ActorEventRecord *dest, s32 *list) {
     MaybeSetSharedFloatField0x4(ARG(f32, 1));
@@ -309,10 +312,10 @@ void OpForwardTwoValues21(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002E030
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Same list-node-back-link convention as MaybeQueueActorSpawnA/B: `owner`
- * (r3) is a real argument at the call site but never read here; forwards
- * `list`'s own field -4 to fn_800603FC. True 100%.
+ * `owner` is a real argument at the call site but never read here;
+ * forwards `list`'s own field -4 to fn_800603FC.
  */
 void OpForwardIntEvent4(void *owner, void *list) {
     fn_800603FC(ARG(s32, 1));

@@ -24,10 +24,11 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80025EB0
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardLevelDataParams3 above (retail-contiguous,
- * immediately following it): 0-arg variant, forwards only g_levelData to
- * fn_800988C4. True 100%.
+ * immediately following it): 0-arg variant, forwards only g_levelData
+ * to fn_800988C4.
  */
 void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
 

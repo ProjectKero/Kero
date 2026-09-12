@@ -20,10 +20,11 @@ BOOL MaybeIsActorCounterByte0x1EZero(void *actor) {
 /**
  * @note Address: 0x800627B0
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * Stores a s16 into the actor's own extra-data buffer at +0x1C.
- * Reached only through g_actorInitValueHandlers via
- * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31. True 100%.
+ * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
+ * only through g_actorInitValueHandlers via
+ * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31.
  */
 void MaybeSetActorExtraDataShortField0x1C(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

@@ -50,10 +50,11 @@ void OpPushImmediateWord(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135BC4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Reads one inline sign-extended 16-bit code word and pushes it
  * directly as a literal - the 1-word-immediate sibling of
- * OpPushImmediateWord above. True 100%.
+ * OpPushImmediateWord above.
  */
 void OpPushImmediate16(ActorEventRecord *dest) {
     s32 operand;
@@ -129,9 +130,10 @@ void OpCall(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135C90
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Unconditional relative jump: reads one inline sign-extended 16-bit
- * offset and adds it directly to codeIndex (no push/pop). True 100%.
+ * offset and adds it directly to codeIndex (no push/pop).
  */
 void OpJumpRelative(ActorEventRecord *dest) {
     s32 offset = dest->codes[dest->codeIndex + 1];
@@ -167,9 +169,10 @@ void OpJumpRelativeIfNonZero(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135D00
  * @note Size: 0x50
+ * @note Match: 100%
  *
- * The inverse-condition sibling of OpJumpRelativeIfNonZero above:
- * jumps when the popped value is ZERO instead of nonzero. True 100%.
+ * The inverse-condition sibling of OpJumpRelativeIfNonZero above: jumps
+ * when the popped value is ZERO instead of nonzero.
  */
 void OpJumpRelativeIfZero(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
@@ -363,9 +366,10 @@ void OpXor(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135EF4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Logical AND (short-circuit-shaped, not bitwise): pops 2 argSlots
- * values, pushes 1 if BOTH are nonzero, else 0. True 100%.
+ * values, pushes 1 if BOTH are nonzero, else 0.
  */
 void OpLogicalAnd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -406,9 +410,10 @@ void OpLogicalOr(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135F74
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Unary in-place opcode: sets bit 31 of the current top of argSlots.
- * argSlotIndex unchanged. True 100%.
+ * argSlotIndex unchanged.
  */
 void OpSetHighBit(ActorEventRecord *dest) {
     dest->argSlots[dest->argSlotIndex] |= (s32) 0x80000000u;
@@ -417,10 +422,11 @@ void OpSetHighBit(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135F90
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Unary "logical not" opcode: replaces the current top with 1 if it
- * was 0, else 0 (the classic `cntlzw(x) >> 5` idiom). argSlotIndex
- * unchanged. True 100%.
+ * Unary "logical not" opcode: replaces the current top with 1 if it was
+ * 0, else 0 (the classic `cntlzw(x) >> 5` idiom). argSlotIndex
+ * unchanged.
  */
 void OpLogicalNot(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -431,10 +437,10 @@ void OpLogicalNot(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135FB0
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Binary bitwise AND: pops 2 argSlots values, ANDs them, stores in
  * place of the new top - the plain sibling of OpAndAssignIndirect.
- * True 100%.
  */
 void OpBitwiseAnd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -446,10 +452,10 @@ void OpBitwiseAnd(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135FDC
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Binary bitwise OR: pops 2 argSlots values, ORs them, stores in
- * place of the new top - the plain sibling of OpOrAssignIndirect.
- * True 100%.
+ * Binary bitwise OR: pops 2 argSlots values, ORs them, stores in place
+ * of the new top - the plain sibling of OpOrAssignIndirect.
  */
 void OpBitwiseOr(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;

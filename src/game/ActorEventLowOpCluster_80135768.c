@@ -50,9 +50,10 @@ void OpXorAssignIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801357F4
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but `or`
- * instead of `xor`. True 100%.
+ * instead of `xor`.
  */
 void OpOrAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
@@ -69,9 +70,10 @@ void OpOrAssignIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135854
  * @note Size: 0x60
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to OpXorAssignIndirect above, but
- * `and` instead of `xor`. True 100%.
+ * Byte-for-byte identical shape to OpXorAssignIndirect above, but `and`
+ * instead of `xor`.
  */
 void OpAndAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
@@ -88,10 +90,11 @@ void OpAndAssignIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801358B4
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but
- * subtracts `rhs` from the referenced target (`*target -= rhs`)
- * instead of XOR-ing it in. True 100%.
+ * subtracts `rhs` from the referenced target (`*target -= rhs`) instead
+ * of XOR-ing it in.
  */
 void OpSubAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
@@ -108,9 +111,10 @@ void OpSubAssignIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135914
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but adds
- * `rhs` into the referenced target (`*target += rhs`). True 100%.
+ * `rhs` into the referenced target (`*target += rhs`).
  */
 void OpAddAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
@@ -247,9 +251,10 @@ void OpEnterFrame(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135AC8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Swaps the top 2 argSlots values in place (argSlots[argSlotIndex] <->
- * argSlots[argSlotIndex-1]). argSlotIndex unchanged. True 100%.
+ * argSlots[argSlotIndex-1]). argSlotIndex unchanged.
  */
 void OpSwapTop2(ActorEventRecord *dest) {
     s32 top = dest->argSlots[dest->argSlotIndex];
