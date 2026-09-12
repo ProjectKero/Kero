@@ -2251,6 +2251,9 @@ game/AmbientSoundChannel_2.c:
 game/ForwardVoidCallToFn800CDE7C.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
+game/fn_800CCF94.c:
+	.text       start:0x800CCF94 end:0x800CD004
+
 game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 

@@ -1562,6 +1562,7 @@ config.libs = [
             Object(Matching, "game/MaybeSetBgmVolume.c"),
             Object(Matching, "game/GetActorType13ExtraDataSize.c"),
             Object(Matching, "game/ForwardVoidCallToFn800CDE7C.c"),
+            Object(Matching, "game/fn_800CCF94.c"),
         ],
     },
     {
