@@ -7,27 +7,18 @@ extern u8 g_saveDataBuffer[0x418];
 /**
  * @note Address: 0x8009D238
  * @note Size: 0xFC
+ * @note Match: 100%
  *
- * First-time init of a state block (arg0+0x2 guard byte) - byte-for-byte
- * the same shape as the already-landed game/InitConfigDependentState.c
- * (same guard byte, same +0x68/+0x69/+0x6A/+0x6B/+0x6E/+0x70 flag resets,
- * same "if +0x6C set, call MaybeSubmitCardUnmountJob(0)" arm), but clears a different
- * bitmask of +0x4 (0xFFF0FFC0 here vs InitConfigDependentState's
- * 0xFFF0FFFF), zeros a s32 +0x78 field instead of a s16 +0x72 field, and
- * additionally zeros a s16 +0x18 field inside each of g_saveDataBuffer's
- * 4 save-slot records (+0x18/+0x118/+0x218/+0x318). Afterward, if +0x6C
- * is still set, reads MaybeGetConfigField0x30() and either clears +0x6C
- * (result in [-1,1)) or calls MaybeSubmitCardUnmountJob(0) again (result outside that
- * range, or == -3) - result == -1 does neither; same shared logic as
- * InitConfigDependentState.c. Returns -1 if +0x6C is set, else 1 (2 in
- * InitConfigDependentState.c - the only other behavioral difference).
- * Real struct/field names and function name unconfirmed; no caller
- * found yet.
- *
- * TRUE 100% - reused InitConfigDependentState.c's own already-confirmed
- * fix for m2c's `result < -1` branch (m2c's naive `!= -3 goto`
- * translation compiles to the wrong sense; `== -3 goto block_10; goto
- * block_11;` reproduces retail's real branch).
+ * First-time init of a state block (arg0+0x2 guard byte): clears
+ * 0xFFF0FFC0 of +0x4, resets +0x68/+0x69/+0x6A/+0x6B/+0x6E/+0x70 flags
+ * and a s32 +0x78 field, zeros a s16 +0x18 field inside each of
+ * g_saveDataBuffer's 4 save-slot records (+0x18/+0x118/+0x218/+0x318),
+ * and calls MaybeSubmitCardUnmountJob(0) if +0x6C is set. Afterward,
+ * if +0x6C is still set, reads MaybeGetConfigField0x30() and either
+ * clears +0x6C (result in [-1,1)) or calls MaybeSubmitCardUnmountJob(0)
+ * again (result outside that range, or == -3) - result == -1 does
+ * neither. Returns -1 if +0x6C is set, else 1. Real struct/field names
+ * and function name unconfirmed; no caller found yet.
  */
 s32 fn_8009D238(void *arg0) {
     s32 temp_r3;

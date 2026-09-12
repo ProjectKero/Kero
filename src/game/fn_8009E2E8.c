@@ -11,6 +11,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
 /**
  * @note Address: 0x8009E2E8
  * @note Size: 0x184
+ * @note Match: 100%
  *
  * A 4-state (arg0+0x2 byte) start/poll/finish state machine, run once
  * per tick:
@@ -34,12 +35,6 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
  * Returns -1 unless a terminal condition above set a different value.
  * Real struct/field names and function name unconfirmed; no caller
  * found yet.
- *
- * TRUE 100% via raw_bytes_match - m2c's own first-cut had dropped a
- * leading `arg0` argument from both the MaybeShowSaveScreenMessage and fn_8009D334
- * calls (both real 2-arg calls, confirmed via disasm: r3 is never
- * re-set between function entry and either `bl`, so it's still live
- * from the caller) - fixed.
  */
 s32 fn_8009E2E8(void *arg0) {
     s32 result;

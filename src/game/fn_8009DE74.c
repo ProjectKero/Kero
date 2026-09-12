@@ -12,24 +12,18 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
 /**
  * @note Address: 0x8009DE74
  * @note Size: 0x104
+ * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 14 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency).
- *
- * Byte-for-byte the SAME shape as game/fn_8009E868.c (entry 8 of this same
- * table) - one-time init calling `MaybeShowSaveScreenMessage(state, 0xF)` /
- * `fn_80099F2C(0x1B3, 0x154, 0)` (only the trailing `MaybeShowSaveScreenMessage` constant
- * differs: 0xF here vs 0x11 there), the same `fn_8009D334`-family poll with
- * the identical case-0/1-no-op / case-3-sets-0x72 / default switch shape,
- * and the identical `fn_800BC10C` poll + `fn_800BC618`-close tail. See that
- * file's own top comment for the full field-by-field writeup - not
- * repeated here since it is identical.
- *
- * Matching: TRUE 100% (0 real word diffs).
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
+ * real caller: MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c),
+ * entry 14 of its own 15-entry `g_saveScreenStateHandlers`
+ * function-pointer dispatch table (indexed by `state->unk0`, called
+ * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
+ * `MaybeShowSaveScreenMessage(state, 0xF)` / `fn_80099F2C(0x1B3, 0x154, 0)`,
+ * then polls `fn_8009D334(state, 0)` (case 3 additionally sets +0x72),
+ * then `fn_800BC10C` (translating its poll result to 0xB/0/-1), and on
+ * completion sets bit 4 of `state->0x10`'s own +0x20 field and closes
+ * via `fn_800BC618`.
  */
 s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
     s32 result;

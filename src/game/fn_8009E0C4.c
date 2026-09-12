@@ -19,6 +19,7 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
 /**
  * @note Address: 0x8009E0C4
  * @note Size: 0x224
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 9 of its own
@@ -58,27 +59,11 @@ extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-
  *    just sets the return value to 1.
  *  - any other `state->unk2` value (4+): no-op, returns -1 (unset).
  *
- * TRUE 100% (real logic confirmed identical to retail: every phase's own
- * field write, call, and return value cross-checked instruction-for-
- * instruction against ground-truth disasm). m2c's raw guess had the usual
- * "illegal type" pointer-arithmetic compile failure on both magic-string
- * scan loops (fixed with a `(u8 *)` cast, same as game/fn_8009E96C.c) plus
- * one real bug: `fn_8009D334`'s leading `state` argument was dropped again
- * (r3 is never reloaded between function entry and that specific `bl`, so
- * it's still live - same bug class game/fn_8009E2E8.c's own comment
- * documents).
- *
- * The phase 2 `MaybeSubmitCardDeleteJob` call site's matched-record `+0x5F60` field read
- * used to carry the same `add+lwz` vs `addi+lwzx` register/instruction-
- * selection tie documented (and since also fixed) in game/fn_8009E96C.c's
- * own top comment - closed by computing the record pointer via two
- * SEQUENTIAL statements instead of one combined pointer-arithmetic
- * expression: `u8 *rec = (u8 *) state; rec = rec + index * 0x5B40;` (then
- * `MaybeSubmitCardDeleteJob(0, *(s32 *) (rec + 0x5F60))`) rather than folding the whole
- * `state + index * 0x5B40 + 0x5F60` computation into one expression -
- * MWCC's -O4 picks the retail `add+lwz` shape only when the base-pointer
- * add is its own separate statement, confirmed via a real project rebuild
- * (byte-identical `.o`).
+ * The phase 2 `MaybeSubmitCardDeleteJob` call site's matched-record
+ * `+0x5F60` field read needs the record pointer computed via two
+ * SEQUENTIAL statements (`u8 *rec = (u8 *) state; rec = rec +
+ * index * 0x5B40;`), not one combined `state + index * 0x5B40 + 0x5F60`
+ * expression, to reproduce retail's real add+lwz instruction shape.
  */
 s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
     s32 result;
