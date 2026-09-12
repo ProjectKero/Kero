@@ -140,6 +140,7 @@ Notes:
   and build/compilers/GC/<version>/mwcceppc.exe relative to cwd).
 """
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -556,14 +557,57 @@ def _resolve_symbol_name_to_addr(name):
     return addrs.get(base)
 
 
-def _reloc_key(reloc):
+_SECTION_LOCAL_NAME_RE = re.compile(r"^\.\.\.(\w+)\.(\d+)$")
+_SECTION_LOCAL_SYMBOL_CACHE = {}
+
+
+def _resolve_section_local_symbol(path, name):
+    """Resolves a section-relative relocation name (MWCC's own synthetic
+    form for a same-object reference it emits against the SECTION symbol
+    plus offset rather than the real data symbol, e.g. `...bss.0` meaning
+    ".bss section, offset 0") to the real named STT_OBJECT/STT_FUNC symbol
+    that occupies that exact (section, offset) in `path`'s own symtab, so it
+    can be resolved through the normal name pipeline afterward. This is the
+    other half of the "same real address, different relocation name" false
+    positive `_reloc_key` already handles for dtk-auto-suffix/symbols.txt
+    aliasing - here both aliases live in the SAME object, just one of them
+    (the section-symbol form) never got a real name from the linker at all.
+    Returns the real name, or the original `name` unchanged if it doesn't
+    match the pattern, the object can't be read, or the offset doesn't
+    resolve to exactly one real symbol (ambiguous - safer to fall back to
+    comparing the raw section-relative form as-is)."""
+    m = _SECTION_LOCAL_NAME_RE.match(name)
+    if not m:
+        return name
+    section, offset = "." + m.group(1), int(m.group(2))
+    cache_key = (path, section, offset)
+    if cache_key in _SECTION_LOCAL_SYMBOL_CACHE:
+        return _SECTION_LOCAL_SYMBOL_CACHE[cache_key]
+    matches = []
+    try:
+        for sym_name, value, size, info, shndx, secname in list_symbols(path):
+            if sym_name and secname == section and value == offset and (info & 0xF) in (1, 2):
+                matches.append(sym_name)
+    except (FileNotFoundError, OSError):
+        pass
+    resolved = matches[0] if len(matches) == 1 else name
+    _SECTION_LOCAL_SYMBOL_CACHE[cache_key] = resolved
+    return resolved
+
+
+def _reloc_key(reloc, path=None):
     """Turns a (name, type, addend) relocation tuple into a comparison key
     that resolves the name to its real address when possible, falling back
     to the raw name otherwise - so two differently-named aliases of the
     same real address (dtk's auto-suffixed passthrough name vs our clean
-    symbols.txt name, or vice versa) compare equal instead of a false
-    "relocation differs"."""
+    symbols.txt name, a section-relative `...bss.0` form vs the real data
+    symbol it refers to, or vice versa) compare equal instead of a false
+    "relocation differs". `path` (the .o this relocation came from) is
+    needed to resolve the section-relative form - omit it to skip that step
+    (e.g. when the name is already known not to need it)."""
     name, r_type, r_addend = reloc
+    if path is not None:
+        name = _resolve_section_local_symbol(path, name)
     resolved = _resolve_symbol_name_to_addr(name)
     return (resolved if resolved is not None else name, r_type, r_addend)
 
@@ -688,8 +732,8 @@ def raw_bytes_match(target_path: str, base_path: str, symbol: str):
         t_reloc = relocs_in_word(t_relocs, t_val, i)
         b_reloc = relocs_in_word(b_relocs, b_val, i)
         if t_reloc or b_reloc:
-            t_keys = [_reloc_key(r) for r in t_reloc]
-            b_keys = [_reloc_key(r) for r in b_reloc]
+            t_keys = [_reloc_key(r, target_path) for r in t_reloc]
+            b_keys = [_reloc_key(r, base_path) for r in b_reloc]
             if t_keys != b_keys:
                 diffs.append((i, f"relocation differs: target={t_reloc} base={b_reloc}"))
                 continue
