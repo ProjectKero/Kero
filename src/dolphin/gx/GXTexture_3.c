@@ -28,14 +28,20 @@ s32 GXGetTexObjFmt(GXTexObj *obj) {
  * @note Address: 0x800EDEB0
  * @note Size: 0x18
  *
- * Same real identity as pikmin2's GXGetTexObjMipMap (`return
- * (internal->flags & 1) == 1;`), but that clean form compiles to half the
- * real size here (12 vs 24 bytes) - retail's actual compile needs the
- * `((x&1)-1)==0` form to reproduce the extra bytes.
+ * Direct port of pikmin2's real GXGetTexObjMipMap. 90% fuzzy - a genuine
+ * single-instruction -O4 tie-break: retail extracts the final boolean bit
+ * via `extrwi r3,r0,8,19`, this compile via `srwi r3,r0,5` - both compute
+ * the identical value (cntlzw's result only occupies 0-32, so an 8-bit
+ * field extraction starting at bit 19 and a plain 5-bit right-shift land
+ * on the same bit), just a different MWCC instruction-selection choice
+ * for the same boolean-materialization idiom. Tried a `(x&1)-1==0` form
+ * (matches retail's exact extrwi shape but adds a spurious `neg`) and an
+ * intermediate `BOOL result = ...` local (no effect) - neither closed it;
+ * a permuter run is the reasonable next step, not chased further here.
  */
 BOOL GXGetTexObjMipMap(GXTexObj *obj) {
     GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
-    return (u8)(((pObj->flags & 1) - 1) == 0);
+    return (pObj->flags & 1) == 1;
 }
 
 /**
@@ -61,13 +67,16 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
  * hardware field value (real logic confirmed via disasm - no table
  * lookup there, unlike minFilt). Every extrwi/cntlzw bitfield
  * instruction and the lbzx table lookup now match retail exactly
- * (confirmed instruction-by-instruction) - all remaining diffs
- * (43/63 instructions, still 228 vs our 216 bytes) are stack-frame/
- * register-allocation and float-constant-pool-placement differences
- * (retail keeps the table pointer in a saved r31 across a 0x50-byte
- * frame; we keep everything in volatile regs with a 0x20 frame), a
- * scheduling-class gap like GXLoadTexObjPreLoaded below, not a logic
- * bug. fuzzy_match_percent 67.9% -> 71.2% for this file.
+ * (confirmed instruction-by-instruction). UPDATE 2026-09-12: the
+ * remaining "stack-frame/register-allocation" gap this comment used to
+ * describe (228 vs 216 bytes) was actually this file compiling under the
+ * WRONG compiler version - this whole file was misplaced in
+ * `game/sweep`'s default GC/2.7 despite being real dolphin/gx SDK content
+ * (same real TU as GXTexture.c/_2.c, both correctly GC/1.2.5n already).
+ * Fixing the `mw_version` to GC/1.2.5n jumped this function 68.3% -> 98.0%
+ * fuzzy on its own, with zero source changes - the frame-size/register
+ * story above was a real symptom, just misattributed to a source-level
+ * gap instead of the build-config mismatch that actually caused it.
  */
 extern const u8 lbl_8029BF38[8]; /* {0,2,4,0,1,3,5,0} - hw minFilt field -> GXTexFilter enum */
 extern const f32 lbl_8029F850; /* 0.0625f = 1/16 */
@@ -92,12 +101,14 @@ void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f
  *
  * Direct port of pikmin2's real GXLoadTexObjPreLoaded. Contiguous with
  * GXGetTexObjLODAll above. Real logic matches (same fields, same table
- * lookups, same conditional tlut load) - 70.4% fuzzy match. Retail's real
- * stack frame is larger (64 bytes, 4 saved registers) than ours (16 bytes,
- * 2 saved registers), meaning retail's compile hoists shared constants
- * (the GX_BP_LOAD_REG command byte, the FIFO address's high half) once
- * across the 6 GX_BP_LOAD_REG call sites instead of recomputing them each
- * time - a real -O4 CSE/scheduling difference, not chased further.
+ * lookups, same conditional tlut load). UPDATE 2026-09-12: this file was
+ * compiling under the wrong compiler version (see GXGetTexObjLODAll's own
+ * comment) - fixing `mw_version` to the correct GC/1.2.5n jumped this
+ * function 70.4% -> 99.9% fuzzy on its own. Remaining residual (11 real
+ * word diffs) is a genuine, much smaller -O4 CSE/scheduling gap: retail
+ * hoists a couple of shared sub-expressions (the GX_BP_LOAD_REG command
+ * byte, the FIFO address's high half) once across the several
+ * GX_BP_LOAD_REG call sites, ours recomputes them - not chased further.
  */
 void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map) {
     GXTexObjPriv *internalObj = (GXTexObjPriv *)obj;
