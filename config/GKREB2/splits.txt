@@ -2925,11 +2925,8 @@ game/OSInternalStateGap6b.c:
 	.sbss       start:0x8029C55C end:0x8029C560
 
 dolphin/exi/EXIUart.c:
-	.text       start:0x80100E4C end:0x80101204
+	.text       start:0x80100E4C end:0x80101420
 	.sbss       start:0x8029C560 end:0x8029C570
-
-dolphin/exi/WriteUARTN.c:
-	.text       start:0x80101204 end:0x80101420
 
 dolphin/si/SIBios.c:
 	.text       start:0x80101420 end:0x80102B10
