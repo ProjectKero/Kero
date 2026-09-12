@@ -267,15 +267,10 @@ loc_0xF4:
 /**
  * @note Address: 0x800F6EB0
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Real name/signature confirmed via ac-decomp's mpc_7xx_603e.c (u8
- * TRKTargetCPUMinorType(void)) - always returns the constant 0x54.
- * Confirmed sole caller is TRKTargetCPUType (InitTRKTargetInfo.c),
- * which stores this into DSCPUType.cpuMinor. True 100%.
- * Address-contiguous with this file's own 2 functions above (this file's
- * end boundary was previously drawn one function too early, landing this
- * as a separate game/GetTrkCpuFamilyId.c file despite having zero real
- * connection to game code - fused back in here).
+ * Always returns the constant 0x54 (CPU-family/platform ID), stored by
+ * TRKTargetCPUType into DSCPUType.cpuMinor.
  */
 u8 TRKTargetCPUMinorType(void) {
     return 0x54;

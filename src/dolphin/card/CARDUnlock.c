@@ -83,12 +83,10 @@ static inline u32 exnor(u32 data, u32 lshift) {
 /**
  * @note Address: 0x800E3B14
  * @note Size: 0x16C
+ * @note Match: 100%
  *
- * Real SDK function `bitrev` (Dolphin CARD library) - previously landed
- * generically as this file's own fn_800E3B14 (a size-only match against
- * pikmin2's identically-built src/Dolphin/card/CARDUnlock.c); ported
- * directly from that real source now that it's contiguous with this
- * file's own claim. TRUE 100%.
+ * Real SDK function `bitrev` (Dolphin CARD library), ported directly
+ * from pikmin2's identically-built src/Dolphin/card/CARDUnlock.c.
  */
 u32 bitrev(u32 data) {
     u32 wk;
@@ -116,12 +114,11 @@ u32 bitrev(u32 data) {
 /**
  * @note Address: 0x800E3C80
  * @note Size: 0x144
+ * @note Match: 100%
  *
- * Real SDK function `ReadArrayUnlock` (Dolphin CARD library) - previously
- * landed generically as this file's own fn_800E3C80 (a size-only match
- * against pikmin2's identically-built src/Dolphin/card/CARDUnlock.c);
- * ported directly from that real source now that it's contiguous with
- * this file's own claim. TRUE 100%.
+ * Real SDK function `ReadArrayUnlock` (Dolphin CARD library), ported
+ * directly from pikmin2's identically-built
+ * src/Dolphin/card/CARDUnlock.c.
  */
 s32 ReadArrayUnlock(s32 channel, u32 data, void *buffer, s32 rlen, s32 mode) {
     CARDControl *card;

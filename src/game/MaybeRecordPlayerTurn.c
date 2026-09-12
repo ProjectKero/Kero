@@ -4,14 +4,14 @@
 /**
  * @note Address: 0x80007564
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * Records the current player index (g_levelData+0xE) into a byte log at
- * g_levelData+0x10, indexed by a running counter at g_levelData+0xD
+ * Records the current player index (g_levelData+0xE) into a byte log
+ * at g_levelData+0x10, indexed by a running counter at g_levelData+0xD
  * (which is then incremented). Also sets the current player's own
  * PlayerRecord+0x16 flag byte to 1 (PlayerRecord array base is
  * g_levelData+0 itself, stride 0xA0 - see include/game/GameState.h).
- * Reads as "log this player's turn / mark them as having played". Real
- * field names beyond the confirmed offsets are unconfirmed. True 100%.
+ * Reads as "log this player's turn / mark them as having played".
  */
 void MaybeRecordPlayerTurn(void) {
     u8 *level = (u8 *) g_levelData;

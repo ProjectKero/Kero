@@ -54,8 +54,8 @@ void MaybeSetActorSubStateByte0x5(s32 unused, u8 *end) {
 /**
  * @note Address: 0x80029184
  * @note Size: 0x14
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Byte-identical shape to MaybeSetActorSubStateByte0x5
  * (game/SetActorSubStateByte0x5.c), offset +4 instead (also a dead
  * first arg).

@@ -228,14 +228,11 @@ void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter
 /**
  * @note Address: 0x800EDE8C
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * Real Dolphin SDK function - sets the s/t wrap mode 2-bit fields of a
- * GXTexObjPriv's mode0 register word (bits [0:1]=sWrap, bits [2:3]=tWrap).
- * TRUE 100% under this file's real GC/1.2.5n compiler (was previously
- * mismatched under `game/sweep`'s default GC/2.7 before this fusion moved
- * it into the real dolphin/gx TU) using the same GX_SET_REG (real
- * `__rlwimi` intrinsic) idiom the rest of this file uses throughout,
- * instead of hand-rolled mask/shift/or.
+ * Real Dolphin SDK function - sets the s/t wrap mode 2-bit fields of
+ * a GXTexObjPriv's mode0 register word (bits [0:1]=sWrap, bits
+ * [2:3]=tWrap).
  */
 void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap) {
     GXTexObjPriv *pObj = (GXTexObjPriv *) obj;

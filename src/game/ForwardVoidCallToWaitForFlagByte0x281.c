@@ -5,11 +5,10 @@
 /**
  * @note Address: 0x8011E210
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed
- * MaybeWaitForFlagByte0x281 (game/WaitForFlagByte0x281.c). No
- * confirmed caller found yet. True 100%. Graduated out of the sweep
- * pile.
+ * Transparent void(void) forwarder to MaybeWaitForFlagByte0x281
+ * (game/WaitForFlagByte0x281.c).
  */
 void Thunk_8011E210(void) {
     MaybeWaitForFlagByte0x281();
@@ -18,9 +17,10 @@ void Thunk_8011E210(void) {
 /**
  * @note Address: 0x8011E230
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of Thunk_8011E210 above: a real no-op
- * stub. No confirmed caller found yet. True 100%.
+ * stub.
  */
 void Nop_8011E230(void) {
 }
@@ -57,12 +57,11 @@ void MaybeCacheTwoWordsFromCtx(void *ctx) {
 /**
  * @note Address: 0x8011E248
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Clears lbl_8029C6A4, the DSP command-stream "extra-offset-mode"
  * flag documented in dsp/BuildDspCommandBuffer.c (which reads that
- * same global). No confirmed caller found yet. True 100%. Graduated
- * out of the sweep pile. Address-contiguous with
- * MaybeCacheTwoWordsFromCtx above, fused into this file.
+ * same global).
  */
 void fn_8011E248(void) {
     extern s32 lbl_8029C6A4;

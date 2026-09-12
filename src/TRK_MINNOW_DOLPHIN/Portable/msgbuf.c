@@ -318,10 +318,10 @@ DSError TRKAppendBuffer1_ui64(MessageBuffer *buffer, u64 data) {
 /**
  * @note Address: 0x800F1534
  * @note Size: 0x64
+ * @note Match: 100%
  *
- * True 100% (raw_bytes_match confirmed). Real Kero link order puts this
- * (and TRKAppendBuffer1_ui16 below) BEFORE TRKAppendBuffer despite
- * ac-decomp's own file declaring TRKAppendBuffer first.
+ * Byte-swaps `data` into big-endian order when gTRKBigEndian is false,
+ * then appends it as 4 bytes via TRKAppendBuffer.
  */
 DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data) {
     const u8 *byteData;
@@ -346,9 +346,10 @@ DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data) {
 /**
  * @note Address: 0x800F1598
  * @note Size: 0x54
+ * @note Match: 100%
  *
- * True 100% (raw_bytes_match confirmed), appended (exactly contiguous
- * with TRKAppendBuffer1_ui32 above).
+ * Byte-swaps `data` into big-endian order when gTRKBigEndian is false,
+ * then appends it as 2 bytes via TRKAppendBuffer.
  */
 DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data) {
     const u8 *byteData;
@@ -402,16 +403,13 @@ MessageBuffer gTRKMsgBufs[3];
 /**
  * @note Address: 0x800F1678
  * @note Size: 0xA4
+ * @note Match: 100%
  *
- * Landed 2026-09-04 against ac-decomp's real source (msgbuf.c) - true 100%
- * (raw_bytes_match confirmed). Prepended (exactly contiguous with this
- * file's existing start, TRKSetBufferPosition). `#pragma dont_inline on`
- * matches ac-decomp's own source (this function is otherwise a small
- * single-call-site candidate for -inline auto to fold away, same class of
- * fix as TRKValidMemory32 elsewhere in this project) - the pragma keeps
- * every one of this fused file's own callers above (TRKAppendBuffer_ui32,
- * TRKAppendBuffer1_ui64/32/16) as real `bl` calls despite now sharing a
- * TU with this definition.
+ * Appends `length` bytes from `data` into `msg`'s buffer at the current
+ * position, truncating (and returning DS_MessageBufferOverflow) if it
+ * would exceed the 0x880-byte buffer. `#pragma dont_inline on` matches
+ * ac-decomp's own source, needed to keep this a real call now that its
+ * callers share a TU with it.
  */
 #pragma dont_inline on
 DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length) {

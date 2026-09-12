@@ -4,12 +4,11 @@
 /**
  * @note Address: 0x800798BC
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x21. Confirmed caller is
- * OpForwardIndexToHelper (game/ActorEventHandlerCluster_8002D9D4.c). Real field
- * meaning unconfirmed beyond the offset/width. True 100%. Graduated
- * out of the sweep pile.
+ * OpForwardIndexToHelper (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -19,12 +18,13 @@ void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
 /**
  * @note Address: 0x800798D0
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Sibling of MaybeSetActorExtraDataFlag0x2At0x21 above
  * (retail-contiguous, immediately following it): stores 2 values into
- * the actor's own extra-data buffer at once - a s16 at +0x22 and a f32
- * at +0x60. Confirmed caller is OpForwardParams3_3 (game/
- * ForwardIndexToHelper.c). True 100%.
+ * the actor's own extra-data buffer at once - a s16 at +0x22 and a
+ * f32 at +0x60. Confirmed caller is OpForwardParams3_3
+ * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void MaybeSetActorExtraDataFields0x22And0x60(void *actor, s32 shortValue, f32 floatValue) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

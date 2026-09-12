@@ -31,8 +31,9 @@ void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80135250
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * True 100%. Tests bit `list[-1] & 7` of byte `list[-1] >> 3` in
+ * Tests bit `list[-1] & 7` of byte `list[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
  * bit's value) into record->result. Read-only - unlike
  * game/OpClearBitFlagInRecordArray1.c's OpClearBitFlagInRecordArray1,
@@ -49,11 +50,12 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80135278
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
- * MaybeForwardValueToDestField0x10_N cluster, storing MTRandomSmall()'s
- * return directly into dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * MaybeForwardValueToDestField0x10_N cluster, storing
+ * MTRandomSmall()'s return directly into dest->result. Reached only
+ * through g_actorInitValueHandlers.
  */
 void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
     dest->result = MTRandomSmall();

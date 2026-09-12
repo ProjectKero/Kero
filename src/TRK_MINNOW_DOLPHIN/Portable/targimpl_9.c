@@ -120,13 +120,11 @@ DSError TRKTargetSingleStep(u32 count, BOOL isOver) {
 /**
  * @note Address: 0x800F5A84
  * @note Size: 0xAC
+ * @note Match: 100%
  *
- * Landed 2026-09-04 against ac-decomp's real source (targimpl.c) - true
- * 100% (raw_bytes_match confirmed). Own file (not contiguous with
- * anything currently landed - sandwiched in an auto-blob gap between
- * game/GetTrkCpuStateField0x80.c and targimpl_7.c); TRKTargetAddStopInfo
- * below IS exactly contiguous with this function's end, appended here
- * rather than a new file.
+ * Appends the current exception PC (gTRKExceptionStatus+0), the
+ * instruction at that PC, and gTRKExceptionStatus's own +8 halfword
+ * into `buffer`, stopping early on the first append error.
  */
 DSError TRKTargetAddExceptionInfo(MessageBuffer *buffer) {
     DSError error;

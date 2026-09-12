@@ -15,12 +15,10 @@ extern s32 MaybeGetMarkerStateBit(void);
 /**
  * @note Address: 0x800CD52C
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed
- * MaybeGetMarkerStateBit (game/GetMarkerStateBit.c) - this IS that
- * file's own previously-unidentified "only one direct bl caller found
- * (0x800CD538)" (0x800CD538 is the `bl` instruction inside this thunk's
- * own body). True 100%, graduated out of the sweep pile.
+ * Transparent void(void) forwarder to MaybeGetMarkerStateBit
+ * (game/GetMarkerStateBit.c).
  */
 void Thunk_800CD52C(void) {
     MaybeGetMarkerStateBit();

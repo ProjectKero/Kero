@@ -133,13 +133,13 @@ void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002AFC8
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
- * fn_800CC04C, then forwards a 7th float argSlot into the already-named
- * (but no-op-bodied) Nop_800CBA50, storing fn_800CC04C's return in
- * dest->result. Sibling of game/ForwardSoundParams3.c (same fn_800CC04C
- * callee, fewer args). Reached only through g_actorInitValueHandlers.
- * True 100%. Graduated out of the sweep pile.
+ * fn_800CC04C, then forwards a 7th float argSlot into the no-op-
+ * bodied Nop_800CBA50, storing fn_800CC04C's return in dest->result.
+ * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
+ * fewer args). Reached only through g_actorInitValueHandlers.
  */
 void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *list) {
     extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
@@ -180,13 +180,14 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B084
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 3 argSlots values into fn_800CC190, then
- * forwards a 4th float argSlot into the already-named (but no-op-bodied)
- * Nop_800CBA50, storing fn_800CC190's return in dest->result. Sibling of
+ * forwards a 4th float argSlot into the no-op-bodied Nop_800CBA50,
+ * storing fn_800CC190's return in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
- * Nop_800CBA50 tail call). Reached only through g_actorInitValueHandlers.
- * True 100%. Graduated out of the sweep pile.
+ * Nop_800CBA50 tail call). Reached only through
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *list) {
     extern s32 fn_800CC190(s32 a, s32 b, f32 c);
@@ -641,11 +642,11 @@ void OpForwardTwoValues5(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B5A0
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to MaybePlayUISound instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybePlayUISound (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
     MaybePlayUISound(*(s32 *) ((u8 *) ctx - 4));
@@ -654,11 +655,11 @@ void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B5C4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to Thunk_800CBDB4 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to Thunk_800CBDB4 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue36(s32 unused, void *ctx) {
     Thunk_800CBDB4(*(s32 *) ((u8 *) ctx - 4));

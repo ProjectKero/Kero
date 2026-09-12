@@ -8,13 +8,13 @@ extern const f32 kHitReactionTimerZero;
 /**
  * @note Address: 0x8005AE28
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
  * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",
- * see include/game/RenderPipelineState.h) from the actor's own extra-data
- * (*(void**)((u8*)actor+0x74)) +0x21 byte. Always returns 1. No
- * decompiled `bl` caller found yet. True 100%. Graduated out of the
- * sweep pile.
+ * see include/game/RenderPipelineState.h) from the actor's own
+ * extra-data (*(void**)((u8*)actor+0x74)) +0x21 byte. Always returns
+ * 1.
  */
 s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

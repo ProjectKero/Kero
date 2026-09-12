@@ -58,12 +58,11 @@ void OpForwardSixLookups1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002DA70
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8002D9D4_text.s).
- * Same list-node-back-link convention as MaybeQueueActorSpawnA/B: `owner`
- * (r3) is a real argument at the call site but never read here; forwards
- * `list`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
- * (game/SetActorExtraDataFlag0x2At0x21.c). True 100%.
+ * `owner` is a real argument at the call site but never read here;
+ * forwards `list`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
+ * (game/SetActorExtraDataFlag0x2At0x21.c).
  */
 void OpForwardIndexToHelper(void *owner, void *list) {
     MaybeSetActorExtraDataFlag0x2At0x21((void *) ARG(s32, 1));
@@ -165,10 +164,11 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002DBCC
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * Forwards lbl_80262AD8[list[-1]-1] to the already-named
- * MaybeSetCurrentActorContext (game/SetCurrentActorContext.c, real
- * `(void *actor)` signature). No result stored. True 100%.
+ * Forwards lbl_80262AD8[list[-1]-1] to MaybeSetCurrentActorContext
+ * (game/SetCurrentActorContext.c, real (void *actor) signature). No
+ * result stored.
  */
 void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

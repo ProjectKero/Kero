@@ -20,12 +20,13 @@ u8 fn_80094BD0(void) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Sibling of fn_80094BD0 above (retail-contiguous, immediately
  * following it): sets lbl_8029C142 to `arg0`, then zeroes
- * lbl_8029C154/lbl_8029C155 and resets lbl_8029C150 to kStateFieldC150Zero's
- * current value - a small state-reset bundle around lbl_8029C142. No
- * confirmed caller found yet. True 100%.
+ * lbl_8029C154/lbl_8029C155 and resets lbl_8029C150 to
+ * kStateFieldC150Zero's current value - a small state-reset bundle
+ * around lbl_8029C142.
  */
 void fn_80094BD8(s32 arg0) {
     extern f32 lbl_8029C150;
@@ -42,10 +43,11 @@ void fn_80094BD8(s32 arg0) {
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * Retail-contiguous sibling of fn_80094BD8 above, but sets a
- * DIFFERENT global (lbl_8029C148) - unrelated to lbl_8029C142 beyond
- * address proximity. No confirmed caller found yet. True 100%.
+ * Retail-contiguous sibling of fn_80094BD8 above, but sets a DIFFERENT
+ * global (lbl_8029C148) - unrelated to lbl_8029C142 beyond address
+ * proximity.
  */
 void fn_80094BF4(s32 arg0) {
     extern s8 lbl_8029C148;

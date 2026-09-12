@@ -30,10 +30,10 @@ void fn_80086624(void) {
 /**
  * @note Address: 0x80086648
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of fn_80086624 above: resets just
- * lbl_8029C110 (one of the 6 globals above) to 0 and returns 1. No
- * confirmed caller found yet. True 100%.
+ * lbl_8029C110 (one of the 6 globals above) to 0 and returns 1.
  */
 s32 fn_80086648(void) {
     lbl_8029C110 = 0;

@@ -4,13 +4,13 @@
 /**
  * @note Address: 0x800B95A4
  * @note Size: 0xC4
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
- * Byte-identical shape to MaybeDrawQuadrupledTriStream (game/QuadrupledTriStream.c) at a different address - same
- * 3-field/6-byte record, each field written 4 times. Real purpose
- * and struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Byte-identical shape to MaybeDrawQuadrupledTriStream
+ * (game/QuadrupledTriStream.c) at a different address - same
+ * 3-field/6-byte record, each field written 4 times. Field/attribute
+ * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
+ * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

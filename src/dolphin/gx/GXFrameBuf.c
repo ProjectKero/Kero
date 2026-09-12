@@ -390,9 +390,9 @@ void GXSetCopyClear(GXColor color, u32 clearZ) {
 /**
  * @note Address: 0x800ECDE0
  * @note Size: 0x208
+ * @note Match: 100%
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyFilter. TRUE 100% -
- * raw_bytes_match confirms 0 real differences.
+ * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyFilter.
  */
 void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]) {
     u32 vals[4];
@@ -479,9 +479,10 @@ void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[
 /**
  * @note Address: 0x800ECFE8
  * @note Size: 0x14
+ * @note Match: 100%
  *
- * True 100% - real body is GX_SET_REG(gx->cpDisp, gamma, 23, 24), matching
- * pikmin2's GXFrameBuf.c exactly.
+ * Sets the display-copy gamma correction value via
+ * GX_SET_REG(gx->cpDisp, gamma, 23, 24).
  */
 void GXSetDispCopyGamma(GXGamma gamma) {
     GX_SET_REG(__GXData->cpDisp, gamma, 23, 24);

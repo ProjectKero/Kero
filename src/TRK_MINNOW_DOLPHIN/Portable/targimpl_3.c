@@ -5,17 +5,13 @@
 /**
  * @note Address: 0x800F5710
  * @note Size: 0x18
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (targimpl.c) - prepended, exactly
- * contiguous with TRKTargetStopped below. ac-decomp's own source declares
- * this `u32 TRKTargetStop()`, but Kero's real confirmed signature (see
- * trk.h) is `DSError TRKTargetStop(void)` - same 4-byte int-register
- * return either way. Real disasm-confirmed divergence: retail sets
- * gTRKState.isStopped directly (24 bytes, raw_bytes_match confirmed) - it
- * does NOT call TRKTargetSetStopped() despite this file defining that
- * function too, same "direct field write, not cross-TU-looking call"
- * pattern already established at targimpl_7.c/targimpl_9.c's own
- * TRKTargetDoStep (see those files' own comments).
+ * Real TRKTargetStop (ac-decomp declares it `u32 TRKTargetStop()`; Kero's
+ * confirmed signature is `DSError TRKTargetStop(void)`, same 4-byte
+ * int-register return). Sets gTRKState.isStopped directly rather than
+ * calling TRKTargetSetStopped(), despite this file also defining that
+ * function.
  */
 DSError TRKTargetStop(void) {
     gTRKState.isStopped = TRUE;

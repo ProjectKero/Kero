@@ -13,11 +13,10 @@ extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
 /**
  * @note Address: 0x8002F4A4
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * Sole caller is MaybeForwardActorInitValue37 (game/
- * MaybeForwardActorInitValue37.c), one of the per-actor-type dispatch
- * table's forwarding wrappers. True 100%. Graduated out of the sweep
- * pile.
+ * Sole caller is MaybeForwardActorInitValue37, one of the per-actor-type
+ * dispatch table's forwarding wrappers.
  */
 void Thunk_8002F4A4(s32 arg0) {
     MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), arg0, g_actorManager);

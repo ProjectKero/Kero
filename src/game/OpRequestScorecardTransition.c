@@ -7,12 +7,13 @@
 /**
  * @note Address: 0x8002A800
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Entry 345 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Calls `fn_800767B8(list[-1])`
- * then requests a transition to `GAME_STATE_SCORECARD` (9), same idiom
- * as OpRequestEndingTransition.c. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * Calls `fn_800767B8(list[-1])` then requests a transition to
+ * `GAME_STATE_SCORECARD` (9), same idiom as
+ * OpRequestEndingTransition.c.
  */
 void OpRequestScorecardTransition(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

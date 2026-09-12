@@ -39,13 +39,10 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
 /**
  * @note Address: 0x800D4CA4
  * @note Size: 0x298
+ * @note Match: 100%
  *
- * Confirmed real name/behavior via pikmin2's real OSRtc.c/OSResetSW.c pair
- * (byte-identical Dolphin SDK build - see kero_pikmin2_sdk_match memory) and
- * disasm-verified against this file's own ground truth: the reset-combo
- * mask is `GameChoice & 0x1F` (pikmin2's real constant), NOT tww/ac-decomp's
- * newer `& 0x3F` - confirmed via the real `clrlwi. r0, r0, 27` (keeps only
- * the low 5 bits) at this function's retail address.
+ * The reset-combo mask is `GameChoice & 0x1F` (pikmin2's real
+ * constant), not tww/ac-decomp's newer `& 0x3F`.
  */
 BOOL OSGetResetButtonState(void) {
     BOOL enabled = OSDisableInterrupts();

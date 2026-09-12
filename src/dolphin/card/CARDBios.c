@@ -56,10 +56,9 @@ static s32 Retry(s32 channel);
 /**
  * @note Address: 0x800E27DC
  * @note Size: 0x4
+ * @note Match: 100%
  *
- * TRUE 100% real no-op stub (previously landed generically as
- * game/Nop_800E27DC.c before this cluster's real identity was confirmed -
- * folded in here to keep the whole real SDK TU as one file).
+ * No-op stub.
  */
 void __CARDDefaultApiCallback(s32 channel, s32 result) {
 }
@@ -172,9 +171,11 @@ void __CARDTxHandler(s32 channel, OSContext *context) {
 /**
  * @note Address: 0x800E2AAC
  * @note Size: 0x84
+ * @note Match: 100%
  *
- * TRUE 100% - landed and independently verified via tools/elfutil.py
- * rawdiff before this file grew to cover the rest of its real source TU.
+ * EXI unlock-transfer callback: fires the card's unlockCallback with
+ * CARD_RESULT_UNLOCKED or CARD_RESULT_NOCARD depending on
+ * EXIProbe(channel).
  */
 void __CARDUnlockedHandler(s32 channel, OSContext *context) {
     CARDControl *card;
@@ -621,11 +622,12 @@ void CARDInit(void) {
 /**
  * @note Address: 0x800E36FC
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Real Dolphin SDK function `__CARDGetFontEncode`, already prototyped in
- * include/dolphin/card.h - returns the real __CARDEncode cached by
+ * Real Dolphin SDK function `__CARDGetFontEncode`, already prototyped
+ * in include/dolphin/card.h - returns the real __CARDEncode cached by
  * CARDInit above (storage now claimed/retyped in
- * game/OSInternalStateGap4b.c). TRUE 100%.
+ * game/OSInternalStateGap4b.c).
  */
 u16 __CARDGetFontEncode(void) {
     return __CARDEncode;

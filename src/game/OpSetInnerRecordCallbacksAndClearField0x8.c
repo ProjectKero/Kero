@@ -9,14 +9,15 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /**
  * @note Address: 0x800294B4
  * @note Size: 0x9C
+ * @note Match: 100%
  *
  * Entry 30 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `inner = ((void*)list[-3])->unk74`. Same
- * ResolveRelOffsetEntry-or-NULL forwarding shape as MaybeForwardResolvedOffsetToHelper0x10.c,
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
+ * ((void*)list[-3])->unk74`. Same ResolveRelOffsetEntry-or-NULL
+ * forwarding shape as MaybeForwardResolvedOffsetToHelper0x10.c,
  * applied twice: `list[-2]` gates the arg to `fn_80137F1C(inner+0x10,
  * arg)`, `list[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
- * Finally zeroes `inner->unk8`. True 100%.
+ * Finally zeroes `inner->unk8`.
  */
 void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

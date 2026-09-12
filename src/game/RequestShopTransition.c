@@ -4,10 +4,8 @@
 /**
  * @note Address: 0x8002AE5C
  * @note Size: 0x18
+ * @note Match: 100%
  *
- * true 100% - see game/RequestBottleCapTransition.c for why the flags-OR
- * must come before the index store (a register-allocation tie-break,
- * not a logic difference).
  * Requests a transition to game state 5 (item Shop, per
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
  * MaybeRequestBottleCapTransition (game/RequestBottleCapTransition.c).

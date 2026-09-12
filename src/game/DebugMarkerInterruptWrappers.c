@@ -4,11 +4,11 @@
 /**
  * @note Address: 0x8011F158
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Transparent OSDisableInterrupts() wrapper. Called (with no args, its
  * own return value discarded) throughout MaybeRunDebugMarkerCallback
- * (game/DebugMarker.c) to bracket each stage. True 100%. Graduated out
- * of the sweep pile.
+ * (game/DebugMarker.c) to bracket each stage.
  */
 void Thunk_8011F158(void) {
     OSDisableInterrupts();
@@ -17,11 +17,12 @@ void Thunk_8011F158(void) {
 /**
  * @note Address: 0x8011F178
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Sibling of Thunk_8011F158 above (retail-contiguous, immediately
  * following it): transparent OSEnableInterrupts() wrapper, used to
  * close each bracketed stage in MaybeRunDebugMarkerCallback
- * (game/DebugMarker.c). True 100%.
+ * (game/DebugMarker.c).
  */
 void Thunk_8011F178(void) {
     OSEnableInterrupts();

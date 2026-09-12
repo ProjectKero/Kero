@@ -60,11 +60,13 @@ static DSError TRKSendACK(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F45D8
  * @note Size: 0xB8
+ * @note Match: 100%
  *
- * Real, standalone (non-inlined) TRKStandardACK - the only one of the 3
- * "USEFUL STATICS"-class helpers in this file that keeps a real compiled
- * body in retail (matches ac-decomp's own non-static TRKStandardACK
- * exactly, including its size). True 100%.
+ * Formats a standard command/reply-error ACK into `msg` via
+ * TRKMessageIntoReply, then sends it (with up to 3 retries) via
+ * TRKSendACK. The only one of this file's 3 ACK-related static helpers
+ * that keeps a real standalone compiled body in retail rather than being
+ * fully inlined.
  */
 DSError TRKStandardACK(MessageBuffer *msg, MessageCommandID commandID, DSReplyError replyError) {
     TRKMessageIntoReply(msg, commandID, replyError);

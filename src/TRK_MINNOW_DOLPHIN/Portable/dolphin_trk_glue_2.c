@@ -64,42 +64,13 @@ typedef struct TRKUartRxState {
 /**
  * @note Address: 0x800F700C
  * @note Size: 0xF0
+ * @note Match: 100%
  *
- * Landed 2026-09-04 against ac-decomp's real source (dolphin_trk_glue.c).
- * ac-decomp's own real TRKPollUART/TRKReadUARTN wrappers around
- * gDBCommTable.poll_func()/read_func() have NO standalone symbol in
- * either this build or ac-decomp's own GAFE01_00 reference build
- * (confirmed via that build's symbols.txt - the gap between
- * ReserveEXI2Port and EnableEXI2Interrupts there is exactly
- * TRKReadUARTPoll+WriteUART1+WriteUARTFlush's combined size, 0xF0+0x28+
- * 0xE0=0x1F8, with no room for 3 more standalone functions) - both are
- * always fully inlined at their own (and every other) call site, so their
- * bodies are written inline here directly rather than as separate calls.
- * gDBCommTable's fields are all declared as plain `void (*)(void)` in
- * this project's own trk.h (matching how InitMetroTRKCommTable's real
- * assignments cast every real backend function down to that one common
- * pointer type) - cast back up to the real calling shape at each call
- * site here, matching ac-decomp's own DBCommReadFunc-style typed field
- * (this project just resolved that typedef to `void(*)(void)` instead of
- * keeping named typedefs, same simplification already used throughout
- * dolphin_trk_glue_3.c's own InitMetroTRKCommTable assignments).
- *
- * CLOSED 2026-09-04: true 100% (raw_bytes_match confirmed). The prior
- * 42-raw-diff gap (retail assigns the lbl_8026D808 base pointer to r30 and
- * `arg0` to r31, our compile picked the opposite) was NOT a real MWCC -O4
- * tie-break - it was this file's own per-field `#define gReadPos (*(s32*)
- * (lbl_8026D808+0x4))`-style macros defeating the optimizer's ability to
- * recognize repeated field accesses as the SAME base pointer: each macro
- * expansion re-derives its own fresh `lis/addi`, so MWCC never gets the
- * chance to notice retail's real shape (one base-pointer computed ONCE and
- * reused for every field, matching a genuine struct). Replacing the
- * per-field macros with a single `TRKUartRxState *rx = (TRKUartRxState *)
- * lbl_8026D808;` cast at function entry, then accessing fields via
- * `rx->field`, reproduced retail's exact r30-reuse shape and closed this
- * function outright with zero other changes - confirming retail's real
- * source genuinely treats this blob as one struct, not 4 separate raw
- * offsets (same "codegen-SHAPE fix reveals real source type" lesson as
- * elsewhere in this project's register-tiebreak playbook).
+ * Real TRKReadUARTPoll, ported from ac-decomp's dolphin_trk_glue.c.
+ * Refills the UART read buffer via gDBCommTable.poll_func()/read_func()
+ * when exhausted (inlining ac-decomp's separate TRKPollUART/TRKReadUARTN,
+ * which retail always inlines at every call site), then pops one byte
+ * into *arg0.
  */
 UARTError TRKReadUARTPoll(u8 *arg0) {
     TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;
@@ -130,10 +101,10 @@ UARTError TRKReadUARTPoll(u8 *arg0) {
 /**
  * @note Address: 0x800F70FC
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * True 100% (raw_bytes_match confirmed), appended (exactly contiguous
- * with TRKReadUARTPoll above, matching ac-decomp's own real address
- * order).
+ * Writes one byte into the UART TX buffer (gWriteBuf) at the current
+ * write position and advances it; always returns 0.
  */
 UARTError WriteUART1(u8 data) {
     TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;
@@ -144,43 +115,13 @@ UARTError WriteUART1(u8 data) {
 /**
  * @note Address: 0x800F7124
  * @note Size: 0xE0
+ * @note Match: 100%
  *
- * Appended (exactly contiguous with WriteUART1 above). Same inline-
- * TRKWriteUARTN pattern as TRKReadUARTPoll's inline TRKReadUARTN above -
- * no standalone symbol exists for it either.
- *
- * CLOSED 2026-09-04: true 100% (raw_bytes_match confirmed), in 3 stacked
- * fixes on top of TRKReadUARTPoll's struct-overlay fix above:
- * 1. Same per-field-macro-defeats-CSE root cause as TRKReadUARTPoll -
- *    switching to the `TRKUartRxState *rx` struct overlay let MWCC
- *    recognize `gWriteBuf[gWritePos] = 0; gWritePos++;` as a real
- *    register-promotable induction variable, which in turn (unexpectedly)
- *    unlocked the exact 8x-unrolled mtctr/bdnz zero-fill idiom retail has -
- *    the "auto-unroller doesn't trigger" symptom documented elsewhere in
- *    this project (AllocTask.c/SongBankTable.c) was actually a downstream
- *    SYMPTOM of the aliasing-through-a-raw-macro problem here, not an
- *    independent unroller limitation: once `pos` is a plain register-local
- *    induction variable (hoisted via `s32 pos = rx->writePos;` before the
- *    loop, written back via `rx->writePos = pos;` after), the unroller
- *    engages on its own, no pragma/attribute needed.
- * 2. The post-loop writeback and the post-`gDBCommTable.write_func()` call
- *    reset both need a FRESH `(TRKUartRxState *) lbl_8026D808` cast (or
- *    the even plainer `*(s32 *) lbl_8026D808 = 0`) rather than reusing the
- *    entry-computed `rx` pointer - MWCC's CSE will otherwise keep the
- *    whole struct pointer alive in a callee-saved register across the
- *    `gDBCommTable.write_func` indirect call just to save re-deriving it
- *    (address values survive any call, so this is legal, just not what
- *    retail's compile chose) or across the unroll loop's own body,
- *    costing exactly the same "wrong-register-alive-across-a-gap" shape
- *    as [[kero_register_tiebreak_playbook]]'s general call-arg/gap lever.
- * 3. Once the shape matched, only a genuine call-argument/statement-order
- *    tie remained in the trailing `(writeErr==0)?0:-1` idiom shared with
- *    `gWritePos=0` - capturing the call's result into its own named
- *    `writeErr` local FIRST, computing `readErr` from it SECOND, and only
- *    THEN resetting `gWritePos` (moving the reset to be the LAST statement
- *    instead of the middle one) matched retail's real instruction order
- *    exactly. This project's declaration/statement-order levers apply to
- *    inlined-callee code exactly as they do to hand-written code.
+ * Real inlined TRKWriteUARTN (retail has no standalone symbol for it,
+ * matching TRKReadUARTPoll's own inlined TRKPollUART/TRKReadUARTN).
+ * Zero-fills the UART TX buffer from the current write position up to
+ * 0x800 bytes, then, if any bytes were written, flushes them via
+ * gDBCommTable.write_func() and resets the write position.
  */
 UARTError WriteUARTFlush(void) {
     TRKUartRxState *rx = (TRKUartRxState *) lbl_8026D808;

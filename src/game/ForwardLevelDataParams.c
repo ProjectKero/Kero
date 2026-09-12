@@ -9,12 +9,13 @@
 /**
  * @note Address: 0x80025E70
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * True 100%. First of a cohesive trio (see MaybeForwardLevelDataParams2/1
- * below, retail-contiguous) forwarding argSlots values plus g_levelData
- * into a helper's own request-block-style call: 2-arg variant, forwards
- * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only through
- * g_actorInitValueHandlers.
+ * First of a cohesive trio (see MaybeForwardLevelDataParams2/1 below,
+ * retail-contiguous) forwarding argSlots values plus g_levelData into
+ * a helper's own request-block-style call: 2-arg variant, forwards
+ * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only
+ * through g_actorInitValueHandlers.
  */
 void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
 
@@ -24,10 +25,11 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80025EB0
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardLevelDataParams3 above (retail-contiguous,
- * immediately following it): 0-arg variant, forwards only g_levelData to
- * fn_800988C4. True 100%.
+ * immediately following it): 0-arg variant, forwards only g_levelData
+ * to fn_800988C4.
  */
 void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
 
@@ -37,13 +39,14 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80025EE4
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into
  * fn_800988F8. `list[-4]` is resolved through ResolveRelOffsetEntry
  * against dest->ownerPtr; `list[-2]`'s float gets scaled by a
  * kPi/kHalfCircleDegrees ratio (angle/scale constants used
- * project-wide). True 100%.
+ * project-wide).
  */
 void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
     extern const f32 kPi;

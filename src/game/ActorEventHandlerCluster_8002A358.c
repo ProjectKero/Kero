@@ -12,14 +12,11 @@
 /**
  * @note Address: 0x8002A358
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a getter, store its return value
- * into dest->result - same "dest+0x10" result-buffer convention as
- * game/GetActorExtraDataField.c. Reached only through
- * g_actorInitValueHandlers, no direct bl callers. This pair
- * (_20 1-arg, _21 0-arg) is retail-contiguous, graduated together as one
- * unit. True 100%.
+ * Stores fn_80094AD0(list[-1])'s return value into dest->result (same
+ * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
+ * Reached only through g_actorInitValueHandlers.
  */
 void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
 
@@ -29,10 +26,10 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002A38C
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Sibling of MaybeForwardValueToDestField0x10_20 above
- * (retail-contiguous, immediately following it): 0-arg variant, forwards
- * fn_80094BD0's return value instead. True 100%.
+ * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
+ * of MaybeForwardValueToDestField0x10_20).
  */
 void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
     /* fn_80094BD0's real return type (u8) is a genuine, unfixable
@@ -50,11 +47,11 @@ void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002A3BC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_80094BD8 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_80094BD8 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
     fn_80094BD8(*(s32 *) ((u8 *) ctx - 4));
@@ -63,13 +60,12 @@ void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002A3E0
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards the global byte lbl_8029C156 into dest->result -
- * neighbors the unlock-flag cluster (game/ApplyUnlockMask.c,
- * game/SetUnlockRecordFlag3.c) address-wise, suggesting an
- * unlock-related state byte, but not independently confirmed. Graduated
- * out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards the global byte lbl_8029C156 into dest->result; it
+ * sits address-adjacent to the unlock-flag cluster
+ * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
 void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
     extern u8 lbl_8029C156;
@@ -346,14 +342,13 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002A670
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards the already-named StartNewGameSetup's return
- * value into dest->result. Sibling of
- * MaybeForwardStartNewGameSetupWithSeed below (retail-contiguous,
- * immediately following it) - together they look like plain vs.
- * seeded-order variants of starting a new game. Graduated out of the
- * sweep pile as one unit.
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards StartNewGameSetup's return value into dest->result.
+ * Sibling of MaybeForwardStartNewGameSetupWithSeed below
+ * (retail-contiguous, immediately following it) - together they look
+ * like plain vs. seeded-order variants of starting a new game.
  */
 void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
 
@@ -363,11 +358,11 @@ void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002A6A0
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardStartNewGameSetup above (retail-contiguous,
- * immediately preceding it): calls the already-named
- * SeedNewGameRandomOrder first, then StartNewGameSetup, storing its
- * return value into dest->result. True 100%.
+ * immediately preceding it): calls SeedNewGameRandomOrder first, then
+ * StartNewGameSetup, storing its return value into dest->result.
  */
 void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
 
@@ -394,14 +389,15 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002A6FC
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards a boolean (g_currentSaveSlot's own +0xB6
- * bgmVolume field, include/game/GameSettings.h/SaveSlotState.h, tested
- * nonzero rather than compared to a specific level) into dest->result -
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
+ * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
+ * rather than compared to a specific level) into dest->result -
  * g_currentSaveSlot is the same already-confirmed struct
  * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
- * different field, +0xB6 vs +0x7C). Graduated out of the sweep pile.
+ * different field, +0xB6 vs +0x7C).
  */
 void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
     dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);

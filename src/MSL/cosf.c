@@ -3,9 +3,9 @@
 /**
  * @note Address: 0x800FE9CC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Thin f32-narrowing wrapper around cos(). True 100%. Graduated out of
- * the sweep pile.
+ * Thin f32-narrowing wrapper around cos().
  */
 f32 cosf(f32 x) {
     return (f32) cos((f64) x);

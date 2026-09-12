@@ -22,10 +22,11 @@ extern f32 kDegToRad;
 /**
  * @note Address: 0x8002B608
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Event-forwarder: forwards 2 argSlots values into fn_8005517C, storing
  * its return in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8005517C(list[-2], list[-1]);
@@ -34,14 +35,13 @@ void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B640
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100%. Forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag,
- * discarding its return value. Retail passes 2 extra always-zero
- * arguments the callee doesn't read - MaybeCheckAndMarkSlotFlag's real
- * signature has 3 params, not the 1 its own file currently declares
- * (that extern needs updating to match). This is the
- * previously-unidentified 0x8002B658 caller mentioned in
- * game/CheckAndMarkSlotFlag.c's doc comment.
+ * Forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, discarding
+ * its return value. Retail passes 2 extra always-zero arguments the
+ * callee doesn't read - MaybeCheckAndMarkSlotFlag's real signature
+ * has 3 params, not the 1 its own file currently declares (that
+ * extern needs updating to match).
  */
 void OpForwardOneValue1(ActorEventRecord *dest, s32 *list) {
     MaybeCheckAndMarkSlotFlag((void *) ARG(s32, 1), 0, 0);
@@ -74,12 +74,11 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B6C8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * True 100%. Byte-for-byte identical shape to game/ForwardOneValue1.c
- * (including the 2 always-zero unused trailing args - fn_800512A8
- * likely takes the same real 3-param signature as
- * MaybeCheckAndMarkSlotFlag), forwarding to fn_800512A8 instead.
- * Target not independently landed.
+ * Byte-for-byte identical shape to game/ForwardOneValue1.c (including
+ * the 2 always-zero unused trailing args), forwarding to fn_800512A8
+ * instead.
  */
 void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *list) {
     fn_800512A8(list[-1], 0, 0);
@@ -118,13 +117,11 @@ void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B748
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeDecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c,
- * formerly fn_80051DCC) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeDecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue13(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
@@ -133,13 +130,11 @@ void MaybeForwardActorInitValue13(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B76C
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeIncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c,
- * formerly fn_80051DE0) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeIncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue14(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
@@ -148,12 +143,13 @@ void MaybeForwardActorInitValue14(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B790
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 3 int argSlots, the `list` pointer itself,
  * and 2 float argSlots into fn_80051DF4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80051DF4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);
@@ -162,12 +158,11 @@ void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B7D8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardPoolFieldToReleaseNode.c, forwarding to the
- * already-named-but-unimplemented MaybeReleasePoolNodeChain instead
- * (likely the same 2-param, first-arg-unused ABI as MaybeReleasePoolNode
- * - see game/ReleasePoolNode.c - but not independently confirmed).
+ * Byte-for-byte identical shape to game/ForwardPoolFieldToReleaseNode.c,
+ * forwarding to MaybeReleasePoolNodeChain
+ * (game/MaybeReleasePoolNodeChain.c) instead.
  */
 void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, s32 *list) {
     MaybeReleasePoolNodeChain(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) list[-1]);
@@ -189,12 +184,13 @@ void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B838
  * @note Size: 0x4C
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal, and
- * 3 more int argSlots into fn_800529E4, storing its return in
+ * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal,
+ * and 3 more int argSlots into fn_800529E4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_800529E4(list[-5], list[-4], 0, list[-3], list[-2], list[-1]);
@@ -203,12 +199,13 @@ void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B884
  * @note Size: 0x44
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 3 int argSlots, the `list` pointer itself,
- * and 1 float argSlot into fn_8004A3CC, storing its return in
+ * Event-forwarder: forwards 3 int argSlots, the `list` pointer
+ * itself, and 1 float argSlot into fn_8004A3CC, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004A3CC(list[-4], list[-3], list[-2], (void *) list, *(f32 *) &list[-1]);
@@ -243,13 +240,11 @@ void OpForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B8FC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeDecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c,
- * formerly fn_8004C28C) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeDecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue15(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
@@ -258,13 +253,11 @@ void MaybeForwardActorInitValue15(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B920
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeIncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c,
- * formerly fn_8004C2A0) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeIncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue16(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
@@ -273,12 +266,13 @@ void MaybeForwardActorInitValue16(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B944
  * @note Size: 0x48
+ * @note Match: 100%
  *
- * Event-forwarder: forwards 3 int argSlots, the `list` pointer itself,
- * and 2 float argSlots into fn_8004C2B4, storing its return in
- * dest->result. Same "spawn"-shaped argument pattern as the other
+ * Event-forwarder: forwards 3 int argSlots, the `list` pointer
+ * itself, and 2 float argSlots into fn_8004C2B4, storing its return
+ * in dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004C2B4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);

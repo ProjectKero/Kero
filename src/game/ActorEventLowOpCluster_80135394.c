@@ -51,11 +51,12 @@ void OpShiftLeft(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801353FC
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Unary stack-VM opcode: complements the current top of argSlots in
  * place (`nor r0,r0,r0` = bitwise NOT). No push/pop - argSlotIndex is
  * unchanged, confirming argSlots[argSlotIndex] (not argSlotIndex-1) is
- * this table's own "current top" slot. True 100%.
+ * this table's own "current top" slot.
  */
 void OpBitwiseNot(ActorEventRecord *dest) {
     dest->argSlots[dest->argSlotIndex] = ~dest->argSlots[dest->argSlotIndex];
@@ -98,11 +99,12 @@ void OpPushIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135494
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Reads one inline 16-bit operand and pushes argSlots[field0xC +
- * operand] directly (a "load local" opcode - the direct, statically-
- * known-local sibling of OpPushIndirect's runtime-resolved fetch).
- * True 100%.
+ * operand] directly (a "load local" opcode - the direct,
+ * statically-known-local sibling of OpPushIndirect's runtime-resolved
+ * fetch).
  */
 void OpPushLocal(ActorEventRecord *dest) {
     s32 operand;

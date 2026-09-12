@@ -109,12 +109,14 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029ACC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry 17 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. The read-counterpart of OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
+ * (.data:0x80166C58, see game/ActorEventRecord.h). The
+ * read-counterpart of
+ * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
  * `record->result = (list[-1] <= 0x280) ? lbl_80262AD8[list[-1] - 1]
- * : 0`. True 100%.
+ * : 0`.
  */
 void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -129,13 +131,13 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80029B00
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Entry 141 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record->result = ResolveRelOffsetEntry(
- * record->ownerPtr, list[-2])[list[-1] + 1]` - a struct-array-subscript
- * read one slot past the resolved index, same trick as
- * GetArrayElementField0xC.c. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
+ * ResolveRelOffsetEntry(record->ownerPtr, list[-2])[list[-1] + 1]` -
+ * a struct-array-subscript read one slot past the resolved index,
+ * same trick as GetArrayElementField0xC.c.
  */
 void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -148,12 +150,13 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list
 /**
  * @note Address: 0x80029B54
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry 129 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record`/`list` beyond `list[-1]` are dead. If
- * `list[-1]` is non-zero, calls `fn_8012ED64(1, 0xF0000F, 0xA, 5)`;
- * otherwise calls `ClearPadSlotFlags(1)`. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`list`
+ * beyond `list[-1]` are dead. If `list[-1]` is non-zero, calls
+ * `fn_8012ED64(1, 0xF0000F, 0xA, 5)`; otherwise calls
+ * `ClearPadSlotFlags(1)`.
  */
 void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -324,13 +327,13 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029E80
  * @note Size: 0x44
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
+ * Reached only through g_actorInitValueHandlers. Forwards
  * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
  * return into dest->result - same "self plus N values" shape as the
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
- * dereferenced global) as the leading arg. Graduated out of the sweep
- * pile - target fn_80134C74 not independently landed.
+ * dereferenced global) as the leading arg.
  */
 void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
     extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);
@@ -430,11 +433,12 @@ void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80029F88
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardClearActorFlag0xC0Field0x16 above
- * (retail-contiguous, immediately preceding it): unconditionally sets bit
- * 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own +0x4D4
- * field - the same field the sibling clears/zeroes. True 100%.
+ * (retail-contiguous, immediately preceding it): unconditionally sets
+ * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
+ * +0x4D4 field - the same field the sibling clears/zeroes.
  */
 void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest) {
     dest->flags2 |= 0x40;

@@ -32,14 +32,15 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80028B24
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry 381 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Stores `list[-1]` (an actor
- * pointer) into `g_actorManager`'s own pointer array at `+0x2c`,
- * indexed by `list[-2]`, then masks that same actor's `+0x10` flags
- * word down to just 2 bits (0x20000040). `list[-1]` is re-read fresh
- * from memory for the second use rather than cached. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * Stores `list[-1]` (an actor pointer) into `g_actorManager`'s own
+ * pointer array at `+0x2c`, indexed by `list[-2]`, then masks that
+ * same actor's `+0x10` flags word down to just 2 bits (0x20000040).
+ * `list[-1]` is re-read fresh from memory for the second use rather
+ * than cached.
  */
 void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -116,10 +117,10 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028C60
  * @note Size: 0x80
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8002860C_text.s).
  * Identical to MaybeQueueActorSpawnA immediately above but pushes onto
- * g_actorManager's +0x20 list instead of +0x24. True 100%.
+ * g_actorManager's +0x20 list instead of +0x24.
  */
 void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *list) {
     u8 *node = (u8 *) list[-2];
@@ -177,10 +178,10 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) 
 /**
  * @note Address: 0x80028D28
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_8002B608.c/2.c, forwarding to fn_80031980
- * instead. Target not independently landed.
+ * Forwards to fn_80031980 (same shape as
+ * game/ActorEventHandlerCluster_8002B608.c/2.c).
  */
 void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
     fn_80031980(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
@@ -211,10 +212,10 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028D84
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_8002B608.c/2.c/3.c, forwarding to
- * fn_80032148 instead. Target not independently landed.
+ * Forwards to fn_80032148 (same shape as
+ * game/ActorEventHandlerCluster_8002B608.c/2.c/3.c).
  */
 void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
     fn_80032148(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
@@ -223,14 +224,15 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028DB0
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Entry 206 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-5])->
- * unk74`; forwards `{list[-4],list[-3],list[-2]}` as a Vec3 to
- * `fn_80140DE4(inner+0x10, vec3)`, then writes `(kPi *
- * list[-1]) / kHalfCircleDegrees` into `inner->unk1c` - the same
- * angle/scale-ratio formula used by ForwardLevelDataParams.c. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-5])->unk74`; forwards
+ * `{list[-4],list[-3],list[-2]}` as a Vec3 to
+ * `fn_80140DE4(inner+0x10, vec3)`, then writes `(kPi * list[-1]) /
+ * kHalfCircleDegrees` into `inner->unk1c` - the same angle/scale-ratio
+ * formula used by ForwardLevelDataParams.c.
  */
 void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -249,13 +251,14 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *li
 /**
  * @note Address: 0x80028E24
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Entry 52 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `inner = ((void*)list[-2])->unk74`. If
- * `list[-1] > 0`, resolves `ResolveRelOffsetEntry(record->ownerPtr,
- * list[-1]) + 4` as the second argument to `fn_801396C0(inner+0x10,
- * arg2)`, else passes NULL. Finally zeroes `inner->unk8`. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
+ * ((void*)list[-2])->unk74`. If `list[-1] > 0`, resolves
+ * `ResolveRelOffsetEntry(record->ownerPtr, list[-1]) + 4` as the
+ * second argument to `fn_801396C0(inner+0x10, arg2)`, else passes
+ * NULL. Finally zeroes `inner->unk8`.
  */
 void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -276,13 +279,14 @@ void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *list
 /**
  * @note Address: 0x80028E84
  * @note Size: 0x18
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Reads
- * `list[-1]`'s own extra-data buffer (+0x74) and extracts bit 0xD of its
- * +6 u16 flags field into dest->result - the same +6 flags word other
+ * Reached only through g_actorInitValueHandlers. Reads `list[-1]`'s
+ * own extra-data buffer (+0x74) and extracts bit 0xD of its +6 u16
+ * flags field into dest->result - the same +6 flags word other
  * confirmed handlers in this cluster clear/set (see
- * game/SetActorExtraDataFloatField0xC.c's 0x2000 bit, one bit higher).
- * Graduated out of the sweep pile.
+ * game/SetActorExtraDataFloatField0xC.c's 0x2000 bit, one bit
+ * higher).
  */
 void MaybeForwardExtraDataField0x6Bit(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -302,13 +306,14 @@ typedef struct {
 /**
  * @note Address: 0x80028E9C
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Entry 50 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-3])->
- * unk74`. Looks up `g_actorManager->unk4c`'s table by `list[-2]->unk14`
- * and `list[-1]->unk14` (both u16 indices) and stores each looked-up
- * entry's field into `inner->unk10`/`inner->unk14`. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-3])->unk74`. Looks up `g_actorManager->unk4c`'s
+ * table by `list[-2]->unk14` and `list[-1]->unk14` (both u16 indices)
+ * and stores each looked-up entry's field into
+ * `inner->unk10`/`inner->unk14`.
  */
 void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -443,13 +448,14 @@ void OpSetActorMessageTexCacheSlot(void *owner, void *list) {
 /**
  * @note Address: 0x8002905C
  * @note Size: 0x84
+ * @note Match: 100%
  *
  * Entry 45 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-1])->
- * unk74`. Calls `fn_80141890` twice into a stack Vec3 temp, once with
- * `inner+0x10` and once with `inner+0x20`, copying each result back
- * into `inner+0x10..0x18` / `inner+0x20..0x28` respectively. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-1])->unk74`. Calls `fn_80141890` twice into
+ * a stack Vec3 temp, once with `inner+0x10` and once with
+ * `inner+0x20`, copying each result back into `inner+0x10..0x18` /
+ * `inner+0x20..0x28` respectively.
  */
 void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

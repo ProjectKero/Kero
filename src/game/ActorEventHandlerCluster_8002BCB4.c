@@ -8,13 +8,13 @@
 /**
  * @note Address: 0x8002BCB4
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 1 int argSlot and 4 float argSlots into
- * MaybeSpawnMeshParticleBurstActor (formerly fn_80039F0C - now
- * independently decompiled, see that file's own comment), storing its
- * return in dest->result. Same "spawn"-shaped argument pattern as the
- * other game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * MaybeSpawnMeshParticleBurstActor, storing its return in
+ * dest->result. Same "spawn"-shaped argument pattern as the other
+ * game/ForwardSpawnParamsN.c siblings. Reached only through
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *list) {
     dest->result = MaybeSpawnMeshParticleBurstActor(list[-5], *(f32 *) &list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
@@ -39,10 +39,10 @@ void OpForwardTwoValues16(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BD20
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardIntThreeFloats1.c, forwarding to
- * game/SetActorSubStateAnglesAt0x80.c instead.
+ * Forwards to game/SetActorSubStateAnglesAt0x80.c (same shape as
+ * game/ForwardIntThreeFloats1.c).
  */
 void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, s32 *list) {
     SetActorSubStateAnglesAt0x80((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);

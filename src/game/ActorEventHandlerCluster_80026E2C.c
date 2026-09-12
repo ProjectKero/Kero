@@ -10,13 +10,13 @@ extern void *lbl_8029C0D8;
 /**
  * @note Address: 0x80026E2C
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Defaults
+ * Reached only through g_actorInitValueHandlers. Defaults
  * `dest->result` to -1; if `list[-1]`'s own +0x16 field (the same
- * ActorEventRecord-adjacent state field read elsewhere in this cluster)
- * equals 4, instead reads its extra-data buffer's (+0x74) own +0x78 u16
- * field. Graduated out of the sweep pile - shape confirmed against the
- * same extra-data-buffer cluster as game/GetActorExtraDataField.c.
+ * ActorEventRecord-adjacent state field read elsewhere in this
+ * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
+ * own +0x78 u16 field.
  */
 void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -94,11 +94,11 @@ void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
 /**
  * @note Address: 0x80026EDC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8006FF98 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers
- * (0x80166C58, 508 entries)), no direct `bl` callers found.
+ * Forwards to fn_8006FF98 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue2(s32 unused, void *ctx) {
     fn_8006FF98(*(s32 *) ((u8 *) ctx - 4));

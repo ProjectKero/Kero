@@ -84,10 +84,10 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002E3A0
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_8002DC24.c, forwarding to fn_8005ADF4
- * instead. Target not independently landed.
+ * Forwards to fn_8005ADF4 (same shape as
+ * game/ActorEventHandlerCluster_8002DC24.c).
  */
 void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
     fn_8005ADF4(ARG(f32, 3), ARG(s32, 2), ARG(s32, 1));

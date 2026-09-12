@@ -65,11 +65,11 @@ void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002D4C4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CABC instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CABC (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
     fn_8007CABC(*(s32 *) ((u8 *) ctx - 4));
@@ -78,11 +78,11 @@ void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D4E8
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CB70 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CB70 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
     fn_8007CB70(*(s32 *) ((u8 *) ctx - 4));
@@ -91,11 +91,11 @@ void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D50C
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CBF0 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CBF0 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
     fn_8007CBF0(*(s32 *) ((u8 *) ctx - 4));
@@ -104,11 +104,12 @@ void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D530
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Event-forwarder: calls MaybeGetActorExtraDataFloatField0x2C
  * (game/GetActorExtraDataFloatField0x2C.c) with a single argSlot,
  * truncating its result to s32 in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardFloatResult1(ActorEventRecord *dest, s32 *list) {
     dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) list[-1]);
@@ -145,14 +146,12 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D5C8
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
- * store its return value into dest->result - same "dest+0x10"
- * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
- * variant's getter is the already-named MaybeGetActorSubStateFlagByte.
- * True 100%. Graduated out of the sweep pile.
+ * Calls MaybeGetActorSubStateFlagByte(list[-1]) and stores the result
+ * into dest->result (same "dest+0x10" result-buffer convention as
+ * game/GetActorExtraDataField.c). Reached only through
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *list) {
     dest->result = MaybeGetActorSubStateFlagByte((void *) list[-1]);
@@ -218,13 +217,10 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D68C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to fn_8007D358 (not independently
- * decompiled). Sandwiched among the g_actorInitValueHandlers-adjacent
- * ForwardXXX wrapper cluster around 0x8002D5xx-0x8002D7xx - its
- * trailing sibling MaybeForwardValueToDestField0x10_12 graduated out
- * to game/ActorEventHandlerCluster_8002D488.c. No confirmed caller found.
- * True 100%. Graduated out of the sweep pile.
+ * decompiled).
  */
 void Thunk_8002D68C(void) {
     fn_8007D358();
@@ -251,12 +247,10 @@ void MaybeForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D6E0
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed no-op
- * Nop_8007D640 (game/Nop_8007D640.c). Sandwiched among the
- * g_actorInitValueHandlers-adjacent ForwardXXX wrapper cluster around
- * 0x8002D5xx-0x8002D7xx. No confirmed caller found. True 100%.
- * Graduated out of the sweep pile.
+ * Transparent void(void) forwarder to the no-op Nop_8007D640
+ * (game/Nop_8007D640.c).
  */
 void Thunk_8002D6E0(void) {
     Nop_8007D640();
@@ -277,11 +271,10 @@ void MaybeForwardThreeValues2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D730
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to fn_8007D69C (not independently
- * decompiled). Sandwiched among the g_actorInitValueHandlers-adjacent
- * ForwardXXX wrapper cluster around 0x8002D5xx-0x8002D7xx. No
- * confirmed caller found. True 100%. Graduated out of the sweep pile.
+ * decompiled).
  */
 void Thunk_8002D730(void) {
     fn_8007D69C();

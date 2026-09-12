@@ -33,13 +33,14 @@ extern void *g_actorManager;
 /**
  * @note Address: 0x800295B8
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
- * `list[-1]`'s own +0x17 byte into dest->result - the same field
- * game/sweep's MaybeForwardSwapActorField0x17 (0x800296C8) both reads and
- * writes. Sibling of MaybeForwardActorField0x16 below (retail-contiguous,
- * immediately following it in this file, offset +0x16 instead).
- * Graduated out of the sweep pile as one unit.
+ * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * own +0x17 byte into dest->result - the same field
+ * MaybeForwardSwapActorField0x17 below (0x800296C8) both reads and
+ * writes. Sibling of MaybeForwardActorField0x16 below
+ * (retail-contiguous, immediately following it in this file, offset
+ * +0x16 instead).
  */
 void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -49,11 +50,13 @@ void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800295C8
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardActorField0x17 above (retail-contiguous,
- * immediately following it): byte-identical shape, offset +0x16 instead
- * of +0x17 - the same actor-adjacent state byte tested by
- * game/ActorEventHandlerCluster_80026E2C.c's MaybeForwardConditionalExtraDataField0x78. True 100%.
+ * immediately following it): byte-identical shape, offset +0x16
+ * instead of +0x17 - the same actor-adjacent state byte tested by
+ * game/ActorEventHandlerCluster_80026E2C.c's
+ * MaybeForwardConditionalExtraDataField0x78.
  */
 void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -122,12 +125,13 @@ void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800296C8
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. If
- * `list[-2]` (an actor pointer) is non-NULL, reads its own +0x17 byte
- * into dest->result (same field game/ForwardActorFields0x16And0x17.c's
- * MaybeForwardActorField0x17 reads) then overwrites it with `list[-1]` -
- * a read-then-swap on that byte. Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. If `list[-2]` (an
+ * actor pointer) is non-NULL, reads its own +0x17 byte into
+ * dest->result (same field game/ForwardActorFields0x16And0x17.c's
+ * MaybeForwardActorField0x17 reads) then overwrites it with
+ * `list[-1]` - a read-then-swap on that byte.
  */
 void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-2];
@@ -141,14 +145,15 @@ void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800296E8
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Entry 192 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = list[-4]`. Forwards
- * `{list[-3],list[-2],list[-1]}` as a Vec3 to `fn_80141AB8(base+0x44,
- * base+0x38, vec3, &lbl_80166450[1])` - the same fixed axis table used
- * elsewhere in this cluster, here at a constant index rather than one
- * selected by an argSlot. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `base = list[-4]`. Forwards `{list[-3],list[-2],list[-1]}` as a
+ * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
+ * &lbl_80166450[1])` - the same fixed axis table used elsewhere in
+ * this cluster, here at a constant index rather than one selected by
+ * an argSlot.
  */
 void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -164,12 +169,12 @@ void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *lis
 /**
  * @note Address: 0x8002973C
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Entry 443 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-2])->
- * unk74`; if non-NULL, clears the bits of `list[-1]` from `inner`'s own
- * first word. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-2])->unk74`; if non-NULL, clears the bits of
+ * `list[-1]` from `inner`'s own first word.
  */
 void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -185,12 +190,13 @@ void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80029760
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Entry 442 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-2])->
- * unk74`; if non-NULL, ORs the bits of `list[-1]` into `inner`'s own
- * first word - the OR-counterpart of OpAndcActorExtraDataFlagBits.c's ANDC. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-2])->unk74`; if non-NULL, ORs the bits of
+ * `list[-1]` into `inner`'s own first word - the OR-counterpart of
+ * OpAndcActorExtraDataFlagBits above.
  */
 void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -345,13 +351,14 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list
 /**
  * @note Address: 0x800298B8
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
- * `list[-1]`'s own +0x8 s32 field directly into dest->result - notably
- * reads the actor pointer itself, NOT its extra-data buffer (+0x74) like
- * most siblings in this cluster (its m2c-guessed name kept the
- * "ExtraDataField" label from that family even though this one bypasses
- * the +0x74 indirection). Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * own +0x8 s32 field directly into dest->result - notably reads the
+ * actor pointer itself, NOT its extra-data buffer (+0x74) like most
+ * siblings in this cluster (its m2c-guessed name kept the
+ * "ExtraDataField" label from that family even though this one
+ * bypasses the +0x74 indirection).
  */
 void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -425,11 +432,11 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029950
  * @note Size: 0x14
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Extracts a
- * 10-bit field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
- * dest->result. Graduated out of the sweep pile - real meaning of the
- * 10-bit sub-field unconfirmed.
+ * Reached only through g_actorInitValueHandlers. Extracts a 10-bit
+ * field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
+ * dest->result.
  */
 void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -480,11 +487,11 @@ void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800299D0
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards 3
- * argSlots values directly to the already-named AllocActor (see
- * game/AllocActor.c), storing the new actor pointer into dest->result.
- * Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. Forwards 3 argSlots
+ * values directly to AllocActor (game/AllocActor.c), storing the new
+ * actor pointer into dest->result.
  */
 void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *list) {
     dest->result = (s32) AllocActor(list[-3], list[-2], list[-1]);
