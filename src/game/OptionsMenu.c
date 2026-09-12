@@ -7,6 +7,7 @@
 #include "game/PlayUISound.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
+#include "game/HubTransition.h"
 
 extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
@@ -95,7 +96,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
             g_gameStateFlags |= 0x1000;
             return -1;
         }
-        return 3;
+        return HUB_PHASE_MAIN_MENU;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
@@ -114,7 +115,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
         g_gameSettings.seVolume = menuState->seVolume;
         g_gameSettings.controllerType = menuState->controllerType;
         MaybePlayUISound(0x179);
-        return 3;
+        return HUB_PHASE_MAIN_MENU;
     }
 
     if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {

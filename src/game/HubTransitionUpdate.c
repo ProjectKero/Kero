@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include "game/MainMenuState.h"
 #include "game/HubItem.h"
+#include "game/HubTransition.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/RenderPipelineState.h"
@@ -398,7 +399,7 @@ static inline void DrawMovieWaitBackground(HubItem *item, u8 *base) {
 
     DrawSharedHubBackground(item, base);
 
-    if (prevPhase == 3) {
+    if (prevPhase == HUB_PHASE_MAIN_MENU) {
         DrawMenuItemList(item, base);
     } else {
         DrawPulsingTitleBox(item, base + 0xd8);
@@ -719,10 +720,10 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         }
 
         phase = item->phase;
-        if (phase != 6) {
+        if (phase != HUB_PHASE_FIRST_BOOT) {
             if (item->xHeld != 0) {
                 if (item->helpOverlayHandle == NULL) {
-                    s32 mask = (phase == 4) ? 6 : 0;
+                    s32 mask = (phase == HUB_PHASE_OPTIONS_MENU) ? 6 : 0;
                     s32 growAmount = fn_800B9B10(9);
                     item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, growAmount);
                 }
@@ -748,16 +749,16 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
 
     phase = item->phase;
     switch (phase) {
-    case 0:
+    case HUB_PHASE_LOAD_SEQUENCE:
         DrawLoadingScreenBackground(item, base);
         break;
-    case 2:
+    case HUB_PHASE_TITLE_SCREEN:
         DrawTitleScreenBackground(item, base);
         break;
-    case 3:
+    case HUB_PHASE_MAIN_MENU:
         DrawMainMenuBackground(item, base);
         break;
-    case 4:
+    case HUB_PHASE_OPTIONS_MENU:
         DrawOptionsBackground(item, base);
         break;
     /* Real disasm's jump-table entries resolve to case bodies laid out in
@@ -766,10 +767,10 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
      * after case 5 in source numeric order - so the switch's own case
      * order here matches retail's real source order, not ascending value
      * order. */
-    case 8:
+    case HUB_PHASE_LANGUAGE_SETTING:
         DrawLanguageSelectBackground(item);
         break;
-    case 5:
+    case HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD:
         DrawMovieWaitBackground(item, base);
         break;
     default:

@@ -4,6 +4,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/PlayUISound.h"
 #include "game/NewGameSetup.h"
+#include "game/HubTransition.h"
 
 extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/LanguageSelectMenu.c's own comment */
 
@@ -132,7 +133,7 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
     if (pad->trg & PAD_BUTTON_START) {
         MaybePlayUISound(0x179);
         item->initialized = 0;
-        return 3;
+        return HUB_PHASE_MAIN_MENU;
     }
 
     item->promptScale += elapsedSeconds;

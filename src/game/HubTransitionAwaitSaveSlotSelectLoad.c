@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
+#include "game/HubTransition.h"
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/MaybeSetColorFadeWidgetThresholds.h"
 
@@ -30,8 +31,15 @@ extern f32 lbl_8029CC04;
  * @note Address: 0x80023958
  * @note Size: 0x134
  *
- * Phase 5 of g_hubTransitionHandlers - see game/HubTransition.c's own top
- * comment for the full phases 1/4/5 identification writeup. A loading-bar
+ * HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_hubTransitionHandlers - see
+ * game/HubTransition.c's own top comment for the full phases 1/4/5
+ * identification writeup. CONFIRMED reachable (corrected 2026-09-12 - an
+ * earlier pass here and in game/HubTransition.c had this as "no confirmed
+ * entry point found yet"): game/HubTransitionUpdate.c's own exhaustive
+ * return-value enumeration across all 10 g_hubTransitionHandlers entries
+ * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
+ * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
+ * this phase. A loading-bar
  * completion gate: runs the exact same MaybeSetColorFadeWidgetThresholds/fn_80140098 progress-
  * bar-widget setup call as game/OptionsLanguageSetting.c's own phase 8
  * (identical g_colorFadeWidget/lbl_801436A0/lbl_801436B0 globals and argument

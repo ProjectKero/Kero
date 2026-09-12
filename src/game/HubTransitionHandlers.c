@@ -30,6 +30,7 @@
  * rather than guessing a false struct shape. */
 
 #include <dolphin/types.h>
+#include "game/HubTransition.h"
 #include "game/MaybeRunHubTransitionLoadSequence.h"
 
 extern void MaybeHubTransitionForwardToConfirm(void);
@@ -43,16 +44,16 @@ extern void MaybeUpdateLanguageSettingScreen(void);
 extern void MaybeHubTransitionIdle(void);
 
 void *g_hubTransitionHandlers[116] = {
-    (void*) MaybeRunHubTransitionLoadSequence,
-    (void*) MaybeHubTransitionForwardToConfirm,
-    (void*) UpdateTitleScreenState,
-    (void*) UpdateMainMenuState,
-    (void*) MaybeUpdateSoundOptionsMenu,
-    (void*) MaybeHubTransitionAwaitSaveSlotSelectLoad,
-    (void*) MaybeHubTransitionFirstBoot,
-    (void*) MaybeHubTransitionEntry,
-    (void*) MaybeUpdateLanguageSettingScreen,
-    (void*) MaybeHubTransitionIdle,
+    (void*) MaybeRunHubTransitionLoadSequence,        /* HUB_PHASE_LOAD_SEQUENCE */
+    (void*) MaybeHubTransitionForwardToConfirm,       /* HUB_PHASE_FORWARD_TO_CONFIRM */
+    (void*) UpdateTitleScreenState,                   /* HUB_PHASE_TITLE_SCREEN */
+    (void*) UpdateMainMenuState,                      /* HUB_PHASE_MAIN_MENU */
+    (void*) MaybeUpdateSoundOptionsMenu,              /* HUB_PHASE_OPTIONS_MENU */
+    (void*) MaybeHubTransitionAwaitSaveSlotSelectLoad,/* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+    (void*) MaybeHubTransitionFirstBoot,              /* HUB_PHASE_FIRST_BOOT */
+    (void*) MaybeHubTransitionEntry,                  /* HUB_PHASE_ENTRY */
+    (void*) MaybeUpdateLanguageSettingScreen,         /* HUB_PHASE_LANGUAGE_SETTING */
+    (void*) MaybeHubTransitionIdle,                   /* HUB_PHASE_IDLE */
     (void*) 0x00000000, (void*) 0x020001e0, (void*) 0x00000000, (void*) 0x40003c00, (void*) 0x02000000, (void*) 0x028001e0,
     (void*) 0x00000000, (void*) 0x10003c00, (void*) 0x020301a4, (void*) 0x026301c4, (void*) 0x34000000, (void*) 0x40000400,
     (void*) 0x0016015f, (void*) 0x01360187, (void*) 0x10000000, (void*) 0x34000500, (void*) 0x0016015f, (void*) 0x01360187,

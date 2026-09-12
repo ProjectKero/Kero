@@ -3,6 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/LanguageMenu.h"
 #include "game/HubItem.h"
+#include "game/HubTransition.h"
 #include "game/SetProgressBarWidgetMode.h"
 #include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
@@ -94,7 +95,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
     case 2:
         fn_8012ED64(1, 0xF, 0xA, 5);
         if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
-            return 7;
+            return HUB_PHASE_ENTRY;
         }
         return -1;
     default:

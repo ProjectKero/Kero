@@ -3,6 +3,7 @@
 #include "game/MainMenuState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
+#include "game/HubTransition.h"
 
 extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see game/LanguageSelectMenu.c's own comment */
 extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target */
@@ -93,13 +94,24 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
         /* cursor-independent "quick start a new game" shortcut - see this
          * function's own header comment. */
         MaybePlayUISound(0x17B);
-        return 2;
+        return HUB_PHASE_TITLE_SCREEN;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm the highlighted item. */
         MaybePlayUISound(0x179);
-        return (menuState->cursor < 2) ? 5 : 4;
+        /* The (s32) casts on both branches are load-bearing, not decoration:
+         * MWCC computes an un-cast `cond ? HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
+         * : HUB_PHASE_OPTIONS_MENU` as having HubPhase's own enum type (despite
+         * both enumerators being plain `int` per the C standard), which
+         * disables the adjacent-integer-values optimization retail's own
+         * compile uses here (`subi/srwi/addi` computing 4+(cursor<2) directly)
+         * in favor of a bulkier branch-based li/cmplwi/bge/li sequence -
+         * confirmed via a real rebuild + raw_bytes_match regression (13 extra
+         * mismatching bytes) the first time this was written without the
+         * casts. Casting each branch back to `s32` restores the exact
+         * original byte-identical codegen. */
+        return (menuState->cursor < 2) ? (s32) HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) HUB_PHASE_OPTIONS_MENU;
     }
 
     if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {

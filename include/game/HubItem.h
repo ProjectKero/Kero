@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/LanguageMenu.h"
 #include "game/MessageTextureCacheEntry.h"
+#include "game/HubTransition.h"
 
 /*
  * The REAL, complete type of the single shared hub/menu scratch block every
@@ -83,8 +84,8 @@
  * union.
  */
 typedef struct HubItem {
-    u8 phase;             /* 0x00 - see game/MainMenuState.h */
-    u8 prevPhase;         /* 0x01 - see game/MainMenuState.h */
+    u8 phase;             /* 0x00 - a HubPhase value (game/HubTransition.h); see game/MainMenuState.h */
+    u8 prevPhase;         /* 0x01 - a HubPhase value (game/HubTransition.h); see game/MainMenuState.h */
     u8 initialized;       /* 0x02 - see game/MainMenuState.h; also reused by
                             * game/OptionsLanguageSetting.c's own phase 8 as
                             * a 0/1/2 sub-step counter, same "own byte 2"

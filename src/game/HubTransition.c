@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
+#include "game/HubTransition.h"
 
 /* `g_hubTransitionHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
@@ -166,8 +167,15 @@
  * SaveSlotSelectState.h for the full writeup. Not a title screen either
  * (it's mid-game, gated behind a real asset-streaming progress bar, using
  * the same widget setup call as game/OptionsLanguageSetting.c's phase 8).
- * Like phase 1, no confirmed entry point into this phase has been found
- * yet. */
+ *
+ * CORRECTED 2026-09-12 (this paragraph's own "no confirmed entry point"
+ * claim, below, was stale): game/HubTransitionUpdate.c's own later,
+ * exhaustive return-value enumeration across all 10 g_hubTransitionHandlers
+ * entries found phase 5 IS real - reached exclusively via
+ * `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
+ * (game/MainMenuState.c, TRUE 100% match) - so this phase is confirmed
+ * reachable, unlike phase 1 (see include/game/HubTransition.h's HubPhase
+ * enum for the current status of every phase). */
 
 /* Phase 9: an always-idle placeholder ("stay in place", never used as an
  * entry phase by anything found so far). */
@@ -185,5 +193,5 @@ s32 MaybeHubTransitionFirstBoot(void) {
 
     MaybeSetLanguageStringTables(1);
 
-    return 7;
+    return HUB_PHASE_ENTRY;
 }

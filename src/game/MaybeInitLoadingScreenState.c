@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/MaybeInitLoadingScreenState.h"
 #include "game/GameHeap.h"
+#include "game/HubTransition.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/fn_8012ED64.h"
@@ -37,13 +38,15 @@ extern u8 g_frameTimeNeedsReset;
  * generic per-level-entry cleanup sequence game/MaybeInitGashaponState.c/
  * game/MaybeInitVsArenaState.c's own comments already document.
  *
- * Allocates a 0x500-byte state blob (GameHeapAlloc, zeroed), sets its
- * own byte 0 to 7 (purpose unconfirmed - no sibling function reads this
- * state blob's fields yet), and stores it into lbl_8029C098 (this
- * screen's own private blob pointer, read by game/
- * MaybeExitLoadingScreenState.c but with a completely different real
- * struct shape/size accessed there - only a handful of its 0x500 bytes
- * are used by either landed function so far).
+ * Allocates a 0x500-byte state blob (GameHeapAlloc, zeroed) - this IS the
+ * real HubItem (include/game/HubItem.h), confirmed via
+ * game/HubTransitionUpdate.c's own identical GameHeapAlloc(0x500) callee
+ * - and seeds its own byte 0 (HubItem.phase) to HUB_PHASE_ENTRY, the hub
+ * dispatcher's real first phase (see include/game/HubTransition.h), then
+ * stores it into lbl_8029C098 (this screen's own private blob pointer,
+ * read by game/MaybeExitLoadingScreenState.c but with a completely
+ * different real struct shape/size accessed there - only a handful of
+ * its 0x500 bytes are used by either landed function so far).
  *
  * Finishes with the same shared g_colorFadeWidget/g_fadeStateWidget widget-setup
  * sequence this project's other MaybeInit*State siblings use verbatim
@@ -99,7 +102,7 @@ void MaybeInitLoadingScreenState(void) {
     fn_80140098(g_colorFadeWidget, 1);
     g_fadeStateWidget[0] = 0;
 
-    *(u8 *) state = 7;
+    *(u8 *) state = HUB_PHASE_ENTRY;
     lbl_8029C098 = state;
     fn_8012ED64(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;

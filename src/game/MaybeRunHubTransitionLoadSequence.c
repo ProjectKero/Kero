@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/MaybeRunHubTransitionLoadSequence.h"
 #include "game/HubItem.h"
+#include "game/HubTransition.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
 #include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
@@ -58,8 +59,8 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * promptScale; 4/9/14 = advance promptScale toward a fixed 1.0f
  * threshold, then re-fade FROM black (same as substate 0) and either
  * advance to the next substate or - once item->initialized reaches 9 at
- * this exact point - return 2 (the sequence's own "finished" sentinel,
- * every other path returns -1 "still running"); 5/10 = just reset
+ * this exact point - return HUB_PHASE_TITLE_SCREEN (the sequence's own
+ * "finished" sentinel, every other path returns -1 "still running"); 5/10 = just reset
  * item->cursor/promptScale and advance (no widget setup).
  *
  * NonMatching: real control-flow/branch-conditions/every named callee and
@@ -129,7 +130,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
                 item->initialized++;
                 return -1;
             }
-            return 2;
+            return HUB_PHASE_TITLE_SCREEN;
         }
         return -1;
 

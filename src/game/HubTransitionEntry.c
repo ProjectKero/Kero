@@ -4,6 +4,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/HubItem.h"
+#include "game/HubTransition.h"
 
 /* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
  * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
@@ -133,13 +134,13 @@ s32 MaybeHubTransitionEntry(HubItem *item) {
     item->titleCatBuffer = buf;
 
     if (g_prevGameStateIndex == -1) {
-        return 0;
+        return HUB_PHASE_LOAD_SEQUENCE;
     } else if (g_prevGameStateIndex == GAME_STATE_ATTRACT_MODE) {
-        return 2;
+        return HUB_PHASE_TITLE_SCREEN;
     } else if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
-        return 4;
+        return HUB_PHASE_OPTIONS_MENU;
     } else {
         MaybeSetAmbientSoundChannel(0, 1);
-        return 3;
+        return HUB_PHASE_MAIN_MENU;
     }
 }

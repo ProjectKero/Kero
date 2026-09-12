@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/HubTransition.h"
 
 /* Real per-instance state for the interactive main menu (phase 3 of
  * g_hubTransitionHandlers, see game/HubTransition.c's own top comment),
@@ -25,11 +26,12 @@
 typedef struct MainMenuState {
     u8 phase;           /* 0x00 - CONFIRMED (game/HubTransitionUpdate.c):
                           * the shared hub item's own current
-                          * g_hubTransitionHandlers phase index (0-9),
-                          * maintained by MaybeUpdateLoadingScreenState's
-                          * outer dispatcher, not by any individual phase
+                          * g_hubTransitionHandlers phase index, a HubPhase
+                          * value (game/HubTransition.h), maintained by
+                          * MaybeUpdateLoadingScreenState's outer
+                          * dispatcher, not by any individual phase
                           * handler - was `unk0[0]`. */
-    u8 prevPhase;       /* 0x01 - CONFIRMED: the phase transitioned FROM,
+    u8 prevPhase;       /* 0x01 - CONFIRMED: the phase (HubPhase, game/HubTransition.h) transitioned FROM,
                           * saved by the same outer dispatcher every time
                           * `phase` changes; MaybeHubTransitionAwaitSaveSlotSelectLoad/
                           * phase 5's own draw routine (game/HubTransitionUpdate.c)
