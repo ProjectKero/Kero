@@ -811,9 +811,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(NonMatching, "game/fn_8004E574.c"),    # fn_8004E574 (0x8004E574-0x8004EA90, size 0x51C): the 2nd of the 2 final deferred paired-single-math callees of LevelStateUpdate.c UpdateLevelState (see sibling fn_8003E8FC.c). Champion mode per-frame trail marker decal draw helper: builds an orthonormal decal-projection basis from a/b/c args (a right axis via Gram-Schmidt orthogonalization against c, an up axis via cross(c,right) - the same real cross-product idiom as ComputeTriangleNormal.c/fn_8003E8FC.c), packs {-right,-up,right,up,-c,c} into a local 24-float struct and forwards it plus g_actorManager->0x1C and widget to the still-undecompiled fn_800C98C0 (real 4-argument call confirmed via disasm). If widget->8 (a point count) is >0, walks widget->0x14 variable-length record list (kind 3/4 = GX_TRIANGLES/GX_QUADS, no default case, matches retail), emitting each vertex position+uvw plus a decal UV projected onto the right/up basis. m2c fails outright on this function own dynamic stack-realignment prologue (same class as fn_80088198.c/fn_8003E8FC.c) - confirmed via full ground-truth disasm instead. NonMatching, 55.8% fuzzy - every field/global/call/asm-block instruction verified correct via disasm; remaining gap is register/stack-slot allocation, expected given the size and register pressure (13+ live paired-single values), not chased further.
             Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
-            Object(Matching, "game/fn_8004F678.c"),
-            Object(Matching, "game/fn_8004F6A4.c"),  # TRUE 100%, closed via permuter (was 14/24 real word diffs) - see file's own doc comment.
-            Object(Matching, "game/fn_8004F704.c"),
+            Object(Matching, "game/fn_8004F6A4.c"),  # fn_8004F678 + fn_8004F704 fused in, address-contiguous (0x8004F678-0x8004F73C) - all TRUE 100%. fn_8004F6A4 itself closed via permuter (was 14/24 real word diffs) - see file's own doc comment.
             Object(Matching, "game/fn_8004F858.c"),  # fn_8004F884 fused in, address-contiguous (0x8004F858-0x8004F8B4) - both TRUE 100%.
             Object(Matching, "game/fn_80050F90.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
@@ -1056,8 +1054,7 @@ config.libs = [
             Object(Matching, "game/ClassifyBoxVsPlanes.c"),
             Object(Matching, "game/sweep/sweep_800C98C0.c"),
             Object(Matching, "game/fn_800C98EC.c"),
-            Object(Matching, "game/CheckAabbOverlap.c"),
-            Object(Matching, "game/fn_800CA24C.c"),
+            Object(Matching, "game/CheckAabbOverlap.c"),  # fn_800CA24C fused in, address-contiguous (0x800CA1DC-0x800CA310) - both TRUE 100%.
             Object(Matching, "game/fabsf.c"),
             Object(NonMatching, "game/fn_800CB860.c"),  # fn_800CB860: 93.3% fuzzy - runs still-undecompiled fn_800CAFAC's own node search against a point, pre-loading its out-record's distance field with the lbl_8029F13C sentinel; on success copies the found node's leading 4 floats into the shared lbl_80269940 cache and its kind byte into arg0+0x370. Sole residual is a 1-instruction sda21-load scheduling tie-break (hoisted 3 instructions earlier in retail), not chased further - see file's own comment.
             Object(NonMatching, "game/fn_800CB8D8.c"),  # first-time decompile of a previously fully-unclaimed gap; a sibling of game/fn_800CB860.c writing results into ctx+0x360 instead of the shared lbl_80269940 cache. Real 3-arg signature confirmed via ground-truth disasm (several existing K&R-style callers pass 4-5 args, matching this project's established K&R-call convention). NonMatching, 7/38 word-diffs, same length as retail - same sda21-load scheduling tie fn_800CB860.c's own comment documents, see file's own comment.
@@ -1215,8 +1212,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80010130.c"),
             Object(NonMatching, "game/fn_8001013C.c"),  # fn_8001013C: initializes an aspect-ratio-derived struct from a 2-float src, then plays UI sound 0x178. 16/46 raw diffs, all in the opening float-register scheduling - see file's own comment.
             Object(Matching, "game/fn_800101E4.c"),
-            Object(Matching, "game/fn_80010690.c"),
-            Object(Matching, "game/SetTargetIdAndFlag.c"),
+            Object(Matching, "game/fn_80010690.c"),  # SetTargetIdAndFlag fused in, address-contiguous (0x80010690-0x8001071C) - both TRUE 100%.
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
             Object(Matching, "game/fn_8001149C.c"),
             Object(NonMatching, "game/fn_80013024.c"),  # fn_80013024 (0x80013024-0x80013E44, size 0xE20): top-level per-state dispatcher for the actor movement/collision cluster filling this whole 0x800114F4-0x80021000 span - switches on obj->0x7A (via jumptable_80166498) to one of ~30 movement-state handlers, including the already-landed siblings fn_80020134/fn_80020874/fn_8001AF10/fn_8001B718/fn_8001A7B8/fn_800191D4/fn_80013E44/fn_80016ADC. Entry block forwards to fn_800071FC and, if the course isn't flagged done, writes 2 chained cross-product axes into the level's own course-state block, then returns before reaching the switch. See file's own top comment for the full writeup.
@@ -1491,8 +1487,7 @@ config.libs = [
             Object(Matching, "game/Nop_800AA830.c"),
             Object(Matching, "game/Nop_800AAB18.c"),
             Object(Matching, "game/Nop_800AB218.c"),
-            Object(Matching, "game/SetActorTexturedBlendState.c"),
-            Object(Matching, "game/fn_800ABD74.c"),
+            Object(Matching, "game/SetActorTexturedBlendState.c"),  # fn_800ABD74 fused in, address-contiguous (0x800ABC10-0x800ABDD4) - both TRUE 100%.
             Object(Matching, "game/fn_800ABFE0.c"),
             Object(NonMatching, "game/DispatchNodeListByKind.c"),  # walks a linked list, dispatches each node's +0x16 kind byte via a real jump table (jumptable_8024FCB8). Only residual is the accepted anonymous-vs-named jump-table symbol gap (2/101 raw diffs) - see file's own comment.
             Object(NonMatching, "game/fn_800ACD78.c"),    # fn_800ACD78 (0x800ACD78-0x800AD144, size 0x3CC): Champion mode's actor-manager per-frame DRAW helper (paired with the "tick" sibling fn_800AD144). Sets up 2 channel matrices, then - if actorManager->0x28 is set - computes the 8-corner world AABB centroid of that node (a real Gekko paired-single SIMD reduction, hand-transcribed as inline asm per this project's own ps_* convention) and stores a position-relative-to-centroid delta, a position copy, that delta normalized via the already-landed fn_80140E6C (game/Vec3NormalizeH.c - a real 1-arg call; an earlier pass here mistakenly inferred a 4-paired-register-arg shape from leftover-register liveness, corrected), and a final `(lbl_8029ECEC+1)*dot(delta,delta)` scalar re-derived algebraically from retail's real ps_madds0/ps_mul/ps_madd/ps_sum0 chain. The rest ticks a DVD stream buffer, applies a global fog zone's render options, and walks 2 node lists dispatching fn_80063760 per matching node. Fixed 2 real m2c argument-drop bugs (BuildNodeWorldAabbCorners's real 3rd-position node arg and fn_8012C874's real 1st-position corner-array-pointer arg, both "value already in register" reuses - see file's own top comment). Confirmed via m2c + full ground-truth disasm cross-check. NonMatching - the hand-transcribed asm block's logic is verified instruction-by-instruction but not proven byte-identical given the surrounding C loop's own register allocation; the rest is plain C confirmed field-for-field.

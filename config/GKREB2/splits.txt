@@ -249,10 +249,7 @@ game/fn_800101E4.c:
 	.text       start:0x800101E4 end:0x80010238
 
 game/fn_80010690.c:
-	.text       start:0x80010690 end:0x800106E4
-
-game/SetTargetIdAndFlag.c:
-	.text       start:0x800106E4 end:0x8001071C
+	.text       start:0x80010690 end:0x8001071C
 
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
@@ -869,14 +866,8 @@ game/fn_8004E574.c:
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
 
-game/fn_8004F678.c:
-	.text       start:0x8004F678 end:0x8004F6A4
-
 game/fn_8004F6A4.c:
-	.text       start:0x8004F6A4 end:0x8004F704
-
-game/fn_8004F704.c:
-	.text       start:0x8004F704 end:0x8004F73C
+	.text       start:0x8004F678 end:0x8004F73C
 
 game/fn_8004F858.c:
 	.text       start:0x8004F858 end:0x8004F8B4
@@ -1666,10 +1657,7 @@ game/Nop_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
 game/SetActorTexturedBlendState.c:
-	.text       start:0x800ABC10 end:0x800ABD74
-
-game/fn_800ABD74.c:
-	.text       start:0x800ABD74 end:0x800ABDD4
+	.text       start:0x800ABC10 end:0x800ABDD4
 
 game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
@@ -2198,10 +2186,7 @@ game/fn_800C98EC.c:
 	.text       start:0x800C98EC end:0x800C99F0
 
 game/CheckAabbOverlap.c:
-	.text       start:0x800CA1DC end:0x800CA24C
-
-game/fn_800CA24C.c:
-	.text       start:0x800CA24C end:0x800CA310
+	.text       start:0x800CA1DC end:0x800CA310
 
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC

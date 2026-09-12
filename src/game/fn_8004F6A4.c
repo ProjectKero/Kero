@@ -3,6 +3,29 @@
 extern void *g_levelData;
 
 /**
+ * @note Address: 0x8004F678
+ * @note Size: 0x2C
+ *
+ * If `g_levelData->0x2A0` (a "maybe absent" pointer, same idiom as
+ * game/fn_8004F884.c) is non-NULL, sets bit 0x4 of that pointer's own
+ * +0x74's +0x18 field, unless it is already set. Real struct/field
+ * names unconfirmed. Address-contiguous with fn_8004F6A4 below, fused
+ * into this file.
+ */
+void fn_8004F678(void) {
+    void *temp = *(void **) ((u8 *) g_levelData + 0x2A0);
+
+    if (temp != NULL) {
+        u8 *inner = *(void **) ((u8 *) temp + 0x74);
+        u16 flags = *(u16 *) (inner + 0x18);
+
+        if (!(flags & 4)) {
+            *(u16 *) (inner + 0x18) = flags | 4;
+        }
+    }
+}
+
+/**
  * @note Address: 0x8004F6A4
  * @note Size: 0x60
  *
@@ -90,4 +113,28 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
         return 1;
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x8004F704
+ * @note Size: 0x38
+ *
+ * Given a struct pointer (in the same field-layout family as
+ * fn_8004F678's neighbors), if `field0 >= lbl_8029D884(0.8) * field4`,
+ * recomputes `field_0x4c` as `(field4 - field0) / (lbl_8029D888(0.2) * field4)`.
+ * Always returns 1. Real struct/field names are unconfirmed.
+ * Address-contiguous with fn_8004F6A4 above, fused into this file.
+ *
+ * True 100%.
+ */
+extern f32 lbl_8029D884;
+extern f32 lbl_8029D888;
+
+s32 fn_8004F704(void *self, void *data) {
+    f32 *f = (f32 *) data;
+
+    if (f[0] >= lbl_8029D884 * f[1]) {
+        *(f32 *) ((u8 *) data + 0x4c) = (f[1] - f[0]) / (lbl_8029D888 * f[1]);
+    }
+    return 1;
 }
