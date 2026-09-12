@@ -24,8 +24,17 @@ s32 ResettingChan = 32;
  * (`static u32 Spec = 5;`) - retail's own static image at 0x8029BE98 is
  * 5, exact match. */
 u32 Spec = 5;
-extern u32 CmdReadOrigin;
-extern u32 CmdCalibrate;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static u32 CmdReadOrigin = 0x41 << 24;`) - retail's own static image
+ * at 0x8029BEA0 is 0x41000000, exact match. This file's own .sdata claim
+ * now extends to cover this word and CmdCalibrate below (0x8029BEA0-
+ * 0x8029BEA8), immediately before the still-unclaimed __AIVersion word -
+ * see kero_data_gap_sweep_2026_09_12 memory. */
+u32 CmdReadOrigin = 0x41 << 24;
+/* real name/identity/value CONFIRMED via pikmin2/tww's own real source
+ * (`static u32 CmdCalibrate = 0x42 << 24;`) - retail's own static image
+ * at 0x8029BEA4 is 0x42000000, exact match. */
+u32 CmdCalibrate = 0x42 << 24;
 /* real name/identity/value CONFIRMED via pikmin2/tww's own real source
  * (`static u32 AnalogMode = 0x00000300u;` / tww's `= 0x300;`) - retail's
  * own static image at 0x8029BE94 is 0x300, exact match. */

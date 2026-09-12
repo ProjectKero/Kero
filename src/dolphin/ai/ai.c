@@ -51,6 +51,17 @@ vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 #define OS_INTERRUPTMASK_DSP_AI 0x00000400
 #define OS_INTERRUPTMASK_AI 0x00000080
 
+/* Real __AIVersion (`char* __AIVersion = "<< Dolphin SDK - AI\trelease
+ * build: Apr 17 2003 12:33:54 (0x2301) >>";`) - still-unclaimed .sdata
+ * word holding the version string pointer; confirmed via raw DOL bytes at
+ * 0x8029BEA8 (0x80259838, pointing to that exact string, byte-for-byte,
+ * in this project's own .data). Kept as an extern reference to the
+ * existing still-unclaimed word, same convention as dolphin/card/
+ * CARDBios.c's own lbl_8029BEC8/__CARDVersion and dolphin/pad/Pad.c's own
+ * __PADVersion - the backing .data blob (0x80259838-0x80259B18, shared
+ * with __ARVersion/__ARQVersion/__DSPVersion/__CARDVersion's own strings)
+ * is out of this pass's scope. See kero_data_gap_sweep_2026_09_12
+ * memory. */
 extern char *__AIVersion;
 extern AISCallback __AIS_Callback;
 extern AIDCallback __AID_Callback;

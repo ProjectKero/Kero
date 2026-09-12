@@ -57,9 +57,14 @@ extern char lbl_80259910[0x80];
 
 /* == __DSPVersion (pikmin2 Dolphin/dsp/dsp.c: `char* __DSPVersion = "...";`)
  * - kept under its dtk auto-name and `static` (matches this project's own
- * established pattern for an unclaimed-.sdata version-string pointer, see
- * dolphin/ai/ai_800E1AF0.c's own lbl_8029BEB8) rather than claiming the
- * .sdata range, since nothing else needs to reference it by name. */
+ * established pattern, see dolphin/ai/ai_800E1AF0.c's own lbl_8029BEB8)
+ * since nothing else needs to reference it by name. This static
+ * initializer is what produces this word's own real .sdata claim
+ * (0x8029BEC0-0x8029BEC8, dtk's own real 8-byte symbol size for
+ * lbl_8029BEC0 - the pointer plus its trailing null word), even though
+ * the backing string data itself (lbl_80259910, above) stays in the
+ * still-unclaimed shared AI/AR/ARQ/DSP/CARD version-string .data blob.
+ * See kero_data_gap_sweep_2026_09_12 memory. */
 static char *lbl_8029BEC0 = lbl_80259910;
 
 /* real name __DSP_init_flag (dolphin/dsp.h has no extern for it - it's

@@ -2547,7 +2547,7 @@ dolphin/pad/Pad_6.c:
 dolphin/pad/Pad.c:
 	.text       start:0x800DDC7C end:0x800DF690
 	.data       start:0x80259828 end:0x80259838
-	.sdata      start:0x8029BE8C end:0x8029BEA0
+	.sdata      start:0x8029BE8C end:0x8029BEA8
 
 dolphin/ai/ai.c:
 	.text       start:0x800DF690 end:0x800DFF78
@@ -2563,9 +2563,11 @@ game/Nop_800E1AEC.c:
 
 dolphin/ai/ai_800E1AF0.c:
 	.text       start:0x800E1AF0 end:0x800E1D88
+	.sdata      start:0x8029BEB8 end:0x8029BEC0
 
 dolphin/dsp/dsp.c:
 	.text       start:0x800E1D88 end:0x800E1E98
+	.sdata      start:0x8029BEC0 end:0x8029BEC8
 
 dolphin/dsp/dsp_task.c:
 	.text       start:0x800E1E98 end:0x800E27DC

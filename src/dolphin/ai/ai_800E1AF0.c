@@ -97,7 +97,16 @@ void MaybeProcessAudioDmaQueue(void) {
  * DMA callback via fn_800DFF78.
  */
 void MaybeInitAudioDmaQueue(void) {
-    extern char lbl_802598C8; /* version string, real name/text not yet identified */
+    /* Real __ARQVersion string (`const char* __ARQVersion = "<< Dolphin
+     * SDK - ARQ\trelease build: Nov 26 2003 05:19:43 (0x2301) >>";`,
+     * dolphin/ar/arq.c) - confirmed via raw DOL bytes at 0x802598C8; ARQ's
+     * own real ARQInit/ARQGetChunkSize etc. aren't decompiled anywhere in
+     * this project yet, so this pointer word's only real reference is
+     * here. See kero_data_gap_sweep_2026_09_12 memory. */
+    extern char lbl_802598C8;
+    /* This static initializer is what produces this word's own real
+     * .sdata claim (0x8029BEB8-0x8029BEC0, dtk's own real 8-byte symbol
+     * size for lbl_8029BEB8 - the pointer plus its trailing null word). */
     static const char *lbl_8029BEB8 = &lbl_802598C8;
     extern s32 lbl_8029C480; /* set to a fixed 0x1000, purpose not yet identified */
     extern s32 lbl_8029C484; /* init-done flag */
