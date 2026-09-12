@@ -18,28 +18,14 @@ extern void ClearPadSlotFlags(s32 slot);
 /**
  * @note Address: 0x80072D08
  * @note Size: 0x74
+ * @note Match: 100%
  *
- * GAME_STATE_GASHAPON (8)'s real exit handler - see game/GameStates.c's
- * own dispatch-table entry. Mutes the ambient sound channel, clears pad
- * slot 1's own flags, releases the state's own +0x14 pool-node child (if
- * any) via MaybeReleasePoolNode, releases the state's own +0x400 object-
- * pool chain via MaybeReleaseObjectPoolNodes, resets the actor manager,
- * frees the whole state blob via GameHeapFree, and clears the state
- * pointer - the standard "GameHeapFree(ptr); ptr = 0;" idiom.
- *
- * TRUE 100% match. An earlier pass's doc comment here had the residual
- * backwards: it's not retail that spills a `state` pointer into a
- * callee-saved register, it's a version of this file that computed
- * `state`/`child` as eager top-of-function locals (before the sound/pad
- * calls even run) that forced MWCC to spill them into r31/r30 across a
- * widened stack frame. Retail never holds `lbl_8029C0E0` in a variable
- * at all - it re-reads the global directly via `lbl_8029C0E0@sda21` at
- * each of its 3 real use sites (the +0x14 child field, the +0x400
- * object-pool offset, and the GameHeapFree argument), and only computes
- * `child` right where it's first needed (after the 2 calls), not up
- * front. Rewriting to match that exact shape (no `state` local, `child`
- * computed after the calls instead of before them) reproduces retail
- * byte-for-byte with zero register-allocator disagreement.
+ * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
+ * channel, clears pad slot 1's own flags, releases the state's own
+ * +0x14 pool-node child (if any) via MaybeReleasePoolNode, releases
+ * the state's own +0x400 object-pool chain via
+ * MaybeReleaseObjectPoolNodes, resets the actor manager, frees the
+ * whole state blob via GameHeapFree, and clears the state pointer.
  */
 void MaybeExitGashaponState(void) {
     void *child;

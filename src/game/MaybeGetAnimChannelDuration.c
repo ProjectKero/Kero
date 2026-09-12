@@ -14,19 +14,14 @@ typedef struct {
 /**
  * @note Address: 0x8012AD28
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * TRUE 100% (raw_bytes_match, ground-truth obj/ vs src/). Bounds-checked accessor into `channelSet`'s own +0x10 per-channel
- * descriptor array (stride 0x20, confirmed via `channelIndex << 5`):
- * returns `descs[channelIndex].duration`, or 0 if `channelIndex` is
- * negative or >= `channelSet`'s own +2 s16 channel count. This EXACT
- * same bounds-check+lookup sequence is also inlined directly into
- * MaybeEvaluateAnimChannel (fn_8012A8F0, game/MaybeEvaluateAnimChannel.c)
- * rather than reached via `bl` there - confirmed instruction-for-
- * instruction identical against that inline copy via direct disasm. The
- * one real `bl` caller found this pass is fn_8012BF64 (game/fn_8012BF64.c),
- * which stores the result into its own anim state's +0xC8 "current
- * segment duration" field. Real struct/field names beyond "channel
- * count"/"duration" unconfirmed.
+ * Bounds-checked accessor into `channelSet`'s own +0x10 per-channel
+ * descriptor array (stride 0x20): returns
+ * `descs[channelIndex].duration`, or 0 if `channelIndex` is negative
+ * or >= `channelSet`'s own +2 s16 channel count. This exact same
+ * bounds-check+lookup sequence is also inlined directly into
+ * MaybeEvaluateAnimChannel rather than reached via `bl` there.
  */
 s32 MaybeGetAnimChannelDuration(void *channelSet, s32 channelIndex) {
     AnimChannelDesc *descs;

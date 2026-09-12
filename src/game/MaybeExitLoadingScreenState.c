@@ -19,24 +19,15 @@ extern void fn_800BC618(void *arg);
 /**
  * @note Address: 0x8002599C
  * @note Size: 0x94
+ * @note Match: 100%
  *
- * GAME_STATE_LOADING (0)'s real exit handler - see game/GameStates.c's
- * own dispatch table. Clears pad slot 1's flags, mutes the ambient
- * sound channel, conditionally releases the state's own +0xa4 field via
- * fn_800BC618 (see its own extern comment), conditionally frees the
- * state's own +0x9c and +0xa0 fields via GameHeapFree (clearing each),
- * then unconditionally frees the whole state blob via GameHeapFree
- * (NO null check on `state` itself here, unlike the sibling
- * game/MaybeExitGashaponState.c/game/MaybeExitVsSetupState.c - confirmed
- * via disasm, not an oversight) and clears the state pointer.
- *
- * TRUE 100% match. Same fix as the other sibling state-exit handlers
- * this session: an earlier pass's doc comment here had the residual
- * backwards - retail never spills `state` into a callee-saved register
- * at all, it re-reads `lbl_8029C098` fresh via `@sda21` at each of its
- * 6 real use sites; this file's old top-of-function `void *state =
- * lbl_8029C098;` local is what forced the r31 spill and wider stack
- * frame that didn't match.
+ * GAME_STATE_LOADING (0)'s real exit handler: clears pad slot 1's
+ * flags, mutes the ambient sound channel, conditionally releases the
+ * state's own +0xa4 field via fn_800BC618, conditionally frees the
+ * state's own +0x9c and +0xa0 fields via GameHeapFree (clearing
+ * each), then unconditionally frees the whole state blob via
+ * GameHeapFree (no null check on `state` itself here, unlike sibling
+ * exit handlers) and clears the state pointer.
  */
 void MaybeExitLoadingScreenState(void) {
     ClearPadSlotFlags(1);

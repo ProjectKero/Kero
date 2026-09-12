@@ -32,29 +32,16 @@ extern void fn_800BC7EC(void);
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
+ * @note Match: 100%
  *
- * GAME_STATE_SAVE_SCREEN (10)'s real exit handler - see game/GameStates.c's
- * own dispatch table. Mutes the ambient sound channel; conditionally
- * releases the state's own +0x10 field via FreeRecordHeapBuffers and
- * its +0x54 field via fn_800BEF70; conditionally frees the state's own
- * +0x50 field via GameHeapFree (clearing it); calls
- * MaybeConditionalHeapFree(state->0x1c) then fn_800BB260()/fn_800BC7EC()
- * (both apparently 0-arg here - see the externs' own comment); resets
- * the actor manager; frees the whole state blob via GameHeapFree;
- * clears the state pointer.
- *
- * TRUE 100% match. One real bug caught and fixed via elfutil.py
- * diff_symbol's own relocation-name check: FreeRecordHeapBuffers was
- * initially mis-declared as `fn_800BB074` despite symbols.txt already
- * naming it. The remaining gap (an earlier pass's doc comment here had
- * it backwards) was not a register-allocation tie-break either: retail
- * never spills `state` into a callee-saved register at all - it
- * re-reads `lbl_8029C168` fresh via `@sda21` at each of its 6 real use
- * sites, including deferring the very first read until AFTER the
- * MaybeSetAmbientSoundChannel call (this file's old top-of-function
- * `void *state = lbl_8029C168;` local forced an eager load before that
- * call plus the r31 spill/wider stack frame that didn't match). Same
- * fix as game/MaybeExitGashaponState.c/game/MaybeExitSlideshowState.c.
+ * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
+ * sound channel; conditionally releases the state's own +0x10 field
+ * via FreeRecordHeapBuffers and its +0x54 field via fn_800BEF70;
+ * conditionally frees the state's own +0x50 field via GameHeapFree
+ * (clearing it); calls MaybeConditionalHeapFree(state->0x1c) then
+ * fn_800BB260()/fn_800BC7EC() (both 0-arg); resets the actor manager;
+ * frees the whole state blob via GameHeapFree; clears the state
+ * pointer.
  */
 void MaybeExitSaveScreenState(void) {
     MaybeSetAmbientSoundChannel(0, 0);
