@@ -31,11 +31,12 @@
  * (game/CardWorkerJobs.c's MaybeSubmitCardDeleteJob's worker-side case) to
  * shift the game's own 0x5B40-stride save-record array down over a
  * deleted slot - the same record stride game/fn_8009E0C4.c/
- * game/fn_8009E96C.c's own save-magic-scan loops already established.
- * No landed code writes `records`/`recordCount` yet - the writer is
- * presumably inside one of the 2 still-unclaimed out-of-range worker
- * callees (fn_800AF6EC/fn_800AF1D4, see game/CardWorkerThread.c's own
- * comment) referenced by opcodes 4/8. */
+ * game/fn_8009E96C.c's own save-magic-scan loops already established, and
+ * the same stride game/CardFileRecordScan.c's own CardFileRecord struct
+ * confirms field-by-field. Both fields are WRITTEN by that file's 2
+ * functions (MaybeScanCardFileRecords/MaybeWriteCardFileByName,
+ * opcodes 4/8's own callees - see game/CardWorkerThread.c's own
+ * comment). */
 typedef struct CardWorkerState {
     OSMutex mutex;      /* +0x00: guards every field below except recordMutex's own group */
     OSCond cond;         /* +0x18: signaled by every SubmitCardJob call, waited on by the worker thread */

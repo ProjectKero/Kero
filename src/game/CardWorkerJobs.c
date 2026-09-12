@@ -6,12 +6,13 @@
 
 extern u32 MaybeGetCardXferred(s32 channel); /* game/GetCardXferred.c */
 
-/* Out-of-range worker callees (outside this cluster's own
- * 0x800AE764-0x800AF1C4 gap) that the worker thread's own opcode 4/8
- * cases (game/CardWorkerThread.c's MaybeCardWorkerThreadMain) delegate
- * to entirely - still raw, unclaimed fn_ placeholders. */
-extern s32 fn_800AF6EC(s32 channel, void *data);
-extern s32 fn_800AF1D4(s32 channel, CARDStat *fileStat, void *data);
+/* Real callees (game/CardFileRecordScan.c) that the worker thread's own
+ * opcode 4/8 cases (game/CardWorkerThread.c's MaybeCardWorkerThreadMain)
+ * delegate to entirely - outside this cluster's own former
+ * 0x800AE764-0x800AF1C4 gap, but part of the same card-worker-thread
+ * cluster (see include/game/CardWorkerState.h). */
+extern s32 MaybeScanCardFileRecords(s32 channel, void *data);
+extern s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data);
 
 /**
  * @note Address: 0x800AEC74
@@ -19,8 +20,8 @@ extern s32 fn_800AF1D4(s32 channel, CARDStat *fileStat, void *data);
  * @note Match: 100%
  *
  * Submits opcode 8 to the card worker thread (game/CardWorkerThread.c) -
- * delegates entirely to the still-unclaimed fn_800AF1D4(channel,
- * fileStat, data). Real callers (game/fn_8009E46C.c,
+ * delegates entirely to MaybeWriteCardFileByName(channel,
+ * fileStat, data) (game/CardFileRecordScan.c). Real callers (game/fn_8009E46C.c,
  * game/sweep/sweep_8009B51C.c) always pass the SAME per-entry filename
  * buffer offset (`state+0x4A0`) that MaybeSubmitCardReadByNameJob is
  * called with elsewhere for the matching table entry - the
@@ -168,12 +169,17 @@ s32 MaybeSubmitCardFormatJob(s32 channel) {
  * @note Size: 0x9C
  * @note Match: 84%
  *
- * Submits opcode 4 to the card worker thread - delegates entirely to the
- * still-unclaimed fn_800AF6EC(channel, data). Unlike every other wrapper
- * in this file, this one does NOT cache MaybeGetCardXferred() before
- * signaling - consistent with fn_800AF6EC being the actual multi-block
- * CARD write implementation and updating the progress fields itself as
- * it writes, rather than needing a one-shot snapshot up front.
+ * Submits opcode 4 to the card worker thread - delegates entirely to
+ * MaybeScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).
+ * Despite this wrapper's former name (MaybeSubmitCardWriteJob) - a guess
+ * made before MaybeScanCardFileRecords's own real body was recovered -
+ * opcode 4 does not write a card file at all: it (re)scans the whole
+ * CARD directory into `data` (the caller's own CARD_MAX_FILE-sized
+ * record-cache buffer) and rebuilds g_cardWorkerState.records from
+ * scratch. Unlike every other wrapper in this file, this one does NOT
+ * cache MaybeGetCardXferred() before signaling - consistent with a
+ * directory scan having no single in-flight byte-transfer count to
+ * snapshot, unlike an actual read/write job.
  *
  * Real logic 100% confirmed - a genuine register-count tie, not a
  * logic gap (152/156 bytes present, 3 words differ). Retail keeps
@@ -187,7 +193,7 @@ s32 MaybeSubmitCardFormatJob(s32 channel) {
  * different points in the block) reproduces retail's non-coalesced
  * 3-register allocation instead of collapsing to 2.
  */
-s32 MaybeSubmitCardWriteJob(s32 channel, void *data) {
+s32 MaybeSubmitCardScanRecordsJob(s32 channel, void *data) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);

@@ -28,7 +28,7 @@ extern u32 fn_800A1200(void *a, s32 b, void *c, s32 size); /* no shared header e
                                    * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
                                    * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in
                                    * src/game/sweep/sweep_8009CCE8.c/sweep_8009CDCC.c (there via
-                                   * MaybeSubmitCardWriteJob/MaybeSubmitCardMountJob instead). */
+                                   * MaybeSubmitCardScanRecordsJob/MaybeSubmitCardMountJob instead). */
 
 /**
  * @note Address: 0x8009E96C

@@ -22,7 +22,7 @@ s32 MaybeGetConfigField0x64(void);
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency). One-time init (guarded by the
- * byte flag at `state->unk2`) calls `MaybeSubmitCardWriteJob(0, state+0x520)`, then every
+ * byte flag at `state->unk2`) calls `MaybeSubmitCardScanRecordsJob(0, state+0x520)`, then every
  * tick dispatches on `MaybeGetConfigField0x30()`'s result to pick the next
  * sub-state (`state->unk72`) and a return status code - the SAME shape as
  * `src/game/sweep/sweep_8009CCE8.c`'s own `fn_8009CCE8` (an unrelated entry
@@ -37,7 +37,7 @@ s32 fn_8009EBB4(void *state, PadSlot *pad, f32 dt) {
     s32 cfg64;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        MaybeSubmitCardWriteJob(0, (u8 *) state + 0x520);
+        MaybeSubmitCardScanRecordsJob(0, (u8 *) state + 0x520);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

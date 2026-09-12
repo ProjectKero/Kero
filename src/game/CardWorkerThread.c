@@ -6,13 +6,13 @@
 #include "game/CardWorkerState.h"
 #include "game/CardWorkerThread.h"
 
-/* Out-of-range worker callees (outside this cluster's own
- * 0x800AE764-0x800AF1C4 gap) that opcodes 4/8 below delegate to
- * entirely - still raw, unclaimed fn_ placeholders. See
- * game/CardWorkerJobs.c's own top comment for their submit-side
- * wrappers. */
-extern s32 fn_800AF6EC(s32 channel, void *data);
-extern s32 fn_800AF1D4(s32 channel, CARDStat *fileStat, void *data);
+/* Real callees (game/CardFileRecordScan.c) that opcodes 4/8 below
+ * delegate to entirely - outside this cluster's own former
+ * 0x800AE764-0x800AF1C4 gap, but part of the same cluster (see
+ * include/game/CardWorkerState.h). See game/CardWorkerJobs.c's own top
+ * comment for their submit-side wrappers. */
+extern s32 MaybeScanCardFileRecords(s32 channel, void *data);
+extern s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data);
 
 /**
  * @note Address: 0x800AE804
@@ -57,16 +57,19 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * reuses whatever the PREVIOUS iteration's result register happened to
  * hold; reproduced here as `result` never being reset at the top of the
  * loop either, matching that same stale-value-on-opcode-0 behavior).
- * Opcodes 4 and 8 delegate entirely to 2 other still-unclaimed,
- * near-identically-sized (0x51C/0x518) worker functions
- * (fn_800AF6EC/fn_800AF1D4) outside this cluster's own address range -
- * likely the real multi-block CARD write implementations, given
- * MaybeSubmitCardWriteJob/MaybeSubmitCardWriteByNameJob are the only 2
- * submit-side wrappers that don't pre-cache MaybeGetCardXferred().
- * `records`/`recordCount` (the 0x5B40-stride save-record array touched
- * by opcode 5's DELETE case) are read here but never written - see
- * include/game/CardWorkerState.h's own top comment for why the writer
- * is still unconfirmed.
+ * Opcodes 4 and 8 delegate entirely to 2 near-identically-sized
+ * (0x51C/0x518) worker functions (MaybeScanCardFileRecords/
+ * MaybeWriteCardFileByName, game/CardFileRecordScan.c) outside this
+ * cluster's own address range - a directory-scan/rebuild job and a
+ * write-via-temp-file-then-rename job, respectively (opcode 4's own
+ * MaybeSubmitCardScanRecordsJob wrapper - was MaybeSubmitCardWriteJob -
+ * and MaybeSubmitCardWriteByNameJob are the only 2 submit-side wrappers
+ * that don't pre-cache MaybeGetCardXferred(), consistent with neither
+ * being a simple single-shot CARD read/write). `records`/`recordCount`
+ * (the 0x5B40-stride save-record array touched by opcode 5's DELETE
+ * case) are written by both of those 2 functions - see
+ * include/game/CardWorkerState.h's own top comment and
+ * game/CardFileRecordScan.c's own CardFileRecord writeup.
  *
  * Real logic and every CARD call/argument independently
  * cross-checked against this file's own real callers (dozens of
@@ -157,8 +160,8 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 }
                 break;
 
-            case 4: /* delegates to fn_800AF6EC - see this file's own top comment */
-                result = fn_800AF6EC(channel, (void *) arg2);
+            case 4: /* delegates to MaybeScanCardFileRecords - see this file's own top comment */
+                result = MaybeScanCardFileRecords(channel, (void *) arg2);
                 break;
 
             case 5: /* DELETE */
@@ -219,8 +222,8 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 break;
             }
 
-            case 8: /* delegates to fn_800AF1D4 - see this file's own top comment */
-                result = fn_800AF1D4(channel, (CARDStat *) arg1, (void *) arg2);
+            case 8: /* delegates to MaybeWriteCardFileByName - see this file's own top comment */
+                result = MaybeWriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
                 break;
 
             case 9: /* stop - see game/MaybeStopCardWorkerThread.c */

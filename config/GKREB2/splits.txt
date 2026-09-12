@@ -1726,6 +1726,9 @@ game/CardWorkerJobs.c:
 game/GetConfigField0x30.c:
 	.text       start:0x800AF1C4 end:0x800AF1D4
 
+game/CardFileRecordScan.c:
+	.text       start:0x800AF1D4 end:0x800AFC08
+
 game/GetConfigFields0x38To0x64.c:
 	.text       start:0x800AFC08 end:0x800AFC50
 
