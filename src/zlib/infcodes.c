@@ -76,22 +76,9 @@ struct inflate_codes_state {
 /**
  * @note Address: 0x8013D198
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * RENAMED/MOVED 2026-09-04: real identity is zlib 1.1.3's own
- * inflate_codes_free - was hosted under the placeholder name
- * "MaybeInvokeTaskCallback" in game/InvokeTaskCallback.c with a hand-
- * modeled raw-offset-cast body; that file is retired, this is the real
- * verbatim source now living in zlib's own real source directory. All 4
- * of its real `bl` callers are confirmed via disasm, all 4 genuine zlib
- * callers: inflate_blocks_free's own inlined-reset tail (0x8013DBDC),
- * inflate_blocks's own CODES-case tail (0x8013E8A4), inflate_blocks_new's
- * own inlined-reset tail (0x8013EB64) - all 3 in zlib/infblock.c - and
- * inflate_blocks_reset's own phase-6/CODES branch (0x8013EC38, also
- * zlib/infblock.c). TRUE 100% raw-byte verified (pure identity
- * correction, no behavior change) - the 3rd register arg some call sites
- * also carry into the real indirect `ZFREE`/zcfree-style call is just z
- * itself being incidentally still-live in that register; the real 2-arg
- * callee never reads it.
+ * Real zlib 1.1.3 inflate_codes_free. Frees the codes sub-state `c`.
  */
 void inflate_codes_free(c, z)
 inflate_codes_statef *c;
@@ -292,14 +279,11 @@ int r;
 /**
  * @note Address: 0x8013DB00
  * @note Size: 0x84
+ * @note Match: 100%
  *
- * RENAMED/MOVED 2026-09-04: real identity is zlib 1.1.3's own
- * inflate_codes_new - a real, direct `bl` callee of inflate_blocks
- * (0x8013DC7C, zlib/infblock.c). Was hosted under the placeholder name
- * "MaybeAllocQueueNode" in game/AllocQueueNode.c with a hand-modeled
- * raw-offset-cast body; that file is retired, this is the real verbatim
- * source now living alongside its real siblings. TRUE 100% raw-byte
- * verified (pure identity correction, no behavior change).
+ * Real zlib 1.1.3 inflate_codes_new. Allocates and initializes a codes
+ * sub-state (mode START, the given literal/distance tree bit-counts and
+ * root pointers).
  */
 inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
 uInt bl, bd;

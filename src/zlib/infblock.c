@@ -130,16 +130,12 @@ local const uInt border[] = { /* Order of the bit length code lengths */
 /**
  * @note Address: 0x8013DB84
  * @note Size: 0xF8
+ * @note Match: 100%
  *
- * Real zlib 1.1.3 inflate_blocks_free - see this file's own top comment
- * for why its `inflate_blocks_reset(s, z, Z_NULL);` call below is fully
- * inlined by MWCC rather than a real `bl`, confirmed via disasm. TRUE
- * 100% (raw-byte verified) - was previously a hand-modeled raw-offset-
- * cast reimplementation of this same real function, kept under the name
- * "MaybeReleaseQueueChannel"/`inflate_blocks_free` in game/AllocQueueNode.c;
- * this is that identity's real verbatim source, moved here alongside
- * inflate_blocks_reset so the compiler can genuinely reproduce the
- * inlining instead of it being hand-simulated.
+ * Real zlib 1.1.3 inflate_blocks_free (its `inflate_blocks_reset(s, z,
+ * Z_NULL)` call is fully inlined - see this file's own top comment).
+ * Resets the block state, frees `s->window`/`s->hufts`/`s` and returns
+ * Z_OK.
  */
 int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;
@@ -436,14 +432,13 @@ int r;
 /**
  * @note Address: 0x8013EA30
  * @note Size: 0x1A0
+ * @note Match: 100%
  *
- * Real zlib 1.1.3 inflate_blocks_new - see this file's own top comment
- * for why its `inflate_blocks_reset(s, z, Z_NULL);` tail call is fully
- * inlined by MWCC rather than a real `bl`, confirmed via disasm (same
- * inlined shape as inflate_blocks_free above, including the dead-at-
- * first-call `if (s->mode == CODES) inflate_codes_free(...)` branch -
- * s->mode reads as 0/TYPE here since ZALLOC's real callee,
- * MaybeAllocZeroedByteBuffer, zeroes the block).
+ * Real zlib 1.1.3 inflate_blocks_new (its `inflate_blocks_reset(s, z,
+ * Z_NULL)` tail call is fully inlined - see this file's own top
+ * comment). Allocates the block state, its huffman-table pool, and its
+ * sliding window (freeing whatever already succeeded on any failure),
+ * then resets it to the TYPE state.
  */
 inflate_blocks_statef *inflate_blocks_new(z, c, w)
 z_streamp z;
@@ -479,18 +474,11 @@ uInt w;
 /**
  * @note Address: 0x8013EBD0
  * @note Size: 0xC8
+ * @note Match: 100%
  *
- * Real zlib 1.1.3 inflate_blocks_reset. TRUE 100% (raw-byte verified) -
- * was previously a hand-modeled raw-offset-cast reimplementation kept
- * under the name "MaybeCancelAndResetTask" in game/CancelAndResetTask.c;
- * this is that identity's real verbatim source, moved here so
- * inflate_blocks_free/inflate_blocks_new above can genuinely inline it
- * (see this file's own top comment) instead of it being hand-simulated
- * per call site. Its own real `bl` callers are inflate()'s BLOCKS-case
- * success path (0x8013C3DC) and inflateReset (inlined into inflateInit_'s
- * own tail, src/zlib/inflate.c) - both external, real function calls,
- * not inlined (confirmed via disasm of inflateInit_ - see this file's
- * top comment).
+ * Real zlib 1.1.3 inflate_blocks_reset. Reports the running check value
+ * via `*c` if non-NULL, frees any pending BTREE/DTREE/CODES sub-state,
+ * and resets the block state machine to TYPE.
  */
 void inflate_blocks_reset(s, z, c)
 inflate_blocks_statef *s;

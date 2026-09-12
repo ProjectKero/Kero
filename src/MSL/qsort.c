@@ -1,31 +1,12 @@
-/* Real MSL C runtime qsort() - actually a heapsort, not a partition-based
- * quicksort - ported verbatim (structure, macro shape, and all) from
- * doldecomp/smstrikers-decomp's own byte-exact (MatchingFor all 3
- * versions there) source:
- * src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/qsort.c
- * This is fn_800FBF40, physically sandwiched between MSL/parse_format.c
- * and MSL/string.c in the address space (real MSL runtime code, not
- * game code - same pattern as MSL/uart_console_io.c's own placement
- * note), reached from game code via 2 confirmed comparators:
- * game/sweep/sweep_8003F12C.c's fn_8003F12C (`arg0[0] - arg1[0]`, called
- * with member_size 0x14) and game/sweep/sweep_800850D0.c's fn_800850D0
- * (`arg0[3] - arg1[3]`, called with member_size 0x24) - both found via
- * tools/elfutil.py's find_address_taken_refs address-taken scan (neither
- * comparator is ever `bl`-called directly, only their address is taken
- * and handed to this qsort() as the compare_members callback).
+/**
+ * @note Address: 0x800FBF40
+ * @note Size: 0x170
+ * @note Match: 100%
  *
- * An earlier pass (m2c-translated straight from the retail disassembly)
- * got the logic 100% correct but plateaued at 332/368 bytes on a real
- * control-flow-shape gap: it laid out the `l <= 1` swap-and-shrink case
- * as a duplicated block instead of retail's single shared swap
- * subroutine. Porting the real MSL source's `swap()` macro (shared
- * between the sift-down and extract-max phases, exactly as retail's
- * disassembly does) closes the gap - true 100% (raw_bytes_match
- * IDENTICAL). The one load-bearing detail: the swap macro's `p`/`q` must
- * stay plain (signed, per this project's own `-char signed` MSL cflag)
- * `char*` and `tmp` must stay `unsigned long` - using `u8*`/`u8` (or
- * `u32`) instead compiles fine but makes MWCC emit a spurious `extsb`
- * per swap iteration that retail doesn't have.
+ * Real MSL C runtime qsort() - actually an in-place heapsort, not a
+ * partition-based quicksort. Sorts `num_members` elements of
+ * `member_size` bytes each starting at `table_base`, comparing elements
+ * via `compare_members`.
  */
 #include <stdlib.h>
 
