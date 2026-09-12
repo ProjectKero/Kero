@@ -82,13 +82,13 @@ static void DoReset(u32 *typeBase) {
     SIGetTypeAsync(ResettingChan, (SITypeAndStatusCallback)PADTypeAndStatusCallback);
 }
 
-/* PADOriginCallback/PADProbeCallback (real addresses 0x800DDE20/0x800DDFB0,
- * sizes 0xC4/0xD8) are still unclaimed (symbols.txt: fn_800DDE20/
- * fn_800DDFB0) - disasm-confirmed structural/size match to pikmin2's own
- * Pad.c PADOriginCallback/PADProbeCallback, not landed as C source in this
- * pass. */
+/* PADOriginCallback (real address 0x800DDE20, size 0xC4) is still
+ * unclaimed (symbols.txt: fn_800DDE20) - disasm-confirmed structural/
+ * size match to pikmin2's own Pad.c PADOriginCallback, not landed as
+ * C source in this pass. PADProbeCallback (was fn_800DDFB0) is now
+ * landed at src/dolphin/pad/PADProbeCallback.c. */
 extern void fn_800DDE20(s32 chan, u32 error, OSContext *context);
-extern void fn_800DDFB0(s32 chan, u32 error, OSContext *context);
+void PADProbeCallback(s32 chan, u32 error, OSContext *context);
 
 /**
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADTypeAndStatusCallback -
@@ -186,7 +186,7 @@ void PADTypeAndStatusCallback(s32 chan, u32 type) {
         if (type & SI_WIRELESS_RECEIVED) {
             rc = SITransfer(resettingChan, &CmdReadOrigin, 1, TypeBaseOrigin(typeBase, resettingChan), 10, (SICallback)fn_800DDE20, 0);
         } else {
-            rc = SITransfer(resettingChan, &CmdProbeDevice(typeBase, resettingChan), 3, TypeBaseOrigin(typeBase, resettingChan), 8, (SICallback)fn_800DDFB0, 0);
+            rc = SITransfer(resettingChan, &CmdProbeDevice(typeBase, resettingChan), 3, TypeBaseOrigin(typeBase, resettingChan), 8, (SICallback)PADProbeCallback, 0);
         }
     }
     if (!rc) {
