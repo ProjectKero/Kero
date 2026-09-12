@@ -641,11 +641,11 @@ void OpForwardTwoValues5(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002B5A0
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to MaybePlayUISound instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybePlayUISound (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
     MaybePlayUISound(*(s32 *) ((u8 *) ctx - 4));
@@ -654,11 +654,11 @@ void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B5C4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to Thunk_800CBDB4 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to Thunk_800CBDB4 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue36(s32 unused, void *ctx) {
     Thunk_800CBDB4(*(s32 *) ((u8 *) ctx - 4));

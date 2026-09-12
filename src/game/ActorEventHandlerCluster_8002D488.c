@@ -65,11 +65,11 @@ void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002D4C4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CABC instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CABC (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
     fn_8007CABC(*(s32 *) ((u8 *) ctx - 4));
@@ -78,11 +78,11 @@ void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D4E8
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CB70 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CB70 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
     fn_8007CB70(*(s32 *) ((u8 *) ctx - 4));
@@ -91,11 +91,11 @@ void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D50C
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_8007CBF0 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_8007CBF0 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
     fn_8007CBF0(*(s32 *) ((u8 *) ctx - 4));

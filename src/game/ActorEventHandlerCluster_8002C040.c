@@ -102,13 +102,11 @@ extern f32 lbl_8029CFEC;
 /**
  * @note Address: 0x8002C040
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeDecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c,
- * formerly fn_80037A9C) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeDecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue29(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x32(*(void **) ((u8 *) ctx - 4));
@@ -117,13 +115,11 @@ void MaybeForwardActorInitValue29(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002C064
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeIncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c,
- * formerly fn_80037AB0) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeIncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue30(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x32(*(void **) ((u8 *) ctx - 4));
@@ -200,11 +196,11 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002C198
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to Thunk_8002F4A4 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to Thunk_8002F4A4 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue37(s32 unused, void *ctx) {
     Thunk_8002F4A4(*(s32 *) ((u8 *) ctx - 4));
@@ -263,11 +259,11 @@ void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002C250
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to MaybeReleaseActorPoolNode instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeReleaseActorPoolNode (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue38(s32 unused, void *ctx) {
     MaybeReleaseActorPoolNode((void **) *(s32 *) ((u8 *) ctx - 4));

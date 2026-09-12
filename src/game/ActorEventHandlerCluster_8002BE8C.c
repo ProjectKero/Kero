@@ -29,11 +29,11 @@ void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BEC0
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_80035574 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_80035574 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue25(s32 unused, void *ctx) {
     fn_80035574(*(s32 *) ((u8 *) ctx - 4));
@@ -42,11 +42,11 @@ void MaybeForwardActorInitValue25(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002BEE4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to fn_80035498 instead.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to fn_80035498 (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue26(s32 unused, void *ctx) {
     fn_80035498(*(s32 *) ((u8 *) ctx - 4));
@@ -55,13 +55,11 @@ void MaybeForwardActorInitValue26(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002BF08
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeDecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c,
- * formerly fn_80036E98) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeDecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue27(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
@@ -70,13 +68,11 @@ void MaybeForwardActorInitValue27(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002BF2C
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to
- * MaybeIncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c,
- * formerly fn_80036EAC) instead. Same per-actor-type dispatch table
- * (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * Forwards to MaybeIncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as MaybeForwardActorInitValue,
+ * game/ForwardActorInitValue.c). Reached through the
+ * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue28(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
