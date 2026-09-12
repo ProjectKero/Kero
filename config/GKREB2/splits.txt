@@ -1181,6 +1181,9 @@ game/fn_8007C0A4.c:
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2F4 end:0x8007D300
 
+game/SetActorExtraDataByteField0x23AndMaybeSubState.c:
+	.text       start:0x8007D300 end:0x8007D324
+
 game/GetActorSubStateFlagByte.c:
 	.text       start:0x8007D324 end:0x8007D334
 

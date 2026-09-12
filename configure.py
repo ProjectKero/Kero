@@ -1410,6 +1410,7 @@ config.libs = [
             Object(NonMatching, "game/SendBlockingQueueMessage0x6C0.c"),  # MaybeSendBlockingQueueMessage0x6C0 (was fn_8007BDC0): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x6C0 with flags OS_MESSAGE_BLOCK. 7 bl callers found, none yet identified.
             Object(Matching, "game/fn_8007C0A4.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
+            Object(NonMatching, "game/SetActorExtraDataByteField0x23AndMaybeSubState.c"),  # fn_8007D300 (0x8007D300, size 0x24): first-time decompile of a previously fully-unclaimed gap. Stores value into actor+0x74's own extra-data substruct +0x23 field; only when value==1, also merges constant 13 into actor+0x1B's own low 6 bits (same 6-bit-subtype idiom game/fn_8008CAB0.c already uses for the same byte). No caller found yet. NonMatching, 2/9 real word diffs - the exact same confirmed constant-fold tie game/fn_8008CAB0.c's own comment documents for this identical bitfield-merge idiom, not fixable by source rephrasing. See file's own top comment.
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
             Object(Matching, "game/Nop_8007D640.c"),
             Object(Matching, "game/VsSetupState.c"),
