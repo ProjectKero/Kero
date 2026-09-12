@@ -19,6 +19,7 @@ extern u8 lbl_8025B90C[0xC2];
 /**
  * @note Address: 0x80113760
  * @note Size: 0x26C
+ * @note Match: 11%
  *
  * Advances a ramp to its next configured stage once its per-step counter
  * (see MaybeAdvanceRampStep) hits zero, or immediately (from
@@ -142,15 +143,12 @@ s32 MaybeAdvanceRampPhase(RampState *r) {
 /**
  * @note Address: 0x801139CC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Forces a ramp's stage back to 0 (leaving its mode untouched) and
- * immediately tries to advance it - effectively "does this ramp have any
- * stages configured at all right now." Every caller in
- * dsp/BuildDspCommandBuffer.c tests the result against 0, so despite the
- * body below reading like a void tail-call, the real effective return
- * value is MaybeAdvanceRampPhase's own result (raw_bytes_match confirmed
- * true 100% either way, since retail's own code never touches r3 again
- * after the `bl` - the callee's return value is already sitting there).
+ * immediately tries to advance it, returning MaybeAdvanceRampPhase's
+ * result - effectively "does this ramp have any stages configured at
+ * all right now."
  */
 s32 MaybeRestartRampAndCheckDone(RampState *r) {
     r->phase = 0;
@@ -207,6 +205,7 @@ static s32 SetRampFadeDuration(RampState *r, s32 duration) {
 /**
  * @note Address: 0x801139F4
  * @note Size: 0x150
+ * @note Match: 39%
  *
  * Starts an explicit fade of a ramp over `duration` steps (called with
  * the literal constant 10 from BuildDspCommandBuffer.c when a task is
@@ -240,6 +239,7 @@ s32 MaybeStartRampFadeOut(RampState *r, s32 duration) {
 /**
  * @note Address: 0x80113B44
  * @note Size: 0x168
+ * @note Match: 32%
  *
  * Re-applies the same fade duration as the last MaybeStartRampFadeOut
  * call, reading it back from +0x20 instead of taking a new one - "refresh
@@ -258,6 +258,7 @@ s32 MaybeRefreshRampFadeOut(RampState *r) {
 /**
  * @note Address: 0x80113CAC
  * @note Size: 0x198
+ * @note Match: 22%
  *
  * Advances a ramp by one step, writing the current output value's high
  * word to `*outHi` and a small signed per-step delta to `*outLo`, then

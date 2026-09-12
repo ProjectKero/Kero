@@ -70,6 +70,7 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
 /**
  * @note Address: 0x80115EC0
  * @note Size: 0x21B8
+ * @note Match: 84%
  *
  * The real orchestrating function this whole DSP cluster (see
  * dsp/QuantizeDspAccumulatorStep.c, dsp/IntegrateDspParamDeltas.c,

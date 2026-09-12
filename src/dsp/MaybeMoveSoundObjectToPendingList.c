@@ -16,15 +16,12 @@ extern void *lbl_8029C5A4;
 /**
  * @note Address: 0x80103744
  * @note Size: 0x64
+ * @note Match: 100%
  *
- * TRUE 100% - confirmed via raw_bytes_match. Unlinks `rec` from the
- * active sound-object list (lbl_8029C5A4), updating the active-list head
- * if `rec` was itself the head, then pushes `rec` onto the front of the
- * pending-activation list (lbl_8029C5A0) and sets its state byte to 2.
- * The pending-list push needed `lbl_8029C5A0` cached into a local for
- * the store+null-check pair (one shared load) while the dereference
- * inside the branch re-reads the global fresh - matching retail's own
- * 2-vs-1-load split exactly.
+ * Unlinks `rec` from the active sound-object list (lbl_8029C5A4),
+ * updating the active-list head if `rec` was itself the head, then
+ * pushes `rec` onto the front of the pending-activation list
+ * (lbl_8029C5A0) and sets its state byte to 2.
  */
 void MaybeMoveSoundObjectToPendingList(void *rec) {
     void **nn = M2C_FIELD(rec, void **, 0x4);
