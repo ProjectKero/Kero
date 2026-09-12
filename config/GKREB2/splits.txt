@@ -1714,6 +1714,15 @@ game/fn_800AE6E0.c:
 game/GetConfigField0x44.c:
 	.text       start:0x800AE754 end:0x800AE764
 
+game/MaybeStopCardWorkerThread.c:
+	.text       start:0x800AE764 end:0x800AE804
+
+game/CardWorkerThread.c:
+	.text       start:0x800AE804 end:0x800AEC74
+
+game/CardWorkerJobs.c:
+	.text       start:0x800AEC74 end:0x800AF1C4
+
 game/GetConfigField0x30.c:
 	.text       start:0x800AF1C4 end:0x800AF1D4
 

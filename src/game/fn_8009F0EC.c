@@ -6,10 +6,10 @@
 #include "game/fn_800BC618.h"
 #include "game/PlayUISound.h"
 #include "game/fn_80026D7C.h"
-#include "game/fn_800AF078.h"
+#include "game/CardWorkerJobs.h"
+#include "game/MaybeGetConfigField0x30.h"
 
 extern void *g_actorManager;
-extern s32 fn_800AF1C4(void); /* no shared header exists project-wide for this one yet */
 
 /**
  * @note Address: 0x8009F0EC
@@ -33,10 +33,10 @@ extern s32 fn_800AF1C4(void); /* no shared header exists project-wide for this o
  * header-not-local-extern cleanup below), sets `actor->unk44->unk14` to
  * either `0xA` (with `actor->unk18` copied from `state->unk71`) or `0`
  * depending on `state->unk1`, starts movie playback if `state->unk6C` is
- * set, and advances `state->unk2`. Every tick: polls `fn_800AF1C4`
+ * set, and advances `state->unk2`. Every tick: polls `MaybeGetConfigField0x30()`
  * (same movie-playback-status poll `fn_8009EF48` uses) and clears
  * `state->unk6C` on completion (`result==0` or `result==-3`) or restarts
- * playback (`fn_800AF078(0)`) on any other non-`-1` result. Then runs a
+ * playback (`MaybeSubmitCardUnmountJob(0)`) on any other non-`-1` result. Then runs a
  * real 21-entry internal switch on `actor->unk44->unk14` (NOT `state`'s
  * own field) - a real per-phase sub-state machine, several cases play a
  * UI sound via MaybePlayUISound before advancing. Cases 1/3 toggle
@@ -77,19 +77,19 @@ s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
         }
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-            fn_800AF078(0);
+            MaybeSubmitCardUnmountJob(0);
         }
 
         *(u8 *) ((u8 *) state + 2) += 1;
     }
 
     if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-        result = fn_800AF1C4();
+        result = MaybeGetConfigField0x30();
         if (result != -1) {
             if (result == 0 || result == -3) {
                 *(u8 *) ((u8 *) state + 0x6C) = 0;
             } else {
-                fn_800AF078(0);
+                MaybeSubmitCardUnmountJob(0);
             }
         }
     }

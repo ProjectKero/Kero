@@ -23,6 +23,7 @@
 #include "game/MaybeSetSeVolume.h"
 #include "game/fn_800BB0F4.h"
 #include "game/fn_800BAF34.h"
+#include "game/CardWorkerThread.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BB32C.h"
@@ -211,14 +212,13 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * game/HubTransitionAwaitSaveSlotSelectLoad.c-style unrolled-straight-line
  * alternative, which regressed the object's own size by 4 bytes instead of
  * improving it, so kept as the interleaved `for` loop; not chased further
- * this pass). fn_800A132C/fn_800AE804 (a post-memset-boundary block init
+ * this pass). fn_800A132C/MaybeStartCardWorkerThread (a post-memset-boundary block init
  * and a small substruct init respectively) and the widget-setup block's
  * exact field roles are kept as raw offset casts, real layout not
  * independently confirmed.
  */
 void MaybeInitSaveSlotSelectState(void) {
     extern void *fn_800A132C(void *arg0);
-    extern void fn_800AE804(void *arg0, s32 arg1, s32 arg2);
     extern s32 lbl_8014C840[4];
     extern s32 lbl_8014C850[4];
     extern u32 lbl_8029BC68;
@@ -260,7 +260,7 @@ void MaybeInitSaveSlotSelectState(void) {
         }
 
         M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
-        fn_800AE804((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
+        MaybeStartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
         fn_800A132C((u8 *) ctx + 0x8C);
         ctx->initialized = 1;
         ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);

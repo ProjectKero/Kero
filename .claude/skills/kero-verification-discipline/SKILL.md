@@ -1,6 +1,6 @@
 ---
 name: kero-verification-discipline
-description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" claim in the Kero (Ribbit King) decomp project - yours, another agent's, or a doc comment's. Covers the correct rawdiff invocation, valid vs invalid comparison pairs, and the periodic false-claim audit queries.
+description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" claim in the Kero (Ribbit King) decomp project - yours, another agent's, or a doc comment's. Covers the correct rawdiff invocation, valid vs invalid comparison pairs, the periodic false-claim audit queries, and the standard doc-comment format/notation for stating a function's match status.
 ---
 
 # Verification discipline (Kero decomp)
@@ -134,3 +134,69 @@ Byte-match plus correct identity is not sufficient proof the C body is the
 real upstream source - a hand-modeled offset-cast port can compile to
 identical bytes as the genuine source. Diff the function body text against
 the real upstream source directly before calling it done.
+
+## Writing the match-status doc comment
+
+Every landed function's doc comment carries a greppable
+`@note Match: N%` line, in the same block as the existing `@note Address:`/
+`@note Size:` lines - not free-text phrasing ("TRUE 100%", "byte-identical",
+"raw_bytes_match IDENTICAL" are all the same fact spelled 4 different,
+non-greppable ways). `N` is the real byte-match percentage: `100` for a
+confirmed TRUE 100% function, or whatever percentage the verification
+already produced otherwise (report.json's `fuzzy_match_percent`, or an
+instruction-diff-derived number like "70/93 instructions match" -> `75`).
+Never fabricate a percentage - omit the line if it's genuinely never been
+diffed.
+
+Once a function reaches 100%, its ENTIRE comment collapses to just
+Address/Size/Match plus a plain factual description of what the code
+does - full stop. Doc comments state facts about the code, never narrate
+the verification process. Cut, once 100% is confirmed:
+- how the match was achieved ("needed all 6 axis checks expressed as a
+  single ||-chained failure condition...")
+- which tool confirmed it ("via raw_bytes_match", "via decomp-permuter")
+- sibling/cluster cross-references ("Sibling of the MaybeTestAabbAgainstFrustum/
+  fn_800B5B54 AABB-cluster functions")
+- "no caller found yet" / "real struct/field names unconfirmed" hedges
+- narration of a past wrong guess or investigation dead-end
+
+```
+// BEFORE (too much, once TRUE 100%):
+/**
+ * @note Address: 0x800CA1DC
+ * @note Size: 0x70
+ *
+ * Classic AABB-vs-AABB overlap test: box1 is 6 contiguous floats
+ * (min.x/y/z then max.x/y/z); otherMin/otherMax are the other
+ * box's min/max corners. Returns 1 if box1's min is within
+ * otherMax and box1's max is within otherMin on all 3 axes (i.e.
+ * the boxes overlap), 0 otherwise. Sibling of the MaybeTestAabbAgainstFrustum/
+ * fn_800B5B54 AABB-cluster functions. Real struct/field names
+ * unconfirmed; no caller found yet (0x800CA150's own bl target,
+ * not yet identified itself). TRUE 100% via raw_bytes_match - needed
+ * all 6 axis checks expressed as a single ||-chained failure
+ * condition (matching retail's single shared "return 0" jump target)
+ * rather than a &&-chained success condition (which instead compiled
+ * <=/>= into extra cror+mfcr flag-combining instructions).
+ */
+
+// AFTER (correct):
+/**
+ * @note Address: 0x800CA1DC
+ * @note Size: 0x70
+ * @note Match: 100%
+ *
+ * Classic AABB-vs-AABB overlap test: box1 is 6 contiguous floats
+ * (min.x/y/z then max.x/y/z); otherMin/otherMax are the other
+ * box's min/max corners. Returns 1 if box1's min is within
+ * otherMax and box1's max is within otherMin on all 3 axes (i.e.
+ * the boxes overlap), 0 otherwise.
+ */
+```
+
+A NonMatching function with a real residual keeps its full explanation -
+those caveats are live, useful information there, not process narration.
+It just also gets the `@note Match: N%` line up top. When unsure whether a
+comment counts as "confirmed enough to collapse," leave it alone: a false
+negative (leaving cruft) is cheap, a false positive (deleting a
+still-relevant caveat) is not.

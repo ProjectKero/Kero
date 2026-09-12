@@ -7,6 +7,7 @@
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/MaybeShowSaveScreenMessage.h"
+#include "game/CardWorkerJobs.h"
 
 extern s32 strcmp(const char *a, const char *b);
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.c's own top comment for the
@@ -14,11 +15,6 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.
 extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
                                                * "open/start something, cache the handle" helper
                                                * game/fn_8009E2E8.c/game/fn_8009E868.c already use. */
-extern void fn_800AEE90(s32 a, s32 b); /* no shared header exists project-wide for this one yet - real role
-                                         * not confirmed, called with a constant 0 and a per-record s32 field
-                                         * (state+index*0x5B40+0x5F60) - same "(0, fieldVal)" shape as this
-                                         * cluster's fn_800AEDDC (game/fn_8009E96C.c), just 2-arg instead of
-                                         * 3-arg (no trailing pointer here). */
 
 /**
  * @note Address: 0x8009E0C4
@@ -54,7 +50,7 @@ extern void fn_800AEE90(s32 a, s32 b); /* no shared header exists project-wide f
  *  - phase 2: the SAME magic-string scan loop as phase 0 (a real retail
  *    code duplication, not a shared helper - see
  *    kero_branch_duplication_pattern memory) - not found sets the return
- *    value to 1; found calls `fn_800AEE90(0, *(record+0x5F60))` and
+ *    value to 1; found calls `MaybeSubmitCardDeleteJob(0, *(record+0x5F60))` and
  *    advances `state->unk2` to the next phase.
  *  - phase 3: dispatches on `MaybeGetConfigField0x30()`'s result - -1
  *    leaves the return value unset, -5 sets it to 0xC (`state->unk72`=0xD),
@@ -72,13 +68,13 @@ extern void fn_800AEE90(s32 a, s32 b); /* no shared header exists project-wide f
  * it's still live - same bug class game/fn_8009E2E8.c's own comment
  * documents).
  *
- * The phase 2 `fn_800AEE90` call site's matched-record `+0x5F60` field read
+ * The phase 2 `MaybeSubmitCardDeleteJob` call site's matched-record `+0x5F60` field read
  * used to carry the same `add+lwz` vs `addi+lwzx` register/instruction-
  * selection tie documented (and since also fixed) in game/fn_8009E96C.c's
  * own top comment - closed by computing the record pointer via two
  * SEQUENTIAL statements instead of one combined pointer-arithmetic
  * expression: `u8 *rec = (u8 *) state; rec = rec + index * 0x5B40;` (then
- * `fn_800AEE90(0, *(s32 *) (rec + 0x5F60))`) rather than folding the whole
+ * `MaybeSubmitCardDeleteJob(0, *(s32 *) (rec + 0x5F60))`) rather than folding the whole
  * `state + index * 0x5B40 + 0x5F60` computation into one expression -
  * MWCC's -O4 picks the retail `add+lwz` shape only when the base-pointer
  * add is its own separate statement, confirmed via a real project rebuild
@@ -154,7 +150,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
         } else {
             u8 *rec = (u8 *) state;
             rec = rec + index * 0x5B40;
-            fn_800AEE90(0, *(s32 *) (rec + 0x5F60));
+            MaybeSubmitCardDeleteJob(0, *(s32 *) (rec + 0x5F60));
             *(u8 *) ((u8 *) state + 2) += 1;
         }
         break;

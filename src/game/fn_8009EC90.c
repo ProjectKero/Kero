@@ -2,14 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/MaybeGetConfigField0x30.h"
-
-extern void fn_800AF118(s32 a, void *b); /* no shared header exists project-wide for this one yet - real
-                                           * role not confirmed, always called with a constant 0 and a
-                                           * pointer to state+0x2D49E0, same shape as the sibling call in
-                                           * src/game/sweep/sweep_8009CDCC.c's own fn_8009CDCC (that file's
-                                           * own comment notes the +0x2D49E0/+0x520/+0x4A0 offsets look
-                                           * like per-entry indices into one large, still-undecoded shared
-                                           * per-phase config blob). */
+#include "game/CardWorkerJobs.h"
 
 /**
  * @note Address: 0x8009EC90
@@ -21,8 +14,12 @@ extern void fn_800AF118(s32 a, void *b); /* no shared header exists project-wide
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency). One-time init (guarded by the
- * byte flag at `state->unk2`) calls `fn_800AF118(0, state+0x2D49E0)`, then
- * every tick dispatches on `MaybeGetConfigField0x30()`'s result to pick the
+ * byte flag at `state->unk2`) calls `MaybeSubmitCardMountJob(0,
+ * state+0x2D49E0)` (was `fn_800AF118` - see game/CardWorkerJobs.c) to
+ * mount the memory card into a work area embedded in this save-screen
+ * state, then every tick dispatches on `MaybeGetConfigField0x30()`'s
+ * result (the mount job's own cached CARD_RESULT_* completion code) to
+ * pick the
  * next sub-state (`state->unk72`, or `state->unk6C` for the 0 case) and a
  * return status code - the SAME shape as `src/game/sweep/sweep_8009CDCC.c`'s
  * own `fn_8009CDCC` (an unrelated entry of a different 13-entry table at
@@ -34,7 +31,7 @@ s32 fn_8009EC90(void *state, PadSlot *pad, f32 dt) {
     s32 result;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        fn_800AF118(0, (u8 *) state + 0x2D49E0);
+        MaybeSubmitCardMountJob(0, (CARDMemoryCard *) ((u8 *) state + 0x2D49E0));
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

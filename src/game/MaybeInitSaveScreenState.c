@@ -17,6 +17,7 @@
 #include "game/MaybeSetColorFadeWidgetThresholds.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
+#include "game/CardWorkerThread.h"
 
 extern s32 g_actorManager;
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
@@ -41,8 +42,6 @@ extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
 extern f32 lbl_8029EB38; /* MaybeSetColorFadeWidgetThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
-extern void fn_800AE804(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - real
-                                                * role not confirmed, called with (state+0x2DF9E0, 0x1000, 0x12). */
 extern void fn_800A132C(void *ctx); /* no shared header exists project-wide for this one yet - real role not
                                       * confirmed, called with state+0x8C. */
 extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout not confirmed - +0x58 is
@@ -86,7 +85,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * `+0x20` bit 0x4 (the SAME "message hidden" flag every sibling
  * dispatch handler in this cluster toggles).
  *
- * Sets `state->unk74` to `0x4000`, calls `fn_800AE804(state->unk2DF9E0,
+ * Sets `state->unk74` to `0x4000`, calls `MaybeStartCardWorkerThread(state->unk2DF9E0,
  * 0x1000, 0x12)` and `fn_800A132C(state->unk8C)` (both real roles not
  * confirmed), latches `state->unk6A` (the "initialized" flag,
  * matching SaveSlotSelectState.initialized's own role), and allocates
@@ -181,7 +180,7 @@ void MaybeInitSaveScreenState(void) {
         }
 
         *(s32 *) ((u8 *) state + 0x74) = 0x4000;
-        fn_800AE804((s32) ((u8 *) state + 0x2DF9E0), 0x1000, 0x12);
+        MaybeStartCardWorkerThread((u8 *) state + 0x2DF9E0, 0x1000, 0x12);
         fn_800A132C((u8 *) state + 0x8C);
         *(u8 *) ((u8 *) state + 0x6A) = 1;
 

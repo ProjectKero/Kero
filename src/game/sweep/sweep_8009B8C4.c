@@ -19,8 +19,9 @@
  * check via MaybeGetConfigFieldRatio0x34Over0x3C, 2026-09-10: real name,
  * was fn_800AFC18); case 2 does a SECOND independent search loop
  * over the same record array, registering the match's id field via
- * fn_800AEE90 (new, still-undecompiled sibling of fn_800AED28/
- * fn_800AEDDC from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
+ * MaybeSubmitCardDeleteJob (was fn_800AEE90 - see game/CardWorkerJobs.c,
+ * a sibling of MaybeSubmitCardReadByNameJob/MaybeSubmitCardReadByIdJob
+ * from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
  * dispatch. Confirmed by disasm that `MaybeGetConfigField0x38` (already
  * landed, real signature `s32 MaybeGetConfigField0x38(void)`, zero args)
  * is called with NO arguments here despite m2c's raw guess inferring a
@@ -72,6 +73,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
+#include "game/CardWorkerJobs.h"
 
 /* Kept as local declarations rather than the real shared headers
  * (dolphin/card.h / game/GetConfigFields0x38To0x64.h) - this file's own
@@ -88,7 +90,6 @@ u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
-s32 fn_800AEE90(s32, s32);
 M2C_UNK fn_800BA768(void *);
 s32 fn_800BC10C(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -227,7 +228,7 @@ s32 fn_8009B8C4(void *arg0) {
         if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
             var_r31 = 0;
         } else {
-            fn_800AEE90(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
+            MaybeSubmitCardDeleteJob(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
             M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
         }
         return var_r31;

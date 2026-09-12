@@ -3,10 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern void fn_800AEFDC(s32 a, void *b); /* no shared header exists project-wide for this one yet - real
-                                           * role not confirmed, always called with a constant 0 and a
-                                           * pointer to state+0x520, same shape as the sibling call in
-                                           * src/game/sweep/sweep_8009CCE8.c's own fn_8009CCE8 */
+#include "game/CardWorkerJobs.h"
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
                                                   * but THIS call site's own `>= 4` comparison needs a signed
@@ -25,7 +22,7 @@ s32 MaybeGetConfigField0x64(void);
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency). One-time init (guarded by the
- * byte flag at `state->unk2`) calls `fn_800AEFDC(0, state+0x520)`, then every
+ * byte flag at `state->unk2`) calls `MaybeSubmitCardWriteJob(0, state+0x520)`, then every
  * tick dispatches on `MaybeGetConfigField0x30()`'s result to pick the next
  * sub-state (`state->unk72`) and a return status code - the SAME shape as
  * `src/game/sweep/sweep_8009CCE8.c`'s own `fn_8009CCE8` (an unrelated entry
@@ -40,7 +37,7 @@ s32 fn_8009EBB4(void *state, PadSlot *pad, f32 dt) {
     s32 cfg64;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        fn_800AEFDC(0, (u8 *) state + 0x520);
+        MaybeSubmitCardWriteJob(0, (u8 *) state + 0x520);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

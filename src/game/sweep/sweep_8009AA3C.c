@@ -44,7 +44,7 @@
  * fresh RTC-based random state via MTRandom()/OSGetTime() the first
  * time any slot is touched), fn_8009B8C4 (entry 4, a near-twin of
  * fn_8009BC80/entry 5's own widget-config-plus-completion-poll shape,
- * with an extra second "RibbitKing" search + fn_800AEE90 registration
+ * with an extra second "RibbitKing" search + MaybeSubmitCardDeleteJob registration
  * sub-state), and fn_8009B638 (entry 8, the widget's real phase-12
  * init - the one that loads and displays the literal "Erase Ribbit King
  * save data?" prompt, and whose own completion poll clears the chosen

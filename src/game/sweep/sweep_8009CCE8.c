@@ -28,19 +28,19 @@
  * to avoid a redeclaration conflict with this one's own divergent type. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/CardWorkerJobs.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 MaybeGetConfigField0x64(void);
-M2C_UNK fn_800AEFDC(s32, void *);
 
 s32 fn_8009CCE8(void *arg0) {
     s32 temp_r3;
     s32 temp_r3_2;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        fn_800AEFDC(0, (s8 *) arg0 + 0x520);
+        MaybeSubmitCardWriteJob(0, (s8 *) arg0 + 0x520);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
     temp_r3 = MaybeGetConfigField0x30();

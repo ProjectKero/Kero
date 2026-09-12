@@ -4,6 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/GameSettings.h"
 #include "game/MaybeGetConfigField0x30.h"
+#include "game/CardWorkerJobs.h"
 
 extern char *strcpy(char *dst, const char *src);
 extern BOOL g_resetHandled;
@@ -25,10 +26,6 @@ extern s32 MaybeGetLanguage(void); /* real 0-arg signature - see game/MaybeUpdat
 extern u32 fn_800A1200(void *a, s32 b, void *c, s32 size); /* no shared header exists project-wide for this
                                                              * one yet - same checksum/CRC-shaped call
                                                              * game/fn_8009E96C.c already uses. */
-extern void fn_800AEC74(s32 a, void *b, void *c); /* no shared header exists project-wide for this one yet -
-                                                    * real role not confirmed, called with a constant 0 and 2
-                                                    * pointers into this function's own freshly-initialized
-                                                    * state fields. */
 
 /**
  * @note Address: 0x8009E46C
@@ -71,7 +68,7 @@ extern void fn_800AEC74(s32 a, void *b, void *c); /* no shared header exists pro
  * the real "write a fresh save-data snapshot into the state blob" half of
  * that later verification. Sets `g_resetHandled = 1` (see
  * game/GameBoot.c/game/MainLoop.c's own real `g_resetHandled` usage), calls
- * `fn_800AEC74(0, state+0x4A0, state+0x2DF9E0)`, and latches `state->unk2`.
+ * `MaybeSubmitCardWriteByNameJob(0, state+0x4A0, state+0x2DF9E0)`, and latches `state->unk2`.
  *
  * Every tick: dispatches on `MaybeGetConfigField0x30()`'s result. Result 0
  * clears `state->unk72`, clears `g_resetHandled`, sets `state->unk71` to 1,
@@ -139,7 +136,7 @@ s32 fn_8009E46C(void *state, PadSlot *pad, f32 dt) {
         memcpy((u8 *) state + 0x2E3220, g_saveDataBuffer, 0x418);
 
         g_resetHandled = TRUE;
-        fn_800AEC74(0, (u8 *) state + 0x4A0, (u8 *) state + 0x2DF9E0);
+        MaybeSubmitCardWriteByNameJob(0, (CARDStat *) ((u8 *) state + 0x4A0), (u8 *) state + 0x2DF9E0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

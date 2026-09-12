@@ -95,11 +95,11 @@
 #include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
+#include "game/CardWorkerJobs.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
-M2C_UNK fn_800AEF3C(s32);
 M2C_UNK fn_800BA768(void *);
 s32 fn_800BC10C(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -198,7 +198,7 @@ s32 fn_8009BC80(void *arg0) {
         }
         break;
     case 2:
-        fn_800AEF3C(0);
+        MaybeSubmitCardFormatJob(0);
         M2C_FIELD(arg0, s16 *, 0x72) = 8;
         M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
         break;

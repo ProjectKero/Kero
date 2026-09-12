@@ -14,7 +14,7 @@
  * +2), then dispatch on MaybeGetConfigField0x30() to pick the next
  * sub-state (+0x72) and a return status code" shape as every other
  * decompiled entry in this table. arg0+0x4A0/arg0+0x2DF9E0 passed to
- * fn_800AEC74 match the same two offsets used by table entries 0 and 1
+ * MaybeSubmitCardWriteByNameJob (was fn_800AEC74) match the same two offsets used by table entries 0 and 1
  * (sweep_8009CDCC.c/sweep_8009CCE8.c use +0x2D49E0 and +0x520
  * respectively for the analogous one-time-init call) - all three are
  * clearly the same per-phase "init sub-state" helper family, called
@@ -27,7 +27,7 @@ extern BOOL g_resetHandled;
 
 s32 MaybeGetConfigField0x30(void);
 M2C_UNK fn_8009E6C8(void *);
-M2C_UNK fn_800AEC74(s32, void *, void *);
+#include "game/CardWorkerJobs.h"
 
 s32 fn_8009B51C(void *arg0) {
     s32 temp_r3_2;
@@ -43,7 +43,7 @@ s32 fn_8009B51C(void *arg0) {
         }
         fn_8009E6C8(arg0);
         g_resetHandled = 1;
-        fn_800AEC74(0, (s8 *) arg0 + 0x4A0, (s8 *) arg0 + 0x2DF9E0);
+        MaybeSubmitCardWriteByNameJob(0, (CARDStat *) ((s8 *) arg0 + 0x4A0), (s8 *) arg0 + 0x2DF9E0);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
     temp_r3_2 = MaybeGetConfigField0x30();

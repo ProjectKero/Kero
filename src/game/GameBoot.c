@@ -9,6 +9,7 @@
 #include "game/LanguageMenu.h"
 #include "game/GameSystem.h"
 #include "game/AdvanceGrowState.h"
+#include "game/GameBoot.h"
 #include "game/AmbientSoundChannel_2.h"
 #include "game/DrawBootSplashBackground.h"
 #include "game/LanguageSelectMenuDraw.h"
@@ -18,8 +19,8 @@
 #include "game/fn_80023928.h"
 #include "game/fn_80024BA0.h"
 #include "game/fn_80024C5C.h"
-#include "game/fn_800AE764.h"
-#include "game/fn_800AF078.h"
+#include "game/MaybeStopCardWorkerThread.h"
+#include "game/CardWorkerJobs.h"
 #include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
@@ -235,7 +236,7 @@ void MaybeRunBootSequence(void) {
      * real void(void) declaration without conflicting with it. */
     extern void FlushTextRingSegment1(void *unused);
     extern void FlushTextRingSegment2(void *unused);
-    s32 tableOffset;
+    BootStage tableOffset;
     void* saveBlob;
     u8* scratch;
     PadSlot* pad;
@@ -248,7 +249,7 @@ void MaybeRunBootSequence(void) {
     f32 elapsedSeconds;
 
     g_resetInProgress = 0;
-    tableOffset = 0;
+    tableOffset = BOOT_STAGE_SPLASH;
     elapsedAccum = kBootProgressAccumInit;
     done = FALSE;
     g_resetButtonPressed = 0;
@@ -295,27 +296,27 @@ void MaybeRunBootSequence(void) {
         g_padStatus = pad;
 
         switch (tableOffset) {
-            case 0:
+            case BOOT_STAGE_SPLASH:
                 elapsedAccum += elapsedSeconds;
                 if (elapsedAccum <= kBootSplashHoldSeconds) {
                     break;
                 }
                 tableOffset++;
                 /* fallthrough */
-            case 1:
+            case BOOT_STAGE_SPLASH_EXIT:
                 fn_80024C5C();
                 tableOffset++;
                 break;
-            case 2:
+            case BOOT_STAGE_HEAP_LOAD:
                 fn_80005724(scratch);
                 MaybeAdvanceGrowState(g_colorFadeWidget, elapsedSeconds / kBootLoadProgressDurationSeconds);
                 if (*(f32*) (g_colorFadeWidget + 4) >= *(f32*) (g_colorFadeWidget + 8)) {
                     if (scratch[2] != 0) {
-                        fn_800AF078(0);
+                        MaybeSubmitCardUnmountJob(0);
                         scratch[2] = 0;
                     }
                     if (scratch[0] != 0) {
-                        fn_800AE764(0);
+                        MaybeStopCardWorkerThread(0);
                         scratch[0] = 0;
                     }
                     if (scratch[3] == 0) {
@@ -333,7 +334,7 @@ void MaybeRunBootSequence(void) {
                     tableOffset++;
                 }
                 break;
-            case 3:
+            case BOOT_STAGE_LANGUAGE_SELECT:
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
                 if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
@@ -344,31 +345,31 @@ void MaybeRunBootSequence(void) {
                     tableOffset++;
                 }
                 break;
-            case 4:
+            case BOOT_STAGE_AMBIENT_TRACK_A:
                 MaybePlayAmbientTrack(0, 0x14);
                 tableOffset++;
                 break;
-            case 5:
+            case BOOT_STAGE_AMBIENT_TRACK_B:
                 MaybePlayAmbientTrack(1, 0);
                 tableOffset++;
                 break;
-            case 6:
+            case BOOT_STAGE_SONG_BANK_LOAD:
                 MaybeLoadSongBank();
                 tableOffset++;
                 break;
-            case 7:
+            case BOOT_STAGE_UNKNOWN_7:
                 Thunk_800CCF74();
                 tableOffset++;
                 break;
-            case 8:
+            case BOOT_STAGE_UNKNOWN_8:
                 lbl_8029C068 = fn_8013FCA0();
                 tableOffset++;
                 break;
-            case 9:
+            case BOOT_STAGE_UNKNOWN_9:
                 fn_80024BA0();
                 tableOffset++;
                 break;
-            case 10:
+            case BOOT_STAGE_FINAL_LOAD:
                 MaybeAdvanceGrowState(g_colorFadeWidget, elapsedSeconds);
                 if (*(f32*) (g_colorFadeWidget + 4) >= *(f32*) (g_colorFadeWidget + 8)) {
                     done = TRUE;
@@ -380,7 +381,7 @@ void MaybeRunBootSequence(void) {
         if (g_frameUpdateSuspended == 0) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
-            if (tableOffset == 0) {
+            if (tableOffset == BOOT_STAGE_SPLASH) {
                 MaybeDrawBootSplashBackground(spC);
             } else {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));

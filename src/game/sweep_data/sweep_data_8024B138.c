@@ -174,7 +174,7 @@
 #include "game/sweep_data/fn_800AAB1C.h"
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
-#include "game/sweep_data/fn_800AE8A4.h"
+#include "game/CardWorkerThread.h"
 #include "game/fn_800B1C58.h"
 #include "game/sweep_data/fn_800B9C2C.h"
 #include "game/sweep_data/fn_800BA844.h"
@@ -3048,16 +3048,16 @@ struct {
     void* p9;
     void* p10;
 } jumptable_8024FD18 = {
-    (void*)((u8*)fn_800AE8A4 + 0x394),
-    (void*)((u8*)fn_800AE8A4 + 0xA0),
-    (void*)((u8*)fn_800AE8A4 + 0x174),
-    (void*)((u8*)fn_800AE8A4 + 0x19C),
-    (void*)((u8*)fn_800AE8A4 + 0x1E8),
-    (void*)((u8*)fn_800AE8A4 + 0x1FC),
-    (void*)((u8*)fn_800AE8A4 + 0x2C0),
-    (void*)((u8*)fn_800AE8A4 + 0x328),
-    (void*)((u8*)fn_800AE8A4 + 0x374),
-    (void*)((u8*)fn_800AE8A4 + 0x38C)
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x394),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0xA0),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x174),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x19C),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x1E8),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x1FC),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x2C0),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x328),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x374),
+    (void*)((u8*)MaybeCardWorkerThreadMain + 0x38C)
 };
 
 /* Real MWCC switch jump table (HIGH confidence): all 11 slots are internal

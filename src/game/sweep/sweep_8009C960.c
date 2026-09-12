@@ -11,9 +11,9 @@
  * literal string "RibbitKing" (lbl_8014C88C) - confirmed via a direct DOL
  * string read, not guessed. If no record matches, it seeds a fresh
  * "RibbitKing" entry at arg0+0x4A0 (memset+strcpy) and registers it via
- * fn_800AED28; if a match was found, it registers that record's own id
- * field via fn_800AEDDC instead - both fn_800AED28/fn_800AEDDC still
- * undecompiled (only their real 3-argument call shape is confirmed here).
+ * MaybeSubmitCardReadByNameJob; if a match was found, it registers that
+ * record's own id field via MaybeSubmitCardReadByIdJob instead (both
+ * were fn_800AED28/fn_800AEDDC - now landed, see game/CardWorkerJobs.c).
  *
  * fn_800A1200 (still undecompiled, only its call-site signature nailed
  * down here) was fully read via disasm during this pass and is a classic
@@ -38,7 +38,7 @@
  *
  * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
  * the case-0 setup path takes the address `arg0+0x4A0` three times
- * (memset dst, strcpy dst, fn_800AED28's 2nd arg) - retail recomputes
+ * (memset dst, strcpy dst, MaybeSubmitCardReadByNameJob's 2nd arg) - retail recomputes
  * this address fresh via `addi` at each of the three call sites (3
  * separate 4-byte computations), but this compile's optimizer commons
  * the address into a single cached register (r30) and reuses it via
@@ -59,14 +59,13 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "m2c_macros.h"
+#include "game/CardWorkerJobs.h"
 
 s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigField0x44(void);
 s32 fn_800AFC18(void);
 u32 fn_800A1200(void *table, u32 seed, void *data, u32 length);
-s32 fn_800AED28(s32, void *, void *);
-s32 fn_800AEDDC(s32, s32, void *);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 extern char lbl_8014C88C[0xB];
@@ -91,9 +90,9 @@ s32 fn_8009C960(void *arg0) {
             memset((u8 *) arg0 + 0x4A0, 0, 0x6C);
             strcpy((char *) arg0 + 0x4A0, lbl_8014C88C);
             M2C_FIELD(arg0, u32 *, 0x4C0) = M2C_FIELD(arg0, u32 *, 0x74);
-            fn_800AED28(0, (u8 *) arg0 + 0x4A0, (u8 *) arg0 + 0x2DF9E0);
+            MaybeSubmitCardReadByNameJob(0, (CARDStat *) ((u8 *) arg0 + 0x4A0), (u8 *) arg0 + 0x2DF9E0);
         } else {
-            fn_800AEDDC(0, M2C_FIELD(((u8 *) arg0 + (var_r28 * 0x5B40)), s32 *, 0x5F60), (u8 *) arg0 + 0x2DF9E0);
+            MaybeSubmitCardReadByIdJob(0, M2C_FIELD(((u8 *) arg0 + (var_r28 * 0x5B40)), s32 *, 0x5F60), (u8 *) arg0 + 0x2DF9E0);
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }

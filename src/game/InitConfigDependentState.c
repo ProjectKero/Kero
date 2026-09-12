@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MaybeGetConfigField0x30.h"
+#include "game/CardWorkerJobs.h"
 
 /**
  * @note Address: 0x8009EE6C
@@ -7,9 +9,9 @@
  *
  * TRUE 100%. First-time init of a state block (arg0+0x2 guard byte):
  * resets several flag/counter bytes and clears bits 16..19 of arg0+0x4,
- * then (if arg0+0x6C is set) calls fn_800AF078(0). Afterward, if
+ * then (if arg0+0x6C is set) calls MaybeSubmitCardUnmountJob(0). Afterward, if
  * arg0+0x6C is still set, reads MaybeGetConfigField0x30() and either
- * clears arg0+0x6C (result in [-1,1)) or calls fn_800AF078(0) again
+ * clears arg0+0x6C (result in [-1,1)) or calls MaybeSubmitCardUnmountJob(0) again
  * (result outside that range, or == -3) - result == -1 does neither.
  * Returns -1 if arg0+0x6C is set, else 2.
  *
@@ -23,9 +25,6 @@
  * meaning of MaybeGetConfigField0x30's return-value bands unconfirmed;
  * no caller found yet.
  */
-s32 MaybeGetConfigField0x30();                      /* extern */
-M2C_UNK fn_800AF078(M2C_UNK);                       /* extern */
-
 s32 InitConfigDependentState(void *arg0) {
     s32 temp_r3;
     s32 var_r3;
@@ -41,7 +40,7 @@ s32 InitConfigDependentState(void *arg0) {
         M2C_FIELD(arg0, s8 *, 0x70) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
-            fn_800AF078(0);
+            MaybeSubmitCardUnmountJob(0);
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
@@ -59,7 +58,7 @@ block_10:
                 M2C_FIELD(arg0, u8 *, 0x6C) = 0U;
             } else {
 block_11:
-                fn_800AF078(0);
+                MaybeSubmitCardUnmountJob(0);
             }
         }
     }

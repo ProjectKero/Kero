@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8009D334.h"
-#include "game/fn_800AF078.h"
+#include "game/CardWorkerJobs.h"
 #include "game/MaybeGetConfigField0x30.h"
 
 
@@ -11,7 +11,7 @@
  * Address-contiguous with the already-landed game/fn_8009E03C.c, sharing
  * its exact fn_8009D334-family shape (see that file's own top comment
  * for the "anim" cluster this belongs to): first-time-init of arg0's
- * own +0x2 guard byte (calls fn_800AF078(0) if +0x6C is set), then a
+ * own +0x2 guard byte (calls MaybeSubmitCardUnmountJob(0) if +0x6C is set), then a
  * config-driven +0x6C flag clear/re-arm gated by MaybeGetConfigField0x30,
  * then polls fn_8009D334(arg0, 0) and updates a cached +0x68 state byte,
  * returning 1 only when the new state is 1 or 2. Real struct/field
@@ -31,7 +31,7 @@ s32 fn_8009DF78(void *arg0) {
 
     if (*(u8 *) ((u8 *) arg0 + 2) == 0) {
         if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
-            fn_800AF078(0);
+            MaybeSubmitCardUnmountJob(0);
         }
         *(u8 *) ((u8 *) arg0 + 2) = 1;
     }

@@ -2,8 +2,8 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/MaybeSetColorFadeWidgetThresholds.h"
-#include "game/fn_800AF078.h"
-#include "game/fn_800AE764.h"
+#include "game/CardWorkerJobs.h"
+#include "game/MaybeStopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
 
 extern void *g_actorManager;
@@ -15,14 +15,15 @@ extern f32 lbl_8029EB4C;
 
 extern u8 g_colorFadeWidget[0xA0];
 extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet */
-/* fn_800AF078/fn_800AE764: real role not confirmed - always called with a
- * single arg 0, next to the shared MaybeGetConfigField0x30/0x44 config-
- * field cluster (address-adjacent to fn_800AE764), and reused verbatim
+/* MaybeSubmitCardUnmountJob(0)/MaybeStopCardWorkerThread(0) (was
+ * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
+ * full card-worker-thread cluster): unmount channel 0's memory card and
+ * tell the background card-job worker thread to exit. Reused verbatim
  * at every other g_colorFadeWidget-completion site in the project
  * (game/GameBoot.c, game/InitConfigDependentState.c,
- * game/fn_8009D238.c, game/fn_8009DF78.c) - a generic shared cleanup
- * pair, not something specific to Movie state. Not renamed pending
- * that investigation. */
+ * game/fn_8009D238.c, game/fn_8009DF78.c) - a generic shared "leaving
+ * a card-using screen" cleanup pair, not something specific to Movie
+ * state. */
 
 /**
  * @note Address: 0x8009EF48
@@ -81,9 +82,9 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         fn_80140098(widget, 1);
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-            fn_800AF078(0);
+            MaybeSubmitCardUnmountJob(0);
         } else {
-            fn_800AE764(0);
+            MaybeStopCardWorkerThread(0);
         }
 
         *(u8 *) ((u8 *) state + 2) = 1;
@@ -94,7 +95,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
             return -1;
         }
         *(u8 *) ((u8 *) state + 0x6C) = 0;
-        fn_800AE764(0);
+        MaybeStopCardWorkerThread(0);
     }
 
     if (*(f32 *) (widget + 4) >= *(f32 *) (widget + 8)) {

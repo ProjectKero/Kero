@@ -24,12 +24,11 @@ extern u32 fn_800A1200(void *a, s32 b, void *c, s32 size); /* no shared header e
                                                              * state+0x2E3224, 0x414), its u32 return compared
                                                              * against a stored checksum-like field - likely a
                                                              * CRC/checksum helper, not confirmed further. */
-extern void fn_800AEDDC(s32 a, s32 b, void *c); /* no shared header exists project-wide for this one yet -
-                                                  * real role not confirmed, always called with a constant 0,
-                                                  * a per-record s32 field, and a pointer to state+0x2DF9E0 -
-                                                  * same "(0, fieldVal, state+bigOffset)" shape as the sibling
-                                                  * calls in src/game/sweep/sweep_8009CCE8.c/sweep_8009CDCC.c
-                                                  * (there via fn_800AEFDC/fn_800AF118 instead). */
+#include "game/CardWorkerJobs.h" /* MaybeSubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
+                                   * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
+                                   * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in
+                                   * src/game/sweep/sweep_8009CCE8.c/sweep_8009CDCC.c (there via
+                                   * MaybeSubmitCardWriteJob/MaybeSubmitCardMountJob instead). */
 
 /**
  * @note Address: 0x8009E96C
@@ -48,7 +47,7 @@ extern void fn_800AEDDC(s32 a, s32 b, void *c); /* no shared header exists proje
  * strcmp; if none match (loop runs out), returns 8 immediately without
  * setting the init flag (so the NEXT tick retries the same scan - the flag
  * is only latched once a match is found). On a match, calls
- * `fn_800AEDDC(0, *(record+0x5F60), state+0x2DF9E0)` using the matched
+ * `MaybeSubmitCardReadByIdJob(0, *(record+0x5F60), state+0x2DF9E0)` using the matched
  * record's own index (recomputed via `index*0x5B40`, not the scan pointer -
  * matches retail's own real codegen) and latches `state->unk2`.
  *
@@ -120,7 +119,7 @@ s32 fn_8009E96C(void *state, PadSlot *pad, f32 dt) {
         rec = (u8 *) state;
         rec = rec + index * 0x5B40;
         fieldVal = *(s32 *) (rec + 0x5F60);
-        fn_800AEDDC(0, fieldVal, (u8 *) state + 0x2DF9E0);
+        MaybeSubmitCardReadByIdJob(0, fieldVal, (u8 *) state + 0x2DF9E0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

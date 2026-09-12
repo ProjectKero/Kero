@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/MaybeGetConfigField0x30.h"
+#include "game/CardWorkerJobs.h"
 
-s32 MaybeGetConfigField0x30(void);                  /* extern */
-void fn_800AF078(s32 a);                            /* extern */
 extern u8 g_saveDataBuffer[0x418];
 
 /**
@@ -11,13 +11,13 @@ extern u8 g_saveDataBuffer[0x418];
  * First-time init of a state block (arg0+0x2 guard byte) - byte-for-byte
  * the same shape as the already-landed game/InitConfigDependentState.c
  * (same guard byte, same +0x68/+0x69/+0x6A/+0x6B/+0x6E/+0x70 flag resets,
- * same "if +0x6C set, call fn_800AF078(0)" arm), but clears a different
+ * same "if +0x6C set, call MaybeSubmitCardUnmountJob(0)" arm), but clears a different
  * bitmask of +0x4 (0xFFF0FFC0 here vs InitConfigDependentState's
  * 0xFFF0FFFF), zeros a s32 +0x78 field instead of a s16 +0x72 field, and
  * additionally zeros a s16 +0x18 field inside each of g_saveDataBuffer's
  * 4 save-slot records (+0x18/+0x118/+0x218/+0x318). Afterward, if +0x6C
  * is still set, reads MaybeGetConfigField0x30() and either clears +0x6C
- * (result in [-1,1)) or calls fn_800AF078(0) again (result outside that
+ * (result in [-1,1)) or calls MaybeSubmitCardUnmountJob(0) again (result outside that
  * range, or == -3) - result == -1 does neither; same shared logic as
  * InitConfigDependentState.c. Returns -1 if +0x6C is set, else 1 (2 in
  * InitConfigDependentState.c - the only other behavioral difference).
@@ -48,7 +48,7 @@ s32 fn_8009D238(void *arg0) {
         *(s8 *) ((u8 *) arg0 + 0x70) = 0;
         *(s32 *) ((u8 *) arg0 + 0x78) = 0;
         if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
-            fn_800AF078(0);
+            MaybeSubmitCardUnmountJob(0);
         }
         *(u8 *) ((u8 *) arg0 + 2) = 1;
     }
@@ -66,7 +66,7 @@ block_10:
                 *(u8 *) ((u8 *) arg0 + 0x6C) = 0;
             } else {
 block_11:
-                fn_800AF078(0);
+                MaybeSubmitCardUnmountJob(0);
             }
         }
     }

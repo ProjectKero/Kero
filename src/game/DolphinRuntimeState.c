@@ -5,6 +5,7 @@
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannelState.h"
+#include "game/CardWorkerState.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -14,7 +15,8 @@
  * g_maybeDvdDriverState game/DiscErrorMessage.c/main.c, DriveInfo/
  * DriveBlock src/dolphin/os/OS.c, __OSErrorTable
  * include/dolphin/os/OSError.h, g_saveDataBuffer game/InitSoundEngineState.c,
- * g_fontAtlas0/g_fontAtlas1 game/Message.c).
+ * g_fontAtlas0/g_fontAtlas1 game/Message.c, g_cardWorkerState/
+ * g_cardWorkerThread game/CardWorkerState.h).
  * Claiming the range here (matching those existing declared types
  * exactly) doesn't change any behavior, just gives dtk a real owner for
  * the storage. Every byte here is zero-initialized (.bss has no
@@ -67,8 +69,8 @@ u8 lbl_802641C0[0x18];
 u8 lbl_802641D8[0xA8];
 u8 g_saveDataBuffer[0x418];
 u32 g_maybeDvdDriverState[0x10CA];
-u8 lbl_802689C0[0x68];
-u8 lbl_80268A28[0x318];
+CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
+OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by MaybeStartCardWorkerThread */
 Vec lbl_80268D40[0x100]; /* real type confirmed via game/fn_8012B604.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
