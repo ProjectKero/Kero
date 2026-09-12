@@ -1365,6 +1365,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8004D4B8.c"),  # fn_8004D4B8: first-time decompile (found via a cold m2c sweep). Same node-release idiom as game/FinishHitReaction.c's MaybeFinishHitReaction below (real r4 at the MaybeReleasePoolNode call still holds the earlier sub->0x40 load), then copies sub's own +0x30/+0x34/+0x38 into ctx's own +0x38/+0x3c/+0x40 and zeroes sub's +0x23/+0x26 bytes. 2 bl callers found (0x8001fa24, 0x800225b0), neither independently landed - real name/purpose not confirmed. NonMatching: 3/30 words differ, a pure load/store-scheduling tie-break on the +0x30/+0x34 copy (see file's own comment) - tried the usual 2-named-locals batching fix, made it worse, reverted.
             Object(Matching, "game/FinishHitReaction.c"),
             Object(Matching, "game/IsChainedFieldClear.c"),
+            Object(Matching, "game/fn_800511C8.c"),  # TRUE 100%, first-time decompile of a previously fully-unclaimed gap
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),
             Object(Matching, "game/fn_8005128C.c"),
             Object(Matching, "game/fn_80052ED0.c"),

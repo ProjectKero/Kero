@@ -896,6 +896,9 @@ game/fn_80050F90.c:
 game/IsChainedFieldClear.c:
 	.text       start:0x80051084 end:0x800511C8
 
+game/fn_800511C8.c:
+	.text       start:0x800511C8 end:0x80051260
+
 game/SetActorExtraDataFloatField0x68.c:
 	.text       start:0x80051260 end:0x8005128C
 
