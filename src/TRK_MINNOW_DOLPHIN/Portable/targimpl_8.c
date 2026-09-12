@@ -17,27 +17,15 @@ extern TRKState gTRKCPUState;
 /**
  * @note Address: 0x800F5784
  * @note Size: 0x208
+ * @note Match: 100%
  *
- * Ported from ac-decomp's real source (targimpl.c), the correct reference
- * for this whole cluster (see this project's TRK_MINNOW_DOLPHIN cluster
- * notes) - pikmin2 ships an older/minimal MetroTRK build. gTRKCPUState.
- * Default.GPR[3..6] map to gTRKCPUState.gpr[3..6] and PC to
- * gTRKCPUState.lr - a real, separate global from gTRKState (see its
- * extern declaration above), confirmed via m2c cross-check (offsets
- * 0xC/0x10/0x14/0x18/0x80 in the real disasm). `commandId`'s real type
- * is `MessageCommandID` (assigned via an explicit `(u8)` truncation),
- * compared via `(u32) commandId == ...` at every site, NOT a bare `u8`
- * compared directly - this exact type+cast shape (matching ac-decomp,
- * not pikmin2) is what closes the r27-vs-r28 register-numbering swap
- * documented below. HandleOpenFileSupportRequest/HandleCloseFileSupportRequest/HandlePositionFileSupportRequest/TRKSuppAccessFile are not
- * independently decompiled - referenced by address only per this
- * project's convention for functions outside the current worklist scope.
- *
- * CLOSED 2026-09-05: true 100% (raw_bytes_match confirmed, full DOL link
- * verified). The final 4-raw-diff gap was a call-argument evaluation-
- * order tie in the TRKSuppAccessFile branch below - see that call's own
- * comment for the fix (an inline assignment-expression as the 3rd
- * argument, not a separate statement before the call).
+ * Dispatches a file-support command (read/write/open/close/position,
+ * read from gTRKCPUState.gpr[3]) to the matching Handle*FileSupportRequest/
+ * TRKSuppAccessFile helper using the following GPRs as arguments, writes
+ * the resulting io status back to gTRKCPUState.gpr[3] (and, for
+ * position/read, the updated position/flushes the destination cache),
+ * then advances gTRKCPUState.lr past the trapping instruction. Posts a
+ * TRKEvent instead if the command isn't one of the 5 recognized ones.
  */
 DSError TRKTargetSupportRequest(void) {
     DSError error;

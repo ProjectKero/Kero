@@ -30,6 +30,7 @@ loop:
 /**
  * @note Address: 0x800F5094
  * @note Size: 0xBC
+ * @note Match: 89%
  *
  * Landed against ac-decomp's real source (mem_TRK.c) - appended, exactly
  * contiguous with TRK_flush_cache above. Ported verbatim including the

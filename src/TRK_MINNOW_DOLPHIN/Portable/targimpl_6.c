@@ -190,12 +190,11 @@ extern u32 __TRK_set_MSR(u32 v);
 /**
  * @note Address: 0x800F667C
  * @note Size: 0xF4
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (targimpl.c) - prepended,
- * exactly contiguous with gTRKMemMap/TRKValidMemory32 below (this file's
- * own former start). Real Kero signature (see trk.h) names the params
- * first/last/msg/length, not ac-decomp's firstRegister/lastRegister/b/
- * registersLengthPtr.
+ * Reads or writes `count = last - first + 1` consecutive u32 registers
+ * starting at gTRKCPUState+first to/from `msg`, returning the byte
+ * length transferred via `*length`.
  */
 DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read) {
     DSError error;
@@ -234,9 +233,12 @@ DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *len
 /**
  * @note Address: 0x800F6540
  * @note Size: 0x13C
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
- * contiguous with TRKTargetAccessDefault above.
+ * Reads or writes `last - first + 1` consecutive f64 floating-point
+ * registers to/from `msg` via TRKPPCAccessFPRegister, after setting
+ * MSR bit 0x2000 (enabling FP), returning the byte length transferred
+ * via `*length`.
  */
 DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, BOOL read) {
     u64 temp;
@@ -278,6 +280,7 @@ DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, 
 /**
  * @note Address: 0x800F63D0
  * @note Size: 0x170
+ * @note Match: 75%
  *
  * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
  * contiguous with TRKTargetAccessFP above. Extended1's own real struct
@@ -344,36 +347,17 @@ DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *l
 }
 
 /**
- * CLOSED 2026-09-05: true 100% (raw_bytes_match confirmed, full DOL link
- * verified). Running this through m2c (per this project's standing rule
- * - should have been step one, not a hand-disasm-first guess) confirmed
- * the real control flow has NO loop at all: direct gTRKMemMap[0] access.
- * But writing it that way self-recursively inlined under -O4's default
- * inlining heuristics (ballooning to 1176 bytes) since a small loopless
- * self-recursive function reads as trivially inlinable; `#pragma
- * dont_inline on` (this project's existing fix for the same class of
- * problem elsewhere, e.g. DBGReadStatus) suppresses that - but ALSO,
- * unexpectedly, keeping pikmin2's literal `for` loop (with dont_inline)
- * compiles closer to real (288 vs the loop-free version's 240, which
- * over-eagerly constant-folds away the readable/writeable checks since
- * gTRKMemMap[0]'s fields are compile-time-known TRUE/TRUE - the loop
- * form defeats that fold). The final remaining 48-raw-diff gap (a single
- * `clrlwi`/`cmplwi` byte-mask instruction-selection asymmetry between the
- * 2 halves of the OR'd readWriteable condition) was fixed by an explicit
- * `(u8) readWriteable` cast at EACH comparison site, not by changing the
- * parameter's own declared type - an earlier attempt had tried declaring
- * the whole parameter `u8` instead of `ValidMemoryOptions` and found no
- * change, which is a genuinely different, weaker lever: with `-enum int`
- * project-wide, a `u8`-typed parameter still arrives sign/zero-extended
- * into a full register with no narrower storage to force a real load-and-
- * mask, so nothing forces MWCC to emit a mask when it can prove the
- * comparison is safe on the full word. An explicit per-comparison cast
- * instead tells MWCC the COMPARISON itself must observe only the low
- * byte, which is what actually forces the real `clrlwi`/`cmplwi` byte-
- * truncate-then-compare shape retail has (and retail's asymmetry - a
- * combined record-form `clrlwi.`+`bne` for the first comparison, a
- * separate `clrlwi`+`cmplwi`+`bne` for the second - falls out naturally
- * once both are truncate-compared, no manual asymmetry needed in C).
+ * @note Address: 0x800F68BC
+ * @note Size: 0x124
+ * @note Match: 100%
+ *
+ * Checks whether [addr, addr+length) is valid for the requested
+ * readable/writeable permission: returns DS_InvalidMemory immediately
+ * if length is 0 or the range overflows, otherwise finds the
+ * gTRKMemMap entry overlapping the range, fails if that entry lacks
+ * the requested permission, and recursively re-validates any portion
+ * of the range extending before/after that entry against the rest of
+ * the map. Returns DS_InvalidMemory if no entry overlaps at all.
  */
 #pragma dont_inline on
 DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWriteable) {
@@ -411,17 +395,17 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
 }
 #pragma dont_inline reset
 
-/* True 100% (raw_bytes_match confirmed). tempExceptionStatus's save/restore
- * is a genuine 4-word struct copy in the real compiled output (confirmed
- * via disasm), reproduced here via a real struct assignment rather than
- * this project's usual raw u8[0x10] + hex-offset convention for this
- * global (see targimpl_2.c/targimpl_9.c) - a memcpy() call risks not inlining the same
- * way. gTRKCPUState.Extended1.MSR is at real offset 0x1f8 (confirmed via
- * disasm, not the nested-struct-arithmetic value - see
- * kero_pikmin2_port_worklist memory for why hand computation is off by 4
- * bytes for this struct). Needed -use_lmw_stmw on (file-level extra_cflags
- * in configure.py) to get retail's inline stmw/lmw prologue/epilogue
- * instead of MWCC's default _savegpr_25/_restgpr_25 runtime-helper calls. */
+/**
+ * @note Address: 0x800F6770
+ * @note Size: 0x14C
+ * @note Match: 100%
+ *
+ * Translates `start` to its real address, validates the [addr,
+ * addr+*length) range for the requested permission via TRKValidMemory32,
+ * and on success copies `*length` bytes between `data` and that address
+ * (direction per `read`) via TRK_ppc_memcpy, flushing the icache over
+ * the destination on a write.
+ */
 DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOptions accessOptions, BOOL read) {
     DSError error;
     u32 uVar5;

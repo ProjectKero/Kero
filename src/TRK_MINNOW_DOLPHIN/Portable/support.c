@@ -7,12 +7,11 @@
 /**
  * @note Address: 0x800F46AC
  * @note Size: 0x190
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (support.c) - own file, sole
- * unclaimed block between game/SetTrkDispatchWord.c and mutex_TRK.c
- * (contiguous with both). Real Kero caller (targimpl_8.c's
- * TRKTargetSupportRequest, already independently landed TRUE 100%)
- * confirms this exact argument shape.
+ * Builds a DSMSG_PositionFile (0xD4) request from `replyErr`/`*param_2`/
+ * `param_3`, sends it via TRKRequestSend, and reads back the io result
+ * and updated file position into `*ioResult`/`*param_2`.
  */
 DSError HandlePositionFileSupportRequest(u32 replyErr, u32 *param_2, u8 param_3, u8 *ioResult) {
     int sp10;
@@ -58,9 +57,10 @@ DSError HandlePositionFileSupportRequest(u32 replyErr, u32 *param_2, u8 param_3,
 /**
  * @note Address: 0x800F483C
  * @note Size: 0x120
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (support.c) - appended, exactly
- * contiguous with HandlePositionFileSupportRequest above.
+ * Builds a DSMSG_CloseFile (0xD3) request from `replyError`, sends it
+ * via TRKRequestSend, and reads back the io result into `*ioResult`.
  */
 DSError HandleCloseFileSupportRequest(int replyError, u8 *ioResult) {
     int sp10;
@@ -95,9 +95,11 @@ DSError HandleCloseFileSupportRequest(int replyError, u8 *ioResult) {
 /**
  * @note Address: 0x800F495C
  * @note Size: 0x1A8
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (support.c) - appended, exactly
- * contiguous with HandleCloseFileSupportRequest above.
+ * Builds a DSMSG_OpenFile (0xD2) request from `path`/`replyError`, sends
+ * it via TRKRequestSend, and reads back the io result and file handle
+ * into `*ioResult`/`*param_3`.
  */
 DSError HandleOpenFileSupportRequest(const char *path, u8 replyError, u32 *param_3, u8 *ioResult) {
     int sp10;
@@ -142,10 +144,14 @@ DSError HandleOpenFileSupportRequest(const char *path, u8 replyError, u32 *param
 /**
  * @note Address: 0x800F4B04
  * @note Size: 0x1A4
+ * @note Match: 100%
  *
- * Landed against ac-decomp's real source (support.c) - appended, exactly
- * contiguous with HandleOpenFileSupportRequest above. Already forward-
- * declared (bare extern) in trk.h - definition now provided here.
+ * Sends `msgBuf` (retrying up to `p2 + 1` times), waiting for a valid
+ * reply packet via TRKTestForPacket - busy-polling with a timeout if
+ * `p3` is set, otherwise blocking indefinitely. Discards/reprocesses any
+ * packet that isn't a plain reply (forwarding it to TRKProcessInput and
+ * retrying), then validates the reply's length and ACK/error code
+ * before returning the packet's buffer id via `*bufferId`.
  */
 DSError TRKRequestSend(MessageBuffer *msgBuf, int *bufferId, u32 p1, u32 p2, int p3) {
     DSError error = DS_NoError;
@@ -224,6 +230,7 @@ DSError TRKRequestSend(MessageBuffer *msgBuf, int *bufferId, u32 p1, u32 p2, int
 /**
  * @note Address: 0x800F4CA8
  * @note Size: 0x2C4
+ * @note Match: 94%
  *
  * Landed against ac-decomp's real source (support.c) - appended, exactly
  * contiguous with TRKRequestSend above and with mutex_TRK.c on the right.
