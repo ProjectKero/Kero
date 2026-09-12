@@ -42,10 +42,11 @@ void fn_80094BD8(s32 arg0) {
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * Retail-contiguous sibling of fn_80094BD8 above, but sets a
- * DIFFERENT global (lbl_8029C148) - unrelated to lbl_8029C142 beyond
- * address proximity. No confirmed caller found yet. True 100%.
+ * Retail-contiguous sibling of fn_80094BD8 above, but sets a DIFFERENT
+ * global (lbl_8029C148) - unrelated to lbl_8029C142 beyond address
+ * proximity.
  */
 void fn_80094BF4(s32 arg0) {
     extern s8 lbl_8029C148;

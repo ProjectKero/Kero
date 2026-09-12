@@ -5,10 +5,10 @@
 /**
  * @note Address: 0x800101E4
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
- * non-NULL) via GameHeapFree, then clears both to NULL. Real struct name
- * beyond the confirmed offsets is unconfirmed. True 100%.
+ * non-NULL) via GameHeapFree, then clears both to NULL.
  */
 void fn_800101E4(void *obj) {
     u8 *o = (u8 *) obj;

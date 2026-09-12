@@ -38,9 +38,10 @@ void MaybeSetCurrentActorContext(void *actor) {
 /**
  * @note Address: 0x80074838
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * Forwards `value` to MaybeSetActorExtraDataShortField0x1C for whichever
- * actor MaybeSetCurrentActorContext above most recently set. True 100%.
+ * Forwards `value` to MaybeSetActorExtraDataShortField0x1C for
+ * whichever actor MaybeSetCurrentActorContext above most recently set.
  */
 void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
     extern void *lbl_8029C0EC;

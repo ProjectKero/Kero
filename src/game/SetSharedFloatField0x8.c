@@ -17,10 +17,10 @@ void MaybeSetSharedFloatField0x8(f32 value) {
 /**
  * @note Address: 0x80083188
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Byte-identical shape to MaybeSetSharedFloatField0x8 above,
- * offset +4 instead. Sole bl caller at 0x8002DD60, not yet identified.
+ * Byte-identical shape to MaybeSetSharedFloatField0x8 above, offset +4
+ * instead.
  */
 void MaybeSetSharedFloatField0x4(f32 value) {
     *(f32 *) (lbl_8016D8C8 + 4) = value;
@@ -29,9 +29,9 @@ void MaybeSetSharedFloatField0x4(f32 value) {
 /**
  * @note Address: 0x80083198
  * @note Size: 0x4
+ * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function. No confirmed caller
- * found yet. True 100%. Graduated out of the sweep pile.
+ * Real no-op stub, not an unclaimed function.
  */
 void Nop_80083198(void) {
 }

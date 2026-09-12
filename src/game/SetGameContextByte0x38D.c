@@ -5,8 +5,8 @@ extern void *g_actorManager;
 /**
  * @note Address: 0x8002D474
  * @note Size: 0x14
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Byte-identical shape to MaybeSetGameContextByte0x2F0
  * (game/SetGameContextByte0x2F0.c), offset +0x38D instead.
  */

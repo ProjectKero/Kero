@@ -30,9 +30,10 @@ void MaybeSetTevPresetA(s32 flush) {
 /**
  * @note Address: 0x800A5148
  * @note Size: 0xA8
+ * @note Match: 100%
  *
  * Same shape as MaybeSetTevPresetA above, but only 2 Tev stages and
- * channel params (0, 0) instead of (1, 1). True 100%.
+ * channel params (0, 0) instead of (1, 1).
  */
 void MaybeSetTevPresetB(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -88,8 +89,9 @@ void MaybeSetTexturedBlendState(void) {
 /**
  * @note Address: 0x800A52B0
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * TRUE 100%. A real, tiny wrapper - just enables blending
+ * A real, tiny wrapper - just enables blending
  * (`SetRenderOption(0x1B, 1)`) without any of
  * `MaybeSetTexturedBlendState`'s other slot/TEV setup.
  */
@@ -100,10 +102,11 @@ void Thunk_800A52B0(void) {
 /**
  * @note Address: 0x800A52D8
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * TRUE 100%. Identical body to `Thunk_800A52B0` - a real duplicate
- * (2 distinct call sites presumably wanted their own separate symbol),
- * not a mistake.
+ * Identical body to `Thunk_800A52B0` - a real duplicate (2 distinct
+ * call sites presumably wanted their own separate symbol), not a
+ * mistake.
  */
 void Thunk_800A52D8(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
