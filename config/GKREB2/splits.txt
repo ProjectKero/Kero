@@ -2671,6 +2671,9 @@ dolphin/pad/Pad_5.c:
 dolphin/pad/Pad_9.c:
 	.text       start:0x800DED4C end:0x800DF4A4
 
+dolphin/pad/PADSetSamplingCallback.c:
+	.text       start:0x800DF4A4 end:0x800DF614
+
 dolphin/pad/Pad_2.c:
 	.text       start:0x800DF614 end:0x800DF690
 

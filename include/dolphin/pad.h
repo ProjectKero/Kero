@@ -91,13 +91,13 @@ void PADClampCircle(PADStatus* status); /* real body not yet ported */
 void PADControlAllMotors(u32* command);
 void PADControlMotor(s32 chan, u32 command); /* real body not yet ported */
 BOOL PADRecalibrate(u32 mask);
-BOOL PADSync(void); /* real body not yet ported */
+BOOL PADSync(void);
 void PADSetAnalogMode(u32 mode); /* real body not yet ported */
 void PADSetSpec(u32 spec);
 void PADTypeAndStatusCallback(s32 chan, u32 type);
 
 typedef void (*PADSamplingCallback)(void);
-PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback); /* real body not yet ported */
+PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback);
 
 extern u32 __PADFixBits;
 
