@@ -4,13 +4,12 @@
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Returns whether the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x1E byte counter (the same field
  * game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
  * game/ResetActorCounterByte0x1E_1.c/_2.c reset to 1) is currently 0.
- * No decompiled `bl` caller found yet. True 100%. Graduated out of the
- * sweep pile.
  */
 BOOL MaybeIsActorCounterByte0x1EZero(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

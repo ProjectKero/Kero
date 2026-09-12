@@ -56,13 +56,13 @@ void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BA20
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 1 more argSlot
  * into a callee), calling fn_80042F1C here (2-arg variant). Reached
- * only through g_actorInitValueHandlers. True 100%. Graduated out of
- * the sweep pile.
+ * only through g_actorInitValueHandlers.
  */
 void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80042F1C(list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4);
@@ -193,13 +193,13 @@ void MaybeForwardActorInitValue22(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002BC48
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Event-forwarder: resolves an argSlot-encoded relative offset against
- * dest->ownerPtr via the already-named ResolveRelOffsetEntry, adds 4,
- * and forwards it plus 2 more argSlots into fn_80042580, storing its
- * return in dest->result. Same shape as game/ForwardResolvedOffsetCall2/
- * 3/4/5.c. Reached only through g_actorInitValueHandlers. True 100%.
- * Graduated out of the sweep pile.
+ * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it
+ * plus 2 more argSlots into fn_80042580, storing its return in
+ * dest->result - same shape as the MaybeForwardResolvedOffsetCallN
+ * family. Reached only through g_actorInitValueHandlers.
  */
 void MaybeForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80042580(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);

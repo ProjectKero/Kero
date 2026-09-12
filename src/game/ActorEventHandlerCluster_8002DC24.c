@@ -155,13 +155,13 @@ void OpForwardTwoValues31(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DD9C
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
- * param) is never touched. `list[-1]` is an "actor" pointer; ORs
- * 0x10 into its extra-data buffer's (own `+0x74`, same buffer
- * game/GetActorExtraDataField.c reads) `+0x1F` byte's 7-bit `field`
- * sub-field, leaving the top `bit0` bit untouched. No NULL check on
- * the extra-data pointer. TRUE 100%, confirmed via raw_bytes_match.
+ * `dest` (K&R dead first param) is never touched. `list[-1]` is an
+ * "actor" pointer; ORs 0x10 into its extra-data buffer's (own
+ * `+0x74`, same buffer game/GetActorExtraDataField.c reads) `+0x1F`
+ * byte's 7-bit `field` sub-field, leaving the top `bit0` bit
+ * untouched. No NULL check on the extra-data pointer.
  */
 void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, s32 *list) {
     FlagByte *extraData = *(void **) ((u8 *) ARG(s32, 1) + 0x74);
@@ -172,13 +172,12 @@ void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DDBC
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Same list-node-back-link convention as MaybeQueueActorSpawnA/B: `owner`
- * (r3) is a real argument at the call site but never read here; forwards
- * `list`'s own field -4 to
- * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
- * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete (formerly
- * fn_800627BC). True 100%.
+ * `owner` is a real argument at the call site but never read here;
+ * forwards `list`'s own field -4 to
+ * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete
+ * (game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c).
  */
 void OpForwardIntEvent3(void *owner, void *list) {
     MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((void *) ARG(s32, 1));

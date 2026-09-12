@@ -39,13 +39,14 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80025EE4
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into
  * fn_800988F8. `list[-4]` is resolved through ResolveRelOffsetEntry
  * against dest->ownerPtr; `list[-2]`'s float gets scaled by a
  * kPi/kHalfCircleDegrees ratio (angle/scale constants used
- * project-wide). True 100%.
+ * project-wide).
  */
 void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
     extern const f32 kPi;

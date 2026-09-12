@@ -9,13 +9,11 @@ extern s32 lbl_8029C138;
 /**
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8008AE7C_text.s).
  * Per-frame update for game state 15 (bocap) - sibling of
- * MaybeExitBottleCapState (game/BottleCapState.c), split into this file since the
- * 2 real addresses aren't contiguous. Same shape as
- * UpdatePicwickState/UpdateVsSetupState - see that file's own
- * comment. True 100%.
+ * MaybeExitBottleCapState (game/BottleCapState.c). Same shape as
+ * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {
     s32 stateId = lbl_8029C138;

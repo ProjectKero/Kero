@@ -219,13 +219,10 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D68C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to fn_8007D358 (not independently
- * decompiled). Sandwiched among the g_actorInitValueHandlers-adjacent
- * ForwardXXX wrapper cluster around 0x8002D5xx-0x8002D7xx - its
- * trailing sibling MaybeForwardValueToDestField0x10_12 graduated out
- * to game/ActorEventHandlerCluster_8002D488.c. No confirmed caller found.
- * True 100%. Graduated out of the sweep pile.
+ * decompiled).
  */
 void Thunk_8002D68C(void) {
     fn_8007D358();

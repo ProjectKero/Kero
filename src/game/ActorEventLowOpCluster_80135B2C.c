@@ -241,13 +241,12 @@ void OpNotEqual(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135DAC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Binary "equal" comparison: pops 2 argSlots values (`a` = one below
  * top, `b` = top), computes `a == b` via the branchless
  * `cntlzw(b-a) >> 5` idiom (32 leading zeros only when b-a==0),
- * stores 1/0 in place of the new top. True 100% (needed MWCC's own
- * `__cntlzw` intrinsic, explicitly cast to `u32` before the `>> 5` so
- * the shift itself is logical not arithmetic).
+ * stores 1/0 in place of the new top.
  */
 void OpEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
