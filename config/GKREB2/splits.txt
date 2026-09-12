@@ -2062,6 +2062,12 @@ game/fn_800B99C4.c:
 game/GetIndirectArrayField0x8.c:
 	.text       start:0x800B9A98 end:0x800B9AAC
 
+game/fn_800B9AAC.c:
+	.text       start:0x800B9AAC end:0x800B9AEC
+
+game/fn_800B9AEC.c:
+	.text       start:0x800B9AEC end:0x800B9B10
+
 game/GetStride0xCArrayElementAddress.c:
 	.text       start:0x800B9B10 end:0x800B9B20
 
