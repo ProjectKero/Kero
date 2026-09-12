@@ -1,13 +1,16 @@
 #include <string.h>
 #include <dolphin/dvd.h>
 
-/* TRUE 100% (raw_bytes_match confirmed). RELEASE build - the DEBUG-only
- * ASSERTMSGLINE preamble present in both pikmin2's and tww's real
- * dvdidutils.c (tww's is the only one with a real, non-stub body) is absent
- * here. Real Kero link order places this immediately before dvdFatal.c
- * (fn_800DB564/SetDVDCallback/Maybe__DVDPrintFatalMessage) - a genuinely
- * SEPARATE real tww file (its own src/dolphin/dvd/dvdidutils.c), not
- * merged with dvdFatal.c despite being address-contiguous. */
+/**
+ * @note Match: 100%
+ *
+ * RELEASE build - the DEBUG-only ASSERTMSGLINE preamble present in
+ * both pikmin2's and tww's real dvdidutils.c (tww's is the only one
+ * with a real, non-stub body) is absent here. Real Kero link order
+ * places this immediately before dvdFatal.c - a genuinely separate
+ * real tww file, not merged with dvdFatal.c despite being
+ * address-contiguous.
+ */
 BOOL DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2) {
     if (id1->game_name[0] != 0 && id2->game_name[0] != 0 && strncmp(id1->game_name, id2->game_name, 4) != 0) {
         return FALSE;

@@ -145,15 +145,13 @@ static BOOL IsSjisTrailByte(u8 letter) {
 /**
  * @note Address: 0x800D28B8
  * @note Size: 0x19C
+ * @note Match: 100%
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontCode
- * (same exact size) - maps a raw character code to its real position
- * in the font sheet, via OSGetFontEncode's own real SJIS/ANSI switch.
- * TRUE 100% (raw_bytes_match: IDENTICAL), including both data tables.
- * NOT static (unlike pikmin2's own source) - OSLoadFont/
- * MaybeBlitErrorScreenGlyph, both still-unclaimed neighbors, reference
- * it by name too; see dolphin/os/OSFont.c's own g_fontEncode comment
- * for the same real link-order constraint.
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontCode -
+ * maps a raw character code to its real position in the font sheet,
+ * via OSGetFontEncode's own real SJIS/ANSI switch. Not static (unlike
+ * pikmin2's own source) - OSLoadFont/MaybeBlitErrorScreenGlyph
+ * reference it by name too.
  */
 int GetFontCode(u16 code) {
     int preCode;
@@ -205,21 +203,16 @@ int GetFontCode(u16 code) {
 /**
  * @note Address: 0x800D2A54
  * @note Size: 0x174
+ * @note Match: 100%
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c Decode (same
- * exact size) - a real LZ-style decompressor for the font sheet data
- * (mask-bit-driven literal-vs-back-reference chunk stream). NOT static
- * (unlike pikmin2's own source) - still-unclaimed neighbors reference
- * it by name too, same real link-order class as dolphin/os/OSFont.c's
- * own g_fontEncode comment documents. Address-contiguous right after
- * GetFontCode above, so folded into this same file (also closes the
- * gap that used to force GetFontCode.c/OSFont.c into 2 non-contiguous-
- * range Objects()). TRUE 100% (raw_bytes_match: IDENTICAL) - the
- * link-length computation (`count`) needed a genuinely separate temp
- * local (computed in each if/else branch, then assigned to `count`
- * once after) rather than assigning `count` directly in each branch -
- * same value either way, but retail's real register choice only
- * matches with the extra temp.
+ * Real verbatim port of pikmin2's own dolphin/os/OSFont.c Decode - a
+ * real LZ-style decompressor for the font sheet data (mask-bit-driven
+ * literal-vs-back-reference chunk stream). Not static (unlike
+ * pikmin2's own source). The link-length computation (`count`) needs
+ * a genuinely separate temp local (computed in each if/else branch,
+ * then assigned to `count` once after) rather than assigning `count`
+ * directly in each branch - required to match retail's register
+ * choice.
  */
 void Decode(u8 *src, u8 *dst) {
     s32 j;
