@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/gx/GXInit.h>
 #include <dolphin/gx/GXTexture.h>
 
 /**
@@ -22,6 +23,6 @@
 void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap) {
     GXTexObjPriv *pObj = (GXTexObjPriv *) obj;
 
-    pObj->mode0 = (sWrap & 3) | (pObj->mode0 & ~3);
-    pObj->mode0 = (pObj->mode0 & ~0xC) | ((tWrap << 2) & 0xC);
+    GX_SET_REG(pObj->mode0, sWrap, 30, 31);
+    GX_SET_REG(pObj->mode0, tWrap, 28, 29);
 }

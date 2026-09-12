@@ -2696,17 +2696,8 @@ dolphin/gx/GXMisc.c:
 dolphin/gx/GXGeometry.c:
 	.text       start:0x800EC30C end:0x800EC648
 
-dolphin/gx/GXFrameBuf_4.c:
-	.text       start:0x800EC648 end:0x800EC9E8
-
-dolphin/gx/GXFrameBuf_2.c:
-	.text       start:0x800EC9E8 end:0x800ECA64
-
-dolphin/gx/GXFrameBuf_5.c:
-	.text       start:0x800ECA64 end:0x800ECDE0
-
 dolphin/gx/GXFrameBuf.c:
-	.text       start:0x800ECDE0 end:0x800ED328
+	.text       start:0x800EC648 end:0x800ED328
 
 dolphin/gx/GXLight.c:
 	.text       start:0x800ED328 end:0x800EDA14
