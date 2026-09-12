@@ -668,6 +668,9 @@ game/ActorEventHandlerCluster_8002F1E8.c:
 game/ReleasePoolNodeFromActorManager.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
 
+game/fn_8002F4D0.c:
+	.text       start:0x8002F4D0 end:0x8002F538
+
 game/SetActorExtraDataShortField0x28.c:
 	.text       start:0x8002F538 end:0x8002F544
 

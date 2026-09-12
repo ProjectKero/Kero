@@ -1299,6 +1299,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/ActorEventForwarders2.c"),
             Object(Matching, "game/ReleasePoolNodeFromActorManager.c"),
+            Object(NonMatching, "game/fn_8002F4D0.c"),  # 14/26 real word diffs, register-allocation tie on the +0x74 re-fetch - see file's own doc comment for what was tried.
             Object(Matching, "game/SetActorExtraDataShortField0x28.c"),
             Object(NonMatching, "game/MaybeAppendActorHistoryEntry.c"),  # fn_8002F544 (0x8002F544, size 0x44): first-time decompile of a previously fully-unclaimed gap. Real signature (void *actor, s16 a, s8 b, f32 c) confirmed via m2c/disasm - disagrees with BOTH pre-existing guesses at this address (include/game/fn_8002F544.h and game/fn_8004C3F4.c's own local extern each guess a different, wrong 3rd/4th arg order) - not yet re-audited against every call site, flagged in file's own comment for a follow-up. Writes a 3-parallel-array circular log entry into actor+0x74's own +0x10 sub-block. NonMatching, 6/17 real word diffs - a confirmed register/instruction-selection tie on the 2 writes sharing a re-read counter field, same class this project's own MaybeShowSaveScreenMessage.c documents. See file's own top comment.
             Object(Matching, "game/ReleaseActorPoolNode.c"),
