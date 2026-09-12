@@ -32,14 +32,15 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80028B24
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry 381 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Stores `list[-1]` (an actor
- * pointer) into `g_actorManager`'s own pointer array at `+0x2c`,
- * indexed by `list[-2]`, then masks that same actor's `+0x10` flags
- * word down to just 2 bits (0x20000040). `list[-1]` is re-read fresh
- * from memory for the second use rather than cached. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * Stores `list[-1]` (an actor pointer) into `g_actorManager`'s own
+ * pointer array at `+0x2c`, indexed by `list[-2]`, then masks that
+ * same actor's `+0x10` flags word down to just 2 bits (0x20000040).
+ * `list[-1]` is re-read fresh from memory for the second use rather
+ * than cached.
  */
 void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -223,14 +224,15 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028DB0
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Entry 206 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `inner = ((void*)list[-5])->
- * unk74`; forwards `{list[-4],list[-3],list[-2]}` as a Vec3 to
- * `fn_80140DE4(inner+0x10, vec3)`, then writes `(kPi *
- * list[-1]) / kHalfCircleDegrees` into `inner->unk1c` - the same
- * angle/scale-ratio formula used by ForwardLevelDataParams.c. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `inner = ((void*)list[-5])->unk74`; forwards
+ * `{list[-4],list[-3],list[-2]}` as a Vec3 to
+ * `fn_80140DE4(inner+0x10, vec3)`, then writes `(kPi * list[-1]) /
+ * kHalfCircleDegrees` into `inner->unk1c` - the same angle/scale-ratio
+ * formula used by ForwardLevelDataParams.c.
  */
 void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

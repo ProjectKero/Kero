@@ -5,14 +5,14 @@
 /**
  * @note Address: 0x8004EFB0
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Binds texture cache slot 0 (via fn_80130614, the same texture-cache
  * bind helper game/SetActorTexturedBlendState.c calls on its own
  * texture-id field) from a nested actor's extra-data +0x32 s16 field:
  * `actor+8` is dereferenced to get a sub-object, whose own extra-data
- * (*(void**)(sub+0x74)) +0x32 supplies the texture cache index. Always
- * returns 1. No decompiled `bl` caller found yet. True 100%. Graduated
- * out of the sweep pile.
+ * (*(void**)(sub+0x74)) +0x32 supplies the texture cache index.
+ * Always returns 1.
  */
 s32 MaybeBindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
     void *sub = *(void **) ((u8 *) actor + 8);

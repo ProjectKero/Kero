@@ -13,14 +13,12 @@
 /**
  * @note Address: 0x8002BE8C
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
- * store its return value into dest->result - same "dest+0x10"
- * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
- * variant's getter (fn_80035474) is still unconfirmed. True 100%.
- * Graduated out of the sweep pile.
+ * Calls fn_80035474(list[-1]) and stores the result into dest->result
+ * (same "dest+0x10" result-buffer convention as
+ * game/GetActorExtraDataField.c). Reached only through
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80035474(list[-1]);
@@ -96,14 +94,12 @@ void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BFA8
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
- * store its return value into dest->result - same "dest+0x10"
- * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
- * variant's getter (fn_80037138) is still unconfirmed. True 100%.
- * Graduated out of the sweep pile.
+ * Calls fn_80037138(list[-1]) and stores the result into dest->result
+ * (same "dest+0x10" result-buffer convention as
+ * game/GetActorExtraDataField.c). Reached only through
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80037138(list[-1]);

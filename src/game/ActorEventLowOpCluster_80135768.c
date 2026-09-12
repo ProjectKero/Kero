@@ -4,14 +4,16 @@
 /**
  * @note Address: 0x80135768
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
  * table at 0x8025EDD8 (NOT g_actorInitValueHandlers - see
  * include/game/ActorEventRecord.h's top comment). Binary stack-VM
- * arithmetic opcode: pops the top argSlots value, adds it into the new
- * top in place (`argSlots[idx-1] += argSlots[idx]`), then decrements
- * argSlotIndex - the plain-add sibling of OpShiftRightArithmetic/
- * OpShiftLeft in game/ActorEventLowOpCluster_80135394.c. True 100%.
+ * arithmetic opcode: pops the top argSlots value, adds it into the
+ * new top in place (`argSlots[idx-1] += argSlots[idx]`), then
+ * decrements argSlotIndex - the plain-add sibling of
+ * OpShiftRightArithmetic/OpShiftLeft in
+ * game/ActorEventLowOpCluster_80135394.c.
  */
 void OpAdd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -198,6 +200,7 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135A54
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * "Restore frame" stack-VM opcode, the counterpart to OpEnterFrame
  * below: resets argSlotIndex to the saved frame-base value in
@@ -205,7 +208,6 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest) {
  * whatever value sat at that just-restored base slot (the caller's
  * own previously-saved frame link, popped off in turn) - unwinding
  * one level of the field0xC-linked frame chain OpEnterFrame builds.
- * True 100%.
  */
 void OpRestoreFrame(ActorEventRecord *dest) {
     s32 old;

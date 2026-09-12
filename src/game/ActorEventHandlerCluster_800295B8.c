@@ -145,14 +145,15 @@ void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800296E8
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Entry 192 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = list[-4]`. Forwards
- * `{list[-3],list[-2],list[-1]}` as a Vec3 to `fn_80141AB8(base+0x44,
- * base+0x38, vec3, &lbl_80166450[1])` - the same fixed axis table used
- * elsewhere in this cluster, here at a constant index rather than one
- * selected by an argSlot. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `base = list[-4]`. Forwards `{list[-3],list[-2],list[-1]}` as a
+ * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
+ * &lbl_80166450[1])` - the same fixed axis table used elsewhere in
+ * this cluster, here at a constant index rather than one selected by
+ * an argSlot.
  */
 void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

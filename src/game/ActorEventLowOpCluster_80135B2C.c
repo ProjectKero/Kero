@@ -495,14 +495,10 @@ void OpModulo(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80136068
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Binary division, same div-by-zero-sentinel shape as OpModulo above
- * but pushing the plain quotient instead of the remainder. True 100%
- * (needed the div-by-zero branch's condition inverted to `!= 0` so
- * the normal-division case is retail's real fallthrough block, not
- * its branch target, plus popping via an `old`/pre-decrement-read
- * local matching OpRestoreFrame's own successful pattern in
- * game/ActorEventLowOpCluster_80135768.c).
+ * but pushing the plain quotient instead of the remainder.
  */
 void OpDivide(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
@@ -521,14 +517,16 @@ void OpDivide(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801360C0
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Binary subtract: pops 2 argSlots values, computes `new_top - popped`
- * (i.e. `below - top`), stores in place of the new top. No div-by-zero
- * guard needed. Distinct instruction-selection shape (re-reads
- * argSlotIndex via a fresh reload rather than reusing the pre-pop
- * register) from OpAdd in game/ActorEventLowOpCluster_80135768.c -
- * shares this reload shape with OpDivide/OpModulo/OpMultiply/OpAddAlt
- * in this same file instead. True 100%.
+ * Binary subtract: pops 2 argSlots values, computes `new_top -
+ * popped` (i.e. `below - top`), stores in place of the new top. No
+ * div-by-zero guard needed. Distinct instruction-selection shape
+ * (re-reads argSlotIndex via a fresh reload rather than reusing the
+ * pre-pop register) from OpAdd in
+ * game/ActorEventLowOpCluster_80135768.c - shares this reload shape
+ * with OpDivide/OpModulo/OpMultiply/OpAddAlt in this same file
+ * instead.
  */
 void OpSubtract(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;

@@ -342,14 +342,13 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002A670
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards the already-named StartNewGameSetup's return
- * value into dest->result. Sibling of
- * MaybeForwardStartNewGameSetupWithSeed below (retail-contiguous,
- * immediately following it) - together they look like plain vs.
- * seeded-order variants of starting a new game. Graduated out of the
- * sweep pile as one unit.
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards StartNewGameSetup's return value into dest->result.
+ * Sibling of MaybeForwardStartNewGameSetupWithSeed below
+ * (retail-contiguous, immediately following it) - together they look
+ * like plain vs. seeded-order variants of starting a new game.
  */
 void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
 
@@ -390,14 +389,15 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002A6FC
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards a boolean (g_currentSaveSlot's own +0xB6
- * bgmVolume field, include/game/GameSettings.h/SaveSlotState.h, tested
- * nonzero rather than compared to a specific level) into dest->result -
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
+ * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
+ * rather than compared to a specific level) into dest->result -
  * g_currentSaveSlot is the same already-confirmed struct
  * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
- * different field, +0xB6 vs +0x7C). Graduated out of the sweep pile.
+ * different field, +0xB6 vs +0x7C).
  */
 void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
     dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
