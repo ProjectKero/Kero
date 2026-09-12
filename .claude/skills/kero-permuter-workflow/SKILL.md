@@ -18,6 +18,14 @@ same tool call - there is nothing to separately "wait" for. Use a
 stall-timeout comfortably under the Bash tool's ~600s cap (e.g.
 `--stall-timeout 480`).
 
+A dispatched agent's final message sometimes describes ITSELF waiting for
+a notification ("I'll pause here and wait for...") instead of reporting a
+result - a common failure mode, not a real "done". That is not a usable
+outcome: resume the agent (`SendMessage` to its id/name, not a fresh
+`Agent` call) and ask it to finish and report concretely (best score,
+iteration count, whether a candidate was verified and landed), rather
+than accepting the pause as completion.
+
 A quick ad-hoc `elfutil.py rawdiff` on an already-landed fix is fine
 in the main thread; owning a job's launch/monitor/reseed loop is not.
 
