@@ -8,12 +8,18 @@
 #define GET_TILE_COUNT(a, b) (((a) + (1 << (b)) - 1) >> (b))
 #define GX_DIRTY_SU_TEX (1 << 0)
 
-/* Real hw-filter -> GXTexFilter table, immediately before GXGetTexObjLODAll's
- * own lbl_8029BF38 table below - real address 0x8029BF30, still unclaimed
- * data (auto-blob passthrough supplies the real bytes, same as that table's
- * own extern). Matches pikmin2's real `u8 GX2HWFiltConv[6] = {0,4,1,5,2,6}`
- * verbatim (confirmed via GXInitTexObjLOD's own lbzx table lookup below). */
-extern const u8 lbl_8029BF30[6];
+/* Real GXTexFilter -> hw-filter table, immediately before GXGetTexObjLODAll's
+ * own HW2GXFiltConv table below (the inverse direction) - real address
+ * 0x8029BF30, landed 2026-09-12 (previously a passthrough
+ * `extern const u8 lbl_8029BF30[6]` into the still-unclaimed gap). Matches
+ * pikmin2's real `u8 GX2HWFiltConv[6] = {0,4,1,5,2,6}` verbatim (confirmed
+ * via GXInitTexObjLOD's own lbzx table lookup below), plus 2 bytes of
+ * link-time padding out to the following HW2GXFiltConv table's own 8-byte
+ * alignment - real trailing bytes at 0x8029BF36-0x8029BF38 are 0x00 0x00,
+ * not part of the 6-element array itself. Non-const/non-static so it lands
+ * in .sdata (r13-based), not .sdata2 - same fix class as GXTexMode0Ids etc.
+ * above. */
+static u8 GX2HWFiltConv[6] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06 };
 
 /**
  * @note Address: N/A
@@ -186,8 +192,8 @@ void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt
  * @note Size: 0x164
  *
  * Direct port of pikmin2's real GXInitTexObjLOD. GX2HWFiltConv (real address
- * 0x8029BF30, see lbl_8029BF30 above) is the same minFilt hw-lookup table
- * class as GXGetTexObjLODAll's own lbl_8029BF38 below.
+ * 0x8029BF30, see above) is the same minFilt hw-lookup table class as
+ * GXGetTexObjLODAll's own HW2GXFiltConv below (the inverse mapping).
  */
 void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD, f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD, GXAnisotropy maxAniso) {
     GXTexObjPriv *internal = (GXTexObjPriv *) obj;
@@ -200,7 +206,7 @@ void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter
 
     GX_SET_REG(internal->mode0, lodBias * 32.0f, 15, 22);
     GX_SET_REG(internal->mode0, maxFilter == 1 ? 1 : 0, 27, 27);
-    GX_SET_REG(internal->mode0, lbl_8029BF30[minFilter], 24, 26);
+    GX_SET_REG(internal->mode0, GX2HWFiltConv[minFilter], 24, 26);
     GX_SET_REG(internal->mode0, doEdgeLOD ? 0 : 1, 23, 23);
     GX_SET_REG(internal->mode0, 0, 14, 14);
     GX_SET_REG(internal->mode0, 0, 13, 13);
@@ -241,13 +247,25 @@ void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWra
     GX_SET_REG(pObj->mode0, tWrap, 28, 29);
 }
 
-static const u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
-static const u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
-static const u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8a, 0x8b, 0xA8, 0xA9, 0xAa, 0xAb };
-static const u8 GXTexImage1Ids[8] = { 0x8c, 0x8d, 0x8e, 0x8f, 0xAc, 0xAd, 0xAe, 0xAf };
-static const u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
-static const u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
-static const u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9a, 0x9b, 0xB8, 0xB9, 0xBa, 0xBb };
+/* Real Dolphin SDK globals, verbatim from pikmin2's own GXTexture.c (exact
+ * SDK build match, see kero_pikmin2_sdk_match memory) - non-const, external
+ * linkage, matching pikmin2's own `u8 GXTexMode0Ids[8] = {...}` declarations
+ * exactly. Landed 2026-09-12: previously declared here as `static const`,
+ * which promotes them into .sdata2 (r2-based, read-only small data) instead
+ * of the real retail placement in .sdata (r13-based, writable small data,
+ * confirmed real addresses 0x8029BEF8-0x8029BF30 via a direct
+ * orig/GKREB2/sys/main.dol read against symbols.txt's own already-correct
+ * names/addresses for this range) - dropping `const`/`static` moves them
+ * back to .sdata, matching retail's section AND fixing the sda21 base
+ * register (r13, not r2) in every referencing GX_SET_REG/GXTexMode0Ids[map]
+ * site below. */
+u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
+u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
+u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8a, 0x8b, 0xA8, 0xA9, 0xAa, 0xAb };
+u8 GXTexImage1Ids[8] = { 0x8c, 0x8d, 0x8e, 0x8f, 0xAc, 0xAd, 0xAe, 0xAf };
+u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
+u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
+u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9a, 0x9b, 0xB8, 0xB9, 0xBa, 0xBb };
 
 /**
  * @note Address: 0x800EDEA8
@@ -292,10 +310,15 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
  * CORRECTED 2026-09-10 after re-deriving every field directly from a
  * fresh disasm read (previous bit ranges below were wrong on 5 of the 7
  * fields, not just an unverified starting point): `minFilt` really IS
- * remapped through a real hardware->SDK lookup table (real bytes
- * {0,2,4,0,1,3,5,0} read directly from lbl_8029BF38 in
- * orig/GKREB2/sys/main.dol) - the file's previous comment doubted this
- * table existed; it does. `edgeLODEnable` is a real logical NOT of the
+ * remapped through a real hardware->SDK lookup table, now landed as
+ * HW2GXFiltConv below (real bytes {0,2,4,0,1,3,5,0} read directly from
+ * 0x8029BF38 in orig/GKREB2/sys/main.dol) - the file's previous comment
+ * doubted this table existed; it does, and it's the real SDK's own name:
+ * confirmed 2026-09-12 via ac-decomp's real dolphin/gx/GXTexture.c (the one
+ * reference decomp that still has GXGetTexObjLODAll's real body - pikmin2
+ * strips it as "UNUSED FUNCTION"), which declares
+ * `static u8 HW2GXFiltConv[8] = {0,2,4,0,1,3,5,0}` verbatim, the exact
+ * inverse of this file's own GX2HWFiltConv above. `edgeLODEnable` is a real logical NOT of the
  * raw bit (confirmed via the extrwi+cntlzw+extrwi boolean-invert idiom
  * in the disasm), not a plain field read. `maxLOD`/`lodBias`/
  * `biasClampEnable`/`maxAniso` all had wrong bit-position arguments
@@ -313,14 +336,21 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
  * story above was a real symptom, just misattributed to a source-level
  * gap instead of the build-config mismatch that actually caused it.
  */
-extern const u8 lbl_8029BF38[8]; /* {0,2,4,0,1,3,5,0} - hw minFilt field -> GXTexFilter enum */
+/* Real hw minFilt field -> GXTexFilter enum table, landed 2026-09-12 (real
+ * address 0x8029BF38, was a passthrough `extern const u8 lbl_8029BF38[8]`
+ * into the still-unclaimed gap) - see this function's own doc comment above
+ * for how the real name/content was confirmed (ac-decomp's real
+ * GXGetTexObjLODAll body, the inverse table of GX2HWFiltConv above).
+ * Non-const/non-static so it lands in .sdata (r13-based), matching retail -
+ * same fix class as GXTexMode0Ids/GX2HWFiltConv above. */
+static u8 HW2GXFiltConv[8] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
 extern const f32 lbl_8029F850; /* 0.0625f = 1/16 */
 extern const f32 lbl_8029F854; /* 0.03125f = 1/32 */
 
 void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f32 *maxLOD, f32 *lodBias, GXBool *biasClampEnable, GXBool *edgeLODEnable, u32 *maxAniso) {
     GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
 
-    *minFilt = lbl_8029BF38[GX_GET_REG(pObj->mode0, 24, 26)];
+    *minFilt = HW2GXFiltConv[GX_GET_REG(pObj->mode0, 24, 26)];
     *magFilt = GX_GET_REG(pObj->mode0, 27, 27);
     *minLOD = (f32)GX_GET_REG(pObj->mode1, 24, 31) * lbl_8029F850;
     *maxLOD = (f32)GX_GET_REG(pObj->mode1, 16, 23) * lbl_8029F850;
