@@ -14,24 +14,13 @@ extern f32 lbl_8029C898; /* 0.0f */
 /**
  * @note Address: 0x80140570
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Writes a 4x4 identity matrix into `dst`. NOT the SDK's own
- * PSMTXIdentity (checked pikmin2's src/Dolphin/mtx/mtx.c - that one
- * operates on the SDK's 3x4 Mtx and uses a different instruction
- * pattern); this is a distinct game-specific Mtx44 (full 4x4) writer,
- * matching this project's own MtxRowConcat.c/MtxTranspose44.c/
- * MtxInverseAffine.c naming for the 4x4 variants. Confirms
- * kFloatOne = 1.0f (already used as the fdivs numerator in
- * game/Vec3NormalizeH.c) and lbl_8029C898 = 0.0f (already used as a
- * comparison threshold there - a shared, unrelated-purpose constant,
- * not a coincidence). Real Gekko paired-single SIMD
- * (`ps_merge00`/`psq_st`) m2c can't decode, hand-transcribed directly
- * from disasm (build/GKREB2/asm/auto_01_8014038C_text.s). Called from
- * game/AllocTask.c to give a fresh task's transform sub-struct an
- * identity default, and from 4 functions in
- * game/BuildRotationMatrices.c (each had a stale K&R `fn_80140570()`
- * 0-arg declaration - fixed to a real 1-arg call, confirmed
- * unregressed). TRUE 100% match, 13/13 instructions.
+ * Writes a 4x4 identity matrix into `dst`. Not the SDK's own
+ * PSMTXIdentity (that one operates on the SDK's 3x4 Mtx and uses a
+ * different instruction pattern); this is a distinct game-specific
+ * Mtx44 writer. Real Gekko paired-single SIMD, hand-transcribed
+ * directly from disasm.
  */
 void Mtx44Identity(register Mtx44 dst) {
     register f32 ps_0, ps_1, ps_2;

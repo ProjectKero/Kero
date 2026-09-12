@@ -5,32 +5,19 @@
 /**
  * @note Address: 0x80027694
  * @note Size: 0x78
+ * @note Match: 100%
  *
- * Entry 174 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: `delta` (`ARG(s32,1)`) is normally added to a
- * per-level-index tally at g_levelData's own +0xE-indexed (stride 0xA0)
- * sub-struct's own +0x7C field, clamped to [0, 999999].
- *
- * If `delta` is negative: when g_levelData's own +0x4 bit 0x08000000 is
- * SET, `delta` is left as-is (the tally is allowed to decrement normally).
- * When that bit is CLEAR, `delta` is zeroed (blocking the decrement)
- * UNLESS g_levelData's own +0x29C field equals 0xF, in which case
- * `delta` is also left as-is. (An earlier version of this comment had
- * this backwards - re-derived directly from the code below, which
- * itself is confirmed correct against ground-truth disasm.)
- *
- * g_levelData is deliberately re-read fresh at each step. Real
- * struct/field names unconfirmed.
- *
- * TRUE 100% (raw_bytes_match 30/30). The old wholesale r5/r6 swap
- * between `val` and `sub` (identical instruction order throughout, only
- * register numbers differed) was fixed by routing every `g_levelData +
- * offset` computation through a shared local helper function instead of
- * inlining the `(u8 *) g_levelData + X` cast at each site - permuter-
- * found; a "zero" local substituted for the literal `0` comparisons
- * (also tried, matching a class documented elsewhere in this project)
- * had no effect here on its own.
+ * Entry 174 of the 508-entry g_actorInitValueHandlers dispatch table.
+ * `delta` (`ARG(s32,1)`) is normally added to a per-level-index tally
+ * at g_levelData's own +0xE-indexed (stride 0xA0) sub-struct's own
+ * +0x7C field, clamped to [0, 999999]. If `delta` is negative: when
+ * g_levelData's own +0x4 bit 0x08000000 is set, `delta` is left as-is
+ * (decrement allowed). When that bit is clear, `delta` is zeroed
+ * (blocking the decrement) unless g_levelData's own +0x29C field
+ * equals 0xF, in which case `delta` is also left as-is. Every
+ * `g_levelData + offset` computation is routed through the shared
+ * `LevelDataPlus` helper rather than inlined at each site - required
+ * to reproduce retail's real register allocation, not just style.
  */
 static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;
