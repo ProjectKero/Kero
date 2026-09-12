@@ -9,7 +9,7 @@
 #include "game/fn_80141044.h"
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
-#include "game/fn_80066E64.h"
+#include "game/CompareConfigStateWords.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -332,7 +332,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
             }
             if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
                 if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {
-                    M2C_FIELD(st, u8 *, 2) = fn_80066E64((s8) lbl_8029BD28);
+                    M2C_FIELD(st, u8 *, 2) = (u8) CompareConfigStateWords();
                 }
                 M2C_FIELD(st, u8 *, 4) = (u8) (M2C_FIELD(st, u8 *, 4) + 1);
                 if (((u8) M2C_FIELD(st, u8 *, 2) != 0) || ((u8) M2C_FIELD(st, u8 *, 4) >= 5U)) {
