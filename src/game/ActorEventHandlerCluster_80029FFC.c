@@ -189,7 +189,7 @@ void OpSetColorFadeWidgetRects(ActorEventRecord *record, s32 *list) {
  * list[-1] into dest->field0x18. Reached only through
  * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
+void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
     dest->flags1 |= 0x40;
     dest->field0x18 = list[-1];
 }
@@ -202,7 +202,7 @@ void MaybeForwardSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
  * return value into dest->result. Reached only through
  * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardEndingStateByte(ActorEventRecord *dest) {
+void OpForwardEndingStateByte(ActorEventRecord *dest) {
     dest->result = MaybeGetEndingStateByte();
 }
 
@@ -329,7 +329,7 @@ void MaybeForwardActorInitValue4(s32 unused, void *ctx) {
  * 100%. Graduated out of the sweep pile as one unit - real meaning of the
  * counter unconfirmed.
  */
-void MaybeForwardCounterByte0x141(ActorEventRecord *dest) {
+void OpForwardCounterByte0x141(ActorEventRecord *dest) {
     dest->result = lbl_8029C141;
 }
 
@@ -337,10 +337,10 @@ void MaybeForwardCounterByte0x141(ActorEventRecord *dest) {
  * @note Address: 0x8002A330
  * @note Size: 0x10
  *
- * Sibling of MaybeForwardCounterByte0x141 above (retail-contiguous,
+ * Sibling of OpForwardCounterByte0x141 above (retail-contiguous,
  * immediately following it): increments lbl_8029C141 by 1. True 100%.
  */
-void MaybeIncrementCounterByte0x141(void) {
+void OpIncrementCounterByte0x141(void) {
     lbl_8029C141 += 1;
 }
 
@@ -348,10 +348,10 @@ void MaybeIncrementCounterByte0x141(void) {
  * @note Address: 0x8002A340
  * @note Size: 0xC
  *
- * Sibling of MaybeForwardCounterByte0x141/MaybeIncrementCounterByte0x141
+ * Sibling of OpForwardCounterByte0x141/OpIncrementCounterByte0x141
  * above (retail-contiguous, immediately following them): resets
  * lbl_8029C141 to 0. True 100%.
  */
-void MaybeResetCounterByte0x141(void) {
+void OpResetCounterByte0x141(void) {
     lbl_8029C141 = 0;
 }

@@ -248,9 +248,9 @@ extern void MaybeForwardConditionalCall1(ActorEventRecord *record, void *list);
 extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *list);
 extern void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *list);
 extern void MaybeForwardConfigureRenderSlot(ActorEventRecord *record, void *list);
-extern void MaybeForwardCounterByte0x141(ActorEventRecord *record, void *list);
+extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *list);
 extern void MaybeForwardCurrentPlayerIndex(ActorEventRecord *record, void *list);
-extern void MaybeForwardEndingStateByte(ActorEventRecord *record, void *list);
+extern void OpForwardEndingStateByte(ActorEventRecord *record, void *list);
 extern void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *list);
 extern void MaybeForwardExtraDataField0x0(ActorEventRecord *record, void *list);
 extern void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *list);
@@ -301,7 +301,7 @@ extern void MaybeForwardResolvedOffsetCall3(ActorEventRecord *record, void *list
 extern void MaybeForwardResolvedOffsetCall4(ActorEventRecord *record, void *list);
 extern void MaybeForwardResolvedOffsetCall5(ActorEventRecord *record, void *list);
 extern void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *record, void *list);
-extern void MaybeForwardSetActorFlagsAndField0x18(ActorEventRecord *record, void *list);
+extern void OpSetActorFlagsAndField0x18(ActorEventRecord *record, void *list);
 extern void MaybeForwardSoundParams1(ActorEventRecord *record, void *list);
 extern void MaybeForwardSoundParams2(ActorEventRecord *record, void *list);
 extern void MaybeForwardSoundParams3(ActorEventRecord *record, void *list);
@@ -367,7 +367,7 @@ extern void MaybeGetActorExtraDataField(ActorEventRecord *record, void *list);
 extern void MaybeGetActorExtraDataField2(ActorEventRecord *record, void *list);
 extern void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *record, void *list);
 extern void MaybeGetSoundEngineField(ActorEventRecord *record, void *list);
-extern void MaybeIncrementCounterByte0x141(ActorEventRecord *record, void *list);
+extern void OpIncrementCounterByte0x141(ActorEventRecord *record, void *list);
 extern void MaybeQueueActorSpawnA(ActorEventRecord *record, void *list);
 extern void MaybeQueueActorSpawnB(ActorEventRecord *record, void *list);
 extern void MaybeRequestBottleCapTransition(ActorEventRecord *record, void *list);
@@ -377,7 +377,7 @@ extern void MaybeRequestScorecardTransition(ActorEventRecord *record, void *list
 extern void MaybeRequestShopTransition(ActorEventRecord *record, void *list);
 extern void MaybeRequestSoundTestTransition(ActorEventRecord *record, void *list);
 extern void MaybeRequestVsSetupTransition(ActorEventRecord *record, void *list);
-extern void MaybeResetCounterByte0x141(ActorEventRecord *record, void *list);
+extern void OpResetCounterByte0x141(ActorEventRecord *record, void *list);
 extern void MaybeSetActorSubStateByte0x4(ActorEventRecord *record, void *list);
 extern void MaybeSetActorSubStateByte0x5(ActorEventRecord *record, void *list);
 extern void MaybeSetActorSubStateWord0x0(ActorEventRecord *record, void *list);
@@ -548,7 +548,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     Nop_8013521C, /* 4 */
     Nop_80135218, /* 5 */
     OpClearBitFlagInRecordArray1, /* 6 */
-    MaybeForwardSetActorFlagsAndField0x18, /* 7 */
+    OpSetActorFlagsAndField0x18, /* 7 */
     OpSetColorFadeWidgetRects, /* 8 */
     Thunk_80029FD4, /* 9 */
     OpForwardOwnerFieldConditionalCall1, /* 10 */
@@ -1008,9 +1008,9 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardValueToDestField0x10_20, /* 464 */
     MaybeStoreEventStateByte, /* 465 */
     MaybeForwardActorInitValue10, /* 466 */
-    MaybeResetCounterByte0x141, /* 467 */
-    MaybeIncrementCounterByte0x141, /* 468 */
-    MaybeForwardCounterByte0x141, /* 469 */
+    OpResetCounterByte0x141, /* 467 */
+    OpIncrementCounterByte0x141, /* 468 */
+    OpForwardCounterByte0x141, /* 469 */
     MaybeForwardArraySlotField0x9C, /* 470 */
     OpForwardVec3, /* 471 */
     OpDispatchLevelDataField, /* 472 */
@@ -1039,7 +1039,7 @@ void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
     MaybeForwardMessageChannelByte, /* 495 */
     OpRequestEndingTransition, /* 496 */
     MaybeForwardGameStateIndex, /* 497 */
-    MaybeForwardEndingStateByte, /* 498 */
+    OpForwardEndingStateByte, /* 498 */
     MaybeForwardPrevGameStateIndex, /* 499 */
     OpForwardThreeValues, /* 500 */
     OpSpawnActorFromDirectionVector, /* 501 */
