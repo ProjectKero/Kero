@@ -15,16 +15,16 @@ void DBClose(void) {
     return;
 }
 
-/* Not yet decompiled. Identity confirmed via projectPiki/pikmin2's
- * DebuggerDriver.c (exact SDK build match, see kero_pikmin2_sdk_match
- * memory): this whole cluster of OdemuExi2 functions is byte-for-byte laid
- * out in the same order/sizes as pikmin2's DBClose/DBOpen/DBWrite/DBRead/
- * DBQueryData/DBInitInterrupts/DBInitComm/DBGHandler/MWCallback/
- * DBGReadStatus/DBGWrite/DBGRead/DBGReadMailbox/DBGEXIImm run. fn_800FEF74
- * (size 0xDC) sits at the exact relative offset pikmin2's internal `static
- * BOOL DBGWrite(u32 count, void* buffer, s32 param3)` occupies, and
- * DBWrite's own disasm calls it with (flags, src, ROUND_UP(size,4)) -
- * matching DBGWrite's signature. */
+/* Identity confirmed via projectPiki/pikmin2's DebuggerDriver.c (exact SDK
+ * build match, see kero_pikmin2_sdk_match memory): this whole cluster of
+ * OdemuExi2 functions is byte-for-byte laid out in the same order/sizes as
+ * pikmin2's DBClose/DBOpen/DBWrite/DBRead/DBQueryData/DBInitInterrupts/
+ * DBInitComm/DBGHandler/MWCallback/DBGReadStatus/DBGWrite/DBGRead/
+ * DBGReadMailbox/DBGEXIImm run. DBGWrite (size 0xDC, landed in
+ * OdemuExi2/DebuggerDriver_3.c) sits at the exact relative offset
+ * pikmin2's internal `static BOOL DBGWrite(u32 count, void* buffer, s32
+ * param3)` occupies, and DBWrite's own disasm calls it with (flags, src,
+ * ROUND_UP(size,4)) - matching DBGWrite's signature. */
 
 /* Real SDK global, verbatim structure (pikmin2 DebuggerDriver.c:
  * "static u8 SendCount = 0x80;"). Confirmed via disasm: DBWrite increments
@@ -110,10 +110,11 @@ static BOOL DBGWriteMailbox(u32 p1) {
  * select bits, the 1<<30 status probe, the SendCount(lbl_8029BF50)-derived
  * 0/0x1000 flag, the v|0x1c000 DBGWrite flags, ROUND_UP(size,4), and the
  * ((SendCount<<16 | 0x1f000000 | size) & 0x1FFFFFFF) | 0xC0000000 mailbox
- * payload all match exactly. fn_800FEF74 (DBGWrite) and DBGEXIImm are
- * confirmed by call-site signature shape AND by their sizes/relative
- * offsets exactly matching pikmin2's compiled layout in this same
- * contiguous function cluster.
+ * payload all match exactly. DBGWrite and DBGEXIImm are confirmed by
+ * call-site signature shape AND by their sizes/relative offsets exactly
+ * matching pikmin2's compiled layout in this same contiguous function
+ * cluster - DBGWrite's own body is now independently landed too (see
+ * OdemuExi2/DebuggerDriver_3.c).
  *
  * Remaining gap is purely register allocation/rematerialization (confirmed
  * via raw_bytes_match, ~596 our bytes vs 608 real, ~115/170 instructions
@@ -148,7 +149,7 @@ BOOL DBWrite(void* src, u32 size) {
     lbl_8029BF50++;
     v = ((lbl_8029BF50 & 1) ? 0x1000 : 0);
 
-    while (!fn_800FEF74(v | 0x1c000, src, ROUND_UP(size, 4)))
+    while (!DBGWrite(v | 0x1c000, src, ROUND_UP(size, 4)))
         ;
 
     do {

@@ -50,3 +50,43 @@ BOOL _DBGReadStatus(u32 *p1) {
 
     return IS_FALSE(total);
 }
+
+/**
+ * @note Address: 0x800FEF74
+ * @note Size: 0xDC
+ *
+ * Real identity of DBGWrite confirmed: pikmin2's own static DBGWrite
+ * (exact 0xDC-byte size match, same count-header computation via
+ * `(count & 0x1fffc) << 8 | 0xa0000000` and per-4-byte-chunk
+ * DBGEXIImm+DBGEXISync loop). Fills the previously-unclaimed gap right
+ * after this file's own original end. See DebuggerDriver.h's own
+ * comment (already suspected this identity by layout/call-shape before
+ * being independently confirmed here).
+ */
+BOOL DBGWrite(u32 count, void *buffer, s32 param3) {
+    BOOL total = FALSE;
+    u32 *buf_p = (u32 *) buffer;
+    u32 v1;
+    u32 v;
+
+    DBGEXISelect(4);
+
+    v1 = (count & 0x1fffc) << 8 | 0xa0000000;
+    total |= IS_FALSE(DBGEXIImm(&v1, sizeof(v1), 1));
+    total |= IS_FALSE(DBGEXISync());
+
+    while (param3 != 0) {
+        v = *buf_p++;
+
+        total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 1));
+        total |= IS_FALSE(DBGEXISync());
+
+        param3 -= 4;
+        if (param3 < 0) {
+            param3 = 0;
+        }
+    }
+
+    total |= IS_FALSE(DBGEXIDeselect());
+    return IS_FALSE(total);
+}
