@@ -20,11 +20,11 @@ extern void Thunk_800CD500(void);
 /**
  * @note Address: 0x800CB970
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13:
- * ignores both incoming argSlot values and tail-calls Thunk_800CD3F8 (not
- * independently decompiled) with no arguments of its own. True 100%.
- * Graduated out of the sweep pile.
+ * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13: ignores
+ * both incoming argSlot values and tail-calls Thunk_800CD3F8 (not
+ * independently decompiled) with no arguments of its own.
  */
 void Thunk_800CB970(void) {
     Thunk_800CD3F8();

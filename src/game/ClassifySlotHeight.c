@@ -44,11 +44,12 @@ s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
 /**
  * @note Address: 0x80078618
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Sibling of MaybeGetActorExtraDataIntField0x28 above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
- * at +0x38. No decompiled `bl` caller found yet. True 100%.
+ * at +0x38.
  */
 void MaybeSetActorExtraDataFields0x34And0x38(void *actor, s32 shortValue, f32 floatValue) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

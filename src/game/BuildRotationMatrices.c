@@ -55,11 +55,11 @@ void *fn_80141FA0(Mtx44 dst, f32 farg0, f32 farg1) {
 /**
  * @note Address: 0x80142080
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Single-axis rotation matrix builder: fills the standard Z-axis
  * (XY-plane) rotation submatrix (`dst[0][0]=cos, dst[0][1]=sin,
- * dst[1][0]=-sin, dst[1][1]=cos`) on top of an identity matrix. No
- * confirmed caller found yet. True 100%.
+ * dst[1][0]=-sin, dst[1][1]=cos`) on top of an identity matrix.
  */
 void *fn_80142080(Mtx44 dst, f32 farg0) {
     f32 spC;

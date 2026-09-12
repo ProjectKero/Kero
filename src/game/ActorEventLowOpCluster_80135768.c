@@ -131,11 +131,12 @@ void OpAddAssignIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135974
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * The plain-assignment sibling of the *AssignIndirect opcodes above:
  * stores `rhs` (top) directly into whatever `target` (one below top)
  * refers to, with no combine. Same local-vs-global reference split,
- * same argSlotIndex -= 2 (no result pushed). True 100%.
+ * same argSlotIndex -= 2 (no result pushed).
  */
 void OpStoreTopToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
@@ -152,11 +153,12 @@ void OpStoreTopToIndirect(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801359C4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Unary "dereference" stack-VM opcode: replaces the current top of
  * argSlots (a reference - same local-vs-global split as the other
  * opcodes in this file) with the value it refers to, in place.
- * argSlotIndex is unchanged (1 operand in, 1 result out). True 100%.
+ * argSlotIndex is unchanged (1 operand in, 1 result out).
  */
 void OpDereferenceTop(ActorEventRecord *dest) {
     s32 ref = dest->argSlots[dest->argSlotIndex];
@@ -174,11 +176,12 @@ void OpDereferenceTop(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135A04
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * The reversed-operand-order sibling of OpStoreTopToIndirect: TOP is
  * the reference this time (not one-below), and the value stored
  * through it comes from one-below-top. Same local-vs-global split,
- * same argSlotIndex -= 2. True 100%.
+ * same argSlotIndex -= 2.
  */
 void OpStoreBelowToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex];
@@ -267,11 +270,12 @@ void OpSwapTop2(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135AF4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Reads one inline 16-bit operand from the code stream and subtracts
  * it from argSlotIndex directly - deallocating that many argSlots
  * without touching field0xC (unlike OpRestoreFrame's frame-aware
- * unwind above, this is a plain stack-pointer adjustment). True 100%.
+ * unwind above, this is a plain stack-pointer adjustment).
  */
 void OpDeallocateArgSlots(ActorEventRecord *dest) {
     s16 *codes = dest->codes;

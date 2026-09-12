@@ -144,11 +144,12 @@ void OpJumpRelative(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135CB0
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Conditional relative jump: pops the top argSlots value; if nonzero,
  * reads one inline sign-extended 16-bit offset and adds it to
  * codeIndex (same formula as OpJumpRelative); if zero, just advances
- * codeIndex past the inline operand without jumping. True 100%.
+ * codeIndex past the inline operand without jumping.
  */
 void OpJumpRelativeIfNonZero(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
@@ -350,11 +351,11 @@ void OpGreaterThan(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135EC8
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Binary bitwise XOR: pops 2 argSlots values, XORs them, stores in
- * place of the new top - the plain (non-indirect-reference) sibling
- * of OpXorAssignIndirect in game/ActorEventLowOpCluster_80135768.c.
- * True 100%.
+ * place of the new top - the plain (non-indirect-reference) sibling of
+ * OpXorAssignIndirect in game/ActorEventLowOpCluster_80135768.c.
  */
 void OpXor(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;

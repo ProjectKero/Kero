@@ -5,11 +5,10 @@
 /**
  * @note Address: 0x8011E210
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed
- * MaybeWaitForFlagByte0x281 (game/WaitForFlagByte0x281.c). No
- * confirmed caller found yet. True 100%. Graduated out of the sweep
- * pile.
+ * Transparent void(void) forwarder to MaybeWaitForFlagByte0x281
+ * (game/WaitForFlagByte0x281.c).
  */
 void Thunk_8011E210(void) {
     MaybeWaitForFlagByte0x281();

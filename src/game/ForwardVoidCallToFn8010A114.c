@@ -17,11 +17,12 @@ extern void MaybeSafeCallFn80109248(void);
 /**
  * @note Address: 0x800CD3A8
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to MaybeSafeCallFn80109248 (see its
  * own comment in game/SoundCriticalSectionWrapperTriple.c). Confirmed
- * caller is game/LevelExitDebugFlagAndSoundThunks.c's Thunk_800CC520.
- * True 100%. Graduated out of the sweep pile.
+ * caller is game/LevelExitDebugFlagAndSoundThunks.c's
+ * Thunk_800CC520.
  */
 void Thunk_800CD3A8(void) {
     MaybeSafeCallFn80109248();

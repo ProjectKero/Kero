@@ -7,11 +7,11 @@
 /**
  * @note Address: 0x800CC500
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to the confirmed
- * MaybeSetDebugFlagByte0x4. Confirmed callers are
- * ExitLevelState (game/LevelStateExit.c) and game/SoundTestState.c.
- * True 100%. Graduated out of the sweep pile.
+ * Transparent void(void) forwarder to MaybeSetDebugFlagByte0x4.
+ * Callers are ExitLevelState (game/LevelStateExit.c) and
+ * game/SoundTestState.c.
  */
 void Thunk_800CC500(void) {
     MaybeSetDebugFlagByte0x4();
