@@ -3168,6 +3168,9 @@ game/fn_80108F00.c:
 game/sweep/sweep_801091C4.c:
 	.text       start:0x801091C4 end:0x80109248
 
+game/fn_80109248.c:
+	.text       start:0x80109248 end:0x801092D0
+
 game/MaybeStartVoiceFade.c:
 	.text       start:0x801092D0 end:0x80109800
 
