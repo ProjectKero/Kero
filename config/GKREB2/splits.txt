@@ -2553,10 +2553,7 @@ dolphin/ai/ai.c:
 	.text       start:0x800DF690 end:0x800DFF78
 
 dolphin/ar/ar.c:
-	.text       start:0x800DFF78 end:0x800E0170
-
-game/sweep/sweep_800E0170.c:
-	.text       start:0x800E0170 end:0x800E0180
+	.text       start:0x800DFF78 end:0x800E19EC
 
 game/Nop_800E1AEC.c:
 	.text       start:0x800E1AEC end:0x800E1AF0
