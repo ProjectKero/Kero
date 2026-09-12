@@ -430,11 +430,12 @@ void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80029F88
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardClearActorFlag0xC0Field0x16 above
- * (retail-contiguous, immediately preceding it): unconditionally sets bit
- * 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own +0x4D4
- * field - the same field the sibling clears/zeroes. True 100%.
+ * (retail-contiguous, immediately preceding it): unconditionally sets
+ * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
+ * +0x4D4 field - the same field the sibling clears/zeroes.
  */
 void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest) {
     dest->flags2 |= 0x40;

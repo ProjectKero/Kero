@@ -49,11 +49,13 @@ void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800295C8
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardActorField0x17 above (retail-contiguous,
- * immediately following it): byte-identical shape, offset +0x16 instead
- * of +0x17 - the same actor-adjacent state byte tested by
- * game/ActorEventHandlerCluster_80026E2C.c's MaybeForwardConditionalExtraDataField0x78. True 100%.
+ * immediately following it): byte-identical shape, offset +0x16
+ * instead of +0x17 - the same actor-adjacent state byte tested by
+ * game/ActorEventHandlerCluster_80026E2C.c's
+ * MaybeForwardConditionalExtraDataField0x78.
  */
 void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -425,11 +427,11 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029950
  * @note Size: 0x14
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Extracts a
- * 10-bit field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
- * dest->result. Graduated out of the sweep pile - real meaning of the
- * 10-bit sub-field unconfirmed.
+ * Reached only through g_actorInitValueHandlers. Extracts a 10-bit
+ * field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
+ * dest->result.
  */
 void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -480,11 +482,11 @@ void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800299D0
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards 3
- * argSlots values directly to the already-named AllocActor (see
- * game/AllocActor.c), storing the new actor pointer into dest->result.
- * Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. Forwards 3 argSlots
+ * values directly to AllocActor (game/AllocActor.c), storing the new
+ * actor pointer into dest->result.
  */
 void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *list) {
     dest->result = (s32) AllocActor(list[-3], list[-2], list[-1]);

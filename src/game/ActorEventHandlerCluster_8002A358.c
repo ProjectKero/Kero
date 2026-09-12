@@ -360,11 +360,11 @@ void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002A6A0
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Sibling of MaybeForwardStartNewGameSetup above (retail-contiguous,
- * immediately preceding it): calls the already-named
- * SeedNewGameRandomOrder first, then StartNewGameSetup, storing its
- * return value into dest->result. True 100%.
+ * immediately preceding it): calls SeedNewGameRandomOrder first, then
+ * StartNewGameSetup, storing its return value into dest->result.
  */
 void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
 

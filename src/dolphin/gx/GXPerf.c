@@ -306,11 +306,10 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
 /**
  * @note Address: 0x800F08A0
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * True 100% - real body is GX_SET_CP_REG(2, 4), matching pikmin2's
- * GXPerf.c exactly. Was an unconfirmed sweep placeholder (fn_800F08A0, raw
- * M2C_FIELD offset access) before being identified while landing
- * GXInit.c/__GXInitGX.
+ * Real body is GX_SET_CP_REG(2, 4), matching pikmin2's GXPerf.c
+ * exactly.
  */
 void GXClearGPMetric(void) {
     GX_SET_CP_REG(2, 4);

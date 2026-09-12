@@ -20,11 +20,12 @@ void MaybeDecrementActorCounterByte0x1E_1(void *actor) {
 /**
  * @note Address: 0x80043898
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Sibling of MaybeDecrementActorCounterByte0x1E_1 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_actorInitValueHandlers
- * via game/ActorEventHandlerCluster_8002B998.c. True 100%.
+ * via game/ActorEventHandlerCluster_8002B998.c.
  */
 void MaybeIncrementActorCounterByte0x1E_1(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);

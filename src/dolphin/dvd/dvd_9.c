@@ -22,11 +22,11 @@ extern BOOL __DVDLowTestAlarm(OSAlarm *alarm); /* see dolphin/dvd/dvdlow.c */
 /**
  * @note Address: 0x800DAE88
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Real name/signature confirmed via pikmin2's DVDGetCurrentDiskID
- * (DVDDiskID* DVDGetCurrentDiskID() { return (DVDDiskID*)OSPhysicalToCached(0); })
- * - the constant 0x80000000 folded in below is that macro's compile-time
- * result. TRUE 100%.
+ * Matches pikmin2's real DVDGetCurrentDiskID (`return
+ * (DVDDiskID*)OSPhysicalToCached(0);`); the constant 0x80000000 folded
+ * in below is that macro's compile-time result.
  */
 DVDDiskID* DVDGetCurrentDiskID(void) {
     return (DVDDiskID*)OSPhysicalToCached(0);

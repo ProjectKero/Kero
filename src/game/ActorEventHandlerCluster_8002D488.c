@@ -104,11 +104,12 @@ void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002D530
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Event-forwarder: calls MaybeGetActorExtraDataFloatField0x2C
  * (game/GetActorExtraDataFloatField0x2C.c) with a single argSlot,
  * truncating its result to s32 in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardFloatResult1(ActorEventRecord *dest, s32 *list) {
     dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) list[-1]);
@@ -277,11 +278,10 @@ void MaybeForwardThreeValues2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002D730
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to fn_8007D69C (not independently
- * decompiled). Sandwiched among the g_actorInitValueHandlers-adjacent
- * ForwardXXX wrapper cluster around 0x8002D5xx-0x8002D7xx. No
- * confirmed caller found. True 100%. Graduated out of the sweep pile.
+ * decompiled).
  */
 void Thunk_8002D730(void) {
     fn_8007D69C();

@@ -622,11 +622,12 @@ void CARDInit(void) {
 /**
  * @note Address: 0x800E36FC
  * @note Size: 0x8
+ * @note Match: 100%
  *
- * Real Dolphin SDK function `__CARDGetFontEncode`, already prototyped in
- * include/dolphin/card.h - returns the real __CARDEncode cached by
+ * Real Dolphin SDK function `__CARDGetFontEncode`, already prototyped
+ * in include/dolphin/card.h - returns the real __CARDEncode cached by
  * CARDInit above (storage now claimed/retyped in
- * game/OSInternalStateGap4b.c). TRUE 100%.
+ * game/OSInternalStateGap4b.c).
  */
 u16 __CARDGetFontEncode(void) {
     return __CARDEncode;
