@@ -2278,6 +2278,9 @@ game/MaybeAcquireSoundChannel.c:
 game/SongBankTable.c:
 	.text       start:0x800CD860 end:0x800CD9C0
 
+game/MaybeSetMusicStreamVolumeRamp.c:
+	.text       start:0x800CD9C0 end:0x800CDA28
+
 game/Nop_800CDA28.c:
 	.text       start:0x800CDA28 end:0x800CDA2C
 

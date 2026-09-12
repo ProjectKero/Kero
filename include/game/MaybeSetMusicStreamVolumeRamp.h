@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800CD9C0(void);
+void MaybeSetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs);
 
 #endif
