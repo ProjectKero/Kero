@@ -3408,6 +3408,9 @@ game/sweep/sweep_8012B5A8.c:
 game/GetIndirectArrayWord.c:
 	.text       start:0x8012B5B0 end:0x8012B5C0
 
+game/MaybeFindThresholdBucket.c:
+	.text       start:0x8012B5C0 end:0x8012B604
+
 game/fn_8012B604.c:
 	.text       start:0x8012B604 end:0x8012B7E4
 
