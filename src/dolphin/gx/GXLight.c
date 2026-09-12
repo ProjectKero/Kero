@@ -423,9 +423,7 @@ void GXSetChanMatColor(GXChannelID channel, GXColor color) {
  * @note Address: 0x800ED920
  * @note Size: 0x3C
  *
- * Real logic 100% verbatim - GX_SET_REG(gx->genMode, count, 25, 27);
- * GX_XF_LOAD_REG(GX_XF_REG_NUMCOLORS, count); gx->dirtyState |=
- * GX_DIRTY_GEN_MODE;, matching pikmin2's GXLight.c exactly (every
+ * Real logic 100% verbatim, matching pikmin2's GXLight.c exactly (every
  * instruction/opcode matches, confirmed via full disasm diff). Remaining
  * gap: __GXData lands in a different register (r6 here, r7 in retail) -
  * confirmed via the permuter that this is not a source-level-fixable gap

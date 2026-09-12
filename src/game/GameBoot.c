@@ -15,7 +15,7 @@
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/ForwardVoidCallToFn800CDE7C.h"
 #include "game/fn_80005724.h"
-#include "game/fn_800238CC.h"
+#include "game/SetGameLanguage.h"
 #include "game/fn_80023928.h"
 #include "game/fn_80024BA0.h"
 #include "game/fn_80024C5C.h"
@@ -98,7 +98,7 @@ extern s32 lbl_8029C068;
  * u16 into the local `languageCode`, then re-indexed byte-wise below
  * (`*((u8*)&languageCode + cursorOffset)`) to pick byte 0 (0x01) or byte 1
  * (0x02) once the language-select cursor (scratch[0xD]) resolves to 0 or
- * 1 - and that result is passed straight into fn_800238CC(u8 messageId),
+ * 1 - and that result is passed straight into SetGameLanguage(u8 messageId),
  * so this pair is genuinely a "confirm" MESSAGE ID for each language
  * choice (message #1 vs #2), not a language code itself. */
 extern u16 g_bootLanguageConfirmMessageIds;
@@ -322,7 +322,7 @@ void MaybeRunBootSequence(void) {
                     if (scratch[3] == 0) {
                         fn_80023928();
                     } else {
-                        fn_800238CC(*(u8*) (0x2E31F0 + (u32) scratch));
+                        SetGameLanguage(*(u8*) (0x2E31F0 + (u32) scratch));
                     }
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
@@ -338,7 +338,7 @@ void MaybeRunBootSequence(void) {
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
                 if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
-                    fn_800238CC(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
+                    SetGameLanguage(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
                     fn_800B9B84();
                     fn_800BB788(4);
                     fn_800BCA38(8);

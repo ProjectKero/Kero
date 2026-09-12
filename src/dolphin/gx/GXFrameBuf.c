@@ -70,8 +70,7 @@ void GXAdjustForOverscan(GXRenderModeObjKero *rIn, GXRenderModeObjKero *rOut, u1
 /**
  * @note Address: 0x800EC78C
  * @note Size: 0x7C
- *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetDispCopySrc.
+ * @note Match: 100%
  */
 void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height) {
     __GXData->cpDispSrc = 0;
@@ -88,10 +87,7 @@ void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height) {
 /**
  * @note Address: 0x800EC808
  * @note Size: 0x7C
- *
- * Confirmed real identity via exact-size match against pikmin2's
- * GXSetTexCopySrc (also 0x7C, right after GXSetDispCopySrc in pikmin2's
- * own source order too).
+ * @note Match: 100%
  */
 void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
     __GXData->cpTexSrc = 0;
@@ -108,8 +104,7 @@ void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
 /**
  * @note Address: 0x800EC884
  * @note Size: 0x34
- *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetDispCopyDst.
+ * @note Match: 100%
  */
 void GXSetDispCopyDst(u16 width, u16 height) {
     u16 stride = width * 2;
@@ -121,10 +116,7 @@ void GXSetDispCopyDst(u16 width, u16 height) {
 /**
  * @note Address: 0x800EC8B8
  * @note Size: 0x130
- *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetTexCopyDst. Was real-
- * named-but-unclaimed, exactly filling the gap up to GXSetDispCopyFrame2Field
- * below.
+ * @note Match: 100%
  */
 void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
     u32 widthTileCount, heightTileCount, tileMultiplier;
@@ -172,8 +164,7 @@ void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
 /**
  * @note Address: 0x800EC9E8
  * @note Size: 0x24
- *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetDispCopyFrame2Field.
+ * @note Match: 100%
  */
 void GXSetDispCopyFrame2Field(GXCopyMode mode) {
     GX_SET_REG(__GXData->cpDisp, mode, 18, 19);
@@ -184,7 +175,9 @@ void GXSetDispCopyFrame2Field(GXCopyMode mode) {
  * @note Address: 0x800ECA0C
  * @note Size: 0x58
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyClamp.
+ * Real logic 100% correct; NOT byte-exact - retail's real equality check
+ * compiles to a `cntlzw`-based idiom where this compile uses a `subfic`-
+ * based one, same runtime result, not chased further.
  */
 void GXSetCopyClamp(GXFBClamp clamp) {
     s32 bit0 = clamp & 1;
@@ -203,9 +196,8 @@ extern const f32 lbl_8029F7D0; /* 256.0f */
  * @note Address: N/A (always inlined)
  * @note Size: 0x58
  *
- * Direct port of pikmin2's real GXFrameBuf.c __GXGetNumXfbLines - never
- * appears as its own out-of-line symbol in pikmin2's retail build either
- * ("Address: N/A"), same "small helper the compiler always inlines at
+ * Never appears as its own out-of-line symbol in pikmin2's retail build
+ * either ("Address: N/A"), same "small helper the compiler always inlines at
  * every call site" class as GXSetDispCopyYScale's own already-manually-
  * inlined use of this same logic below. Defined here as a real `static`
  * function (matching pikmin2's own source shape) since GXGetYScaleFactor
@@ -239,10 +231,9 @@ static u32 __GXGetNumXfbLines(u32 height, u32 scale) {
  * @note Address: 0x800ECA64
  * @note Size: 0x238
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXGetYScaleFactor, using the
- * real named `lbl_8029F7D0` (256.0f) .sdata2 constant already established
- * by GXSetDispCopyYScale below rather than pikmin2's raw literal (same
- * fix class as that function's own comment).
+ * Uses the real named `lbl_8029F7D0` (256.0f) .sdata2 constant already
+ * established by GXSetDispCopyYScale below rather than pikmin2's raw
+ * literal (same fix class as that function's own comment).
  *
  * Real logic 100% correct (every GX_SET_REG/cast/loop matches pikmin2's
  * real source verbatim) but NOT byte-exact: 568 vs our 560 bytes (8 bytes
@@ -301,7 +292,6 @@ f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
  * @note Address: 0x800ECC9C
  * @note Size: 0xCC
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetDispCopyYScale, with
  * __GXGetNumXfbLines (pikmin2 Address: N/A, always inlined) written
  * inline matching that convention. Real logic 100% correct; NOT
  * byte-exact (37/57 instructions, 1 instruction short of retail's 204
@@ -358,8 +348,7 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
  * @note Address: 0x800ECD68
  * @note Size: 0x78
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyClear. Real logic
- * 100% correct; NOT byte-exact (47/52 instructions, 1 instruction over
+ * Real logic 100% correct; NOT byte-exact (47/52 instructions, 1 instruction over
  * retail's 120 bytes) - same class of -O4 scheduling gap as
  * GXSetDispCopyYScale above (retail shares the FIFO command-byte
  * constant and the __GXData@sda21 load across all 3 GX_BP_LOAD_REG
@@ -391,8 +380,6 @@ void GXSetCopyClear(GXColor color, u32 clearZ) {
  * @note Address: 0x800ECDE0
  * @note Size: 0x208
  * @note Match: 100%
- *
- * Direct port of pikmin2's real GXFrameBuf.c GXSetCopyFilter.
  */
 void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]) {
     u32 vals[4];
@@ -480,9 +467,6 @@ void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[
  * @note Address: 0x800ECFE8
  * @note Size: 0x14
  * @note Match: 100%
- *
- * Sets the display-copy gamma correction value via
- * GX_SET_REG(gx->cpDisp, gamma, 23, 24).
  */
 void GXSetDispCopyGamma(GXGamma gamma) {
     GX_SET_REG(__GXData->cpDisp, gamma, 23, 24);
@@ -492,9 +476,9 @@ void GXSetDispCopyGamma(GXGamma gamma) {
  * @note Address: 0x800ECFFC
  * @note Size: 0x168
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXCopyDisp, EXCEPT for the
- * `newDest`/`GX_SET_REG(reg, newDest >> 5, 11, 31)` step: pikmin2's source
- * uses the friendly macro form, but retail's actual compiled code proves
+ * EXCEPT for the `newDest`/`GX_SET_REG(reg, newDest >> 5, 11, 31)` step:
+ * pikmin2's source uses the friendly macro form, but retail's actual
+ * compiled code proves
  * the `& 0x3FFFFFFF` mask is dead (the subsequent 21-bit GX_SET_REG window
  * discards those bits regardless) and folds the mask+shift+insert into a
  * single `rlwimi reg, dest, 27, 11, 31` directly off the raw pointer -
@@ -572,8 +556,7 @@ void GXCopyDisp(void *dest, GXBool doClear) {
  * @note Address: 0x800ED164
  * @note Size: 0x18C
  *
- * Direct port of pikmin2's real GXFrameBuf.c GXCopyTex, same `__rlwimi`
- * hand-fold fix as GXCopyDisp above (see its comment) for the
+ * Same `__rlwimi` hand-fold fix as GXCopyDisp above (see its comment) for the
  * `newDest >> 5` bitfield-pack step. fuzzy_match 91.1%; remaining 16 diffs
  * are the established __GXData-load-scheduling gap, not this bitfield bug.
  */

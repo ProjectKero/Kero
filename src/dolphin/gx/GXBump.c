@@ -79,8 +79,7 @@ extern const f32 lbl_8029F860; /* 1024.0f */
 /**
  * @note Address: 0x800EE888
  * @note Size: 0x6C
- *
- * Direct port of pikmin2's real GXBump.c GXSetTevIndirect.
+ * @note Match: 100%
  */
 void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexFormat texFmt, GXIndTexBiasSel biasSel, GXIndTexMtxID mtxId, GXIndTexWrap wrapS, GXIndTexWrap wrapT, GXBool addPrev,
                        GXBool utcLod, GXIndTexAlphaSel alphaSel) {
@@ -105,9 +104,10 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
 /**
  * @note Address: 0x800EE8F4
  * @note Size: 0x178
+ * @note Match: 100%
  *
- * Direct port of pikmin2's real GXBump.c GXSetIndTexMtx. Contiguous with
- * GXSetTevIndirect above.
+ * Needs pikmin2's own real unused `f32 mtx2[6];` dead-code local to
+ * reproduce retail's exact stack layout.
  */
 void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
     u32 val;
@@ -166,8 +166,7 @@ void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
 /**
  * @note Address: 0x800EEA6C
  * @note Size: 0x144
- *
- * Direct port of pikmin2's real GXBump.c GXSetIndTexCoordScale.
+ * @note Match: 100%
  */
 void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
     switch (stage) {
@@ -210,9 +209,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTex
 /**
  * @note Address: 0x800EEBB0
  * @note Size: 0xEC
- *
- * Direct port of pikmin2's real GXBump.c GXSetIndTexOrder. Contiguous with
- * GXSetIndTexMtx above.
+ * @note Match: 100%
  */
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map) {
     if (map == GX_TEXMAP_NULL) {
@@ -251,8 +248,7 @@ void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map)
 /**
  * @note Address: 0x800EEC9C
  * @note Size: 0x24
- *
- * Direct port of pikmin2's real GXBump.c GXSetNumIndStages.
+ * @note Match: 100%
  */
 void GXSetNumIndStages(u8 num) {
     GX_SET_REG(__GXData->genMode, num, 13, 15);
@@ -262,11 +258,11 @@ void GXSetNumIndStages(u8 num) {
 /**
  * @note Address: 0x800EECC0
  * @note Size: 0x48
+ * @note Match: 100%
  *
- * Direct port of pikmin2's real GXBump.c GXSetTevDirect: a thin wrapper
- * forwarding to GXSetTevIndirect with the fixed "no indirect texturing"
- * argument set (GX_IND_TEX_STAGE_0/GX_ITF_8/GX_ITB_NONE/GX_ITM_OFF/
- * GX_ITW_OFF x2/FALSE x2/GX_ITBA_OFF).
+ * A thin wrapper forwarding to GXSetTevIndirect with the fixed "no
+ * indirect texturing" argument set (GX_IND_TEX_STAGE_0/GX_ITF_8/
+ * GX_ITB_NONE/GX_ITM_OFF/GX_ITW_OFF x2/FALSE x2/GX_ITBA_OFF).
  */
 void GXSetTevDirect(GXTevStageID stage) {
     GXSetTevIndirect(stage, GX_IND_TEX_STAGE_0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);

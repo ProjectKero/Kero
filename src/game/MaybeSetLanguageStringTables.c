@@ -34,7 +34,7 @@ extern u8 g_vsSetupStringTableJapanese[], g_vsSetupStringTableEnglish[], g_vsSet
  * string-content reads at each target address); any other value is a
  * no-op (leaves all 4 selectors unchanged). Leaf function, no callees.
  *
- * Real callers pass either `g_gameSettings.language` (game/fn_800238CC.c,
+ * Real callers pass either `g_gameSettings.language` (game/SetGameLanguage.c,
  * game/OptionsLanguageSetting.c) or the literal `1` (English) as a hard
  * fallback (game/GetLanguage.c, game/HubTransition.c) - see those files'
  * own comments.

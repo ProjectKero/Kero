@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800238CC(u8 messageId);
+void SetGameLanguage(u8 messageId);
 
 #endif

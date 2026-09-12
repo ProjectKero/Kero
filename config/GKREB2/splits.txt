@@ -317,7 +317,7 @@ game/LanguageSelectMenuDraw.c:
 game/DrawBootSplashBackground.c:
 	.text       start:0x800237E8 end:0x800238CC
 
-game/fn_800238CC.c:
+game/SetGameLanguage.c:
 	.text       start:0x800238CC end:0x8002391C
 
 game/GetLanguage.c:

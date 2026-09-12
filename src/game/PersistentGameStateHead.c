@@ -46,7 +46,12 @@
 static u8 pad_06_8026D804_bss[0x4];
 u8 lbl_8026D808[0x111C];
 u8 lbl_8026E924[0x110C];
-u8 lbl_8026FA30[0x8];
+/* Real name confirmed: TRK_MINNOW_DOLPHIN/Portable/GetUseSerialIO.c's
+ * own extern of this exact address is the single confirmed byte in this
+ * former 8-byte catch-all; the remaining 7 bytes stay an unclaimed
+ * placeholder. */
+u8 g_useSerialIO;
+u8 lbl_8026FA31[0x7];
 void (*__atexit_funcs[64])(void);
 u8 lbl_8026FB38[0x38];
 u8 lbl_8026FB70[0x100];

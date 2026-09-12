@@ -138,8 +138,7 @@ extern u32 __GXOverflowCount; /* real dolphin/gx/GXFifo.c static, see game/OSInt
  * @note Address: N/A
  * @note Size: 0x50
  *
- * Direct port of pikmin2's real GXFifo.c GXOverflowHandler - no standalone
- * address in pikmin2's own build either (always inlined into
+ * No standalone address in pikmin2's own build either (always inlined into
  * GXCPInterruptHandler below, confirmed via that function's own disasm
  * matching this body instruction-for-instruction).
  */
@@ -155,8 +154,7 @@ static void GXOverflowHandler(void) {
  * @note Address: N/A
  * @note Size: 0x44
  *
- * Direct port of pikmin2's real GXFifo.c GXUnderflowHandler - same
- * always-inlined-into-GXCPInterruptHandler class as GXOverflowHandler above.
+ * Same always-inlined-into-GXCPInterruptHandler class as GXOverflowHandler above.
  */
 static void GXUnderflowHandler(void) {
     OSResumeThread(__GXCurrentThread);
@@ -169,8 +167,7 @@ static void GXUnderflowHandler(void) {
  * @note Address: N/A
  * @note Size: 0x80
  *
- * Direct port of pikmin2's real GXFifo.c GXBreakPointHandler - same
- * always-inlined-into-GXCPInterruptHandler class as the 2 handlers above.
+ * Same always-inlined-into-GXCPInterruptHandler class as the 2 handlers above.
  */
 static void GXBreakPointHandler(OSContext *context) {
     OSContext bpContext;
@@ -190,8 +187,7 @@ static void GXBreakPointHandler(OSContext *context) {
  * @note Address: 0x800EA658
  * @note Size: 0x134
  *
- * Direct port of pikmin2's real GXFifo.c GXCPInterruptHandler - confirmed
- * via direct disasm that retail fully inlines all 3 of GXOverflowHandler/
+ * Confirmed via direct disasm that retail fully inlines all 3 of GXOverflowHandler/
  * GXUnderflowHandler/GXBreakPointHandler here (matches pikmin2's own build,
  * where all 3 also have no standalone address - "N/A" in pikmin2's own doc
  * comments). Every literal bit position (cpEnable>>3&1, cpStatus>>1&1, etc)
