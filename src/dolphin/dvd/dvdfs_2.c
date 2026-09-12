@@ -10,9 +10,10 @@
 extern OSThreadQueue __DVDThreadQueue;
 
 /* Own file rather than merged into dvdfs.c - not address-contiguous with it
- * (0x800D84E0 vs 0x800D7EA4-0x800D7EDC); dolphin/dvd/dvdfs_3.c (DVDConvertPathToEntrynum/
- * DVDOpen/DVDClose) and fn_800D841C (still unclaimed) fill the gap between
- * them. Confirmed real dvdfs.c content (not a Kero-specific wrapper) via
+ * (0x800D84E0 vs 0x800D7EA4-0x800D7EDC); dolphin/dvd/dvdfs_3.c (extended to
+ * 0x800D84E0, now also covering DVDConvertPathToEntrynum/DVDOpen/DVDClose/
+ * entryToPath/DVDGetCurrentDir) fills the gap between them. Confirmed real
+ * dvdfs.c content (not a Kero-specific wrapper) via
  * this file's own embedded OSPanic strings, read directly from the retail
  * DOL: "dvdfs.c" (lbl_8029BE40), "DVDReadAsync(): specified area is out of
  * the file  " (lbl_80258B38, DVDReadAsyncPrio's own checks) and "DVDRead():

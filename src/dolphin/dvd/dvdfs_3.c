@@ -3,14 +3,14 @@
 #include <dolphin/dvd.h>
 
 /* Own file rather than merged into dvdfs_2.c - not address-contiguous with
- * it (0x800D7EDC vs 0x800D84E0-0x800D870C); fn_800D841C (real name still
- * unconfirmed) sits unclaimed in the gap between this file's end and
- * dvdfs_2.c's start. Real names/bodies confirmed via exact-size + exact
- * embedded-string cross-check against pikmin2's dvdfs.c (DVDConvertPathToEntrynum
- * 0x2F4 bytes both builds, DVDOpen 0xC8 bytes both builds - see
- * kero_pikmin2_sdk_match memory) - this project's real symbols.txt entries
- * for these two ("fn_800D7EDC"/"MaybeFindStreamFileInfo") were placeholder
- * names pending this confirmation. */
+ * it (0x800D7EDC vs 0x800D84E0-0x800D870C). Real names/bodies confirmed via
+ * exact-size + exact embedded-string cross-check against pikmin2's dvdfs.c
+ * (DVDConvertPathToEntrynum 0x2F4 bytes both builds, DVDOpen 0xC8 bytes both
+ * builds - see kero_pikmin2_sdk_match memory) - this project's real
+ * symbols.txt entries for these two ("fn_800D7EDC"/"MaybeFindStreamFileInfo")
+ * were placeholder names pending this confirmation. entryToPath/DVDGetCurrentDir
+ * (below) fill the previously-unclaimed gap right after this file's own
+ * original end (0x800D82BC-0x800D84E0), extending this file's range. */
 
 typedef struct FSTEntry {
     /* 0x0 */ u32 isDirAndStringOff;
@@ -36,13 +36,6 @@ extern u32 __DVDLongFileNameFlag;
  * extended int-in-register out). Not independently renamed here - out of
  * this task's scope. */
 extern s32 fn_800F91D8(s32 c);
-
-/* real name/body unconfirmed (still unclaimed, out of this file's scope) -
- * exact-size match (0xC4) against pikmin2's DVDGetCurrentDir strongly
- * suggests that's what this is, but not independently confirmed against
- * disasm the way the rest of this file's functions were, so left under
- * its placeholder name rather than assumed. */
-extern BOOL fn_800D841C(char *path, u32 maxLength);
 
 static BOOL isSame(const char *path, const char *string) {
     while (*string != '\0') {
@@ -173,7 +166,7 @@ BOOL DVDOpen(char *fileName, DVDFileInfo *fileInfo) {
     entry = DVDConvertPathToEntrynum(fileName);
 
     if (0 > entry) {
-        fn_800D841C(currentDir, 128);
+        DVDGetCurrentDir(currentDir, 128);
         OSReport("Warning: DVDOpen(): file '%s' was not found under %s.\n", fileName, currentDir);
         return FALSE;
     }
@@ -208,5 +201,91 @@ BOOL DVDOpen(char *fileName, DVDFileInfo *fileInfo) {
  */
 BOOL DVDClose(DVDFileInfo *fileInfo) {
     DVDCancel(&fileInfo->cBlock);
+    return TRUE;
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0x38
+ *
+ * Real Dolphin SDK static helper, inlined below into entryToPath's own
+ * single call site (no standalone address in pikmin2 either).
+ */
+static u32 myStrncpy(char *dest, char *src, u32 maxlen) {
+    u32 i = maxlen;
+
+    while ((i > 0) && (*src != 0)) {
+        *dest++ = *src++;
+        i--;
+    }
+
+    return (maxlen - i);
+}
+
+/**
+ * @note Address: 0x800D82BC
+ * @note Size: 0x160
+ *
+ * Real verbatim port of pikmin2's own static entryToPath - confirmed via
+ * disasm cross-check (exact 0x160-byte size match, same recursive
+ * self-call and myStrncpy inlining). Fills the previously-unclaimed gap
+ * right after this file's own original end.
+ */
+static u32 entryToPath(u32 entry, char *path, u32 maxlen) {
+    char *name;
+    u32 loc;
+
+    if (entry == 0) {
+        return 0;
+    }
+
+    name = FstStringStart + stringOff(entry);
+
+    loc = entryToPath(parentDir(entry), path, maxlen);
+
+    if (loc == maxlen) {
+        return loc;
+    }
+
+    *(path + loc++) = '/';
+
+    loc += myStrncpy(path + loc, name, maxlen - loc);
+
+    return loc;
+}
+
+/**
+ * @note Address: 0x800D841C
+ * @note Size: 0xC4
+ *
+ * Real verbatim port of pikmin2's own DVDGetCurrentDir. pikmin2's real
+ * DVDGetCurrentDir is just a one-line wrapper around a separate static
+ * DVDConvertEntrynumToPath (0x154 bytes there) - but DVDConvertEntrynumToPath
+ * is static with only this one real call site, so -inline auto fully
+ * inlines it here, producing one combined 0xC4-byte function instead of
+ * two (confirmed via disasm: no `bl` to any DVDConvertEntrynumToPath-shaped
+ * callee, just entryToPath's own call followed by the inlined logic).
+ */
+BOOL DVDGetCurrentDir(char *path, u32 maxlen) {
+    s32 entrynum = (s32)currentDirectory;
+    u32 loc;
+
+    loc = entryToPath((u32)entrynum, path, maxlen);
+
+    if (loc == maxlen) {
+        path[maxlen - 1] = '\0';
+        return FALSE;
+    }
+
+    if (entryIsDir(entrynum)) {
+        if (loc == maxlen - 1) {
+            path[loc] = '\0';
+            return FALSE;
+        }
+
+        path[loc++] = '/';
+    }
+
+    path[loc] = '\0';
     return TRUE;
 }

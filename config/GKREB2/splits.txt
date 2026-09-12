@@ -2546,7 +2546,7 @@ dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D7EDC
 
 dolphin/dvd/dvdfs_3.c:
-	.text       start:0x800D7EDC end:0x800D82BC
+	.text       start:0x800D7EDC end:0x800D84E0
 
 dolphin/dvd/dvdfs_2.c:
 	.text       start:0x800D84E0 end:0x800D870C
