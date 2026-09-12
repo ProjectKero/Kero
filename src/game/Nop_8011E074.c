@@ -3,9 +3,9 @@
 /**
  * @note Address: 0x8011E074
  * @note Size: 0x4
+ * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function. No confirmed caller
- * found yet. True 100%. Graduated out of the sweep pile.
+ * Real no-op stub, not an unclaimed function.
  */
 void Nop_8011E074(void) {
 }
