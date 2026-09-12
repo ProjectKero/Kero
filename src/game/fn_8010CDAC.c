@@ -1,12 +1,25 @@
 #include <dolphin/types.h>
 
 extern void *BinarySearch(void *key, void *table, s32 count, s32 stride, s32 (*compare)(void *, void *));
-extern s32 CompareU16Field4C(u16 *a, u16 *b);
 
 extern u8 lbl_8028AE78[0xC]; /* real shape unconfirmed - used here as a scratch BinarySearch key record */
 extern u8 lbl_80281058[0xC00]; /* real shape unconfirmed - BinarySearch table, 0xC-byte stride, matches CompareU16Field4C's own comment */
 extern u16 lbl_8029C634; /* real role unconfirmed - BinarySearch element count */
 extern void *lbl_8029C5F8; /* real role unconfirmed - caches the most recent BinarySearch result */
+
+/**
+ * @note Address: 0x8010CD9C
+ * @note Size: 0x10
+ *
+ * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
+ * the u16 field at offset +0x4 of both elements. Confirmed real caller:
+ * fn_8010CDAC below (immediately follows this function in retail, now
+ * fused into this same file). See game/CompareU16Field4A.c's own
+ * comment for the full sibling list.
+ */
+s32 CompareU16Field4C(u16 *a, u16 *b) {
+    return a[2] - b[2];
+}
 
 /**
  * @note Address: 0x8010CDAC
@@ -36,4 +49,19 @@ void *fn_8010CDAC(s16 key, u16 *outField) {
         return *(void **) lbl_8029C5F8;
     }
     return NULL;
+}
+
+/**
+ * @note Address: 0x8010CE28
+ * @note Size: 0x10
+ *
+ * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
+ * the u16 field at offset +0x0 of both elements. Confirmed real caller:
+ * fn_8010CE38 (still undecompiled, immediately follows this function in
+ * retail). See game/CompareU16Field4A.c's own comment for the full
+ * sibling list. Address-contiguous with fn_8010CDAC above, fused into
+ * this file.
+ */
+s32 CompareU16Field0B(u16 *a, u16 *b) {
+    return *a - *b;
 }

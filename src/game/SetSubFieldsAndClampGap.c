@@ -1,7 +1,10 @@
 #include <dolphin/types.h>
+#include "m2c_macros.h"
+#include "game/sweep_80060BAC.h"
 
 extern const f32 kGapEpsilon;
 extern const f32 kMinGapValue;
+extern u8 lbl_80263C74[0xDC];
 
 /**
  * @note Address: 0x80060B64
@@ -49,4 +52,45 @@ void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
         y = kMinGapValue + x;
     }
     *(f32 *) (sub + 0x30) = y;
+}
+
+/**
+ * @note Address: 0x80060B94
+ * @note Size: 0x18
+ *
+ * Real logic confirmed via ground-truth disasm; struct/field name
+ * unconfirmed - lbl_80263C74 is treated as an opaque byte blob elsewhere
+ * (game/DolphinRuntimeState.c). Stores a 3-float vector into it at
+ * offset 0xCC. Only known caller (OpForwardThreeFloats1) reads its 3 floats from
+ * 0xC bytes before another pointer, consistent with caching the tail
+ * Vec3 of some other struct. Address-contiguous with
+ * SetSubFieldsAndClampGap above, fused into this file.
+ */
+void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
+    *(f32 *) (lbl_80263C74 + 0xCC) = x;
+    *(f32 *) (lbl_80263C74 + 0xD0) = y;
+    *(f32 *) (lbl_80263C74 + 0xD4) = z;
+}
+
+/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+ * objdiff against the retail DOL. Names/types/locals are m2c's raw
+ * guesses, not verified. Address-contiguous with MaybeSetVec3State0xCC
+ * above, fused into this file. */
+void fn_80060BAC(void *arg0, s32 arg1) {
+    struct _struct_lbl_8016B398_0x8 {
+        /* 0x0 */ s16 unk0;                             /* inferred */
+        /* 0x2 */ char pad2[6];                         /* maybe part of unk0[4]? */
+    };                                                  /* size = 0x8 */
+
+    M2C_UNK MaybeSetActorExtraDataShortField0x1C(s32, s16, struct _struct_lbl_8016B398_0x8 (*)[], void *); /* extern */
+
+    static struct _struct_lbl_8016B398_0x8 lbl_8016B398[2]; /* unable to generate initializer: non-zero padding */
+
+    void *temp_r6;
+
+    temp_r6 = M2C_FIELD(arg0, void **, 0x74);
+
+    M2C_FIELD(temp_r6, u8 *, 0x28) = arg1;
+
+    MaybeSetActorExtraDataShortField0x1C(M2C_FIELD(temp_r6, s32 *, 0x40), lbl_8016B398[M2C_FIELD(temp_r6, u8 *, 0x28)].unk0, (struct _struct_lbl_8016B398_0x8 (*)[]) lbl_8016B398, temp_r6);
 }

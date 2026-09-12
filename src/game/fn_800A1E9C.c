@@ -4,6 +4,17 @@
 extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
                              like a frames-per-second scalar given its use below */
 
+/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+ * objdiff against the retail DOL. Names/types/locals are m2c's raw
+ * guesses, not verified. Address-contiguous with fn_800A1E9C below,
+ * fused into this file. */
+s32 fn_800A1E6C(void *arg0) {
+    if ((arg0 != NULL) && ((u16) M2C_FIELD(arg0, u16 *, 0x1C) != 0) && ((u16) M2C_FIELD(arg0, u16 *, 0x1A) != 0)) {
+        return 1;
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x800A1E9C
  * @note Size: 0xB0

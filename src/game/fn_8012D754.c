@@ -7,6 +7,15 @@ static inline u8 *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);
 }
 
+/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+ * objdiff against the retail DOL. Names/types/locals are m2c's raw
+ * guesses, not verified. Address-contiguous with fn_8012D754 below,
+ * fused into this file. */
+void fn_8012D744(s32 *arg0) {
+    arg0[1] = 0;
+    arg0[3] = 0;
+}
+
 /**
  * @note Address: 0x8012D754
  * @note Size: 0x7C
@@ -34,4 +43,13 @@ void *fn_8012D754(s32 count) {
         *(void **) (buf + 0x10) = buf + count * 0x24 + 0x14;
     }
     return buf;
+}
+
+/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+ * objdiff against the retail DOL. Names/types/locals are m2c's raw
+ * guesses, not verified. Address-contiguous with fn_8012D754 above,
+ * fused into this file. */
+void fn_8012D7D0(s32 *arg0) {
+    arg0[1] = -1;
+    arg0[2] = -1;
 }

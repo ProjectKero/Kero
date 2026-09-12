@@ -972,13 +972,7 @@ game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x800603FC
 
 game/SetSubFieldsAndClampGap.c:
-	.text       start:0x80060B64 end:0x80060B94
-
-game/SetVec3State0xCC.c:
-	.text       start:0x80060B94 end:0x80060BAC
-
-game/sweep/sweep_80060BAC.c:
-	.text       start:0x80060BAC end:0x80060BEC
+	.text       start:0x80060B64 end:0x80060BEC
 
 game/fn_80062460.c:
 	.text       start:0x80062460 end:0x800624E0
@@ -990,10 +984,7 @@ game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
 
 game/FreeType3ActorExtraDataResources.c:
-	.text       start:0x800638D4 end:0x8006394C
-
-game/AllocSpawnRangesFromTemplate.c:
-	.text       start:0x8006394C end:0x80063A08
+	.text       start:0x800638D4 end:0x80063A08
 
 game/ShopStateUpdate.c:
 	.text       start:0x80063D0C end:0x80063F84
@@ -1606,16 +1597,10 @@ game/LoadDvdAssetEntry.c:
 	.text       start:0x800A1044 end:0x800A112C
 
 game/MaybeReleaseObjectPoolNodes.c:
-	.text       start:0x800A145C end:0x800A14D4
-
-game/MaybeInitObjectPoolNodes.c:
-	.text       start:0x800A14D4 end:0x800A150C
-
-game/sweep/sweep_800A1E6C.c:
-	.text       start:0x800A1E6C end:0x800A1E9C
+	.text       start:0x800A145C end:0x800A150C
 
 game/fn_800A1E9C.c:
-	.text       start:0x800A1E9C end:0x800A1F4C
+	.text       start:0x800A1E6C end:0x800A1F4C
 
 game/AccumulateOptionalFloat.c:
 	.text       start:0x800A20B4 end:0x800A20D8
@@ -3193,14 +3178,8 @@ game/CompareU16Field0A.c:
 game/CompareU16Field4B.c:
 	.text       start:0x8010CCD4 end:0x8010CCE4
 
-game/CompareU16Field4C.c:
-	.text       start:0x8010CD9C end:0x8010CDAC
-
 game/fn_8010CDAC.c:
-	.text       start:0x8010CDAC end:0x8010CE28
-
-game/CompareU16Field0B.c:
-	.text       start:0x8010CE28 end:0x8010CE38
+	.text       start:0x8010CD9C end:0x8010CE38
 
 game/AdjustClampedFieldFromEvent.c:
 	.text       start:0x8010D658 end:0x8010D730
@@ -3342,13 +3321,7 @@ game/ForwardSimpleEvent2.c:
 	.text       start:0x8011E0D4 end:0x8011E0F8
 
 game/ForwardVoidCallToWaitForFlagByte0x281.c:
-	.text       start:0x8011E210 end:0x8011E234
-
-game/CacheTwoWordsFromCtx.c:
-	.text       start:0x8011E234 end:0x8011E248
-
-game/ClearDspExtraOffsetModeFlag.c:
-	.text       start:0x8011E248 end:0x8011E254
+	.text       start:0x8011E210 end:0x8011E254
 
 game/WaitForFlagByte0x281.c:
 	.text       start:0x8011E518 end:0x8011E530
@@ -3544,14 +3517,8 @@ game/fn_8012D4A0.c:
 game/InitCounterState.c:
 	.text       start:0x8012D4F8 end:0x8012D560
 
-game/sweep/sweep_8012D744.c:
-	.text       start:0x8012D744 end:0x8012D754
-
 game/fn_8012D754.c:
-	.text       start:0x8012D754 end:0x8012D7D0
-
-game/sweep/sweep_8012D7D0.c:
-	.text       start:0x8012D7D0 end:0x8012D7E0
+	.text       start:0x8012D744 end:0x8012D7E0
 
 game/GetTexCacheEntryPtr.c:
 	.text       start:0x8012DA30 end:0x8012DA44
