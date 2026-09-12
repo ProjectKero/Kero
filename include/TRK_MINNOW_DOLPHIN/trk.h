@@ -50,6 +50,8 @@ extern MessageBuffer gTRKMsgBufs[3];
 DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length);
 DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data);
 DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data);
+DSError TRKAppendBuffer_ui32(MessageBuffer *buffer, const u32 *data, int count);
+DSError TRKAppendBuffer_ui8(MessageBuffer *buffer, const u8 *data, int count);
 
 /* real address 0x800F14AC/size 0x88 confirmed via disasm of
  * TRKTargetAddStopInfo's FPR-dump loop (targimpl_9.c) - real ac-decomp

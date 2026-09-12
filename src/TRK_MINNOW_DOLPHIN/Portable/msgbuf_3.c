@@ -129,3 +129,67 @@ DSError TRKReadBuffer1_ui16(MessageBuffer *buffer, u16 *data) {
 DSError TRKReadBuffer1_ui8(MessageBuffer *buffer, u8 *data) {
     return ReadBufferLocal(buffer, (void *) data, sizeof(*data));
 }
+
+/**
+ * @note Address: 0x800F139C
+ * @note Size: 0xA8
+ *
+ * Fills the previously-unclaimed gap right after this file's own
+ * original end. Real Dolphin/TRK source (ac-decomp's msgbuf.c) -
+ * TRKAppendBuffer_ui32, the count-taking loop wrapper (distinct from
+ * the scalar TRKAppendBuffer1_ui32 already landed separately in
+ * msgbuf_2.c). Fully inlines its own single-callsite
+ * TRKAppendBuffer1_ui32 (real address N/A there too), confirmed via
+ * exact 0xA8-byte size match and disasm cross-check (byte-swap-into-
+ * stack-scratch shape identical to TRKAppendBuffer1_ui32's own real
+ * body, looped `count` times).
+ */
+DSError TRKAppendBuffer_ui32(MessageBuffer *buffer, const u32 *data, int count) {
+    DSError err;
+    int i;
+
+    for (i = 0, err = DS_NoError; err == DS_NoError && i < count; i++) {
+        u8 *bigEndianData;
+        u8 *byteData;
+        u8 swapBuffer[sizeof(*data)];
+
+        if (gTRKBigEndian) {
+            bigEndianData = (u8 *) &data[i];
+        } else {
+            byteData = (u8 *) &data[i];
+            bigEndianData = swapBuffer;
+
+            bigEndianData[0] = byteData[3];
+            bigEndianData[1] = byteData[2];
+            bigEndianData[2] = byteData[1];
+            bigEndianData[3] = byteData[0];
+        }
+
+        err = TRKAppendBuffer(buffer, (const void *) bigEndianData, sizeof(*data));
+    }
+
+    return err;
+}
+
+/**
+ * @note Address: 0x800F1444
+ * @note Size: 0x68
+ *
+ * Fills the previously-unclaimed gap right after this file's own
+ * original end, appended contiguous with TRKAppendBuffer_ui32 above.
+ * Real Dolphin/TRK source (ac-decomp's msgbuf.c) - TRKAppendBuffer_ui8,
+ * confirmed via exact 0x68-byte size match against ac-decomp's own
+ * TRKAppendBuffer_ui8. Fully inlines trk.h's own static inline
+ * TRKAppendBuffer1_ui8 at its single call site (same pattern trk.h's
+ * own comment documents for this project).
+ */
+DSError TRKAppendBuffer_ui8(MessageBuffer *buffer, const u8 *data, int count) {
+    DSError err;
+    int i;
+
+    for (i = 0, err = DS_NoError; err == DS_NoError && i < count; i++) {
+        err = TRKAppendBuffer1_ui8(buffer, data[i]);
+    }
+
+    return err;
+}
