@@ -3,12 +3,10 @@
 #include <dolphin/os.h>
 #include <string.h>
 
-/* Real card-info array (size 0x110 per CARDControl, see include/dolphin/card.h)
- * - see dolphin/card/CARDBios.c's own comment for the other real-SDK users of
- * this same still-unclaimed .bss global; kept as a local byte-array extern
- * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
- * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+/* Real card-info array, real name/type confirmed against pikmin2's own
+ * src/Dolphin/card/CARDBios.c - see dolphin/card/CARDBios.c's own comment
+ * for the other real-SDK users of this same .bss global. */
+extern CARDControl __CARDBlock[2];
 
 static s32 VerifyID(CARDControl *card);
 static s32 VerifyDir(CARDControl *card, int *outCurrent);
@@ -85,7 +83,7 @@ static s32 VerifyID(CARDControl *card) {
 
     for (i = 0; i < 12; i++) {
         rand = (rand * 1103515245 + 12345) >> 16;
-        if (id->serial[i] != (u8) (sramEx->flashID[card - (CARDControl *) lbl_8026B000][i] + rand)) {
+        if (id->serial[i] != (u8) (sramEx->flashID[card - __CARDBlock][i] + rand)) {
             __OSUnlockSramEx(FALSE);
             return CARD_RESULT_BROKEN;
         }

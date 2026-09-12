@@ -2557,7 +2557,7 @@ dolphin/card/CARDUnlock.c:
 dolphin/card/CARDRdwr.c:
 	.text       start:0x800E4D74 end:0x800E4FF4
 
-game/GetArrayField0xB8.c:
+game/GetCardXferred.c:
 	.text       start:0x800E4FF4 end:0x800E500C
 
 dolphin/card/CARDBlock.c:

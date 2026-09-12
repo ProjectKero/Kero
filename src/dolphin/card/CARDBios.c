@@ -14,11 +14,12 @@
  * each piece's own "not byte-contiguous with the other" comment was stale
  * once CARDInit/the rest of this range filled the gaps between them. */
 
-/* Real card-info array (size 0x110 per CARDControl) - shared .bss global,
- * still unclaimed; see dolphin/card/CARDUnlock.c's own comment for the
- * other users of this same blob. */
-extern u8 lbl_8026B000[0x220];
-#define CARD(channel) ((CARDControl *) (lbl_8026B000 + (channel) * 0x110))
+/* Real card-info array, real name/type confirmed against pikmin2's own
+ * src/Dolphin/card/CARDBios.c (`CARDControl __CARDBlock[2];`) - shared
+ * .bss global; see dolphin/card/CARDUnlock.c's own comment for the
+ * other users of this same array. */
+extern CARDControl __CARDBlock[2];
+#define CARD(channel) (&__CARDBlock[channel])
 
 /* Real __CARDEncode (real SDK: `static u16 __CARDEncode;`) - shared .sbss
  * word, backing storage now claimed/retyped in game/OSInternalStateGap4b.c
@@ -632,9 +633,9 @@ u16 __CARDGetFontEncode(void) {
 
 /* Real __CARDDiskNone (include/dolphin/card.h already forward-declares it,
  * but its own real backing storage is still unclaimed - confirmed via
- * disasm to sit immediately after lbl_8026B000's own 2*0x110 bytes, not as
+ * disasm to sit immediately after __CARDBlock's own 2*0x110 bytes, not as
  * an independent symbol) - computed as pointer arithmetic on this same
- * still-unclaimed lbl_8026B000 blob directly inside __CARDSetDiskID below
+ * still-unclaimed blob directly inside __CARDSetDiskID below
  * (kept relative to that function's own already-live `card` base pointer
  * to match retail's real single-computation codegen), rather than a new
  * `extern DVDDiskID __CARDDiskNone;` definition. */

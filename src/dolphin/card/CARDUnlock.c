@@ -10,7 +10,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 /* PRNG seed, real file-static global in the SDK source (`static u32 next`) -
  * still an unclaimed .sdata word in this project. Declared volatile: real
@@ -128,7 +128,7 @@ s32 ReadArrayUnlock(s32 channel, u32 data, void *buffer, s32 rlen, s32 mode) {
     BOOL err;
     u8 cmd[5];
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     if (!EXISelect(channel, 0, 4)) {
         return CARD_RESULT_NOCARD;
     }
@@ -229,7 +229,7 @@ s32 DummyLen(void) {
  * previously-unclaimed blob (bitrev, 0x16C; ReadArrayUnlock, 0x144;
  * DummyLen, 0xC4 - all 3 now landed above, real sizes confirmed against
  * pikmin2's own identically-built Dolphin SDK, see kero_pikmin2_sdk_match
- * memory) plus this function's own real `lbl_8026B000[channel]`
+ * memory) plus this function's own real `__CARDBlock[channel]`
  * (CARDControl, size 0x110) `+0x2C` scramble field access, which
  * include/dolphin/card.h already documents as "for __CARDUnlock()".
  * Ported directly from pikmin2's own byte-identical-SDK
@@ -286,7 +286,7 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
     u8 *input;
     u8 *output;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     task = (DSPTaskInfo *) ((u8 *) card + 0x30);
     param = (CARDDecodeParameters *) card->workArea;
     input = (u8 *) ((u8 *) param + sizeof(CARDDecodeParameters));
@@ -400,7 +400,7 @@ static void InitCallback(void *dspTask) {
 
     task = dspTask;
     for (chan = 0; chan < 2; ++chan) {
-        card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+        card = &__CARDBlock[chan];
         if ((DSPTaskInfo *) &card->task == task) {
             break;
         }
@@ -445,7 +445,7 @@ static void DoneCallback(void *dspTask) {
     u8 *output;
     task = dspTask;
     for (chan = 0; chan < 2; ++chan) {
-        card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+        card = &__CARDBlock[chan];
         if ((DSPTaskInfo *) &card->task == task) {
             break;
         }

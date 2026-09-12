@@ -8,7 +8,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 static void WriteCallback(s32 chan, s32 result);
 static void EraseCallback(s32 chan, s32 result);
@@ -39,7 +39,7 @@ CARDFatBlock *__CARDGetFatBlock(CARDControl *card) {
  * - __CARDWrite's own callback for EraseCallback below, flipping between
  * the FAT block's primary/backup copy. Ported directly from ac-decomp's
  * src/static/dolphin/card/CARDBlock.c, adapted to this project's own
- * still-unclaimed lbl_8026B000 CARDControl array and real CARDFatBlock
+ * project's own real __CARDBlock array and real CARDFatBlock
  * struct fields.
  */
 static void WriteCallback(s32 chan, s32 result) {
@@ -48,7 +48,7 @@ static void WriteCallback(s32 chan, s32 result) {
     CARDFatBlock *fat0;
     CARDFatBlock *fat1;
 
-    card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    card = &__CARDBlock[chan];
 
     if (result >= 0) {
         fat0 = &card->workArea->blockAllocMap;
@@ -101,7 +101,7 @@ static void WriteCallback(s32 chan, s32 result) {
  * instruction level.
  */
 static void EraseCallback(s32 chan, s32 result) {
-    CARDControl *card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    CARDControl *card = &__CARDBlock[chan];
     CARDCallback callback;
     CARDFatBlock *fat;
     u32 blockIndex;
@@ -147,7 +147,7 @@ s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback) {
     u16 prevBlock;
     u16 count;
 
-    card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    card = &__CARDBlock[chan];
     if (!card->attached) {
         return CARD_RESULT_NOCARD;
     }
@@ -220,7 +220,7 @@ s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback) {
     CARDFatBlock *fat;
     u16 nextBlock;
 
-    card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    card = &__CARDBlock[chan];
     if (!card->attached) {
         return CARD_RESULT_NOCARD;
     }
@@ -252,7 +252,7 @@ s32 __CARDUpdateFatBlock(s32 chan, CARDFatBlock *fat, CARDCallback callback) {
     CARDControl *card;
     u32 addr;
 
-    card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    card = &__CARDBlock[chan];
     ++fat->checkCode;
     __CARDCheckSum(&fat->checkCode, 0x1FFC, &fat->checkSum, &fat->checkSumInv);
     DCStoreRange(fat, 0x2000);

@@ -8,7 +8,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 static void WriteCallback(s32 chan, s32 result);
 static void EraseCallback(s32 chan, s32 result);
@@ -39,10 +39,10 @@ CARDDirectoryBlock *__CARDGetDirBlock(CARDControl *card) {
  * - __CARDWrite's own callback for EraseCallback below, flipping between
  * the directory block's primary/backup copy. Ported directly from
  * ac-decomp's src/static/dolphin/card/CARDDir.c, adapted to this
- * project's own still-unclaimed lbl_8026B000 CARDControl array.
+ * project's own real __CARDBlock CARDControl array.
  */
 static void WriteCallback(s32 chan, s32 result) {
-    CARDControl *card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    CARDControl *card = &__CARDBlock[chan];
     CARDCallback callback;
 
     if (result >= 0) {
@@ -83,7 +83,7 @@ static void WriteCallback(s32 chan, s32 result) {
  * account for).
  */
 static void EraseCallback(s32 chan, s32 result) {
-    CARDControl *card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    CARDControl *card = &__CARDBlock[chan];
     CARDCallback callback;
     CARDDirectoryBlock *dir;
     u32 addr;
@@ -134,7 +134,7 @@ s32 __CARDUpdateDir(s32 chan, CARDCallback callback) {
     CARDDirectoryBlock *dir;
     u32 pad;
 
-    card = (CARDControl *) (lbl_8026B000 + chan * 0x110);
+    card = &__CARDBlock[chan];
     if (!card->attached) {
         return CARD_RESULT_NOCARD;
     }

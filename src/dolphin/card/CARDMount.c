@@ -8,7 +8,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 /* Real SDK file-static tables `SectorSizeTable`/`LatencyTable` (Dolphin
  * CARD library) - identified by their own real disasm (this file's own
@@ -16,8 +16,8 @@ extern u8 lbl_8026B000[0x220];
  * matching pikmin2's own `SectorSizeTable[(id & 0x3800) >> 11]`),
  * contiguous in the still-unclaimed .data gap directly before
  * dolphin/gx/GXInit.c's own claim - out of this claim's own scope to
- * rename/move, kept as local lbl_ externs like this whole cluster's own
- * lbl_8026B000. */
+ * rename/move, kept as local lbl_ externs unlike this whole cluster's own
+ * real __CARDBlock array. */
 extern const u32 lbl_80259CA0[8]; /* SectorSizeTable: 8K/16K/32K/64K/128K/256K/0/0 */
 extern const u32 lbl_80259CC0[8]; /* LatencyTable: 4/8/16/32/64/128/256/512 */
 
@@ -109,7 +109,7 @@ s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize) {
         return CARD_RESULT_NOCARD;
     }
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     enabled = OSDisableInterrupts();
 
     probe = EXIProbeEx(channel);
@@ -167,7 +167,7 @@ static s32 DoMount(s32 channel) {
     u8 checkSum;
     int step;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
 
     if (card->mountStep == 0) {
         if (EXIGetID(channel, 0, &id) == 0) {
@@ -289,7 +289,7 @@ void __CARDMountCallback(s32 channel, s32 result) {
     CARDControl *card;
     CARDCallback callback;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
 
     switch (result) {
     case CARD_RESULT_READY:
@@ -343,7 +343,7 @@ s32 CARDMountAsync(s32 channel, CARDMemoryCard *workArea, CARDCallback detachCal
     if (GameChoice & 0x80) {
         return CARD_RESULT_NOCARD;
     }
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
 
     enabled = OSDisableInterrupts();
     if (card->result == CARD_RESULT_BUSY) {
@@ -415,7 +415,7 @@ static void DoUnmount(s32 channel, s32 result) {
     CARDControl *card;
     BOOL enabled;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     enabled = OSDisableInterrupts();
     if (card->attached) {
         EXISetExiCallback(channel, 0);

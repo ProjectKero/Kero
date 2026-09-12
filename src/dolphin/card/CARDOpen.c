@@ -8,7 +8,7 @@
  * header's own __CARDBlock - a real data-claim/rename is out of this
  * claim's own scope). Real .bss slot confirmed by this file's own
  * __CARDAccess/__CARDIsWritable relocations, sitting directly after
- * lbl_8026B000's own 2*0x110 bytes (0x8026B000 + 0x220 = 0x8026B220). */
+ * __CARDBlock's own 2*0x110 bytes (0x8026B000 + 0x220 = 0x8026B220). */
 extern const DVDDiskID lbl_8026B220;
 
 /* Real SDK global `__CARDPermMask` (card.h, same no-AT_ADDRESS-pin

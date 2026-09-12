@@ -8,7 +8,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 /**
  * @note Address: 0x800E9094

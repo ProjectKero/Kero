@@ -6,7 +6,7 @@
  * this same still-unclaimed .bss global; kept as a local byte-array extern
  * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
  * outside this claim's own scope. */
-extern u8 lbl_8026B000[0x220];
+extern CARDControl __CARDBlock[2];
 
 static void BlockReadCallback(s32 channel, s32 result);
 static void BlockWriteCallback(s32 channel, s32 result);
@@ -25,7 +25,7 @@ static void BlockReadCallback(s32 channel, s32 result) {
     CARDControl *card;
     CARDCallback callback;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     if (result < 0) {
         goto error;
     }
@@ -64,7 +64,7 @@ error:
  */
 s32 __CARDRead(s32 channel, u32 addr, s32 length, void *dst, CARDCallback callback) {
     CARDControl *card;
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     if (!card->attached) {
         return CARD_RESULT_NOCARD;
     }
@@ -91,7 +91,7 @@ static void BlockWriteCallback(s32 channel, s32 result) {
     CARDControl *card;
     CARDCallback callback;
 
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     if (result < 0) {
         goto error;
     }
@@ -130,7 +130,7 @@ error:
  */
 s32 __CARDWrite(s32 channel, u32 addr, s32 length, void *dst, CARDCallback callback) {
     CARDControl *card;
-    card = (CARDControl *) (lbl_8026B000 + channel * 0x110);
+    card = &__CARDBlock[channel];
     if (!card->attached) {
         return CARD_RESULT_NOCARD;
     }
