@@ -2587,13 +2587,8 @@ dolphin/dsp/dsp_task.c:
 	.text       start:0x800E1E98 end:0x800E27DC
 
 dolphin/card/CARDBios.c:
-	.text       start:0x800E27DC end:0x800E36FC
-
-dolphin/card/CARDBios_800E36FC.c:
-	.text       start:0x800E36FC end:0x800E3704
-
-dolphin/card/CARDBios_800E3704.c:
-	.text       start:0x800E3704 end:0x800E3B14
+	.text       start:0x800E27DC end:0x800E3B14
+	.data       start:0x80259B18 end:0x80259B40
 
 dolphin/card/CARDUnlock.c:
 	.text       start:0x800E3B14 end:0x800E4D74
