@@ -3289,6 +3289,9 @@ game/GetTableFieldOnly.c:
 game/Nop_8011E074.c:
 	.text       start:0x8011E074 end:0x8011E078
 
+game/fn_8011E078.c:
+	.text       start:0x8011E078 end:0x8011E0D4
+
 game/ForwardSimpleEvent2.c:
 	.text       start:0x8011E0D4 end:0x8011E0F8
 
