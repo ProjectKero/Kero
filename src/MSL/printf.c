@@ -71,14 +71,11 @@ void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num);
 /**
  * @note Address: 0x800FB208
  * @note Size: 0x338
+ * @note Match: 100%
  *
- * True 100% (raw_bytes_match: IDENTICAL). Local variable declaration order
- * matters here for MWCC's -O4 register allocator: with `hex_precision`
- * declared first the compiler picked r6/r7/r8 for hex_precision/q/
- * working_byte where retail used r8/r6/r7 (same registers, same logic,
- * different assignment - purely cosmetic but still real bytes). Declaring
- * `q`/`working_byte` before `hex_precision` (as below) reproduces retail's
- * assignment exactly.
+ * Formats `num` as a hexadecimal floating-point string (the %a/%A
+ * conversion) into `buff`, including inf/nan special cases,
+ * according to `format`.
  */
 char* double2hex(double num, char* buff, print_format format)
 {

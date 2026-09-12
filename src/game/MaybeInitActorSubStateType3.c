@@ -53,13 +53,14 @@ void Nop_80087868(s32 arg) {
 /**
  * @note Address: 0x8008786C
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * Nop_80087868 above but otherwise unrelated to it. Confirmed sole
- * caller is MaybeForwardActorInitValue6 (game/
- * MaybeForwardActorInitValue6.c), one of the per-actor-type dispatch
- * table's forwarding wrappers. True 100%.
+ * caller is MaybeForwardActorInitValue6
+ * (game/ActorEventHandlerCluster_8002A730.c), one of the
+ * per-actor-type dispatch table's forwarding wrappers.
  */
 void MaybeSetActorExtraDataByteFlag0x10(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

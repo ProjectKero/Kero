@@ -4,13 +4,13 @@
 /**
  * @note Address: 0x8000684C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
  * 0x20 set, returns immediately (already flagged, nothing to do).
- * Otherwise increments a sticky byte counter at g_levelData+0x85F2, and
- * once it reaches 3, sets flags bit 0x20. Reads as an error/retry
- * counter that becomes "sticky" after 3 occurrences. Real field name
- * beyond the confirmed offset is unconfirmed. True 100%.
+ * Otherwise increments a sticky byte counter at g_levelData+0x85F2,
+ * and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
+ * counter that becomes "sticky" after 3 occurrences.
  */
 void MaybeIncrementStickyErrorCounter(void) {
     u8 *level = (u8 *) g_levelData;

@@ -133,13 +133,14 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
 /**
  * @note Address: 0x8012EE58
  * @note Size: 0xFC
+ * @note Match: 100%
  *
- * True 100% (with -use_lmw_stmw on). Refreshes all 4 controller slots
- * (PADRead + PADClamp + UpdatePadSlot) the
- * first time it's called with port 0 in a given frame, tracking newly-
- * disconnected controllers via lbl_8025EC28's PAD_CHANx_BIT table and
- * force-resetting them via PADReset. Always returns a pointer to the
- * combined PadSlot state for the requested port.
+ * Refreshes all 4 controller slots (PADRead + PADClamp +
+ * UpdatePadSlot) the first time it's called with port 0 in a given
+ * frame, tracking newly-disconnected controllers via lbl_8025EC28's
+ * PAD_CHANx_BIT table and force-resetting them via PADReset. Always
+ * returns a pointer to the combined PadSlot state for the requested
+ * port.
  */
 PadSlot *UpdatePadSystem(s32 port) {
     if (port == 0) {
