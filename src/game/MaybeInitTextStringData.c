@@ -28,42 +28,35 @@ extern u8 lbl_80252560[];
 extern FontAtlasContext g_fontAtlas1;
 extern FontAtlasContext g_fontAtlas0;
 
-/* First-time decompile, real address 0x800CE7A8, size 0xF8. TRUE 100%
- * (raw_bytes_match: IDENTICAL). This is the real boot-time initializer for
- * 2 compressed font/text-atlas assets embedded directly in the DOL's
- * .data/.rodata:
+/**
+ * @note Address: 0x800CE7A8
+ * @note Size: 0xF8
+ * @note Match: 100%
  *
- *   - lbl_801733B0 (game/sweep_data/sweep_data_801733B0.c), size 34988
- *     (lbl_8029BDA8) - decompresses into g_fontAtlas0's and g_fontAtlas1's
- *     real glyph pixel data.
- *   - lbl_8017BC5C (game/sweep_data/sweep_data_8017BC5C.c), size 9656
- *     (lbl_8029BDAC) - decompresses into whatever game/Message.c's
- *     FlushTextRingSegment1/2 stream out via lbl_8029C1BC (a separate,
- *     already-confirmed RingBuffer* consumer - this function is the real
- *     initializer that fills that cached handle in).
+ * The real boot-time initializer for 2 compressed font/text-atlas
+ * assets embedded directly in the DOL's .data/.rodata:
  *
- * Both blobs start with the exact same "LZ" + little-endian decompressed
- * size + real zlib stream header already confirmed for other embedded DVD
- * assets in this project (see game/LoadDvdAssetEntry.c / game/
- * InflateBuffer.c) - fn_800A112C (not yet landed) is the real decompressor:
- * it takes a handle+size, decompresses into a freshly-allocated buffer, and
- * writes the real decompressed size to *out; the caller is responsible for
- * freeing the old (compressed) handle afterward (see game/
- * AmbientSoundChannel_2.c's own already-confirmed fn_800A112C call for the
- * same free-old-handle idiom - not needed here since the "old handle" is
- * static DOL storage, never freed).
+ *   - lbl_801733B0, size 34988 (lbl_8029BDA8) - decompresses into
+ *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
+ *   - lbl_8017BC5C, size 9656 (lbl_8029BDAC) - decompresses into
+ *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
+ *     lbl_8029C1BC (a separate RingBuffer* consumer this function
+ *     fills in).
+ *
+ * Both blobs start with the same "LZ" + little-endian decompressed
+ * size + zlib stream header as other embedded DVD assets in this
+ * project (see game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
+ * fn_800A112C is the real decompressor: it takes a handle+size,
+ * decompresses into a freshly-allocated buffer, and writes the real
+ * decompressed size to *out (the "old handle" here is static DOL
+ * storage, never freed).
  *
  * The decompressed buffer itself starts with a small RingBuffer-shaped
- * directory header (word0 unread here, unk4/unk8/unkC are byte offsets
- * from the header's own start carving out 2 sub-ranges) - the exact same
- * header shape game/Message.c's FlushTextRingSegment1/2 already read out
- * of lbl_8029C1BC's buffer, now confirmed shared by both cached handles
- * (see game/Message.h's own RingBuffer comment).
- *
- * This explains why these 2 files' embedded LZ blobs exist - they are NOT
- * related to the separately-tracked "44-byte record family" mystery this
- * project has been chasing all session; these are plain font/text-atlas
- * resources. */
+ * directory header (word0 unread here, unk4/unk8/unkC are byte
+ * offsets from the header's own start carving out 2 sub-ranges) - the
+ * same header shape game/Message.c's FlushTextRingSegment1/2 read out
+ * of lbl_8029C1BC's buffer.
+ */
 void MaybeInitTextStringData(void) {
     RingBuffer *buf;
     s32 size;
