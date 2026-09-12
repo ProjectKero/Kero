@@ -62,11 +62,4 @@ void fn_800D88F8(DVDCommandBlock *cmdBlock);
 /* Not yet independently landed - fn_800D75CC/DVDLowRead's callback. */
 void fn_800D898C(u32 intType);
 
-/* Real memcmp - unclaimed real address (0x800F9B30, immediately before
- * MSL/mem.c's own claimed range at 0x800F9B7C) rather than the plain
- * library call, matching this project's convention for a
- * confirmed-but-not-yet-claimed real function (see OSReboot.c's own
- * comment for the same pattern with DVDResume etc.). */
-s32 fn_800F9B30(const void *lhs, const void *rhs, u32 count);
-
 #endif

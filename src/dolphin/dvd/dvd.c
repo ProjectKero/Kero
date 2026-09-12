@@ -351,7 +351,7 @@ void stateCheckID(void) {
         return;
     }
 
-    if (fn_800F9B30(&CurrDiskID, IDShouldBe, sizeof(DVDDiskID)) != 0) {
+    if (memcmp(&CurrDiskID, IDShouldBe, sizeof(DVDDiskID)) != 0) {
         DVDLowStopMotor(cbForStateCheckID1);
     } else {
         DVDLastState = stateCheckID3;

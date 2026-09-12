@@ -10,12 +10,6 @@
  * outside this claim's own scope. */
 extern u8 lbl_8026B000[0x220];
 
-/* Real memcmp (MSL runtime library) - see dolphin/card/CARDOpen.c's own
- * comment for the pre-existing, unrelated MSL/mem.c gap this works
- * around (out of this claim's own scope to fix there directly). */
-extern int fn_800F9B30(const void *lhs, const void *rhs, unsigned long count);
-#define memcmp fn_800F9B30
-
 /**
  * @note Address: 0x800E9094
  * @note Size: 0x1FC

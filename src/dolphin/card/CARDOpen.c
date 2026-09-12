@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/card.h>
 #include <dolphin/dvd.h>
+#include <string.h>
 
 /* Real SDK global `__CARDDiskNone` (include/dolphin/card.h already
  * declares this one without an AT_ADDRESS pin, exactly like that same
@@ -14,21 +15,6 @@ extern const DVDDiskID lbl_8026B220;
  * situation as __CARDDiskNone above). Real .sdata slot confirmed by
  * this file's own __CARDIsWritable relocation. */
 extern const u8 lbl_8029BEDA;
-
-/* Real memcmp (MSL runtime library) - this project's own <string.h>
- * memcmp doesn't yet resolve to this exact address (a pre-existing,
- * unrelated MSL/mem.c gap: there's a genuine 0x4C-byte unclaimed range
- * at 0x800F9B30, immediately before that file's own current 0x800F9B7C
- * split boundary - out of this claim's own scope to fix). Called here
- * under its own disasm address instead so this file's own relocations
- * match retail exactly. Declared with plain `int`/`unsigned long` (not
- * this project's own s32/u32) deliberately - real memcmp's own ANSI
- * prototype, matching the `#define memcmp` substitution below; identical
- * types on this platform either way, not a real disagreement with
- * include/dolphin/dvd/dvdlow.h's own s32/u32 declaration of the same
- * address for its own (different) real caller. */
-extern int fn_800F9B30(const void *lhs, const void *rhs, unsigned long count);
-#define memcmp fn_800F9B30
 
 /**
  * @note Address: 0x800E788C
