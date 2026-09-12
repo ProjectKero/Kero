@@ -7,7 +7,7 @@ typedef void (*AISCallback)(u32 count);
 typedef void (*AIDCallback)(void);
 
 AIDCallback AIRegisterDMACallback(AIDCallback callback);
-void AIInitDMA(u32 start_addr, u32 length); /* real body not yet ported */
+void AIInitDMA(u32 address, u32 length);
 BOOL AIGetDMAEnableFlag(void); /* real body not yet ported */
 void AIStartDMA(void);
 void AIStopDMA(void); /* real body not yet ported */

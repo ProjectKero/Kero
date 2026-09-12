@@ -1873,6 +1873,7 @@ config.libs = [
             Object(Matching, "dolphin/sweep/sweep_800D7DF8.c"),
             Object(Matching, "dolphin/sweep/sweep_800DB274.c"),
             Object(Matching, "dolphin/sweep/sweep_800DF690.c"),
+            Object(Matching, "dolphin/ai/AIInitDMA.c"),
             Object(Matching, "dolphin/ai/ai_800DFF78.c"),
             Object(Matching, "dolphin/sweep/sweep_80101194.c"),
             Object(NonMatching, "dolphin/exi/WriteUARTN.c"),  # WriteUARTN (0x80101204, size 0x21C): previously-unclaimed gap, already real-named via symbols.txt. Real body confirmed against ac-decomp's own dolphin/exi/EXIUart.c WriteUARTN (writes to the UART/Barnacle debug cable via EXI immediate-mode transfers) - own file rather than a 2nd range in dolphin/exi/EXIUart.c to avoid a cyclic link-order dependency through the intervening sweep_80101194.c. NonMatching, 45/137 real instruction diffs (elfutil.py diff_symbol), same compiled size as retail - remaining gap is a register-allocation tie-break, not chased further. Found+fixed 2 real bugs during landing (EXIUnlock/OSRestoreInterrupts call order, and a wrong explicit signed cast forcing cmpw instead of retail's real cmplw). See file's own comment.
