@@ -60,13 +60,12 @@ void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002A3E0
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
- * `list` use). Forwards the global byte lbl_8029C156 into dest->result -
- * neighbors the unlock-flag cluster (game/ApplyUnlockMask.c,
- * game/SetUnlockRecordFlag3.c) address-wise, suggesting an
- * unlock-related state byte, but not independently confirmed. Graduated
- * out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * use). Forwards the global byte lbl_8029C156 into dest->result; it
+ * sits address-adjacent to the unlock-flag cluster
+ * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
 void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
     extern u8 lbl_8029C156;

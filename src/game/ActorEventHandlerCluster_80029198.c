@@ -23,13 +23,13 @@ extern void *g_actorManager;
 /**
  * @note Address: 0x80029198
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
- * param) is never touched. Writes 3 consecutive f32 fields
- * (`+0x18/+0x1C/+0x20`, likely a Vec3) into `list[-4]`'s own `+0x74`
- * extra-data buffer (same buffer game/AllocExtraBuffer.c manages, no
- * NULL check here) from `list[-3]/list[-2]/list[-1]`. TRUE 100%,
- * confirmed via raw_bytes_match.
+ * `dest` (K&R dead first param) is never touched. Writes 3
+ * consecutive f32 fields (`+0x18/+0x1C/+0x20`, likely a Vec3) into
+ * `list[-4]`'s own `+0x74` extra-data buffer (same buffer
+ * game/AllocExtraBuffer.c manages, no NULL check here) from
+ * `list[-3]/list[-2]/list[-1]`.
  */
 void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *list) {
     void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);
@@ -59,13 +59,13 @@ void MaybeForwardExtraDataField0x0(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x800291D0
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
- * param) is never touched. Sibling of
+ * `dest` (K&R dead first param) is never touched. Sibling of
  * game/SetActorExtraDataVec3Field0x18.c (same shape, u16 fields
  * instead of f32): writes `list[-3]/list[-2]/list[-1]` (truncated)
  * into `list[-4]`'s own `+0x74` extra-data buffer at
- * `+0x10/+0x12/+0x14`. TRUE 100%, confirmed via raw_bytes_match.
+ * `+0x10/+0x12/+0x14`.
  */
 void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
     void *extraData = *(void **) ((u8 *) ARG(s32, 4) + 0x74);

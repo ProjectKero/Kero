@@ -128,13 +128,13 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
 /**
  * @note Address: 0x8002742C
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Writes a
- * ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 result directly into
- * g_levelData's own +0x85F8 field - same "resolve then +4" idiom used by
- * the MaybeForwardResolvedOffsetCallN family still in game/sweep/.
- * `dest`/`list` never read otherwise. Graduated out of the sweep pile -
- * real meaning of the +0x85F8 field unconfirmed.
+ * Reached only through g_actorInitValueHandlers. Writes a
+ * ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 result directly
+ * into g_levelData's own +0x85F8 field - same "resolve then +4" idiom
+ * used by the MaybeForwardResolvedOffsetCallN family. `dest`/`list`
+ * never read otherwise.
  */
 void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
 

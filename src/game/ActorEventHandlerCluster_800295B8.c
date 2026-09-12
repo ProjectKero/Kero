@@ -33,13 +33,14 @@ extern void *g_actorManager;
 /**
  * @note Address: 0x800295B8
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
- * `list[-1]`'s own +0x17 byte into dest->result - the same field
- * game/sweep's MaybeForwardSwapActorField0x17 (0x800296C8) both reads and
- * writes. Sibling of MaybeForwardActorField0x16 below (retail-contiguous,
- * immediately following it in this file, offset +0x16 instead).
- * Graduated out of the sweep pile as one unit.
+ * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * own +0x17 byte into dest->result - the same field
+ * MaybeForwardSwapActorField0x17 below (0x800296C8) both reads and
+ * writes. Sibling of MaybeForwardActorField0x16 below
+ * (retail-contiguous, immediately following it in this file, offset
+ * +0x16 instead).
  */
 void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];
@@ -349,13 +350,14 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list
 /**
  * @note Address: 0x800298B8
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
- * `list[-1]`'s own +0x8 s32 field directly into dest->result - notably
- * reads the actor pointer itself, NOT its extra-data buffer (+0x74) like
- * most siblings in this cluster (its m2c-guessed name kept the
- * "ExtraDataField" label from that family even though this one bypasses
- * the +0x74 indirection). Graduated out of the sweep pile.
+ * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * own +0x8 s32 field directly into dest->result - notably reads the
+ * actor pointer itself, NOT its extra-data buffer (+0x74) like most
+ * siblings in this cluster (its m2c-guessed name kept the
+ * "ExtraDataField" label from that family even though this one
+ * bypasses the +0x74 indirection).
  */
 void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];

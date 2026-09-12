@@ -5,13 +5,13 @@
 /**
  * @note Address: 0x800285D0
  * @note Size: 0x3C
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
- * g_actorManager's own +0x58 field (a pool/type id) plus `list[-1]` to
- * fn_800A62EC (the same spawn helper used by game/SpawnActorFromList.c),
- * passing g_actorManager itself as the 3rd arg; stores the returned actor
- * pointer into dest->result. Graduated out of the sweep pile - target
- * fn_800A62EC not independently landed.
+ * Reached only through g_actorInitValueHandlers. Forwards
+ * g_actorManager's own +0x58 field (a pool/type id) plus `list[-1]`
+ * to fn_800A62EC (the same spawn helper used by
+ * game/SpawnActorFromList.c), passing g_actorManager itself as the
+ * 3rd arg; stores the returned actor pointer into dest->result.
  */
 void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *list) {
     extern void *g_actorManager;

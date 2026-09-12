@@ -6,13 +6,12 @@
 /**
  * @note Address: 0x800F0058
  * @note Size: 0x848
+ * @note Match: 100%
  *
- * True 100% - real body ported verbatim from pikmin2's byte-identical-SDK
- * GXPerf.c (symbols.txt already had this real name/size - was only
- * forward-declared, body not yet ported, before this pass). Selects the
- * hardware perf-counter sources for the two GXData perf-metric slots via a
- * pair of big enum switches, then a second identical pair of switches to
- * actually latch the new selection into the XF/BP/CP registers.
+ * Selects the hardware perf-counter sources for the two GXData perf-
+ * metric slots via a pair of big enum switches, then a second
+ * identical pair of switches to actually latch the new selection into
+ * the XF/BP/CP registers.
  */
 void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
     switch (__GXData->perf0) {

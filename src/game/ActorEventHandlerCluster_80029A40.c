@@ -131,13 +131,13 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x80029B00
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Entry 141 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record->result = ResolveRelOffsetEntry(
- * record->ownerPtr, list[-2])[list[-1] + 1]` - a struct-array-subscript
- * read one slot past the resolved index, same trick as
- * GetArrayElementField0xC.c. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
+ * ResolveRelOffsetEntry(record->ownerPtr, list[-2])[list[-1] + 1]` -
+ * a struct-array-subscript read one slot past the resolved index,
+ * same trick as GetArrayElementField0xC.c.
  */
 void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
@@ -327,13 +327,13 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80029E80
  * @note Size: 0x44
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards
+ * Reached only through g_actorInitValueHandlers. Forwards
  * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
  * return into dest->result - same "self plus N values" shape as the
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
- * dereferenced global) as the leading arg. Graduated out of the sweep
- * pile - target fn_80134C74 not independently landed.
+ * dereferenced global) as the leading arg.
  */
 void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
     extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);

@@ -329,13 +329,14 @@ void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028A88
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Entry 399 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` (dispatcher's first arg) is dead - the
- * classic K&R shape. Forwards `list[-4]->unk74` (a pointer field one
- * more indirection out), `list[-3]`, `list[-2]` and `list[-1]` (as a
- * float) straight through to fn_80030964. True 100%.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record`
+ * (dispatcher's first arg) is dead - the classic K&R shape. Forwards
+ * `list[-4]->unk74` (a pointer field one more indirection out),
+ * `list[-3]`, `list[-2]` and `list[-1]` (as a float) straight through
+ * to fn_80030964.
  */
 void MaybeForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

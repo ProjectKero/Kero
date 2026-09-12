@@ -3,13 +3,13 @@
 /**
  * @note Address: 0x8004C27C
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Stores two raw floats into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x3C/+0x40. Reached only through
- * g_actorInitValueHandlers via game/ForwardScaledAngleParams1.c, which
- * forwards a raw argSlots value and a degrees-to-radians-converted
- * argSlots float as the 2nd/3rd args - real field meaning unconfirmed
- * beyond that. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers via game/ForwardScaledAngleParams1.c,
+ * which forwards a raw argSlots value and a degrees-to-radians-
+ * converted argSlots float as the 2nd/3rd args.
  */
 void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

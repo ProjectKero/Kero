@@ -10,13 +10,13 @@ extern void *lbl_8029C0D8;
 /**
  * @note Address: 0x80026E2C
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Defaults
+ * Reached only through g_actorInitValueHandlers. Defaults
  * `dest->result` to -1; if `list[-1]`'s own +0x16 field (the same
- * ActorEventRecord-adjacent state field read elsewhere in this cluster)
- * equals 4, instead reads its extra-data buffer's (+0x74) own +0x78 u16
- * field. Graduated out of the sweep pile - shape confirmed against the
- * same extra-data-buffer cluster as game/GetActorExtraDataField.c.
+ * ActorEventRecord-adjacent state field read elsewhere in this
+ * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
+ * own +0x78 u16 field.
  */
 void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list) {
     void *actor = (void *) list[-1];

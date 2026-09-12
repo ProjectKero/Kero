@@ -3,13 +3,13 @@
 /**
  * @note Address: 0x80059068
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
  * byte counter by 1. Reached only through g_actorInitValueHandlers via
- * game/ActorEventHandlerCluster_8002BD84.c. True 100%. Graduated out of the
- * sweep pile.
+ * game/ActorEventHandlerCluster_8002BD84.c.
  */
 void MaybeDecrementActorCounterByte0x1D_5(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);

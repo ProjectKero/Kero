@@ -20,13 +20,11 @@ void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002A760
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to MaybeForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead -
- * see that function's own comment (game/MaybeInitActorSubStateType3.c)
- * for why this is a real forwarded argument, not a signature mismatch.
- * Same per-actor-type dispatch table (g_actorInitValueHandlers (0x80166C58, 508 entries)), no direct `bl`
- * callers found.
+ * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead
+ * (a real forwarded argument, not a signature mismatch).
  */
 void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
     Nop_80087868(*(s32 *) ((u8 *) ctx - 4));
@@ -49,13 +47,12 @@ void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002A7A8
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * True 100%. Reached only through g_actorInitValueHandlers. Forwards 1
- * int and 3 float argSlots values to fn_8008787C, storing its return
- * into dest->result - part of the batch-mined MaybeForwardSoundParamsN
- * family (see game/sweep's MaybeForwardSoundParams1-4/6, shared "N
- * ints/floats forwarded to a sound helper" shape). Graduated out of the
- * sweep pile - target fn_8008787C not independently landed.
+ * Reached only through g_actorInitValueHandlers. Forwards 1 int and 3
+ * float argSlots values to fn_8008787C, storing its return into
+ * dest->result - part of the MaybeForwardSoundParamsN family (shared
+ * "N ints/floats forwarded to a sound helper" shape).
  */
 void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *list) {
 
