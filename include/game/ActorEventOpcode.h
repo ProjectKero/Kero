@@ -9,21 +9,13 @@
  * Real event/opcode value = 0x100 + table index (see
  * include/game/ActorEventRecord.h for the dispatcher mechanism this
  * enumerates). Only entries currently tracked in configure.py appear
- * here (13 of the table's real 508 slots as of generation
+ * here (5 of the table's real 508 slots as of generation
  * time) - still-unclaimed slots simply don't have a constant yet. */
 typedef enum ActorEventOpcode {
-    ACTOR_OP_SET_INNER_RECORD_CALLBACKS_AND_CLEAR_FIELD0X8 = 0x100 + 30,
-    ACTOR_OP_ADD_TO_LEVEL_TALLY = 0x100 + 174,
-    ACTOR_OP_SPAWN_TASK_WITH_RESOLVED_OFFSET = 0x100 + 203,
-    ACTOR_OP_MAYBE_DISPATCH_ONE_ARG_BY_FLAG1 = 0x100 + 329,
-    ACTOR_OP_REQUEST_SCORECARD_TRANSITION = 0x100 + 345,
     ACTOR_OP_ACTOR_EVENT_HANDLER_CLUSTER_80026_E2_C = 0x100 + 421,
     ACTOR_OP_ADVANCE_SOUND_ENGINE_BYTE_COUNTERS_AND_NOTIFY = 0x100 + 457,  /* NonMatching */
-    ACTOR_OP_FORWARD_VEC3 = 0x100 + 471,
     ACTOR_OP_DISPATCH_LEVEL_DATA_FIELD = 0x100 + 472,  /* NonMatching */
     ACTOR_OP_FORWARD_VEC3_FROM_LEVEL_DATA = 0x100 + 476,  /* NonMatching */
-    ACTOR_OP_SET_ACTOR_MANAGER_VEC3_FIELD = 0x100 + 485,
-    ACTOR_OP_FORWARD_THREE_VALUES = 0x100 + 500,
     ACTOR_OP_SPAWN_ACTOR_FROM_DIRECTION_VECTOR = 0x100 + 501,  /* NonMatching */
 } ActorEventOpcode;
 

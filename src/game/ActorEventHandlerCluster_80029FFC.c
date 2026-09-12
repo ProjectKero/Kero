@@ -133,7 +133,7 @@ extern void MaybeSetColorFadeWidgetThresholds(u8 *widget, s32 mode, void *rect0,
  * flat block - same "split the asm islands to control hoisting" lesson
  * as game/Vec3NormalizeH.c's own fn_80140E6C.
  */
-void fn_8002A110(ActorEventRecord *record, s32 *list) {
+void OpSetColorFadeWidgetRects(ActorEventRecord *record, s32 *list) {
     f32 scratch1[4] __attribute__((aligned(16)));
     f32 scratch2[4] __attribute__((aligned(16)));
     register f32 *dst1 = scratch1;
