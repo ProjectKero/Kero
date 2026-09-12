@@ -14,6 +14,7 @@ extern s32 fn_800850D0(const void *elem1, const void *elem2);
 /**
  * @note Address: 0x80085054
  * @note Size: 0x7C
+ * @note Match: 55%
  *
  * First-time decompile of a previously fully-unclaimed gap. Sorts
  * `g_levelTransitionParams`'s own +0x4 array (element count at +0x2,

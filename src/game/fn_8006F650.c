@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8006F650
  * @note Size: 0x40
+ * @note Match: 88%
  *
  * NonMatching, accepted - a 2-instruction r0-vs-r3 register tie-break
  * (raw_bytes_match: 2/16 words differ, both in the initial load+compare

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8006F690
  * @note Size: 0xDC
+ * @note Match: 93%
  *
  * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).
