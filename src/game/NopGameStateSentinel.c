@@ -3,12 +3,12 @@
 /**
  * @note Address: 0x80006238
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Real no-op stub, not an unclaimed function. Confirmed as the
  * init/update/exit target for g_gameStates' own sentinel/terminator
  * entry (GAME_STATE_COUNT, see include/game/GameState.h) - shared by
- * all 3 of that entry's function-pointer slots. True 100%. Graduated
- * out of the sweep pile.
+ * all 3 of that entry's function-pointer slots.
  */
 void Nop_80006238(void) {
 }

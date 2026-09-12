@@ -71,12 +71,12 @@ void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
 /**
  * @note Address: 0x8013257C
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (+0x1C/+0x1D -
  * matches the real GXSetTevSwapMode(stage, rasSwap, texSwap) API
  * shape exactly), dirtying `unk6E4` bit `1<<stage` plus the record's
- * own `dirty` bit 0x80 only when a field actually changes. TRUE
- * 100%, confirmed via raw_bytes_match.
+ * own `dirty` bit 0x80 only when a field actually changes.
  */
 void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
     u8 *base = lbl_8029A810;
@@ -143,12 +143,12 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
 /**
  * @note Address: 0x80132684
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `alphaInA/B/C/D` fields (+0x10-0x13 -
  * matches the real GXSetTevAlphaIn(stage, a, b, c, d) API shape
  * exactly), dirtying `unk6E4` bit `1<<stage` plus the record's own
- * `dirty` bit 8 only when a field actually changes. TRUE 100%,
- * confirmed via raw_bytes_match.
+ * `dirty` bit 8 only when a field actually changes.
  */
 void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
     u8 *base = lbl_8029A810;
@@ -197,12 +197,12 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 /**
  * @note Address: 0x80132798
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `colorInA/B/C/D` fields (+0x6-0x9 -
  * matches the real GXSetTevColorIn(stage, a, b, c, d) API shape
  * exactly), dirtying `unk6E4` bit `1<<stage` plus the record's own
- * `dirty` bit 2 only when a field actually changes. TRUE 100%,
- * confirmed via raw_bytes_match.
+ * `dirty` bit 2 only when a field actually changes.
  */
 void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
     u8 *base = lbl_8029A810;

@@ -19,12 +19,13 @@
 /**
  * @note Address: 0x80074860
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Sets the global "current actor" context: lbl_8029C0EC = actor,
  * lbl_8029C0E8 = actor's own +0x74 field (the same sub-object offset
  * MaybeSetActorExtraDataShortField0x1C itself reads as "extraData" -
- * see game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c), and sets bit
- * 0x40 on the actor's own +0x10 flags word. True 100%.
+ * see game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c), and sets
+ * bit 0x40 on the actor's own +0x10 flags word.
  */
 void MaybeSetCurrentActorContext(void *actor) {
     extern s32 lbl_8029C0E8;

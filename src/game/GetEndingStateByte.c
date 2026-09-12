@@ -10,12 +10,9 @@ extern TexturedRect lbl_80173380;
 /**
  * @note Address: 0x800A0280
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly;
- * byte-identical shape to MaybeGetLevelStateByte at a different
- * sbss slot). Returns lbl_8029C170's own +1 byte field if non-NULL,
- * else 0. Sole caller is at 0x8002A1F0. Real struct/field names
- * unconfirmed.
+ * Returns lbl_8029C170's own +1 byte field if non-NULL, else 0.
  */
 u8 MaybeGetEndingStateByte(void) {
     if (lbl_8029C170 != NULL) {
