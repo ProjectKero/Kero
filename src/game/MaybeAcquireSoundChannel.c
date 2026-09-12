@@ -42,6 +42,7 @@ extern void MaybeReleaseSoundObjectSafe(s32 arg0);
 /**
  * @note Address: 0x800CD71C
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Lazily allocates a sound object for SongBankEntry[channel] if it isn't
  * already allocated (entry->handle == -1), then returns the entry's
@@ -65,6 +66,7 @@ s32 MaybeAcquireSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD798
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Releases SongBankEntry[channel]'s sound object (if currently allocated)
  * and resets its handle back to the "not allocated" sentinel.

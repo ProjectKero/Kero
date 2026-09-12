@@ -246,20 +246,19 @@ u32 MTRandomSmall(void) {
 }
 
 /* Real explicit seed-setter (was fn_80141634) - the actual `srand()`-alike
- * for this generator, confirmed via disasm to use the exact same simple
- * LCG reseed loop MTRandom's own lazy-init fallback does, just with the
- * caller's real seed (OR'd with 1) instead of the hardcoded 0x1105
- * fallback value. Sets `left = 0` so the very next MTRandom()/
- * MTRandomSmall() call naturally triggers one real twist over the
- * freshly-seeded array (not the hardcoded-reseed path, which only fires
- * when `left < -1`, i.e. genuinely never-seeded state). Called exactly
- * once, from MainLoop.c (see game/sweep/sweep_801375C0.c's own
- * MaybeSeedRandomState), with a hardcoded literal seed (0x12B9B0A1) - so
- * this RNG's sequence is fully deterministic from a fresh boot, not
- * time-randomized, unless something else reseeds or spins it forward
- * (see MaybeSeedNewGameRandomOrder, game/NewGameSetup.c). TRUE 100%:
- * byte-for-byte identical to retail (68/68 bytes), confirmed via
- * `raw_bytes_match`. */
+ * for this generator, using the exact same simple LCG reseed loop
+ * MTRandom's own lazy-init fallback does, just with the caller's real
+ * seed (OR'd with 1) instead of the hardcoded 0x1105 fallback value.
+ * Sets `left = 0` so the very next MTRandom()/MTRandomSmall() call
+ * naturally triggers one real twist over the freshly-seeded array (not
+ * the hardcoded-reseed path, which only fires when `left < -1`, i.e.
+ * genuinely never-seeded state). Called exactly once, from MainLoop.c,
+ * with a hardcoded literal seed (0x12B9B0A1) - so this RNG's sequence
+ * is fully deterministic from a fresh boot, not time-randomized,
+ * unless something else reseeds or spins it forward (see
+ * MaybeSeedNewGameRandomOrder, game/NewGameSetup.c).
+ *
+ * Match: 100% (byte-for-byte identical to retail, 68/68 bytes). */
 void MTSeed(u32 seed) {
     u32 value = seed | 1;
     u32 *p = &g_mtState.mt[1];

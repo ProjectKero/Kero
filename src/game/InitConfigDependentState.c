@@ -6,24 +6,16 @@
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
+ * @note Match: 100%
  *
- * TRUE 100%. First-time init of a state block (arg0+0x2 guard byte):
- * resets several flag/counter bytes and clears bits 16..19 of arg0+0x4,
- * then (if arg0+0x6C is set) calls MaybeSubmitCardUnmountJob(0). Afterward, if
- * arg0+0x6C is still set, reads MaybeGetConfigField0x30() and either
- * clears arg0+0x6C (result in [-1,1)) or calls MaybeSubmitCardUnmountJob(0) again
- * (result outside that range, or == -3) - result == -1 does neither.
- * Returns -1 if arg0+0x6C is set, else 2.
- *
- * m2c's own `if (temp_r3 != -3) goto block_11; goto block_10;`
- * translation of the `result < -1` branch compiled to the WRONG
- * comparison sense (a real, not cosmetic, difference - confirmed via
- * raw_bytes_match) versus retail; swapping to the logically-equivalent
- * `if (temp_r3 == -3) goto block_10; goto block_11;` (test the case
- * that actually falls through, not the one that jumps) reproduces
- * retail's real branch exactly. Real struct/field names and the real
- * meaning of MaybeGetConfigField0x30's return-value bands unconfirmed;
- * no caller found yet.
+ * First-time init of a state block (arg0+0x2 guard byte): resets
+ * several flag/counter bytes and clears bits 16..19 of arg0+0x4, then
+ * (if arg0+0x6C is set) calls MaybeSubmitCardUnmountJob(0). Afterward,
+ * if arg0+0x6C is still set, reads MaybeGetConfigField0x30() and
+ * either clears arg0+0x6C (result in [-1,1)) or calls
+ * MaybeSubmitCardUnmountJob(0) again (result outside that range, or
+ * == -3) - result == -1 does neither. Returns -1 if arg0+0x6C is set,
+ * else 2.
  */
 s32 InitConfigDependentState(void *arg0) {
     s32 temp_r3;
