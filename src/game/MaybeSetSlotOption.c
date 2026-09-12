@@ -89,35 +89,70 @@ extern u8 lbl_8029BF98;
  * helped (the statement-order swap made it measurably worse) - a pure
  * register/scheduling tie-break, unresolved.
  *
- * Remaining gap is entirely inside the 3 duplicated colorIn-remap loops
- * (cases 2/3/0x1A): retail keeps `stage` resident and uses pure indexed
- * loads/stores (`lbzx/stbx r3,r10` with a small integer index
- * recomputed per branch, still under a real `mtctr`/`bdnz` counted-loop
- * prologue/tail), while every C form tried here (a moving field
- * pointer, plain `((u8*)stage)[6+i]` indexing, a separate `u8 *rec`
- * local, a fresh index temp recomputed per branch) makes MWCC
- * materialize a moving pointer instead (`add`/`lbzu` chains). A real
- * decomp-permuter run was done against this exact gap (2026-09-05,
- * single-function base.c per project convention, GC/2.7 with this
- * file's real cflags incl. `-use_lmw_stmw on -lang=c`): 13,801
- * iterations, -j8, starting from the already-fixed 15540 base score.
- * Best score found was 12690, but it is NOT a real fix - its source
- * diff shows the entire "improvement" comes from the permuter deleting
- * case 1's `if (stage->terminator != param)` guard outright (a real,
- * confirmed-present retail check, not dead code - removing it just
- * happens to score better on the difflib text metric it's optimizing).
- * Other near-best candidates (12700-14165) instead added one unused
- * function-scope dummy local (aliased into a single `6+i` occurrence,
- * with zero effect on the loop's actual logic) that still reshuffled
- * MWCC's WHOLE-FUNCTION register allocation as a side effect -
- * regressing the prologue and case 1 (previously matching byte-for-
- * byte) even as the raw diff-metric ticked down. Verified via
- * `elfutil.py rawdiff`/`diff` against retail, not the permuter's own
- * score - no genuine structural candidate (resident stage pointer +
- * recomputed index, `mtctr`-intact) was found. Confirmed unresolved
- * after a real, sizeable search; a plausible target again only if a
- * genuinely different structural angle turns up.
+ * Remaining gap was, until 2026-09-12, entirely inside the 3 duplicated
+ * colorIn-remap loops (cases 2/3/0x1A): retail keeps `stage` resident and
+ * uses pure indexed loads/stores (`lbzx/stbx r3,r10` with a small integer
+ * index recomputed per branch, still under a real `mtctr`/`bdnz`
+ * counted-loop prologue/tail), while every C form tried here (a moving
+ * field pointer, plain `((u8*)stage)[6+i]` indexing, a separate `u8 *rec`
+ * local, a fresh index temp recomputed per branch) made MWCC materialize
+ * a moving pointer instead (`add`/`lbzu` chains). A first decomp-permuter
+ * run against this gap (2026-09-05, single-function base.c, GC/2.7,
+ * `-use_lmw_stmw on -lang=c`, 13,801 iterations, -j8) found nothing real
+ * - its best-scoring (12690) candidate silently deleted case 1's real
+ * `if (stage->terminator != param)` guard, and other near-best candidates
+ * (12700-14165) just added dead locals that reshuffled the whole
+ * function's register allocation without fixing anything.
+ *
+ * A second, larger rerun (2026-09-12, same target/flags, `-j 20` instead
+ * of the undersized `-j8`, genetic mode, ~50,000+ iterations) found a
+ * REAL improvement: raw_bytes_match length 2148 -> 2072, `report.json`
+ * fuzzy_match_percent 74.30316 -> 78.25053 (verified via a real
+ * `ninja build/GKREB2/src/game/MaybeSetSlotOption.o` +
+ * `ninja build/GKREB2/report.json` rebuild, not the permuter's own
+ * score). The winning candidate wraps every `== 0` comparison that feeds
+ * a `stageIndex == 0 && lookup == 0` guard or a loop's `rascMask == 0`
+ * check through a real function-call boundary (`IsZero`, below) instead
+ * of writing the comparison inline, plus rewrites case
+ * `SLOT_OPTION_REMAP_COLOR_TEXC_TEXA`'s loop bound as `(i + 1) <= 4`
+ * (arithmetically identical to `i < 4`) and combines
+ * `SLOT_OPTION_RESET_OUTPUT_REGS`'s two field writes into one chained
+ * assignment. All three are confirmed semantically identical to the
+ * prior form (`IsZero(x)` always equals `x == 0`; the loop bound change
+ * can't affect iteration count or overflow for this domain; the chained
+ * assignment writes both fields to the same value in the same order) -
+ * this is a register-allocation perturbation, same technique already
+ * landed on `MaybeUpdateHolePreviewState` (a real function-call boundary
+ * changes MWCC's register/scheduling choices even when the C source is
+ * logically a no-op change), not a literal claim about retail's own
+ * source text. `SLOT_OPTION_REMAP_COLOR_CPREV_APREV`'s loop (only) now
+ * gets a real `mtctr`/`bdnz` counted-loop shape matching retail's own
+ * loop mechanism, though its body still uses direct `lbz`/`stb` off a
+ * moving pointer rather than retail's `lbzx`/`stbx` indexed addressing -
+ * a partial, not full, structural win. Cases 5/6/0x1B's `lookup`/`changed`
+ * r4/r6 register swap (see above) is UNCHANGED by this fix, still open.
+ *
+ * CAUTION for any future rerun: this same search's genetic population
+ * also independently found a dangerous false-positive lineage (best
+ * score down to ~9775, all descended from one candidate at 11145) that
+ * scores BETTER than the real 12390 fix above by overwriting the loop
+ * induction variable itself (`i = 1; rascMask <<= i;` inside the
+ * `for (i = 0; i < 4; i++)` body) - this breaks the loop's real iteration
+ * (i gets stuck bouncing between 1 and 2, never reaching 3, never
+ * terminating normally) while still LOOKING like a scheduling nudge in
+ * the diff. Confirmed via control-flow reading, not caught by score or a
+ * clean compile alone - do not resurrect that lineage. The real fix
+ * landed here is the 12390-scored candidate specifically, not the
+ * search's actual best score.
  */
+
+/* Register-allocation perturbation only, see this file's own history
+ * above - not a claim that retail's real source calls an equivalent
+ * helper function here. */
+static inline BOOL IsZero(s32 val) {
+    return val == 0;
+}
+
 s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
     u8 *base = lbl_8029A810;
     TevStageRecord *stage = (TevStageRecord *) (base + 0x6F4) + stageIndex;
@@ -141,9 +176,9 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         u8 rascMask = 0;
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; (i + 1) <= 4; i++) {
             if ((entry[i] & ~1) == 8) {
                 u8 newVal = entry[i] + lookup - 8;
                 if (((u8 *) stage)[6 + i] != newVal) {
@@ -157,7 +192,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if ((param & 0xF) == 4) {
             stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
+        } else if (IsZero(rascMask) && stage->channel == 4) {
             stage->channel = 0xFF;
         }
 
@@ -175,10 +210,10 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         u8 rascMask = 0;
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
-            if ((entry[i] & ~1) == 0) {
+            if (IsZero(entry[i] & ~1)) {
                 u8 newVal = entry[i] + lookup;
                 if (((u8 *) stage)[6 + i] != newVal) {
                     ((u8 *) stage)[6 + i] = newVal;
@@ -191,7 +226,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if ((param & 0xF) == 4) {
             stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
+        } else if (IsZero(rascMask) && stage->channel == 4) {
             stage->channel = 0xFF;
         }
 
@@ -217,7 +252,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 5;
 
         if ((s8) entry[0] == 4 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s8) entry[1] == 4 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
@@ -237,7 +272,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 5;
 
         if ((s8) entry[0] == 0 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s8) entry[1] == 0 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
@@ -258,7 +293,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         u8 rascMask = 0;
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
             if ((entry[i] & ~1) == 2) {
@@ -274,7 +309,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if ((param & 0xF) == 4) {
             stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
+        } else if (IsZero(rascMask) && stage->channel == 4) {
             stage->channel = 0xFF;
         }
 
@@ -291,7 +326,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        if (IsZero(stageIndex) && IsZero(lookup)) lookup = 5;
 
         if ((s8) entry[0] == 1 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s8) entry[1] == 1 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
@@ -307,8 +342,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_RESET_OUTPUT_REGS:
-        stage->colorOutReg = 2;
-        stage->alphaOutReg = 2;
+        stage->alphaOutReg = (stage->colorOutReg = 2);
         stage->terminator |= 0x80;
         stage->pad0A |= 0x80;
         stage->dirty |= 5;
