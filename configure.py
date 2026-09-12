@@ -1767,6 +1767,7 @@ config.libs = [
             Object(Matching, "game/fn_8012D4A0.c"),
             Object(Matching, "game/InitCounterState.c"),
             Object(Matching, "game/sweep/sweep_8012D744.c"),
+            Object(Matching, "game/fn_8012D754.c"),  # first-time decompile of a previously fully-unclaimed gap; signature already confirmed by game/InitActorManager.c's own real caller
             Object(Matching, "game/sweep/sweep_8012D7D0.c"),
             Object(Matching, "game/GetTexCacheEntryPtr.c"),  # GetTexCacheEntryPtr (was fn_8012DA30): TRUE 100%, 5/5 instructions - tiny slot-pointer helper (base + index*0x40 + 8). Called from game/DrawEngineFlush.c and game/DrawItemListSetup.c (both had a real missing/mistyped-argument bug fixed at their call sites).
             Object(Matching, "game/AllocCounted64ByteArray.c"),

@@ -3579,6 +3579,9 @@ game/InitCounterState.c:
 game/sweep/sweep_8012D744.c:
 	.text       start:0x8012D744 end:0x8012D754
 
+game/fn_8012D754.c:
+	.text       start:0x8012D754 end:0x8012D7D0
+
 game/sweep/sweep_8012D7D0.c:
 	.text       start:0x8012D7D0 end:0x8012D7E0
 
