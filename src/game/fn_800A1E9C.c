@@ -18,12 +18,11 @@ s32 fn_800A1E6C(void *arg0) {
 /**
  * @note Address: 0x800A1E9C
  * @note Size: 0xB0
- * TRUE 100% (found by decomp-permuter, iteration 29, zero score, then
- * verified with a real rebuild + report regen). The prior register
- * tie-break diagnosis (`threshold`/`rec` swapped r4/r5) was a red
- * herring - the real fix is that retail never keeps `rec` live across
- * all 5 checkpoint checks: it re-derives `arg0[i]->+0x20` from scratch
- * for checks 2-5 instead of reusing the pointer from check 1.
+ * @note Match: 100%
+ *
+ * Retail never keeps `rec` live across all 5 checkpoint checks below:
+ * it re-derives `arg0[i]->+0x20` from scratch for checks 2-5 instead
+ * of reusing the pointer from check 1 - do not hoist that read.
  *
  * The real "does this fn_800A2114/MaybeAppendCurveSampleRef descriptor's
  * pointer list pass?" check - the first CONFIRMED code that actually

@@ -9,18 +9,13 @@ extern const f32 lbl_8029EE10;
 /**
  * @note Address: 0x800BCBF8
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Init-style setter: +0x33c=lbl_8029EE04 (1.5f), +0x334=lbl_8029EE08
- * (-0.5235988f), +0x348=lbl_8029EE0C (2.5f, shared with
- * fn_800BDA6C/game/fn_800BDA6C.c), +0x34c=lbl_8029EE10 (0.5f, shared
- * with fn_800BDA6C), +0x300=arg1 (s32), +0x2f4/+0x2fc=lbl_8029EE00
- * (0.0f), +0x2f8=lbl_8029EE10 (0.5f, reusing the already-loaded
- * register), +0x2f0=0x11 (u8/s8). Real struct/field names unconfirmed;
- * no caller found yet.
- *
- * TRUE 100% - found via m2c_sweep automated scan; the only fix needed
- * was referencing the real named float constants instead of m2c's bare
- * literals.
+ * (-0.5235988f), +0x348=lbl_8029EE0C (2.5f), +0x34c=lbl_8029EE10
+ * (0.5f), +0x300=arg1 (s32), +0x2f4/+0x2fc=lbl_8029EE00 (0.0f),
+ * +0x2f8=lbl_8029EE10 (0.5f), +0x2f0=0x11 (u8/s8). Real struct/field
+ * names unconfirmed; no caller found yet.
  */
 void fn_800BCBF8(void *arg0, s32 arg1) {
     u8 *base = (u8 *) arg0;
