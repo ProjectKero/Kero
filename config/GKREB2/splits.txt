@@ -716,6 +716,9 @@ game/fn_800343F8.c:
 game/SetActorExtraDataFloatField0x78.c:
 	.text       start:0x800353CC end:0x800353D8
 
+game/fn_800353D8.c:
+	.text       start:0x800353D8 end:0x80035474
+
 game/fn_80035474.c:
 	.text       start:0x80035474 end:0x80035498
 
