@@ -46,8 +46,9 @@ BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 /* Higher-level DVD API (not DVDLow*), real names per
  * src/dolphin/os/OSReboot.c's own comment (its sole real caller) - none
  * independently landed/confirmed yet. DVDResume (was fn_800DAAEC) landed in
- * dolphin/dvd/dvd_1.c - real prototype now lives in dolphin/dvd.h. */
-BOOL fn_800DA414(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio); /* DVDReadAbsAsyncPrio, 0xDC */
+ * dolphin/dvd/dvd_1.c - real prototype now lives in dolphin/dvd.h.
+ * DVDReadAbsAsyncPrio (was fn_800DA414) landed in dolphin/dvd/dvd_5.c -
+ * real prototype now lives in dolphin/dvd.h. */
 BOOL fn_800DAE90(void); /* DVDCheckDisk, 0xF8 */
 void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
 

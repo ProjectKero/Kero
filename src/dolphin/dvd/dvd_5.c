@@ -43,6 +43,33 @@ static BOOL issueCommand(s32 prio, DVDCommandBlock *block) {
 }
 
 /**
+ * @note Address: 0x800DA414
+ * @note Size: 0xDC
+ *
+ * First-time decompile of a previously fully-unclaimed gap
+ * (0x800DA414-0x800DA4F0), byte-contiguous immediately before this
+ * file's own existing range - already flagged via an
+ * include/dolphin/dvd/dvdlow.h extern placeholder
+ * (`fn_800DA414(DVDCommandBlock*, void*, s32, s32, DVDCBCallback, s32)`)
+ * and confirmed here as pikmin2's real DVDReadAbsAsyncPrio (exact
+ * 0xDC-byte size match, same shape/issueCommand call as this file's own
+ * DVDReadAbsAsyncForBS/DVDReadDiskID siblings).
+ */
+BOOL DVDReadAbsAsyncPrio(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio) {
+    BOOL idle;
+
+    block->command = 1;
+    block->buffer = addr;
+    block->length = length;
+    block->offset = offset;
+    block->transferred_size = 0;
+    block->callback = callback;
+
+    idle = issueCommand(prio, block);
+    return idle;
+}
+
+/**
  * @note Address: 0x800DA4F0 (fn_800DA4F0 - bonus find, renamed via exact
  * size match against pikmin2's DVDReadAbsAsyncForBS)
  * @note Size: 0xD0

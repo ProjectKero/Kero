@@ -64,7 +64,7 @@ BOOL DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset,
     }
 
     fileInfo->callback = callback;
-    fn_800DA414(&fileInfo->cBlock, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadAsync, prio);
+    DVDReadAbsAsyncPrio(&fileInfo->cBlock, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadAsync, prio);
 
     return TRUE;
 }
@@ -101,7 +101,7 @@ s32 DVDReadPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, s32 p
 
     block = &fileInfo->cBlock;
 
-    if (fn_800DA414(block, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadSync, prio) == FALSE) {
+    if (DVDReadAbsAsyncPrio(block, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadSync, prio) == FALSE) {
         return -1;
     }
 

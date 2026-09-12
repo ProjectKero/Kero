@@ -164,7 +164,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
         }
     }
 
-    fn_800DA414(&dvdCmd2, Header.date, 32, 0x2440, NULL, 0);
+    DVDReadAbsAsyncPrio(&dvdCmd2, Header.date, 32, 0x2440, NULL, 0);
 
     time1 = OSGetTime();
     while (DVDGetCommandBlockStatus(&dvdCmd2)) {
@@ -173,7 +173,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
 
     offset   = Header.size + 0x20;
     numBytes = OSRoundUp32B(Header.rebootSize);
-    fn_800DA414(&dvdCmd3, (void*)(OS_BOOTROM_ADDR), numBytes, offset + 0x2440, NULL, 0);
+    DVDReadAbsAsyncPrio(&dvdCmd3, (void*)(OS_BOOTROM_ADDR), numBytes, offset + 0x2440, NULL, 0);
 
     time1 = OSGetTime();
     while (DVDGetCommandBlockStatus(&dvdCmd3)) {
