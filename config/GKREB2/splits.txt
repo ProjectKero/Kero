@@ -2654,16 +2654,7 @@ dolphin/pad/Pad_6.c:
 	.rodata     start:0x801638C8 end:0x801638D8
 
 dolphin/pad/Pad_7.c:
-	.text       start:0x800DDEE4 end:0x800DDFB0
-
-dolphin/pad/PADProbeCallback.c:
-	.text       start:0x800DDFB0 end:0x800DE088
-
-dolphin/pad/Pad_8.c:
-	.text       start:0x800DE088 end:0x800DE4F4
-
-dolphin/pad/Pad_3.c:
-	.text       start:0x800DE4F4 end:0x800DE604
+	.text       start:0x800DDEE4 end:0x800DE604
 
 dolphin/pad/Pad_4.c:
 	.text       start:0x800DE718 end:0x800DEB68
@@ -2686,26 +2677,8 @@ dolphin/pad/Pad_2.c:
 dolphin/sweep/sweep_800DF690.c:
 	.text       start:0x800DF690 end:0x800DF6D4
 
-dolphin/ai/AIInitDMA.c:
-	.text       start:0x800DF6D4 end:0x800DF75C
-
-dolphin/ai/ai_800DF75C.c:
-	.text       start:0x800DF75C end:0x800DF790
-
-dolphin/ai/AISetStreamPlayState.c:
-	.text       start:0x800DF790 end:0x800DF868
-
-dolphin/ai/ai_800DF868.c:
-	.text       start:0x800DF868 end:0x800DF958
-
-dolphin/ai/ai_800DF958.c:
-	.text       start:0x800DF958 end:0x800DF96C
-
-dolphin/ai/__AI_set_stream_sample_rate.c:
-	.text       start:0x800DF96C end:0x800DFA40
-
 dolphin/ai/ai.c:
-	.text       start:0x800DFA40 end:0x800DFAA8
+	.text       start:0x800DF6D4 end:0x800DFAA8
 
 dolphin/ai/ai_800DFF78.c:
 	.text       start:0x800DFF78 end:0x800DFFBC
