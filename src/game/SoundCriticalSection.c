@@ -38,11 +38,11 @@ void EnterSoundCriticalSection(void) {
 /**
  * @note Address: 0x8011F0E8
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Matching "exit" half: decrements the shared nesting refcount and,
  * only once it reaches 0 (the outermost exit), restores interrupts to
- * the state EnterSoundCriticalSection saved. TRUE 100% via
- * raw_bytes_match.
+ * the state EnterSoundCriticalSection saved.
  */
 void ExitSoundCriticalSection(void) {
     u16 count;

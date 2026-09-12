@@ -6,11 +6,11 @@
 /**
  * @note Address: 0x8011DDF4
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Converts a slot index into a `g_slotRecords[]` element and forwards it
- * to the already-confirmed MaybeUnlinkTaskFromChannelList
- * (game/UnlinkTaskFromChannelList.c). True 100%. Graduated out of the
- * sweep pile.
+ * Converts a slot index into a `g_slotRecords[]` element and forwards
+ * it to MaybeUnlinkTaskFromChannelList
+ * (game/UnlinkTaskFromChannelList.c).
  */
 void Thunk_8011DDF4(s32 slotIndex) {
     MaybeUnlinkTaskFromChannelList(&g_slotRecords[slotIndex]);

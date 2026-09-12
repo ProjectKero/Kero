@@ -24,11 +24,11 @@ void fn_80042700(void) {
 /**
  * @note Address: 0x80042724
  * @note Size: 0x70
+ * @note Match: 100%
  *
- * TRUE 100%. Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix:
- * copies src's 3x3 block into dst's upper-left 3x3, zeroes dst's last
- * column and the first 3 entries of its last row, and sets dst[3][3] =
- * 1.0f. 1 caller found (0x8004D004), still unclaimed.
+ * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
+ * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column
+ * and the first 3 entries of its last row, and sets dst[3][3] = 1.0f.
  */
 void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
     dst[0][0] = src[0][0];

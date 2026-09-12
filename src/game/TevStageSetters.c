@@ -27,11 +27,12 @@ void SetTexCoordGenCount(s32 count) {
 /**
  * @note Address: 0x801324D4
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Sets one TexCoordGenRecord's `value` field (`lbl_8029A810+0xB14`,
  * stride 4 - see game/DrawEngineFlush.c's own TexCoordGenRecord),
  * dirtying `unk6E9` bit `1<<slot` only when the value actually
- * changes. TRUE 100%, confirmed via raw_bytes_match.
+ * changes.
  */
 void SetTexCoordGenValue(s32 slot, s32 value) {
     u8 *base = lbl_8029A810;

@@ -8,11 +8,12 @@
 /**
  * @note Address: 0x800A5084
  * @note Size: 0xC4
+ * @note Match: 100%
  *
- * Same render-state Tev-preset shape as MaybeDrawLanguageSelectMenu's own
- * inline setup (game/LanguageSelectMenuDraw.c) and MaybeInitTevSlotPresets
- * (game/TevSlotPresets.c) - a 3-stage Tev config plus channel 0/2 params,
- * only flushing if `flush` is nonzero. True 100%.
+ * Same render-state Tev-preset shape as MaybeDrawLanguageSelectMenu's
+ * own inline setup (game/LanguageSelectMenuDraw.c) and
+ * MaybeInitTevSlotPresets (game/TevSlotPresets.c) - a 3-stage Tev
+ * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
 void MaybeSetTevPresetA(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

@@ -3,12 +3,12 @@
 /**
  * @note Address: 0x800A20B4
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Adds `farg0` into `*arg0`, but only if `arg0` is non-NULL - a
  * null-safe float accumulator. Confirmed caller is
  * game/LevelStateUpdate.c, which passes a pointer read from
- * `ctx+0x85F4` and the per-frame delta time (lbl_8029C9A0). True 100%.
- * Graduated out of the sweep pile.
+ * `ctx+0x85F4` and the per-frame delta time (lbl_8029C9A0).
  */
 void MaybeAccumulateOptionalFloat(f32 *arg0, f32 farg0) {
     if (arg0 != NULL) {

@@ -15,11 +15,12 @@ extern void SetSoundModeByte(void);
 /**
  * @note Address: 0x800CC608
  * @note Size: 0x20
+ * @note Match: 100%
  *
- * Transparent void(void) forwarder to SetSoundModeByte (a
- * stereo/mono mode setter) - takes no real argument; every confirmed
- * caller (game/OptionsMenu.c) sets up a dead r3 before calling, matching
- * retail's own bytes. True 100%. Graduated out of the sweep pile.
+ * Transparent void(void) forwarder to SetSoundModeByte (a stereo/mono
+ * mode setter) - takes no real argument; every confirmed caller
+ * (game/OptionsMenu.c) sets up a dead r3 before calling, matching
+ * retail's own bytes.
  */
 void Thunk_800CC608(void) {
     SetSoundModeByte();

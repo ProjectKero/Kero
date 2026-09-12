@@ -10,12 +10,11 @@ extern unsigned char __upper_map[256]; /* real MSL uppercase-conversion table, d
 /**
  * @note Address: 0x800F91D8
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Real MSL runtime toupper, first-time decompile of a previously
- * fully-unclaimed gap. Same shape as pikmin2's own (there dead-stripped/
- * commented out as "UNUSED FUNCTION" - this binary genuinely links it in).
- *
- * TRUE 100%.
+ * Real MSL runtime toupper. Pikmin2's build dead-strips the same
+ * function (kept there as a commented-out "UNUSED FUNCTION"), but
+ * Kero genuinely links it in.
  */
 int toupper(int __c) {
     if (__c == -1) {

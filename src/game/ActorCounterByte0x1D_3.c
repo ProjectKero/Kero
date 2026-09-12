@@ -20,12 +20,13 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004C28C
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
  * byte counter by 1. Reached only through g_actorInitValueHandlers via
- * game/ActorEventHandlerCluster_8002B608.c. True 100%.
+ * game/ActorEventHandlerCluster_8002B608.c.
  */
 void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
