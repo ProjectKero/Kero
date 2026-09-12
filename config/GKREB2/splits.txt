@@ -2512,10 +2512,7 @@ dolphin/dvd/dvdidutils.c:
 	.text       start:0x800DB46C end:0x800DB564
 
 dolphin/dvd/dvdFatal.c:
-	.text       start:0x800DB564 end:0x800DB5F0
-
-dolphin/dvd/dvdFatal_2.c:
-	.text       start:0x800DB5F0 end:0x800DB690
+	.text       start:0x800DB564 end:0x800DB690
 
 dolphin/dvd/fstload.c:
 	.text       start:0x800DB690 end:0x800DB8D0

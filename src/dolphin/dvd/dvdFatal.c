@@ -2,6 +2,20 @@
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXTypes.h>
 #include <dolphin/os/OSFatal.h>
+#include <dolphin/dvd/dvdstate.h>
+
+/* Fused 2026-09-12 from dvdFatal.c's own former content + dvdFatal_2.c
+ * (address-contiguous immediately after, 0x800DB5F0-0x800DB690) - both
+ * real fragments of the same tww src/dolphin/dvd/dvdFatal.c TU. Each
+ * piece's own "own file so this doesn't drag down its real 100%-match
+ * neighbors" comment reflected a deliberate progress-optics choice, not a
+ * technical constraint - merged per this project's now-established
+ * convention of following real TU structure over per-function match-
+ * percentage optics (a Matching+NonMatching merge stays whole-file
+ * NonMatching, same as GXPixel.c/GXFrameBuf.c elsewhere in this project).
+ * dvdidutils.c (also address-contiguous, immediately before) is a
+ * genuinely SEPARATE real tww file (its own src/dolphin/dvd/dvdidutils.c)
+ * - NOT merged here, unlike dvdFatal_2.c. */
 
 /* real name CONFIRMED - OSFatal (0x800D20E0, dolphin/os/OSFatal.c), the
  * real Dolphin SDK's fatal-error-screen entry point (cross-checked
@@ -30,10 +44,7 @@ extern const char* const lbl_8029BE64; /* English message pointer - same unclaim
  * not chased further this pass; also depends on several still-unclaimed
  * globals (the message pointers, the bg/fg color constants) so it
  * couldn't reach Matching status even if the scheduling gap were closed
- * (OSFatal itself is landed now, dolphin/os/OSFatal.c). Own file (split
- * out from
- * dvdidutils.c/dvdFatal_2.c) so its NonMatching status doesn't drag down
- * its two real 100%-match neighbors. */
+ * (OSFatal itself is landed now, dolphin/os/OSFatal.c). */
 void fn_800DB564(void) {
     GXColor fg = lbl_8029F7A0;
     GXColor bg = lbl_8029F7A4;
@@ -50,4 +61,34 @@ void fn_800DB564(void) {
     }
 
     OSFatal(&fg, &bg, message, GXCOLOR_AS_U32(fg));
+}
+
+/* real backing storage: game/OSInternalStateGap4a.c's own
+ * `u8 lbl_8029C358[0x8]` (opaque byte blob there) - extern'd here with the
+ * function-pointer type this file's call sites actually need, name-only
+ * linkage (same pattern as OdemuExi2's DBGCallback). */
+extern void (*lbl_8029C358)(void);
+
+/* SetDVDCallback (was DVDSetAutoFatalMessaging in tww's real dvdFatal.c):
+ * TRUE 100% (raw_bytes_match confirmed) - its only external dependency,
+ * lbl_8029C358 (FatalFunc), already has real backing storage in
+ * game/OSInternalStateGap4a.c. */
+BOOL SetDVDCallback(BOOL enable) {
+    BOOL enabled;
+    BOOL prev;
+
+    enabled = OSDisableInterrupts();
+    prev = lbl_8029C358 != NULL ? TRUE : FALSE;
+    lbl_8029C358 = enable ? fn_800DB564 : NULL;
+    OSRestoreInterrupts(enabled);
+    return prev;
+}
+
+/* Maybe__DVDPrintFatalMessage (was __DVDPrintFatalMessage in tww's real
+ * dvdFatal.c): TRUE 100% (raw_bytes_match confirmed) - same
+ * already-claimed lbl_8029C358 dependency as SetDVDCallback. */
+void Maybe__DVDPrintFatalMessage(void) {
+    if (lbl_8029C358) {
+        lbl_8029C358();
+    }
 }
