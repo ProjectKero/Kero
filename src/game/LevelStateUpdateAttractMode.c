@@ -118,11 +118,43 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * input, reinforcing the "skippable bumper screen" conclusion in
  * include/game/GameState.h's own enum comment rather than undermining it.
  * No per-player win counter, no "first to N" comparison, and no call into
- * the results/scorecard states was found in any of the 10 entries. The
- * other 8 slots are left as raw `fn_`-addressed opaque function pointers
- * here (not independently decompiled into real named .c files - out of
- * scope for the question this investigation was answering), matching
- * this table family's existing documented convention. */
+ * the results/scorecard states was found in any of the 10 entries.
+ * UPDATED (stale-claim fix): 7 of the other 8 slots (0/fn_80096EE4,
+ * 1/fn_800966BC, 2/fn_80096540, 3/fn_80095BFC, 4/fn_80095B94,
+ * 5/fn_80095194, 6/fn_80094F40) already have real, independently
+ * decompiled `.c` files with their own detailed per-function writeups
+ * (generic per-"kind" aim/throw-setup mechanics, per this table family's
+ * shared shape) - only slot 9 (0x80094BFC) is still a genuinely raw,
+ * undecompiled `fn_`-addressed gap. None of those 7 have an independently
+ * confirmed semantic ROLE distinguishing them from their siblings (which
+ * "kind" each represents), so they're kept `fn_`-addressed rather than
+ * guessed - out of scope for the question this investigation was
+ * answering, matching this table family's existing documented convention.
+ *
+ * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
+ * this project's BootStage precedent (include/game/GameBoot.h): the 4
+ * slots with an independently confirmed real role (a real function name,
+ * or prose behavior confirmed via ground-truth disasm per this comment
+ * above) are named; the other 6 (all real, distinct, decompiled-or-not
+ * slots) are UNKNOWN_N rather than guessed, per this project's standing
+ * rule against inventing plausible-sounding but unverified names. Storage
+ * stays plain `u8` (`g_levelData[0]`'s real memory layout, shared with
+ * many other unrelated byte fields in the same huge blob) - this enum is
+ * for naming the literal slot values compared, not for retyping the
+ * storage itself (see include/game/HubTransition.h's own HubPhase
+ * precedent for the same convention). */
+typedef enum AttractSubstate {
+    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* fn_80096EE4 - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
+    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* fn_800966BC - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
+    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* fn_80096540 - real purpose not confirmed beyond its own file's writeup */
+    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* fn_80095BFC - real purpose not confirmed beyond its own file's writeup */
+    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* fn_80095B94 - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_LOADING to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
+    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* fn_80095194 - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
+    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
+    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* MaybeUpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* MaybeTryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
+    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* fn_80094BFC, still undecompiled - CONFIRMED via ground-truth disasm: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
+} AttractSubstate;
 typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 
 /**
@@ -480,7 +512,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_80066AFC();
     fn_8006DEA4();
 
-    if (ctx[0] == 7) {
+    if (ctx[0] == ATTRACT_SUBSTATE_THROW_RESULT) {
         fn_8006B074(ctx + 0x808);
     }
 
