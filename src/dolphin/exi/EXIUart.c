@@ -88,11 +88,17 @@ void __OSEnableBarnacle(s32 chan, u32 dev) {
 /* Fused 2026-09-12 from dolphin/sweep/sweep_80101194.c (address-contiguous
  * immediately after, 0x80101194-0x80101204) - real name/body confirmed
  * against pikmin2/ac-decomp/tww's own src/Dolphin/exi/EXIUart.c
- * InitializeUART (real signature `int InitializeUART(void)`, no
- * parameters - the only landed caller, src/MSL/uart_console_io.c's
- * __write_console, currently passes a stray 0xE100 argument that the
- * real function never reads; not fixed here, out of this function's own
- * scope). Chan/Dev/Enabled/BarnacleEnabled are this file's own real
+ * InitializeUART (real signature `int InitializeUART(void)` in every
+ * reference decomp, taking no parameters) - yet the only landed caller,
+ * src/MSL/uart_console_io.c's __write_console (already independently
+ * TRUE 100%), really does materialize an unused `0xE100` argument
+ * before the call. NOT a bug: retail's own real compiled __write_console
+ * does the exact same thing (confirmed by that caller's own byte-exact
+ * match) - PPC EABI's calling convention doesn't care about an unread
+ * argument register, so this is a genuine, harmless quirk already
+ * correctly reflected on both sides, not something to "fix" by removing
+ * the argument (that would regress __write_console's own match).
+ * Chan/Dev/Enabled/BarnacleEnabled are this file's own real
  * globals (defined above), dropping the sweep placeholder's own
  * `extern s32 BarnacleEnabled/Chan/Dev/Enabled` re-declarations (2 of
  * which were the wrong type - Dev/Enabled/BarnacleEnabled are u32, not
