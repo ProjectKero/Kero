@@ -6,6 +6,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/RenderPipelineState.h"
@@ -70,13 +71,13 @@ void fn_8006DEA4(void) {
         fn_801305D8(0, (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, *(s32 *) (ctx + 4)));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
-        MaybeSetSlotOption(0, 1, 4);
-        MaybeSetSlotOption(0, 2, 2);
-        MaybeSetSlotOption(0, 3, 0);
-        MaybeSetSlotOption(0, 4, 2);
-        MaybeSetSlotOption(0, 5, 2);
-        MaybeSetSlotOption(1, 1, 1);
-        MaybeSetSlotOption(1, 4, 1);
+        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
         MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
         MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 1, 4, 0x3C);

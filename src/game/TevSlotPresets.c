@@ -2,6 +2,7 @@
 #include <dolphin/gx/GXTev.h>
 #include <dolphin/gx/GXTexture.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 
@@ -50,8 +51,8 @@ void MaybeInitTevSlotPresets(void) {
     SetTevColorOp(0, 0, 0, 0, 0, 0);
     SetTevAlphaIn(0, 7, 4, 6, 1);
     SetTevAlphaOp(0, 1, 0, 0, 0, 0);
-    MaybeSetSlotOption(0, 0x1D, 0xC);
-    MaybeSetSlotOption(0, 0x1E, 0x1C);
+    MaybeSetSlotOption(0, SLOT_OPTION_K_COLOR_SEL, 0xC);
+    MaybeSetSlotOption(0, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
     SetTevSwapMode(0, 0, 0);
 
     SetTevOrder(1, 1, 2, 0xFF);
@@ -59,8 +60,8 @@ void MaybeInitTevSlotPresets(void) {
     SetTevColorOp(1, 0, 0, 1, 0, 0);
     SetTevAlphaIn(1, 7, 4, 6, 0);
     SetTevAlphaOp(1, 1, 0, 0, 0, 0);
-    MaybeSetSlotOption(1, 0x1D, 0xD);
-    MaybeSetSlotOption(1, 0x1E, 0x1D);
+    MaybeSetSlotOption(1, SLOT_OPTION_K_COLOR_SEL, 0xD);
+    MaybeSetSlotOption(1, SLOT_OPTION_K_ALPHA_SEL, 0x1D);
     SetTevSwapMode(1, 0, 0);
 
     SetTevOrder(2, 0, 0, 0xFF);
@@ -76,10 +77,10 @@ void MaybeInitTevSlotPresets(void) {
     SetTevAlphaIn(3, 7, 7, 7, 7);
     SetTevAlphaOp(3, 0, 0, 0, 1, 0);
     SetTevSwapMode(3, 0, 0);
-    MaybeSetSlotOption(3, 0x1D, 0xE);
+    MaybeSetSlotOption(3, SLOT_OPTION_K_COLOR_SEL, 0xE);
 
-    MaybeSetSlotOption(4, 1, 1);
-    MaybeSetSlotOption(4, 4, 1);
+    MaybeSetSlotOption(4, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(4, SLOT_OPTION_ALPHA_PRESET, 1);
 
     GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *) &lbl_8029E350);
 

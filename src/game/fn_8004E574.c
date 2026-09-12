@@ -7,6 +7,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Message.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/DrawEngineFlush.h"
 #include "game/RenderPipelineState.h"
@@ -254,8 +255,8 @@ void fn_8004E574(void *widget, void *a, void *b, void *c, s32 packed, f32 scale)
         texCacheIndex = *(s32 *) ((u8 *) g_levelData + 0x520);
         *(s32 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), texCacheIndex) = packed;
         BindTextTexture(texCacheIndex);
-        MaybeSetSlotOption(0, 4, 2);
-        MaybeSetSlotOption(0, 5, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         MaybeResetTevStage(7);
         MaybeSetTevStageParam(7, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(7, 0xA, 1, 0, 3, 0);

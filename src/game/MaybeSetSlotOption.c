@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/DrawEngineFlush.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
 
 extern u8 lbl_8029A810[0x1420];
@@ -125,7 +126,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
     s32 i;
 
     switch (code) {
-    case 1:
+    case SLOT_OPTION_COLOR_PRESET:
         if (stage->terminator != param) {
             stage->terminator = param;
             stage->dirty |= 0x13;
@@ -134,7 +135,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         }
         break;
 
-    case 2: {
+    case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         u8 lookup = (&lbl_8029BF90)[param & 0xF];
         u8 rascMask = 0;
@@ -168,7 +169,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 3: {
+    case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         u8 lookup = (&lbl_8029BF90)[param & 0xF];
         u8 rascMask = 0;
@@ -202,7 +203,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 4:
+    case SLOT_OPTION_ALPHA_PRESET:
         if (stage->pad0A != param) {
             stage->pad0A = param;
             stage->dirty |= 0xC;
@@ -211,7 +212,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         }
         break;
 
-    case 5: {
+    case SLOT_OPTION_REMAP_ALPHA_TEXA: {
         u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
@@ -231,7 +232,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 6: {
+    case SLOT_OPTION_REMAP_ALPHA_APREV: {
         u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
@@ -251,7 +252,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 0x1A: {
+    case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         u8 lookup = (&lbl_8029BF90)[param & 0xF];
         u8 rascMask = 0;
@@ -285,7 +286,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 0x1B: {
+    case SLOT_OPTION_REMAP_ALPHA_A0: {
         u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
@@ -305,7 +306,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case 0x1C:
+    case SLOT_OPTION_RESET_OUTPUT_REGS:
         stage->colorOutReg = 2;
         stage->alphaOutReg = 2;
         stage->terminator |= 0x80;
@@ -314,7 +315,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         base[0x6E4] |= chanMask;
         break;
 
-    case 0xB:
+    case SLOT_OPTION_TEX_COORD:
         if (stage->texCoord != (param & 0xFFFF)) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
@@ -322,7 +323,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         }
         break;
 
-    case 0x1D:
+    case SLOT_OPTION_K_COLOR_SEL:
         if (stage->kColorSel != param) {
             stage->kColorSel = param;
             stage->dirty |= 0x20;
@@ -330,7 +331,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         }
         break;
 
-    case 0x1E:
+    case SLOT_OPTION_K_ALPHA_SEL:
         if (stage->kAlphaSel != param) {
             stage->kAlphaSel = param;
             stage->dirty |= 0x40;

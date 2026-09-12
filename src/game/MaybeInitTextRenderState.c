@@ -6,6 +6,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MaybeInitTextRenderState.h"
 #include "game/MaybeUpdateTextScrollTimer.h"
 
@@ -96,7 +97,7 @@ void MaybeInitTextRenderState(s32 *textWindowArg) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 1);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
 
-    MaybeSetSlotOption(0, 3, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);
     MaybeSetChannelParams(0, 8, 1);
     MaybeSetChannelParams(2, 8, 1);
     SetTevOrder(0, 0, 0, 4);

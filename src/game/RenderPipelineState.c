@@ -8,6 +8,7 @@
 #include <dolphin/gx/GXPixel.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/MessageChannelParams.h"
 #include "game/SetChannelMtx.h"
@@ -464,10 +465,10 @@ void MaybeResetTextWindows(void) {
         u8* slot = base + i * 0x40;
         u8 flag;
 
-        MaybeSetSlotOption(i, 1, 1);
-        MaybeSetSlotOption(i, 4, 1);
-        MaybeSetSlotOption(i, 0x1D, 0xC);
-        MaybeSetSlotOption(i, 0x1E, 0x1C);
+        MaybeSetSlotOption(i, SLOT_OPTION_COLOR_PRESET, 1);
+        MaybeSetSlotOption(i, SLOT_OPTION_ALPHA_PRESET, 1);
+        MaybeSetSlotOption(i, SLOT_OPTION_K_COLOR_SEL, 0xC);
+        MaybeSetSlotOption(i, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
 
         flag = *(u8*) (slot + 0x70D);
         if (flag != 0) {

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
@@ -54,7 +55,7 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    MaybeSetSlotOption(0, 4, 5);
+    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 5);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);

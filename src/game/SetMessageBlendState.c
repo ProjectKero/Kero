@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
@@ -52,14 +53,14 @@ s32 MaybeSetMessageBlendState(void *ctx) {
         DisableTexCoordGen(0, 0, 4, 0x3C);
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);
-        MaybeSetSlotOption(0, 1, 7);
-        MaybeSetSlotOption(0, 2, 2);
-        MaybeSetSlotOption(0, 3, 0);
-        MaybeSetSlotOption(0, 4, 5);
-        MaybeSetSlotOption(0, 5, 2);
-        MaybeSetSlotOption(0, 6, 0);
-        MaybeSetSlotOption(1, 1, 1);
-        MaybeSetSlotOption(1, 4, 1);
+        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 7);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 5);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     }

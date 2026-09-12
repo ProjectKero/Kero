@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
@@ -74,12 +75,12 @@ void MaybeSetTevPresetB(s32 flush) {
 void MaybeSetTexturedBlendState(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 
-    MaybeSetSlotOption(0, 1, 2);
-    MaybeSetSlotOption(0, 2, 0);
-    MaybeSetSlotOption(0, 4, 2);
-    MaybeSetSlotOption(0, 5, 0);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);

@@ -6,6 +6,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/LayoutText.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
@@ -54,8 +55,8 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     a = color.b[3];
 
     BindTextTexture((s32) atlas->textureId);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     MaybeSetChannelParams(0, 8, 1);
     SetTevOrderChannel(0, 4);
     MaybeFlushChannelState();

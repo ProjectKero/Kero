@@ -12,6 +12,7 @@
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXTypes.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/RenderPipelineState.h"
@@ -924,17 +925,17 @@ void fn_8013069C(void *list) {
             fn_80130930(lbl_8029A810, list);
             return;
         }
-        MaybeSetSlotOption(0, 1, 4);
-        MaybeSetSlotOption(0, 4, 4);
-        MaybeSetSlotOption(0, 0x1C, 1);
+        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
         MaybeSetSlotOption(0, 0xD, 0);
         MaybeSetSlotOption(0, 0xE, 0);
-        MaybeSetSlotOption(0, 0xB, 0);
+        MaybeSetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
         MaybeSetSlotOption(0, 0x18, 0);
         MaybeSetSlotOption(0, 0x10, 1);
         MaybeSetSlotOption(0, 0x11, 1);
-        MaybeSetSlotOption(1, 1, 1);
-        MaybeSetSlotOption(1, 4, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
         if (*(u8 *) (lbl_8029A810 + 0x70D) != 0) {
             *(u8 *) (lbl_8029A810 + 0x70C) = *(u8 *) (lbl_8029A810 + 0x70D);
             *(u8 *) (lbl_8029A810 + 0x70D) = 0;

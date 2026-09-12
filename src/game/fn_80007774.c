@@ -8,6 +8,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
@@ -117,8 +118,8 @@ void fn_80007774(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     BindTextTexture(-1);
-    MaybeSetSlotOption(0, 1, 2);
-    MaybeSetSlotOption(0, 2, 0);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     MaybeSetChannelParams(0, 8, 1);
     MaybeSetChannelParams(2, 8, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);

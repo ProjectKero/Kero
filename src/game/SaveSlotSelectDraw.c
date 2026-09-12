@@ -12,6 +12,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
 #include "game/fn_800A5D30.h"
@@ -198,10 +199,10 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     BindTextTexture(-1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    MaybeSetSlotOption(0, 1, 2);
-    MaybeSetSlotOption(0, 2, 1);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     MaybeSetChannelParams(0, 9, 0, 1);
     MaybeSetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);

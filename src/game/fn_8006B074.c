@@ -13,6 +13,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
+#include "game/MaybeSetSlotOption.h"
 
 extern void *g_actorManager;
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
@@ -156,12 +157,12 @@ void fn_8006B074(void *ctx) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    MaybeSetSlotOption(0, 1, 2);
-    MaybeSetSlotOption(0, 2, 0);
-    MaybeSetSlotOption(0, 4, 2);
-    MaybeSetSlotOption(0, 5, 0);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
     MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
@@ -181,14 +182,14 @@ void fn_8006B074(void *ctx) {
     DrawColoredQuad((TexturedRect *) atlas, 1, ((u32) (s32) (lbl_8029DEE8 * (lbl_8029DECC * *(f32 *) (c + 0x92C))) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    MaybeSetSlotOption(0, 1, 4);
-    MaybeSetSlotOption(0, 2, 2);
-    MaybeSetSlotOption(0, 3, 0);
-    MaybeSetSlotOption(0, 4, 4);
-    MaybeSetSlotOption(0, 5, 2);
-    MaybeSetSlotOption(0, 6, 0);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     /* Retail calls fn_800B9B10(4) ONCE and caches the result across all
      * 3 uses here (confirmed via ground-truth disasm: cached in r28,

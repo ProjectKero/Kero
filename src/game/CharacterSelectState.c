@@ -26,6 +26,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MaybeSetColorFadeWidgetThresholds.h"
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
@@ -585,9 +586,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeSetSlotOption(0, 4, 4);
-        MaybeSetSlotOption(0, 5, 2);
-        MaybeSetSlotOption(0, 6, 0);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
         MaybeFlushChannelState();
 
         if (!(*(u16 *) (g_levelTransitionParams + 0x96) & 1)) {

@@ -9,6 +9,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Message.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
@@ -158,9 +159,9 @@ void fn_8003E8FC(void *ctx, s32 flag) {
             SetRenderOption(RENDER_OPTION_BLEND_TYPE, 1U);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
-            MaybeSetSlotOption(1, 1, 1);
-            MaybeSetSlotOption(0, 1, 3);
-            MaybeSetSlotOption(0, 4, 3);
+            MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+            MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
+            MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
             MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
             MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
             MaybeResetTevStage(0);

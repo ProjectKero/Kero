@@ -11,6 +11,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/Message.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global as game/ActorEventHandlerCluster_8002866C.c's own copy */
 
@@ -125,12 +126,12 @@ void MaybeDrawColorFadeWidget(u8 *widget) {
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
-    MaybeSetSlotOption(0, 1, 2);
-    MaybeSetSlotOption(0, 2, 0);
-    MaybeSetSlotOption(0, 4, 2);
-    MaybeSetSlotOption(0, 5, 0);
-    MaybeSetSlotOption(1, 1, 1);
-    MaybeSetSlotOption(1, 4, 1);
+    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     MaybeSetChannelParams(0, 0xf, 0, 0, 0, 1);
     MaybeSetChannelParams(2, 0xf, 0, 0, 0, 1);

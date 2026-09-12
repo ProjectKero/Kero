@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemListSetup.h"
@@ -59,17 +60,17 @@ void BindTextTexture(s32 texId) {
         *cachedId = (u16) -1;
         *(u32*) (blob + 0x1D0) = 0;
 
-        MaybeSetSlotOption(0, 1, 4);
-        MaybeSetSlotOption(0, 4, 4);
-        MaybeSetSlotOption(0, 0x1C, 1);
+        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        MaybeSetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
         MaybeSetSlotOption(0, 0xD, 0);
         MaybeSetSlotOption(0, 0xE, 0);
-        MaybeSetSlotOption(0, 0xB, 0);
+        MaybeSetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
         MaybeSetSlotOption(0, 0x18, 0);
         MaybeSetSlotOption(0, 0x10, 1);
         MaybeSetSlotOption(0, 0x11, 1);
-        MaybeSetSlotOption(1, 1, 1);
-        MaybeSetSlotOption(1, 4, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
         if (lbl_8029A810[0x70D] != 0) {
             lbl_8029A810[0x70C] = lbl_8029A810[0x70D];

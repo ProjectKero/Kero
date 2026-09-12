@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
@@ -531,8 +532,8 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
             ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
         }
         *(u32 *) (arg0 + 0x1170) = 0;
-        MaybeSetSlotOption(0, 1, 3U);
-        MaybeSetSlotOption(0, 4, 3U);
+        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3U);
+        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3U);
         /* +0x70C/+0x70D/+0x709/+0x70A/+0x70B are all just stage 0's own
          * TevStageRecord fields (0x6F4+0x18/0x19/0x15/0x16/0x17 -
          * indMaskA/indMaskB/texCoord/texMap/channel, include/game/
@@ -649,9 +650,9 @@ handle_item:
                     temp_r3_3[0x19] = 0;
                 }
                 if (var_r22->type == 0) {
-                    MaybeSetSlotOption(var_r25, 1, 4U);
-                    MaybeSetSlotOption(var_r25, 2, 2U);
-                    MaybeSetSlotOption(var_r25, 3, 1U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 4U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 1U);
                     if (var_r25 == 0) {
                         var_r21 = 4;
                         if (!(arg1->unk1C & 0x1800)) {
@@ -659,9 +660,9 @@ handle_item:
                         }
                     }
                 } else {
-                    MaybeSetSlotOption(var_r25, 1, 0U);
-                    MaybeSetSlotOption(var_r25, 2, var_r22->unk1);
-                    MaybeSetSlotOption(var_r25, 3, var_r22->unk2);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 0U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, var_r22->unk1);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, var_r22->unk2);
                     temp_r3_4 = var_r22->unk1;
                     temp_r0_4 = var_r22->unk2;
                     if (temp_r3_4 == 0 || temp_r0_4 == 0 || (var_r25 == 0 && (temp_r3_4 == 1 || temp_r0_4 == 1))) {
@@ -675,12 +676,12 @@ handle_item:
                     }
                 }
                 if (var_r22->unk4 == 0) {
-                    MaybeSetSlotOption(var_r25, 4, 2U);
-                    MaybeSetSlotOption(var_r25, 5, 2U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 2U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, 2U);
                 } else {
-                    MaybeSetSlotOption(var_r25, 4, 0U);
-                    MaybeSetSlotOption(var_r25, 5, var_r22->unk5);
-                    MaybeSetSlotOption(var_r25, 6, var_r22->unk6);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 0U);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, var_r22->unk5);
+                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_APREV, var_r22->unk6);
                     temp_r3_5 = var_r22->unk5;
                     temp_r0_5 = var_r22->unk6;
                     if (temp_r3_5 == 0 || temp_r0_5 == 0 || (var_r25 == 0 && (temp_r3_5 == 1 || temp_r0_5 == 1))) {
@@ -731,8 +732,8 @@ handle_item:
         *(s8 *) (arg0 + 0x6EA) = (s8) (var_r20 + 1);
     }
     if (var_r25 < 0x10) {
-        MaybeSetSlotOption(var_r25, 1, 1U);
-        MaybeSetSlotOption(var_r25, 4, 1U);
+        MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 1U);
+        MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 1U);
     }
     var_r18_2 = var_r24 * 4;
     var_r21_2 = var_r24;

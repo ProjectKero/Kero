@@ -4,6 +4,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
 #include "game/game.h"
+#include "game/MaybeSetSlotOption.h"
 #include "game/GetLanguage.h"
 #include "game/FloatSplitUtil.h"
 #include "game/fn_800A5E64.h"
@@ -1335,8 +1336,8 @@ loop_90:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-            MaybeSetSlotOption(0, 4, 2);
-            MaybeSetSlotOption(0, 5, 2);
+            MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+            MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
             MaybeResetTevStage(0);
             MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
             MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
