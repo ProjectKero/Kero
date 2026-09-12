@@ -275,11 +275,6 @@ void DVDResume(void) {
     OSRestoreInterrupts(enabled);
 }
 
-/* real signature unconfirmed (still unclaimed, dolphin/sweep/sweep_800DB274.c) -
- * called here via its existing `void *arg0` shape rather than
- * renamed/retyped, out of this file's scope. */
-extern s32 __DVDDequeueWaitingQueue(void *arg0);
-
 extern OSThreadQueue __DVDThreadQueue;
 
 /**
@@ -293,10 +288,10 @@ extern OSThreadQueue __DVDThreadQueue;
  * fn_800DAE64 placeholders, size and control-flow both an exact match,
  * including the `state <= 0 || state==DVD_STATE_CANCELED` /
  * `state==DVD_STATE_COVER_CLOSED && command in {4,5,13,15}` wait-loop
- * exit conditions read directly off disasm). __DVDDequeueWaitingQueue is
- * still an unconfirmed placeholder (dolphin/sweep/sweep_800DB274.c) -
- * called here via its existing `void *arg0` signature rather than
- * renamed/retyped, out of this file's scope.
+ * exit conditions read directly off disasm). __DVDDequeueWaitingQueue
+ * (dolphin/dvd/dvdqueue.c) takes a real `DVDQueue*`, matching the same
+ * `(DVDQueue *)block` cast convention __DVDPushWaitingQueue's own real
+ * callers already use elsewhere in this cluster.
  */
 BOOL DVDCancelAsync(DVDCommandBlock *block, DVDCBCallback callback) {
     BOOL enabled;
@@ -328,7 +323,7 @@ BOOL DVDCancelAsync(DVDCommandBlock *block, DVDCBCallback callback) {
         break;
 
     case 2:
-        __DVDDequeueWaitingQueue(block);
+        __DVDDequeueWaitingQueue((DVDQueue *)block);
         block->state = 10;
         if (block->callback) {
             (block->callback)(-3, block);

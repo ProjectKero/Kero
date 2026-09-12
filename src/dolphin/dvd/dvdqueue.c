@@ -69,3 +69,28 @@ BOOL __DVDCheckWaitingQueue(void) {
     OSRestoreInterrupts(intrEnabled);
     return FALSE;
 }
+
+/* Fused 2026-09-12 from dolphin/sweep/sweep_800DB274.c (address-contiguous
+ * immediately after this file's own range, 0x800DB274-0x800DB2D4) - real
+ * name/signature confirmed via pikmin2's own src/Dolphin/dvd/dvdqueue.c
+ * (`BOOL __DVDDequeueWaitingQueue(struct DVDQueue* queue)`, exact-shape
+ * match: was previously landed generically via tools/m2c_sweep.py with a
+ * placeholder `s32 __DVDDequeueWaitingQueue(void *arg0)` signature and raw
+ * M2C_FIELD offset casts, both now graduated to the real DVDQueue* type
+ * and named mTail/mHead field access - callers (dolphin/dvd/dvd.c's
+ * DVDCancelAsync) updated to pass `(DVDQueue *)block`, matching the same
+ * cast convention __DVDPushWaitingQueue's own real callers already use. */
+BOOL __DVDDequeueWaitingQueue(DVDQueue *queue) {
+    BOOL intrEnabled = OSDisableInterrupts();
+    DVDQueue *tail = queue->mTail;
+    DVDQueue *head = queue->mHead;
+
+    if (tail == NULL || head == NULL) {
+        OSRestoreInterrupts(intrEnabled);
+        return FALSE;
+    }
+    tail->mHead = head;
+    head->mTail = tail;
+    OSRestoreInterrupts(intrEnabled);
+    return TRUE;
+}
