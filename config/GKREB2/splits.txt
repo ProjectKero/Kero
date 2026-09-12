@@ -2086,6 +2086,9 @@ game/sweep/sweep_800BEC50.c:
 game/sweep/sweep_800BEC88.c:
 	.text       start:0x800BEC88 end:0x800BECD8
 
+game/MaybeAdvanceViewportTextScrollStatus.c:
+	.text       start:0x800BECD8 end:0x800BED28
+
 game/ReleaseGameHeapResourceEntry.c:
 	.text       start:0x800BED28 end:0x800BED98
 

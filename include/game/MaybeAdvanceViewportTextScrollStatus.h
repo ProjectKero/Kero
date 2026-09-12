@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800BECD8(s32 *arg0);
+void MaybeAdvanceViewportTextScrollStatus(s32 *arg0);
 
 #endif

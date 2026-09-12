@@ -1037,6 +1037,7 @@ config.libs = [
             Object(Matching, "game/fn_800BDA6C.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/sweep/sweep_800BEC88.c"),
+            Object(Matching, "game/MaybeAdvanceViewportTextScrollStatus.c"),
             Object(Matching, "game/ReleaseGameHeapResourceEntry.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),
             Object(Matching, "game/AllocViewportState.c"),

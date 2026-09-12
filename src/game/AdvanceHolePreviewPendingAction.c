@@ -14,7 +14,7 @@
 #include "game/sweep/fn_800BEC50.h"
 #include "game/MaybeCreateTextWindow.h"
 #include "game/MaybeUpdateTextScrollTimer.h"
-#include "game/fn_800BECD8.h"
+#include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_800BEDD8.h"
 #include "game/fn_800BEF70.h"
 
@@ -55,7 +55,7 @@ extern void *lbl_80167B98[32];
  *     wiring its scroll buffer if created. Advances to phase 2
  *     regardless of whether alloc/create succeeded (a real one-shot
  *     retry is NOT attempted here on failure).
- *   phase 2: ticks fn_800BECD8/MaybeUpdateTextScrollTimer on the pending
+ *   phase 2: ticks MaybeAdvanceViewportTextScrollStatus/MaybeUpdateTextScrollTimer on the pending
  *     viewport/text window, then waits for the viewport's own +0
  *     status word to stop reporting 2 (still-active) before tearing
  *     everything down: releases the viewport's own game-heap resource
@@ -139,7 +139,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase += 1;
         break;
     case 2:
-        fn_800BECD8(state->frameCopyPendingPtr);
+        MaybeAdvanceViewportTextScrollStatus(state->frameCopyPendingPtr);
         if ((new_var = state)->needsInitTextRenderState != 0) {
             MaybeUpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
         }

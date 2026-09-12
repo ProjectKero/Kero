@@ -12,7 +12,7 @@
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
-#include "game/fn_800BECD8.h"
+#include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
 #include "game/fn_800BEC88.h"
@@ -98,7 +98,7 @@ extern void fn_8009DBB0(void *state);
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the sound-source per-frame tick
  * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
- * (frameCopyPendingPtr) is set, fn_800BECD8(state->unk54); ticks
+ * (frameCopyPendingPtr) is set, MaybeAdvanceViewportTextScrollStatus(state->unk54); ticks
  * `fn_800AD144(actorManager, dt)`/fn_800BB594/fn_800BC998(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
@@ -199,7 +199,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            fn_800BECD8((s32 *) *(void **) ((u8 *) state + 0x54));
+            MaybeAdvanceViewportTextScrollStatus((s32 *) *(void **) ((u8 *) state + 0x54));
         }
 
         fn_8008ABF4(*(s32 *) ((u8 *) state + 0x1C), 1.0f / 30.0f);
