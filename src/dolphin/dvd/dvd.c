@@ -24,24 +24,27 @@ extern OSBootInfo *bootInfo;
 extern DVDDiskID *IDShouldBe;
 extern BOOL FirstTimeInBootrom;
 /* Real __DVDVersion (`const char* __DVDVersion = "<< Dolphin SDK - DVD\t
- * release build: Sep 16 2003 09:50:54 (0x2301) >>";`) - still-unclaimed
- * .sdata word holding the version string pointer; confirmed via raw DOL
- * bytes at 0x8029BE48 (0x80258E28, pointing to the exact same version
- * string pikmin2's own __DVDVersion holds, byte-for-byte - see
- * kero_pikmin2_sdk_match memory). Kept as an extern reference to the
- * existing still-unclaimed word (not a freshly-initialized local - a
- * fresh string literal here would compile to a *different*, freshly-
- * pooled address and no longer byte-match this global's own .sdata
- * slot, and a hardcoded raw address cast was tried and reverted: it
- * regressed neighboring functions' own match% for no benefit), same
- * convention as dolphin/card/CARDBios.c's own lbl_8029BEC8/__CARDVersion.
- * The string's own backing storage is a separate, much larger still-
- * unclaimed .data blob (spanning roughly 0x80258A20-0x80259604, holding
- * several other SDK modules' own version banners/messages too -
- * dolphin/dvd/dvdFatal.c's Japanese/English, dolphin/vi/vi.c's
- * __VIVersion, dolphin/pad/Pad.c's __PADVersion all point into the same
- * still-unclaimed range) - out of this pass's scope. */
-extern char *__DVDVersion;
+ * release build: Sep 16 2003 09:50:54 (0x2301) >>";`) - real definition
+ * (verbatim, matching pikmin2 exactly), not a hardcoded-address extern:
+ * an earlier attempt at faking just the .sdata POINTER WORD's bit
+ * pattern via a raw address cast was tried and reverted (see
+ * kero_data_gap_sweep_2026_09_12 memory) since the string's own backing
+ * storage - this whole ~3KB .data blob, 0x80258A20-0x80259604 - was out
+ * of scope at the time. Now that this blob is landed, this real SDK
+ * source line is the correct fix. As with dolphin/vi/vi.c's own
+ * __VIVersion (same exact pattern, see that file's own comment), the
+ * literal text itself lands in .rodata in this compile rather than
+ * retail's real .data address (0x80258E28) - an unexplained per-file
+ * MWCC literal-pooling quirk, not chased further this pass - but the
+ * pointer WORD itself does land correctly (dtk's split step
+ * auto-detects and claims the .sdata slot once a real definition
+ * exists, no manual splits.txt edit needed). dvd.c is NonMatching and
+ * never actually linked into main.dol under any current config, so this
+ * has no linking-conflict risk. Kept non-const (`char*`, deviating from
+ * pikmin2's own `const char*`) matching this file's pre-existing
+ * declaration - tried `const char*` too, made no difference to the
+ * .rodata placement. */
+char *__DVDVersion = "<< Dolphin SDK - DVD\trelease build: Sep 16 2003 09:50:54 (0x2301) >>";
 /* real name/identity CONFIRMED via pikmin2/tww's own real source:
  * `static BOOL autoInvalidation = TRUE;` (tww: `static int autoInvalidation
  * = 1;`), toggled by DVDSetAutoInvalidation() and read in the DMA-command

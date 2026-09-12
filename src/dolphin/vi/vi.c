@@ -122,27 +122,48 @@ extern u32 g_printedDebugPalCaution; /* one-shot guard for the VIConfigure cauti
 
 /* Real __VIVersion (`const char* __VIVersion = "<< Dolphin SDK - VI\t
  * release build: Apr 17 2003 12:33:22 (0x2301) >>";`, matching pikmin2's
- * own build date, not tww's) - still-unclaimed .sdata word holding the
- * version string pointer; confirmed via raw DOL bytes at 0x8029BE78
- * (0x80259410, pointing to that exact string, byte-for-byte, in this
- * project's own .data). Kept as an extern reference to the existing
- * still-unclaimed word (not a freshly-initialized local, same
- * convention as dolphin/card/CARDBios.c's own lbl_8029BEC8/
- * __CARDVersion) - a fresh string literal here compiles to a
- * *different*, freshly-pooled address and no longer byte-matches this
- * global's own .sdata slot, and a hardcoded raw address cast was tried
- * and reverted: it measurably regressed this file's own fuzzy-match%
- * (a real codegen difference at the call site, not just a data-value
- * concern) for no byte-matching benefit. The string's own .data backing
- * storage, like timing[]/taps[] below, is a separate still-unclaimed
- * blob spanning roughly 0x80258A20-0x80259604 - out of this pass's
- * scope. */
-extern const char *__VIVersion;
+ * own build date, not tww's) - real definition, not a hardcoded-address
+ * extern: the earlier attempt at faking just the .sdata POINTER WORD's
+ * bit pattern via `(char*)0x80258E28`-style cast (see
+ * kero_data_gap_sweep_2026_09_12 memory) was correctly reverted since it
+ * regressed this file's own fuzzy-match% for no real benefit - but that
+ * was only necessary because the string's own backing storage (this
+ * whole ~3KB .data blob, 0x80258A20-0x80259604) was out of scope at the
+ * time. Now that this blob is landed, the REAL SDK source line itself
+ * (verbatim, matching pikmin2/tww) is the correct fix. The pointer word
+ * itself DOES land in .sdata via a normal relocation, exactly like
+ * retail (dtk's own split step auto-detected and claimed 0x8029BE78 for
+ * this file once this real definition existed, no manual splits.txt
+ * edit needed). The STRING TEXT itself, however, lands in .rodata in
+ * this compile rather than retail's real .data (address 0x80259410) -
+ * same general "wrong section for this one literal" class already seen
+ * on this file's own former "vi.c\0" OSPanic literal (see
+ * kero_data_gap_sweep_2026_09_12 memory's second caveat) and on
+ * dolphin/gx/GXTexture.c's `static const` .sdata2 gap, but NOT the same
+ * root cause: this is a plain non-static, non-const, real-signature
+ * pointer-to-literal (matching pikmin2 exactly), and neither declaring
+ * the pointer non-const (`char*`) nor any other tried variant moved the
+ * literal to .data - genuinely unexplained, not chased further this
+ * pass. Left as the real SDK source line regardless (matches retail's
+ * pointer-word behavior and is the semantically-correct definition even
+ * though this one string's own bytes don't yet land at the right
+ * address in our build). vi.c is NonMatching and never actually linked
+ * into main.dol under any current config (see configure.py), so this
+ * has no linking-conflict risk either way. */
+const char *__VIVersion = "<< Dolphin SDK - VI\trelease build: Apr 17 2003 12:33:22 (0x2301) >>";
 
 /* real SDK data, verbatim (tww vi.c) - every value below confirmed byte-for-
  * byte identical against the retail DOL at 0x80259454 (timing[]) and
- * 0x802595D0 (taps[]), not copied from tww on faith */
-static const VITiming timing[10] = {
+ * 0x802595D0 (taps[]), not copied from tww on faith. Non-`const` (matching
+ * pikmin2/tww's own real `static VITimingInfo timing[10]`/`static u16
+ * taps[25]`, neither declared const) - a `static const` declaration here
+ * was the same wrong-section bug class as dolphin/gx/GXTexture.c's own
+ * .sdata/.sdata2 gap (see kero_gxtexture_sdata_gap_2026_09_12 memory):
+ * MWCC promotes `static const` aggregates to .sdata2/.rodata, but
+ * retail's own real .data placement (address 0x80259454, well inside the
+ * .data section) proves these are genuinely non-const in the real SDK
+ * build. */
+static VITiming timing[10] = {
     { 6, 240, 24, 25, 3, 2, 12, 13, 12, 13, 520, 519, 520, 519, 525, 429, 64, 71, 105, 162, 373, 122, 412 },
     { 6, 240, 24, 24, 4, 4, 12, 12, 12, 12, 520, 520, 520, 520, 526, 429, 64, 71, 105, 162, 373, 122, 412 },
     { 5, 287, 35, 36, 1, 0, 13, 12, 11, 10, 619, 618, 617, 620, 625, 432, 64, 75, 106, 172, 380, 133, 420 },
@@ -155,7 +176,7 @@ static const VITiming timing[10] = {
     { 12, 480, 48, 48, 6, 6, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 180, 391, 122, 412 }
 };
 
-static const u16 taps[25] = {
+static u16 taps[25] = {
     0x01F0, 0x01DC,
     0x01AE, 0x0174,
     0x0129, 0x00DB,
