@@ -7,15 +7,12 @@ extern const f32 kPresetField48Value512;
 /**
  * @note Address: 0x80089840
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Preset-init, same shape as game/fn_80088680.c's own comment
- * describes: id=0xd (+0xc), +0x48=kPresetField48Value512 (a different constant
- * from fn_800886B0/fn_80088B34's kPresetField48Value128, same id value). Byte-
- * identical duplicate of fn_80089CF4 (game/fn_80089CF4.c).
- *
- * TRUE 100% (was 7/14 raw diffs) - same reversed-declaration-order
- * fix as game/fn_80088680.c - see that file's own comment for the
- * full writeup.
+ * Preset-init, same shape as game/fn_80088680.c: id=0xd (+0xc),
+ * +0x48=kPresetField48Value512. The 3 float temps `t2, t1, t0` must
+ * stay declared in that reverse order to reproduce retail's real
+ * register assignment - do not reorder them.
  */
 void fn_80089840(void *a) {
     u8 *base = (u8 *) a;

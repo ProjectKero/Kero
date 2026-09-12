@@ -4,14 +4,12 @@
 /**
  * @note Address: 0x8008F994
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * TRUE 100% - confirmed via raw_bytes_match (objdiff-cli's side-by-side
- * display shows 2 branch-offset "mismatches" that are display artifacts
- * only, since this .o isn't linked yet - the branch targets are correct
- * relative offsets once linked). Guard chain: arg0+0x8 and (that)+0x68
- * are both treated as "maybe absent" pointers (returns 1 if either is
- * NULL), otherwise returns whether (that)+0x38 is zero. Real struct/
- * field names unconfirmed - no caller found yet.
+ * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe
+ * absent" pointers (returns 1 if either is NULL), otherwise returns
+ * whether (that)+0x38 is zero. Real struct/field names unconfirmed -
+ * no caller found yet.
  */
 s32 fn_8008F994(void *arg0) {
     void *temp_r3;

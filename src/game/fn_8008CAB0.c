@@ -13,6 +13,7 @@ extern s32 fn_8002F628(void *ctx, s32 code);
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
+ * @note Match: 80%
  *
  * Calls fn_8003E6B8(arg0, 0x40), then ORs bits 0x20000040 into arg0's
  * own +0x10 flags word, merges 2 into the low 6 bits of arg0's own
