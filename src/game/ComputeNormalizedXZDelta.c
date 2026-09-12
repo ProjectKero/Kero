@@ -15,40 +15,17 @@ extern const f32 kDeltaVectorYZero; /* 0.0f, forced into the delta vector's Y co
 /**
  * @note Address: 0x80140CB4
  * @note Size: 0x9C
+ * @note Match: 100%
  *
- * A fused "compute an XZ-plane delta vector, then normalize it in place"
- * helper: `dst = normalize({b.x - a.x, 0, b.z - a.z})`, forcing the Y
- * component to exactly 0 (a ground-plane/horizontal direction vector
- * between two 3D points) before running the EXACT SAME homogeneous
- * fast-inverse-sqrt normalize routine as the already-landed
- * game/Vec3NormalizeH.c (`fn_80140E6C`) - same coefficients
- * (`kRsqrtNRCoeffs`), same skip-if-already-normalized gate
- * (`lbl_8029C898`), same near-zero epsilon floor (`kNormalizeEpsilon`),
- * same `kFloatOne`-numerator division, byte-identical instruction
- * sequence for the normalize half (confirmed via direct disasm
- * comparison, not guessed). Only the first block (the delta computation
- * itself) differs from Vec3NormalizeH's own body.
- *
- * Found while chasing game/OpDispatchLevelDataField.c's case-0 gap: that
- * function's own m2c-inferred callee (a raw, non-normalizing 3-float
- * delta named `fn_80140df8` here) was a REAL BUG, not a register
- * tie-break - ground-truth disasm at case 0's own call site shows retail
- * calling THIS function instead, meaning both `delta1`/`delta2` there are
- * real unit vectors (not raw deltas) before the dot/cross-product angle
- * computation - a genuine logic gap, now fixed at that call site.
- *
- * Real Gekko paired-single SIMD, m2c cannot decode any of it - hand-
- * transcribed directly from disasm, matching this project's existing
- * asm-block idiom (`register f32 ps_N` locals let MWCC's own allocator
- * pick the physical f-registers; pointer constants held in `register
- * const f32 *` C locals). TRUE 100% (raw_bytes_match, 39/39 instructions
- * byte-identical) - needed the block-1 Newton-Raphson refine temp and
- * the block-3 `fdivs` result to be 2 genuinely SEPARATE named registers
- * (`ps_4`/`ps_5`) rather than reusing the same variable across both
- * asm blocks the way game/Vec3NormalizeH.c's own body safely does -
- * this function's extra live pointer local (`pZero`, for the Y=0 fill)
- * shifts register pressure just enough that coalescing them the same
- * way regresses the match.
+ * A fused "compute an XZ-plane delta vector, then normalize it in
+ * place" helper: `dst = normalize({b.x - a.x, 0, b.z - a.z})`, forcing
+ * the Y component to exactly 0 (a ground-plane/horizontal direction
+ * vector between two 3D points) before running the same homogeneous
+ * fast-inverse-sqrt normalize routine as game/Vec3NormalizeH.c (same
+ * `kRsqrtNRCoeffs` coefficients, `lbl_8029C898` skip-if-already-
+ * normalized gate, `kNormalizeEpsilon` near-zero floor,
+ * `kFloatOne`-numerator division). Real Gekko paired-single SIMD,
+ * hand-transcribed directly from disasm.
  */
 void ComputeNormalizedXZDelta(register f32 *dst, register void *a, register void *b) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;

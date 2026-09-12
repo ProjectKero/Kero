@@ -4,15 +4,11 @@
 /**
  * @note Address: 0x800B82A8
  * @note Size: 0x104
+ * @note Match: 100%
  *
- * true 100% - see game/DrawTripledQuadStream.c for why the redundant
- * `& 0xFFFC` mask on `count * 4` had to be dropped. Same family as
- * MaybeDrawTripledQuadStream
- * (game/DrawTripledQuadStream.c), but writes each of the 8 u16 fields
- * an alternating 2/3/2/3/2/3/2/3 number of times. Real purpose and
- * struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Draws a GX_QUADS stream from packed 0x10-byte records (POS/NRM/
+ * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
+ * emitted an alternating 2/3/2/3/2/3/2/3 number of times.
  */
 void *MaybeDrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

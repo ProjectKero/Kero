@@ -140,20 +140,12 @@ void fn_8012F710(s32 *arg0) {
 
 /**
  * @note Address: 0x8013048C
+ * @note Match: 100%
  *
- * Clears one vertex-descriptor slot record (the table MaybeSetTevStageParam
- * writes into, consumed by MaybeFlushChannelState's own vtx-desc flush
- * loop) and marks the slot dirty so that flush re-runs GXClearVtxDesc for
- * it. TRUE 100% (raw_bytes_match) - 2 fixes from the initial 89.2% draft:
- * (1) the record pointer needed a single combined `base + slot*sizeof +
- * 0x50C` additive expression, not a cast-then-array-index
- * (`(T*)(base+0x50C)) + slot`) - the cast-then-index form stopped MWCC
- * from folding the whole address into one pointer with small field
- * offsets, producing large literal offsets (0x50C/0x50E/0x510) at each
- * access instead; (2) dropping the `(u8)` cast on the `1 << slot` OR
- * operand (see kero_tevstage_setters memory - forces a defensive
- * `clrlwi` retail never emits) and swapping `enableMask`/`dirtyMask`
- * assignment order to match retail's real store scheduling.
+ * Clears one vertex-descriptor slot record (the table
+ * MaybeSetTevStageParam writes into, consumed by MaybeFlushChannelState's
+ * own vtx-desc flush loop) and marks the slot dirty so that flush
+ * re-runs GXClearVtxDesc for it.
  */
 void MaybeResetTevStage(s32 slot) {
     VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + slot * sizeof(VtxDescRecord) + 0x50C);
@@ -166,6 +158,7 @@ void MaybeResetTevStage(s32 slot) {
 
 /**
  * @note Address: 0x80130504
+ * @note Match: 86.8%
  *
  * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
  * parameters for the given slot (real attr id range 9-20, i.e.
@@ -218,21 +211,11 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
 
 /**
  * @note Address: 0x801305D8
+ * @note Match: 100%
  *
  * Sets TEV stage `slot`'s texture object handle directly (the table
  * MaybeFlushChannelState's own GXLoadTexObj loop reads, +0x1170 stride
  * 4), marking it dirty (+0x6E8 bit `slot`) only if it actually changed.
- * Not yet called from any landed file. TRUE 100% (raw_bytes_match).
- * Getting here from an initial 11/60-byte gap took 2 real fixes: (1) an
- * explicit `(u8)` cast on the `1 << slot` OR operand forced a defensive
- * `clrlwi` retail never emits (the store to a `u8` array element already
- * truncates on its own); (2) writing the store's address expression
- * through a separate named `base` local (rather than repeating the
- * identical `lbl_8029A810 + 0x1170 + slot * 4` text used by the read
- * just above) stops MWCC from folding the repeated computation into an
- * auto-incrementing `lwzu`/relative-store pair - retail computes both
- * addresses independently, off the same unincremented base register.
- * Found via decomp-permuter (tools/permuter_work/fn_801305D8).
  */
 u32 fn_801305D8(s32 slot, u32 handle) {
     if (*(u32 *) (lbl_8029A810 + 0x1170 + slot * 4) != handle) {
@@ -245,52 +228,12 @@ u32 fn_801305D8(s32 slot, u32 handle) {
 
 /**
  * @note Address: 0x80130614
+ * @note Match: 100%
  *
  * Same texture-object-handle table as fn_801305D8, but resolves the
- * handle indirectly via GetTexCacheEntryPtr (its real 2-arg slot-pointer
- * signature, see this file's own extern comment) when
- * `texCacheIndex >= 0`, or clears the slot to 0 otherwise. Not yet
- * called from any landed file. TRUE 100% (raw byte match, confirmed via
- * objdump instruction-by-instruction comparison against
- * build/GKREB2/obj/game/DrawEngineFlush.o) - up from an initial 32/41-word
- * gap, then 99.1% fuzzy/5 raw-byte diffs. The real bug from an earlier
- * draft (GetTexCacheEntryPtr's own 2nd argument missing) was already
- * fixed; most of the remaining gap was the same `lwzu`-style addressing
- * idiom as fn_801305D8/SetTevSwapModeTable (see kero_tevstage_setters
- * memory), but in 2 stages rather than 1: retail first materializes a
- * PARTIAL address (`base + slot*4`, no +0x1170 yet) into its own
- * register via a real `add`, then advances THAT register by +0x1170
- * via an update-form load for the read, and reuses the same already-
- * advanced register for the write with a plain immediate-offset store;
- * the else branch reuses the same partial-address register for its own
- * plain immediate-offset store, never folding +0x1170 into the index
- * arithmetic up front the way a single `base + slot*4 + 0x1170` C
- * expression does (which instead ropes both terms into one indexed
- * `lwzx`/`stwx` addressing mode). The `addr += 0x1170` pre-increment-
- * then-dereference idiom below is what convinces MWCC to emit the real
- * update-form load. Also needed the usual materialize-
- * lbl_8029A810-exactly-once fix (a single `u8 *base` local used for
- * most accesses, matching retail's real single `lis/addi` at function
- * entry kept live in r31) - re-deriving lbl_8029A810's address at each
- * of the 3 access sites (texCacheBase, the if-branch pointer, the
- * else-branch pointer) tripled the lis/addi pairs.
- *
- * 2026-09-06: closed the final 5-diff register-number-swap residual via
- * decomp-permuter - the fix is the function's own DECLARED RETURN TYPE,
- * `u16` instead of `void` (this is the same "return type affects
- * scratch-register allocation" lever documented in this project's
- * register-tiebreak playbook; there is still no actual `return`
- * statement anywhere in the body, and retail's own disasm never sets
- * r3 before `blr` - r3 is NOT genuinely returned). This is an ABI-level
- * ARTIFICIAL PERTURBATION with no confirmed basis in real retail source
- * (we have no evidence the real signature returns a value at all,
- * only that declaring it non-`void` reproduces retail's exact register
- * choices for the function BODY) - found via decomp-permuter at
- * iteration 447 of a genetic-mode run (score 30 -> 0), confirmed via a
- * real rebuild + raw objdump comparison against
- * build/GKREB2/obj/game/DrawEngineFlush.o (every opcode/operand/
- * relocation byte-identical). Treat any future caller of this function
- * as needing to ignore its return value.
+ * handle indirectly via GetTexCacheEntryPtr when `texCacheIndex >= 0`,
+ * or clears the slot to 0 otherwise. Declared as returning `u16` but
+ * never actually returns a value - callers should ignore the result.
  */
 u16 fn_80130614(s32 slot, s32 texCacheIndex) {
     u8 *base = lbl_8029A810;
@@ -899,23 +842,15 @@ void MaybeFlushChannelState(void) {
 
 /**
  * @note Address: 0x8013069C
+ * @note Match: 100%
  *
- * A "draw item list changed" handler: when +0x1D0 (RenderState.drawItemList,
- * a pointer field - confirmed via fn_80130930's own real 2nd argument,
- * game/DrawItemListSetup.c's DrawItemList*, not the plain s32 previously
- * guessed) actually changes, invalidates the cached bound text-texture ID
- * (RenderState.cachedTextureId, +0x1CE = 0xFFFF - see include/game/
- * RenderPipelineState.h and game/MessageTextureCache.c's own BindTextTexture,
- * which owns that field) and either re-runs the draw-item-list setup
- * (fn_80130930) for a non-NULL list, or resets a fixed default slot
- * configuration (11 MaybeSetSlotOption calls) when cleared to NULL - the
- * latter path's own +0x70C/+0x70D shuffle is TevStageRecord[0].indMaskA/
- * indMaskB (0x6F4+0x18/0x19 - see game/MessageTextureCache.c's own
- * BindTextTexture, which does the identical shuffle). Called (not yet
- * matching) from game/LanguageSelectMenuDraw.c's
- * MaybeDrawLanguageSelectMenu. TRUE 100% match, confirmed via
- * raw_bytes_match (the +0x1040 write needed to be a `u8`, not `s32` -
- * see this file's own MaybeFlushChannelState comment on that same field).
+ * A "draw item list changed" handler: when RenderState.drawItemList
+ * (+0x1D0) actually changes, invalidates the cached bound text-texture
+ * ID (RenderState.cachedTextureId, +0x1CE = 0xFFFF) and either re-runs
+ * the draw-item-list setup (fn_80130930) for a non-NULL list, or resets
+ * a fixed default slot configuration (11 MaybeSetSlotOption calls) when
+ * cleared to NULL - the latter path's own +0x70C/+0x70D shuffle is
+ * TevStageRecord[0].indMaskA/indMaskB (0x6F4+0x18/0x19).
  */
 void fn_8013069C(void *list) {
     if (*(void **) (lbl_8029A810 + 0x1D0) != list) {

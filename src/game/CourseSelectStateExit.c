@@ -14,16 +14,11 @@ extern s32 g_actorManager;
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
+ * @note Match: 100%
  *
- * GAME_STATE_COURSE_SELECT (3)'s real teardown - a near-verbatim sibling of
- * game/CharacterSelectState.c's own MaybeExitCharacterSelectState, plus one
- * extra step CharacterSelectState doesn't have: freeing 5 heap-allocated
- * per-planet-icon handles (state->iconSlots, offset 0x1FC) before the
- * shared help-overlay/DVD-asset/actor-manager teardown. See
- * include/game/CourseSelectState.h for the full struct writeup.
- *
- * TRUE 100% (raw_bytes_match/objdiff-cli both confirm byte-identical, 0
- * mismatches of 53 instructions).
+ * GAME_STATE_COURSE_SELECT (3)'s real teardown: frees 5 heap-allocated
+ * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
+ * the shared help-overlay/DVD-asset/actor-manager teardown.
  */
 void MaybeExitCourseSelectState(void) {
     s32 i;

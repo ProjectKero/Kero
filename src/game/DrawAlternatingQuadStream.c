@@ -4,17 +4,11 @@
 /**
  * @note Address: 0x800B7DDC
  * @note Size: 0x104
+ * @note Match: 100%
  *
- * true 100% - see game/DrawTripledQuadStream.c for why the redundant
- * `& 0xFFFC` mask on `count * 4` had to be dropped (it perturbed
- * MWCC's GXBegin call-argument scheduling despite being a
- * mathematical no-op). Same shape as
- * MaybeDrawTripledQuadStream (game/DrawTripledQuadStream.c), but writes
- * each 0x10-byte record's 8 u16 fields an alternating 3/2/3/2/3/2/3/2
- * number of times instead of 3 each. Real purpose and struct/field
- * names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Draws a GX_QUADS stream from packed 0x10-byte records (POS/NRM/
+ * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
+ * emitted an alternating 3/2/3/2/3/2/3/2 number of times.
  */
 void *MaybeDrawAlternatingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

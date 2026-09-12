@@ -13,28 +13,11 @@ extern f32 lbl_8029C898; /* a real .sbss global, always 0.0f at runtime - see ga
 /**
  * @note Address: 0x80140EE0
  * @note Size: 0x3C
+ * @note Match: 100%
  *
- * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the same
- * horizontal/XZ-plane distance game/ComputeXZDistance.c computes
- * (`delta[1]`/y is never read here either). Identical instruction
- * sequence to ComputeXZDistance up through the Newton-Raphson-refined
- * reciprocal-sqrt estimate, just returning that estimate directly
- * instead of ComputeXZDistance's own extra final `distSq * estimate`
- * multiply that converts it into the forward length - a real, deliberate
- * sibling pair confirmed via a direct instruction-for-instruction diff
- * against ComputeXZDistance's own real disasm (15 vs 16 instructions,
- * identical except the missing tail multiply). Same `kRsqrtNRCoeffs`
- * coefficients, same `lbl_8029C898` skip-if-already-zero gate returning
- * 0 unchanged (not a mathematically "correct" 1/0, but the same
- * already-zero idiom ComputeXZDistance/Vec3NormalizeH.c both use).
- *
- * Sole real caller: game/TestSphereVsOrientedBoxNode.c's own closest-
- * point-on-segment loop, as `distSq = cross * ComputeXZInverseDistance(delta)`
- * - a reciprocal-length used to normalize a cross-product term without a
- * separate division. Real Gekko paired-single SIMD, m2c can't decode it -
- * hand-transcribed directly from disasm.
- *
- * TRUE 100%.
+ * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
+ * horizontal/XZ-plane distance (`delta[1]`/y is never read). Real
+ * Gekko paired-single SIMD, hand-transcribed directly from disasm.
  */
 f32 ComputeXZInverseDistance(register f32 *delta) {
     register f32 ps_0, ps_1, ps_2, ps_3;
