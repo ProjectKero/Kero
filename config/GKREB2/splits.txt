@@ -2430,11 +2430,8 @@ game/OSInternalStateGap3a.c:
 	.sbss       start:0x8029C274 end:0x8029C288
 
 dolphin/os/OSRtc.c:
-	.text       start:0x800D4F3C end:0x800D5A20
+	.text       start:0x800D4F3C end:0x800D5B48
 	.bss        start:0x8026A220 end:0x8026A274
-
-dolphin/os/OSRtc_2.c:
-	.text       start:0x800D5A20 end:0x800D5B48
 
 dolphin/os/OSSync.c:
 	.text       start:0x800D5B48 end:0x800D5BCC
