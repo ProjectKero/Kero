@@ -671,6 +671,9 @@ game/ReleasePoolNodeFromActorManager.c:
 game/SetActorExtraDataShortField0x28.c:
 	.text       start:0x8002F538 end:0x8002F544
 
+game/MaybeAppendActorHistoryEntry.c:
+	.text       start:0x8002F544 end:0x8002F588
+
 game/ReleaseActorPoolNode.c:
 	.text       start:0x8002F588 end:0x8002F628
 
