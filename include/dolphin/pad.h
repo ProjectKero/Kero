@@ -88,7 +88,7 @@ u32 PADRead(PADStatus* status);
 void PADSetSamplingRate(u32 msec); /* real body not yet ported */
 void PADClamp(PADStatus* status);
 void PADClampCircle(PADStatus* status); /* real body not yet ported */
-void PADControlAllMotors(u32* command); /* real body not yet ported */
+void PADControlAllMotors(u32* command);
 void PADControlMotor(s32 chan, u32 command); /* real body not yet ported */
 BOOL PADRecalibrate(u32 mask); /* real body not yet ported */
 BOOL PADSync(void); /* real body not yet ported */
