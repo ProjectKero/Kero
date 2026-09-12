@@ -3140,6 +3140,9 @@ dsp/MaybeMoveSoundObjectToPendingList.c:
 dsp/MaybeDeactivateSoundObject.c:
 	.text       start:0x801037A8 end:0x80103CD4
 
+dsp/fn_80103CD4.c:
+	.text       start:0x80103CD4 end:0x80103D64
+
 dsp/MaybeSetSoundObjectTrackParam.c:
 	.text       start:0x80103D64 end:0x801041D8
 
