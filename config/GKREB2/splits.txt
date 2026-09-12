@@ -1714,6 +1714,9 @@ game/NopCluster_800AE5AC.c:
 game/DiscErrorMessage.c:
 	.text       start:0x800AE5B4 end:0x800AE6E0
 
+game/fn_800AE6E0.c:
+	.text       start:0x800AE6E0 end:0x800AE754
+
 game/GetConfigField0x44.c:
 	.text       start:0x800AE754 end:0x800AE764
 
