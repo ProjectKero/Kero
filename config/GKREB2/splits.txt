@@ -686,6 +686,9 @@ game/MaybeConfigureActorSubStateEffect.c:
 game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 	.text       start:0x80032AA4 end:0x80032AC0
 
+game/fn_80032AC0.c:
+	.text       start:0x80032AC0 end:0x80032B20
+
 game/SetActorExtraDataAngle0x14FromDegrees.c:
 	.text       start:0x80032B20 end:0x80032B50
 

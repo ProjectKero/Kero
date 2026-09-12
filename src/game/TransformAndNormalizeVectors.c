@@ -25,10 +25,10 @@ extern const f32 kRsqrtNRCoeffs;
  * paired-single SIMD (m2c can't decode it), hand-transcribed directly
  * from disasm matching this project's existing asm-block idiom.
  *
- * No confirmed callers yet (address falls between game/TransformPoints.c
- * and game/RotateVectors.c, part of the same small matrix-transform
- * utility cluster at 0x8014038C-0x80140570). Real name/param types
- * unconfirmed beyond the disasm-confirmed (mtx, dst, src, count) shape.
+ * Real caller confirmed: game/fn_80032AC0.c calls this with `count`=3
+ * to re-normalize 3 in-place vectors after building a rotation matrix.
+ * Real name/param types otherwise unconfirmed beyond the disasm-
+ * confirmed (mtx, dst, src, count) shape.
  *
  * NonMatching, 3/42 raw diffs: retail reuses `count`'s own GPR (r6, dead
  * after the `mtctr` consumes it) to hold `pNRCoef`'s address, materialized

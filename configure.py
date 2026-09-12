@@ -1302,6 +1302,7 @@ config.libs = [
             Object(NonMatching, "game/sweep/sweep_80032930.c"),  # fn_80032930: generic event-callback registrar (obj, slotId, callback-fn-ptr) - confirms the calling convention guessed from its two callers. Not yet byte-exact.
             Object(Matching, "game/MaybeConfigureActorSubStateEffect.c"),  # fn_80032A60 (0x80032A60, size 0x44): first-time decompile of a previously fully-unclaimed gap. Real signature (void *actor, void *ctx, s8 kind, f32 duration) confirmed via m2c/disasm. Writes kind/a zero duration/duration/ctx into actor+0x74's own substruct (skipping the ctx pointer store if ctx's own +0x78 callback equals the still-undecompiled fn_8003268C sentinel), sets actor+0x10 bit 0x20000000, always returns 1. No caller found yet. TRUE 100%.
             Object(Matching, "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c"),
+            Object(Matching, "game/fn_80032AC0.c"),
             Object(Matching, "game/SetActorExtraDataAngle0x14FromDegrees.c"),
             Object(Matching, "game/sweep/sweep_80032C34.c"),
             Object(Matching, "game/MaybeResetActorSubStateAt0x10.c"),
