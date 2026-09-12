@@ -2266,6 +2266,9 @@ game/LevelExitSoundCategoryThunks.c:
 game/ForwardVoidCallToGetMarkerStateBit.c:
 	.text       start:0x800CD52C end:0x800CD54C
 
+game/fn_800CD54C.c:
+	.text       start:0x800CD54C end:0x800CD5B4
+
 game/sweep/sweep_800CD5B4.c:
 	.text       start:0x800CD5B4 end:0x800CD5D4
 
