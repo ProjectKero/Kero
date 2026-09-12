@@ -7,14 +7,14 @@
 /**
  * @note Address: 0x800698DC
  * @note Size: 0x98
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80066540_text.s).
- * Allocates an actor via AllocActor(5, 0, -1); on success, registers a
- * task via AllocTask(0x40, 0, MaybeTickFadeOutCountdown, 0, 0x70) - a fade-out
- * countdown tick (MaybeTickFadeOutCountdown decrements a float field toward a floor
- * value each frame). Links the 2 objects together, sets a few default
- * fields on the task, and clears flag bit 0x20000000 on the outer object.
- * True 100%.
+ * Allocates an actor via AllocActor(5, 0, -1); on success, registers
+ * a task via AllocTask(0x40, 0, MaybeTickFadeOutCountdown, 0, 0x70) -
+ * a fade-out countdown tick (MaybeTickFadeOutCountdown decrements a
+ * float field toward a floor value each frame). Links the 2 objects
+ * together, sets a few default fields on the task, and clears flag
+ * bit 0x20000000 on the outer object.
  */
 void *MaybeCreateFadeTask(void) {
     void *obj = AllocActor(5, 0, -1);

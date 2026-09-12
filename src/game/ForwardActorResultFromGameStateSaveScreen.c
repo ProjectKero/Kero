@@ -12,14 +12,12 @@ extern s32 MaybeTestFlagBit1(u32 value);
 /**
  * @note Address: 0x8009DB04
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
- * GAME_STATE_SAVE_SCREEN. Tail-forwards MaybeTestFlagBit1's return value,
- * passing the s32 word at `lbl_8029C168+0x1C`. True 100%. Graduated
- * out of the sweep pile (split from the former sweep_8009DB04.c - its
- * contiguous sibling fn_8009DB2C, a movie sound-source-init routine, has
- * now also graduated below).
+ * GAME_STATE_SAVE_SCREEN. Tail-forwards MaybeTestFlagBit1's return
+ * value, passing the s32 word at `lbl_8029C168+0x1C`.
  */
 s32 Thunk_8009DB04(void) {
     extern void *lbl_8029C168;

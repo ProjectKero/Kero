@@ -4,14 +4,13 @@
 /**
  * @note Address: 0x800B90B0
  * @note Size: 0x104
+ * @note Match: 100%
  *
- * true 100% - see game/DrawTripledQuadStream.c for why the redundant
- * `& 0xFFFC` mask on `count * 4` had to be dropped. Byte-
- * identical shape to MaybeDrawQuintupledQuadStream (game/QuintupledQuadStream.c) at a different address - same 4-field/
- * 8-byte record, each field written 5 times. Real purpose and
- * struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Byte-identical shape to MaybeDrawQuintupledQuadStream
+ * (game/QuintupledQuadStream.c) at a different address - same
+ * 4-field/8-byte record, each field written 5 times. Field/attribute
+ * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
+ * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
