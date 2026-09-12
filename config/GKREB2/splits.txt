@@ -3355,6 +3355,12 @@ game/MaybeSetChannelRecordFields.c:
 game/sweep/sweep_8011DE48.c:
 	.text       start:0x8011DE48 end:0x8011DE88
 
+game/fn_8011DE88.c:
+	.text       start:0x8011DE88 end:0x8011DEBC
+
+game/fn_8011DEBC.c:
+	.text       start:0x8011DEBC end:0x8011DEF0
+
 game/InvokeSlotHandlerBySlotIndex.c:
 	.text       start:0x8011DEF0 end:0x8011DF1C
 

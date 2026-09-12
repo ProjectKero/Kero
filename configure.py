@@ -1177,6 +1177,8 @@ config.libs = [
             Object(Matching, "game/IsSlotRecordLinked.c"),  # fn_8011D548 (0x8011D548, size 0x20): first-time decompile of a previously fully-unclaimed gap. Returns g_slotRecords[index].linked != 0 as a branchless 0/1 boolean. Real signature already confirmed via dsp/fn_80107990.c's own real caller/header. TRUE 100%.
             Object(Matching, "game/MaybeSetChannelRecordFields.c"),  # fn_8011DE20 (0x8011DE20, size 0x28): first-time decompile of a previously fully-unclaimed gap. Sets 4 32-bit fields (+0xAC/+0xB4/+0xB0/+0xB8) of lbl_8028CDC0[(u8)channelIdx]'s own 0xBC-stride channel record, matching offsets dsp/BuildDspCommandBuffer.c's own M2C_FIELD accesses already establish. No landed caller found yet. TRUE 100%.
             Object(Matching, "game/sweep/sweep_8011DE48.c"),
+            Object(Matching, "game/fn_8011DE88.c"),  # first-time decompile of a previously fully-unclaimed gap; real args confirmed via game/sweep/sweep_8010A6E8.c's own Thunk_8010A6E8/dsp/fn_8011A770.c's own call sites
+            Object(Matching, "game/fn_8011DEBC.c"),  # first-time decompile of a previously fully-unclaimed gap; real args confirmed via game/sweep/sweep_8010A6E8.c's own Thunk_8010A708/dsp/fn_8011A770.c's own call sites
             Object(Matching, "game/ForwardVoidCallToWaitForFlagByte0x281.c"),
             Object(Matching, "game/CacheTwoWordsFromCtx.c"),
             Object(Matching, "game/DebugMarkerInterruptWrappers.c"),  # 3 functions: Thunk_8011F158 (OSDisableInterrupts wrapper), Thunk_8011F178 (OSEnableInterrupts wrapper), Thunk_8011F198 (calls lbl_8029C6E4 function pointer, purpose unconfirmed). Callers: game/DebugMarker.c.
