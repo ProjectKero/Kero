@@ -58,11 +58,4 @@ void fn_800DAF88(DVDCBCallback callback); /* __DVDPrepareResetAsync, 0x11C */
  * own real call site), not yet independently landed/decompiled itself. */
 void fn_800D743C(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
-/* Not yet independently landed - assigned to DVDLastState, same
- * DVDStateFunc-compatible-signature convention as dvd_7.c's own
- * stateCheckID2a/stateCheckID3 (dead-but-real ctx parameter). */
-void fn_800D88F8(DVDCommandBlock *cmdBlock);
-/* Not yet independently landed - fn_800D75CC/DVDLowRead's callback. */
-void fn_800D898C(u32 intType);
-
 #endif

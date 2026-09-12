@@ -374,7 +374,7 @@ void stateCheckID(void) {
  * `void (*)(DVDCommandBlock*)`) and calls it directly with `executing`,
  * so the real signature must accept the pointer even though this body
  * never reads it (same "DVDStateFunc-compatible-signature convention"
- * already noted on fn_800D88F8's own extern below). */
+ * already noted on stateReadingFST's own declaration, dolphin/dvd/dvd_3.c). */
 void stateCheckID3(DVDCommandBlock *cmdBlock) {
     DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID3);
 }
@@ -478,22 +478,22 @@ extern OSBootInfo *bootInfo;
  * functions) is the real DVDChangeDisk() disc-swap verification/retry
  * state machine, not a generic error-retry chain. Same fatal(0x10)/
  * bit0-retry/else-re-request shape as the rest of the cluster; on retry,
- * sets DVDLastState to the not-yet-landed fn_800D88F8, resets
- * NumInternalRetry, and either panics (if the new disc's FST won't fit
- * the existing bootInfo->fst_max_length budget) or re-reads the FST from
- * disc (fn_800D75CC/DVDLowRead, BB2.fst_position for BB2.fst_length bytes
- * rounded up to 32, into bootInfo->fst_location, chaining to the
- * not-yet-landed fn_800D898C).
+ * sets DVDLastState to stateReadingFST, resets NumInternalRetry, and
+ * either panics (if the new disc's FST won't fit the existing
+ * bootInfo->fst_max_length budget) or re-reads the FST from disc
+ * (fn_800D75CC/DVDLowRead, BB2.fst_position for BB2.fst_length bytes
+ * rounded up to 32, into bootInfo->fst_location, chaining to
+ * cbForStateReadingFST - both landed in dolphin/dvd/dvd_3.c).
  */
 void cbForStateCheckID2(u32 intType) {
     DVD_FATAL_RESET_CHECK(intType);
 
     if (intType & 1) {
-        DVDLastState = fn_800D88F8;
+        DVDLastState = stateReadingFST;
         NumInternalRetry = 0;
 
         if (bootInfo->fst_max_length >= BB2.fst_length) {
-            fn_800D75CC(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, fn_800D898C);
+            fn_800D75CC(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, cbForStateReadingFST);
         } else {
             OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
         }
