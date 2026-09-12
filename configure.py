@@ -497,7 +497,7 @@ config.libs = [
         "cflags": cflags_base + ["-use_lmw_stmw off"],
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "dsp/MaybeResolveSoundHandle.c"),  # 25/26 real word diffs, register-allocation tie - see file's own doc comment for what was tried.
+            Object(Matching, "dsp/MaybeResolveSoundHandle.c"),  # TRUE 100%, closed via permuter (was 25/26 real word diffs) - see file's own doc comment.
             Object(NonMatching, "dsp/MaybeAllocateSoundObject.c"),  # MaybeAllocateSoundObject (0x80102C80-0x80103744, size 0xAC4): first-time decompile, 42.8% fuzzy match - the sound-object pool allocator (lbl_80271530). See file's own top comment.
             Object(Matching, "dsp/MaybeMoveSoundObjectToPendingList.c"),
             Object(NonMatching, "dsp/MaybeDeactivateSoundObject.c"),  # MaybeDeactivateSoundObject/MaybeReleaseSoundObject (0x801037A8-0x80103CD4): first-time decompile (hand-disasm + m2c cross-check). NOT contiguous with fn_80103CD4 (0x80103CD4-0x80103D64, size 0x90) which sits between this file and dsp/MaybeSetSoundObjectTrackParam.c - left unclaimed/out of scope. See file's own top comment for the shared record/list layout and the resolve-handle-to-slot search duplicated (not a real shared subroutine - no `bl`) in all 6 of this cluster's functions.

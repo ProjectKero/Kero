@@ -22,24 +22,32 @@ extern void *lbl_8029C5A0;
  * or -1 if not found in either list. Real caller confirmed: fn_8010A3F8
  * (still unclaimed) calls this twice.
  *
- * NonMatching: real logic/control-flow/offsets confirmed via disasm
- * cross-check (loop-rotation shape matches once written as a `while`
- * loop instead of a `for(;;) { if(...) break; }` infinite loop - the
- * latter compiled to a non-rotated loop, a real structural gap now
- * closed). Remaining 25/26 real word diffs are a register-allocation
- * tie: retail moves the incoming `handle` into its own register and
- * reuses the original register for the masked key throughout, this
- * compile does the opposite - tried forcing the split via an explicit
- * `origHandle` local, byte-identical output either way. Not chased
- * further.
+ * TRUE 100% (was NonMatching: 25/26 real word diffs, after a real
+ * structural fix - the loop needed writing as a `while` rather than a
+ * `for(;;) { if(...) break; }` infinite loop, which had compiled to a
+ * non-rotated loop). Closed via permuter: a register-allocation
+ * perturbation with no confirmed basis in retail's real source - the
+ * repeated `*(u8*)(node+9) & ~0x80000000` masked-byte read (identical
+ * at both return sites) is factored into a tiny `static inline`
+ * helper instead of being written out twice; same computation, same
+ * 2 call sites, no reordering or value change. Verified byte-for-byte
+ * identical to retail via elfutil.py rawdiff after a real
+ * `ninja build/GKREB2/main.dol` rebuild.
  */
+
+/* Permuter-found register-allocation perturbation (see doc comment
+ * above) - not confirmed to reflect retail's real source shape. */
+static inline s32 PermReadMaskedByte(void *node, s32 offset) {
+    return *(u8 *) ((u8 *) node + offset) & ~0x80000000;
+}
+
 s32 MaybeResolveSoundHandle(s32 handle) {
     void *node = lbl_8029C5A4;
     s32 key = handle & 0x7FFFFFFF;
 
     while (node != NULL) {
         if ((u32) *(s32 *) ((u8 *) node + 0xC) == (u32) key) {
-            return (*(u8 *) ((u8 *) node + 9) & ~0x80000000) | (handle & 0x80000000);
+            return PermReadMaskedByte(node, 9) | (handle & 0x80000000);
         }
         node = *(void **) node;
     }
@@ -47,7 +55,7 @@ s32 MaybeResolveSoundHandle(s32 handle) {
     node = lbl_8029C5A0;
     while (node != NULL) {
         if ((u32) *(s32 *) ((u8 *) node + 0xC) == (u32) key) {
-            return (*(u8 *) ((u8 *) node + 9) & ~0x80000000) | (handle & 0x80000000);
+            return PermReadMaskedByte(node, 9) | (handle & 0x80000000);
         }
         node = *(void **) node;
     }
