@@ -416,6 +416,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
+ * @note Match: 74.32%
  *
  * State 0 (GAME_STATE_LOADING)'s real `update` - the hub/menu machine's
  * whole per-frame exoskeleton, driving BOTH real dispatches keyed by the

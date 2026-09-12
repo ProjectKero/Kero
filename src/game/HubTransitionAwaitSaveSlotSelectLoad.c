@@ -30,6 +30,7 @@ extern f32 lbl_8029CC04;
 /**
  * @note Address: 0x80023958
  * @note Size: 0x134
+ * @note Match: 90.77%
  *
  * HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_hubTransitionHandlers - see
  * game/HubTransition.c's own top comment for the full phases 1/4/5
