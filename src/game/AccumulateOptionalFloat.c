@@ -19,10 +19,9 @@ void MaybeAccumulateOptionalFloat(f32 *arg0, f32 farg0) {
 /**
  * @note Address: 0x800A20CC
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * Retail-contiguous sibling of MaybeAccumulateOptionalFloat above:
- * stores 2 floats into `arg0[4]`/`arg0[5]`. No confirmed caller found
- * yet. True 100%.
+ * Stores farg0/farg1 into arg0[4] and arg0[5].
  */
 void fn_800A20CC(f32 *arg0, f32 farg0, f32 farg1) {
     arg0[4] = farg0;

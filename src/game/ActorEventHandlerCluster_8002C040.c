@@ -486,10 +486,9 @@ void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002C52C
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardFourValues1.c, forwarding to fn_8008CA48
- * instead. Target not independently landed.
+ * Forwards to fn_8008CA48 (same shape as game/ForwardFourValues1.c).
  */
 void OpForwardFourValues2(ActorEventRecord *dest, s32 *list) {
     fn_8008CA48(ARG(s32, 4), ARG(s32, 3), ARG(s32, 2), ARG(s32, 1));
@@ -1177,10 +1176,10 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002CEB0
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardGlobalThreeValues1.c, forwarding to fn_800ABF1C
- * instead. Target not independently landed.
+ * Forwards to fn_800ABF1C (same shape as
+ * game/ForwardGlobalThreeValues1.c).
  */
 void MaybeForwardGlobalThreeValues2(ActorEventRecord *dest, s32 *list) {
     fn_800ABF1C(g_actorManager, list[-3], list[-2], list[-1]);

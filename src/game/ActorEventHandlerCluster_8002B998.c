@@ -47,10 +47,11 @@ void MaybeForwardActorInitValue18(s32 unused, void *ctx) {
 /**
  * @note Address: 0x8002B9E0
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Event-forwarder: forwards 3 argSlots values into fn_8004E184, storing
  * its return in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004E184(list[-3], list[-2], list[-1]);
@@ -135,10 +136,10 @@ void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BB6C
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardIntThreeFloats1.c, forwarding to
- * game/SetActorSubStateAnglesAt0x44.c instead.
+ * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
+ * game/ForwardIntThreeFloats1.c).
  */
 void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *list) {
     SetActorSubStateAnglesAt0x44((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
@@ -160,10 +161,11 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BBC8
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
  * fn_80041B44, storing its return in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80041B44(list[-2], *(f32 *) &list[-1]);

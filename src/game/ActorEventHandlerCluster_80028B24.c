@@ -116,10 +116,10 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028C60
  * @note Size: 0x80
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8002860C_text.s).
  * Identical to MaybeQueueActorSpawnA immediately above but pushes onto
- * g_actorManager's +0x20 list instead of +0x24. True 100%.
+ * g_actorManager's +0x20 list instead of +0x24.
  */
 void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *list) {
     u8 *node = (u8 *) list[-2];
@@ -177,10 +177,10 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *list) 
 /**
  * @note Address: 0x80028D28
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_8002B608.c/2.c, forwarding to fn_80031980
- * instead. Target not independently landed.
+ * Forwards to fn_80031980 (same shape as
+ * game/ActorEventHandlerCluster_8002B608.c/2.c).
  */
 void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *list) {
     fn_80031980(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
@@ -211,10 +211,10 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80028D84
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ActorEventHandlerCluster_8002B608.c/2.c/3.c, forwarding to
- * fn_80032148 instead. Target not independently landed.
+ * Forwards to fn_80032148 (same shape as
+ * game/ActorEventHandlerCluster_8002B608.c/2.c/3.c).
  */
 void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
     fn_80032148(ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));

@@ -165,10 +165,11 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002DBCC
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * Forwards lbl_80262AD8[list[-1]-1] to the already-named
- * MaybeSetCurrentActorContext (game/SetCurrentActorContext.c, real
- * `(void *actor)` signature). No result stored. True 100%.
+ * Forwards lbl_80262AD8[list[-1]-1] to MaybeSetCurrentActorContext
+ * (game/SetCurrentActorContext.c, real (void *actor) signature). No
+ * result stored.
  */
 void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

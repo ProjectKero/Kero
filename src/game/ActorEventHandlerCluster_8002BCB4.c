@@ -39,10 +39,10 @@ void OpForwardTwoValues16(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002BD20
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Byte-for-byte identical
- * shape to game/ForwardIntThreeFloats1.c, forwarding to
- * game/SetActorSubStateAnglesAt0x80.c instead.
+ * Forwards to game/SetActorSubStateAnglesAt0x80.c (same shape as
+ * game/ForwardIntThreeFloats1.c).
  */
 void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, s32 *list) {
     SetActorSubStateAnglesAt0x80((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);

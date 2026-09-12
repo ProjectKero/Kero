@@ -89,10 +89,10 @@ void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002DCE4
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * Same list-node-back-link convention as MaybeQueueActorSpawnA/B: `dest`
- * (r3) is a real argument at the call site but never read here; forwards
- * `list`'s own field -4 to fn_800830A8. True 100%.
+ * `dest` is a real argument at the call site but never read here;
+ * forwards `list`'s own field -4 to fn_800830A8.
  */
 void OpForwardIntEvent1(ActorEventRecord *dest, s32 *list) {
     fn_800830A8(ARG(s32, 1));

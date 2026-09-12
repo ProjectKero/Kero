@@ -184,10 +184,11 @@ void OpSetColorFadeWidgetRects(ActorEventRecord *record, s32 *list) {
 /**
  * @note Address: 0x8002A1C4
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Event-forwarder: ORs the 0x40 bit into dest->flags1 and stores
  * list[-1] into dest->field0x18. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
     dest->flags1 |= 0x40;
@@ -197,10 +198,10 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x8002A1DC
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Event-forwarder: stores the already-named MaybeGetEndingStateByte()'s
- * return value into dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * Event-forwarder: stores MaybeGetEndingStateByte()'s return value into
+ * dest->result. Reached only through g_actorInitValueHandlers.
  */
 void OpForwardEndingStateByte(ActorEventRecord *dest) {
     dest->result = MaybeGetEndingStateByte();
@@ -336,9 +337,9 @@ void OpForwardCounterByte0x141(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8002A330
  * @note Size: 0x10
+ * @note Match: 100%
  *
- * Sibling of OpForwardCounterByte0x141 above (retail-contiguous,
- * immediately following it): increments lbl_8029C141 by 1. True 100%.
+ * Increments lbl_8029C141 by 1.
  */
 void OpIncrementCounterByte0x141(void) {
     lbl_8029C141 += 1;
@@ -347,10 +348,9 @@ void OpIncrementCounterByte0x141(void) {
 /**
  * @note Address: 0x8002A340
  * @note Size: 0xC
+ * @note Match: 100%
  *
- * Sibling of OpForwardCounterByte0x141/OpIncrementCounterByte0x141
- * above (retail-contiguous, immediately following them): resets
- * lbl_8029C141 to 0. True 100%.
+ * Resets lbl_8029C141 to 0.
  */
 void OpResetCounterByte0x141(void) {
     lbl_8029C141 = 0;

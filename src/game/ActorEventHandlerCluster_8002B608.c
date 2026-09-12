@@ -22,10 +22,11 @@ extern f32 kDegToRad;
 /**
  * @note Address: 0x8002B608
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Event-forwarder: forwards 2 argSlots values into fn_8005517C, storing
  * its return in dest->result. Reached only through
- * g_actorInitValueHandlers. True 100%. Graduated out of the sweep pile.
+ * g_actorInitValueHandlers.
  */
 void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8005517C(list[-2], list[-1]);
