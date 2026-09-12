@@ -64,6 +64,23 @@ Always rebuild + re-diff EVERY function in the file after moving it, not
 just the one you were fixing - moving lib blocks changes the compiler for
 the whole file at once.
 
+**A "TRUE 100%" match that only reproduces under the file's WRONG
+`mw_version` is not evidence retail used a different compiler for that one
+function - it's a false match, a local maximum from an incorrect build
+config, not a fact to preserve.** The goal is matching retail's real
+build, not maximizing per-function match count under whatever config
+happens to produce it. When moving a whole TU to its correct `mw_version`
+regresses one specific function that was genuinely TRUE 100% under the
+old (wrong) version, don't revert the fix to keep that one function
+green - find the real source-level fix instead (check whether the
+function should be using an idiom/macro its own sibling functions already
+use elsewhere in the same TU, e.g. a hardware-bitfield macro that compiles
+to a direct intrinsic rather than hand-rolled masking MWCC's -O4 has to
+infer through) so it matches genuinely, under the correct compiler. Only
+accept a per-function version exception after concluding the function
+really is compiled differently in retail (rare, and should be surprising
+enough to double-check before accepting).
+
 **`build/compilers/GC/2.6` and `GC/2.7` are this project's OWN packaging
 labels, not real Metrowerks version numbers** - both binaries self-report
 as `Metrowerks C/C++ Compiler ... Version 2.4.7`, differing only in build
