@@ -425,14 +425,14 @@ void cbForStateCheckID2a(u32 intType) {
  * stateCheckID2a (never read in this body either).
  */
 void stateCheckID2(DVDCommandBlock *cmdBlock) {
-    fn_800D75CC(&BB2, 0x20, 0x420, cbForStateCheckID2);
+    DVDLowRead(&BB2, 0x20, 0x420, cbForStateCheckID2);
 }
 
 /**
  * @note Address: 0x800D92DC
  * @note Size: 0x114
  *
- * fn_800D75CC's callback for the stateCheckID2 read above. Same fatal
+ * DVDLowRead's callback for the stateCheckID2 read above. Same fatal
  * (0x10)/bit1-error(fixed code 0x1234567, DVDLowStopMotor(cbForStateError))
  * preamble as dvd_10.c's cbForUnrecoveredErrorRetry, then the same
  * Canceling/CancelCallback/ResumeFromHere/DummyCommandBlock cancel-resume
@@ -481,7 +481,7 @@ extern OSBootInfo *bootInfo;
  * sets DVDLastState to stateReadingFST, resets NumInternalRetry, and
  * either panics (if the new disc's FST won't fit the existing
  * bootInfo->fst_max_length budget) or re-reads the FST from disc
- * (fn_800D75CC/DVDLowRead, BB2.fst_position for BB2.fst_length bytes
+ * (DVDLowRead, BB2.fst_position for BB2.fst_length bytes
  * rounded up to 32, into bootInfo->fst_location, chaining to
  * cbForStateReadingFST - both landed in dolphin/dvd/dvd_3.c).
  */
@@ -493,7 +493,7 @@ void cbForStateCheckID2(u32 intType) {
         NumInternalRetry = 0;
 
         if (bootInfo->fst_max_length >= BB2.fst_length) {
-            fn_800D75CC(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, cbForStateReadingFST);
+            DVDLowRead(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, cbForStateReadingFST);
         } else {
             OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
         }
@@ -507,7 +507,7 @@ void cbForStateCheckID2(u32 intType) {
  * @note Address: 0x800D94D4
  * @note Size: 0xFC
  *
- * fn_800D75CC's (DVDLowRead's) callback for the stateCheckID2 cluster's
+ * DVDLowRead's callback for the stateCheckID2 cluster's
  * final disc-verification read. Same fatal(0x10)/bit0-retry/else-
  * re-request shape as the rest of this cluster; on retry, same Canceling/
  * CancelCallback/ResumeFromHere(=0 here)/DummyCommandBlock machinery,

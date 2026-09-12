@@ -40,7 +40,7 @@ void stateReadingFST(DVDCommandBlock *cmdBlock) {
         OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
     }
 
-    fn_800D75CC(bootInfo->fst_location, (BB2.fst_length + 0x1F) & ~0x1F, BB2.fst_position, cbForStateReadingFST);
+    DVDLowRead(bootInfo->fst_location, (BB2.fst_length + 0x1F) & ~0x1F, BB2.fst_position, cbForStateReadingFST);
 }
 
 /**

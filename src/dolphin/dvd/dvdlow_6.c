@@ -160,7 +160,7 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
         s32 n = NextCommandNumber;
         if (cmdList[n].cmd == 1) {
             NextCommandNumber++;
-            fn_800D743C(cmdList[n].addr, cmdList[n].length, cmdList[n].offset, cmdList[n].callback);
+            IssueRead(cmdList[n].addr, cmdList[n].length, cmdList[n].offset, cmdList[n].callback);
             return;
         } else if (cmdList[n].cmd == 2) {
             NextCommandNumber++;

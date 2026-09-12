@@ -12,8 +12,7 @@ u8 WorkAroundType[0x4];  /* was lbl_8029C2CC */
 u8 WorkAroundSeekLocation[0x4];  /* was lbl_8029C2D0 */
 static u8 gap4_0_8029C2D4_bss[0x4];
 u8 LastReadFinished[0x8];  /* was lbl_8029C2D8 */
-u8 lbl_8029C2E0[0x4];
-u8 lbl_8029C2E4[0x4];
+u8 LastReadIssued[0x8];  /* was lbl_8029C2E0/lbl_8029C2E4 */
 u8 LastCommandWasRead[0x4];  /* was lbl_8029C2E8 */
 u8 NextCommandNumber[0x4];  /* was lbl_8029C2EC */
 u8 BootInfo[0x4];  /* was lbl_8029C2F0 */

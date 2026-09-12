@@ -38,10 +38,9 @@ BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callba
 BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
 BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 
-/* Almost certainly DVDLowRead by call shape/position (both real callers'
- * own comments already call it that) - not renamed since its own body
- * isn't independently landed/confirmed yet, only inferred from callers. */
-BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
+/* Real body landed in dolphin/dvd/dvdlow_5.c (was fn_800D75CC) - confirmed
+ * via disasm cross-check against pikmin2's own dvdlow.c DVDLowRead. */
+BOOL DVDLowRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
 /* Higher-level DVD API (not DVDLow*), real names per
  * src/dolphin/os/OSReboot.c's own comment (its sole real caller). DVDResume
@@ -50,10 +49,12 @@ BOOL fn_800D75CC(void *addr, u32 length, u32 offset, DVDLowCallback callback);
  * fn_800DAE90) and __DVDPrepareResetAsync (was fn_800DAF88) landed in
  * dolphin/dvd/dvd_10.c - real prototypes now live in dolphin/dvd.h. */
 
-/* ProcessNextCommand()'s "Read" dispatch target (real name per pikmin2's
- * own dvdlow.c static Read()) - real address confirmed (both
- * dolphin/dvd/dvdlow_6.c's inlined copy and dolphin/dvd/ProcessNextCommand.c's
- * own real call site), not yet independently landed/decompiled itself. */
-void fn_800D743C(void *addr, u32 length, u32 offset, DVDLowCallback callback);
+/* ProcessNextCommand()'s "Read" dispatch target (pikmin2's own dvdlow.c
+ * calls this static Read() - renamed IssueRead here since a bare "Read"
+ * is dangerously generic for a real global symbol). Real body landed in
+ * dolphin/dvd/dvdlow_5.c (was fn_800D743C) - confirmed via disasm
+ * cross-check (both dolphin/dvd/dvdlow_6.c's inlined copy and
+ * dolphin/dvd/ProcessNextCommand.c's own real call site). */
+void IssueRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
 #endif

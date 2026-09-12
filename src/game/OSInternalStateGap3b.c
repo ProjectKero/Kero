@@ -13,6 +13,6 @@
 u8 __DBInterface[0x4];  /* was lbl_8029C2A0 */
 u8 DBVerbose[0x4];  /* was lbl_8029C2A4 */
 u8 StopAtNextInt[0x4];  /* was lbl_8029C2A8 */
-u8 lbl_8029C2AC[0x4];
+u8 LastLength[0x4];  /* was lbl_8029C2AC */
 u8 Callback[0x4];  /* was lbl_8029C2B0 */
 u8 ResetCoverCallback[0x4];  /* was lbl_8029C2B4 */

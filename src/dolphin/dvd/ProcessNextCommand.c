@@ -40,7 +40,7 @@ void ProcessNextCommand(void) {
 
     if (CommandList[n].cmd == 1) {
         NextCommandNumber++;
-        fn_800D743C(CommandList[n].addr, CommandList[n].length, CommandList[n].offset, CommandList[n].callback);
+        IssueRead(CommandList[n].addr, CommandList[n].length, CommandList[n].offset, CommandList[n].callback);
     } else if (CommandList[n].cmd == 2) {
         NextCommandNumber++;
         DVDLowSeek(CommandList[n].offset, CommandList[n].callback);

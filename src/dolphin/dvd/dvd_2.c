@@ -240,7 +240,7 @@ void stateBusy(DVDCommandBlock* block)
         } else {
             __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
             block->current_transfer_size = DVDMIN(block->length - block->transferred_size, 0x80000);
-            fn_800D75CC((u8*)block->buffer + block->transferred_size, block->current_transfer_size,
+            DVDLowRead((u8*)block->buffer + block->transferred_size, block->current_transfer_size,
                         block->offset + block->transferred_size, cbForStateBusy);
         }
         break;
