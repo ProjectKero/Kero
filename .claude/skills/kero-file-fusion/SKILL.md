@@ -1,6 +1,6 @@
 ---
 name: kero-file-fusion
-description: Use when merging numbered split files (foo.c/foo_2.c/foo_3.c or address-contiguous fragments) back into one canonical file in the Kero decomp project - covers how to find real candidates, the mechanics, and the checks that catch cross-TU bugs a merge exposes. As of 2026-09-12, prioritize OS/SDK clusters with a known real TU boundary over anonymous game/ address-contiguity.
+description: Use when merging numbered split files (foo.c/foo_2.c/foo_3.c or address-contiguous fragments) back into one canonical file in the Kero decomp project - covers how to find real candidates, the mechanics, and the checks that catch cross-TU bugs a merge exposes. Prioritize OS/SDK clusters with a known real TU boundary over anonymous game/ address-contiguity.
 ---
 
 # File fusion (Kero decomp)
@@ -10,18 +10,14 @@ address-contiguity (or shared real-TU identity) was noticed. Merging them
 back to match the real retail single-file structure isn't just tidiness -
 see "Why bother" below.
 
-## Where to spend NEW fusion effort (2026-09-12 redirect)
+## Where to spend fusion effort
 
 **Prioritize OS/SDK clusters with a concretely-known real TU boundary over
-blind anonymous `game/fn_*.c` address-contiguity.** User's own words: "the
-goal is to fuse together functions which seem like they should be part of
-the same TU. I would focus on things where we know the TU boundaries more
-concretely, like OS or SDK. If it's a bunch of unnamed functions it's hard
-to be sure - or if you are sure, name them so I can see it." Blind
-address-contiguity fusion of unnamed `game/` functions is reversible and
-low-risk, but isn't what to spend NEW effort on - if you do it anyway (or
-need to), name the functions first so confidence is visible, not just
-implied by proximity.
+blind anonymous `game/fn_*.c` address-contiguity.** Fusing unnamed `game/`
+functions purely because they're address-contiguous is reversible and
+low-risk, but isn't where confidence is highest - if merging unnamed
+functions anyway, name them first so the confidence level is visible, not
+just implied by proximity.
 
 **Finding real SDK/OS candidates**: scan for numbered-suffix clusters under
 `src/dolphin/` specifically:
@@ -57,7 +53,7 @@ one retail TU can carry a genuinely MISMATCHED signature across their
 `extern` declarations that separate compilation never cross-checks (each
 side's own TU only cares about its own prototype) - the merge forces both
 into one TU and MWCC's redeclaration-conflict error catches it immediately.
-Also confirmed twice: two files independently defining the identical
+The same applies to two files each independently defining the identical
 absolute-address global (a duplicate hardware-register/global definition
 across files that were really one TU) - check for this explicitly on every
 merge (grep both files for any non-`extern` global/bitfield definition, not

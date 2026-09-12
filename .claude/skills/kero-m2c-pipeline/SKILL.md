@@ -40,9 +40,6 @@ decomp (see `kero_reference_decomps` memory: `C:\Dev\tww`, `C:\Dev\ac-decomp`,
      build/GKREB2/asm/auto_XX_..._text.s
    ```
 
-Quality observed: genuinely useful, not just noise - m2c's raw output has
-been enough to cold-identify a function purely from its reconstructed
-control flow/struct-offset shape before ever opening a reference source.
 Types show as `unkNN` field-offset guesses when the context lacks a real
 struct definition - still enough to hand-map against a reference decomp's
 real struct.

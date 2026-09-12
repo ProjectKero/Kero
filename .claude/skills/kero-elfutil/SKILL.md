@@ -10,13 +10,9 @@ writing a fresh one-off ELF parser or disasm script.**
 
 Import: `sys.path.insert(0, "tools"); from elfutil import ...`
 
-Requires **capstone v6** (`pip install "capstone>=6.0.0a"`, e.g. `6.0.0a10`
-- NOT v5; v5's PPC backend has real bugs this project hit and filed
-upstream: `fcmpo`/`fcmpu` failed to decode, Gekko paired-single opcodes got
-silently mis-decoded as unrelated POWER ISA VSX instructions instead of
-erroring). v6 prints branch mnemonics in LLVM-style aliases (`bt eq,`)
-instead of v5's GNU-as style (`beq`) - same instructions, no option to
-force the old style.
+Requires `pip install "capstone>=6.0.0a"` (e.g. `6.0.0a10`). Branch
+mnemonics print in LLVM-style aliases (`bt eq,` rather than `beq`) - same
+instructions, just that alias family.
 
 ## Functions
 

@@ -7,11 +7,8 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 **Meta-rule: never accept a register/codegen tie-break as permanent without
 exhausting these levers AND a real permuter run** (see
-`kero-permuter-workflow`). Three separate plateaus in this project's history
-were each called "confirmed unfixable" after only a handful of manual tries
-and were each solved by one non-obvious change once pushed further. Try
-roughly in this order (cheapest/most general first); some cases needed TWO
-independent fixes stacked.
+`kero-permuter-workflow`). Try roughly in the order below (cheapest/most
+general first); some cases need TWO independent fixes stacked.
 
 **Meta-rule 2: never accept a mismatched/inconsistent `extern` signature
 across call sites as "technical debt."** Re-verify from fresh ground-truth
@@ -52,25 +49,16 @@ consolidate onto the real shared type in the same pass.
   concluding unfixable - not a guarantee (one 131-instruction case ran
   11,000+ permuter iterations with this symptom and never closed).
 - **Linkage (`static` vs non-static/extern) is a real codegen-shape lever,
-  not just a link-scope cosmetic choice - verify with a real rebuild, don't
-  assume it's free either way.** Confirmed directly in this project: after
-  fusing two per-function split files (each with its own `static` helper,
-  each called from exactly ONE site and therefore always fully inlined with
-  zero out-of-line trace, confirmed via `nm`) back into one TU with a SINGLE
-  shared definition now called from TWO sites, several NonMatching
-  functions' compiled SIZES changed and a genuinely new out-of-line copy of
-  the (no-longer-singly-used) helper appeared - CodeWarrior only aggressively
-  inlines a `static` function when it has exactly one call site. This can
-  cut both ways (a linkage change can make a NonMatching function's shape
-  budge CLOSER to retail, not just further away) - **treat a codegen shift
-  from a linkage change as a real experiment to run and verify via
-  `report.json`/`rawdiff` per function, not something to assume is safe or
-  unsafe without checking.** Always verify via the proper method in
-  `kero-verification-discipline` (fresh `src/` recompile vs `obj/`,
-  unpacking `raw_bytes_match`'s tuple return) - a same-looking `report.json`
-  fuzzy% after a linkage change can be STALE if the report step didn't
-  actually pick up a fresh compile; confirm via `nm` symbol sizes directly
-  if numbers look suspiciously unchanged after an edit that should matter.
+  not a free/cosmetic choice - CodeWarrior only aggressively inlines a
+  `static` function when it has exactly one call site.** A helper shared by
+  2+ call sites in the same TU can get a real out-of-line copy where a
+  single-call-site version would be fully inlined, or vice versa. This can
+  move a NonMatching function's shape closer to retail OR further away -
+  treat a linkage change as a real experiment, verified per function via
+  `kero-verification-discipline`'s method (fresh `src/` recompile vs `obj/`,
+  `raw_bytes_match`'s unpacked tuple), not something assumed safe either
+  way. Confirm via `nm` symbol sizes directly rather than trusting
+  `report.json` alone - a stale report step can otherwise look unchanged.
 
 ## Statement-order and computation-order levers
 
@@ -176,10 +164,9 @@ the first 4 as a float) before judging a double-sized hit.
   never does, regardless of hoisting.
 - **Before accepting "retail spills X into a callee-saved register, ours
   reloads fresh" (or the reverse) - independently re-derive which side
-  actually does the spilling from raw disasm before trying any lever.** This
-  framing has been found INVERTED twice in this project's history - the fix
-  (and whether one's even needed) is opposite depending on which direction
-  is true. Don't inherit an earlier pass's framing uncritically.
+  actually does the spilling from raw disasm before trying any lever.** The
+  fix (and whether one's even needed) is opposite depending on which
+  direction is true - don't inherit an earlier pass's framing uncritically.
 - **`switch` vs chained `if/else if` produce genuinely different branch
   shapes** even when logically identical - a real `switch` can lower to an
   ordered range-check chain while `if/else if` lowers to sequential

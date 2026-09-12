@@ -7,14 +7,13 @@ description: Use before accepting any "confirmed unfixable -O4 codegen gap" in t
 
 **Standing rule: before accepting ANY "confirmed unfixable -O4 gap" or
 trusting a "true 100%" claim, check whether the file/function is compiling
-under the RIGHT build config.** This is a recurring, high-value bug class
-in this project - files get placed in a lib block for LINK-ORDER reasons
-that don't match their real historical compile config, silently making
-genuine gaps look unfixable (or genuine matches look broken). Confirmed in
-every direction: `dolphin/*` files misplaced in `game/sweep`'s temporary
-linker-workaround version, plain `game/*` files misplaced in a `dolphin/*`
-block's version, and files whose SOURCE matches a reference project
-byte-for-byte but whose CFLAGS differ.
+under the RIGHT build config.** Files get placed in a lib block for
+LINK-ORDER reasons that don't match their real historical compile config,
+silently making genuine gaps look unfixable or genuine matches look
+broken - in either direction: `dolphin/*` files misplaced in `game/sweep`'s
+temporary linker-workaround version, plain `game/*` files misplaced in a
+`dolphin/*` block's version, or files whose SOURCE matches a reference
+project byte-for-byte but whose CFLAGS differ.
 
 ## How to check
 
