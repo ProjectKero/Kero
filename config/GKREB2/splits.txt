@@ -3495,6 +3495,9 @@ game/fn_8012C5C4.c:
 game/BuildAabbCorners.c:
 	.text       start:0x8012C780 end:0x8012C874
 
+game/fn_8012C874.c:
+	.text       start:0x8012C874 end:0x8012C8F4
+
 game/BuildNodeWorldAabbCorners.c:
 	.text       start:0x8012C8F4 end:0x8012CAB0
 
