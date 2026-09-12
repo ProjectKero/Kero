@@ -31,8 +31,9 @@ void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
 /**
  * @note Address: 0x80135250
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * True 100%. Tests bit `list[-1] & 7` of byte `list[-1] >> 3` in
+ * Tests bit `list[-1] & 7` of byte `list[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
  * bit's value) into record->result. Read-only - unlike
  * game/OpClearBitFlagInRecordArray1.c's OpClearBitFlagInRecordArray1,

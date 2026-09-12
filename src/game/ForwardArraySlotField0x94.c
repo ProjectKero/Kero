@@ -4,12 +4,12 @@
 /**
  * @note Address: 0x8002AB8C
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * true 100% - real struct-array subscript (see game/GameState.h's
- * PlayerRecord). Sibling of MaybeForwardArraySlotField0x9C - same
- * (owner, list) event-forwarder shape and g_levelData per-player
- * records, but sets that player record's own +0x94 byte field
- * instead.
+ * Real struct-array subscript (see game/GameState.h's PlayerRecord).
+ * Sibling of MaybeForwardArraySlotField0x9C - same (owner, list)
+ * event-forwarder shape and g_levelData per-player records, but sets
+ * that player record's own +0x94 byte field instead.
  */
 void MaybeForwardArraySlotField0x94(void *owner, void *list) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;

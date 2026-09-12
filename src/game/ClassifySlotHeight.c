@@ -29,12 +29,13 @@ s32 MaybeClassifySlotHeight(void *ctx) {
 /**
  * @note Address: 0x8007860C
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * Reads a s32 from the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x28. Confirmed caller is
- * MaybeForwardValueToDestField0x10_4 (game/ActorEventHandlerCluster_8002D488.c),
- * reached only through g_actorInitValueHandlers. True 100%. Graduated
- * out of the sweep pile.
+ * MaybeForwardValueToDestField0x10_4
+ * (game/ActorEventHandlerCluster_8002D488.c), reached only through
+ * g_actorInitValueHandlers.
  */
 s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

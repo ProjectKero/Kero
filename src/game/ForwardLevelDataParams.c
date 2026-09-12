@@ -9,12 +9,13 @@
 /**
  * @note Address: 0x80025E70
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * True 100%. First of a cohesive trio (see MaybeForwardLevelDataParams2/1
- * below, retail-contiguous) forwarding argSlots values plus g_levelData
- * into a helper's own request-block-style call: 2-arg variant, forwards
- * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only through
- * g_actorInitValueHandlers.
+ * First of a cohesive trio (see MaybeForwardLevelDataParams2/1 below,
+ * retail-contiguous) forwarding argSlots values plus g_levelData into
+ * a helper's own request-block-style call: 2-arg variant, forwards
+ * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only
+ * through g_actorInitValueHandlers.
  */
 void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
 

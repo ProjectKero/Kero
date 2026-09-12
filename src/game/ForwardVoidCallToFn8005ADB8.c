@@ -7,12 +7,12 @@
 /**
  * @note Address: 0x8002E5C8
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Entry 246 of the 508-entry g_actorInitValueHandlers dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent void(void)
- * forwarder to still-undecompiled fn_8005ADB8 - both dispatcher args are
- * dead. True 100% - graduated out of the sweep pile (was
- * game/sweep/sweep_8002E5C8.c).
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * void(void) forwarder to still-undecompiled fn_8005ADB8 - both
+ * dispatcher args are dead.
  */
 void Thunk_8002E5C8(ActorEventRecord *record, void *list) {
     fn_8005ADB8();

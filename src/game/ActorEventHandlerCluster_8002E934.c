@@ -512,12 +512,13 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list) {
 /**
  * @note Address: 0x8002F0A4
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * `record` is unused. Looks up lbl_80262AD8[list[-4]-1] and
- * lbl_80262AD8[list[-3]-1], forwards them to fn_8004CF58, then forwards
- * that return plus a Vec3 (list[-2], the constant lbl_8029CFE0,
- * list[-1]) to the already-named MaybeSetActorExtraDataVec3Field0x54
- * (game/SetActorExtraDataVec3Field0x54.c). True 100%.
+ * lbl_80262AD8[list[-3]-1], forwards them to fn_8004CF58, then
+ * forwards that return plus a Vec3 (list[-2], the constant
+ * lbl_8029CFE0, list[-1]) to MaybeSetActorExtraDataVec3Field0x54
+ * (game/SetActorExtraDataVec3Field0x54.c).
  */
 void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;

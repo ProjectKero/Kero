@@ -57,12 +57,11 @@ void MaybeCacheTwoWordsFromCtx(void *ctx) {
 /**
  * @note Address: 0x8011E248
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Clears lbl_8029C6A4, the DSP command-stream "extra-offset-mode"
  * flag documented in dsp/BuildDspCommandBuffer.c (which reads that
- * same global). No confirmed caller found yet. True 100%. Graduated
- * out of the sweep pile. Address-contiguous with
- * MaybeCacheTwoWordsFromCtx above, fused into this file.
+ * same global).
  */
 void fn_8011E248(void) {
     extern s32 lbl_8029C6A4;

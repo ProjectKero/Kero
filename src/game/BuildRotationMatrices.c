@@ -79,12 +79,12 @@ void *fn_80142080(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x801420F8
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Sibling of fn_80142080 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
  * Y-axis (XZ-plane) rotation submatrix (`dst[0][0]=cos,
- * dst[0][2]=-sin, dst[2][0]=sin, dst[2][2]=cos`). No confirmed caller
- * found yet. True 100%.
+ * dst[0][2]=-sin, dst[2][0]=sin, dst[2][2]=cos`).
  */
 void *fn_801420F8(Mtx44 dst, f32 farg0) {
     f32 spC;
@@ -104,12 +104,12 @@ void *fn_801420F8(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x80142170
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Sibling of fn_801420F8 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
  * X-axis (YZ-plane) rotation submatrix (`dst[1][1]=cos,
- * dst[1][2]=sin, dst[2][1]=-sin, dst[2][2]=cos`). No confirmed caller
- * found yet. True 100%.
+ * dst[1][2]=sin, dst[2][1]=-sin, dst[2][2]=cos`).
  */
 void *fn_80142170(Mtx44 dst, f32 farg0) {
     f32 spC;
