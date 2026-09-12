@@ -267,20 +267,20 @@ s32 GXGetTexObjFmt(GXTexObj *obj) {
  * @note Address: 0x800EDEB0
  * @note Size: 0x18
  *
- * Direct port of pikmin2's real GXGetTexObjMipMap. 90% fuzzy - a genuine
- * single-instruction -O4 tie-break: retail extracts the final boolean bit
- * via `extrwi r3,r0,8,19`, this compile via `srwi r3,r0,5` - both compute
- * the identical value (cntlzw's result only occupies 0-32, so an 8-bit
- * field extraction starting at bit 19 and a plain 5-bit right-shift land
- * on the same bit), just a different MWCC instruction-selection choice
- * for the same boolean-materialization idiom. Tried a `(x&1)-1==0` form
- * (matches retail's exact extrwi shape but adds a spurious `neg`) and an
- * intermediate `BOOL result = ...` local (no effect) - neither closed it;
- * a permuter run is the reasonable next step, not chased further here.
+ * Direct port of pikmin2's real GXGetTexObjMipMap. Byte-identical.
+ * Landed via decomp-permuter (129k+ iterations, genetic mode) after two
+ * hand-written variants failed to close a 1-instruction residual: retail
+ * extracts the boolean via `extrwi r3,r0,8,19`, and plain `(pObj->flags &
+ * 1) == 1` compiled to a `srwi r3,r0,5` instead - same value, different
+ * MWCC instruction-selection choice. Masking the comparison result with
+ * `& 0xFFu` is what tips MWCC into retail's exact idiom; this is an
+ * artificial register-allocator perturbation with no confirmed basis in
+ * retail's real source - it changes codegen only, not the boolean value
+ * (0/1 is unaffected by an `& 0xFF` mask).
  */
 BOOL GXGetTexObjMipMap(GXTexObj *obj) {
     GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
-    return (pObj->flags & 1) == 1;
+    return ((pObj->flags & 1) == 1) & 0xFFu;
 }
 
 /**
