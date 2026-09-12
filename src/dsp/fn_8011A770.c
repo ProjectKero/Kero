@@ -6,6 +6,7 @@
 #include "dsp/fn_801190AC.h"
 #include "dsp/fn_8011A274.h"
 #include "dsp/fn_8011A3C0.h"
+#include "game/MaybeGetValidVoiceIndex.h"
 
 /* extern-sweep note: args confirmed real via ground-truth disasm (see
  * game/sweep/sweep_8010A6E8.c's own comment on both). Declared f32 return
@@ -19,7 +20,6 @@ extern f32 Thunk_8010A6E8(u8 arg0, void *arg1);
 extern f32 Thunk_8010A708(u8 arg0, void *arg1, s32 arg2);
 extern s32 fn_80108F34(u16 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
 extern void fn_80109248(s32 arg0);
-extern s32 fn_8010A1D8(s32 arg0);
 
 extern u32 lbl_8028D4F0[];
 extern u8 lbl_8028D8F0[];
@@ -57,7 +57,7 @@ extern f32 lbl_8029FC98;
  *       point reached) branches into a small state machine handling
  *       loop-restart/stop/crossfade-continue depending on further bits
  *       (1/0x40/0x4/2); otherwise polls the currently-held voice via
- *       fn_8010A1D8 and marks it stopped (bit 0x20000 or 0x40000
+ *       MaybeGetValidVoiceIndex and marks it stopped (bit 0x20000 or 0x40000
  *       depending on bit 2) if the voice already finished. If still
  *       playing (+0x3C != -1), maintains a small (lbl_8028D4F0, up to
  *       some max count tracked by lbl_8029C6C2) "active sample" summary
@@ -202,7 +202,7 @@ void fn_8011A770(void) {
                         goto block42;
                     }
                 } else {
-                    s32 voice = fn_8010A1D8(M2C_FIELD(node, s32 *, 0x3C));
+                    s32 voice = MaybeGetValidVoiceIndex(M2C_FIELD(node, s32 *, 0x3C));
                     M2C_FIELD(node, s32 *, 0x3C) = voice;
                     if (voice == -1) {
                         u32 f2 = M2C_FIELD(node, u32 *, 0x10);

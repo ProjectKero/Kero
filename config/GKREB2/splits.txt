@@ -3123,6 +3123,9 @@ game/SoundCriticalSectionWrapperTriple.c:
 game/fn_8010A154.c:
 	.text       start:0x8010A154 end:0x8010A1D8
 
+game/MaybeGetValidVoiceIndex.c:
+	.text       start:0x8010A1D8 end:0x8010A218
+
 game/StartVoiceFadeSafe.c:
 	.text       start:0x8010A218 end:0x8010A278
 

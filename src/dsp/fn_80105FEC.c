@@ -5,6 +5,7 @@
 #include "dsp/fn_80105B50.h"
 #include "dsp/fn_80106B88.h"
 #include "dsp/fn_80109800.h"
+#include "game/MaybeGetValidVoiceIndex.h"
 
 /* Sound-object record fields confirmed by cross-reference against
  * dsp/MaybeAllocateSoundObject.c (same struct, same lbl_8029C59C free-list/
@@ -34,7 +35,6 @@ extern f64 lbl_8029FB48;
 
 extern f64 Thunk_800FE98C(f32 arg0);
 extern void fn_80109248(s32 arg0);
-extern s32 fn_8010A1D8(void);
 
 /**
  * @note Address: 0x80105FEC
@@ -74,7 +74,10 @@ extern s32 fn_8010A1D8(void);
  *    (unkC <= a per-index ramp-carry field) back onto the unkE6C pool via
  *    fn_80109248, then (if nothing is still in unkE64/unkE68) drains
  *    unkE6C itself onto the global lbl_8029C594 freelist, gated by
- *    fn_8010A1D8() returning -1 and the node's own unk8 not being -1.
+ *    MaybeGetValidVoiceIndex(n->unk8) returning -1 and the node's own
+ *    unk8 not being -1 (a real dropped-arg fix - both call sites
+ *    genuinely pass n->unk8, still live in r3 at each `bl`, not a
+ *    0-arg call as previously guessed).
  *  - advances 2 (single-voice) or 16 (multi-voice) 0x38-stride
  *    accumulator/carry pairs (+0x1508/+0x150C and +0x1510/+0x1514) by
  *    +0x14F4.. rate fields, and cycles unkEE2 through [0,5).
@@ -190,7 +193,7 @@ void fn_80105FEC(s32 arg0) {
                 void *n = M2C_FIELD(obj, void **, 0xE6C);
                 while (n != NULL) {
                     void *next = M2C_FIELD(n, void **, 0x0);
-                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (fn_8010A1D8() == -1)) {
+                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (MaybeGetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
                         void *nn = M2C_FIELD(n, void **, 0x0);
                         void *pp = M2C_FIELD(n, void **, 0x4);
                         if (nn != NULL) {
@@ -304,7 +307,7 @@ void fn_80105FEC(s32 arg0) {
                 void *n = M2C_FIELD(obj, void **, 0xE6C);
                 while (n != NULL) {
                     void *next = M2C_FIELD(n, void **, 0x0);
-                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (fn_8010A1D8() == -1)) {
+                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (MaybeGetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
                         void *nn = M2C_FIELD(n, void **, 0x0);
                         void *pp = M2C_FIELD(n, void **, 0x4);
                         if (nn != NULL) {
