@@ -87,7 +87,6 @@ static DSError TRKPPCAccessPairedSingleRegister(void *srcDestPtr, u32 psr, BOOL 
  * right after this file's own TRKExceptionStatus/gTRKExceptionStatus
  * declaration - it needs that real type, and this function is prepended
  * ahead of it textually. */
-extern DSError fn_800F10B4(MessageBuffer *msg, u64 *data); /* TRKReadBuffer1_ui64, see this file's own extern below */
 
 /* real SDK data, verbatim (projectPiki/pikmin2's own
  * MetroTRK/memmap.h) - a single all-encompassing range, which is why
@@ -164,7 +163,7 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
             TRKPPCAccessPairedSingleRegister(&valueBuf, i, read);
             err = TRKAppendBuffer1_ui64(b, valueBuf);
         } else {
-            fn_800F10B4(b, &valueBuf);
+            TRKReadBuffer1_ui64(b, &valueBuf);
             TRKPPCAccessPairedSingleRegister(&valueBuf, i, read);
         }
 
@@ -179,16 +178,6 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
     gTRKExceptionStatus = savedException;
     return err;
 }
-
-/* still-unclaimed msgbuf.c-cluster array-loop/64-bit helpers (ac-decomp's
- * own TRKAppendBuffer_ui32/TRKReadBuffer_ui32/TRKReadBuffer1_ui64, real
- * addresses 0x800F139C/0x800F0F2C/0x800F10B4 confirmed via direct disasm
- * of this file's own TRKTargetAccessDefault/Extended1/FP bl targets) -
- * not yet independently named in symbols.txt, referenced by their
- * current fn_ placeholder names. */
-extern DSError fn_800F139C(MessageBuffer *msg, u32 *data, u32 count); /* TRKAppendBuffer_ui32 */
-extern DSError fn_800F0F2C(MessageBuffer *msg, u32 *data, u32 count); /* TRKReadBuffer_ui32 */
-extern DSError fn_800F10B4(MessageBuffer *msg, u64 *data); /* TRKReadBuffer1_ui64 */
 
 /* Real SDK function, verbatim (ac-decomp/pikmin2's own targimpl.c) - real
  * address 0x800F54F4, confirmed via disasm of TRKTargetAccessFP's own
@@ -231,9 +220,9 @@ DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *len
     *length = count * sizeof(u32);
 
     if (read) {
-        error = fn_800F139C(msg, data, count);
+        error = TRKAppendBuffer_ui32(msg, data, count);
     } else {
-        error = fn_800F0F2C(msg, data, count);
+        error = TRKReadBuffer_ui32(msg, data, count);
     }
 
     if (gTRKExceptionStatus.exceptionDetected) {
@@ -275,7 +264,7 @@ DSError TRKTargetAccessFP(u32 first, u32 last, MessageBuffer *msg, u32 *length, 
             fn_800F54F4(&temp, current, read);
             error = TRKAppendBuffer1_ui64(msg, temp);
         } else {
-            fn_800F10B4(msg, &temp);
+            TRKReadBuffer1_ui64(msg, &temp);
             error = fn_800F54F4(&temp, current, read);
         }
     }
@@ -334,7 +323,7 @@ DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *l
         *length += count * sizeof(u32);
 
         if (read) {
-            error = fn_800F139C(msg, data, count);
+            error = TRKAppendBuffer_ui32(msg, data, count);
         } else {
             if (data <= (u32 *) (gTRKCPUState + 0x1ec) && (data + count - 1) >= (u32 *) (gTRKCPUState + 0x1e8)) {
                 gTRKRestoreFlags[0] = 1;
@@ -344,7 +333,7 @@ DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *l
                 gTRKRestoreFlags[1] = 1;
             }
 
-            error = fn_800F0F2C(msg, data, count);
+            error = TRKReadBuffer_ui32(msg, data, count);
         }
     }
 

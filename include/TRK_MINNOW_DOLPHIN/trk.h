@@ -171,6 +171,9 @@ DSError TRKMessageSend(MessageBuffer *msg);
 DSError TRKReadBuffer(MessageBuffer *msg, void *data, u32 length);
 DSError TRKReadBuffer1_ui16(MessageBuffer *msg, u16 *out);
 DSError TRKReadBuffer1_ui32(MessageBuffer *msg, u32 *out);
+DSError TRKReadBuffer1_ui64(MessageBuffer *msg, u64 *data);
+DSError TRKReadBuffer_ui32(MessageBuffer *msg, u32 *data, u32 count);
+DSError TRKReadBuffer_ui8(MessageBuffer *msg, u8 *data, u32 count);
 DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, u32 length);
 DSError TRKAppendBuffer1_ui16(MessageBuffer *msg, u16 data);
 

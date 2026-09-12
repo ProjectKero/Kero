@@ -34,6 +34,97 @@ static DSError ReadBufferLocal(MessageBuffer *msg, void *data, u32 length) {
 }
 
 /**
+ * @note Address: 0x800F0F2C
+ * @note Size: 0xF0
+ *
+ * Fills the previously-unclaimed gap right after msg.c's own end
+ * (extending this file's own range backward - this is genuinely
+ * TRKReadBuffer_ui32, TRKAppendBuffer_ui32's read-side counterpart).
+ * Real ac-decomp/pikmin2 source, confirmed via exact 0xF0-byte size
+ * match plus 2 already-existing real callers (targimpl_6.c/support.c,
+ * both referencing this address by its own fn_800F0F2C placeholder name
+ * with a comment already suspecting this identity). Calls this file's
+ * own TRKReadBuffer1_ui32 (below) - same-TU visibility lets -inline
+ * auto fold it away here even though it also has other, real cross-TU
+ * callers elsewhere that keep a genuine `bl`.
+ */
+DSError TRKReadBuffer_ui32(MessageBuffer *msg, u32 *data, u32 count) {
+    DSError err;
+    s32 i;
+
+    for (i = 0, err = DS_NoError; err == DS_NoError && i < count; i++) {
+        err = TRKReadBuffer1_ui32(msg, &data[i]);
+    }
+
+    return err;
+}
+
+/**
+ * @note Address: 0x800F101C
+ * @note Size: 0x98
+ *
+ * Fills the previously-unclaimed gap right after msg.c's own end,
+ * appended contiguous with TRKReadBuffer_ui32 above. Real ac-decomp/
+ * pikmin2 source, confirmed via exact 0x98-byte size match plus an
+ * already-existing real caller (support.c, referencing this address by
+ * its own fn_800F101C placeholder name with a comment already
+ * suspecting this identity). Calls this file's own TRKReadBuffer1_ui8
+ * (below), same same-TU inlining as TRKReadBuffer_ui32 above.
+ */
+DSError TRKReadBuffer_ui8(MessageBuffer *msg, u8 *data, u32 count) {
+    DSError err;
+    s32 i;
+
+    for (i = 0, err = DS_NoError; err == DS_NoError && i < count; i++) {
+        err = TRKReadBuffer1_ui8(msg, &data[i]);
+    }
+
+    return err;
+}
+
+/**
+ * @note Address: 0x800F10B4
+ * @note Size: 0xE8
+ *
+ * Fills the previously-unclaimed gap right after msg.c's own end,
+ * appended contiguous with TRKReadBuffer_ui8 above. Real ac-decomp/
+ * pikmin2 source, confirmed via exact 0xE8-byte size match plus an
+ * already-existing real caller (targimpl_6.c, referencing this address
+ * by its own fn_800F10B4 placeholder name with a comment already
+ * suspecting this identity). Inlines this file's own ReadBufferLocal
+ * (same cross-TU-inline pattern as TRKReadBuffer1_ui32/16/8 below).
+ */
+DSError TRKReadBuffer1_ui64(MessageBuffer *msg, u64 *data) {
+    DSError err;
+    u8 *bigEndianData;
+    u8 *byteData;
+    u8 swapBuffer[8];
+
+    if (gTRKBigEndian) {
+        bigEndianData = (u8 *) data;
+    } else {
+        bigEndianData = swapBuffer;
+    }
+
+    err = ReadBufferLocal(msg, (void *) bigEndianData, sizeof(*data));
+
+    if (!gTRKBigEndian && err == DS_NoError) {
+        byteData = (u8 *) data;
+
+        byteData[0] = bigEndianData[7];
+        byteData[1] = bigEndianData[6];
+        byteData[2] = bigEndianData[5];
+        byteData[3] = bigEndianData[4];
+        byteData[4] = bigEndianData[3];
+        byteData[5] = bigEndianData[2];
+        byteData[6] = bigEndianData[1];
+        byteData[7] = bigEndianData[0];
+    }
+
+    return err;
+}
+
+/**
  * @note Address: 0x800F119C
  * @note Size: 0xC8
  *

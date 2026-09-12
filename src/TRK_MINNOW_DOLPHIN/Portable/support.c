@@ -4,14 +4,6 @@
 #include <TRK_MINNOW_DOLPHIN/FileSupportRequests.h>
 #include <string.h>
 
-/* still-unclaimed msgbuf.c-cluster array-loop helpers (ac-decomp's own
- * TRKAppendBuffer_ui8/TRKReadBuffer_ui8, real addresses 0x800F1444/
- * 0x800F101C confirmed via this file's own bl-target relocation diff) -
- * not yet independently named in symbols.txt, referenced by their
- * current fn_ placeholder names. */
-extern DSError fn_800F1444(MessageBuffer *buffer, const u8 *data, int count); /* TRKAppendBuffer_ui8 */
-extern DSError fn_800F101C(MessageBuffer *buffer, u8 *data, int count); /* TRKReadBuffer_ui8 */
-
 /**
  * @note Address: 0x800F46AC
  * @note Size: 0x190
@@ -126,7 +118,7 @@ DSError HandleOpenFileSupportRequest(const char *path, u8 replyError, u32 *param
         var_r26 = TRKAppendBuffer1_ui16(sp8, strlen(path) + 1);
     }
     if (var_r26 == DS_NoError) {
-        var_r26 = fn_800F1444(sp8, (const u8 *) path, strlen(path) + 1);
+        var_r26 = TRKAppendBuffer_ui8(sp8, (const u8 *) path, strlen(path) + 1);
     }
     if (var_r26 == DS_NoError) {
         *ioResult = 0;
@@ -291,7 +283,7 @@ DSError TRKSuppAccessFile(u32 file_handle, u8 *data, u32 *count, u8 *io_result, 
         }
 
         if (!read && error == DS_NoError) {
-            error = fn_800F1444(buffer, data + done, length);
+            error = TRKAppendBuffer_ui8(buffer, data + done, length);
         }
 
         if (error == DS_NoError) {
@@ -322,7 +314,7 @@ DSError TRKSuppAccessFile(u32 file_handle, u8 *data, u32 *count, u8 *io_result, 
                     }
 
                     if (replyLength <= length) {
-                        error = fn_800F101C(replyBuffer, data + done, replyLength);
+                        error = TRKReadBuffer_ui8(replyBuffer, data + done, replyLength);
                     }
                 }
 
