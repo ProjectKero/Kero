@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 extern const f32 kTwoPointFive;
-extern const f32 kZeroPointFiveField0x34C;
+extern const f32 kZeroPointFiveAt0xEE10;
 extern const f32 kThreePointEight;
 extern const f32 kNegativeTenDegreesInRadians;
 
@@ -13,7 +13,7 @@ extern const f32 kNegativeTenDegreesInRadians;
  * +0x300=0 (s32), +0x340/+0x344/+0x33c=kThreePointEight (shared register
  * across all 3 stores), +0x334/+0x338=kNegativeTenDegreesInRadians
  * (shared register), +0x348=kTwoPointFive (shared with fn_800BCBF8),
- * +0x34c=kZeroPointFiveField0x34C (shared with fn_800BCBF8), +0x2f1=0
+ * +0x34c=kZeroPointFiveAt0xEE10 (shared with fn_800BCBF8), +0x2f1=0
  * (s8). Real struct/field names unconfirmed; no caller found yet.
  *
  * TRUE 100% - found via m2c_sweep automated scan; the only fix needed
@@ -30,6 +30,6 @@ void fn_800BDA6C(void *arg0) {
     *(f32 *) (base + 0x334) = kNegativeTenDegreesInRadians;
     *(f32 *) (base + 0x338) = kNegativeTenDegreesInRadians;
     *(f32 *) (base + 0x348) = kTwoPointFive;
-    *(f32 *) (base + 0x34c) = kZeroPointFiveField0x34C;
+    *(f32 *) (base + 0x34c) = kZeroPointFiveAt0xEE10;
     *(s8 *) (base + 0x2f1) = 0;
 }
