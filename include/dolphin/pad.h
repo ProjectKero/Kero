@@ -90,7 +90,7 @@ void PADClamp(PADStatus* status);
 void PADClampCircle(PADStatus* status); /* real body not yet ported */
 void PADControlAllMotors(u32* command);
 void PADControlMotor(s32 chan, u32 command); /* real body not yet ported */
-BOOL PADRecalibrate(u32 mask); /* real body not yet ported */
+BOOL PADRecalibrate(u32 mask);
 BOOL PADSync(void); /* real body not yet ported */
 void PADSetAnalogMode(u32 mode); /* real body not yet ported */
 void PADSetSpec(u32 spec);

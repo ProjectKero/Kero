@@ -1,6 +1,6 @@
 /* Real Dolphin SDK functions (dolphin/pad/Pad.c), all TRUE 100% (except
  * PADTypeAndStatusCallback's own documented residual) and byte-contiguous
- * with each other (0x800DDC7C-0x800DE604) - fused from 4 one-or-more-
+ * with each other (0x800DDC7C-0x800DE718) - fused from 4 one-or-more-
  * function-per-file splits (this file, PADProbeCallback.c, Pad_8.c,
  * Pad_3.c) into one file, matching pikmin2's own real single-file layout
  * (see kero_pikmin2_sdk_match memory) - per this project's standing
@@ -10,11 +10,13 @@
  * kero_sdk_gap_lifting_technique memory). Collapsed the 3
  * independently-duplicated PADDisable/PADEnable static copies (one per
  * split file) back into pikmin2's own real single shared copy of each,
- * matching pikmin2's real source exactly. Also landed 2 more previously
- * fully-unclaimed real SDK functions sitting immediately before this
- * range (UpdateOrigin/PADOriginCallback) - both were already flagged as
+ * matching pikmin2's real source exactly. Also landed 3 more previously
+ * fully-unclaimed real SDK functions: UpdateOrigin/PADOriginCallback
+ * sitting immediately before this range (both already flagged as
  * disasm-confirmed structural matches via extern placeholders
- * (fn_800DDC7C/fn_800DDE20) but never landed as real C source. */
+ * fn_800DDC7C/fn_800DDE20 but never landed as real C source), and
+ * PADRecalibrate sitting immediately after PADReset, sharing this
+ * file's own DoReset/PADEnable/PADDisable helpers. */
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/si.h>
@@ -36,6 +38,7 @@ extern u32 CmdReadOrigin;
 extern u32 CmdCalibrate;
 extern u32 AnalogMode;
 extern u32 XPatchBits;
+extern u8 GameChoice AT_ADDRESS(0x800030E3);
 
 /* PADDisable (pikmin2, Address: N/A) has no real address of its own -
  * fully inlined at both its own real call sites below (PADOriginUpdateCallback,
@@ -417,6 +420,45 @@ BOOL PADReset(u32 mask) {
 
     SIDisablePolling(diableBits);
 
+    if (ResettingChan == 32) {
+        DoReset();
+    }
+    OSRestoreInterrupts(enabled);
+    return TRUE;
+}
+
+/**
+ * @note Address: 0x800DE604
+ * @note Size: 0x114
+ *
+ * First-time decompile of a previously fully-unclaimed gap, byte-
+ * contiguous immediately after this file's own PADReset. Direct port
+ * of pikmin2's real Dolphin/pad/Pad.c PADRecalibrate - confirmed via
+ * disasm cross-check against pikmin2's own source before writing
+ * (same shape as PADReset above, but gates RecalibrateBits on
+ * `GameChoice & 0x40` instead of `Spec == PAD_SPEC_4` - a real
+ * difference already present in pikmin2's own source, not
+ * Kero-specific).
+ */
+BOOL PADRecalibrate(u32 mask) {
+    BOOL enabled;
+    u32 disableBits;
+
+    enabled = OSDisableInterrupts();
+
+    mask |= PendingBits;
+    PendingBits = 0;
+    mask &= ~(WaitingBits | CheckingBits);
+    ResettingBits |= mask;
+    disableBits = ResettingBits & EnabledBits;
+    EnabledBits &= ~mask;
+    BarrelBits &= ~mask;
+
+    if (!(GameChoice & 0x40)) {
+        RecalibrateBits |= mask;
+    }
+
+    SIDisablePolling(disableBits);
     if (ResettingChan == 32) {
         DoReset();
     }
