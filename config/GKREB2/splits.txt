@@ -2453,14 +2453,8 @@ dolphin/os/OSTime.c:
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c:
 	.text       start:0x800D6EA4 end:0x800D6EA8
 
-dolphin/sweep/sweep_800D6EA8.c:
-	.text       start:0x800D6EA8 end:0x800D6EC8
-
 dolphin/os/__ppc_eabi_init.c:
-	.text       start:0x800D6EC8 end:0x800D6F1C
-
-dolphin/sweep/sweep_800D6F1C.c:
-	.text       start:0x800D6F1C end:0x800D6F3C
+	.text       start:0x800D6EA8 end:0x800D6F3C
 
 dolphin/db/db.c:
 	.text       start:0x800D6F3C end:0x800D7028
