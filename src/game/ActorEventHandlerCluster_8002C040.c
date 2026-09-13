@@ -49,6 +49,7 @@
 #include "game/fn_800ABE98.h"
 #include "game/fn_800ABF1C.h"
 #include "game/fn_800BCBF8.h"
+#include "game/ActorManager.h"
 
 typedef struct {
     void *primary;
@@ -80,7 +81,7 @@ typedef struct {
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
 extern f32 lbl_8029CFE0;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 /* MaybeSpawnMarkerDecalSlot (formerly fn_800C6F68 - now landed, see
  * game/MaybeSpawnMarkerDecalSlot.c) only ever reads r3 (poolCtx), r4 (a
  * struct pointer) and f1 (a float) - a 4th int/pointer arg would land in
@@ -512,7 +513,7 @@ void MaybeForwardValueToDestField0x10_11(ActorEventRecord *dest, s32 *stack) {
  * no result stored.
  */
 void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, s32 *stack) {
-    MaybeCopyArrayElementField0x48(*(void **) ((u8 *) g_actorManager + 0x58), stack[-1]);
+    MaybeCopyArrayElementField0x48(g_actorManager->spawnRecordTable, stack[-1]);
 }
 
 /**
@@ -528,7 +529,7 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, s32 *stack) {
 void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800A60C0(*(s32 *) ((u8 *) g_actorManager + 0x58), argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+    fn_800A60C0((s32) g_actorManager->spawnRecordTable, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
                 *(f32 *) &argStack[-1]);
 }
 
@@ -542,7 +543,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
  * independently landed.
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, s32 *stack) {
-    MaybeSpawnMarkerDecalSlot(*(s32 *) ((u8 *) g_actorManager + 0x1C), stack[-2], *(f32 *) &stack[-1]);
+    MaybeSpawnMarkerDecalSlot((s32) g_actorManager->field0x1C, stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -760,7 +761,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = *(ManagerArrayEntry **) ((u8 *) g_actorManager + 0x4C);
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -929,7 +930,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = *(ManagerArrayEntry **) ((u8 *) g_actorManager + 0x4C);
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -974,7 +975,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 
             if (*(u16 *) (task + 0xA) == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = *(ManagerArrayEntry **) ((u8 *) g_actorManager + 0x4C);
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -1060,7 +1061,7 @@ void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
-    u8 *base = (u8 *) g_actorManager + index * 0x3A0 + 0x70;
+    u8 *base = (u8 *) &g_actorManager->widgets[index];
 
     switch (code) {
         case 0:
@@ -1130,7 +1131,7 @@ void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardConditionalCall3(ActorEventRecord *dest, s32 *stack) {
     if (stack[-1] != 0) {
-        fn_800BCBF8(*(s32 *) ((u8 *) g_actorManager + 0xC), stack[-1]);
+        fn_800BCBF8((s32) g_actorManager->primaryWidget, stack[-1]);
     }
 }
 
@@ -1213,7 +1214,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
     v2.y = *(f32 *) &argStack[-2];
     v2.z = *(f32 *) &argStack[-1];
 
-    fn_8008319C(*(s32 *) ((u8 *) g_actorManager + 0xC), argStack[-8], argStack[-7], &v1, &v2);
+    fn_8008319C((s32) g_actorManager->primaryWidget, argStack[-8], argStack[-7], &v1, &v2);
 }
 
 /**
@@ -1244,7 +1245,7 @@ void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *dest, s32 *stack) {
 void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083540(*(s32 *) ((u8 *) g_actorManager + 0xC), argStack[-8], argStack[-7], *(f32 *) &argStack[-6],
+    fn_80083540((s32) g_actorManager->primaryWidget, argStack[-8], argStack[-7], *(f32 *) &argStack[-6],
                 *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2], argStack[-1]);
 }
 
@@ -1261,7 +1262,7 @@ void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack
 void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083B50(*(s32 *) ((u8 *) g_actorManager + 0xC), argStack[-5], argStack[-4], *(f32 *) &argStack[-3],
+    fn_80083B50((s32) g_actorManager->primaryWidget, argStack[-5], argStack[-4], *(f32 *) &argStack[-3],
                 *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 

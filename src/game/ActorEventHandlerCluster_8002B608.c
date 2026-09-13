@@ -15,8 +15,9 @@
 #include "game/fn_800529E4.h"
 #include "game/fn_80052ED0.h"
 #include "game/fn_8005517C.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 kDegToRad;
 
 /**
@@ -165,7 +166,7 @@ void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *stack) {
  * (game/MaybeReleasePoolNodeChain.c) instead.
  */
 void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, s32 *stack) {
-    MaybeReleasePoolNodeChain(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) stack[-1]);
+    MaybeReleasePoolNodeChain((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }
 
 /**
