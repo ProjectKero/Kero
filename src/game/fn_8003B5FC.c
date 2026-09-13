@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a
  * given index actually lands on the NEXT slot's own first field - same
@@ -21,7 +22,7 @@ typedef struct {
  * the 0x1608 scale factor are unconfirmed.
  */
 s32 fn_8003B5FC(void *record) {
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u16 idx = *(u16 *) ((u8 *) record + 0x14);
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 

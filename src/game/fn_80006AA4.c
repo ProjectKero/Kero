@@ -5,9 +5,10 @@
 #include "game/fn_80011418.h"
 #include "game/fn_800112CC.h"
 #include "game/PoolNodeList.h"
+#include "game/ActorManager.h"
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 extern const f32 lbl_8029C8CC;
 extern const f32 lbl_8029C8D0;
@@ -251,7 +252,7 @@ s32 fn_80006AA4(s32 kind) {
                  * array-index term, then a separate immediate-offset
                  * load for the struct's 2nd field, not one folded
                  * `idx*8+8` index). */
-                ActorManagerEntryPair *entries = *(ActorManagerEntryPair **) ((u8 *) g_actorManager + 0x4C);
+                ActorManagerEntryPair *entries = (ActorManagerEntryPair *) g_actorManager->shapeTable;
                 u8 *item = (u8 *) entries[idx + 1].item;
                 *(f32 *) ((u8 *) node + 0x20) = *(f32 *) (item + 0x0);
                 *(f32 *) ((u8 *) node + 0x24) = *(f32 *) (item + 0x4);
