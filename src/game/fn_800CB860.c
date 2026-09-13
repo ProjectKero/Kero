@@ -1,17 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800CB860.h"
-
-/* fn_800CAFAC: real signature confirmed via disasm (self, a 3-float point
- * record, and a caller-owned out-record matching the {found, dist, kind}
- * shape read back below). Still-undecompiled (0x800CAFAC, size 0x448) -
- * left as an evidenced extern, outside this pass's own scope. */
-typedef struct FoundNodeResult {
-    void *found;
-    f32 dist;
-    u16 kind;
-} FoundNodeResult;
-
-extern s32 fn_800CAFAC(void *self, void *point, FoundNodeResult *out);
+#include "game/fn_800CAFAC.h"
 
 extern f32 lbl_8029F13C; /* in/out search-distance sentinel, sibling of fn_800C98EC's own lbl_8029F12C */
 extern u8 lbl_80269940[0x10]; /* shared "last selected ground/ledge node" cache - same 4-float + u16-kind shape fn_800C98EC writes into its own arg0+0x360 sub-record */

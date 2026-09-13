@@ -19,11 +19,9 @@ s32 MaybeGetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (incl
                                                   * documents, kept local instead of using the shared header. */
 s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
 
-extern u32 fn_800A1200(void *a, s32 b, void *c, s32 size); /* no shared header exists project-wide for this
-                                                             * one yet - called with (state+0x8C, 0,
-                                                             * state+0x2E3224, 0x414), its u32 return compared
-                                                             * against a stored checksum-like field - likely a
-                                                             * CRC/checksum helper, not confirmed further. */
+#include "game/fn_800A1200.h" /* called with (state+0x8C, 0, state+0x2E3224, 0x414), its u32 return
+                                * compared against a stored checksum-like field - likely a CRC/checksum
+                                * helper, not confirmed further. */
 #include "game/CardWorkerJobs.h" /* MaybeSubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
                                    * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
                                    * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in

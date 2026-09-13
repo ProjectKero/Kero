@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800CAFAC.h"
 
 /* Real signature confirmed via ground-truth disasm - only reads r3/r4/r5
  * (ctx/point/outDist); no float-register reads at all beyond the
@@ -9,13 +10,6 @@
  * call sites this project already documents elsewhere (see
  * kero_fn_80119b10_missing_10th_arg memory) - those extra
  * trailing floats are genuinely dead here, not read by the real body. */
-typedef struct FoundNodeResult {
-    void *found;
-    f32 dist;
-    u16 kind;
-} FoundNodeResult;
-
-extern s32 fn_800CAFAC(void *self, void *point, FoundNodeResult *out);
 
 extern f32 lbl_8029F13C; /* in/out search-distance sentinel, see game/fn_800CB860.c's own extern comment */
 

@@ -5,6 +5,7 @@
 #include "game/GameSettings.h"
 #include "game/MaybeGetConfigField0x30.h"
 #include "game/CardWorkerJobs.h"
+#include "game/fn_800A1200.h"
 
 extern char *strcpy(char *dst, const char *src);
 extern BOOL g_resetHandled;
@@ -23,9 +24,6 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
 extern s32 MaybeGetLanguage(void); /* real 0-arg signature - see game/MaybeUpdateSaveScreenState.c's own extern
                                      * comment for why (fn_800BA768's own trailing store leaves this callee's
                                      * real dead first arg unused, confirmed via disasm at every call site). */
-extern u32 fn_800A1200(void *a, s32 b, void *c, s32 size); /* no shared header exists project-wide for this
-                                                             * one yet - same checksum/CRC-shaped call
-                                                             * game/fn_8009E96C.c already uses. */
 
 /**
  * @note Address: 0x8009E46C

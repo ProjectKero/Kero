@@ -90,7 +90,21 @@ def header_include_path(header_path):
 
 def insert_include(text, include_rel_path):
     """Insert `#include "include_rel_path"` right after the last existing
-    #include (or at the very top if there are none)."""
+    #include (or at the very top if there are none).
+
+    FIXED 2026-09-13: an #include line commonly carries a trailing
+    `/* ... */` comment that CONTINUES on following lines (this project's
+    own convention for documenting why a header is needed) - the old
+    version inserted immediately after the #include's own line, landing
+    the new #include INSIDE that still-open block comment, where it's
+    just comment text - not a real preprocessor directive, and the
+    caller-side code that used to have a working local extern silently
+    lost its declaration entirely (found via game/fn_8009E96C.c: the new
+    #include for fn_800A1200.h landed inside CardWorkerJobs.h's own
+    trailing comment, and the file compiled anyway only by luck of
+    another still-permissive path - not something to rely on). Now scans
+    forward from the #include line for an unterminated block comment and
+    inserts after it actually closes."""
     lines = text.split('\n')
     last_include_idx = -1
     for i, line in enumerate(lines):
@@ -99,8 +113,16 @@ def insert_include(text, include_rel_path):
     new_line = f'#include "{include_rel_path}"'
     if last_include_idx == -1:
         lines.insert(0, new_line)
-    else:
-        lines.insert(last_include_idx + 1, new_line)
+        return '\n'.join(lines)
+    insert_idx = last_include_idx + 1
+    open_comment = lines[last_include_idx].count('/*') > lines[last_include_idx].count('*/')
+    while open_comment and insert_idx < len(lines):
+        if '*/' in lines[insert_idx]:
+            open_comment = lines[insert_idx].count('/*') > lines[insert_idx].count('*/')
+            insert_idx += 1
+            break
+        insert_idx += 1
+    lines.insert(insert_idx, new_line)
     return '\n'.join(lines)
 
 

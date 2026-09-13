@@ -5,10 +5,7 @@
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
 #include "game/MaybeShowSaveScreenMessage.h"
-extern s32 fn_80099F2C(s32 a, s32 b, s32 c); /* no shared header exists project-wide for this one yet - same
-                                               * call shape as game/fn_8009E2E8.c's own fn_80099F2C(0x1B3,
-                                               * 0x154, 1) call (an "open/start something, cache the handle"
-                                               * helper, per that file's own comment). */
+#include "game/fn_80099F2C.h"
 
 /**
  * @note Address: 0x8009E868
