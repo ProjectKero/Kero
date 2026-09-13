@@ -126,11 +126,9 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *
- * `cardState`'s own confirmed sub-layout (0x2E39A0 bytes total; the first
- * 0x28 bytes are now a real `BootCardState` below, the rest stays raw
- * offset-cast bytes since nothing past +0x28 is small/fixed enough to
- * usefully name as struct fields - see the CardFileRecord/CARDMemoryCard/
- * worker-stack regions listed below):
+ * `cardState`'s own confirmed layout is now a real `BootCardState` (game/
+ * GameBoot.h) all the way through its full sizeof (== 0x2E39A0, confirmed
+ * via a real compile-time check):
  *   +0x00 u8  started      - set by game/UpdateCardBootLoad.c's own phase 0
  *   +0x01 u8  phase        - UpdateCardBootLoad's own sub-state cursor, 0-5
  *   +0x02 u8  cardMounted
@@ -139,13 +137,17 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *   +0x08 s32 recordCount
  *   +0x0C      LanguageMenuState languageMenu (0x1C bytes, see
  *              game/LanguageMenu.h)
- *   +0xC0      CardFileRecord[127] - the scanned card directory (game/
- *              CardFileRecordScan.c), immediately followed by:
- *   +0x2D4580  CARDMemoryCard workArea (CARD_WORKAREA_SIZE = 0xA000)
- *   +0x2DF580  u8[0x1000] - the card worker thread's own stack
- *   +0x2DF9A0  a found RibbitKing save file's own read destination
- *              (inside the worker thread's stack region above - see
- *              game/UpdateCardBootLoad.c's own top comment)
+ *   +0xC0      `records`: CardFileRecord[127] - the scanned card directory
+ *              (game/CardFileRecordScan.c), immediately followed by:
+ *   +0x2D4580  `workArea`: opaque CARDMemoryCard buffer (CARD_WORKAREA_SIZE
+ *              = 0xA000, no defined fields in dolphin/card.h)
+ *   +0x2DF580  `worker.stack`: the card worker thread's own
+ *              stack (u8[0x1000])
+ *   +0x2DF9A0  `save.data`: a found RibbitKing save file's own
+ *              read destination - modeled as a union with the stack above
+ *              since it's a genuine TEMPORAL reuse of the same bytes (see
+ *              game/UpdateCardBootLoad.c's own top comment), not a
+ *              transcription error
  *   +0x2E31F0  that same loaded save file's own persisted
  *              language-preference byte (0x3850 bytes into the read
  *              data) - read here and applied via SetGameLanguage once

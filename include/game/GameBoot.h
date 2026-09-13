@@ -43,7 +43,7 @@ typedef struct BootCardState {
             u8 pad[0x1420]; /* covers `worker.pad` + the first 0x420 bytes of `worker.stack`, no longer live by read time */
             u8 data[0x4000]; /* found RibbitKing save file's read destination - max size, real length unconfirmed */
         } save;
-    } workerOrSave;
+    };
 } BootCardState;
 
 /* RunBootSequence's own 11-stage boot/loading state machine (its

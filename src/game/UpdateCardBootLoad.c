@@ -33,33 +33,32 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * job if `cardState->cardMounted` shows the card is still mounted, so it
  * isn't left mounted forever.
  *
- * Takes a real `BootCardState*` (game/GameBoot.h), including a real
- * `CardFileRecord records[CARD_MAX_FILE]` array field at +0xC0 - case 4's
- * own `cardState->records[i].fileNo`/`.statBytes` access is what actually
- * closed this function's last register-allocation tie (see below): the
- * struct's own array field lets MWCC materialize the same loop-invariant
- * `raw+0xC0` base pointer retail's real source used, which a manually
- * cast-and-indexed `(CardFileRecord*)(raw+0xC0)` expression at each use
- * site (tried first) did NOT reproduce - regressed to 94-98%, since MWCC
- * instead folded the +0xC0 into each iteration's field offset. Past the
- * array (CARDMemoryCard workArea, worker-thread stack, RibbitKing-save
- * read destination) stays raw offset-documented bytes, not further struct
- * fields, since those regions' real boundaries overlap in a way this
- * project hasn't cleanly modeled yet (see game/GameBoot.c's own top
- * comment for the full 0x2E39A0-byte allocation - NOT sizeof(BootCardState),
- * which is smaller, 0x2D4580, confirmed via a real compile-time check):
- *   +0x0C0      CardFileRecord[127] (`records`) - the scanned directory
- *               (game/CardFileRecordScan.c), matching CARD_MAX_FILE *
- *               sizeof(CardFileRecord) = 0x2D44C0 bytes exactly,
- *               immediately followed by:
- *   +0x2D4580   CARDMemoryCard workArea (CARD_WORKAREA_SIZE = 0xA000,
- *               for SubmitCardMountJob)
- *   +0x2DF580   u8[0x1000] - MaybeStartCardWorkerThread's own stack
- *   +0x2DF9A0   found RibbitKing file's read destination (inside the
- *               worker thread's own stack region above - real retail
- *               overlap, not a transcription error; the thread is
- *               parked on its own condvar with shallow stack usage by
- *               the time this read runs)
+ * Takes a real `BootCardState*` (game/GameBoot.h), now a real struct all
+ * the way through its full sizeof (== 0x2E39A0, confirmed via a real
+ * compile-time check - see game/GameBoot.c's own GameHeapAlloc call):
+ *   `records` (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned
+ *      directory (game/CardFileRecordScan.c). Case 4's own
+ *      `cardState->records[i].fileNo`/`.statBytes` access is what closed
+ *      this function's last register-allocation tie: the struct's own
+ *      array field lets MWCC materialize the same loop-invariant
+ *      `raw+0xC0` base pointer retail's real source used, which a
+ *      manually cast-and-indexed `(CardFileRecord*)(raw+0xC0)` expression
+ *      at each use site (tried first) did NOT reproduce - regressed to
+ *      94-98%, since MWCC instead folded the +0xC0 into each iteration's
+ *      field offset.
+ *   `workArea` (u8[CARD_WORKAREA_SIZE]) - opaque CARDMemoryCard buffer
+ *      for SubmitCardMountJob (CARDMemoryCard has no defined fields in
+ *      dolphin/card.h, hence the plain byte array).
+ *   an anonymous union of the 2 real, genuinely-overlapping uses of this
+ *      tail region: `worker.stack` is MaybeStartCardWorkerThread's own
+ *      stack early on; `save.data` is the found RibbitKing file's read
+ *      destination once the thread is idle (real retail overlap, not a
+ *      transcription error - the thread is parked on its own condvar
+ *      with shallow stack usage by the time this read runs). `save.data`'s
+ *      declared size (0x4000) is just the max this allocation can hold -
+ *      the real save file's length isn't statically known. Also surfaced
+ *      a real, previously-undocumented 0x1000-byte gap between `workArea`
+ *      and the stack with no confirmed access anywhere (`worker.pad`).
  *
  * TRUE 100% - the "indexed lwzx vs materialized pointer" tie documented
  * here in earlier passes (and still real for fn_800A62B4/fn_8011BFE4/
@@ -82,7 +81,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
 
     switch (cardState->phase) {
     case 0:
-        MaybeStartCardWorkerThread(cardState->workerOrSave.worker.stack, 0x1000, 0x12);
+        MaybeStartCardWorkerThread(cardState->worker.stack, 0x1000, 0x12);
         cardState->started = 1;
         cardState->phase++;
         break;
@@ -149,7 +148,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         if (i >= cardState->recordCount) {
             cardState->done = 1;
         } else {
-            SubmitCardReadByIdJob(0, cardState->records[i].fileNo, cardState->workerOrSave.save.data);
+            SubmitCardReadByIdJob(0, cardState->records[i].fileNo, cardState->save.data);
             cardState->phase++;
         }
         break;
