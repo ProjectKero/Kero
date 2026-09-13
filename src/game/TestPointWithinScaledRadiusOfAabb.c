@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectZero;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
@@ -50,7 +51,7 @@ typedef struct {
 s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
     CollisionNode *a1 = (CollisionNode *) a;
     f32 *box = (f32 *) b;
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 radius = *(f32 *) (entry + 0x1c) * a1->scale.x;
