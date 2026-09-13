@@ -5,6 +5,7 @@
 #include "game/PSMathAsm.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 /* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
 extern f32 lbl_8029ED60;
 extern f32 lbl_8029ED64;
@@ -102,7 +103,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  */
 s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 radiusSq = *(f32 *) (entry + 0x1c) * *(f32 *) (entry + 0x1c);

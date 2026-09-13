@@ -3,8 +3,9 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/TransformPoints.h"
 #include "game/fn_800B27CC.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectEpsilon;
@@ -107,7 +108,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     s32 i;
 
     if (tableEntry == NULL) {
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         tableEntry = (u8 *) (void *) (s32) table[n->shapeIndex + 1].field0;
     }
 
