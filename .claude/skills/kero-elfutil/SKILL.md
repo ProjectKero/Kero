@@ -27,6 +27,15 @@ instructions, just that alias family.
 - `read_dol_bytes(dol_path, text_addr, text_off, addr, size)` — extract raw
   bytes from a DOL at a virtual address (`text_addr`/`text_off` come from
   `dtk dol info <path>`'s Sections: table)
+- `read_dol_value(dol_path, addr, size=4)` — like `read_dol_bytes` but
+  auto-locates which of the DOL's 7 text + 11 data segments contains `addr`,
+  so there's no `(text_addr, text_off)` pair to look up first. **Always pass
+  `build/orig_main.dol`** (the verbatim retail DOL) for ground-truth values -
+  this project's own `build/GKREB2/main.dol` shifts `.sdata`/`.sdata2`/`.bss`
+  segment addresses as still-unfinished sections change size, so the same
+  symbolic address can silently resolve to the wrong (garbage-looking, no
+  error) location there. Raises `ValueError` for an address that falls in
+  `.bss`/`.sbss`/`.sbss2` (no file bytes to read).
 - `read_dol_cstring(dol_path, seg_addr, seg_off, addr, max_len=4096)` — read
   one NUL-terminated C string from a DOL, decoded latin-1 so every byte
   round-trips
@@ -76,6 +85,10 @@ instructions, just that alias family.
 ```
 python tools/elfutil.py symbols <path.o> [substring_filter]
 python tools/elfutil.py dolbytes <path.dol> <text_addr> <text_off> <addr> <size>
+python tools/elfutil.py dolval <path.dol> <addr> [size=4]
+  # one-shot lookup, no (text_addr, text_off) needed - use build/orig_main.dol
+  # for ground truth, prints raw hex plus u32/s32/f32/u16x2/u8x4 (or
+  # f32x2/u32x2 for size=8)
 python tools/elfutil.py hex <path> <offset> <size>
 python tools/elfutil.py disasm <path.dol> <text_addr> <text_off> <addr> <size>
 python tools/elfutil.py callers <path.dol> <text_addr> <text_off> <text_size> <target_addr>

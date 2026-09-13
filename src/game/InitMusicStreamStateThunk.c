@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitMusicStreamState.h"
 
-
 /**
  * @note Address: 0x800CCF74
  * @note Size: 0x20
@@ -10,6 +9,6 @@
  * Transparent void(void) forwarder to InitMusicStreamState. Confirmed
  * caller is game/GameBoot.c's boot-sequence dispatch table (case 7).
  */
-void Thunk_800CCF74(void) {
+void InitMusicStreamStateThunk(void) {
     InitMusicStreamState();
 }

@@ -103,6 +103,10 @@ Functions available:
 Usage from the command line:
     python tools/elfutil.py symbols <path.o> [substring_filter]
     python tools/elfutil.py dolbytes <path.dol> <text_addr> <text_off> <addr> <size>
+    python tools/elfutil.py dolval <path.dol> <addr> [size=4]
+      (like dolbytes, but auto-locates the segment - no (text_addr, text_off)
+      lookup needed first. Use build/orig_main.dol for ground-truth values;
+      this project's own build/GKREB2/main.dol shifts layout while unfinished.)
     python tools/elfutil.py hex <path> <offset> <size>
     python tools/elfutil.py diff <target.o> <base.o> <symbol> [--full]
     python tools/elfutil.py rawdiff <target.o> <base.o> <symbol>
@@ -229,6 +233,29 @@ def read_dol_bytes(dol_path: str, text_addr: int, text_off: int, addr: int, size
     data = open(dol_path, "rb").read()
     off = text_off + (addr - text_addr)
     return data[off : off + size]
+
+
+def read_dol_value(dol_path: str, addr: int, size: int = 4) -> bytes:
+    """Extract raw bytes at a virtual address from a DOL, auto-locating which
+    of its 7 text + 11 data segments contains it - no need to hand-derive a
+    (seg_addr, seg_off) pair from `dtk dol info` first. Use `build/orig_main.dol`
+    (the verbatim retail DOL) as `dol_path` for ground-truth values; this
+    project's own `build/GKREB2/main.dol` can differ in overall layout while
+    still under construction (its .sdata/.sdata2/.bss/etc. addresses shift as
+    unfinished sections change size) and silently gives the wrong answer for
+    an address that hasn't shifted into place yet."""
+    data = open(dol_path, "rb").read()
+    offs = struct.unpack(">7I", data[0x00:0x1C]) + struct.unpack(">11I", data[0x1C:0x48])
+    addrs = struct.unpack(">7I", data[0x48:0x64]) + struct.unpack(">11I", data[0x64:0x90])
+    sizes = struct.unpack(">7I", data[0x90:0xAC]) + struct.unpack(">11I", data[0xAC:0xD8])
+    for seg_off, seg_addr, seg_size in zip(offs, addrs, sizes):
+        if seg_size and seg_addr <= addr < seg_addr + seg_size:
+            file_off = seg_off + (addr - seg_addr)
+            return data[file_off : file_off + size]
+    raise ValueError(
+        f"address {addr:#x} not covered by any segment in {dol_path} "
+        f"(.bss/.sbss/.sbss2 addresses hold no file bytes - this only reads initialized segments)"
+    )
 
 
 def read_dol_cstring(dol_path: str, seg_addr: int, seg_off: int, addr: int, max_len: int = 4096) -> str:
@@ -1533,6 +1560,24 @@ if __name__ == "__main__":
         _, _, path, text_addr, text_off, addr, size = sys.argv
         chunk = read_dol_bytes(path, int(text_addr, 0), int(text_off, 0), int(addr, 0), int(size, 0))
         hexdump(chunk, int(addr, 0))
+    elif cmd == "dolval":
+        # dolval <dol_path> <addr> [size] - auto-locates the segment, no
+        # need to look up a (text_addr, text_off) pair first. Defaults to 4
+        # bytes and prints raw hex plus u32/s32/f32/u16x2/u8x4 interpretations.
+        path = sys.argv[2]
+        addr = int(sys.argv[3], 0)
+        size = int(sys.argv[4], 0) if len(sys.argv) > 4 else 4
+        chunk = read_dol_value(path, addr, size)
+        print(f"{addr:#x}: {chunk.hex()}")
+        if size == 4:
+            print("  u32:", struct.unpack(">I", chunk)[0])
+            print("  s32:", struct.unpack(">i", chunk)[0])
+            print("  f32:", struct.unpack(">f", chunk)[0])
+            print("  u16x2:", struct.unpack(">2H", chunk))
+            print("  u8x4:", struct.unpack(">4B", chunk))
+        elif size == 8:
+            print("  f32x2:", struct.unpack(">2f", chunk))
+            print("  u32x2:", struct.unpack(">2I", chunk))
     elif cmd == "hex":
         _, _, path, offset, size = sys.argv
         data = open(path, "rb").read()

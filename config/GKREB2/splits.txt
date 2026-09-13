@@ -2344,7 +2344,7 @@ game/AmbientSoundChannel_2.c:
 game/fn_800CC804.c:
 	.text       start:0x800CC804 end:0x800CC850
 
-game/ForwardVoidCallToFn800CDE7C.c:
+game/InitMusicStreamStateThunk.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
 game/fn_800CCF94.c:

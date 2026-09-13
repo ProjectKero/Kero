@@ -13,7 +13,7 @@
 #include "game/AmbientSoundChannel_2.h"
 #include "game/DrawBootSplashBackground.h"
 #include "game/LanguageSelectMenuDraw.h"
-#include "game/ForwardVoidCallToFn800CDE7C.h"
+#include "game/InitMusicStreamStateThunk.h"
 #include "game/fn_80005724.h"
 #include "game/InitResourceSlotTable.h"
 #include "game/SetGameLanguage.h"
@@ -140,11 +140,27 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *              (inside the worker thread's stack region above - see
  *              game/fn_80005724.c's own top comment)
  *   +0x2E31F0  that same loaded save file's own persisted
- *              language-preference byte (a fixed offset within it,
- *              0x2E31F0 - 0x2DF9A0 = 0x3850 bytes into the read data) -
- *              read here and applied via SetGameLanguage once
- *              `cardSaveLoaded` confirms a save was actually found; the
- *              save file's own broader format is not otherwise explored
+ *              language-preference byte (0x3850 bytes into the read
+ *              data) - read here and applied via SetGameLanguage once
+ *              `cardSaveLoaded` confirms a save was actually found. NOT
+ *              an arbitrary offset into an unstructured blob: this
+ *              "RibbitKing" file is confirmed (see include/game/
+ *              SaveSlotState.h's own top comment, and game/fn_8009E46C.c/
+ *              game/sweep/sweep_8009C960.c's own real read/write sites)
+ *              to be a verbatim copy of the real `g_saveDataBuffer`
+ *              global - a 0x18-byte shared header (RNG seed, active
+ *              language, per-slot valid-bitmask, selected-slot index)
+ *              followed by 4 0x100-byte per-slot SaveSlotData records,
+ *              CRC32-checked as a whole. `g_saveDataBuffer[0x10]` is
+ *              confirmed (fn_8009E46C.c) to be exactly this same active-
+ *              language byte, and both fn_8009E46C.c/sweep_8009C960.c
+ *              independently confirm this checksum'd payload lives at a
+ *              shared absolute `+0x2E3220`-ish offset within their own
+ *              analogous ~3MB card-scan buffers - very likely the same
+ *              tail layout this file's own buffer uses, though the exact
+ *              byte-for-byte reconciliation with THIS read site (0x30-
+ *              0x40 bytes earlier) isn't nailed down; a real, named
+ *              save-file format exists here, just not fully mapped yet
  * All bytes not listed above (including most of the space between
  * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
  * this file and remain unconfirmed.
@@ -333,7 +349,7 @@ void RunBootSequence(void) {
     GameHeapFree(saveBlob);
     memset(cardState, 0, 0x2E39A0);
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
-    *(s8*) &cardState->languageMenu.cursor = -1;
+    *(s8*) &cardState->languageMenu.cursor = -1; /* FIXME: all accesses within this file are s8, but the struct type is u8: probably struct is wrong */
     targetSeconds = kVsyncTicksPerSecond;
 
     while (!done) {
@@ -355,7 +371,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            MaybeSetTextTarget(3, kTextClearDepthScale, 0);
+            MaybeSetTextTarget(3, kTextClearDepthScale, 0); // <--FIXME: this function is misnamed, it sets up a GX clear 
         }
 
         pad = UpdatePadSystem(0);
@@ -370,11 +386,11 @@ void RunBootSequence(void) {
                 tableOffset++;
                 /* fallthrough */
             case BOOT_STAGE_SPLASH_EXIT:
-                fn_80024C5C();
+                fn_80024C5C();  // <-- FIXME: this has no name
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
-                fn_80005724((u8*) cardState);
+                fn_80005724((u8*) cardState);  // <-- FIXME: this has no name
                 AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (cardState->cardMounted != 0) {
@@ -388,7 +404,7 @@ void RunBootSequence(void) {
                     if (cardState->saveLoaded == 0) {
                         ResetLanguageToDefault();
                     } else {
-                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));
+                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));  // <-- FIXME: this offset indicates missing structure
                     }
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
@@ -405,7 +421,7 @@ void RunBootSequence(void) {
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
                 if (UpdateLanguageSelectMenu(pad, &cardState->languageMenu, elapsedSeconds) != 0) {
-                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &cardState->languageMenu.cursor));
+                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &cardState->languageMenu.cursor)); // FIXME: why so much casting, please try to clean up
                     InitResourceSlotTable();
                     ResetResourceRecordManager(4);
                     ResetPadTriggerRecordManager(8);
@@ -425,7 +441,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_MUSIC_STREAM_INIT:
-                Thunk_800CCF74();
+                InitMusicStreamStateThunk();
                 tableOffset++;
                 break;
             case BOOT_STAGE_PAD_RUMBLE_INIT:
@@ -453,7 +469,7 @@ void RunBootSequence(void) {
             } else {
                 MaybeDrawLanguageSelectMenu(&sp18, &cardState->languageMenu);
             }
-            if (g_screenFadeOverlay.kind != 0) {
+            if (g_screenFadeOverlay.kind != 0 /*FIXME: this 0 should be an enum*/) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             MaybeRestoreRenderState();
