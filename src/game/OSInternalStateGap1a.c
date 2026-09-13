@@ -87,7 +87,30 @@ u8 lbl_8029C178[0x4];
 u8 lbl_8029C17C[0x4];
 u8 lbl_8029C180[0x8];
 u8 lbl_8029C188[0x8];
-u8 lbl_8029C190[0x8];
+/* Real type of this 8-byte reservation: a pointer to a small pad-trigger/
+ * popup-handle manager blob (a 4-byte header - active-slot bitmask byte at
+ * +1 - followed by up to 8 fixed-stride 0x104-byte records) in its first
+ * 4 bytes, plus 4 confirmed-untouched trailing bytes - see
+ * game/fn_800BC168.c, game/fn_800BC618.c and game/fn_800BC998.c (all 3
+ * dereference the first 4 bytes as a single pointer via
+ * `lwz rX, -0x7ab0(r13)`), plus fn_800BCB44 (still unclaimed), the sole
+ * writer (2 stw sites) that allocates/frees it. The trailing 4 bytes are
+ * confirmed genuinely untouched by ANY code project-wide
+ * (elfutil.find_sda_refs over the whole .text section returns zero hits
+ * for 0x8029C194).
+ *
+ * Deliberately kept as ONE struct rather than 2 separate `void*`/`u8[4]`
+ * globals: with 2 separate tentative definitions, MWCC's default
+ * `-common on` bss-merging reordered them (confirmed via objdump on the
+ * compiled .o: the pointer landed AFTER the padding within this file's own
+ * .sbss layout, dropping this unit's own report.json data-match score from
+ * 100% to ~99% even though the underlying bytes are all-zero either way).
+ * A single struct's members can never be reordered by any
+ * standard-conforming compiler, so this is immune to that class of bug. */
+struct {
+    void *ptr;
+    u8 unused[0x4];
+} lbl_8029C190;
 u8 lbl_8029C198[0x8];
 u8 lbl_8029C1A0[0x8];
 u8 lbl_8029C1A8[0x8];

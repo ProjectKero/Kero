@@ -2053,6 +2053,15 @@ game/fn_800BC10C.c:
 game/sweep/sweep_800BC148.c:
 	.text       start:0x800BC148 end:0x800BC168
 
+game/fn_800BC168.c:
+	.text       start:0x800BC168 end:0x800BC450
+
+game/fn_800BC618.c:
+	.text       start:0x800BC618 end:0x800BC6D0
+
+game/fn_800BC998.c:
+	.text       start:0x800BC998 end:0x800BCA38
+
 game/fn_800BCBF8.c:
 	.text       start:0x800BCBF8 end:0x800BCC38
 
