@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/GameState.h"
@@ -19,7 +20,7 @@
 #include "m2c_macros.h"
 #include "game/fn_80063B10.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
@@ -194,7 +195,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
 void MaybeInitVsSetupState(void) {
     u8 *table = lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     u8 *w;
     Mtx44 unusedMtx __attribute__((aligned(16)));
     s32 colorStart[4] __attribute__((aligned(16)));
@@ -221,7 +222,7 @@ void MaybeInitVsSetupState(void) {
     if ((u32) lbl_80262AD8[0] != 0) {
         void *slot = (void *) lbl_80262AD8[0];
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
-        u8 *renderTable = *(void **) ((u8 *) actorManager + 0x4C);
+        u8 *renderTable = (u8 *) actorManager->shapeTable;
         s32 elemOff = iconId * 8 + 8;
         void *elem = *(void **) (elemOff + renderTable);
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
@@ -315,7 +316,7 @@ void MaybeInitVsSetupState(void) {
     M2C_FIELD(w, u8 *, 0x83) = fn_80063B10(w + 0x684, table + 0x10C, 0x80, 0x15F, 0x1A);
 
     {
-        void *viewport = *(void **) ((u8 *) actorManager + 0xC);
+        void *viewport = actorManager->primaryWidget;
 
         *(u8 *) ((u8 *) viewport + 0x2F0) = 0;
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameSystem.h"
 #include "game/UpdateVsArenaSetupState.h"
@@ -13,7 +14,7 @@
 #include "game/fn_800C5A74.h"
 #include "game/game.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
@@ -152,7 +153,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * that 8th register, a scoped follow-up for a future pass.
  */
 void MaybeInitVsArenaState(void) {
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     void *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
     s32 saveFlags32;
