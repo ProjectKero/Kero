@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -46,7 +47,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * Init*State functions) - not chased further.
  */
 void MaybeInitEndingState(void) {
-    extern void *g_actorManager;
+    extern ActorManager *g_actorManager;
     extern void *lbl_8029C170;
     void *blob = GameHeapAlloc(0x70);
     void *sub;
@@ -91,7 +92,7 @@ void MaybeInitEndingState(void) {
     fn_800AD458(g_actorManager, g_stateAssetTable + (*(u8 *) blob + 0x26) * 4, 0, 0);
     SetSyncDvdRead();
 
-    sub = *(void **) ((u8 *) g_actorManager + 0xc);
+    sub = g_actorManager->primaryWidget;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
     fn_800BDC50((f32 *) sub, 0.0f, 0.5f, -1.4f);
     *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
@@ -123,9 +124,7 @@ void MaybeInitEndingState(void) {
 /* Exit handler for game state 18 (ending). Real logic confirmed via disasm;
  * init/update not yet ported to real C. */
 void MaybeExitEndingState(void) {
-    M2C_UNK MaybeResetActorManager(s32);                           /* static */
-
-    extern s32 g_actorManager;
+    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C170;
 
