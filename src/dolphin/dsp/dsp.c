@@ -52,8 +52,13 @@ void DSPSendMailToDSP(u32 mail) {
  * "12:34:16" at +0x74) - all 4 strings confirmed byte-identical to
  * pikmin2's own source text via direct rodata inspection. Referenced by
  * offset (not split into 4 separate symbols.txt entries) to match retail's
- * own relocation shape exactly - see DSPInit below. */
-extern char lbl_80259910[0x80];
+ * own relocation shape exactly - see DSPInit below. Initializer is the
+ * exact retail byte content (octal-escaped so embedded NULs between the
+ * pooled strings + alignment padding survive verbatim; the array's own
+ * trailing NUL comes from the C string literal's own implicit terminator,
+ * one byte short of 0x80 on purpose) - confirmed via raw DOL bytes at
+ * 0x80259910. See kero_data_gap_sweep_2026_09_12 memory. */
+char lbl_80259910[0x80] = "\074\074\040\104\157\154\160\150\151\156\040\123\104\113\040\055\040\104\123\120\011\162\145\154\145\141\163\145\040\142\165\151\154\144\072\040\101\160\162\040\061\067\040\062\060\060\063\040\061\062\072\063\064\072\061\066\040\050\060\170\062\063\060\061\051\040\076\076\000\000\000\000\104\123\120\111\156\151\164\050\051\072\040\102\165\151\154\144\040\104\141\164\145\072\040\045\163\040\045\163\012\000\000\000\101\160\162\040\061\067\040\062\060\060\063\000\061\062\072\063\064\072\061\066\000\000\000";
 
 /* == __DSPVersion (pikmin2 Dolphin/dsp/dsp.c: `char* __DSPVersion = "...";`)
  * - kept under its dtk auto-name and `static` (matches this project's own

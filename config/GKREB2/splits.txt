@@ -2347,11 +2347,12 @@ dolphin/base/PPCArch.c:
 dolphin/os/OS.c:
 	.text       start:0x800CEF08 end:0x800CF9C8
 	.data       start:0x80257520 end:0x80257718
-	.sdata      start:0x8029BDF8 end:0x8029BDFC
+	.sdata      start:0x8029BDF8 end:0x8029BE04
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9C8 end:0x800D0150
 	.data       start:0x80257718 end:0x80257728
+	.sdata      start:0x8029BE04 end:0x8029BE08
 	.sbss       start:0x8029C200 end:0x8029C208
 
 game/OSInternalStateGap1b.c:
@@ -2359,9 +2360,11 @@ game/OSInternalStateGap1b.c:
 
 dolphin/os/OSAlloc.c:
 	.text       start:0x800D0150 end:0x800D0364
+	.sdata      start:0x8029BE08 end:0x8029BE10
 
 dolphin/os/OSArena.c:
 	.text       start:0x800D0364 end:0x800D03B0
+	.sdata      start:0x8029BE10 end:0x8029BE18
 	.sbss       start:0x8029C218 end:0x8029C21C
 
 game/OSInternalStateGap1c.c:
@@ -2390,9 +2393,11 @@ dolphin/os/OSPanic.c:
 dolphin/os/OSError.c:
 	.text       start:0x800D1708 end:0x800D1C08
 	.data       start:0x80257E8C end:0x80257ED0
+	.sdata      start:0x8029BE18 end:0x8029BE20
 
 dolphin/os/OSFatal.c:
 	.text       start:0x800D1C08 end:0x800D28B8
+	.sdata      start:0x8029BE20 end:0x8029BE28
 	.sdata2     start:0x8029F758 end:0x8029F78C
 
 dolphin/os/GetFontCode.c:
@@ -2551,27 +2556,35 @@ dolphin/pad/Pad.c:
 
 dolphin/ai/ai.c:
 	.text       start:0x800DF690 end:0x800DFF78
+	.data       start:0x80259838 end:0x80259880
+	.sdata      start:0x8029BEA8 end:0x8029BEB0
 
 dolphin/ar/ar.c:
 	.text       start:0x800DFF78 end:0x800E19EC
+	.data       start:0x80259880 end:0x802598C8
+	.sdata      start:0x8029BEB0 end:0x8029BEB8
 
 game/Nop_800E1AEC.c:
 	.text       start:0x800E1AEC end:0x800E1AF0
 
 dolphin/ai/ai_800E1AF0.c:
 	.text       start:0x800E1AF0 end:0x800E1D88
+	.data       start:0x802598C8 end:0x80259910
 	.sdata      start:0x8029BEB8 end:0x8029BEC0
 
 dolphin/dsp/dsp.c:
 	.text       start:0x800E1D88 end:0x800E1E98
+	.data       start:0x80259910 end:0x80259990
 	.sdata      start:0x8029BEC0 end:0x8029BEC8
 
 dolphin/dsp/dsp_task.c:
 	.text       start:0x800E1E98 end:0x800E27DC
+	.data       start:0x80259990 end:0x80259AA0
 
 dolphin/card/CARDBios.c:
 	.text       start:0x800E27DC end:0x800E3B14
-	.data       start:0x80259B18 end:0x80259B40
+	.data       start:0x80259AD0 end:0x80259B40
+	.sdata      start:0x8029BEC8 end:0x8029BED0
 
 dolphin/card/CARDUnlock.c:
 	.text       start:0x800E3B14 end:0x800E4D74

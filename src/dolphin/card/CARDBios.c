@@ -26,15 +26,20 @@ extern CARDControl __CARDBlock[2];
  * (was the first 2 bytes of that file's own catch-all lbl_8029C4A8[0x8]). */
 extern u16 __CARDEncode;
 
-/* Real __CARDVersion (`const char* __CARDVersion = "<< Dolphin SDK - CARD..
- * >>";`) - still-unclaimed .sdata word holding the version string pointer;
- * confirmed via raw DOL bytes at 0x8029BEC8 (points to the exact same
- * version string pikmin2's own __CARDVersion holds, byte-for-byte, at
- * 0x80259AD0 in this project's own .data). Kept as an extern reference to
- * the existing still-unclaimed word (not a freshly-initialized local, same
- * convention as every other not-yet-claimed .sdata/.data global in this
- * project) rather than claiming either byte range outright. */
-extern const char *lbl_8029BEC8;
+/* Real __CARDVersion (pikmin2 Dolphin/card/CARDBios.c: `const char*
+ * __CARDVersion = "...";`) - confirmed via raw DOL bytes at 0x80259AD0,
+ * byte-for-byte identical to pikmin2's own string (dtk auto-detected this
+ * exact symbol, lbl_80259AD0, size 0x46, once this real definition
+ * existed to reference it). Kept as a direct string-literal pointer
+ * initializer (not a named `const char[]` array) - a named const array
+ * placed the literal in .rodata instead of retail's real .data, the same
+ * MWCC-placement quirk already seen with vi.c's __VIVersion/timing/taps;
+ * this direct-literal form (matching pikmin2's own declaration shape
+ * exactly, and already proven correct for __AIVersion/__ARVersion in this
+ * same blob) lands it in .data as expected. This also produces this
+ * word's own real .sdata claim (0x8029BEC8-0x8029BED0). See
+ * kero_data_gap_sweep_2026_09_12 memory. */
+const char *lbl_8029BEC8 = "<< Dolphin SDK - CARD\trelease build: Apr 17 2003 12:34:19 (0x2301) >>";
 
 /* Real DSPInit (dolphin/dsp/dsp.c's own claim ends exactly at this
  * address, 0x800E1DD4 - out of this claim's own scope, still entirely

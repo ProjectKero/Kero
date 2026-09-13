@@ -24,6 +24,25 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
 extern s32 lbl_8029C490;
 extern DSPTaskInfo *lbl_8029C494;
 
+/* real SDK data blob, verbatim (pikmin2 Dolphin/dsp/dsp_task.c) - one
+ * 0x110-byte .data object holding __DSP_boot_task's 6 debug-printf format
+ * strings back to back, each 4-byte-aligned, confirmed byte-identical to
+ * pikmin2's own source text via direct DOL inspection at 0x80259990.
+ * Referenced by offset below (matching dolphin/dsp/dsp.c's own established
+ * convention for the same class of pooled-literal blob) rather than as
+ * independent string-literal call arguments, to force MWCC to place them
+ * at this exact retail address instead of wherever its own literal-pooling
+ * heuristic would otherwise put them. This is only the FIRST 0x110 bytes
+ * of dtk's original 0x140-byte auto-detected lbl_80259990 symbol - the
+ * trailing 0x30 bytes hold pikmin2's own dead, unlinked __DSP_add_task's
+ * format string ("__DSP_add_task() : Added task    : 0x%08X\n" - that
+ * function has no confirmed real address in either pikmin2 or this
+ * project's own build, matching pikmin2's own "Unused, but close enough"
+ * source comment), so symbols.txt now splits it into this real symbol plus
+ * a separate still-unclaimed lbl_80259AA0. See
+ * kero_data_gap_sweep_2026_09_12 memory. */
+char lbl_80259990[0x110] = "\104\123\120\040\151\163\040\142\157\157\164\151\156\147\040\164\141\163\153\072\040\060\170\045\060\070\130\012\000\000\000\000\137\137\104\123\120\137\142\157\157\164\137\164\141\163\153\050\051\040\040\072\040\111\122\101\115\040\115\115\105\115\040\101\104\104\122\072\040\060\170\045\060\070\130\012\000\000\000\000\137\137\104\123\120\137\142\157\157\164\137\164\141\163\153\050\051\040\040\072\040\111\122\101\115\040\104\123\120\040\101\104\104\122\040\072\040\060\170\045\060\070\130\012\000\000\000\000\137\137\104\123\120\137\142\157\157\164\137\164\141\163\153\050\051\040\040\072\040\111\122\101\115\040\114\105\116\107\124\110\040\040\040\072\040\060\170\045\060\070\130\012\000\000\000\000\137\137\104\123\120\137\142\157\157\164\137\164\141\163\153\050\051\040\040\072\040\104\122\101\115\040\115\115\105\115\040\101\104\104\122\072\040\060\170\045\060\070\130\012\000\000\000\000\137\137\104\123\120\137\142\157\157\164\137\164\141\163\153\050\051\040\040\072\040\123\164\141\162\164\040\126\145\143\164\157\162\040\040\072\040\060\170\045\060\070\130\012\000\000\000";
+
 /**
  * @note Address: N/A (pikmin2/tww both declare this only as `extern void
  * __DSP_debug_printf(const char*, ...);` - no C source exists in either
@@ -278,12 +297,12 @@ void __DSP_boot_task(DSPTaskInfo *task) {
     while (DSPCheckMailToDSP() != 0)
         ;
 
-    __DSP_debug_printf("DSP is booting task: 0x%08X\n", (u32) task);
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", (u32) task->iram_mmem_addr);
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM DSP ADDR : 0x%08X\n", task->iram_addr);
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n", task->iram_length);
-    __DSP_debug_printf("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n", task->dram_length);
-    __DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n", task->dsp_init_vector);
+    __DSP_debug_printf(lbl_80259990 + 0x00, (u32) task);
+    __DSP_debug_printf(lbl_80259990 + 0x20, (u32) task->iram_mmem_addr);
+    __DSP_debug_printf(lbl_80259990 + 0x50, task->iram_addr);
+    __DSP_debug_printf(lbl_80259990 + 0x80, task->iram_length);
+    __DSP_debug_printf(lbl_80259990 + 0xB0, task->dram_length);
+    __DSP_debug_printf(lbl_80259990 + 0xE0, task->dsp_init_vector);
 }
 
 /**

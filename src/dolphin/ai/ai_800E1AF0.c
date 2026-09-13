@@ -37,6 +37,7 @@ extern s32 lbl_8029C474;
 extern s32 (*lbl_8029C478)(void *);
 extern s32 (*lbl_8029C47C)(s32);
 
+
 /**
  * @note Address: 0x800E1AF0
  * @note Size: 0xCC
@@ -94,17 +95,20 @@ void MaybeProcessAudioDmaQueue(void) {
  * DMA callback via ARRegisterDMACallback.
  */
 void MaybeInitAudioDmaQueue(void) {
-    /* Real __ARQVersion string (`const char* __ARQVersion = "<< Dolphin
-     * SDK - ARQ\trelease build: Nov 26 2003 05:19:43 (0x2301) >>";`,
-     * dolphin/ar/arq.c) - confirmed via raw DOL bytes at 0x802598C8; ARQ's
-     * own real ARQInit/ARQGetChunkSize etc. aren't decompiled anywhere in
-     * this project yet, so this pointer word's only real reference is
-     * here. See kero_data_gap_sweep_2026_09_12 memory. */
-    extern char lbl_802598C8;
-    /* This static initializer is what produces this word's own real
-     * .sdata claim (0x8029BEB8-0x8029BEC0, dtk's own real 8-byte symbol
-     * size for lbl_8029BEB8 - the pointer plus its trailing null word). */
-    static const char *lbl_8029BEB8 = &lbl_802598C8;
+    /* Real __ARQVersion string (pikmin2 Dolphin/ar/arq.c: `const char*
+     * __ARQVersion = "...";`) - confirmed via raw DOL bytes at 0x802598C8,
+     * byte-for-byte identical to pikmin2's own string. ARQ's own real
+     * ARQInit/ARQGetChunkSize etc. aren't decompiled anywhere in this
+     * project yet (no dolphin/ar/arq.c exists here), so this string's only
+     * real reference is this pointer. Kept as a direct string-literal
+     * initializer (not a named `const char[]` array) - a named const array
+     * placed the literal in .rodata instead of retail's real .data, same
+     * MWCC-placement quirk already seen with vi.c's __VIVersion; this
+     * direct-literal form (matching pikmin2's own declaration shape) lands
+     * it in .data as expected. This static initializer is also what
+     * produces this word's own real .sdata claim (0x8029BEB8-0x8029BEC0).
+     * See kero_data_gap_sweep_2026_09_12 memory. */
+    static const char *lbl_8029BEB8 = "<< Dolphin SDK - ARQ\trelease build: Nov 26 2003 05:19:43 (0x2301) >>";
     extern s32 lbl_8029C480; /* set to a fixed 0x1000, purpose not yet identified */
     extern s32 lbl_8029C484; /* init-done flag */
 
