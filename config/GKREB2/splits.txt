@@ -2588,6 +2588,8 @@ dolphin/card/CARDBios.c:
 
 dolphin/card/CARDUnlock.c:
 	.text       start:0x800E3B14 end:0x800E4D74
+	.data       start:0x80259B40 end:0x80259CA0
+	.sdata      start:0x8029BED0 end:0x8029BED8
 
 dolphin/card/CARDRdwr.c:
 	.text       start:0x800E4D74 end:0x800E4FF4
@@ -2606,6 +2608,8 @@ dolphin/card/CARDCheck.c:
 
 dolphin/card/CARDMount.c:
 	.text       start:0x800E65DC end:0x800E709C
+	.data       start:0x80259CA0 end:0x80259CE0
+	.sdata      start:0x8029BED8 end:0x8029BEE0
 
 dolphin/card/CARDFormat.c:
 	.text       start:0x800E709C end:0x800E788C

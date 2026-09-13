@@ -12,21 +12,41 @@ extern CARDControl __CARDBlock[2];
 
 /* Real SDK file-static tables `SectorSizeTable`/`LatencyTable` (Dolphin
  * CARD library) - identified by their own real disasm (this file's own
- * IsCard, below: `lis r4,lbl_80259CA0@ha` / `lwz r3,0x0(r3)` table probe
- * matching pikmin2's own `SectorSizeTable[(id & 0x3800) >> 11]`),
- * contiguous in the still-unclaimed .data gap directly before
- * dolphin/gx/GXInit.c's own claim - out of this claim's own scope to
- * rename/move, kept as local lbl_ externs unlike this whole cluster's own
- * real __CARDBlock array. */
-extern const u32 lbl_80259CA0[8]; /* SectorSizeTable: 8K/16K/32K/64K/128K/256K/0/0 */
-extern const u32 lbl_80259CC0[8]; /* LatencyTable: 4/8/16/32/64/128/256/512 */
+ * IsCard, below: `lis r4,SectorSizeTable@ha` / `lwz r3,0x0(r3)` table probe
+ * matching pikmin2's own `SectorSizeTable[(id & 0x3800) >> 11]`). Backing
+ * bytes now landed byte-for-byte at 0x80259CA0/0x80259CC0 (confirmed via
+ * read_dol_bytes against orig/GKREB2/sys/main.dol) - real values are
+ * pikmin2-verbatim (both real SDK source's own `dolphin/card/CARDMount.c`
+ * static tables, no separate `arq.c`-style missing file involved). */
+static u32 SectorSizeTable[8] = {
+	8 * 1024, 16 * 1024, 32 * 1024, 64 * 1024, 128 * 1024, 256 * 1024, 0, 0,
+};
+
+static u32 LatencyTable[8] = {
+	4, 8, 16, 32, 64, 128, 256, 512,
+};
 
 /* Real SDK global `__CARDVendorID` (include/dolphin/card.h already
  * declares this one without an AT_ADDRESS pin, exactly like that same
- * header's own __CARDBlock - a real data-claim/rename is out of this
- * claim's own scope). Real .sdata slot confirmed by this file's own
- * IsCard disasm (`lhz r0, lbl_8029BED8@sda21(r0)`). */
-extern u16 lbl_8029BED8;
+ * header's own __CARDBlock). Real .sdata slot confirmed by this file's own
+ * IsCard disasm (`lhz r0, __CARDVendorID@sda21(r0)`). Real definition now
+ * landed (0x8029BED8 = 0xFFFF, byte-for-byte match) - retail's own real
+ * defining TU is `dolphin/card/CARDNet.c` (pikmin2's own
+ * `u16 __CARDVendorID = 0xFFFF;`), which doesn't exist as its own file in
+ * this project (same "no separate file, define in the actual consumer"
+ * pattern as ai_800E1AF0.c's own __ARQVersion). */
+u16 __CARDVendorID = 0xFFFF;
+
+/* Real SDK global `__CARDPermMask` (include/dolphin/card.h, same
+ * no-AT_ADDRESS-pin situation as __CARDVendorID above; real consumer is
+ * dolphin/card/CARDOpen.c's __CARDIsWritable, not this file - defined here
+ * instead because dtk's own split-alignment rule hard-rejects a
+ * splits.txt boundary at 0x8029BEDA, not 4-byte aligned since it's a
+ * 1-byte field sitting right after this file's own __CARDVendorID; this
+ * file's own .sdata claim already extends through this word for that
+ * reason). Real definition now landed (0x1C = 28, byte-for-byte match) -
+ * same missing-CARDNet.c pattern as __CARDVendorID. */
+u8 __CARDPermMask = 28;
 
 /* Real SDK global `GameChoice`, already given its own real fixed address
  * by dolphin/pad/Pad_2.c - same real global, declared the same way here
@@ -44,13 +64,13 @@ static void DoUnmount(s32 channel, s32 result);
  * Real SDK function `IsCard` (Dolphin CARD library, file-static) -
  * validates a raw EXI device ID as a genuine memory card ID. Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDMount.c,
- * adapted to this project's own still-unclaimed lbl_80259CA0
- * SectorSizeTable / lbl_8029BED8 __CARDVendorID globals.
+ * using this file's own SectorSizeTable/__CARDVendorID globals (both now
+ * real definitions, see their own comments above).
  */
 static BOOL IsCard(u32 id) {
     u32 size;
     s32 sectorSize;
-    if (id & (0xFFFF0000) && (id != 0x80000004 || lbl_8029BED8 == 0xFFFF)) {
+    if (id & (0xFFFF0000) && (id != 0x80000004 || __CARDVendorID == 0xFFFF)) {
         return FALSE;
     }
 
@@ -72,7 +92,7 @@ static BOOL IsCard(u32 id) {
         break;
     }
 
-    sectorSize = lbl_80259CA0[(id & 0x00003800) >> 11];
+    sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
     if (sectorSize == 0) {
         return FALSE;
     }
@@ -138,7 +158,7 @@ s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize) {
             *memSize = (s32) (id & 0xfc);
         }
         if (sectorSize) {
-            *sectorSize = lbl_80259CA0[(id & 0x00003800) >> 11];
+            *sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
         }
         result = CARD_RESULT_READY;
     } else {
@@ -184,9 +204,9 @@ static s32 DoMount(s32 channel) {
         card->cid = id;
 
         card->size = (u16) (id & 0xFC);
-        card->sectorSize = lbl_80259CA0[(id & 0x00003800) >> 11];
+        card->sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
         card->cBlock = (u16) ((card->size * 1024 * 1024 / 8) / card->sectorSize);
-        card->latency = lbl_80259CC0[(id & 0x00000700) >> 8];
+        card->latency = LatencyTable[(id & 0x00000700) >> 8];
 
         result = __CARDClearStatus(channel);
         if (result < 0) {
@@ -242,7 +262,7 @@ static s32 DoMount(s32 channel) {
             vendorID = *(u16 *) sram->flashID[channel];
             __OSUnlockSramEx(FALSE);
 
-            if (lbl_8029BED8 == 0xffff || vendorID != lbl_8029BED8) {
+            if (__CARDVendorID == 0xffff || vendorID != __CARDVendorID) {
                 result = CARD_RESULT_WRONGDEVICE;
                 goto error;
             }

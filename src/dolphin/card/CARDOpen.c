@@ -13,8 +13,16 @@ extern const DVDDiskID lbl_8026B220;
 
 /* Real SDK global `__CARDPermMask` (card.h, same no-AT_ADDRESS-pin
  * situation as __CARDDiskNone above). Real .sdata slot confirmed by
- * this file's own __CARDIsWritable relocation. */
-extern const u8 lbl_8029BEDA;
+ * this file's own __CARDIsWritable relocation. Real definition (0x1C = 28,
+ * byte-for-byte match) now landed in dolphin/card/CARDMount.c instead of
+ * here - dtk's own split-alignment rule hard-rejects a splits.txt boundary
+ * at 0x8029BEDA (not 4-byte aligned, since it's a 1-byte field sitting
+ * right after __CARDVendorID's 2-byte field), so this word can only be
+ * claimed as part of a WIDER, aligned range; CARDMount.c's own claim
+ * already extends through here for the same "no separate CARDNet.c file"
+ * reason as __CARDVendorID (see that global's own comment). Kept as a
+ * plain extern matching include/dolphin/card.h exactly. */
+extern u8 __CARDPermMask;
 
 /**
  * @note Address: 0x800E788C
@@ -82,7 +90,7 @@ s32 __CARDIsWritable(CARDControl *card, CARDDir *entry) {
 
     result = __CARDAccess(card, entry);
     if (result == CARD_RESULT_NOPERM) {
-        perm = (u8) (entry->permission & lbl_8029BEDA);
+        perm = (u8) (entry->permission & __CARDPermMask);
 
         if ((perm & 0x20)
             && (memcmp(entry->gameName, lbl_8026B220.game_name, 4) == 0 && memcmp(entry->company, lbl_8026B220.company, 2) == 0)) {
