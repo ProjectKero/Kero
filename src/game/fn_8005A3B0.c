@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_8005A3B0.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Same 8-byte-stride table at g_actorManager+0x4c documented in
  * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment -
@@ -25,7 +26,7 @@ typedef struct {
  * several other landed consumers of the exact same table).
  */
 s32 fn_8005A3B0(s32 a) {
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u8 *entry = (u8 *) (void *) (s32) table[a + 1].field0;
 
     return *(u16 *) (entry + 0x2e);

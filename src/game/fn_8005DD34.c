@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/SaveSlotState.h"
 #include "game/RenderPipelineState.h"
@@ -16,7 +17,7 @@
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup; same 8-byte-stride
@@ -164,7 +165,7 @@ void fn_8005DD34(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         Thunk_800A52D8();
@@ -185,7 +186,7 @@ void fn_8005DD34(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         Thunk_800A52D8();
@@ -206,7 +207,7 @@ void fn_8005DD34(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         Thunk_800A52D8();
@@ -233,7 +234,7 @@ void fn_8005DD34(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         Thunk_800A52D8();
