@@ -935,6 +935,9 @@ game/SetActorSubStateAnglesAt0x80.c:
 game/fn_800583C0.c:
 	.text       start:0x800583C0 end:0x800583DC
 
+game/fn_800583DC.c:
+	.text       start:0x800583DC end:0x80058440
+
 game/ResetActorCounterByte0x1E_2.c:
 	.text       start:0x80058440 end:0x80058454
 

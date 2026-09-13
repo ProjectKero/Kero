@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_800583C0.h"
 
-extern void fn_800583DC(void); /* still-undecompiled - address-taken only here (real signature/purpose unconfirmed), immediately follows this function in memory */
+extern s32 fn_800583DC(void *a, void *b); /* see game/fn_800583DC.c - a position/velocity rotation callback, address-taken only here */
 
 /**
  * @note Address: 0x800583C0
@@ -12,7 +12,10 @@ extern void fn_800583DC(void); /* still-undecompiled - address-taken only here (
  * - `a` is treated as a pointer array, `0x68` byte offset is exactly
  * `0x1A` elements, confirmed cleanly divisible) and stores
  * `&fn_800583DC`'s own address into that entry's own +0x14 field - a
- * callback-pointer initializer. `fn_800583DC` itself is still raw asm.
+ * callback-pointer initializer. `fn_800583DC` itself is now landed
+ * (game/fn_800583DC.c, a position/velocity rotation callback that
+ * really returns s32, hence the explicit function-pointer cast below -
+ * the slot's own declared type is still unconfirmed).
  *
  * NonMatching, real logic 100% confirmed (every field/offset/callee
  * matches ground-truth disasm) - retail computes the table entry's
@@ -27,5 +30,5 @@ extern void fn_800583DC(void); /* still-undecompiled - address-taken only here (
 void fn_800583C0(s32 a, s32 b) {
     u8 *entry = ((u8 **) a)[b + 0x1A];
 
-    *(void (**)(void)) (entry + 0x14) = fn_800583DC;
+    *(void (**)(void)) (entry + 0x14) = (void (*)(void)) fn_800583DC;
 }
