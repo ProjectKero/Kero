@@ -9,8 +9,9 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/BuildNodeWorldAabbCorners.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
 extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
@@ -162,7 +163,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     qMax[1] = selfRec->pos.y + selfRec->extentMax.y + lbl_8029ED88;
     qMax[2] = selfRec->pos.z + selfRec->extentMax.z + lbl_8029ED88;
 
-    head = QueryCollisionTreeRange(*(void **) ((u8 *) g_actorManager + 0x10), qMin, qMax, 4);
+    head = QueryCollisionTreeRange(g_actorManager->poolNodeListHead, qMin, qMax, 4);
     if (head == NULL) {
         return 0;
     }
@@ -248,7 +249,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-            u8 *table = *(u8 **) ((u8 *) g_actorManager + 0x4c);
+            u8 *table = (u8 *) g_actorManager->shapeTable;
             u16 shapeIdx = node->shapeIndex;
             u8 *entry = *(u8 **) (table + (shapeIdx + 1) * 8);
             u8 *arrBase = entry + 0x30;
