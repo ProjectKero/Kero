@@ -1614,11 +1614,8 @@ game/DrawQuadAtCorners.c:
 game/SetTevPresetA.c:
 	.text       start:0x800A5084 end:0x800A5300
 
-game/DrawOffsetQuad.c:
-	.text       start:0x800A5300 end:0x800A5924
-
 game/DrawQuad.c:
-	.text       start:0x800A5924 end:0x800A5B20
+	.text       start:0x800A5300 end:0x800A5B20
 
 game/ForwardSimpleEvent1.c:
 	.text       start:0x800A5F44 end:0x800A5F68
