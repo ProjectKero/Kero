@@ -1844,13 +1844,7 @@ game/ReturnThirdArg5.c:
 	.text       start:0x800B7CB0 end:0x800B7CB8
 
 game/DrawTripledQuadStream.c:
-	.text       start:0x800B7CB8 end:0x800B7DDC
-
-game/DrawAlternatingQuadStream.c:
-	.text       start:0x800B7DDC end:0x800B7EE0
-
-game/DrawSparseQuadStream.c:
-	.text       start:0x800B7EE0 end:0x800B7FC4
+	.text       start:0x800B7CB8 end:0x800B7FC4
 
 game/ReturnThirdArg6.c:
 	.text       start:0x800B7FC4 end:0x800B7FCC

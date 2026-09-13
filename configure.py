@@ -930,9 +930,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg3.c"),
             Object(Matching, "game/ReturnThirdArg4.c"),
             Object(Matching, "game/ReturnThirdArg5.c"),
-            Object(Matching, "game/DrawTripledQuadStream.c"),
-            Object(Matching, "game/DrawAlternatingQuadStream.c"),
-            Object(Matching, "game/DrawSparseQuadStream.c"),
+            Object(Matching, "game/DrawTripledQuadStream.c"),  # Fused from the address-contiguous DrawTripledQuadStream.c + DrawAlternatingQuadStream.c + DrawSparseQuadStream.c - 3 real GX_QUADS-stream draw siblings, all TRUE 100%, sharing the exact same packed 0x10-byte POS/NRM/CLR0/TEX0-TEX4 record shape but each field written a different number of times (Tripled: 3x every field; Alternating: 3/2 alternating; Sparse: 3/1 alternating). All 3 confirmed raw_bytes_match-identical and fuzzy_match_percent-unchanged pre/post merge.
             Object(Matching, "game/ReturnThirdArg6.c"),
             Object(Matching, "game/ReturnThirdArg7.c"),
             Object(Matching, "game/ReturnThirdArg8.c"),
