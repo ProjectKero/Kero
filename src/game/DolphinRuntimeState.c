@@ -63,7 +63,7 @@ u8 lbl_80263C74[0xDC];
 u8 lbl_80263D50[0x40];
 u8 lbl_80263D90[0x18];
 u8 lbl_80263DA8[0x10];
-u8 lbl_80263DB8[0x10];
+f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/fn_80074164.c's own top comment */
 u8 lbl_80263DC8[0x24];
 u8 lbl_80263DEC[0x2C];
 u8 lbl_80263E18[0x88];
