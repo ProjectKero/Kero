@@ -493,6 +493,8 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "sdk",
         "objects": [
+            Object(Matching, "game/ResetTimestampsAndInvokeListEntryKinds0And1.c", mw_version="GC/2.7"),  # first-time decompile of a previously fully-unclaimed gap, address-contiguous right before InvokeListEntryKinds0And1.c/InvokeListEntryKind2.c - same misplaced-in-si_samplingrate-block situation as those 2.
+            Object(Matching, "game/InvokeListEntryKinds0And1.c", mw_version="GC/2.7"),  # first-time decompile of a previously fully-unclaimed gap, same shape as InvokeListEntryKind2.c but links kinds 0 and 1 instead of just 2.
             Object(Matching, "game/InvokeListEntryKind2.c", mw_version="GC/2.7"),  # forwards `a` to fn_801087D0(a, 2, 0). TRUE 100% (2026-09-04) - the "unfixable" 0x10-vs-0x8-byte stack frame gap documented here and on fn_80108F00.c was actually a wrong mw_version: this file sits in the "dolphin/si_samplingrate" lib block (GC/1.2.5n, correct for its real SDK neighbors SIBios.c/SISamplingRate.c) purely for address-contiguous link-order reasons, but this specific game/ function's own real compile unit used GC/2.7 - confirmed by direct A/B compile of the identical source under both versions, GC/1.2.5n gives the 0x8-byte frame documented here, GC/2.7 reproduces retail's 0x10-byte frame byte-for-byte. See file's own comment.
             Object(Matching, "game/fn_80108F00.c", mw_version="GC/2.7"),  # fn_80108F00: TRUE 100% (2026-09-04) - same wrong-mw_version root cause as game/InvokeListEntryKind2.c just above (both real game/ functions misplaced in the GC/1.2.5n si_samplingrate lib block for link-order reasons only) - see that Object's comment and this file's own comment.
         ],

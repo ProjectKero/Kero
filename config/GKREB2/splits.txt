@@ -3119,6 +3119,12 @@ dsp/fn_80106BCC.c:
 dsp/fn_80107990.c:
 	.text       start:0x80107990 end:0x801080D4
 
+game/ResetTimestampsAndInvokeListEntryKinds0And1.c:
+	.text       start:0x80108920 end:0x80108984
+
+game/InvokeListEntryKinds0And1.c:
+	.text       start:0x80108984 end:0x801089C8
+
 game/InvokeListEntryKind2.c:
 	.text       start:0x801089C8 end:0x801089F0
 
