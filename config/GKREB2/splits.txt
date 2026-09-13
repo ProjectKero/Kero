@@ -2308,6 +2308,9 @@ game/SetDebugFlagByte0x4.c:
 game/MaybeUpdateMusicStreamState.c:
 	.text       start:0x800CDA74 end:0x800CDD08
 
+game/fn_800CDD08.c:
+	.text       start:0x800CDD08 end:0x800CDD30
+
 game/SoundModeByte.c:
 	.text       start:0x800CDE24 end:0x800CDE7C
 
