@@ -98,7 +98,14 @@ extern void fn_800478EC(void *handle, s32 index); /* real 2-arg shape confirmed 
  * a plain f31 GQR0 register-pair spill, NOT real paired-single math - no
  * inline asm needed here, unlike this project's other `ps_*` clusters);
  * not byte-tuned against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
+ * game/UpdateVsArenaSetupState.c). 71.48% fuzzy.
+ *
+ * FIXED 2026-09-13: the call into fn_80140B1C (now landed, a real
+ * paired-single Vec3 lerp) was missing its own real 4th argument - the
+ * immediately preceding `GetHermiteWeight01(state->orientationBlend)`
+ * call was a separate, orphaned statement discarding its own result,
+ * an m2c-era dropped-argument bug. Now plumbed through as the real 4th
+ * arg, matching fn_80140B1C's own confirmed real signature.
  */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt) {
     void *actorAmbient = (void *) (g_actorManager + 0x70);
@@ -192,8 +199,8 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
     QuatSlerp(quat, (f32 *) ((u8 *) state + 0x60), (f32 *) ((u8 *) state + 0x70),
         GetHermiteWeight01(state->orientationBlend));
     fn_80143168((u8 *) actorAmbient + 0xC, quat);
-    GetHermiteWeight01(state->orientationBlend);
-    fn_80140B1C(actorAmbient, (void *) lbl_80168500, (void *) lbl_8016850C);
+    fn_80140B1C(actorAmbient, (void *) lbl_80168500, (void *) lbl_8016850C,
+        GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {
         void *slot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), state->field0x4C);

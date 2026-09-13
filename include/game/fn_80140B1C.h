@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80140B1C(void *actor, void *a, void *b);
+void fn_80140B1C(void *dest, void *a, void *b, f32 t);
 
 #endif
