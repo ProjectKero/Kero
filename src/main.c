@@ -32,7 +32,7 @@ extern u32 g_maybeDvdDriverState[];
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
-extern f32 lbl_8029ED30;
+extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main.dol byte read (.sdata2:0x8029ED30) - see game/DiscErrorMessage.c's own comment */
 
 void PollForResetOrDiscError(s32 dvdState)
 {
@@ -79,7 +79,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    MaybeSetTextTarget(3, lbl_8029ED30, 0);
+    MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     MaybeResetTextWindows();
     MaybeSetTextRenderState();
     SetFontAtlas(0);

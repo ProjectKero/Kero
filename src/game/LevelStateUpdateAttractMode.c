@@ -542,7 +542,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 

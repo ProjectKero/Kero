@@ -54,11 +54,11 @@ extern f32 g_languageMenuAnimSpeed;   /* shared highlight-animation speed */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds) {
     u16 codes = g_languageSelectCodes;
     volatile u8 unused = lbl_8029CBCA;
-    s8 cursor = (s8) menuState->cursor;
+    s8 cursor = menuState->cursor;
 
     if (menuState->state == 0) {
         u8 initialCursor = ((u8 *) &codes)[g_gameSettings.language];
-        menuState->cursor = initialCursor;
+        menuState->cursor = (s8) initialCursor;
         cursor = (s8) initialCursor;
         menuState->highlightScale = g_menuCursorScaleMax;
         menuState->unk_02 = 0;
@@ -98,7 +98,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 
         trg = pad->trg;
         if (trg & PAD_BUTTON_A) {
-            menuState->cursor = (u8) cursor;
+            menuState->cursor = cursor;
             menuState->state += 1;
         } else {
             /* Either the D-pad or the stick moves the cursor - see
@@ -110,7 +110,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
                 cursor += 1;
             }
             cursor &= 1;
-            menuState->cursor = (u8) cursor;
+            menuState->cursor = cursor;
         }
         return 0;
     }

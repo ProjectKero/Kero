@@ -497,7 +497,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 

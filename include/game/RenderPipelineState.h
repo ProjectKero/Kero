@@ -77,7 +77,7 @@ typedef struct RenderState {
     f32 unk1C4;
     s32 dirtyChannelMask;
     u8 pad1CC[0x1CD - 0x1CC];
-    /* Packed clear-mode byte set by MaybeSetTextTarget: bit7 = a one-shot
+    /* Packed clear-mode byte set by MaybeSetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * MaybeFinishFrameCopy), bit1 = the value RenderOptionCode 0xE
      * (zUpdateEnable) is set to, and the whole byte (masked to bit7) is
@@ -313,8 +313,19 @@ typedef enum RenderOptionCode {
 } RenderOptionCode;
 
 
+/* MaybeSetCopyClearParams's `clearMode` argument - always called with both
+ * bits set (CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE) at
+ * all 4 real call sites project-wide, never independently - but each bit's
+ * own downstream effect is separately confirmed (see RenderState.clearMode's
+ * own comment), so they're named individually rather than folded into one
+ * opaque constant. */
+typedef enum ClearParamFlags {
+    CLEAR_PARAM_ENABLE_COPY_CLEAR = 1 << 0, /* becomes (clearMode != 0)'s contribution to GXCopyTex's/GXCopyDisp's own "clear" GXBool argument */
+    CLEAR_PARAM_ENABLE_Z_UPDATE   = 1 << 1  /* mirrored into RenderOptionCode 0xE (zUpdateEnable) by MaybeFinishFrameCopy */
+} ClearParamFlags;
+
 s32 SetRenderOption(RenderOptionCode code, u32 value);
-void MaybeSetTextTarget(u32 a, f32 b, s32 c);
+void MaybeSetCopyClearParams(u32 clearMode, f32 depthScale, s32 color);
 void MaybeResetTextWindows(void);
 void MaybeSetTextRenderState(void);
 void SwapFrameBuffer(void);

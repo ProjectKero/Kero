@@ -46,7 +46,7 @@ extern u8 lbl_8029C141;
  * return); not chased further.
  */
 void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             record->result = 1;
         } else {
@@ -81,7 +81,7 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
 void MaybeInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    g_screenFadeOverlay.kind = 0;
+    g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
     fn_8013F718(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
     fn_8013F710((s8 *) &g_fadeState, 1);
@@ -176,7 +176,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *stack) {
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], scratch1, scratch2, *(f32 *) &stack[-1], lbl_8029CFA8);
 
-    if (g_screenFadeOverlay.kind == 1) {
+    if (g_screenFadeOverlay.kind == SCREEN_FADE_OVERLAY_KIND_VISUAL) {
         g_screenFadeOverlay.flags |= 1;
     }
 }

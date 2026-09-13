@@ -15,6 +15,18 @@ typedef struct {
     f32 r, g, b, a;
 } ScreenFadeOverlayColor;
 
+/* ScreenFadeOverlay.kind's real values - set by SetScreenFadeOverlayThresholds's
+ * own `kind` parameter. VISUAL is by far the more common call-site value
+ * (drawn every frame by DrawScreenFadeOverlay); TIMER is used where the
+ * overlay is reused purely as a non-visual elapsed/duration completion gate
+ * (e.g. game/StartBootFinalLoadFade.c, game/CharacterSelectState.c's own
+ * comment already names this "kind 2 = non-visual completion" usage). */
+typedef enum ScreenFadeOverlayKind {
+    SCREEN_FADE_OVERLAY_KIND_INACTIVE = 0,
+    SCREEN_FADE_OVERLAY_KIND_VISUAL = 1,
+    SCREEN_FADE_OVERLAY_KIND_TIMER = 2
+} ScreenFadeOverlayKind;
+
 /**
  * Shared full-viewport screen-fade overlay (real backing storage:
  * game/DolphinRuntimeState.c, .bss, 0xA0 = 160 bytes; was an opaque
@@ -30,8 +42,8 @@ typedef struct {
  * Every field below is confirmed via a full project-wide audit (2026-09-12)
  * of every file that reads/writes a `g_screenFadeOverlay` byte offset -
  * no other offset is ever accessed anywhere in the project:
- *  - kind: mode/active-kind byte. Set by SetScreenFadeOverlayThresholds's
- *    own `kind` parameter (values 1/2 seen at call sites, stored as
+ *  - kind: mode/active-kind byte, real values in ScreenFadeOverlayKind above.
+ *    Set by SetScreenFadeOverlayThresholds's own `kind` parameter (stored as
  *    `(s8) kind`); checked via `!= 0` (active) / `== 1` (specific mode) by
  *    nearly every consumer; cleared to 0 by several *StateInit-style reset
  *    functions and by 2 dispatch-table opcode handlers

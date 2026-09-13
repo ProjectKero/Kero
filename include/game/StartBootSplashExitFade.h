@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_80024C5C
-#define _GAME_FN_80024C5C
+#ifndef _GAME_STARTBOOTSPLASHEXITFADE
+#define _GAME_STARTBOOTSPLASHEXITFADE
 
 #include <dolphin/types.h>
 
-void fn_80024C5C(void);
+void StartBootSplashExitFade(void);
 
 #endif

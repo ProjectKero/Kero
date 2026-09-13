@@ -3,7 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/LanguageMenu.h"
+#include "game/MessageTextureCacheEntry.h"
 
-void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState);
+void MaybeDrawLanguageSelectMenu(MessageTextureCacheEntry *cache, LanguageMenuState *menuState);
 
 #endif

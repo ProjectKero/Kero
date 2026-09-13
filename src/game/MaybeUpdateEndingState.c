@@ -99,7 +99,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             DrawColoredQuadAtCorners((TexturedRect *) table, 1, 0xffffff00, 0, 0, 0, 0);
         }
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {

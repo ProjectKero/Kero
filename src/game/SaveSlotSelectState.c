@@ -475,7 +475,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState.phase != 0) {
@@ -488,7 +488,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     MaybeDrawSaveSlotSelectScreen(item);
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {

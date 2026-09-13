@@ -8,7 +8,7 @@
 #include "game/CardFileRecordScan.h"
 
 /* CardFileRecord is now declared in this file's own header
- * (include/game/CardFileRecordScan.h) - game/fn_80005724.c's own
+ * (include/game/CardFileRecordScan.h) - game/UpdateCardBootLoad.c's own
  * boot-time RibbitKing-save search is a 2nd real consumer. See that
  * header for the full field-by-field derivation this comment used to
  * carry.

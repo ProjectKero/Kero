@@ -45,7 +45,7 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * 2026-09-10: 98.17% -> 98.60% fuzzy, a real bug fixed (not a tie-break):
  * `if (g_fadeState != 0)` compared the ARRAY's own address (always
  * true - an array never decays to NULL) instead of dereferencing its
- * first byte, unlike the identical adjacent `g_screenFadeOverlay.kind != 0`
+ * first byte, unlike the identical adjacent `g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE`
  * check right above it - fixed to `g_fadeState[0] != 0`, confirmed via
  * disasm (retail's real `lbzu`+`cmplwi` load-and-compare, not the
  * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
@@ -129,7 +129,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                     (void *) g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
             }
 
-            if (g_screenFadeOverlay.kind != 0) {
+            if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             if (g_fadeState.phase != 0) {

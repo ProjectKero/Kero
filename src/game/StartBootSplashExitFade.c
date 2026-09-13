@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80024C5C.h"
+#include "game/StartBootSplashExitFade.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
@@ -43,7 +43,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  * even though the address is correct - the same accepted artifact
  * every other `_6arg` caller in this project already carries.
  */
-void fn_80024C5C(void) {
+void StartBootSplashExitFade(void) {
     s32 colorStart[4] __attribute__((aligned(16)));
     s32 colorEnd[4] __attribute__((aligned(16)));
 
@@ -56,7 +56,7 @@ void fn_80024C5C(void) {
     colorEnd[2] = kFadeColorTransparentBlack[2];
     colorEnd[3] = kFadeColorTransparentBlack[3];
 
-    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, kHalf2, kHalf2);
+    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_VISUAL, colorStart, colorEnd, kHalf2, kHalf2);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

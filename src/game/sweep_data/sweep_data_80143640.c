@@ -285,7 +285,7 @@
 char kRibbitKingSaveMagic2[11] = /* a 3rd copy of the same "RibbitKing" literal-pool string as
                                    * game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic
                                    * (0x8014C8D8) and lbl_8014C88C (0x8014C88C) - see game/
-                                   * fn_80005724.c's own real usage. */
+                                   * UpdateCardBootLoad.c's own real usage. */
     "RibbitKing\000";
 
 char lbl_8014364B[5] = 

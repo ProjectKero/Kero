@@ -415,7 +415,7 @@ s32 SetRenderOption(RenderOptionCode arg0, u32 arg1) {
     return 0;
 }
 
-void MaybeSetTextTarget(u32 clearMode, f32 b, s32 c) {
+void MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c) {
     u32 scaled = (u32) (lbl_8029FDF4 * b);
     if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
         g_renderState.clearMode = (u8) (clearMode | 0x80);

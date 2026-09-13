@@ -12,7 +12,7 @@
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
 
-extern f32 lbl_8029ED30;
+extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main.dol byte read (.sdata2:0x8029ED30) - the same "full/far-plane depth clear" value as kTextClearDepthScale (game/MainLoop.c), just a separate compile-time literal-pool copy used by this reset/disc-error text draw path instead */
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
 
@@ -63,7 +63,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    MaybeSetTextTarget(3, lbl_8029ED30, 0);
+    MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     MaybeResetTextWindows();
     MaybeSetTextRenderState();
     SetFontAtlas(0);

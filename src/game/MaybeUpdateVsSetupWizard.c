@@ -1188,7 +1188,7 @@ loop_167:
             var_r20_2 += 1;
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E4B0);
         }
         if (g_fadeState.phase != 0) {

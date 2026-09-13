@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_80005724
-#define _GAME_FN_80005724
+#ifndef _GAME_UPDATECARDBOOTLOAD
+#define _GAME_UPDATECARDBOOTLOAD
 
 #include <dolphin/types.h>
 
-void fn_80005724(u8 *scratch);
+void UpdateCardBootLoad(u8 *scratch);
 
 #endif

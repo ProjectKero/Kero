@@ -84,8 +84,8 @@ void* GetFontAtlas(s32 a);
 void* SetFontAtlas(s32 a);
 void BindTextTexture(s32 texId);
 void ResetFontAtlases(void);
-void FlushTextRingSegment1(void);
-void FlushTextRingSegment2(void);
+void FlushTextRingSegment1(void *unused);
+void FlushTextRingSegment2(void *unused);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

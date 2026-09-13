@@ -14,12 +14,12 @@
 #include "game/DrawBootSplashBackground.h"
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/InitMusicStreamStateThunk.h"
-#include "game/fn_80005724.h"
+#include "game/UpdateCardBootLoad.h"
 #include "game/InitResourceSlotTable.h"
 #include "game/SetGameLanguage.h"
 #include "game/GetLanguage.h"
 #include "game/StartBootFinalLoadFade.h"
-#include "game/fn_80024C5C.h"
+#include "game/StartBootSplashExitFade.h"
 #include "game/StopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
 #include "game/ResetResourceRecordManager.h"
@@ -90,19 +90,26 @@ extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
  * a packed {1, 2} byte pair, the same "2 packed byte codes" shape as
  * g_languageSelectCodes (see UpdateLanguageSelectMenu's own comment) but a
- * SEPARATE compile-time copy at a different address. Read here as a whole
- * u16 into the local `languageCode`, then re-indexed byte-wise below
- * (`*((u8*)&languageCode + cursorOffset)`) to pick byte 0 (0x01) or byte 1
- * (0x02) once the language-select cursor (cardState->languageMenu.cursor)
- * resolves to 0 or 1 - and that result is passed straight into SetGameLanguage(u8 messageId),
- * so this pair is genuinely a "confirm" MESSAGE ID for each language
- * choice (message #1 vs #2), not a language code itself. */
-extern u16 g_bootLanguageConfirmMessageIds;
+ * SEPARATE compile-time copy at a different address, genuinely a "confirm"
+ * MESSAGE ID for each language choice (message #1 vs #2, passed straight
+ * into SetGameLanguage(u8 messageId)), not a language code itself. Typed
+ * here as a 2-element array wrapped in a struct (LanguageConfirmMessageIdPair)
+ * rather than a bare `u16`: retail copies this global into the local
+ * `languageCode` with a single 16-bit `lhz`/`sth` pair (confirmed via
+ * disasm) - a plain `u8[2]` local can't reproduce that (arrays aren't
+ * assignable in C, forcing a real `memcpy` call retail never makes,
+ * confirmed by testing it: fuzzy match 98.86% -> 95.77%), but a struct
+ * wrapping the array IS assignable via `=` and compiles to the same single
+ * lhz/sth pair as a bare u16 would - while still exposing a real indexable
+ * `.codes[cursor]` array field at the read site below, instead of a
+ * `*((u8*)&languageCode + cursor)` pointer-cast reinterpretation. */
+typedef struct { u8 codes[2]; } LanguageConfirmMessageIdPair;
+extern LanguageConfirmMessageIdPair g_bootLanguageConfirmMessageIds;
 extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sdata2:0x8029C8A4) - initial value for elapsedAccum, the stage-0 splash hold-timer accumulator */
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
-extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetTextTarget body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
+extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay fn_80024C5C started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
+extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay StartBootSplashExitFade started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
@@ -124,8 +131,8 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * offset-cast bytes since nothing past +0x28 is small/fixed enough to
  * usefully name as struct fields - see the CardFileRecord/CARDMemoryCard/
  * worker-stack regions listed below):
- *   +0x00 u8  started      - set by game/fn_80005724.c's own phase 0
- *   +0x01 u8  phase        - fn_80005724's own sub-state cursor, 0-5
+ *   +0x00 u8  started      - set by game/UpdateCardBootLoad.c's own phase 0
+ *   +0x01 u8  phase        - UpdateCardBootLoad's own sub-state cursor, 0-5
  *   +0x02 u8  cardMounted
  *   +0x03 u8  saveLoaded   - gates the language-byte read below
  *   +0x04 u8  done
@@ -138,29 +145,31 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *   +0x2DF580  u8[0x1000] - the card worker thread's own stack
  *   +0x2DF9A0  a found RibbitKing save file's own read destination
  *              (inside the worker thread's stack region above - see
- *              game/fn_80005724.c's own top comment)
+ *              game/UpdateCardBootLoad.c's own top comment)
  *   +0x2E31F0  that same loaded save file's own persisted
  *              language-preference byte (0x3850 bytes into the read
  *              data) - read here and applied via SetGameLanguage once
  *              `cardSaveLoaded` confirms a save was actually found. NOT
- *              an arbitrary offset into an unstructured blob: this
- *              "RibbitKing" file is confirmed (see include/game/
- *              SaveSlotState.h's own top comment, and game/fn_8009E46C.c/
- *              game/sweep/sweep_8009C960.c's own real read/write sites)
- *              to be a verbatim copy of the real `g_saveDataBuffer`
- *              global - a 0x18-byte shared header (RNG seed, active
- *              language, per-slot valid-bitmask, selected-slot index)
- *              followed by 4 0x100-byte per-slot SaveSlotData records,
- *              CRC32-checked as a whole. `g_saveDataBuffer[0x10]` is
- *              confirmed (fn_8009E46C.c) to be exactly this same active-
- *              language byte, and both fn_8009E46C.c/sweep_8009C960.c
- *              independently confirm this checksum'd payload lives at a
- *              shared absolute `+0x2E3220`-ish offset within their own
- *              analogous ~3MB card-scan buffers - very likely the same
- *              tail layout this file's own buffer uses, though the exact
- *              byte-for-byte reconciliation with THIS read site (0x30-
- *              0x40 bytes earlier) isn't nailed down; a real, named
- *              save-file format exists here, just not fully mapped yet
+ *              an arbitrary offset into an unstructured blob: fully
+ *              reconciled against a real, named save-file format (see
+ *              include/game/SaveSlotState.h) via 2 independent reference
+ *              points: game/fn_8009E46C.c/game/sweep/sweep_8009C960.c both
+ *              confirm their own analogous ~3MB card-scan buffers hold a
+ *              verbatim copy of the real `g_saveDataBuffer` global (0x4-byte
+ *              CRC32 checksum, then a 0x414-byte payload whose own +0x10 is
+ *              confirmed - fn_8009E46C.c - to be this exact active-language
+ *              byte) at a shared absolute `+0x2E3220` (checksum) /
+ *              `+0x2E3224` (payload) offset. THIS file's own buffer uses the
+ *              identical template, just shifted by a confirmed flat -0x40:
+ *              sweep_8009C960.c's own analogous RibbitKing-file read
+ *              destination is `arg0+0x2DF9E0`, exactly 0x40 bytes LATER
+ *              than this file's own `+0x2DF9A0` (both land inside the same
+ *              worker-thread stack region, just at different sub-offsets) -
+ *              every downstream offset shifts by that same 0x40, so
+ *              `+0x2E3230` (the other files' own language-byte position,
+ *              0x2E3220 + 0x10) - 0x40 = `+0x2E31F0`, an EXACT match to
+ *              this file's own confirmed read site. Gap fully closed, not
+ *              just plausible.
  * All bytes not listed above (including most of the space between
  * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
  * this file and remain unconfirmed.
@@ -168,15 +177,19 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * UPDATED: was missing -use_lmw_stmw on (fixed - now cflags_base default
  * project-wide, closes a whole-function register-cascade this caused).
  * Also found and fixed several real bugs along the way:
- * - FlushTextRingSegment1(sp18)/FlushTextRingSegment2(spC) were called with
- *   zero args, but retail's disasm shows both real (empty, see
- *   game/Message.c) bodies still get sp18/spC passed as dead arguments at
- *   this call site.
- * - MaybeSetTextTarget(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
+ * - FlushTextRingSegment1(languageMenuTextureCache)/FlushTextRingSegment2(splashTextureCache) were called with
+ *   zero args, but retail's disasm shows both real bodies (game/Message.c)
+ *   still get languageMenuTextureCache/splashTextureCache passed as dead arguments at this - their ONLY -
+ *   call site project-wide. Since there's no other caller to conflict
+ *   with, game/Message.h's own declarations now take a real (ignored)
+ *   `void *unused` parameter matching this call site exactly, rather than
+ *   keeping a `void(void)` header declaration plus a function-local
+ *   shadowing extern here just to reconcile the mismatch.
+ * - MaybeSetCopyClearParams(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
  *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
  *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
- *   MaybeSetTextTarget(3, kTextClearDepthScale, 0), matching every other call site
+ *   MaybeSetCopyClearParams(3, kTextClearDepthScale, 0), matching every other call site
  *   of this function project-wide (game/MainLoop.c, src/main.c,
  *   game/DiscErrorMessage.c).
  * - This file's two `if (X == 0)` render-suppression guards, and the case-2
@@ -310,22 +323,14 @@ typedef struct BootCardState {
 } BootCardState;
 
 void RunBootSequence(void) {
-    /* FlushTextRingSegment1/2's real bodies take no args (see
-     * game/Message.c) - this call site's retail bytes still pass sp18/spC
-     * as dead arguments, reproduced here to match exactly (same class as
-     * MaybeReleasePoolNode's mismatched-declaration callers elsewhere in
-     * this project). Declared function-local to shadow game/Message.h's
-     * real void(void) declaration without conflicting with it. */
-    extern void FlushTextRingSegment1(void *unused);
-    extern void FlushTextRingSegment2(void *unused);
     BootStage tableOffset;
     void* saveBlob;
     BOOL done;
     BootCardState* cardState;
     PadSlot* pad;
-    MessageTextureCacheEntry sp18; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
-    MessageTextureCacheEntry spC;
-    u16 languageCode;
+    MessageTextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
+    MessageTextureCacheEntry splashTextureCache;
+    LanguageConfirmMessageIdPair languageCode;
     f32 elapsedAccum;
     f32 targetSeconds;
     f32 elapsedSeconds;
@@ -341,15 +346,15 @@ void RunBootSequence(void) {
     g_resetHandled = 0;
 
     ResetFontAtlases();
-    FlushTextRingSegment1(&sp18);
-    FlushTextRingSegment2(&spC);
+    FlushTextRingSegment1(&languageMenuTextureCache);
+    FlushTextRingSegment2(&splashTextureCache);
 
     saveBlob = GameHeapAlloc(0x800000);
     cardState = GameHeapAlloc(0x2E39A0);
     GameHeapFree(saveBlob);
     memset(cardState, 0, 0x2E39A0);
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
-    *(s8*) &cardState->languageMenu.cursor = -1; /* FIXME: all accesses within this file are s8, but the struct type is u8: probably struct is wrong */
+    cardState->languageMenu.cursor = -1;
     targetSeconds = kVsyncTicksPerSecond;
 
     while (!done) {
@@ -371,7 +376,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            MaybeSetTextTarget(3, kTextClearDepthScale, 0); // <--FIXME: this function is misnamed, it sets up a GX clear 
+            MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kTextClearDepthScale, 0);
         }
 
         pad = UpdatePadSystem(0);
@@ -386,11 +391,11 @@ void RunBootSequence(void) {
                 tableOffset++;
                 /* fallthrough */
             case BOOT_STAGE_SPLASH_EXIT:
-                fn_80024C5C();  // <-- FIXME: this has no name
+                StartBootSplashExitFade();
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
-                fn_80005724((u8*) cardState);  // <-- FIXME: this has no name
+                UpdateCardBootLoad((u8*) cardState);
                 AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (cardState->cardMounted != 0) {
@@ -404,7 +409,7 @@ void RunBootSequence(void) {
                     if (cardState->saveLoaded == 0) {
                         ResetLanguageToDefault();
                     } else {
-                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));  // <-- FIXME: this offset indicates missing structure
+                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));
                     }
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
@@ -421,7 +426,7 @@ void RunBootSequence(void) {
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
                 if (UpdateLanguageSelectMenu(pad, &cardState->languageMenu, elapsedSeconds) != 0) {
-                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &cardState->languageMenu.cursor)); // FIXME: why so much casting, please try to clean up
+                    SetGameLanguage(languageCode.codes[cardState->languageMenu.cursor]);
                     InitResourceSlotTable();
                     ResetResourceRecordManager(4);
                     ResetPadTriggerRecordManager(8);
@@ -465,11 +470,11 @@ void RunBootSequence(void) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
-                MaybeDrawBootSplashBackground(&spC);
+                MaybeDrawBootSplashBackground(&splashTextureCache);
             } else {
-                MaybeDrawLanguageSelectMenu(&sp18, &cardState->languageMenu);
+                MaybeDrawLanguageSelectMenu(&languageMenuTextureCache, &cardState->languageMenu);
             }
-            if (g_screenFadeOverlay.kind != 0 /*FIXME: this 0 should be an enum*/) {
+            if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             MaybeRestoreRenderState();

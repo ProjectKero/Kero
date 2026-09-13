@@ -3,6 +3,7 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/LanguageMenu.h"
+#include "game/MessageTextureCacheEntry.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/BindTextRenderState.h"
@@ -138,8 +139,8 @@ extern f32 lbl_8029CBF8;
  * class as game/DrawText.c's own accepted residual) is not yet chased
  * further this pass.
  */
-void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) {
-    s8 cursor = (s8) menuState->cursor;
+void MaybeDrawLanguageSelectMenu(MessageTextureCacheEntry *cache, LanguageMenuState *menuState) {
+    s8 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;
     TexturedRect *bgRects;
@@ -147,7 +148,7 @@ void MaybeDrawLanguageSelectMenu(void *renderCtx, LanguageMenuState *menuState) 
     s32 i;
 
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
-    BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
+    BindTextTexture(cache->boundIndex);
 
     blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/RenderPipelineState.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
     sub = *(u8 **) (blobPtr + 0x20);

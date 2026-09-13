@@ -225,7 +225,7 @@ void MaybeInitResultsState(void) {
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
     fn_8013F718(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     fn_8013F710((s8 *) &g_fadeState, 1);
-    g_screenFadeOverlay.kind = 0;
+    g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
     *(s32 *) (ctx + 0x13D4) = -1;
     fn_8006E930(ctx, g_fadeState.flags, &g_fadeState);

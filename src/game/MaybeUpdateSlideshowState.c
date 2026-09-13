@@ -84,7 +84,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         fn_800BB594((u8 *) g_padStatus + 8);
         fn_800BC998((u8 *) g_padStatus + 8);
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         }
         if (g_fadeState.phase != 0) {
@@ -107,7 +107,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         fn_800BB32C();
         fn_800BC8B8();
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {

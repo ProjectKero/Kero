@@ -150,7 +150,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_800BB594(trg, lbl_8029E010);
         fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
         }
         if (g_fadeState.phase != 0) {
@@ -166,7 +166,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {

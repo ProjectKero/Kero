@@ -197,6 +197,10 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
  * full struct.
  */
 void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
+    /* < 3 && >= 1 is retail's own real shape for "kind is SCREEN_FADE_OVERLAY_KIND_VISUAL
+     * or _TIMER" - kept as a literal range check, not `== VISUAL || == TIMER`,
+     * since this function is TRUE 100% and the range-check C shape is what
+     * reproduces that exactly. */
     if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
         if (overlay->elapsed < overlay->duration) {
             overlay->elapsed += delta;
@@ -204,7 +208,7 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
                 overlay->elapsed = overlay->duration;
             }
         } else if (overlay->flags & 1) {
-            overlay->kind = 0;
+            overlay->kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
         }
     }
 }

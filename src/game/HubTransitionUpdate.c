@@ -735,7 +735,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         fn_800BB594(((PadSlot *) g_padStatus)->trg, delta);
         fn_800BC998(((PadSlot *) g_padStatus)->trg, delta);
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);
         }
         if (g_fadeState.phase != 0) {
@@ -788,7 +788,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {

@@ -144,7 +144,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             fn_800C3E7C(state, 3);
         }
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {

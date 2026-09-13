@@ -147,13 +147,13 @@ void ResetFontAtlases(void) {
  * real fix (same false-positive-candidate class documented in
  * kero_permuter_setup memory). Genuine register-allocator plateau, not
  * chased further. */
-void FlushTextRingSegment2(void) {
+void FlushTextRingSegment2(void *unused) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
     MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unkC - start, 0);
 }
 
-void FlushTextRingSegment1(void) {
+void FlushTextRingSegment1(void *unused) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
     MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unk8 - start, 0);

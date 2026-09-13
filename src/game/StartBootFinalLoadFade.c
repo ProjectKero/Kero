@@ -45,7 +45,7 @@ extern f32 lbl_8029CC04;
  * lbl_8029CC04 earlier, interleaved with the color-word copy, while
  * this compile loads them right before the call - the same "one float
  * kept live earlier" scheduling residual already documented in game/
- * MaybeInitLoadingScreenState.c and game/fn_80024C5C.c; plus the same
+ * MaybeInitLoadingScreenState.c and game/StartBootSplashExitFade.c; plus the same
  * `_6arg`-relocation-name artifact every real caller of
  * SetScreenFadeOverlayThresholds_6arg in this project carries.
  */
@@ -62,6 +62,6 @@ void StartBootFinalLoadFade(void) {
     colorEnd[2] = lbl_801436B0[2];
     colorEnd[3] = lbl_801436B0[3];
 
-    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, colorStart, colorEnd, kHalf2, lbl_8029CC04);
+    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, colorStart, colorEnd, kHalf2, lbl_8029CC04);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 }

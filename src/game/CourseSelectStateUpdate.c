@@ -191,7 +191,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
         fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029D3F0);
         }
         if (g_fadeState.phase != 0) {
@@ -283,7 +283,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         }
 
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {

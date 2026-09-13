@@ -562,7 +562,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         fn_800AD144(actorManager, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
         fn_800BC998(input, lbl_8029E564);
-        if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E564);
         }
         if (g_fadeState.phase != 0) {
@@ -606,7 +606,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_screenFadeOverlay.kind != 0) {
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {

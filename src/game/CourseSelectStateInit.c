@@ -361,5 +361,5 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     fn_8013F710((s8 *) &g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
     g_fadeState.flags |= 1;
-    g_screenFadeOverlay.kind = 0;
+    g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
 }

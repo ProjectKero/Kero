@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/Message.h"
+#include "game/MessageTextureCacheEntry.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
@@ -25,9 +26,9 @@ extern TexturedRect lbl_80166828;
  * language-menu's animated set - the static boot-splash background image.
  * Not independently byte-diffed against retail yet.
  */
-void MaybeDrawBootSplashBackground(void *renderCtx) {
+void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
-    BindTextTexture(*(s32 *) ((u8 *) renderCtx + 8));
+    BindTextTexture(cache->boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
