@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80005724(void* saveBlob);
+void fn_80005724(u8 *scratch);
 
 #endif

@@ -7,19 +7,11 @@
 #include "game/CardWorkerState.h"
 #include "game/CardFileRecordScan.h"
 
-/* Real per-CARD-file cache entry g_cardWorkerState.records/recordCount
- * (see include/game/CardWorkerState.h's own top comment) indexes over -
- * both functions below are its only 2 writers. Confirmed size 0x5B40
- * (the same stride game/CardWorkerThread.c's opcode-5 DELETE case and
- * game/fn_8009E0C4.c/game/fn_8009E96C.c's save-magic scans already use
- * as a raw literal).
- *
- * `statBytes` mirrors CARDStat's own real layout (see dolphin/card.h)
- * but is only 0x6C bytes - retail's own memcpy into this field always
- * copies `sizeof(CARDStat) - 4`, deliberately excluding CARDStat's
- * trailing `reserved_6C` field so `iconCursor` below can reuse that same
- * 4 bytes for this record's own bookkeeping instead. Cast to CARDStat*
- * to read/write named fields.
+/* CardFileRecord is now declared in this file's own header
+ * (include/game/CardFileRecordScan.h) - game/fn_80005724.c's own
+ * boot-time RibbitKing-save search is a 2nd real consumer. See that
+ * header for the full field-by-field derivation this comment used to
+ * carry.
  *
  * `iconFrameStartTick`/`iconFrameImageIndex` are a real 14-entry (not
  * 8-entry - CARD_ICON_MAX is the SDK's own per-image limit, not the
@@ -45,18 +37,6 @@
  * hardware. Bytes 0x5B24-0x5B40 are never written by either function
  * below.
  */
-typedef struct CardFileRecord {
-    u8 iconData[0x5A00];  /* +0x0000: banner+icon raw pixel/palette bytes read directly off the card, from
-                            * CARDStat.iconAddr through CARDStat.offsetData - see MaybeScanCardFileRecords */
-    u8 comment[0x40];      /* +0x5A00: this file's 64-byte CARD comment, copied out of iconData at
-                             * CARDStat.commentAddr */
-    s32 fileNo;              /* +0x5A40: this file's CARD directory index (0 to CARD_MAX_FILE - 1) */
-    u8 statBytes[0x6C];       /* +0x5A44: CARDStat snapshot, truncated - see top comment */
-    s32 iconCursor;            /* +0x5AB0: reuses CARDStat's own trailing reserved_6C slot - see top comment */
-    s32 iconFrameStartTick[14];  /* +0x5AB4 */
-    s32 iconFrameImageIndex[14]; /* +0x5AEC */
-    u8 unk5B24[0x1C];              /* +0x5B24: not written by either function below */
-} CardFileRecord;
 
 /* Both functions below build the same icon animation table
  * (`iconCursor`/`iconFrameStartTick`/`iconFrameImageIndex`) from a
