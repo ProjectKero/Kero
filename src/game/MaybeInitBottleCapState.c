@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/MaybeInitBottleCapState.h"
 #include "game/GameHeap.h"
@@ -13,7 +14,7 @@
 #include "game/fn_8012D2B4.h"
 #include "game/Mtx33ToMtx44Alt.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
@@ -101,7 +102,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * being skipped entirely.
  */
 void MaybeInitBottleCapState(void) {
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     void *saveSlot = g_currentSaveSlot;
     void *state;
     u8 unlockedCount;
@@ -154,7 +155,7 @@ void MaybeInitBottleCapState(void) {
     fn_800ABF8C(actorManager, 0);
 
     {
-        void *actor = *(void **) ((u8 *) actorManager + 0xC);
+        void *actor = actorManager->primaryWidget;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         fn_800BDC50(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);

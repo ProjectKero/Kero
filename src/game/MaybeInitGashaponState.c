@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/MaybeInitGashaponState.h"
 #include "game/GameHeap.h"
@@ -16,7 +17,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to SetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
@@ -176,7 +177,7 @@ extern f32 lbl_8029E0DC;
  */
 void MaybeInitGashaponState(void) {
     u8 *tbl = lbl_8014A2C0; /* &lbl_8014A2C0 - real address computed ONCE at function entry and kept live in its own saved register all the way to the SetScreenFadeOverlayThresholds_6arg threshold-array reads near the end (confirmed via disasm: same register at both ends). NOT reused by our own compile at the EARLIER fn_800ABFE0 call site despite this shared local - a genuine MWCC register-lifetime-splitting tie-break, not closed. */
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     u8 *state;
     void *child;
     void *gameContext;
@@ -218,7 +219,7 @@ void MaybeInitGashaponState(void) {
         void *slotRec = (void *) lbl_80262AD8[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
         void *base = *(void **) ((u8 *) lbl_8029A810 + 0x1168);
-        void *nested = *(void **) ((u8 *) actorManager + 0x4C);
+        void *nested = actorManager->shapeTable;
         void *entry = (u8 *) nested + (idx * 8);
         void *sub = *(void **) ((u8 *) entry + 8);
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
@@ -245,7 +246,7 @@ void MaybeInitGashaponState(void) {
     *(f32 *) (state + 0x20) = lbl_8029E0D4;
     *(f32 *) (state + 0x24) = lbl_8029E088;
 
-    gameContext = *(void **) ((u8 *) actorManager + 0xC);
+    gameContext = actorManager->primaryWidget;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
     fn_800BDC50(gameContext, scrollPitch, lbl_8029E078, lbl_8029E0D8);
     *(f32 *) ((u8 *) gameContext + 0x164) = lbl_8029E0DC;
