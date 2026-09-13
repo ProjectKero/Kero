@@ -73,9 +73,13 @@ error:
  * `__ashr2i` - same systemic residual as this cluster's own
  * dolphin/card/CARDCheck.c VerifyID (identical source idiom, `rand` is
  * genuinely OSTime/s64 on both sides, byte-identical to pikmin2's own
- * source) - see that function's own comment for the shapes already
- * tried. Not yet closed; every other instruction in this 0x658-byte
- * function is byte-exact.
+ * source) and dolphin/pad/Pad.c's PADInit (3 more sites) - confirmed
+ * unfixable from C source under this exact compiler: every MWCC version
+ * 1.0-1.2.5n emits `__shr2i` here with zero exceptions, every version
+ * 1.3+ stops calling either helper (inlines the compile-time-constant
+ * shift directly instead). See VerifyID's own comment for the full list
+ * of source-shape variants tried (all failed to change the outcome).
+ * Every other instruction in this 0x658-byte function is byte-exact.
  */
 s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback) {
     CARDControl *card;
