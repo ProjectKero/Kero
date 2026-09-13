@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/game.h"
 #include "game/GameState.h"
@@ -44,7 +45,7 @@
 extern s32 lbl_80167518[7];
 #include "game/ScreenFadeOverlay.h"
 extern s32 g_textClearColor;
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
@@ -160,7 +161,7 @@ void InitLevelState(void) {
     s32 colorStart[4] __attribute__((aligned(16)));
     s32 colorEnd[4] __attribute__((aligned(16)));
 
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeResetActorManager(g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();

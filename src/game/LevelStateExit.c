@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
@@ -16,7 +17,7 @@
 #include "game/fn_800CC804.h"
 #include "game/ScaleRecord.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 
 extern s32 g_textClearColor;
 extern s32 lbl_8029C068;
@@ -105,7 +106,7 @@ void ExitLevelState(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, g_actorManager);
+    fn_8008A5BC((u8 *) g_levelData, (s32) g_actorManager);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
@@ -216,8 +217,8 @@ void ExitLevelState(void) {
     fn_8013FC1C(lbl_8029C068);
     fn_800BB260();
     fn_800BC7EC();
-    MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeReleaseObjectPoolNodes((s32) g_actorManager, ctx + 0x1164);
+    MaybeResetActorManager(g_actorManager);
 
     for (j = 7; j >= 2; j--) {
         fn_800CC804(j);
