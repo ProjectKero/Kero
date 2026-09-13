@@ -807,6 +807,9 @@ config.libs = [
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
             Object(Matching, "game/OpForwardTwoValues36.c"),
             Object(Matching, "game/SetSubFieldsAndClampGap.c"),  # SetVec3State0xCC (MaybeSetVec3State0xCC) + sweep_80060BAC.c's own fn_80060BAC fused in, address-contiguous (0x80060B64-0x80060BEC) - all TRUE 100%.
+            Object(NonMatching, "game/AppendTimedEventCluster_80060DE8.c"),  # fn_80060DE8/E20/E58/E90 (0x80060DE8-0x80060EC8): first-time decompile of a previously fully-unclaimed gap. 4-slot "append value, running sum" timed-event log in lbl_80263C74, genuine branch duplication (shared macro, not a shared function). NonMatching: pure register-allocation tie (base-vs-entry register choice) - see file's own top comment.
+            Object(Matching, "game/fn_80060EC8.c"),  # fn_80060EC8 (0x80060EC8, size 0x34): first-time decompile of a previously fully-unclaimed gap. Thin forwarder into still-undecompiled fn_8006DE18 - see file's own top comment.
+            Object(Matching, "game/fn_80060EFC.c"),  # fn_80060EFC (0x80060EFC, size 0x3C): first-time decompile of a previously fully-unclaimed gap. Resets the shared timed-event log, forwards to still-undecompiled fn_8006DE64 - see file's own top comment.
             Object(Matching, "game/fn_80062460.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
