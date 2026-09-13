@@ -27,6 +27,7 @@
 #include "game/SongBank.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/InitPadRumbleChannelTable.h"
+#include "game/MessageTextureCacheEntry.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -272,8 +273,8 @@ void MaybeRunBootSequence(void) {
     void* saveBlob;
     u8* scratch;
     PadSlot* pad;
-    u8 sp18[0xC]; /* real size/layout unconfirmed - out-param scratch for MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu, both of which read a texture ID from its own +8 field */
-    u8 spC[0xC];
+    MessageTextureCacheEntry sp18; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
+    MessageTextureCacheEntry spC;
     u16 languageCode;
     BOOL done;
     f32 elapsedAccum;
@@ -291,8 +292,8 @@ void MaybeRunBootSequence(void) {
     g_resetHandled = 0;
 
     ResetFontAtlases();
-    FlushTextRingSegment1(sp18);
-    FlushTextRingSegment2(spC);
+    FlushTextRingSegment1(&sp18);
+    FlushTextRingSegment2(&spC);
 
     saveBlob = GameHeapAlloc(0x800000);
     scratch = GameHeapAlloc(0x2E39A0);
@@ -414,9 +415,9 @@ void MaybeRunBootSequence(void) {
             MaybeResetTextWindows();
             MaybeSetTextRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
-                MaybeDrawBootSplashBackground(spC);
+                MaybeDrawBootSplashBackground(&spC);
             } else {
-                MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
+                MaybeDrawLanguageSelectMenu(&sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (g_screenFadeOverlay.kind != 0) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
