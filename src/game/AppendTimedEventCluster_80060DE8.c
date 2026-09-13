@@ -41,6 +41,7 @@ extern u8 lbl_80263C74[0xDC]; /* real backing storage: game/DolphinRuntimeState.
 /**
  * @note Address: 0x80060DE8
  * @note Size: 0x38
+ * @note Match: 96.43%
  *
  * Confirmed via ground-truth disasm. Slot 3 of the shared 4-slot
  * timed-event log in lbl_80263C74 (counter at +3, s32 array at +0x8C,
@@ -54,6 +55,7 @@ void fn_80060DE8(s32 a, f32 b) {
 /**
  * @note Address: 0x80060E20
  * @note Size: 0x38
+ * @note Match: 96.43%
  *
  * Confirmed via ground-truth disasm. Slot 2 of the shared 4-slot
  * timed-event log in lbl_80263C74 (counter at +2, s32 array at +0x5C,
@@ -67,6 +69,7 @@ void fn_80060E20(s32 a, f32 b) {
 /**
  * @note Address: 0x80060E58
  * @note Size: 0x38
+ * @note Match: 96.43%
  *
  * Confirmed via ground-truth disasm. Slot 1 of the shared 4-slot
  * timed-event log in lbl_80263C74 (counter at +1, s32 array at +0x2C,
@@ -80,6 +83,7 @@ void fn_80060E58(s32 a, f32 b) {
 /**
  * @note Address: 0x80060E90
  * @note Size: 0x38
+ * @note Match: 85.71%
  *
  * Confirmed via ground-truth disasm. Slot 0 of the shared 4-slot
  * timed-event log in lbl_80263C74 (counter at +0, s32 array at +0x4,

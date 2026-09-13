@@ -7,16 +7,12 @@ extern u8 lbl_8027DDC4[0x600]; /* real backing storage: game/PersistentGameState
 /**
  * @note Address: 0x80109854
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Debug-only: does nothing unless
- * g_debugMarkerEnabled is set. Writes `value` directly into voice-fade
- * slot `index`'s own `+0x2D` "type" byte (see game/MaybeStartVoiceFade.c's
- * own top comment for that field's confirmed meaning). Confirmed via
- * raw_bytes_match that retail stores its own 2nd argument (r4), not the
- * 3rd (r5) - the 3rd incoming argument is never read. dsp/
- * MaybeAllocateSoundObject.c's sole caller always passes the literal 0
- * for `value` (so this call site always resets the slot's type to 0)
- * and passes its own real `idBit` value as the never-read 3rd argument.
+ * Debug-only: does nothing unless g_debugMarkerEnabled is set. Writes
+ * `value` into voice-fade slot `index`'s own `+0x2D` "type" byte (see
+ * game/MaybeStartVoiceFade.c's own top comment for that field's
+ * meaning). 3rd argument is unused.
  */
 void fn_80109854(u8 index, u8 value, s32 unused) {
     if (!g_debugMarkerEnabled) {

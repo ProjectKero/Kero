@@ -36,6 +36,7 @@ extern void fn_800478EC(void *handle, s32 index); /* real 2-arg shape confirmed 
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
+ * @note Match: 71.48%
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
  * AND [3+6] both point here) - was fn_800459BC. Distinguishes its own 2
@@ -98,7 +99,7 @@ extern void fn_800478EC(void *handle, s32 index); /* real 2-arg shape confirmed 
  * a plain f31 GQR0 register-pair spill, NOT real paired-single math - no
  * inline asm needed here, unlike this project's other `ps_*` clusters);
  * not byte-tuned against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c). 71.48% fuzzy.
+ * game/UpdateVsArenaSetupState.c).
  *
  * FIXED 2026-09-13: the call into fn_80140B1C (now landed, a real
  * paired-single Vec3 lerp) was missing its own real 4th argument - the

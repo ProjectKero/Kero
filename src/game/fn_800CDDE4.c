@@ -6,13 +6,12 @@ extern void MaybeStartDoubleVoiceFadeSafe(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
 /**
  * @note Address: 0x800CDDE4
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Sole caller game/MaybeSetBgmVolume.c's
- * own doc comment already establishes `a`/`b`'s real types as `s32` (not
- * `s8`) at its own call site. Stores `a` into g_songBankState's own `+8`
- * BGM-volume byte, then starts only the BGM-side fade (effect 0x15,
- * `arg2=1`) via MaybeStartDoubleVoiceFadeSafe, leaving the SE-side fade
- * (effect 0x16, `arg3=0`) untouched.
+ * Stores `a` into g_songBankState's own `+8` BGM-volume byte, then
+ * starts only the BGM-side fade (effect 0x15) via
+ * MaybeStartDoubleVoiceFadeSafe, leaving the SE-side fade (effect 0x16)
+ * untouched.
  */
 void fn_800CDDE4(s32 a, s32 b) {
     g_songBankState[8] = a;

@@ -8,6 +8,7 @@ extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntime
 /**
  * @note Address: 0x800CDD30
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * DVDCBCallback (matches its type exactly) - this project's sole real

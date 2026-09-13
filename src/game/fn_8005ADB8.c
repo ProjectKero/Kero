@@ -9,12 +9,10 @@ extern void fn_8006DE64(void *ctx); /* still unclaimed - same function game/fn_8
 /**
  * @note Address: 0x8005ADB8
  * @note Size: 0x3C
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Sibling of game/fn_80060EFC.c:
- * resets this cluster's own timed-event log (zeroes all 0xD4 real bytes
- * of lbl_80263B64), then calls the same still-undecompiled
- * fn_8006DE64(lbl_80263B28) - the parallel "channel" context blob for
- * this cluster. Sole caller game/ForwardVoidCallToFn8005ADB8.c.
+ * Resets this cluster's own timed-event log (zeroes all 0xD4 real bytes
+ * of lbl_80263B64), then calls fn_8006DE64(lbl_80263B28).
  */
 void fn_8005ADB8(void) {
     memset(lbl_80263B64, 0, 0xD4);

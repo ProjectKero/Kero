@@ -7,20 +7,13 @@ extern void *lbl_8029C72C; /* real backing storage: base pointer to a 4-slot, 0x
 /**
  * @note Address: 0x8011EF10
  * @note Size: 0x30
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Sole known caller game/DebugMarker.c's
- * own MaybeRunDebugMarkerCallback passes this function's return value
- * straight through as MaybeSendDspCommand's own address argument.
- * Computes `(lbl_8029C730 + 2) % 4` (a real MOD 4, confirmed by manually
- * re-deriving retail's own signed-modulo correction sequence instruction
- * by instruction - NOT mod 3 despite the surface resemblance to a 0-2
- * cursor, and NOT reducible to a plain `& 3` either: that compiles to a
- * single `rlwinm`, not retail's multi-instruction signed-correction
- * shape, so the source genuinely uses `%` on a promoted-to-int operand)
- * and returns `lbl_8029C72C + that_index * 0x280` - the address of the
- * slot "2 ahead" of the current cursor (mod 4) in a 4-slot ring buffer.
- * Real struct/field names, lbl_8029C72C's own writer, and lbl_8029C730's
- * real range are unconfirmed.
+ * Computes `(lbl_8029C730 + 2) % 4` (a real MOD 4, confirmed via retail's
+ * own signed-modulo correction sequence - NOT mod 3, despite the surface
+ * resemblance to a 0-2 cursor) and returns `lbl_8029C72C + index*0x280` -
+ * the address of the slot "2 ahead" of the current cursor in a 4-slot,
+ * 0x280-byte-stride ring buffer.
  */
 s32 fn_8011EF10(void) {
     u8 index = (lbl_8029C730 + 2) % 4;

@@ -55,6 +55,7 @@ extern f32 lbl_8029FEF4;
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
+ * @note Match: 92.29%
  *
  * first-time decompile. Sibling of game/fn_8013B860.c/game/fn_8013B968.c
  * (same string-keyed hash-table cluster feeding game/AllocRenderSlotFromKey.c),

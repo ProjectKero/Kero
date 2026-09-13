@@ -6,14 +6,11 @@ extern u8 lbl_8027D970[0x240]; /* real backing storage: game/PersistentGameState
 /**
  * @note Address: 0x80106BCC
  * @note Size: 0x34
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Looks up a u32 rate/frequency value
- * from lbl_8027D970's own 2D table: row = `ctx`'s own `+0x122` byte
- * (clamped to a default of 8 if it reads 0xFF), column = `ctx`'s own
- * `+0x123` byte (unclamped). Sole known caller (game/sweep/
- * sweep_8011D2CC.c's own fn_8011D2DC, itself still undecompiled) uses
- * the result as a reference rate in a pitch-ratio computation - see that
- * file's own top comment for the fuller cluster writeup.
+ * Looks up a u32 rate/frequency value from lbl_8027D970's own 2D table:
+ * row = `ctx`'s own `+0x122` byte (clamped to a default of 8 if it
+ * reads 0xFF), column = `ctx`'s own `+0x123` byte (unclamped).
  */
 u32 fn_80106BCC(s32 ctx) {
     u8 *base = (u8 *) ctx;

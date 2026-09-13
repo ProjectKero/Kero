@@ -5,6 +5,21 @@ description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" cla
 
 # Verification discipline (Kero decomp)
 
+## Checklist: before every commit that lands or touches a function
+
+- [ ] Every function you wrote or edited this pass has an `@note Match: N%`
+  line in its doc comment - **always**, not just when it happens to be
+  100%. A NonMatching function's real percentage is exactly as
+  greppable-required as a Matching one's `100`. See "Writing the
+  match-status doc comment" below for the exact line/format and the
+  100%-collapse rule. This step is easy to skip because it's a small
+  addition made AFTER the interesting work (finding the real logic,
+  closing the diff) is already done - do it as part of finishing the
+  function, not as a separate cleanup pass you might not get back to.
+- [ ] `configure.py`'s `Object(...)` flag for the file matches what you
+  actually verified (`Matching` only once every function in that file is
+  a real 100%).
+
 ## Why a Matching claim matters
 
 For `Object(NonMatching, ...)`, `main.dol`'s real link uses
