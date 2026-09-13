@@ -485,6 +485,7 @@ config.libs = [
             Object(NonMatching, "dsp/fn_80105FEC.c"),  # fn_80105FEC (0x80105FEC-0x801069E0, size 0x9F4): first-time decompile, 58.7% fuzzy match. Real return type is void (header corrected). See file's own top comment.
             Object(Matching, "dsp/fn_80106BCC.c"),
             Object(NonMatching, "dsp/fn_80107990.c"),  # fn_80107990 (0x80107990-0x801080D4, size 0x744): first-time decompile. See file's own top comment.
+            Object(NonMatching, "dsp/fn_801080D4.c"),  # fn_801080D4 (0x801080D4-0x801087D0, size 0x6FC): first-time decompile of a previously fully-unclaimed gap, sibling to fn_80107990. See file's own top comment.
             Object(NonMatching, "game/fn_801087D0.c"),  # fn_801087D0 (0x801087D0-0x80108920, size 0x150): first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
         ],
     },
