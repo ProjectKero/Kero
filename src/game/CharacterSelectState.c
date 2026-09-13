@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -62,7 +63,7 @@ extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler tab
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 #include "game/FadeState.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
@@ -414,7 +415,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /* See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence. */
 void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
-    s32 actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     CharacterSelectState *state;
     s32 sizeOut;
     void *asset;
@@ -424,12 +425,12 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     memset(state, 0, sizeof(CharacterSelectState));
     state->phase = 0;
 
-    MaybeResetActorManager((void *) actorManager);
+    MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     fn_800BB260();
     fn_800BC7EC();
     SetDvdReadMode(1);
-    fn_800AD458((void *) actorManager, g_stateAssetTable, 0, 0);
+    fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
 
     asset = LoadDvdAssetEntry(&lbl_8029BC60, &sizeOut);
     if (asset != NULL) {
@@ -446,7 +447,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
      * pointed-to records NOT independently confirmed - raw offset casts
      * flagged honestly rather than guessed field names (same precedent as
      * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
-    *(u8 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 0;
+    *(u8 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 0;
     {
         u8 *slot0 = (u8 *) lbl_80262AD8[0];
         u8 *slot2 = (u8 *) lbl_80262AD8[2];
@@ -460,7 +461,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         *(f32 *) (slot2 + 0x5C) = lbl_8029E55C;
         *(f32 *) (slot2 + 0x60) = lbl_8029E55C;
         *(f32 *) (slot2 + 0x64) = lbl_8029E560;
-        fn_80043F9C(state, (void *) actorManager, slot2, lbl_8029E55C, lbl_8029E560);
+        fn_80043F9C(state, actorManager, slot2, lbl_8029E55C, lbl_8029E560);
     }
 
     SetSyncDvdRead();
@@ -492,7 +493,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
 /* See game/CharacterSelectState.h for the full writeup. */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
-    s32 actorManager = g_actorManager;
+    s32 actorManager = (s32) g_actorManager;
     s32 tick;
     s32 newPhase;
 
@@ -630,7 +631,7 @@ void ExitCharacterSelectState(void) {
     }
     fn_800BB260();
     fn_800BC7EC();
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeResetActorManager(g_actorManager);
     GameHeapFree(state);
     lbl_8029C0A8 = NULL;
 }
