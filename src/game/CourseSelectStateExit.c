@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/CourseSelectState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/fn_800CC804.h"
@@ -9,7 +10,7 @@
 #include "game/GameHeap.h"
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8, see that state's own comment */
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80046F3C
@@ -45,7 +46,7 @@ void MaybeExitCourseSelectState(void) {
 
     fn_800BB260();
     fn_800BC7EC();
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0A8);
     lbl_8029C0A8 = NULL;
 }

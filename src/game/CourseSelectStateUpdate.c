@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
@@ -30,7 +31,7 @@
 #include "game/fn_800ACA70.h"
 
 extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 #include "game/FadeState.h"
@@ -122,7 +123,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  */
 void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     CourseSelectState *state = (CourseSelectState *) lbl_8029C0A8;
-    s32 actorManager = g_actorManager;
+    s32 actorManager = (s32) g_actorManager;
     s32 tick;
     /* BUG FIX: retail computes this base pointer ONCE, early (r31, held
      * live for the whole function - confirmed via disasm), and reaches the

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/CourseSelectState.h"
@@ -35,7 +36,7 @@
 #include "game/ResolvedCourseHandle.h"
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
@@ -123,12 +124,12 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  * same bar as game/UpdateVsArenaSetupState.c).
  */
 void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
-    s32 actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     CourseSelectState *state;
     void *primaryActor;
     s32 i;
 
-    MaybeResetActorManager((void *) actorManager);
+    MaybeResetActorManager(actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     fn_800BB260();
@@ -140,9 +141,9 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     state->phase = 0;
     SetDvdReadMode(1);
 
-    fn_800AD458((void *) actorManager, g_stateAssetTable, 0, 0);
+    fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
 
-    primaryActor = fn_800ABFE0((void *) actorManager, lbl_80167548,
+    primaryActor = fn_800ABFE0(actorManager, lbl_80167548,
         (void *) *(s32 *) (lbl_80167548 + 4));
     state->field0x1C = primaryActor;
     if (primaryActor != NULL) {
@@ -180,7 +181,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 *kindRow = lbl_80167548 + tmpl[0] * 0xc;
-        void *actor = fn_800ABFE0((void *) actorManager, kindRow, (void *) *(s32 *) (kindRow + 4));
+        void *actor = fn_800ABFE0(actorManager, kindRow, (void *) *(s32 *) (kindRow + 4));
 
         state->planetActors[i] = actor;
         if (actor == NULL) {
@@ -306,11 +307,11 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
      * r5/f1/f2 - passing NULL/0.0f/1.0f here is a flagged, honest
      * simplification, not a byte-exact transcription. */
     {
-        u8 *playerObj = *(u8 **) ((u8 *) actorManager + 0xc);
+        u8 *playerObj = (u8 *) actorManager->primaryWidget;
         playerObj[0x2f0] = 5;
         fn_800BDC50((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
         fn_800BDC60(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
-        fn_80043F9C(state, (void *) actorManager, NULL, lbl_8029D390, lbl_8029D384);
+        fn_80043F9C(state, actorManager, NULL, lbl_8029D390, lbl_8029D384);
     }
 
     /* per-world-unlock-flag scan: 0x22 (34) entries tested against a real
