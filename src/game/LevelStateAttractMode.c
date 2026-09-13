@@ -34,8 +34,8 @@ extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
-extern f32 lbl_8014C810[4]; /* a real rect/threshold-pair, same shape as game/LevelState.c's own lbl_80143650 */
-extern f32 lbl_8014C820[4]; /* a 2nd real rect, same shape as game/LevelState.c's own lbl_80143660 */
+extern f32 kFadeColorBlackOpaqueF32[4]; /* a real rect/threshold-pair, same shape as game/LevelState.c's own kFadeColorBlackOpaque */
+extern f32 kFadeColorBlackTransparentF32[4]; /* a 2nd real rect, same shape as game/LevelState.c's own kFadeColorBlackTransparent */
 extern f32 lbl_8029E9E0;
 extern f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
 extern f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
@@ -387,16 +387,16 @@ void MaybeInitLevelStateAttractMode(void) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
     }
 
-    rectA[0] = (s32) lbl_8014C810[0];
-    rectA[1] = (s32) lbl_8014C810[1];
-    rectA[2] = (s32) lbl_8014C810[2];
-    rectA[3] = (s32) lbl_8014C810[3];
-    rectB[0] = (s32) lbl_8014C820[0];
-    rectB[1] = (s32) lbl_8014C820[1];
-    rectB[2] = (s32) lbl_8014C820[2];
-    rectB[3] = (s32) lbl_8014C820[3];
+    rectA[0] = (s32) kFadeColorBlackOpaqueF32[0];
+    rectA[1] = (s32) kFadeColorBlackOpaqueF32[1];
+    rectA[2] = (s32) kFadeColorBlackOpaqueF32[2];
+    rectA[3] = (s32) kFadeColorBlackOpaqueF32[3];
+    rectB[0] = (s32) kFadeColorBlackTransparentF32[0];
+    rectB[1] = (s32) kFadeColorBlackTransparentF32[1];
+    rectB[2] = (s32) kFadeColorBlackTransparentF32[2];
+    rectB[3] = (s32) kFadeColorBlackTransparentF32[3];
     SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
-        (s32) lbl_8014C820[2], (s32) lbl_8014C820[1], (s32) lbl_8014C820[0], rectB,
+        (s32) kFadeColorBlackTransparentF32[2], (s32) kFadeColorBlackTransparentF32[1], (s32) kFadeColorBlackTransparentF32[0], rectB,
         lbl_8029E9F4, lbl_8029E9F8);
 
     g_screenFadeOverlay[3] |= 1;

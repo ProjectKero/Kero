@@ -26,7 +26,7 @@
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
  * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
- * 0x80143xxx code/data region as lbl_80143650/lbl_80143660's rects, plus
+ * 0x80143xxx code/data region as kFadeColorBlackOpaque/kFadeColorBlackTransparent's fade colors, plus
  * one NULL slot (index 5). g_stateAssetTable (g_stateAssetTable, read the same
  * way) is ALSO an array of pointers into that same address range - so
  * this is structurally the SAME kind of pointer table as its immediate
@@ -47,8 +47,8 @@ extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
-extern s32 lbl_80143650[4]; /* a real rect (matches the shape SetScreenFadeOverlayThresholds expects) */
-extern s32 lbl_80143660[4]; /* a second real rect, same shape */
+extern s32 kFadeColorBlackOpaque[4]; /* a real rect (matches the shape SetScreenFadeOverlayThresholds expects) */
+extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
 
 /**
  * @note Address: 0x8000D284
@@ -77,7 +77,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
  * setting up the shared screen-fade overlay (`g_screenFadeOverlay`, the SAME
  * one `game/GameBoot.c`'s own boot sequence uses) via `SetScreenFadeOverlayThresholds` with
- * 2 real rect constants (`lbl_80143650`/`lbl_80143660`).
+ * 2 real rect constants (`kFadeColorBlackOpaque`/`kFadeColorBlackTransparent`).
  *
  * (1) Retail's dynamic-
  * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is reproduced
@@ -88,14 +88,14 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * retail has, byte-for-byte through the whole prologue (`clrlwi r11,r1,
  * 0x1c` / `subfic r11,r11,-0x50` / `stwux r1,r1,r11` / `mflr` / both
  * `stw`s). (2) The rect stack-copies are real: retail
- * copies each of `lbl_80143650`/`lbl_80143660`'s 4 words onto its own
+ * copies each of `kFadeColorBlackOpaque`/`kFadeColorBlackTransparent`'s 4 words onto its own
  * stack (at `r1+0x30`/`r1+0x20`) via plain word loads/stores - calling
  * `memcpy()` instead compiled to real `bl memcpy` calls (wrong shape);
  * writing it as 8 explicit `rectN[i] = lbl_..[i];` word assignments (in
  * `rectB` before `rectA` - matches retail's own load/store interleaving,
  * confirmed by trying both orders) gets MWCC to inline the copy as
  * loads/stores and reuse the SAME loaded registers for the `a`/`b`/`c`/`d`
- * call arguments below (`lbl_80143660[2]`/`[1]`/`[0]`/itself) exactly like
+ * call arguments below (`kFadeColorBlackTransparent[2]`/`[1]`/`[0]`/itself) exactly like
  * retail's real register-starved reuse. `SetScreenFadeOverlayThresholds` is now called with
  * the local stack copies (`rectA`/`rectB`) as the 3rd/4th args, not the
  * raw globals. raw_bytes_match improved from 125/154 to 78/144 words
@@ -211,17 +211,17 @@ void InitLevelState(void) {
     *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
     MaybeResumeWorkerThread(ctx);
 
-    rectB[0] = lbl_80143660[0];
-    rectB[1] = lbl_80143660[1];
-    rectB[2] = lbl_80143660[2];
-    rectB[3] = lbl_80143660[3];
-    rectA[0] = lbl_80143650[0];
-    rectA[1] = lbl_80143650[1];
-    rectA[2] = lbl_80143650[2];
-    rectA[3] = lbl_80143650[3];
+    rectB[0] = kFadeColorBlackTransparent[0];
+    rectB[1] = kFadeColorBlackTransparent[1];
+    rectB[2] = kFadeColorBlackTransparent[2];
+    rectB[3] = kFadeColorBlackTransparent[3];
+    rectA[0] = kFadeColorBlackOpaque[0];
+    rectA[1] = kFadeColorBlackOpaque[1];
+    rectA[2] = kFadeColorBlackOpaque[2];
+    rectA[3] = kFadeColorBlackOpaque[3];
     SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
-                lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],
-                lbl_80143660, lbl_8029C8DC, lbl_8029C8C8);
+                kFadeColorBlackTransparent[2], kFadeColorBlackTransparent[1], kFadeColorBlackTransparent[0],
+                kFadeColorBlackTransparent, lbl_8029C8DC, lbl_8029C8C8);
 
     g_textClearColor = 0;
     g_screenFadeOverlay[3] |= 1;

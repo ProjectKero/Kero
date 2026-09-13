@@ -38,7 +38,7 @@
      - 14 are real fixed-size NUMERIC globals with an explicit element type
        and count already declared elsewhere - given real typed values here,
        not opaque bytes:
-         * lbl_80143650/lbl_80143660 (s32[4] rects, game/LevelState.c)
+         * kFadeColorBlackOpaque/kFadeColorBlackTransparent (s32[4] rects, game/LevelState.c)
          * lbl_801436A0/lbl_801436B0 (u32[4]/u32[8] threshold blocks,
            game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
          * lbl_80149EE0/lbl_80149EF0/lbl_8014A290/lbl_8014A2A0 (s32[4]
@@ -288,9 +288,9 @@ char lbl_80143640[11] =
 char lbl_8014364B[5] = 
     "\000\000\000\000\000";
 
-s32 lbl_80143650[4] = {0, 0, 0, 0x3f800000};
+s32 kFadeColorBlackOpaque[4] = {0, 0, 0, 0x3f800000};
 
-s32 lbl_80143660[4] = {0, 0, 0, 0};
+s32 kFadeColorBlackTransparent[4] = {0, 0, 0, 0};
 
 char lbl_80143670[9] = 
     "capapult\000";
@@ -4995,10 +4995,10 @@ char lbl_8014C7F0[16] =
 char lbl_8014C800[16] = 
     "\202\342\202\337\202\334\202\267\202\251\201H\000\000\000\000";
 
-char lbl_8014C810[16] = 
+char kFadeColorBlackOpaqueF32[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014C820[16] = 
+char kFadeColorBlackTransparentF32[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 char lbl_8014C830[16] = 

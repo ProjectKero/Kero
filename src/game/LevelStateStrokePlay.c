@@ -31,8 +31,8 @@ extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelState.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
-extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own lbl_8014C810 */
-extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own lbl_8014C820 */
+extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueF32 */
+extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentF32 */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Attract Mode's lbl_8029E9F4 */
 extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
