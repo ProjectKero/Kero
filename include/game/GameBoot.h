@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* MaybeRunBootSequence's own 11-stage boot/loading state machine (its
+/* RunBootSequence's own 11-stage boot/loading state machine (its
  * local `tableOffset` variable) - a SEPARATE, inner state machine from
  * the top-level `GameStateIndex`/`g_gameStates` one, entirely finished
  * and torn down before MainLoop's own per-frame loop ever starts. */
@@ -21,6 +21,6 @@ typedef enum BootStage {
     BOOT_STAGE_FINAL_LOAD = 10       /* 2nd progress-bar gate (MaybeAdvanceGrowState); completion ends the boot sequence */
 } BootStage;
 
-void MaybeRunBootSequence(void);
+void RunBootSequence(void);
 
 #endif

@@ -260,7 +260,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  * relocation-aware diff (not just its raw byte count, which coincidentally
  * dropped) to be a false win that scrambles the REST of the initial
  * zeroing block's global stores onto wrong relocation targets; rejected. */
-void MaybeRunBootSequence(void) {
+void RunBootSequence(void) {
     /* FlushTextRingSegment1/2's real bodies take no args (see
      * game/Message.c) - this call site's retail bytes still pass sp18/spC
      * as dead arguments, reproduced here to match exactly (same class as

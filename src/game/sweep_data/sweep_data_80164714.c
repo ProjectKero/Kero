@@ -85,17 +85,17 @@ char lbl_80164714[6][4] = {
 };
 
 void *jumptable_8016472C[13] = {
-    (void*)((u8*)MaybeRunBootSequence + 0x1b4),
-    (void*)((u8*)MaybeRunBootSequence + 0x1d0),
-    (void*)((u8*)MaybeRunBootSequence + 0x1e0),
-    (void*)((u8*)MaybeRunBootSequence + 0x278),
-    (void*)((u8*)MaybeRunBootSequence + 0x2c0),
-    (void*)((u8*)MaybeRunBootSequence + 0x2d8),
-    (void*)((u8*)MaybeRunBootSequence + 0x2f0),
-    (void*)((u8*)MaybeRunBootSequence + 0x300),
-    (void*)((u8*)MaybeRunBootSequence + 0x310),
-    (void*)((u8*)MaybeRunBootSequence + 0x324),
-    (void*)((u8*)MaybeRunBootSequence + 0x334),
+    (void*)((u8*)RunBootSequence + 0x1b4),
+    (void*)((u8*)RunBootSequence + 0x1d0),
+    (void*)((u8*)RunBootSequence + 0x1e0),
+    (void*)((u8*)RunBootSequence + 0x278),
+    (void*)((u8*)RunBootSequence + 0x2c0),
+    (void*)((u8*)RunBootSequence + 0x2d8),
+    (void*)((u8*)RunBootSequence + 0x2f0),
+    (void*)((u8*)RunBootSequence + 0x300),
+    (void*)((u8*)RunBootSequence + 0x310),
+    (void*)((u8*)RunBootSequence + 0x324),
+    (void*)((u8*)RunBootSequence + 0x334),
     (void*)0x00000000,
     (void*)0x00000000,
 };

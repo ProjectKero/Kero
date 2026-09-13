@@ -22,7 +22,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  * (overlay, 1), `g_fadeState.phase = 0`) with the same
  * {0,0,0,1}->{0,0,0,0} opaque-to-transparent black colors - starts the
  * full-viewport black fade-out that hides the boot splash screen once
- * MaybeRunBootSequence advances past it.
+ * RunBootSequence advances past it.
  *
  * NonMatching, 196 vs retail's 204 bytes. `colorStart`/`colorEnd` require
  * `__attribute__((aligned(16)))` to reproduce retail's own dynamic
