@@ -120,9 +120,41 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  * splash" the user remembers, confirmed by disasm; it is NOT anywhere in
  * the reusable g_gameStates machine, which is why earlier searches through
  * that table (see game/LogoState.c / game/HubTransition.c's own comments)
- * never found it). Stage semantics beyond stage 3 aren't confirmed (asset
- * upload? save data check?) - real names left as fn_/lbl_ placeholders
- * throughout.
+ * never found it). All 11 stages now have real names and confirmed
+ * behavior - see include/game/GameBoot.h's own BootStage enum.
+ *
+ * `scratch`'s own confirmed sub-layout (0x2E39A0 bytes, all offsets
+ * relative to the `scratch` pointer below - kept as a raw `u8*` with
+ * offset-cast field access throughout, not a real struct type, since
+ * introducing one regressed this function's own tuned match - see the
+ * "Confirmed NOT sensitive to" declaration-order investigation further
+ * down this comment):
+ *   +0x00 u8  cardStarted     - set by game/fn_80005724.c's own phase 0
+ *   +0x01 u8  cardPhase       - fn_80005724's own sub-state cursor, 0-5
+ *   +0x02 u8  cardUnmountOwed
+ *   +0x03 u8  cardSaveLoaded  - gates the language-byte read below
+ *   +0x04 u8  cardDone
+ *   +0x08 s32 cardRecordCount
+ *   +0x0C      LanguageMenuState (0x1C bytes, see game/LanguageMenu.h) -
+ *              `scratch[0xD]` below is just this struct's own `cursor`
+ *              field (+0x1) accessed via a raw offset instead of the
+ *              named field, for the same match-preserving reason above
+ *   +0xC0      CardFileRecord[127] - the scanned card directory (game/
+ *              CardFileRecordScan.c), immediately followed by:
+ *   +0x2D4580  CARDMemoryCard workArea (CARD_WORKAREA_SIZE = 0xA000)
+ *   +0x2DF580  u8[0x1000] - the card worker thread's own stack
+ *   +0x2DF9A0  a found RibbitKing save file's own read destination
+ *              (inside the worker thread's stack region above - see
+ *              game/fn_80005724.c's own top comment)
+ *   +0x2E31F0  that same loaded save file's own persisted
+ *              language-preference byte (a fixed offset within it,
+ *              0x2E31F0 - 0x2DF9A0 = 0x3850 bytes into the read data) -
+ *              read here and applied via SetGameLanguage once
+ *              `cardSaveLoaded` confirms a save was actually found; the
+ *              save file's own broader format is not otherwise explored
+ * All bytes not listed above (including most of the space between
+ * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
+ * this file and remain unconfirmed.
  *
  * UPDATED: was missing -use_lmw_stmw on (fixed - now cflags_base default
  * project-wide, closes a whole-function register-cascade this caused).
