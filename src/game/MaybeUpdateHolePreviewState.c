@@ -15,17 +15,24 @@
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
+#include "game/ActorManager.h"
 
 /* permuter-found register-allocator perturbation (see this function's own
  * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
  * a different addressing strategy through this indirection than an
- * inline addition does, even though the two are semantically identical. */
+ * inline addition does, even though the two are semantically identical.
+ * DELIBERATELY kept as this raw offset-cast idiom (NOT converted to
+ * `g_actorManager->shapeTable`, unlike every other g_actorManager+0x4C
+ * consumer - see include/game/ActorManager.h) because this specific
+ * source shape is a confirmed, permuter-verified fix for a real
+ * register-allocation regression; rewriting it risks losing that fix
+ * per this project's own caching-shape-preservation convention. */
 static inline u8 *ActorManagerPlus4C(u8 *arg0) {
     return arg0 + 0x4C;
 }
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */

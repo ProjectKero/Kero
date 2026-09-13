@@ -7,8 +7,9 @@
 #include "game/Message.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
+#include "game/ActorManager.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
@@ -75,7 +76,7 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * further hand restructuring. */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     u8 *slotRec = (u8 *) lbl_80262AD8[4];
-    u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
+    u8 *nested = (u8 *) g_actorManager->shapeTable;
     u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
     u8 *sub = *(u8 **) (entry + 8);
     s32 row, col;
