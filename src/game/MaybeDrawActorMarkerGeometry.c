@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
 #include "game/Vec3NormalizeH.h"
@@ -6,7 +7,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/DrawEngineFlush.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED18;
 extern f32 lbl_8029ED1C;
 extern f32 lbl_8029ED20;
@@ -185,7 +186,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
     f32 corners[10];
     f32 dotA, dotB;
 
-    if (*(s32 *) ((u8 *) g_actorManager + 0x1c) == 0) {
+    if (g_actorManager->field0x1C == NULL) {
         return;
     }
 
@@ -220,7 +221,7 @@ void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
     corners[9] = scale - (lbl_8029ED18 * (*(f32 *) ((u8 *) node + 0x40) + *(f32 *) ((u8 *) node + 0x38)) + lbl_8029ED1C * *(f32 *) ((u8 *) node + 0x3c));
 
     *(s32 *) ((u8 *) vertexBuf + 8) = 0;
-    fn_800C98C0(*(s32 *) ((u8 *) g_actorManager + 0x1c), 5, corners, vertexBuf);
+    fn_800C98C0((s32) g_actorManager->field0x1C, 5, corners, vertexBuf);
 
     if (*(s32 *) ((u8 *) vertexBuf + 8) > 0) {
         s32 wordsTotal = *(s32 *) ((u8 *) vertexBuf + 8);
