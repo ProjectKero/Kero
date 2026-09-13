@@ -1818,6 +1818,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8013FAC8.c"),  # m2c_sweep gap scan: vibration-waveform table entry 1/4 - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
             Object(NonMatching, "game/fn_8013FB74.c"),  # m2c_sweep gap scan: vibration-waveform table entry 0/4 - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (14 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
             Object(Matching, "game/SetIndirectWord.c"),
+            Object(Matching, "game/fn_8013FC1C.c"),  # fn_8013FC1C (0x8013FC1C, size 0x84): first-time decompile of a previously fully-unclaimed gap. Stops each pad-rumble channel's motor if its own +0x4 flag bit 0 is set, then clears the flag byte. TRUE 100%. See file's own top comment.
             Object(Matching, "game/InitPadRumbleChannelTable.c"),
             Object(NonMatching, "game/ScreenFadeOverlay.c"),  # DrawScreenFadeOverlay (752 vs retail's 800 bytes, real structural gap not chased further - see file's own comment) fused with AdvanceScreenFadeOverlay (TRUE 100%) - address-contiguous, same struct
             Object(Matching, "game/SetScreenFadeOverlayEasingType.c"),
