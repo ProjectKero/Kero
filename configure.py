@@ -1495,6 +1495,8 @@ config.libs = [
             Object(Matching, "game/Nop_800AAB18.c"),
             Object(Matching, "game/Nop_800AB218.c"),
             Object(Matching, "game/SetActorTexturedBlendState.c"),  # fn_800ABD74 fused in, address-contiguous (0x800ABC10-0x800ABDD4) - both TRUE 100%.
+            Object(NonMatching, "game/fn_800ABDD4.c"),  # fn_800ABDD4 (0x800ABDD4, size 0x38): first-time decompile of a previously fully-unclaimed gap. Getter counterpart to game/OpSetActorManagerVec3Field.c's own setter. See file's own top comment.
+            Object(NonMatching, "game/fn_800ABE0C.c"),  # fn_800ABE0C (0x800ABE0C, size 0x4C): first-time decompile of a previously fully-unclaimed gap. Max-height scan over g_actorManager's own actor list plus its collision-tree root. See file's own top comment.
             Object(Matching, "game/CopyActorManagerSlotWidget.c"),
             Object(Matching, "game/fn_800ABFE0.c"),
             Object(NonMatching, "game/DispatchNodeListByKind.c"),  # walks a linked list, dispatches each node's +0x16 kind byte via a real jump table (jumptable_8024FCB8). Only residual is the accepted anonymous-vs-named jump-table symbol gap (2/101 raw diffs) - see file's own comment.
