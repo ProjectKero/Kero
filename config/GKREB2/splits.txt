@@ -3282,6 +3282,9 @@ game/sweep/sweep_8011EDB4.c:
 game/AIStartDmaWrapper.c:
 	.text       start:0x8011EEF0 end:0x8011EF10
 
+game/fn_8011EF10.c:
+	.text       start:0x8011EF10 end:0x8011EF40
+
 dsp/DspCommand.c:
 	.text       start:0x8011EFFC end:0x8011F070
 
