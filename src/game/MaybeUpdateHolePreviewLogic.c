@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -14,7 +15,7 @@
 
 /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
@@ -164,7 +165,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             }
         }
 
-        fn_800AD144(g_actorManager, lbl_8029EF70);
+        fn_800AD144((s32) g_actorManager, lbl_8029EF70);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EF70);
     }
 }
