@@ -1455,6 +1455,9 @@ game/NewGameSetup.c:
 game/sweep/sweep_8009888C.c:
 	.text       start:0x8009888C end:0x800988C4
 
+game/fn_800988C4.c:
+	.text       start:0x800988C4 end:0x800988F8
+
 game/GetLevelStateByte.c:
 	.text       start:0x80098A5C end:0x80098A78
 
