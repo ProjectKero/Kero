@@ -61,8 +61,9 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  *      and the stack with no confirmed access anywhere (`worker.pad`).
  *
  * TRUE 100% - the "indexed lwzx vs materialized pointer" tie documented
- * here in earlier passes (and still real for fn_800A62B4/fn_8011BFE4/
- * fn_8006DE18/fn_80074144 elsewhere in this project) turned out to be
+ * here in earlier passes (still real for fn_800A62B4/fn_8011BFE4/
+ * fn_80074144 elsewhere in this project - fn_8006DE18 was the same class
+ * and is now ALSO fixed, see that file's own comment) turned out to be
  * fixable after all once `records` became a real struct field instead of
  * a pointer computed at each use site - not a fundamental compiler
  * limitation, just the wrong C shape.

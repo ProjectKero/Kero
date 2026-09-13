@@ -2,7 +2,8 @@
 #define _GAME_FN_8006DE18
 
 #include <dolphin/types.h>
+#include "game/TimedEventLog3C.h"
 
-void fn_8006DE18(void *ctx, s32 b, s32 c, f32 a);
+void fn_8006DE18(TimedEventLog3C *ctx, s32 b, s32 c, f32 a);
 
 #endif

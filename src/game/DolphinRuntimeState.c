@@ -9,6 +9,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/TimedEventLog3C.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -56,9 +57,9 @@ u8 lbl_80263500[0x300];
 u8 lbl_80263800[0x1C0];
 u8 lbl_802639C0[0x130];
 u8 lbl_80263AF0[0x38];
-u8 lbl_80263B28[0x3C];
+TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed (unlike g_timedEventLog, this instance's own append caller isn't found yet, only its reset via game/fn_8005ADB8.c). */
 u8 lbl_80263B64[0xD4];
-u8 lbl_80263C38[0x3C];
+TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 u8 lbl_80263C74[0xDC];
 u8 lbl_80263D50[0x40];
 u8 lbl_80263D90[0x18];
