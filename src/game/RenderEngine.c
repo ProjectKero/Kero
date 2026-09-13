@@ -26,7 +26,7 @@
  *                                        and reconciled against that
  *                                        struct's other confirming files
  *                                        (game/RenderPipelineState.c's
- *                                        MaybeSwapFrameBuffer in
+ *                                        SwapFrameBuffer in
  *                                        particular - this function's
  *                                        own earlier-pass names
  *                                        "activeFramebuffer"/

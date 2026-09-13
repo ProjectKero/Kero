@@ -214,7 +214,7 @@ void MainLoop(void) {
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);
-            MaybeSwapFrameBuffer();
+            SwapFrameBuffer();
             g_retraceCount = VIGetRetraceCount();
         } else {
             MaybeShowDiscErrorMessage(-1);

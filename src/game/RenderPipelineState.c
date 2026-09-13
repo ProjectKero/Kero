@@ -527,7 +527,7 @@ void MaybeSetTextRenderState(void) {
  * `xfbList`'s own base pointer materialized into a separate named local
  * BEFORE the store, not folded inline - closes a pure register-number
  * (r4/r5 vs r5/r6) tie-break, raw_bytes_match confirmed identical. */
-void MaybeSwapFrameBuffer(void) {
+void SwapFrameBuffer(void) {
     VISetNextFrameBuffer((void*) g_renderState.curXfb);
     if ((s8) g_pendingUnblack != 0) {
         VISetBlack(FALSE);

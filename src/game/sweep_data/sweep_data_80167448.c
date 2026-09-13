@@ -751,7 +751,7 @@ void *lbl_801677F8[48] = {
 };
 
 /* Real SongBankSourceEntry[0x10] (see include/game/SongBank.h /
- * game/MaybeLoadSongBank.c: `extern SongBankSourceEntry lbl_801678B8[0x10]`,
+ * game/LoadSongBank.c: `extern SongBankSourceEntry lbl_801678B8[0x10]`,
  * read as `lbl_801678B8[i].w0`/`.w1`). Retyped here from a generic u32[32]
  * to the real 8-byte-stride struct once the existing extern was found. */
 SongBankSourceEntry lbl_801678B8[16] = {

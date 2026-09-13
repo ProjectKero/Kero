@@ -360,7 +360,7 @@ void RunBootSequence(void) {
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
                      * for the rest of the boot sequence's own loading work
-                     * below (stages 3-9, including MaybeLoadSongBank());
+                     * below (stages 3-9, including LoadSongBank());
                      * restored to the plain-sync default once stage 10's
                      * own fade-out timer (see game/StartBootFinalLoadFade.c)
                      * completes. */
@@ -388,7 +388,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_SONG_BANK_LOAD:
-                MaybeLoadSongBank();
+                LoadSongBank();
                 tableOffset++;
                 break;
             case BOOT_STAGE_MUSIC_STREAM_INIT:
@@ -428,7 +428,7 @@ void RunBootSequence(void) {
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);
-            MaybeSwapFrameBuffer();
+            SwapFrameBuffer();
             g_retraceCount = VIGetRetraceCount();
         } else {
             MaybeShowDiscErrorMessage(-1);

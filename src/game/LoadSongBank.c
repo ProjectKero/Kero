@@ -34,7 +34,7 @@ extern void *lbl_8029C1B4;
  * writeup. Sole known caller: game/GameBoot.c's boot-sequence switch,
  * case 6 (run once at boot).
  */
-void MaybeLoadSongBank(void) {
+void LoadSongBank(void) {
     s32 size;
     SongBankSourceEntry *table = lbl_801678B8;
     s32 i;

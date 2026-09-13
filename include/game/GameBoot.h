@@ -14,7 +14,7 @@ typedef enum BootStage {
     BOOT_STAGE_LANGUAGE_SELECT = 3,  /* CONFIRMED: the real interactive language-select menu, first-boot only - see UpdateLanguageSelectMenu */
     BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* MaybePlayAmbientTrack(0, 0x14) */
     BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* MaybePlayAmbientTrack(1, 0) */
-    BOOT_STAGE_SONG_BANK_LOAD = 6,   /* MaybeLoadSongBank() */
+    BOOT_STAGE_SONG_BANK_LOAD = 6,   /* LoadSongBank() */
     BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* Thunk_800CCF74 -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
     BOOT_STAGE_PAD_RUMBLE_INIT = 8,  /* InitPadRumbleChannelTable() - allocates+seeds the 4-entry pad-rumble channel table (lbl_8029C068), stops all controller motors */
     BOOT_STAGE_FINAL_LOAD_FADE = 9,  /* StartBootFinalLoadFade() - starts the timer BOOT_STAGE_FINAL_LOAD polls below */

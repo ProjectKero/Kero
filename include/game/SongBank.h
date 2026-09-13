@@ -5,11 +5,11 @@
 
 /* Real, previously-unidentified in-game music/song-bank subsystem - the
  * "audio sample-bank loader" this project's asset-loading investigation
- * was looking for. See src/game/SongBankTable.c/MaybeLoadSongBank.c for
+ * was looking for. See src/game/SongBankTable.c/LoadSongBank.c for
  * the full disasm-confirmed writeup (both cross-checked against m2c's
  * own independent read of the same bytes).
  *
- * `MaybeLoadSongBank` (was fn_800CBB88, real caller: game/GameBoot.c's
+ * `LoadSongBank` (was fn_800CBB88, real caller: game/GameBoot.c's
  * own boot-sequence state machine, case 6 - run once at boot, right after
  * starting the ambient track in case 5) is the real driver: it
  * initializes a 16-entry table, loads `songs.pack` (the last of the 12
@@ -53,19 +53,19 @@ typedef struct SongBankSourceEntry {
  * isn't already set, then sets every entry's own `handle` field to -1.
  * No-op if the table already exists (a real once-only guard, not a fresh
  * decompile guess - retail never re-allocates or re-zeroes on a 2nd
- * call). Sole known caller: MaybeLoadSongBank(16).
+ * call). Sole known caller: LoadSongBank(16).
  */
 void MaybeInitSongBankTable(s32 count);
 
 /* Fills SongBankEntry[index]'s data/field0/field1 (leaving `handle`
- * alone). Sole known caller: MaybeLoadSongBank's own per-song loop.
+ * alone). Sole known caller: LoadSongBank's own per-song loop.
  *
  * CORRECTED 2026-09-10: field0/field1 are `s32`, not `s16` - the callee's
  * own body (`entry->field0 = field0;` onto a real `s16` struct field)
  * compiles identically either way (the truncating `sth` store happens
  * regardless of the parameter's own declared width), so its TRUE 100%
  * status never actually proved the s16 signature. The real caller-side
- * disasm (game/MaybeLoadSongBank.c) settles it: retail passes the raw
+ * disasm (game/LoadSongBank.c) settles it: retail passes the raw
  * 32-bit `lbl_801678B8[i].w0`/`w1` words with NO `extsh` truncation
  * before the call - confirming the real parameter type is `s32`.
  */
@@ -75,6 +75,6 @@ void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data);
  * comment for the full writeup. Sole known caller: game/GameBoot.c's
  * boot-sequence switch, case 6.
  */
-void MaybeLoadSongBank(void);
+void LoadSongBank(void);
 
 #endif

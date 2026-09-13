@@ -30,7 +30,7 @@ typedef struct RenderState {
      * struct pointer, not the byte itself) - real writer unconfirmed. */
     u8 isInterlaced;
     u8 pad161[0x184 - 0x161];
-    /* Small XFB address table (4 entries) MaybeSwapFrameBuffer cycles
+    /* Small XFB address table (4 entries) SwapFrameBuffer cycles
      * through via xfbIndex/xfbCount below - table living inside this
      * struct is itself unconfirmed to be message-box-owned data vs. just
      * reusing free space in an existing global blob. */
@@ -40,7 +40,7 @@ typedef struct RenderState {
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by MaybeFinishFrameCopy's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* real element count of xfbList[] above */
-    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/RenderPipelineState.c's own MaybeSwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before MaybeSwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
+    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/RenderPipelineState.c's own SwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before SwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
     /* CONFIRMED via game/RenderEngine.c's own RenderEngine_init disasm
      * (`if (*(u8*)(base+0x1A6))`, gating a widescreen-specific viewport/
      * GXSetDispCopyYScale re-adjust pass) - checked there, never set
@@ -317,7 +317,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value);
 void MaybeSetTextTarget(u32 a, f32 b, s32 c);
 void MaybeResetTextWindows(void);
 void MaybeSetTextRenderState(void);
-void MaybeSwapFrameBuffer(void);
+void SwapFrameBuffer(void);
 void MaybeRestoreRenderState(void);
 void MaybeFinishFrameCopy(void);
 

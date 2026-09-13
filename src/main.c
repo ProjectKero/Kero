@@ -100,7 +100,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     MaybeRestoreRenderState();
     MaybeFinishFrameCopy();
-    MaybeSwapFrameBuffer();
+    SwapFrameBuffer();
 
 skip_update:
     g_retraceCount = VIGetRetraceCount();
