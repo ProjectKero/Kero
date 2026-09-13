@@ -1241,6 +1241,9 @@ game/MaybeExitSlideshowState.c:
 game/MaybeInitSlideshowState.c:
 	.text       start:0x80082D30 end:0x80082ECC
 
+game/fn_800830A8.c:
+	.text       start:0x800830A8 end:0x800830CC
+
 game/SetSharedFloatField0x8.c:
 	.text       start:0x80083178 end:0x8008319C
 
