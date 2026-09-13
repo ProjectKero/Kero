@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -22,11 +23,9 @@
 void MaybeExitPicwickState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
-    M2C_UNK MaybeResetActorManager(s32);                /* static */
-
     extern s32 lbl_8029C068;
 
-    extern s32 g_actorManager;
+    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C0C0;
 
@@ -265,7 +264,7 @@ void MaybeExitPicwickState(void) {
  */
 void MaybeInitPicwickState(void) {
 
-    extern void *g_actorManager;
+    extern ActorManager *g_actorManager;
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
     extern s32 lbl_80149EE0[4];    /* .rodata, size 0x10 */
     extern s32 lbl_80149EF0[4];    /* .rodata, size 0x10 */
@@ -293,7 +292,7 @@ void MaybeInitPicwickState(void) {
     extern f32 lbl_8029DBE4;
     extern f32 lbl_8029DBE8;
 
-    void *actorManager;
+    ActorManager *actorManager;
     void *state;
     void *saveSlot;
     void *player;
@@ -533,7 +532,7 @@ void MaybeInitPicwickState(void) {
     fn_800AD458(actorManager, g_stateAssetTable + 4, 0, 0);
     SetSyncDvdRead();
 
-    player = M2C_FIELD(actorManager, void **, 0xC);
+    player = actorManager->primaryWidget;
     M2C_FIELD(player, s8 *, 0x2F0) = 0;
     fn_800BDC50(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
     M2C_FIELD(player, f32 *, 0x164) = lbl_8029DBE8;
