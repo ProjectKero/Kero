@@ -41,8 +41,9 @@ extern s32 MaybeGetActorSubStateFlagByte(void *ctx);
 #include "game/fn_8007D644.h"
 #include "game/fn_8007D69C.h"
 #include "game/fn_80083E58.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 kOneThirtieth;
 
 /**
@@ -58,7 +59,7 @@ extern f32 kOneThirtieth;
 void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083E58(*(s32 *) ((u8 *) g_actorManager + 0xC), argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+    fn_80083E58((s32) g_actorManager->primaryWidget, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
                 *(f32 *) &argStack[-1]);
 }
 
