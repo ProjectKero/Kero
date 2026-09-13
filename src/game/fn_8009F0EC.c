@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -9,7 +10,7 @@
 #include "game/CardWorkerJobs.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x8009F0EC
@@ -56,7 +57,7 @@ extern void *g_actorManager;
  * from the retail DOL's raw bytes instead.
  */
 s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
-    void *actor = *(void **) ((u8 *) g_actorManager + 0x44);
+    void *actor = g_actorManager->eventRecords;
     s32 result;
     u32 bits;
 

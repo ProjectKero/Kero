@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -6,7 +7,7 @@
 #include "game/StopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 extern s32 kSaveScreenFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
 extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
@@ -60,7 +61,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  * given the size of this cluster - see configure.py's own comment.
  */
 s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
-    void *actor = *(void **) ((u8 *) g_actorManager + 0x44);
+    void *actor = g_actorManager->eventRecords;
     ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
