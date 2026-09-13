@@ -3038,14 +3038,29 @@ game/fn_8010CDAC.c:
 game/AdjustClampedFieldFromEvent.c:
 	.text       start:0x8010D658 end:0x8010D730
 
+game/ActorEventVoiceHandlerCluster_8010D730.c:
+	.text       start:0x8010D730 end:0x8010E8BC
+
 game/PercentEffectHandlerCluster_8010E8BC.c:
 	.text       start:0x8010E8BC end:0x8010F5F0
+
+game/ActorEventEffectRecordCluster_8010F5F0.c:
+	.text       start:0x8010F5F0 end:0x8010FA4C
 
 game/fn_8010FA4C.c:
 	.text       start:0x8010FA4C end:0x8010FAB4
 
+game/ActorEventFieldOpCluster_8010FAB4.c:
+	.text       start:0x8010FAB4 end:0x801101C0
+
+game/ActorNodeExpiryScan_80111118.c:
+	.text       start:0x80111118 end:0x80111268
+
 game/ActorNodeListCluster_80111268.c:
 	.text       start:0x80111268 end:0x801117B4
+
+game/SlotRecordFreeListCluster_80111BEC.c:
+	.text       start:0x80111BEC end:0x80112084
 
 game/sweep/sweep_80112084.c:
 	.text       start:0x80112084 end:0x80112098
