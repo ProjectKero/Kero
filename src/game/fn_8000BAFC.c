@@ -22,6 +22,7 @@
 #include "game/fn_80041610.h"
 #include "game/fn_800BDAA8.h"
 #include "game/fn_800BDCAC.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,8 +40,9 @@ extern void fn_800111F4(s32 a, s32 b);
  * (ctx, index, arg2) confirmed via this function's own 4 call sites. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
- * dead/reused value at this call site (game/lbl_80262718's own +0x6A
- * field, left over from the preceding `fn_80134D70` block above), not a
+ * dead/reused value at this call site (g_resolvedCourseHandle's own
+ * hazardSoundSlot field, left over from the preceding `fn_80134D70` block
+ * above), not a
  * freshly-computed real parameter; passed as 0 here (known non-byte-
  * exact residual). See game/MaybeUpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
@@ -52,7 +54,6 @@ extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;
 extern u8 lbl_80164830[]; /* real array shape/size unconfirmed */
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment; +0x6A read as s16 */
 extern void *lbl_80262AD8; /* real struct shape unconfirmed, +0x18/+0x14 read */
 extern void *lbl_8029A810;
 extern f32 lbl_8029C8C8;
@@ -226,8 +227,8 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x200000);
                 M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
             }
-            if ((s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A) != 0) {
-                fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), (s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A), NULL, M2C_FIELD(arg0, u8 *, 0xF));
+            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
                 fn_80134C74(M2C_FIELD(actorManager, s32 *, 0x44), 0, M2C_FIELD(arg0, u8 *, 0xE), M2C_FIELD(slotRec, u8 *, 3));

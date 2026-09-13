@@ -16,6 +16,7 @@
 #include "game/fn_8004F6A4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,7 +26,6 @@
 
 extern void *g_levelData;
 extern void *g_actorManager;
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment; +0x6A read here is a different sub-field from that file's own documented ones */
 extern const f32 kHalf; /* 0.5f */
 extern f32 lbl_8029C068;
 extern f32 lbl_8029CAD0;
@@ -295,8 +295,8 @@ void fn_80020134(void *arg0, void *arg1, f32 farg0) {
                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
                 fn_800224DC((s32) arg0, 0xB);
-                if ((s16) *(s16 *) (lbl_80262718 + 0x6A) != 0) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6A), (void *) 8, 0);
+                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

@@ -17,8 +17,8 @@
 #include "game/fn_800AD1C4.h"
 #include "game/fn_8013A4D4.h"
 #include "game/fn_8013B0A4.h"
+#include "game/ResolvedCourseHandle.h"
 
-extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c */
 extern f32 lbl_8029ED04;
 extern f32 lbl_8029ED08;
 extern f32 lbl_8029ED0C;
@@ -53,24 +53,24 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * Real logic, in order:
  * 1) Zeroes actorManager's own +0x14/+0x18/+0x20/+0x24 fields and calls
  *    fn_800A150C (still undecompiled).
- * 2) For each of lbl_80262718's first 3 records (0x48-byte stride) whose
- *    own +0x70 flag is set: resolves an object via
- *    fn_800A631C(actorManager->0x58), and if found, copies the record's
- *    own +0x70..+0xB8 (0x48 bytes) into it and ORs 0x8000 into the
- *    copied object's own +0x44 field.
- * 3) Copies lbl_80262718's own (record-0) +0x6C field into
+ * 2) For each of g_resolvedCourseHandle's first 3 `themeRecords` entries
+ *    (0x48-byte stride) whose own `active` flag is set: resolves an object
+ *    via fn_800A631C(actorManager->0x58), and if found, copies the WHOLE
+ *    0x48-byte entry (active flag included) into it and ORs 0x8000 into
+ *    the copied object's own +0x44 field.
+ * 3) Copies g_resolvedCourseHandle's own `field6C` field into
  *    actorManager->0x8.
  * 4) If actorManager->0x40 (used throughout this function as an opaque
  *    pointer/handle, not a plain bool, despite the non-null checks) is
  *    set: calls fn_8013B0A4 with that handle, 2 ints, and 5 shared
  *    float constants: then, for up to 5 slots (bounded by
- *    lbl_80262718's own +0x55 byte count), calls fn_8013A4D4 per-slot
- *    with a u16 pulled from lbl_80262718's own +0x5A array (2-byte
- *    stride); finally calls fn_8013AFCC with that same handle and a
- *    bool derived from whether +0x55 was itself non-zero.
- * 5) If lbl_80262718's own +0x50 signed halfword is >= 0: calls the
- *    already-landed fn_80134D70 (game/fn_80134D70.h) with
- *    actorManager->0x44 as `a` and that SAME +0x50 halfword as `b` -
+ *    g_resolvedCourseHandle's own `slotCount` field), calls fn_8013A4D4
+ *    per-slot with a u16 pulled from g_resolvedCourseHandle's own
+ *    `slotIds` array; finally calls fn_8013AFCC with that same handle and
+ *    a bool derived from whether `slotCount` was itself non-zero.
+ * 5) If g_resolvedCourseHandle's own `field50` signed halfword is >= 0:
+ *    calls the already-landed fn_80134D70 (game/fn_80134D70.h) with
+ *    actorManager->0x44 as `a` and that SAME `field50` halfword as `b` -
  *    CORRECTED (was a real dropped-arg bug, not a stylistic no-op): a
  *    prior pass of this file assumed `b` was genuinely uninitialized
  *    because r4 is never explicitly reloaded between the `>= 0` gate
@@ -78,8 +78,8 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    exactly this value from the `lha r4, 0x50(r3)` a few instructions
  *    earlier - the subsequent `extsh.` only copies it into r0 to set
  *    the compare flags, r4 itself is left untouched - so retail's real
- *    `b` argument IS lbl_80262718's own +0x50 field, just never
- *    reloaded because it's still live in the right register (the same
+ *    `b` argument IS g_resolvedCourseHandle's own `field50` field, just
+ *    never reloaded because it's still live in the right register (the same
  *    "value stays live across the branch, no reload" idiom this
  *    project's own game/fn_800AD144.c doc comment already documents for
  *    its sibling `owner` check).
@@ -104,8 +104,8 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    fn_800AD1C4(actorManager).
  * 9) Calls fn_800B2058(actorManager->0x48), then the already-landed
  *    fn_8012D48C (real 5-arg signature, game/sweep/sweep_8012D48C.c)
- *    with (actorManager->0xC, 0, 0xFFFFFF, lbl_80262718's own +0x148/
- *    +0x14C floats), then fn_8012D2B4(actorManager->0xC) (game/
+ *    with (actorManager->0xC, 0, 0xFFFFFF, g_resolvedCourseHandle's own
+ *    `field148`/`field14C` floats), then fn_8012D2B4(actorManager->0xC) (game/
  *    fn_8012D2B4.c) again - the SAME "player" sub-object
  *    MaybeInitPicwickState's own caller re-runs fn_8012D2B4 on right
  *    after this function returns.
@@ -196,32 +196,32 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     fn_800A150C();
 
     for (i = 0; i < 3; i++) {
-        rec = lbl_80262718 + i * 0x48;
+        rec = (u8 *) &g_resolvedCourseHandle.themeRecords[i];
 
-        if (M2C_FIELD(rec, u32 *, 0x70) != 0) {
+        if (M2C_FIELD(rec, u32 *, 0) != 0) {
             void *obj = fn_800A631C(M2C_FIELD(actorManager, s32 *, 0x58));
 
             if (obj != NULL) {
-                CopyBlob0x48(obj, rec + 0x70);
+                CopyBlob0x48(obj, rec);
                 M2C_FIELD(obj, u32 *, 0x44) |= 0x8000;
             }
         }
     }
-    M2C_FIELD(actorManager, s32 *, 8) = M2C_FIELD(lbl_80262718, s32 *, 0x6C);
+    M2C_FIELD(actorManager, s32 *, 8) = g_resolvedCourseHandle.field6C;
 
     if (M2C_FIELD(actorManager, void **, 0x40) != NULL) {
         fn_8013B0A4(M2C_FIELD(actorManager, void **, 0x40), 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
                     lbl_8029ED0C, lbl_8029ED10);
 
-        for (i = 0; i < 5 && i < M2C_FIELD(lbl_80262718, u8 *, 0x55); i++) {
+        for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
             fn_8013A4D4(M2C_FIELD(actorManager, void **, 0x40), M2C_FIELD(actorManager, s32 *, 0x50), i,
-                        M2C_FIELD(lbl_80262718, u16 *, 0x5A + i * 2));
+                        g_resolvedCourseHandle.slotIds[i]);
         }
-        fn_8013AFCC((s8 *) M2C_FIELD(actorManager, void **, 0x40), M2C_FIELD(lbl_80262718, u8 *, 0x55) != 0);
+        fn_8013AFCC((s8 *) M2C_FIELD(actorManager, void **, 0x40), g_resolvedCourseHandle.slotCount != 0);
     }
 
-    if ((s16) M2C_FIELD(lbl_80262718, s16 *, 0x50) >= 0) {
-        fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), M2C_FIELD(lbl_80262718, s16 *, 0x50), NULL, 0);
+    if (g_resolvedCourseHandle.field50 >= 0) {
+        fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), g_resolvedCourseHandle.field50, NULL, 0);
     }
 
     if (arg3 != 0) {
@@ -262,8 +262,8 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
         fn_800AD1C4(actorManager);
     }
     fn_800B2058(M2C_FIELD(actorManager, void **, 0x48));
-    fn_8012D48C(M2C_FIELD(actorManager, void **, 0xC), 0, 0xFFFFFF, M2C_FIELD(lbl_80262718, f32 *, 0x148),
-                M2C_FIELD(lbl_80262718, f32 *, 0x14C));
+    fn_8012D48C(M2C_FIELD(actorManager, void **, 0xC), 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
+                g_resolvedCourseHandle.field14C);
     fn_8012D2B4(M2C_FIELD(actorManager, void **, 0xC));
     GXInvalidateVtxCache();
     GXInvalidateTexAll();

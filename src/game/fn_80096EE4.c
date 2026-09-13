@@ -22,6 +22,7 @@
 #include "game/fn_80041610.h"
 #include "game/fn_800BDAA8.h"
 #include "game/fn_800BDCAC.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,7 +40,6 @@ extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 lbl_8016E850[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 extern void *lbl_80262AD8;
 extern void *lbl_8029A810;
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
@@ -155,8 +155,8 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
                     fn_80006AA4(0);
                 }
             }
-            if ((s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A) != 0) {
-                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), (s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A), NULL, M2C_FIELD(arg0, u8 *, 0xF));
+            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
         }
 

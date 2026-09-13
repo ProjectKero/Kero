@@ -22,12 +22,12 @@ extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
 
 extern void *g_stateAssetTable[];   /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob, see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment */
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 extern u8 lbl_801677F8[];      /* costume/character record table indexed by lbl_8016C458's own result * 8 */
 extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own message/UI texture data */
 #include "game/ScreenFadeOverlay.h"
+#include "game/ResolvedCourseHandle.h"
 #include "game/FadeState.h"
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
@@ -62,7 +62,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * `fn_800AD458`.
  *
  * Then, for each of the course's own scenery/entity templates at
- * `lbl_80262718+0x180` (bounded by its own `+0x54` count - the SAME
+ * `g_resolvedCourseHandle.templates` (bounded by its own `courseCount` field - the SAME
  * template array Attract Mode's/Stroke Play's own `init` spawn entities
  * from), looks up a per-rank UI record via `fn_80070E44` and, if found,
  * copies that template's own position (`+0x8/+0xC/+0x10`) and a kind byte
@@ -140,8 +140,8 @@ void MaybeInitResultsState(void) {
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable[lbl_8029C070], 1, 0);
 
-    for (i = 0; i < (s32) lbl_80262718[0x54]; i++) {
-        u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
+        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         void *rec = fn_80070E44(tmpl[0]);
 
         if (rec != NULL) {

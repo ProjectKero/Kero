@@ -28,8 +28,8 @@ extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's 
 extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Attract Mode's own init uses lbl_801677F8 for BOTH) */
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
-extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 #include "game/ScreenFadeOverlay.h"
+#include "game/ResolvedCourseHandle.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern f32 kFadeColorBlackOpaqueStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueAttractMode */
 extern f32 kFadeColorBlackTransparentStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentAttractMode */
@@ -129,7 +129,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *
  * Also confirmed IDENTICAL to Attract Mode's init: the `fn_80134D70`
  * dispatch call shape (`fn_80134D70(g_actorManager->0x44,
- * *(s16*)(lbl_80262718+0x6A), NULL, ctx->0xF)`, gated on that same u16 being
+ * g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx->0xF)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
@@ -260,10 +260,9 @@ void InitLevelStateStrokePlay(void) {
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
-         * `ctx+0x2CE`/`ctx+0x2CF` from a 0xC-stride table at
-         * `lbl_80262718+0x15C` - byte-identical shape to Attract Mode's own
-         * init. */
-        u8 *table = lbl_80262718 + 0x15C;
+         * `ctx+0x2CE`/`ctx+0x2CF` from `g_resolvedCourseHandle.zones` -
+         * byte-identical shape to Attract Mode's own init. */
+        u8 *table = (u8 *) g_resolvedCourseHandle.zones;
         s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
         s32 *zoneB = (s32 *) (table + ctx[0x2CF] * 0xC);
 
@@ -296,8 +295,8 @@ void InitLevelStateStrokePlay(void) {
      * table (not lbl_801677F8, see this function's own top comment). Every
      * per-entity field shape below is otherwise identical to Attract Mode's
      * own equivalent loop. */
-    for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
-        u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
+        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
         void *obj = fn_800ABFE0(actorManager, (u8 *) lbl_80167778 + (kind - 1) * 8,
             (void *) *(s32 *) ((u8 *) lbl_80167778 + kind * 8 - 4));
@@ -410,8 +409,8 @@ void InitLevelStateStrokePlay(void) {
     fn_8006E3AC();
     *(void **) (ctx + 0x85F4) = AllocScaleRecord();
 
-    if ((s16) *(u16 *) (lbl_80262718 + 0x6A) != 0) {
-        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
+    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart[0] = (s32) kFadeColorBlackOpaqueStrokePlay[0];

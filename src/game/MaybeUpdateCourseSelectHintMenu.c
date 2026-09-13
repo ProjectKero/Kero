@@ -8,9 +8,9 @@
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80134D70.h"
+#include "game/ResolvedCourseHandle.h"
 
 extern void *g_actorManager;
-extern u8 lbl_80262718[0x3C0]; /* the shared per-course-template array header this project already knows via game/fn_800AD458.c/CourseSelectStateInit.c - only this file's own +0x6A halfword (a "hint seen" style flag, matches SetupHubTransitionHintWidget.c's own SaveSlotData bit-scan convention) is read here */
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this same file's 2 siblings (game/MaybeUpdateCourseSelectHintSubmenu.c,
@@ -49,8 +49,11 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  * - line 3 -> substep 2 (game/MaybeUpdateCourseSelectHintSubmenu.c)
  * - line 2 -> substep 3 (game/MaybeUpdateCourseSelectHintCategoryBrowser.c)
  * - any other line -> substep 0 (back to the idle/browse phase), first
- *   notifying `fn_80134D70(g_actorManager->0x44, hintSeenFlag, NULL, ...)`
- *   IF `lbl_80262718`'s own +0x6A halfword (`hintSeenFlag`) is nonzero
+ *   notifying `fn_80134D70(g_actorManager->0x44, hazardSoundSlot, NULL, ...)`
+ *   IF `g_resolvedCourseHandle`'s own `hazardSoundSlot` field (see
+ *   include/game/ResolvedCourseHandle.h - a file-local guess of "hint seen
+ *   flag" here was superseded by the richer name game/fn_80013024.c's own
+ *   doc comment independently confirms for this same field) is nonzero
  *   (real 4-arg signature per game/fn_80134D70.h - `a`/`b`/`c` are all
  *   confirmed real values at this call site; `d` is a genuinely
  *   coincidentally-live register here - retail never reloads r6 between
@@ -93,9 +96,9 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
         case 3:
             return 2;
         default: {
-            s16 hintSeenFlag = *(s16 *) (lbl_80262718 + 0x6A);
-            if (hintSeenFlag != 0) {
-                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hintSeenFlag, NULL, actorFieldC);
+            s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
+            if (hazardSoundSlot != 0) {
+                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hazardSoundSlot, NULL, actorFieldC);
             }
             return 0;
         }

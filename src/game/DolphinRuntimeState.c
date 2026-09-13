@@ -8,6 +8,7 @@
 #include "game/CardWorkerState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/ResolvedCourseHandle.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -48,7 +49,7 @@ u8 g_levelTransitionParams[0xAC];
 u8 lbl_80262678[0x40];
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
 FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
-u8 lbl_80262718[0x3C0];
+ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
 u8 lbl_80262AD8[0xA00];
 u8 lbl_802634D8[0x28];
 u8 lbl_80263500[0x300];

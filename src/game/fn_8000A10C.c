@@ -18,6 +18,7 @@
 #include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
+#include "game/ResolvedCourseHandle.h"
 #include "game/fn_80010B8C.h"
 #include "game/fn_800114F4.h"
 #include "game/fn_80021FE8.h"
@@ -60,7 +61,6 @@ extern void fn_8013F764(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 
 extern void *g_actorManager;
 extern void *g_levelData;
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3 - same table game/fn_80095BFC.c already established */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/fn_80095BFC.c already established */
 extern s32 lbl_8029C068;
@@ -325,8 +325,8 @@ s32 fn_8000A10C(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, u8 *, 0x778) = 3U;
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) lbl_8029C8D8;
             MaybePlayUISound(0x13C);
-            if ((s16) M2C_FIELD((void *) lbl_80262718, s16 *, 0x6A) != 0) {
-                fn_80134D70((s32) M2C_FIELD((void *) g_actorManager, s32 *, 0x44), (s16) M2C_FIELD((void *) lbl_80262718, s16 *, 0x6A), (void *) 9, 0);
+            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                fn_80134D70((s32) M2C_FIELD((void *) g_actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

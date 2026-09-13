@@ -26,6 +26,7 @@
 #include "game/fn_8002226C.h"
 #include "game/fn_80022368.h"
 #include "game/fn_800BCD38.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -92,7 +93,6 @@ extern f32 lbl_8029EA60;
 extern f32 lbl_8029EA64;
 extern f32 lbl_8029EA68;
 extern f32 lbl_8029EA6C;
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 
 /**
  * @note Address: 0x80095BFC
@@ -342,8 +342,8 @@ s32 fn_80095BFC(void *arg0, PadSlot *pad, f32 dt) {
             M2C_FIELD(arg0, u8 *, 0x778) = 3U;
             M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
             MaybePlayUISound(0x13C);
-            if ((s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A) != 0) {
-                fn_80134D70((s32) M2C_FIELD(g_actorManager, s32 *, 0x44), (s16) M2C_FIELD(lbl_80262718, s16 *, 0x6A), (void *) 9, 0);
+            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                fn_80134D70((s32) M2C_FIELD(g_actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

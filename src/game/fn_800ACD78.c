@@ -11,8 +11,8 @@
 #include "game/fn_80063760.h"
 #include "game/fn_800A61D8.h"
 #include "game/fn_8013A5B8.h"
+#include "game/ResolvedCourseHandle.h"
 
-extern u8 lbl_80262718[0x15C]; /* real per-fog-zone record, field offsets 0x150/0x154/0x158 read below */
 extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
 extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average */
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
@@ -56,8 +56,8 @@ extern void fn_80140E6C(void *dir); /* real canonical body: game/Vec3NormalizeH.
  * The rest of the function (post-AABB-block) ticks a DVD stream buffer
  * pointer, clears a stream buffer, flushes a marker-queue slot, applies a
  * fixed render option, conditionally calls `fn_8013A5B8`, applies a global
- * fog zone's render options from `lbl_80262718` (gated on its own +0x154
- * float exceeding the same accumulator-seed constant), conditionally calls
+ * fog zone's render options from `g_resolvedCourseHandle` (gated on its own
+ * `fogEndZ` field exceeding the same accumulator-seed constant), conditionally calls
  * `fn_800AC740` (a `static` sibling in the same auto-blob, not decompiled
  * here), then walks 2 SEPARATE singly-linked node lists (+0x24 and +0x20)
  * calling `fn_80063760` for each node whose own +0x16 byte is 3 and +0x10
@@ -218,11 +218,11 @@ void fn_800ACD78(s32 actorManager) {
         fn_8013A5B8(widget);
     }
 
-    if (*(f32 *) (lbl_80262718 + 0x154) > lbl_8029ECE4) {
+    if (g_resolvedCourseHandle.fogEndZ > lbl_8029ECE4) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
-        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) (lbl_80262718 + 0x150));
-        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) (lbl_80262718 + 0x154));
-        SetRenderOption(RENDER_OPTION_FOG_COLOR, *(u32 *) (lbl_80262718 + 0x158));
+        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
+        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
+        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
     } else {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);

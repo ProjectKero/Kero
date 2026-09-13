@@ -8,9 +8,9 @@
 #include "game/fn_800BC618.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80134D70.h"
+#include "game/ResolvedCourseHandle.h"
 
 extern void *g_actorManager;
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment - same "hint seen" halfword at +0x6A */
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
 
 /**
@@ -26,8 +26,9 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  * (0xAC,0xA4), 3-line per-language `lbl_80169E58` hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
- * `fn_80134D70(g_actorManager->0x44, hintSeenFlag, NULL, 3)` IF
- * `lbl_80262718`'s own +0x6A halfword is nonzero (here `d`=3 is a REAL
+ * `fn_80134D70(g_actorManager->0x44, hazardSoundSlot, NULL, 3)` IF
+ * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field (include/game/
+ * ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
  * confirmed literal argument, unlike the sibling substep's own
  * coincidentally-live case - see that file's comment); line 1 -> sets
  * `state->pendingTransitionKind = 4` and advances to substep 4
@@ -66,9 +67,9 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
 
         switch (result) {
         case 0: {
-            s16 hintSeenFlag = *(s16 *) (lbl_80262718 + 0x6A);
-            if (hintSeenFlag != 0) {
-                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hintSeenFlag, NULL, 3);
+            s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
+            if (hazardSoundSlot != 0) {
+                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hazardSoundSlot, NULL, 3);
             }
             return 0;
         }

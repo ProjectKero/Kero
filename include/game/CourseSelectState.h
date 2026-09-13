@@ -59,7 +59,7 @@ typedef struct CourseSelectState {
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHubTransitionHintWidget-allocated handle, freed via fn_800BC618 when helpOverlayWanted becomes 0 */
     s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
     void *field0x1C;  /* 0x1C: scratch actor pointer used transiently while spawning the primary/first planet actor in Init; real persistent meaning past that point unconfirmed */
-    void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per lbl_80262718+0x180 course-template entry (bounded by lbl_80262718's own +0x54 count byte, empirically <=6 here since state->pads immediately follows at 0x38) */
+    void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per g_resolvedCourseHandle.templates entry (bounded by g_resolvedCourseHandle.courseCount, empirically <=6 here since state->pads immediately follows at 0x38) - see include/game/ResolvedCourseHandle.h */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     u8 pad48[0x4C - 0x48]; /* 0x48: unconfirmed */
     s32 field0x4C; /* 0x4C: an index into the shared message-texture-cache base (lbl_8029A810+0x1168, via GetMessageTexCacheSlot) - read (never written) by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c); a negative value skips that substep's own label-fade-in effect entirely. Real setter not found yet (likely substep 0's own Init-adjacent setup). */

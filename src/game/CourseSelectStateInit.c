@@ -31,12 +31,12 @@
 #include "game/fn_800B1B38.h"
 #include "game/fn_800B9AAC.h"
 #include "game/fn_800B9AEC.h"
+#include "game/ResolvedCourseHandle.h"
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern s32 g_actorManager;
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
-extern u8 lbl_80262718[0x3C0]; /* the shared "resolved course handle" blob - see game/fn_800AD458.c/game/LevelStateAttractMode.c's own extern comment. Own +0x54 byte = course count for the currently-selected world, own +0x180+i*0x18 = per-course template array this function's own spawn loop walks (fields: +0 kind, +1 a byte copied to the actor's own +0x17, +2 a halfword bit-packed into +0x1a and also used (when <=0x280) as a lbl_80262AD8 render-slot index, +4 a halfword OR'd into the actor's own +0x10 flags, +6 a signed halfword copied to the actor's own +0x18, +8/+0xc/+0x10 a float (x,y,z) position copied to the actor's own +0x38/+0x3c/+0x40, +0x14 the per-course Y-axis carousel rotation ANGLE fed to fn_801420F8). */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
@@ -81,9 +81,10 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  *    rotating carousel is a genuine 3D transform, not a 2D color/sprite
  *    effect (contrast with GAME_STATE_CHARACTER_SELECT's own ruled-out
  *    "carousel" field, see include/game/CharacterSelectState.h).
- * 2) Spawns one further planet actor per entry in `lbl_80262718`'s own
- *    per-course template array (`+0x180`, bounded by its own `+0x54`
- *    count byte), again via fn_800ABFE0 - each one gets its OWN fixed
+ * 2) Spawns one further planet actor per entry in `g_resolvedCourseHandle`'s
+ *    own per-course template array (`templates`, bounded by its own
+ *    `courseCount` field - see include/game/ResolvedCourseHandle.h), again
+ *    via fn_800ABFE0 - each one gets its OWN fixed
  *    (x,y,z) position (template +8/+0xc/+0x10) AND its own fixed Y-axis
  *    rotation submatrix built the SAME way from the template's own +0x14
  *    angle. This is the real per-planet carousel placement: every visible
@@ -176,8 +177,8 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
         state->planetActorCount = 1;
     }
 
-    for (i = 0; i < (s32) lbl_80262718[0x54]; i++) {
-        u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
+        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 *kindRow = lbl_80167548 + tmpl[0] * 0xc;
         void *actor = fn_800ABFE0((void *) actorManager, kindRow, (void *) *(s32 *) (kindRow + 4));
 
@@ -331,7 +332,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
             continue;
         }
         if (i >= 0x1a && i < 0x1d) {
-            s32 idx = fn_800B0888((void *) lbl_80262718, i - 0x1a);
+            s32 idx = fn_800B0888((void *) &g_resolvedCourseHandle, i - 0x1a);
             if (idx >= 0 && state->msgTexCacheSlot != NULL) {
                 u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), 0);
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =

@@ -22,6 +22,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 
 #include "game/ScreenFadeOverlay.h"
+#include "game/ResolvedCourseHandle.h"
 extern s32 g_actorManager;
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
@@ -32,7 +33,6 @@ extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E
 extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
 extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
-extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern f32 kFadeColorBlackOpaqueAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
 extern f32 kFadeColorBlackTransparentAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackTransparent */
@@ -94,9 +94,10 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * Also allocates a "main actor" via `AllocActor(3, 0, -1)` and a handful
  * of Attract-Mode-only per-level fields (a 0x5DC-tick countdown at
  * `ctx+0x2CC`, an initial gauge value at `ctx+0x8600` from `lbl_8029E9E0`,
- * 2 environment "zone" descriptor copies from `lbl_80262718+0x15C` into
- * `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
- * `lbl_80262718`'s own `+0x180` array (bounded by its own `+0x54` count)
+ * 2 environment "zone" descriptor copies from `g_resolvedCourseHandle.zones`
+ * into `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
+ * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
+ * `courseCount` field)
  * via the shared `fn_800ABFE0`/`AllocRenderSlotFromKey` render-slot
  * allocator - real field offsets confirmed via m2c + disasm cross-check,
  * but several sub-struct layouts (the entity-template record, the
@@ -105,7 +106,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *
  * `fn_80134D70`'s real call here (confirmed via ground-truth disasm, NOT
  * m2c's own guess which dropped an argument) is
- * `fn_80134D70(g_actorManager->0x44, lbl_80262718.0x6A, NULL, ctx->0xF)` -
+ * `fn_80134D70(g_actorManager->0x44, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx->0xF)` -
  * matching the already-confirmed 4-arg header shape
  * (game/fn_80134D70.h). `AllocScaleRecord` (0x800A4AD8) is called with
  * its real confirmed 0 args (NOT the 2 stale bogus args
@@ -214,9 +215,9 @@ void MaybeInitLevelStateAttractMode(void) {
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
-         * `ctx+0x2CE`/`ctx+0x2CF` from a 0xC-stride table at
-         * `lbl_80262718+0x15C` - real per-word meaning not confirmed. */
-        u8 *table = lbl_80262718 + 0x15C;
+         * `ctx+0x2CE`/`ctx+0x2CF` from `g_resolvedCourseHandle.zones` - real
+         * per-word meaning not confirmed. */
+        u8 *table = (u8 *) g_resolvedCourseHandle.zones;
         s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
         s32 *zoneB = (s32 *) (table + ctx[0x2CF] * 0xC);
 
@@ -258,13 +259,13 @@ void MaybeInitLevelStateAttractMode(void) {
         }
     }
 
-    /* Populate this state's own scene-entity list from lbl_80262718's own
-     * template array (`+0x180`, 0x18-byte stride, bounded by its own
-     * `+0x54` count) via the shared render-slot allocator - real
+    /* Populate this state's own scene-entity list from
+     * g_resolvedCourseHandle's own `templates` array (bounded by its own
+     * `courseCount` field) via the shared render-slot allocator - real
      * per-entity template/spawn-record field shapes not independently
      * confirmed, kept as raw offset casts. */
-    for (i = 0; i < (s32) *(u8 *) (lbl_80262718 + 0x54); i++) {
-        u8 *tmpl = lbl_80262718 + 0x180 + i * 0x18;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
+        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
         void *obj = fn_800ABFE0(actorManager, &lbl_801677F8[(kind - 1) * 8],
             (void *) *(s32 *) (lbl_801677F8 + kind * 8 - 4));
@@ -383,8 +384,8 @@ void MaybeInitLevelStateAttractMode(void) {
     fn_8006E3AC();
     *(void **) (ctx + 0x85F4) = AllocScaleRecord();
 
-    if ((s16) *(u16 *) (lbl_80262718 + 0x6A) != 0) {
-        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
+    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart[0] = (s32) kFadeColorBlackOpaqueAttractMode[0];

@@ -14,6 +14,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_8001EF20.h"
 #include "game/PoolNodeList.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -64,7 +65,6 @@
 
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 extern void *g_levelData;
 extern void *g_actorManager;
 extern f32 lbl_8029BC4C;
@@ -164,7 +164,7 @@ extern void fn_800224DC(s32 self, s32 index);
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
  * fn_8001A7B8.c's own ending. After the switch, if the level has a
- * hazard sound slot (`lbl_80262718.0x6A`) and the state is one of
+ * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
  * `fn_80134D70` once it crosses a threshold; if `obj->0x7A>=7`, checks
  * `ComputeXZDistance` against `lbl_8029BFE8` for `AddPlayerSlotFloatDelta`;
@@ -585,7 +585,7 @@ void fn_80013024(void *arg0, void *arg1, f32 farg0) {
     }
     }
 
-    if (*(s16 *) (lbl_80262718 + 0x6a) != 0) {
+    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         u8 state = *(u8 *) (obj + 0x7a);
         if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
             f32 accum = *(f32 *) (obj + 0x11c) + farg0;
@@ -600,7 +600,7 @@ void fn_80013024(void *arg0, void *arg1, f32 farg0) {
                 } else {
                     idx = 1;
                 }
-                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6a), (void *) idx, (s32) accum);
+                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }

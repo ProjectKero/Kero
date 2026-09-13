@@ -11,6 +11,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_800ABE58.h"
 #include "game/fn_800ABF8C.h"
+#include "game/ResolvedCourseHandle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -96,7 +97,6 @@
 
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
-extern u8 lbl_80262718[0x3C0]; /* shared "resolved course handle" blob - see game/CourseSelectStateInit.c's own extern comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
 extern void *g_actorManager;
@@ -142,7 +142,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
- * really does pass the `lbl_80262718+0x6a` s16 value already being read
+ * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
  * for the surrounding `!= 0` gate as the real 2nd argument, plus a 3rd
  * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
  * missing that 2nd argument entirely (dropping the gate value on the
@@ -397,8 +397,8 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
             *(u32 *) (obj + 0) |= 0x10;
 
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
-                if (*(s16 *) (lbl_80262718 + 0x6a) != 0) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6a), (void *) 2, 0);
+                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -518,8 +518,8 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
 
                 if (hitNode != NULL) {
                     if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
-                        if (*(s16 *) (lbl_80262718 + 0x6a) != 0) {
-                            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) (lbl_80262718 + 0x6a), (void *) 2, 0);
+                        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }
