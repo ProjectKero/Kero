@@ -2,6 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
+#include "game/ScaleRecord.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800CC804.h"
 #include "game/fn_800BB260.h"
@@ -311,10 +312,10 @@ void MaybeExitResultsState(void) {
         fn_800CC804(7 - j);
     }
 
-    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13BC));
-    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C0));
-    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C4));
-    MaybeConditionalHeapFree2(*(void **) (CTX + 0x13C8));
+    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13BC));
+    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C0));
+    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C4));
+    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C8));
     MaybeConditionalHeapFree(*(void **) (CTX + 0x13CC));
 
     if (*(u32 *) (CTX + 0x14)) {

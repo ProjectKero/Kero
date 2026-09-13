@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/ScaleRecord.h"
 
 extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
                              like a frames-per-second scalar given its use below */
@@ -8,8 +9,8 @@ extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
  * objdiff against the retail DOL. Names/types/locals are m2c's raw
  * guesses, not verified. Address-contiguous with fn_800A1E9C below,
  * fused into this file. */
-s32 fn_800A1E6C(void *arg0) {
-    if ((arg0 != NULL) && ((u16) M2C_FIELD(arg0, u16 *, 0x1C) != 0) && ((u16) M2C_FIELD(arg0, u16 *, 0x1A) != 0)) {
+s32 fn_800A1E6C(ScaleRecord *arg0) {
+    if ((arg0 != NULL) && (arg0->type != 0) && (arg0->count != 0)) {
         return 1;
     }
     return 0;
@@ -77,28 +78,28 @@ s32 fn_800A1E6C(void *arg0) {
  * per-vertex colors - no evidence here either for a rainbow ballistic
  * trajectory arc (color ramp / arc-length parameterization) at this
  * level of the chain. */
-s32 fn_800A1E9C(void *arg0) {
+s32 fn_800A1E9C(ScaleRecord *arg0) {
     if (arg0 != NULL) {
-        s32 count = M2C_FIELD(arg0, u16 *, 0x1A);
-        s32 threshold = (s32) (lbl_8029EC60 * M2C_FIELD(arg0, f32 *, 0x0));
+        s32 count = arg0->count;
+        s32 threshold = (s32) (lbl_8029EC60 * arg0->elapsed);
         s32 i;
 
         for (i = 0; i < count; i++) {
-            u8 *rec = M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20);
+            u8 *rec = (u8 *) arg0->records[i];
 
             if (M2C_FIELD(rec, s16 *, 0x2) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0xA) > threshold) {
+            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0xA) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x12) > threshold) {
+            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x12) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x1A) > threshold) {
+            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x1A) > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD(M2C_FIELD((u8 *) arg0 + i * 4, u8 **, 0x20), s16 *, 0x22) > threshold) {
+            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x22) > threshold) {
                 return FALSE;
             }
         }

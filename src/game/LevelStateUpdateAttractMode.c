@@ -4,6 +4,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
 #include "game/AdvanceGrowState.h"
+#include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/RenderEngine.h"
@@ -348,7 +349,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
 
         MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029EA78);
-        MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029EA78);
+        MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
 

@@ -2,7 +2,8 @@
 #define GAME_ALLOCSCALERECORD
 
 #include <dolphin/types.h>
+#include "game/ScaleRecord.h"
 
-void *AllocScaleRecord(void);
+ScaleRecord *AllocScaleRecord(void);
 
 #endif

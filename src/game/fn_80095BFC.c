@@ -13,6 +13,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_800BDC60.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A1E9C.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
@@ -348,7 +349,7 @@ s32 fn_80095BFC(void *arg0, PadSlot *pad, f32 dt) {
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
             (((M2C_FIELD(arg0, f32 *, 0x8608) = (f32) (M2C_FIELD(arg0, f32 *, 0x8608) + dt)), (M2C_FIELD(arg0, f32 *, 0x8608) > lbl_8029EA40)) ||
-             (fn_800A1E9C(M2C_FIELD(arg0, void **, 0x85F4)) != 0))) {
+             (fn_800A1E9C(M2C_FIELD(arg0, ScaleRecord **, 0x85F4)) != 0))) {
             fn_8004F678();
             return 4;
         }

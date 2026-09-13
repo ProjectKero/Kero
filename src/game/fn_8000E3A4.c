@@ -12,6 +12,7 @@
 #include "game/fn_8000D4C4.h"
 #include "game/fn_8000DB20.h"
 #include "game/fn_8000E18C.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
 #include "game/fn_800A2114.h"
 #include "game/GetScaleRecordType.h"
@@ -1360,29 +1361,29 @@ loop_90:
         fn_8000DB20(ctx, temp_r30);
         break;
     case 1:
-        if (GetScaleRecordType(M2C_FIELD(ctx, void **, 0x85F4)) != 1) {
-            fn_800A2114(M2C_FIELD(ctx, void **, 0x85F4), 1, 0);
+        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 1) {
+            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
         }
         temp_r3_3 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, void **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0x7C0 + (MaybeGetLanguage(temp_r3_3) * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0x7C0 + (MaybeGetLanguage(temp_r3_3) * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
         break;
     case 3:
-        if (GetScaleRecordType(M2C_FIELD(ctx, void **, 0x85F4)) != 3) {
-            fn_800A2114(M2C_FIELD(ctx, void **, 0x85F4), 3, 0);
+        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 3) {
+            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
         }
         temp_r3_4 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, void **, 0x85F4), (u8 *) ctx + 0x4E8, *(s32 *) (widgetBase + 0x640 + (MaybeGetLanguage(temp_r3_4) * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(s32 *) (widgetBase + 0x640 + (MaybeGetLanguage(temp_r3_4) * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
         break;
     case 2:
-        if (GetScaleRecordType(M2C_FIELD(ctx, void **, 0x85F4)) != 2) {
-            fn_800A2114(M2C_FIELD(ctx, void **, 0x85F4), 2, 0);
+        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 2) {
+            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
         }
         temp_r3_5 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, void **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0xA20 + (MaybeGetLanguage(temp_r3_5) * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0xA20 + (MaybeGetLanguage(temp_r3_5) * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
         break;
     case 4:
         temp_r3_6 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, void **, 0x85F4), (u8 *) ctx + 0x4DC, *(s32 *) (widgetBase + 0xBB8 + (MaybeGetLanguage(temp_r3_6) * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(s32 *) (widgetBase + 0xBB8 + (MaybeGetLanguage(temp_r3_6) * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), lbl_8029C9AC);
         break;
     case 10:
         temp_r27 = M2C_FIELD(ctx, s32 *, 0x5E0);
@@ -1394,7 +1395,7 @@ loop_90:
             var_r0 = (s32) (temp_r4_25 - 8) / 4;
         }
         sp8 = var_r0;
-        if ((s32) (sp8 + 0xA) != GetScaleRecordType(M2C_FIELD(ctx, void **, 0x85F4))) {
+        if ((s32) (sp8 + 0xA) != GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4))) {
             /* REAL BUG found 2026-09-06: this call's real 2nd/3rd args were
              * swapped-and-wrong - ground truth disasm at 0x8000FD9C
              * (func-relative 0x19f8/0x19fc) shows r4 (arg2/mode) still
@@ -1406,7 +1407,7 @@ loop_90:
              * `subfic/cntlzw/srwi` idiom - NOT a hardcoded 0. The previous
              * version had these reversed (boolean as mode, literal 0 as
              * flag). */
-            fn_800A2114(M2C_FIELD(ctx, void **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
+            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
                 var_r6 = widgetBase + 0xD28 + (MaybeGetLanguage(0) * 8);
             } else {

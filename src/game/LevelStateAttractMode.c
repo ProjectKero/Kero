@@ -382,7 +382,7 @@ void MaybeInitLevelStateAttractMode(void) {
     *(f32 *) (ctx + 0x8600) = lbl_8029E9E0;
     fn_80066F10(ctx + 0x10000);
     fn_8006E3AC();
-    *(void **) (ctx + 0x85F4) = AllocScaleRecord();
+    *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);

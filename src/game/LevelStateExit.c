@@ -14,6 +14,7 @@
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
 #include "game/fn_800CC804.h"
+#include "game/ScaleRecord.h"
 
 extern s32 g_actorManager;
 
@@ -193,7 +194,7 @@ void ExitLevelState(void) {
     }
 
     Thunk_800CC500();
-    MaybeConditionalHeapFree2(*(void **) (ctx + 0x85F4));
+    MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {

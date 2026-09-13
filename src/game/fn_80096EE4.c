@@ -7,6 +7,7 @@
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_80041A14.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800BDC60.h"
@@ -99,7 +100,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
         }
 
         if (M2C_FIELD(arg0, s32 *, 4) & 0x10400000) {
-            fn_800A2114(M2C_FIELD(arg0, void **, 0x85F4), 0, 0);
+            fn_800A2114(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) kRoundDataField0x3CZero;
             if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {

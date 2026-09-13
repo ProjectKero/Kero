@@ -2,6 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
 #include "game/fn_800A1E9C.h"
 
@@ -63,8 +64,9 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
  * between these two different literal writes to the same shared field is
  * NOT resolved here. Rebuilds record-type 4's ~0x88-byte curve/range
  * descriptor into this level's already-allocated "resolved course handle"
- * (`*(void**)(ctx+0x85F4)`, see game/LevelStateExit.c/AccumulateOptionalFloat.c
- * for that handle's other confirmed uses) via `fn_800A2114`, resets the
+ * (`*(ScaleRecord**)(ctx+0x85F4)`, see game/ScaleRecord.h and
+ * game/LevelStateExit.c/AccumulateOptionalFloat.c for that handle's other
+ * confirmed uses) via `fn_800A2114`, resets the
  * sub-state's own `+0x70C` float timer to 0.0f (redundant with
  * `SetLevelSubState`'s own reset - kept faithful to real disasm, not an
  * m2c artifact), then advances the phase to 1.
@@ -120,7 +122,7 @@ s32 fn_800085E0(void *arg0, PadSlot *pad, void *table, f32 dt) {
         (ld + ld[0xE] * sizeof(PlayerRecord))[0x16] = 1;
         ld[0xD] = ld[0xD] + 1;
         ctx[0x778] = 4;
-        fn_800A2114(*(void **) (ctx + 0x85F4), 4, 0);
+        fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
         *(f32 *) (ctx + 0x70C) = lbl_8029C8D8;
         ctx[2] = ctx[2] + 1;
     } else if (ctx[2] == 1) {
@@ -131,7 +133,7 @@ s32 fn_800085E0(void *arg0, PadSlot *pad, void *table, f32 dt) {
         }
     }
 
-    if (fn_800A1E9C(*(void **) (ctx + 0x85F4)) != 0) {
+    if (fn_800A1E9C(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
         *(u32 *) (ctx + 4) |= 0x10000000;
         return 0;
     }

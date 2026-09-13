@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/GameHeap.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A1E9C.h"
 #include "game/fn_800A2114.h"
 #include "game/WorkerThread.h"
@@ -138,12 +139,12 @@ s32 fn_800A0870(void *ctx_, f32 dt) {
     }
 
     case 3:
-        fn_800A2114(*(void **) (ctx + 0x85F4), (u16) (fn_800063B4() + 0x15), 0);
+        fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), (u16) (fn_800063B4() + 0x15), 0);
         ctx[2] = (u8) (ctx[2] + 1);
         break;
 
     case 4:
-        if (fn_800A1E9C(*(void **) (ctx + 0x85F4)) != 0) {
+        if (fn_800A1E9C(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
             ctx[2] = (u8) (ctx[2] + 1);
         }
         break;
@@ -169,7 +170,7 @@ s32 fn_800A0870(void *ctx_, f32 dt) {
         if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             MaybeDestroyWorkerThread(ctx);
             fn_8000D050(ctx);
-            fn_800A2114(*(void **) (ctx + 0x85F4), 0, 0);
+            fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
             GameHeapFree(*(void **) (ctx + 0x5EC));
             GameHeapFree(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;

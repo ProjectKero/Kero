@@ -2,7 +2,8 @@
 #define GAME_SWEEP_FN_800A1E6C
 
 #include <dolphin/types.h>
+#include "game/ScaleRecord.h"
 
-s32 fn_800A1E6C(void *scaleRecord);
+s32 fn_800A1E6C(ScaleRecord *scaleRecord);
 
 #endif

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/fn_800A1E9C.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -105,7 +106,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         u8 oldState;
         s32 newState;
-        void **scaleRecords;
+        ScaleRecord **scaleRecords;
         s32 j;
         u32 trg;
 
@@ -138,7 +139,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
             *(void **) (ctx + 0x14) = NULL;
         }
 
-        scaleRecords = (void **) (ctx + 0x13BC);
+        scaleRecords = (ScaleRecord **) (ctx + 0x13BC);
         for (j = 0; j < 4; j++) {
             if (fn_800A1E6C(scaleRecords[j]) != 0 && fn_800A1E9C(scaleRecords[j]) == 0) {
                 MaybeAccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);

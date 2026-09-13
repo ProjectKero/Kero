@@ -74,7 +74,9 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GetLanguage.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A20D8.h"
+#include "game/fn_800A2114.h"
 
 extern const f32 kScaleOne;
 extern const f32 lbl_8029EC68;
@@ -103,7 +105,7 @@ extern f32 lbl_8014C9A0[12];
  * value - none of these per-(type,language) lists ever reach 25 entries.
  * Real declaration: game/fn_800A20D8.h. */
 
-void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
+void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     /* real ground-truth disasm: one lis/addi pair materializes row0's
      * address once, then 13 more `addis` off that SAME register reach
      * row1..row13 (each exactly 0x10000 further than the last) - genuine
@@ -163,10 +165,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
     language = MaybeGetLanguage(0);
     switch (arg1) {                                 /* switch 1 */
     case 1:                                         /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         switch (language) {                         /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             MaybeAppendCurveSampleRef(arg0, row0 + 0x2e50);
@@ -223,16 +225,16 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row1 - 0x1fa8);
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x4) = local[language * 2];
-        M2C_FIELD(arg0, f32 *, 0x8) = local[language * 2 + 1];
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+        arg0->scaleX = local[language * 2];
+        arg0->scaleY = local[language * 2 + 1];
+        arg0->unk10 = lbl_8029EC68;
+        arg0->unk14 = lbl_8029EC6C;
         break;
     case 2:                                         /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         switch (language) {                         /* switch 3; irregular */
         case 0:                                     /* switch 3 */
             MaybeAppendCurveSampleRef(arg0, row1 + 0x189c);
@@ -317,16 +319,16 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row3 - 0x32a8);
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x4) = local[language * 2];
-        M2C_FIELD(arg0, f32 *, 0x8) = local[language * 2 + 1];
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+        arg0->scaleX = local[language * 2];
+        arg0->scaleY = local[language * 2 + 1];
+        arg0->unk10 = lbl_8029EC68;
+        arg0->unk14 = lbl_8029EC6C;
         break;
     case 4:                                         /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         switch (language) {                         /* switch 4; irregular */
         case 0:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row3 - 0xd4);
@@ -334,10 +336,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row3 - 0x84);
             MaybeAppendCurveSampleRef(arg0, row3 - 0x5c);
             MaybeAppendCurveSampleRef(arg0, row3 - 0x34);
-            M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = lbl_8029EC70;
+            arg0->scaleY = lbl_8029EC70;
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         case 1:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3bc4);
@@ -346,10 +348,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c3c);
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c64);
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c8c);
-            M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = lbl_8029EC70;
+            arg0->scaleY = lbl_8029EC70;
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         case 2:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 - 0x7334);
@@ -360,10 +362,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 - 0x726c);
             MaybeAppendCurveSampleRef(arg0, row4 - 0x7244);
             MaybeAppendCurveSampleRef(arg0, row4 - 0x721c);
-            M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = lbl_8029EC70;
+            arg0->scaleY = lbl_8029EC70;
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         case 3:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 - 0xd94);
@@ -376,10 +378,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 - 0xc7c);
             MaybeAppendCurveSampleRef(arg0, row4 - 0xc54);
             MaybeAppendCurveSampleRef(arg0, row4 - 0xc2c);
-            M2C_FIELD(arg0, f32 *, 0x4) = local[language * 2];
-            M2C_FIELD(arg0, f32 *, 0x8) = local[language * 2 + 1];
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = local[language * 2];
+            arg0->scaleY = local[language * 2 + 1];
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         case 4:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 + 0x4414);
@@ -390,10 +392,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 + 0x44dc);
             MaybeAppendCurveSampleRef(arg0, row4 + 0x4504);
             MaybeAppendCurveSampleRef(arg0, row4 + 0x452c);
-            M2C_FIELD(arg0, f32 *, 0x4) = local[language * 2];
-            M2C_FIELD(arg0, f32 *, 0x8) = local[language * 2 + 1];
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = local[language * 2];
+            arg0->scaleY = local[language * 2 + 1];
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         case 5:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row5 - 0x6a94);
@@ -404,10 +406,10 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row5 - 0x69cc);
             MaybeAppendCurveSampleRef(arg0, row5 - 0x69a4);
             MaybeAppendCurveSampleRef(arg0, row5 - 0x697c);
-            M2C_FIELD(arg0, f32 *, 0x4) = local[language * 2];
-            M2C_FIELD(arg0, f32 *, 0x8) = local[language * 2 + 1];
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+            arg0->scaleX = local[language * 2];
+            arg0->scaleY = local[language * 2 + 1];
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC6C;
             break;
         }
         break;
@@ -421,27 +423,27 @@ void fn_800A2114(void *arg0, u16 arg1, s32 arg2) {
                 }
             } else if (language < 6) {
 block_54:
-                memset(arg0, 0, 0x88U);
-                M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-                M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-                M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+                memset(arg0, 0, sizeof(ScaleRecord));
+                arg0->capacity = 0x19;
+                arg0->scaleY = kScaleOne;
+                arg0->scaleX = kScaleOne;
                 MaybeAppendCurveSampleRef(arg0, row0 + 0xb2c);
                 MaybeAppendCurveSampleRef(arg0, row0 + 0xb54);
-                M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC74;
-                M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC78;
-                M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-                M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+                arg0->scaleX = lbl_8029EC74;
+                arg0->scaleY = lbl_8029EC78;
+                arg0->unk10 = lbl_8029EC68;
+                arg0->unk14 = lbl_8029EC6C;
             }
         } else {
-            memset(arg0, 0, 0x88U);
-            M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-            M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-            M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+            memset(arg0, 0, sizeof(ScaleRecord));
+            arg0->capacity = 0x19;
+            arg0->scaleY = kScaleOne;
+            arg0->scaleX = kScaleOne;
             MaybeAppendCurveSampleRef(arg0, row0 + 0x1128);
-            M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC74;
-            M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC78;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-            M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC7C;
+            arg0->scaleX = lbl_8029EC74;
+            arg0->scaleY = lbl_8029EC78;
+            arg0->unk10 = lbl_8029EC68;
+            arg0->unk14 = lbl_8029EC7C;
         }
         break;
     case 10:                                        /* switch 1 */
@@ -449,10 +451,10 @@ block_54:
     case 12:                                        /* switch 1 */
     case 13:                                        /* switch 1 */
     case 14:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         switch (language) {                         /* switch 5; irregular */
         case 0:                                     /* switch 5 */
             MaybeAppendCurveSampleRef(arg0, row5 + 0x2e5c);
@@ -832,86 +834,86 @@ block_54:
             }
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC80;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC80;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+        arg0->scaleX = lbl_8029EC80;
+        arg0->scaleY = lbl_8029EC80;
+        arg0->unk10 = lbl_8029EC68;
+        arg0->unk14 = lbl_8029EC6C;
         break;
     case 15:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x5d30);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC84;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC84;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 16:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x6070);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC8C;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC8C;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 17:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC90;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC90;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 18:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC94;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC94;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 19:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC98;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC98;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 20:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC98;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC70;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC88;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC88;
+        arg0->scaleX = lbl_8029EC98;
+        arg0->scaleY = lbl_8029EC70;
+        arg0->unk10 = lbl_8029EC88;
+        arg0->unk14 = lbl_8029EC88;
         break;
     case 21:                                        /* switch 1 */
     case 22:                                        /* switch 1 */
     case 23:                                        /* switch 1 */
     case 24:                                        /* switch 1 */
     case 25:                                        /* switch 1 */
-        memset(arg0, 0, 0x88U);
-        M2C_FIELD(arg0, u16 *, 0x18) = 0x19;
-        M2C_FIELD(arg0, f32 *, 0x8) = kScaleOne;
-        M2C_FIELD(arg0, f32 *, 0x4) = kScaleOne;
+        memset(arg0, 0, sizeof(ScaleRecord));
+        arg0->capacity = 0x19;
+        arg0->scaleY = kScaleOne;
+        arg0->scaleX = kScaleOne;
         switch ((s32) arg1) {                       /* switch 11; irregular */
         case 21:                                    /* switch 11 */
             switch (language) {                     /* switch 12; irregular */
@@ -1212,11 +1214,11 @@ block_54:
             }
             break;
         }
-        M2C_FIELD(arg0, f32 *, 0x4) = lbl_8029EC80;
-        M2C_FIELD(arg0, f32 *, 0x8) = lbl_8029EC80;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029EC68;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029EC6C;
+        arg0->scaleX = lbl_8029EC80;
+        arg0->scaleY = lbl_8029EC80;
+        arg0->unk10 = lbl_8029EC68;
+        arg0->unk14 = lbl_8029EC6C;
         break;
     }
-    M2C_FIELD(arg0, u16 *, 0x1C) = arg1;
+    arg0->type = arg1;
 }

@@ -217,10 +217,10 @@ void MaybeInitResultsState(void) {
         }
     }
 
-    *(void **) (ctx + 0x13BC) = AllocScaleRecord();
-    *(void **) (ctx + 0x13C0) = AllocScaleRecord();
-    *(void **) (ctx + 0x13C4) = AllocScaleRecord();
-    *(void **) (ctx + 0x13C8) = AllocScaleRecord();
+    *(ScaleRecord **) (ctx + 0x13BC) = AllocScaleRecord();
+    *(ScaleRecord **) (ctx + 0x13C0) = AllocScaleRecord();
+    *(ScaleRecord **) (ctx + 0x13C4) = AllocScaleRecord();
+    *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
 
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
     fn_8013F718(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);

@@ -48,17 +48,16 @@
  * discards the return value (every list fn_800A2114 builds has well under
  * 25 entries, so the capacity check never actually trips there). */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A20D8.h"
 
-BOOL MaybeAppendCurveSampleRef(void *dest, void *src) {
-    u16 count = M2C_FIELD(dest, u16 *, 0x1A);
-    u16 capacity = M2C_FIELD(dest, u16 *, 0x18);
+BOOL MaybeAppendCurveSampleRef(ScaleRecord *dest, void *src) {
+    u16 count = dest->count;
+    u16 capacity = dest->capacity;
 
     if (count < capacity) {
-        void **entries = (void **)((u8 *)dest + 0x20);
-        M2C_FIELD(dest, u16 *, 0x1A) = count + 1;
-        entries[count] = src;
+        dest->count = count + 1;
+        dest->records[count] = src;
         return TRUE;
     }
     return FALSE;

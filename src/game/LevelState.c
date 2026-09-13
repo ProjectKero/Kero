@@ -8,6 +8,7 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
+#include "game/ScaleRecord.h"
 #include "game/fn_800A4AD8.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800BB260.h"
@@ -172,7 +173,7 @@ void InitLevelState(void) {
     ctx[0] = 0;
     ctx[0x85F0] = g_levelTransitionParams.courseIndex;
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
-    *(s32 *) (ctx + 0x85F4) = fn_800A4AD8(ctx + 0x10000, &g_levelTransitionParams);
+    *(ScaleRecord **) (ctx + 0x85F4) = (ScaleRecord *) fn_800A4AD8(ctx + 0x10000, &g_levelTransitionParams);
 
     if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_currentSaveSlot + 0x41) == 0) {
         ctx[0] = 8;

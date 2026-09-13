@@ -11,6 +11,8 @@
 #include "game/fn_8009A59C.h"
 #include "game/fn_800A5C34.h"
 #include "game/fn_801397D0.h"
+#include "game/ScaleRecord.h"
+#include "game/fn_800A1BE0.h"
 
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c; this function's own +0x2F8/+0x2FA reads cross into the address-contiguous next symbol (lbl_80173230) - see this file's own top comment */
 extern void *lbl_80166248; /* real u32[44], game/sweep_data/sweep_data_80164714.c - read here as a per-language/per-index BYTE table (5-byte stride), kept as an opaque base pointer to avoid a conflicting redeclaration */
@@ -55,9 +57,9 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same
  * accepted class of gap as game/ShopMenuGrid.c's own documented one - not
- * hand-transcribed). Finally, if `fn_800A1E6C(*(void**)(ctx+0x85F4))`
- * (a scale-record widget, see game/ResultsStateUpdate.c's own already-
- * confirmed signature) is active, calls the still-undecompiled
+ * hand-transcribed). Finally, if `fn_800A1E6C(*(ScaleRecord**)(ctx+0x85F4))`
+ * (a `ScaleRecord`, see game/ScaleRecord.h and game/ResultsStateUpdate.c's
+ * own already-confirmed signature) is active, calls the still-undecompiled
  * `fn_800A1BE0` with a per-language byte/pointer pair from
  * `lbl_80166248`/`lbl_801661D0`.
  *
@@ -221,12 +223,12 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
     }
 
-    if (fn_800A1E6C(*(void **) (c + 0x85F4)) != 0) {
+    if (fn_800A1E6C(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = fn_800063B4();
         s32 lang1 = MaybeGetLanguage(idx);
         u8 byteVal = *((u8 *) &lbl_80166248 + lang1 * 5 + idx);
         s32 lang2 = MaybeGetLanguage(0); /* real 2nd MaybeGetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
-        fn_800A1BE0(*(void **) (c + 0x85F4), widget + 0x24,
+        fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
                     (s32) lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
     }
 }
