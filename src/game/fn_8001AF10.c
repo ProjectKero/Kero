@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8012BF64.h"
 #include "game/fn_800224DC.h"
@@ -28,7 +29,7 @@
 #endif
 
 extern void *g_levelData;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC/+0x14) - see game/fn_8003E8FC.c's own doc comment */
 extern f32 lbl_8029C068;
@@ -222,7 +223,7 @@ void fn_8001AF10(void *arg0, void *arg1, f32 farg0) {
 
                 fn_800224DC((s32) arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

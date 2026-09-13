@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/game.h"
 #include "game/fn_80022460.h"
 #include "game/fn_80134D70.h"
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kHitReactionTimerZero;
 
 /**
@@ -53,7 +54,7 @@ void MaybeStartHitReaction(void *ctx, s32 kind) {
     *(f32 *) ((u8 *) sub + 0x24) = kHitReactionTimerZero;
     if (*(s32 *) ((u8 *) ctx + 0x10) & 0x800000) {
         *(s32 *) ((u8 *) sub + 0x2C) = fn_80134D70(
-            *(s32 *) ((u8 *) g_actorManager + 0x44),
+            (s32) g_actorManager->eventRecords,
             *(s16 *) ((u8 *) ctx + 0x18),
             ctx, 1);
     }
