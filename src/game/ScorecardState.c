@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/MaybeResetActorManager.h"
 
 /* Exit handler for game state 9 (scorecard). Real logic confirmed via
  * disasm. See game/ScorecardStateInit.c (MaybeInitScorecardState) and
@@ -11,9 +13,7 @@
  * was found, see include/game/GameState.h's own GAME_STATE_SCORECARD
  * enum comment. */
 void MaybeExitScorecardState(void) {
-    M2C_UNK MaybeResetActorManager(s32);                           /* static */
-
-    extern s32 g_actorManager;
+    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C0F0;
 
