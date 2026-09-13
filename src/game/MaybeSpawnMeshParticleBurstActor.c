@@ -5,8 +5,9 @@
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
 #include "game/sweep/fn_80039CD0.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* real pooled .sdata2 constants at 0x8029D1F8-0x8029D204 (see symbols.txt) -
  * naming these closes an anonymous-vs-named relocation gap on every jitter
@@ -278,7 +279,7 @@ s32 MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, 
     u8 *new_var;
 
     {
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u16 kind = M2C_FIELD(arg0, u16 *, 0x14);
         temp_r20 = (void *) (s32) table[kind + 1].field0;
     }

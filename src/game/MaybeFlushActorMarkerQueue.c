@@ -8,8 +8,9 @@
 #include "game/MaybeGetIndirectArrayField0x8.h"
 #include "game/fn_800B9AAC.h"
 #include "game/fn_800B9AEC.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
 extern f32 lbl_8029ED20;
 
@@ -144,7 +145,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
                 }
                 if (mask >= 2) {
                     u16 idx2 = *(u16 *) (node + 0x14);
-                    void *elem = *(void **) (*(u8 **) ((u8 *) g_actorManager + 0x4C) + idx2 * 8 + 8);
+                    void *elem = *(void **) ((u8 *) g_actorManager->shapeTable + idx2 * 8 + 8);
                     scale = *(f32 *) ((u8 *) elem + 0x1C);
                 } else {
 distanceCalc: {
