@@ -1169,6 +1169,12 @@ game/ScorecardStateInit.c:
 game/sweep/sweep_80076B48.c:
 	.text       start:0x80076B48 end:0x80076B50
 
+game/AppendPairedTimedEventCluster_8007764C.c:
+	.text       start:0x8007764C end:0x800776AC
+
+game/fn_800776AC.c:
+	.text       start:0x800776AC end:0x800776DC
+
 game/sweep/sweep_800776DC.c:
 	.text       start:0x800776DC end:0x800776E8
 

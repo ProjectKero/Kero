@@ -1379,6 +1379,8 @@ config.libs = [
             Object(NonMatching, "game/ResultsState.c"),  # MaybeInitResultsState (game state 7's `init`): allocates the results-screen context blob and builds the podium/trophy 3D scene + UI from g_levelTransitionParams' own already-computed rank/score fields - read-only with respect to ranking, see file's own comment.
             Object(Matching, "game/SetActorExtraDataByteField0x27.c"),
             Object(Matching, "game/sweep/sweep_80076B48.c"),
+            Object(NonMatching, "game/AppendPairedTimedEventCluster_8007764C.c"),  # fn_8007764C/fn_8007767C (0x8007764C-0x800776AC): first-time decompile of a previously fully-unclaimed gap. 2-slot paired-value ((a,b,c) not just (a,b)) timed-event log in lbl_80263E18, s16 (not u16) counter. NonMatching: pure register/addressing-mode ties - see file's own top comment.
+            Object(Matching, "game/fn_800776AC.c"),  # fn_800776AC (0x800776AC, size 0x30): first-time decompile of a previously fully-unclaimed gap. Resets the paired-value timed-event log - see file's own top comment.
             Object(Matching, "game/sweep/sweep_800776DC.c"),
             Object(Matching, "game/ClassifySlotHeight.c"),
         ],
