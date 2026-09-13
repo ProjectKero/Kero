@@ -2323,6 +2323,12 @@ game/fn_800CDD08.c:
 game/fn_800CDD30.c:
 	.text       start:0x800CDD30 end:0x800CDDA4
 
+game/fn_800CDDA4.c:
+	.text       start:0x800CDDA4 end:0x800CDDE4
+
+game/fn_800CDDE4.c:
+	.text       start:0x800CDDE4 end:0x800CDE24
+
 game/SoundModeByte.c:
 	.text       start:0x800CDE24 end:0x800CDE7C
 
