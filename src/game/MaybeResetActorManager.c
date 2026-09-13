@@ -5,6 +5,7 @@
 #include "game/RenderEngine.h"
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
+#include "game/ActorManager.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/fn_800638D4.h"
 #include "game/fn_800B9B20.h"
@@ -111,54 +112,54 @@ extern f32 lbl_8029ED00;
  */
 void MaybeResetActorManager(void *actorManager) {
     if (actorManager != NULL) {
-        u8 *base = (u8 *) actorManager;
+        ActorManager *base = (ActorManager *) actorManager;
         void *sub;
         f32 rect[6];
 
         Thunk_800CBD38(actorManager);
 
-        if (*(void **) (base + 0x24) != NULL) {
-            fn_800638D4(*(void **) (base + 0x24));
+        if (base->spawnQueueAHead != NULL) {
+            fn_800638D4(base->spawnQueueAHead);
         }
-        if (*(void **) (base + 0x20) != NULL) {
-            fn_800638D4(*(void **) (base + 0x20));
+        if (base->spawnQueueBHead != NULL) {
+            fn_800638D4(base->spawnQueueBHead);
         }
-        *(void **) (base + 0x20) = NULL;
-        *(void **) (base + 0x24) = NULL;
+        base->spawnQueueBHead = NULL;
+        base->spawnQueueAHead = NULL;
 
-        MaybeReleaseAllPoolNodesInArray(*(void **) (base + 0x48));
-        fn_8012D744(*(s32 *) (base + 0x50));
-        fn_8012A53C(*(s32 *) (base + 0x4C));
-        fn_8012DC34(*(s32 *) (base + 0x54));
-        fn_800A636C(*(s32 *) (base + 0x58));
-        fn_80135088(*(s32 *) (base + 0x44));
-        fn_8013BA7C(*(s32 *) (base + 0x60));
-        MaybeResetIndexedArraySlot(*(void **) (base + 0x64));
+        MaybeReleaseAllPoolNodesInArray(base->actorPool);
+        fn_8012D744((s32) base->field0x50);
+        fn_8012A53C((s32) base->shapeTable);
+        fn_8012DC34((s32) base->field0x54);
+        fn_800A636C((s32) base->spawnRecordTable);
+        fn_80135088((s32) base->eventRecords);
+        fn_8013BA7C((s32) base->renderSlotLookupTable);
+        MaybeResetIndexedArraySlot(base->slotDescriptorBlock);
         fn_80136408();
 
-        if (*(void **) (base + 0x40) != NULL) {
-            fn_8013AFD4(*(void **) (base + 0x40));
+        if (base->trackedVec3Obj != NULL) {
+            fn_8013AFD4(base->trackedVec3Obj);
         }
         fn_800B9B20();
 
-        if (*(void **) (base + 0x68) != NULL) {
-            GameHeapFree(*(void **) (base + 0x68));
-            *(void **) (base + 0x68) = NULL;
+        if (base->field0x68 != NULL) {
+            GameHeapFree(base->field0x68);
+            base->field0x68 = NULL;
         }
-        if (*(void **) (base + 0x6C) != NULL) {
-            GameHeapFree(*(void **) (base + 0x6C));
-            *(void **) (base + 0x6C) = NULL;
+        if (base->field0x6C != NULL) {
+            GameHeapFree(base->field0x6C);
+            base->field0x6C = NULL;
         }
 
-        *(s8 *) (base + 0x360) = 0;
-        *(s8 *) (base + 0x700) = 0;
-        *(s8 *) (base + 0xAA0) = 0;
-        *(s8 *) (base + 0xE40) = 0;
-        *(void **) (base + 0xC) = base + 0x70;
-        *(s32 *) (base + 8) = 0;
-        *(s32 *) (base + 0x28) = 0;
+        *(s8 *) ((u8 *) &base->widgets[0] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->widgets[1] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->widgets[2] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->widgets[3] + 0x2F0) = 0;
+        base->primaryWidget = &base->widgets[0];
+        base->field0x08 = 0;
+        base->field0x28 = 0;
 
-        sub = *(void **) (base + 0xC);
+        sub = base->primaryWidget;
         memset(sub, 0, 0x3A0);
 
         MaybeGetViewportRect(rect);

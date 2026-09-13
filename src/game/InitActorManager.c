@@ -5,6 +5,7 @@
 #include "game/RenderEngine.h"
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
+#include "game/ActorManager.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/AllocCounted1068ByteArray.h"
 #include "game/AllocCounted128ByteArray.h"
@@ -199,37 +200,37 @@ extern f32 lbl_8029ED14;
  *    left as the accepted residual, same class as
  *    MaybeResetActorManager.c's own un-chased tail-section gap.
  */
-void *InitActorManager(void) {
+ActorManager *InitActorManager(void) {
     void *sub;
-    u8 *am = (u8 *) GameHeapAlloc(0xEF0);
+    ActorManager *am = (ActorManager *) GameHeapAlloc(0xEF0);
     f32 rect[6];
 
     if (am != NULL) {
         memset(am, 0, 0xEF0);
 
-        *(void **) (am + 0x48) = MaybeAllocCounted128ByteArray(0x400);
-        *(s32 **) (am + 0x4C) = MaybeAllocCountedWordArray(0x200);
-        *(void **) (am + 0x50) = fn_8012D754(0x200);
-        *(void **) (am + 0x58) = MaybeAllocCountedArray(0x40);
-        *(s32 **) (am + 0x54) = MaybeAllocCounted64ByteArray(0x200);
-        *(void **) (am + 0x5C) = MaybeAllocStreamBuffer();
-        *(void **) (am + 0x44) = MaybeAllocCounted1068ByteArray(4);
-        *(s32 **) (am + 0x60) = MaybeAllocCounted48ByteArray(0x80);
-        *(void **) (am + 0x64) = fn_800AE208(0x40);
+        am->actorPool = MaybeAllocCounted128ByteArray(0x400);
+        am->shapeTable = (void *) MaybeAllocCountedWordArray(0x200);
+        am->field0x50 = fn_8012D754(0x200);
+        am->spawnRecordTable = MaybeAllocCountedArray(0x40);
+        am->field0x54 = (void *) MaybeAllocCounted64ByteArray(0x200);
+        am->streamBuffer = MaybeAllocStreamBuffer();
+        am->eventRecords = (ActorEventRecord *) MaybeAllocCounted1068ByteArray(4);
+        am->renderSlotLookupTable = (void *) MaybeAllocCounted48ByteArray(0x80);
+        am->slotDescriptorBlock = fn_800AE208(0x40);
         MaybeAllocTaskManager(0x50);
 
-        *(s32 *) (am + 0x40) = fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
+        am->trackedVec3Obj = (void *) fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
 
-        fn_8012C524(*(s32 **) (am + 0x48), *(s32 *) (am + 0x4C));
+        fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 
         MaybeSetPoolNodeReleaseHook((s32) fn_800B1C58);
-        MaybeSetPoolNodeListHead((s32) (am + 0x10));
-        MaybeSetMessageChannelField0x1168(*(s32 *) (am + 0x50));
-        MaybeSetMessageChannelField0x116C(*(s32 *) (am + 0x54));
+        MaybeSetPoolNodeListHead((s32) &am->poolNodeListHead);
+        MaybeSetMessageChannelField0x1168((s32) am->field0x50);
+        MaybeSetMessageChannelField0x116C((s32) am->field0x54);
 
-        memset(am + 0x70, 0, 0x3A0);
-        *(void **) (am + 0xC) = am + 0x70;
-        sub = *(void **) (am + 0xC);
+        memset(&am->widgets[0], 0, 0x3A0);
+        am->primaryWidget = &am->widgets[0];
+        sub = am->primaryWidget;
         memset(sub, 0, 0x3A0);
 
         MaybeGetViewportRect(rect);
@@ -243,9 +244,9 @@ void *InitActorManager(void) {
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);
 
-        memcpy(am + 0x410, am + 0x70, 0x3A0);
-        memcpy(am + 0x7B0, am + 0x70, 0x3A0);
-        memcpy(am + 0xB50, am + 0x70, 0x3A0);
+        memcpy(&am->widgets[1], &am->widgets[0], 0x3A0);
+        memcpy(&am->widgets[2], &am->widgets[0], 0x3A0);
+        memcpy(&am->widgets[3], &am->widgets[0], 0x3A0);
     }
 
     return am;
