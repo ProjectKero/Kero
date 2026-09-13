@@ -1,19 +1,16 @@
 #include <dolphin/types.h>
 #include <stdlib.h>
 #include "game/GameState.h"
+#include "game/fn_800850D0.h"
 
 extern void *g_currentSaveSlot;
 extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see game/ResultsStateExit.c's own comment */
 extern u8 lbl_80169560[]; /* 2-byte-stride lookup table, real size/shape unconfirmed */
 
-/* fn_800850D0 (game/sweep/sweep_800850D0.c) is qsort's comparator here -
- * real 2-arg signature already confirmed there. */
-extern s32 fn_800850D0(const void *elem1, const void *elem2);
-
 /**
  * @note Address: 0x80085054
  * @note Size: 0x7C
- * @note Match: 55%
+ * @note Match: 76%
  *
  * First-time decompile of a previously fully-unclaimed gap. Sorts
  * `g_levelTransitionParams`'s own +0x4 array (element count at +0x2,

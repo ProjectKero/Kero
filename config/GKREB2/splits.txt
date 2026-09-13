@@ -1245,7 +1245,7 @@ game/CharacterSelectState.c:
 game/fn_80085054.c:
 	.text       start:0x80085054 end:0x800850D0
 
-game/sweep/sweep_800850D0.c:
+game/fn_800850D0.c:
 	.text       start:0x800850D0 end:0x800850E0
 
 game/GetActorExtraDataShortField0x2E.c:
@@ -1623,7 +1623,7 @@ game/ForwardSimpleEvent1.c:
 game/CopyArrayElementField0x48.c:
 	.text       start:0x800A60A8 end:0x800A60C0
 
-game/sweep/sweep_800A636C.c:
+game/fn_800A636C.c:
 	.text       start:0x800A636C end:0x800A6378
 
 game/AllocCountedArray.c:
@@ -1683,7 +1683,7 @@ game/MaybeFlushActorMarkerQueue.c:
 game/MaybeQueueActorMarkerNode.c:
 	.text       start:0x800AE184 end:0x800AE1AC
 
-game/sweep/sweep_800AE1AC.c:
+game/fn_800AE1AC.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 
 game/ResetIndexedArraySlot.c:
@@ -2059,7 +2059,7 @@ game/fn_800BCBF8.c:
 game/fn_800BDA6C.c:
 	.text       start:0x800BDA6C end:0x800BDAA8
 
-game/sweep/sweep_800BDC50.c:
+game/fn_800BDC50.c:
 	.text       start:0x800BDC50 end:0x800BDC60
 
 game/Nop_800BE6B8.c:

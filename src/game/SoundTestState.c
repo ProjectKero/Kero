@@ -7,10 +7,10 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
+#include "game/fn_800BDC50.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed */
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 
@@ -51,17 +51,19 @@ void MaybeExitSoundTestState(void) {
  * landed Init*State function in this project does), then sets up a
  * substructure fetched from `g_actorManager+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
- * float fill, real struct/field names unconfirmed) via still-undecompiled
- * fn_800BDC50/fn_8012ED64, and finally sets up the shared g_screenFadeOverlay
- * fade-in via the newly-landed SetScreenFadeOverlayThresholds_6arg
- * (kind=1, thresholds {0,0,0,1}->{0,0,0,0} - opaque-black-to-transparent,
- * same real pooled constants confirmed via direct DOL float read) and
+ * float fill, real struct/field names unconfirmed) via fn_800BDC50 (now a
+ * real, landed Vec3 setter - see game/fn_800BDC50.c) and
+ * still-undecompiled fn_8012ED64, and finally sets up the shared
+ * g_screenFadeOverlay fade-in via the newly-landed
+ * SetScreenFadeOverlayThresholds_6arg (kind=1, thresholds {0,0,0,1}->
+ * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
+ * confirmed via direct DOL float read) and
  * SetScreenFadeOverlayEasingType(overlay, 1).
  *
  * NonMatching: every confirmed-named callee/global matches disasm exactly;
- * fn_800BDC50/fn_8012ED64's own real roles are unconfirmed (kept opaque,
- * same class of gap this project already accepts elsewhere for adjacent
- * texture/render-setup clusters) - not chased further.
+ * fn_8012ED64's own real role is unconfirmed (kept opaque, same class of
+ * gap this project already accepts elsewhere for adjacent texture/
+ * render-setup clusters) - not chased further.
  */
 void MaybeInitSoundTestState(void) {
     extern void *g_actorManager;
@@ -77,7 +79,7 @@ void MaybeInitSoundTestState(void) {
 
     sub = *(void **) ((u8 *) g_actorManager + 0xc);
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    fn_800BDC50(sub, 0.0f, -1.4f, 0.5f);
+    fn_800BDC50((f32 *) sub, 0.0f, -1.4f, 0.5f);
 
     *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
     *(f32 *) ((u8 *) sub + 0x10) = 0.0f;

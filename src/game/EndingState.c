@@ -8,6 +8,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeInitEndingState.h"
+#include "game/fn_800BDC50.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -15,7 +16,6 @@ extern u8 g_stateAssetTable[0xD0];
 extern void SetDvdReadMode(s32 mode);
 extern void SetSyncDvdRead(void);
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
-extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed - see game/SoundTestState.c's own copy of this same extern */
 extern void fn_8012D2B4(void *ctx); /* still-undecompiled, real role unconfirmed */
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
 
@@ -31,7 +31,8 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * at offset 0, resets actor manager/font atlases, forces synchronous DVD
  * reads while loading a per-variant g_stateAssetTable entry (index
  * `(blob[0]+0x26)*4`), sets up a g_actorManager+0xc substructure (same
- * hand-inlined fn_800BDC50 call and hand-inlined 3x3-identity-matrix
+ * hand-inlined fn_800BDC50 (now a real, landed Vec3 setter - see
+ * game/fn_800BDC50.c) call and hand-inlined 3x3-identity-matrix
  * float fill this project's newly-landed MaybeInitSoundTestState/
  * MaybeInitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled fn_8012D2B4), sets up the
@@ -41,9 +42,9 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * nonzero, else 0xd).
  *
  * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; fn_800BDC50/fn_8012D2B4's own real roles are unconfirmed
- * (kept opaque, same class of gap this project already accepts for the
- * sibling Init*State functions) - not chased further.
+ * exactly; fn_8012D2B4's own real role is unconfirmed (kept opaque,
+ * same class of gap this project already accepts for the sibling
+ * Init*State functions) - not chased further.
  */
 void MaybeInitEndingState(void) {
     extern void *g_actorManager;
@@ -93,7 +94,7 @@ void MaybeInitEndingState(void) {
 
     sub = *(void **) ((u8 *) g_actorManager + 0xc);
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    fn_800BDC50(sub, 0.0f, 0.5f, -1.4f);
+    fn_800BDC50((f32 *) sub, 0.0f, 0.5f, -1.4f);
     *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
     fn_8012D2B4(sub);
 

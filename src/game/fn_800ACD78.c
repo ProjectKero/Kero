@@ -12,12 +12,12 @@
 #include "game/fn_800A61D8.h"
 #include "game/fn_8013A5B8.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/fn_800AE1AC.h"
 
 extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
 extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average */
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
 
-extern s32 fn_800AE1AC(s32 a);
 extern void fn_800AC740(s32 actorManager); /* static, game/sweep_data's own auto-blob neighbor - not decompiled here, out of this function's own scope */
 /* DispatchNodeListByKind's real body (game/DispatchNodeListByKind.c) is
  * confirmed 2-arg (void *a, void *b). Ground-truth disasm at THIS call

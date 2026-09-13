@@ -10,6 +10,7 @@
 #include "game/fn_800B9B20.h"
 #include "game/fn_8012A53C.h"
 #include "game/fn_8012DC34.h"
+#include "game/fn_800A636C.h"
 #include "game/fn_80135088.h"
 #include "game/fn_80136408.h"
 #include "game/fn_8013AFD4.h"
@@ -38,7 +39,6 @@ extern void Thunk_800CBD38(void *a); /* see game/ActorInitValueSecondHopTargets.
                                          parameter case, this file's own comment
                                          above. */
 extern void fn_8012D744(s32 a);
-extern void fn_800A636C(s32 a);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
  * onto the call's own stack argument area, confirmed via disasm) - a
