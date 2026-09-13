@@ -5,6 +5,51 @@
 #include <dolphin/gx/GXIntrinsics.h>
 
 /**
+ * @note Address: 0x8025A080-0x8025A170 (4 objects, 0x3C bytes each)
+ *
+ * The 4 real render-mode data objects __GXInitGX (GXInit.c) and
+ * RenderEngine_init (RenderEngine.c) select between via VIGetTvFormat() -
+ * previously only `extern`-declared in GXFrameBuf.h, real initializer data
+ * unlanded. Was an unclaimed splits.txt .data gap between GXMisc.c's end
+ * and GXLight.c's start; symbols.txt already had all 4 names/addresses/
+ * sizes auto-detected at this exact range, and GXFrameBuf.c's own .text
+ * split already sits between GXGeometry.c and GXLight.c in link order, so
+ * its .data lands here too - confirming these belong in this file. Content
+ * verified byte-for-byte against pikmin2's real GXFrameBuf.c (same 4
+ * objects, same field values, same declaration order): viTVmode values
+ * 0/8/4/0x14 decode as VI_TVMODE_NTSC_INT/MPAL_INT/PAL_INT/EURGB60_INT,
+ * GXPal528IntDf alone uses 528 for efbHeight/xfbHeight/viHeight (528-line
+ * PAL), all 4 share sample_pattern all-6 and vfilter {8,8,10,12,10,8,8}.
+ */
+GXRenderModeObjKero GXNtsc480IntDf = {
+    VI_TVMODE_NTSC_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
+      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+
+GXRenderModeObjKero GXMpal480IntDf = {
+    VI_TVMODE_MPAL_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
+      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+
+GXRenderModeObjKero GXPal528IntDf = {
+    VI_TVMODE_PAL_INT, 640, 528, 528, 40, 23, 640, 528, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
+      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+
+GXRenderModeObjKero GXEurgb60Hz480IntDf = {
+    VI_TVMODE_EURGB60_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
+      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
+    { 8, 8, 10, 12, 10, 8, 8 },
+};
+
+/**
  * @note Address: 0x800EC648
  * @note Size: 0x144
  *
