@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/fn_800ABDD4.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800ABDD4
@@ -29,8 +30,8 @@ extern void *g_actorManager;
  * project's documented "argument-load scheduling order" plateau).
  */
 s32 fn_800ABDD4(void *out) {
-    u8 *mgr = g_actorManager;
-    u8 *obj = *(u8 **) (mgr + 0x40);
+    ActorManager *mgr = g_actorManager;
+    u8 *obj = (u8 *) mgr->trackedVec3Obj;
 
     if (obj != NULL) {
         s32 x = *(s32 *) (obj + 0x78);

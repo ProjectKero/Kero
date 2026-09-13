@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80025E44
@@ -14,7 +15,7 @@ extern void *g_actorManager;
  * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
 void OpSetActorManagerVec3Field(ActorEventRecord *record, void *stack) {
-    u8 *obj = *(u8 **) ((u8 *) g_actorManager + 0x40);
+    u8 *obj = (u8 *) g_actorManager->trackedVec3Obj;
 
     if (obj != NULL) {
         *(f32 *) (obj + 0x78) = ((f32 *) stack)[-3];
