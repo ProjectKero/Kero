@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/GameSystem.h"
 #include "game/BuildRotationMatrices.h"
@@ -17,7 +18,7 @@ extern void fn_800BD990(void *dst, void *src, f32 a);
  * own established 4-arg fn_801397D0(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_levelData;
 extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/sweep_data/sweep_data_80164714.c's own declaration */
@@ -174,7 +175,7 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 count = ctx[0xC];
     u8 *player = ctx;
-    void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
+    void *actor = g_actorManager->primaryWidget;
     u32 mask = 0;
 
     for (; count > 0; count--) {
@@ -265,7 +266,7 @@ s32 fn_800086E4(void *ctx_, f32 dt) {
                 u8 sub = ctx[0x2CF];
                 u8 idx = ((u8 *) lbl_80164824)[group * 3 + sub];
                 void *entry = table[idx];
-                void *mgr44 = *(void **) ((u8 *) g_actorManager + 0x44);
+                void *mgr44 = g_actorManager->eventRecords;
 
                 *(s32 **) (ctx + 0x85FC) =
                     (s32 *) ResolveRelOffsetEntry((s32) mgr44, (s32) entry);

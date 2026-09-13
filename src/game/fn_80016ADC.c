@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/vec.h>
 #include "game/fn_8012BF64.h"
@@ -99,7 +100,7 @@ extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
@@ -268,7 +269,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                void *actorManager = g_actorManager;
+                ActorManager *actorManager = g_actorManager;
 
                 CopyActorManagerSlotWidget(actorManager, 2, 0);
                 fx = fn_800ABF8C(actorManager, 2);
@@ -292,7 +293,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         s32 kind;
 
         if (*(s8 *) g_levelData == 3) {
-            u8 *src = *(u8 **) ((u8 *) g_actorManager + 0xc);
+            u8 *src = (u8 *) g_actorManager->primaryWidget;
             u8 *dst = (u8 *) fn_800ABF8C(g_actorManager, 0);
 
             *(s32 *) (dst + 0x0) = *(s32 *) (src + 0x0);
@@ -311,7 +312,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
 
         hit = *(u8 **) (obj + 8);
         if (hit == NULL) {
-            u8 *fresh = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38);
+            u8 *fresh = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
             if (fresh != NULL) {
                 ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                 kind = 1;
@@ -330,7 +331,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         }
 
         if (kind == 1) {
-            *(u16 *) (obj + 0x114) = *(u16 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
             if (*(u16 *) (obj + 0x114) == 0x8000) {
                 if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
                     MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
@@ -381,7 +382,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         pos0[2] = *(f32 *) (node + 8);
 
         if (!atEnd) {
-            void *tree = *(void **) ((u8 *) g_actorManager + 0x1c);
+            void *tree = g_actorManager->field0x1C;
             s32 handle = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (handle != 0) {
                 f32 planeY;
@@ -398,7 +399,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
 
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -519,7 +520,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
                 if (hitNode != NULL) {
                     if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                            fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }
@@ -830,7 +831,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
                     f32 out[3];
                     s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
                     if (r == 0x10) {
-                        *(u16 *) (obj + 0x114) = *(u16 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x370);
+                        *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
                     } else {
                         *(u16 *) (obj + 0x114) = 0;
                     }
@@ -839,7 +840,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
                     } else {
                         u8 *hit = *(u8 **) (obj + 8);
                         if (hit == NULL) {
-                            u8 *fresh = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38);
+                            u8 *fresh = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                             if (fresh != NULL) {
                                 ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                                 *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
@@ -862,7 +863,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
             f32 out[3];
             s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
             if (r == 0x10) {
-                *(u16 *) (obj + 0x114) = *(u16 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x370);
+                *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
             } else {
                 *(u16 *) (obj + 0x114) = 0;
             }
@@ -871,7 +872,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
             } else {
                 u8 *hit = *(u8 **) (obj + 8);
                 if (hit == NULL) {
-                    u8 *fresh = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38);
+                    u8 *fresh = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                     if (fresh != NULL) {
                         ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                         *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
@@ -893,7 +894,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
         s32 kind = fn_80011BA8(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
-            if (*(f32 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x364) == lbl_8029CB74) {
+            if (*(f32 *) ((u8 *) g_actorManager->field0x1C + 0x364) == lbl_8029CB74) {
                 *(u32 *) (obj + 0) |= 2;
                 return;
             }
