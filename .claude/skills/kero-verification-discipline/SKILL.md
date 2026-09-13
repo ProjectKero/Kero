@@ -11,14 +11,34 @@ description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" cla
   line in its doc comment - **always**, not just when it happens to be
   100%. A NonMatching function's real percentage is exactly as
   greppable-required as a Matching one's `100`. See "Writing the
-  match-status doc comment" below for the exact line/format and the
-  100%-collapse rule. This step is easy to skip because it's a small
-  addition made AFTER the interesting work (finding the real logic,
-  closing the diff) is already done - do it as part of finishing the
-  function, not as a separate cleanup pass you might not get back to.
+  match-status doc comment" below for the exact line/format. This step
+  is easy to skip because it's a small addition made AFTER the
+  interesting work (finding the real logic, closing the diff) is already
+  done - do it as part of finishing the function, not as a separate
+  cleanup pass you might not get back to.
+- [ ] Any function that just reached TRUE 100% has its comment collapsed
+  down to Address/Size/Match plus a plain factual description - cut the
+  verification-process narration (tool names, "confirmed via disasm",
+  which declaration order fixed the tie, sibling/cluster cross-references,
+  "no caller found yet" hedges, dead-end narration). See "Writing the
+  match-status doc comment" below for the full before/after example.
+  This is a SEPARATE step from adding the `@note Match:` line above - a
+  function can get the line added without getting collapsed, and that's
+  an incomplete pass.
 - [ ] `configure.py`'s `Object(...)` flag for the file matches what you
   actually verified (`Matching` only once every function in that file is
   a real 100%).
+- [ ] Once a file's `Object(...)` line flips to `Matching`, its trailing
+  `#`-comment needs basically NOTHING - drop it entirely, or leave at
+  most a bare name if the filename doesn't already say it. Everything a
+  `Matching` line's comment might say (real name, real behavior, that
+  it's byte-exact) is trivially cross-referenceable from the `.c` file
+  itself, which already carries the real doc comment - a comment
+  restating any of that in `configure.py` is pure duplication, not new
+  information. Same for that function's `splits.txt` entry. A
+  NonMatching file's own comment is different: keep its real residual
+  explanation there, since `configure.py` may be the only place that
+  residual is recorded.
 
 ## Why a Matching claim matters
 

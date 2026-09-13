@@ -3315,6 +3315,9 @@ game/sweep/sweep_8011E81C.c:
 game/ShrinkCounter0x368.c:
 	.text       start:0x8011EBF8 end:0x8011EC10
 
+game/fn_8011ECD4.c:
+	.text       start:0x8011ECD4 end:0x8011ED0C
+
 game/sweep/sweep_8011EDB4.c:
 	.text       start:0x8011EDB4 end:0x8011EDC4
 
