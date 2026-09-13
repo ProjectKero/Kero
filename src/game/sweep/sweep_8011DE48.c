@@ -4,18 +4,21 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_80115710.h"
 
-void Thunk_8011DE48(void) {
-    M2C_UNK fn_801155C0();                              /* static */
+/* fn_801155C0 (0x801155C0, size 0x150) is still undecompiled but reads
+ * its own incoming r3 argument immediately (`clrlwi r0,r3,0x18`, a byte
+ * mask) - the same "channelIdx" shape as fn_80115710 below. Both thunks
+ * in this file forward their own real argument through unchanged; m2c's
+ * own 0-arg rendering (unable to see across the `bl`) dropped it, the
+ * same class of bug already fixed project-wide for this kind of thunk. */
+extern void fn_801155C0(s32 channelIdx);
 
-    fn_801155C0();
-
+void Thunk_8011DE48(s32 channelIdx) {
+    fn_801155C0(channelIdx);
 }
 
-void Thunk_8011DE68(void) {
-    M2C_UNK fn_80115710();                              /* static */
-
-    fn_80115710();
-
+void Thunk_8011DE68(s32 channelIdx) {
+    fn_80115710(channelIdx);
 }
 
