@@ -2152,6 +2152,9 @@ game/fn_800BDA6C.c:
 game/fn_800BDC50.c:
 	.text       start:0x800BDC50 end:0x800BDC60
 
+game/fn_800BDC60.c:
+	.text       start:0x800BDC60 end:0x800BDCAC
+
 game/Nop_800BE6B8.c:
 	.text       start:0x800BE6B8 end:0x800BE6BC
 
