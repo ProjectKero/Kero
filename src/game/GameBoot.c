@@ -311,17 +311,6 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * check is no longer present in the diff as of the ScreenFadeOverlay
  * struct/fuse work landed separately (both sides now emit `lbzu`) -
  * resolved incidentally, not by this fix. */
-typedef struct BootCardState {
-    u8 started;
-    u8 phase;
-    u8 cardMounted;
-    u8 saveLoaded;
-    u8 done;
-    u8 pad5[3];
-    s32 recordCount;
-    LanguageMenuState languageMenu;
-} BootCardState;
-
 void RunBootSequence(void) {
     BootStage tableOffset;
     void* saveBlob;
@@ -395,7 +384,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
-                UpdateCardBootLoad((u8*) cardState);
+                UpdateCardBootLoad(cardState);
                 AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (cardState->cardMounted != 0) {

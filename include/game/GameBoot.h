@@ -2,6 +2,24 @@
 #define _GAME_GAMEBOOT
 
 #include <dolphin/types.h>
+#include "game/LanguageMenu.h"
+
+/* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation - only
+ * the first 0x28 bytes are a real struct; the rest (CardFileRecord[127]
+ * array, CARDMemoryCard workArea, worker-thread stack, RibbitKing-save
+ * read destination) stays raw offset-documented bytes, owned/typed by
+ * game/UpdateCardBootLoad.c/game/CardFileRecordScan.c instead - see
+ * game/GameBoot.c's own top comment for the full field-by-field layout. */
+typedef struct BootCardState {
+    u8 started;
+    u8 phase;
+    u8 cardMounted;
+    u8 saveLoaded;
+    u8 done;
+    u8 pad5[3];
+    s32 recordCount;
+    LanguageMenuState languageMenu;
+} BootCardState;
 
 /* RunBootSequence's own 11-stage boot/loading state machine (its
  * local `tableOffset` variable) - a SEPARATE, inner state machine from
