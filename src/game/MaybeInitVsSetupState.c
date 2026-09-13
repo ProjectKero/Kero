@@ -22,7 +22,7 @@
 extern void *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0];   /* shared screen-fade overlay, see game/LevelStateUpdate.c */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];  /* shared fade-state struct, see game/MaybeDrawVsSetupWizard.c */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
@@ -104,7 +104,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *    retail's own compiled code does; a real 16-byte-aligned local is
  *    what forces retail's own dynamic-stack-realignment prologue
  *    (`clrlwi`/`subfic`/`stwux`) here, same established convention as
- *    game/LevelState.c's own aligned `rectA`/`rectB` locals (see that
+ *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
  * 3) MaybeInitObjectPoolNodes(g_actorManager, wizard+0x1CE4, 4).
  * 4) If lbl_80262AD8[0] (a real render-slot handle) is non-NULL, looks
@@ -197,8 +197,8 @@ void MaybeInitVsSetupState(void) {
     void *actorManager = g_actorManager;
     u8 *w;
     Mtx44 unusedMtx __attribute__((aligned(16)));
-    s32 thresholdsA[4] __attribute__((aligned(16)));
-    s32 thresholdsB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
     u8 *grid;
     u8 *rec;
     s32 i;
@@ -483,20 +483,20 @@ void MaybeInitVsSetupState(void) {
     fn_8012ED64(1, 0xF, 8, 4);
     SetSyncDvdRead();
 
-    thresholdsA[0] = *(s32 *) (table + 0xC);
-    thresholdsA[1] = *(s32 *) (table + 0x10);
-    thresholdsA[2] = *(s32 *) (table + 0x14);
-    thresholdsA[3] = *(s32 *) (table + 0x18);
-    thresholdsB[0] = *(s32 *) (table + 0x1C);
-    thresholdsB[1] = *(s32 *) (table + 0x20);
-    thresholdsB[2] = *(s32 *) (table + 0x24);
-    thresholdsB[3] = *(s32 *) (table + 0x28);
+    colorStart[0] = *(s32 *) (table + 0xC);
+    colorStart[1] = *(s32 *) (table + 0x10);
+    colorStart[2] = *(s32 *) (table + 0x14);
+    colorStart[3] = *(s32 *) (table + 0x18);
+    colorEnd[0] = *(s32 *) (table + 0x1C);
+    colorEnd[1] = *(s32 *) (table + 0x20);
+    colorEnd[2] = *(s32 *) (table + 0x24);
+    colorEnd[3] = *(s32 *) (table + 0x28);
 
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
-                thresholdsB[2], thresholdsB[1], thresholdsB[0],
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
+                colorEnd[2], colorEnd[1], colorEnd[0],
                 *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
 
     if (g_prevGameStateIndex != 0xC) {

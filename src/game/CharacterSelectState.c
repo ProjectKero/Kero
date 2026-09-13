@@ -67,7 +67,7 @@ extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's 
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 g_fadeState[0x40];
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay - also reused as a non-visual elapsed/duration "GrowState" completion timer, see memory kero_lbl_80262520_grow_widget_mechanism */
+#include "game/ScreenFadeOverlay.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
@@ -121,25 +121,25 @@ extern s32 lbl_8014A9D0[4];
  */
 s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
-        s32 thresholdsA[4];
-        s32 thresholdsB[4];
+        s32 colorStart[4];
+        s32 colorEnd[4];
 
-        thresholdsA[0] = lbl_8014A9C0[0];
-        thresholdsA[1] = lbl_8014A9C0[1];
-        thresholdsA[2] = lbl_8014A9C0[2];
-        thresholdsA[3] = lbl_8014A9C0[3];
-        thresholdsB[0] = lbl_8014A9D0[0];
-        thresholdsB[1] = lbl_8014A9D0[1];
-        thresholdsB[2] = lbl_8014A9D0[2];
-        thresholdsB[3] = lbl_8014A9D0[3];
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
+        colorStart[0] = lbl_8014A9C0[0];
+        colorStart[1] = lbl_8014A9C0[1];
+        colorStart[2] = lbl_8014A9C0[2];
+        colorStart[3] = lbl_8014A9C0[3];
+        colorEnd[0] = lbl_8014A9D0[0];
+        colorEnd[1] = lbl_8014A9D0[1];
+        colorEnd[2] = lbl_8014A9D0[2];
+        colorEnd[3] = lbl_8014A9D0[3];
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
             lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
             lbl_8029E54C, lbl_8029E558);
-        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
 
-    if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
+    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
         g_nextGameStateIndex = GAME_STATE_LOGO;
         g_gameStateFlags |= 0x1000;
     }
@@ -482,13 +482,13 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         groupA[1] = lbl_8014A9B0[1];
         groupA[2] = lbl_8014A9B0[2];
         groupA[3] = lbl_8014A9B0[3];
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, groupB, groupA,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, groupB, groupA,
             lbl_8014A9B0[2], lbl_8014A9B0[1], lbl_8014A9B0[0], (void *) lbl_8014A9A0[3],
             lbl_8029E54C, lbl_8029E540);
     }
 
     g_frameTimeNeedsReset = 1;
-    g_screenFadeOverlay[3] |= 1;
+    g_screenFadeOverlay.flags |= 1;
     g_fadeState[0] = 0;
 }
 
@@ -565,8 +565,8 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         fn_800AD144(actorManager, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
         fn_800BC998(input, lbl_8029E564);
-        if (g_screenFadeOverlay[0] != 0) {
-            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E564);
+        if (g_screenFadeOverlay.kind != 0) {
+            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E564);
         }
         if (g_fadeState[0] != 0) {
             MaybeUpdateFadeState(g_fadeState, lbl_8029E564);
@@ -609,8 +609,8 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0();

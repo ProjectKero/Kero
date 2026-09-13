@@ -34,7 +34,7 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
  * game/HubTransitionEntry.c's identical local shadow. */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
@@ -99,10 +99,10 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * established) back to 0.
  *
  * Starts the fade-IN (opposite direction of `fn_8009EF48.c`'s own
- * fade-OUT): `SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1,
+ * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
  * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
- * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay[3] |= 1`, flushes it via
- * `SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
+ * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
+ * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
  * and calls `MaybeSetAmbientSoundChannel(0, 6)` (the save screen's own
  * ambient loop channel - same helper game/MaybeExitSaveScreenState.c's
  * own `MaybeSetAmbientSoundChannel(0, 0)` mutes on exit). Sets
@@ -200,24 +200,24 @@ void MaybeInitSaveScreenState(void) {
     }
 
     {
-        s32 thresholdsA[4] __attribute__((aligned(16)));
-        s32 thresholdsB[4] __attribute__((aligned(16)));
+        s32 colorStart[4] __attribute__((aligned(16)));
+        s32 colorEnd[4] __attribute__((aligned(16)));
 
-        thresholdsA[0] = kSaveScreenFadeInColorStart[0];
-        thresholdsA[1] = kSaveScreenFadeInColorStart[1];
-        thresholdsA[2] = kSaveScreenFadeInColorStart[2];
-        thresholdsA[3] = kSaveScreenFadeInColorStart[3];
-        thresholdsB[0] = kSaveScreenFadeInColorEnd[0];
-        thresholdsB[1] = kSaveScreenFadeInColorEnd[1];
-        thresholdsB[2] = kSaveScreenFadeInColorEnd[2];
-        thresholdsB[3] = kSaveScreenFadeInColorEnd[3];
+        colorStart[0] = kSaveScreenFadeInColorStart[0];
+        colorStart[1] = kSaveScreenFadeInColorStart[1];
+        colorStart[2] = kSaveScreenFadeInColorStart[2];
+        colorStart[3] = kSaveScreenFadeInColorStart[3];
+        colorEnd[0] = kSaveScreenFadeInColorEnd[0];
+        colorEnd[1] = kSaveScreenFadeInColorEnd[1];
+        colorEnd[2] = kSaveScreenFadeInColorEnd[2];
+        colorEnd[3] = kSaveScreenFadeInColorEnd[3];
 
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
             kSaveScreenFadeInColorEnd[2], kSaveScreenFadeInColorEnd[1], kSaveScreenFadeInColorEnd[0],
             kSaveScreenFadeInColorEnd, lbl_8029EB38, lbl_8029EB60);
     }
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 6);
     g_frameTimeNeedsReset = 1;

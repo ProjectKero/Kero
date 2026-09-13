@@ -34,7 +34,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
 extern BottleCapEntry *g_activeBottleCapTable;
 
-extern u8 g_screenFadeOverlay; /* the shared screen-fade overlay's own flag byte, see game/LevelStateUpdate.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState; /* sibling flag byte, same shape as g_screenFadeOverlay */
 
 
@@ -298,7 +298,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         }
     }
 
-    if (g_screenFadeOverlay != 0) {
+    if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState != 0) {

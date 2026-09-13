@@ -29,7 +29,7 @@ extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template reco
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelState.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueF32 */
 extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentF32 */
@@ -228,8 +228,8 @@ void InitLevelStateStrokePlay(void) {
     s32 i;
     s32 channel;
     void *actorManager;
-    s32 rectA[4] __attribute__((aligned(16)));
-    s32 rectB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
 
     lbl_8029C142 = 0;
     actorManager = (void *) g_actorManager;
@@ -414,19 +414,19 @@ void InitLevelStateStrokePlay(void) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
     }
 
-    rectA[0] = (s32) lbl_8014C7E0[0];
-    rectA[1] = (s32) lbl_8014C7E0[1];
-    rectA[2] = (s32) lbl_8014C7E0[2];
-    rectA[3] = (s32) lbl_8014C7E0[3];
-    rectB[0] = (s32) lbl_8014C7F0[0];
-    rectB[1] = (s32) lbl_8014C7F0[1];
-    rectB[2] = (s32) lbl_8014C7F0[2];
-    rectB[3] = (s32) lbl_8014C7F0[3];
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
-        (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], rectB,
+    colorStart[0] = (s32) lbl_8014C7E0[0];
+    colorStart[1] = (s32) lbl_8014C7E0[1];
+    colorStart[2] = (s32) lbl_8014C7E0[2];
+    colorStart[3] = (s32) lbl_8014C7E0[3];
+    colorEnd[0] = (s32) lbl_8014C7F0[0];
+    colorEnd[1] = (s32) lbl_8014C7F0[1];
+    colorEnd[2] = (s32) lbl_8014C7F0[2];
+    colorEnd[3] = (s32) lbl_8014C7F0[3];
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
+        (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], colorEnd,
         lbl_8029E8B4, lbl_8029E8B8);
 
-    g_screenFadeOverlay[3] |= 1;
+    g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x11C) = 0;
     *(s32 *) (ctx + 0x7C) = 0;
 

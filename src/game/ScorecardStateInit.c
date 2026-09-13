@@ -17,7 +17,7 @@ extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own SetScreenFadeOverlayThresholds callers */
 extern s32 lbl_8014A730[4];
@@ -415,30 +415,30 @@ void MaybeInitScorecardState(void) {
 
     {
         /* Real 16-byte-aligned stack locals, same established convention
-         * as game/LevelState.c's own rectA/rectB (see that file's own
+         * as game/LevelState.c's own colorStart/colorEnd (see that file's own
          * top comment for the full evidence trail) - declaring them
          * this way forces MWCC to emit retail's real dynamic-stack-
          * realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a
          * plain `stwu` frame. Filled B before A, matching that same
          * precedent's confirmed load/store interleaving order. */
-        s32 thresholdsA[4] __attribute__((aligned(16)));
-        s32 thresholdsB[4] __attribute__((aligned(16)));
+        s32 colorStart[4] __attribute__((aligned(16)));
+        s32 colorEnd[4] __attribute__((aligned(16)));
 
-        thresholdsB[0] = lbl_8014A730[0];
-        thresholdsB[1] = lbl_8014A730[1];
-        thresholdsB[2] = lbl_8014A730[2];
-        thresholdsB[3] = lbl_8014A730[3];
-        thresholdsA[0] = lbl_8014A720[0];
-        thresholdsA[1] = lbl_8014A720[1];
-        thresholdsA[2] = lbl_8014A720[2];
-        thresholdsA[3] = lbl_8014A720[3];
+        colorEnd[0] = lbl_8014A730[0];
+        colorEnd[1] = lbl_8014A730[1];
+        colorEnd[2] = lbl_8014A730[2];
+        colorEnd[3] = lbl_8014A730[3];
+        colorStart[0] = lbl_8014A720[0];
+        colorStart[1] = lbl_8014A720[1];
+        colorStart[2] = lbl_8014A720[2];
+        colorStart[3] = lbl_8014A720[3];
 
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                     lbl_8014A730[2], lbl_8014A730[1], lbl_8014A730[0], lbl_8014A730,
                     lbl_8029E210, lbl_8029E250);
     }
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 0xE);
 

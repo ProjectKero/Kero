@@ -17,7 +17,7 @@ extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0];  /* shared screen-fade overlay */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 
 extern s32 lbl_8014CA00[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's lbl_8014A720/lbl_8014A730 pair */
@@ -158,8 +158,8 @@ void MaybeInitVsArenaState(void) {
     s32 saveFlags32;
     s32 saveFlags33;
     s32 saveFlags7C;
-    s32 thresholdsA[4] __attribute__((aligned(16)));
-    s32 thresholdsB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
     s32 player;
     s32 item;
     s32 i;
@@ -313,19 +313,19 @@ void MaybeInitVsArenaState(void) {
     fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
     SetSyncDvdRead();
 
-    thresholdsA[0] = lbl_8014CA00[0];
-    thresholdsA[1] = lbl_8014CA00[1];
-    thresholdsA[2] = lbl_8014CA00[2];
-    thresholdsA[3] = lbl_8014CA00[3];
-    thresholdsB[0] = lbl_8014CA10[0];
-    thresholdsB[1] = lbl_8014CA10[1];
-    thresholdsB[2] = lbl_8014CA10[2];
-    thresholdsB[3] = lbl_8014CA10[3];
+    colorStart[0] = lbl_8014CA00[0];
+    colorStart[1] = lbl_8014CA00[1];
+    colorStart[2] = lbl_8014CA00[2];
+    colorStart[3] = lbl_8014CA00[3];
+    colorEnd[0] = lbl_8014CA10[0];
+    colorEnd[1] = lbl_8014CA10[1];
+    colorEnd[2] = lbl_8014CA10[2];
+    colorEnd[3] = lbl_8014CA10[3];
 
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                 lbl_8014CA10[2], lbl_8014CA10[1], lbl_8014CA10[0], lbl_8014CA10, 1.0f, 0.5f);
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     fn_8012ED64(0x1F, 0xF, 8, 4);
 }

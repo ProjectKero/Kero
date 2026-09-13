@@ -41,7 +41,7 @@
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelStateUpdate.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of fn_800AD144" gate byte, see this function's own comment */
@@ -109,12 +109,12 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * (`ctx[0x8619]`) is clear and the active player's own record has bit
  * 0x1000 set in its `+8` word - clears `ctx[0x8618]` and reconfigures the
  * shared screen-fade overlay via a 6-register `SetScreenFadeOverlayThresholds` call
- * (`overlay=g_screenFadeOverlay, kind=2, thresholdsA=lbl_80164850,
- * thresholdsB=lbl_80164860, e=lbl_8029C8C0, f=lbl_8029C8C4` - the SAME
+ * (`overlay=g_screenFadeOverlay, kind=2, colorStart=lbl_80164850,
+ * colorEnd=lbl_80164860, e=lbl_8029C8C0, f=lbl_8029C8C4` - the SAME
  * `kind`=2 6-arg call shape game/LevelStateUpdate.c's own header comment
  * already documents as a real, separately-compiled prototype mismatch, not
  * reconciled onto the shared 10-arg header) followed by
- * `SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 2)`. `lbl_80164850`/`lbl_80164860` are exactly
+ * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2)`. `lbl_80164850`/`lbl_80164860` are exactly
  * `lbl_80164760+0xF0`/`+0x100` - Champion mode's OWN threshold-pair globals
  * (confirmed via address arithmetic) - i.e. this helper reaches directly
  * into Champion's own globals regardless of which state calls it.
@@ -134,8 +134,8 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
     if (ctx[0x8619] == 0 && (activePad->trg & 0x1000)) {
         ctx[0x8618] = 0;
         Nop_800CD024(0);
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
-        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 2);
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
     }
 }
 #pragma dont_inline reset
@@ -354,7 +354,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             fn_8000623C(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
         }
 
-        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E9D4);
+        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E9D4);
         MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029E9D4);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);
@@ -498,8 +498,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 
     if (ctx[0x8618] != 0) {

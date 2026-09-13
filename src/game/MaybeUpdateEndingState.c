@@ -6,7 +6,7 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/DrawColoredQuadAtCorners.h"
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern void *g_actorManager;
 extern volatile BOOL g_frameUpdateSuspended;
@@ -100,8 +100,8 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             DrawColoredQuadAtCorners((TexturedRect *) table, 1, 0xffffff00, 0, 0, 0, 0);
         }
 
-        if (g_screenFadeOverlay[0] != 0) {
-            DrawScreenFadeOverlay(g_screenFadeOverlay);
+        if (g_screenFadeOverlay.kind != 0) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0(g_fadeState);

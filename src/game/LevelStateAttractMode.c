@@ -21,7 +21,7 @@
 #include "game/WorkerThread.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelState.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern s32 g_actorManager;
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
@@ -180,8 +180,8 @@ void MaybeInitLevelStateAttractMode(void) {
     u8 *ctx;
     s32 i;
     void *actorManager;
-    s32 rectA[4] __attribute__((aligned(16)));
-    s32 rectB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
 
     /* Cache g_actorManager into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
@@ -387,19 +387,19 @@ void MaybeInitLevelStateAttractMode(void) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
     }
 
-    rectA[0] = (s32) kFadeColorBlackOpaqueF32[0];
-    rectA[1] = (s32) kFadeColorBlackOpaqueF32[1];
-    rectA[2] = (s32) kFadeColorBlackOpaqueF32[2];
-    rectA[3] = (s32) kFadeColorBlackOpaqueF32[3];
-    rectB[0] = (s32) kFadeColorBlackTransparentF32[0];
-    rectB[1] = (s32) kFadeColorBlackTransparentF32[1];
-    rectB[2] = (s32) kFadeColorBlackTransparentF32[2];
-    rectB[3] = (s32) kFadeColorBlackTransparentF32[3];
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
-        (s32) kFadeColorBlackTransparentF32[2], (s32) kFadeColorBlackTransparentF32[1], (s32) kFadeColorBlackTransparentF32[0], rectB,
+    colorStart[0] = (s32) kFadeColorBlackOpaqueF32[0];
+    colorStart[1] = (s32) kFadeColorBlackOpaqueF32[1];
+    colorStart[2] = (s32) kFadeColorBlackOpaqueF32[2];
+    colorStart[3] = (s32) kFadeColorBlackOpaqueF32[3];
+    colorEnd[0] = (s32) kFadeColorBlackTransparentF32[0];
+    colorEnd[1] = (s32) kFadeColorBlackTransparentF32[1];
+    colorEnd[2] = (s32) kFadeColorBlackTransparentF32[2];
+    colorEnd[3] = (s32) kFadeColorBlackTransparentF32[3];
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
+        (s32) kFadeColorBlackTransparentF32[2], (s32) kFadeColorBlackTransparentF32[1], (s32) kFadeColorBlackTransparentF32[0], colorEnd,
         lbl_8029E9F4, lbl_8029E9F8);
 
-    g_screenFadeOverlay[3] |= 1;
+    g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x7C) = 0;
 
     switch ((s32) fn_800063B4()) {

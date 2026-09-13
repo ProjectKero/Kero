@@ -5,7 +5,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 
-extern u8 g_screenFadeOverlay[0xC];
+#include "game/ScreenFadeOverlay.h"
 /* CONFIRMED via direct DOL byte read (.rodata:0x801436A0, 4 big-endian
  * u32 words): {0, 0, 0, 0} - an all-zero rect/threshold block. */
 extern u32 lbl_801436A0[4];
@@ -55,14 +55,14 @@ extern f32 lbl_8029CC04;
  *
  * NonMatching (90.77% fuzzy, was 70.09%): retail copies lbl_801436A0/
  * lbl_801436B0's first 4 words each onto its OWN stack (same technique
- * as game/LevelState.c's rectA/rectB, no `__attribute__((aligned(16)))`
+ * as game/LevelState.c's colorStart/colorEnd, no `__attribute__((aligned(16)))`
  * needed here unlike that file - a plain `stwu r1,-0x40(r1)` prologue,
  * not a dynamic-align one) and passes pointers to those local copies as
  * SetScreenFadeOverlayThresholds's 3rd/4th args, instead of pointing at the globals
  * directly - closed most of a previously-unexplored gap (66 real diffs/
  * 304 vs retail's 308 bytes, was passing raw global pointers with a
  * completely different, too-small 236-byte compile). Filling
- * `thresholdsB` before `thresholdsA` (opposite of their argument order)
+ * `colorEnd` before `colorStart` (opposite of their argument order)
  * measurably reduced the diff count further, matching retail's own
  * address-computation order. Remaining gap is register-choice/
  * instruction-scheduling ties in the copy sequence, not chased further.
@@ -70,28 +70,28 @@ extern f32 lbl_8029CC04;
 s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
         /* Real stack-local copies (same technique as game/LevelState.c's
-         * own rectA/rectB), NOT the raw globals passed by pointer - see
+         * own colorStart/colorEnd), NOT the raw globals passed by pointer - see
          * this file's own top comment. */
-        s32 thresholdsA[4];
-        s32 thresholdsB[4];
+        s32 colorStart[4];
+        s32 colorEnd[4];
 
-        thresholdsB[0] = lbl_801436B0[0];
-        thresholdsB[1] = lbl_801436B0[1];
-        thresholdsB[2] = lbl_801436B0[2];
-        thresholdsB[3] = lbl_801436B0[3];
-        thresholdsA[0] = lbl_801436A0[0];
-        thresholdsA[1] = lbl_801436A0[1];
-        thresholdsA[2] = lbl_801436A0[2];
-        thresholdsA[3] = lbl_801436A0[3];
+        colorEnd[0] = lbl_801436B0[0];
+        colorEnd[1] = lbl_801436B0[1];
+        colorEnd[2] = lbl_801436B0[2];
+        colorEnd[3] = lbl_801436B0[3];
+        colorStart[0] = lbl_801436A0[0];
+        colorStart[1] = lbl_801436A0[1];
+        colorStart[2] = lbl_801436A0[2];
+        colorStart[3] = lbl_801436A0[3];
 
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
                     lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                     lbl_8029CBE4, lbl_8029CC04);
-        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         M2C_FIELD(item, u8 *, 2) = 1;
     }
 
-    if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
+    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;

@@ -10,7 +10,7 @@
 extern PadSlot *g_padStatus;
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry array, 8-byte stride
                             * {u16 field0, u16 field1, char *name} - see
                             * game/MaybeUpdateSoundTestState.c's own copy of
@@ -70,7 +70,7 @@ extern u32 fn_800CC594(u16 a);
  *    any open sound handle (checked against pad 0's real `held`, not the
  *    combined flag word).
  *
- * Every iteration ends with the same `MaybeAdvanceGrowState(g_screenFadeOverlay,
+ * Every iteration ends with the same `MaybeAdvanceGrowState(&g_screenFadeOverlay,
  * lbl_8029F10C)` tick every other landed *State function in this project
  * performs.
  *
@@ -248,6 +248,6 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
             }
         }
 
-        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029F10C);
+        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029F10C);
     }
 }

@@ -13,7 +13,7 @@ extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DO
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 /* MaybeSubmitCardUnmountJob(0)/MaybeStopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
@@ -61,22 +61,22 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  */
 s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0x44);
-    u8 *overlay = g_screenFadeOverlay;
+    ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        s32 thresholdsA[4] __attribute__((aligned(16)));
-        s32 thresholdsB[4] __attribute__((aligned(16)));
+        s32 colorStart[4] __attribute__((aligned(16)));
+        s32 colorEnd[4] __attribute__((aligned(16)));
 
-        thresholdsA[0] = kSaveScreenFadeColorStart[0];
-        thresholdsA[1] = kSaveScreenFadeColorStart[1];
-        thresholdsA[2] = kSaveScreenFadeColorStart[2];
-        thresholdsA[3] = kSaveScreenFadeColorStart[3];
-        thresholdsB[0] = kSaveScreenFadeColorEnd[0];
-        thresholdsB[1] = kSaveScreenFadeColorEnd[1];
-        thresholdsB[2] = kSaveScreenFadeColorEnd[2];
-        thresholdsB[3] = kSaveScreenFadeColorEnd[3];
+        colorStart[0] = kSaveScreenFadeColorStart[0];
+        colorStart[1] = kSaveScreenFadeColorStart[1];
+        colorStart[2] = kSaveScreenFadeColorStart[2];
+        colorStart[3] = kSaveScreenFadeColorStart[3];
+        colorEnd[0] = kSaveScreenFadeColorEnd[0];
+        colorEnd[1] = kSaveScreenFadeColorEnd[1];
+        colorEnd[2] = kSaveScreenFadeColorEnd[2];
+        colorEnd[3] = kSaveScreenFadeColorEnd[3];
 
-        SetScreenFadeOverlayThresholds(overlay, 2, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(overlay, 2, colorStart, colorEnd,
             kSaveScreenFadeColorEnd[2], kSaveScreenFadeColorEnd[1], kSaveScreenFadeColorEnd[0], kSaveScreenFadeColorEnd,
             lbl_8029EB38, lbl_8029EB4C);
         SetScreenFadeOverlayEasingType(overlay, 1);
@@ -98,7 +98,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         MaybeStopCardWorkerThread(0);
     }
 
-    if (*(f32 *) (overlay + 4) >= *(f32 *) (overlay + 8)) {
+    if (overlay->elapsed >= overlay->duration) {
         if (MaybeGetConfigField0x30() != 0) {
             if (*(s32 *) ((u8 *) actor + 0x18) == 1) {
                 g_nextGameStateIndex = 0;

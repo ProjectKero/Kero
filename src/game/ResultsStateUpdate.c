@@ -35,11 +35,11 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx[0] */
 
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/LevelState.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/DolphinRuntimeState.c's own definition */
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
-extern void DrawScreenFadeOverlay(u8 *overlay);
+extern void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 
 /**
  * @note Address: 0x800710A4
@@ -151,8 +151,8 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_800BB594(trg, lbl_8029E010);
         fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
-        if (g_screenFadeOverlay[0] != 0) {
-            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E010);
+        if (g_screenFadeOverlay.kind != 0) {
+            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E010);
         }
         if (g_fadeState[0] != 0) {
             MaybeUpdateFadeState(g_fadeState, lbl_8029E010);
@@ -167,8 +167,8 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0();

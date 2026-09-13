@@ -56,7 +56,7 @@ extern f32 lbl_8029DBC8;
  * lis/addi constant, no load - and reads its first byte directly). Not
  * reconciled across files, out of this function's own scope - kept as
  * ground truth requires here. */
-extern u8 g_screenFadeOverlay;
+#include "game/ScreenFadeOverlay.h"
 extern s8 g_fadeState;
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
@@ -250,7 +250,7 @@ void fn_8005DD34(void *state) {
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
     }
 
-    if (g_screenFadeOverlay != 0) {
+    if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState != 0) {

@@ -63,7 +63,7 @@ extern void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/AdvanceGrowState.c */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
@@ -181,7 +181,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * screen's own small DVD sub-asset group via fn_8009DA84 above, and
  * finally configures the shared screen-fade overlay (`SetScreenFadeOverlayThresholds`,
  * real 10-arg signature - game/SetScreenFadeOverlayThresholds.h, same
- * thresholdsA/thresholdsB-copied-onto-the-stack shape as game/ShopState.c's
+ * colorStart/colorEnd-copied-onto-the-stack shape as game/ShopState.c's
  * own MaybeInitShopState/game/HubTransitionAwaitSaveSlotSelectLoad.c) before
  * enabling ambient sound channel 3 and requesting a frame-time reset.
  *
@@ -196,8 +196,8 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * m2c guess (real 3-arg signature, include/game/fn_800BAF34.h), fixed
  * memset's dropped-first-argument m2c guess (real 3-arg
  * `memset(ctx, 0, 0x2DF9E0)`, not `memset(0, 0x2DF9E0)`), and reproduced
- * the real `SetScreenFadeOverlayThresholds` 10-arg call shape (a=thresholdsB[2],
- * b=thresholdsB[1], c=thresholdsB[0], d=&thresholdsB - same pattern already
+ * the real `SetScreenFadeOverlayThresholds` 10-arg call shape (a=colorEnd[2],
+ * b=colorEnd[1], c=colorEnd[0], d=&colorEnd - same pattern already
  * documented in game/HubTransitionAwaitSaveSlotSelectLoad.c's own top
  * comment) with real 16-byte-aligned stack locals for the dynamic-stack-
  * alignment prologue (same technique as game/ShopState.c's own
@@ -206,7 +206,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * function's own comment). Verified via tools/objdiff_check.py: 91.67%
  * instruction match (140 real instructions, 28 flagged - the large
  * majority plain register-number ties; one real remaining structural gap
- * is retail's `SetScreenFadeOverlayThresholds` thresholdsA/thresholdsB argument-loading
+ * is retail's `SetScreenFadeOverlayThresholds` colorStart/colorEnd argument-loading
  * sequence using a `lwzu`-chained addressing form for one array where this
  * compile uses individual immediate-offset loads for both - tried the
  * game/HubTransitionAwaitSaveSlotSelectLoad.c-style unrolled-straight-line
@@ -267,8 +267,8 @@ void MaybeInitSaveSlotSelectState(void) {
     }
 
     {
-        s32 thresholdsA[4] __attribute__((aligned(16)));
-        s32 thresholdsB[4] __attribute__((aligned(16)));
+        s32 colorStart[4] __attribute__((aligned(16)));
+        s32 colorEnd[4] __attribute__((aligned(16)));
         s32 i;
 
         /* Retail's own copy loop uses a `lwzu`-chained addressing form for
@@ -279,16 +279,16 @@ void MaybeInitSaveSlotSelectState(void) {
          * improvement, so kept as the interleaved `for` loop (closer
          * overall - see this function's own top comment). */
         for (i = 0; i < 4; i++) {
-            thresholdsA[i] = lbl_8014C840[i];
-            thresholdsB[i] = lbl_8014C850[i];
+            colorStart[i] = lbl_8014C840[i];
+            colorEnd[i] = lbl_8014C850[i];
         }
 
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
-                    thresholdsB[2], thresholdsB[1], thresholdsB[0], thresholdsB,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
+                    colorEnd[2], colorEnd[1], colorEnd[0], colorEnd,
                     lbl_8029EAF0, lbl_8029EB04);
     }
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 3);
     g_frameTimeNeedsReset = 1;
@@ -479,8 +479,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
-        if (g_screenFadeOverlay[0] != 0) {
-            MaybeAdvanceGrowState(g_screenFadeOverlay, 1.0f / 30.0f);
+        if (g_screenFadeOverlay.kind != 0) {
+            MaybeAdvanceGrowState(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState[0] != 0) {
             MaybeUpdateFadeState(g_fadeState, 1.0f / 30.0f);
@@ -492,8 +492,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     MaybeDrawSaveSlotSelectScreen(item);
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0();

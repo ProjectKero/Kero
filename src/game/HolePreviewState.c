@@ -12,7 +12,7 @@
 #include "game/MaybeInitHolePreviewState.h"
 #include "game/AmbientSoundChannel.h"
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern u8 g_stateAssetTable[0xD0];
 extern void SetDvdReadMode(s32 mode);
@@ -66,13 +66,13 @@ void MaybeInitHolePreviewState(void) {
     SetSyncDvdRead();
 
     {
-        s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 thresholdsB[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
+        s32 colorEnd[4] = {0, 0, 0, 0};
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, -1.4f);
     }
 
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
 
     saveSlot = (SaveSlotData *) g_currentSaveSlot;

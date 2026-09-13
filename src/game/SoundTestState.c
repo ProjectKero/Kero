@@ -8,7 +8,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed */
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
@@ -91,13 +91,13 @@ void MaybeInitSoundTestState(void) {
     fn_8012ED64(1, 0xf, 8, 4);
 
     {
-        s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 thresholdsB[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
+        s32 colorEnd[4] = {0, 0, 0, 0};
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, -1.4f);
     }
 
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
     g_fadeState[0] = 0;
 }

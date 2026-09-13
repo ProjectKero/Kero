@@ -6,7 +6,7 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern s32 kFadeColorOpaqueBlack[4];      /* {0,0,0,1.0f} - real pooled .rodata array, see game/MaybeInitLoadingScreenState.c's own copy */
@@ -75,9 +75,9 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
 s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     switch (item->initialized) {
     case 0:
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
-        g_screenFadeOverlay[3] |= 1;
-        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+        g_screenFadeOverlay.flags |= 1;
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         g_fadeState[0] = 0;
     reset_and_advance:
         item->cursor = 0;
@@ -100,8 +100,8 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 2:
     case 7:
     case 12:
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_801436A0, lbl_801436B0, 0.5f, 0.5f);
-        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, lbl_801436A0, lbl_801436B0, 0.5f, 0.5f);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     advance_substep:
         item->initialized++;
         return -1;
@@ -109,7 +109,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 3:
     case 8:
     case 13:
-        if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
+        if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             item->initialized++;
             item->promptScale = 0.0f;
         }
@@ -120,9 +120,9 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 14:
         item->promptScale += 0.5f;
         if (item->promptScale >= 1.0f) {
-            SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
-            g_screenFadeOverlay[3] |= 1;
-            SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+            SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+            g_screenFadeOverlay.flags |= 1;
+            SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
             g_fadeState[0] = 0;
 
             if (item->initialized < 9) {

@@ -16,7 +16,7 @@
 
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelStateUpdate.c's own extern comment */
+#include "game/ScreenFadeOverlay.h"
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30: fixed per-catch-up-frame delta */
@@ -166,6 +166,6 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         fn_800AD144(g_actorManager, lbl_8029EF70);
-        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029EF70);
+        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029EF70);
     }
 }

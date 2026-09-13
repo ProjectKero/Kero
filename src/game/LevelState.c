@@ -41,7 +41,7 @@
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
 extern s32 lbl_80167518[7];
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay struct - see game/GameBoot.c's own use of it */
+#include "game/ScreenFadeOverlay.h"
 extern s32 g_textClearColor;
 extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
@@ -83,7 +83,7 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is reproduced
  * exactly: this project's established `__attribute__((aligned(16)))`-
  * local convention (see e.g. game/DrawItemListSetup.c) applies here too
- * - `rectA`/`rectB` below are real 16-byte-aligned stack locals, and
+ * - `colorStart`/`colorEnd` below are real 16-byte-aligned stack locals, and
  * declaring them forces MWCC to emit the same dynamic realignment
  * retail has, byte-for-byte through the whole prologue (`clrlwi r11,r1,
  * 0x1c` / `subfic r11,r11,-0x50` / `stwux r1,r1,r11` / `mflr` / both
@@ -92,12 +92,12 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * stack (at `r1+0x30`/`r1+0x20`) via plain word loads/stores - calling
  * `memcpy()` instead compiled to real `bl memcpy` calls (wrong shape);
  * writing it as 8 explicit `rectN[i] = lbl_..[i];` word assignments (in
- * `rectB` before `rectA` - matches retail's own load/store interleaving,
+ * `colorEnd` before `colorStart` - matches retail's own load/store interleaving,
  * confirmed by trying both orders) gets MWCC to inline the copy as
  * loads/stores and reuse the SAME loaded registers for the `a`/`b`/`c`/`d`
  * call arguments below (`kFadeColorBlackTransparent[2]`/`[1]`/`[0]`/itself) exactly like
  * retail's real register-starved reuse. `SetScreenFadeOverlayThresholds` is now called with
- * the local stack copies (`rectA`/`rectB`) as the 3rd/4th args, not the
+ * the local stack copies (`colorStart`/`colorEnd`) as the 3rd/4th args, not the
  * raw globals. raw_bytes_match improved from 125/154 to 78/144 words
  * differing (object size now matches retail exactly, 576 bytes both
  * sides - it no longer even reports a length mismatch).
@@ -117,8 +117,8 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * (b) `tableIndex` lands in `r0` in retail vs `r4` here (tried swapping
  * local declaration order with `courseIndex` - no effect, still 78), and
  * retail's rect-copy tail uses only plain `lwz`/`stw`, while this compile
- * opportunistically emits one `lwzu` (load-with-update) for `rectA`'s
- * sequential reads (tried filling `rectA` in descending index order to
+ * opportunistically emits one `lwzu` (load-with-update) for `colorStart`'s
+ * sequential reads (tried filling `colorStart` in descending index order to
  * disrupt the auto-increment recognition - regressed to 89 diffs,
  * reverted). Both (a) and (b) are genuine register/instruction-selection
  * tie-breaks, not logic errors.
@@ -156,8 +156,8 @@ void InitLevelState(void) {
     s32 courseIndex;
     s32 tableIndex;
     s32 sp10;
-    s32 rectA[4] __attribute__((aligned(16)));
-    s32 rectB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
 
     MaybeResetActorManager((void *) g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
@@ -211,19 +211,19 @@ void InitLevelState(void) {
     *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
     MaybeResumeWorkerThread(ctx);
 
-    rectB[0] = kFadeColorBlackTransparent[0];
-    rectB[1] = kFadeColorBlackTransparent[1];
-    rectB[2] = kFadeColorBlackTransparent[2];
-    rectB[3] = kFadeColorBlackTransparent[3];
-    rectA[0] = kFadeColorBlackOpaque[0];
-    rectA[1] = kFadeColorBlackOpaque[1];
-    rectA[2] = kFadeColorBlackOpaque[2];
-    rectA[3] = kFadeColorBlackOpaque[3];
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
+    colorEnd[0] = kFadeColorBlackTransparent[0];
+    colorEnd[1] = kFadeColorBlackTransparent[1];
+    colorEnd[2] = kFadeColorBlackTransparent[2];
+    colorEnd[3] = kFadeColorBlackTransparent[3];
+    colorStart[0] = kFadeColorBlackOpaque[0];
+    colorStart[1] = kFadeColorBlackOpaque[1];
+    colorStart[2] = kFadeColorBlackOpaque[2];
+    colorStart[3] = kFadeColorBlackOpaque[3];
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                 kFadeColorBlackTransparent[2], kFadeColorBlackTransparent[1], kFadeColorBlackTransparent[0],
                 kFadeColorBlackTransparent, lbl_8029C8DC, lbl_8029C8C8);
 
     g_textClearColor = 0;
-    g_screenFadeOverlay[3] |= 1;
+    g_screenFadeOverlay.flags |= 1;
     g_frameTimeNeedsReset = 1;
 }

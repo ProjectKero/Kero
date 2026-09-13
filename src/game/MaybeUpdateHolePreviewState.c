@@ -31,7 +31,7 @@ extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/HubTransitionUpdate.c's own extern comment */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 
@@ -46,7 +46,7 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * 2026-09-10: 98.17% -> 98.60% fuzzy, a real bug fixed (not a tie-break):
  * `if (g_fadeState != 0)` compared the ARRAY's own address (always
  * true - an array never decays to NULL) instead of dereferencing its
- * first byte, unlike the identical adjacent `g_screenFadeOverlay[0] != 0`
+ * first byte, unlike the identical adjacent `g_screenFadeOverlay.kind != 0`
  * check right above it - fixed to `g_fadeState[0] != 0`, confirmed via
  * disasm (retail's real `lbzu`+`cmplwi` load-and-compare, not the
  * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
@@ -130,8 +130,8 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                     (void *) g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
             }
 
-            if (g_screenFadeOverlay[0] != 0) {
-                DrawScreenFadeOverlay(g_screenFadeOverlay);
+            if (g_screenFadeOverlay.kind != 0) {
+                DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             if (g_fadeState[0] != 0) {
                 fn_8013F0F0();

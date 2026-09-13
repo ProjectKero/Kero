@@ -42,7 +42,7 @@
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelStateUpdate.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
@@ -347,7 +347,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             fn_800BC998(trg0, lbl_8029EA78);
         }
 
-        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029EA78);
+        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029EA78);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
@@ -543,8 +543,8 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 
     MaybeRestoreRenderState();

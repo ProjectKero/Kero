@@ -17,12 +17,12 @@ extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&lbl_80262AD8[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
 
-extern s32 lbl_8014A9E0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own thresholdsA slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_screenFadeOverlay for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
-extern s32 lbl_8014A9F0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own thresholdsB slot, see lbl_8014A9E0 */
+extern s32 lbl_8014A9E0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own colorStart slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_screenFadeOverlay for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
+extern s32 lbl_8014A9F0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own colorEnd slot, see lbl_8014A9E0 */
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail
  * references directly, not an anonymous literal-pool slot - required
@@ -88,7 +88,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * register choice, a tie-break class. Landed with m2c assistance
  * (build/GKREB2/asm/auto_01_8008C3C0_text.s) plus a full hand disasm
  * cross-check. Real bugs found and fixed during landing: (1) missing
- * `__attribute__((aligned(16)))` on thresholdsA/thresholdsB caused a
+ * `__attribute__((aligned(16)))` on colorStart/colorEnd caused a
  * completely different (non-dynamic-realigned) prologue shape - the
  * WHOLE function diffed until fixed; (2) 10 pooled sdata2 float
  * constants were compiling to anonymous literal-pool slots instead of
@@ -106,8 +106,8 @@ void MaybeInitBottleCapState(void) {
     void *state;
     u8 unlockedCount;
     s32 i;
-    s32 thresholdsA[4] __attribute__((aligned(16)));
-    s32 thresholdsB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
 
     state = GameHeapAlloc(0x1F90);
     lbl_8029C138 = state;
@@ -171,18 +171,18 @@ void MaybeInitBottleCapState(void) {
         *(f32 *) ((u8 *) actor + 0x2C) = kBottleCapActorOne;
     }
 
-    thresholdsA[0] = lbl_8014A9E0[0];
-    thresholdsA[1] = lbl_8014A9E0[1];
-    thresholdsA[2] = lbl_8014A9E0[2];
-    thresholdsA[3] = lbl_8014A9E0[3];
-    thresholdsB[0] = lbl_8014A9F0[0];
-    thresholdsB[1] = lbl_8014A9F0[1];
-    thresholdsB[2] = lbl_8014A9F0[2];
-    thresholdsB[3] = lbl_8014A9F0[3];
+    colorStart[0] = lbl_8014A9E0[0];
+    colorStart[1] = lbl_8014A9E0[1];
+    colorStart[2] = lbl_8014A9E0[2];
+    colorStart[3] = lbl_8014A9E0[3];
+    colorEnd[0] = lbl_8014A9F0[0];
+    colorEnd[1] = lbl_8014A9F0[1];
+    colorEnd[2] = lbl_8014A9F0[2];
+    colorEnd[3] = lbl_8014A9F0[3];
 
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                 lbl_8014A9F0[2], lbl_8014A9F0[1], lbl_8014A9F0[0], lbl_8014A9F0, 1.0f, 0.5f);
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 7);
 }

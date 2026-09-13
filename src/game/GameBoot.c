@@ -75,7 +75,7 @@ extern PadSlot* g_padStatus;
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
  * 0/4/8 (both f32) touched here. Field 0 (u8, via DrawScreenFadeOverlay's caller
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
-extern u8 g_screenFadeOverlay[0xC];
+#include "game/ScreenFadeOverlay.h"
 
 /* Real "suppress in-game text/pad rendering, per-state update, and normal
  * VI frame-swap" guard flag (named g_frameUpdateSuspended - see
@@ -208,7 +208,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *    between 2 provably-independent globals, not reproducible by
  *    reordering the (already source-correct) statements themselves.
  * 3. One `lbzu r0,g_screenFadeOverlay@l(r3)` (update-form) vs our plain `lbz` for
- *    `if (g_screenFadeOverlay[0] != 0)` - a single opcode-choice difference with a
+ *    `if (g_screenFadeOverlay.kind != 0)` - a single opcode-choice difference with a
  *    no-op update (offset 0), tried several equivalent access-expression
  *    rewrites with no effect.
  * A 4th, SEPARATE and already-documented-elsewhere residual also touches
@@ -309,8 +309,8 @@ void MaybeRunBootSequence(void) {
                 break;
             case BOOT_STAGE_HEAP_LOAD:
                 fn_80005724(scratch);
-                MaybeAdvanceGrowState(g_screenFadeOverlay, elapsedSeconds / kBootLoadProgressDurationSeconds);
-                if (*(f32*) (g_screenFadeOverlay + 4) >= *(f32*) (g_screenFadeOverlay + 8)) {
+                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootLoadProgressDurationSeconds);
+                if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (scratch[2] != 0) {
                         MaybeSubmitCardUnmountJob(0);
                         scratch[2] = 0;
@@ -370,8 +370,8 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD:
-                MaybeAdvanceGrowState(g_screenFadeOverlay, elapsedSeconds);
-                if (*(f32*) (g_screenFadeOverlay + 4) >= *(f32*) (g_screenFadeOverlay + 8)) {
+                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds);
+                if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     done = TRUE;
                     SetSyncDvdRead();
                 }
@@ -386,8 +386,8 @@ void MaybeRunBootSequence(void) {
             } else {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
-            if (g_screenFadeOverlay[0] != 0) {
-                DrawScreenFadeOverlay(g_screenFadeOverlay);
+            if (g_screenFadeOverlay.kind != 0) {
+                DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             MaybeRestoreRenderState();
             MaybeFinishFrameCopy();

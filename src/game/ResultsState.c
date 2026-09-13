@@ -28,7 +28,7 @@ extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file'
 extern u8 lbl_801677F8[];      /* costume/character record table indexed by lbl_8016C458's own result * 8 */
 extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own message/UI texture data */
 extern u8 g_fadeState[0x40];  /* shared fade-state struct */
-extern u8 g_screenFadeOverlay[0xA0];  /* shared screen-fade overlay, see game/LevelState.c's own use */
+#include "game/ScreenFadeOverlay.h"
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
 extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own fn_800BDC50 callers */
@@ -225,7 +225,7 @@ void MaybeInitResultsState(void) {
     fn_8013F684(g_fadeState, fn_800B9B10(5));
     fn_8013F718(g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     fn_8013F710((s8 *) g_fadeState, 1);
-    g_screenFadeOverlay[0] = 0;
+    g_screenFadeOverlay.kind = 0;
     g_fadeState[3] |= 1;
     *(s32 *) (ctx + 0x13D4) = -1;
     fn_8006E930(ctx, g_fadeState[3], g_fadeState);

@@ -35,7 +35,7 @@ extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern u8 g_fadeState[0x40];   /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0];   /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
+#include "game/ScreenFadeOverlay.h"
 extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
 extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
 extern f32 lbl_8029D390; /* 0.0 */
@@ -193,8 +193,8 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
         fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
 
-        if (g_screenFadeOverlay[0] != 0) {
-            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029D3F0);
+        if (g_screenFadeOverlay.kind != 0) {
+            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029D3F0);
         }
         if (g_fadeState[0] != 0) {
             MaybeUpdateFadeState(g_fadeState, lbl_8029D3F0);
@@ -285,8 +285,8 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         }
 
-        if (g_screenFadeOverlay[0] != 0) {
-            DrawScreenFadeOverlay(g_screenFadeOverlay);
+        if (g_screenFadeOverlay.kind != 0) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0();

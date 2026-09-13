@@ -21,10 +21,10 @@ extern s32 lbl_80262AD8[640];
  * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 
-extern void DrawScreenFadeOverlay(u8 *overlay);
+extern void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
  * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -
@@ -490,8 +490,8 @@ void MaybeDrawVsSetupWizard(s32 a) {
         }
     }
 
-    if (g_screenFadeOverlay[0] != 0) {
-        DrawScreenFadeOverlay(g_screenFadeOverlay);
+    if (g_screenFadeOverlay.kind != 0) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0();

@@ -41,7 +41,7 @@ extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
 extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
+#include "game/ScreenFadeOverlay.h"
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D384; /* 1.0 */
@@ -360,5 +360,5 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     fn_8013F710((s8 *) g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
     g_fadeState[3] |= 1;
-    g_screenFadeOverlay[0] = 0;
+    g_screenFadeOverlay.kind = 0;
 }

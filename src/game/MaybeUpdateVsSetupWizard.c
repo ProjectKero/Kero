@@ -15,7 +15,7 @@
 
 extern PadSlot *g_padStatus;
 extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/MaybeDrawVsSetupWizard.c */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+#include "game/ScreenFadeOverlay.h"
 
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
@@ -1189,8 +1189,8 @@ loop_167:
             var_r20_2 += 1;
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);
-        if ((u8) g_screenFadeOverlay[0] != 0) {
-            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E4B0);
+        if (g_screenFadeOverlay.kind != 0) {
+            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E4B0);
         }
         if ((u8) g_fadeState[0] != 0) {
             MaybeUpdateFadeState(g_fadeState, lbl_8029E4B0);

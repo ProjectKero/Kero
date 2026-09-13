@@ -22,7 +22,7 @@ extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c
 extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to SetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
 
 extern f32 lbl_8029E034;
@@ -131,7 +131,7 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * fields, each needing a real 16-byte-aligned stack slot (the cause of
  * this function's own dynamic stack-realignment prologue, see this
  * project's established `aligned(16)` local-array technique). Sets
- * `g_screenFadeOverlay[3] |= 1` and calls `SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1)`,
+ * `g_screenFadeOverlay.flags |= 1` and calls `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`,
  * clears `g_fadeState[0]`, and finally
  * `MaybeSetAmbientSoundChannel(0, 5)` (game/MaybeExitGashaponState.c's
  * own already-confirmed 2-arg signature).
@@ -181,8 +181,8 @@ void MaybeInitGashaponState(void) {
     void *child;
     void *gameContext;
     f32 scrollPitch;
-    s32 thresholdsA[4] __attribute__((aligned(16)));
-    s32 thresholdsB[4] __attribute__((aligned(16)));
+    s32 colorStart[4] __attribute__((aligned(16)));
+    s32 colorEnd[4] __attribute__((aligned(16)));
 
     state = (u8 *) GameHeapAlloc(0x788C);
     lbl_8029C0E0 = state;
@@ -270,18 +270,18 @@ void MaybeInitGashaponState(void) {
 
     SetSyncDvdRead();
 
-    thresholdsA[0] = *(s32 *) (tbl + 0xC);
-    thresholdsA[1] = *(s32 *) (tbl + 0x10);
-    thresholdsA[2] = *(s32 *) (tbl + 0x14);
-    thresholdsA[3] = *(s32 *) (tbl + 0x18);
-    thresholdsB[0] = *(s32 *) (tbl + 0x1C);
-    thresholdsB[1] = *(s32 *) (tbl + 0x20);
-    thresholdsB[2] = *(s32 *) (tbl + 0x24);
-    thresholdsB[3] = *(s32 *) (tbl + 0x28);
-    SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, lbl_8029E088, lbl_8029E078);
+    colorStart[0] = *(s32 *) (tbl + 0xC);
+    colorStart[1] = *(s32 *) (tbl + 0x10);
+    colorStart[2] = *(s32 *) (tbl + 0x14);
+    colorStart[3] = *(s32 *) (tbl + 0x18);
+    colorEnd[0] = *(s32 *) (tbl + 0x1C);
+    colorEnd[1] = *(s32 *) (tbl + 0x20);
+    colorEnd[2] = *(s32 *) (tbl + 0x24);
+    colorEnd[3] = *(s32 *) (tbl + 0x28);
+    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, lbl_8029E088, lbl_8029E078);
 
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
 
     MaybeSetAmbientSoundChannel(0, 5);

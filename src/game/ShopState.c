@@ -20,6 +20,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
+#include "game/ScreenFadeOverlay.h"
 
 /**
  * @note Address: 0x80066540
@@ -75,7 +76,7 @@
  * game/LevelState.c's own equivalent gaps (see that file's own comment/git
  * history for the general writeup). (1) Retail's dynamic-stack-alignment
  * prologue (`clrlwi`/`subfic`/`stwux`, vs this compile's plain `stwu`) is
- * now reproduced exactly: `thresholdsA`/`thresholdsB` below (the 2 rects
+ * now reproduced exactly: `colorStart`/`colorEnd` below (the 2 rects
  * passed to the tail `SetScreenFadeOverlayThresholds` call) are declared as real 16-byte-
  * aligned stack locals (`__attribute__((aligned(16)))`, this project's
  * established convention - see game/DrawItemListSetup.c) instead of plain
@@ -188,7 +189,6 @@ void MaybeInitShopState(void) {
     extern void *lbl_8029C0D0;
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
-    extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
     extern u8 g_fadeState[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
@@ -408,20 +408,20 @@ void MaybeInitShopState(void) {
     SetSyncDvdRead();
 
     {
-        s32 thresholdsA[4] __attribute__((aligned(16)));
-        s32 thresholdsB[4] __attribute__((aligned(16)));
+        s32 colorStart[4] __attribute__((aligned(16)));
+        s32 colorEnd[4] __attribute__((aligned(16)));
 
         for (i = 0; i < 4; i++) {
-            thresholdsA[i] = lbl_8014A290[i];
-            thresholdsB[i] = lbl_8014A2A0[i];
+            colorStart[i] = lbl_8014A290[i];
+            colorEnd[i] = lbl_8014A2A0[i];
         }
 
-        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                     lbl_8014A2A0[2], lbl_8014A2A0[1], lbl_8014A2A0[0], lbl_8014A2A0,
                     lbl_8029DCD4, lbl_8029DD84);
     }
-    M2C_FIELD(g_screenFadeOverlay, u8 *, 3) = M2C_FIELD(g_screenFadeOverlay, u8 *, 3) | 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 5);
 }

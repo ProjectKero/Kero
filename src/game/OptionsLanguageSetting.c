@@ -13,7 +13,7 @@
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
-extern u8 g_screenFadeOverlay[0xC];
+#include "game/ScreenFadeOverlay.h"
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 extern u32 lbl_801436A0[4];
@@ -69,32 +69,32 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             fn_800BCA38(8);
             {
                 /* Real stack-local copies (same technique as game/LevelState.c's
-                 * own rectA/rectB and game/HubTransitionAwaitSaveSlotSelectLoad.c's
+                 * own colorStart/colorEnd and game/HubTransitionAwaitSaveSlotSelectLoad.c's
                  * own identical call site), NOT the raw globals passed by
                  * pointer. */
-                s32 thresholdsB[4];
-                s32 thresholdsA[4];
+                s32 colorEnd[4];
+                s32 colorStart[4];
 
-                thresholdsB[0] = lbl_801436B0[0];
-                thresholdsB[1] = lbl_801436B0[1];
-                thresholdsB[2] = lbl_801436B0[2];
-                thresholdsB[3] = lbl_801436B0[3];
-                thresholdsA[0] = lbl_801436A0[0];
-                thresholdsA[1] = lbl_801436A0[1];
-                thresholdsA[2] = lbl_801436A0[2];
-                thresholdsA[3] = lbl_801436A0[3];
+                colorEnd[0] = lbl_801436B0[0];
+                colorEnd[1] = lbl_801436B0[1];
+                colorEnd[2] = lbl_801436B0[2];
+                colorEnd[3] = lbl_801436B0[3];
+                colorStart[0] = lbl_801436A0[0];
+                colorStart[1] = lbl_801436A0[1];
+                colorStart[2] = lbl_801436A0[2];
+                colorStart[3] = lbl_801436A0[3];
 
-                SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
+                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
                             lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                             lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             }
-            SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+            SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
             item->initialized += 1;
         }
         return -1;
     case 2:
         fn_8012ED64(1, 0xF, 0xA, 5);
-        if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
+        if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             return HUB_PHASE_ENTRY;
         }
         return -1;

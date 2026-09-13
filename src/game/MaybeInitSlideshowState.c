@@ -11,7 +11,7 @@
 
 extern void *g_actorManager;
 extern u8 g_frameTimeNeedsReset;
-extern u8 g_screenFadeOverlay[0xA0];
+#include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40];
 extern void fn_800BB260(void); /* real void(void) - see game/MaybeExitSlideshowState.c's own extern comment for the confirmation history */
 extern void fn_800BC7EC(void);
@@ -83,13 +83,13 @@ void MaybeInitSlideshowState(void) {
     fn_8013FC14(&lbl_8029C068, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
 
     {
-        s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 thresholdsB[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
+        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
+        s32 colorEnd[4] = {0, 0, 0, 0};
+        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay[3] |= 1;
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;
 
     MaybeSetAmbientSoundChannel(0, 3);
