@@ -7,6 +7,7 @@ extern ActorManager *g_actorManager;
 /**
  * @note Address: 0x800ABDD4
  * @note Size: 0x38
+ * @note Match: 97%
  *
  * First-time decompile of a previously fully-unclaimed gap. Getter
  * counterpart to game/OpSetActorManagerVec3Field.c's own setter: if
@@ -17,17 +18,11 @@ extern ActorManager *g_actorManager;
  * widths for this copy - a plain float-to-float assignment here would
  * compile to `lfs`/`stfs` instead.
  *
- * NonMatching, 97.0% fuzzy match (report.json) - the positive-condition
- * `if (obj != NULL) {...} return 0;` restructuring (over an initial
- * early-return-on-NULL guard) and 2 lookahead locals for the first 2
- * words (matching retail's own load-both-before-storing-either shape)
- * closed most of the gap; the remaining 2-instruction residual is a
- * pure register-choice/scheduling tie (retail keeps `g_actorManager`'s
- * own loaded value and `obj` in 2 separate registers where this compile
- * reuses one, and swaps which of the first 2 words loads first) -
- * confirmed via disasm to carry no logic difference, and unaffected by
- * swapping the 2 locals' declaration order (same class as this
- * project's documented "argument-load scheduling order" plateau).
+ * Residual (2 instructions): a pure register-choice/scheduling tie -
+ * retail keeps `g_actorManager`'s own loaded value and `obj` in 2
+ * separate registers where this compile reuses one, and swaps which of
+ * the first 2 words loads first. No logic difference; unaffected by
+ * swapping the 2 locals' declaration order.
  */
 s32 fn_800ABDD4(void *out) {
     ActorManager *mgr = g_actorManager;

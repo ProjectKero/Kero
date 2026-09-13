@@ -61,6 +61,7 @@ extern f32 lbl_8029FB78;
 /**
  * @note Address: 0x801080D4
  * @note Size: 0x6FC
+ * @note Match: 73.4%
  *
  * First-time decompile via m2c + ground-truth disasm cross-check of a
  * previously fully-unclaimed gap immediately preceding game/fn_801087D0.c
@@ -121,14 +122,8 @@ extern f32 lbl_8029FB78;
  *    "just allocated" flag at +0xA8 and forces +0x214's dirty bits back to
  *    0x1FFF the first time this voice is serviced after allocation.
  *
- * NonMatching, 73.38926% fuzzy match (report.json). First-pass structural
- * decompile of a large (0x6FC byte), float-heavy function - every field
- * offset/call argument/global reference verified against ground-truth
- * disasm, including the 2 real bugs in m2c's initial guess described
- * above, but exact register-level match not yet chased instruction-by-
- * instruction given the size (matching fn_80107990's own accepted
- * precedent of landing a real, honest, structurally-verified NonMatching
- * decompile rather than blocking on 100% for a function this large).
+ * Exact register-level match not yet chased instruction-by-instruction
+ * given the size (0x6FC bytes, float-heavy).
  */
 void fn_801080D4(s32 arg0) {
     void *obj = (u8 *) lbl_8029C5D8 + arg0 * 0x404;

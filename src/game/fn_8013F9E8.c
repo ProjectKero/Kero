@@ -3,7 +3,7 @@
 #include "game/fn_8013F9E8.h"
 #include "game/VibrationWaveformFlags.h"
 
-extern f32 lbl_8029FF28; /* 0.0f */
+extern const f32 lbl_8029FF28; /* 0.0f */
 
 /**
  * @note Address: 0x8013F9E8

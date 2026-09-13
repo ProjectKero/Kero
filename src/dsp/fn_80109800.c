@@ -8,24 +8,13 @@ extern u32 lbl_8029C5D0; /* bitfield: bit N set means slot N of lbl_8027DDC4 has
 /**
  * @note Address: 0x80109800
  * @note Size: 0x54
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Returns 1
- * only if ALL of: the slot's own `type` byte (+0x2D) isn't 4 (outside
- * the real 0-3 category range game/MaybeStartVoiceFade.c's own comment
- * documents - likely an "unallocated slot" sentinel), `lbl_8029C5D0`'s
- * own bit `arg0` is set (a fade was started), and the slot's own
- * `start` (+0x8) is still above its own `target` (+0x4) - i.e. an
- * active downward fade hasn't yet reached its target. Returns 0
- * otherwise.
- *
- * TRUE 100% match (report.json). Writing the 3 checks as one combined
- * `&&` condition with a single trailing `return 1;`/`return 0;` (over
- * an initial 3-separate-early-return form) was needed to match
- * retail's real shape: all 3 real short-circuit failures share ONE
- * `return 0` epilogue, and the final float comparison compiles to a
- * plain `ble`/fallthrough branch pair instead of the branchless
- * `cror`/`mfcr`/`cntlzw` boolean-synthesis sequence 3 separate early
- * returns produced.
+ * Returns 1 only if ALL of: the slot's own `type` byte (+0x2D) isn't 4
+ * (an "unallocated slot" sentinel), `lbl_8029C5D0`'s own bit `arg0` is
+ * set (a fade was started), and the slot's own `start` (+0x8) is still
+ * above its own `target` (+0x4) - i.e. an active downward fade hasn't
+ * yet reached its target. Returns 0 otherwise.
  */
 s8 fn_80109800(u8 arg0) {
     u8 *slot = &lbl_8027DDC4[arg0 * 0x30];

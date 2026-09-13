@@ -8,6 +8,7 @@ extern f32 lbl_8029DA80; /* sin of the same angle */
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
+ * @note Match: 94.1%
  *
  * First-time decompile of a previously fully-unclaimed gap. Registered
  * as a callback-pointer via game/fn_800583C0.c (that file's own +0x14
@@ -35,18 +36,9 @@ extern f32 lbl_8029DA80; /* sin of the same angle */
  *                                  values are computed before either is
  *                                  stored)
  *
- * NonMatching, 94.12% fuzzy match (report.json). Reached via 2 real
- * fixes over the initial single-expression-per-field translation:
- * caching `cos`/`sin` into locals (retail loads each exactly once and
- * reuses the register for all 4 uses; the naive translation re-read
- * both globals from memory before every use, ballooning the function
- * from 0x64 to 0x7C bytes) and adding the real `return 1`. Remaining
- * gap (16/25 instructions) is a pure whole-function register-preference
- * tie - every instruction/operand/constant matches, only which
- * register holds which live value differs, the same class of residual
- * accepted elsewhere in this project after a register-load-order
- * variant didn't change anything (tried: loading `x`/`y` before
- * `pivotX`/`pivotY` instead of after).
+ * Residual (16/25 instructions): a pure whole-function
+ * register-preference tie - every instruction/operand/constant
+ * matches, only which register holds which live value differs.
  */
 s32 fn_800583DC(void *a, void *b) {
     f32 pivotX = M2C_FIELD(a, f32 *, 0x88);

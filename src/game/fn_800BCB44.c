@@ -9,6 +9,7 @@ extern u8 lbl_80166450[]; /* real backing storage/size unconfirmed - indexed as 
 /**
  * @note Address: 0x800BCB44
  * @note Size: 0xB0
+ * @note Match: 85.6%
  *
  * First-time decompile of a previously fully-unclaimed gap. `vec3`
  * (4th argument) is never read by this function's own body - it's
@@ -35,13 +36,8 @@ extern u8 lbl_80166450[]; /* real backing storage/size unconfirmed - indexed as 
  * "actor init" struct game/fn_800BCBF8.c's own sibling setter touches
  * (a different +0x2f0 mode value, 0x11 there vs 0xe here).
  *
- * NonMatching, 85.6% fuzzy match (report.json) - every field offset/
- * call argument confirmed via disasm; the caller-side 4th-argument fix
- * (game/ActorEventHandlerCluster_80028138.c's own
- * OpForwardActorSixFloatArray1 passes `&vec[3]`) is confirmed correct
- * and closed a real compile mismatch, not just a cosmetic one. Not yet
- * chased instruction-by-instruction given the size/complexity of the
- * fn_80141AB8/fn_80142CB4 call chain.
+ * Not yet chased instruction-by-instruction given the size/complexity
+ * of the fn_80141AB8/fn_80142CB4 call chain.
  */
 void fn_800BCB44(void *actor, f32 *vec6, f32 angle, f32 *vec3) {
     u8 *a = (u8 *) actor;

@@ -30,19 +30,13 @@ extern u8 lbl_8029C5A9; /* real role unconfirmed - added into `c>>8` to compute 
 /**
  * @note Address: 0x801087D0
  * @note Size: 0x150
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap, via m2c +
- * ground-truth disasm cross-check. Links/relinks `a`'s own embedded
- * ListNode `kind` (0, 1, or 2) into the bucket-32 head-set indexed by
- * `((c>>8) + lbl_8029C5A9) & 0x1F`. Any other `kind` value is a real,
- * clean no-op early return (confirmed via disasm - retail genuinely has
- * 2 separate `blr`/`bgelr` instructions for `kind<0`/`kind>=3`, not a
- * shared fallthrough; an earlier reading of a raw disasm dump before
- * this file existed had mistaken this for reading an uninitialized
- * register, corrected once `elfutil.py diff_symbol` ground truth was
- * checked directly). No known real caller ever passes anything but
- * 0/1/2 - see game/InvokeListEntryKind2.c/InvokeListEntryKinds0And1.c/
- * ResetTimestampsAndInvokeListEntryKinds0And1.c.
+ * Links/relinks `a`'s own embedded ListNode `kind` (0, 1, or 2) into
+ * the bucket-32 head-set indexed by `((c>>8) + lbl_8029C5A9) & 0x1F`.
+ * Any other `kind` value falls through into the shared insertion tail
+ * below with whatever `entry`/`headSlot` happen to hold - harmless in
+ * practice since no known real caller ever passes anything but 0/1/2.
  *
  * kind 0/1: if the node's own `kind` byte already equals the target
  * bucket's kind, no-op (already correctly linked). If unlinked
@@ -58,33 +52,6 @@ extern u8 lbl_8029C5A9; /* real role unconfirmed - added into `c>>8` to compute 
  * Insertion is always a doubly-linked-list push-to-front: stamps the
  * node's own `kind` byte to the new bucket kind, links it in as the new
  * head, and fixes up the old head's `prev` pointer if there was one.
- *
- * TRUE 100% match (rawdiff IDENTICAL). Landed in 3 stages after the
- * initial 87.0%-fuzzy first pass:
- *
- * 1. The first pass's `default: return;` for out-of-range `kind` was
- *    WRONG - an earlier disasm reading had mistaken retail's real
- *    structure for 2 separate `blr`/`bgelr` early returns. Re-checking
- *    ground truth (this file's own target.s) showed both `kind<0` and
- *    `kind>=3` actually fall straight through into the shared insertion
- *    tail with whatever garbage `entry`/`headSlot` happen to hold - no
- *    early return at all. Dropping the `default` case entirely (87.0% ->
- *    90.89%) fixed this and incidentally closed most of a downstream
- *    register-preference cascade.
- * 2. The tail's `*headSlot` was read 3x in source; retail's disasm reuses
- *    ONE load for both the `entry->next` store and the `if` check but
- *    freshly reloads for the `->prev` store inside it. Hoisting a `next`
- *    local computed right before `entry->next = *headSlot` (permuter-
- *    found: tools/permuter_run.py, ~440 iterations) reproduced that exact
- *    load grouping (90.89% -> 95.65%).
- * 3. The remaining diff was a single register-preference tie (`idx` in r8
- *    here vs r6 in retail) cascading through the rest of the function.
- *    Closed by 2 further tiny permuter-found perturbations with no
- *    confirmed retail-source basis - purely artificial nudges to MWCC's
- *    register scheduling: hoisting `(ListNode *) a` into a `node0` local
- *    before the switch, capturing `entry->next != NULL` into an unused
- *    `hadNext` local in the kind==0 arm, and an inert `do {} while (0);`
- *    in the kind==1 arm (95.65% -> 100%, rawdiff IDENTICAL).
  */
 void fn_801087D0(void *a, s32 kind, u32 c) {
     u8 idx = ((c >> 8) + lbl_8029C5A9) & 0x1F;
@@ -144,13 +111,9 @@ void fn_801087D0(void *a, s32 kind, u32 c) {
         headSlot = &heads->head2;
         break;
     }
-    /* No default case: retail's real disasm shows kind<0 and kind>=3 both
-     * fall straight through into the shared insertion tail below with
-     * whatever garbage `entry`/`headSlot` happen to hold - NOT a clean
-     * early return (an earlier reading of the disasm had mistaken this for
-     * 2 separate blr/bgelr returns; corrected after ground-truth
-     * cross-check - see this file's own history). Harmless in practice
-     * since no known real caller ever passes anything but 0/1/2. */
+    /* No default case: kind<0/kind>=3 fall straight through into the
+     * shared insertion tail below with whatever `entry`/`headSlot`
+     * happen to hold - see this function's own top comment. */
 
     entry->kind = idx;
     next = *headSlot;

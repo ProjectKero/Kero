@@ -26,6 +26,7 @@ extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument call
 /**
  * @note Address: 0x8011ED0C
  * @note Size: 0xA8
+ * @note Match: 92.4%
  *
  * First-time decompile of a previously fully-unclaimed gap, via m2c +
  * ground-truth disasm cross-check. Advances the shared ring-buffer
@@ -48,22 +49,12 @@ extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument call
  * guard and disabling interrupts again. If the flag *wasn't* set, marks
  * `lbl_8029C724` instead - real consumer of both flags not found yet.
  *
- * NonMatching, 92.38095% fuzzy match (report.json). Every field/global/
- * call confirmed via disasm; reading the ring-buffer cursor back from
- * the global (rather than reusing a local computed earlier in the same
- * statement) closed an initial register-tie in the MOD-4 computation
- * (91.79% -> 92.38%, matching the same real MOD-4 shape game/
- * fn_8011EF10.c's own TRUE 100% already confirms). Remaining gap (4
- * instructions): retail stores `lbl_8029C71C = OSGetTick()` before
- * loading `lbl_8029C728` for the `if` check and compares it with
- * `cmplwi`; our compile schedules the `lbl_8029C728` load 1 instruction
- * earlier (right after the OSGetTick call, before the store) and
- * compares with `cmpwi` instead - a pure MWCC instruction-scheduling
- * choice between 2 back-to-back independent statements, not a logic
- * difference (confirmed via raw_bytes_match - only these 2 loads/store
- * trade positions, no other byte differs). Tried and no effect: marking
- * `lbl_8029C728` volatile, an intermediate temp for the OSGetTick
- * result, rewriting the condition as bare truthiness instead of `!= 0`.
+ * Residual (4 instructions): retail stores `lbl_8029C71C = OSGetTick()`
+ * before loading `lbl_8029C728` for the `if` check and compares it with
+ * `cmplwi`; this compile schedules the `lbl_8029C728` load 1
+ * instruction earlier and compares with `cmpwi` instead - a pure
+ * MWCC instruction-scheduling choice between 2 back-to-back
+ * independent statements, not a logic difference.
  */
 void fn_8011ED0C(void) {
     lbl_8029C730 = (lbl_8029C730 + 1) % 4;

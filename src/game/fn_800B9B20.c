@@ -8,15 +8,11 @@ extern void fn_8012D7D0(s32 *slot); /* resets a lbl_8029C17C-style resource slot
 /**
  * @note Address: 0x800B9B20
  * @note Size: 0x64
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. If the
- * lbl_8029C17C resource-slot table has been initialized (non-NULL),
- * resets every one of its `lbl_8029C180` slots via fn_8012D7D0 - the
- * same reset call game/ResetResourceRecordManager.c's own single-slot
- * cleanup uses, applied here to the WHOLE table at once. Re-reads both
- * `lbl_8029C17C` and `lbl_8029C180` fresh on every iteration (not
- * hoisted into locals) - matches retail's own real per-iteration
- * global reloads.
+ * If the lbl_8029C17C resource-slot table has been initialized
+ * (non-NULL), resets every one of its `lbl_8029C180` slots via
+ * fn_8012D7D0.
  */
 void fn_800B9B20(void) {
     s32 i;

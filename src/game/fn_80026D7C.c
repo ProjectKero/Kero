@@ -6,21 +6,13 @@
 /**
  * @note Address: 0x80026D7C
  * @note Size: 0xB0
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Real,
- * near-duplicate sibling of game/ActorEventHandlerCluster_80026A30.c's
- * own OpUnlockBottleCapAndAdvanceMilestone (address-contiguous right
- * before this function) - identical Bottle Cap unlock-bit-set +
- * milestone-counter logic, but taking the Bottle Cap ID directly as a
- * plain argument instead of an ActorEventRecord stack slot, and with
- * NO NULL check on `g_currentSaveSlot` (confirmed via disasm - this
- * function dereferences it unconditionally). See that file's own top
- * comment for the full real behavior writeup (bit `a & 7` of byte
- * g_currentSaveSlot[(a>>3)+0x32]; on a newly-unlocked cap, increments
- * the +0xF8 milestone counter, capped at 30, firing
- * MaybeSetUnlockFlag(1)/(4)/(6) on crossing 10/20/30).
- *
- * TRUE 100% match (report.json), first pass.
+ * Sets bit `a & 7` of byte `g_currentSaveSlot[(a>>3)+0x32]` (a Bottle
+ * Cap unlock bitmask), no-op if already set. On a newly-unlocked cap,
+ * also marks the save dirty (+0x6E), increments the +0xF8 milestone
+ * counter (capped at 30), and fires MaybeSetUnlockFlag(1)/(4)/(6) on
+ * crossing 10/20/30 caps unlocked.
  */
 void fn_80026D7C(s32 a) {
     s32 mask;

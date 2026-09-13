@@ -9,31 +9,21 @@ extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - rea
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
+ * @note Match: 88.9%
  *
  * First-time decompile of a previously fully-unclaimed gap. Walks the
- * linked list at `g_actorManager->field0x18` (each node's own +4
- * is "next", terminated by NULL), taking the running max of each
- * node's own `+0x3C + +0x24` sum against a starting floor
- * (`lbl_8029ECE0`), then folds in one more sample from
- * `g_actorManager->poolNodeListHead`'s own +0x24 field - the root of the
- * intrusive Actor list (see include/game/PoolNodeList.h and
- * include/game/ActorManager.h; NOT a separate "collision tree root" as
- * an earlier pass of this comment assumed - game/AllocRenderSlotFromKey.c/
- * game/FindNearestSteppableNodeY.c/game/InitRenderSlotFromTemplate.c/
- * game/ResolveActorSweepCollision.c merely pass this same Actor-list-root
- * pointer into a compatible collision-tree-shaped API). Real per-field
+ * linked list at `g_actorManager->field0x18` (each node's own +4 is
+ * "next", terminated by NULL), taking the running max of each node's
+ * own `+0x3C + +0x24` sum against a starting floor (`lbl_8029ECE0`),
+ * then folds in one more sample from `g_actorManager->poolNodeListHead`'s
+ * own +0x24 field (see include/game/ActorManager.h). Real per-field
  * semantics (a Y-extent/height bound, going by the "sum with a local
  * offset, take the max" shape) not independently confirmed.
  *
- * NonMatching, 88.94737% fuzzy match (report.json) - every field
- * offset/branch/constant confirmed against ground-truth disasm; the
- * only 2 real differences are an extra `cror eq,lt,eq` this compile
- * emits before each of the 2 `<=` branches that retail's own `ble`
- * doesn't need (tried: `!(maxVal > v)` and `v >= maxVal` instead of
- * `maxVal <= v` - both regressed further, to 78.4%/87.9%, so reverted)
- * plus the function's own overall size growing by 8 bytes from those 2
- * extra `cror`s - not chased further given 2 failed structural
- * attempts.
+ * Residual: an extra `cror eq,lt,eq` this compile emits before each of
+ * the 2 `<=` branches that retail's own `ble` doesn't need, growing the
+ * function by 8 bytes. No C-level rewrite of the 2 comparisons found
+ * that removes it.
  */
 f32 fn_800ABE0C(void) {
     void *node = g_actorManager->field0x18;
