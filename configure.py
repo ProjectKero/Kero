@@ -1707,6 +1707,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8011E81C.c"),
             Object(Matching, "game/ShrinkCounter0x368.c"),
             Object(NonMatching, "game/fn_8011ECD4.c"),  # fn_8011ECD4 (0x8011ECD4, size 0x38): first-time decompile of a previously fully-unclaimed gap. Optional-out-param table lookup into lbl_80294FF8. NonMatching: pure register-allocation tie - see file's own top comment.
+            Object(NonMatching, "game/fn_8011ED0C.c"),  # fn_8011ED0C (0x8011ED0C, size 0xA8): first-time decompile of a previously fully-unclaimed gap. Advances the fn_8011EF10 ring-buffer cursor and starts its next AIInitDMA; likely that ring buffer's real DMA-completion callback. See file's own top comment.
             Object(Matching, "game/sweep/sweep_8011EDB4.c"),
             Object(Matching, "game/AIStartDmaWrapper.c"),  # Thunk_8011EEF0: true 100% - AIStartDMA() wrapper, called by game/DebugMarker.c.
             Object(Matching, "game/fn_8011EF10.c"),
