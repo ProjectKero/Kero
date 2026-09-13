@@ -3230,6 +3230,12 @@ game/ResetDebugMarkerEventState.c:
 game/fn_8011B4AC.c:
 	.text       start:0x8011B4AC end:0x8011B4D0
 
+dsp/fn_8011BFE4.c:
+	.text       start:0x8011BFE4 end:0x8011C020
+
+game/fn_8011C1CC.c:
+	.text       start:0x8011C1CC end:0x8011C208
+
 game/RemapExtendedCharCode.c:
 	.text       start:0x8011CE30 end:0x8011CEA0
 	.data       start:0x8025C170 end:0x8025C194
