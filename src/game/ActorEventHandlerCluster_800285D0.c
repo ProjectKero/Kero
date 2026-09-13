@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/fn_800A62EC.h"
+#include "game/ActorManager.h"
 
 /**
  * @note Address: 0x800285D0
@@ -14,9 +15,9 @@
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
 void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
-    extern void *g_actorManager;
+    extern ActorManager *g_actorManager;
 
-    dest->result = fn_800A62EC(*(s32 *) ((u8 *) g_actorManager + 0x58), stack[-1], g_actorManager);
+    dest->result = fn_800A62EC((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
 }
 
 /**

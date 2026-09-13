@@ -4,10 +4,11 @@
 #include "game/fn_80030964.h"
 #include "game/fn_800A62B4.h"
 #include "game/fn_800A631C.h"
+#include "game/ActorManager.h"
 
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x8002866C
@@ -191,7 +192,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-    u8 *dest = (u8 *) fn_800A631C(*(s32 *) ((u8 *) g_actorManager + 0x58));
+    u8 *dest = (u8 *) fn_800A631C((s32) g_actorManager->spawnRecordTable);
 
     if (dest != NULL) {
         u8 *r = (u8 *) res;
@@ -323,7 +324,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  * stored. Target not independently landed.
  */
 void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *stack) {
-    fn_800A62B4(*(s32 *) ((u8 *) g_actorManager + 0x58), stack[-2], stack[-1]);
+    fn_800A62B4((s32) g_actorManager->spawnRecordTable, stack[-2], stack[-1]);
 }
 
 /**
