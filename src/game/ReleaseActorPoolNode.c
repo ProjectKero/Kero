@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 /* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
  * is (s32 unused, void *node) - only the 2nd param is ever read. THIS
  * call site's own compiled bytes (`mr r4, r3; lwz r3, g_actorManager+0x48;
@@ -71,5 +72,5 @@ void MaybeReleaseActorPoolNode(void **nodeRef) {
         *(u32 *) ((u8 *) actor + 0x10) &= 0x7BFFFFFF;
     }
 
-    MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), nodeRef, g_actorManager);
+    MaybeReleasePoolNode((s32) g_actorManager->actorPool, nodeRef, g_actorManager);
 }

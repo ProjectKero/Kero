@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 /* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
  * is (s32 unused, void *node) - only the 2nd param is ever read. THIS call
  * site's own compiled bytes set up all 3 registers, with `arg0` landing in
@@ -19,5 +20,5 @@ extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
  * dispatch table's forwarding wrappers.
  */
 void Thunk_8002F4A4(s32 arg0) {
-    MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), arg0, g_actorManager);
+    MaybeReleasePoolNode((s32) g_actorManager->actorPool, arg0, g_actorManager);
 }

@@ -4,8 +4,9 @@
 #include "game/AllocActor.h"
 #include "game/AllocActorSlot.h"
 #include "game/GetActorType13ExtraDataSize.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED48;
 
 /**
@@ -77,7 +78,7 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
         break;
     }
 
-    actor = AllocActorSlot(*(void **) ((u8 *) g_actorManager + 0x48));
+    actor = AllocActorSlot(g_actorManager->actorPool);
     if (actor == NULL) {
         return NULL;
     }
