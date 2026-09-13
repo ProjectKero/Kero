@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
 #include "game/fn_800BCB44.h"
@@ -16,7 +17,7 @@ extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
 extern f32 lbl_8029CFC0;
 extern const f32 kActorEventFloatZero;
-extern u8 lbl_80166450[];
+extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEventHandlerCluster_80028B24.c's own extern comment */
 
 /**
  * @note Address: 0x80028138
@@ -273,7 +274,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
 void OpForwardActorPair(ActorEventRecord *record, void *list) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
 
-    fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, lbl_80166450 + 0xC);
+    fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, &lbl_80166450[1]);
 }
 
 /**
@@ -296,7 +297,7 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *list) {
     vec[0] = listF[-3];
     vec[1] = listF[-2];
     vec[2] = listF[-1];
-    fn_8012CEC0(actor, actor, vec, lbl_80166450 + 0xC);
+    fn_8012CEC0(actor, actor, vec, &lbl_80166450[1]);
 }
 
 /**

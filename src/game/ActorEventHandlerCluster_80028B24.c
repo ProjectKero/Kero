@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
 #include "game/RenderSlotFlags.h"
 #include "game/PoolNodeList.h"
@@ -23,10 +24,10 @@ typedef struct BitFlagByte0x1F {
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
-typedef struct {
-    f32 x, y, z;
-} Vec3Table;
-extern Vec3Table lbl_80166450[];
+/* Real identity axis/basis table (X/Y/Z unit vectors) - confirmed via
+ * direct DOL byte read at 0x80166450: {1,0,0},{0,1,0},{0,0,1}, followed
+ * by a 4-byte zero pad before the next real symbol (jumptable_80166478). */
+extern Vec lbl_80166450[3];
 extern u8 lbl_8029A810[0x1420];
 
 /**

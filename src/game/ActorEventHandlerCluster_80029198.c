@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
 #include "game/PoolNodeList.h"
@@ -14,10 +15,7 @@ typedef struct {
  /* was fn_8014048C, now landed - see game/RotateVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
-typedef struct {
-    f32 x, y, z;
-} Vec3Table;
-extern Vec3Table lbl_80166450[];
+extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
 extern void *g_actorManager;
 
 /**

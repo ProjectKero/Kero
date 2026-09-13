@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/BuildRotationMatrices.h"
@@ -32,7 +33,7 @@ extern f32 lbl_8029CF9C;
 extern f32 lbl_8029CFA0;
 extern f32 lbl_8029CFA4;
 extern f32 lbl_8029CFA8;
-extern u8 lbl_80166450[];
+extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEventHandlerCluster_80028B24.c's own extern comment */
 
 /**
  * @note Address: 0x80025B9C
@@ -122,7 +123,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list) {
             fn_800BDC60(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
 
             *(u8 *) ((u8 *) newActor + 0x2F0) = 0;
-            fn_8012CEC0(newActor, newActor, (u8 *) newActor + 0x304, lbl_80166450 + 0xC);
+            fn_8012CEC0(newActor, newActor, (u8 *) newActor + 0x304, &lbl_80166450[1]);
         }
     }
 }

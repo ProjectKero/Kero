@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/vec.h>
 #include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)
@@ -17,10 +18,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
  * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
  * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
-typedef struct {
-    f32 x, y, z;
-} Vec3Table;
-extern Vec3Table lbl_80166450[];
+extern Vec lbl_80166450[3];
 extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL byte read @ 0x8029ED7C */
 
 /**
