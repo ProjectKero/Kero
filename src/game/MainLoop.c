@@ -95,7 +95,7 @@ void MainLoop(void) {
     *(s16*) &g_gameSettings.soundModeOffset = soundModeOffset;
     g_gameSettings.seVolume = 3;
     g_gameSettings.controllerType = 0;
-    MaybeResetLanguageToDefault();
+    ResetLanguageToDefault();
 
     fn_800CCF94();
     g_useAsyncDvdRead = 0;

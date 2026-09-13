@@ -353,7 +353,7 @@ void RunBootSequence(void) {
                         scratch[0] = 0;
                     }
                     if (scratch[3] == 0) {
-                        MaybeResetLanguageToDefault();
+                        ResetLanguageToDefault();
                     } else {
                         SetGameLanguage(*(u8*) (0x2E31F0 + (u32) scratch));
                     }

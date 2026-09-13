@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 
 s32 MaybeGetLanguage(s32 unused);
-void MaybeResetLanguageToDefault(void);
+void ResetLanguageToDefault(void);
 
 #endif

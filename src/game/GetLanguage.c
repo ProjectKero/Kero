@@ -24,7 +24,7 @@ s32 MaybeGetLanguage(s32 unused) {
  * Resets the active language to 1 and refreshes the language string
  * tables to match.
  */
-void MaybeResetLanguageToDefault(void) {
+void ResetLanguageToDefault(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
     MaybeSetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
 }
