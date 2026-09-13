@@ -80,7 +80,7 @@ u8 lbl_80294A30[8][0x10]; /* real 8-channel x 0x10-byte-stride table, same shape
 u8 lbl_80294AB0[0x40];
 u8 lbl_80294AF0[0x284];
 u8 lbl_80294D74[0x284];
-u8 lbl_80294FF8[0x408];
+u8 lbl_80294FF8[0x408]; /* real 0x10-byte-stride table (64 entries = 0x400 of this 0x408 total, trailing 8 bytes unconfirmed) indexed by (u8)index - see game/fn_8011ECD4.c's own top comment */
 u8 lbl_80295400[0x60];
 u8 lbl_80295460[0x2000];
 u8 lbl_80297460[0x118];
