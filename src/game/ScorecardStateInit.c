@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameHeap.h"
@@ -11,7 +12,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/AmbientSoundChannel.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
@@ -149,7 +150,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * unconfirmed.
  */
 void MaybeInitScorecardState(void) {
-    void *actorManager = (void *) g_actorManager;
+    void *actorManager = g_actorManager;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
     s32 group;
     f32 zeroFloat;
@@ -391,7 +392,7 @@ void MaybeInitScorecardState(void) {
     *(f32 *) (ctx + 0x1D0) = zeroFloat; *(f32 *) (ctx + 0x1D4) = zeroFloat;
 
     {
-        void *viewport = *(void **) ((u8 *) actorManager + 0xC);
+        void *viewport = ((ActorManager *) actorManager)->primaryWidget;
 
         *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
         /* fn_800BDC50's real confirmed signature is 4 args (dst,x,y,z) -

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/DrawGradientQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -13,7 +14,7 @@
 #include "game/fn_80075208.h"
 #include "game/LanguageStringTables.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 g_frameUpdateSuspended;
 extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
@@ -130,7 +131,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         if (ctx[0x18] != 0) {
             void *countHolder = (void *) lbl_80262AD8[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
+            u8 *nested = (u8 *) g_actorManager->shapeTable;
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
             unsigned int packed = ctx[0x1E];
@@ -175,7 +176,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         } else {
             void *countHolder = (void *) lbl_80262AD8[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            u8 *nested = *(u8 **) ((u8 *) g_actorManager + 0x4C);
+            u8 *nested = (u8 *) g_actorManager->shapeTable;
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
             u8 packed;
