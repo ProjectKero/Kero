@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
@@ -23,7 +24,7 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
 extern f32 kRoundDataField0x3CZero;
@@ -180,7 +181,7 @@ void MaybeInitLevelStateAttractMode(void) {
 
     u8 *ctx;
     s32 i;
-    void *actorManager;
+    ActorManager *actorManager;
     s32 colorStart[4] __attribute__((aligned(16)));
     s32 colorEnd[4] __attribute__((aligned(16)));
 
@@ -192,7 +193,7 @@ void MaybeInitLevelStateAttractMode(void) {
      * fn_800CB8D8 call's own 1st arg re-read the raw global fresh - kept as
      * literal g_actorManager reads at those 3 sites, same shape as the
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
-    actorManager = (void *) g_actorManager;
+    actorManager = g_actorManager;
 
     MaybeResetActorManager(actorManager);
     lbl_8029C158 = kRoundDataField0x3CZero;
@@ -254,7 +255,7 @@ void MaybeInitLevelStateAttractMode(void) {
             *(f32 *) ((u8 *) actorObj + 0x38) = *(f32 *) &entry[4];
             *(f32 *) ((u8 *) actorObj + 0x40) = heightTarget;
             *(f32 *) ((u8 *) actorObj + 0x3C) = kRoundDataField0x3CZero;
-            fn_800CB8D8(*(s32 *) ((u8 *) g_actorManager + 0x1C), (u8 *) actorObj + 0x38, &adjusted, heightTarget);
+            fn_800CB8D8((s32) g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted, heightTarget);
             *(f32 *) ((u8 *) actorObj + 0x3C) = adjusted;
         }
     }
@@ -376,8 +377,8 @@ void MaybeInitLevelStateAttractMode(void) {
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 1;
-    fn_800BDC60(*(void **) ((u8 *) actorManager + 0xC), ctx + 0x18, kRoundDataField0x3CZero,
+    *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
+    fn_800BDC60(actorManager->primaryWidget, ctx + 0x18, kRoundDataField0x3CZero,
         lbl_8029E9F4, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E9E0;
     fn_80066F10(ctx + 0x10000);
@@ -385,7 +386,7 @@ void MaybeInitLevelStateAttractMode(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart[0] = (s32) kFadeColorBlackOpaqueAttractMode[0];
