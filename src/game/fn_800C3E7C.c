@@ -9,8 +9,9 @@
 #include "game/fn_800C4910.h"
 #include "game/LanguageStringTables.h"
 #include "game/fn_800C3E7C.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
 extern StockedItemEntry *g_activeStockedItemTable;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/fn_8006B074.c's own extern comment */
 
@@ -40,7 +41,7 @@ extern u8 lbl_802502B0[0x50];
  * at every site once inlined; a raw-pointer-arithmetic version of this
  * same expression compiles to a computed-index `lwzx` instead. */
 static void *GetRenderSlotIcon(void *renderSlot) {
-    struct { s32 a, b; } *table = *(void **) ((u8 *) g_actorManager + 0x4C);
+    struct { s32 a, b; } *table = g_actorManager->shapeTable;
     u16 slot = *(u16 *) ((u8 *) renderSlot + 0x14);
     return (void *) table[slot + 1].a;
 }

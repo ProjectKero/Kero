@@ -2,6 +2,7 @@
 #include "game/TransformPoints.h"
 #include "game/TestSweepVsFacePlaneAndPolygonAlt.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,7 +10,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 /* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
@@ -90,7 +91,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     f32 mtx[16] __attribute__((aligned(16)));
 
     if (entry == NULL) {
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u16 idx = *(u16 *) (b1 + 0x14);
         entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     }
