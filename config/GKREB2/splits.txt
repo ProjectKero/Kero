@@ -422,6 +422,9 @@ game/ForwardActorInitValue.c:
 game/ActorEventHandlerCluster_80026A30.c:
 	.text       start:0x80026A30 end:0x80026D7C
 
+game/fn_80026D7C.c:
+	.text       start:0x80026D7C end:0x80026E2C
+
 game/ActorEventHandlerCluster_80026E2C.c:
 	.text       start:0x80026E2C end:0x80026F00
 
