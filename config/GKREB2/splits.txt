@@ -698,6 +698,9 @@ game/SetActorExtraDataAngle0x14FromDegrees.c:
 game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
 
+game/fn_80032C58.c:
+	.text       start:0x80032C58 end:0x80032CA0
+
 game/MaybeResetActorSubStateAt0x10.c:
 	.text       start:0x80032D94 end:0x80032DE4
 
