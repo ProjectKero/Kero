@@ -1590,6 +1590,7 @@ config.libs = [
             Object(Matching, "game/fn_800CDD30.c"),
             Object(Matching, "game/fn_800CDDA4.c"),
             Object(Matching, "game/fn_800CDDE4.c"),
+            Object(Matching, "game/InitMusicStreamState.c"),  # zeroes g_musicStreamState and kicks it into dispatch case 1 - see this file's own top comment
             Object(Matching, "game/MaybeSetLanguageStringTables.c"),  # MaybeSetLanguageStringTables (0x800CE0F0, size 0x16C): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. Leaf function, no stack frame: points 4 per-language table-family selector globals (lbl_8029BD70/BD20/BD50/BDF0) at the language-th of 6 real already-landed instances (0=Japanese..5=Italian, confirmed via direct string-content reads). TRUE 100% via a plain `switch`. See file's own top comment for the full family breakdown.
             Object(Matching, "game/SoundModeByte.c"),  # Fused from GetDebugStateFlagByte.c + SetDebugStateFlagByte.c (address-contiguous 0x800CDE24-0x800CDE7C), then renamed 2026-09-10: the setter calls OSSetSoundMode with this same byte's inverse, and its sole confirmed caller chain (game/StereoMonoModeThunk.c <- game/OptionsMenu.c's real Options-menu Stereo/Mono row) proves this is a real runtime sound-mode mirror byte, not a "debug" flag - "Debug" was always a guess. GetSoundModeByte/SetSoundModeByte independently rawdiff-confirmed IDENTICAL after the fuse+rename.
             Object(Matching, "game/Nop_800D5BCC.c"),

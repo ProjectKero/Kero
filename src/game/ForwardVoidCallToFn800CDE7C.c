@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800CDE7C.h"
+#include "game/InitMusicStreamState.h"
 
 
 /**
@@ -7,10 +7,9 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to fn_800CDE7C (not independently
- * decompiled). Confirmed caller is game/GameBoot.c's boot-sequence
- * dispatch table (case 7).
+ * Transparent void(void) forwarder to InitMusicStreamState. Confirmed
+ * caller is game/GameBoot.c's boot-sequence dispatch table (case 7).
  */
 void Thunk_800CCF74(void) {
-    fn_800CDE7C();
+    InitMusicStreamState();
 }

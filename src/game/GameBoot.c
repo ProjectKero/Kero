@@ -307,7 +307,7 @@ void MaybeRunBootSequence(void) {
                 fn_80024C5C();
                 tableOffset++;
                 break;
-            case BOOT_STAGE_HEAP_LOAD:
+            case BOOT_STAGE_CARD_LOAD:
                 fn_80005724(scratch);
                 MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootLoadProgressDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
@@ -357,7 +357,7 @@ void MaybeRunBootSequence(void) {
                 MaybeLoadSongBank();
                 tableOffset++;
                 break;
-            case BOOT_STAGE_UNKNOWN_7:
+            case BOOT_STAGE_MUSIC_STREAM_INIT:
                 Thunk_800CCF74();
                 tableOffset++;
                 break;
