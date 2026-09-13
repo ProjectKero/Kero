@@ -53,6 +53,15 @@ Functions available:
       addressing. "Who reads/writes this global." Immune to the linear-
       disassembly-desync problem since it matches raw instruction encodings
       directly rather than disassembling.
+    find_sda_addr_taken_refs(dol_path, text_addr, text_off, text_size, target_addr,
+                              sda_base=0x802A3C40, sda2_base=0x802A48A0)
+                              -> [(addr, rD, base_reg), ...]
+      Scan a .text region for a plain `addi rD, r13/r2, imm` that builds
+      target_addr's own ADDRESS (not a load/store through it) - how a string
+      literal's or small array's address is taken via small-data addressing
+      in one instruction (no lis needed since r13/r2 already hold the base).
+      find_sda_refs is blind to this (loads/stores only); find_address_taken_refs
+      needs a lis+addi/ori pair, which isn't emitted here.
     compile_test(version, flags, src_path, out_path=None) -> out_path
       Compile a single file with build/compilers/GC/<version>/mwcceppc.exe.
     diff_symbol(target_path, base_path, symbol, full=False) -> (mismatch_count, total_count)
@@ -107,6 +116,9 @@ Usage from the command line:
     python tools/elfutil.py refs <path.dol> <text_addr> <text_off> <text_size> <target_addr>
       (scans a .text region for every load/store referencing target_addr via
        r13/r2 small-data addressing - "who reads/writes this global")
+    python tools/elfutil.py sdaaddrtaken <path.dol> <text_addr> <text_off> <text_size> <target_addr>
+      (scans a .text region for a plain `addi rD, r13/r2, imm` that builds
+       target_addr's own address - "who takes this small-data object's address")
     python tools/elfutil.py addrtaken <path.dol> <text_addr> <text_off> <text_size> <target_addr> [more_targets...]
       (scans a .text region for lis/addi|ori pairs building one of the given
        target addresses - "who takes this function's address instead of
@@ -419,6 +431,47 @@ def find_sda_refs(
                     if idx % 4 == 0:
                         hits.append((text_addr + idx, mnem, reg, is_store, base_reg))
                     pos = idx + 1  # step by 1, not 4: a real hit can start right after a misaligned false match
+    hits.sort()
+    return hits
+
+
+def find_sda_addr_taken_refs(
+    dol_path: str,
+    text_addr: int,
+    text_off: int,
+    text_size: int,
+    target_addr: int,
+    sda_base: int = 0x802A3C40,
+    sda2_base: int = 0x802A48A0,
+):
+    """Scans a .text region for every plain `addi rD, r13/r2, imm` (opcode 14,
+    rA != 0) that MATERIALIZES target_addr via small-data addressing, without
+    a load/store - i.e. taking a small-data OBJECT's ADDRESS (a string literal,
+    an array, `&global`) rather than reading/writing through it. This is the
+    single-instruction sibling of find_address_taken_refs (which needs a
+    lis+addi/ori PAIR for a full 32-bit address): since r13/r2 already hold
+    sda_base/sda2_base, MWCC only needs one `addi` to build an address that's
+    within +-0x8000 of either base. find_sda_refs is blind to this case since
+    it only matches load/store opcodes, not addi. Returns a sorted list of
+    (addr, rD, base_reg) tuples."""
+    data = read_dol_bytes(dol_path, text_addr, text_off, text_addr, text_size)
+    hits = []
+    for base_reg, base_addr in ((13, sda_base), (2, sda2_base)):
+        delta = target_addr - base_addr
+        if not (-0x8000 <= delta < 0x8000):
+            continue
+        off_field = delta & 0xFFFF
+        for rD in range(32):
+            word = (14 << 26) | (rD << 21) | (base_reg << 16) | off_field
+            pattern = struct.pack(">I", word)
+            pos = 0
+            while True:
+                idx = data.find(pattern, pos)
+                if idx == -1:
+                    break
+                if idx % 4 == 0:
+                    hits.append((text_addr + idx, rD, base_reg))
+                pos = idx + 1
     hits.sort()
     return hits
 
@@ -1521,6 +1574,14 @@ if __name__ == "__main__":
         for addr, mnem, reg, is_store, base_reg in hits:
             kind = "store" if is_store else "load"
             print(f"{addr:08x}: {mnem} r{reg} ({kind} via r{base_reg})")
+        print(f"total: {len(hits)}")
+    elif cmd == "sdaaddrtaken":
+        _, _, path, text_addr, text_off, text_size, target = sys.argv
+        hits = find_sda_addr_taken_refs(
+            path, int(text_addr, 0), int(text_off, 0), int(text_size, 0), int(target, 0)
+        )
+        for addr, rD, base_reg in hits:
+            print(f"{addr:08x}: addi r{rD}, r{base_reg}, ... (address-take via r{base_reg})")
         print(f"total: {len(hits)}")
     elif cmd == "addrtaken":
         _, _, path, text_addr, text_off, text_size, *rest = sys.argv
