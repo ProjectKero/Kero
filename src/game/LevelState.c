@@ -47,8 +47,8 @@ extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
-extern s32 kFadeColorBlackOpaque[4]; /* a real rect (matches the shape SetScreenFadeOverlayThresholds expects) */
-extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
+extern s32 kFadeColorBlackOpaque[4]; /* real RGBA color, {0,0,0,1.0f} */
+extern s32 kFadeColorBlackTransparent[4]; /* real RGBA color, {0,0,0,0} */
 
 /**
  * @note Address: 0x8000D284
@@ -77,7 +77,7 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
  * setting up the shared screen-fade overlay (`g_screenFadeOverlay`, the SAME
  * one `game/GameBoot.c`'s own boot sequence uses) via `SetScreenFadeOverlayThresholds` with
- * 2 real rect constants (`kFadeColorBlackOpaque`/`kFadeColorBlackTransparent`).
+ * 2 real fade-color constants (`kFadeColorBlackOpaque`/`kFadeColorBlackTransparent`).
  *
  * (1) Retail's dynamic-
  * stack-alignment prologue (`clrlwi`/`subfic`/`stwux`) is reproduced
@@ -87,11 +87,11 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * declaring them forces MWCC to emit the same dynamic realignment
  * retail has, byte-for-byte through the whole prologue (`clrlwi r11,r1,
  * 0x1c` / `subfic r11,r11,-0x50` / `stwux r1,r1,r11` / `mflr` / both
- * `stw`s). (2) The rect stack-copies are real: retail
+ * `stw`s). (2) The color stack-copies are real: retail
  * copies each of `kFadeColorBlackOpaque`/`kFadeColorBlackTransparent`'s 4 words onto its own
  * stack (at `r1+0x30`/`r1+0x20`) via plain word loads/stores - calling
  * `memcpy()` instead compiled to real `bl memcpy` calls (wrong shape);
- * writing it as 8 explicit `rectN[i] = lbl_..[i];` word assignments (in
+ * writing it as 8 explicit `colorN[i] = kFadeColorBlack..[i];` word assignments (in
  * `colorEnd` before `colorStart` - matches retail's own load/store interleaving,
  * confirmed by trying both orders) gets MWCC to inline the copy as
  * loads/stores and reuse the SAME loaded registers for the `a`/`b`/`c`/`d`
@@ -116,7 +116,7 @@ extern s32 kFadeColorBlackTransparent[4]; /* a second real rect, same shape */
  * to 80 diffs - reverted, kept as plain sequential `if`s.
  * (b) `tableIndex` lands in `r0` in retail vs `r4` here (tried swapping
  * local declaration order with `courseIndex` - no effect, still 78), and
- * retail's rect-copy tail uses only plain `lwz`/`stw`, while this compile
+ * retail's color-copy tail uses only plain `lwz`/`stw`, while this compile
  * opportunistically emits one `lwzu` (load-with-update) for `colorStart`'s
  * sequential reads (tried filling `colorStart` in descending index order to
  * disrupt the auto-increment recognition - regressed to 89 diffs,

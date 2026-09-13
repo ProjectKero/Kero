@@ -78,7 +78,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * written to +0xC..+0x2C), the same real 10-arg SetScreenFadeOverlayThresholds overlay-
  * setup call game/MaybeInitVsArenaState.c's own comment documents
  * (here fed from lbl_8014A9E0/lbl_8014A9F0 instead of that function's
- * own lbl_8014CA00/lbl_8014CA10), then the shared
+ * own kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena), then the shared
  * g_screenFadeOverlay/g_fadeState tail and MaybeSetAmbientSoundChannel(0, 7).
  *
  * NonMatching, 49/170 real instruction diffs (elfutil.py diff_symbol) -

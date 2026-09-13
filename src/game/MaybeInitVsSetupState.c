@@ -28,7 +28,7 @@ extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own exte
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
- * `lbl_8014A720`/`lbl_8014A730` tables used identically by
+ * `kFadeColorBlackOpaqueScorecard`/`kFadeColorBlackTransparentScorecard` tables used identically by
  * game/LevelState.c/game/ScorecardStateInit.c's own SetScreenFadeOverlayThresholds callers
  * (a per-state progress-bar rect/threshold quad) - here the rect/
  * threshold quad lives at +0xC..+0x28 instead of its own top-level

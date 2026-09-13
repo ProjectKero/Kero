@@ -19,8 +19,8 @@ extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardS
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
-extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own SetScreenFadeOverlayThresholds callers */
-extern s32 lbl_8014A730[4];
+extern s32 kFadeColorBlackOpaqueScorecard[4];  /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
+extern s32 kFadeColorBlackTransparentScorecard[4];
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
 extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234, lbl_8029E238,
@@ -424,17 +424,17 @@ void MaybeInitScorecardState(void) {
         s32 colorStart[4] __attribute__((aligned(16)));
         s32 colorEnd[4] __attribute__((aligned(16)));
 
-        colorEnd[0] = lbl_8014A730[0];
-        colorEnd[1] = lbl_8014A730[1];
-        colorEnd[2] = lbl_8014A730[2];
-        colorEnd[3] = lbl_8014A730[3];
-        colorStart[0] = lbl_8014A720[0];
-        colorStart[1] = lbl_8014A720[1];
-        colorStart[2] = lbl_8014A720[2];
-        colorStart[3] = lbl_8014A720[3];
+        colorEnd[0] = kFadeColorBlackTransparentScorecard[0];
+        colorEnd[1] = kFadeColorBlackTransparentScorecard[1];
+        colorEnd[2] = kFadeColorBlackTransparentScorecard[2];
+        colorEnd[3] = kFadeColorBlackTransparentScorecard[3];
+        colorStart[0] = kFadeColorBlackOpaqueScorecard[0];
+        colorStart[1] = kFadeColorBlackOpaqueScorecard[1];
+        colorStart[2] = kFadeColorBlackOpaqueScorecard[2];
+        colorStart[3] = kFadeColorBlackOpaqueScorecard[3];
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                    lbl_8014A730[2], lbl_8014A730[1], lbl_8014A730[0], lbl_8014A730,
+                    kFadeColorBlackTransparentScorecard[2], kFadeColorBlackTransparentScorecard[1], kFadeColorBlackTransparentScorecard[0], kFadeColorBlackTransparentScorecard,
                     lbl_8029E210, lbl_8029E250);
     }
     g_screenFadeOverlay.flags |= 1;

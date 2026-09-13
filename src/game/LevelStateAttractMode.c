@@ -34,8 +34,8 @@ extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
-extern f32 kFadeColorBlackOpaqueF32[4]; /* a real rect/threshold-pair, same shape as game/LevelState.c's own kFadeColorBlackOpaque */
-extern f32 kFadeColorBlackTransparentF32[4]; /* a 2nd real rect, same shape as game/LevelState.c's own kFadeColorBlackTransparent */
+extern f32 kFadeColorBlackOpaqueAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
+extern f32 kFadeColorBlackTransparentAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackTransparent */
 extern f32 lbl_8029E9E0;
 extern f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
 extern f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
@@ -387,16 +387,16 @@ void MaybeInitLevelStateAttractMode(void) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
     }
 
-    colorStart[0] = (s32) kFadeColorBlackOpaqueF32[0];
-    colorStart[1] = (s32) kFadeColorBlackOpaqueF32[1];
-    colorStart[2] = (s32) kFadeColorBlackOpaqueF32[2];
-    colorStart[3] = (s32) kFadeColorBlackOpaqueF32[3];
-    colorEnd[0] = (s32) kFadeColorBlackTransparentF32[0];
-    colorEnd[1] = (s32) kFadeColorBlackTransparentF32[1];
-    colorEnd[2] = (s32) kFadeColorBlackTransparentF32[2];
-    colorEnd[3] = (s32) kFadeColorBlackTransparentF32[3];
+    colorStart[0] = (s32) kFadeColorBlackOpaqueAttractMode[0];
+    colorStart[1] = (s32) kFadeColorBlackOpaqueAttractMode[1];
+    colorStart[2] = (s32) kFadeColorBlackOpaqueAttractMode[2];
+    colorStart[3] = (s32) kFadeColorBlackOpaqueAttractMode[3];
+    colorEnd[0] = (s32) kFadeColorBlackTransparentAttractMode[0];
+    colorEnd[1] = (s32) kFadeColorBlackTransparentAttractMode[1];
+    colorEnd[2] = (s32) kFadeColorBlackTransparentAttractMode[2];
+    colorEnd[3] = (s32) kFadeColorBlackTransparentAttractMode[3];
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-        (s32) kFadeColorBlackTransparentF32[2], (s32) kFadeColorBlackTransparentF32[1], (s32) kFadeColorBlackTransparentF32[0], colorEnd,
+        (s32) kFadeColorBlackTransparentAttractMode[2], (s32) kFadeColorBlackTransparentAttractMode[1], (s32) kFadeColorBlackTransparentAttractMode[0], colorEnd,
         lbl_8029E9F4, lbl_8029E9F8);
 
     g_screenFadeOverlay.flags |= 1;

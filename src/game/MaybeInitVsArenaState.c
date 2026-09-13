@@ -20,8 +20,8 @@ extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own exte
 #include "game/ScreenFadeOverlay.h"
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 
-extern s32 lbl_8014CA00[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's lbl_8014A720/lbl_8014A730 pair */
-extern s32 lbl_8014CA10[4]; /* .rodata fade-threshold color quad, see lbl_8014CA00 */
+extern s32 kFadeColorBlackOpaqueVsArena[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's kFadeColorBlackOpaqueScorecard/kFadeColorBlackTransparentScorecard pair */
+extern s32 kFadeColorBlackTransparentVsArena[4]; /* .rodata fade-threshold color quad, see kFadeColorBlackOpaqueVsArena */
 
 /* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid
  * for THIS wizard's own GET READY screen (a separate table from the
@@ -115,7 +115,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
  *    MaybeInitVsSetupState.c's own identical call shape, here fed from
- *    2 dedicated 4-word .rodata tables (lbl_8014CA00/lbl_8014CA10)
+ *    2 dedicated 4-word .rodata tables (kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena)
  *    instead of one shared table's sub-offsets.
  * 10) Clears g_fadeState's own fade timer and calls
  *     fn_8012ED64(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
@@ -313,17 +313,17 @@ void MaybeInitVsArenaState(void) {
     fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
     SetSyncDvdRead();
 
-    colorStart[0] = lbl_8014CA00[0];
-    colorStart[1] = lbl_8014CA00[1];
-    colorStart[2] = lbl_8014CA00[2];
-    colorStart[3] = lbl_8014CA00[3];
-    colorEnd[0] = lbl_8014CA10[0];
-    colorEnd[1] = lbl_8014CA10[1];
-    colorEnd[2] = lbl_8014CA10[2];
-    colorEnd[3] = lbl_8014CA10[3];
+    colorStart[0] = kFadeColorBlackOpaqueVsArena[0];
+    colorStart[1] = kFadeColorBlackOpaqueVsArena[1];
+    colorStart[2] = kFadeColorBlackOpaqueVsArena[2];
+    colorStart[3] = kFadeColorBlackOpaqueVsArena[3];
+    colorEnd[0] = kFadeColorBlackTransparentVsArena[0];
+    colorEnd[1] = kFadeColorBlackTransparentVsArena[1];
+    colorEnd[2] = kFadeColorBlackTransparentVsArena[2];
+    colorEnd[3] = kFadeColorBlackTransparentVsArena[3];
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                lbl_8014CA10[2], lbl_8014CA10[1], lbl_8014CA10[0], lbl_8014CA10, 1.0f, 0.5f);
+                kFadeColorBlackTransparentVsArena[2], kFadeColorBlackTransparentVsArena[1], kFadeColorBlackTransparentVsArena[0], kFadeColorBlackTransparentVsArena, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;

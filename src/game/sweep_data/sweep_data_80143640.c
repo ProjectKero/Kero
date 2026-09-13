@@ -38,7 +38,7 @@
      - 14 are real fixed-size NUMERIC globals with an explicit element type
        and count already declared elsewhere - given real typed values here,
        not opaque bytes:
-         * kFadeColorBlackOpaque/kFadeColorBlackTransparent (s32[4] rects, game/LevelState.c)
+         * kFadeColorBlackOpaque/kFadeColorBlackTransparent (s32[4] RGBA colors, game/LevelState.c)
          * lbl_801436A0/lbl_801436B0 (u32[4]/u32[8] threshold blocks,
            game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
          * lbl_80149EE0/lbl_80149EF0/lbl_8014A290/lbl_8014A2A0 (s32[4]
@@ -4394,10 +4394,10 @@ char kPigStyFrogBioJp[64] =
     "\203u\203^\202\266\202\341\202\310\202\242\202\346\203J\203G\203\213\202\276\202\346\201A\015\203J\203G\203\213\202\266\202\341\202\310\202\242\202\346\203u\201[\203"
     "`\203\207\203\223\202\263\201B\000\000\000\000\000\000\000";
 
-char lbl_8014A720[16] = 
+char kFadeColorBlackOpaqueScorecard[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014A730[16] = 
+char kFadeColorBlackTransparentScorecard[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 char lbl_8014A740[368] = 
@@ -4986,19 +4986,19 @@ char kTheFrolfCupBcDescJp[104] =
     "\340\202\335\202\252\202\242\202\304\202\242\202\275\202\314\202\305\015\203s\203b\203J\203s\203J\201I\202\266\202\251\202P\202\250\202\255\203P\201[\203\215\201I"
     "\201I\000\000\000\000\000\000";
 
-char lbl_8014C7E0[16] = 
+char kFadeColorBlackOpaqueStrokePlay[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014C7F0[16] = 
+char kFadeColorBlackTransparentStrokePlay[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 char lbl_8014C800[16] = 
     "\202\342\202\337\202\334\202\267\202\251\201H\000\000\000\000";
 
-char kFadeColorBlackOpaqueF32[16] = 
+char kFadeColorBlackOpaqueAttractMode[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char kFadeColorBlackTransparentF32[16] = 
+char kFadeColorBlackTransparentAttractMode[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 char lbl_8014C830[16] = 
@@ -5095,10 +5095,10 @@ char lbl_8014C9E8[22] =
 char lbl_8014C9FE[2] = 
     "\000\000";
 
-char lbl_8014CA00[16] = 
+char kFadeColorBlackOpaqueVsArena[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014CA10[16] = 
+char kFadeColorBlackTransparentVsArena[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 char lbl_8014CA20[16] = 

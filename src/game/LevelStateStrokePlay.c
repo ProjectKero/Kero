@@ -31,8 +31,8 @@ extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
 #include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
-extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueF32 */
-extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentF32 */
+extern f32 kFadeColorBlackOpaqueStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueAttractMode */
+extern f32 kFadeColorBlackTransparentStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentAttractMode */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Attract Mode's lbl_8029E9F4 */
 extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
@@ -414,16 +414,16 @@ void InitLevelStateStrokePlay(void) {
         fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(u16 *) (lbl_80262718 + 0x6A), NULL, ctx[0xF]);
     }
 
-    colorStart[0] = (s32) lbl_8014C7E0[0];
-    colorStart[1] = (s32) lbl_8014C7E0[1];
-    colorStart[2] = (s32) lbl_8014C7E0[2];
-    colorStart[3] = (s32) lbl_8014C7E0[3];
-    colorEnd[0] = (s32) lbl_8014C7F0[0];
-    colorEnd[1] = (s32) lbl_8014C7F0[1];
-    colorEnd[2] = (s32) lbl_8014C7F0[2];
-    colorEnd[3] = (s32) lbl_8014C7F0[3];
+    colorStart[0] = (s32) kFadeColorBlackOpaqueStrokePlay[0];
+    colorStart[1] = (s32) kFadeColorBlackOpaqueStrokePlay[1];
+    colorStart[2] = (s32) kFadeColorBlackOpaqueStrokePlay[2];
+    colorStart[3] = (s32) kFadeColorBlackOpaqueStrokePlay[3];
+    colorEnd[0] = (s32) kFadeColorBlackTransparentStrokePlay[0];
+    colorEnd[1] = (s32) kFadeColorBlackTransparentStrokePlay[1];
+    colorEnd[2] = (s32) kFadeColorBlackTransparentStrokePlay[2];
+    colorEnd[3] = (s32) kFadeColorBlackTransparentStrokePlay[3];
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-        (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], colorEnd,
+        (s32) kFadeColorBlackTransparentStrokePlay[2], (s32) kFadeColorBlackTransparentStrokePlay[1], (s32) kFadeColorBlackTransparentStrokePlay[0], colorEnd,
         lbl_8029E8B4, lbl_8029E8B8);
 
     g_screenFadeOverlay.flags |= 1;
