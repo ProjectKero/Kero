@@ -5,7 +5,7 @@
 #include "game/StoreDualSlotValue.h"
 #include "game/AdvanceGrowState.h"
 #include "game/UpdateFadeState.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC998.h"
@@ -23,8 +23,8 @@ extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
@@ -73,7 +73,7 @@ extern void fn_8009DBB0(void *state);
  * MaybeUpdateSaveSlotSelectState - this function is in fact
  * near-byte-identical in shape to that one (same field offsets for
  * `widget`/+0x10, `frameCopyPendingPtr`/+0x54, `prevMessageKind`/+0x6D,
- * `messageKind`/+0x72, same shared g_colorFadeWidget/g_fadeStateWidget/
+ * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
  * lbl_80169B4C globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
  * several game states (also seen in game/CharacterSelectState.c,
@@ -102,7 +102,7 @@ extern void fn_8009DBB0(void *state);
  * `fn_800AD144(actorManager, dt)`/fn_800BB594/fn_800BC998(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
- * update loops make) and advances g_colorFadeWidget/g_fadeStateWidget
+ * update loops make) and advances g_screenFadeOverlay/g_fadeState
  * via MaybeAdvanceGrowState/MaybeUpdateFadeState when each is active.
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
@@ -112,8 +112,8 @@ extern void fn_8009DBB0(void *state);
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
- * shares: fn_800BB32C(); fn_800BC8B8(); draw g_colorFadeWidget/
- * g_fadeStateWidget if active (MaybeDrawColorFadeWidget/fn_8013F0F0);
+ * shares: fn_800BB32C(); fn_800BC8B8(); draw g_screenFadeOverlay/
+ * g_fadeState if active (MaybeDrawScreenFadeOverlay/fn_8013F0F0);
  * MaybeRestoreRenderState(); MaybeFinishFrameCopy(); and finally
  * Thunk_800BEC64(state->unk54) if set.
  *
@@ -146,12 +146,12 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         *(f32 *) ((u8 *) state + 8) -= 37.699112f;
     }
 
-    /* Real disasm computes handlers', g_colorFadeWidget's and
-     * g_fadeStateWidget's own base addresses together right here
+    /* Real disasm computes handlers', g_screenFadeOverlay's and
+     * g_fadeState's own base addresses together right here
      * (immediately before the loop), not at function entry - same
      * placement game/SaveSlotSelectState.c's own MaybeUpdateSaveSlotSelectState
-     * documents for its identical lbl_8016EFF0/g_colorFadeWidget/
-     * g_fadeStateWidget triple. */
+     * documents for its identical lbl_8016EFF0/g_screenFadeOverlay/
+     * g_fadeState triple. */
     handlers = (SaveScreenStateHandler *) g_saveScreenStateHandlers;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -191,11 +191,11 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         fn_800BB594((s32) g_padStatus->trg, 1.0f / 30.0f);
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeAdvanceGrowState(g_colorFadeWidget, 1.0f / 30.0f);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeAdvanceGrowState(g_screenFadeOverlay, 1.0f / 30.0f);
         }
-        if (g_fadeStateWidget[0] != 0) {
-            MaybeUpdateFadeState(g_fadeStateWidget, 1.0f / 30.0f);
+        if (g_fadeState[0] != 0) {
+            MaybeUpdateFadeState(g_fadeState, 1.0f / 30.0f);
         }
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
@@ -221,10 +221,10 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
 
         fn_800BB32C();
         fn_800BC8B8();
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
         }
-        if (g_fadeStateWidget[0] != 0) {
+        if (g_fadeState[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

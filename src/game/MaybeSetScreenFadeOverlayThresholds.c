@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 
-extern f32 kColorFadeWidgetZero;
-extern f32 kColorFadeWidgetPointZeroZeroOneEpsilon;
+extern f32 kScreenFadeOverlayZero;
+extern f32 kScreenFadeOverlayPointZeroZeroOneEpsilon;
 
 typedef struct {
     s32 a, b, c, d;
@@ -13,16 +13,16 @@ typedef struct {
  * @note Address: 0x801400A0
  * @note Size: 0x80
  *
- * Real body behind the widget setup call documented on this function's
- * own header (game/MaybeSetColorFadeWidgetThresholds.h) - only 6 of its confirmed 10
- * parameters are actually read here: `kind` (stored as the widget's own
+ * Real body behind the overlay setup call documented on this function's
+ * own header (game/MaybeSetScreenFadeOverlayThresholds.h) - only 6 of its confirmed 10
+ * parameters are actually read here: `kind` (stored as the overlay's own
  * mode byte at +0x0, alongside a hardcoded +0x2=2/+0x1=0/+0x3=0 reset),
  * `thresholdsA`/`thresholdsB` (each a 4-word/16-byte block, raw-copied
- * into the widget at +0x10../+0x1C and +0x20../+0x2C respectively -
+ * into the overlay at +0x10../+0x1C and +0x20../+0x2C respectively -
  * matches the s32[4] `rectA`/`rectB` arrays MaybeInitPicwickState builds
  * for its own call, game/PicwickState.c), and `e`/`f` (2 floats: `e`
- * stored as-is at +0x8 alongside the shared constant kColorFadeWidgetZero at
- * +0x4, `f` clamped up to kColorFadeWidgetPointZeroZeroOneEpsilon whenever it's <= kColorFadeWidgetZero
+ * stored as-is at +0x8 alongside the shared constant kScreenFadeOverlayZero at
+ * +0x4, `f` clamped up to kScreenFadeOverlayPointZeroZeroOneEpsilon whenever it's <= kScreenFadeOverlayZero
  * before being stored at +0x90). `a`/`b`/`c`/`d` are genuinely unused by
  * this code path, consistent with the header's own note that one real
  * call site (game/LevelStateUpdate.c) never even sets them up.
@@ -31,8 +31,8 @@ typedef struct {
  * (build/GKREB2/asm/auto_01_801400A0_text.s): m2c couldn't translate
  * the real clamp condition's `cror eq, lt, eq` (a combined "less than or
  * equal" flag merge) and mistranslated it as `==`; real condition is
- * `f <= kColorFadeWidgetZero`, confirmed by the surrounding `fcmpo`/`bne` pair.
- * Caching the repeated `kColorFadeWidgetZero` read into a local (`minVal`) and
+ * `f <= kScreenFadeOverlayZero`, confirmed by the surrounding `fcmpo`/`bne` pair.
+ * Caching the repeated `kScreenFadeOverlayZero` read into a local (`minVal`) and
  * writing each 4-word threshold block as one real struct assignment
  * (`Quad`, matching this project's established RawButtonPair-style
  * struct-copy trick - see game/GameSystem_2.c's own UpdatePadSlot) took
@@ -52,26 +52,26 @@ typedef struct {
  * regressed further (confirmed via rawdiff each time, not guessed).
  * Every other store, the struct copies, and the clamp are byte-identical.
  */
-void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
+void MaybeSetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
     f32 minVal;
     f32 clamped;
 
-    M2C_FIELD(widget, s8 *, 0) = (s8) kind;
+    M2C_FIELD(overlay, s8 *, 0) = (s8) kind;
 
-    minVal = kColorFadeWidgetZero;
-    M2C_FIELD(widget, u8 *, 2) = 2;
+    minVal = kScreenFadeOverlayZero;
+    M2C_FIELD(overlay, u8 *, 2) = 2;
     clamped = f;
 
-    M2C_FIELD(widget, u8 *, 1) = 0;
-    M2C_FIELD(widget, f32 *, 8) = e;
-    M2C_FIELD(widget, f32 *, 4) = minVal;
+    M2C_FIELD(overlay, u8 *, 1) = 0;
+    M2C_FIELD(overlay, f32 *, 8) = e;
+    M2C_FIELD(overlay, f32 *, 4) = minVal;
 
-    M2C_FIELD(widget, Quad *, 0x10) = *(Quad *) thresholdsA;
-    M2C_FIELD(widget, Quad *, 0x20) = *(Quad *) thresholdsB;
+    M2C_FIELD(overlay, Quad *, 0x10) = *(Quad *) thresholdsA;
+    M2C_FIELD(overlay, Quad *, 0x20) = *(Quad *) thresholdsB;
 
     if (clamped <= minVal) {
-        clamped = kColorFadeWidgetPointZeroZeroOneEpsilon;
+        clamped = kScreenFadeOverlayPointZeroZeroOneEpsilon;
     }
-    M2C_FIELD(widget, f32 *, 0x90) = clamped;
-    M2C_FIELD(widget, u8 *, 3) = 0;
+    M2C_FIELD(overlay, f32 *, 0x90) = clamped;
+    M2C_FIELD(overlay, u8 *, 3) = 0;
 }

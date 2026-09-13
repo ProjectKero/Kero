@@ -37,8 +37,8 @@ extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whol
 
 extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
-extern u8 g_colorFadeWidget[0xA0]; /* generic progress-bar/growth widget, shared across several phases (see game/HubTransitionAwaitSaveSlotSelectLoad.c) - real symbol size is 0xA0 (config/GKREB2/symbols.txt), not the previous undersized [0xC] */
-extern u8 g_fadeStateWidget[0x40]; /* generic fade-widget enable byte, shared likewise - real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte; the previous undersized `u8` declaration made MWCC wrongly treat it as SDA-eligible (a single `lbz .../stb ...@sda21` and a 1-instruction `li rX, ...@sda21` address materialization) where retail's real (non-SDA, too-big) symbol uses full lis/addi addressing and a cached base register across the loop - same class of bug as game/ShopStateUpdate.c's own identical fix. */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, shared across several phases (see game/HubTransitionAwaitSaveSlotSelectLoad.c) - real symbol size is 0xA0 (config/GKREB2/symbols.txt), not the previous undersized [0xC] */
+extern u8 g_fadeState[0x40]; /* sibling fade-state struct's enable byte, shared likewise - real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte; the previous undersized `u8` declaration made MWCC wrongly treat it as SDA-eligible (a single `lbz .../stb ...@sda21` and a 1-instruction `li rX, ...@sda21` address materialization) where retail's real (non-SDA, too-big) symbol uses full lis/addi addressing and a cached base register across the loop - same class of bug as game/ShopStateUpdate.c's own identical fix. */
 
 extern void *g_padStatus;
 
@@ -57,7 +57,7 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/Message.h"
 #include "game/GameSystem.h"
 
@@ -514,10 +514,10 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      its own body, but the fix was never actually applied until now).
  *      Its 2nd f32 parameter is confirmed dead here too (same as
  *      game/QuatSlerp.c's identical note) - passed as a harmless 0.0f.
- *   4) `g_colorFadeWidget`/`g_fadeStateWidget` were both undersized (`u8[0xC]`/lone
+ *   4) `g_screenFadeOverlay`/`g_fadeState` were both undersized (`u8[0xC]`/lone
  *      `u8`) vs their real symbol sizes (`0xA0`/`0x40`, config/GKREB2/
  *      symbols.txt) - same bug class as game/ShopStateUpdate.c's own fix.
- *      The undersized `g_fadeStateWidget` made MWCC wrongly pick 1-instruction
+ *      The undersized `g_fadeState` made MWCC wrongly pick 1-instruction
  *      SDA-relative addressing where retail's real (too-big-for-SDA)
  *      symbol needs full lis/addi addressing cached across the loop.
  *      Also threaded the update loop's own `handlers` local down into
@@ -533,9 +533,9 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * `stmw r24` vs our `stmw r25`, one GPR short) plus a couple of isolated
  * `cmplwi`-vs-`cmpwi` mnemonic ties (semantically identical, e.g. the
  * `phase != 6` check) and one small `lbzu`-address-reuse trick at the very
- * end (retail reuses the already-materialized `&g_colorFadeWidget` register via
- * displacement to also reach the adjacent `&g_fadeStateWidget`, exploiting that
- * `g_fadeStateWidget`'s real 0x40-byte span ends exactly where `g_colorFadeWidget`
+ * end (retail reuses the already-materialized `&g_screenFadeOverlay` register via
+ * displacement to also reach the adjacent `&g_fadeState`, exploiting that
+ * `g_fadeState`'s real 0x40-byte span ends exactly where `g_screenFadeOverlay`
  * begins) - all textbook "register/instruction differs, logic already
  * correct" residuals per this project's own convention, not chased
  * further. Tried moving the new `base` local's declaration earlier to
@@ -737,11 +737,11 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         fn_800BB594(((PadSlot *) g_padStatus)->trg, delta);
         fn_800BC998(((PadSlot *) g_padStatus)->trg, delta);
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeAdvanceGrowState(g_colorFadeWidget, delta);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeAdvanceGrowState(g_screenFadeOverlay, delta);
         }
-        if (g_fadeStateWidget[0] != 0) {
-            MaybeUpdateFadeState(g_fadeStateWidget, delta);
+        if (g_fadeState[0] != 0) {
+            MaybeUpdateFadeState(g_fadeState, delta);
         }
     }
 
@@ -790,10 +790,10 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
 
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget[0] != 0) {
+    if (g_fadeState[0] != 0) {
         fn_8013F0F0();
     }
 

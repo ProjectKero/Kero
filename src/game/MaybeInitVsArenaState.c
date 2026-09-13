@@ -5,11 +5,11 @@
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_8012ED64.h"
 #include "game/fn_80141044.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/fn_800C5A74.h"
 #include "game/game.h"
 
@@ -17,11 +17,11 @@ extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0];  /* shared progress-bar widget */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
+extern u8 g_screenFadeOverlay[0xA0];  /* shared screen-fade overlay */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 
-extern s32 lbl_8014CA00[4]; /* .rodata progress-bar rect/threshold quad for this screen, same shape as game/LevelState.c's lbl_8014A720/lbl_8014A730 pair */
-extern s32 lbl_8014CA10[4]; /* .rodata progress-bar rect/threshold quad, see lbl_8014CA00 */
+extern s32 lbl_8014CA00[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's lbl_8014A720/lbl_8014A730 pair */
+extern s32 lbl_8014CA10[4]; /* .rodata fade-threshold color quad, see lbl_8014CA00 */
 
 /* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid
  * for THIS wizard's own GET READY screen (a separate table from the
@@ -111,13 +111,13 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * 9) Common state-transition housekeeping shared with other Init*State
  *    functions (MaybeResetActorManager, ResetFontAtlases,
  *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_stateAssetTable+0xCC,
- *    0, 0), SetSyncDvdRead()) plus the same shared progress-bar-widget
- *    setup (MaybeSetColorFadeWidgetThresholds/fn_80140098 on g_colorFadeWidget) already established
+ *    0, 0), SetSyncDvdRead()) plus the same shared screen-fade overlay
+ *    setup (MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
  *    MaybeInitVsSetupState.c's own identical call shape, here fed from
  *    2 dedicated 4-word .rodata tables (lbl_8014CA00/lbl_8014CA10)
  *    instead of one shared table's sub-offsets.
- * 10) Clears g_fadeStateWidget's own fade timer and calls
+ * 10) Clears g_fadeState's own fade timer and calls
  *     fn_8012ED64(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
  *     than the sibling wizard's own fn_8012ED64(1, ...) call, consistent
  *     with this screen supporting more simultaneous input sources.
@@ -322,10 +322,10 @@ void MaybeInitVsArenaState(void) {
     thresholdsB[2] = lbl_8014CA10[2];
     thresholdsB[3] = lbl_8014CA10[3];
 
-    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                 lbl_8014CA10[2], lbl_8014CA10[1], lbl_8014CA10[0], lbl_8014CA10, 1.0f, 0.5f);
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     fn_8012ED64(0x1F, 0xF, 8, 4);
 }

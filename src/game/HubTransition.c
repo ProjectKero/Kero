@@ -88,14 +88,15 @@
  * candidate and RULED OUT: its own internal 15-step sub-state machine
  * (switched on the item's OWN byte 2, a second state var independent of
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
- * a group of 5 - each step just re-runs the same `MaybeSetColorFadeWidgetThresholds`/
- * `fn_80140098` progress-bar-widget setup `MaybeInitLoadingScreenState`
- * itself already runs (same globals: `g_colorFadeWidget`, the `kFadeColorOpaqueBlack`/
- * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that bar to fill
- * before advancing. No pad/button reads anywhere in it. This is a genuine
- * multi-stage LOADING sequence (several sequential asset streams, each
- * with its own progress bar segment), matching the state's existing
- * "loading screen" name exactly - not a menu of any kind. The real
+ * a group of 5 - each step just re-runs the same `MaybeSetScreenFadeOverlayThresholds`/
+ * `SetScreenFadeOverlayEasingType` overlay setup `MaybeInitLoadingScreenState`
+ * itself already runs (same globals: `g_screenFadeOverlay`, the `kFadeColorOpaqueBlack`/
+ * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that fade's
+ * elapsed/duration timer to complete before advancing. No pad/button reads
+ * anywhere in it. This is a genuine multi-stage LOADING sequence (several
+ * sequential asset streams, each gated by its own fade-timer segment),
+ * matching the state's existing "loading screen" name exactly - not a menu
+ * of any kind. The real
  * language-select screen the user remembers is therefore NOT anywhere in
  * this hub-transition/loading-screen phase machine; it must run even
  * earlier - before `g_gameStates` dispatch starts at all (i.e. somewhere

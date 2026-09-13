@@ -6,15 +6,15 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawOffsetQuad.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
 /* All 4 still-unclaimed - real bodies not independently decompiled yet.
@@ -65,9 +65,9 @@ extern void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex);
  * tab updater (fn_800C3E7C's own signature already confirmed via game/
  * fn_800C3E7C.c).
  *
- * Finishes with the same shared "flush progress-bar/fade widgets" tail
- * game/MaybeUpdateGashaponState.c's own tail uses (g_colorFadeWidget/
- * g_fadeStateWidget's own dirty-byte-gated MaybeDrawColorFadeWidget/fn_8013F0F0 calls),
+ * Finishes with the same shared "flush the screen-fade overlay/fade-state
+ * struct" tail game/MaybeUpdateGashaponState.c's own tail uses (g_screenFadeOverlay/
+ * g_fadeState's own dirty-byte-gated MaybeDrawScreenFadeOverlay/fn_8013F0F0 calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
  * Z_COMPARE_ENABLE)/MaybeSetTextRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
@@ -149,10 +149,10 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             fn_800C3E7C(state, 3);
         }
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
         }
-        if (g_fadeStateWidget[0] != 0) {
+        if (g_fadeState[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

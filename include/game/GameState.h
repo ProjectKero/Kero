@@ -42,7 +42,7 @@ extern GameStateEntry g_gameStates[23];
  * still carries genuine "moderate confidence" framing; revisit if new
  * evidence surfaces. */
 typedef enum GameStateIndex {
-    GAME_STATE_LOADING = 0,           /* loading screen / boot progress-bar widget, shared with GameBoot.c */
+    GAME_STATE_LOADING = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_COURSE_SELECT = 3,     /* RESOLVED 2026-09-05: the "pick a planet" world-select screen -
@@ -138,7 +138,7 @@ typedef enum GameStateIndex {
                                        * it never computes a ranking itself, only displays one. `update` is a
                                        * pure per-frame UI tick (pad input routed through this screen's own
                                        * `lbl_8016C46C` substate dispatch table, widget animation, shared
-                                       * fade/progress-bar ticks) - no score/hole-count field anywhere. `exit`
+                                       * screen-fade overlay/fade-state ticks) - no score/hole-count field anywhere. `exit`
                                        * is real post-round REWARD/unlock bookkeeping (course-completion
                                        * counters, sound-test/gallery unlock flags, a persistent points/money
                                        * total on `g_currentSaveSlot+0x70`) gated on the already-known rank
@@ -298,7 +298,7 @@ typedef enum GameStateIndex {
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
-                                       * seeds a progress-bar widget via MaybeSetColorFadeWidgetThresholds. `update`
+                                       * seeds the shared screen-fade overlay via MaybeSetScreenFadeOverlayThresholds. `update`
                                        * advances a wrapping `highlightPulsePhase` float (a 2D
                                        * highlight-glow pulse, not a rotation angle) by real elapsed
                                        * time (not a catch-up-tick count), polls up to 4 controllers

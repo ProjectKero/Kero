@@ -4,22 +4,22 @@
 #include "game/LanguageMenu.h"
 #include "game/HubItem.h"
 #include "game/HubTransition.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 
 extern f32 g_menuCursorScaleMin;
 extern u16 g_optionsLanguageCodes;
-extern u8 g_colorFadeWidget[0xC];
+extern u8 g_screenFadeOverlay[0xC];
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 extern u32 lbl_801436A0[4];
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
- * args read here, rest as f32 - likely read internally by MaybeSetColorFadeWidgetThresholds
+ * args read here, rest as f32 - likely read internally by MaybeSetScreenFadeOverlayThresholds
  * through the `d` pointer both call sites pass this same array as). */
 extern u32 lbl_801436B0[8];
 extern f32 lbl_8029CBE4;
@@ -35,12 +35,12 @@ extern f32 lbl_8029CC04;
  * language byte `g_gameSettings.language` - falling back to 1 if the mapped value
  * isn't 1 or 2 (a real sanity check, not a guess: both branches confirmed
  * via disasm) - applies it via the already-confirmed
- * MaybeSetLanguageStringTables, starts a brief "applying" progress-widget
+ * MaybeSetLanguageStringTables, starts a brief "applying" screen-fade overlay
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase).
  *
  * NonMatching (84.37% fuzzy, was 72.67%): same real fix as
- * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical MaybeSetColorFadeWidgetThresholds call site -
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical MaybeSetScreenFadeOverlayThresholds call site -
  * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
  * own stack and passes pointers to those local copies as the 3rd/4th
  * args, not the raw globals. Not chased further past this. */
@@ -84,17 +84,17 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
                 thresholdsA[2] = lbl_801436A0[2];
                 thresholdsA[3] = lbl_801436A0[3];
 
-                MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
+                MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
                             lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                             lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             }
-            fn_80140098(g_colorFadeWidget, 1);
+            SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
             item->initialized += 1;
         }
         return -1;
     case 2:
         fn_8012ED64(1, 0xF, 0xA, 5);
-        if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
+        if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
             return HUB_PHASE_ENTRY;
         }
         return -1;

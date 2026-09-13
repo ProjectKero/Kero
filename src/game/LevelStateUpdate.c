@@ -14,7 +14,7 @@
  * s32 since matching the real header's type changes this already-
  * matched function's generated code. */
 extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_80007774.h"
 #include "game/fn_8000D988.h"
 #include "game/fn_8000DA6C.h"
@@ -44,7 +44,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/fn_80131F4C.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/MaybeLerpColorFadeWidget.h"
+#include "game/MaybeLerpScreenFadeOverlay.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformPoint.h"
 
@@ -56,19 +56,19 @@ extern s32 g_actorManager;
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
-/* MaybeSetColorFadeWidgetThresholds's real signature is the 10-arg shape in game/
- * MaybeSetColorFadeWidgetThresholds.h (confirmed by 3 other call sites), but THIS call site's
+/* MaybeSetScreenFadeOverlayThresholds's real signature is the 10-arg shape in game/
+ * MaybeSetScreenFadeOverlayThresholds.h (confirmed by 3 other call sites), but THIS call site's
  * own compiled bytes genuinely only set up 6 registers (r3/r4/r5/r6/
  * f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth disasm),
  * even though its `mode`=2 matches one of the 10-arg callers' own mode
  * value. Real historical prototype mismatch from separate compilation,
  * not a bug - kept local. */
-extern void MaybeSetColorFadeWidgetThresholds(u8 *widget, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
+extern void MaybeSetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
  /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
-extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget - see game/LevelState.c's own use */
+extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay - see game/LevelState.c's own use */
 extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
 extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C068;
@@ -151,8 +151,8 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
  * active player's record has bit 0x1000 set in its own `+8` word and the
  * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
- * and reconfigures the shared progress-bar widget (`g_colorFadeWidget`) via
- * `MaybeSetColorFadeWidgetThresholds`/`fn_80140098` - the SAME widget `InitLevelState` sets
+ * and reconfigures the shared screen-fade overlay (`g_screenFadeOverlay`) via
+ * `MaybeSetScreenFadeOverlayThresholds`/`SetScreenFadeOverlayEasingType` - the SAME overlay `InitLevelState` sets
  * up and `game/GameBoot.c` also drives.
  *
  * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
@@ -179,7 +179,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  *
  * That "else" draw path's trail block hand-transcribes retail's own
  * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
- * `kero_ps_math_asm_blocks` memory): `MaybeLerpColorFadeWidget` fills a 4-float output
+ * `kero_ps_math_asm_blocks` memory): `MaybeLerpScreenFadeOverlay` fills a 4-float output
  * from a constant input (`lbl_8029C8DC` x4) and `ctx+0x440`, then 2
  * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
  * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
@@ -203,8 +203,8 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * array every other real caller treats it as, confirmed via direct disasm
  * at this call site - see the extern's own comment above).
  *
- * Finishes by flushing the shared progress-bar widget if dirty
- * (`MaybeDrawColorFadeWidget`), and - if a "result pending" flag (`ctx+0x8618`) is
+ * Finishes by flushing the shared screen-fade overlay if dirty
+ * (`MaybeDrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
  * set - formatting the pending message via `fn_8000D988`/`fn_8000DA6C`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
  * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
@@ -388,13 +388,13 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
-                MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
+                MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
                     lbl_8029C8C0, lbl_8029C8C4);
-                fn_80140098(g_colorFadeWidget, 2);
+                SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 2);
             }
         }
 
-        MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029C9A0);
+        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029C9A0);
         MaybeAccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
         fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }
@@ -489,7 +489,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         in4[1] = lbl_8029C8DC;
                         in4[2] = lbl_8029C8DC;
                         in4[3] = lbl_8029C8DC;
-                        MaybeLerpColorFadeWidget(out4, in4, (f32 *) (ctx + 0x440), t);
+                        MaybeLerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
                         /* Real Gekko paired-single quantized-store, undecodable
                          * by m2c (see kero_ps_math_asm_blocks memory): multiply
@@ -609,8 +609,8 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
         }
 
         if (ctx[0x8618] != 0) {

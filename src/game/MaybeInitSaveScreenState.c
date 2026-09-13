@@ -14,7 +14,7 @@
 #include "game/sweep/fn_800BEC50.h"
 #include "game/fn_800BEDD8.h"
 #include "game/MaybeMarkSlotType2.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
@@ -34,12 +34,12 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
  * game/HubTransitionEntry.c's identical local shadow. */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
-extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet */
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
 extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
-extern f32 lbl_8029EB38; /* MaybeSetColorFadeWidgetThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
+extern f32 lbl_8029EB38; /* MaybeSetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
 extern void fn_800A132C(void *ctx); /* no shared header exists project-wide for this one yet - real role not
@@ -99,10 +99,10 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * established) back to 0.
  *
  * Starts the fade-IN (opposite direction of `fn_8009EF48.c`'s own
- * fade-OUT): `MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1,
+ * fade-OUT): `MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1,
  * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
- * {0,0,0,0}, ...)`, sets `g_colorFadeWidget[3] |= 1`, flushes it via
- * `fn_80140098(g_colorFadeWidget, 1)`, clears `g_fadeStateWidget[0]`,
+ * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay[3] |= 1`, flushes it via
+ * `SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
  * and calls `MaybeSetAmbientSoundChannel(0, 6)` (the save screen's own
  * ambient loop channel - same helper game/MaybeExitSaveScreenState.c's
  * own `MaybeSetAmbientSoundChannel(0, 0)` mutes on exit). Sets
@@ -212,13 +212,13 @@ void MaybeInitSaveScreenState(void) {
         thresholdsB[2] = kSaveScreenFadeInColorEnd[2];
         thresholdsB[3] = kSaveScreenFadeInColorEnd[3];
 
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
             kSaveScreenFadeInColorEnd[2], kSaveScreenFadeInColorEnd[1], kSaveScreenFadeInColorEnd[0],
             kSaveScreenFadeInColorEnd, lbl_8029EB38, lbl_8029EB60);
     }
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 6);
     g_frameTimeNeedsReset = 1;
 }

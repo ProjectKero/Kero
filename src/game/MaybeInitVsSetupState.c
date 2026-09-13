@@ -10,11 +10,11 @@
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
 #include "m2c_macros.h"
 #include "game/fn_80063B10.h"
@@ -22,14 +22,14 @@
 extern void *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0];   /* shared progress-bar widget, see game/LevelStateUpdate.c */
-extern u8 g_fadeStateWidget[0x40];  /* shared fade widget, see game/MaybeDrawVsSetupWizard.c */
+extern u8 g_screenFadeOverlay[0xA0];   /* shared screen-fade overlay, see game/LevelStateUpdate.c */
+extern u8 g_fadeState[0x40];  /* shared fade-state struct, see game/MaybeDrawVsSetupWizard.c */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
  * `lbl_8014A720`/`lbl_8014A730` tables used identically by
- * game/LevelState.c/game/ScorecardStateInit.c's own MaybeSetColorFadeWidgetThresholds callers
+ * game/LevelState.c/game/ScorecardStateInit.c's own MaybeSetScreenFadeOverlayThresholds callers
  * (a per-state progress-bar rect/threshold quad) - here the rect/
  * threshold quad lives at +0xC..+0x28 instead of its own top-level
  * symbol, and 3 further +0x2C/+0x9C/+0x10C sub-tables feed the 3
@@ -159,12 +159,12 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *     target/rate/threshold-shaped quads) at the wizard's own
  *     +0xB24 + i*0x30.
  * 11) fn_8012ED64(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
- *     progress-bar-widget setup (MaybeSetColorFadeWidgetThresholds/fn_80140098 on
- *     g_colorFadeWidget) already established by game/LevelState.c/game/
+ *     screen-fade overlay setup (MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on
+ *     g_screenFadeOverlay) already established by game/LevelState.c/game/
  *     ScorecardStateInit.c's own identical call shape - here fed from
  *     lbl_8014A740's own +0xC..+0x28 rect/threshold quad instead of a
  *     dedicated top-level symbol.
- * 12) Clears g_fadeStateWidget's own fade timer, and - only when the
+ * 12) Clears g_fadeState's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
  *     the ambient sound channel through MaybeSetAmbientSoundChannel/
  *     MaybeUpdateAmbientSoundChannel, matching the same
@@ -492,12 +492,12 @@ void MaybeInitVsSetupState(void) {
     thresholdsB[2] = *(s32 *) (table + 0x24);
     thresholdsB[3] = *(s32 *) (table + 0x28);
 
-    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                 thresholdsB[2], thresholdsB[1], thresholdsB[0],
                 *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
 
     if (g_prevGameStateIndex != 0xC) {
         MaybeSetAmbientSoundChannel(0, 0);

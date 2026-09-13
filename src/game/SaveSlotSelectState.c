@@ -32,10 +32,10 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 #include "game/game.h"
@@ -63,8 +63,8 @@ extern void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar/growth widget, see game/AdvanceGrowState.c */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/AdvanceGrowState.c */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
@@ -179,8 +179,8 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
  * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
  * screen's own small DVD sub-asset group via fn_8009DA84 above, and
- * finally configures the shared loading/progress-bar widget (`MaybeSetColorFadeWidgetThresholds`,
- * real 10-arg signature - game/MaybeSetColorFadeWidgetThresholds.h, same
+ * finally configures the shared screen-fade overlay (`MaybeSetScreenFadeOverlayThresholds`,
+ * real 10-arg signature - game/MaybeSetScreenFadeOverlayThresholds.h, same
  * thresholdsA/thresholdsB-copied-onto-the-stack shape as game/ShopState.c's
  * own MaybeInitShopState/game/HubTransitionAwaitSaveSlotSelectLoad.c) before
  * enabling ambient sound channel 3 and requesting a frame-time reset.
@@ -196,7 +196,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * m2c guess (real 3-arg signature, include/game/fn_800BAF34.h), fixed
  * memset's dropped-first-argument m2c guess (real 3-arg
  * `memset(ctx, 0, 0x2DF9E0)`, not `memset(0, 0x2DF9E0)`), and reproduced
- * the real `MaybeSetColorFadeWidgetThresholds` 10-arg call shape (a=thresholdsB[2],
+ * the real `MaybeSetScreenFadeOverlayThresholds` 10-arg call shape (a=thresholdsB[2],
  * b=thresholdsB[1], c=thresholdsB[0], d=&thresholdsB - same pattern already
  * documented in game/HubTransitionAwaitSaveSlotSelectLoad.c's own top
  * comment) with real 16-byte-aligned stack locals for the dynamic-stack-
@@ -206,7 +206,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * function's own comment). Verified via tools/objdiff_check.py: 91.67%
  * instruction match (140 real instructions, 28 flagged - the large
  * majority plain register-number ties; one real remaining structural gap
- * is retail's `MaybeSetColorFadeWidgetThresholds` thresholdsA/thresholdsB argument-loading
+ * is retail's `MaybeSetScreenFadeOverlayThresholds` thresholdsA/thresholdsB argument-loading
  * sequence using a `lwzu`-chained addressing form for one array where this
  * compile uses individual immediate-offset loads for both - tried the
  * game/HubTransitionAwaitSaveSlotSelectLoad.c-style unrolled-straight-line
@@ -283,13 +283,13 @@ void MaybeInitSaveSlotSelectState(void) {
             thresholdsB[i] = lbl_8014C850[i];
         }
 
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                     thresholdsB[2], thresholdsB[1], thresholdsB[0], thresholdsB,
                     lbl_8029EAF0, lbl_8029EB04);
     }
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 3);
     g_frameTimeNeedsReset = 1;
 }
@@ -325,13 +325,13 @@ void MaybeInitSaveSlotSelectState(void) {
  * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
  * into 2 shared per-frame input-forwarding helpers
  * (fn_800BB594/fn_800BC998), and advances the shared grow/fade-state
- * widgets (`g_colorFadeWidget`/`g_fadeStateWidget`) when active. After the loop:
+ * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
- * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes the
- * grow/fade widgets' own pending draw calls (MaybeDrawColorFadeWidget/fn_8013F0F0, gated
+ * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
+ * own pending draw calls (MaybeDrawScreenFadeOverlay/fn_8013F0F0, gated
  * on the SAME dirty byte the earlier per-iteration advance calls check -
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
- * pattern already documented in include/game/MaybeDrawColorFadeWidget.h), restores GX
+ * pattern already documented in include/game/MaybeDrawScreenFadeOverlay.h), restores GX
  * render state and finishes the frame copy, and finally forwards
  * `frameCopyPendingPtr` to Thunk_800BEC64 when a copy is pending.
  *
@@ -356,7 +356,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * 2 independent rolls. Also moved the `handlers` (lbl_8016EFF0) base-address
  * computation from a top-of-function declaration down to immediately before
  * the loop, matching retail's real instruction placement (batched with
- * g_colorFadeWidget/g_fadeStateWidget's own base addresses there).
+ * g_screenFadeOverlay/g_fadeState's own base addresses there).
  *
  * Verified via tools/objdiff_check.py: 94.29% instruction match (224 real
  * instructions, 63 flagged). The large majority are plain register-number
@@ -371,10 +371,10 @@ void MaybeInitSaveSlotSelectState(void) {
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
- * the fn_800B9B10 call; (4) the tail `g_fadeStateWidget[0] != 0` check compiles
+ * the fn_800B9B10 call; (4) the tail `g_fadeState[0] != 0` check compiles
  * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
  * same documented addressing-mode class already flagged in include/game/
- * MaybeDrawColorFadeWidget.h. None chased further this pass. `lbl_8016EFF0`'s own 18
+ * MaybeDrawScreenFadeOverlay.h. None chased further this pass. `lbl_8016EFF0`'s own 18
  * callees and the shared hint-widget's exact field roles remain
  * undecompiled/raw-offset, same honest-first-cut bar as game/
  * UpdateVsArenaSetupState.c.
@@ -389,7 +389,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         item->pulsePhase -= 37.699112f;
     }
 
-    /* Real disasm computes this, g_colorFadeWidget's, and g_fadeStateWidget's own
+    /* Real disasm computes this, g_screenFadeOverlay's, and g_fadeState's own
      * base addresses together right here (immediately before the loop),
      * not at function entry - moved down from an earlier top-of-function
      * declaration to match (that placement pushed this load ahead of the
@@ -479,11 +479,11 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeAdvanceGrowState(g_colorFadeWidget, 1.0f / 30.0f);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeAdvanceGrowState(g_screenFadeOverlay, 1.0f / 30.0f);
         }
-        if (g_fadeStateWidget[0] != 0) {
-            MaybeUpdateFadeState(g_fadeStateWidget, 1.0f / 30.0f);
+        if (g_fadeState[0] != 0) {
+            MaybeUpdateFadeState(g_fadeState, 1.0f / 30.0f);
         }
     }
 
@@ -492,10 +492,10 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     MaybeDrawSaveSlotSelectScreen(item);
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget[0] != 0) {
+    if (g_fadeState[0] != 0) {
         fn_8013F0F0();
     }
     MaybeRestoreRenderState();
@@ -523,7 +523,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * FreeRecordHeapBuffers - NOT the generic fn_800BAFC4 teardown other
  * widgets use), the help-overlay handle (+0x18, fn_800BC618), the
  * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
- * (+0x50, plain GameHeapFree), the shared grow/fade-state widgets
+ * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
  * (fn_800BB260/fn_800BC7EC - same pair MaybeInitSaveSlotSelectState opens
  * with), and finally the whole `lbl_8029C168` block itself.
  *

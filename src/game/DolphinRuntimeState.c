@@ -36,8 +36,8 @@
  * for the full derivation) rather than a raw u8[0x40] - this is a real
  * array of 8 per-hardware-channel entries, not a single struct. */
 
-u8 g_fadeStateWidget[0x40];
-u8 g_colorFadeWidget[0xA0];
+u8 g_fadeState[0x40];
+u8 g_screenFadeOverlay[0xA0];
 u8 lbl_802625C0[0xC];
 u8 g_levelTransitionParams[0xAC];
 u8 lbl_80262678[0x40];

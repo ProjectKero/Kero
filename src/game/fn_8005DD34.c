@@ -15,7 +15,7 @@
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 
 extern void *g_actorManager;
 
@@ -51,13 +51,13 @@ extern f32 lbl_8029DBA8;
 extern f32 lbl_8029DBC8;
 
 /* Real type disagrees with game/PicwickState.c's own `extern void *
- * g_colorFadeWidget;` (that file dereferences its STORED VALUE as a pointer;
+ * g_screenFadeOverlay;` (that file dereferences its STORED VALUE as a pointer;
  * ground-truth disasm here instead takes ITS OWN ADDRESS - a fixed
  * lis/addi constant, no load - and reads its first byte directly). Not
  * reconciled across files, out of this function's own scope - kept as
  * ground truth requires here. */
-extern u8 g_colorFadeWidget;
-extern s8 g_fadeStateWidget;
+extern u8 g_screenFadeOverlay;
+extern s8 g_fadeState;
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
  * 4, see game/PicwickMenuGrid.c's own top comment for the full screen
@@ -70,8 +70,8 @@ extern s8 g_fadeStateWidget;
 /* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
 /* the OPTIONS tab's own draw half - gated on state+0x30 */
 /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
-/* real signature: include/game/MaybeDrawColorFadeWidget.h - gated on g_colorFadeWidget's own first byte, still unclaimed */
-/* gated on g_fadeStateWidget, still unclaimed */
+/* real signature: include/game/MaybeDrawScreenFadeOverlay.h - gated on g_screenFadeOverlay's own first byte, still unclaimed */
+/* gated on g_fadeState, still unclaimed */
 
 /**
  * @note Address: 0x8005DD34
@@ -126,9 +126,9 @@ extern s8 g_fadeStateWidget;
  *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
  *     own per-mode dispatch recomputes every frame) is set, draws an
  *     extra overlay via the still-unclaimed fn_8005EE90.
- *  9. 2 independent, unrelated flag-gated calls: `g_colorFadeWidget`'s own
- *     first byte gates MaybeDrawColorFadeWidget(&g_colorFadeWidget) (still unclaimed);
- *     `g_fadeStateWidget` gates fn_8013F0F0() (still unclaimed, no args).
+ *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
+ *     first byte gates MaybeDrawScreenFadeOverlay(&g_screenFadeOverlay) (still unclaimed);
+ *     `g_fadeState` gates fn_8013F0F0() (still unclaimed, no args).
  * 10. Restores render state and finishes the frame copy
  *     (MaybeRestoreRenderState, MaybeFinishFrameCopy).
  *
@@ -140,7 +140,7 @@ extern s8 g_fadeStateWidget;
  * cross-checked directly against ground-truth disasm. NonMatching, honest
  * first cut for a function this size - the 4 still-unclaimed sibling draw
  * helpers (fn_8005E0DC/fn_8005E240/fn_8005EA24/fn_8005EE90) and the 2
- * still-unclaimed flag-gated calls (MaybeDrawColorFadeWidget/fn_8013F0F0) are left as
+ * still-unclaimed flag-gated calls (MaybeDrawScreenFadeOverlay/fn_8013F0F0) are left as
  * well-evidenced externs rather than chased transitively, matching this
  * project's established scope convention for a cluster this size.
  */
@@ -250,10 +250,10 @@ void fn_8005DD34(void *state) {
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
     }
 
-    if (g_colorFadeWidget != 0) {
-        MaybeDrawColorFadeWidget(&g_colorFadeWidget);
+    if (g_screenFadeOverlay != 0) {
+        MaybeDrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget != 0) {
+    if (g_fadeState != 0) {
         fn_8013F0F0();
     }
 

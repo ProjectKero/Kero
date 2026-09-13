@@ -14,7 +14,7 @@
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_80134D70.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
@@ -29,7 +29,7 @@ extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template reco
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
 extern u8 lbl_80262718[0x3C0]; /* real backing storage, see game/DolphinRuntimeState.c/game/fn_800AD458.c's own use */
-extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget, see game/LevelState.c's own use */
+extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelState.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern f32 lbl_8014C7E0[4]; /* a real rect/threshold-pair, StrokePlay's own copy of the same shape as game/LevelStateAttractMode.c's own lbl_8014C810 */
 extern f32 lbl_8014C7F0[4]; /* a 2nd real rect, StrokePlay's own copy of game/LevelStateAttractMode.c's own lbl_8014C820 */
@@ -135,8 +135,8 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
  * `fn_80007C20`/`fn_8006D57C`/`fn_800BDC60`/`AllocScaleRecord`/
- * `MaybeSetColorFadeWidgetThresholds` tail sequence, and the shared progress-bar widget
- * (`g_colorFadeWidget`) setup. One real ORDERING difference from Attract Mode:
+ * `MaybeSetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
+ * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
  * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
@@ -422,11 +422,11 @@ void InitLevelStateStrokePlay(void) {
     rectB[1] = (s32) lbl_8014C7F0[1];
     rectB[2] = (s32) lbl_8014C7F0[2];
     rectB[3] = (s32) lbl_8014C7F0[3];
-    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, rectA, rectB,
+    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
         (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], rectB,
         lbl_8029E8B4, lbl_8029E8B8);
 
-    g_colorFadeWidget[3] |= 1;
+    g_screenFadeOverlay[3] |= 1;
     *(s32 *) (ctx + 0x11C) = 0;
     *(s32 *) (ctx + 0x7C) = 0;
 

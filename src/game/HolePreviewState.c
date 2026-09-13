@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
@@ -12,12 +12,12 @@
 #include "game/MaybeInitHolePreviewState.h"
 #include "game/AmbientSoundChannel.h"
 
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern u8 g_stateAssetTable[0xD0];
 extern void SetDvdReadMode(s32 mode);
 extern void SetSyncDvdRead(void);
-extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeThunk.c) - this call site's own dead-r3 setup reproduced as a 1-arg local extern, same technique game/OptionsMenu.c's own copy of this extern already documents */
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
 
@@ -32,8 +32,8 @@ extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real
  * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_actorManager,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
  * per-state-entry DVD-load pattern game/MaybeInitVsArenaState.c's own
- * comment already documents), sets up the shared g_colorFadeWidget
- * fade-in (same MaybeSetColorFadeWidgetThresholds_6arg kind=1
+ * comment already documents), sets up the shared g_screenFadeOverlay
+ * fade-in (same MaybeSetScreenFadeOverlayThresholds_6arg kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * game/SoundTestState.c's own MaybeInitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
@@ -68,12 +68,12 @@ void MaybeInitHolePreviewState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
     }
 
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
 
     saveSlot = (SaveSlotData *) g_currentSaveSlot;
     Thunk_800CC608(!(saveSlot->flags & 1));

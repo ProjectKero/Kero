@@ -69,13 +69,13 @@ extern PadSlot* g_padStatus;
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
- * 0/4/8 (both f32) touched here. Field 0 (u8, via MaybeDrawColorFadeWidget's caller
+ * 0/4/8 (both f32) touched here. Field 0 (u8, via MaybeDrawScreenFadeOverlay's caller
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
-extern u8 g_colorFadeWidget[0xC];
+extern u8 g_screenFadeOverlay[0xC];
 
 /* Real "suppress in-game text/pad rendering, per-state update, and normal
  * VI frame-swap" guard flag (named g_frameUpdateSuspended - see
@@ -106,14 +106,14 @@ extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sda
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
 extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetTextTarget body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/g_colorFadeWidget's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
+extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/g_screenFadeOverlay's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
  * ~3MB scratch blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real
  * completion condition is met (a timer for stage 0, an elapsed-vs-target
- * progress compare via MaybeAdvanceGrowState/g_colorFadeWidget for stages 2 and 10, the
+ * progress compare via MaybeAdvanceGrowState/g_screenFadeOverlay for stages 2 and 10, the
  * real interactive language-select menu - see UpdateLanguageSelectMenu's
  * own comment - for stage 3, which only runs on the very first boot: this
  * is the ONE-TIME, non-state-machine "language menu right after the boot
@@ -189,7 +189,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  * down into 3 independent pieces:
  * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
  *    already uses the exact same r25-r31 role set as retail (jump-table
- *    byte offset, scratch pointer, done flag, tableOffset, &g_colorFadeWidget
+ *    byte offset, scratch pointer, done flag, tableOffset, &g_screenFadeOverlay
  *    cache, scratch's upper-immediate cache for the 0x2E31F0 access, and
  *    the 0x4330 float-conversion constant) but with 4 of the 7 roles
  *    rotated onto different specific register numbers than retail (e.g.
@@ -207,8 +207,8 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *    load and r3 for the store) - a pure instruction-scheduling choice
  *    between 2 provably-independent globals, not reproducible by
  *    reordering the (already source-correct) statements themselves.
- * 3. One `lbzu r0,g_colorFadeWidget@l(r3)` (update-form) vs our plain `lbz` for
- *    `if (g_colorFadeWidget[0] != 0)` - a single opcode-choice difference with a
+ * 3. One `lbzu r0,g_screenFadeOverlay@l(r3)` (update-form) vs our plain `lbz` for
+ *    `if (g_screenFadeOverlay[0] != 0)` - a single opcode-choice difference with a
  *    no-op update (offset 0), tried several equivalent access-expression
  *    rewrites with no effect.
  * A 4th, SEPARATE and already-documented-elsewhere residual also touches
@@ -309,8 +309,8 @@ void MaybeRunBootSequence(void) {
                 break;
             case BOOT_STAGE_HEAP_LOAD:
                 fn_80005724(scratch);
-                MaybeAdvanceGrowState(g_colorFadeWidget, elapsedSeconds / kBootLoadProgressDurationSeconds);
-                if (*(f32*) (g_colorFadeWidget + 4) >= *(f32*) (g_colorFadeWidget + 8)) {
+                MaybeAdvanceGrowState(g_screenFadeOverlay, elapsedSeconds / kBootLoadProgressDurationSeconds);
+                if (*(f32*) (g_screenFadeOverlay + 4) >= *(f32*) (g_screenFadeOverlay + 8)) {
                     if (scratch[2] != 0) {
                         MaybeSubmitCardUnmountJob(0);
                         scratch[2] = 0;
@@ -370,8 +370,8 @@ void MaybeRunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD:
-                MaybeAdvanceGrowState(g_colorFadeWidget, elapsedSeconds);
-                if (*(f32*) (g_colorFadeWidget + 4) >= *(f32*) (g_colorFadeWidget + 8)) {
+                MaybeAdvanceGrowState(g_screenFadeOverlay, elapsedSeconds);
+                if (*(f32*) (g_screenFadeOverlay + 4) >= *(f32*) (g_screenFadeOverlay + 8)) {
                     done = TRUE;
                     SetSyncDvdRead();
                 }
@@ -386,8 +386,8 @@ void MaybeRunBootSequence(void) {
             } else {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
-            if (g_colorFadeWidget[0] != 0) {
-                MaybeDrawColorFadeWidget(g_colorFadeWidget);
+            if (g_screenFadeOverlay[0] != 0) {
+                MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
             }
             MaybeRestoreRenderState();
             MaybeFinishFrameCopy();

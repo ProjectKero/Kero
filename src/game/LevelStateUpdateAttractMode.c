@@ -33,16 +33,16 @@
 #include "game/fn_8004E574.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80140A30.h"
-#include "game/MaybeLerpColorFadeWidget.h"
+#include "game/MaybeLerpScreenFadeOverlay.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern u8 g_colorFadeWidget[0xA0]; /* the shared progress-bar widget, see game/LevelStateUpdate.c's own use */
+extern u8 g_screenFadeOverlay[0xA0]; /* the shared screen-fade overlay, see game/LevelStateUpdate.c's own use */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
@@ -347,7 +347,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             fn_800BC998(trg0, lbl_8029EA78);
         }
 
-        MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029EA78);
+        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(s32 *) (ctx + 0x85F4), lbl_8029EA78);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
@@ -480,7 +480,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                MaybeLerpColorFadeWidget(out4, in4, (f32 *) (ctx + 0x440), t);
+                MaybeLerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
                 {
                     register f32 ps0, ps1, ps2;
@@ -543,8 +543,8 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
 
     MaybeRestoreRenderState();

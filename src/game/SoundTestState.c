@@ -5,14 +5,14 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
 
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed */
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
-extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 
 /* Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings). Real logic confirmed
@@ -52,11 +52,11 @@ void MaybeExitSoundTestState(void) {
  * substructure fetched from `g_actorManager+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via still-undecompiled
- * fn_800BDC50/fn_8012ED64, and finally sets up the shared g_colorFadeWidget
- * fade-in via the newly-landed MaybeSetColorFadeWidgetThresholds_6arg
+ * fn_800BDC50/fn_8012ED64, and finally sets up the shared g_screenFadeOverlay
+ * fade-in via the newly-landed MaybeSetScreenFadeOverlayThresholds_6arg
  * (kind=1, thresholds {0,0,0,1}->{0,0,0,0} - opaque-black-to-transparent,
  * same real pooled constants confirmed via direct DOL float read) and
- * fn_80140098(widget, 1).
+ * SetScreenFadeOverlayEasingType(overlay, 1).
  *
  * NonMatching: every confirmed-named callee/global matches disasm exactly;
  * fn_800BDC50/fn_8012ED64's own real roles are unconfirmed (kept opaque,
@@ -93,11 +93,11 @@ void MaybeInitSoundTestState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
     }
 
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
 
-    g_fadeStateWidget[0] = 0;
+    g_fadeState[0] = 0;
 }

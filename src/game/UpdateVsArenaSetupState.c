@@ -18,7 +18,7 @@
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 
-extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget, see game/LevelStateUpdate.c */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/LevelStateUpdate.c */
 
 /* Real lookup tables for VS Mode's player-setup wizard: lbl_802502B0 (0x50
  * bytes) holds several small byte tables - a character->default-frog
@@ -972,7 +972,7 @@ loop_316:
         }
         state->unk54 += 1;
         fn_800AD144(g_actorManager, lbl_8029EEC4);
-        MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029EEC4);
+        MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029EEC4);
         catchUpIndex += 1;
         goto loop_316;
     }

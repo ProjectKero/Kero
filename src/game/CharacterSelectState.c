@@ -17,7 +17,7 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80140A30.h"
 #include "game/fn_800AD458.h"
@@ -27,13 +27,13 @@
 #include "game/DrawQuad.h"
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
 #include "game/fn_800BAFC4.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
 #include "game/StoreDualSlotValue.h"
@@ -66,13 +66,13 @@ extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern u8 g_fadeStateWidget[0x40];
-extern u8 g_colorFadeWidget[0xA0]; /* shared ambient "grow state" progress-bar widget */
+extern u8 g_fadeState[0x40];
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay - also reused as a non-visual elapsed/duration "GrowState" completion timer, see memory kero_lbl_80262520_grow_widget_mechanism */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
-extern s32 lbl_8014A9A0[4]; /* real rodata source array for MaybeSetColorFadeWidgetThresholds's own 2nd threshold-group argument */
-extern s32 lbl_8014A9B0[4]; /* real rodata source array for MaybeSetColorFadeWidgetThresholds's own 1st threshold-group argument */
+extern s32 lbl_8014A9A0[4]; /* real rodata source array for MaybeSetScreenFadeOverlayThresholds's own 2nd threshold-group argument */
+extern s32 lbl_8014A9B0[4]; /* real rodata source array for MaybeSetScreenFadeOverlayThresholds's own 1st threshold-group argument */
 
 /* Real per-call-site 4-arg shape of MaybeFlushMessageTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
@@ -86,11 +86,11 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for MaybeSetColorFadeWid
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags);
 
 /* Real per-call-site 4-word rodata source pair for
- * MaybeCharacterSelectConfirmPhase's own MaybeSetColorFadeWidgetThresholds setup call - CONFIRMED
+ * MaybeCharacterSelectConfirmPhase's own MaybeSetScreenFadeOverlayThresholds setup call - CONFIRMED
  * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
- * for the SAME MaybeSetColorFadeWidgetThresholds(widget, 2, ...) "kind 2 = non-visual completion
+ * for the SAME MaybeSetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 extern s32 lbl_8014A9C0[4];
 extern s32 lbl_8014A9D0[4];
@@ -101,12 +101,12 @@ extern s32 lbl_8014A9D0[4];
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
- * 1. Real behavior: the exact same MaybeSetColorFadeWidgetThresholds/fn_80140098 "loading-bar
+ * 1. Real behavior: the exact same MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType "loading-bar
  * completion gate" idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
- * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical g_colorFadeWidget widget,
+ * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
  * identical kind=2 call shape, identical ">=" progress-fill test). On its
  * own first tick (state->unk2==0, reset by the phase change into here) it
- * sets up the shared progress-bar widget once; every tick after that it
+ * sets up the shared overlay once; every tick after that it
  * checks whether the bar has filled, and once it has, queues the actual
  * game-state transition (`g_nextGameStateIndex = GAME_STATE_LOGO`,
  * `g_gameStateFlags |= 0x1000`) and leaves this whole state entirely via
@@ -132,14 +132,14 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
         thresholdsB[1] = lbl_8014A9D0[1];
         thresholdsB[2] = lbl_8014A9D0[2];
         thresholdsB[3] = lbl_8014A9D0[3];
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 2, thresholdsA, thresholdsB,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
             lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
             lbl_8029E54C, lbl_8029E558);
-        fn_80140098(g_colorFadeWidget, 1);
+        SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
 
-    if (*(f32 *) (g_colorFadeWidget + 4) >= *(f32 *) (g_colorFadeWidget + 8)) {
+    if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
         g_nextGameStateIndex = GAME_STATE_LOGO;
         g_gameStateFlags |= 0x1000;
     }
@@ -482,14 +482,14 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         groupA[1] = lbl_8014A9B0[1];
         groupA[2] = lbl_8014A9B0[2];
         groupA[3] = lbl_8014A9B0[3];
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, groupB, groupA,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, groupB, groupA,
             lbl_8014A9B0[2], lbl_8014A9B0[1], lbl_8014A9B0[0], (void *) lbl_8014A9A0[3],
             lbl_8029E54C, lbl_8029E540);
     }
 
     g_frameTimeNeedsReset = 1;
-    g_colorFadeWidget[3] |= 1;
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    g_fadeState[0] = 0;
 }
 
 /* See game/CharacterSelectState.h for the full writeup. */
@@ -565,11 +565,11 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         fn_800AD144(actorManager, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
         fn_800BC998(input, lbl_8029E564);
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029E564);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E564);
         }
-        if (g_fadeStateWidget[0] != 0) {
-            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029E564);
+        if (g_fadeState[0] != 0) {
+            MaybeUpdateFadeState(g_fadeState, lbl_8029E564);
         }
     }
 
@@ -609,10 +609,10 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     fn_800BB32C();
     fn_800BC8B8();
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget[0] != 0) {
+    if (g_fadeState[0] != 0) {
         fn_8013F0F0();
     }
     MaybeRestoreRenderState();

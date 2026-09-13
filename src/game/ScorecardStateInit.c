@@ -7,8 +7,8 @@
 #include "game/game.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/AmbientSoundChannel.h"
 
 extern s32 g_actorManager;
@@ -17,9 +17,9 @@ extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
-extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own MaybeSetColorFadeWidgetThresholds callers */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct */
+extern s32 lbl_8014A720[4];  /* rect/threshold array, same shape as game/LevelState.c's own MaybeSetScreenFadeOverlayThresholds callers */
 extern s32 lbl_8014A730[4];
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
@@ -108,8 +108,8 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * UI panel records (`ctx+0x30`/`+0xC0`/`+0x150`) and a further block of
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
  * the viewport (`g_actorManager+0xC`) via `fn_800BDC50`, and configures the
- * shared progress-bar widget (`g_colorFadeWidget`, via `MaybeSetColorFadeWidgetThresholds`/
- * `fn_80140098`) plus an ambient sound channel (`MaybeSetAmbientSoundChannel`)
+ * shared screen-fade overlay (`g_screenFadeOverlay`, via `MaybeSetScreenFadeOverlayThresholds`/
+ * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`MaybeSetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
  * NonMatching, 46.8% -> 72.6% fuzzy this pass, driven entirely by real
@@ -433,13 +433,13 @@ void MaybeInitScorecardState(void) {
         thresholdsA[2] = lbl_8014A720[2];
         thresholdsA[3] = lbl_8014A720[3];
 
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                     lbl_8014A730[2], lbl_8014A730[1], lbl_8014A730[0], lbl_8014A730,
                     lbl_8029E210, lbl_8029E250);
     }
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 0xE);
 
     g_frameTimeNeedsReset = 1;

@@ -10,7 +10,7 @@
 #include "game/fn_800ACD78.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_80129A10.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
@@ -34,8 +34,8 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
 extern BottleCapEntry *g_activeBottleCapTable;
 
-extern u8 g_colorFadeWidget; /* a shared progress-bar widget flag byte, see game/LevelStateUpdate.c's own use */
-extern u8 g_fadeStateWidget; /* sibling flag byte, same shape as g_colorFadeWidget */
+extern u8 g_screenFadeOverlay; /* the shared screen-fade overlay's own flag byte, see game/LevelStateUpdate.c's own use */
+extern u8 g_fadeState; /* sibling flag byte, same shape as g_screenFadeOverlay */
 
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
@@ -141,8 +141,8 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     that growth value plus fixed offsets - matches a 640x480 render
  *     target.
  *  6. Runs 2 independent one-shot widget-flush hooks
- *     (`MaybeDrawColorFadeWidget`/`fn_8013F0F0`) gated by their own flag bytes
- *     (`g_colorFadeWidget`/`g_fadeStateWidget`), then finishes the frame.
+ *     (`MaybeDrawScreenFadeOverlay`/`fn_8013F0F0`) gated by their own flag bytes
+ *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
  * NonMatching (74.4% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
  * control flow, field offsets and call arguments cross-checked directly
@@ -298,10 +298,10 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         }
     }
 
-    if (g_colorFadeWidget != 0) {
-        MaybeDrawColorFadeWidget(&g_colorFadeWidget);
+    if (g_screenFadeOverlay != 0) {
+        MaybeDrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget != 0) {
+    if (g_fadeState != 0) {
         fn_8013F0F0();
     }
 

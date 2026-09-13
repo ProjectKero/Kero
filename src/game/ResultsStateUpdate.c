@@ -35,11 +35,11 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx[0] */
 
-extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget, see game/LevelState.c's own use */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade widget, see game/DolphinRuntimeState.c's own definition */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/LevelState.c's own use */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/DolphinRuntimeState.c's own definition */
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
-extern void MaybeDrawColorFadeWidget(u8 *widget);
+extern void MaybeDrawScreenFadeOverlay(u8 *overlay);
 
 /**
  * @note Address: 0x800710A4
@@ -73,15 +73,15 @@ extern void MaybeDrawColorFadeWidget(u8 *widget);
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
  * (`fn_800BB594`/`fn_800BC998`, passed 0 instead of the real `trg` bits
  * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
- * transition/overlay flag is active) plus the 2 shared progress-bar/fade
- * widgets (`g_colorFadeWidget`/`g_fadeStateWidget`).
+ * transition/overlay flag is active) plus the 2 shared fade structs
+ * (`g_screenFadeOverlay`/`g_fadeState`).
  *
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`MaybeResetTextWindows`/`fn_800ACD78`/
  * `MaybeSetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`fn_800BB32C`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
- * 2 shared widgets (`MaybeDrawColorFadeWidget`/`fn_8013F0F0`) before restoring render
+ * 2 shared fade structs (`MaybeDrawScreenFadeOverlay`/`fn_8013F0F0`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
  * every other top-level state's own `update` uses.
  *
@@ -151,11 +151,11 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_800BB594(trg, lbl_8029E010);
         fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeAdvanceGrowState(g_colorFadeWidget, lbl_8029E010);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeAdvanceGrowState(g_screenFadeOverlay, lbl_8029E010);
         }
-        if (g_fadeStateWidget[0] != 0) {
-            MaybeUpdateFadeState(g_fadeStateWidget, lbl_8029E010);
+        if (g_fadeState[0] != 0) {
+            MaybeUpdateFadeState(g_fadeState, lbl_8029E010);
         }
     }
 
@@ -167,10 +167,10 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
 
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget[0] != 0) {
+    if (g_fadeState[0] != 0) {
         fn_8013F0F0();
     }
 

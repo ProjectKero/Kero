@@ -10,7 +10,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/fn_800ACD78.h"
 #include "game/fn_8013F0F0.h"
-#include "game/MaybeDrawColorFadeWidget.h"
+#include "game/MaybeDrawScreenFadeOverlay.h"
 
 extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
@@ -18,8 +18,8 @@ extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
-extern u8 g_colorFadeWidget[0xA0]; /* shared "grow state" progress-bar widget, see game/CharacterSelectState.c's own extern comment */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade-state widget, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029E020;
 extern f32 lbl_8029E024;
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED via game/DrawHolePreviewModeSelector.c/include/game/LanguageStringTables.h */
@@ -68,8 +68,8 @@ extern void fn_80072974(void *state);
  * strongly suggesting +0x10 == 3 is an insufficient-funds result and
  * ==4 is an inventory-full result) for case 3, and both that box AND a
  * fn_80072974(state) call for case 4 (case 11 only calls fn_80072974).
- * Finishes with the same shared "flush progress-bar/fade widgets, then
- * finish the frame" tail every other GAME_STATE_*'s own `update` uses
+ * Finishes with the same shared "flush the screen-fade overlay/fade-state
+ * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
  * verbatim (see game/ShopStateUpdate.c's own comment for the identical
  * sequence).
  *
@@ -219,10 +219,10 @@ void MaybeUpdateGashaponState(s32 arg) {
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
         MaybeSetTextRenderState();
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
         }
-        if (g_fadeStateWidget[0] != 0) {
+        if (g_fadeState[0] != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

@@ -17,8 +17,8 @@ extern s32 g_actorManager;
 extern s32 g_frameUpdateSuspended;
 extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
-extern u8 g_colorFadeWidget[0xA0];  /* shared progress-bar widget */
-extern u8 g_fadeStateWidget[0x40];  /* shared fade widget */
+extern u8 g_screenFadeOverlay[0xA0];  /* shared screen-fade overlay */
+extern u8 g_fadeState[0x40];  /* shared fade-state struct */
 extern VsSetupStringTable *g_activeVsSetupStringTable;     /* real shape CONFIRMED 2026-09-11 - only its own `modeDescription[2]` field (the Sudden-Death ruleset blurb) is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument, see include/game/LanguageStringTables.h */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
@@ -26,7 +26,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this state's own not-yet-decompiled per-frame tick/populate step - fills in the ctx->0x18/0x1E/0x1F fields this function reads */
-extern void MaybeDrawColorFadeWidget(u8 *widget);
+extern void MaybeDrawScreenFadeOverlay(u8 *overlay);
 
 /**
  * @note Address: 0x800749B0
@@ -80,7 +80,7 @@ extern void MaybeDrawColorFadeWidget(u8 *widget);
  * higher/lower total" ranking computation - no `<`/`>` comparison of
  * these 2 fields was found, here or anywhere else in this investigation.
  *
- * After the tab draw: ticks the 2 shared progress-bar/fade widgets and
+ * After the tab draw: ticks the 2 shared fade structs and
  * restores render state/finishes the frame copy, the same closing
  * sequence every other top-level state's own `update` uses.
  *
@@ -198,10 +198,10 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             fn_80074C78(ctx);
         }
 
-        if (g_colorFadeWidget[0] != 0) {
-            MaybeDrawColorFadeWidget(g_colorFadeWidget);
+        if (g_screenFadeOverlay[0] != 0) {
+            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
         }
-        if (g_fadeStateWidget[0] != 0) {
+        if (g_fadeState[0] != 0) {
             fn_8013F0F0();
         }
 

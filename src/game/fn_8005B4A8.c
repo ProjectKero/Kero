@@ -20,14 +20,14 @@ extern PadSlot *g_padStatus;
  * onward), just not yet modeled as a named struct here (matching that
  * file's own established convention for this state block). */
 
-/* Shared "progress-bar widget" - see game/SetProgressBarWidgetMode.c and
+/* Shared screen-fade overlay - see game/SetScreenFadeOverlayEasingType.c and
  * game/PicwickState.c's own comment (which declares this the same way).
  * Ground-truth disasm confirms this call site takes its ADDRESS (a
  * fixed lis/addi constant, no load) rather than dereferencing its own
  * stored value - PicwickState.c's own usage pattern is the reverse
- * (reads *g_colorFadeWidget as a pointer) - not reconciled here, out of this
+ * (reads *g_screenFadeOverlay as a pointer) - not reconciled here, out of this
  * function's own scope; kept exactly as ground truth requires. */
-extern void *g_colorFadeWidget;
+extern void *g_screenFadeOverlay;
 
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
@@ -113,8 +113,8 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
  *     then advances to state 2; state 2 keeps counting until it exceeds
  *     `lbl_8029DB9C`, then resets to state 0 (idle); any other value
  *     resets straight to 0.
- *  9. Unconditionally ticks the shared progress-bar widget
- *     (`g_colorFadeWidget`, see game/SetProgressBarWidgetMode.c) via
+ *  9. Unconditionally ticks the shared screen-fade overlay
+ *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
  *     MaybeAdvanceGrowState, reusing the SAME `lbl_8029DB94` per-frame
  *     delta as every widget above.
  *
@@ -257,6 +257,6 @@ void fn_8005B4A8(void *state, s32 frames) {
             break;
         }
 
-        MaybeAdvanceGrowState(&g_colorFadeWidget, lbl_8029DB94);
+        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029DB94);
     }
 }

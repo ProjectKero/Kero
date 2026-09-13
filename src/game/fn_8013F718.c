@@ -19,7 +19,7 @@ extern f32 lbl_8029FF24; /* 0.001f */
  * struct shape as the array-of-4 pad-rumble "channel" struct those
  * operate on (fn_8013F7B8/fn_8013F894 iterate `lbl_8029C068[0..3]`,
  * each entry 0x24 bytes), but called here on a single 0x40-byte
- * instance (`g_fadeStateWidget`, a shared UI fade-state widget - see
+ * instance (`g_fadeState`, a shared UI fade-state struct - see
  * game/CharacterSelectState.c's own extern comment) from
  * game/ResultsState.c, game/CourseSelectStateInit.c,
  * game/MaybeUpdateCourseSelectTransitionOut.c and

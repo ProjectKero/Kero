@@ -3,7 +3,7 @@
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SaveSlotState.h"
 #include "game/GameHeap.h"
@@ -11,15 +11,15 @@
 
 extern void *g_actorManager;
 extern u8 g_frameTimeNeedsReset;
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern void fn_800BB260(void); /* real void(void) - see game/MaybeExitSlideshowState.c's own extern comment for the confirmation history */
 extern void fn_800BC7EC(void);
 extern void SetDvdReadMode(s32 mode);
 extern void SetSyncDvdRead(void);
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags); /* real 4-arg shape - see game/HubTransitionEntry.c's own local extern comment for why this differs from the shared 3-arg header */
 extern void fn_8013FC14(s32 *arg0, s32 arg1); /* game/SetIndirectWord.c */
-extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded to LoadDvdAssetEntry - sibling of lbl_8029BC60 used elsewhere */
 
 /**
@@ -36,7 +36,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * message texture cache via MaybeFlushMessageTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
  * slot's own SaveSlotData.flags bit 1) via fn_8013FC14, sets up the
- * shared g_colorFadeWidget fade-in (same MaybeSetColorFadeWidgetThresholds_6arg
+ * shared g_screenFadeOverlay fade-in (same MaybeSetScreenFadeOverlayThresholds_6arg
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * MaybeInitSoundTestState/MaybeInitHolePreviewState, this time with
  * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
@@ -85,12 +85,12 @@ void MaybeInitSlideshowState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
+        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
     }
 
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
 
     MaybeSetAmbientSoundChannel(0, 3);
 

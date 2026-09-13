@@ -8,7 +8,7 @@
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/fn_8012C2B0.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8006E3DC.h"
@@ -17,7 +17,7 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_8012D2B4.h"
-#include "game/SetProgressBarWidgetMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 
@@ -59,8 +59,8 @@
  * from `lbl_8016B738[1]` (the SAME per-tab table game/ShopMenuGrid.c's
  * own tail block blends toward every frame - this seeds tab 1's target
  * as the initial value, since `ctx->1` = 1 here), and finally configures
- * the shared loading/progress-bar widget (`MaybeSetColorFadeWidgetThresholds`, real 10-arg
- * signature - game/MaybeSetColorFadeWidgetThresholds.h) before enabling ambient sound channel 5.
+ * the shared screen-fade overlay (`MaybeSetScreenFadeOverlayThresholds`, real 10-arg
+ * signature - game/MaybeSetScreenFadeOverlayThresholds.h) before enabling ambient sound channel 5.
  *
  * NonMatching, honest first-cut: control flow/field-offsets/call-args
  * cross-checked against direct disasm
@@ -76,7 +76,7 @@
  * history for the general writeup). (1) Retail's dynamic-stack-alignment
  * prologue (`clrlwi`/`subfic`/`stwux`, vs this compile's plain `stwu`) is
  * now reproduced exactly: `thresholdsA`/`thresholdsB` below (the 2 rects
- * passed to the tail `MaybeSetColorFadeWidgetThresholds` call) are declared as real 16-byte-
+ * passed to the tail `MaybeSetScreenFadeOverlayThresholds` call) are declared as real 16-byte-
  * aligned stack locals (`__attribute__((aligned(16)))`, this project's
  * established convention - see game/DrawItemListSetup.c) instead of plain
  * `s32[4]`s, which forces MWCC to emit retail's real dynamic realignment.
@@ -188,8 +188,8 @@ void MaybeInitShopState(void) {
     extern void *lbl_8029C0D0;
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
-    extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
-    extern u8 g_fadeStateWidget[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
+    extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+    extern u8 g_fadeState[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
     extern s32 lbl_8014A290[4];   /* .rodata */
@@ -198,7 +198,7 @@ void MaybeInitShopState(void) {
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `lbl_8029DCD4` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
     extern void *StoreFontAtlasFieldGlobal(void); /* game/StoreFontAtlasFieldGlobal.c's own C source declares this `void` (and its body is TRUE 100% as such) - but its real compiled body leaves r3 = &lbl_8016C378 at every return (the last value computed, never explicitly returned), which THIS caller genuinely relies on. Declared here with its real observed return type instead of touching the already-Matching original. */
 /* still-unclaimed (0x1D8 bytes) - out of scope this pass */
-/* TRUE 100% elsewhere, see game/SetProgressBarWidgetMode.c */
+/* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
 
     extern f32 lbl_8029DCD4, lbl_8029DCE4, lbl_8029DD84, lbl_8029DD88;
     extern f32 lbl_8029DD34, lbl_8029DD40, lbl_8029DD60;
@@ -416,13 +416,13 @@ void MaybeInitShopState(void) {
             thresholdsB[i] = lbl_8014A2A0[i];
         }
 
-        MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                     lbl_8014A2A0[2], lbl_8014A2A0[1], lbl_8014A2A0[0], lbl_8014A2A0,
                     lbl_8029DCD4, lbl_8029DD84);
     }
-    M2C_FIELD(g_colorFadeWidget, u8 *, 3) = M2C_FIELD(g_colorFadeWidget, u8 *, 3) | 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    M2C_FIELD(g_screenFadeOverlay, u8 *, 3) = M2C_FIELD(g_screenFadeOverlay, u8 *, 3) | 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 5);
 }
 

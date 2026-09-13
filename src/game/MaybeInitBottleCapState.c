@@ -7,7 +7,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetColorFadeWidgetThresholds.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_8012D2B4.h"
@@ -17,12 +17,12 @@ extern void *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&lbl_80262AD8[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
 
-extern s32 lbl_8014A9E0[4]; /* .rodata, fed to MaybeSetColorFadeWidgetThresholds's own thresholdsA slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_colorFadeWidget for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
-extern s32 lbl_8014A9F0[4]; /* .rodata, fed to MaybeSetColorFadeWidgetThresholds's own thresholdsB slot, see lbl_8014A9E0 */
+extern s32 lbl_8014A9E0[4]; /* .rodata, fed to MaybeSetScreenFadeOverlayThresholds's own thresholdsA slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_screenFadeOverlay for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
+extern s32 lbl_8014A9F0[4]; /* .rodata, fed to MaybeSetScreenFadeOverlayThresholds's own thresholdsB slot, see lbl_8014A9E0 */
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail
  * references directly, not an anonymous literal-pool slot - required
@@ -75,14 +75,14 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * fn_800ABF8C(g_actorManager, 0) to get a real actor pointer, several
  * fixed-constant field writes on it (+0x2F0 clear, fn_800BDC50 3-float
  * setup, +0x164, fn_8012D2B4, then a literal 3x4 identity-ish matrix
- * written to +0xC..+0x2C), the same real 10-arg MaybeSetColorFadeWidgetThresholds widget-
+ * written to +0xC..+0x2C), the same real 10-arg MaybeSetScreenFadeOverlayThresholds overlay-
  * setup call game/MaybeInitVsArenaState.c's own comment documents
  * (here fed from lbl_8014A9E0/lbl_8014A9F0 instead of that function's
  * own lbl_8014CA00/lbl_8014CA10), then the shared
- * g_colorFadeWidget/g_fadeStateWidget tail and MaybeSetAmbientSoundChannel(0, 7).
+ * g_screenFadeOverlay/g_fadeState tail and MaybeSetAmbientSoundChannel(0, 7).
  *
  * NonMatching, 49/170 real instruction diffs (elfutil.py diff_symbol) -
- * the tail (from the MaybeSetColorFadeWidgetThresholds widget-setup call through the
+ * the tail (from the MaybeSetScreenFadeOverlayThresholds overlay-setup call through the
  * epilogue) is byte-exact; all remaining diffs are within the 50-entry
  * loop's own register allocation and the identity-matrix constant's
  * register choice, a tie-break class. Landed with m2c assistance
@@ -180,9 +180,9 @@ void MaybeInitBottleCapState(void) {
     thresholdsB[2] = lbl_8014A9F0[2];
     thresholdsB[3] = lbl_8014A9F0[3];
 
-    MaybeSetColorFadeWidgetThresholds(g_colorFadeWidget, 1, thresholdsA, thresholdsB,
+    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                 lbl_8014A9F0[2], lbl_8014A9F0[1], lbl_8014A9F0[0], lbl_8014A9F0, 1.0f, 0.5f);
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
     MaybeSetAmbientSoundChannel(0, 7);
 }

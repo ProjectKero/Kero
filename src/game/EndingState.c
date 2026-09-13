@@ -5,16 +5,16 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetColorFadeWidgetThresholds_6arg.h"
+#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeInitEndingState.h"
 
-extern u8 g_colorFadeWidget[0xA0];
-extern u8 g_fadeStateWidget[0x40];
+extern u8 g_screenFadeOverlay[0xA0];
+extern u8 g_fadeState[0x40];
 extern u8 g_stateAssetTable[0xD0];
 extern void SetDvdReadMode(s32 mode);
 extern void SetSyncDvdRead(void);
-extern void fn_80140098(void *widget, s32 mode); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed - see game/SoundTestState.c's own copy of this same extern */
 extern void fn_8012D2B4(void *ctx); /* still-undecompiled, real role unconfirmed */
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
@@ -35,7 +35,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * float fill this project's newly-landed MaybeInitSoundTestState/
  * MaybeInitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled fn_8012D2B4), sets up the
- * shared g_colorFadeWidget fade-in (same MaybeSetColorFadeWidgetThresholds_6arg
+ * shared g_screenFadeOverlay fade-in (same MaybeSetScreenFadeOverlayThresholds_6arg
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
@@ -110,12 +110,12 @@ void MaybeInitEndingState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetColorFadeWidgetThresholds_6arg(g_colorFadeWidget, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
+        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
     }
 
-    g_colorFadeWidget[3] |= 1;
-    fn_80140098(g_colorFadeWidget, 1);
-    g_fadeStateWidget[0] = 0;
+    g_screenFadeOverlay[3] |= 1;
+    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    g_fadeState[0] = 0;
 
     MaybeSetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
 }

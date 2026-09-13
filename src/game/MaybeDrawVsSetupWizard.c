@@ -17,14 +17,14 @@ extern void *g_actorManager;
  * this array in the project. */
 extern s32 lbl_80262AD8[640];
 
-/* Shared progress-bar/fade "widget" pair drawn at the tail of many state
+/* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
  * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
-extern u8 g_colorFadeWidget[0xA0]; /* shared progress-bar widget */
-extern u8 g_fadeStateWidget[0x40]; /* shared fade widget */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay */
+extern u8 g_fadeState[0x40]; /* shared fade-state struct */
 
-extern void MaybeDrawColorFadeWidget(u8 *widget);
+extern void MaybeDrawScreenFadeOverlay(u8 *overlay);
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
  * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -
@@ -490,10 +490,10 @@ void MaybeDrawVsSetupWizard(s32 a) {
         }
     }
 
-    if (g_colorFadeWidget[0] != 0) {
-        MaybeDrawColorFadeWidget(g_colorFadeWidget);
+    if (g_screenFadeOverlay[0] != 0) {
+        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
     }
-    if (g_fadeStateWidget[0] != 0) {
+    if (g_fadeState[0] != 0) {
         fn_8013F0F0();
     }
 
