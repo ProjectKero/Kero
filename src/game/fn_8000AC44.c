@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
@@ -50,7 +51,6 @@ extern void fn_800111F4(s32 a, s32 b);
  * than copying the sibling's possibly-wrong one. */
 extern void fn_800BD990(void *marker, void *dst, void *src, f32 angle);
 
-extern void *g_actorManager;
 #include "game/LevelTransitionParams.h"
 extern f32 lbl_8029C8D4;
 extern f32 lbl_8029C8D8; /* 0.0f */
@@ -238,7 +238,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         return -1;
     }
 
-    marker = M2C_FIELD(actorManager, void **, 0xC);
+    marker = ((ActorManager *) actorManager)->primaryWidget;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
         MaybePlayUISound(0x180);

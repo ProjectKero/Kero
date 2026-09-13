@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -36,7 +37,6 @@ extern void fn_8012C2B0(s32 index, s32 a);
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
 
-extern void *g_actorManager;
 extern const f32 kStateFieldC150Zero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
 extern f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePlay.c's own extern comment */
 
@@ -180,7 +180,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         /* fallthrough - pad != NULL joins the shared resolve tail below */
     default: {
-        void *actor = M2C_FIELD(actorManager, void **, 0xC);
+        void *actor = ((ActorManager *) actorManager)->primaryWidget;
         u8 buf[0x34];
         BOOL didResolve = FALSE;
 
