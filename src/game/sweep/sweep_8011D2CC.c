@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8011D2CC.h"
 
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): these 3
  * functions form a matched pair of fixed-point<->something conversions

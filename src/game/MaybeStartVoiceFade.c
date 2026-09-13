@@ -4,6 +4,7 @@
 #include "game/MaybeReleaseSoundObject.h"
 #include "game/MaybeDeactivateSoundObject.h"
 #include "game/MaybeSetSoundObjectPosition.h"
+#include "game/fn_8011D2CC.h"
 
 /* The 0x20-slot, 0x30-byte-stride voice-fade table this function writes
  * into. Declared as a raw byte array (matching game/PersistentGameState.c's
@@ -37,11 +38,6 @@ extern u8 lbl_8027DDC4[0x600];
  * function just (re)started. Not yet independently named/consumed
  * elsewhere - real reader not found. */
 extern u32 lbl_8029C5D0;
-
-/* Real callee (confirmed via game/sweep/sweep_8011D2CC.c, still awaiting
- * its own real name/header - undecompiled at every OTHER call site as of
- * that file's own sweep-era investigation notes): `*arg0 <<= 8`. */
-extern void fn_8011D2CC(s32 *arg0);
 
 /* Sets up one voice-fade slot and, for an instant (rate==0) set with a
  * real pending handle, immediately fires the handle's requested cleanup

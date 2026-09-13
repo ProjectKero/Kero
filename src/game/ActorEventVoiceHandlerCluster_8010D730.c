@@ -5,6 +5,7 @@
 #include "game/fn_8011C1CC.h"
 #include "dsp/fn_8011BCEC.h"
 #include "dsp/PitchRampState.h"
+#include "game/fn_8011D2CC.h"
 
 /**
  * @file
@@ -90,13 +91,6 @@ extern void InvokeListEntryKind2(void *a);
  * value, [0x10]=limit. Already declared (as a plain byte buffer) in
  * game/PersistentGameState.c. */
 extern u8 lbl_8028AE90[0x20];
-
-/* Real signature confirmed via game/sweep/sweep_8011D2CC.c (byte-exact
- * matched, part of the same fn_8011D2CC/fn_8011D2DC/fn_8011D324 pitch
- * pack/unpack/ratio trio). */
-extern void fn_8011D2CC(s32 *arg0);
-extern void fn_8011D2DC(u32 *arg0, s32 arg1);
-extern u32 fn_8011D324(u32 arg0);
 
 /* Still unclaimed. m2c's own raw per-call-site guess (8 args, matching
  * r3-r10) cross-checked directly against fn_8011D584's own prologue: it
