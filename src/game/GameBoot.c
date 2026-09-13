@@ -93,9 +93,8 @@ extern s32 lbl_8029C068;
  * SEPARATE compile-time copy at a different address. Read here as a whole
  * u16 into the local `languageCode`, then re-indexed byte-wise below
  * (`*((u8*)&languageCode + cursorOffset)`) to pick byte 0 (0x01) or byte 1
- * (0x02) once the language-select cursor (scratch->languageMenu.cursor)
- * resolves to 0 or
- * 1 - and that result is passed straight into SetGameLanguage(u8 messageId),
+ * (0x02) once the language-select cursor (cardState->languageMenu.cursor)
+ * resolves to 0 or 1 - and that result is passed straight into SetGameLanguage(u8 messageId),
  * so this pair is genuinely a "confirm" MESSAGE ID for each language
  * choice (message #1 vs #2), not a language code itself. */
 extern u16 g_bootLanguageConfirmMessageIds;
@@ -107,7 +106,7 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
- * ~3MB scratch blob, then runs an 11-stage switch (0-10) once per real
+ * ~3MB cardState blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real
  * completion condition is met (a timer for stage 0, an elapsed-vs-target
  * progress compare via AdvanceScreenFadeOverlay/g_screenFadeOverlay for stages 2 and 10, the
@@ -120,7 +119,7 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *
- * `scratch`'s own confirmed sub-layout (0x2E39A0 bytes total; the first
+ * `cardState`'s own confirmed sub-layout (0x2E39A0 bytes total; the first
  * 0x28 bytes are now a real `BootCardState` below, the rest stays raw
  * offset-cast bytes since nothing past +0x28 is small/fixed enough to
  * usefully name as struct fields - see the CardFileRecord/CARDMemoryCard/
@@ -174,10 +173,11 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *   that missed this) that they resolve to g_frameUpdateSuspended - the same global
  *   game/MainLoop.c's own identical guard uses - not lbl_8029C068, which is
  *   a genuinely separate InitPadRumbleChannelTable result cache only case 8 touches.
- * - `scratch`'s +0xD byte is a real signed (s8) sentinel reset to -1, not
- *   an unsigned 0xFF - confirmed via retail's `li r0,-1` (0xFFFF-immediate)
- *   vs the wrong-typed write's `li r0,0xFF` byte-for-byte difference at the
- *   reset site, plus a matching `extsb` at the later read site.
+ * - `cardState->languageMenu.cursor` is a real signed (s8) sentinel reset
+ *   to -1, not an unsigned 0xFF - confirmed via retail's `li r0,-1`
+ *   (0xFFFF-immediate) vs the wrong-typed write's `li r0,0xFF`
+ *   byte-for-byte difference at the reset site, plus a matching `extsb`
+ *   at the later read site.
  * - `elapsedSeconds`'s u32-retrace-count difference needs an explicit
  *   `(s32)` cast before the `(f32)` cast - confirmed by retail's `xoris`
  *   sign-flip step in its u32-to-double magic-constant conversion, which a
@@ -197,11 +197,11 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * was cross-checked via a real `ninja build/GKREB2/report.json` + register-
  * range sanity check on the linked .o). This is a DIFFERENT declaration
  * than the one point 1 below already ruled out (that testing only tried
- * repositioning `scratch`'s own declaration, never `tableOffset`'s) - so
+ * repositioning `cardState`'s own declaration, never `tableOffset`'s) - so
  * the "not sensitive to declaration order" conclusion below is now known to
- * be narrower than originally stated: true for `scratch`, not for
+ * be narrower than originally stated: true for `cardState`, not for
  * `tableOffset`. The same permuter pass's genetic mode also produced a
- * higher-scoring but INVALID candidate (aliased `scratch` into a new local
+ * higher-scoring but INVALID candidate (aliased `cardState` into a new local
  * across the whole switch body) that silently regressed stmw/lmw back to
  * the wrong r24-r31 range - confirmed broken by direct register-range
  * inspection of the standalone-compiled candidate, not landed.
@@ -215,19 +215,19 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * down into 3 independent pieces:
  * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
  *    already uses the exact same r25-r31 role set as retail (jump-table
- *    byte offset, scratch pointer, done flag, tableOffset, &g_screenFadeOverlay
- *    cache, scratch's upper-immediate cache for the 0x2E31F0 access, and
+ *    byte offset, cardState pointer, done flag, tableOffset, &g_screenFadeOverlay
+ *    cache, cardState's upper-immediate cache for the 0x2E31F0 access, and
  *    the 0x4330 float-conversion constant) but with 4 of the 7 roles
  *    rotated onto different specific register numbers than retail (e.g.
- *    scratch in r27 here vs r26 in retail). Confirmed NOT sensitive to
- *    `scratch`'s own local-declaration textual order the way
+ *    cardState in r27 here vs r26 in retail). Confirmed NOT sensitive to
+ *    `cardState`'s own local-declaration textual order the way
  *    game/ReleaseAllPoolNodesInArray.c's tie was (tried moving the
- *    scratch-derived alias's declaration to every position in the locals
- *    list, eliminating it entirely by typing `scratch` itself as `u8*`
+ *    cardState-derived alias's declaration to every position in the locals
+ *    list, eliminating it entirely by typing `cardState` itself as `u8*`
  *    instead of `void*`, and - later - giving it a real `BootCardState*`
  *    struct type with named fields instead of raw offset casts: same
  *    rotation every time, but also confirmed ZERO regression from the
- *    struct retype, so `scratch` is kept struct-typed for readability) -
+ *    struct retype, so `cardState` is kept struct-typed for readability) -
  *    see the update above for the one declaration-order move
  *    (`tableOffset`) that DID help.
  * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`:
@@ -279,7 +279,7 @@ void RunBootSequence(void) {
     extern void FlushTextRingSegment2(void *unused);
     BootStage tableOffset;
     void* saveBlob;
-    BootCardState* scratch;
+    BootCardState* cardState;
     PadSlot* pad;
     MessageTextureCacheEntry sp18; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     MessageTextureCacheEntry spC;
@@ -304,11 +304,11 @@ void RunBootSequence(void) {
     FlushTextRingSegment2(&spC);
 
     saveBlob = GameHeapAlloc(0x800000);
-    scratch = GameHeapAlloc(0x2E39A0);
+    cardState = GameHeapAlloc(0x2E39A0);
     GameHeapFree(saveBlob);
-    memset(scratch, 0, 0x2E39A0);
+    memset(cardState, 0, 0x2E39A0);
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
-    *(s8*) &scratch->languageMenu.cursor = -1;
+    *(s8*) &cardState->languageMenu.cursor = -1;
     targetSeconds = kVsyncTicksPerSecond;
 
     while (!done) {
@@ -349,21 +349,21 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
-                fn_80005724((u8*) scratch);
+                fn_80005724((u8*) cardState);
                 AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-                    if (scratch->cardMounted != 0) {
+                    if (cardState->cardMounted != 0) {
                         SubmitCardUnmountJob(0);
-                        scratch->cardMounted = 0;
+                        cardState->cardMounted = 0;
                     }
-                    if (scratch->started != 0) {
+                    if (cardState->started != 0) {
                         StopCardWorkerThread(0);
-                        scratch->started = 0;
+                        cardState->started = 0;
                     }
-                    if (scratch->saveLoaded == 0) {
+                    if (cardState->saveLoaded == 0) {
                         ResetLanguageToDefault();
                     } else {
-                        SetGameLanguage(*(u8*) (0x2E31F0 + (u32) scratch));
+                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));
                     }
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
@@ -379,8 +379,8 @@ void RunBootSequence(void) {
             case BOOT_STAGE_LANGUAGE_SELECT:
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
-                if (UpdateLanguageSelectMenu(pad, &scratch->languageMenu, elapsedSeconds) != 0) {
-                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &scratch->languageMenu.cursor));
+                if (UpdateLanguageSelectMenu(pad, &cardState->languageMenu, elapsedSeconds) != 0) {
+                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &cardState->languageMenu.cursor));
                     InitResourceSlotTable();
                     ResetResourceRecordManager(4);
                     ResetPadTriggerRecordManager(8);
@@ -426,7 +426,7 @@ void RunBootSequence(void) {
             if (tableOffset == BOOT_STAGE_SPLASH) {
                 MaybeDrawBootSplashBackground(&spC);
             } else {
-                MaybeDrawLanguageSelectMenu(&sp18, &scratch->languageMenu);
+                MaybeDrawLanguageSelectMenu(&sp18, &cardState->languageMenu);
             }
             if (g_screenFadeOverlay.kind != 0) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
@@ -447,5 +447,5 @@ void RunBootSequence(void) {
         }
     }
 
-    GameHeapFree(scratch);
+    GameHeapFree(cardState);
 }
