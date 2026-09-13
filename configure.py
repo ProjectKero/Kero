@@ -1466,7 +1466,8 @@ config.libs = [
             Object(Matching, "game/ConditionalHeapFree2.c"),
             Object(Matching, "game/ForwardSimpleEvent1.c"),
             Object(Matching, "game/CopyArrayElementField0x48.c"),
-            Object(NonMatching, "game/fn_800A62B4.c"),  # fn_800A62B4 (0x800A62B4, size 0x38): first-time decompile of a previously fully-unclaimed gap. Sets/clears bit 0x8000 of a[b*0x60]'s own +0x50 word. NonMatching: pure addressing-mode tie - see file's own top comment.
+            Object(NonMatching, "game/fn_800A62B4.c"),  # fn_800A62B4 (0x800A62B4, size 0x38): 92.57% fuzzy (up from 73.57%, see file's own top comment) - real ActorSpawnRecord table struct confirmed via sibling fn_800A62EC/fn_800A631C. Remaining gap: addressing-mode tie.
+            Object(Matching, "game/fn_800A62EC.c"),  # fn_800A62EC (0x800A62EC, size 0x30): first-time decompile of a previously fully-unclaimed gap. Bounds-checked accessor into a's own 0x60-byte-stride table - see file's own top comment.
             Object(Matching, "game/fn_800A631C.c"),  # fn_800A631C (0x800A631C, size 0x50): first-time decompile of a previously fully-unclaimed gap. Allocates the next zeroed entry from a's own 0x60-byte-stride table - see file's own top comment.
             Object(Matching, "game/fn_800A636C.c"),  # fn_800A636C (0x800A636C, size 0xC, was sweep_800A636C.c): first-time decompile of a previously fully-unclaimed gap. One of MaybeResetActorManager's own sub-object releasers - zeroes its target's +4 field. See file's own top comment.
             Object(Matching, "game/AllocCountedArray.c"),
