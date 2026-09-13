@@ -93,7 +93,8 @@ extern s32 lbl_8029C068;
  * SEPARATE compile-time copy at a different address. Read here as a whole
  * u16 into the local `languageCode`, then re-indexed byte-wise below
  * (`*((u8*)&languageCode + cursorOffset)`) to pick byte 0 (0x01) or byte 1
- * (0x02) once the language-select cursor (scratch[0xD]) resolves to 0 or
+ * (0x02) once the language-select cursor (scratch->languageMenu.cursor)
+ * resolves to 0 or
  * 1 - and that result is passed straight into SetGameLanguage(u8 messageId),
  * so this pair is genuinely a "confirm" MESSAGE ID for each language
  * choice (message #1 vs #2), not a language code itself. */
@@ -119,22 +120,19 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *
- * `scratch`'s own confirmed sub-layout (0x2E39A0 bytes, all offsets
- * relative to the `scratch` pointer below - kept as a raw `u8*` with
- * offset-cast field access throughout, not a real struct type, since
- * introducing one regressed this function's own tuned match - see the
- * "Confirmed NOT sensitive to" declaration-order investigation further
- * down this comment):
- *   +0x00 u8  cardStarted     - set by game/fn_80005724.c's own phase 0
- *   +0x01 u8  cardPhase       - fn_80005724's own sub-state cursor, 0-5
- *   +0x02 u8  cardUnmountOwed
- *   +0x03 u8  cardSaveLoaded  - gates the language-byte read below
- *   +0x04 u8  cardDone
- *   +0x08 s32 cardRecordCount
- *   +0x0C      LanguageMenuState (0x1C bytes, see game/LanguageMenu.h) -
- *              `scratch[0xD]` below is just this struct's own `cursor`
- *              field (+0x1) accessed via a raw offset instead of the
- *              named field, for the same match-preserving reason above
+ * `scratch`'s own confirmed sub-layout (0x2E39A0 bytes total; the first
+ * 0x28 bytes are now a real `BootCardState` below, the rest stays raw
+ * offset-cast bytes since nothing past +0x28 is small/fixed enough to
+ * usefully name as struct fields - see the CardFileRecord/CARDMemoryCard/
+ * worker-stack regions listed below):
+ *   +0x00 u8  started      - set by game/fn_80005724.c's own phase 0
+ *   +0x01 u8  phase        - fn_80005724's own sub-state cursor, 0-5
+ *   +0x02 u8  cardMounted
+ *   +0x03 u8  saveLoaded   - gates the language-byte read below
+ *   +0x04 u8  done
+ *   +0x08 s32 recordCount
+ *   +0x0C      LanguageMenuState languageMenu (0x1C bytes, see
+ *              game/LanguageMenu.h)
  *   +0xC0      CardFileRecord[127] - the scanned card directory (game/
  *              CardFileRecordScan.c), immediately followed by:
  *   +0x2D4580  CARDMemoryCard workArea (CARD_WORKAREA_SIZE = 0xA000)
@@ -225,9 +223,13 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *    `scratch`'s own local-declaration textual order the way
  *    game/ReleaseAllPoolNodesInArray.c's tie was (tried moving the
  *    scratch-derived alias's declaration to every position in the locals
- *    list, and eliminating it entirely by typing `scratch` itself as `u8*`
- *    instead of `void*` - same rotation every time) - see the update above
- *    for the one declaration-order move (`tableOffset`) that DID help.
+ *    list, eliminating it entirely by typing `scratch` itself as `u8*`
+ *    instead of `void*`, and - later - giving it a real `BootCardState*`
+ *    struct type with named fields instead of raw offset casts: same
+ *    rotation every time, but also confirmed ZERO regression from the
+ *    struct retype, so `scratch` is kept struct-typed for readability) -
+ *    see the update above for the one declaration-order move
+ *    (`tableOffset`) that DID help.
  * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`:
  *    retail's compile stores g_resetInProgress THEN reloads g_resetHandled
  *    (both through r0, store-then-reload); ours reloads g_resetHandled
@@ -255,6 +257,17 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * relocation-aware diff (not just its raw byte count, which coincidentally
  * dropped) to be a false win that scrambles the REST of the initial
  * zeroing block's global stores onto wrong relocation targets; rejected. */
+typedef struct BootCardState {
+    u8 started;
+    u8 phase;
+    u8 cardMounted;
+    u8 saveLoaded;
+    u8 done;
+    u8 pad5[3];
+    s32 recordCount;
+    LanguageMenuState languageMenu;
+} BootCardState;
+
 void RunBootSequence(void) {
     /* FlushTextRingSegment1/2's real bodies take no args (see
      * game/Message.c) - this call site's retail bytes still pass sp18/spC
@@ -266,7 +279,7 @@ void RunBootSequence(void) {
     extern void FlushTextRingSegment2(void *unused);
     BootStage tableOffset;
     void* saveBlob;
-    u8* scratch;
+    BootCardState* scratch;
     PadSlot* pad;
     MessageTextureCacheEntry sp18; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     MessageTextureCacheEntry spC;
@@ -295,7 +308,7 @@ void RunBootSequence(void) {
     GameHeapFree(saveBlob);
     memset(scratch, 0, 0x2E39A0);
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
-    ((s8*) scratch)[0xD] = -1;
+    *(s8*) &scratch->languageMenu.cursor = -1;
     targetSeconds = kVsyncTicksPerSecond;
 
     while (!done) {
@@ -336,18 +349,18 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
-                fn_80005724(scratch);
+                fn_80005724((u8*) scratch);
                 AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-                    if (scratch[2] != 0) {
+                    if (scratch->cardMounted != 0) {
                         SubmitCardUnmountJob(0);
-                        scratch[2] = 0;
+                        scratch->cardMounted = 0;
                     }
-                    if (scratch[0] != 0) {
+                    if (scratch->started != 0) {
                         StopCardWorkerThread(0);
-                        scratch[0] = 0;
+                        scratch->started = 0;
                     }
-                    if (scratch[3] == 0) {
+                    if (scratch->saveLoaded == 0) {
                         ResetLanguageToDefault();
                     } else {
                         SetGameLanguage(*(u8*) (0x2E31F0 + (u32) scratch));
@@ -366,8 +379,8 @@ void RunBootSequence(void) {
             case BOOT_STAGE_LANGUAGE_SELECT:
                 /* real language-select menu (see this file's own extern
                  * comment) - runs until the player confirms a choice */
-                if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
-                    SetGameLanguage(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
+                if (UpdateLanguageSelectMenu(pad, &scratch->languageMenu, elapsedSeconds) != 0) {
+                    SetGameLanguage(*((u8*) &languageCode + *(s8*) &scratch->languageMenu.cursor));
                     InitResourceSlotTable();
                     ResetResourceRecordManager(4);
                     ResetPadTriggerRecordManager(8);
@@ -413,7 +426,7 @@ void RunBootSequence(void) {
             if (tableOffset == BOOT_STAGE_SPLASH) {
                 MaybeDrawBootSplashBackground(&spC);
             } else {
-                MaybeDrawLanguageSelectMenu(&sp18, (LanguageMenuState*) (scratch + 0xC));
+                MaybeDrawLanguageSelectMenu(&sp18, &scratch->languageMenu);
             }
             if (g_screenFadeOverlay.kind != 0) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
