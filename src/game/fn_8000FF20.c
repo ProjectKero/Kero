@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/fn_80139C24.h"
 #include "game/fn_8000FF20.h"
 
 extern void *g_levelData;
-extern void *g_actorManager;
 extern f32 lbl_8029C9AC; /* upper clamp bound (also the "reached target" sentinel) */
 extern f32 lbl_8029C9BC;
 extern f32 lbl_8029C9D8; /* fixed rate for states 1/2 and the +0x18 timer */
@@ -61,7 +61,7 @@ void fn_8000FF20(void *ctx, f32 dt) {
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (lbl_8029CA5C * rate)
-                + (rate * fn_80139C24(g_actorManager, *(f32 *) g_actorManager, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
+                + (rate * fn_80139C24(g_actorManager, g_actorManager->field0x00, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
         } else if (pendingId == 8) {
             rate *= lbl_8029CA70;
         }
