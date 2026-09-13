@@ -39,8 +39,6 @@ extern BOOL g_resetHandled;
  * confirmed twin pattern this one follows. */
 extern PadSlot* g_padStatus;
 
-/* real names/purposes unconfirmed - see this file's own investigation */
- /* real body takes no args, see game/MainLoop.c's own copy of this comment */
 /* Real interactive language-select menu (found via user recollection that
  * one exists right after the boot splash, before the main menu) - a 2-way
  * D-pad toggle between exactly 2 packed byte codes in g_languageSelectCodes
@@ -73,9 +71,8 @@ extern PadSlot* g_padStatus;
 #include "game/DrawScreenFadeOverlay.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
-/* Real per-loading-stage progress tracker, size unconfirmed - only offsets
- * 0/4/8 (both f32) touched here. Field 0 (u8, via DrawScreenFadeOverlay's caller
- * check) may not actually belong to the same struct as 4/8; unconfirmed. */
+/* Real shared fade-overlay struct - see include/game/ScreenFadeOverlay.h
+ * for the full confirmed field map (kind/easingType/elapsed/duration/etc). */
 #include "game/ScreenFadeOverlay.h"
 
 /* Real "suppress in-game text/pad rendering, per-state update, and normal
