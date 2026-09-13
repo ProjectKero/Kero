@@ -1320,6 +1320,7 @@ config.libs = [
             Object(Matching, "game/fn_800511C8.c"),  # TRUE 100%, first-time decompile of a previously fully-unclaimed gap
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),
             Object(Matching, "game/fn_8005128C.c"),
+            Object(NonMatching, "game/fn_800512A8.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as MaybeCheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
             Object(Matching, "game/fn_80052ED0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
             Object(Matching, "game/MaybeUpdateWobbleSpring.c"),  # MaybeUpdateWobbleSpring (was fn_80058BFC): true 100% except 1 accepted anonymous-vs-named pooled-float-constant relocation gap (down from 4 - named kWobblePhaseRateA/kWobblePhaseRateB/kWobbleResetZero, closing 3 of the 4; the 4th regresses to a register tie-break when named, see file's own comment). Needed a local-variable-name swap to fix a register-allocation tie-break around the SinCosPoly call - see file's own comment. Advances a decaying spring/wobble oscillator via SinCosPoly, dispatches fn_80134C74 (adjacent to fn_80134D70's dispatch cluster) once the countdown expires. 1 caller found (0x800584DC), still unclaimed.

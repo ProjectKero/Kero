@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800512A8(s32 a, s32 unused1, s32 unused2);
+u8 fn_800512A8(void *ctx, s32 unused1, s32 unused2);
 
 #endif

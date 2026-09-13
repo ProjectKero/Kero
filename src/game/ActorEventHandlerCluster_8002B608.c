@@ -81,7 +81,7 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *list) {
  * instead.
  */
 void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *list) {
-    fn_800512A8(list[-1], 0, 0);
+    fn_800512A8((void *) list[-1], 0, 0);
 }
 
 /**
