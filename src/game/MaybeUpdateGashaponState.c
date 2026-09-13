@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/MaybeUpdateGashaponState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -14,7 +15,7 @@
 
 extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
@@ -136,7 +137,7 @@ void MaybeUpdateGashaponState(s32 arg) {
              * load's own displacement instead of pre-adding it into the
              * index register, exactly like that file's own comment
              * documents). */
-            struct { s32 a, b; } *table = *(void **) ((u8 *) g_actorManager + 0x4C);
+            struct { s32 a, b; } *table = g_actorManager->shapeTable;
             void *slotRec = (void *) lbl_80262AD8[4];
             u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
             sub = (void *) table[idx + 1].a;

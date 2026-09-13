@@ -7,7 +7,8 @@
 #include "game/DrawColoredQuadAtCorners.h"
 
 #include "game/FadeState.h"
-extern void *g_actorManager;
+#include "game/ActorManager.h"
+extern ActorManager *g_actorManager;
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
@@ -60,7 +61,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) lbl_80262AD8 + 0x10;
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = *(u8 **) ((u8 *) g_actorManager + 0x4c);
+            u8 *listBase = (u8 *) g_actorManager->shapeTable;
             u8 *item = listBase + index * 8;
             void *texRecord = *(void **) (item + 8);
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8);
@@ -82,7 +83,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) lbl_80262AD8 + 0x14;
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = *(u8 **) ((u8 *) g_actorManager + 0x4c);
+            u8 *listBase = (u8 *) g_actorManager->shapeTable;
             u8 *item = listBase + index * 8;
             void *texRecord = *(void **) (item + 8);
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110);
