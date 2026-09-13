@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *list);
+void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack);
 
 #endif

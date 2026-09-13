@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardIntVec3Float4(ActorEventRecord *record, void *list);
+void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack);
 
 #endif

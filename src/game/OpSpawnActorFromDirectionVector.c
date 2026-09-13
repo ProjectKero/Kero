@@ -41,7 +41,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  *
  * Entry 501 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic reversed
- * via ground-truth disasm: `obj1`/`obj2` are list[-2]/list[-1] pointers
+ * via ground-truth disasm: `obj1`/`obj2` are stack[-2]/stack[-1] pointers
  * (likely 2 actor/state structs with float fields at +0x38/+0x3C/+0x40/
  * +0x5C/+0x60/+0x64). If either is NULL, releases actor slot 0 via
  * fn_800ABF8C and clears g_levelData's +0x4 flags bit 0x400. Otherwise
@@ -63,8 +63,8 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  * around the dir[]-vector build and the ps_madds0 block - not chased
  * further given 37 other functions in this batch.
  */
-void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *obj1 = (u8 *) listI[-2];
     void *pool = g_actorManager;
     u8 *obj2 = (u8 *) listI[-1];

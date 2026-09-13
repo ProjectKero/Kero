@@ -16,8 +16,8 @@
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeSpawnMeshParticleBurstActor(list[-5], *(f32 *) &list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
+    dest->result = MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -27,13 +27,13 @@ void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues16(ActorEventRecord *dest, s32 *list) {
-    fn_800583C0(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues16(ActorEventRecord *dest, s32 *stack) {
+    fn_800583C0(stack[-2], stack[-1]);
 }
 
 /**
@@ -44,6 +44,6 @@ void OpForwardTwoValues16(ActorEventRecord *dest, s32 *list) {
  * Forwards to game/SetActorSubStateAnglesAt0x80.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, s32 *list) {
-    SetActorSubStateAnglesAt0x80((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, s32 *stack) {
+    SetActorSubStateAnglesAt0x80((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

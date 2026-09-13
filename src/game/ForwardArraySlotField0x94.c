@@ -11,9 +11,9 @@
  * event-forwarder shape and g_levelData per-player records, but sets
  * that player record's own +0x94 byte field instead.
  */
-void MaybeForwardArraySlotField0x94(void *owner, void *list) {
+void MaybeForwardArraySlotField0x94(void *owner, void *stack) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
-    s32 index = *(s32 *) ((u8 *) list - 8);
-    s32 value = *(s32 *) ((u8 *) list - 4);
+    s32 index = *(s32 *) ((u8 *) stack - 8);
+    s32 value = *(s32 *) ((u8 *) stack - 4);
     records[index].field0x94 = (u8) value;
 }

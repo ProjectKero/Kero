@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list);
+void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *stack);
 
 #endif

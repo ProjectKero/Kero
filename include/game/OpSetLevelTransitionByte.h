@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetLevelTransitionByte(ActorEventRecord *record, void *list);
+void OpSetLevelTransitionByte(ActorEventRecord *record, void *stack);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpRequestEndingTransition(ActorEventRecord *record, void *list);
+void OpRequestEndingTransition(ActorEventRecord *record, void *stack);
 
 #endif

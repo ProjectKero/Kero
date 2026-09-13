@@ -24,11 +24,11 @@ void MaybeForwardActorInitValue7(s32 unused, void *ctx) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues35(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CBC24(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues35(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CBC24(stack[-2], stack[-1]);
 }

@@ -12,25 +12,25 @@
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Allocates a task via AllocTask(count=ARG(s32,2), initVec=ARG(s32,4)
+ * Allocates a task via AllocTask(count=stack[-2], initVec=stack[-4]
  * +0x38, tick=fn_80039784, userData=(s32)fn_80039BAC, stride=0x70),
- * stores the result into *(ARG(s32,4)+ARG(s32,3)*4+0x68), and if
+ * stores the result into *(stack[-4]+stack[-3]*4+0x68), and if
  * non-NULL resolves an owner-relative offset via
- * ResolveRelOffsetEntry(dest->ownerPtr, ARG(s32,1)) inlined directly
+ * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) inlined directly
  * as fn_8002E708's 2nd argument (not a named local - avoids a
- * register-conflict extra move), then stores ARG(s32,4) into the
+ * register-conflict extra move), then stores stack[-4] into the
  * task's own first field.
  */
-void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, s32 *list) {
-    u8 *owner = (u8 *) ARG(s32, 4);
-    s32 idx3 = ARG(s32, 3);
+void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, s32 *stack) {
+    u8 *owner = (u8 *) stack[-4];
+    s32 idx3 = stack[-3];
     void *task;
 
-    task = AllocTask(ARG(s32, 2), owner + 0x38, fn_80039784, (s32) fn_80039BAC, 0x70);
+    task = AllocTask(stack[-2], owner + 0x38, fn_80039784, (s32) fn_80039BAC, 0x70);
     *(void **) (owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
-        fn_8002E708(task, ResolveRelOffsetEntry((s32) dest->ownerPtr, ARG(s32, 1)));
+        fn_8002E708(task, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
         *(void **) task = owner;
     }
 }

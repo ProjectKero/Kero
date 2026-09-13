@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list);
+void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack);
 
 #endif

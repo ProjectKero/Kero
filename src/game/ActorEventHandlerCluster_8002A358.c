@@ -14,13 +14,13 @@
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Stores fn_80094AD0(list[-1])'s return value into dest->result (same
+ * Stores fn_80094AD0(stack[-1])'s return value into dest->result (same
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
 
-    dest->result = fn_80094AD0(list[-1]);
+    dest->result = fn_80094AD0(stack[-1]);
 }
 
 /**
@@ -62,7 +62,7 @@ void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards the global byte lbl_8029C156 into dest->result; it
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
@@ -112,7 +112,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
  * `lbl_8029C070` values 1-6 (LogoState.c's own router) are unrelated,
  * this path only ever produces 29. Stores
- * `ARG(s32,1)` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
+ * `((s32 *) stack)[-1]` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
  * block via `memset`, then sets `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 :
  * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
@@ -189,7 +189,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * not chased further - a real plateau, not a false negative (see
  * kero_permuter_playbook memory for the run-length bar this clears).
  */
-void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
+void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     extern u8 lbl_8029C156;
     extern u8 lbl_8029C090;
     extern s16 lbl_8029C070; /* shared "pending state param" - see LogoState.c/NewGameSetup.c */
@@ -197,7 +197,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     s32 flag;
     u8 soundByte;
 
-    lbl_8029C156 = (u8) ARG(s32, 1);
+    lbl_8029C156 = (u8) ((s32 *) stack)[-1];
     g_levelTransitionParams.flags = 1;
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
@@ -344,7 +344,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards StartNewGameSetup's return value into dest->result.
  * Sibling of MaybeForwardStartNewGameSetupWithSeed below
  * (retail-contiguous, immediately following it) - together they look
@@ -377,13 +377,13 @@ void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
-    MaybeInitTargetLockState((void *) ARG(s32, 2), (void *) ARG(s32, 1));
+void OpForwardTwoValues34(ActorEventRecord *dest, s32 *stack) {
+    MaybeInitTargetLockState((void *) stack[-2], (void *) stack[-1]);
 }
 
 /**
@@ -391,7 +391,7 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
  * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
  * rather than compared to a specific level) into dest->result -

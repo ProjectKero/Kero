@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorPair(ActorEventRecord *record, void *list);
+void OpForwardActorPair(ActorEventRecord *record, void *stack);
 
 #endif

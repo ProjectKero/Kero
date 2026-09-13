@@ -10,9 +10,9 @@
  * list-4 is a value. Sets that player record's own +0x9C s32 field in
  * g_levelData's per-player array.
  */
-void MaybeForwardArraySlotField0x9C(void *owner, void *list) {
+void MaybeForwardArraySlotField0x9C(void *owner, void *stack) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
-    s32 index = *(s32 *) ((u8 *) list - 8);
-    s32 value = *(s32 *) ((u8 *) list - 4);
+    s32 index = *(s32 *) ((u8 *) stack - 8);
+    s32 value = *(s32 *) ((u8 *) stack - 4);
     records[index].field0x9C = value;
 }

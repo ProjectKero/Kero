@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list);
+void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *stack);
 
 #endif

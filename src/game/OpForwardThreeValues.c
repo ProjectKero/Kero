@@ -9,15 +9,15 @@
  *
  * Entry 500 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if `list[-3]` is non-NULL, forwards it plus
- * `list[-2]`/`list[-1]` to fn_8012C390 (a bounds-checked array-lookup +
+ * via ground-truth disasm: if `stack[-3]` is non-NULL, forwards it plus
+ * `stack[-2]`/`stack[-1]` to fn_8012C390 (a bounds-checked array-lookup +
  * flag-bit toggle helper, not independently landed); return value
  * unused.
  */
-void OpForwardThreeValues(ActorEventRecord *record, void *list) {
-    void *a = (void *) ARG(s32, 3);
+void OpForwardThreeValues(ActorEventRecord *record, void *stack) {
+    void *a = (void *) ((s32 *) stack)[-3];
 
     if (a != NULL) {
-        fn_8012C390(a, ARG(s32, 2), ARG(s32, 1));
+        fn_8012C390(a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
     }
 }

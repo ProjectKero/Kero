@@ -22,32 +22,32 @@ extern u16 lbl_80167C78[12];
  * @note Size: 0x28
  *
  * True 100%. `dest` (K&R dead first param) is never read; instead
- * re-derives its own target pointer from `list[-4]` (an argSlots-array
+ * re-derives its own target pointer from `stack[-4]` (an argSlots-array
  * value used as a raw pointer, not a number), re-reading it fresh before
  * each of the 3 stores rather than caching it once (matches this
  * project's established "retail often re-reads a nested pointer field
  * fresh each use" pattern). Writes 3 consecutive f32 fields (+0x38/+0x3C/
- * +0x40, likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
+ * +0x40, likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  *
  * The 3 argSlots values are raw IEEE-754 float bit patterns stored in the
  * s32 argSlots array, not integers - retail loads them with a plain `lfs`
  * (bit-for-bit), never converting. An earlier version of this function
- * assigned `list[-N]` (s32) directly into the f32 destination, which is a
+ * assigned `stack[-N]` (s32) directly into the f32 destination, which is a
  * real numeric int-to-float *conversion* in C, not a bit-reinterpret;
  * that made MWCC emit its int-to-double magic-constant conversion
  * sequence (lis 0x4330/xoris 0x8000/fsubs) at every store, 3x the real
  * instruction count (0x74 vs retail's 0x28) with a spurious relocation to
- * the generated `@10` double constant. Fixed by reinterpreting `list` as
+ * the generated `@10` double constant. Fixed by reinterpreting `stack` as
  * `f32 *` for the reads (`flist[-N]`), which reads the same 4 bytes as a
  * float directly with no conversion, matching retail's `lfs`.
  */
-void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
-    f32 *flist = (f32 *) list;
+void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *stack) {
+    f32 *flist = (f32 *) stack;
 
-    *(f32 *) ((u8 *) list[-4] + 0x38) = flist[-3];
-    *(f32 *) ((u8 *) list[-4] + 0x3C) = flist[-2];
-    *(f32 *) ((u8 *) list[-4] + 0x40) = flist[-1];
+    *(f32 *) ((u8 *) stack[-4] + 0x38) = flist[-3];
+    *(f32 *) ((u8 *) stack[-4] + 0x3C) = flist[-2];
+    *(f32 *) ((u8 *) stack[-4] + 0x40) = flist[-1];
 }
 
 /**
@@ -55,17 +55,17 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x20
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
- * param) is never read. `list[-2]` is a pointer (NULL-checked, no-op if
- * NULL); clears the bits set in `list[-1]` from that pointer's own +0x10
+ * param) is never read. `stack[-2]` is a pointer (NULL-checked, no-op if
+ * NULL); clears the bits set in `stack[-1]` from that pointer's own +0x10
  * field. Sibling to MaybeSetBitFlagOnIndirectPtr1.c (same shape, `or`
  * instead of `andc`), immediately after this one in the table.
  * Batch-mined from g_actorEventOpcodeTable.
  */
-void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
-    s32 raw = list[-2];
+void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
+    s32 raw = stack[-2];
 
     if (raw != 0) {
-        *(u32 *) ((u8 *) raw + 0x10) &= ~list[-1];
+        *(u32 *) ((u8 *) raw + 0x10) &= ~stack[-1];
     }
 }
 
@@ -74,17 +74,17 @@ void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x20
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
- * param) is never read. `list[-2]` is a pointer (NULL-checked, no-op if
- * NULL); sets the bits in `list[-1]` on that pointer's own +0x10 field.
+ * param) is never read. `stack[-2]` is a pointer (NULL-checked, no-op if
+ * NULL); sets the bits in `stack[-1]` on that pointer's own +0x10 field.
  * Sibling to MaybeClearBitFlagOnIndirectPtr1.c (same shape, `or` instead
  * of `andc`), immediately before this one in the table. Batch-mined
  * from g_actorEventOpcodeTable.
  */
-void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
-    s32 raw = list[-2];
+void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
+    s32 raw = stack[-2];
 
     if (raw != 0) {
-        *(u32 *) ((u8 *) raw + 0x10) |= list[-1];
+        *(u32 *) ((u8 *) raw + 0x10) |= stack[-1];
     }
 }
 
@@ -92,12 +92,12 @@ void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80029AA8
  * @note Size: 0x24
  *
- * Real logic confirmed via ground-truth disasm. `list[-1]` is a pointer;
+ * Real logic confirmed via ground-truth disasm. `stack[-1]` is a pointer;
  * if non-NULL, copies that pointer's own +0x10 field into dest->result
  * (+0x10), otherwise writes 0. Batch-mined from g_actorEventOpcodeTable.
  */
-void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
-    s32 raw = list[-1];
+void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *stack) {
+    s32 raw = stack[-1];
 
     if (raw != 0) {
         dest->result = *(s32 *) ((u8 *) raw + 0x10);
@@ -115,14 +115,14 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
  * read-counterpart of
  * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
- * `record->result = (list[-1] <= 0x280) ? lbl_80262AD8[list[-1] - 1]
+ * `record->result = (stack[-1] <= 0x280) ? lbl_80262AD8[stack[-1] - 1]
  * : 0`.
  */
-void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    if ((u32) args[-1] <= 0x280) {
-        record->result = lbl_80262AD8[args[-1] - 1];
+    if ((u32) argStack[-1] <= 0x280) {
+        record->result = lbl_80262AD8[argStack[-1] - 1];
     } else {
         record->result = 0;
     }
@@ -135,16 +135,16 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
  *
  * Entry 141 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
- * ResolveRelOffsetEntry(record->ownerPtr, list[-2])[list[-1] + 1]` -
+ * ResolveRelOffsetEntry(record->ownerPtr, stack[-2])[stack[-1] + 1]` -
  * a struct-array-subscript read one slot past the resolved index,
  * same trick as GetArrayElementField0xC.c.
  */
-void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-2]);
+void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]);
     s32 *arr = (s32 *) resolved;
 
-    record->result = arr[args[-1] + 1];
+    record->result = arr[argStack[-1] + 1];
 }
 
 /**
@@ -153,15 +153,15 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list
  * @note Match: 100%
  *
  * Entry 129 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`list`
- * beyond `list[-1]` are dead. If `list[-1]` is non-zero, calls
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`stack`
+ * beyond `stack[-1]` are dead. If `stack[-1]` is non-zero, calls
  * `fn_8012ED64(1, 0xF0000F, 0xA, 5)`; otherwise calls
  * `ClearPadSlotFlags(1)`.
  */
-void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    if (args[-1] != 0) {
+    if (argStack[-1] != 0) {
         fn_8012ED64(1, 0xf0000f, 0xa, 5);
     } else {
         ClearPadSlotFlags(1);
@@ -175,14 +175,14 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
  * Entry 128 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `n = list[0]` (a count, stored FORWARD of the
- * dispatcher's own `list` pointer - the source pushes its args then a
+ * dispatcher's own `stack` pointer - the source pushes its args then a
  * trailing count). A plain for-loop (MWCC auto-unrolls it 8-wide, per
  * the kero_unrolled_loop_ctr_plateau pattern) copies `list[i-n+1]` for
  * `i` in `[0,n)` into the fixed scratch table `lbl_80262678` (so the
  * table ends up holding `n-1` reversed pushed values followed by `n`
  * itself as the last slot). If `n >= 1`: calls
  * `fn_80134B2C(record->ownerPtr, 0)`; if that returns non-NULL, resolves
- * `ResolveRelOffsetEntry(record->ownerPtr, list[-n])`, sets bit 0x10 of
+ * `ResolveRelOffsetEntry(record->ownerPtr, stack[-n])`, sets bit 0x10 of
  * `record->flags1`, bit 0xC0 of `record->flags2`, bit 0x8000 of the
  * returned object's own `+0x20` field, then calls `fn_800BA7E8(obj,
  * resolved, lbl_80262678)`.
@@ -197,21 +197,21 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
  * (fn_80134B2C/ResolveRelOffsetEntry/fn_800BA7E8 calls) is otherwise
  * byte-identical once reached.
  */
-void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 n = args[0];
+void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 n = argStack[0];
     s32 i;
 
     if (n >= 1) {
         void *obj;
 
         for (i = 1; i <= n; i++) {
-            lbl_80262678[i - 1] = args[i - n];
+            lbl_80262678[i - 1] = argStack[i - n];
         }
 
         obj = fn_80134B2C(record->ownerPtr, 0);
         if (obj != NULL) {
-            void *resolved = (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, args[-n]);
+            void *resolved = (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-n]);
 
             record->flags1 |= 0x10;
             record->flags2 |= 0xc0;
@@ -228,11 +228,11 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
  * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Resolves `res = ResolveRelOffsetEntry(
- * record->ownerPtr, list[-1])`, then `obj = fn_800BC6D0(res)`. `res`'s
+ * record->ownerPtr, stack[-1])`, then `obj = fn_800BC6D0(res)`. `res`'s
  * first word is a count; for each of `res`'s following words, resolves
  * it via `ResolveRelOffsetEntry(record->ownerPtr, res[i+1])` and calls
  * `fn_800BC53C(obj, i, resolvedElem, 0)`. Then `fn_800BC450(obj,
- * list[-2], 8)`, stashes `obj` into `record->ptr0x24`, computes `half =
+ * stack[-2], 8)`, stashes `obj` into `record->ptr0x24`, computes `half =
  * (0x1E0 - ptr0x24->unkd * ptr0x24->unk34) / 2` (byte * halfword,
  * signed division), calls `fn_800BC158(ptr0x24, 0xC0, half, 1)` then
  * `fn_800BC148(ptr0x24, 0xC0, half, 1)` (ptr0x24 re-read fresh for the
@@ -247,10 +247,10 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
  * vs array-index loop-shape variants tried, not chased further given
  * batch size.
  */
-void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 arg2 = args[-2];
-    s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, args[-1]);
+void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 arg2 = argStack[-2];
+    s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
     void *obj = fn_800BC6D0((void *) res);
     s32 *resArr = (s32 *) res;
     s32 count = resArr[0];
@@ -288,7 +288,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *l
  * @note Size: 0x24
  *
  * TRUE 100%. base = dest->ownerPtr (+0x28), element = base +
- * ARG(s32,1)*0x42C (the same 0x42C stride ActorEventRecord/
+ * stack[-1]*0x42C (the same 0x42C stride ActorEventRecord/
  * AllocCounted1068ByteArray's elements use elsewhere in this project -
  * real relationship, if any, between this array and either of those NOT
  * confirmed), and dest->result is set to 1 if element's own +0x530
@@ -319,9 +319,9 @@ typedef struct {
     u8 pad1[0x42C - 0x104 - 4];
 } OwnerArrayElement;
 
-void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *list) {
+void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *stack) {
     OwnerArrayElement *elements = (OwnerArrayElement *) dest->ownerPtr;
-    dest->result = (elements[ARG(s32, 1) + 1].field0x104 == 0) ? 1 : 0;
+    dest->result = (elements[stack[-1] + 1].field0x104 == 0) ? 1 : 0;
 }
 
 /**
@@ -335,10 +335,10 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *list) {
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
  * dereferenced global) as the leading arg.
  */
-void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);
 
-    dest->result = fn_80134C74((s32) dest->ownerPtr, list[-3], list[-2], list[-1]);
+    dest->result = fn_80134C74((s32) dest->ownerPtr, stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -347,7 +347,7 @@ void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 14 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `list` is unused. Walks the bits of
+ * ground-truth disasm. `stack` is unused. Walks the bits of
  * `g_padStatus->held` (up to 12), OR-ing in `lbl_80167C78[i]` for every
  * set bit, and stores the combined result into `record->result`.
  *
@@ -362,7 +362,7 @@ void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
  * source, no exact zero found. The remaining rotation isn't reachable
  * from either axis alone; not chased further.
  */
-void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list) {
+void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack) {
     s32 result = 0;
     s32 i = 0;
     s32 held = (s32) g_padStatus->held;
@@ -394,7 +394,7 @@ void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list) {
  * decomp-permuter that no further reordering closes the remaining
  * register-rotation residual).
  */
-void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list) {
+void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
     s32 result = 0;
     s32 i = 0;
     s32 trg = (s32) g_padStatus->trg;
@@ -415,7 +415,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list) {
  * @note Size: 0x24
  *
  * True 100%. Reached only through g_actorEventOpcodeTable, 0-arg (no
- * `list` use). If dest->flags2 (record's own +0x16 field, see
+ * `stack` use). If dest->flags2 (record's own +0x16 field, see
  * game/ActorEventRecord.h) has bit 0xC0 set, clears it and zeroes
  * dest->ownerPtr's own +0x4D4 field. Sibling of
  * MaybeForwardSetActorFlag0x40Field0x16 below (retail-contiguous,
@@ -450,12 +450,12 @@ void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest) {
  * @note Size: 0x30
  *
  * Real logic confirmed via ground-truth disasm. Uses `dest` directly
- * (not `list`): if dest->ownerPtr's own +0x4D8 field is non-NULL,
+ * (not `stack`): if dest->ownerPtr's own +0x4D8 field is non-NULL,
  * calls the already-named MaybeAdvanceHistoryRing (game/HistoryRingBuffer.c)
  * with it. Same owner struct as ActorEventRecord.h's documented
  * +0x4D4 field, a different offset on it.
  */
-void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *list) {
+void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *stack) {
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
         MaybeAdvanceHistoryRing(field);

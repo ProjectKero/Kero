@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list);
+void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack);
 
 #endif

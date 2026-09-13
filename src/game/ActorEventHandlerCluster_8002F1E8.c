@@ -34,13 +34,13 @@ extern s32 lbl_80262AD8[];
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
-    fn_8008647C(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues29(ActorEventRecord *dest, s32 *stack) {
+    fn_8008647C(stack[-2], stack[-1]);
 }
 
 /**
@@ -49,17 +49,17 @@ void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * lbl_80262AD8[list[-3]-1] (a render slot handle, see
+ * lbl_80262AD8[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
- * and list[-2]/list[-1] (as floats) to fn_80086658 - whose real
+ * and stack[-2]/stack[-1] (as floats) to fn_80086658 - whose real
  * (actor, f32, f32) signature is independently confirmed via
  * game/SetActorField0x17AndExtraDataShortField0x56.c's own disasm. No
  * result stored.
  */
-void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_80086658((void *) lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2], *(f32 *) &args[-1]);
+    fn_80086658((void *) lbl_80262AD8[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -67,7 +67,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list) {
  * @note Size: 0x34
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
@@ -79,8 +79,8 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list) {
  * caller's own codegen with an extra zero-extend. True 100%. Graduated
  * out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorExtraDataShortField0x20((void *) list[-1]);
+void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *stack) {
+    dest->result = MaybeGetActorExtraDataShortField0x20((void *) stack[-1]);
 }
 
 /**
@@ -89,15 +89,15 @@ void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * lbl_80262AD8[list[-3]-1] (a render slot handle, see
+ * lbl_80262AD8[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c),
- * list[-2], list[-1] (all raw ints) to fn_8004D9A8 (target not
+ * stack[-2], stack[-1] (all raw ints) to fn_8004D9A8 (target not
  * independently landed). No result stored.
  */
-void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_8004D9A8(lbl_80262AD8[args[-3] - 1], args[-2], args[-1]);
+    fn_8004D9A8(lbl_80262AD8[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**
@@ -105,13 +105,13 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *list) {
  * @note Size: 0x28
  *
  * Entry 123 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards list[-2]
- * and list[-1]-as-float to game/SetActorExtraDataAngle0x14FromDegrees.c's
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards stack[-2]
+ * and stack[-1]-as-float to game/SetActorExtraDataAngle0x14FromDegrees.c's
  * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result
  * stored.
  */
-void MaybeForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataAngle0x14FromDegrees((void *) args[-2], *(f32 *) &args[-1]);
+    MaybeSetActorExtraDataAngle0x14FromDegrees((void *) argStack[-2], *(f32 *) &argStack[-1]);
 }

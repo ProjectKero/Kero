@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *list);
+void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack);
 
 #endif

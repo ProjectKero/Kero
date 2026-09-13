@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list);
+void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack);
 
 #endif

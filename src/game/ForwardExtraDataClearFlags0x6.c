@@ -11,9 +11,9 @@
  * field. Sibling of MaybeForwardExtraDataSetFlags0x6 (sets instead of
  * clears).
  */
-void MaybeForwardExtraDataClearFlags0x6(void *owner, void *list) {
-    void *actor = *(void **) ((u8 *) list - 8);
-    s32 mask = *(s32 *) ((u8 *) list - 4);
+void MaybeForwardExtraDataClearFlags0x6(void *owner, void *stack) {
+    void *actor = *(void **) ((u8 *) stack - 8);
+    s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);
 
     *(u16 *) ((u8 *) extraData + 6) &= ~mask;
@@ -29,9 +29,9 @@ void MaybeForwardExtraDataClearFlags0x6(void *owner, void *list) {
  * into actor's extra-data buffer (+0x74)'s own +6 u16 field instead of
  * clearing.
  */
-void MaybeForwardExtraDataSetFlags0x6(void *owner, void *list) {
-    void *actor = *(void **) ((u8 *) list - 8);
-    s32 mask = *(s32 *) ((u8 *) list - 4);
+void MaybeForwardExtraDataSetFlags0x6(void *owner, void *stack) {
+    void *actor = *(void **) ((u8 *) stack - 8);
+    s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);
 
     *(u16 *) ((u8 *) extraData + 6) |= mask;

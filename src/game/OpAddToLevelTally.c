@@ -8,7 +8,7 @@
  * @note Match: 100%
  *
  * Entry 174 of the 508-entry g_actorEventOpcodeTable dispatch table.
- * `delta` (`ARG(s32,1)`) is normally added to a per-level-index tally
+ * `delta` (`stack[-1]`) is normally added to a per-level-index tally
  * at g_levelData's own +0xE-indexed (stride 0xA0) sub-struct's own
  * +0x7C field, clamped to [0, 999999]. If `delta` is negative: when
  * g_levelData's own +0x4 bit 0x08000000 is set, `delta` is left as-is
@@ -23,8 +23,8 @@ static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;
 }
 
-void OpAddToLevelTally(ActorEventRecord *dest, s32 *list) {
-    s32 val = ARG(s32, 1);
+void OpAddToLevelTally(ActorEventRecord *dest, s32 *stack) {
+    s32 val = stack[-1];
 
     if (val < 0) {
         s32 flag;

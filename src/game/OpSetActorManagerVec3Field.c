@@ -10,15 +10,15 @@ extern void *g_actorManager;
  * Entry 485 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if g_actorManager's own +0x40 pointer field is
- * non-NULL, writes a Vec3 (`list[-3]`/`list[-2]`/`list[-1]`) into its own
+ * non-NULL, writes a Vec3 (`stack[-3]`/`stack[-2]`/`stack[-1]`) into its own
  * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
-void OpSetActorManagerVec3Field(ActorEventRecord *record, void *list) {
+void OpSetActorManagerVec3Field(ActorEventRecord *record, void *stack) {
     u8 *obj = *(u8 **) ((u8 *) g_actorManager + 0x40);
 
     if (obj != NULL) {
-        *(f32 *) (obj + 0x78) = ARG(f32, 3);
-        *(f32 *) (obj + 0x7C) = ARG(f32, 2);
-        *(f32 *) (obj + 0x80) = ARG(f32, 1);
+        *(f32 *) (obj + 0x78) = ((f32 *) stack)[-3];
+        *(f32 *) (obj + 0x7C) = ((f32 *) stack)[-2];
+        *(f32 *) (obj + 0x80) = ((f32 *) stack)[-1];
     }
 }

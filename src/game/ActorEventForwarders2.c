@@ -9,10 +9,10 @@
  * @note Match: 100%
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `list`'s own field -4 to fn_80086384.
+ * forwards `stack`'s own field -4 to fn_80086384.
  */
-void MaybeForwardIntEvent5(void *owner, void *list) {
-    fn_80086384(*(s32 *) ((u8 *) list - 4));
+void MaybeForwardIntEvent5(void *owner, void *stack) {
+    fn_80086384(*(s32 *) ((u8 *) stack - 4));
 }
 
 /**
@@ -21,8 +21,8 @@ void MaybeForwardIntEvent5(void *owner, void *list) {
  * @note Match: 100%
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `list`'s own field -4 to fn_8008645C.
+ * forwards `stack`'s own field -4 to fn_8008645C.
  */
-void MaybeForwardIntEvent6(void *owner, void *list) {
-    fn_8008645C(*(s32 *) ((u8 *) list - 4));
+void MaybeForwardIntEvent6(void *owner, void *stack) {
+    fn_8008645C(*(s32 *) ((u8 *) stack - 4));
 }

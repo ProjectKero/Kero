@@ -15,12 +15,12 @@ extern u8 lbl_8029A810[0x1420];
  * Entry 483 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: dest->result defaults to 0; if
- * g_currentSaveSlot is non-NULL, a 5-way branch chain on `list[-1]`
+ * g_currentSaveSlot is non-NULL, a 5-way branch chain on `stack[-1]`
  * (0..4) reads different g_currentSaveSlot fields - case 1 packs 3
  * separate bytes (+0x3B/+0x3C/+0x3D) into one little-endian-style value
  * rather than a plain word read. Real struct/field names unconfirmed.
  */
-void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
+void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
     u8 *snd = (u8 *) g_currentSaveSlot;
 
     record->result = 0;
@@ -28,7 +28,7 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
         return;
     }
 
-    switch (ARG(s32, 1)) {
+    switch (((s32 *) stack)[-1]) {
     case 0:
         record->result = snd[0x3A];
         break;
@@ -52,16 +52,16 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *list) {
  * @note Size: 0x30
  *
  * Real logic confirmed via ground-truth disasm. If the global table
- * g_currentSaveSlot is non-NULL, reads its own element at `list[-1]` (a
+ * g_currentSaveSlot is non-NULL, reads its own element at `stack[-1]` (a
  * u16-stride array) offset +0x46 - re-derived as index+35's own
  * element (`index*2 + 0x46 == (index+35)*2 + 0`, remainder 0, same
  * technique as game/GetIndirectArrayField0x24.c) - into dest->result;
  * otherwise dest->result is 0. Real struct/field names unconfirmed.
  */
-void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
+void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *stack) {
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;
-        dest->result = arr[ARG(s32, 1) + 35];
+        dest->result = arr[stack[-1] + 35];
     } else {
         dest->result = 0;
     }
@@ -73,19 +73,19 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 451 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: walks the linked list at `list[-1]`'s own
+ * via ground-truth disasm: walks the linked list at `stack[-1]`'s own
  * +0x8 field (each node's own +0x4 is the next pointer), calling
- * MaybeLinkPoolNodeToChain(g_actorManager's own +0x4C field, `list[-2]`'s own +0x14
+ * MaybeLinkPoolNodeToChain(g_actorManager's own +0x4C field, `stack[-2]`'s own +0x14
  * u16, node's own +0x14 u16) for each node (not independently landed -
  * a pool/link-table helper); if the node's own +0x10 bit 0x4 is set, ORs
  * 0x20 into the returned pointer's own +0xC byte. After the loop, ORs
- * 0x20000240 into `list[-1]`'s own +0x10 field (real disasm uses
+ * 0x20000240 into `stack[-1]`'s own +0x10 field (real disasm uses
  * `oris`/`ori` separately - 0x20000000 and 0x240, not one 16-bit
  * constant).
  */
-void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
-    u8 *arg1 = (u8 *) ARG(s32, 2);
-    u8 *arg2 = (u8 *) ARG(s32, 1);
+void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
+    u8 *arg1 = (u8 *) ((s32 *) stack)[-2];
+    u8 *arg2 = (u8 *) ((s32 *) stack)[-1];
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {
@@ -112,16 +112,16 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
  *
  * Entry 450 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: looks up `list[-3]` in an array (bounds-
- * checked against a u16 count) reached via `list[-4]`'s own +0x74/+0xD0
+ * via ground-truth disasm: looks up `stack[-3]` in an array (bounds-
+ * checked against a u16 count) reached via `stack[-4]`'s own +0x74/+0xD0
  * pointer chain, then walks that entry's own linked chain (each
  * element's own +0x20 field is the stride to the next) up to its own
- * +0xE count, looking for the `list[-2]`'th element and ORing `list[-1]`
+ * +0xE count, looking for the `stack[-2]`'th element and ORing `stack[-1]`
  * into its own +0xC u16 field. Real struct/field names unconfirmed.
  */
-void OpOrChainElementField(ActorEventRecord *record, void *list) {
-    u8 *a = (u8 *) ARG(s32, 4);
-    s32 idx = ARG(s32, 3);
+void OpOrChainElementField(ActorEventRecord *record, void *stack) {
+    u8 *a = (u8 *) ((s32 *) stack)[-4];
+    s32 idx = ((s32 *) stack)[-3];
     u8 *table = *(u8 **) (a + 0x74);
     u8 *arr = *(u8 **) (table + 0xD0);
     u16 count = *(u16 *) (arr + 0x2);
@@ -134,8 +134,8 @@ void OpOrChainElementField(ActorEventRecord *record, void *list) {
         u8 *cur = elem + 0x20;
 
         for (i = 0; i < n; i++) {
-            if (i == ARG(s32, 2)) {
-                s32 val = *(u16 *) (cur + 0xC) | ARG(s32, 1);
+            if (i == ((s32 *) stack)[-2]) {
+                s32 val = *(u16 *) (cur + 0xC) | ((s32 *) stack)[-1];
                 *(u16 *) (cur + 0xC) = (u16) val;
                 return;
             }
@@ -151,14 +151,14 @@ void OpOrChainElementField(ActorEventRecord *record, void *list) {
  * Entry 449 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same walk-and-OR
  * shape as OpOrChainElementField above (no dedicated bounds check here,
- * only "count <= 0 -> return"): looks up `list[-3]`'s own +0x14 u16 in
+ * only "count <= 0 -> return"): looks up `stack[-3]`'s own +0x14 u16 in
  * an 8-byte-stride table reached via lbl_8029A810's own +0x1168 pointer
  * (same shared blob used elsewhere, e.g. game/DrawEngineFlush.c), then
- * walks that entry's own linked chain looking for the `list[-2]`'th
- * element and ORing `list[-1]` into its own +0xC u16 field.
+ * walks that entry's own linked chain looking for the `stack[-2]`'th
+ * element and ORing `stack[-1]` into its own +0xC u16 field.
  */
-void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
-    u8 *src = (u8 *) ARG(s32, 3);
+void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
+    u8 *src = (u8 *) ((s32 *) stack)[-3];
     s32 idx2 = *(u16 *) (src + 0x14);
     u8 *base = *(u8 **) (lbl_8029A810 + 0x1168);
     u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
@@ -167,8 +167,8 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
     u8 *cur = elem + 0x20;
 
     for (i = 0; i < n; i++) {
-        if (i == ARG(s32, 2)) {
-            s32 val = *(u16 *) (cur + 0xC) | ARG(s32, 1);
+        if (i == ((s32 *) stack)[-2]) {
+            s32 val = *(u16 *) (cur + 0xC) | ((s32 *) stack)[-1];
             *(u16 *) (cur + 0xC) = (u16) val;
             return;
         }
@@ -183,7 +183,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
  * Entry 482 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: resolves a source array via
- * ResolveRelOffsetEntry(record->ownerPtr, list[-1]), copies its own
+ * ResolveRelOffsetEntry(record->ownerPtr, stack[-1]), copies its own
  * +0x4/+0x8/+0xC/+0x10 fields into g_levelTransitionParams' own
  * +0x0..+0x3 header bytes (the +0xC one, at +0x2, becomes a count),
  * then for each of that count's own 0x1C-strided source entries builds
@@ -203,8 +203,8 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
  * reduces them into incrementing pointers with immediate addressing) -
  * not chased further given remaining time budget.
  */
-void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *src = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
     u8 *base = (u8 *) &g_levelTransitionParams;
     u8 *cur = src;

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list);
+void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack);
 
 #endif

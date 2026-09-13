@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list);
+void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *stack);
 
 #endif

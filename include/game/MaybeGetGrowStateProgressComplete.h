@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list);
+void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack);
 
 #endif

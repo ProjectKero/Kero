@@ -11,7 +11,7 @@
  * calls a DIFFERENT, smaller 56-entry table at .data:0x8025EDD8 (real
  * bounds confirmed via a raw table-bytes scan: entries 0-54 are real
  * code pointers, entry 55 is a null terminator/sentinel) with `dest`
- * only (no `list`) - this is what game/OpDecrementActorEventArgSlotIndex.c
+ * only (no `stack`) - this is what game/OpDecrementActorEventArgSlotIndex.c
  * (index 28) and game/OpSetActorEventFlag0x80.c (index 46) actually are -
  * NOT entries of the 508-entry g_actorEventOpcodeTable table below,
  * despite their function addresses being real. If code>=0x100, it calls
@@ -68,7 +68,7 @@
  * in-range `offsetTable` entries, offset+size landing exactly on EOF)
  * against every one of the 63 real retail `.db` DVD assets.
  *
- * WHY THE BACKWARD `list[-N]` INDEXING EXISTS (confirmed 2026-09-03 by
+ * WHY THE BACKWARD `stack[-N]` INDEXING EXISTS (confirmed 2026-09-03 by
  * reading the dispatcher's own machine code, not inferred): this is a
  * small stack-based bytecode interpreter for scripted actor init/events.
  * `codes[]` is a compact stream of signed 16-bit "event codes";
@@ -96,14 +96,14 @@
  * via the same push helper, advancing `argSlotIndex` past them, then
  * calls the handler with `&argSlots[argSlotIndex]` - one slot PAST its
  * own just-pushed arguments. The handler reads them back in reverse
- * push order: `list[-1]` is the LAST-pushed word (almost always the
- * actual value being applied), `list[-2]` the one pushed just before it
- * (commonly an index/selector), `list[-3]`/`list[-4]` earlier pushes
+ * push order: `stack[-1]` is the LAST-pushed word (almost always the
+ * actual value being applied), `stack[-2]` the one pushed just before it
+ * (commonly an index/selector), `stack[-3]`/`stack[-4]` earlier pushes
  * still (broader context, e.g. which owner/sub-array). This is exactly
  * the shape of a hardware calling convention that pushes arguments then
  * reads them as negative offsets from a post-push stack pointer -
  * implemented here by hand in a shared per-record scratch array so one
- * generic `(record, argsEnd)` signature can serve hundreds of
+ * generic `(record, stack)` signature can serve hundreds of
  * differently-shaped handlers without the dispatcher needing to know
  * each one's individual arity.
  *
@@ -125,20 +125,6 @@
                                         * above (fn_80134C74 also separately accepts 0x1F/31, unlike
                                         * fn_80134D70 - not yet given its own named constant) */
 
-/* Reads a handler's own Nth-from-last pushed argument (1-based, matching
- * the `list[-N]` shape found throughout this table's real disasm - see
- * the mechanism comment above for why the indexing runs backward).
- * Purely a readability macro: `ARG(s32, 1)` expands to the exact same
- * `((s32 *) list)[-1]` a handler would otherwise write by hand, so it
- * changes nothing about codegen - safe to introduce into an
- * already-byte-matching handler with zero risk of regressing it. We
- * can't tell from the compiled binary whether the original retail
- * source had an equivalent macro of its own or wrote this out longhand
- * 508 times - compilation erases that distinction - but the convention
- * is required to stay THIS specific `list[-N]` shape rather than any
- * other legal way of expressing the same address, precisely so it
- * keeps matching whatever retail actually did. */
-#define ARG(type, n) (((type *) list)[-(n)])
 typedef struct ActorEventRecord {
     s16 *codes;         /* +0x00: pending event/init-value code list */
     s32 codeIndex;      /* +0x04: cursor into codes[] */

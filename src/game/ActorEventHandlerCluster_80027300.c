@@ -46,14 +46,14 @@ void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
  *
  * Entry 136 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if `g_stateAssetTable[list[-1]]` is non-NULL,
- * stashes `list[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
+ * via ground-truth disasm: if `g_stateAssetTable[stack[-1]]` is non-NULL,
+ * stashes `stack[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
  * transition bit (0x1000, see include/game/GameState.h), and requests a
  * transition to GAME_STATE_LOGO via g_nextGameStateIndex. Real
  * table/global names unconfirmed.
  */
-void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
-    s32 idx = ARG(s32, 1);
+void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
+    s32 idx = ((s32 *) stack)[-1];
 
     if (g_stateAssetTable[idx] != NULL) {
         lbl_8029C070 = (u16) idx;
@@ -69,13 +69,13 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues23(ActorEventRecord *dest, s32 *list) {
-    fn_80045D9C(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues23(ActorEventRecord *dest, s32 *stack) {
+    fn_80045D9C(stack[-2], stack[-1]);
 }
 
 /**
@@ -84,14 +84,14 @@ void OpForwardTwoValues23(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 332 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: computes a new state (5 if `list[-2]` is
+ * via ground-truth disasm: computes a new state (5 if `stack[-2]` is
  * non-zero, else 6); if that differs from lbl_8029C0A8's own +0x0 byte,
- * stores `list[-1]` into its own +0x150 field, shifts the old state
+ * stores `stack[-1]` into its own +0x150 field, shifts the old state
  * byte into its own +0x1, writes the new state into +0x0, and clears
  * its own +0x2 byte. Real struct/field names unconfirmed.
  */
-void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *obj = lbl_8029C0A8;
     s32 newState = (listI[-2] != 0) ? 5 : 6;
 
@@ -110,13 +110,13 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list
  * Entry 135 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same forwarding
  * shape as game/fn_80025D38.c, but the target pointer comes from
- * `lbl_8029C0A8` treated as a pointer array, at index `list[-3] + 7`
- * (equivalent to the real disasm's `list[-3]*4 + 0x1C` byte offset)
- * instead of `list[-3]` directly: if non-NULL, forwards it plus
- * `list[-2]`/`list[-1]` to fn_8012C390.
+ * `lbl_8029C0A8` treated as a pointer array, at index `stack[-3] + 7`
+ * (equivalent to the real disasm's `stack[-3]*4 + 0x1C` byte offset)
+ * instead of `stack[-3]` directly: if non-NULL, forwards it plus
+ * `stack[-2]`/`stack[-1]` to fn_8012C390.
  */
-void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     void **arr = (void **) lbl_8029C0A8;
     void *a = arr[listI[-3] + 7];
 
@@ -131,14 +131,14 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
  * @note Match: 100%
  *
  * Reached only through g_actorEventOpcodeTable. Writes a
- * ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 result directly
+ * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 result directly
  * into g_levelData's own +0x85F8 field - same "resolve then +4" idiom
- * used by the MaybeForwardResolvedOffsetCallN family. `dest`/`list`
+ * used by the MaybeForwardResolvedOffsetCallN family. `dest`/`stack`
  * never read otherwise.
  */
-void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
+void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *stack) {
 
-    *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4;
+    *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4;
 }
 
 /**
@@ -148,7 +148,7 @@ void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
  * Entry 270 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Indexes into lbl_8016902C (a large raw table,
- * stride 0xE bytes per `list[-2]` entry) at `+list[-1]*2+2` for an s16
+ * stride 0xE bytes per `stack[-2]` entry) at `+stack[-1]*2+2` for an s16
  * value. If non-negative, picks a UI sound id from g_levelData's own
  * +0x77B byte counter (0/1/2/other -> 0x133/0x134/0x135/0x136);
  * otherwise substitutes g_levelData's pending-event-id (+0x29C, unless
@@ -157,12 +157,12 @@ void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
  * otherwise the sound id becomes 0x169. If a sound id was picked (>=0),
  * plays it. Sets record->result to `(g_levelData->0x77B + 1) *
  * <the s16 value, possibly zeroed above>`. Finally, using
- * `1 << list[-1]` as a bit mask against the same table entry's own
+ * `1 << stack[-1]` as a bit mask against the same table entry's own
  * +1/+0 bytes: resets g_levelData->0x77B to 0, or increments it
  * (capped at 3).
  */
-void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *entry = lbl_8016902C + listI[-2] * 0xE;
     s16 *row = (s16 *) entry;
     s32 level = row[listI[-1] + 1];
@@ -221,13 +221,13 @@ void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list) 
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Indexes g_levelData's per-player record
  * array (its own `+0xE` byte selects the player, `+0x14` sub-offset)
- * and stores `list[-1]` into that player's own `+0x70` byte - unless
+ * and stores `stack[-1]` into that player's own `+0x70` byte - unless
  * g_levelData's "mode" (its own `+0x29C` field, or -1 if bit
  * 0x08000000 of its `+4` flags is set) is 0xF AND the existing value
- * is already >= list[-1] (a min-tracking guard specific to that one
+ * is already >= stack[-1] (a min-tracking guard specific to that one
  * mode).
  */
-void OpSetSlotByteField0x70(ActorEventRecord *dest, s32 *list) {
+void OpSetSlotByteField0x70(ActorEventRecord *dest, s32 *stack) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 idx = *(u8 *) ((u8 *) g_levelData + 0xE);
     u32 flags = *(u32 *) ((u8 *) g_levelData + 4);
@@ -241,9 +241,9 @@ void OpSetSlotByteField0x70(ActorEventRecord *dest, s32 *list) {
     }
 
     if (mode == 0xF) {
-        if (*(u8 *) (slot + 0x70) < ARG(s32, 1)) {
+        if (*(u8 *) (slot + 0x70) < stack[-1]) {
             return;
         }
     }
-    *(u8 *) (slot + 0x70) = (u8) list[-1];
+    *(u8 *) (slot + 0x70) = (u8) stack[-1];
 }

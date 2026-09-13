@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *list);
+void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *stack);
 
 #endif

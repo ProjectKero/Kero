@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list);
+void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack);
 
 #endif

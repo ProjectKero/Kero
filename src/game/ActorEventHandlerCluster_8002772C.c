@@ -17,10 +17,10 @@ extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029BFFC[2];
 
 /* "channels" family shared shape, batch-mined from
- * g_actorEventOpcodeTable: `list[-3]`'s own `+0x68`/`+0x6C` fields are
+ * g_actorEventOpcodeTable: `stack[-3]`'s own `+0x68`/`+0x6C` fields are
  * a "channel" pointer pair, and its `+8`-byte neighbor holds a second
  * such pair at the same relative offsets (so 4 channel pointers total:
- * `+0x68`, `+0x6C`, `+0x70`, `+0x74`). `list[-2]` selects which channel
+ * `+0x68`, `+0x6C`, `+0x70`, `+0x74`). `stack[-2]` selects which channel
  * to touch: `-1` broadcasts the write to all 4 (each individually
  * NULL-checked, unrolled rather than looped in retail - the indexed
  * `else` branch matches retail exactly, confirmed via raw_bytes_match),
@@ -81,14 +81,14 @@ typedef struct {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable. Reads `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Reads `stack[-1]`'s
  * own extra-data buffer (+0x74) and forwards its +0x4 s32 field into
  * dest->result, or 0 if the extra-data pointer is NULL - same
  * NULL-fallback shape as game/GetActorExtraDataField.c, offset +0x4
  * instead of +0x0/+0xBC.
  */
-void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
     if (extraData != NULL) {
@@ -104,9 +104,9 @@ void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *list
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Adds a stored position (g_levelData's own
- * `+0x2DC/+0x2E0/+0x2E4` floats) to `list[-3..-1]` and stores the sum
- * into `list[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
- * `list[-4]` or g_levelData is NULL.
+ * `+0x2DC/+0x2E0/+0x2E4` floats) to `stack[-3..-1]` and stores the sum
+ * into `stack[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
+ * `stack[-4]` or g_levelData is NULL.
  *
  * CORRECTION (file fusion pass, 2026-09): the pre-merge configure.py
  * Object() comment claimed "TRUE 100%, confirmed via raw_bytes_match"
@@ -118,8 +118,8 @@ void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *list
  * still believed correct; the actual codegen gap has not been
  * investigated.
  */
-void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
-    void *target = (void *) ARG(s32, 4);
+void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *stack) {
+    void *target = (void *) stack[-4];
     void *state;
 
     if (target == NULL) {
@@ -131,9 +131,9 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
         return;
     }
 
-    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + list[-3];
-    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + list[-2];
-    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + list[-1];
+    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + stack[-3];
+    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + stack[-2];
+    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + stack[-1];
 }
 
 /**
@@ -144,9 +144,9 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to fn_80006888, storing its return into dest->result.
  */
-void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *stack) {
 
-    dest->result = fn_80006888(list[-2], list[-1]);
+    dest->result = fn_80006888(stack[-2], stack[-1]);
 }
 
 /**
@@ -154,10 +154,10 @@ void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x20
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `list[-3]`'s own `+0x68` is treated as the
+ * param) is never touched. `stack[-3]`'s own `+0x68` is treated as the
  * base of a flat pointer array (same "channels" shape as
- * OpSetChannelFloatField0x58/etc. below), indexed by `list[-2]` with no
- * NULL check on the selected channel before writing `list[-1]` (as f32)
+ * OpSetChannelFloatField0x58/etc. below), indexed by `stack[-2]` with no
+ * NULL check on the selected channel before writing `stack[-1]` (as f32)
  * into its `+0x4C` field - retail trusts the caller to pass a valid
  * index/non-NULL channel here (unlike the checked siblings, which
  * also support a `-1` broadcast-to-all-4 mode this one lacks).
@@ -172,11 +172,11 @@ void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
  * still believed correct; the actual codegen gap has not been
  * investigated.
  */
-void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
-    void **channels = (void **) ((u8 *) ARG(s32, 3) + 0x68);
-    void *target = channels[ARG(s32, 2)];
+void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
+    void **channels = (void **) ((u8 *) stack[-3] + 0x68);
+    void *target = channels[stack[-2]];
 
-    *(f32 *) ((u8 *) target + 0x4C) = list[-1];
+    *(f32 *) ((u8 *) target + 0x4C) = stack[-1];
 }
 
 /**
@@ -187,8 +187,8 @@ void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
  * independently landed. Forwards 3 argSlots values (see
  * game/ActorEventRecord.h) to a 3-arg target.
  */
-void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *list) {
-    fn_80055B60(list[-3], list[-2], list[-1]);
+void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *stack) {
+    fn_80055B60(stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -197,12 +197,12 @@ void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 86 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: forwards `list[-4]`/`list[-3]`/`list[-2]`
- * plus ResolveRelOffsetEntry(record->ownerPtr, list[-1]) + 4 to
+ * via ground-truth disasm: forwards `stack[-4]`/`stack[-3]`/`stack[-2]`
+ * plus ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to
  * fn_8003B620 (not independently landed).
  */
-void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     void *a = (void *) listI[-4];
     void *b = (void *) listI[-3];
     s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
@@ -214,13 +214,13 @@ void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *l
  * @note Address: 0x8002788C
  * @note Size: 0x78
  *
- * Writes `list[-1]` (as f32, loaded once and reused) into each
+ * Writes `stack[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
  */
-void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 3);
-    s32 index = ARG(s32, 2);
-    f32 value = ARG(f32, 1);
+void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
+    f32 value = *(f32 *) &stack[-1];
     void *target;
 
     if (index == -1) {
@@ -257,7 +257,7 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x78
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `list[-1]` into each selected channel's `+0x40` field.
+ * `stack[-1]` into each selected channel's `+0x40` field.
  *
  * NonMatching, 97.40% fuzzy (13/30 words differ, length matches at
  * 0x78): retail keeps `base` in r3 throughout and re-derives the last
@@ -271,17 +271,17 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *list) {
  * computation shape: identical result to (1), byte-for-byte - MWCC
  * apparently canonicalizes both source shapes to the same output,
  * neither reproduces retail's real register/offset choice. Also tried
- * reordering the 3 top `ARG()` local declarations (14 diffs, worse).
+ * reordering the 3 top `stack[-N]` local declarations (14 diffs, worse).
  * Reverted to this file's original `pair`-pointer form since it's the
  * closest of everything tried. Same shape/residual almost certainly
  * present in siblings OpSetChannelFloatField0x4C/0x58/0x60/0x6C - not
  * independently re-verified, but don't re-attempt the same 3 rewrites
  * there without a new angle.
  */
-void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 3);
-    s32 index = ARG(s32, 2);
-    f32 value = ARG(f32, 1);
+void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
+    f32 value = *(f32 *) &stack[-1];
     void *target;
 
     if (index == -1) {
@@ -318,12 +318,12 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x78
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `list[-1]` into each selected channel's `+0x6C` field.
+ * `stack[-1]` into each selected channel's `+0x6C` field.
  */
-void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 3);
-    s32 index = ARG(s32, 2);
-    f32 value = ARG(f32, 1);
+void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
+    f32 value = *(f32 *) &stack[-1];
     void *target;
 
     if (index == -1) {
@@ -359,58 +359,58 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800279F4
  * @note Size: 0x100
  *
- * Same family, but the channel-array base is `list[-6]` (one more
+ * Same family, but the channel-array base is `stack[-6]` (one more
  * argSlot back than the single-float siblings) and it writes 4
  * consecutive f32 fields (`+0xF0/+0xF4/+0xF8/+0xFC`, likely a Vec4 or
- * RGBA-shaped field) from `list[-4]/list[-3]/list[-2]/list[-1]`
- * (each loaded once and reused); `list[-5]` is the channel-select
+ * RGBA-shaped field) from `stack[-4]/stack[-3]/stack[-2]/stack[-1]`
+ * (each loaded once and reused); `stack[-5]` is the channel-select
  * index (-1 = broadcast).
  */
-void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 6);
-    s32 index = ARG(s32, 5);
+void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-6];
+    s32 index = stack[-5];
     void *target;
 
     if (index == -1) {
         ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) ARG(s32, 6) + 8 + 0x68);
+        ChannelPair *pair1 = (ChannelPair *) ((u8 *) stack[-6] + 8 + 0x68);
 
         target = pair0->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
         }
         target = pair0->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
         }
         target = pair1->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
         }
         target = pair1->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
         target = channels[index];
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = list[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = list[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = list[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = list[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
         }
     }
 }
@@ -420,12 +420,12 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x78
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `list[-1]` into each selected channel's `+0x60` field.
+ * `stack[-1]` into each selected channel's `+0x60` field.
  */
-void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 3);
-    s32 index = ARG(s32, 2);
-    f32 value = ARG(f32, 1);
+void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
+    f32 value = *(f32 *) &stack[-1];
     void *target;
 
     if (index == -1) {
@@ -462,12 +462,12 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x78
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `list[-1]` into each selected channel's `+0x4C` field.
+ * `stack[-1]` into each selected channel's `+0x4C` field.
  */
-void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) ARG(s32, 3);
-    s32 index = ARG(s32, 2);
-    f32 value = ARG(f32, 1);
+void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
+    f32 value = *(f32 *) &stack[-1];
     void *target;
 
     if (index == -1) {
@@ -505,14 +505,14 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *list) {
  *
  * Same "channels" family (see this file's top comment). Sibling of
  * MaybeClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
- * list[-1]) and it also resets the target's own `+0x48` float to 0.0f.
+ * stack[-1]) and it also resets the target's own `+0x48` float to 0.0f.
  * NOT byte-matched, same known gap as OpSetChannelFloatField0x58/etc.
  * above (missing the 2nd pair's real runtime `addi r3, r3, 8` - MWCC
  * folds it into flat immediate offsets here too).
  */
-void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
+void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
     f32 zero = kActorEventFloatZero;
     void *target;
 
@@ -556,13 +556,13 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *list) {
  *
  * Same "channels" family (see this file's top comment). Bit-mask
  * variant targeting the `+0x18` u16 field instead of a plain float
- * store: ANDs `~list[-1]` into each selected channel's `+0x18` u16
- * field (clears the bits set in `list[-1]`). NOT byte-matched, same
+ * store: ANDs `~stack[-1]` into each selected channel's `+0x18` u16
+ * field (clears the bits set in `stack[-1]`). NOT byte-matched, same
  * known gap as the float-field siblings above.
  */
-void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
+void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
     void *target;
 
     if (index == -1) {
@@ -570,26 +570,26 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
 
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
+            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
+            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
         pair = (void **) ((u8 *) pair + 8);
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
+            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
+            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
         target = channels[index];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~list[-1];
+            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
     }
 }
@@ -599,12 +599,12 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0xB0
  *
  * Bit-set variant (sibling of MaybeClearChannelBitField0x18, `or`
- * instead of `andc`): ORs `list[-1]` into each selected channel's
+ * instead of `andc`): ORs `stack[-1]` into each selected channel's
  * `+0x18` u16 field.
  */
-void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
-    u8 *base = (u8 *) list[-3];
-    s32 index = list[-2];
+void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *stack) {
+    u8 *base = (u8 *) stack[-3];
+    s32 index = stack[-2];
     void *target;
 
     if (index == -1) {
@@ -612,26 +612,26 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
 
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= list[-1];
+            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= list[-1];
+            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
         pair = (void **) ((u8 *) pair + 8);
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= list[-1];
+            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= list[-1];
+            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
         target = channels[index];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= list[-1];
+            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
     }
 }
@@ -642,10 +642,10 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
- * template-copy shape as OpAllocTaskAndApplySpawnTemplateInline1 below (AllocTask(list[-3],
- * list[-5]+0x38, NULL, 0, 0x70), stored into list[-5]'s own
- * `list[-4]`-indexed +0x68 table slot; template resolved via
- * ResolveRelOffsetEntry(record->ownerPtr, list[-2])), but with a
+ * template-copy shape as OpAllocTaskAndApplySpawnTemplateInline1 below (AllocTask(stack[-3],
+ * stack[-5]+0x38, NULL, 0, 0x70), stored into stack[-5]'s own
+ * `stack[-4]`-indexed +0x68 table slot; template resolved via
+ * ResolveRelOffsetEntry(record->ownerPtr, stack[-2])), but with a
  * DIFFERENT destination field mapping and 3 extra packed-word ->
  * paired-float conversions: tmpl's own +0x3C/+0x40/+0x44 fields are
  * each dequantized (real Gekko GQR2-quantized `psq_l`, undecodable by
@@ -654,16 +654,16 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  * 2 floats apiece, scaled by the shared paired constant lbl_8029BFFC,
  * and written to the new task's own +0xE0/+0xE8, +0xF0/+0xF8, +0x100/
  * +0x108 fields. Finally stores tmpl's own +0x48 field (u16) into the
- * task's own +0xA, `list[-5]` into the task's own +0x0 back-pointer,
- * and `list[-1]` (u16) into the task's own +0xC. NonMatching: the
+ * task's own +0xA, `stack[-5]` into the task's own +0x0 back-pointer,
+ * and `stack[-1]` (u16) into the task's own +0xC. NonMatching: the
  * length matches exactly and the psq_l/ps_mul/psq_st mnemonic sequence
  * for all 3 dequantize blocks is byte-identical to retail (confirms the
  * reversed shape is correct); a residual register-allocation gap
  * remains in the simple field-copy loop (f0 vs f3) and the constant
  * pointer's materialization timing.
  */
-void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *owner = (u8 *) listI[-5];
     s32 slotIdx = listI[-4];
     void *task = AllocTask(listI[-3], owner + 0x38, NULL, 0, 0x70);
@@ -740,20 +740,20 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
  *
  * Entry 87 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: allocates a task via AllocTask(list[-2],
- * list[-4]+0x38, NULL, 0, 0x70) (same fixed stride=0x70 shape
+ * via ground-truth disasm: allocates a task via AllocTask(stack[-2],
+ * stack[-4]+0x38, NULL, 0, 0x70) (same fixed stride=0x70 shape
  * game/ApplySpawnTemplateToTask.c's own comment documents, but with a
- * NULL tick callback here), stores it into list[-4]'s own
- * `list[-3]`-indexed (stride 4) +0x68 table slot. If the allocation
+ * NULL tick callback here), stores it into stack[-4]'s own
+ * `stack[-3]`-indexed (stride 4) +0x68 table slot. If the allocation
  * succeeded, resolves a template via ResolveRelOffsetEntry(record->
- * ownerPtr, list[-1]) and copies its fields into the new task - the
+ * ownerPtr, stack[-1]) and copies its fields into the new task - the
  * exact same 18-field mapping game/ApplySpawnTemplateToTask.c
  * implements, inlined here rather than called (retail's own machine
  * code for this caller has the copies inline, not a `bl`), then stores
- * `list[-4]` into the new task's own +0x0 back-pointer field.
+ * `stack[-4]` into the new task's own +0x0 back-pointer field.
  */
-void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *owner = (u8 *) listI[-4];
     s32 slotIdx = listI[-3];
     void *task = AllocTask(listI[-2], owner + 0x38, NULL, 0, 0x70);

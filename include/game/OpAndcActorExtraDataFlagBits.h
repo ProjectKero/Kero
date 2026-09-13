@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list);
+void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *stack);
 
 #endif

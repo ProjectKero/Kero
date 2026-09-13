@@ -11,7 +11,7 @@ extern f32 lbl_8029CFB4;
  *
  * Entry 476 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: `record`/`list` are unused; builds a Vec3
+ * via ground-truth disasm: `record`/`stack` are unused; builds a Vec3
  * from g_levelData's own +0x2DC/+0x2E0/+0x2E4 fields (with +0x2E0
  * offset by a constant) and forwards it to fn_800065CC (not
  * independently landed). NonMatching: 4-byte instruction-scheduling
@@ -26,7 +26,7 @@ extern f32 lbl_8029CFB4;
  * at any point. A genuine, thoroughly-confirmed MWCC -O4 scheduling
  * choice not reachable from source.
  */
-void OpForwardVec3FromLevelData(ActorEventRecord *record, void *list) {
+void OpForwardVec3FromLevelData(ActorEventRecord *record, void *stack) {
     f32 vec[3];
 
     vec[0] = *(f32 *) ((u8 *) g_levelData + 0x2DC);

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list);
+void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *list);
+void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *stack);
 
 #endif

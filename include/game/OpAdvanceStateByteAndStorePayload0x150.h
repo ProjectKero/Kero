@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list);
+void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stack);
 
 #endif

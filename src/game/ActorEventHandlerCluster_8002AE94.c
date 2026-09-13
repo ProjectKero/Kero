@@ -44,12 +44,12 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * list[-4] is a pointer to some struct with a base-position Vec3 at
+ * stack[-4] is a pointer to some struct with a base-position Vec3 at
  * +0x38/+0x3C/+0x40 and a 2D offset (dx,dz) at +0x64/+0x5C. Rotates
- * that offset by `list[-3]` degrees (converted via lbl_8029CFD8, a
+ * that offset by `stack[-3]` degrees (converted via lbl_8029CFD8, a
  * degrees-to-radians constant) using SinCosPoly, scales the rotated
- * vector by `list[-2]`, adds it to the base position (Y gets
- * `list[-1]` added directly, unrotated), and writes the result via
+ * vector by `stack[-2]`, adds it to the base position (Y gets
+ * `stack[-1]` added directly, unrotated), and writes the result via
  * fn_8012D274 (Vec3 setter, see game/SetVec3Fields.c) into the
  * pointer stored at g_actorManager's own +0xC field.
  *
@@ -79,11 +79,11 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  * diffs are pure f1/f3/f5 register-number rotation across the
  * rotZ(first assignment)/x/rotX chain, not chased further this pass.
  */
-void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     f32 *dest = *(f32 **) ((u8 *) g_actorManager + 0xC);
-    u8 *base = (u8 *) args[-4];
-    f32 angle = lbl_8029CFD8 * *(f32 *) &args[-3];
+    u8 *base = (u8 *) argStack[-4];
+    f32 angle = lbl_8029CFD8 * *(f32 *) &argStack[-3];
     f32 dx = *(f32 *) (base + 0x64);
     f32 dz = *(f32 *) (base + 0x5C);
     f32 cosVal, sinVal;
@@ -91,14 +91,14 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
 
     SinCosPoly(&sinVal, &cosVal, angle);
 
-    radius = *(f32 *) &args[-2];
+    radius = *(f32 *) &argStack[-2];
     x = *(f32 *) (base + 0x38);
     rotZ = *(f32 *) (base + 0x40);
     z = rotZ;
     rotZ = dz * sinVal;
     rotX = dx * cosVal - rotZ;
     rotZ = dz * cosVal + dx * sinVal;
-    y = *(f32 *) (base + 0x3C) + *(f32 *) &args[-1];
+    y = *(f32 *) (base + 0x3C) + *(f32 *) &argStack[-1];
     rotX *= radius;
     rotZ *= radius;
     x += rotX;
@@ -116,17 +116,17 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
  * values (2 int, 4 float, 2 int, in that order) to fn_800CBDD4 (target
  * not independently landed - signature a working guess from this call
  * site), then calls Nop_800CBA50 (an empty stub per symbols.txt) with
- * the returned pointer and list[-1]. Stores the returned pointer into
+ * the returned pointer and stack[-1]. Stores the returned pointer into
  * record->result.
  */
-void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list) {
+void MaybeSpawnActorExtended1(ActorEventRecord *record, void *stack) {
     extern void Nop_800CBA50(void *a, f32 b);
 
-    s32 *args = (s32 *) list;
-    void *obj = fn_800CBDD4(args[-9], args[-8], *(f32 *) &args[-7], *(f32 *) &args[-6], *(f32 *) &args[-5],
-                             *(f32 *) &args[-4], args[-3], args[-2]);
+    s32 *argStack = (s32 *) stack;
+    void *obj = fn_800CBDD4(argStack[-9], argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+                             *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
 
-    Nop_800CBA50(obj, *(f32 *) &args[-1]);
+    Nop_800CBA50(obj, *(f32 *) &argStack[-1]);
     record->result = (s32) obj;
 }
 
@@ -141,12 +141,12 @@ void MaybeSpawnActorExtended1(ActorEventRecord *record, void *list) {
  * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = fn_800CC04C(list[-7], list[-6], *(f32 *) &list[-5], *(f32 *) &list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2]);
-    Nop_800CBA50(*(f32 *) &list[-1]);
+    s32 result = fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -155,25 +155,25 @@ void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x5C
  *
  * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h) -
- * `dest`/`list` are the real record/argSlots pair, not independent
+ * `dest`/`stack` are the real record/argSlots pair, not independent
  * pointers, same convention as MaybeQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c). `dest` IS used here - the spawn result is
  * stored into its own `result` field (+0x10), confirming `owner`/`dest`
  * really is the dispatching ActorEventRecord itself. Spawns via
- * fn_800CBF34 using 5 of `list`'s own argSlots (list[-6]/[-5]/[-3]/[-2]/
+ * fn_800CBF34 using 5 of `stack`'s own argSlots (stack[-6]/[-5]/[-3]/[-2]/
  * a float at [-4]), then calls the confirmed no-op Nop_800CBA50 with
  * another float slot ([-1]). 91.3% - the only diff is a pure
  * argument-load scheduling reorder (retail evaluates the float arg before
  * the last 2 int args; reordering the equivalent local-variable
  * computations here had no effect on the generated order) - not resolved.
  */
-void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *list) {
+void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CBF34(s32 a, s32 b, s32 c, s32 d, f32 e);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = fn_800CBF34(list[-6], list[-5], list[-3], list[-2], *(f32 *) &list[-4]);
+    s32 result = fn_800CBF34(stack[-6], stack[-5], stack[-3], stack[-2], *(f32 *) &stack[-4]);
 
-    Nop_800CBA50(*(f32 *) &list[-1]);
+    Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -189,12 +189,12 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *list) {
  * Nop_800CBA50 tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC190(s32 a, s32 b, f32 c);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = fn_800CC190(list[-4], list[-3], *(f32 *) &list[-2]);
-    Nop_800CBA50(*(f32 *) &list[-1]);
+    s32 result = fn_800CC190(stack[-4], stack[-3], *(f32 *) &stack[-2]);
+    Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -208,27 +208,27 @@ void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *list) {
  * game/MaybeSpawnActorExtended1.c for the same target) and stores the returned
  * pointer into record->result.
  */
-void MaybeSpawnActorExtended2(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeSpawnActorExtended2(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800CBDD4(args[-8], args[-7], *(f32 *) &args[-6], *(f32 *) &args[-5],
-                                        *(f32 *) &args[-4], *(f32 *) &args[-3], args[-2], args[-1]);
+    record->result = (s32) fn_800CBDD4(argStack[-8], argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+                                        *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002B12C
  * @note Size: 0x4C
  *
- * Event-forwarder: unpacks 2 int argSlots plus the `list` pointer itself
+ * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
  * and 4 float argSlots into fn_800CC04C (same callee as
  * game/ForwardSoundParams4.c, different arg shape), storing its return
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardSoundParams2(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSoundParams2(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC04C(s32 a, s32 b, void *c, f32 d, f32 e, f32 f, f32 g);
 
-    dest->result = fn_800CC04C(list[-6], list[-5], (void *) list, *(f32 *) &list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+    dest->result = fn_800CC04C(stack[-6], stack[-5], (void *) stack, *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -241,28 +241,28 @@ void MaybeForwardSoundParams2(ActorEventRecord *dest, s32 *list) {
  * not independently landed - signature a working guess from this call
  * site) and stores the returned pointer into record->result.
  */
-void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *list) {
+void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
     extern void *fn_800CBF34(s32 a, s32 b, f32 c, s32 d, s32 e);
 
-    s32 *args = (s32 *) list;
+    s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800CBF34(args[-5], args[-4], *(f32 *) &args[-3], args[-2], args[-1]);
+    record->result = (s32) fn_800CBF34(argStack[-5], argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002B1C0
  * @note Size: 0x40
  *
- * Event-forwarder: unpacks 2 int argSlots plus the `list` pointer itself
+ * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
  * and 1 float argSlot into fn_800CC190 (same callee as
  * game/ForwardSoundParams3.c, different arg shape), storing its return
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardSoundParams1(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC190(s32 a, s32 b, void *c, f32 d);
 
-    dest->result = fn_800CC190(list[-3], list[-2], (void *) list, *(f32 *) &list[-1]);
+    dest->result = fn_800CC190(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
 }
 
 /* Real function only reads its first 2 params (u16 flags16, void *pos)
@@ -278,29 +278,29 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
- * list[-5]/list[-4]/list[-3], then walks a singly-linked list starting
- * at list[-6] (next pointer at each node's own +0x0), accumulating
+ * stack[-5]/stack[-4]/stack[-3], then walks a singly-linked list starting
+ * at stack[-6] (next pointer at each node's own +0x0), accumulating
  * each node's own Vec3 at +0x38/+0x3C/+0x40 into it (real Gekko
  * paired-single add: xy as one pair, z alone - m2c can't decode ps_*
  * math, see kero_ps_math_asm_blocks memory - hand-transcribed directly
- * from disasm). Finally forwards the accumulated Vec3 (plus list[-7],
- * list[-1], list[-2]) to MaybeInvokeMarkerCallbackA.
+ * from disasm). Finally forwards the accumulated Vec3 (plus stack[-7],
+ * stack[-1], stack[-2]) to MaybeInvokeMarkerCallbackA.
  *
- * NOT byte-matched (4/33 words differ): retail keeps the saved `list`
+ * NOT byte-matched (4/33 words differ): retail keeps the saved `stack`
  * copy in r5 (this file's compile picks r6) and loads the final
- * list[-2]/list[-1] pair in the opposite order - both pure MWCC -O4
+ * stack[-2]/stack[-1] pair in the opposite order - both pure MWCC -O4
  * register-allocation/scheduling tie-breaks, not logic differences;
  * every other instruction (including the hand-transcribed ps_add loop)
  * matches byte-for-byte.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *iter = (void *) args[-6];
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *iter = (void *) argStack[-6];
     f32 vec[3];
 
-    vec[0] = *(f32 *) &args[-5];
-    vec[1] = *(f32 *) &args[-4];
-    vec[2] = *(f32 *) &args[-3];
+    vec[0] = *(f32 *) &argStack[-5];
+    vec[1] = *(f32 *) &argStack[-4];
+    vec[2] = *(f32 *) &argStack[-3];
 
     while (iter != NULL) {
         register f32 ps0, ps1, ps2, ps3;
@@ -319,7 +319,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackA(args[-7], vec, args[-1], *(f32 *) &args[-2]);
+    MaybeInvokeMarkerCallbackA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
 /* Real function only reads its first 2 params (u16 flags16, void *pos)
@@ -340,22 +340,22 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c: builds a Vec3 from list[-4]/list[-3]/list[-2],
- * walks a singly-linked list starting at list[-5] (next pointer at
+ * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c: builds a Vec3 from stack[-4]/stack[-3]/stack[-2],
+ * walks a singly-linked list starting at stack[-5] (next pointer at
  * each node's own +0x0), accumulating each node's own Vec3 at
  * +0x38/+0x3C/+0x40 into it (real Gekko paired-single add - see
  * kero_ps_math_asm_blocks memory - hand-transcribed directly from
- * disasm). Finally forwards the accumulated Vec3 (plus list[-6],
- * list[-1]) to MaybeInvokeMarkerCallbackB.
+ * disasm). Finally forwards the accumulated Vec3 (plus stack[-6],
+ * stack[-1]) to MaybeInvokeMarkerCallbackB.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *iter = (void *) args[-5];
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *iter = (void *) argStack[-5];
     f32 vec[3];
 
-    vec[0] = *(f32 *) &args[-4];
-    vec[1] = *(f32 *) &args[-3];
-    vec[2] = *(f32 *) &args[-2];
+    vec[0] = *(f32 *) &argStack[-4];
+    vec[1] = *(f32 *) &argStack[-3];
+    vec[2] = *(f32 *) &argStack[-2];
 
     while (iter != NULL) {
         register f32 ps0, ps1, ps2, ps3;
@@ -374,7 +374,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackB(args[-6], vec, *(f32 *) &args[-1]);
+    MaybeInvokeMarkerCallbackB(argStack[-6], vec, *(f32 *) &argStack[-1]);
 }
 
 /* Real function only reads its first 2 params (u16 flags16, void *pos)
@@ -391,22 +391,22 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c, except the starting Vec3 is a fixed constant
  * (lbl_80144574) rather than argSlots values: walks a singly-linked
- * list starting at list[-3] (next pointer at each node's own +0x0),
+ * list starting at stack[-3] (next pointer at each node's own +0x0),
  * accumulating each node's own Vec3 at +0x38/+0x3C/+0x40 into it (real
  * Gekko paired-single add - see kero_ps_math_asm_blocks memory - hand-
  * transcribed directly from disasm). Finally forwards the accumulated
- * Vec3 (plus list[-4], list[-1], list[-2]) to
+ * Vec3 (plus stack[-4], stack[-1], stack[-2]) to
  * MaybeInvokeMarkerCallbackA.
  *
  * NOT byte-matched (2/35 words differ): retail loads the final
- * list[-2]/list[-1] pair in the opposite order (float before int) -
+ * stack[-2]/stack[-1] pair in the opposite order (float before int) -
  * a pure MWCC -O4 scheduling tie-break, not a logic difference; every
  * other instruction (including the whole-struct constant copy and the
  * hand-transcribed ps_add loop) matches byte-for-byte.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *iter = (void *) args[-3];
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *iter = (void *) argStack[-3];
     Vec vec = lbl_80144574;
 
     while (iter != NULL) {
@@ -426,7 +426,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackA(args[-4], &vec, args[-1], *(f32 *) &args[-2]);
+    MaybeInvokeMarkerCallbackA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
 /* Real function only reads its first 2 params (u16 flags16, void *pos)
@@ -449,16 +449,16 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2.c, except the starting Vec3 constant is
  * lbl_80144568 and the target is MaybeInvokeMarkerCallbackB: walks a
- * singly-linked list starting at list[-2] (next pointer at each node's
+ * singly-linked list starting at stack[-2] (next pointer at each node's
  * own +0x0), accumulating each node's own Vec3 at +0x38/+0x3C/+0x40
  * into it (real Gekko paired-single add - see kero_ps_math_asm_blocks
  * memory - hand-transcribed directly from disasm). Finally forwards
- * the accumulated Vec3 (plus list[-3], list[-1]) to
+ * the accumulated Vec3 (plus stack[-3], stack[-1]) to
  * MaybeInvokeMarkerCallbackB.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *iter = (void *) args[-2];
+void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *iter = (void *) argStack[-2];
     Vec vec = lbl_80144568;
 
     while (iter != NULL) {
@@ -478,7 +478,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackB(args[-3], &vec, *(f32 *) &args[-1]);
+    MaybeInvokeMarkerCallbackB(argStack[-3], &vec, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -488,13 +488,13 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues13(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB970(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues13(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CB970(stack[-2], stack[-1]);
 }
 
 /**
@@ -504,13 +504,13 @@ void OpForwardTwoValues13(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues12(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB990(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues12(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CB990(stack[-2], stack[-1]);
 }
 
 /**
@@ -520,13 +520,13 @@ void OpForwardTwoValues12(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues11(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB9B0(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues11(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CB9B0(stack[-2], stack[-1]);
 }
 
 /**
@@ -536,13 +536,13 @@ void OpForwardTwoValues11(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues10(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB9D0(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues10(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CB9D0(stack[-2], stack[-1]);
 }
 
 /**
@@ -552,13 +552,13 @@ void OpForwardTwoValues10(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues9(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CB9F0(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues9(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CB9F0(stack[-2], stack[-1]);
 }
 
 /**
@@ -568,13 +568,13 @@ void OpForwardTwoValues9(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues8(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CBA10(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues8(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CBA10(stack[-2], stack[-1]);
 }
 
 /**
@@ -584,13 +584,13 @@ void OpForwardTwoValues8(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues7(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CBA30(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues7(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CBA30(stack[-2], stack[-1]);
 }
 
 /**
@@ -603,8 +603,8 @@ void OpForwardTwoValues7(ActorEventRecord *dest, s32 *list) {
  * sound-param forwarders (game/ForwardSoundParams1-6), likely a
  * sibling of the same subsystem.
  */
-void MaybeForwardSoundParams7(ActorEventRecord *dest, s32 *list) {
-    fn_800CC540(list[-3], list[-2], list[-1]);
+void MaybeForwardSoundParams7(ActorEventRecord *dest, s32 *stack) {
+    fn_800CC540(stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -614,13 +614,13 @@ void MaybeForwardSoundParams7(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues6(ActorEventRecord *dest, s32 *list) {
-    fn_800CC56C(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues6(ActorEventRecord *dest, s32 *stack) {
+    fn_800CC56C(stack[-2], stack[-1]);
 }
 
 /**
@@ -630,13 +630,13 @@ void OpForwardTwoValues6(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues5(ActorEventRecord *dest, s32 *list) {
-    Thunk_800CC5BC(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues5(ActorEventRecord *dest, s32 *stack) {
+    Thunk_800CC5BC(stack[-2], stack[-1]);
 }
 
 /**

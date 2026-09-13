@@ -10,15 +10,15 @@
  *
  * Entry 329 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * If list[-1] is nonzero, calls fn_800CC488(list[-2]); otherwise
- * calls fn_800CC44C(list[-2]).
+ * If stack[-1] is nonzero, calls fn_800CC488(stack[-2]); otherwise
+ * calls fn_800CC44C(stack[-2]).
  */
-void MaybeDispatchOneArgByFlag1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeDispatchOneArgByFlag1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    if (args[-1] != 0) {
-        fn_800CC488(args[-2]);
+    if (argStack[-1] != 0) {
+        fn_800CC488(argStack[-2]);
     } else {
-        fn_800CC44C(args[-2]);
+        fn_800CC44C(argStack[-2]);
     }
 }

@@ -7,8 +7,8 @@
  * @note Match: 100%
  *
  * Reached only through g_actorEventOpcodeTable. Truncating
- * float-to-int cast of `list[-1]`'s float slot into dest->result.
+ * float-to-int cast of `stack[-1]`'s float slot into dest->result.
  */
-void MaybeForwardFloatToIntCast(ActorEventRecord *dest, s32 *list) {
-    dest->result = (s32) *(f32 *) &list[-1];
+void MaybeForwardFloatToIntCast(ActorEventRecord *dest, s32 *stack) {
+    dest->result = (s32) *(f32 *) &stack[-1];
 }

@@ -5,7 +5,7 @@
 #include "game/fn_800BC618.h"
 
 extern void *lbl_8025EDD8[];
-extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *list);
+extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
 
 
 /**

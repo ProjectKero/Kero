@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *list);
+void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *stack);
 
 #endif

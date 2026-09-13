@@ -31,28 +31,28 @@ extern s32 lbl_80262AD8[];
  * @note Address: 0x8002D9D4
  * @note Size: 0x28
  *
- * Forwards list[-2] and list[-1] reinterpreted directly as a float (no
+ * Forwards stack[-2] and stack[-1] reinterpreted directly as a float (no
  * conversion, same idiom as game/ActorEventHandlerCluster_8002DC24.c) to
  * fn_800776DC. No result stored.
  */
-void OpForwardPtrFloat1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_800776DC((void *) args[-2], *(f32 *) &args[-1]);
+    fn_800776DC((void *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002D9FC
  * @note Size: 0x74
  *
- * Looks up 6 consecutive table entries lbl_80262AD8[list[-N]-1] for
+ * Looks up 6 consecutive table entries lbl_80262AD8[stack[-N]-1] for
  * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
  */
-void OpForwardSixLookups1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_800776E8(lbl_80262AD8[args[-6] - 1], lbl_80262AD8[args[-5] - 1], lbl_80262AD8[args[-4] - 1],
-                lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);
+    fn_800776E8(lbl_80262AD8[argStack[-6] - 1], lbl_80262AD8[argStack[-5] - 1], lbl_80262AD8[argStack[-4] - 1],
+                lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
 }
 
 /**
@@ -61,11 +61,11 @@ void OpForwardSixLookups1(ActorEventRecord *record, void *list) {
  * @note Match: 100%
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `list`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
+ * forwards `stack`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
  * (game/SetActorExtraDataFlag0x2At0x21.c).
  */
-void OpForwardIndexToHelper(void *owner, void *list) {
-    MaybeSetActorExtraDataFlag0x2At0x21((void *) ARG(s32, 1));
+void OpForwardIndexToHelper(void *owner, void *stack) {
+    MaybeSetActorExtraDataFlag0x2At0x21((void *) ((s32 *) stack)[-1]);
 }
 
 /**
@@ -75,14 +75,14 @@ void OpForwardIndexToHelper(void *owner, void *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataIntField0x74.c's MaybeSetActorExtraDataIntField0x74.
  */
-void OpForwardTwoValues14(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataIntField0x74((void *) ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues14(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetActorExtraDataIntField0x74((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -94,15 +94,15 @@ void OpForwardTwoValues14(ActorEventRecord *dest, s32 *list) {
  * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature
  * (void *actor, s16 shortValue, f32 floatValue)), no result stored.
  */
-void OpForwardParams3_3(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataFields0x22And0x60(ARG(void *, 3), ARG(s32, 2), ARG(f32, 1));
+void OpForwardParams3_3(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetActorExtraDataFields0x22And0x60((void *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
  *
- * Looks up 4 consecutive table entries lbl_80262AD8[list[-N]-1] for
+ * Looks up 4 consecutive table entries lbl_80262AD8[stack[-N]-1] for
  * N=4..1 and forwards all 4 to fn_800798E0, storing its return into
  * record->result.
  *
@@ -112,11 +112,11 @@ void OpForwardParams3_3(ActorEventRecord *dest, s32 *list) {
  * directly into r3 up front instead - same residual class as
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800798E0(lbl_80262AD8[args[-4] - 1], lbl_80262AD8[args[-3] - 1],
-                                  lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);
+    record->result = fn_800798E0(lbl_80262AD8[argStack[-4] - 1], lbl_80262AD8[argStack[-3] - 1],
+                                  lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
 }
 
 /**
@@ -126,14 +126,14 @@ void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataByteField0x27.c's MaybeSetActorExtraDataByteField0x27.
  */
-void OpForwardTwoValues33(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataByteField0x27(ARG(void *, 2), ARG(s32, 1));
+void OpForwardTwoValues33(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetActorExtraDataByteField0x27((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -141,23 +141,23 @@ void OpForwardTwoValues33(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x48
  *
  * Tests `list[0]` itself (the forward argSlot right after this call's
- * base, not a `list[-N]` backward index) - 1 forwards list[-1] to the
+ * base, not a `stack[-N]` backward index) - 1 forwards stack[-1] to the
  * already-named MaybeSetCurrentActorExtraDataShortField0x1C (see game/
  * SetCurrentActorContext.h's own comment for why its `value` param is
- * s32, not s16); 2 forwards list[-2],list[-1] to the already-named
+ * s32, not s16); 2 forwards stack[-2],stack[-1] to the already-named
  * MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26
  * (game/SetCurrentActorContext.c); any other value is a no-op. No
  * result stored. Written as if/else-if (not switch) to match retail's
  * real compare order (tests ==1 before ==2 - a `switch` here compiles
  * the opposite order). True 100%.
  */
-void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    if (args[0] == 1) {
-        MaybeSetCurrentActorExtraDataShortField0x1C(args[-1]);
-    } else if (args[0] == 2) {
-        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26((void *) args[-2], args[-1]);
+    if (argStack[0] == 1) {
+        MaybeSetCurrentActorExtraDataShortField0x1C(argStack[-1]);
+    } else if (argStack[0] == 2) {
+        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26((void *) argStack[-2], argStack[-1]);
     }
 }
 
@@ -166,12 +166,12 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *list) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Forwards lbl_80262AD8[list[-1]-1] to MaybeSetCurrentActorContext
+ * Forwards lbl_80262AD8[stack[-1]-1] to MaybeSetCurrentActorContext
  * (game/SetCurrentActorContext.c, real (void *actor) signature). No
  * result stored.
  */
-void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    MaybeSetCurrentActorContext((void *) lbl_80262AD8[args[-1] - 1]);
+    MaybeSetCurrentActorContext((void *) lbl_80262AD8[argStack[-1] - 1]);
 }

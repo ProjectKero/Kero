@@ -9,13 +9,13 @@
  * @note Address: 0x8002E5E8
  * @note Size: 0x28
  *
- * Forwards list[-2] and list[-1]-as-float to fn_8005B3BC. No result
+ * Forwards stack[-2] and stack[-1]-as-float to fn_8005B3BC. No result
  * stored.
  */
-void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_8005B3BC(args[-2], *(f32 *) &args[-1]);
+    fn_8005B3BC(argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -26,8 +26,8 @@ void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *list) {
  * values (2 int/pointer, 1 float) to a 3-arg target, no result
  * stored. Target is the already-named real MaybeLinkRenderSlot.
  */
-void MaybeForwardParams3_1(ActorEventRecord *dest, s32 *list) {
-    MaybeLinkRenderSlot((void *) list[-3], (void *) list[-2], *(f32 *) &list[-1]);
+void MaybeForwardParams3_1(ActorEventRecord *dest, s32 *stack) {
+    MaybeLinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -37,11 +37,11 @@ void MaybeForwardParams3_1(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues15(ActorEventRecord *dest, s32 *list) {
-    fn_80057210(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues15(ActorEventRecord *dest, s32 *stack) {
+    fn_80057210(stack[-2], stack[-1]);
 }

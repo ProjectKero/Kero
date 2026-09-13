@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list);
+void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack);
 
 #endif

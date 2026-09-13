@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *list);
+void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack);
 
 #endif

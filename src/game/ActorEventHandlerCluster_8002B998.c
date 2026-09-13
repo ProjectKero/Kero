@@ -49,8 +49,8 @@ void MaybeForwardActorInitValue18(s32 unused, void *ctx) {
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_8004E184(list[-3], list[-2], list[-1]);
+void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_8004E184(stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -64,8 +64,8 @@ void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
  * into a callee), calling fn_80042F1C here (2-arg variant). Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80042F1C(list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4);
+void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80042F1C(stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
 /**
@@ -79,8 +79,8 @@ void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *list) {
  * into a callee), calling fn_80043000 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80043000(list[-3], list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4);
+void MaybeForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80043000(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
 /**
@@ -119,11 +119,11 @@ void MaybeForwardActorInitValue20(s32 unused, void *ctx) {
  * field into fn_800438AC, storing its return in dest->result. Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_800438AC(list[-6], list[-5], list[-4],
-        *(u16 *) ((u8 *) (void *) list[-3] + 0x14),
-        *(u16 *) ((u8 *) (void *) list[-2] + 0x14),
-        *(u16 *) ((u8 *) (void *) list[-1] + 0x14));
+void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_800438AC(stack[-6], stack[-5], stack[-4],
+        *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
+        *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
+        *(u16 *) ((u8 *) (void *) stack[-1] + 0x14));
 }
 
 /**
@@ -134,8 +134,8 @@ void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *list) {
  * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *list) {
-    SetActorSubStateAnglesAt0x44((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *stack) {
+    SetActorSubStateAnglesAt0x44((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -147,8 +147,8 @@ void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *list) {
  * MaybeSetProjectileVelocity (game/SetProjectileVelocity.c), no result
  * stored.
  */
-void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
-    MaybeSetProjectileVelocity((void *) ARG(s32, 3), ARG(f32, 2), ARG(f32, 1));
+void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetProjectileVelocity((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -160,8 +160,8 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
  * fn_80041B44, storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80041B44(list[-2], *(f32 *) &list[-1]);
+void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80041B44(stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -201,6 +201,6 @@ void MaybeForwardActorInitValue22(s32 unused, void *ctx) {
  * dest->result - same shape as the MaybeForwardResolvedOffsetCallN
  * family. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80042580(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
+void MaybeForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80042580(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }

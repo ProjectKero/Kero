@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *list);
+void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack);
 
 #endif

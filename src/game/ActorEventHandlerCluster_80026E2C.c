@@ -13,13 +13,13 @@ extern void *lbl_8029C0D8;
  * @note Match: 100%
  *
  * Reached only through g_actorEventOpcodeTable. Defaults
- * `dest->result` to -1; if `list[-1]`'s own +0x16 field (the same
+ * `dest->result` to -1; if `stack[-1]`'s own +0x16 field (the same
  * ActorEventRecord-adjacent state field read elsewhere in this
  * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
  * own +0x78 u16 field.
  */
-void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
 
     dest->result = -1;
     if ((s32) *((u8 *) actor + 0x16) == 4) {
@@ -35,7 +35,7 @@ void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list
  * Entry 421 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: 2D-indexes a table at lbl_8029C0D8
- * (`list[-2]*0xC + list[-1]*4`) and copies its own +0x1C field into
+ * (`stack[-2]*0xC + stack[-1]*4`) and copies its own +0x1C field into
  * dest->result. Real table/field layout unconfirmed. lbl_8029C0D8 is
  * declared `void *` here (matching the project-wide majority
  * declaration, e.g. game/fn_8006F690.c) and cast locally, rather than
@@ -43,10 +43,10 @@ void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list
  * real extern-type mismatch against game/SetGlobalStateFlagByte.c's own
  * `void *` declaration of the same global now that both are in one TU.
  */
-void OpReadTableField(ActorEventRecord *record, void *list) {
-    u8 *elem = (u8 *) lbl_8029C0D8 + ARG(s32, 2) * 0xC;
+void OpReadTableField(ActorEventRecord *record, void *stack) {
+    u8 *elem = (u8 *) lbl_8029C0D8 + ((s32 *) stack)[-2] * 0xC;
 
-    elem += ARG(s32, 1) * 4;
+    elem += ((s32 *) stack)[-1] * 4;
     record->result = *(s32 *) (elem + 0x1C);
 }
 
@@ -55,7 +55,7 @@ void OpReadTableField(ActorEventRecord *record, void *list) {
  * @note Size: 0x50
  *
  * Real logic 100% confirmed via ground-truth disasm. Only uses `dest`
- * (writes its own `result` field), never touches `list`. Dispatches on
+ * (writes its own `result` field), never touches `stack`. Dispatches on
  * the current g_gameStateIndex: state 7 stores Thunk_8006F76C()'s
  * return value into `dest->result`, state 10 stores Thunk_8009DB04()'s
  * instead; any other state leaves `dest->result` untouched. Both
@@ -69,7 +69,7 @@ void OpReadTableField(ActorEventRecord *record, void *list) {
  * this project's kero_never_accept_mismatched_externs standing
  * lesson).
  */
-void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *list) {
+void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *stack) {
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = Thunk_8006F76C();
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {

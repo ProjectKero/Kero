@@ -26,41 +26,41 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  *
  * A retail-contiguous cluster of 8 two-value arithmetic ops on
  * argSlots, all reached only through g_actorEventOpcodeTable: each
- * reads `list[-2]`/`list[-1]` (as f32 or s32 depending on the op),
+ * reads `stack[-2]`/`stack[-1]` (as f32 or s32 depending on the op),
  * combines them, and stores the result into dest->result (float
  * results reinterpreted via `*(f32 *) &dest->result`, matching the
  * shared-scratch-slot convention documented in game/ActorEventRecord.h).
  */
-void MaybeForwardFloatDiv(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) &dest->result = *(f32 *) &list[-2] / *(f32 *) &list[-1];
+void MaybeForwardFloatDiv(ActorEventRecord *dest, s32 *stack) {
+    *(f32 *) &dest->result = *(f32 *) &stack[-2] / *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatMul(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) &dest->result = *(f32 *) &list[-2] * *(f32 *) &list[-1];
+void MaybeForwardFloatMul(ActorEventRecord *dest, s32 *stack) {
+    *(f32 *) &dest->result = *(f32 *) &stack[-2] * *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntDiv(ActorEventRecord *dest, s32 *list) {
-    dest->result = list[-2] / list[-1];
+void MaybeForwardIntDiv(ActorEventRecord *dest, s32 *stack) {
+    dest->result = stack[-2] / stack[-1];
 }
 
-void MaybeForwardIntMul(ActorEventRecord *dest, s32 *list) {
-    dest->result = list[-2] * list[-1];
+void MaybeForwardIntMul(ActorEventRecord *dest, s32 *stack) {
+    dest->result = stack[-2] * stack[-1];
 }
 
-void MaybeForwardFloatSub(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) &dest->result = *(f32 *) &list[-2] - *(f32 *) &list[-1];
+void MaybeForwardFloatSub(ActorEventRecord *dest, s32 *stack) {
+    *(f32 *) &dest->result = *(f32 *) &stack[-2] - *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatAdd(ActorEventRecord *dest, s32 *list) {
-    *(f32 *) &dest->result = *(f32 *) &list[-2] + *(f32 *) &list[-1];
+void MaybeForwardFloatAdd(ActorEventRecord *dest, s32 *stack) {
+    *(f32 *) &dest->result = *(f32 *) &stack[-2] + *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntSub(ActorEventRecord *dest, s32 *list) {
-    dest->result = list[-2] - list[-1];
+void MaybeForwardIntSub(ActorEventRecord *dest, s32 *stack) {
+    dest->result = stack[-2] - stack[-1];
 }
 
-void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
-    dest->result = list[-2] + list[-1];
+void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *stack) {
+    dest->result = stack[-2] + stack[-1];
 }
 
 /**
@@ -71,13 +71,13 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
  * Entry 441 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a
  * 3-Euler-angle rotation matrix via fn_801421E8 from
- * `list[-3]`/`list[-2]`/`list[-1]` (each scaled by a shared
+ * `stack[-3]`/`stack[-2]`/`stack[-1]` (each scaled by a shared
  * const-over-const ratio), then scatters the resulting 3x3 rotation
  * submatrix into g_actorManager's own +0xC nested struct's own
  * +0xC..+0x2C fields.
  */
-void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
+void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
+    f32 *listF = (f32 *) stack;
     Mtx44 mtx __attribute__((aligned(16)));
     f32 c2 = kHalfCircleDegrees;
     f32 product;
@@ -105,8 +105,8 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *li
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: builds a 6-float array from `list[-6..-1]`
- * and forwards it plus `list[-7]` and g_actorManager's own +0xC actor
+ * via ground-truth disasm: builds a 6-float array from `stack[-6..-1]`
+ * and forwards it plus `stack[-7]` and g_actorManager's own +0xC actor
  * pointer to fn_800BCB44 (real 3-arg signature confirmed via its own
  * disasm at build/GKREB2/asm/auto_01_800BC168_text.s - not
  * independently landed). NonMatching: correct control flow/values, but
@@ -114,8 +114,8 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *li
  * computes a dead intermediate pointer to the array's own +0xC offset
  * that we couldn't reproduce the exact effect of).
  */
-void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
+void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
+    f32 *listF = (f32 *) stack;
     f32 vec[6];
     void *mgr;
     void *actor;
@@ -139,12 +139,12 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
  *
  * Entry 187 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * g_actorManager's own +0xC actor pointer, `(list[-3]*c1)/c2`,
- * `(list[-2]*c1)/c2` and `list[-1]` directly (unscaled) to fn_800BD57C
+ * g_actorManager's own +0xC actor pointer, `(stack[-3]*c1)/c2`,
+ * `(stack[-2]*c1)/c2` and `stack[-1]` directly (unscaled) to fn_800BD57C
  * (not independently landed).
  */
-void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
+void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stack) {
+    f32 *listF = (f32 *) stack;
     f32 c1 = kPi;
     f32 c2 = kHalfCircleDegrees;
     f32 mulA = c1 * listF[-3];
@@ -164,8 +164,8 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *list
  * values to a 3-arg target, no result stored. Target not independently
  * landed.
  */
-void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_800ABE58(g_actorManager, ARG(s32, 2), ARG(s32, 1));
+void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *stack) {
+    fn_800ABE58(g_actorManager, stack[-2], stack[-1]);
 }
 
 /**
@@ -191,7 +191,7 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * Entry 184 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: sets g_actorManager's own +0xC actor
- * pointer's own +0x164 field to `(c1 * (actor->0x160 * list[-1])) /
+ * pointer's own +0x164 field to `(c1 * (actor->0x160 * stack[-1])) /
  * c2`, then calls fn_8012D2B4(actor) (not independently landed).
  * NonMatching: correct control flow/values, but a residual instruction-
  * scheduling gap remains in the constant/global-load ordering (retail
@@ -203,8 +203,8 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * beat the base score once - a genuine plateau, not a short-run false
  * negative, not chased further.
  */
-void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
+void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack) {
+    f32 *listF = (f32 *) stack;
     f32 c1 = kPi;
     f32 c2 = lbl_8029CFC0;
     void *mgr = g_actorManager;
@@ -221,7 +221,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) 
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `list` use).
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack` use).
  * Reads the RenderState pointer off g_actorManager's own +0xC field and
  * computes its projection aspect ratio (+0x164/+0x160, scaled by the
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
@@ -244,17 +244,17 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  *
  * Entry 182 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * g_actorManager's own +0xC actor pointer, `list[-2]` (as a pointer), a
- * shared float constant, `list[-1]` (as a float), and the same constant
+ * g_actorManager's own +0xC actor pointer, `stack[-2]` (as a pointer), a
+ * shared float constant, `stack[-1]` (as a float), and the same constant
  * again to fn_800BDC60 (real 5-arg signature: stores srcVec + 3 floats
  * into the actor's own +0x300/+0x2F4/+0x2F8/+0x2FC fields, then derives
  * +0x304/+0x30C from them; not independently landed).
  */
-void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *list) {
+void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *stack) {
     fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC),
-                *(void **) ((u8 *) list - 8),
+                *(void **) ((u8 *) stack - 8),
                 kActorEventFloatZero,
-                *(f32 *) ((u8 *) list - 4),
+                *(f32 *) ((u8 *) stack - 4),
                 kActorEventFloatZero);
 }
 
@@ -264,14 +264,14 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
  *
  * Entry 181 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: both `record`/`list` are genuinely unused
+ * via ground-truth disasm: both `record`/`stack` are genuinely unused
  * (classic dead-K&R-argument shape, cf. game/ForwardGlobalTwoValues1.c's
  * MaybeForwardActorPoolValue). Forwards g_actorManager's own +0xC actor
  * pointer (twice) plus that actor+0x304 and a fixed table entry
  * (lbl_80166450+0xC) to fn_8012CEC0 - same 4-arg call shape used in
  * game/OpSpawnActorFromDirectionVector.c's alloc path.
  */
-void OpForwardActorPair(ActorEventRecord *record, void *list) {
+void OpForwardActorPair(ActorEventRecord *record, void *stack) {
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
 
     fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, &lbl_80166450[1]);
@@ -285,12 +285,12 @@ void OpForwardActorPair(ActorEventRecord *record, void *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Another g_actorManager->0xC cluster sibling
  * (see game/OpForwardActorTwoScaledFloatsOneFloat1.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from
- * `list[-3..-1]` and forwards the actor pointer (twice), that vec, and
+ * `stack[-3..-1]` and forwards the actor pointer (twice), that vec, and
  * `lbl_80166450 + 0xC` to fn_8012CEC0 (same 4-pointer helper as
  * game/OpSpawnActorFromDirectionVector.c's tail call, not independently landed).
  */
-void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *list) {
-    f32 *listF = (f32 *) list;
+void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
+    f32 *listF = (f32 *) stack;
     f32 vec[3];
     void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
 
@@ -308,8 +308,8 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *list) {
  * own +0xC field and forwards it plus 3 argSlots values (all float) to
  * a 4-arg target, no result stored. Target not independently landed.
  */
-void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *list) {
-    fn_8012D274(*(f32 **) ((u8 *) g_actorManager + 0xC), ARG(f32, 3), ARG(f32, 2), ARG(f32, 1));
+void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *stack) {
+    fn_8012D274(*(f32 **) ((u8 *) g_actorManager + 0xC), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -317,22 +317,22 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0xB0
  *
  * Real logic 100% confirmed via ground-truth disasm. Builds a rotation
- * matrix via AxisAngleToMtx44 from an axis (list[-4..-2], a Vec3) and
- * an angle (list[-1]), then scatters the resulting 3x3 rotation
+ * matrix via AxisAngleToMtx44 from an axis (stack[-4..-2], a Vec3) and
+ * an angle (stack[-1]), then scatters the resulting 3x3 rotation
  * submatrix (skipping the translation row/homogeneous column) into
  * g_actorManager's own +0xC nested struct, flattened row-major into 9
  * consecutive floats at +0xC/+0x10/+0x14, +0x18/+0x1C/+0x20,
  * +0x24/+0x28/+0x2C - real field name/struct not yet identified.
  */
-void OpForwardAxisAngleToActorManagerRotation(void *owner, void *list) {
+void OpForwardAxisAngleToActorManagerRotation(void *owner, void *stack) {
     f32 axis[3];
     Mtx44 mtx __attribute__((aligned(16)));
     u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
 
-    axis[0] = ARG(f32, 4);
-    axis[1] = ARG(f32, 3);
-    axis[2] = ARG(f32, 2);
-    AxisAngleToMtx44(mtx, axis, ARG(f32, 1));
+    axis[0] = ((f32 *) stack)[-4];
+    axis[1] = ((f32 *) stack)[-3];
+    axis[2] = ((f32 *) stack)[-2];
+    AxisAngleToMtx44(mtx, axis, ((f32 *) stack)[-1]);
 
     *(f32 *) (rot + 0xC) = mtx[0][0];
     *(f32 *) (rot + 0x10) = mtx[1][0];

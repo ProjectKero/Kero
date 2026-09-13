@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpReadTableField(ActorEventRecord *record, void *list);
+void OpReadTableField(ActorEventRecord *record, void *stack);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpReadSoundEngineField(ActorEventRecord *record, void *list);
+void OpReadSoundEngineField(ActorEventRecord *record, void *stack);
 
 #endif

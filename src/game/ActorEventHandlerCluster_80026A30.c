@@ -20,13 +20,13 @@ extern u8 lbl_8029A810[0x1420];
  * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if g_currentSaveSlot's own +0x70 field plus
- * lbl_8029C0D8's own +0x13D8 field is less than `list[-1]`, dest->result
- * is 0. Otherwise stores `(lbl_8029C0D8's own +0x13D8) - list[-1]` into
+ * lbl_8029C0D8's own +0x13D8 field is less than `stack[-1]`, dest->result
+ * is 0. Otherwise stores `(lbl_8029C0D8's own +0x13D8) - stack[-1]` into
  * lbl_8029C0D8's own +0x13E0 field, clamps it to 999999 if it exceeds
  * that, and dest->result is 1. Real struct/field names unconfirmed.
  */
-void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + *(u32 *) (lbl_8029C0D8 + 0x13D8);
     u32 arg = (u32) listI[-1];
 
@@ -49,19 +49,19 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
  * Entry 432 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same table-lookup +
  * chain-walk shape as game/ActorEventHandlerCluster_80026630.c's
- * OpOrChainElementField: looks up `list[-3]` in an array reached via
- * `list[-4]`'s own +0x74/+0xD0 pointer chain, then walks that entry's
- * own linked chain (own +0x20 stride) looking for the `list[-2]`'th
+ * OpOrChainElementField: looks up `stack[-3]` in an array reached via
+ * `stack[-4]`'s own +0x74/+0xD0 pointer chain, then walks that entry's
+ * own linked chain (own +0x20 stride) looking for the `stack[-2]`'th
  * element; when found, looks up a texture cache slot via
  * GetMessageTexCacheSlot (lbl_8029A810's own +0x1168 base, the matched
  * element's own +0xE texture id - same helper game/BindTextRenderState.c
- * uses) and writes `list[-1]` plus the table root's own +0x58 field into
+ * uses) and writes `stack[-1]` plus the table root's own +0x58 field into
  * the slot's own +0x20 pointer's own +0x8 u16 field (the slot is itself
  * a pointer to the real destination, one more indirection than
  * OpOrChainElementField's plain element write).
  */
-void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *a = (u8 *) listI[-4];
     u8 *table = *(u8 **) (a + 0x74);
     u8 *root = *(u8 **) (table + 0xD0);
@@ -92,11 +92,11 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list) {
  *
  * Entry 439 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
- * `(list[-3], list[-2], ResolveRelOffsetEntry(dest->ownerPtr, list[-1]))`
+ * `(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]))`
  * to fn_8006F550 (still undecompiled).
  */
-void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *list) {
-    fn_8006F550(ARG(s32, 3), ARG(s32, 2), ResolveRelOffsetEntry((s32) dest->ownerPtr, ARG(s32, 1)));
+void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *stack) {
+    fn_8006F550(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
 }
 
 /**
@@ -120,8 +120,8 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(void) {
  * values (all int/pointer) to a 4-arg target, no result stored. Target
  * not independently landed.
  */
-void OpForwardFourValues1(ActorEventRecord *dest, s32 *list) {
-    fn_8006F690(ARG(s32, 4), ARG(s32, 3), ARG(s32, 2), ARG(s32, 1));
+void OpForwardFourValues1(ActorEventRecord *dest, s32 *stack) {
+    fn_8006F690(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -130,13 +130,13 @@ void OpForwardFourValues1(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * Reads g_currentSaveSlot's own u16 array element at index
- * `list[-1]+74` (byte offset 0x94) into dest->result, or 0 if
+ * `stack[-1]+74` (byte offset 0x94) into dest->result, or 0 if
  * g_currentSaveSlot is NULL.
  */
-void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
+void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *stack) {
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;
-        dest->result = arr[list[-1] + 74];
+        dest->result = arr[stack[-1] + 74];
     } else {
         dest->result = 0;
     }
@@ -150,15 +150,15 @@ void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
  * g_currentSaveSlot-indirect-u16-array shape as
  * MaybeGetIndirectU16ArrayField0x94 above, but OR-in-place: if
- * g_currentSaveSlot is non-NULL, ORs `list[-1]` into its own element at
- * `list[-2]`'s own +0x94 u16 (index `list[-2]+74`), then writes the
+ * g_currentSaveSlot is non-NULL, ORs `stack[-1]` into its own element at
+ * `stack[-2]`'s own +0x94 u16 (index `stack[-2]+74`), then writes the
  * combined value to dest->result; otherwise dest->result is 0.
  */
-void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
+void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
 
     if (g_currentSaveSlot != NULL) {
-        u8 *elemBase = (u8 *) g_currentSaveSlot + ARG(s32, 2) * 2;
-        s32 val = *(u16 *) (elemBase + 0x94) | ARG(s32, 1);
+        u8 *elemBase = (u8 *) g_currentSaveSlot + ((s32 *) stack)[-2] * 2;
+        s32 val = *(u16 *) (elemBase + 0x94) | ((s32 *) stack)[-1];
 
         *(u16 *) (elemBase + 0x94) = (u16) val;
         record->result = (u16) val;
@@ -197,13 +197,13 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  *
  * Real logic confirmed via ground-truth disasm: same bit-index shape as
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
- * (bit `list[-1] & 7` of byte `list[-1] >> 3`), but a pure test - writes
+ * (bit `stack[-1] & 7` of byte `stack[-1] >> 3`), but a pure test - writes
  * 1 or 0 to dest->result depending on whether the bit is set, or 0 if
  * g_currentSaveSlot is NULL.
  *
  * NonMatching, improved 2026-09-05 from 14/20 to 11/20 raw instruction
  * diffs (permuter, ~18000 iterations, isolated single-function base.c):
- * aliasing the second `list[-1]` read through its own `idx` local (same
+ * aliasing the second `stack[-1]` read through its own `idx` local (same
  * value, different access path) nudges the register allocator enough to
  * close 4 of the diffs. Remaining gap is a genuine structural residual,
  * NOT a register tie-break: retail's real bit-test/branch is compiled as
@@ -220,8 +220,8 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * behavioral change (any caller doing `result == 1` rather than a
  * truthy check would break), not landed. Not chased further.
  */
-void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
-    s32 *listI = (s32 *) list;
+void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
+    s32 *listI = (s32 *) stack;
     u8 *snd = (u8 *) g_currentSaveSlot;
 
     if (snd != NULL) {
@@ -243,18 +243,18 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
  *
  * Entry 428 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap
- * `list[-1]` (clears its bit in g_currentSaveSlot's own +0x32 50-bit
+ * `stack[-1]` (clears its bit in g_currentSaveSlot's own +0x32 50-bit
  * unlock bitmask) - see OpTestBottleCapUnlocked above for the full
  * identification writeup (table/gallery/language-table cross-references).
- * If g_currentSaveSlot is non-NULL, clears bit `list[-1] & 7` of byte
- * g_currentSaveSlot[(list[-1]>>3) + 0x32]. No dest->result write. No
+ * If g_currentSaveSlot is non-NULL, clears bit `stack[-1] & 7` of byte
+ * g_currentSaveSlot[(stack[-1]>>3) + 0x32]. No dest->result write. No
  * confirmed caller found yet (debug/cheat-menu "reset a cap" utility?).
  */
-void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
+void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 
     if (g_currentSaveSlot != NULL) {
         u8 *bits = (u8 *) g_currentSaveSlot;
-        s32 idx = ARG(s32, 1);
+        s32 idx = ((s32 *) stack)[-1];
 
         bits[(idx >> 3) + 0x32] &= ~(1 << (idx & 7));
     }
@@ -268,7 +268,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * Entry 427 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The real, game-wide
  * "unlock Bottle Cap #N" trigger for the collectible "Bottle Cap"
- * encyclopedia system: `ARG(s32,1)` is the 0-based Bottle Cap ID (IDs
+ * encyclopedia system: `stack[-1]` is the 0-based Bottle Cap ID (IDs
  * 0-49 = in-game "#1".."#50", see game/sweep_data/sweep_data_8024B138.c's
  * string table). Sets bit `idx & 7` of byte
  * g_currentSaveSlot[(idx>>3)+0x32] (see OpTestBottleCapUnlocked above
@@ -277,7 +277,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * g_currentSaveSlot+0xF8 (capped at 30), firing
  * MaybeSetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
  */
-void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
+void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *stack) {
     s32 idx;
     s32 mask;
     u8 *snd = (u8 *) g_currentSaveSlot;
@@ -286,7 +286,7 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *list) {
         return;
     }
 
-    idx = ARG(s32, 1);
+    idx = stack[-1];
 
     {
         u8 byteVal = snd[(idx >> 3) + 0x32];

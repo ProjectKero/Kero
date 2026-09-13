@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list);
+void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack);
 
 #endif

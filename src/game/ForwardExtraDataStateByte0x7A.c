@@ -6,14 +6,14 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable - `dest`/`list` are
- * the real record/argSlots pair. Reads `list[-1]`'s own extra-data
+ * Reached only through g_actorEventOpcodeTable - `dest`/`stack` are
+ * the real record/argSlots pair. Reads `stack[-1]`'s own extra-data
  * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
  * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
  * writes) into `dest->result`.
  */
-void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     dest->result = *((u8 *) extraData + 0x7A);
 }

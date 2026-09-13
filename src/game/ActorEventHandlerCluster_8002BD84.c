@@ -43,8 +43,8 @@ void MaybeForwardActorInitValue24(s32 unused, void *ctx) {
  * into a callee), calling fn_80059090 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80059090(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
+void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80059090(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }
 
 /**
@@ -53,12 +53,12 @@ void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards list[-2] (actor pointer) and list[-1] (float) to
+ * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
  * MaybeSetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataFloatField0x78((void *) args[-2], *(f32 *) &args[-1]);
+    MaybeSetActorExtraDataFloatField0x78((void *) argStack[-2], *(f32 *) &argStack[-1]);
 }

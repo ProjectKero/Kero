@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list);
+void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack);
 
 #endif

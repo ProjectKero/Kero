@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *list);
+void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *stack);
 
 #endif

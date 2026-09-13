@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *list);
+void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack);
 
 #endif

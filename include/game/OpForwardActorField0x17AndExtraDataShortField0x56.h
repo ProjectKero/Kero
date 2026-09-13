@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *list);
+void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack);
 
 #endif

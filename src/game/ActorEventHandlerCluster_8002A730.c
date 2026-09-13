@@ -13,8 +13,8 @@
  * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments
  * (same always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
  */
-void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *list) {
-    MaybeInitActorSubStateType3((void *) ARG(s32, 2), ARG(f32, 1), 0, 0);
+void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *stack) {
+    MaybeInitActorSubStateType3((void *) stack[-2], *(f32 *) &stack[-1], 0, 0);
 }
 
 /**
@@ -54,7 +54,7 @@ void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
  * dest->result - part of the MaybeForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).
  */
-void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *stack) {
 
-    dest->result = fn_8008787C(list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+    dest->result = fn_8008787C(stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

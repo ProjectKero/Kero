@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list);
+void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stack);
 
 #endif

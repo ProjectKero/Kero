@@ -21,14 +21,14 @@ extern f32 kOneThirtieth;
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataByteField0x25.c's MaybeSetActorExtraDataByteField0x25.
  */
-void OpForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataByteField0x25(ARG(void *, 2), ARG(s32, 1));
+void OpForwardTwoValues25(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetActorExtraDataByteField0x25((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -42,18 +42,18 @@ void OpForwardTwoValues25(ActorEventRecord *dest, s32 *list) {
  * is set up but never read by the callee, a real historical prototype
  * mismatch), no result stored.
  */
-void MaybeForwardParams3_2(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardParams3_2(ActorEventRecord *dest, s32 *stack) {
     extern void MaybeSetActorExtraDataIntField0xA4(s32 a, s32 b, f32 c);
 
-    MaybeSetActorExtraDataIntField0xA4(list[-3], list[-2], *(f32 *) &list[-1]);
+    MaybeSetActorExtraDataIntField0xA4(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
  * @note Address: 0x8002E304
  * @note Size: 0x9C
  *
- * Forwards lbl_80262AD8[ARG(s32,10)-1] plus 3 Vec3 groups built from
- * ARG(f32,9..7), ARG(f32,6..4), ARG(f32,3..1) to fn_8006312C, storing
+ * Forwards lbl_80262AD8[stack[-10]-1] plus 3 Vec3 groups built from
+ * stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
  * its return into dest->result.
  *
  * TRUE 100% (raw_bytes_match 39/39). The 8-word residual this function
@@ -64,19 +64,19 @@ void MaybeForwardParams3_2(ActorEventRecord *dest, s32 *list) {
  * matching both the declaration order AND the real fill order was
  * required; either alone left a residual.
  */
-void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, s32 *list) {
+void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, s32 *stack) {
     Vec v1, v3, v2;
-    s32 tableVal = lbl_80262AD8[ARG(s32, 10) - 1];
+    s32 tableVal = lbl_80262AD8[stack[-10] - 1];
 
-    v3.x = ARG(f32, 3);
-    v3.y = ARG(f32, 2);
-    v3.z = ARG(f32, 1);
-    v2.x = ARG(f32, 6);
-    v2.y = ARG(f32, 5);
-    v2.z = ARG(f32, 4);
-    v1.x = ARG(f32, 9);
-    v1.y = ARG(f32, 8);
-    v1.z = ARG(f32, 7);
+    v3.x = *(f32 *) &stack[-3];
+    v3.y = *(f32 *) &stack[-2];
+    v3.z = *(f32 *) &stack[-1];
+    v2.x = *(f32 *) &stack[-6];
+    v2.y = *(f32 *) &stack[-5];
+    v2.z = *(f32 *) &stack[-4];
+    v1.x = *(f32 *) &stack[-9];
+    v1.y = *(f32 *) &stack[-8];
+    v1.z = *(f32 *) &stack[-7];
 
     dest->result = fn_8006312C(tableVal, &v1, &v2, &v3);
 }
@@ -89,8 +89,8 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, s32 *list) {
  * Forwards to fn_8005ADF4 (same shape as
  * game/ActorEventHandlerCluster_8002DC24.c).
  */
-void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
-    fn_8005ADF4(ARG(f32, 3), ARG(s32, 2), ARG(s32, 1));
+void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *stack) {
+    fn_8005ADF4(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -104,21 +104,21 @@ void OpForwardFloatTwoValues2(ActorEventRecord *dest, s32 *list) {
  * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50
  * (formerly fn_8005AC10).
  */
-void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ARG(void *, 4), ARG(s32, 3), ARG(s32, 2), ARG(f32, 1));
+void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50((void *) stack[-4], stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
  * @note Address: 0x8002E400
  * @note Size: 0x48
  *
- * Forwards lbl_80262AD8[list[-1]-1] to fn_8005AC24, storing its return
+ * Forwards lbl_80262AD8[stack[-1]-1] to fn_8005AC24, storing its return
  * into record->result.
  */
-void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    record->result = fn_8005AC24(lbl_80262AD8[args[-1] - 1]);
+    record->result = fn_8005AC24(lbl_80262AD8[argStack[-1] - 1]);
 }
 
 /**
@@ -130,8 +130,8 @@ void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *list) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005ACE4 instead.
  */
-void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, s32 *list) {
-    fn_8005ACE4(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, s32 *stack) {
+    fn_8005ACE4(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -143,8 +143,8 @@ void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, s32 *list) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD1C instead.
  */
-void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, s32 *list) {
-    fn_8005AD1C(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, s32 *stack) {
+    fn_8005AD1C(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -156,8 +156,8 @@ void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, s32 *list) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD54 instead.
  */
-void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, s32 *list) {
-    fn_8005AD54(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, s32 *stack) {
+    fn_8005AD54(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -169,6 +169,6 @@ void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, s32 *list) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD8C instead.
  */
-void MaybeForwardTableLookupScaledFloat8(ActorEventRecord *dest, s32 *list) {
-    fn_8005AD8C(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void MaybeForwardTableLookupScaledFloat8(ActorEventRecord *dest, s32 *stack) {
+    fn_8005AD8C(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

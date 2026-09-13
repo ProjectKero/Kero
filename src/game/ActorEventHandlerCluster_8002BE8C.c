@@ -15,13 +15,13 @@
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls fn_80035474(list[-1]) and stores the result into dest->result
+ * Calls fn_80035474(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80035474(list[-1]);
+void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80035474(stack[-1]);
 }
 
 /**
@@ -87,8 +87,8 @@ void MaybeForwardActorInitValue28(s32 unused, void *ctx) {
  * into a callee), calling fn_80036EC0 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80036EC0(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
+void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80036EC0(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }
 
 /**
@@ -96,13 +96,13 @@ void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls fn_80037138(list[-1]) and stores the result into dest->result
+ * Calls fn_80037138(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *list) {
-    dest->result = fn_80037138(list[-1]);
+void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *stack) {
+    dest->result = fn_80037138(stack[-1]);
 }
 
 /**
@@ -113,6 +113,6 @@ void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *list) {
  * Forwards to game/SetActorSubStateAnglesAt0x58.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats4(ActorEventRecord *dest, s32 *list) {
-    SetActorSubStateAnglesAt0x58((void *) list[-4], *(f32 *) &list[-3], *(f32 *) &list[-2], *(f32 *) &list[-1]);
+void MaybeForwardIntThreeFloats4(ActorEventRecord *dest, s32 *stack) {
+    SetActorSubStateAnglesAt0x58((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

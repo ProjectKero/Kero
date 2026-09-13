@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *list);
+void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack);
 
 #endif

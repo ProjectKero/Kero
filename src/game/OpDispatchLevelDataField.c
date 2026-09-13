@@ -65,7 +65,7 @@ extern f32 fn_801405CC(f32 x);
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. A 33-case (`ARG(u32,2)` in 0-0x20,
+ * table-bytes scan of the retail DOL. A 33-case (`((u32 *) stack)[-2]` in 0-0x20,
  * jump table at .data:0x80167C90) dispatcher writing various fields of the
  * current level/actor state (`g_levelData`, a still-mostly-untyped blob -
  * see game/GameState.h) - float-ratio conversions, simple field forwarding,
@@ -170,8 +170,8 @@ static void ComputeVec4DeltaXZ(register f32 *dst, register void *a, register voi
     }
 }
 
-void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
-    u32 code = ARG(u32, 2);
+void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
+    u32 code = ((u32 *) stack)[-2];
     u8 *level = (u8 *) g_levelData;
     u8 *ctx = level + 0x300;
     u8 *slot = level + (*(u8 *) (level + 0xE) * 0xA0 + 0x14);
@@ -182,10 +182,10 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
 
     switch (code) {
     case 4:
-        *(f32 *) (ctx + 0xC) = (kPi * ARG(f32, 1)) / kHalfCircleDegrees;
+        *(f32 *) (ctx + 0xC) = (kPi * ((f32 *) stack)[-1]) / kHalfCircleDegrees;
         return;
     case 7:
-        *(f32 *) (ctx + 0xC) += (kPi * ARG(f32, 1)) / kHalfCircleDegrees;
+        *(f32 *) (ctx + 0xC) += (kPi * ((f32 *) stack)[-1]) / kHalfCircleDegrees;
         /* fallthrough */
     case 1:
         *(f32 *) &record->result = (kHalfCircleDegrees * *(f32 *) (ctx + 0xC)) / kPi;
@@ -240,17 +240,17 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
          * re-normalize a direction vector" idiom used all over this
          * codebase's course/actor-facing code. */
         Mtx44 rotMtx;
-        fn_801420F8(rotMtx, (kPi * ARG(f32, 1)) / kHalfCircleDegrees);
+        fn_801420F8(rotMtx, (kPi * ((f32 *) stack)[-1]) / kHalfCircleDegrees);
         RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
         fn_80140E6C(ctx + 0x24);
         fn_8000942C(level, ctx);
         return;
     }
     case 5:
-        *(f32 *) (level + 0x300) = ARG(f32, 1);
+        *(f32 *) (level + 0x300) = ((f32 *) stack)[-1];
         return;
     case 8:
-        *(f32 *) (level + 0x300) += ARG(f32, 1);
+        *(f32 *) (level + 0x300) += ((f32 *) stack)[-1];
         if (*(f32 *) (level + 0x300) > *(f32 *) (ctx + 4)) {
             *(f32 *) (level + 0x300) = *(f32 *) (ctx + 4);
             record->result = 0.0f;
@@ -330,7 +330,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         }
         return;
     case 22:
-        *(f32 *) (ctx + 0) = fn_80041A14(ARG(f32, 1), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
+        *(f32 *) (ctx + 0) = fn_80041A14(((f32 *) stack)[-1], *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
         return;
     case 23: {
         /* Real elevation-angle computation - CORRECTED (an earlier pass's
@@ -350,7 +350,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
          * normalizing by a positive scale preserves y's sign, so testing
          * the un-normalized delta.y first is equivalent to retail's own
          * post-normalize test and lets this reuse a single `delta` local
-         * ARG(f32,1) is NOT used here - an earlier pass's guess). */
+         * ((f32 *) stack)[-1] is NOT used here - an earlier pass's guess). */
         f32 delta[4] __attribute__((aligned(16)));
         f32 deltaXZ[4] __attribute__((aligned(16)));
         f32 dot, angle, ratio, rawDeltaY;
@@ -372,10 +372,10 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         return;
     }
     case 24:
-        *(f32 *) (slot + 0x8C) = ARG(f32, 1);
+        *(f32 *) (slot + 0x8C) = ((f32 *) stack)[-1];
         return;
     case 25:
-        *(f32 *) &record->result = *(f32 *) (level + ARG(s32, 1) * 0xA0 + 0xA0);
+        *(f32 *) &record->result = *(f32 *) (level + ((s32 *) stack)[-1] * 0xA0 + 0xA0);
         return;
     case 26:
         *(f32 *) &record->result = *(f32 *) (slot + 0x8C);
@@ -396,7 +396,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) &record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70);
         return;
     case 30:
-        *(f32 *) (level + 0x710) = ARG(f32, 1);
+        *(f32 *) (level + 0x710) = ((f32 *) stack)[-1];
         return;
     case 31:
         /* CORRECTED - another wrong-callee bug, same misattribution class
@@ -407,7 +407,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *list) {
         *(f32 *) &record->result = fn_80141044();
         return;
     case 32:
-        *(s8 *) (slot + 0x7F) = ARG(s8, 1);
+        *(s8 *) (slot + 0x7F) = ((s8 *) stack)[-1];
         return;
     }
 }

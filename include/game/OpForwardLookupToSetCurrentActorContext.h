@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *list);
+void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack);
 
 #endif

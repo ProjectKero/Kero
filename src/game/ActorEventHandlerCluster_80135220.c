@@ -10,12 +10,12 @@
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Sets bit `list[-1] & 7` of byte `list[-1] >> 3` in
+ * Sets bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * dest->bitFieldArray, storing the updated byte into dest->result.
  */
-void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
+void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *stack) {
     u8 *bits = (u8 *) dest->bitFieldArray;
-    s32 idx = list[-1];
+    s32 idx = stack[-1];
     u8 old = bits[idx >> 3];
     u8 set = old | (1 << (idx & 7));
 
@@ -28,16 +28,16 @@ void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Tests bit `list[-1] & 7` of byte `list[-1] >> 3` in
+ * Tests bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
  * bit's value) into record->result. Read-only - unlike
  * game/OpClearBitFlagInRecordArray1.c's OpClearBitFlagInRecordArray1,
  * this sibling never writes back to bitFieldArray.
  */
-void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     u8 *bits = (u8 *) record->bitFieldArray;
-    s32 idx = args[-1];
+    s32 idx = argStack[-1];
 
     record->result = bits[idx >> 3] & (1 << (idx & 7));
 }
@@ -70,7 +70,7 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
  * to 1. Finally, if owner+0x4D8 is non-zero: sets record->flags1's
  * 0x10 bit and record->flags2's 0xC0 bits, sets that object's own
  * +0x20 field's 0x8000 bit, resolves owner's own relative-offset table
- * (owner+8 base, indexed by list[-1] - same math as the already-named
+ * (owner+8 base, indexed by stack[-1] - same math as the already-named
  * ResolveRelOffsetEntry, but NOT calling it since it's inlined here in
  * retail's own compile, presumably because both were originally in the
  * same translation unit and hence get to skip the +4 that every
@@ -79,8 +79,8 @@ void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
  * object fn_800BB0F4 registered), NOT the resolved offset pointer, is
  * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
  */
-void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     u8 *owner = (u8 *) record->ownerPtr;
     u32 *slot = (u32 *) (owner + 0x4D8);
 
@@ -104,7 +104,7 @@ void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void
     if (*slot != 0) {
         u8 *owner2 = (u8 *) record->ownerPtr;
         u8 *table = *(u8 **) (owner2 + 8);
-        void *resolved = table + *(s32 *) (table + args[-1] * 4);
+        void *resolved = table + *(s32 *) (table + argStack[-1] * 4);
         void *slotObj = (void *) *slot;
 
         record->flags1 |= 0x10;

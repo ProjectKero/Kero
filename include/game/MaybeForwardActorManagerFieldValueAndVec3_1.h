@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *list);
+void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *stack);
 
 #endif

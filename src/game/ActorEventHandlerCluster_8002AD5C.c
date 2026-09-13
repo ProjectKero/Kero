@@ -25,13 +25,13 @@ void MaybeForwardActorInitValue10(s32 unused, void *ctx) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues20(ActorEventRecord *dest, s32 *list) {
-    MaybeSetConfigStateWord(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues20(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetConfigStateWord(stack[-2], stack[-1]);
 }
 
 /**
@@ -39,15 +39,15 @@ void OpForwardTwoValues20(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x34
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is the already-named MaybeGetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetConfigStateWord(list[-1]);
+void MaybeForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
+    dest->result = MaybeGetConfigStateWord(stack[-1]);
 }
 
 /**
@@ -69,13 +69,13 @@ void MaybeForwardActorInitValue11(s32 unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls MaybeGetConfigStateWord0x4(list[-1]) and stores the result
+ * Calls MaybeGetConfigStateWord0x4(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetConfigStateWord0x4(list[-1]);
+void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
+    dest->result = MaybeGetConfigStateWord0x4(stack[-1]);
 }
 
 /**
@@ -85,11 +85,11 @@ void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues19(ActorEventRecord *dest, s32 *list) {
-    fn_80066EA8(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues19(ActorEventRecord *dest, s32 *stack) {
+    fn_80066EA8(stack[-2], stack[-1]);
 }

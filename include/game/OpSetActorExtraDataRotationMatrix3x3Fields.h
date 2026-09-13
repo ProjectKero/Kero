@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *list);
+void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *stack);
 
 #endif

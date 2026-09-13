@@ -14,12 +14,12 @@
  * First of a cohesive trio (see MaybeForwardLevelDataParams2/1 below,
  * retail-contiguous) forwarding argSlots values plus g_levelData into
  * a helper's own request-block-style call: 2-arg variant, forwards
- * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only
+ * g_levelData plus stack[-2]/stack[-1] to fn_8009888C. Reached only
  * through g_actorEventOpcodeTable.
  */
-void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *stack) {
 
-    dest->result = fn_8009888C((s32) g_levelData, list[-2], list[-1]);
+    dest->result = fn_8009888C((s32) g_levelData, stack[-2], stack[-1]);
 }
 
 /**
@@ -43,18 +43,18 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
  *
  * Sibling of MaybeForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into
- * fn_800988F8. `list[-4]` is resolved through ResolveRelOffsetEntry
- * against dest->ownerPtr; `list[-2]`'s float gets scaled by a
+ * fn_800988F8. `stack[-4]` is resolved through ResolveRelOffsetEntry
+ * against dest->ownerPtr; `stack[-2]`'s float gets scaled by a
  * kPi/kHalfCircleDegrees ratio (angle/scale constants used
  * project-wide).
  */
-void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *stack) {
     extern const f32 kPi;
     extern const f32 kHalfCircleDegrees;
 
     dest->result = fn_800988F8((s32) g_levelData,
-        ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-4]),
-        list[-3],
-        (kPi * *(f32 *) &list[-2]) / kHalfCircleDegrees,
-        *(f32 *) &list[-1]);
+        ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-4]),
+        stack[-3],
+        (kPi * *(f32 *) &stack[-2]) / kHalfCircleDegrees,
+        *(f32 *) &stack[-1]);
 }

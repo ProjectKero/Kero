@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list);
+void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack);
 
 #endif

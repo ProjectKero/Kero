@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *list);
+void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack);
 
 #endif

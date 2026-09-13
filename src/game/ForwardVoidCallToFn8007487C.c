@@ -14,6 +14,6 @@
  * void(void) forwarder to still-undecompiled fn_8007487C - both
  * dispatcher args are dead.
  */
-void Thunk_8002DC04(ActorEventRecord *record, void *list) {
+void Thunk_8002DC04(ActorEventRecord *record, void *stack) {
     fn_8007487C();
 }

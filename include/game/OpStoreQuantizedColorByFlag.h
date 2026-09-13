@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list);
+void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack);
 
 #endif

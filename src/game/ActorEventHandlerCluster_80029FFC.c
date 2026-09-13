@@ -32,7 +32,7 @@ extern u8 lbl_8029C141;
  *
  * Entry 214 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `list` is unused. Same "GrowState" progress
+ * ground-truth disasm. `stack` is unused. Same "GrowState" progress
  * struct shape as GameBoot.c's `MaybeAdvanceGrowState` users
  * (`unk0` = active flag, `unk4`/`unk8` = progress/target floats):
  * if `g_screenFadeOverlay` is active, `record->result = (g_screenFadeOverlay+4 >=
@@ -45,7 +45,7 @@ extern u8 lbl_8029C141;
  * (tried both a direct boolean assignment and explicit if/else-with-
  * return); not chased further.
  */
-void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
+void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
     if (g_screenFadeOverlay.kind != 0) {
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             record->result = 1;
@@ -73,17 +73,17 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. Clears `g_screenFadeOverlay`'s
  * active flag, calls `fn_8013F684(g_fadeState, fn_800B9B10(5))`,
- * `fn_8013F718(g_fadeState, list[-1], lbl_8029CFCC, lbl_8029CFD0,
+ * `fn_8013F718(g_fadeState, stack[-1], lbl_8029CFCC, lbl_8029CFD0,
  * kActorEventFloatZero, lbl_8029CFD4)`, then `fn_8013F710(g_fadeState, 1)`.
  * If `g_fadeState`'s active flag came back exactly 1, also sets bit 0
  * of its own `unk3` byte. True 100%.
  */
-void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void MaybeInitSecondGrowState(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = 0;
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
-    fn_8013F718(&g_fadeState, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
+    fn_8013F718(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
     fn_8013F710((s8 *) &g_fadeState, 1);
 
     if (g_fadeState.phase == 1) {
@@ -107,14 +107,14 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  *
  * Entry 8 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Unpacks 2 words (`list[-3]`,
- * `list[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
+ * table-bytes scan of the retail DOL. Unpacks 2 words (`stack[-3]`,
+ * `stack[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
  * configured for byte dequantize project-wide, same idiom as
  * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
  * the load/dequantize direction), into 2 float-pair scratch buffers via
  * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
- * by `lbl_8029BFFC`, then calls `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, list[-4],
- * scratch1, scratch2, list[-1]_as_float, lbl_8029CFA8)` (the SAME
+ * by `lbl_8029BFFC`, then calls `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4],
+ * scratch1, scratch2, stack[-1]_as_float, lbl_8029CFA8)` (the SAME
  * reduced-arg overlay-setup call LevelStateUpdate.c/CharacterSelectState.c
  * use elsewhere) and sets `g_screenFadeOverlay`'s own active-flag bit if its
  * mode byte reads 1. `record` (r3) is genuinely unused - overwritten
@@ -133,11 +133,11 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  * flat block - same "split the asm islands to control hoisting" lesson
  * as game/Vec3NormalizeH.c's own fn_80140E6C.
  */
-void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
+void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *stack) {
     f32 scratch1[4] __attribute__((aligned(16)));
     f32 scratch2[4] __attribute__((aligned(16)));
     register f32 *dst1 = scratch1;
-    s32 word1 = list[-3];
+    s32 word1 = stack[-3];
     register f32 ps0, ps1, ps2, ps3;
 
     {
@@ -161,7 +161,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
         }
 
         {
-            s32 word2 = list[-2];
+            s32 word2 = stack[-2];
             register u8 *src2 = (u8 *) &word2;
             ASM {
                 psq_l ps3, 0(src2), 0, 2
@@ -174,7 +174,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
         }
     }
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], scratch1, scratch2, *(f32 *) &stack[-1], lbl_8029CFA8);
 
     if (g_screenFadeOverlay.kind == 1) {
         g_screenFadeOverlay.flags |= 1;
@@ -187,12 +187,12 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
  * @note Match: 100%
  *
  * Event-forwarder: ORs the 0x40 bit into dest->flags1 and stores
- * list[-1] into dest->field0x18. Reached only through
+ * stack[-1] into dest->field0x18. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
+void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *stack) {
     dest->flags1 |= 0x40;
-    dest->field0x18 = list[-1];
+    dest->field0x18 = stack[-1];
 }
 
 /**
@@ -213,17 +213,17 @@ void OpForwardEndingStateByte(ActorEventRecord *dest) {
  *
  * Entry 496 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Stores `list[-1]` (truncated
+ * ground-truth disasm. `record` is dead. Stores `stack[-1]` (truncated
  * to a byte) into `lbl_8029C174`, sets `g_gameStateFlags`'s
  * pending-transition bit, and requests a transition to
  * `GAME_STATE_ENDING` (18) - the same idiom as
  * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex = ...;
  * g_gameStateFlags |= 0x1000;`. True 100%.
  */
-void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    lbl_8029C174[0] = (u8) args[-1];
+    lbl_8029C174[0] = (u8) argStack[-1];
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_ENDING;
 }
@@ -234,11 +234,11 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
  *
  * Entry 484 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `key = ARG(s32,1) + 1`. If `key` matches
+ * ground-truth disasm. `key = stack[-1] + 1`. If `key` matches
  * `g_currentSaveSlot`'s own `unk6`/`unk7`/`unk8` byte (a small 3-slot
  * recently-used key cache), `dest->result = 3`; otherwise `dest->result
- * = g_currentSaveSlot[ARG(s32,1)]->unk9` (a byte, indexed by
- * ARG(s32,1) directly off the state base - likely a per-key data table
+ * = g_currentSaveSlot[stack[-1]]->unk9` (a byte, indexed by
+ * stack[-1] directly off the state base - likely a per-key data table
  * starting right after the 3-slot cache).
  *
  * TRUE 100% (raw_bytes_match 25/25). The old `raw`/`key` register-role
@@ -249,10 +249,10 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
  * same general class as [[kero_and_operand_order_byte_temp]] but for
  * plain register choice rather than a commutative-op operand order.
  */
-void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *list) {
+void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *stack) {
     u8 *state = (u8 *) g_currentSaveSlot;
     s32 key;
-    s32 raw = ARG(s32, 1);
+    s32 raw = stack[-1];
     key = raw + 1;
 
     if (state[6] == key) {
@@ -280,8 +280,8 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *list) {
  * to the already-named MaybeSetAmbientSoundChannelVolume, discarding its
  * return value.
  */
-void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
-    MaybeSetAmbientSoundChannelVolume(0, ARG(s32, 2), ARG(s32, 1));
+void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetAmbientSoundChannelVolume(0, stack[-2], stack[-1]);
 }
 
 /**
@@ -290,16 +290,16 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *list) {
  *
  * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 bgmVolume field
  * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume
- * is a 0-3 slider, so this fires at levels 2/3), forwards `list[-1]` (the
+ * is a 0-3 slider, so this fires at levels 2/3), forwards `stack[-1]` (the
  * requested channel+1) to MaybeSetAmbientSoundChannel; otherwise forwards
  * 0 (stop). TRUE 100% match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_8002A2C0_text.s).
  */
-void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *list) {
+void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *stack) {
     s32 channelPlusOne;
 
     if (((SaveSlotData *) g_currentSaveSlot)->bgmVolume & 2) {
-        channelPlusOne = ARG(s32, 1);
+        channelPlusOne = ((s32 *) stack)[-1];
     } else {
         channelPlusOne = 0;
     }
@@ -325,7 +325,7 @@ void MaybeForwardActorInitValue4(s32 unused, void *ctx) {
  *
  * A cohesive, retail-contiguous trio operating on the same global byte
  * counter lbl_8029C141, all reached only through g_actorEventOpcodeTable
- * and 0-arg (no `list` use): a getter forwarding the counter into
+ * and 0-arg (no `stack` use): a getter forwarding the counter into
  * dest->result, an incrementer, and a reset-to-0. All 3 confirmed TRUE
  * 100%. Graduated out of the sweep pile as one unit - real meaning of the
  * counter unconfirmed.

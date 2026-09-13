@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list);
+void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *stack);
 
 #endif

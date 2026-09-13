@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *list);
+void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack);
 
 #endif

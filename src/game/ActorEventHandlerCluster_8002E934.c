@@ -51,7 +51,7 @@ extern f32 lbl_8029CFEC;
  * @note Address: 0x8002E934
  * @note Size: 0x40
  *
- * Forwards lbl_80262AD8[list[-3]-1] and list[-2],list[-1] (as floats)
+ * Forwards lbl_80262AD8[stack[-3]-1] and stack[-2],stack[-1] (as floats)
  * to MaybeSetActorField0x17AndExtraDataShortField0x56 (game/
  * SetActorField0x17AndExtraDataShortField0x56.c) - its real 1-arg
  * signature never reads the 2 float args this call site sets up, a
@@ -59,24 +59,24 @@ extern f32 lbl_8029CFEC;
  * on several sibling files in this project. No result stored. True
  * 100%.
  */
-void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *list) {
+void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
     extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
-    s32 *args = (s32 *) list;
+    s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorField0x17AndExtraDataShortField0x56(lbl_80262AD8[args[-3] - 1], *(f32 *) &args[-2],
-                                                      *(f32 *) &args[-1]);
+    MaybeSetActorField0x17AndExtraDataShortField0x56(lbl_80262AD8[argStack[-3] - 1], *(f32 *) &argStack[-2],
+                                                      *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002E974
  * @note Size: 0x74
  *
- * Forwards lbl_80262AD8[list[-N]-1] for N=7,6,4,3,2 plus list[-5] and
- * list[-1] (both reinterpreted as floats) to fn_8004EA90. No result
+ * Forwards lbl_80262AD8[stack[-N]-1] for N=7,6,4,3,2 plus stack[-5] and
+ * stack[-1] (both reinterpreted as floats) to fn_8004EA90. No result
  * stored.
  *
- * NOT byte-matched (4 words): retail interleaves the list[-5] float
- * load between the list[-6] and list[-4] table lookups; this compile's
+ * NOT byte-matched (4 words): retail interleaves the stack[-5] float
+ * load between the stack[-6] and stack[-4] table lookups; this compile's
  * -O4 scheduler groups all 5 table lookups before either float load
  * regardless of source statement order (tried explicit temps in
  * retail's own order, no change) - same register/instruction-
@@ -88,33 +88,33 @@ void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record,
  * alone isn't sufficient evidence elsewhere in this project); this one
  * is a confirmed real plateau, not just an under-tested one.
  */
-void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_8004EA90(lbl_80262AD8[args[-7] - 1], lbl_80262AD8[args[-6] - 1], lbl_80262AD8[args[-4] - 1],
-                lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-5], *(f32 *) &args[-1]);
+    fn_8004EA90(lbl_80262AD8[argStack[-7] - 1], lbl_80262AD8[argStack[-6] - 1], lbl_80262AD8[argStack[-4] - 1],
+                lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], *(f32 *) &argStack[-5], *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002E9E8
  * @note Size: 0x74
  *
- * Forwards lbl_80262AD8[list[-4]-1] (or 0 if list[-4]<0),
- * lbl_80262AD8[list[-3]-1], lbl_80262AD8[list[-2]-1], and list[-1]
+ * Forwards lbl_80262AD8[stack[-4]-1] (or 0 if stack[-4]<0),
+ * lbl_80262AD8[stack[-3]-1], lbl_80262AD8[stack[-2]-1], and stack[-1]
  * as a float to fn_8004F478. No result stored.
  *
  * NOT byte-matched (22 words): retail's branch polarity for the
- * list[-4]<0 test and register scheduling for the later table lookups
+ * stack[-4]<0 test and register scheduling for the later table lookups
  * both differ from this compile (tried both a ternary and an explicit
  * if/else - identical codegen either way, so this is -O4's own branch-
  * layout heuristic, not a source-level phrasing issue). Logic/values
  * are correct.
  */
-void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
+void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 a = (argStack[-4] < 0) ? 0 : lbl_80262AD8[argStack[-4] - 1];
 
-    fn_8004F478(a, lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-1]);
+    fn_8004F478(a, lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -126,11 +126,11 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  * exact same handler logic. Same NOT-byte-matched register/branch-
  * scheduling residual as that file.
  */
-void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 a = (args[-4] < 0) ? 0 : lbl_80262AD8[args[-4] - 1];
+void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 a = (argStack[-4] < 0) ? 0 : lbl_80262AD8[argStack[-4] - 1];
 
-    fn_8004F478(a, lbl_80262AD8[args[-3] - 1], lbl_80262AD8[args[-2] - 1], *(f32 *) &args[-1]);
+    fn_8004F478(a, lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -140,13 +140,13 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues1(ActorEventRecord *dest, s32 *list) {
-    fn_8008DD40(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues1(ActorEventRecord *dest, s32 *stack) {
+    fn_8008DD40(stack[-2], stack[-1]);
 }
 
 /**
@@ -154,20 +154,20 @@ void OpForwardTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x48
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Builds a 3-float array {list[-2], 0.0f,
- * list[-1]} (likely an X/0/Z ground position) and forwards it to
- * MaybeSetSlotVec3Field((void *) list[-4], values, list[-3]) - the previously
+ * param) is never touched. Builds a 3-float array {stack[-2], 0.0f,
+ * stack[-1]} (likely an X/0/Z ground position) and forwards it to
+ * MaybeSetSlotVec3Field((void *) stack[-4], values, stack[-3]) - the previously
  * unidentified only direct `bl` caller noted in that file's own
  * comment.
  */
-void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
+void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *stack) {
     f32 values[3];
 
-    values[0] = ARG(f32, 2);
+    values[0] = *(f32 *) &stack[-2];
     values[1] = lbl_8029CFE0;
-    values[2] = ARG(f32, 1);
+    values[2] = *(f32 *) &stack[-1];
 
-    MaybeSetSlotVec3Field((void *) ARG(s32, 4), values, ARG(s32, 3));
+    MaybeSetSlotVec3Field((void *) stack[-4], values, stack[-3]);
 }
 
 /**
@@ -175,16 +175,16 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x34
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is game/MaybeSpawnLinkedChildActor.c - spawns a type-3
- * child actor linked to list[-1] and stores the new actor pointer as the
+ * child actor linked to stack[-1] and stores the new actor pointer as the
  * result. True 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *list) {
-    dest->result = (s32) MaybeSpawnLinkedChildActor((void *) list[-1]);
+void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
+    dest->result = (s32) MaybeSpawnLinkedChildActor((void *) stack[-1]);
 }
 
 /**
@@ -194,13 +194,13 @@ void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues27(ActorEventRecord *dest, s32 *list) {
-    fn_80074144(ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues27(ActorEventRecord *dest, s32 *stack) {
+    fn_80074144(stack[-2], stack[-1]);
 }
 
 /**
@@ -209,30 +209,30 @@ void OpForwardTwoValues27(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
  * values to a 4-arg target with a float in the 3rd position
- * (list[-2] read as float, list[-4]/list[-3]/list[-1] as int/pointer),
+ * (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as int/pointer),
  * no result stored. Target not independently landed.
  */
-void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *list) {
-    fn_80074164(ARG(s32, 4), ARG(s32, 3), ARG(f32, 2), ARG(s32, 1));
+void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *stack) {
+    fn_80074164(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
  * @note Address: 0x8002EBD0
  * @note Size: 0x48
  *
- * Forwards list[-5], a Vec3 built from list[-4..-2], and list[-1] as a
+ * Forwards stack[-5], a Vec3 built from stack[-4..-2], and stack[-1] as a
  * float to fn_80074188. No result stored.
  */
-void OpForwardIntVec3Float1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 a = args[-5];
+void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 a = argStack[-5];
     Vec v;
 
-    v.x = *(f32 *) &args[-4];
-    v.y = *(f32 *) &args[-3];
-    v.z = *(f32 *) &args[-2];
+    v.x = *(f32 *) &argStack[-4];
+    v.y = *(f32 *) &argStack[-3];
+    v.z = *(f32 *) &argStack[-2];
 
-    fn_80074188(a, &v, *(f32 *) &args[-1]);
+    fn_80074188(a, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -242,32 +242,32 @@ void OpForwardIntVec3Float1(ActorEventRecord *record, void *list) {
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
  * fn_800741E8 instead.
  */
-void OpForwardIntVec3Float2(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 a = args[-5];
+void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 a = argStack[-5];
     Vec v;
 
-    v.x = *(f32 *) &args[-4];
-    v.y = *(f32 *) &args[-3];
-    v.z = *(f32 *) &args[-2];
+    v.x = *(f32 *) &argStack[-4];
+    v.y = *(f32 *) &argStack[-3];
+    v.z = *(f32 *) &argStack[-2];
 
-    fn_800741E8(a, &v, *(f32 *) &args[-1]);
+    fn_800741E8(a, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
  *
- * Forwards lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-1]-1]+0x38
+ * Forwards lbl_80262AD8[stack[-2]-1] and lbl_80262AD8[stack[-1]-1]+0x38
  * to fn_80074248, storing its return into record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
  */
-void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80074248(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1] + 0x38);
+    record->result = fn_80074248(lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1] + 0x38);
 }
 
 /**
@@ -277,14 +277,14 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *lis
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
  * MaybeAppendActorExtraDataIntArray0x22C, now landed true 100%.
  */
-void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
-    MaybeAppendActorExtraDataIntArray0x22C((void *) ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues28(ActorEventRecord *dest, s32 *stack) {
+    MaybeAppendActorExtraDataIntArray0x22C((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -294,33 +294,33 @@ void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is
  * game/SetAndAppendActorExtraDataByte0x25And0x28.c's
  * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed true 100%.
  */
-void OpForwardTwoValues4(ActorEventRecord *dest, s32 *list) {
-    MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) ARG(s32, 2), ARG(s32, 1));
+void OpForwardTwoValues4(ActorEventRecord *dest, s32 *stack) {
+    MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) stack[-2], stack[-1]);
 }
 
 /**
  * @note Address: 0x8002ED0C
  * @note Size: 0x48
  *
- * Same shape as game/ActorEventHandlerCluster_8002E934.c (list[-5], Vec3 from list[-4..-2],
- * list[-1] as float), forwarding to fn_80049DC0 instead.
+ * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
+ * stack[-1] as float), forwarding to fn_80049DC0 instead.
  */
-void OpForwardIntVec3Float3(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     Vec v;
 
-    v.x = *(f32 *) &args[-4];
-    v.y = *(f32 *) &args[-3];
-    v.z = *(f32 *) &args[-2];
+    v.x = *(f32 *) &argStack[-4];
+    v.y = *(f32 *) &argStack[-3];
+    v.z = *(f32 *) &argStack[-2];
 
-    fn_80049DC0(args[-5], &v, *(f32 *) &args[-1]);
+    fn_80049DC0(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -329,31 +329,31 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *list) {
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to fn_80049E48 instead.
  */
-void OpForwardIntVec3Float4(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     Vec v;
 
-    v.x = *(f32 *) &args[-4];
-    v.y = *(f32 *) &args[-3];
-    v.z = *(f32 *) &args[-2];
+    v.x = *(f32 *) &argStack[-4];
+    v.y = *(f32 *) &argStack[-3];
+    v.z = *(f32 *) &argStack[-2];
 
-    fn_80049E48(args[-5], &v, *(f32 *) &args[-1]);
+    fn_80049E48(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002ED9C
  * @note Size: 0x58
  *
- * Forwards lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-1]-1] to
+ * Forwards lbl_80262AD8[stack[-2]-1] and lbl_80262AD8[stack[-1]-1] to
  * fn_80049ED0, storing its return into record->result.
  *
  * NOT byte-matched (17 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
  */
-void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80049ED0(lbl_80262AD8[args[-2] - 1], lbl_80262AD8[args[-1] - 1]);
+    record->result = fn_80049ED0(lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
 }
 
 /**
@@ -363,18 +363,18 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list) {
  * Two independent, separately-gated blocks writing into the global
  * particle/history buffer lbl_802639C0 (0x130 bytes, .bss):
  *
- * Block 1 (only if list[-3] >= 0): reads a u16 "write" counter from
+ * Block 1 (only if stack[-3] >= 0): reads a u16 "write" counter from
  * +0xC4, indexing 0xC-byte entries. The current entry (at
- * counter*0xC) gets a packed byte-color word (list[-6],list[-5],
- * list[-4], alpha=0xFF) at +0x7C and a scaled time value
- * (kOneThirtieth * (f32) list[-3]) at +0x80; the PREVIOUS entry
+ * counter*0xC) gets a packed byte-color word (stack[-6],stack[-5],
+ * stack[-4], alpha=0xFF) at +0x7C and a scaled time value
+ * (kOneThirtieth * (f32) stack[-3]) at +0x80; the PREVIOUS entry
  * (clamp(counter-1, 0)*0xC) gets the raw (pre-increment) counter
  * stored as a u16 at +0x84. The counter at +0xC4 is then incremented.
  *
- * Block 2 (only if list[-1] >= 0): reads a second, independent u16
- * counter from +0x74. lbl_80262AD8[list[-2]-1]'s own +0x14 field (a
+ * Block 2 (only if stack[-1] >= 0): reads a second, independent u16
+ * counter from +0x74. lbl_80262AD8[stack[-2]-1]'s own +0x14 field (a
  * kind/type id) is written into a u16 array at +0x66 (stride 2,
- * indexed by this counter), and kOneThirtieth * (f32) list[-1] is
+ * indexed by this counter), and kOneThirtieth * (f32) stack[-1] is
  * written into an f32 array at +0xC8 (stride 4, same index). The
  * counter at +0x74 is then incremented.
  *
@@ -383,30 +383,30 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *list) {
  * carry-mask idiom in retail that this plain ternary does not
  * reproduce instruction-for-instruction; logic is believed correct.
  */
-void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    if (args[-3] >= 0) {
+    if (argStack[-3] >= 0) {
         u16 *counterPtr = (u16 *) (lbl_802639C0 + 0xC4);
         u16 counter = *counterPtr;
         s32 prevIdx = (counter == 0) ? 0 : counter - 1;
         u8 *cur = lbl_802639C0 + counter * 0xC;
         u8 *prev = lbl_802639C0 + prevIdx * 0xC;
-        u32 color = ((args[-6] & 0xFF) << 24) | ((args[-5] & 0xFF) << 16) | ((args[-4] & 0xFF) << 8) | 0xFF;
+        u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
 
         *(u32 *) (cur + 0x7C) = color;
-        *(f32 *) (cur + 0x80) = kOneThirtieth * (f32) args[-3];
+        *(f32 *) (cur + 0x80) = kOneThirtieth * (f32) argStack[-3];
         *(u16 *) (prev + 0x84) = counter;
         *counterPtr = counter + 1;
     }
 
-    if (args[-1] >= 0) {
+    if (argStack[-1] >= 0) {
         u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x74);
         u16 counter2 = *counterPtr;
-        u8 *ptr = (u8 *) lbl_80262AD8[args[-2] - 1];
+        u8 *ptr = (u8 *) lbl_80262AD8[argStack[-2] - 1];
 
         *(u16 *) (lbl_802639C0 + 0x66 + counter2 * 2) = *(u16 *) (ptr + 0x14);
-        *(f32 *) (lbl_802639C0 + 0xC8 + counter2 * 4) = kOneThirtieth * (f32) args[-1];
+        *(f32 *) (lbl_802639C0 + 0xC8 + counter2 * 4) = kOneThirtieth * (f32) argStack[-1];
         *counterPtr = counter2 + 1;
     }
 }
@@ -420,8 +420,8 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *list) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8004D254 instead.
  */
-void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *list) {
-    fn_8004D254(lbl_80262AD8[list[-2] - 1], kOneThirtieth * (f32) list[-1]);
+void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *stack) {
+    fn_8004D254(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -429,19 +429,19 @@ void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x4C
  *
  * Pure side-effecting write into the global lbl_802639C0 buffer: reads
- * lbl_80262AD8[list[-2]-1]'s own +0x14 field (a kind/type id) and
- * lbl_80262AD8[list[-1]-1]'s own +0x14 field, stores the first at
+ * lbl_80262AD8[stack[-2]-1]'s own +0x14 field (a kind/type id) and
+ * lbl_80262AD8[stack[-1]-1]'s own +0x14 field, stores the first at
  * +0x60 and +0x64, the second at +0x62, and 3 (a mode/state flag) at
  * +0x72. `record` and its own fields are never touched.
  */
-void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    u16 kindA = *(u16 *) ((u8 *) lbl_80262AD8[args[-2] - 1] + 0x14);
+void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    u16 kindA = *(u16 *) ((u8 *) lbl_80262AD8[argStack[-2] - 1] + 0x14);
 
     *(u16 *) (lbl_802639C0 + 0x60) = kindA;
 
     {
-        u16 kindB = *(u16 *) ((u8 *) lbl_80262AD8[args[-1] - 1] + 0x14);
+        u16 kindB = *(u16 *) ((u8 *) lbl_80262AD8[argStack[-1] - 1] + 0x14);
 
         *(u16 *) (lbl_802639C0 + 0x62) = kindB;
     }
@@ -455,8 +455,8 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list) {
  * @note Size: 0x80
  *
  * Writes into the global lbl_802639C0 buffer, indexed by a u16 counter
- * at +0x70: lbl_80262AD8[list[-2]-1]'s own +0x14 field is written into
- * a u16 array at +0x40 (stride 2), and kOneThirtieth * (f32) list[-1]
+ * at +0x70: lbl_80262AD8[stack[-2]-1]'s own +0x14 field is written into
+ * a u16 array at +0x40 (stride 2), and kOneThirtieth * (f32) stack[-1]
  * is written into an f32 array at +0 (stride 4, plain lbl_802639C0
  * base). Counter at +0x70 is then incremented. Retail re-reads the
  * counter fresh at each use rather than caching its value (matches
@@ -467,13 +467,13 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *list) {
  * scheduling around the two global-base computations, same residual
  * class as game/ActorEventHandlerCluster_8002D488.c.
  */
-void OpAppendTrailBufferEntry(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x70);
-    u8 *ptr = (u8 *) lbl_80262AD8[args[-2] - 1];
+    u8 *ptr = (u8 *) lbl_80262AD8[argStack[-2] - 1];
 
     *(u16 *) (lbl_802639C0 + 0x40 + *counterPtr * 2) = *(u16 *) (ptr + 0x14);
-    *(f32 *) (lbl_802639C0 + *counterPtr * 4) = kOneThirtieth * (f32) args[-1];
+    *(f32 *) (lbl_802639C0 + *counterPtr * 4) = kOneThirtieth * (f32) argStack[-1];
     *counterPtr = *counterPtr + 1;
 }
 
@@ -481,7 +481,7 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002F050
  * @note Size: 0x54
  *
- * Neither `record` nor `list` is read. Zeroes the global lbl_802639C0
+ * Neither `record` nor `stack` is read. Zeroes the global lbl_802639C0
  * buffer, calls fn_80140690(lbl_8029D004) then fn_80140A30(lbl_8029D004,
  * lbl_8029D008) - fn_80140A30's real 2-arg signature was found while
  * reconciling this file's own stale 1-arg/void local extern against
@@ -502,7 +502,7 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *list) {
  * fresh at each use per EABI, correct but differently scheduled).
  * Logic/values believed correct; exact residual not chased further.
  */
-void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list) {
+void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
     memset(lbl_802639C0, 0, sizeof(lbl_802639C0));
     fn_80140690(lbl_8029D004);
     fn_80140A30(lbl_8029D004, lbl_8029D008);
@@ -514,20 +514,20 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *list) {
  * @note Size: 0x70
  * @note Match: 100%
  *
- * `record` is unused. Looks up lbl_80262AD8[list[-4]-1] and
- * lbl_80262AD8[list[-3]-1], forwards them to fn_8004CF58, then
- * forwards that return plus a Vec3 (list[-2], the constant
- * lbl_8029CFE0, list[-1]) to MaybeSetActorExtraDataVec3Field0x54
+ * `record` is unused. Looks up lbl_80262AD8[stack[-4]-1] and
+ * lbl_80262AD8[stack[-3]-1], forwards them to fn_8004CF58, then
+ * forwards that return plus a Vec3 (stack[-2], the constant
+ * lbl_8029CFE0, stack[-1]) to MaybeSetActorExtraDataVec3Field0x54
  * (game/SetActorExtraDataVec3Field0x54.c).
  */
-void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 obj = fn_8004CF58(lbl_80262AD8[args[-4] - 1], lbl_80262AD8[args[-3] - 1]);
+void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 obj = fn_8004CF58(lbl_80262AD8[argStack[-4] - 1], lbl_80262AD8[argStack[-3] - 1]);
     Vec v;
 
-    v.x = *(f32 *) &args[-2];
+    v.x = *(f32 *) &argStack[-2];
     v.y = lbl_8029CFE0;
-    v.z = *(f32 *) &args[-1];
+    v.z = *(f32 *) &argStack[-1];
 
     MaybeSetActorExtraDataVec3Field0x54((void *) obj, (f32 *) &v);
 }
@@ -537,15 +537,15 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
  * @note Size: 0x58
  *
  * Real logic 100% confirmed via ground-truth disasm. Looks up
- * lbl_80262AD8[list[-5] - 1] (same render-slot-handle array
+ * lbl_80262AD8[stack[-5] - 1] (same render-slot-handle array
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it plus 4 already-float argSlots to MaybeInitRenderSlotMotion,
- * scaling the third one (list[-3]) by lbl_8029CFE8/lbl_8029CFEC first.
+ * scaling the third one (stack[-3]) by lbl_8029CFE8/lbl_8029CFEC first.
  */
-void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
-    f32 scaled = (lbl_8029CFE8 * ARG(f32, 3)) / lbl_8029CFEC;
+void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *stack) {
+    f32 scaled = (lbl_8029CFE8 * *(f32 *) &stack[-3]) / lbl_8029CFEC;
 
-    MaybeInitRenderSlotMotion((void *) lbl_80262AD8[ARG(s32, 5) - 1], ARG(f32, 4), scaled, ARG(f32, 2), ARG(f32, 1));
+    MaybeInitRenderSlotMotion((void *) lbl_80262AD8[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -553,7 +553,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x34
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
+ * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
@@ -561,6 +561,6 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
  * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
  * the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *list) {
-    dest->result = MaybeGetActorExtraDataShortField0x2E((void *) list[-1]);
+void MaybeForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *stack) {
+    dest->result = MaybeGetActorExtraDataShortField0x2E((void *) stack[-1]);
 }

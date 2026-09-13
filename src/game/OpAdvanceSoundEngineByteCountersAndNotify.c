@@ -10,7 +10,7 @@
  *
  * Entry 457 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record`/`list` are dead. Counts how many of
+ * ground-truth disasm. `record`/`stack` are dead. Counts how many of
  * `g_currentSaveSlot`'s `unk6`/`unk7`/`unk8` bytes are non-zero, then
  * for each of `unk9`..`unk23` (15 bytes): if the byte is 2 it becomes
  * 3, if it's 1 it becomes 2 (else unchanged), and each byte that ends
@@ -37,7 +37,7 @@
  * equivalent `switch` - regressed to 324 bytes, reverted) - a real
  * codegen tie-break, not chased further.
  */
-void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *list) {
+void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *stack) {
     u8 *state = (u8 *) g_currentSaveSlot;
     s32 count = 0;
     s32 i;

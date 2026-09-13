@@ -8,15 +8,15 @@
  * @note Match: 100%
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
- * g_actorManager's own +0x58 field (a pool/type id) plus `list[-1]`
+ * g_actorManager's own +0x58 field (a pool/type id) plus `stack[-1]`
  * to fn_800A62EC (the same spawn helper used by
  * game/SpawnActorFromList.c), passing g_actorManager itself as the
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
-void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *list) {
+void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
     extern void *g_actorManager;
 
-    dest->result = fn_800A62EC(*(s32 *) ((u8 *) g_actorManager + 0x58), list[-1], g_actorManager);
+    dest->result = fn_800A62EC(*(s32 *) ((u8 *) g_actorManager + 0x58), stack[-1], g_actorManager);
 }
 
 /**
@@ -25,21 +25,21 @@ void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
- * `list[-4]`, cached in one local (unlike sibling
- * OpSetVec3FieldViaIndirectPtr0x38, which re-reads list[-4] fresh
+ * `stack[-4]`, cached in one local (unlike sibling
+ * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
  * MaybeSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x1C/+0x20/+0x24,
- * likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
+ * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *list) {
-    u8 *p = (u8 *) list[-4];
+void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *stack) {
+    u8 *p = (u8 *) stack[-4];
 
-    *(f32 *) (p + 0x1C) = *(f32 *) &list[-3];
-    *(f32 *) (p + 0x20) = *(f32 *) &list[-2];
-    *(f32 *) (p + 0x24) = *(f32 *) &list[-1];
+    *(f32 *) (p + 0x1C) = *(f32 *) &stack[-3];
+    *(f32 *) (p + 0x20) = *(f32 *) &stack[-2];
+    *(f32 *) (p + 0x24) = *(f32 *) &stack[-1];
 }
 
 /**
@@ -48,19 +48,19 @@ void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
- * `list[-4]`, cached in one local (unlike sibling
- * OpSetVec3FieldViaIndirectPtr0x38, which re-reads list[-4] fresh
+ * `stack[-4]`, cached in one local (unlike sibling
+ * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
  * MaybeSetVec3FieldViaIndirectPtr0x1C/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x10/+0x14/+0x18,
- * likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
+ * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, s32 *list) {
-    u8 *p = (u8 *) list[-4];
+void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, s32 *stack) {
+    u8 *p = (u8 *) stack[-4];
 
-    *(f32 *) (p + 0x10) = *(f32 *) &list[-3];
-    *(f32 *) (p + 0x14) = *(f32 *) &list[-2];
-    *(f32 *) (p + 0x18) = *(f32 *) &list[-1];
+    *(f32 *) (p + 0x10) = *(f32 *) &stack[-3];
+    *(f32 *) (p + 0x14) = *(f32 *) &stack[-2];
+    *(f32 *) (p + 0x18) = *(f32 *) &stack[-1];
 }

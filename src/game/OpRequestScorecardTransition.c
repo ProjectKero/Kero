@@ -11,14 +11,14 @@
  *
  * Entry 345 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * Calls `fn_800767B8(list[-1])` then requests a transition to
+ * Calls `fn_800767B8(stack[-1])` then requests a transition to
  * `GAME_STATE_SCORECARD` (9), same idiom as
  * OpRequestEndingTransition.c.
  */
-void OpRequestScorecardTransition(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
+void OpRequestScorecardTransition(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-    fn_800767B8(args[-1]);
+    fn_800767B8(argStack[-1]);
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_SCORECARD;
 }

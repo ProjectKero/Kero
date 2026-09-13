@@ -33,15 +33,15 @@ extern void *g_actorManager;
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable. Forwards `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x17 byte into dest->result - the same field
  * MaybeForwardSwapActorField0x17 below (0x800296C8) both reads and
  * writes. Sibling of MaybeForwardActorField0x16 below
  * (retail-contiguous, immediately following it in this file, offset
  * +0x16 instead).
  */
-void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     dest->result = *((u8 *) actor + 0x17);
 }
 
@@ -56,8 +56,8 @@ void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *list) {
  * game/ActorEventHandlerCluster_80026E2C.c's
  * MaybeForwardConditionalExtraDataField0x78.
  */
-void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     dest->result = *((u8 *) actor + 0x16);
 }
 
@@ -67,9 +67,9 @@ void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 318 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = list[-3]`. Builds a
- * rotation matrix via AxisAngleToMtx44 from `lbl_80166450[list[-2]]`
- * and angle `(kPi * list[-1]) / kHalfCircleDegrees`, forwards it
+ * ground-truth disasm. `record` is dead. `base = stack[-3]`. Builds a
+ * rotation matrix via AxisAngleToMtx44 from `lbl_80166450[stack[-2]]`
+ * and angle `(kPi * stack[-1]) / kHalfCircleDegrees`, forwards it
  * plus `base+0x44` (as both the 2nd and 3rd args) and a constant `3` to
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
  *
@@ -77,13 +77,13 @@ void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
  * kPi-vs-lbl_80166450 scheduler tie-break as OpSetActorExtraDataRotationMatrix3x3Fields.c,
  * not chased further.
  */
-void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    f32 angle = (kPi * *(f32 *) &args[-1]) / kHalfCircleDegrees;
-    u8 *base = (u8 *) args[-3];
+void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    f32 angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
+    u8 *base = (u8 *) argStack[-3];
     Mtx44 mtx __attribute__((aligned(16)));
 
-    AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[args[-2]], angle);
+    AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[argStack[-2]], angle);
 
     TransformAndNormalizeVectors(mtx, base + 0x44, base + 0x44, 3);
 
@@ -95,13 +95,13 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
  * @note Size: 0x34
  *
  * Real logic confirmed via ground-truth disasm; target not
- * independently landed. If list[-2] is non-zero, calls
- * fn_800B0A70(list[-2], list[-1], 0) - a conditional 3-arg call with a
+ * independently landed. If stack[-2] is non-zero, calls
+ * fn_800B0A70(stack[-2], stack[-1], 0) - a conditional 3-arg call with a
  * hardcoded 0 third argument.
  */
-void MaybeForwardConditionalCall1(ActorEventRecord *dest, s32 *list) {
-    if (list[-2] != 0) {
-        fn_800B0A70(list[-2], list[-1], 0);
+void MaybeForwardConditionalCall1(ActorEventRecord *dest, s32 *stack) {
+    if (stack[-2] != 0) {
+        fn_800B0A70(stack[-2], stack[-1], 0);
     }
 }
 
@@ -111,12 +111,12 @@ void MaybeForwardConditionalCall1(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. Same shape as MaybeForwardConditionalCall1
- * (game/ForwardConditionalCall1.c) - if list[-2] is non-zero, calls
- * fn_800B0D84(list[-2], list[-1], 0).
+ * (game/ForwardConditionalCall1.c) - if stack[-2] is non-zero, calls
+ * fn_800B0D84(stack[-2], stack[-1], 0).
  */
-void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *list) {
-    if (list[-2] != 0) {
-        fn_800B0D84(list[-2], list[-1], 0);
+void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *stack) {
+    if (stack[-2] != 0) {
+        fn_800B0D84(stack[-2], stack[-1], 0);
     }
 }
 
@@ -125,18 +125,18 @@ void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable. If `list[-2]` (an
+ * Reached only through g_actorEventOpcodeTable. If `stack[-2]` (an
  * actor pointer) is non-NULL, reads its own +0x17 byte into
  * dest->result (same field game/ForwardActorFields0x16And0x17.c's
  * MaybeForwardActorField0x17 reads) then overwrites it with
- * `list[-1]` - a read-then-swap on that byte.
+ * `stack[-1]` - a read-then-swap on that byte.
  */
-void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-2];
+void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-2];
 
     if (actor != NULL) {
         dest->result = *((u8 *) actor + 0x17);
-        *((u8 *) actor + 0x17) = (u8) list[-1];
+        *((u8 *) actor + 0x17) = (u8) stack[-1];
     }
 }
 
@@ -147,20 +147,20 @@ void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 192 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `base = list[-4]`. Forwards `{list[-3],list[-2],list[-1]}` as a
+ * `base = stack[-4]`. Forwards `{stack[-3],stack[-2],stack[-1]}` as a
  * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
  * &lbl_80166450[1])` - the same fixed axis table used elsewhere in
  * this cluster, here at a constant index rather than one selected by
  * an argSlot.
  */
-void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    u8 *base = (u8 *) args[-4];
+void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    u8 *base = (u8 *) argStack[-4];
     f32 vec3[3];
 
-    vec3[0] = *(f32 *) &args[-3];
-    vec3[1] = *(f32 *) &args[-2];
-    vec3[2] = *(f32 *) &args[-1];
+    vec3[0] = *(f32 *) &argStack[-3];
+    vec3[1] = *(f32 *) &argStack[-2];
+    vec3[2] = *(f32 *) &argStack[-1];
     fn_80141AB8(base + 0x44, base + 0x38, vec3, (f32 *) &lbl_80166450[1]);
 }
 
@@ -171,15 +171,15 @@ void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *lis
  *
  * Entry 443 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `inner = ((void*)list[-2])->unk74`; if non-NULL, clears the bits of
- * `list[-1]` from `inner`'s own first word.
+ * `inner = ((void*)stack[-2])->unk74`; if non-NULL, clears the bits of
+ * `stack[-1]` from `inner`'s own first word.
  */
-void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
+void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
     if (inner != NULL) {
-        s32 mask = args[-1];
+        s32 mask = argStack[-1];
 
         *(u32 *) inner = *(u32 *) inner & ~mask;
     }
@@ -192,16 +192,16 @@ void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
  *
  * Entry 442 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `inner = ((void*)list[-2])->unk74`; if non-NULL, ORs the bits of
- * `list[-1]` into `inner`'s own first word - the OR-counterpart of
+ * `inner = ((void*)stack[-2])->unk74`; if non-NULL, ORs the bits of
+ * `stack[-1]` into `inner`'s own first word - the OR-counterpart of
  * OpAndcActorExtraDataFlagBits above.
  */
-void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
+void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
     if (inner != NULL) {
-        s32 mask = args[-1];
+        s32 mask = argStack[-1];
 
         *(u32 *) inner = *(u32 *) inner | mask;
     }
@@ -211,19 +211,19 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
  * @note Address: 0x80029784
  * @note Size: 0x28
  *
- * A getter: reads `list[-1]`'s own extra-data buffer (`+0x74`, same
+ * A getter: reads `stack[-1]`'s own extra-data buffer (`+0x74`, same
  * field game/AllocExtraBuffer.c manages) and writes its first word
  * into `dest->result`, or 0 if the extra-data pointer is NULL. Part of
  * the same 0x800296E8-0x800298B8 function cluster as
  * MaybeForwardActorPoolValue's own dispatch table (see
  * game/ForwardActorPoolValue.c). Reached through
- * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest`/`list`
+ * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest`/`stack`
  * are the real record/argSlots pair, not independent pointers. TRUE 100%
  * match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800296E8_text.s).
  */
-void MaybeGetActorExtraDataField(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeGetActorExtraDataField(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
     if (extraData != NULL) {
@@ -243,8 +243,8 @@ void MaybeGetActorExtraDataField(ActorEventRecord *dest, s32 *list) {
  * extra-data pointer is NULL. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800296E8_text.s).
  */
-void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
     if (extraData != NULL) {
@@ -259,27 +259,27 @@ void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x44
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `list[-2]` is an "actor" pointer; NULL
+ * param) is never touched. `stack[-2]` is an "actor" pointer; NULL
  * checks its own `+0x74` extra-data pointer (same buffer
  * game/AllocExtraBuffer.c manages, returns immediately if NULL, unlike
  * the unchecked setters in the other SetActorExtraData*.c files),
- * stores `list[-1]` into the buffer's own `+0xC0` field, then also
+ * stores `stack[-1]` into the buffer's own `+0xC0` field, then also
  * updates a sign flag in the buffer's first word: clears bit
- * `0x40000000` if `list[-1] >= 0`, sets it otherwise (an
+ * `0x40000000` if `stack[-1] >= 0`, sets it otherwise (an
  * `oris`/`rlwinm` pair in retail, not a real shift/rotate - just how
  * MWCC compiles "clear one specific bit"). TRUE 100%, confirmed via
  * raw_bytes_match.
  */
-void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *list) {
-    void *extraData = *(void **) ((u8 *) ARG(s32, 2) + 0x74);
+void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *stack) {
+    void *extraData = *(void **) ((u8 *) stack[-2] + 0x74);
 
     if (extraData == NULL) {
         return;
     }
 
-    *(s32 *) ((u8 *) extraData + 0xC0) = list[-1];
+    *(s32 *) ((u8 *) extraData + 0xC0) = stack[-1];
 
-    if (ARG(s32, 1) >= 0) {
+    if (stack[-1] >= 0) {
         *(u32 *) extraData &= ~0x40000000;
     } else {
         *(u32 *) extraData |= 0x40000000;
@@ -292,8 +292,8 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *li
  *
  * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `inner = ((void*)list[-2])->unk74`. Calls
- * `fn_8012C2B0(list[-2], list[-1])`, then sets `inner->unkc0` to -1,
+ * ground-truth disasm. `inner = ((void*)stack[-2])->unk74`. Calls
+ * `fn_8012C2B0(stack[-2], stack[-1])`, then sets `inner->unkc0` to -1,
  * `inner->unkc4` to `lbl_8029CFB4`, and sets bit 0x40000000 of
  * `inner->unk0`.
  *
@@ -302,11 +302,11 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *li
  * scheduler tie-break not resolved by any statement-order variant
  * tried, not chased further.
  */
-void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
+void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
-    fn_8012C2B0((void *) args[-2], args[-1]);
+    fn_8012C2B0((void *) argStack[-2], argStack[-1]);
 
     {
         s32 negone = -1;
@@ -330,11 +330,11 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) 
  * NonMatching, extremely close (2/0x50 bytes) - same `li r0,-1` vs
  * `lbl_8029CFB4` scheduler tie-break as OpSetActorExtraDataFlagBit0x40000000.c.
  */
-void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    void *inner = *(void **) ((u8 *) (void *) args[-2] + 0x74);
+void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
-    fn_8012C2B0((void *) args[-2], args[-1]);
+    fn_8012C2B0((void *) argStack[-2], argStack[-1]);
 
     {
         s32 negone = -1;
@@ -351,15 +351,15 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable. Forwards `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x8 s32 field directly into dest->result - notably reads the
  * actor pointer itself, NOT its extra-data buffer (+0x74) like most
  * siblings in this cluster (its m2c-guessed name kept the
  * "ExtraDataField" label from that family even though this one
  * bypasses the +0x74 indirection).
  */
-void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     dest->result = *(s32 *) ((u8 *) actor + 8);
 }
 
@@ -370,13 +370,13 @@ void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
  * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues3(ActorEventRecord *dest, s32 *list) {
-    fn_8003E6B8(ARG(void *, 2), ARG(s32, 1));
+void OpForwardTwoValues3(ActorEventRecord *dest, s32 *stack) {
+    fn_8003E6B8((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -385,7 +385,7 @@ void OpForwardTwoValues3(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 97 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `dest` is dead. `obj = ((void*)ARG(s32,1))->
+ * ground-truth disasm. `dest` is dead. `obj = ((void*)stack[-1])->
  * unk0`. If `obj` is non-NULL and `obj->unk16` (a byte) equals 2:
  * fills `obj->unk20/24/28` with `lbl_8029CFC4` and `obj->unk2c/30/34`
  * with `lbl_8029CFC8`, then calls `fn_800B21B4(obj, obj->unk8)`.
@@ -408,8 +408,8 @@ void OpForwardTwoValues3(ActorEventRecord *dest, s32 *list) {
  * whatever the real source structure was (possibly a small unrolled
  * loop or macro expansion) that isn't reconstructed here.
  */
-void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
-    u8 *obj = *(u8 **) ((u8 *) (void *) ARG(s32, 1) + 0x0);
+void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *stack) {
+    u8 *obj = *(u8 **) ((u8 *) (void *) stack[-1] + 0x0);
 
     if (obj != NULL && obj[0x16] == 2) {
         f32 a = lbl_8029CFC4;
@@ -433,11 +433,11 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * Reached only through g_actorEventOpcodeTable. Extracts a 10-bit
- * field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
+ * field (bits 6-15) out of `stack[-1]`'s own +0x1A u16 field into
  * dest->result.
  */
-void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
-    void *actor = (void *) list[-1];
+void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *stack) {
+    void *actor = (void *) stack[-1];
     dest->result = (*(u16 *) ((u8 *) actor + 0x1A) >> 6) & 0x3FF;
 }
 
@@ -447,24 +447,24 @@ void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
  *
  * Entry 27 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = list[-2]`; if
- * non-NULL, packs `list[-1]` into the top 10 bits of `base->unk1a` (a
+ * ground-truth disasm. `record` is dead. `base = stack[-2]`; if
+ * non-NULL, packs `stack[-1]` into the top 10 bits of `base->unk1a` (a
  * real bitfield - confirmed via the exact `rlwimi` MWCC emits). If
- * `list[-1] <= 0x280` (640, likely a screen-width bound), also stores
- * `list[-2]` (re-read fresh) into `lbl_80262AD8[list[-1] - 1]`.
+ * `stack[-1] <= 0x280` (640, likely a screen-width bound), also stores
+ * `stack[-2]` (re-read fresh) into `lbl_80262AD8[stack[-1] - 1]`.
  * True 100%.
  */
-void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *list) {
-    s32 *args = (s32 *) list;
-    s32 base = args[-2];
+void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 base = argStack[-2];
 
     if (base != 0) {
-        u32 val = (u32) args[-1];
+        u32 val = (u32) argStack[-1];
 
         ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
 
         if (val <= 0x280) {
-            lbl_80262AD8[val - 1] = args[-2];
+            lbl_80262AD8[val - 1] = argStack[-2];
         }
     }
 }
@@ -478,8 +478,8 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
  * and forwards it plus 1 argSlots value to the already-named
  * MaybeReleasePoolNode, no result stored.
  */
-void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *list) {
-    MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) list[-1]);
+void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *stack) {
+    MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) stack[-1]);
 }
 
 /**
@@ -491,6 +491,6 @@ void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *list) {
  * values directly to AllocActor (game/AllocActor.c), storing the new
  * actor pointer into dest->result.
  */
-void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *list) {
-    dest->result = (s32) AllocActor(list[-3], list[-2], list[-1]);
+void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *stack) {
+    dest->result = (s32) AllocActor(stack[-3], stack[-2], stack[-1]);
 }
