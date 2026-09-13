@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
@@ -19,7 +20,7 @@
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c's own MaybeInitResultsState */
 
@@ -159,7 +160,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     }
 
     MaybeResetTextWindows();
-    fn_800ACD78(g_actorManager);
+    fn_800ACD78((s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(*(s32 *) (ctx + 0x13CC));
