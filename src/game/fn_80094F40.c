@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
@@ -13,7 +14,6 @@
 
 extern void fn_800111F4(s32 a, s32 b);
 
-extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/fn_8003E8FC.c's own doc comment */
 

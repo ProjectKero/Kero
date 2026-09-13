@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/AllocActorSlot.h"
 
-extern s32 g_actorManager;
 
 /**
  * @note Address: 0x8008A7D0
@@ -29,7 +29,7 @@ void *fn_8008A7D0(s32 idx) {
     u8 *base;
 
     if (actor == NULL) {
-        actor = AllocActorSlot(*(void **) ((u8 *) g_actorManager + 0x48));
+        actor = AllocActorSlot(g_actorManager->actorPool);
         base = (u8 *) g_levelData + idx * 4;
         *(void **) (base + 0x2A8) = actor;
         base = (u8 *) actor;
