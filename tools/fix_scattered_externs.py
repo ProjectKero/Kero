@@ -57,10 +57,29 @@ def extern_match_re(name):
     got a mangled fused comment / a comment spliced into the middle of a
     following declaration). Comments are single-line here project-wide, so
     non-DOTALL `.` is intentional - this must never match across a real
-    newline."""
+    newline.
+
+    FIXED 2026-09-13 (second bug, same day): `extern` was matched
+    anywhere in the text, including as a plain English word inside an
+    UNRELATED comment's own prose (this project's comments routinely say
+    things like "own local extern comment") - the non-greedy
+    `[^;{}()]+?` gap between `extern` and the target name has no
+    parens/braces/semicolons to stop it, so it can bridge straight
+    through a comment's closing `*/` and a following newline into the
+    START of the NEXT REAL declaration, deleting from mid-comment through
+    that entire next line and splicing the two together (found via
+    game/MaybeInitSlideshowState.c: removing fn_8013FC14's own extern
+    fused the END of the PRECEDING line's comment - which happened to
+    contain the words "own local extern comment" - directly onto the
+    START of the FOLLOWING extern declaration, deleting a real,
+    still-needed declaration along with it). Anchoring `extern` to real
+    line-start (MULTILINE `^`, only leading spaces/tabs allowed before
+    it) prevents this, since no real declaration in this project's style
+    ever starts mid-line and no comment's own prose is ever indented
+    consistently that way as the FIRST thing on its line."""
     return re.compile(
-        r'[ \t]*extern\s+(?:[^;{}()]+?)\b' + re.escape(name) +
-        r'\s*\([^;{}]*\)\s*;[ \t]*(?:/\*.*?\*/[ \t]*)?\n?')
+        r'^[ \t]*extern\s+(?:[^;{}()]+?)\b' + re.escape(name) +
+        r'\s*\([^;{}]*\)\s*;[ \t]*(?:/\*.*?\*/[ \t]*)?\n?', re.MULTILINE)
 
 
 def existing_includes(text):
@@ -88,8 +107,9 @@ def header_include_path(header_path):
     return p
 
 
-def insert_include(text, include_rel_path):
-    """Insert `#include "include_rel_path"` right after the last existing
+def insert_include(text, include_rel_path, angle=False):
+    """Insert `#include "include_rel_path"` (or `#include <include_rel_path>`
+    if angle=True) right after the last existing
     #include (or at the very top if there are none).
 
     FIXED 2026-09-13: an #include line commonly carries a trailing
@@ -110,7 +130,7 @@ def insert_include(text, include_rel_path):
     for i, line in enumerate(lines):
         if re.match(r'\s*#include\b', line):
             last_include_idx = i
-    new_line = f'#include "{include_rel_path}"'
+    new_line = f'#include <{include_rel_path}>' if angle else f'#include "{include_rel_path}"'
     if last_include_idx == -1:
         lines.insert(0, new_line)
         return '\n'.join(lines)
@@ -276,8 +296,24 @@ def apply_plan(plan_path, dry_run):
         # of appending to it - found the hard way (CardFileRecordScan.h
         # ended up missing MaybeScanCardFileRecords, only keeping
         # MaybeWriteCardFileByName, the 2nd of 2 plan entries for that path).
+        # FIXED 2026-09-13 (third bug found this session, appending to an
+        # EXISTING header): header_includes was silently ignored whenever
+        # the target header already existed - only the brand-new-header
+        # branch below ever added them. A plan entry appending a
+        # declaration whose types need an include the existing header
+        # doesn't already have (found via __DVDLowTestAlarm's `OSAlarm
+        # *alarm` param, appended to the real include/dolphin/dvd/dvdlow.h
+        # which never needed OSAlarm.h before) produces a real compile
+        # error - `OSAlarm` an unknown type - not caught until the actual
+        # build. Now adds any requested header_includes not already
+        # present, right after the header's existing #include block.
         if header_path in changed_files:
             htext = changed_files[header_path]
+            for inc in header_includes:
+                is_angle = inc.startswith('<')
+                inc_rel = inc[1:-1] if is_angle else inc
+                if inc_rel not in existing_includes(htext):
+                    htext = insert_include(htext, inc_rel, angle=is_angle)
             if re.search(r'\b' + re.escape(name) + r'\s*\(', htext):
                 pass
             else:
@@ -288,6 +324,11 @@ def apply_plan(plan_path, dry_run):
         elif os.path.isfile(header_path):
             with open(header_path, encoding='utf-8') as f:
                 htext = f.read()
+            for inc in header_includes:
+                is_angle = inc.startswith('<')
+                inc_rel = inc[1:-1] if is_angle else inc
+                if inc_rel not in existing_includes(htext):
+                    htext = insert_include(htext, inc_rel, angle=is_angle)
             if re.search(r'\b' + re.escape(name) + r'\s*\(', htext):
                 pass  # already declared (umbrella header already has it)
             else:

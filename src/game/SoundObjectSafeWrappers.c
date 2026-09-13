@@ -5,6 +5,7 @@
 #include "game/MaybeSetSoundObjectPosition.h"
 #include "game/MaybeSetSoundObjectTrackParam.h"
 #include "game/MaybeSetSoundObjectVolume.h"
+#include "game/SoundObjectSafeWrappers.h"
 
 
 /**

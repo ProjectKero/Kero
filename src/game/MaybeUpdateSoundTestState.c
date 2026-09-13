@@ -9,8 +9,8 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/MaybeUpdateSoundTestSelection.h"
 extern volatile BOOL g_frameUpdateSuspended;
-extern void MaybeUpdateSoundTestSelection(void *soundTestState, s32 elapsedFrames); /* the menu's own input/selection-scrolling logic, see game/MaybeUpdateSoundTestSelection.c */
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry (index-0 only guaranteed by symbols.txt's own size guess - runtime-indexed by soundTestState->0x1a, real full extent not independently confirmed), 8-byte stride {unk0, char *name} */
 extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of string pointers, runtime-indexed by soundTestState->0x1c */

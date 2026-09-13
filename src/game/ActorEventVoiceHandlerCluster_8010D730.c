@@ -6,6 +6,9 @@
 #include "dsp/fn_8011BCEC.h"
 #include "dsp/PitchRampState.h"
 #include "game/fn_8011D2CC.h"
+#include "game/InvokeListEntryKind2.h"
+#include "game/SoundRandom.h"
+#include "game/fn_80113708.h"
 
 /**
  * @file
@@ -51,6 +54,10 @@
  *   `!= 0xFFFF` guard (r3 is never reloaded between that comparison and
  *   the `bl`), so it's hoisted into a named local (`soundId` below) and
  *   passed explicitly.
+ * - fn_80113708 takes ONE argument per its own confirmed header
+ *   (include/game/fn_80113708.h) - m2c's raw guess for fn_8010DFCC's 2
+ *   call sites added a spurious 2nd (f64) argument; disasm confirms only
+ *   r3 is ever set before either `bl`.
  *
  * NonMatching (not attempted further - no permuter/codegen-tuning pass
  * was run on this batch). Logic confirmed correct via direct disasm
@@ -77,15 +84,6 @@ extern f32 lbl_8029FBB0;
 extern f32 lbl_8029FBB4;
 extern f32 lbl_8029FBB8;
 extern f32 lbl_8029FBD0;
-
-/* Real signature confirmed via game/fn_80113708.c (already landed,
- * NonMatching-accepted). m2c's own raw guess for fn_8010DFCC's 2 call
- * sites added a spurious 2nd (f64) argument - disasm confirms only r3 is
- * ever set before either `bl`. */
-extern u32 fn_80113708(s32 arg0);
-
-/* Already landed (game/InvokeListEntryKind2.c, TRUE 100%, no header). */
-extern void InvokeListEntryKind2(void *a);
 
 /* Scratch "current lookup result" record: [0]=result id, [0xC]=computed
  * value, [0x10]=limit. Already declared (as a plain byte buffer) in
@@ -556,7 +554,6 @@ void fn_8010E5E4(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x118) = M2C_FIELD(arg0, s32 *, 0x118) | 0x8000;
 }
 
-extern u16 SoundRandom(void);
 
 void fn_8010E720(void *arg0, void *arg1) {
     u32 e1 = M2C_FIELD(arg1, u32 *, 4);

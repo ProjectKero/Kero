@@ -16,6 +16,7 @@
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/gx/GXGeometry.h>
 #include "game/fn_800A5D30.h"
+#include "game/SaveSlotSelectDraw.h"
 
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;

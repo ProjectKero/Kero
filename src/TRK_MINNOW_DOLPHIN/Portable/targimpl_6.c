@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "TRK_MINNOW_DOLPHIN/targimpl_1.h"
 
 /* Instruction-encoding macros for TRKPPCAccessSPR/TRKPPCAccessPairedSingleRegister/
  * TRKPPCAccessSpecialReg below - real ac-decomp source (TRK_MINNOW_DOLPHIN/
@@ -183,7 +184,6 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
  * dolphin/TRK_MINNOW_DOLPHIN/Portable/targimpl_1.c (address-contiguous,
  * fills the whole former unclaimed gap between targimpl_2.c and this
  * file's own start), was fn_800F54F4. */
-extern DSError TRKPPCAccessFPRegister(void *srcDestPtr, u32 fpr, BOOL read);
 
 extern u32 __TRK_set_MSR(u32 v);
 

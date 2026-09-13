@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BinarySearch.h"
+#include "game/CompareU16Field4A.h"
 
-extern s32 CompareU16Field4A(u16 *a, u16 *b);
 
 typedef struct {
     u16 count;

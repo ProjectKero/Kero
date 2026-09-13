@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Nop_800D5BCC.h"
 
 /**
  * @note Address: 0x800D5BCC

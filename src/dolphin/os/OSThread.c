@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/os/OSMutex.h>
+#include "game/Nop_800D5BCC.h"
 
 #define OSCurrentThread (*(OSThread**) 0x800000E4)
 #define OSActiveThreadQueueHead (*(OSThread**) 0x800000DC)
@@ -34,7 +35,6 @@ static volatile s32 Reschedule;
  * here, which would add real .text bytes to this file's own already-
  * fully-claimed range and shift every later function's address) keeps
  * this file's own codegen unaffected. */
-extern void Nop_800D5BCC(void);
 static OSSwitchThreadCallback SwitchThreadCallback = (OSSwitchThreadCallback)Nop_800D5BCC;
 
 /* __OSErrorTable is really OSErrorHandler[16] (see OSError.h) - byte offset

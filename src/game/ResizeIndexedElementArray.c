@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
 #include "m2c_macros.h"
+#include "game/ResizeIndexedElementArray.h"
 
 /**
  * @note Address: 0x8012F26C

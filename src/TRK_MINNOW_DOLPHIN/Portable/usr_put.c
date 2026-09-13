@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include "game/MaybeGetTrkDispatchWord.h"
+#include "game/SetTrkDispatchWord.h"
 
 /* OSReport is real SDK <dolphin/os.h>'s own variadic
  * `void OSReport(const char *fmt, ...)`, but this file's own real
@@ -13,13 +14,6 @@ extern void OSReport(const char *fmt);
 
 void usr_put_initialize(void) {
 }
-
-/* real getter/setter for MaybeIsTRKConnected (.bss:0x8026D270, see
- * trk.h's own comment) - ac-decomp's real names are GetTRKConnected/
- * SetTRKConnected, still Maybe-prefixed placeholders here
- * (game/SetTrkDispatchWord.c) pending a future rename pass. Not exposed
- * via a shared header for the setter, so declared locally. */
-extern void MaybeSetTrkDispatchWord(s32 value);
 
 /**
  * @note Address: 0x800F1D28

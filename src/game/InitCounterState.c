@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetMessageTexCacheSlot.h"
+#include "game/InitCounterState.h"
 
 /**
  * @note Address: 0x8012D4F8

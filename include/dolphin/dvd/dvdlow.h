@@ -58,4 +58,6 @@ BOOL DVDLowRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
  * file). */
 void IssueRead(void *addr, u32 length, u32 offset, DVDLowCallback callback);
 
+BOOL __DVDLowTestAlarm(struct OSAlarm *alarm);
+
 #endif

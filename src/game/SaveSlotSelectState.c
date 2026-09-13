@@ -48,9 +48,6 @@ extern s8 g_frameTimeNeedsReset;
 extern PadSlot *g_padStatus;
 extern SaveSlotSelectState *lbl_8029C168;
 extern void Thunk_800CC608(s32 unused);
-/* Defined in game/SaveSlotSelectDraw.c (no shared header - declared there
- * as a plain global, taken by address/called only from this file). */
-extern void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's
  * own MaybeUpdateSaveSlotSelectState indexes by `state->phase` (real 18
@@ -65,6 +62,7 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/SaveSlotSelectDraw.h"
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry

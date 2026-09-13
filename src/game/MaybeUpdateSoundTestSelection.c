@@ -11,6 +11,7 @@ extern PadSlot *g_padStatus;
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 #include "game/ScreenFadeOverlay.h"
+#include "game/MaybeUpdateSoundTestSelection.h"
 extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry array, 8-byte stride
                             * {u16 field0, u16 field1, char *name} - see
                             * game/MaybeUpdateSoundTestState.c's own copy of

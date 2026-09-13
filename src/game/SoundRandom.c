@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SoundRandom.h"
 
 /**
  * @note Address: 0x8011D180

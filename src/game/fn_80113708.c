@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_80113708.h"
 
 /**
  * @note Address: 0x80113708

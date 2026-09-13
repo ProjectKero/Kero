@@ -11,13 +11,13 @@
 
 #include "game/LevelTransitionParams.h"
 extern void *g_actorManager;
-extern void MaybeInitSoundEngineState(void); /* defined game/InitSoundEngineState.c */
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
+#include "game/InitSoundEngineState.h"
 extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (LerpScreenFadeOverlay confirmed via disasm: colorStart is the ps_madds0 base operand), fed to SetScreenFadeOverlayThresholds_6arg's own colorStart slot (see g_screenFadeOverlay's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
 extern s32 kFadeColorTransparentBlack[4]; /* .rodata, real content {0, 0, 0, 0} - this screen's own lerp END (t=1) RGBA color, see kFadeColorOpaqueBlack. As RGBA: fully transparent black. Together: this screen's overlay fades a black quad from opaque to transparent. */
 extern f32 lbl_8029CBE4; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_801087D0.h"
+#include "game/InvokeListEntryKind2.h"
 
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetTrkDispatchWord.h"
 
 extern s32 MaybeIsTRKConnected;
 

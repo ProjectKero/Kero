@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CompareU16Field4A.h"
 
 /**
  * @note Address: 0x8010CB00

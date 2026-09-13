@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetIndirectWord.h"
 
 /**
  * @note Address: 0x8013FC14

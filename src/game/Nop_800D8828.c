@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Nop_800D8828.h"
 
 /**
  * @note Address: 0x800D8828

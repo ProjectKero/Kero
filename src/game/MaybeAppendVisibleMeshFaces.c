@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include "game/ClipGeometry.h"
+#include "game/ResizeIndexedElementArray.h"
 
 extern f32 lbl_8029F120; /* 0.0f, confirmed via direct DOL byte read @ 0x8029F120 */
 extern f32 lbl_8029F128; /* backface-cull dot-product threshold, real value unconfirmed */
 
-extern void *MaybeAppendIndexedElementArray(void *ctx, u32 n);
 
 /* Shared triangle/quad face record - both `node`'s +0x4c (triangle) and
  * +0x50 (quad) lists use this same 0x20-byte stride (confirmed via

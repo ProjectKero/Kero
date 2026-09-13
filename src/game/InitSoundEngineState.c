@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/GameSettings.h"
 #include "game/SaveSlotState.h"
+#include "game/InitSoundEngineState.h"
 
 /* Real size confirmed via symbols.txt (0x418, matching this function's own
  * memset call exactly) - the real 4-slot Memory Card save-data buffer

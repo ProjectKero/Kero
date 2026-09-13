@@ -7,7 +7,6 @@
 #include "game/CardWorkerJobs.h"
 #include "game/fn_800A1200.h"
 
-extern char *strcpy(char *dst, const char *src);
 extern BOOL g_resetHandled;
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.c's own top comment. */

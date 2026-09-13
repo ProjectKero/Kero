@@ -15,6 +15,7 @@ extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/fn_800C3E7C.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
 /* All 4 still-unclaimed - real bodies not independently decompiled yet.
@@ -26,11 +27,6 @@ extern void fn_800C2FC0(VsArenaSetupState *state);
 extern void fn_800C3314(VsArenaSetupState *state);
 extern void fn_800C3668(VsArenaSetupState *state);
 extern void fn_800C3A08(VsArenaSetupState *state);
-/* Real 2-arg signature, see game/fn_800C3E7C.c's own doc comment - the
- * GET READY tab's own per-player update, gated here on
- * tabGlow[4..7].active (tabs 4-7 == states 6-9, GET READY for players
- * 0-3, matching UpdateVsArenaSetupState.h's own per-tab comment). */
-extern void fn_800C3E7C(VsArenaSetupState *state, s32 playerIndex);
 
 /**
  * @note Address: 0x800C07FC

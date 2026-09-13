@@ -10,7 +10,6 @@ extern volatile BOOL PauseFlag;
 extern volatile BOOL PausingFlag;
 extern volatile BOOL FatalErrorFlag;
 extern OSAlarm ResetAlarm; /* see dolphin/dvd/DvdRuntimeState.c's own real storage definition */
-extern BOOL __DVDLowTestAlarm(OSAlarm *alarm); /* see dolphin/dvd/dvdlow.c */
 
 /* Fused 2026-09-12 from 3 address-contiguous split files (this file's own
  * former content, dvd_10.c, DVDTestAlarm.c) spanning 0x800DAE88-0x800DB0DC

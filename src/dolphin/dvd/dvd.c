@@ -7,6 +7,7 @@
 #include <dolphin/hw_regs.h>
 #include <string.h>
 #include "dolphin/dvd/cbForStateMotorStopped.h"
+#include "game/Nop_800D8828.h"
 
 /* Fused 2026-09-12 from dvd_4.c (address-contiguous immediately before
  * this file's own range, 0x800D882C-0x800D88F8) - dvd_4.c's own comment
@@ -61,7 +62,6 @@ BOOL autoInvalidation = TRUE;
  * as dvd.c's own first declared-before-DVDInit static would land) rather
  * than emitting its own out-of-line copy, same pattern as
  * dolphin/os/OSThread.c's own SwitchThreadCallback/Nop_800D5BCC. */
-extern void Nop_800D8828(void);
 DVDOptionalCommandChecker checkOptionalCommand = (DVDOptionalCommandChecker)Nop_800D8828;
 extern OSThreadQueue __DVDThreadQueue;
 

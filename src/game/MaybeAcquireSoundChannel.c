@@ -6,10 +6,10 @@
 #include "game/MaybeSetSoundObjectVolumeSafe.h"
 #include "game/MaybeFindAndAllocateSoundObject.h"
 #include "game/SongBank.h"
+#include "game/SoundObjectSafeWrappers.h"
 
 extern u8 g_songBankState[0x480];
 
-extern void MaybeReleaseSoundObjectSafe(s32 arg0);
 
 /* RESOLVED 2026-09-11: despite the "SoundChannel" name, `channel` here is
  * really an index into the SAME SongBankEntry table (g_songBankState+0x464,
