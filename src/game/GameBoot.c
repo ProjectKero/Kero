@@ -206,13 +206,37 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * the wrong r24-r31 range - confirmed broken by direct register-range
  * inspection of the standalone-compiled candidate, not landed.
  *
- * The remaining gap (down from 71 raw diffs before the tableOffset fix) is
- * a genuinely chased, not-further-reducible register-allocation/scheduling
- * residual, confirmed via 2 full decomp-permuter runs (~28k combined
- * iterations, -j 8 --stop-on-zero --best-only, pre-dating this project's
- * switch to genetic mode by default) that plateaued around a 595-730
- * permuter score (never near 0) plus ~25 manual C-shape variants, breaking
- * down into 3 independent pieces:
+ * UPDATED (decomp-permuter, genetic-mode pass, 2026-09-13): moving `done`'s
+ * own declaration up next to `saveBlob` (ahead of `cardState`), combined
+ * with swapping the initial `tableOffset = BOOT_STAGE_SPLASH;` /
+ * `g_resetInProgress = 0;` statement order, took fuzzy match 97.88% ->
+ * 98.86% and raw_bytes_match from 55 real differences down to 22 (real
+ * object rebuild confirmed via `ninja build/GKREB2/report.json` +
+ * `elfutil.diff_symbol(..., full=True)`, not just the standalone permuter
+ * score). This is the SAME statement swap an earlier non-genetic run tried
+ * alone (see the rejected-595 note this replaces) and found to scramble
+ * the initial zeroing block's relocations - pairing it with `done`'s
+ * declaration move fixes that: the rebuilt diff confirms the whole zeroing
+ * block (g_resetInProgress/g_resetButtonPressed/g_retraceCount/
+ * g_frameStartRetraceCount/g_resetHandled stores) now matches retail's
+ * real order exactly, with no scrambling - the earlier rejection was
+ * specific to the swap in isolation, not to reaching this ordering at all.
+ * A ~28.7k-iteration genetic-mode permuter run (3rd overall on this
+ * function, following the two pre-genetic runs below) found this
+ * candidate at iteration 170-ish and then plateaued (best score 170 vs the
+ * prior runs' 595-730), confirmed via a 483s stall with no further
+ * improvement - the residual below is now confirmed closed under genetic
+ * mode too, not just the earlier plain mode.
+ *
+ * The remaining gap (down from 71 raw diffs before the tableOffset fix, 55
+ * before the done/tableOffset-swap fix just above) is a genuinely chased,
+ * not-further-reducible register-allocation/scheduling residual, confirmed
+ * via 2 full pre-genetic decomp-permuter runs (~28k combined iterations,
+ * -j 8 --stop-on-zero --best-only) plus the genetic-mode run above (~28.7k
+ * iterations) plus ~25 manual C-shape variants, breaking down into 3
+ * independent pieces - every one of the current 22 raw_bytes_match
+ * differences accounted for by these 3 plus the anonymous-vs-named
+ * constant/table gap below, none unexplained:
  * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
  *    already uses the exact same r25-r31 role set as retail (jump-table
  *    byte offset, cardState pointer, done flag, tableOffset, &g_screenFadeOverlay
@@ -228,21 +252,19 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *    struct type with named fields instead of raw offset casts: same
  *    rotation every time, but also confirmed ZERO regression from the
  *    struct retype, so `cardState` is kept struct-typed for readability) -
- *    see the update above for the one declaration-order move
- *    (`tableOffset`) that DID help.
- * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`:
- *    retail's compile stores g_resetInProgress THEN reloads g_resetHandled
- *    (both through r0, store-then-reload); ours reloads g_resetHandled
- *    FIRST (hoisted a load ahead of an independent store, using r0 for the
- *    load and r3 for the store) - a pure instruction-scheduling choice
- *    between 2 provably-independent globals, not reproducible by
- *    reordering the (already source-correct) statements themselves.
- * 3. One `lbzu r0,g_screenFadeOverlay@l(r3)` (update-form) vs our plain `lbz` for
- *    `if (g_screenFadeOverlay.kind != 0)` - a single opcode-choice difference with a
- *    no-op update (offset 0), tried several equivalent access-expression
- *    rewrites with no effect.
- * A 4th, SEPARATE and already-documented-elsewhere residual also touches
- * this function: `elapsedSeconds`'s u32-to-float magic constant resolves to
+ *    see the two declaration-order moves above (`tableOffset`, `done`)
+ *    that DID help, without touching this rotation.
+ * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`
+ *    inside the loop's reset-button handling (a SEPARATE site from the
+ *    initial zeroing block the fix above touches): retail's compile stores
+ *    g_resetInProgress THEN reloads g_resetHandled (both through r0,
+ *    store-then-reload); ours reloads g_resetHandled FIRST (hoisted a load
+ *    ahead of an independent store, using r0 for the load and r3 for the
+ *    store) - a pure instruction-scheduling choice between 2 provably-
+ *    independent globals, not reproducible by reordering the (already
+ *    source-correct) statements themselves.
+ * A separate, already-documented-elsewhere residual also touches this
+ * function: `elapsedSeconds`'s u32-to-float magic constant resolves to
  * this TU's own anonymous pooled double instead of retail's real named
  * global (lbl_8029C8B8, .sdata2, confirmed via symbols.txt) - the exact
  * same class of gap as game/FloatSplitUtil.c's own documented one. Tried
@@ -251,12 +273,15 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * confirmed real technique) - regressed badly (1072 bytes, 267 raw diffs),
  * consistent with FloatSplitUtil.c's own note that MWCC's fp_contract
  * fusion of the double-subtract-then-narrow is sensitive to source shape
- * in a way not reverse-engineered there either; reverted to the plain cast.
- * The permuter's own best candidate (595) was the `tableOffset=0`/
- * `g_resetInProgress=0` statement swap - verified via raw_bytes_match's
- * relocation-aware diff (not just its raw byte count, which coincidentally
- * dropped) to be a false win that scrambles the REST of the initial
- * zeroing block's global stores onto wrong relocation targets; rejected. */
+ * in a way not reverse-engineered there either; reverted to the plain
+ * cast. The `tableOffset` switch's own dispatch table has the identical
+ * class of gap (MWCC synthesizes its own anonymous local jump table
+ * instead of reusing retail's real named `jumptable_8016472C`) - same
+ * anonymous-vs-named-symbol issue, different symbol. The previously-
+ * documented `lbzu`-vs-`lbz` opcode tie on the `g_screenFadeOverlay.kind`
+ * check is no longer present in the diff as of the ScreenFadeOverlay
+ * struct/fuse work landed separately (both sides now emit `lbzu`) -
+ * resolved incidentally, not by this fix. */
 typedef struct BootCardState {
     u8 started;
     u8 phase;
@@ -279,18 +304,18 @@ void RunBootSequence(void) {
     extern void FlushTextRingSegment2(void *unused);
     BootStage tableOffset;
     void* saveBlob;
+    BOOL done;
     BootCardState* cardState;
     PadSlot* pad;
     MessageTextureCacheEntry sp18; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     MessageTextureCacheEntry spC;
     u16 languageCode;
-    BOOL done;
     f32 elapsedAccum;
     f32 targetSeconds;
     f32 elapsedSeconds;
 
-    g_resetInProgress = 0;
     tableOffset = BOOT_STAGE_SPLASH;
+    g_resetInProgress = 0;
     elapsedAccum = kBootProgressAccumInit;
     done = FALSE;
     g_resetButtonPressed = 0;
