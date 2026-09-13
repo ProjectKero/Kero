@@ -15,13 +15,13 @@
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/ForwardVoidCallToFn800CDE7C.h"
 #include "game/fn_80005724.h"
+#include "game/InitResourceSlotTable.h"
 #include "game/SetGameLanguage.h"
 #include "game/GetLanguage.h"
 #include "game/fn_80024BA0.h"
 #include "game/fn_80024C5C.h"
 #include "game/MaybeStopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
-#include "game/fn_800B9B84.h"
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
 #include "game/SongBank.h"
@@ -339,7 +339,7 @@ void MaybeRunBootSequence(void) {
                  * comment) - runs until the player confirms a choice */
                 if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
                     SetGameLanguage(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
-                    fn_800B9B84();
+                    InitResourceSlotTable();
                     fn_800BB788(4);
                     fn_800BCA38(8);
                     tableOffset++;

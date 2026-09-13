@@ -5,7 +5,7 @@
 #include "game/HubItem.h"
 #include "game/HubTransition.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_800B9B84.h"
+#include "game/InitResourceSlotTable.h"
 #include "game/fn_800BB788.h"
 #include "game/fn_800BCA38.h"
 #include "game/fn_8012ED64.h"
@@ -64,7 +64,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
                 g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
             }
             MaybeSetLanguageStringTables(g_gameSettings.language);
-            fn_800B9B84();
+            InitResourceSlotTable();
             fn_800BB788(4);
             fn_800BCA38(8);
             {

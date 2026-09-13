@@ -2104,6 +2104,9 @@ game/fn_800B9AEC.c:
 game/GetStride0xCArrayElementAddress.c:
 	.text       start:0x800B9B10 end:0x800B9B20
 
+game/InitResourceSlotTable.c:
+	.text       start:0x800B9B84 end:0x800B9C20
+
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
