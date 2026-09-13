@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/fn_80065680.h"
 #include "game/DrawQuad.h"
@@ -97,7 +98,6 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * comment on its inline position blend).
  */
 void fn_80065680(void *ctx) {
-    extern void *g_actorManager;
     extern s32 lbl_80262AD8[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern TexturedRect lbl_8016BAAC[0x12];
@@ -118,7 +118,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) lbl_80262AD8[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     Thunk_800A52D8();
@@ -140,7 +140,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) lbl_80262AD8[5];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     Thunk_800A52D8();
@@ -180,7 +180,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) lbl_80262AD8[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     Thunk_800A52D8();

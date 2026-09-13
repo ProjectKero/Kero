@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <math.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -69,7 +70,6 @@ extern void fn_8013F764(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 extern f32 fn_801405CC(f32 x);
 extern const f32 kHalfPi;
 
-extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3, real shape unconfirmed */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
@@ -212,7 +212,7 @@ extern f32 lbl_8029EA6C;
  */
 s32 fn_80095BFC(void *arg0, PadSlot *pad, f32 dt) {
     void *actorManager = g_actorManager;
-    void *actor = M2C_FIELD(actorManager, void **, 0xC);
+    void *actor = ((ActorManager *) actorManager)->primaryWidget;
     void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
     void *anim = M2C_FIELD(rec, void **, 0x10);
     void *child1 = M2C_FIELD(rec, void **, 0x4);
@@ -344,7 +344,7 @@ s32 fn_80095BFC(void *arg0, PadSlot *pad, f32 dt) {
             M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
             MaybePlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) M2C_FIELD(g_actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
