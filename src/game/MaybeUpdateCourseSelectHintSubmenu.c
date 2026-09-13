@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -10,7 +11,7 @@
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
 
 /**
@@ -50,7 +51,7 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  */
 s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = *(s32 *) ((u8 *) g_actorManager + 0xC);
+    s32 actorFieldC = (s32) g_actorManager->primaryWidget;
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, (u32) fn_800B9B10(9));
@@ -69,7 +70,7 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), hazardSoundSlot, NULL, 3);
+                fn_80134D70((s32) g_actorManager->eventRecords, hazardSoundSlot, NULL, 3);
             }
             return 0;
         }
