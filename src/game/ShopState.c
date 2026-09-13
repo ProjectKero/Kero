@@ -7,7 +7,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/fn_8012C2B0.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
@@ -47,7 +47,7 @@
  * configures the state's own animation-channel substruct
  * (`ctx->0x700->0x74`, via `fn_8012C2B0(renderCtx, 2)` - real 2-arg
  * signature, see game/fn_8012C2B0.h) and a shared 3D-text config
- * (`fn_8012ED64(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
+ * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
  * fade-in entry if `lbl_80262AD8` (see game/ShopMenuGrid.c) is non-NULL,
  * copies a shared font-atlas 3x3-ish matrix block
  * (`StoreFontAtlasFieldGlobal`'s own real return value, `&lbl_8016C378`
@@ -236,7 +236,7 @@ void MaybeInitShopState(void) {
     *M2C_FIELD(renderCtx, s32 **, 0x74) |= 0x40000000;
     fn_8012C2B0(renderCtx, 2);
 
-    fn_8012ED64(1, 0xF, 8, 4);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (lbl_80262AD8[0] != 0) {
         u16 count = M2C_FIELD((void *) lbl_80262AD8[0], u16 *, 0x14);

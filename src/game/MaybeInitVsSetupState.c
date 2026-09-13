@@ -13,7 +13,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
 #include "m2c_macros.h"
@@ -158,7 +158,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *     writing a 0x30-byte generic widget record (3 stacked current/
  *     target/rate/threshold-shaped quads) at the wizard's own
  *     +0xB24 + i*0x30.
- * 11) fn_8012ED64(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
+ * 11) ConfigurePadRepeatState(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
  *     screen-fade overlay setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on
  *     g_screenFadeOverlay) already established by game/LevelState.c/game/
  *     ScorecardStateInit.c's own identical call shape - here fed from
@@ -480,7 +480,7 @@ void MaybeInitVsSetupState(void) {
         rec += 0x30;
     }
 
-    fn_8012ED64(1, 0xF, 8, 4);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
     SetSyncDvdRead();
 
     colorStart[0] = *(s32 *) (table + 0xC);

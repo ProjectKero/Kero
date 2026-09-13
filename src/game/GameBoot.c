@@ -25,7 +25,7 @@
 #include "game/ResetResourceRecordManager.h"
 #include "game/ResetPadTriggerRecordManager.h"
 #include "game/SongBank.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/InitPadRumbleChannelTable.h"
 
 extern u32 g_retraceCount;
@@ -266,7 +266,7 @@ void MaybeRunBootSequence(void) {
     scratch = GameHeapAlloc(0x2E39A0);
     GameHeapFree(saveBlob);
     memset(scratch, 0, 0x2E39A0);
-    fn_8012ED64(1, 0xF, 0x14, 0xF);
+    ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
     ((s8*) scratch)[0xD] = -1;
     targetSeconds = kVsyncTicksPerSecond;
 

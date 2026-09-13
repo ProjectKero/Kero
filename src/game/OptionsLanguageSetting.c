@@ -8,7 +8,7 @@
 #include "game/InitResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
 #include "game/ResetPadTriggerRecordManager.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 
 extern f32 g_menuCursorScaleMin;
@@ -51,7 +51,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
         item->promptScale = g_menuCursorScaleMin;
         item->xHeld = 0;
         item->initialized = 1;
-        fn_8012ED64(1, 0xF, 0x14, 0xF);
+        ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
     }
 
     switch (item->initialized) {
@@ -93,7 +93,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
         }
         return -1;
     case 2:
-        fn_8012ED64(1, 0xF, 0xA, 5);
+        ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             return HUB_PHASE_ENTRY;
         }

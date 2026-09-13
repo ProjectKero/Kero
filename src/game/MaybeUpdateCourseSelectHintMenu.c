@@ -6,7 +6,7 @@
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 
@@ -79,7 +79,7 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHubTransitionHintWidget(7, 0, (u32) fn_800B9B10(9));
-        fn_8012ED64(1, 0xF, 0xA, 5);
+        ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }
 

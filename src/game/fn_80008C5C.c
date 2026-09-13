@@ -4,7 +4,7 @@
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC53C.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_80008E08.h"
 
@@ -40,7 +40,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
  * `+0x28` halfword (`~0x4005`), registers a callback
  * (`fn_800BC59C(widget, fn_80008E08, 0x10, 0)`), configures pad-repeat
- * (`fn_8012ED64(1, 0xF0000F, 0x14, 0xA)`), then sets 1 bit back on
+ * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets 1 bit back on
  * `+0x28` (`|= 5`) and advances to state 1.
  *
  * Every call thereafter: polls `fn_800BC10C(ctx->708, &result)`. While
@@ -95,7 +95,7 @@ s32 fn_80008C5C(void *ctx_) {
             *flags = (u16) (*flags & ~0x4005);
         }
         fn_800BC59C(*(void **) (ctx + 0x708), fn_80008E08, 0x10, 0);
-        fn_8012ED64(1, 0xF0000F, 0x14, 0xA);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         *(u16 *) (*(u8 **) (ctx + 0x708) + 0x28) |= 5;
         ctx[2] = (u8) (ctx[2] + 1);

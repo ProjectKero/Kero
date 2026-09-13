@@ -100,7 +100,7 @@
  * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
  * their real 1st arg, `g_currentSaveSlot`, silently reused from far
  * earlier in the function (same class of bug as
- * game/OptionsLanguageSetting.c's documented fn_8012ED64 case);
+ * game/OptionsLanguageSetting.c's documented ConfigurePadRepeatState case);
  * fn_8012C2B0's call site guessed a bogus 5-arg signature (real signature
  * is 2-arg, `(ctx, mode)`, already independently confirmed by 4 other
  * callers project-wide - see include/game/fn_8012C2B0.h); fn_8012BF64's

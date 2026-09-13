@@ -6,7 +6,7 @@
 #include "game/Message.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800BDC50.h"
@@ -70,7 +70,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * and (if the render model handle is non-NULL) ORs 2 fixed bits into
  * its own +0x10 field.
  *
- * Tail: fn_8012ED64(1, 0xF, 8, 4) (same shared sound-channel-setup
+ * Tail: ConfigurePadRepeatState(1, 0xF, 8, 4) (same shared sound-channel-setup
  * call other MaybeInit*State siblings use, different literal args),
  * fn_800ABF8C(g_actorManager, 0) to get a real actor pointer, several
  * fixed-constant field writes on it (+0x2F0 clear, fn_800BDC50 3-float
@@ -149,7 +149,7 @@ void MaybeInitBottleCapState(void) {
     *(f32 *) ((u8 *) state + 0x38) = kBottleCapStateFieldA;
     *(f32 *) ((u8 *) state + 0x3C) = kBottleCapStateFieldB;
 
-    fn_8012ED64(1, 0xF, 8, 4);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     fn_800ABF8C(actorManager, 0);
 

@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 
 /**
  * @note Address: 0x8012ED64
  * @note Size: 0xC0
+ * @note Match: 100%
  *
  * Enables/configures the button-repeat state machine (PadSlot's own
  * repeatEnabled/repeatMask/repeatDelay/repeatInterval/repeatFlags/
@@ -13,14 +14,9 @@
  * PadSlotTable[N]), all with the same repeatMask/repeatDelay/
  * repeatInterval, and resets that slot's own repeatFlags/repeatActive
  * countdown state to 0. Every confirmed call site passes slotMask=1
- * (slot 0 only) with a variety of repeatMask/delay/interval values -
- * see game/GameBoot.c, game/OptionsLanguageSetting.c,
- * game/PicwickState.c, game/ShopState.c,
- * game/ActorEventHandlerCluster_80029A40.c. Confirmed via m2c +
- * ground-truth disasm (build/GKREB2/asm/auto_01_8012ED64_text.s); real
- * 4-arg signature. True 100%.
+ * (slot 0 only) with a variety of repeatMask/delay/interval values.
  */
-void fn_8012ED64(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 repeatInterval) {
+void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 repeatInterval) {
     s32 i;
     for (i = 0; i < 4; i++) {
         if (slotMask & (1 << i)) {

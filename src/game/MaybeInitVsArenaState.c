@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80141044.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800C5A74.h"
@@ -118,8 +118,8 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    2 dedicated 4-word .rodata tables (kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena)
  *    instead of one shared table's sub-offsets.
  * 10) Clears g_fadeState's own fade timer and calls
- *     fn_8012ED64(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
- *     than the sibling wizard's own fn_8012ED64(1, ...) call, consistent
+ *     ConfigurePadRepeatState(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
+ *     than the sibling wizard's own ConfigurePadRepeatState(1, ...) call, consistent
  *     with this screen supporting more simultaneous input sources.
  *
  * NonMatching - was ~59.6% (objdiff-cli against build/GKREB2/obj/
@@ -327,5 +327,5 @@ void MaybeInitVsArenaState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    fn_8012ED64(0x1F, 0xF, 8, 4);
+    ConfigurePadRepeatState(0x1F, 0xF, 8, 4);
 }

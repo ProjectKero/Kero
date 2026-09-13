@@ -11,7 +11,7 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 
 /* Exit handler for game state 6 (sound test debug menu, confirmed via
@@ -53,7 +53,7 @@ void MaybeExitSoundTestState(void) {
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via fn_800BDC50 (now a
  * real, landed Vec3 setter - see game/fn_800BDC50.c) and
- * still-undecompiled fn_8012ED64, and finally sets up the shared
+ * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
  * g_screenFadeOverlay fade-in via the newly-landed
  * SetScreenFadeOverlayThresholds_6arg (kind=1, thresholds {0,0,0,1}->
  * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
@@ -61,7 +61,7 @@ void MaybeExitSoundTestState(void) {
  * SetScreenFadeOverlayEasingType(overlay, 1).
  *
  * NonMatching: every confirmed-named callee/global matches disasm exactly;
- * fn_8012ED64's own real role is unconfirmed (kept opaque, same class of
+ * ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same class of
  * gap this project already accepts elsewhere for adjacent texture/
  * render-setup clusters) - not chased further.
  */
@@ -90,7 +90,7 @@ void MaybeInitSoundTestState(void) {
     *(f32 *) ((u8 *) sub + 0x24) = 0.0f;
     *(f32 *) ((u8 *) sub + 0x28) = 0.0f;
     *(f32 *) ((u8 *) sub + 0x2c) = 1.0f;
-    fn_8012ED64(1, 0xf, 8, 4);
+    ConfigurePadRepeatState(1, 0xf, 8, 4);
 
     {
         s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */

@@ -15,7 +15,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/game.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 extern u8 g_stateAssetTable[0xD0];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeThunk.c) - this call site's own dead-r3 setup reproduced as a 1-arg local extern, same technique game/OptionsMenu.c's own copy of this extern already documents */
@@ -42,7 +42,7 @@ extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeT
  * sound channel.
  *
  * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; fn_8012ED64's own real role is unconfirmed (kept opaque, same
+ * exactly; ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same
  * class of gap this project already accepts for the sibling
  * MaybeInitSoundTestState) - not chased further.
  */
@@ -80,7 +80,7 @@ void MaybeInitHolePreviewState(void) {
     MaybeSetSeVolume(saveSlot->seVolume);
 
     MaybeSetAmbientSoundChannel(0, 3);
-    fn_8012ED64(0x1f, 0xf, 8, 4);
+    ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
 }
 
 /* Exit handler for game state 19 (hole preview). Real logic confirmed via

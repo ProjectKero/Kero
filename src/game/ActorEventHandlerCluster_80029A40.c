@@ -5,7 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/HistoryRingBuffer.h"
 #include "game/fn_800BC450.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134B2C.h"
 #include "game/sweep_800BA7E8.h"
 #include "game/sweep_800BC148.h"
@@ -155,14 +155,14 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stac
  * Entry 129 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`stack`
  * beyond `stack[-1]` are dead. If `stack[-1]` is non-zero, calls
- * `fn_8012ED64(1, 0xF0000F, 0xA, 5)`; otherwise calls
+ * `ConfigurePadRepeatState(1, 0xF0000F, 0xA, 5)`; otherwise calls
  * `ClearPadSlotFlags(1)`.
  */
 void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-1] != 0) {
-        fn_8012ED64(1, 0xf0000f, 0xa, 5);
+        ConfigurePadRepeatState(1, 0xf0000f, 0xa, 5);
     } else {
         ClearPadSlotFlags(1);
     }

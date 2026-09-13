@@ -3605,7 +3605,7 @@ game/fn_8012EBD4.c:
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012ED64
 
-game/fn_8012ED64.c:
+game/ConfigurePadRepeatState.c:
 	.text       start:0x8012ED64 end:0x8012EE24
 
 game/GameSystem_2.c:

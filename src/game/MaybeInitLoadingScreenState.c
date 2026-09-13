@@ -5,7 +5,7 @@
 #include "game/HubTransition.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
@@ -58,7 +58,7 @@ extern u8 g_frameTimeNeedsReset;
  * an earlier same-project nickname used that framing before this
  * mechanism was fully traced; the game has no loading-progress-bar
  * visual (see memory kero_lbl_80262520_grow_widget_mechanism). Plus
- * fn_8012ED64(1, 0xf, 0xa, 5) - different literal args than the sibling
+ * ConfigurePadRepeatState(1, 0xf, 0xa, 5) - different literal args than the sibling
  * VS-Arena/Gashapon callers use (own screen-specific sound-channel
  * setup, per that function's own still-unconfirmed real signature) -
  * and sets g_frameTimeNeedsReset.
@@ -105,6 +105,6 @@ void MaybeInitLoadingScreenState(void) {
 
     *(u8 *) state = HUB_PHASE_ENTRY;
     lbl_8029C098 = state;
-    fn_8012ED64(1, 0xF, 0xA, 5);
+    ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;
 }

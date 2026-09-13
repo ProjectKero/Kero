@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_8012D2B4.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
@@ -78,7 +78,7 @@ void MaybeExitPicwickState(void) {
  * argument (real disasm shows r4 dead - holding an unrelated
  * magic-double conversion constant, not a real argument - at every one of
  * its 3 call sites here; same class of m2c misattribution already
- * confirmed for fn_8012ED64's spurious 5th argument in
+ * confirmed for ConfigurePadRepeatState's spurious 5th argument in
  * game/OptionsLanguageSetting.c, so the 4-arg-only call below matches
  * that established real signature too).
  *
@@ -154,7 +154,7 @@ void MaybeExitPicwickState(void) {
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (GameHeapAlloc/memset/fn_800C5A74 x3/
  * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
- * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/fn_8012ED64/SetScreenFadeOverlayThresholds/
+ * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
  * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
@@ -551,7 +551,7 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(player, f32 *, 0x28) = scale;
     M2C_FIELD(player, f32 *, 0x2C) = origin;
     }
-    fn_8012ED64(1, 0xF, 8, 4);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     colorStart[0] = lbl_80149EE0[0];
     colorStart[1] = lbl_80149EE0[1];

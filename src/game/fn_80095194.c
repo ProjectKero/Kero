@@ -6,7 +6,7 @@
 #include "game/fn_800BC10C.h"
 #include "game/fn_800BC53C.h"
 #include "game/fn_800BC618.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BAF1C.h"
 #include "game/fn_800BAF28.h"
@@ -56,7 +56,7 @@ extern f32 lbl_8029E9FC;
  * `MaybeGetLanguage() * 8`) via 2 `fn_800BC53C` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
  * (`fn_800BC158`/`fn_800BC148`), a pad-repeat config
- * (`fn_8012ED64(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
+ * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
  * 2nd widget's own `+0x28` halfword field.
  *
  * Every call thereafter: polls `fn_800BC10C(ctx->708, &result)` (the same
@@ -73,7 +73,7 @@ extern f32 lbl_8029E9FC;
  * Confirmed via m2c + full ground-truth disasm cross-check: every callee
  * here already has a real, independently-confirmed header elsewhere in
  * this project (`fn_800BAF1C`/`fn_800BAF28`/`fn_800BAFC4`/`fn_800BC10C`/
- * `fn_800BC148`/`fn_800BC158`/`fn_800BC53C`/`fn_800BC618`/`fn_8012ED64`/
+ * `fn_800BC148`/`fn_800BC158`/`fn_800BC53C`/`fn_800BC618`/`ConfigurePadRepeatState`/
  * `MaybeStoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
  * only `fn_800BC6D0`'s own real arg count needed resolving (0, not m2c's
@@ -111,7 +111,7 @@ s32 fn_80095194(void *ctx_, PadSlot *pad, f32 dt) {
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xC4, 0xCC, 1);
         fn_800BC148(*(s16 **) (ctx + 0x708), -0xC8, 0x14, 1);
-        fn_8012ED64(1, 0xF0000F, 0x14, 0xA);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         *(u16 *) (*(u8 **) (ctx + 0x708) + 0x28) |= 5;
         ctx[2] = (u8) (ctx[2] + 1);

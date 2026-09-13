@@ -8,7 +8,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_800ABFE0.h"
 #include "game/MaybeInitObjectPoolNodes.h"
-#include "game/fn_8012ED64.h"
+#include "game/ConfigurePadRepeatState.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_8012D2B4.h"
@@ -212,7 +212,7 @@ void MaybeInitGashaponState(void) {
     }
 
     MaybeInitObjectPoolNodes((s32) actorManager, state + 0x400, 3);
-    fn_8012ED64(1, 0xF, 8, 4);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (lbl_80262AD8[0] != 0) {
         void *slotRec = (void *) lbl_80262AD8[0];
