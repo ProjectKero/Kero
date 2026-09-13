@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/MaybeSetUnlockFlag.h"
 
 
-extern s32 g_actorManager;
 extern void *g_currentSaveSlot;
 #include "game/LevelTransitionParams.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
@@ -51,7 +51,7 @@ extern f32 lbl_8029C8D8;
  */
 s32 fn_80008A8C(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actorManager = (void *) g_actorManager;
+    void *actorManager = g_actorManager;
 
     switch (ctx[2]) {
     case 0:

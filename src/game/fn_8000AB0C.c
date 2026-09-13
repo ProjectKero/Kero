@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
 #include "game/FreeIndexedElementArray.h"
@@ -7,7 +8,6 @@
 #include "game/fn_800BDAA8.h"
 
 
-extern s32 g_actorManager;
 
 /**
  * @note Address: 0x8000AB0C
