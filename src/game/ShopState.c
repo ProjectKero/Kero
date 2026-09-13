@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -185,7 +186,6 @@
  * step, not further hand permutation.
  */
 void MaybeInitShopState(void) {
-    extern void *g_actorManager;
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
@@ -240,7 +240,7 @@ void MaybeInitShopState(void) {
 
     if (lbl_80262AD8[0] != 0) {
         u16 count = M2C_FIELD((void *) lbl_80262AD8[0], u16 *, 0x14);
-        void *item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        void *item = (u8 *) g_actorManager->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
         void *messageTexCacheBase = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
         void *texCacheEntry = GetMessageTexCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
@@ -377,7 +377,7 @@ void MaybeInitShopState(void) {
     }
 
     {
-        void *sub = M2C_FIELD(g_actorManager, void **, 0xC);
+        void *sub = g_actorManager->primaryWidget;
 
         M2C_FIELD(sub, u8 *, 0x2F0) = 0;
         fn_800BDC50(sub, lbl_8029DCE4, lbl_8029DD84, lbl_8029DDCC);
@@ -431,13 +431,12 @@ void MaybeInitShopState(void) {
  * (`ctx+0x334`) MaybeInitShopState's own MaybeInitObjectPoolNodes call
  * sets up, resets the actor manager, and frees the shared state block. */
 void MaybeExitShopState(void) {
-    extern s32 g_actorManager;
     extern void *lbl_8029C0D0;
 
     MaybeSetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
+    MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0D0);
     lbl_8029C0D0 = 0;
 }

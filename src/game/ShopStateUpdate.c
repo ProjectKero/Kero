@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/ShopMenuGrid.h"
 #include "game/Message.h"
@@ -150,7 +151,6 @@
 void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
-    extern void *g_actorManager;
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
     extern StockedItemEntry *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
@@ -207,7 +207,7 @@ void MaybeUpdateShopState(s32 arg) {
             void *countHolder = (void *) lbl_80262AD8[4];
             u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
 
-            item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+            item = (u8 *) g_actorManager->shapeTable + count * 8;
         }
         itemField8 = M2C_FIELD(item, void **, 8);
         Thunk_800A52D8();
