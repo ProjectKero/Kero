@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/game.h"
@@ -21,7 +22,7 @@
 #include "game/WorkerThread.h"
 #include "game/fn_800CC804.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 g_frameTimeNeedsReset;
 extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
@@ -227,12 +228,12 @@ void InitLevelStateStrokePlay(void) {
     u8 *ctx;
     s32 i;
     s32 channel;
-    void *actorManager;
+    ActorManager *actorManager;
     s32 colorStart[4] __attribute__((aligned(16)));
     s32 colorEnd[4] __attribute__((aligned(16)));
 
     lbl_8029C142 = 0;
-    actorManager = (void *) g_actorManager;
+    actorManager = g_actorManager;
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
     g_levelData = ctx;
@@ -245,7 +246,7 @@ void InitLevelStateStrokePlay(void) {
     fn_800BB260();
     fn_800BC7EC();
 
-    fn_80134AC8((void *) (*(s32 *) ((u8 *) g_actorManager + 0x44)), 0, 0xDD, 0x2B, 0x13, 4, 0);
+    fn_80134AC8((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     ctx[0x85F0] = g_levelTransitionParams.courseIndex;
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
@@ -401,8 +402,8 @@ void InitLevelStateStrokePlay(void) {
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) (*(u8 **) ((u8 *) actorManager + 0xC) + 0x2F0) = 1;
-    fn_800BDC60(*(void **) ((u8 *) actorManager + 0xC), ctx + 0x18, kStateFieldC150Zero,
+    *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
+    fn_800BDC60(actorManager->primaryWidget, ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
     fn_80066F10(ctx + 0x10000);
@@ -410,7 +411,7 @@ void InitLevelStateStrokePlay(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart[0] = (s32) kFadeColorBlackOpaqueStrokePlay[0];
