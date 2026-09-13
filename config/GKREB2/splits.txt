@@ -1692,6 +1692,9 @@ game/CopyArrayElementField0x48.c:
 game/fn_800A62B4.c:
 	.text       start:0x800A62B4 end:0x800A62EC
 
+game/fn_800A631C.c:
+	.text       start:0x800A631C end:0x800A636C
+
 game/fn_800A636C.c:
 	.text       start:0x800A636C end:0x800A6378
 
