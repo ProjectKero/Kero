@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
@@ -9,7 +10,7 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 g_frameTimeNeedsReset;
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
