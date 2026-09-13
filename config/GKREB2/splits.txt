@@ -1130,6 +1130,12 @@ game/fn_8006E1CC.c:
 game/fn_8006E288.c:
 	.text       start:0x8006E288 end:0x8006E2F4
 
+game/fn_8006E2F4.c:
+	.text       start:0x8006E2F4 end:0x8006E37C
+
+game/fn_8006E37C.c:
+	.text       start:0x8006E37C end:0x8006E3AC
+
 game/fn_8006E3AC.c:
 	.text       start:0x8006E3AC end:0x8006E3DC
 
@@ -2190,6 +2196,9 @@ game/fn_800BC998.c:
 
 game/ResetPadTriggerRecordManager.c:
 	.text       start:0x800BCA38 end:0x800BCB44
+
+game/fn_800BCB44.c:
+	.text       start:0x800BCB44 end:0x800BCBF8
 
 game/fn_800BCBF8.c:
 	.text       start:0x800BCBF8 end:0x800BCC38

@@ -107,13 +107,16 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a 6-float array from `stack[-6..-1]`
- * and forwards it plus `stack[-7]` and g_actorManager's own +0xC actor
- * pointer to fn_800BCB44 (real 3-arg signature confirmed via its own
- * disasm at build/GKREB2/asm/auto_01_800BC168_text.s - not
- * independently landed). NonMatching: correct control flow/values, but
- * a residual register-allocation/scheduling gap remains (retail
- * computes a dead intermediate pointer to the array's own +0xC offset
- * that we couldn't reproduce the exact effect of).
+ * and forwards it plus `stack[-7]` and `g_actorManager->primaryWidget`
+ * to fn_800BCB44 (now independently landed, game/fn_800BCB44.c - the
+ * earlier "3-arg signature ... not independently landed" note here was
+ * stale/wrong, apparently checked against an unrelated asm dump;
+ * fn_800BCB44's real signature has a 4th `f32 *vec3` parameter, and
+ * retail's own disasm here confirms it's `&vec[3]` - the array's own
+ * back half, not a separate value). NonMatching: correct control
+ * flow/values, but a residual register-allocation/scheduling gap
+ * remains (retail computes a dead intermediate pointer to the array's
+ * own +0xC offset that we couldn't reproduce the exact effect of).
  */
 void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
@@ -130,7 +133,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
 
     mgr = g_actorManager;
     actor = mgr->primaryWidget;
-    fn_800BCB44(actor, vec, listF[-7]);
+    fn_800BCB44(actor, vec, listF[-7], &vec[3]);
 }
 
 /**
