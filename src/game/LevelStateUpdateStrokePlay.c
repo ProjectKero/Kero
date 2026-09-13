@@ -20,7 +20,7 @@
 #include "game/fn_8008A620.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8012F588.h"
-#include "game/MaybeLerpScreenFadeOverlay.h"
+#include "game/LerpScreenFadeOverlay.h"
 #include "game/fn_8004E574.h"
 #include "game/fn_8003E8FC.h"
 #include "game/fn_8000759C.h"
@@ -29,7 +29,7 @@
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006B074.h"
 #include "game/fn_800BB32C.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8000D988.h"
 #include "game/fn_8000DA6C.h"
 #include "game/fn_80066D40.h"
@@ -37,7 +37,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_80098FBC.h"
 #include "game/fn_80099064.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
@@ -108,7 +108,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * signature - see game/GetLanguage.c), then - if the "message shown" flag
  * (`ctx[0x8619]`) is clear and the active player's own record has bit
  * 0x1000 set in its `+8` word - clears `ctx[0x8618]` and reconfigures the
- * shared screen-fade overlay via a 6-register `MaybeSetScreenFadeOverlayThresholds` call
+ * shared screen-fade overlay via a 6-register `SetScreenFadeOverlayThresholds` call
  * (`overlay=g_screenFadeOverlay, kind=2, thresholdsA=lbl_80164850,
  * thresholdsB=lbl_80164860, e=lbl_8029C8C0, f=lbl_8029C8C4` - the SAME
  * `kind`=2 6-arg call shape game/LevelStateUpdate.c's own header comment
@@ -120,7 +120,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * into Champion's own globals regardless of which state calls it.
  */
 void fn_8000623C(void *ctx_, PadSlot *activePad) {
-/* real 6-arg call shape at THIS call site only, see game/MaybeSetScreenFadeOverlayThresholds.h's own doc comment for the sibling case */
+/* real 6-arg call shape at THIS call site only, see game/SetScreenFadeOverlayThresholds.h's own doc comment for the sibling case */
     extern void Nop_800CD024(s32 a);
     extern u8 lbl_80164850[]; /* == lbl_80164760+0xF0, Champion's own threshold pair, see game/LevelStateUpdate.c */
     extern u8 lbl_80164860[]; /* == lbl_80164760+0x100 */
@@ -134,7 +134,7 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
     if (ctx[0x8619] == 0 && (activePad->trg & 0x1000)) {
         ctx[0x8618] = 0;
         Nop_800CD024(0);
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_80164850, lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
         SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 2);
     }
 }
@@ -449,7 +449,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = lbl_8029E8B4;
                 in4[2] = lbl_8029E8B4;
                 in4[3] = lbl_8029E8B4;
-                MaybeLerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
+                LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
                 {
                     register f32 ps0, ps1, ps2;
@@ -499,7 +499,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 
     if (g_screenFadeOverlay[0] != 0) {
-        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+        DrawScreenFadeOverlay(g_screenFadeOverlay);
     }
 
     if (ctx[0x8618] != 0) {

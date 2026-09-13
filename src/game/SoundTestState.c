@@ -5,7 +5,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
 
 extern u8 g_screenFadeOverlay[0xA0];
@@ -53,7 +53,7 @@ void MaybeExitSoundTestState(void) {
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via still-undecompiled
  * fn_800BDC50/fn_8012ED64, and finally sets up the shared g_screenFadeOverlay
- * fade-in via the newly-landed MaybeSetScreenFadeOverlayThresholds_6arg
+ * fade-in via the newly-landed SetScreenFadeOverlayThresholds_6arg
  * (kind=1, thresholds {0,0,0,1}->{0,0,0,0} - opaque-black-to-transparent,
  * same real pooled constants confirmed via direct DOL float read) and
  * SetScreenFadeOverlayEasingType(overlay, 1).
@@ -93,7 +93,7 @@ void MaybeInitSoundTestState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
     }
 
     g_screenFadeOverlay[3] |= 1;

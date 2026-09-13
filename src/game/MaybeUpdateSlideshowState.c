@@ -5,14 +5,14 @@
 #include "game/RenderPipelineState.h"
 #include "game/AdvanceGrowState.h"
 #include "game/UpdateFadeState.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
 extern u8 g_screenFadeOverlay[0xA0];
 extern u8 g_fadeState[0x40];
 extern volatile BOOL g_frameUpdateSuspended;
-extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, MaybeDrawScreenFadeOverlay's sibling - still not independently decompiled */
+extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 extern void fn_800BB594(void *arg); /* still-undecompiled */
@@ -47,7 +47,7 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * fn_800BEC88 via the blob's own +0x18 field; default: fn_80081D94),
  * unconditionally calls fn_800BB32C/fn_800BC8B8, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
- * MaybeDrawScreenFadeOverlay pattern this project's own already-landed
+ * DrawScreenFadeOverlay pattern this project's own already-landed
  * functions establish), restores render state/finishes the frame copy,
  * and conditionally calls Thunk_800BEC64 via the same +0x18 field.
  *
@@ -110,7 +110,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         fn_800BC8B8();
 
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0(g_fadeState);

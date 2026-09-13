@@ -5,13 +5,13 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawGradientQuad.h"
 #include "game/ForwardSimpleEvent1.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 
 extern u8 g_screenFadeOverlay[0xA0];
 extern u8 g_fadeState[0x40];
 extern volatile BOOL g_frameUpdateSuspended;
 extern void MaybeUpdateSoundTestSelection(void *soundTestState, s32 elapsedFrames); /* the menu's own input/selection-scrolling logic, see game/MaybeUpdateSoundTestSelection.c */
-extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, MaybeDrawScreenFadeOverlay's sibling - still not independently decompiled */
+extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry (index-0 only guaranteed by symbols.txt's own size guess - runtime-indexed by soundTestState->0x1a, real full extent not independently confirmed), 8-byte stride {unk0, char *name} */
 extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of string pointers, runtime-indexed by soundTestState->0x1c */
 
@@ -36,7 +36,7 @@ extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of stri
  * DOL string reads) and draws it via MaybeForwardSimpleEvent1. Finally
  * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
  * (same dirty-byte-gated pattern this project's own already-landed
- * MaybeDrawScreenFadeOverlay establishes) and calls
+ * DrawScreenFadeOverlay establishes) and calls
  * MaybeRestoreRenderState/MaybeFinishFrameCopy.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
@@ -72,7 +72,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
     }
 
     if (g_screenFadeOverlay[0] != 0) {
-        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+        DrawScreenFadeOverlay(g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0(g_fadeState);

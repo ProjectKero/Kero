@@ -10,7 +10,7 @@
 #include "game/fn_800BEC88.h"
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
@@ -131,7 +131,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             }
 
             if (g_screenFadeOverlay[0] != 0) {
-                MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+                DrawScreenFadeOverlay(g_screenFadeOverlay);
             }
             if (g_fadeState[0] != 0) {
                 fn_8013F0F0();

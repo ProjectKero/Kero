@@ -2,8 +2,8 @@
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
-#include "game/MaybeDrawScreenFadeOverlay.h"
-#include "game/MaybeLerpScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
+#include "game/LerpScreenFadeOverlay.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
@@ -32,7 +32,7 @@ extern f32 kScreenFadeOverlayEaseSmoothstepTwo;
 extern f32 kScreenFadeOverlayEasePi;
 extern f32 kScreenFadeOverlayEaseHalfPhase;
 extern f32 kScreenFadeOverlayEaseComplementOne;
-extern f32 kScreenFadeOverlayZero; /* shared with game/MaybeSetScreenFadeOverlayThresholds.c; also this function's own vertex 0/3 X/Y origin */
+extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThresholds.c; also this function's own vertex 0/3 X/Y origin */
 
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
@@ -60,9 +60,9 @@ extern f32 fn_80140A30(f32 x);
  * both real f32(f32) trig-shaped curves living right after SinCosPoly),
  * with case 3 taking the complement (`1.0 - helper(...)`) of its own call.
  *
- * Calls the newly-landed MaybeLerpScreenFadeOverlay(dst, overlay+0x10,
+ * Calls the newly-landed LerpScreenFadeOverlay(dst, overlay+0x10,
  * overlay+0x20, t) to get a lerped RGBA color (overlay+0x10/+0x20 are the
- * start/end color endpoints - see MaybeSetScreenFadeOverlayThresholds.c),
+ * start/end color endpoints - see SetScreenFadeOverlayThresholds.c),
  * and MaybeGetViewportRect to get the current viewport rect. Sets a fixed
  * unlit/no-cull/1-stage-TEV render state (BindTextTexture(-1) to unbind
  * any texture, a stray `fn_80130614(0, -1)` whose u16 result is unused,
@@ -74,7 +74,7 @@ extern f32 fn_80140A30(f32 x);
  * g_colorQuantizeScale255 idiom, then draws one real
  * GXBegin(GX_QUADS,0,4) full-viewport quad via GXPosition3f32/
  * GXColor4u8, with Z taken from overlay+0x90 (a still-not-independently-
- * traced computed float from MaybeSetScreenFadeOverlayThresholds's own
+ * traced computed float from SetScreenFadeOverlayThresholds's own
  * setup).
  *
  * CORRECTS an earlier same-project memory (kero_lbl_80262520_grow_widget_
@@ -98,7 +98,7 @@ extern f32 fn_80140A30(f32 x);
  * alongside - see configure.py's own comment for the same writeup in
  * brief.
  */
-void MaybeDrawScreenFadeOverlay(u8 *overlay) {
+void DrawScreenFadeOverlay(u8 *overlay) {
     f32 elapsed = *(f32 *) (overlay + 4);
     f32 duration = *(f32 *) (overlay + 8);
     u8 easingType = overlay[1];
@@ -117,7 +117,7 @@ void MaybeDrawScreenFadeOverlay(u8 *overlay) {
         t = kScreenFadeOverlayEaseComplementOne - fn_801409B0(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase);
     }
 
-    MaybeLerpScreenFadeOverlay(lerpedColor, (f32 *) (overlay + 0x10), (f32 *) (overlay + 0x20), t);
+    LerpScreenFadeOverlay(lerpedColor, (f32 *) (overlay + 0x10), (f32 *) (overlay + 0x20), t);
     MaybeGetViewportRect(viewportRect);
 
     BindTextTexture(-1);

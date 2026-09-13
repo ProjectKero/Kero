@@ -12,14 +12,14 @@
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_8012D2B4.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
-extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to MaybeSetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
+extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to SetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
 extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay, see game/CharacterSelectState.c's own extern comment */
@@ -120,10 +120,10 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * trailing float register m2c's own first-pass draft guessed as an
  * argument here is dead, same misattribution class this project has
  * already fixed elsewhere, e.g. game/ShopStateUpdate.c's own
- * Thunk_800A52D8 fix) and the SAME shared `MaybeSetScreenFadeOverlayThresholds` "progress-bar
+ * Thunk_800A52D8 fix) and the SAME shared `SetScreenFadeOverlayThresholds` "progress-bar
  * widget" setup game/ShopStateUpdate.c/game/HubTransitionUpdate.c's own
  * comments document - called here via its own already-established
- * 6-register-only partial-call shape (game/MaybeSetScreenFadeOverlayThresholds_6arg.h,
+ * 6-register-only partial-call shape (game/SetScreenFadeOverlayThresholds_6arg.h,
  * confirmed via direct disasm: only r3/r4/r5/r6/f1/f2 are set up before
  * the `bl`, no r7/r8/f3/f4 - same class as game/LevelStateUpdate.c's own
  * local 6-arg extern for this identical function) with 2 real 4-s32
@@ -158,7 +158,7 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * addressing shape; `&lbl_8014A2C0` genuinely needs to be cached in its
  * own local (`tbl` below, matching retail's real single-register reuse
  * across the ENTIRE function body, from the first fn_800ABFE0 call all
- * the way to the MaybeSetScreenFadeOverlayThresholds_6arg threshold-array reads near the end) -
+ * the way to the SetScreenFadeOverlayThresholds_6arg threshold-array reads near the end) -
  * MWCC's own register allocator still doesn't keep it live across the
  * very first use (the fn_800ABFE0 call re-materializes a fresh lis/addi
  * there despite the shared local), a genuine register-lifetime-
@@ -175,7 +175,7 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * identical idiom).
  */
 void MaybeInitGashaponState(void) {
-    u8 *tbl = lbl_8014A2C0; /* &lbl_8014A2C0 - real address computed ONCE at function entry and kept live in its own saved register all the way to the MaybeSetScreenFadeOverlayThresholds_6arg threshold-array reads near the end (confirmed via disasm: same register at both ends). NOT reused by our own compile at the EARLIER fn_800ABFE0 call site despite this shared local - a genuine MWCC register-lifetime-splitting tie-break, not closed. */
+    u8 *tbl = lbl_8014A2C0; /* &lbl_8014A2C0 - real address computed ONCE at function entry and kept live in its own saved register all the way to the SetScreenFadeOverlayThresholds_6arg threshold-array reads near the end (confirmed via disasm: same register at both ends). NOT reused by our own compile at the EARLIER fn_800ABFE0 call site despite this shared local - a genuine MWCC register-lifetime-splitting tie-break, not closed. */
     void *actorManager = g_actorManager;
     u8 *state;
     void *child;
@@ -278,7 +278,7 @@ void MaybeInitGashaponState(void) {
     thresholdsB[1] = *(s32 *) (tbl + 0x20);
     thresholdsB[2] = *(s32 *) (tbl + 0x24);
     thresholdsB[3] = *(s32 *) (tbl + 0x28);
-    MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, lbl_8029E088, lbl_8029E078);
+    SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, lbl_8029E088, lbl_8029E078);
 
     g_screenFadeOverlay[3] |= 1;
     SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);

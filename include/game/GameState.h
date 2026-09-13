@@ -298,7 +298,7 @@ typedef enum GameStateIndex {
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
-                                       * seeds the shared screen-fade overlay via MaybeSetScreenFadeOverlayThresholds. `update`
+                                       * seeds the shared screen-fade overlay via SetScreenFadeOverlayThresholds. `update`
                                        * advances a wrapping `highlightPulsePhase` float (a 2D
                                        * highlight-glow pulse, not a rotation angle) by real elapsed
                                        * time (not a catch-up-tick count), polls up to 4 controllers

@@ -14,7 +14,7 @@
 #include "game/sweep/fn_800BEC50.h"
 #include "game/fn_800BEDD8.h"
 #include "game/MaybeMarkSlotType2.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
@@ -39,7 +39,7 @@ extern u8 g_fadeState[0x40];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
 extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
-extern f32 lbl_8029EB38; /* MaybeSetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
+extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
 extern void fn_800A132C(void *ctx); /* no shared header exists project-wide for this one yet - real role not
@@ -99,7 +99,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * established) back to 0.
  *
  * Starts the fade-IN (opposite direction of `fn_8009EF48.c`'s own
- * fade-OUT): `MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1,
+ * fade-OUT): `SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1,
  * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
  * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay[3] |= 1`, flushes it via
  * `SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
@@ -212,7 +212,7 @@ void MaybeInitSaveScreenState(void) {
         thresholdsB[2] = kSaveScreenFadeInColorEnd[2];
         thresholdsB[3] = kSaveScreenFadeInColorEnd[3];
 
-        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
             kSaveScreenFadeInColorEnd[2], kSaveScreenFadeInColorEnd[1], kSaveScreenFadeInColorEnd[0],
             kSaveScreenFadeInColorEnd, lbl_8029EB38, lbl_8029EB60);
     }

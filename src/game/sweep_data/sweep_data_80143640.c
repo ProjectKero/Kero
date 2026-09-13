@@ -5043,7 +5043,7 @@ s32 kSaveScreenFadeInColorEnd[4] = {0, 0, 0, 0}; /* {0.0f, 0.0f, 0.0f, 0.0f} */
  * top comment and kero_lbl_80262520_grow_widget_mechanism memory: the
  * consuming screen-fade overlay lerps these as 4 real floats via paired-single ps_sub/
  * ps_madds0 math). Declared s32[4] (not f32[4]) to match
- * MaybeSetScreenFadeOverlayThresholds's own already-verified real s32*
+ * SetScreenFadeOverlayThresholds's own already-verified real s32*
  * parameter type - the values below are each channel's raw IEEE-754 bit
  * pattern, not integers. Previously mis-declared as char[16] "string"
  * data, which these are not. */

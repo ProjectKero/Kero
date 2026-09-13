@@ -6,7 +6,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup */
@@ -16,9 +16,9 @@ extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitSaveSc
 extern void fn_800BC7EC(void); /* real 0-arg signature, see game/MaybeExitSaveScreenState.c's own extern comment */
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
-extern u8 g_screenFadeOverlay[0xA0]; /* shared full-viewport screen-fade overlay - CONFIRMED mechanism (traced game/MaybeDrawScreenFadeOverlay.c's own still-unclaimed body, see memory kero_lbl_80262520_grow_widget_mechanism for the full writeup): MaybeSetScreenFadeOverlayThresholds's thresholdsA/thresholdsB args are 2 endpoint value-pairs (start/end) stored into this overlay at +0x10/+0x20; MaybeDrawScreenFadeOverlay lerps them (real paired-single `ps_sub`/`ps_madds0`, MaybeLerpScreenFadeOverlay) by an elapsed/duration ratio, then quantizes the result to bytes via this project's own established GQR2/`g_colorQuantizeScale255` color-quantize idiom (same one game/fn_8003E8FC.c already documents) - i.e. this IS a lerped RGBA color, fed as one vertex attribute of a real `GXBegin(0x80 [GX_QUADS], 0, 4)` draw via raw write-gather-pipe FIFO writes (0xCC008000), not a call to any named `GXColor` wrapper. NOT a loading-progress bar (the game has no such visual - a since-corrected "progress-bar" nickname elsewhere was a misread; this is a full-screen fade-to/from-color overlay). */
+extern u8 g_screenFadeOverlay[0xA0]; /* shared full-viewport screen-fade overlay - CONFIRMED mechanism (traced game/DrawScreenFadeOverlay.c's own still-unclaimed body, see memory kero_lbl_80262520_grow_widget_mechanism for the full writeup): SetScreenFadeOverlayThresholds's thresholdsA/thresholdsB args are 2 endpoint value-pairs (start/end) stored into this overlay at +0x10/+0x20; DrawScreenFadeOverlay lerps them (real paired-single `ps_sub`/`ps_madds0`, LerpScreenFadeOverlay) by an elapsed/duration ratio, then quantizes the result to bytes via this project's own established GQR2/`g_colorQuantizeScale255` color-quantize idiom (same one game/fn_8003E8FC.c already documents) - i.e. this IS a lerped RGBA color, fed as one vertex attribute of a real `GXBegin(0x80 [GX_QUADS], 0, 4)` draw via raw write-gather-pipe FIFO writes (0xCC008000), not a call to any named `GXColor` wrapper. NOT a loading-progress bar (the game has no such visual - a since-corrected "progress-bar" nickname elsewhere was a misread; this is a full-screen fade-to/from-color overlay). */
 extern u8 g_fadeState[0x40]; /* shared fade-state struct */
-extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (MaybeLerpScreenFadeOverlay confirmed via disasm: thresholdsA is the ps_madds0 base operand), fed to MaybeSetScreenFadeOverlayThresholds_6arg's own thresholdsA slot (see g_screenFadeOverlay's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
+extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (LerpScreenFadeOverlay confirmed via disasm: thresholdsA is the ps_madds0 base operand), fed to SetScreenFadeOverlayThresholds_6arg's own thresholdsA slot (see g_screenFadeOverlay's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
 extern s32 kFadeColorTransparentBlack[4]; /* .rodata, real content {0, 0, 0, 0} - this screen's own lerp END (t=1) RGBA color, see kFadeColorOpaqueBlack. As RGBA: fully transparent black. Together: this screen's overlay fades a black quad from opaque to transparent. */
 extern f32 lbl_8029CBE4; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 extern u8 g_frameTimeNeedsReset;
@@ -50,7 +50,7 @@ extern u8 g_frameTimeNeedsReset;
  *
  * Finishes with the same shared g_screenFadeOverlay/g_fadeState overlay-setup
  * sequence this project's other MaybeInit*State siblings use verbatim
- * (MaybeSetScreenFadeOverlayThresholds's own reduced 6-register call shape, `g_screenFadeOverlay[3]
+ * (SetScreenFadeOverlayThresholds's own reduced 6-register call shape, `g_screenFadeOverlay[3]
  * |= 1`, SetScreenFadeOverlayEasingType(overlay, 1), `g_fadeState[0] = 0`) - this screen's
  * own thresholds ({0,0,0,1}->{0,0,0,0}, see kFadeColorOpaqueBlack/
  * kFadeColorTransparentBlack above) confirm it renders a full-viewport
@@ -98,7 +98,7 @@ void MaybeInitLoadingScreenState(void) {
     thresholdsB[2] = kFadeColorTransparentBlack[2];
     thresholdsB[3] = kFadeColorTransparentBlack[3];
 
-    MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, lbl_8029CBE4, lbl_8029CBE4);
+    SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, lbl_8029CBE4, lbl_8029CBE4);
     g_screenFadeOverlay[3] |= 1;
     SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
     g_fadeState[0] = 0;

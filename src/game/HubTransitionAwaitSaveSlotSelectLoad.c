@@ -3,7 +3,7 @@
 #include "game/GameState.h"
 #include "game/HubTransition.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 
 extern u8 g_screenFadeOverlay[0xC];
 /* CONFIRMED via direct DOL byte read (.rodata:0x801436A0, 4 big-endian
@@ -15,11 +15,11 @@ extern u32 lbl_801436A0[4];
  * call's own w/h/mode-like args being 0/0/0 - consistent with "kind 2"
  * being a non-visual completion gate with no bar geometry), then as f32
  * from index 3 on: {1.0, 5.0, 5.0, 5.0, 0.0}. This call also passes
- * `lbl_801436B0` itself (the whole array) as MaybeSetScreenFadeOverlayThresholds's own `d`
+ * `lbl_801436B0` itself (the whole array) as SetScreenFadeOverlayThresholds's own `d`
  * pointer argument - since indices 0-2 are the only ones EITHER real
  * caller (this file and game/OptionsLanguageSetting.c's identical call)
  * reads directly, the trailing floats are most likely read internally by
- * MaybeSetScreenFadeOverlayThresholds through that same `d` pointer (not yet independently
+ * SetScreenFadeOverlayThresholds through that same `d` pointer (not yet independently
  * landed/decompiled), not unused padding - symbols.txt's own 0x20-byte
  * size is confirmed correct either way (the next real symbol,
  * lbl_801436D0, starts exactly at +0x20 with no gap). */
@@ -41,7 +41,7 @@ extern f32 lbl_8029CC04;
  * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
  * this phase. A loading-bar
- * completion gate: runs the exact same MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType progress-
+ * completion gate: runs the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType progress-
  * bar-widget setup call as game/OptionsLanguageSetting.c's own phase 8
  * (identical g_screenFadeOverlay/lbl_801436A0/lbl_801436B0 globals and argument
  * shape), then waits for that bar to fill before queuing a transition to
@@ -58,7 +58,7 @@ extern f32 lbl_8029CC04;
  * as game/LevelState.c's rectA/rectB, no `__attribute__((aligned(16)))`
  * needed here unlike that file - a plain `stwu r1,-0x40(r1)` prologue,
  * not a dynamic-align one) and passes pointers to those local copies as
- * MaybeSetScreenFadeOverlayThresholds's 3rd/4th args, instead of pointing at the globals
+ * SetScreenFadeOverlayThresholds's 3rd/4th args, instead of pointing at the globals
  * directly - closed most of a previously-unexplored gap (66 real diffs/
  * 304 vs retail's 308 bytes, was passing raw global pointers with a
  * completely different, too-small 236-byte compile). Filling
@@ -84,7 +84,7 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
         thresholdsA[2] = lbl_801436A0[2];
         thresholdsA[3] = lbl_801436A0[3];
 
-        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
                     lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
                     lbl_8029CBE4, lbl_8029CC04);
         SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);

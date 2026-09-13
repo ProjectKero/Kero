@@ -9,9 +9,9 @@
  * game/OptionsLanguageSetting.c, game/LevelStateUpdate.c, all
  * cross-referenced against game/HubTransition.c's own writeup) always pass
  * the shared `g_screenFadeOverlay`, immediately after a
- * MaybeSetScreenFadeOverlayThresholds(_6arg) setup call - overriding that
+ * SetScreenFadeOverlayThresholds(_6arg) setup call - overriding that
  * call's own `+1 = 0` reset. Real field meaning CONFIRMED via
- * game/MaybeDrawScreenFadeOverlay.c's own body: this same `+1` byte is read
+ * game/DrawScreenFadeOverlay.c's own body: this same `+1` byte is read
  * back there as `easingType`, selecting one of 4 easing curves (linear /
  * smoothstep / 2 trig-shaped curves) applied to the fade's `elapsed/duration`
  * ratio before it lerps between the overlay's threshold colors - i.e. this

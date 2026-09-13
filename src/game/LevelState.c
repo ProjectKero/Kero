@@ -21,7 +21,7 @@
  * game/WorkerThread.h header (included above) rather than a local extern.
  * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
  * (also included above) rather than local externs. */
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
@@ -47,7 +47,7 @@ extern s32 g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
-extern s32 lbl_80143650[4]; /* a real rect (matches the shape MaybeSetScreenFadeOverlayThresholds expects) */
+extern s32 lbl_80143650[4]; /* a real rect (matches the shape SetScreenFadeOverlayThresholds expects) */
 extern s32 lbl_80143660[4]; /* a second real rect, same shape */
 
 /**
@@ -76,7 +76,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * (matches retail's real fallthrough, not modeled as a loop). Also sets
  * `SetDvdReadMode`/`SetSyncDvdRead` around the load, and finishes by
  * setting up the shared screen-fade overlay (`g_screenFadeOverlay`, the SAME
- * one `game/GameBoot.c`'s own boot sequence uses) via `MaybeSetScreenFadeOverlayThresholds` with
+ * one `game/GameBoot.c`'s own boot sequence uses) via `SetScreenFadeOverlayThresholds` with
  * 2 real rect constants (`lbl_80143650`/`lbl_80143660`).
  *
  * (1) Retail's dynamic-
@@ -96,7 +96,7 @@ extern s32 lbl_80143660[4]; /* a second real rect, same shape */
  * confirmed by trying both orders) gets MWCC to inline the copy as
  * loads/stores and reuse the SAME loaded registers for the `a`/`b`/`c`/`d`
  * call arguments below (`lbl_80143660[2]`/`[1]`/`[0]`/itself) exactly like
- * retail's real register-starved reuse. `MaybeSetScreenFadeOverlayThresholds` is now called with
+ * retail's real register-starved reuse. `SetScreenFadeOverlayThresholds` is now called with
  * the local stack copies (`rectA`/`rectB`) as the 3rd/4th args, not the
  * raw globals. raw_bytes_match improved from 125/154 to 78/144 words
  * differing (object size now matches retail exactly, 576 bytes both
@@ -219,7 +219,7 @@ void InitLevelState(void) {
     rectA[1] = lbl_80143650[1];
     rectA[2] = lbl_80143650[2];
     rectA[3] = lbl_80143650[3];
-    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
+    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
                 lbl_80143660[2], lbl_80143660[1], lbl_80143660[0],
                 lbl_80143660, lbl_8029C8DC, lbl_8029C8C8);
 

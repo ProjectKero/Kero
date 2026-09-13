@@ -718,7 +718,7 @@ u8 lbl_8016A92C[0x660] = {
 /* Accessor search done: real callers found (disasm) - BindTextTexture,
  * DrawColoredQuad(Offset), DrawQuadOffsetXY, SetFontAtlas,
  * MaybeRestoreRenderState, MaybeForwardSimpleEvent1, and font/render-state
- * helpers fn_8005EE90/fn_800A4CAC/fn_8013F0F0/MaybeDrawScreenFadeOverlay; u16-width reads
+ * helpers fn_8005EE90/fn_800A4CAC/fn_8013F0F0/DrawScreenFadeOverlay; u16-width reads
  * observed at offsets 2/180, byte reads at 25/30, a 4-byte read at 168 - no
  * consistent single-record shape recovered across these offsets (they read
  * as scattered scalar fields, not a repeating array). Left opaque. */

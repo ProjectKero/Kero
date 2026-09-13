@@ -5,7 +5,7 @@
 #include "game/StoreDualSlotValue.h"
 #include "game/AdvanceGrowState.h"
 #include "game/UpdateFadeState.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC998.h"
@@ -113,7 +113,7 @@ extern void fn_8009DBB0(void *state);
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: fn_800BB32C(); fn_800BC8B8(); draw g_screenFadeOverlay/
- * g_fadeState if active (MaybeDrawScreenFadeOverlay/fn_8013F0F0);
+ * g_fadeState if active (DrawScreenFadeOverlay/fn_8013F0F0);
  * MaybeRestoreRenderState(); MaybeFinishFrameCopy(); and finally
  * Thunk_800BEC64(state->unk54) if set.
  *
@@ -222,7 +222,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         fn_800BB32C();
         fn_800BC8B8();
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0();

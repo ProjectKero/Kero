@@ -33,10 +33,10 @@
 #include "game/fn_8004E574.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80140A30.h"
-#include "game/MaybeLerpScreenFadeOverlay.h"
+#include "game/LerpScreenFadeOverlay.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
@@ -480,7 +480,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                MaybeLerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
+                LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
                 {
                     register f32 ps0, ps1, ps2;
@@ -544,7 +544,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     fn_800BC8B8();
 
     if (g_screenFadeOverlay[0] != 0) {
-        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+        DrawScreenFadeOverlay(g_screenFadeOverlay);
     }
 
     MaybeRestoreRenderState();

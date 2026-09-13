@@ -14,7 +14,7 @@
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_80134D70.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
@@ -135,7 +135,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
  * `fn_80007C20`/`fn_8006D57C`/`fn_800BDC60`/`AllocScaleRecord`/
- * `MaybeSetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
+ * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
  * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
@@ -422,7 +422,7 @@ void InitLevelStateStrokePlay(void) {
     rectB[1] = (s32) lbl_8014C7F0[1];
     rectB[2] = (s32) lbl_8014C7F0[2];
     rectB[3] = (s32) lbl_8014C7F0[3];
-    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
+    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB,
         (s32) lbl_8014C7F0[2], (s32) lbl_8014C7F0[1], (s32) lbl_8014C7F0[0], rectB,
         lbl_8029E8B4, lbl_8029E8B8);
 

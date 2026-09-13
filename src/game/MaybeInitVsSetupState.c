@@ -14,7 +14,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
 #include "m2c_macros.h"
 #include "game/fn_80063B10.h"
@@ -29,7 +29,7 @@ extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own exte
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
  * `lbl_8014A720`/`lbl_8014A730` tables used identically by
- * game/LevelState.c/game/ScorecardStateInit.c's own MaybeSetScreenFadeOverlayThresholds callers
+ * game/LevelState.c/game/ScorecardStateInit.c's own SetScreenFadeOverlayThresholds callers
  * (a per-state progress-bar rect/threshold quad) - here the rect/
  * threshold quad lives at +0xC..+0x28 instead of its own top-level
  * symbol, and 3 further +0x2C/+0x9C/+0x10C sub-tables feed the 3
@@ -159,7 +159,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *     target/rate/threshold-shaped quads) at the wizard's own
  *     +0xB24 + i*0x30.
  * 11) fn_8012ED64(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
- *     screen-fade overlay setup (MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on
+ *     screen-fade overlay setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on
  *     g_screenFadeOverlay) already established by game/LevelState.c/game/
  *     ScorecardStateInit.c's own identical call shape - here fed from
  *     lbl_8014A740's own +0xC..+0x28 rect/threshold quad instead of a
@@ -492,7 +492,7 @@ void MaybeInitVsSetupState(void) {
     thresholdsB[2] = *(s32 *) (table + 0x24);
     thresholdsB[3] = *(s32 *) (table + 0x28);
 
-    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                 thresholdsB[2], thresholdsB[1], thresholdsB[0],
                 *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
     g_screenFadeOverlay[3] |= 1;

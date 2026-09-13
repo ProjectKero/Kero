@@ -2,7 +2,7 @@
 #include "game/MaybeUpdateEndingState.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/DrawQuadAtCorners.h"
 #include "game/DrawColoredQuadAtCorners.h"
 
@@ -11,7 +11,7 @@ extern u8 g_fadeState[0x40];
 extern void *g_actorManager;
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
-extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, MaybeDrawScreenFadeOverlay's sibling - still not independently decompiled */
+extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 extern void Thunk_800A52D8(s32 texId); /* still-undecompiled */
 extern void MaybeSetTevPresetB(s32 mode); /* still-undecompiled */
 extern void MaybeSetTevPresetA(s32 mode); /* still-undecompiled */
@@ -37,7 +37,7 @@ extern u8 lbl_80262AD8[]; /* shared render-slot record array (see include/game/C
  * computing its own screen-space rect via a fixed-point (fctiwz)
  * conversion of an animated position. Finally draws the shared
  * g_screenFadeOverlay/g_fadeState fade overlays (same dirty-byte-
- * gated pattern this project's own already-landed MaybeDrawScreenFadeOverlay
+ * gated pattern this project's own already-landed DrawScreenFadeOverlay
  * establishes) and calls MaybeRestoreRenderState/MaybeFinishFrameCopy.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm;
@@ -101,7 +101,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
         }
 
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0(g_fadeState);

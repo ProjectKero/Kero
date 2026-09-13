@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
@@ -33,7 +33,7 @@ extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
  * per-state-entry DVD-load pattern game/MaybeInitVsArenaState.c's own
  * comment already documents), sets up the shared g_screenFadeOverlay
- * fade-in (same MaybeSetScreenFadeOverlayThresholds_6arg kind=1
+ * fade-in (same SetScreenFadeOverlayThresholds_6arg kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * game/SoundTestState.c's own MaybeInitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
@@ -68,7 +68,7 @@ void MaybeInitHolePreviewState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, -1.4f);
     }
 
     g_screenFadeOverlay[3] |= 1;

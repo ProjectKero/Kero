@@ -26,7 +26,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this state's own not-yet-decompiled per-frame tick/populate step - fills in the ctx->0x18/0x1E/0x1F fields this function reads */
-extern void MaybeDrawScreenFadeOverlay(u8 *overlay);
+extern void DrawScreenFadeOverlay(u8 *overlay);
 
 /**
  * @note Address: 0x800749B0
@@ -199,7 +199,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         }
 
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0();

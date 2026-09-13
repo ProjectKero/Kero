@@ -69,11 +69,11 @@ extern PadSlot* g_padStatus;
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real per-loading-stage progress tracker, size unconfirmed - only offsets
- * 0/4/8 (both f32) touched here. Field 0 (u8, via MaybeDrawScreenFadeOverlay's caller
+ * 0/4/8 (both f32) touched here. Field 0 (u8, via DrawScreenFadeOverlay's caller
  * check) may not actually belong to the same struct as 4/8; unconfirmed. */
 extern u8 g_screenFadeOverlay[0xC];
 
@@ -387,7 +387,7 @@ void MaybeRunBootSequence(void) {
                 MaybeDrawLanguageSelectMenu(sp18, (LanguageMenuState*) (scratch + 0xC));
             }
             if (g_screenFadeOverlay[0] != 0) {
-                MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+                DrawScreenFadeOverlay(g_screenFadeOverlay);
             }
             MaybeRestoreRenderState();
             MaybeFinishFrameCopy();

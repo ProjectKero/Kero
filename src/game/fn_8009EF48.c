@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/CardWorkerJobs.h"
 #include "game/MaybeStopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
@@ -10,7 +10,7 @@ extern void *g_actorManager;
 
 extern s32 kSaveScreenFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
 extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
-extern f32 lbl_8029EB38; /* MaybeSetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
+extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
 extern u8 g_screenFadeOverlay[0xA0];
@@ -41,7 +41,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  * shared `g_screenFadeOverlay` lerped-RGBA-color/GX_QUADS-draw mechanism
  * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for
- * the full traced MaybeSetScreenFadeOverlayThresholds->MaybeDrawScreenFadeOverlay->MaybeLerpScreenFadeOverlay chain), with
+ * the full traced SetScreenFadeOverlayThresholds->DrawScreenFadeOverlay->LerpScreenFadeOverlay chain), with
  * real confirmed data kSaveScreenFadeColorStart{0,0,0,0} ->
  * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
  * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
@@ -76,7 +76,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         thresholdsB[2] = kSaveScreenFadeColorEnd[2];
         thresholdsB[3] = kSaveScreenFadeColorEnd[3];
 
-        MaybeSetScreenFadeOverlayThresholds(overlay, 2, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(overlay, 2, thresholdsA, thresholdsB,
             kSaveScreenFadeColorEnd[2], kSaveScreenFadeColorEnd[1], kSaveScreenFadeColorEnd[0], kSaveScreenFadeColorEnd,
             lbl_8029EB38, lbl_8029EB4C);
         SetScreenFadeOverlayEasingType(overlay, 1);

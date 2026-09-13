@@ -11,6 +11,6 @@
  * lbzu-vs-lbz addressing-mode residual (the real compile's `lbzu
  * r0, g_screenFadeOverlay@l(r3)` load leaves r3 holding &g_screenFadeOverlay as a
  * side effect, which IS the real arg0). */
-void MaybeDrawScreenFadeOverlay(u8 *overlay);
+void DrawScreenFadeOverlay(u8 *overlay);
 
 #endif

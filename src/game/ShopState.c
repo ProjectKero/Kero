@@ -8,7 +8,7 @@
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/fn_8012C2B0.h"
 #include "game/fn_8012ED64.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8006E3DC.h"
@@ -59,8 +59,8 @@
  * from `lbl_8016B738[1]` (the SAME per-tab table game/ShopMenuGrid.c's
  * own tail block blends toward every frame - this seeds tab 1's target
  * as the initial value, since `ctx->1` = 1 here), and finally configures
- * the shared screen-fade overlay (`MaybeSetScreenFadeOverlayThresholds`, real 10-arg
- * signature - game/MaybeSetScreenFadeOverlayThresholds.h) before enabling ambient sound channel 5.
+ * the shared screen-fade overlay (`SetScreenFadeOverlayThresholds`, real 10-arg
+ * signature - game/SetScreenFadeOverlayThresholds.h) before enabling ambient sound channel 5.
  *
  * NonMatching, honest first-cut: control flow/field-offsets/call-args
  * cross-checked against direct disasm
@@ -76,7 +76,7 @@
  * history for the general writeup). (1) Retail's dynamic-stack-alignment
  * prologue (`clrlwi`/`subfic`/`stwux`, vs this compile's plain `stwu`) is
  * now reproduced exactly: `thresholdsA`/`thresholdsB` below (the 2 rects
- * passed to the tail `MaybeSetScreenFadeOverlayThresholds` call) are declared as real 16-byte-
+ * passed to the tail `SetScreenFadeOverlayThresholds` call) are declared as real 16-byte-
  * aligned stack locals (`__attribute__((aligned(16)))`, this project's
  * established convention - see game/DrawItemListSetup.c) instead of plain
  * `s32[4]`s, which forces MWCC to emit retail's real dynamic realignment.
@@ -416,7 +416,7 @@ void MaybeInitShopState(void) {
             thresholdsB[i] = lbl_8014A2A0[i];
         }
 
-        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, thresholdsA, thresholdsB,
                     lbl_8014A2A0[2], lbl_8014A2A0[1], lbl_8014A2A0[0], lbl_8014A2A0,
                     lbl_8029DCD4, lbl_8029DD84);
     }

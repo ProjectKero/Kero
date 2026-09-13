@@ -93,7 +93,7 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
 
 extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
 extern f32 lbl_8029CFA8;
-extern void MaybeSetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/MaybeSetScreenFadeOverlayThresholds.h's own note about other reduced-arg call sites */
+extern void SetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/SetScreenFadeOverlayThresholds.h's own note about other reduced-arg call sites */
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -113,7 +113,7 @@ extern void MaybeSetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rec
  * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
  * the load/dequantize direction), into 2 float-pair scratch buffers via
  * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
- * by `lbl_8029BFFC`, then calls `MaybeSetScreenFadeOverlayThresholds(&g_screenFadeOverlay, list[-4],
+ * by `lbl_8029BFFC`, then calls `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, list[-4],
  * scratch1, scratch2, list[-1]_as_float, lbl_8029CFA8)` (the SAME
  * reduced-arg overlay-setup call LevelStateUpdate.c/CharacterSelectState.c
  * use elsewhere) and sets `g_screenFadeOverlay`'s own active-flag bit if its
@@ -174,7 +174,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
         }
     }
 
-    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
 
     if (g_screenFadeOverlay[0] == 1) {
         g_screenFadeOverlay[3] |= 1;

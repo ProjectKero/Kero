@@ -3688,7 +3688,7 @@ game/fn_8013FB74.c:
 game/SetIndirectWord.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
 
-game/MaybeDrawScreenFadeOverlay.c:
+game/DrawScreenFadeOverlay.c:
 	.text       start:0x8013FD1C end:0x8014003C
 
 game/AdvanceGrowState.c:
@@ -3697,7 +3697,7 @@ game/AdvanceGrowState.c:
 game/SetScreenFadeOverlayEasingType.c:
 	.text       start:0x80140098 end:0x801400A0
 
-game/MaybeSetScreenFadeOverlayThresholds.c:
+game/SetScreenFadeOverlayThresholds.c:
 	.text       start:0x801400A0 end:0x80140120
 
 game/MtxTranspose44.c:
@@ -3754,7 +3754,7 @@ game/ComputeDistanceHelpers.c:
 game/MaybeMulVec4InPlace.c:
 	.text       start:0x80140FA0 end:0x80140FC4
 
-game/MaybeLerpScreenFadeOverlay.c:
+game/LerpScreenFadeOverlay.c:
 	.text       start:0x80140FC4 end:0x80140FF4
 
 game/MTRandom.c:

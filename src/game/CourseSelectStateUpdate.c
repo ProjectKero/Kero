@@ -12,7 +12,7 @@
 #include "game/MTRandom.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_8000DA6C.h"
 #include "game/fn_800ABF8C.h"
@@ -286,7 +286,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         }
 
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0();

@@ -88,7 +88,7 @@
  * candidate and RULED OUT: its own internal 15-step sub-state machine
  * (switched on the item's OWN byte 2, a second state var independent of
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
- * a group of 5 - each step just re-runs the same `MaybeSetScreenFadeOverlayThresholds`/
+ * a group of 5 - each step just re-runs the same `SetScreenFadeOverlayThresholds`/
  * `SetScreenFadeOverlayEasingType` overlay setup `MaybeInitLoadingScreenState`
  * itself already runs (same globals: `g_screenFadeOverlay`, the `kFadeColorOpaqueBlack`/
  * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that fade's

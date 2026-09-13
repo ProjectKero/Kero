@@ -7,7 +7,7 @@
 #include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800ACD78.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
@@ -244,7 +244,7 @@ void MaybeUpdateShopState(s32 arg) {
         }
 
         if (g_screenFadeOverlay[0] != 0) {
-            MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+            DrawScreenFadeOverlay(g_screenFadeOverlay);
         }
         if (g_fadeState[0] != 0) {
             fn_8013F0F0();

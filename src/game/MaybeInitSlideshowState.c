@@ -3,7 +3,7 @@
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SaveSlotState.h"
 #include "game/GameHeap.h"
@@ -36,7 +36,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * message texture cache via MaybeFlushMessageTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
  * slot's own SaveSlotData.flags bit 1) via fn_8013FC14, sets up the
- * shared g_screenFadeOverlay fade-in (same MaybeSetScreenFadeOverlayThresholds_6arg
+ * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds_6arg
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * MaybeInitSoundTestState/MaybeInitHolePreviewState, this time with
  * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
@@ -85,7 +85,7 @@ void MaybeInitSlideshowState(void) {
     {
         s32 thresholdsA[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
         s32 thresholdsB[4] = {0, 0, 0, 0};
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, thresholdsA, thresholdsB, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay[3] |= 1;

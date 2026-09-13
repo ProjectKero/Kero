@@ -9,7 +9,7 @@
 #include "game/fn_8012D2B4.h"
 #include "game/fn_8012ED64.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_800C5A74.h"
@@ -68,7 +68,7 @@ void MaybeExitPicwickState(void) {
  * function names had it backwards), priming the first actor's
  * (`g_actorManager`'s own `+0xC` sub-object) render/sound parameters, and
  * driving the shared screen-fade overlay (g_screenFadeOverlay, see
- * game/SetScreenFadeOverlayEasingType.c) through MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType into
+ * game/SetScreenFadeOverlayEasingType.c) through SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType into
  * its "Picwick loading" state.
  *
  * Real logic + control flow confirmed via disasm cross-check
@@ -154,7 +154,7 @@ void MaybeExitPicwickState(void) {
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (GameHeapAlloc/memset/fn_800C5A74 x3/
  * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
- * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/fn_8012ED64/MaybeSetScreenFadeOverlayThresholds/
+ * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/fn_8012ED64/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
  * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
@@ -550,7 +550,7 @@ void MaybeInitPicwickState(void) {
     rectB[1] = lbl_80149EF0[1];
     rectB[2] = lbl_80149EF0[2];
     rectB[3] = lbl_80149EF0[3];
-    MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB, lbl_80149EF0[2], lbl_80149EF0[1], lbl_80149EF0[0],
+    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, rectA, rectB, lbl_80149EF0[2], lbl_80149EF0[1], lbl_80149EF0[0],
                 lbl_80149EF0, lbl_8029DBA8, lbl_8029DBE0);
     M2C_FIELD(g_screenFadeOverlay, u8 *, 3) = (u8) (M2C_FIELD(g_screenFadeOverlay, u8 *, 3) | 1);
     SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);

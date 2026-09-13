@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MaybeLerpScreenFadeOverlay.h"
+#include "game/LerpScreenFadeOverlay.h"
 
 /**
  * @note Address: 0x80140FC4
@@ -14,12 +14,12 @@
  * all dropped it entirely - a real missing-argument bug, found and fixed
  * here and at every one of those call sites (each already has a local `t`
  * in scope with the exact right semantics - elapsed/duration - that was
- * simply never threaded through). See game/MaybeDrawScreenFadeOverlay.c for
+ * simply never threaded through). See game/DrawScreenFadeOverlay.c for
  * the confirmed real caller/consumer of the lerped color.
  *
  * Matching.
  */
-void MaybeLerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
+void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
     register f32 ps0, ps1, ps2, ps3, ps4;
     asm {
         psq_l ps0, 0(in4), 0, 0

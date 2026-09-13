@@ -17,7 +17,7 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/MaybeDrawScreenFadeOverlay.h"
+#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80140A30.h"
 #include "game/fn_800AD458.h"
@@ -27,7 +27,7 @@
 #include "game/DrawQuad.h"
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
@@ -71,8 +71,8 @@ extern u8 g_screenFadeOverlay[0xA0]; /* shared screen-fade overlay - also reused
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
-extern s32 lbl_8014A9A0[4]; /* real rodata source array for MaybeSetScreenFadeOverlayThresholds's own 2nd threshold-group argument */
-extern s32 lbl_8014A9B0[4]; /* real rodata source array for MaybeSetScreenFadeOverlayThresholds's own 1st threshold-group argument */
+extern s32 lbl_8014A9A0[4]; /* real rodata source array for SetScreenFadeOverlayThresholds's own 2nd threshold-group argument */
+extern s32 lbl_8014A9B0[4]; /* real rodata source array for SetScreenFadeOverlayThresholds's own 1st threshold-group argument */
 
 /* Real per-call-site 4-arg shape of MaybeFlushMessageTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
@@ -86,11 +86,11 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for MaybeSetScreenFadeOv
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags);
 
 /* Real per-call-site 4-word rodata source pair for
- * MaybeCharacterSelectConfirmPhase's own MaybeSetScreenFadeOverlayThresholds setup call - CONFIRMED
+ * MaybeCharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
  * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
- * for the SAME MaybeSetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
+ * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 extern s32 lbl_8014A9C0[4];
 extern s32 lbl_8014A9D0[4];
@@ -101,7 +101,7 @@ extern s32 lbl_8014A9D0[4];
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
- * 1. Real behavior: the exact same MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType "loading-bar
+ * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType "loading-bar
  * completion gate" idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
  * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
  * identical kind=2 call shape, identical ">=" progress-fill test). On its
@@ -132,7 +132,7 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
         thresholdsB[1] = lbl_8014A9D0[1];
         thresholdsB[2] = lbl_8014A9D0[2];
         thresholdsB[3] = lbl_8014A9D0[3];
-        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
+        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 2, thresholdsA, thresholdsB,
             lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
             lbl_8029E54C, lbl_8029E558);
         SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
@@ -482,7 +482,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         groupA[1] = lbl_8014A9B0[1];
         groupA[2] = lbl_8014A9B0[2];
         groupA[3] = lbl_8014A9B0[3];
-        MaybeSetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, groupB, groupA,
+        SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, groupB, groupA,
             lbl_8014A9B0[2], lbl_8014A9B0[1], lbl_8014A9B0[0], (void *) lbl_8014A9A0[3],
             lbl_8029E54C, lbl_8029E540);
     }
@@ -610,7 +610,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     fn_800BB32C();
     fn_800BC8B8();
     if (g_screenFadeOverlay[0] != 0) {
-        MaybeDrawScreenFadeOverlay(g_screenFadeOverlay);
+        DrawScreenFadeOverlay(g_screenFadeOverlay);
     }
     if (g_fadeState[0] != 0) {
         fn_8013F0F0();

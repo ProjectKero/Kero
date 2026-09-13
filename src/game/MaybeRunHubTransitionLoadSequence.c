@@ -4,7 +4,7 @@
 #include "game/HubTransition.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern u8 g_screenFadeOverlay[0xA0];
 extern u8 g_fadeState[0x40];
@@ -26,7 +26,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * own top comment, which already investigated and ruled this out as the
  * remembered language-select screen: "internal 15-step sub-state machine
  * ... reconstructs to [a repeating] 2 distinct steps ... re-runs the same
- * MaybeSetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType overlay setup
+ * SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType overlay setup
  * ... or waits for that fade's elapsed/duration timer to complete before
  * advancing. No pad/button reads anywhere in it" - this landing
  * additionally found one real pad read, see below).
@@ -75,7 +75,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
 s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     switch (item->initialized) {
     case 0:
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
         g_screenFadeOverlay[3] |= 1;
         SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
         g_fadeState[0] = 0;
@@ -100,7 +100,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 2:
     case 7:
     case 12:
-        MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_801436A0, lbl_801436B0, 0.5f, 0.5f);
+        SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 2, lbl_801436A0, lbl_801436B0, 0.5f, 0.5f);
         SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
     advance_substep:
         item->initialized++;
@@ -120,7 +120,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 14:
         item->promptScale += 0.5f;
         if (item->promptScale >= 1.0f) {
-            MaybeSetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+            SetScreenFadeOverlayThresholds_6arg(g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
             g_screenFadeOverlay[3] |= 1;
             SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
             g_fadeState[0] = 0;

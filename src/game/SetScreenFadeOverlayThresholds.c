@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeSetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 
 extern f32 kScreenFadeOverlayZero;
 extern f32 kScreenFadeOverlayPointZeroZeroOneEpsilon;
@@ -14,7 +14,7 @@ typedef struct {
  * @note Size: 0x80
  *
  * Real body behind the overlay setup call documented on this function's
- * own header (game/MaybeSetScreenFadeOverlayThresholds.h) - only 6 of its confirmed 10
+ * own header (game/SetScreenFadeOverlayThresholds.h) - only 6 of its confirmed 10
  * parameters are actually read here: `kind` (stored as the overlay's own
  * mode byte at +0x0, alongside a hardcoded +0x2=2/+0x1=0/+0x3=0 reset),
  * `thresholdsA`/`thresholdsB` (each a 4-word/16-byte block, raw-copied
@@ -52,7 +52,7 @@ typedef struct {
  * regressed further (confirmed via rawdiff each time, not guessed).
  * Every other store, the struct copies, and the clamp are byte-identical.
  */
-void MaybeSetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
+void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
     f32 minVal;
     f32 clamped;
 
