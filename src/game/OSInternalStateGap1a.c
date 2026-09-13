@@ -93,11 +93,12 @@ u8 lbl_8029C188[0x8];
  * 4 bytes, plus 4 confirmed-untouched trailing bytes - see
  * game/fn_800BC168.c, game/fn_800BC618.c and game/fn_800BC998.c (all 3
  * dereference the first 4 bytes as a single pointer via
- * `lwz rX, -0x7ab0(r13)`), plus fn_800BCB44 (still unclaimed), the sole
- * writer (2 stw sites) that allocates/frees it. The trailing 4 bytes are
- * confirmed genuinely untouched by ANY code project-wide
- * (elfutil.find_sda_refs over the whole .text section returns zero hits
- * for 0x8029C194).
+ * `lwz rX, -0x7ab0(r13)`). Sole writer is game/
+ * ResetPadTriggerRecordManager.c (allocates/frees it) - fn_800BCB44
+ * (still unclaimed, address-contiguous right after) was an earlier,
+ * incorrect guess at this role. The trailing 4 bytes are confirmed
+ * genuinely untouched by ANY code project-wide (elfutil.find_sda_refs
+ * over the whole .text section returns zero hits for 0x8029C194).
  *
  * Deliberately kept as ONE struct rather than 2 separate `void*`/`u8[4]`
  * globals: with 2 separate tentative definitions, MWCC's default
