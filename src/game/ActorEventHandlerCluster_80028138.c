@@ -11,8 +11,9 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
 extern f32 lbl_8029CFC0;
@@ -82,7 +83,7 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
     f32 c2 = kHalfCircleDegrees;
     f32 product;
     f32 c1 = kPi;
-    u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
+    u8 *rot = (u8 *) g_actorManager->primaryWidget;
 
     product = c1;
     product = product * listF[-3];
@@ -117,7 +118,7 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
 void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     f32 vec[6];
-    void *mgr;
+    ActorManager *mgr;
     void *actor;
 
     vec[0] = listF[-6];
@@ -128,7 +129,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
     vec[5] = listF[-1];
 
     mgr = g_actorManager;
-    actor = *(void **) ((u8 *) mgr + 0xC);
+    actor = mgr->primaryWidget;
     fn_800BCB44(actor, vec, listF[-7]);
 }
 
@@ -150,7 +151,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
     f32 mulA = c1 * listF[-3];
     f32 mulB = c1 * listF[-2];
     f32 arg = listF[-1];
-    void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
+    void *actor = g_actorManager->primaryWidget;
 
     fn_800BD57C(actor, mulA / kHalfCircleDegrees, mulB / c2, arg);
 }
@@ -207,9 +208,9 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
     f32 *listF = (f32 *) stack;
     f32 c1 = kPi;
     f32 c2 = lbl_8029CFC0;
-    void *mgr = g_actorManager;
+    ActorManager *mgr = g_actorManager;
     f32 arg = listF[-1];
-    void *actor = *(void **) ((u8 *) mgr + 0xC);
+    void *actor = mgr->primaryWidget;
     f32 val = c1 * (*(f32 *) ((u8 *) actor + 0x160) * arg);
 
     *(f32 *) ((u8 *) actor + 0x164) = val / c2;
@@ -227,11 +228,11 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
  */
 void MaybeForwardAspectRatio(ActorEventRecord *dest) {
-    extern void *g_actorManager;
+    extern ActorManager *g_actorManager;
     extern const f32 kPi;
     extern f32 lbl_8029CFC0;
 
-    void *renderState = *(void **) ((u8 *) g_actorManager + 0xC);
+    void *renderState = g_actorManager->primaryWidget;
 
     *(f32 *) &dest->result = (lbl_8029CFC0 * *(f32 *) ((u8 *) renderState + 0x164))
         / (kPi * *(f32 *) ((u8 *) renderState + 0x160));
@@ -251,7 +252,7 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  * +0x304/+0x30C from them; not independently landed).
  */
 void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *stack) {
-    fn_800BDC60(*(void **) ((u8 *) g_actorManager + 0xC),
+    fn_800BDC60(g_actorManager->primaryWidget,
                 *(void **) ((u8 *) stack - 8),
                 kActorEventFloatZero,
                 *(f32 *) ((u8 *) stack - 4),
@@ -272,7 +273,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
  * game/OpSpawnActorFromDirectionVector.c's alloc path.
  */
 void OpForwardActorPair(ActorEventRecord *record, void *stack) {
-    void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
+    void *actor = g_actorManager->primaryWidget;
 
     fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, &lbl_80166450[1]);
 }
@@ -292,7 +293,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
 void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     f32 vec[3];
-    void *actor = *(void **) ((u8 *) g_actorManager + 0xC);
+    void *actor = g_actorManager->primaryWidget;
 
     vec[0] = listF[-3];
     vec[1] = listF[-2];
@@ -309,7 +310,7 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
  * a 4-arg target, no result stored. Target not independently landed.
  */
 void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *stack) {
-    fn_8012D274(*(f32 **) ((u8 *) g_actorManager + 0xC), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    fn_8012D274((f32 *) g_actorManager->primaryWidget, *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -327,7 +328,7 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *stack) {
 void OpForwardAxisAngleToActorManagerRotation(void *owner, void *stack) {
     f32 axis[3];
     Mtx44 mtx __attribute__((aligned(16)));
-    u8 *rot = *(u8 **) ((u8 *) g_actorManager + 0xC);
+    u8 *rot = (u8 *) g_actorManager->primaryWidget;
 
     axis[0] = ((f32 *) stack)[-4];
     axis[1] = ((f32 *) stack)[-3];

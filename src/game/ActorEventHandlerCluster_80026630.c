@@ -3,9 +3,10 @@
 #include <game/GameState.h>
 #include "game/MaybeLinkPoolNodeToChain.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/ActorManager.h"
 
 extern void *g_currentSaveSlot;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
 
 /**
@@ -89,7 +90,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {
-        void *ret = MaybeLinkPoolNodeToChain(*(void **) ((u8 *) g_actorManager + 0x4C),
+        void *ret = MaybeLinkPoolNodeToChain(g_actorManager->shapeTable,
                                  *(u16 *) (arg1 + 0x14),
                                  *(u16 *) (node + 0x14));
 
