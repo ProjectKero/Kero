@@ -1160,6 +1160,9 @@ game/fn_80074164.c:
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
 
+game/fn_8007487C.c:
+	.text       start:0x8007487C end:0x800748C0
+
 game/AppendSquaredValueCluster_800748C0.c:
 	.text       start:0x800748C0 end:0x8007494C
 
