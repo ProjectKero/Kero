@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -18,11 +19,8 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings). Real logic confirmed
  * via disasm; init/update not yet ported to real C. */
 void MaybeExitSoundTestState(void) {
-    M2C_UNK MaybeResetActorManager(s32);                           /* extern */
-
     M2C_UNK Thunk_800CC500();                              /* static */
 
-    extern s32 g_actorManager;
 
     extern void *lbl_8029C1A8;
 
@@ -66,7 +64,6 @@ void MaybeExitSoundTestState(void) {
  * render-setup clusters) - not chased further.
  */
 void MaybeInitSoundTestState(void) {
-    extern void *g_actorManager;
     extern void *lbl_8029C1A8;
     void *ctx = GameHeapAlloc(0x24);
     void *sub;
@@ -77,7 +74,7 @@ void MaybeInitSoundTestState(void) {
     MaybeResetActorManager(g_actorManager);
     ResetFontAtlases();
 
-    sub = *(void **) ((u8 *) g_actorManager + 0xc);
+    sub = g_actorManager->primaryWidget;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
     fn_800BDC50((f32 *) sub, 0.0f, -1.4f, 0.5f);
 
