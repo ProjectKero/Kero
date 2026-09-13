@@ -173,6 +173,9 @@ game/AddPlayerSlotFloatDelta.c:
 game/fn_80006AA4.c:
 	.text       start:0x80006AA4 end:0x80006F3C
 
+game/fn_8000716C.c:
+	.text       start:0x8000716C end:0x800071AC
+
 game/MaybeRecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
 
