@@ -19,6 +19,14 @@ you to stop a running permuter for gaming, kill it immediately (see
 "Resource and process discipline" below) - don't wait for confirmation to
 stop, only to start.
 
+**Exception**: if the user explicitly asks for a permuter run in the same
+message (naming a function, or reacting to a residual with something like
+"that's permuter material"), just dispatch it - they know their own
+machine's state and wouldn't ask for CPU-heavy work while gaming. The
+spice2x check exists for cases where YOU decide to reach for the permuter
+on your own initiative (e.g. as part of an open-ended "keep improving
+matches" pass); it's not a gate on the user's own explicit request.
+
 ## Dispatch
 
 Run every permuter job through a dedicated agent (isolated worktree if it
