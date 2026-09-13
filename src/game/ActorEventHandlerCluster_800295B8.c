@@ -13,6 +13,7 @@
 #include "game/fn_8012C2B0.h"
 
 #include "game/fn_800B21B4.h"
+#include "game/ActorManager.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
@@ -26,7 +27,7 @@ typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800295B8
@@ -479,7 +480,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
  * MaybeReleasePoolNode, no result stored.
  */
 void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *stack) {
-    MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), (void *) stack[-1]);
+    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }
 
 /**

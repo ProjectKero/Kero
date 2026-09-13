@@ -6,6 +6,7 @@
 #include "game/fn_800CBDD4.h"
 #include "game/PlayUISound.h"
 #include "game/fn_800CC540.h"
+#include "game/ActorManager.h"
 
 /* fn_800CC56C/Thunk_800CC5BC's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local
@@ -15,7 +16,7 @@
 extern void fn_800CC56C(s32 a, s32 b);
 extern void Thunk_800CC5BC(s32 a, s32 b);
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029CFD8;
 extern Vec lbl_80144574;
 extern Vec lbl_80144568;
@@ -81,7 +82,7 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
  */
 void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    f32 *dest = *(f32 **) ((u8 *) g_actorManager + 0xC);
+    f32 *dest = (f32 *) g_actorManager->primaryWidget;
     u8 *base = (u8 *) argStack[-4];
     f32 angle = lbl_8029CFD8 * *(f32 *) &argStack[-3];
     f32 dx = *(f32 *) (base + 0x64);
