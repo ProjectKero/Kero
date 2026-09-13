@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
@@ -18,7 +19,7 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
@@ -135,7 +136,7 @@ extern s32 MaybeGetLanguage(void);
  */
 void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
     void *state = lbl_8029C168;
-    s32 actorManager = g_actorManager;
+    s32 actorManager = (s32) g_actorManager;
     SaveScreenStateHandler *handlers;
     s32 i;
 

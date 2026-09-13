@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -39,7 +40,7 @@
 #include "game/sweep_800BEC50.h"
 #include "game/game.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;
@@ -221,7 +222,7 @@ void MaybeInitSaveSlotSelectState(void) {
     extern f32 lbl_8029EAF0; /* 1.0f */
     extern f32 lbl_8029EB04; /* 0.5f */
 
-    s32 actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     SaveSlotSelectState *ctx;
 
     g_currentSaveSlot = NULL;
@@ -230,7 +231,7 @@ void MaybeInitSaveSlotSelectState(void) {
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);
-        MaybeResetActorManager((void *) actorManager);
+        MaybeResetActorManager(actorManager);
         ResetFontAtlases();
         fn_800BB260();
         fn_800BC7EC();
