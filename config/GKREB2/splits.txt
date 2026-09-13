@@ -1019,6 +1019,9 @@ game/GetConfigStateWord0x4.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
+game/fn_80068DA4.c:
+	.text       start:0x80068DA4 end:0x80068DC0
+
 game/MaybeTickFadeOutCountdown.c:
 	.text       start:0x800690C0 end:0x800690F0
 
