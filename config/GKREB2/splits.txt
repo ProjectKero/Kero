@@ -3407,6 +3407,9 @@ game/fn_8012C390.c:
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
 
+game/fn_8012C4F0.c:
+	.text       start:0x8012C4F0 end:0x8012C524
+
 game/sweep/sweep_8012C524.c:
 	.text       start:0x8012C524 end:0x8012C52C
 

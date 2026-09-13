@@ -1707,6 +1707,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8012C2B0.c"),  # fn_8012C2B0 (m2c_sweep gap scan, address-contiguous with game/fn_8012C180.c): the same "switch channel + evaluate at time 0" first half of fn_8012C180.c, without that file's own 2nd evaluate-at-caller-time step. Same exact unresolved register-tiebreak residual as that file (r3 vs retail's r4 for the local `trackData` pointer) - see that file's own comment for the full writeup of what was tried.
             Object(Matching, "game/fn_8012C390.c"),
             Object(Matching, "game/fn_8012C3E0.c"),
+            Object(Matching, "game/fn_8012C4F0.c"),  # fn_8012C4F0 (0x8012C4F0, size 0x34): first-time decompile of a previously fully-unclaimed gap. Real behavior confirmed (not the min/max guess in game/fn_8013B5C4.c's own top comment) - adds `context` into each of record's variable-size sub-entries' own +0xE u16 field - see file's own top comment.
         ],
     },
     {

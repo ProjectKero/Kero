@@ -95,10 +95,12 @@ extern f32 lbl_8029FEF4;
  * (fixed up from blob-relative to absolute IN PLACE, first use only - this
  * is why the table can't be walked twice) - each record's own `+0xC`
  * byte's bit 0 gates whether it participates in the bounding box (bit
- * clear: calls the still-undecompiled `fn_8012C4F0(record,
- * messageTexCacheGeneration)` - real purpose/return value unconfirmed,
- * likely computes the record's own min/max fields in place from that
- * context value - then folds `record`'s `Vec` at +0x0 into a running
+ * clear: calls `fn_8012C4F0(record, messageTexCacheGeneration)`, now
+ * landed TRUE 100% - real behavior is NOT computing min/max (the earlier
+ * guess here was wrong): it adds `messageTexCacheGeneration` into each
+ * of `record`'s own variable-size sub-entries' `+0xE` u16 field, the
+ * same class of index-fixup pass 2 above does for its own record type -
+ * then folds `record`'s `Vec` at +0x0 into a running
  * elementwise MIN at `*outVecA` and its `Vec` at +0x10 into a running
  * elementwise MAX at `*outVecB`; bit set: instead ORs `6` into the
  * record's own `+0xC` byte and `1` into the header's own `+0x0` byte,
@@ -142,8 +144,9 @@ extern f32 lbl_8029FEF4;
  * gap (see kero_permuter_playbook's "never trust the printed score
  * alone" rule) - reverted, not landed. Not chased further.
  * Real struct/field names beyond `g_renderState`'s 2 already-confirmed
- * fields are unconfirmed, and `fn_8012DA44`/`fn_8012D658`/`fn_8012C4F0`'s
- * own bodies are still opaque `extern` calls. Sole confirmed caller:
+ * fields are unconfirmed, and `fn_8012DA44`/`fn_8012D658`'s own bodies
+ * are still opaque `extern` calls (`fn_8012C4F0` now landed, see its
+ * own file). Sole confirmed caller:
  * game/fn_8013B968.c (as `fn_8013B5C4(data, dataSize, &node->vecA,
  * &node->vecB)`).
  */
