@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
@@ -8,7 +9,7 @@
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 extern u16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices. CORRECTED
                                      * 2026-09-10 (was s16): retail's own disasm reads this array via
@@ -208,7 +209,7 @@ s32 StartNewGameSetup(void) {
                 M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
                 {
                     f32 adjusted;
-                    fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) roundData + 0x38, &adjusted, heightTarget);
+                    fn_800CB8D8((s32) g_actorManager->field0x1C, (u8 *) roundData + 0x38, &adjusted, heightTarget);
                     M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
                 }
             }

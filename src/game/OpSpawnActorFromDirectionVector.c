@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
@@ -26,7 +27,7 @@
  * this call site's own use as `> lbl_8029CF9C` genuinely depends on. */
 extern f32 fn_80140E6C(void *dir);
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029CF9C;
@@ -66,7 +67,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
 void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     u8 *obj1 = (u8 *) listI[-2];
-    void *pool = g_actorManager;
+    ActorManager *pool = g_actorManager;
     u8 *obj2 = (u8 *) listI[-1];
 
     if (obj1 == NULL || obj2 == NULL) {
