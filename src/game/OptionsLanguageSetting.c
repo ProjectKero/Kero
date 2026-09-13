@@ -22,7 +22,7 @@ extern u32 lbl_801436A0[4];
  * args read here, rest as f32 - likely read internally by SetScreenFadeOverlayThresholds
  * through the `d` pointer both call sites pass this same array as). */
 extern u32 lbl_801436B0[8];
-extern f32 lbl_8029CBE4;
+extern f32 kHalf2;
 extern f32 lbl_8029CC04;
 
 /* Phase 8: the Options-menu-reachable "change language" screen - confirmed
@@ -86,7 +86,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
 
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
                             lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
-                            lbl_8029CBE4, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
+                            kHalf2, lbl_8029CC04); /* arg7 = &lbl_801436B0 itself (a pointer) per this exact call site's real disasm */
             }
             SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
             item->initialized += 1;

@@ -24,7 +24,7 @@ extern u32 lbl_801436A0[4];
  * size is confirmed correct either way (the next real symbol,
  * lbl_801436D0, starts exactly at +0x20 with no gap). */
 extern u32 lbl_801436B0[8];
-extern f32 lbl_8029CBE4;
+extern f32 kHalf2; /* 0.5f - a distinct .sdata2 literal-pool constant from the .sdata kHalf (RenderSlotItems.c etc.) - see game/HubTransitionUpdate.c's own extern comment */
 extern f32 lbl_8029CC04;
 
 /**
@@ -86,7 +86,7 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
                     lbl_801436B0[2], lbl_801436B0[1], lbl_801436B0[0], lbl_801436B0,
-                    lbl_8029CBE4, lbl_8029CC04);
+                    kHalf2, lbl_8029CC04);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         M2C_FIELD(item, u8 *, 2) = 1;
     }

@@ -29,7 +29,7 @@ extern f32 g_menuCursorScaleMax;
 extern f32 g_menuCursorScaleMin;
 extern f32 g_menuHighlightScaleSpeed;
 
-extern f32 lbl_8029CBE4; /* 0.5f - box-center-average constant, also used by game/MainMenuState.c's own grow/shrink clamp */
+extern f32 kHalf2; /* 0.5f - box-center-average constant, also used by game/MainMenuState.c's own grow/shrink clamp */
 extern f32 lbl_8029CBFC; /* 0.05f - the title/press-start pulse's amplitude */
 extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when g_use60HzUpdate==0 */
 extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 */
@@ -138,8 +138,8 @@ typedef struct HubRect {
  * risk a byte regression for the sake of tidiness.
  */
 static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
-    f32 centerX = lbl_8029CBE4 * (box->x0 + box->x1);
-    f32 centerY = lbl_8029CBE4 * (box->y0 + box->y1);
+    f32 centerX = kHalf2 * (box->x0 + box->x1);
+    f32 centerY = kHalf2 * (box->y0 + box->y1);
     f32 center[2];
 
     center[0] = centerX;
