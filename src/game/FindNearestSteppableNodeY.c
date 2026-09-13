@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/QueryCollisionTreeRange.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 extern f32 lbl_8029ED5C;
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
@@ -28,7 +29,8 @@ static f32 PsAbs(register f32 x) {
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
  * sized box, with extra `lbl_8029ED84` padding on the Y axis only) against
- * `g_actorManager`'s own root node (`*(g_actorManager+0x10)`) with type
+ * `g_actorManager`'s own root node (`g_actorManager->poolNodeListHead`,
+ * see include/game/ActorManager.h) with type
  * mask 0x104, then walks the returned singly-linked node list (each via
  * its own `+0x1C` field) looking for the node whose Y-axis "value"
  * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
@@ -95,7 +97,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     qMin[2] = pos[2] - radius;
     qMax[2] = pos[2] + radius;
 
-    list = QueryCollisionTreeRange(*(void **) ((u8 *) g_actorManager + 0x10), qMin, qMax, 0x104);
+    list = QueryCollisionTreeRange(g_actorManager->poolNodeListHead, qMin, qMax, 0x104);
     if (list == NULL) {
         return 0;
     }

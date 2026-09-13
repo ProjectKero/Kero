@@ -10,8 +10,9 @@
 #include "game/fn_8013B860.h"
 #include "game/fn_8013B968.h"
 #include "game/fn_8012C2B0.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
  /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
  /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
  /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
@@ -57,16 +58,16 @@ typedef struct {
  * finishing with fn_8012C2B0(actor, 0).
  */
 void *AllocRenderSlotFromKey(void *a, s32 key) {
-    void *mgr = g_actorManager;
+    ActorManager *mgr = g_actorManager;
     void *link;
     void *actor;
     void *obj;
     RawWords3 vecA;
     RawWords3 vecB;
 
-    link = fn_8013B4D0(*(void **) ((u8 *) mgr + 0x60), (const char *) key, &vecA, &vecB);
+    link = fn_8013B4D0(mgr->renderSlotLookupTable, (const char *) key, &vecA, &vecB);
     if (link != NULL) {
-        void *rec = fn_8013B410(*(void **) ((u8 *) mgr + 0x60), (const char *) key, (u32 *) ((u8 *) link + 0x50));
+        void *rec = fn_8013B410(mgr->renderSlotLookupTable, (const char *) key, (u32 *) ((u8 *) link + 0x50));
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
@@ -76,11 +77,11 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
             s32 off1 = *(s32 *) (blob + 4);
             s32 off2 = *(s32 *) (blob + 8);
 
-            link = fn_8013B968(*(void **) ((u8 *) mgr + 0x60), (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
+            link = fn_8013B968(mgr->renderSlotLookupTable, (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                void *rec = fn_8013B860(*(void **) ((u8 *) mgr + 0x60), (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
+                void *rec = fn_8013B860(mgr->renderSlotLookupTable, (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 
@@ -88,13 +89,13 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
         }
     }
 
-    actor = AllocActorSlot(*(void **) ((u8 *) mgr + 0x48));
+    actor = AllocActorSlot(mgr->actorPool);
     *(RawWords3 *) ((u8 *) actor + 0x20) = vecA;
     *(RawWords3 *) ((u8 *) actor + 0x2c) = vecB;
     *(s16 *) ((u8 *) actor + 0x14) = 0;
     *(s8 *) ((u8 *) actor + 0x16) = 4;
 
-    LinkPoolNode(*(void **) ((u8 *) g_actorManager + 0x10), actor);
+    LinkPoolNode(g_actorManager->poolNodeListHead, actor);
 
     obj = AllocExtraBuffer(actor, 0x180, 0);
     {
