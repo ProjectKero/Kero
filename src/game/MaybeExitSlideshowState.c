@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/MaybeExitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
@@ -7,7 +8,7 @@
 #include "game/fn_800BC7EC.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and game/MaybeExitVsSetupState.c's own lbl_8029C100) */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/MaybeExitVsArenaState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
@@ -7,7 +8,7 @@
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global, see game/MaybeInitVsArenaState.c's own extern comment. Retyped from void* to VsArenaSetupState* 2026-09-11 once game/MaybeUpdateVsArenaState.c confirmed the real struct type (include/game/UpdateVsArenaSetupState.h) - most of the fields THIS function reads (+0x65..0x80) still aren't individually named there yet, kept as raw offset casts below. */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 #include "game/LevelTransitionParams.h"
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800C4CA4
