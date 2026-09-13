@@ -981,10 +981,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg38.c"),
             Object(Matching, "game/ReturnThirdArg39.c"),
             Object(Matching, "game/ReturnThirdArg40.c"),
-            Object(Matching, "game/QuintupledTriStream2.c"),
-            Object(Matching, "game/QuadrupledTriStream2.c"),
-            Object(Matching, "game/DrawUnrolledTripledSmallTriStream2.c"),
-            Object(Matching, "game/DrawUnrolledDoubledTriStream.c"),
+            Object(Matching, "game/QuintupledTriStream2.c"),  # Fused from the address-contiguous QuintupledTriStream2.c + QuadrupledTriStream2.c + DrawUnrolledTripledSmallTriStream2.c + DrawUnrolledDoubledTriStream.c - a 2nd, separate small-record (3-field/6-byte POS/NRM/CLR0) GX_TRIANGLES-stream family at a different address than the QuintupledTriStream/QuadrupledTriStream/etc. "1" originals (byte-identical shape, per each function's own doc comment), replication factor descending 5/4/3/2. The "Draw"-prefixed 2 keep that prefix and the "Quintupled"/"Quadrupled" 2 don't, matching this project's existing (if inconsistent) naming for the sibling "1" family - not changed here. All 4 were already TRUE 100% individually - confirmed raw_bytes_match-identical and fuzzy_match_percent-unchanged (100.0 -> 100.0) pre/post merge.
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(Matching, "game/sweep/sweep_800BA768.c"),
             Object(Matching, "game/HistoryRingBuffer.c"),
