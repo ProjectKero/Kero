@@ -965,6 +965,9 @@ game/AppendTimedEventCluster_8005ACE4.c:
 game/fn_8005ADB8.c:
 	.text       start:0x8005ADB8 end:0x8005ADF4
 
+game/fn_8005ADF4.c:
+	.text       start:0x8005ADF4 end:0x8005AE28
+
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AEE8
 
