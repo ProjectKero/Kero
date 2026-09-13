@@ -23,7 +23,7 @@ extern void *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];  /* shared fade-state struct, see game/MaybeDrawVsSetupWizard.c */
+#include "game/FadeState.h"
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
@@ -497,7 +497,7 @@ void MaybeInitVsSetupState(void) {
                 *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
 
     if (g_prevGameStateIndex != 0xC) {
         MaybeSetAmbientSoundChannel(0, 0);

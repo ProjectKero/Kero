@@ -18,7 +18,7 @@ extern s32 g_frameUpdateSuspended;
 extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];  /* shared fade-state struct */
+#include "game/FadeState.h"
 extern VsSetupStringTable *g_activeVsSetupStringTable;     /* real shape CONFIRMED 2026-09-11 - only its own `modeDescription[2]` field (the Sudden-Death ruleset blurb) is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument, see include/game/LanguageStringTables.h */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
@@ -201,7 +201,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-        if (g_fadeState[0] != 0) {
+        if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
 

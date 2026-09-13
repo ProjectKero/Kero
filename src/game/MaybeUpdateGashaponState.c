@@ -19,7 +19,7 @@ extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entrie
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
+#include "game/FadeState.h"
 extern f32 lbl_8029E020;
 extern f32 lbl_8029E024;
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED via game/DrawHolePreviewModeSelector.c/include/game/LanguageStringTables.h */
@@ -222,7 +222,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         if (g_screenFadeOverlay.kind != 0) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-        if (g_fadeState[0] != 0) {
+        if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

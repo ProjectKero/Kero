@@ -35,7 +35,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 extern BottleCapEntry *g_activeBottleCapTable;
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState; /* sibling flag byte, same shape as g_screenFadeOverlay */
+#include "game/FadeState.h"
 
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
@@ -301,7 +301,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState != 0) {
+    if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
 

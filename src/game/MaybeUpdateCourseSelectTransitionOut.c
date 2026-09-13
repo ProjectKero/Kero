@@ -5,8 +5,8 @@
 #include "game/GameState.h"
 #include "game/sweep_8013F710.h"
 #include "game/fn_8013F718.h"
+#include "game/FadeState.h"
 
-extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
 extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to fn_8013F718 */
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_8013F718 */
@@ -75,11 +75,11 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
     if (state->phaseEntered == 0) {
         f32 zero = lbl_8029D390;
         state->phaseEntered = 1;
-        fn_8013F718(g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
-        fn_8013F710((s8 *) g_fadeState, 1);
+        fn_8013F718(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
+        fn_8013F710((s8 *) &g_fadeState, 1);
     }
 
-    if (*(f32 *) (g_fadeState + 4) >= *(f32 *) (g_fadeState + 8)) {
+    if (g_fadeState.elapsed >= g_fadeState.duration) {
         switch (state->pendingTransitionKind) {
         case 3:
             break;

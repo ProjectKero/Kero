@@ -18,7 +18,7 @@ extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&lbl_80262AD8[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
 
 extern s32 lbl_8014A9E0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own colorStart slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_screenFadeOverlay for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
@@ -183,6 +183,6 @@ void MaybeInitBottleCapState(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
                 lbl_8014A9F0[2], lbl_8014A9F0[1], lbl_8014A9F0[0], lbl_8014A9F0, 1.0f, 0.5f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 7);
 }

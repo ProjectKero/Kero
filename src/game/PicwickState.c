@@ -12,6 +12,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_800C5A74.h"
+#include "game/FadeState.h"
 
 /* Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
@@ -283,7 +284,6 @@ void MaybeInitPicwickState(void) {
     extern void *g_screenFadeOverlay;
     extern void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *colorStart, s32 *colorEnd, s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
     extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType);
-    extern s8 g_fadeState;
     extern f32 lbl_8029DBA8;
     extern f32 lbl_8029DBB0;
     extern f32 lbl_8029DBD4;
@@ -566,6 +566,6 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(g_screenFadeOverlay, u8 *, 3) = (u8) (M2C_FIELD(g_screenFadeOverlay, u8 *, 3) | 1);
     SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
 
-    g_fadeState = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 6);
 }

@@ -38,7 +38,7 @@ extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whol
 extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* sibling fade-state struct's enable byte, shared likewise - real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte; the previous undersized `u8` declaration made MWCC wrongly treat it as SDA-eligible (a single `lbz .../stb ...@sda21` and a 1-instruction `li rX, ...@sda21` address materialization) where retail's real (non-SDA, too-big) symbol uses full lis/addi addressing and a cached base register across the loop - same class of bug as game/ShopStateUpdate.c's own identical fix. */
+#include "game/FadeState.h"
 
 extern void *g_padStatus;
 
@@ -740,8 +740,8 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         if (g_screenFadeOverlay.kind != 0) {
             MaybeAdvanceGrowState(&g_screenFadeOverlay, delta);
         }
-        if (g_fadeState[0] != 0) {
-            MaybeUpdateFadeState(g_fadeState, delta);
+        if (g_fadeState.phase != 0) {
+            MaybeUpdateFadeState(&g_fadeState, delta);
         }
     }
 
@@ -793,7 +793,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState[0] != 0) {
+    if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
 

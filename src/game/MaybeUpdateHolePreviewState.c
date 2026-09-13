@@ -32,7 +32,7 @@ extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this scree
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 
 /* NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
@@ -133,7 +133,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             if (g_screenFadeOverlay.kind != 0) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
-            if (g_fadeState[0] != 0) {
+            if (g_fadeState.phase != 0) {
                 fn_8013F0F0();
             }
 

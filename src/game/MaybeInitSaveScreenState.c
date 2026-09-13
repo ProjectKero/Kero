@@ -35,7 +35,7 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
 extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
@@ -218,7 +218,7 @@ void MaybeInitSaveScreenState(void) {
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 6);
     g_frameTimeNeedsReset = 1;
 }

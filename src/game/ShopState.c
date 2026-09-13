@@ -21,6 +21,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_800BDC50.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
 
 /**
  * @note Address: 0x80066540
@@ -189,7 +190,6 @@ void MaybeInitShopState(void) {
     extern void *lbl_8029C0D0;
     extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
-    extern u8 g_fadeState[0x40]; /* real symbol size is 0x40 (config/GKREB2/symbols.txt), NOT a lone byte - same undersized-declaration bug already fixed in game/ShopStateUpdate.c's own comment (an undersized single-byte `extern` makes MWCC wrongly treat it as SDA-eligible, `stb ...@sda21`, where retail's real too-big-for-sdata symbol uses full lis/addi addressing) */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
     extern s32 lbl_8014A290[4];   /* .rodata */
@@ -422,7 +422,7 @@ void MaybeInitShopState(void) {
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 5);
 }
 

@@ -13,7 +13,7 @@
 #include "game/AmbientSoundChannel.h"
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern u8 g_stateAssetTable[0xD0];
 extern void SetDvdReadMode(s32 mode);
 extern void SetSyncDvdRead(void);
@@ -73,7 +73,7 @@ void MaybeInitHolePreviewState(void) {
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
 
     saveSlot = (SaveSlotData *) g_currentSaveSlot;
     Thunk_800CC608(!(saveSlot->flags & 1));

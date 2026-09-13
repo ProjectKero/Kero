@@ -9,6 +9,7 @@
 #include "game/sweep_8013F710.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
 
 /* MaybeGetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/
@@ -18,7 +19,6 @@
  * real extra zero-extend this call site's own bytes don't have). */
 extern s32 MaybeGetEndingStateByte(void);
 
-extern u8 g_fadeState[0x40];
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
@@ -54,8 +54,8 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
         }
         return;
     }
-    if (g_fadeState[0] != 0) {
-        if (*(f32 *) (g_fadeState + 4) >= *(f32 *) (g_fadeState + 8)) {
+    if (g_fadeState.phase != 0) {
+        if (g_fadeState.elapsed >= g_fadeState.duration) {
             record->result = 1;
         } else {
             record->result = 0;
@@ -82,12 +82,12 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
     g_screenFadeOverlay.kind = 0;
-    fn_8013F684(g_fadeState, fn_800B9B10(5));
-    fn_8013F718(g_fadeState, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
-    fn_8013F710((s8 *) g_fadeState, 1);
+    fn_8013F684(&g_fadeState, fn_800B9B10(5));
+    fn_8013F718(&g_fadeState, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
+    fn_8013F710((s8 *) &g_fadeState, 1);
 
-    if (g_fadeState[0] == 1) {
-        g_fadeState[3] |= 1;
+    if (g_fadeState.phase == 1) {
+        g_fadeState.flags |= 1;
     }
 }
 

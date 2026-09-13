@@ -9,7 +9,7 @@
 #include "game/MaybeInitSoundTestState.h"
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern void *fn_800BDC50(void *ctx, f32 a, f32 b, f32 c); /* still-undecompiled, real role unconfirmed */
 extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
@@ -99,5 +99,5 @@ void MaybeInitSoundTestState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
 }

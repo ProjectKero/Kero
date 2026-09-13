@@ -24,7 +24,7 @@ extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
@@ -194,8 +194,8 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             MaybeAdvanceGrowState(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
-        if (g_fadeState[0] != 0) {
-            MaybeUpdateFadeState(g_fadeState, 1.0f / 30.0f);
+        if (g_fadeState.phase != 0) {
+            MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
@@ -224,7 +224,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-        if (g_fadeState[0] != 0) {
+        if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

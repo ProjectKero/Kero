@@ -10,7 +10,7 @@
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
@@ -89,8 +89,8 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             MaybeAdvanceGrowState(&g_screenFadeOverlay, 0.033333335f);
         }
-        if (g_fadeState[0] != 0) {
-            MaybeUpdateFadeState(g_fadeState, 0.033333335f);
+        if (g_fadeState.phase != 0) {
+            MaybeUpdateFadeState(&g_fadeState, 0.033333335f);
         }
     }
 
@@ -112,8 +112,8 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-        if (g_fadeState[0] != 0) {
-            fn_8013F0F0(g_fadeState);
+        if (g_fadeState.phase != 0) {
+            fn_8013F0F0((u8 *) &g_fadeState);
         }
 
         MaybeRestoreRenderState();

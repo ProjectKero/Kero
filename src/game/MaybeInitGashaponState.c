@@ -23,7 +23,7 @@ extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function re
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
+#include "game/FadeState.h"
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -282,7 +282,7 @@ void MaybeInitGashaponState(void) {
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
 
     MaybeSetAmbientSoundChannel(0, 5);
 }

@@ -7,7 +7,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern s32 kFadeColorOpaqueBlack[4];      /* {0,0,0,1.0f} - real pooled .rodata array, see game/MaybeInitLoadingScreenState.c's own copy */
 extern s32 kFadeColorTransparentBlack[4]; /* {0,0,0,0} */
@@ -78,7 +78,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
         SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
         g_screenFadeOverlay.flags |= 1;
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        g_fadeState[0] = 0;
+        g_fadeState.phase = 0;
     reset_and_advance:
         item->cursor = 0;
         item->promptScale = 0.0f;
@@ -123,7 +123,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
             SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
             g_screenFadeOverlay.flags |= 1;
             SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-            g_fadeState[0] = 0;
+            g_fadeState.phase = 0;
 
             if (item->initialized < 9) {
                 item->cursor++;

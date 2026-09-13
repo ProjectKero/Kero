@@ -22,7 +22,7 @@ extern s32 lbl_80262AD8[640];
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct */
+#include "game/FadeState.h"
 
 extern void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 
@@ -493,7 +493,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState[0] != 0) {
+    if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
 

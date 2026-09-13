@@ -18,7 +18,7 @@ extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct */
+#include "game/FadeState.h"
 
 extern s32 kFadeColorBlackOpaqueVsArena[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's kFadeColorBlackOpaqueScorecard/kFadeColorBlackTransparentScorecard pair */
 extern s32 kFadeColorBlackTransparentVsArena[4]; /* .rodata fade-threshold color quad, see kFadeColorBlackOpaqueVsArena */
@@ -326,6 +326,6 @@ void MaybeInitVsArenaState(void) {
                 kFadeColorBlackTransparentVsArena[2], kFadeColorBlackTransparentVsArena[1], kFadeColorBlackTransparentVsArena[0], kFadeColorBlackTransparentVsArena, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     fn_8012ED64(0x1F, 0xF, 8, 4);
 }

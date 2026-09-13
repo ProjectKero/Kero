@@ -8,7 +8,7 @@
 #include "game/DrawScreenFadeOverlay.h"
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void MaybeUpdateSoundTestSelection(void *soundTestState, s32 elapsedFrames); /* the menu's own input/selection-scrolling logic, see game/MaybeUpdateSoundTestSelection.c */
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
@@ -74,8 +74,8 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState[0] != 0) {
-        fn_8013F0F0(g_fadeState);
+    if (g_fadeState.phase != 0) {
+        fn_8013F0F0((u8 *) &g_fadeState);
     }
 
     MaybeRestoreRenderState();

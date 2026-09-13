@@ -12,7 +12,7 @@
 extern void *g_actorManager;
 extern u8 g_frameTimeNeedsReset;
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40];
+#include "game/FadeState.h"
 extern void fn_800BB260(void); /* real void(void) - see game/MaybeExitSlideshowState.c's own extern comment for the confirmation history */
 extern void fn_800BC7EC(void);
 extern void SetDvdReadMode(s32 mode);
@@ -90,7 +90,7 @@ void MaybeInitSlideshowState(void) {
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
 
     MaybeSetAmbientSoundChannel(0, 3);
 

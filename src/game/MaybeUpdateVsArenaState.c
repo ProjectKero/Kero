@@ -14,7 +14,7 @@ extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's 
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct, see game/CharacterSelectState.c's own extern comment */
+#include "game/FadeState.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
 /* All 4 still-unclaimed - real bodies not independently decompiled yet.
@@ -152,7 +152,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-        if (g_fadeState[0] != 0) {
+        if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
         MaybeRestoreRenderState();

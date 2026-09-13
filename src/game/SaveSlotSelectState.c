@@ -64,7 +64,7 @@ extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct - real symbol size is 0x40 (config/GKREB2/symbols.txt), not a lone byte; see game/ShopState.c's own comment for the undersized-extern SDA miscompile this avoids */
+#include "game/FadeState.h"
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
@@ -289,7 +289,7 @@ void MaybeInitSaveSlotSelectState(void) {
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 3);
     g_frameTimeNeedsReset = 1;
 }
@@ -482,8 +482,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (g_screenFadeOverlay.kind != 0) {
             MaybeAdvanceGrowState(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
-        if (g_fadeState[0] != 0) {
-            MaybeUpdateFadeState(g_fadeState, 1.0f / 30.0f);
+        if (g_fadeState.phase != 0) {
+            MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
     }
 
@@ -495,7 +495,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState[0] != 0) {
+    if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
     MaybeRestoreRenderState();

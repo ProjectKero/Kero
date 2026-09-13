@@ -57,7 +57,7 @@ extern f32 lbl_8029DBC8;
  * reconciled across files, out of this function's own scope - kept as
  * ground truth requires here. */
 #include "game/ScreenFadeOverlay.h"
-extern s8 g_fadeState;
+#include "game/FadeState.h"
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
  * 4, see game/PicwickMenuGrid.c's own top comment for the full screen
@@ -253,7 +253,7 @@ void fn_8005DD34(void *state) {
     if (g_screenFadeOverlay.kind != 0) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
-    if (g_fadeState != 0) {
+    if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
 

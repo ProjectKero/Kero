@@ -18,7 +18,7 @@ extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardS
 
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
-extern u8 g_fadeState[0x40]; /* shared fade-state struct */
+#include "game/FadeState.h"
 extern s32 kFadeColorBlackOpaqueScorecard[4];  /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
 extern s32 kFadeColorBlackTransparentScorecard[4];
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
@@ -439,7 +439,7 @@ void MaybeInitScorecardState(void) {
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState[0] = 0;
+    g_fadeState.phase = 0;
     MaybeSetAmbientSoundChannel(0, 0xE);
 
     g_frameTimeNeedsReset = 1;
