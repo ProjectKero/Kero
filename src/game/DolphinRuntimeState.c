@@ -45,7 +45,7 @@ FadeState g_fadeState; /* was u8 g_fadeState[0x40] - see include/game/FadeState.
                          * begins (see FadeState.h's own comment / game/HubTransitionUpdate.c). */
 ScreenFadeOverlay g_screenFadeOverlay;
 u8 lbl_802625C0[0xC];
-u8 g_levelTransitionParams[0xAC];
+LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
 u8 lbl_80262678[0x40];
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
 FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */

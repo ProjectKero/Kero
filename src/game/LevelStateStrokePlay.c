@@ -247,15 +247,15 @@ void InitLevelStateStrokePlay(void) {
 
     fn_80134AC8((void *) (*(s32 *) ((u8 *) g_actorManager + 0x44)), 0, 0xDD, 0x2B, 0x13, 4, 0);
 
-    ctx[0x85F0] = g_levelTransitionParams[1];
-    ctx[0x85F1] = g_levelTransitionParams[0];
+    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
+    ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     for (channel = 7; channel >= 4; channel--) {
         fn_800CC804(channel);
     }
 
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams[1]], 1, (s32) fn_800905C0);
+    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
     MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
 
     {
@@ -276,15 +276,15 @@ void InitLevelStateStrokePlay(void) {
 
     {
         u8 controllerType = ((SaveSlotData *) g_currentSaveSlot)->controllerType;
-        g_levelTransitionParams[0xE] = controllerType;
-        g_levelTransitionParams[0x32] = controllerType;
+        g_levelTransitionParams.players[0].fieldA = controllerType;
+        g_levelTransitionParams.players[1].fieldA = controllerType;
     }
 
     ctx[0xC] = 0;
     {
-        u8 *record = g_levelTransitionParams;
+        u8 *record = (u8 *) &g_levelTransitionParams;
 
-        for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
+        for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
             fn_80008058(ctx, i, record + 4);
             record += 0x24;
             ctx[0xC] = (u8) (ctx[0xC] + 1);
@@ -373,8 +373,8 @@ void InitLevelStateStrokePlay(void) {
     /* Per-player character/costume claim - back to lbl_801677F8, the SAME
      * table Attract Mode's own init uses (see this function's own top
      * comment). */
-    for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
-        u8 pick = lbl_8016E4A8[g_levelTransitionParams[4 + i]];
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        u8 pick = lbl_8016E4A8[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
             fn_800CC770(i + 4, pick);
         }

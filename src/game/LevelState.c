@@ -170,9 +170,9 @@ void InitLevelState(void) {
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;
-    ctx[0x85F0] = g_levelTransitionParams[1];
-    ctx[0x85F1] = g_levelTransitionParams[0];
-    *(s32 *) (ctx + 0x85F4) = fn_800A4AD8(ctx + 0x10000, g_levelTransitionParams);
+    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
+    ctx[0x85F1] = g_levelTransitionParams.exitReason;
+    *(s32 *) (ctx + 0x85F4) = fn_800A4AD8(ctx + 0x10000, &g_levelTransitionParams);
 
     if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_currentSaveSlot + 0x41) == 0) {
         ctx[0] = 8;

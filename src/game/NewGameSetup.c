@@ -162,7 +162,7 @@ void SeedNewGameRandomOrder(void) {
  * the exact same big-endian `u16` flags word every other site (game/
  * CharacterSelectState.c, game/ForwardLevelTransitionFlagBits.c) already
  * treats offset 0x96 as, just written as a plain `= 1` assignment here
- * instead of those sites' own `|=`. Fixed to `*(u16 *) &g_levelTransitionParams[0x96] = 1;`
+ * instead of those sites' own `|=`. Fixed to `g_levelTransitionParams.flags = 1;`
  * Also found and fixed while re-deriving this function from scratch: the
  * "clear g_levelTransitionParams[4..0x94)" step is a real `bl memset`
  * call in retail (`memset(&g_levelTransitionParams[4], 0, 0x90)`), not a
@@ -220,29 +220,29 @@ s32 StartNewGameSetup(void) {
 
         entry = &lbl_8016E850[lbl_8029C15C[0] * 0x2C];
 
-        *(u16 *) &g_levelTransitionParams[0x96] = 1;
-        g_levelTransitionParams[0x95] = entry[1];
-        g_levelTransitionParams[0x94] = entry[2];
-        g_levelTransitionParams[2] = 1;
-        memset(&g_levelTransitionParams[4], 0, 0x90);
+        g_levelTransitionParams.flags = 1;
+        g_levelTransitionParams.mode1 = entry[1];
+        g_levelTransitionParams.mode0 = entry[2];
+        g_levelTransitionParams.playerCount = 1;
+        memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
         randomValue = MTRandomSmall();
         startHoleIndex = (u8) (randomValue % 0x1B);
         startHole = lbl_8016E73C[startHoleIndex];
 
-        g_levelTransitionParams[0xC] = -1;
-        g_levelTransitionParams[5] = 0;
-        g_levelTransitionParams[0xD] = 0;
-        g_levelTransitionParams[4] = startHole;
-        g_levelTransitionParams[6] = lbl_8016E758[startHole];
-        *(s32 *) &g_levelTransitionParams[0x10] = 0;
-        g_levelTransitionParams[0xAB] = -1;
-        g_levelTransitionParams[0xAA] = -1;
-        g_levelTransitionParams[0xA9] = -1;
-        g_levelTransitionParams[0xA8] = -1;
-        g_levelTransitionParams[0] = 6;
+        g_levelTransitionParams.players[0].field8 = -1;
+        g_levelTransitionParams.players[0].unk1 = 0;
+        g_levelTransitionParams.players[0].unk9 = 0;
+        g_levelTransitionParams.players[0].id = startHole;
+        g_levelTransitionParams.players[0].field2 = lbl_8016E758[startHole];
+        g_levelTransitionParams.players[0].score = 0;
+        g_levelTransitionParams.rank[3] = -1;
+        g_levelTransitionParams.rank[2] = -1;
+        g_levelTransitionParams.rank[1] = -1;
+        g_levelTransitionParams.rank[0] = -1;
+        g_levelTransitionParams.exitReason = 6;
         lbl_8029C070 = (s16) entry[0];
-        g_levelTransitionParams[1] = entry[0];
+        g_levelTransitionParams.courseIndex = entry[0];
         lbl_8029C090 = 1;
         g_gameStateFlags |= 0x1000;
         g_nextGameStateIndex = GAME_STATE_LOGO;

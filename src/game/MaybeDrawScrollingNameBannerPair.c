@@ -123,15 +123,15 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
      * quad blocks above, not at function entry) - kept live in a callee-
      * saved register (r25) for the rest of the function from this point
      * on, not read at the top before the null check. */
-    rank2 = g_levelTransitionParams[0x28];
+    rank2 = g_levelTransitionParams.players[1].id;
 
     progress = lbl_8029EC08 * *(f32 *) (widget + 0x40);
     if (progress < lbl_8029EC0C) {
         ratio = lbl_8029EC10 - (progress / lbl_8029EC0C);
-        fn_800A5C34(lbl_80173040 + 0x10 + (g_levelTransitionParams[4] * 0x18), lbl_8029EC10, lbl_8029EC14 * ratio);
+        fn_800A5C34(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10, lbl_8029EC14 * ratio);
         fn_800A5C34(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10, lbl_8029EC18 * ratio);
     } else {
-        fn_800A5E64(lbl_80173040 + 0x10 + (g_levelTransitionParams[4] * 0x18), lbl_8029EC10);
+        fn_800A5E64(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10);
         fn_800A5E64(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10);
     }
 
@@ -195,7 +195,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         s32 aHalf, bHalf, sum;
         s32 lang;
 
-        rank1 = g_levelTransitionParams[4];
+        rank1 = g_levelTransitionParams.players[0].id;
         SetFontAtlas(0);
         MaybeBindTextRenderState();
         fn_801397D0(&lbl_8029BDA0, 6, weights, progress);

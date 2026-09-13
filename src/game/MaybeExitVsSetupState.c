@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup; own stride-0x24 per-player array starts at +4, confirmed via game/ResultsState.c/game/ScorecardStateUpdate.c/game/CharacterSelectState.c */
+#include "game/LevelTransitionParams.h"
 extern void *lbl_8029C100; /* the VS-Setup state's own private blob pointer, size 0x8 per symbols.txt (only the pointer word confirmed used here) - sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 */
 extern void *g_actorManager;
 
@@ -71,7 +71,7 @@ extern void ClearPadSlotFlags(s32 slot);
  */
 void MaybeExitVsSetupState(void) {
     u8 *slot;
-    u8 *player = g_levelTransitionParams + 4;
+    u8 *player = (u8 *) &g_levelTransitionParams + 4;
     u8 zero;
     s32 i;
 

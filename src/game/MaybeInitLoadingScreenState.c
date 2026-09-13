@@ -9,7 +9,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup */
+#include "game/LevelTransitionParams.h"
 extern void *g_actorManager;
 extern void MaybeInitSoundEngineState(void); /* defined game/InitSoundEngineState.c */
 extern void fn_800BB260(void); /* real 0-arg signature, see game/MaybeExitSaveScreenState.c's own extern comment */
@@ -79,7 +79,7 @@ void MaybeInitLoadingScreenState(void) {
     s32 colorStart[4];
     s32 colorEnd[4];
 
-    memset(g_levelTransitionParams, 0, 0xAC);
+    memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeResetActorManager(g_actorManager);
     fn_800BB260();
     fn_800BC7EC();

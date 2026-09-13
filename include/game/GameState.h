@@ -2,6 +2,7 @@
 #define _GAME_GAMESTATE
 
 #include <dolphin/types.h>
+#include "game/LevelTransitionParams.h"
 
 /* Opaque function-pointer type for g_gameStates' entries: storage-only, cast
  * to whatever real signature each call site needs (see below) - never
@@ -1134,7 +1135,7 @@ extern void* g_levelData;
  * InitLevelState (bytes 0/1) and receiving each player's final
  * position/rotation/customization + placement once ExitLevelState
  * tears the level down - a level-transition parameter/results block shared
- * across state transitions, not itself part of g_levelData's blob. */
-extern u8 g_levelTransitionParams[0xAC];
+ * across state transitions, not itself part of g_levelData's blob. Real
+ * struct definition: include/game/LevelTransitionParams.h. */
 
 #endif

@@ -21,7 +21,7 @@
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
+#include "game/LevelTransitionParams.h"
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 
@@ -156,12 +156,12 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 
             if (new_var->pendingAction == 1) {
                 s32 argList[2];
-                memset(g_levelTransitionParams, 0, 0xAC);
+                memset(&g_levelTransitionParams, 0, 0xAC);
                 argList[0] = 1;
                 argList[1] = 1;
                 OpStartChampionOrStrokePlayPreset(NULL, &argList[1]);
             } else {
-                memset(g_levelTransitionParams, 0, 0xAC);
+                memset(&g_levelTransitionParams, 0, 0xAC);
                 *((u8 *) g_currentSaveSlot + 0x42) |= 0x40;
                 g_nextGameStateIndex = 3;
                 g_gameStateFlags |= 0x1000;

@@ -199,24 +199,24 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list) {
     record->result = -1;
 
     if (listI[-1] < 0) {
-        g_levelTransitionParams[0xAB] = -1;
-        g_levelTransitionParams[0xAA] = -1;
-        g_levelTransitionParams[0xA9] = -1;
-        g_levelTransitionParams[0xA8] = -1;
-        g_levelTransitionParams[0x2] = 0;
+        g_levelTransitionParams.rank[3] = -1;
+        g_levelTransitionParams.rank[2] = -1;
+        g_levelTransitionParams.rank[1] = -1;
+        g_levelTransitionParams.rank[0] = -1;
+        g_levelTransitionParams.playerCount = 0;
         return;
     }
 
     {
-        s32 count = g_levelTransitionParams[0x2];
+        s32 count = g_levelTransitionParams.playerCount;
 
         if (count < 4) {
-            g_levelTransitionParams[0x2] = (u8) (count + 1);
+            g_levelTransitionParams.playerCount = (u8) (count + 1);
         } else {
             count = 3;
         }
 
-        g_levelTransitionParams[count + 0xA8] = (u8) listI[-1];
+        g_levelTransitionParams.rank[count] = (u8) listI[-1];
         record->result = count;
     }
 }
@@ -274,6 +274,6 @@ void MaybeShiftMessageChannelHistory(void) {
  */
 void OpSetLevelTransitionByte(ActorEventRecord *record, void *list) {
 
-    *(u16 *) (g_levelTransitionParams + 0x96) |= 0x4;
-    g_levelTransitionParams[0x28] = (u8) ARG(s32, 1);
+    g_levelTransitionParams.flags |= 0x4;
+    g_levelTransitionParams.players[1].id = (u8) ARG(s32, 1);
 }

@@ -75,16 +75,16 @@ void MaybeExitLevelStateAttractMode(void) {
     fn_80042700();
     fn_8008A5BC((u8 *) g_levelData, g_actorManager);
 
-    *(s8 *) (g_levelTransitionParams + 0xAB) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xAA) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xA9) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xA8) = -1;
-    *(s32 *) (g_levelTransitionParams + 0xA4) = 0;
-    *(s32 *) (g_levelTransitionParams + 0xA0) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x9C) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x98) = 0;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA9) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA8) = -1;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA4) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA0) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
 
-    dst = g_levelTransitionParams;
+    dst = (u8 *) &g_levelTransitionParams;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
 
@@ -107,13 +107,13 @@ void MaybeExitLevelStateAttractMode(void) {
             u8 finisherPlayerIndex = ctx[0x10 + j];
             PlayerRecord *player = (PlayerRecord *) (ctx + (s32) finisherPlayerIndex * 0xA0);
 
-            g_levelTransitionParams[0xA8 + count] = player->field0x17;
-            *(s32 *) (g_levelTransitionParams + 0x98 + count * 4) = player->field0x7C;
+            ((u8 *) &g_levelTransitionParams)[0xA8 + count] = player->field0x17;
+            *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98 + count * 4) = player->field0x7C;
             count += 1;
         }
 
-        rankOut = g_levelTransitionParams + count;
-        timeOut = (s32 *) (g_levelTransitionParams + count * 4);
+        rankOut = (u8 *) &g_levelTransitionParams + count;
+        timeOut = (s32 *) ((u8 *) &g_levelTransitionParams + count * 4);
         for (; count < (s32) ctx[0xC]; count++) {
             /* Real disasm quirk, kept faithful (same idiom
              * game/LevelStateExit.c's own equivalent loop documents): this

@@ -224,7 +224,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             s32 i;
             u8 *e;
 
-            if ((rec[0x14] != 0) || ((u8) (*g_levelTransitionParams - 4) <= 1U) || (*g_levelTransitionParams == 2)) {
+            if ((rec[0x14] != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail caches each 2+-use constant here into a local
                  * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
                  * implicit MTRandom-conversion magic-double bias - stay
@@ -355,7 +355,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
         if (mask & PAD_BUTTON_B) {
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
 
-            if ((rec[0x14] != 0) || ((u8) (*g_levelTransitionParams - 4) <= 1U) || (*g_levelTransitionParams == 2)) {
+            if ((rec[0x14] != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Byte-identical block to case 0's own B-button
                  * if-branch above - same constant-caching fix applies
                  * (confirmed via ground-truth disasm, identical

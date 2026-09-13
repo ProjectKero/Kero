@@ -2,7 +2,6 @@
 #include "game/GameState.h"
 #include "game/CourseSelectState.h"
 
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
 extern void *g_currentSaveSlot;
 extern s16 lbl_8029C070; /* real role/type unconfirmed */
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer, see game/CourseSelectStateInit.c's own comment */
@@ -42,7 +41,7 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer, see game/
  * choice itself. Not chased further.
  */
 void fn_80045D9C(s32 kind, s32 ctxOrId) {
-    g_levelTransitionParams[1] = 0xFF;
+    g_levelTransitionParams.courseIndex = 0xFF;
     if (kind == 0) {
         lbl_8029C070 = (s16) (ctxOrId + 8);
         *((u8 *) g_currentSaveSlot + 0x41) = 0;

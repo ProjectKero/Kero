@@ -152,7 +152,7 @@ void MaybeInitResultsState(void) {
         }
     }
 
-    switch ((s32) g_levelTransitionParams[2]) {
+    switch ((s32) g_levelTransitionParams.playerCount) {
     case 1: podiumBase = 9; break;
     case 2: podiumBase = 0; break;
     case 3: podiumBase = 2; break;
@@ -160,8 +160,8 @@ void MaybeInitResultsState(void) {
     default: podiumBase = 0; break;
     }
 
-    for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
-        s8 rank = (s8) g_levelTransitionParams[0xA8 + i];
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        s8 rank = (s8) g_levelTransitionParams.rank[i];
 
         if (rank >= 0) {
             void *rec = fn_80070E44((u8) rank);
@@ -171,19 +171,19 @@ void MaybeInitResultsState(void) {
                 *(f32 *) ((u8 *) rec + 0x40) = lbl_8016C3C0[podiumBase + i].b;
             }
 
-            if (g_levelTransitionParams[0] == 4 || g_levelTransitionParams[0] == 5) {
+            if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
                 s32 j;
 
-                for (j = 0; j < (s32) g_levelTransitionParams[2]; j++) {
-                    if (rank == (s8) g_levelTransitionParams[4 + j * 0x24]) {
-                        *(s32 *) (ctx + 0x98 + i * 4) = *(s32 *) (g_levelTransitionParams + 0x10 + j * 0x24);
+                for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
+                    if (rank == (s8) g_levelTransitionParams.players[j].id) {
+                        *(s32 *) (ctx + 0x98 + i * 4) = g_levelTransitionParams.players[j].score;
                     }
                 }
             }
         }
     }
 
-    ctx[3] = g_levelTransitionParams[3];
+    ctx[3] = g_levelTransitionParams.field3;
     *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
     fn_800BDC50(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
     fn_8012D284(viewport);
@@ -203,8 +203,8 @@ void MaybeInitResultsState(void) {
     }
     SetSyncDvdRead();
 
-    for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
-        u8 costume = lbl_8016C458[g_levelTransitionParams[4 + i * 0x24]];
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        u8 costume = lbl_8016C458[g_levelTransitionParams.players[i].id];
 
         /* Real bug fixed: was passing the raw record address instead of
          * dereferencing it - fn_800CCDE4's real signature takes a plain

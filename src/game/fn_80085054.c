@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include "game/GameState.h"
 
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
 extern void *g_currentSaveSlot;
 extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see game/ResultsStateExit.c's own comment */
 extern u8 lbl_80169560[]; /* 2-byte-stride lookup table, real size/shape unconfirmed */
@@ -45,10 +44,10 @@ void fn_80085054(void) {
     u8 idx;
     u8 *entry;
 
-    qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24, (_compare_function) fn_800850D0);
+    qsort(g_levelTransitionParams.players, g_levelTransitionParams.playerCount, 0x24, (_compare_function) fn_800850D0);
 
     idx = lbl_8029C040[5 + *((u8 *) g_currentSaveSlot + 0x41) * 2];
     entry = &lbl_80169560[idx * 2];
-    g_levelTransitionParams[0x94] = entry[0];
-    g_levelTransitionParams[0x95] = entry[1];
+    g_levelTransitionParams.mode0 = entry[0];
+    g_levelTransitionParams.mode1 = entry[1];
 }

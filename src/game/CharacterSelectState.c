@@ -45,7 +45,6 @@
 
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern f32 lbl_8029E540; /* 0.5 */
 extern f32 lbl_8029E544; /* 8.0 */
@@ -331,7 +330,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 s32 usedMask = 0;
                 s32 i;
 
-                lbl_802625C0[0] = g_levelTransitionParams[4];
+                lbl_802625C0[0] = g_levelTransitionParams.players[0].id;
                 lbl_802625C0[1] = (u8) -1;
                 lbl_802625C0[2] = 0;
                 lbl_802625C0[3] = (u8) ((lbl_802625C0[3] & ~0xE0) | ((state->targetIndex << 5) & 0xE0));
@@ -354,22 +353,22 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 }
 
                 lbl_8029C040 = lbl_802625C0;
-                *(s32 *) (g_levelTransitionParams + 0x10) = 0;
-                g_levelTransitionParams[0xD] = 0;
-                g_levelTransitionParams[5] = 0;
-                *(s32 *) (g_levelTransitionParams + 0x34) = 0;
-                g_levelTransitionParams[0x31] = 0;
-                g_levelTransitionParams[0x29] = 0;
-                *(s32 *) (g_levelTransitionParams + 0x58) = 0;
-                g_levelTransitionParams[0x55] = 0;
-                g_levelTransitionParams[0x4D] = 0;
-                *(s32 *) (g_levelTransitionParams + 0x7C) = 0;
-                g_levelTransitionParams[0x79] = 0;
-                g_levelTransitionParams[0x71] = 0;
-                g_levelTransitionParams[1] = lbl_802625C0[4];
+                g_levelTransitionParams.players[0].score = 0;
+                g_levelTransitionParams.players[0].unk9 = 0;
+                g_levelTransitionParams.players[0].unk1 = 0;
+                g_levelTransitionParams.players[1].score = 0;
+                g_levelTransitionParams.players[1].unk9 = 0;
+                g_levelTransitionParams.players[1].unk1 = 0;
+                g_levelTransitionParams.players[2].score = 0;
+                g_levelTransitionParams.players[2].unk9 = 0;
+                g_levelTransitionParams.players[2].unk1 = 0;
+                g_levelTransitionParams.players[3].score = 0;
+                g_levelTransitionParams.players[3].unk9 = 0;
+                g_levelTransitionParams.players[3].unk1 = 0;
+                g_levelTransitionParams.courseIndex = lbl_802625C0[4];
                 lbl_8029C070 = (s16) lbl_802625C0[4];
-                g_levelTransitionParams[0x94] = lbl_80169560[lbl_802625C0[5]][0];
-                g_levelTransitionParams[0x95] = lbl_80169560[lbl_802625C0[5]][1];
+                g_levelTransitionParams.mode0 = lbl_80169560[lbl_802625C0[5]][0];
+                g_levelTransitionParams.mode1 = lbl_80169560[lbl_802625C0[5]][1];
                 ((u8 *) g_currentSaveSlot)[0x41] = 0;
             }
 
@@ -391,14 +390,14 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
             }
         }
 
-        if (*(u16 *) (g_levelTransitionParams + 0x96) & 1) {
+        if (g_levelTransitionParams.flags & 1) {
             if (trgOr & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
                 soundId = 0x177;
-                *(u16 *) (g_levelTransitionParams + 0x96) &= ~1;
+                g_levelTransitionParams.flags &= ~1;
             }
         } else if (trgOr & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
             soundId = 0x177;
-            *(u16 *) (g_levelTransitionParams + 0x96) |= 1;
+            g_levelTransitionParams.flags |= 1;
         }
 
         if (state->selectedIndex != state->targetIndex) {
@@ -467,9 +466,9 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     }
 
     SetSyncDvdRead();
-    g_levelTransitionParams[0x94] = 0xFF; /* real store is a byte -1, not a word - see game/ActorEventHandlerCluster_8002A358.c's own +0x94/+0x95 field notes */
-    g_levelTransitionParams[0x95] = 0xFF;
-    *(u16 *) (g_levelTransitionParams + 0x96) = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
+    g_levelTransitionParams.mode0 = 0xFF; /* real store is a byte -1, not a word - see game/ActorEventHandlerCluster_8002A358.c's own +0x94/+0x95 field notes */
+    g_levelTransitionParams.mode1 = 0xFF;
+    g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
         s32 groupB[4]; /* real source: lbl_8014A9A0 */
@@ -527,8 +526,8 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
          * accesses). */
         input = 0;
         heldOr = 0;
-        rec = g_levelTransitionParams;
-        for (i = 0; i < (s8) g_levelTransitionParams[2]; i++) {
+        rec = (u8 *) &g_levelTransitionParams;
+        for (i = 0; i < (s8) g_levelTransitionParams.playerCount; i++) {
             s8 padSlot = (s8) rec[0xC];
             if (padSlot >= 0) {
                 input |= state->pads[(u32) padSlot]->trg;
@@ -591,7 +590,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
         MaybeFlushChannelState();
 
-        if (!(*(u16 *) (g_levelTransitionParams + 0x96) & 1)) {
+        if (!(g_levelTransitionParams.flags & 1)) {
             DrawColoredQuad(&lbl_8016D8E0[0], 1, (u32) -1);
             DrawColoredQuad(&lbl_8016D8E0[3], 1, tint);
         } else {

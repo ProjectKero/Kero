@@ -198,9 +198,9 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     u8 soundByte;
 
     lbl_8029C156 = (u8) ARG(s32, 1);
-    *(u16 *) (g_levelTransitionParams + 0x96) = 1;
-    g_levelTransitionParams[0x2] = 2;
-    memset(g_levelTransitionParams + 4, 0, 0x90);
+    g_levelTransitionParams.flags = 1;
+    g_levelTransitionParams.playerCount = 2;
+    memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
     lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0;
 
@@ -208,58 +208,58 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
         switch (lbl_8029C156) {
         case 0:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 1:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 2:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 3:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 4:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 1;
             break;
         case 5:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 6:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 7:
             flag = 1;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 8:
             flag = 0;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         case 9:
             flag = 0;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 1;
             break;
         case 10:
             flag = 0;
-            g_levelTransitionParams[0x95] = 2;
-            g_levelTransitionParams[0x94] = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
             break;
         }
     }
@@ -267,7 +267,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
     {
         s32 activeOffset = (flag ^ 1) * 0x24;
         s32 stateId = 0x1D;
-        u8 *base = g_levelTransitionParams;
+        u8 *base = (u8 *) &g_levelTransitionParams;
         s32 one;
         void *saveSlot;
         u8 *p4;

@@ -51,7 +51,7 @@ extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *marker, void *dst, void *src, f32 angle);
 
 extern void *g_actorManager;
-extern u8 g_levelTransitionParams[0xAC];
+#include "game/LevelTransitionParams.h"
 extern f32 lbl_8029C8D4;
 extern f32 lbl_8029C8D8; /* 0.0f */
 extern f32 lbl_8029C8DC;
@@ -240,7 +240,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
     marker = M2C_FIELD(actorManager, void **, 0xC);
 
-    if (((u8) g_levelTransitionParams[0] != 7) && (pad->trg & 0x1000)) {
+    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
         MaybePlayUISound(0x180);
         return 5;
     }

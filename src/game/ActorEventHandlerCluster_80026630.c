@@ -206,7 +206,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
 void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *list) {
     s32 *listI = (s32 *) list;
     u8 *src = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
-    u8 *base = g_levelTransitionParams;
+    u8 *base = (u8 *) &g_levelTransitionParams;
     u8 *cur = src;
     u8 *entry = base;
     s32 strideA = 0x1C;

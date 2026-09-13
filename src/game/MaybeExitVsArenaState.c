@@ -6,7 +6,7 @@
 
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global, see game/MaybeInitVsArenaState.c's own extern comment. Retyped from void* to VsArenaSetupState* 2026-09-11 once game/MaybeUpdateVsArenaState.c confirmed the real struct type (include/game/UpdateVsArenaSetupState.h) - most of the fields THIS function reads (+0x65..0x80) still aren't individually named there yet, kept as raw offset casts below. */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own extensive per-field writeup; own stride-0x24 per-player array starts at +4, confirmed via game/ResultsState.c/game/ScorecardStateUpdate.c/game/CharacterSelectState.c - this function WRITES into it (the inverse direction of game/MaybeExitVsSetupState.c, which reads it) */
+#include "game/LevelTransitionParams.h"
 extern void *g_actorManager;
 
 /**
@@ -57,12 +57,13 @@ void MaybeExitVsArenaState(void) {
 
     if (*(u8 *) ((u8 *) state + 0x42) != 0) {
         s32 i;
+        u8 reasonByte = (*(u8 *) ((u8 *) state + 0x65) != 0) ? 4 : 2;
 
-        g_levelTransitionParams[0] = (*(u8 *) ((u8 *) state + 0x65) != 0) ? 4 : 2;
-        g_levelTransitionParams[2] = *(u8 *) ((u8 *) state + 0x66) + 1;
+        g_levelTransitionParams.exitReason = reasonByte;
+        g_levelTransitionParams.playerCount = *(u8 *) ((u8 *) state + 0x66) + 1;
 
         for (i = 0; i < 4; i++) {
-            u8 *dest = &g_levelTransitionParams[4 + i * 0x24];
+            u8 *dest = (u8 *) g_levelTransitionParams.players + i * 0x24;
             u8 *holeInfo = (u8 *) state + i;
             u8 *perHoleExtra = (u8 *) state + i * 5;
             u8 outcome = holeInfo[0x78];

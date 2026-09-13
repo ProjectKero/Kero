@@ -159,7 +159,7 @@ void MaybeInitScorecardState(void) {
     memset(ctx, 0, 0x204);
     *(f32 *) (ctx + 0x14) = lbl_8029E234;
 
-    switch (g_levelTransitionParams[0]) {
+    switch (g_levelTransitionParams.exitReason) {
     case 4: ctx[0x18] = 1; break;
     case 5: ctx[0x18] = 2; break;
     default: ctx[0x18] = 0; break;
@@ -184,27 +184,27 @@ void MaybeInitScorecardState(void) {
         u8 *snd = (u8 *) g_currentSaveSlot;
 
         if (snd[0x41] == 0) {
-            g_levelTransitionParams[0x14] = 0; g_levelTransitionParams[0x38] = 0;
-            g_levelTransitionParams[0x15] = 0; g_levelTransitionParams[0x39] = 0;
-            g_levelTransitionParams[0x16] = 0; g_levelTransitionParams[0x3A] = 0;
-            g_levelTransitionParams[0x17] = 0; g_levelTransitionParams[0x3B] = 0;
+            g_levelTransitionParams.players[0].holeResults[0] = 0; g_levelTransitionParams.players[1].holeResults[0] = 0;
+            g_levelTransitionParams.players[0].holeResults[1] = 0; g_levelTransitionParams.players[1].holeResults[1] = 0;
+            g_levelTransitionParams.players[0].holeResults[2] = 0; g_levelTransitionParams.players[1].holeResults[2] = 0;
+            g_levelTransitionParams.players[0].holeResults[3] = 0; g_levelTransitionParams.players[1].holeResults[3] = 0;
         }
 
-        if (*(u32 *) (g_levelTransitionParams + 0x10) == *(u32 *) (g_levelTransitionParams + 0x34)) {
-            g_levelTransitionParams[snd[0x41] + 0x14] = 0;
-            g_levelTransitionParams[snd[0x41] + 0x38] = 0;
-        } else if (*(u32 *) (g_levelTransitionParams + 0x10) > *(u32 *) (g_levelTransitionParams + 0x34)) {
-            g_levelTransitionParams[snd[0x41] + 0x14] = 1;
-            g_levelTransitionParams[snd[0x41] + 0x38] = -1;
+        if (*(u32 *) &g_levelTransitionParams.players[0].score == *(u32 *) &g_levelTransitionParams.players[1].score) {
+            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = 0;
+            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = 0;
+        } else if (*(u32 *) &g_levelTransitionParams.players[0].score > *(u32 *) &g_levelTransitionParams.players[1].score) {
+            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = 1;
+            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = -1;
         } else {
-            g_levelTransitionParams[snd[0x41] + 0x14] = -1;
-            g_levelTransitionParams[snd[0x41] + 0x38] = 1;
+            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = -1;
+            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = 1;
         }
 
-        ctx[0x20] = (u8) (g_levelTransitionParams[0x14] + 1); ctx[0x24] = (u8) (g_levelTransitionParams[0x38] + 1);
-        ctx[0x21] = (u8) (g_levelTransitionParams[0x15] + 1); ctx[0x25] = (u8) (g_levelTransitionParams[0x39] + 1);
-        ctx[0x22] = (u8) (g_levelTransitionParams[0x16] + 1); ctx[0x26] = (u8) (g_levelTransitionParams[0x3A] + 1);
-        ctx[0x23] = (u8) (g_levelTransitionParams[0x17] + 1); ctx[0x27] = (u8) (g_levelTransitionParams[0x3B] + 1);
+        ctx[0x20] = (u8) (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx[0x24] = (u8) (g_levelTransitionParams.players[1].holeResults[0] + 1);
+        ctx[0x21] = (u8) (g_levelTransitionParams.players[0].holeResults[1] + 1); ctx[0x25] = (u8) (g_levelTransitionParams.players[1].holeResults[1] + 1);
+        ctx[0x22] = (u8) (g_levelTransitionParams.players[0].holeResults[2] + 1); ctx[0x26] = (u8) (g_levelTransitionParams.players[1].holeResults[2] + 1);
+        ctx[0x23] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx[0x27] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
     }
 
     MaybeResetActorManager(actorManager);
@@ -221,7 +221,7 @@ void MaybeInitScorecardState(void) {
      * never had a chance at byte-matching retail's real switch-dispatch
      * shape (5 separate `bl fn_800AD458` sites, not one shared call
      * site fed by a table index). */
-    group = (g_levelTransitionParams[1] - 8) >> 2;
+    group = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (group) {
     case 1:
         fn_800AD458(actorManager, g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
@@ -256,7 +256,7 @@ void MaybeInitScorecardState(void) {
     ctx[0x1F] = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
 
     if (ctx[0x18] != 0) {
-        u8 *rec = g_levelTransitionParams;
+        u8 *rec = (u8 *) &g_levelTransitionParams;
         s32 p0Total = 0;
         s32 p1Total = 0;
 
@@ -269,11 +269,11 @@ void MaybeInitScorecardState(void) {
                 p1Total += 1;
             }
         }
-        *(u32 *) (g_levelTransitionParams + 0x10) = p0Total;
-        *(u32 *) (g_levelTransitionParams + 0x34) = p1Total;
+        g_levelTransitionParams.players[0].score = p0Total;
+        g_levelTransitionParams.players[1].score = p1Total;
     } else {
         u8 used[4];
-        s32 playerCount = g_levelTransitionParams[2];
+        s32 playerCount = g_levelTransitionParams.playerCount;
         s32 prevBest = 0;
         s32 rank = 0;
         s32 pos;
@@ -298,7 +298,7 @@ void MaybeInitScorecardState(void) {
 
             for (p = 0; p < playerCount; p++) {
                 if (!used[p]) {
-                    u32 val = *(u32 *) (g_levelTransitionParams + p * 0x24 + 0x10);
+                    u32 val = *(u32 *) &g_levelTransitionParams.players[p].score;
 
                     if (val >= bestVal) {
                         bestVal = val;
@@ -308,7 +308,7 @@ void MaybeInitScorecardState(void) {
             }
             used[bestIdx] = 1;
 
-            *(s16 *) (ctx + 0x1FC + pos * 2) = *(s16 *) (g_levelTransitionParams + bestIdx * 0x24 + 4);
+            *(s16 *) (ctx + 0x1FC + pos * 2) = *(s16 *) ((u8 *) &g_levelTransitionParams + bestIdx * 0x24 + 4);
             if (prevBest != (s32) bestVal) {
                 rank = pos;
             }

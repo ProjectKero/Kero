@@ -157,7 +157,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
              * window), not a single shared call site behind a ternary
              * condition. */
             if (ctx[0x18] == 2) {
-                if (ctx[0x1F] < 4 && *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34)) {
+                if (ctx[0x1F] < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     MaybeSetTexturedBlendState();
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
@@ -165,7 +165,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                     MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, (void *) g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             } else {
-                if (ctx[0x1F] == 4 && *(s32 *) (g_levelTransitionParams + 0x10) == *(s32 *) (g_levelTransitionParams + 0x34)) {
+                if (ctx[0x1F] == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     MaybeSetTexturedBlendState();
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);

@@ -206,11 +206,11 @@ void MaybeInitLevelStateAttractMode(void) {
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;
-    ctx[0x85F0] = g_levelTransitionParams[1];
-    ctx[0x85F1] = g_levelTransitionParams[0];
+    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
+    ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams[1]], 1, (s32) fn_80095334);
+    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
     MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
 
     {
@@ -231,9 +231,9 @@ void MaybeInitLevelStateAttractMode(void) {
 
     ctx[0xC] = 0;
     {
-        u8 *record = g_levelTransitionParams;
+        u8 *record = (u8 *) &g_levelTransitionParams;
 
-        for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
+        for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
             fn_80008058(ctx, i, record + 4);
             record += 0x24;
             ctx[0xC] = (u8) (ctx[0xC] + 1);
@@ -339,8 +339,8 @@ void MaybeInitLevelStateAttractMode(void) {
 
     /* Per-player character/costume claim - see this function's own top
      * comment. */
-    for (i = 0; i < (s32) g_levelTransitionParams[2]; i++) {
-        u8 pick = lbl_8016E728[g_levelTransitionParams[4 + i]];
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        u8 pick = lbl_8016E728[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
             fn_800CC770(i + 4, pick);
         }

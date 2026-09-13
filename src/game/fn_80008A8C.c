@@ -6,7 +6,7 @@
 
 extern s32 g_actorManager;
 extern void *g_currentSaveSlot;
-extern u8 g_levelTransitionParams[0xAC]; /* see include/game/GameState.h's own declaration */
+#include "game/LevelTransitionParams.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
 extern f32 lbl_8029C8C8;
@@ -80,7 +80,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
         } else {
             ctx[0x778] = 2;
 
-            if (g_levelTransitionParams[0] == 1) {
+            if (g_levelTransitionParams.exitReason == 1) {
                 if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) < 0xA) {
                     *(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) =
                         (u16) (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) + 1);

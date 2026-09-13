@@ -13,5 +13,5 @@
  */
 void MaybeForwardLevelTransitionFlagBits0x96(void *owner, void *list) {
     s32 value = *(s32 *) ((u8 *) list - 4);
-    *(u16 *) (g_levelTransitionParams + 0x96) |= value;
+    g_levelTransitionParams.flags |= value;
 }

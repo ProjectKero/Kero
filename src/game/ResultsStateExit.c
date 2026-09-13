@@ -165,7 +165,7 @@ void MaybeExitResultsState(void) {
         SAVE[0x6F] = 1;
     }
 
-    reasonPtr = &g_levelTransitionParams[0];
+    reasonPtr = &g_levelTransitionParams.exitReason;
     if (*reasonPtr == 0) {
         u8 rounds = SAVE[0x43] & 0xFF;
         s32 group;
@@ -178,11 +178,11 @@ void MaybeExitResultsState(void) {
             }
         }
 
-        switch ((s32) g_levelTransitionParams[1]) {
+        switch ((s32) g_levelTransitionParams.courseIndex) {
         case 28: group = 4; break;
         case 29: group = 0; break;
         default:
-            group = (s32) g_levelTransitionParams[1];
+            group = (s32) g_levelTransitionParams.courseIndex;
             group = (group - 8) / 4;
             break;
         }
@@ -190,7 +190,7 @@ void MaybeExitResultsState(void) {
         if ((SAVE[0x74] & 0x1F) == 0x1F) {
             fn_80026D7C(0x2E);
         }
-    } else if (g_levelTransitionParams[0] == 1 || g_levelTransitionParams[0] == 7) {
+    } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
         s32 playerIdx = fn_8006FA00();
 
         /* Real disasm reads this rank byte as SIGNED (`extsb.`, not an
@@ -200,7 +200,7 @@ void MaybeExitResultsState(void) {
          * swapping which branch is the fall-through vs. the away-jump
          * target (tried and reverted) changes which body compiles as the
          * near/far branch and regresses this part of the match. */
-        if (playerIdx >= 0 && (s8) g_levelTransitionParams[0xA8 + playerIdx] == 0) {
+        if (playerIdx >= 0 && (s8) g_levelTransitionParams.rank[playerIdx] == 0) {
             s32 total = *(s32 *) (SAVE + 0x70) + *(s32 *) (CTX + 0x13E0);
 
             if (total < 0) {
@@ -210,7 +210,7 @@ void MaybeExitResultsState(void) {
             }
             *(s32 *) (SAVE + 0x70) = total;
 
-            if (lbl_8029C040 != NULL && g_levelTransitionParams[0] == 1) {
+            if (lbl_8029C040 != NULL && g_levelTransitionParams.exitReason == 1) {
                 s32 kindMaskBits;
 
                 SAVE[0x40] = (u8) (SAVE[0x40] | (1 << ((lbl_8029C040[3] >> 5) & 7)));
@@ -233,7 +233,7 @@ void MaybeExitResultsState(void) {
                 }
             }
 
-            if (g_levelTransitionParams[0] == 1) {
+            if (g_levelTransitionParams.exitReason == 1) {
                 /* Real disasm loads the finisher count straight into `ctr`
                  * and walks a raw incrementing pointer with `bdnz`, and -
                  * confirmed real bug/quirk, not a naming gap - jumps
@@ -243,17 +243,17 @@ void MaybeExitResultsState(void) {
                  * only the FIRST such finisher's course group is ever
                  * recorded per call. */
                 {
-                    u8 *rec = g_levelTransitionParams;
-                    s32 n = g_levelTransitionParams[2];
+                    u8 *rec = (u8 *) &g_levelTransitionParams;
+                    s32 n = g_levelTransitionParams.playerCount;
 
                     for (; n > 0; n--) {
                         if (rec[4] == 1) {
                             s32 group;
 
-                            switch ((s32) g_levelTransitionParams[1]) {
+                            switch ((s32) g_levelTransitionParams.courseIndex) {
                             case 28: group = 4; break;
                             case 29: group = 0; break;
-                            default: group = ((s32) g_levelTransitionParams[1] - 8) / 4; break;
+                            default: group = ((s32) g_levelTransitionParams.courseIndex - 8) / 4; break;
                             }
                             SAVE[0x42] = (u8) (SAVE[0x42] | (1 << group));
                             if ((SAVE[0x42] & 0x1F) == 0x1F) {
@@ -289,7 +289,7 @@ void MaybeExitResultsState(void) {
                     }
                 }
             }
-        } else if (g_levelTransitionParams[0] == 1) {
+        } else if (g_levelTransitionParams.exitReason == 1) {
             /* Same "always re-read fresh, never cache a u16 field in a
              * local" pattern confirmed above - real disasm reloads this
              * field from memory again for the post-increment check too. */
@@ -302,7 +302,7 @@ void MaybeExitResultsState(void) {
             *(u16 *) (SAVE + 0xF4) = 0;
         }
 
-        if (g_levelTransitionParams[0] == 7) {
+        if (g_levelTransitionParams.exitReason == 7) {
             SAVE[0x42] |= 0x80;
         }
     }

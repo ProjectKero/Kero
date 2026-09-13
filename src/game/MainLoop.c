@@ -103,7 +103,7 @@ void MainLoop(void) {
     g_use60HzUpdate = 0;
     lbl_8029C03C = NULL;
     g_currentSaveSlot = 0;
-    memset(g_levelTransitionParams, 0, 0xAC);
+    memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();
     fn_800AE6E0();

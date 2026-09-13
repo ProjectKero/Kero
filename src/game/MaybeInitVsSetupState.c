@@ -209,7 +209,7 @@ void MaybeInitVsSetupState(void) {
     w = GameHeapAlloc(0x9170);
     lbl_8029C100 = (s32) w;
     memset(w, 0, 0x9170);
-    memset(g_levelTransitionParams, 0, 0xAC);
+    memset(&g_levelTransitionParams, 0, 0xAC);
 
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();

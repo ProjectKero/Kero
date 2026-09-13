@@ -19,7 +19,7 @@ extern PadSlot *g_padStatus;
 
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
-extern u8 g_levelTransitionParams[0xAC];
+#include "game/LevelTransitionParams.h"
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s - fade-in/out timer targets/rates for this
@@ -804,7 +804,7 @@ loop_116:
                     var_r4_4 = 4;
                 }
                 var_r23_2 = 0;
-                var_r24_2 = g_levelTransitionParams;
+                var_r24_2 = (u8 *) &g_levelTransitionParams;
                 var_r24_2[2] = M2C_FIELD(w, u8 *, 0xB19);
                 var_r24_2[0] = var_r4_4;
 loop_146:
@@ -869,7 +869,7 @@ loop_146:
                 M2C_FIELD(temp_r5_4, f32 *, 0x9C8) = (f32) lbl_8029E3CC;
                 temp_r3_15 = w + temp_r6_9;
                 M2C_FIELD(temp_r5_4, f32 *, 0x9CC) = (f32) lbl_8029E498;
-                temp_r4_5 = g_levelTransitionParams + (temp_r7 * 0x24);
+                temp_r4_5 = (u8 *) &g_levelTransitionParams + (temp_r7 * 0x24);
                 var_r5 = temp_r7 + 1;
                 var_r6 = 0;
                 var_r21_2 = 0;

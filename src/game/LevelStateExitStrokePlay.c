@@ -95,7 +95,7 @@ void ExitLevelStateStrokePlay(void) {
     fn_80042700();
     fn_8008A5BC((u8 *) g_levelData, g_actorManager);
 
-    base = g_levelTransitionParams;
+    base = (u8 *) &g_levelTransitionParams;
     dst = base;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
@@ -135,18 +135,18 @@ void ExitLevelStateStrokePlay(void) {
         }
     }
 
-    *(s8 *) (g_levelTransitionParams + 0xAB) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xAA) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xA9) = -1;
-    *(s8 *) (g_levelTransitionParams + 0xA8) = -1;
-    *(s32 *) (g_levelTransitionParams + 0xA4) = 0;
-    *(s32 *) (g_levelTransitionParams + 0xA0) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x9C) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x98) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x7C) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x58) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x34) = 0;
-    *(s32 *) (g_levelTransitionParams + 0x10) = 0;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA9) = -1;
+    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA8) = -1;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA4) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA0) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x7C) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x58) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x34) = 0;
+    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x10) = 0;
 
     Thunk_800CC500();
     MaybeConditionalHeapFree2(*(void **) (ctx + 0x85F4));
