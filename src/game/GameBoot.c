@@ -18,7 +18,7 @@
 #include "game/InitResourceSlotTable.h"
 #include "game/SetGameLanguage.h"
 #include "game/GetLanguage.h"
-#include "game/fn_80024BA0.h"
+#include "game/StartBootFinalLoadFade.h"
 #include "game/fn_80024C5C.h"
 #include "game/MaybeStopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
@@ -365,8 +365,8 @@ void MaybeRunBootSequence(void) {
                 lbl_8029C068 = InitPadRumbleChannelTable();
                 tableOffset++;
                 break;
-            case BOOT_STAGE_UNKNOWN_9:
-                fn_80024BA0();
+            case BOOT_STAGE_FINAL_LOAD_FADE:
+                StartBootFinalLoadFade();
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD:
