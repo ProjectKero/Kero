@@ -26,7 +26,7 @@
 #include "game/ResetPadTriggerRecordManager.h"
 #include "game/SongBank.h"
 #include "game/fn_8012ED64.h"
-#include "game/fn_8013FCA0.h"
+#include "game/InitPadRumbleChannelTable.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -87,7 +87,7 @@ extern PadSlot* g_padStatus;
  * relocation-aware diff caught after a naive mnemonic-only diff missed it
  * entirely). */
 extern s32 g_frameUpdateSuspended;
-/* Real per-loading-stage-machine result cache for fn_8013FCA0 - a genuinely
+/* Real per-loading-stage-machine result cache for InitPadRumbleChannelTable - a genuinely
  * separate global from g_frameUpdateSuspended above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
 extern s32 lbl_8029C068;
@@ -147,7 +147,7 @@ extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte rea
  *   relocation ground truth (raw_bytes_match, not the mnemonic-only diff
  *   that missed this) that they resolve to g_frameUpdateSuspended - the same global
  *   game/MainLoop.c's own identical guard uses - not lbl_8029C068, which is
- *   a genuinely separate fn_8013FCA0 result cache only case 8 touches.
+ *   a genuinely separate InitPadRumbleChannelTable result cache only case 8 touches.
  * - `scratch`'s +0xD byte is a real signed (s8) sentinel reset to -1, not
  *   an unsigned 0xFF - confirmed via retail's `li r0,-1` (0xFFFF-immediate)
  *   vs the wrong-typed write's `li r0,0xFF` byte-for-byte difference at the
@@ -361,8 +361,8 @@ void MaybeRunBootSequence(void) {
                 Thunk_800CCF74();
                 tableOffset++;
                 break;
-            case BOOT_STAGE_UNKNOWN_8:
-                lbl_8029C068 = fn_8013FCA0();
+            case BOOT_STAGE_PAD_RUMBLE_INIT:
+                lbl_8029C068 = InitPadRumbleChannelTable();
                 tableOffset++;
                 break;
             case BOOT_STAGE_UNKNOWN_9:

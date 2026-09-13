@@ -3838,6 +3838,9 @@ game/fn_8013FB74.c:
 game/SetIndirectWord.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
 
+game/InitPadRumbleChannelTable.c:
+	.text       start:0x8013FCA0 end:0x8013FD1C
+
 game/DrawScreenFadeOverlay.c:
 	.text       start:0x8013FD1C end:0x8014003C
 

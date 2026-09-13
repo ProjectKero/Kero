@@ -20,7 +20,7 @@ typedef enum BootStage {
     BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* MaybePlayAmbientTrack(1, 0) */
     BOOT_STAGE_SONG_BANK_LOAD = 6,   /* MaybeLoadSongBank() */
     BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* Thunk_800CCF74 -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
-    BOOT_STAGE_UNKNOWN_8 = 8,        /* calls fn_8013FCA0(), result cached to lbl_8029C068 - real purpose not confirmed */
+    BOOT_STAGE_PAD_RUMBLE_INIT = 8,  /* InitPadRumbleChannelTable() - allocates+seeds the 4-entry pad-rumble channel table (lbl_8029C068), stops all controller motors */
     BOOT_STAGE_UNKNOWN_9 = 9,        /* calls fn_80024BA0() - real purpose not confirmed */
     BOOT_STAGE_FINAL_LOAD = 10       /* 2nd progress-bar gate (MaybeAdvanceGrowState); completion ends the boot sequence */
 } BootStage;
