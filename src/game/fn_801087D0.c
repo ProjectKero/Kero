@@ -89,10 +89,6 @@ void fn_801087D0(void *a, s32 kind, u32 c) {
             if (entry->next != NULL) {
                 ((ListNode *) entry->next)->prev = entry->prev;
             }
-            /* Artificial register-allocator nudge (permuter-found, no
-             * confirmed retail-source basis) - an inert no-op statement
-             * here changes MWCC's register scheduling for the rest of the
-             * function to match retail exactly. */
             do {
             } while (0);
             if (entry->prev != NULL) {
