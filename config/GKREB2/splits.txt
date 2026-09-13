@@ -1596,7 +1596,7 @@ game/AccumulateOptionalFloat.c:
 game/fn_800A20D8.c:
 	.text       start:0x800A20D8 end:0x800A210C
 
-game/sweep/sweep_800A210C.c:
+game/GetScaleRecordType.c:
 	.text       start:0x800A210C end:0x800A2114
 
 game/fn_800A2114.c:

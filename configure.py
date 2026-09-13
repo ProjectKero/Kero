@@ -1424,7 +1424,7 @@ config.libs = [
             Object(NonMatching, "game/sweep/sweep_8009C960.c"),  # 13-entry table entry 2 (0-based): scans candidate save-file records for "RibbitKing", validates via CRC32, checks save-slot "KD" magic words - see the file's own comment.
             Object(Matching, "game/sweep/sweep_8009CCE8.c"),
             Object(Matching, "game/sweep/sweep_8009CDCC.c"),
-            Object(Matching, "game/sweep/sweep_800A210C.c"),
+            Object(Matching, "game/GetScaleRecordType.c"),  # GetScaleRecordType (0x800A210C, size 0x8, was fn_800A210C/sweep_800A210C.c): first-time decompile of a previously fully-unclaimed gap. Reads back the "record type" tag fn_800A2114 stores at ScaleRecord+0x1C - see file's own top comment.
             Object(Matching, "game/ConditionalHeapFree2.c"),
             Object(Matching, "game/ForwardSimpleEvent1.c"),
             Object(Matching, "game/CopyArrayElementField0x48.c"),
