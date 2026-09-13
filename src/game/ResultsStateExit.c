@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
@@ -13,7 +14,7 @@
 #include "game/MaybeConditionalHeapFree.h"
 #include "game/fn_8006FA00.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c */
 extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
@@ -324,7 +325,7 @@ void MaybeExitResultsState(void) {
 
     fn_800BB260();
     fn_800BC7EC();
-    MaybeResetActorManager((void *) g_actorManager);
+    MaybeResetActorManager(g_actorManager);
 
     if (*(void **) (CTX + 0x98) != NULL) {
         GameHeapFree(*(void **) (CTX + 0x98));

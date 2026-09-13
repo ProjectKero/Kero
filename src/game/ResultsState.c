@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameHeap.h"
@@ -17,7 +18,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_8008AEE4.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
 
@@ -120,8 +121,8 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  */
 void MaybeInitResultsState(void) {
     u8 *ctx;
-    void *actorManager = (void *) g_actorManager;
-    void *viewport = *(void **) ((u8 *) actorManager + 0xC);
+    void *actorManager = g_actorManager;
+    void *viewport = ((ActorManager *) actorManager)->primaryWidget;
     s32 podiumBase;
     s32 i;
 
