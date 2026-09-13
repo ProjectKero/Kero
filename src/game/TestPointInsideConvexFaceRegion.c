@@ -2,8 +2,9 @@
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern const f32 kSegmentIntersectZero;
 
@@ -49,7 +50,7 @@ typedef struct {
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 hiThresh = a1->extentMax.y;

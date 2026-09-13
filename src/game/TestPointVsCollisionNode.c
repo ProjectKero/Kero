@@ -5,6 +5,7 @@
 #include "game/TestSegmentVsCapsuleNode.h"
 #include "game/TestSegmentVsFaceNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 
@@ -132,7 +133,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     }
 
     entry = (void *) (s32) MaybeGetArrayElementField0xC(
-        *(void **) ((u8 *) g_actorManager + 0x4c), n->shapeIndex);
+        g_actorManager->shapeTable, n->shapeIndex);
     if (entry != NULL) {
         for (; entry != NULL; entry = *(void **) ((u8 *) entry + 0x2c)) {
             if ((*(u8 *) ((u8 *) entry + 0xc) & 0x20) &&
@@ -185,7 +186,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     case 3:
         return TestSegmentVsCapsuleNode(record, node);
     case 2: {
-        u8 *shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
+        u8 *shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
                           (n->shapeIndex * 8);
         void *shapeData = *(void **) (shapeEntry + 8);
         /* Real Gekko paired-single squared-distance idiom (same ps_sub/
