@@ -11,8 +11,8 @@
  * literal string "RibbitKing" (lbl_8014C88C) - confirmed via a direct DOL
  * string read, not guessed. If no record matches, it seeds a fresh
  * "RibbitKing" entry at arg0+0x4A0 (memset+strcpy) and registers it via
- * MaybeSubmitCardReadByNameJob; if a match was found, it registers that
- * record's own id field via MaybeSubmitCardReadByIdJob instead (both
+ * SubmitCardReadByNameJob; if a match was found, it registers that
+ * record's own id field via SubmitCardReadByIdJob instead (both
  * were fn_800AED28/fn_800AEDDC - now landed, see game/CardWorkerJobs.c).
  *
  * fn_800A1200 (still undecompiled, only its call-site signature nailed
@@ -38,7 +38,7 @@
  *
  * KNOWN RESIDUAL (raw_bytes_match confirms real, not a false-positive):
  * the case-0 setup path takes the address `arg0+0x4A0` three times
- * (memset dst, strcpy dst, MaybeSubmitCardReadByNameJob's 2nd arg) - retail recomputes
+ * (memset dst, strcpy dst, SubmitCardReadByNameJob's 2nd arg) - retail recomputes
  * this address fresh via `addi` at each of the three call sites (3
  * separate 4-byte computations), but this compile's optimizer commons
  * the address into a single cached register (r30) and reuses it via
@@ -90,9 +90,9 @@ s32 fn_8009C960(void *arg0) {
             memset((u8 *) arg0 + 0x4A0, 0, 0x6C);
             strcpy((char *) arg0 + 0x4A0, lbl_8014C88C);
             M2C_FIELD(arg0, u32 *, 0x4C0) = M2C_FIELD(arg0, u32 *, 0x74);
-            MaybeSubmitCardReadByNameJob(0, (CARDStat *) ((u8 *) arg0 + 0x4A0), (u8 *) arg0 + 0x2DF9E0);
+            SubmitCardReadByNameJob(0, (CARDStat *) ((u8 *) arg0 + 0x4A0), (u8 *) arg0 + 0x2DF9E0);
         } else {
-            MaybeSubmitCardReadByIdJob(0, M2C_FIELD(((u8 *) arg0 + (var_r28 * 0x5B40)), s32 *, 0x5F60), (u8 *) arg0 + 0x2DF9E0);
+            SubmitCardReadByIdJob(0, M2C_FIELD(((u8 *) arg0 + (var_r28 * 0x5B40)), s32 *, 0x5F60), (u8 *) arg0 + 0x2DF9E0);
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }

@@ -345,7 +345,7 @@ void RunBootSequence(void) {
                 MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (scratch[2] != 0) {
-                        MaybeSubmitCardUnmountJob(0);
+                        SubmitCardUnmountJob(0);
                         scratch[2] = 0;
                     }
                     if (scratch[0] != 0) {

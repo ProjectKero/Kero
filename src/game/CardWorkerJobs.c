@@ -22,11 +22,11 @@
  * delegates entirely to MaybeWriteCardFileByName(channel,
  * fileStat, data) (game/CardFileRecordScan.c). Real callers (game/fn_8009E46C.c,
  * game/sweep/sweep_8009B51C.c) always pass the SAME per-entry filename
- * buffer offset (`state+0x4A0`) that MaybeSubmitCardReadByNameJob is
+ * buffer offset (`state+0x4A0`) that SubmitCardReadByNameJob is
  * called with elsewhere for the matching table entry - the
  * write-by-name counterpart of that read.
  */
-s32 MaybeSubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
+s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -55,7 +55,7 @@ s32 MaybeSubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
  * fileStat->fileName, ...) followed by a full CARDRead into `buffer`
  * (see game/CardWorkerThread.c's own opcode-7 case).
  */
-s32 MaybeSubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
+s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -83,9 +83,9 @@ s32 MaybeSubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) 
  * Submits opcode 6 to the card worker thread: CARDGetStatus+CARDFastOpen
  * by `fileNo` followed by a full CARDRead into `buffer` (see
  * game/CardWorkerThread.c's own opcode-6 case) - the by-index
- * counterpart of MaybeSubmitCardReadByNameJob above.
+ * counterpart of SubmitCardReadByNameJob above.
  */
-s32 MaybeSubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
+s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -116,7 +116,7 @@ s32 MaybeSubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  * free-space fields via CARDFreeBlocks (see game/CardWorkerThread.c's
  * own opcode-5 case).
  */
-s32 MaybeSubmitCardDeleteJob(s32 channel, s32 fileNo) {
+s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -145,7 +145,7 @@ s32 MaybeSubmitCardDeleteJob(s32 channel, s32 fileNo) {
  * (on success) refreshes the cached free-space fields via CARDFreeBlocks
  * (see game/CardWorkerThread.c's own opcode-3 case).
  */
-s32 MaybeSubmitCardFormatJob(s32 channel) {
+s32 SubmitCardFormatJob(s32 channel) {
     OSLockMutex(&g_cardWorkerState.mutex);
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
@@ -192,7 +192,7 @@ s32 MaybeSubmitCardFormatJob(s32 channel) {
  * different points in the block) reproduces retail's non-coalesced
  * 3-register allocation instead of collapsing to 2.
  */
-s32 MaybeSubmitCardScanRecordsJob(s32 channel, void *data) {
+s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -219,7 +219,7 @@ s32 MaybeSubmitCardScanRecordsJob(s32 channel, void *data) {
  * Submits opcode 2 to the card worker thread: CARDUnmount(channel) (see
  * game/CardWorkerThread.c's own opcode-2 case).
  */
-s32 MaybeSubmitCardUnmountJob(s32 channel) {
+s32 SubmitCardUnmountJob(s32 channel) {
     OSLockMutex(&g_cardWorkerState.mutex);
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
@@ -246,10 +246,10 @@ s32 MaybeSubmitCardUnmountJob(s32 channel) {
  * workArea, NULL) followed by CARDGetSectorSize/CARDCheck/CARDFreeBlocks
  * as needed (see game/CardWorkerThread.c's own opcode-1 case). Real
  * callers (game/fn_8009EC90.c, game/sweep/sweep_8009CDCC.c) always call
- * `MaybeSubmitCardMountJob(0, state+0x2D49E0)` - channel 0, `workArea` a
+ * `SubmitCardMountJob(0, state+0x2D49E0)` - channel 0, `workArea` a
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */
-s32 MaybeSubmitCardMountJob(s32 channel, CARDMemoryCard *workArea) {
+s32 SubmitCardMountJob(s32 channel, CARDMemoryCard *workArea) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);

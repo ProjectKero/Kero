@@ -48,7 +48,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.
  *  - phase 2: the SAME magic-string scan loop as phase 0 (a real retail
  *    code duplication, not a shared helper - see
  *    kero_branch_duplication_pattern memory) - not found sets the return
- *    value to 1; found calls `MaybeSubmitCardDeleteJob(0, *(record+0x5F60))` and
+ *    value to 1; found calls `SubmitCardDeleteJob(0, *(record+0x5F60))` and
  *    advances `state->unk2` to the next phase.
  *  - phase 3: dispatches on `MaybeGetConfigField0x30()`'s result - -1
  *    leaves the return value unset, -5 sets it to 0xC (`state->unk72`=0xD),
@@ -56,7 +56,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.
  *    just sets the return value to 1.
  *  - any other `state->unk2` value (4+): no-op, returns -1 (unset).
  *
- * The phase 2 `MaybeSubmitCardDeleteJob` call site's matched-record
+ * The phase 2 `SubmitCardDeleteJob` call site's matched-record
  * `+0x5F60` field read needs the record pointer computed via two
  * SEQUENTIAL statements (`u8 *rec = (u8 *) state; rec = rec +
  * index * 0x5B40;`), not one combined `state + index * 0x5B40 + 0x5F60`
@@ -132,7 +132,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
         } else {
             u8 *rec = (u8 *) state;
             rec = rec + index * 0x5B40;
-            MaybeSubmitCardDeleteJob(0, *(s32 *) (rec + 0x5F60));
+            SubmitCardDeleteJob(0, *(s32 *) (rec + 0x5F60));
             *(u8 *) ((u8 *) state + 2) += 1;
         }
         break;

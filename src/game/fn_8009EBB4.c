@@ -23,7 +23,7 @@ s32 MaybeGetConfigField0x64(void);
  * function-pointer dispatch table (indexed by `state->unk0`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
  * by the byte flag at `state->unk2`) calls
- * `MaybeSubmitCardScanRecordsJob(0, state+0x520)`, then every tick
+ * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
  * dispatches on `MaybeGetConfigField0x30()`'s result to pick the next
  * sub-state (`state->unk72`) and a return status code.
  */
@@ -32,7 +32,7 @@ s32 fn_8009EBB4(void *state, PadSlot *pad, f32 dt) {
     s32 cfg64;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        MaybeSubmitCardScanRecordsJob(0, (u8 *) state + 0x520);
+        SubmitCardScanRecordsJob(0, (u8 *) state + 0x520);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

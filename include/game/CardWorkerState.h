@@ -28,7 +28,7 @@
  * their doc comments now point back here.
  *
  * `records`/`recordCount` are read (never written) by the DELETE job
- * (game/CardWorkerJobs.c's MaybeSubmitCardDeleteJob's worker-side case) to
+ * (game/CardWorkerJobs.c's SubmitCardDeleteJob's worker-side case) to
  * shift the game's own 0x5B40-stride save-record array down over a
  * deleted slot - the same record stride game/fn_8009E0C4.c/
  * game/fn_8009E96C.c's own save-magic-scan loops already established, and

@@ -27,7 +27,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
  *    already advanced past 1, sets bit 0x4 on arg0's own +0x10 pointer's
  *    +0x20 u16 field, closes the handle via fn_800BC618, and clears
  *    +0x14.
- *  - state 2: calls MaybeSubmitCardFormatJob(0), sets arg0's own +0x72 s16 field to
+ *  - state 2: calls SubmitCardFormatJob(0), sets arg0's own +0x72 s16 field to
  *    8, advances the state byte.
  *  - state 3: reads MaybeGetConfigField0x30() and returns 1 (clearing
  *    +0x72) for a result of 0 or -3, 0xC (setting +0x72 to 0xE) for any
@@ -72,7 +72,7 @@ s32 fn_8009E2E8(void *arg0) {
         break;
     }
     case 2:
-        MaybeSubmitCardFormatJob(0);
+        SubmitCardFormatJob(0);
         *(s16 *) ((u8 *) arg0 + 0x72) = 8;
         *(u8 *) ((u8 *) arg0 + 2) += 1;
         break;

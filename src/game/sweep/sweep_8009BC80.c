@@ -198,7 +198,7 @@ s32 fn_8009BC80(void *arg0) {
         }
         break;
     case 2:
-        MaybeSubmitCardFormatJob(0);
+        SubmitCardFormatJob(0);
         M2C_FIELD(arg0, s16 *, 0x72) = 8;
         M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
         break;

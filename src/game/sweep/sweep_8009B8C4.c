@@ -19,8 +19,8 @@
  * check via MaybeGetConfigFieldRatio0x34Over0x3C, 2026-09-10: real name,
  * was fn_800AFC18); case 2 does a SECOND independent search loop
  * over the same record array, registering the match's id field via
- * MaybeSubmitCardDeleteJob (was fn_800AEE90 - see game/CardWorkerJobs.c,
- * a sibling of MaybeSubmitCardReadByNameJob/MaybeSubmitCardReadByIdJob
+ * SubmitCardDeleteJob (was fn_800AEE90 - see game/CardWorkerJobs.c,
+ * a sibling of SubmitCardReadByNameJob/SubmitCardReadByIdJob
  * from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
  * dispatch. Confirmed by disasm that `MaybeGetConfigField0x38` (already
  * landed, real signature `s32 MaybeGetConfigField0x38(void)`, zero args)
@@ -228,7 +228,7 @@ s32 fn_8009B8C4(void *arg0) {
         if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
             var_r31 = 0;
         } else {
-            MaybeSubmitCardDeleteJob(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
+            SubmitCardDeleteJob(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
             M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
         }
         return var_r31;

@@ -67,7 +67,7 @@
  *
  * Worker-thread callee for job opcode 8 (game/CardWorkerThread.c's own
  * MaybeCardWorkerThreadMain, submitted by
- * MaybeSubmitCardWriteByNameJob) - writes `data` to the CARD file named
+ * SubmitCardWriteByNameJob) - writes `data` to the CARD file named
  * `fileStat->fileName`, using a "write to a temp backup name, then
  * delete-and-rename" scheme so a card pull mid-write can never leave the
  * real file truncated: any existing file with the target name is looked

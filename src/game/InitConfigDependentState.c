@@ -10,10 +10,10 @@
  *
  * First-time init of a state block (arg0+0x2 guard byte): resets
  * several flag/counter bytes and clears bits 16..19 of arg0+0x4, then
- * (if arg0+0x6C is set) calls MaybeSubmitCardUnmountJob(0). Afterward,
+ * (if arg0+0x6C is set) calls SubmitCardUnmountJob(0). Afterward,
  * if arg0+0x6C is still set, reads MaybeGetConfigField0x30() and
  * either clears arg0+0x6C (result in [-1,1)) or calls
- * MaybeSubmitCardUnmountJob(0) again (result outside that range, or
+ * SubmitCardUnmountJob(0) again (result outside that range, or
  * == -3) - result == -1 does neither. Returns -1 if arg0+0x6C is set,
  * else 2.
  */
@@ -32,7 +32,7 @@ s32 InitConfigDependentState(void *arg0) {
         M2C_FIELD(arg0, s8 *, 0x70) = 0;
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
         if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
-            MaybeSubmitCardUnmountJob(0);
+            SubmitCardUnmountJob(0);
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
@@ -50,7 +50,7 @@ block_10:
                 M2C_FIELD(arg0, u8 *, 0x6C) = 0U;
             } else {
 block_11:
-                MaybeSubmitCardUnmountJob(0);
+                SubmitCardUnmountJob(0);
             }
         }
     }

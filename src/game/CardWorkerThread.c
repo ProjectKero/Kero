@@ -61,8 +61,8 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * MaybeWriteCardFileByName, game/CardFileRecordScan.c) outside this
  * cluster's own address range - a directory-scan/rebuild job and a
  * write-via-temp-file-then-rename job, respectively (opcode 4's own
- * MaybeSubmitCardScanRecordsJob wrapper - was MaybeSubmitCardWriteJob -
- * and MaybeSubmitCardWriteByNameJob are the only 2 submit-side wrappers
+ * SubmitCardScanRecordsJob wrapper - was MaybeSubmitCardWriteJob -
+ * and SubmitCardWriteByNameJob are the only 2 submit-side wrappers
  * that don't pre-cache MaybeGetCardXferred(), consistent with neither
  * being a simple single-shot CARD read/write). `records`/`recordCount`
  * (the 0x5B40-stride save-record array touched by opcode 5's DELETE

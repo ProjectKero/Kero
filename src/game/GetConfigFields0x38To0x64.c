@@ -48,7 +48,7 @@ u32 MaybeGetConfigFieldRatio0x34Over0x3C(void) {
  * Trivial getter for g_cardWorkerState's own `recordCount` field (+0x64)
  * - the number of valid entries in the 0x5B40-stride save-record array
  * pointed to by `records` (+0x60), maintained by the DELETE job (see
- * game/CardWorkerJobs.c's MaybeSubmitCardDeleteJob). One of a small
+ * game/CardWorkerJobs.c's SubmitCardDeleteJob). One of a small
  * cluster of pure getters (no argument used) into this same struct (see
  * this file's siblings GetConfigField0x30.c/GetConfigField0x44.c). No
  * direct bl callers found - likely function-pointer-table referenced.

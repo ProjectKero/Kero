@@ -10,7 +10,7 @@
  * @note Match: 100%
  *
  * First-time-init of arg0's own +0x2 guard byte (calls
- * MaybeSubmitCardUnmountJob(0) if +0x6C is set), then a config-driven
+ * SubmitCardUnmountJob(0) if +0x6C is set), then a config-driven
  * +0x6C flag clear/re-arm gated by MaybeGetConfigField0x30, then polls
  * fn_8009D334(arg0, 0) and updates a cached +0x68 state byte, returning
  * 1 only when the new state is 1 or 2. Real struct/field names and
@@ -24,7 +24,7 @@ s32 fn_8009DF78(void *arg0) {
 
     if (*(u8 *) ((u8 *) arg0 + 2) == 0) {
         if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
-            MaybeSubmitCardUnmountJob(0);
+            SubmitCardUnmountJob(0);
         }
         *(u8 *) ((u8 *) arg0 + 2) = 1;
     }

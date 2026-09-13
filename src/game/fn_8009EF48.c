@@ -15,7 +15,7 @@ extern f32 lbl_8029EB4C;
 
 #include "game/ScreenFadeOverlay.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
-/* MaybeSubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
+/* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
  * full card-worker-thread cluster): unmount channel 0's memory card and
  * tell the background card-job worker thread to exit. Reused verbatim
@@ -82,7 +82,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         SetScreenFadeOverlayEasingType(overlay, 1);
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-            MaybeSubmitCardUnmountJob(0);
+            SubmitCardUnmountJob(0);
         } else {
             StopCardWorkerThread(0);
         }

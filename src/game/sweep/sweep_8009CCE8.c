@@ -40,7 +40,7 @@ s32 fn_8009CCE8(void *arg0) {
     s32 temp_r3_2;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        MaybeSubmitCardScanRecordsJob(0, (s8 *) arg0 + 0x520);
+        SubmitCardScanRecordsJob(0, (s8 *) arg0 + 0x520);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
     temp_r3 = MaybeGetConfigField0x30();

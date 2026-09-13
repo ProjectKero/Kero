@@ -13,7 +13,7 @@
  * sub-state (+0x72) and a return status code" shape as every other
  * decompiled entry in this table (see sweep_8009B51C.c/sweep_8009CCE8.c
  * for the sibling entries). The one-time init call is
- * MaybeSubmitCardMountJob(0, arg0+0x2D49E0) (was `fn_800AF118` - see
+ * SubmitCardMountJob(0, arg0+0x2D49E0) (was `fn_800AF118` - see
  * game/CardWorkerJobs.c), mounting the memory card into a work area
  * embedded in this save-screen state (+0x2D49E0 here, +0x520 for entry
  * 1, +0x4A0 for entry 9 - each entry's own work-area slot in the same
@@ -28,7 +28,7 @@ s32 fn_8009CDCC(void *arg0) {
     s32 temp_r3;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        MaybeSubmitCardMountJob(0, (CARDMemoryCard *) ((s8 *) arg0 + 0x2D49E0));
+        SubmitCardMountJob(0, (CARDMemoryCard *) ((s8 *) arg0 + 0x2D49E0));
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
     temp_r3 = MaybeGetConfigField0x30();

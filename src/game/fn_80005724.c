@@ -52,7 +52,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  *   +0x0C0      CardFileRecord[127] - the scanned directory (game/
  *               CardFileRecordScan.c), immediately followed by:
  *   +0x2D4580   CARDMemoryCard workArea (CARD_WORKAREA_SIZE = 0xA000,
- *               for MaybeSubmitCardMountJob)
+ *               for SubmitCardMountJob)
  *   +0x2DF580   u8[0x1000] - MaybeStartCardWorkerThread's own stack
  *   +0x2DF9A0   found RibbitKing file's read destination (inside the
  *               worker thread's own stack region above - real retail
@@ -75,7 +75,7 @@ void fn_80005724(u8 *scratch) {
 
     if (scratch[4] != 0) {
         if (scratch[2] != 0) {
-            MaybeSubmitCardUnmountJob(0);
+            SubmitCardUnmountJob(0);
             scratch[2] = 0;
         }
         return;
@@ -92,7 +92,7 @@ void fn_80005724(u8 *scratch) {
         result = MaybeGetConfigField0x30();
         switch (result) {
         case 0:
-            MaybeSubmitCardMountJob(0, (CARDMemoryCard *) (scratch + 0x2D4580));
+            SubmitCardMountJob(0, (CARDMemoryCard *) (scratch + 0x2D4580));
             scratch[1]++;
             break;
         case CARD_RESULT_BUSY:
@@ -108,7 +108,7 @@ void fn_80005724(u8 *scratch) {
         switch (result) {
         case 0:
             scratch[2] = 1;
-            MaybeSubmitCardScanRecordsJob(0, scratch + 0xC0);
+            SubmitCardScanRecordsJob(0, scratch + 0xC0);
             scratch[1]++;
             break;
         case CARD_RESULT_BROKEN:
@@ -150,7 +150,7 @@ void fn_80005724(u8 *scratch) {
         if (i >= *(s32 *) (scratch + 8)) {
             scratch[4] = 1;
         } else {
-            MaybeSubmitCardReadByIdJob(0, *(s32 *) (scratch + i * 0x5B40 + 0x5B00), scratch + 0x2DF9A0);
+            SubmitCardReadByIdJob(0, *(s32 *) (scratch + i * 0x5B40 + 0x5B00), scratch + 0x2DF9A0);
             scratch[1]++;
         }
         break;

@@ -36,7 +36,7 @@ extern void *g_actorManager;
  * set, and advances `state->unk2`. Every tick: polls `MaybeGetConfigField0x30()`
  * (same movie-playback-status poll `fn_8009EF48` uses) and clears
  * `state->unk6C` on completion (`result==0` or `result==-3`) or restarts
- * playback (`MaybeSubmitCardUnmountJob(0)`) on any other non-`-1` result. Then runs a
+ * playback (`SubmitCardUnmountJob(0)`) on any other non-`-1` result. Then runs a
  * real 21-entry internal switch on `actor->unk44->unk14` (NOT `state`'s
  * own field) - a real per-phase sub-state machine, several cases play a
  * UI sound via MaybePlayUISound before advancing. Cases 1/3 toggle
@@ -77,7 +77,7 @@ s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
         }
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-            MaybeSubmitCardUnmountJob(0);
+            SubmitCardUnmountJob(0);
         }
 
         *(u8 *) ((u8 *) state + 2) += 1;
@@ -89,7 +89,7 @@ s32 fn_8009F0EC(void *state, PadSlot *pad, f32 dt) {
             if (result == 0 || result == -3) {
                 *(u8 *) ((u8 *) state + 0x6C) = 0;
             } else {
-                MaybeSubmitCardUnmountJob(0);
+                SubmitCardUnmountJob(0);
             }
         }
     }

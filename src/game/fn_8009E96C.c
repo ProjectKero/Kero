@@ -21,11 +21,11 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
 #include "game/fn_800A1200.h" /* called with (state+0x8C, 0, state+0x2E3224, 0x414), its u32 return
                                 * compared against a stored checksum-like field - likely a CRC/checksum
                                 * helper, not confirmed further. */
-#include "game/CardWorkerJobs.h" /* MaybeSubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
+#include "game/CardWorkerJobs.h" /* SubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
                                    * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
                                    * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in
                                    * src/game/sweep/sweep_8009CCE8.c/sweep_8009CDCC.c (there via
-                                   * MaybeSubmitCardScanRecordsJob/MaybeSubmitCardMountJob instead). */
+                                   * SubmitCardScanRecordsJob/SubmitCardMountJob instead). */
 
 /**
  * @note Address: 0x8009E96C
@@ -44,7 +44,7 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * strcmp; if none match (loop runs out), returns 8 immediately without
  * setting the init flag (so the NEXT tick retries the same scan - the flag
  * is only latched once a match is found). On a match, calls
- * `MaybeSubmitCardReadByIdJob(0, *(record+0x5F60), state+0x2DF9E0)` using the matched
+ * `SubmitCardReadByIdJob(0, *(record+0x5F60), state+0x2DF9E0)` using the matched
  * record's own index (recomputed via `index*0x5B40`, not the scan pointer -
  * matches retail's own real codegen) and latches `state->unk2`.
  *
@@ -116,7 +116,7 @@ s32 fn_8009E96C(void *state, PadSlot *pad, f32 dt) {
         rec = (u8 *) state;
         rec = rec + index * 0x5B40;
         fieldVal = *(s32 *) (rec + 0x5F60);
-        MaybeSubmitCardReadByIdJob(0, fieldVal, (u8 *) state + 0x2DF9E0);
+        SubmitCardReadByIdJob(0, fieldVal, (u8 *) state + 0x2DF9E0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 
