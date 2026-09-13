@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -9,7 +10,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80045F50.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own/* still-unclaimed neighbor immediately following this file's own substep-4 sibling (game/MaybeUpdateCourseSelectTransitionOut.c) in .text - real 1-arg (CourseSelectState*) signature confirmed via this file's own call site; return value (if any) discarded here */
 
 /**
@@ -78,7 +79,7 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpda
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = *(s32 *) ((u8 *) g_actorManager + 0xC);
+    s32 actorFieldC = (s32) g_actorManager->primaryWidget;
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 

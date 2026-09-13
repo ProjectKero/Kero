@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -14,7 +15,7 @@
 #include "game/fn_80140B1C.h"
 #include "game/fn_80143168.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* see game/MaybeUpdateCourseSelectSelection.c's own extern comment - only element [2] is used here */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - see game/CourseSelectStateInit.c's own extern comment; own +0x1168 field is a message-texture-cache base */
 extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */
@@ -109,7 +110,7 @@ extern void fn_800478EC(void *handle, s32 index); /* real 2-arg shape confirmed 
  * arg, matching fn_80140B1C's own confirmed real signature.
  */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt) {
-    void *actorAmbient = (void *) (g_actorManager + 0x70);
+    void *actorAmbient = (void *) &g_actorManager->widgets[0];
     void *renderSlot2 = (void *) lbl_80262AD8[2];
     s32 newPhase = -1;
     f32 quat[4];
