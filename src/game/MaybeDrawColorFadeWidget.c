@@ -18,21 +18,21 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
 /* Real pooled easing-curve constants for the switch below - confirmed via
  * direct DOL float read at their real _SDA2_BASE_-relative addresses
  * (0x802A48A0 confirmed elsewhere, e.g. game/GameBoot.c's own
- * kVsyncTicksPerSecond cross-check). Kept as opaque `lbl_` names (not
- * renamed to e.g. "kTwo"/"kPi") because those generic names are already
- * claimed by OTHER, differently-addressed .sdata2 constants elsewhere in
- * this project - reusing them here caused real linker
- * multiply-defined errors. lbl_8029FF38/3C feed the real
- * `t*t*(lbl_8029FF38 - lbl_8029FF3C*t)` = `3t^2 - 2t^3` smoothstep curve
- * (case 1); lbl_8029FF40 * lbl_8029FF44 = PI/2 feeds the case-2/case-3
- * helpers' shared phase scale; lbl_8029FF48 (1.0f) is case 3's own
+ * kVsyncTicksPerSecond cross-check). Named for their real role in this
+ * easing switch, not their bare value, since plain names like "kTwo"/
+ * "kPi" are already claimed by other, differently-addressed .sdata2
+ * constants elsewhere in this project.
+ * kColorFadeEaseSmoothstepThree/Two feed the real
+ * `t*t*(kColorFadeEaseSmoothstepThree - kColorFadeEaseSmoothstepTwo*t)` = `3t^2 - 2t^3` smoothstep curve
+ * (case 1); kColorFadeEasePi * kColorFadeEasePhaseHalf = PI/2 feeds the case-2/case-3
+ * helpers' shared phase scale; kColorFadeEaseComplementOne (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
-extern f32 lbl_8029FF38; /* 3.0f */
-extern f32 lbl_8029FF3C; /* 2.0f */
-extern f32 lbl_8029FF40; /* PI */
-extern f32 lbl_8029FF44; /* 0.5f */
-extern f32 lbl_8029FF48; /* 1.0f */
-extern f32 lbl_8029FF4C; /* 0.0f - same shared constant game/MaybeSetColorFadeWidgetThresholds.c already references by this name; also this function's own vertex 0/3 X/Y origin */
+extern f32 kColorFadeEaseSmoothstepThree;
+extern f32 kColorFadeEaseSmoothstepTwo;
+extern f32 kColorFadeEasePi;
+extern f32 kColorFadeEasePhaseHalf;
+extern f32 kColorFadeEaseComplementOne;
+extern f32 kColorFadeWidgetMinValue; /* shared with game/MaybeSetColorFadeWidgetThresholds.c; also this function's own vertex 0/3 X/Y origin */
 
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
@@ -108,13 +108,13 @@ void MaybeDrawColorFadeWidget(u8 *widget) {
     u8 quantColor[4];
 
     if (easingType == 2) {
-        t = fn_80140A30(t * lbl_8029FF40 * lbl_8029FF44);
+        t = fn_80140A30(t * kColorFadeEasePi * kColorFadeEasePhaseHalf);
     } else if (easingType < 2) {
         if (easingType != 0) {
-            t = (lbl_8029FF38 - lbl_8029FF3C * t) * (t * t);
+            t = (kColorFadeEaseSmoothstepThree - kColorFadeEaseSmoothstepTwo * t) * (t * t);
         }
     } else if (easingType < 4) {
-        t = lbl_8029FF48 - fn_801409B0(t * lbl_8029FF40 * lbl_8029FF44);
+        t = kColorFadeEaseComplementOne - fn_801409B0(t * kColorFadeEasePi * kColorFadeEasePhaseHalf);
     }
 
     MaybeLerpColorFadeWidget(lerpedColor, (f32 *) (widget + 0x10), (f32 *) (widget + 0x20), t);
@@ -171,15 +171,15 @@ void MaybeDrawColorFadeWidget(u8 *widget) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-    GXPosition3f32(lbl_8029FF4C, lbl_8029FF4C, *(f32 *) (widget + 0x90));
+    GXPosition3f32(kColorFadeWidgetMinValue, kColorFadeWidgetMinValue, *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(viewportRect[2], lbl_8029FF4C, *(f32 *) (widget + 0x90));
+    GXPosition3f32(viewportRect[2], kColorFadeWidgetMinValue, *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
     GXPosition3f32(viewportRect[2], viewportRect[3], *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(lbl_8029FF4C, viewportRect[3], *(f32 *) (widget + 0x90));
+    GXPosition3f32(kColorFadeWidgetMinValue, viewportRect[3], *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 }
