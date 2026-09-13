@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_80062460.h"
 
-extern void *g_actorManager;
 extern f32 kZeroPointTwo; /* .sdata2 angular-speed scale */
 extern f32 kZeroPointFive; /* .sdata2 constant written into dst[2][0]/dst[2][1] */
 extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c (declared u8[0x40] there) */
@@ -33,7 +33,7 @@ void fn_80062460(void) {
     f32 cosV;
 
     Mtx44Identity(lbl_80263D50);
-    SinCosPoly(&sinV, &cosV, kZeroPointTwo * *(f32 *) g_actorManager);
+    SinCosPoly(&sinV, &cosV, kZeroPointTwo * g_actorManager->field0x00);
 
     lbl_80263D50[0][0] = cosV;
     lbl_80263D50[0][1] = sinV;
@@ -41,5 +41,5 @@ void fn_80062460(void) {
     lbl_80263D50[1][1] = cosV;
     lbl_80263D50[2][1] = (lbl_80263D50[2][0] = kZeroPointFive);
 
-    lbl_8029C0C8 = *(f32 *) g_actorManager;
+    lbl_8029C0C8 = g_actorManager->field0x00;
 }

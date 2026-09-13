@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/fn_8006B074.h"
@@ -15,7 +16,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/MaybeSetSlotOption.h"
 
-extern void *g_actorManager;
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
 extern StockedItemEntry *g_activeStockedItemTable;
 extern FrogRosterEntry *g_activeFrogRosterTable;
@@ -145,7 +145,7 @@ void fn_8006B074(void *ctx) {
      * reading the actor's board-size fields). */
     u8 *atlas = (u8 *) &lbl_8016BE78;
     u8 *c = (u8 *) ctx;
-    u8 *actor = *(u8 **) ((u8 *) g_actorManager + 0xC);
+    u8 *actor = (u8 *) g_actorManager->primaryWidget;
     f32 boardW = (f32) *(u16 *) (actor + 0x158);
     f32 boardH = (f32) *(u16 *) (actor + 0x15A);
     ThrowMarkerEntry *table;
