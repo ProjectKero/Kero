@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/fn_80010C58.h"
@@ -32,7 +33,6 @@ extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 extern void fn_8012C2B0(void *ctx, s32 a);
-extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9E4;
 extern f32 lbl_8029E9EC;
@@ -140,7 +140,7 @@ s32 fn_800966BC(void *arg0, void *arg1, f32 farg0) {
 
     {
         s32 mask = M2C_FIELD(arg1, s32 *, 8);
-        varR30 = M2C_FIELD(actorManager, void **, 0xC);
+        varR30 = ((ActorManager *) actorManager)->primaryWidget;
 
         if (mask & 0x200) {
             MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 0);

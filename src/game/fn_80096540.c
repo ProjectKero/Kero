@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_80141044.h"
@@ -13,7 +14,6 @@
  * actually used for the immediately-preceding `->0x58` field read just
  * above this call, not passed to it). */
 
-extern void *g_actorManager;
 extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick sequence, -1 = idle - see game/NewGameSetup.c's own extern comment */
 extern s16 lbl_8029C15C[6]; /* pre-shuffled course-table index buffer - see game/NewGameSetup.c's own extern comment */
 extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
