@@ -9,11 +9,19 @@
  * `records` array (game/CardFileRecordScan.c's own CardFileRecord type,
  * confirmed stride 0x5B40) is a real field here, not a separately-managed
  * raw offset - game/UpdateCardBootLoad.c's own case-4 record search uses
- * `cardState->records[i].fileNo`/`.statBytes` directly. Past the array
- * (CARDMemoryCard workArea, worker-thread stack, RibbitKing-save read
- * destination) stays raw offset-documented bytes instead, since those
- * regions are owned/typed by game/UpdateCardBootLoad.c - see
- * game/GameBoot.c's own top comment for the full field-by-field layout. */
+ * `cardState->records[i].fileNo`/`.statBytes` directly. `workArea` is the
+ * CARDMemoryCard SubmitCardMountJob owns (opaque per dolphin/card.h, no
+ * defined fields, so kept as a plain byte array). The tail past that is a
+ * genuine TEMPORAL reuse, not 2 independently-sized regions: the same
+ * bytes are MaybeStartCardWorkerThread's own stack early on (phase 0),
+ * then get overwritten as the RibbitKing-save read destination once the
+ * thread is idle (phase 4+, "the thread is parked on its own condvar with
+ * shallow stack usage by the time this read runs" - see
+ * game/UpdateCardBootLoad.c's own top comment) - modeled as a union of
+ * the 2 real uses rather than one arbitrary/misleading `pad[]`. The read
+ * destination's own real size is runtime-determined by the actual save
+ * file's length (unconfirmed byte-for-byte); `data`'s declared size is
+ * just the max this allocation can hold without overflowing. */
 typedef struct BootCardState {
     u8 started;
     u8 phase;
@@ -25,6 +33,17 @@ typedef struct BootCardState {
     LanguageMenuState languageMenu;
     u8 pad28[0xC0 - 0x28]; /* unconfirmed - never read/written anywhere in this project */
     CardFileRecord records[CARD_MAX_FILE];
+    u8 workArea[CARD_WORKAREA_SIZE];
+    union {
+        struct {
+            u8 pad[0x1000]; /* unconfirmed - never read/written anywhere in this project */
+            u8 stack[0x1000]; /* MaybeStartCardWorkerThread's own stack */
+        } worker;
+        struct {
+            u8 pad[0x1420]; /* covers `worker.pad` + the first 0x420 bytes of `worker.stack`, no longer live by read time */
+            u8 data[0x4000]; /* found RibbitKing save file's read destination - max size, real length unconfirmed */
+        } save;
+    } workerOrSave;
 } BootCardState;
 
 /* RunBootSequence's own 11-stage boot/loading state machine (its

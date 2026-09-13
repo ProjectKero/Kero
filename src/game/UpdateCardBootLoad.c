@@ -69,7 +69,6 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * limitation, just the wrong C shape.
  */
 void UpdateCardBootLoad(BootCardState *cardState) {
-    u8 *raw = (u8 *) cardState;
     s32 result;
     s32 i;
 
@@ -83,7 +82,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
 
     switch (cardState->phase) {
     case 0:
-        MaybeStartCardWorkerThread(raw + 0x2DF580, 0x1000, 0x12);
+        MaybeStartCardWorkerThread(cardState->workerOrSave.worker.stack, 0x1000, 0x12);
         cardState->started = 1;
         cardState->phase++;
         break;
@@ -92,7 +91,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         result = MaybeGetConfigField0x30();
         switch (result) {
         case 0:
-            SubmitCardMountJob(0, (CARDMemoryCard *) (raw + 0x2D4580));
+            SubmitCardMountJob(0, (CARDMemoryCard *) cardState->workArea);
             cardState->phase++;
             break;
         case CARD_RESULT_BUSY:
@@ -150,7 +149,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         if (i >= cardState->recordCount) {
             cardState->done = 1;
         } else {
-            SubmitCardReadByIdJob(0, cardState->records[i].fileNo, raw + 0x2DF9A0);
+            SubmitCardReadByIdJob(0, cardState->records[i].fileNo, cardState->workerOrSave.save.data);
             cardState->phase++;
         }
         break;
