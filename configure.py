@@ -948,9 +948,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg18.c"),
             Object(Matching, "game/ReturnThirdArg19.c"),
             Object(Matching, "game/ReturnThirdArg20.c"),
-            Object(Matching, "game/DrawAscendingTriStream.c"),
-            Object(Matching, "game/DrawDoubledTriStream.c"),
-            Object(Matching, "game/DrawUnrolledDescendingTriStream.c"),  # MaybeDrawUnrolledDescendingTriStream (was fn_800B871C): true 100% - not manually unrolled at the source level; a plain per-record `for` loop that MWCC's own -O4 auto-unroller doubles into retail's mtctr/bdnz main+remainder loop pair. Same 2/1 "Descending" field pattern.
+            Object(Matching, "game/DrawAscendingTriStream.c"),  # Fused from the address-contiguous DrawAscendingTriStream.c + DrawDoubledTriStream.c + DrawUnrolledDescendingTriStream.c - the GX_TRIANGLES sibling family of game/DrawAscendingQuadStream.c's own cluster, same packed 6-byte POS/NRM/CLR0/TEX0-TEX2 record shape, each field written alternating-2-3/flat-2/alternating-2-1 times respectively (the "Unrolled" name on the 3rd is retail's MWCC -O4 auto-unroller, not a manually-unrolled source). All 3 were already TRUE 100% individually - confirmed raw_bytes_match-identical and fuzzy_match_percent-unchanged (100.0 -> 100.0) pre/post merge.
             Object(Matching, "game/ReturnThirdArg21.c"),
             Object(Matching, "game/ReturnThirdArg22.c"),
             Object(Matching, "game/ReturnThirdArg23.c"),
