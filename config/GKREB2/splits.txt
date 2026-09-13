@@ -944,6 +944,12 @@ game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 game/InitActorExtraDataDefaults.c:
 	.text       start:0x8005AC24 end:0x8005ACE4
 
+game/AppendTimedEventCluster_8005ACE4.c:
+	.text       start:0x8005ACE4 end:0x8005ADB8
+
+game/fn_8005ADB8.c:
+	.text       start:0x8005ADB8 end:0x8005ADF4
+
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AEE8
 
