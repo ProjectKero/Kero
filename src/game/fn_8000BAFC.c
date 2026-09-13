@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
@@ -49,7 +50,7 @@ extern void fn_8000B680(void *ctx, s32 index, void *arg2);
  * callee's other established 4-arg call shape. */
 extern void fn_80134C74(s32 a, s32 b, s32 c, s32 d);
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;
@@ -135,7 +136,7 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
     u8 var_r5_2;
     void *var_r3, *var_r27;
 
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
@@ -229,10 +230,10 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
                 M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                fn_80134D70((s32) actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
-                fn_80134C74(M2C_FIELD(actorManager, s32 *, 0x44), 0, M2C_FIELD(arg0, u8 *, 0xE), M2C_FIELD(slotRec, u8 *, 3));
+                fn_80134C74((s32) actorManager->eventRecords, 0, M2C_FIELD(arg0, u8 *, 0xE), M2C_FIELD(slotRec, u8 *, 3));
             }
             if ((u16) M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74) != 0 &&
                 (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74), u16 *, 0x78) == 0xC) {
@@ -293,7 +294,7 @@ s32 fn_8000BAFC(void *arg0, void *arg1) {
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(lbl_80262AD8, void **, 0x18) != NULL) {
                 void *entry = M2C_FIELD(lbl_80262AD8, void **, 0x18);
-                void *base = M2C_FIELD((u8 *) M2C_FIELD(actorManager, u8 **, 0x4C) + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                void *base = M2C_FIELD((u8 *) actorManager->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                 s32 slot5 = var_r5_2;
 
                 var_r27 = (u8 *) base + 0x20;

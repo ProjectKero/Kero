@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
@@ -19,7 +20,7 @@
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
 
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
 extern s32 g_resetHandled; /* .sbss:0x8029C058, real name confirmed via symbols.txt - see game/GameBoot.c/game/MainLoop.c's own use */
@@ -127,7 +128,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * other NonMatching landings.
  */
 void MaybeInitSaveScreenState(void) {
-    void *actorManager = (void *) g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     void *state;
     void *buffer;
     s32 sizeOut;
@@ -195,7 +196,7 @@ void MaybeInitSaveScreenState(void) {
             SetSyncDvdRead();
         }
 
-        actor = *(void **) ((u8 *) actorManager + 0x44);
+        actor = actorManager->eventRecords;
         *(s32 *) ((u8 *) actor + 0x14) = 0;
     }
 
