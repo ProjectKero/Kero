@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -13,7 +14,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s32 g_gameStateFlags;
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
@@ -344,7 +345,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * bar as game/UpdateVsArenaSetupState.c).
  */
 s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) {
-    s32 actorMgrField0xC = *(s32 *) ((u8 *) g_actorManager + 0xC);
+    s32 actorMgrField0xC = (s32) g_actorManager->primaryWidget;
     void *blinkAnim;
 
     if (state->phaseEntered == 0) {
@@ -363,7 +364,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
         state->phaseEntered += 1;
     }
 
-    if (*(s32 *) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x44) + 0x4D4) != 0) {
+    if (*(s32 *) ((u8 *) g_actorManager->eventRecords + 0x4D4) != 0) {
         fn_80010F90(state->field0x1C, 0, 0, actorMgrField0xC);
         return -1;
     }
@@ -414,7 +415,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
         }
 
         if (hit != NULL && (*(s32 *) ((u8 *) hit + 0x10) & 0x800000)) {
-            fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), *(s16 *) ((u8 *) hit + 0x18), NULL, 0);
+            fn_80134D70((s32) g_actorManager->eventRecords, *(s16 *) ((u8 *) hit + 0x18), NULL, 0);
         }
         if (state->pickerPhase != 0) {
             fn_800482D4(state->field0x1CC, 0);
