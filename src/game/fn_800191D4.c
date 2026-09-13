@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8012BF64.h"
 #include "game/RotatePoint.h"
@@ -66,7 +67,6 @@ extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see game/fn_8001A7B8.c's own extern comment */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
 extern void *g_levelData;
-extern void *g_actorManager;
 extern f32 lbl_8029BC4C;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAE0;
@@ -367,7 +367,7 @@ void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (fn_800CB8D8(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38, &fallbackY) == 0) {
+            if (fn_800CB8D8(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -459,7 +459,7 @@ void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (fn_800CB8D8(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38, &fallbackY) == 0) {
+            if (fn_800CB8D8(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -510,7 +510,7 @@ void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (fn_800CB8D8(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38, &fallbackY) == 0) {
+            if (fn_800CB8D8(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -558,7 +558,7 @@ void fn_800191D4(void *arg0, void *arg1, f32 farg0) {
             u8 *hit = *(u8 **) (obj + 8);
 
             if (hit == NULL) {
-                hit = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38);
+                hit = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                 if (hit != NULL) {
                     ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
                     fn_80140E6C(self + 0x44);
@@ -707,7 +707,7 @@ tail:
                                 u8 *hit = *(u8 **) (obj + 8);
 
                                 if (hit == NULL) {
-                                    hit = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1c), self + 0x38);
+                                    hit = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                                     if (hit != NULL) {
                                         ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
                                         fn_80140E6C(self + 0x44);

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/vec.h>
 #include "game/fn_8001C7C8.h"
@@ -29,7 +30,6 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
 extern const f32 kHalf; /* 0.5f */
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
@@ -219,7 +219,7 @@ f32 fn_8001C7C8(void *arg0, void *arg1, f32 farg0) {
         }
     }
 
-    found = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1C), &sp4C);
+    found = fn_800CB860(g_actorManager->field0x1C, &sp4C);
     *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
@@ -237,7 +237,7 @@ f32 fn_8001C7C8(void *arg0, void *arg1, f32 farg0) {
         band = fn_80012E04(arg0, arg1, &sp4C, *(f32 *) (obj + 0x9C));
 
         if (band == 0x10) {
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x1C) + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
         } else {
             *(u16 *) (obj + 0x114) = 0;
         }
@@ -458,7 +458,7 @@ block_19:
         }
 
         {
-            void *actorNode = *(void **) ((u8 *) g_actorManager + 0x1C);
+            void *actorNode = g_actorManager->field0x1C;
             /* fn_800CA24C's return here is reused directly as fn_800C98EC's
              * own list-to-walk argument (retail leaves it register-
              * resident across the intervening `beq` check, never
