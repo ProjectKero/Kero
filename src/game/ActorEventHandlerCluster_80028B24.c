@@ -15,8 +15,9 @@
 #include "game/fn_801396C0.h"
 #include "game/fn_80140DE4.h"
 #include "game/fn_80141890.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;
     u8 bit0 : 1;
@@ -46,7 +47,7 @@ extern u8 lbl_8029A810[0x1420];
 void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    ((void **) ((u8 *) g_actorManager + 0x2c))[argStack[-2]] = (void *) argStack[-1];
+    g_actorManager->field0x2C[argStack[-2]] = (void *) argStack[-1];
     *(u32 *) ((u8 *) (void *) argStack[-1] + 0x10) &= 0x20000040;
 }
 
@@ -102,8 +103,8 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *stack) {
 
     if (node != NULL) {
         MaybeUnlinkPoolNode(node);
-        *(void **) (node + 4) = *(void **) ((u8 *) g_actorManager + 0x24);
-        *(void **) ((u8 *) g_actorManager + 0x24) = node;
+        *(void **) (node + 4) = g_actorManager->spawnQueueAHead;
+        g_actorManager->spawnQueueAHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
     }
 }
@@ -121,8 +122,8 @@ void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *stack) {
 
     if (node != NULL) {
         MaybeUnlinkPoolNode(node);
-        *(void **) (node + 4) = *(void **) ((u8 *) g_actorManager + 0x20);
-        *(void **) ((u8 *) g_actorManager + 0x20) = node;
+        *(void **) (node + 4) = g_actorManager->spawnQueueBHead;
+        g_actorManager->spawnQueueBHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
     }
 }
@@ -310,7 +311,7 @@ typedef struct {
  */
 void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u16 idx1 = *(u16 *) ((u8 *) (void *) argStack[-2] + 0x14);
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
 
@@ -412,7 +413,7 @@ void MaybeSpawnActorFromList(ActorEventRecord *dest, s32 *stack) {
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);
 
-    *(s32 *) slot = fn_800A62EC(*(s32 *) ((u8 *) g_actorManager + 0x58), stack[-1], node);
+    *(s32 *) slot = fn_800A62EC((s32) g_actorManager->spawnRecordTable, stack[-1], node);
     *(u16 *) (slot + 6) = (*(u16 *) (slot + 6) & ~0x0200) | 0x4000;
 }
 

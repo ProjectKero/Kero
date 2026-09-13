@@ -7,6 +7,7 @@
 #include "game/RotateVectors.h"
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
+#include "game/ActorManager.h"
 
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
@@ -16,7 +17,7 @@ typedef struct {
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
 extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80029198
@@ -260,7 +261,7 @@ void OpRelinkActorPoolNode(void *owner, void *stack) {
  */
 void MaybeSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *renderState = *(u8 **) ((u8 *) g_actorManager + 0xc);
+    u8 *renderState = (u8 *) g_actorManager->primaryWidget;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-5] + 0x74);
 
     {
