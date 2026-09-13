@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_8011C1CC.h"
 
-extern u8 lbl_80294A30[8][0x10]; /* real backing storage: game/PersistentGameState.c's own `u8 lbl_80294A30[0x80]` - an 8-channel x 0x10-byte-stride table, same shape as dsp/fn_8011BFE4.c's own lbl_802927F0 but a separate, unrelated table. */
+extern u8 lbl_80294A30[8][0x10]; /* real backing storage: game/PersistentGameState.c's own `u8 lbl_80294A30[8][0x10]` - an 8-channel x 0x10-byte-stride table, same shape as dsp/fn_8011BFE4.c's own lbl_802927F0 but a separate, unrelated table. */
 extern u8 lbl_80294AB0[0x40]; /* real backing storage: game/PersistentGameState.c's own `u8 lbl_80294AB0[0x40]` - a flat 0x40-entry table, used when `b` is the sentinel 0xFF (no specific channel), same shape as dsp/fn_8011BFE4.c's own lbl_802949F0 but a separate, unrelated table. */
 
 /**
