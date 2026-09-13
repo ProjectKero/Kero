@@ -46,20 +46,16 @@ u32 AnalogMode = 0x300;
 u32 XPatchBits = 0xF0000000;
 extern u8 GameChoice AT_ADDRESS(0x800030E3);
 extern BOOL Initialized;
-/* Real __PADVersion (`const char* __PADVersion = "<< Dolphin SDK - PAD\t
- * release build: Aug  6 2003 04:30:02 (0x2301) >>";`) - still-unclaimed
- * .sdata word holding the version string pointer; confirmed via raw DOL
- * bytes at 0x8029BE88 (0x802597E0, pointing to that exact string,
- * byte-for-byte, in this project's own .data). Kept as an extern
- * reference to the existing still-unclaimed word (not a freshly-
- * initialized local, same convention as dolphin/card/CARDBios.c's own
- * lbl_8029BEC8/__CARDVersion) - a fresh string literal or a hardcoded
- * raw address cast were both tried and reverted (the former pools at a
- * different address than retail; the latter measurably regressed sibling
- * globals' own fuzzy-match% in dolphin/vi/vi.c/dolphin/dvd/dvdFatal.c
- * when applied there, so not repeated here). Same still-unclaimed .data
- * blob as dolphin/dvd/dvd.c's __DVDVersion - out of this pass's scope. */
-extern const char *__PADVersion;
+/* Real __PADVersion, pikmin2-verbatim (`const char* __PADVersion = "<<
+ * Dolphin SDK - PAD\trelease build: Aug  6 2003 04:30:02 (0x2301) >>";`).
+ * Backing string now landed byte-for-byte at 0x802597E0 (confirmed via
+ * raw DOL bytes and this file's own .sdata pointer at 0x8029BE88) using
+ * the same anonymous-pooled-literal technique that landed __DVDVersion/
+ * __VIVersion's sibling strings (kero_data_gap_sweep_2026_09_12 memory) -
+ * an EARLIER attempt at this same string regressed sibling globals when
+ * it used a hardcoded raw-address cast instead; this is a real string
+ * literal initializer, not that. */
+const char *__PADVersion = "<< Dolphin SDK - PAD\trelease build: Aug  6 2003 04:30:02 (0x2301) >>";
 extern u32 __PADSpec;
 extern OSResetFunctionInfo ResetFunctionInfo;
 extern u16 __OSWirelessPadFixMode AT_ADDRESS(0x800030E0);

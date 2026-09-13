@@ -2551,7 +2551,7 @@ dolphin/pad/Pad_6.c:
 
 dolphin/pad/Pad.c:
 	.text       start:0x800DDC7C end:0x800DF690
-	.data       start:0x80259828 end:0x80259838
+	.data       start:0x802597E0 end:0x80259838
 	.sdata      start:0x8029BE8C end:0x8029BEA8
 
 dolphin/ai/ai.c:
