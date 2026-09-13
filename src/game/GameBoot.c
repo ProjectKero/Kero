@@ -22,7 +22,7 @@
 #include "game/fn_80024C5C.h"
 #include "game/MaybeStopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
-#include "game/fn_800BB788.h"
+#include "game/ResetResourceRecordManager.h"
 #include "game/fn_800BCA38.h"
 #include "game/SongBank.h"
 #include "game/fn_8012ED64.h"
@@ -340,7 +340,7 @@ void MaybeRunBootSequence(void) {
                 if (UpdateLanguageSelectMenu(pad, (LanguageMenuState*) (scratch + 0xC), elapsedSeconds) != 0) {
                     SetGameLanguage(*((u8*) &languageCode + ((s8*) scratch)[0xD]));
                     InitResourceSlotTable();
-                    fn_800BB788(4);
+                    ResetResourceRecordManager(4);
                     fn_800BCA38(8);
                     tableOffset++;
                 }

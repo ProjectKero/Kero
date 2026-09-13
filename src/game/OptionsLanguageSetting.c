@@ -6,7 +6,7 @@
 #include "game/HubTransition.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/InitResourceSlotTable.h"
-#include "game/fn_800BB788.h"
+#include "game/ResetResourceRecordManager.h"
 #include "game/fn_800BCA38.h"
 #include "game/fn_8012ED64.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -65,7 +65,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             }
             MaybeSetLanguageStringTables(g_gameSettings.language);
             InitResourceSlotTable();
-            fn_800BB788(4);
+            ResetResourceRecordManager(4);
             fn_800BCA38(8);
             {
                 /* Real stack-local copies (same technique as game/LevelState.c's
