@@ -3,7 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/CardWorkerJobs.h"
-#include "game/MaybeStopCardWorkerThread.h"
+#include "game/StopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
 
 extern void *g_actorManager;
@@ -15,7 +15,7 @@ extern f32 lbl_8029EB4C;
 
 #include "game/ScreenFadeOverlay.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
-/* MaybeSubmitCardUnmountJob(0)/MaybeStopCardWorkerThread(0) (was
+/* MaybeSubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
  * full card-worker-thread cluster): unmount channel 0's memory card and
  * tell the background card-job worker thread to exit. Reused verbatim
@@ -84,7 +84,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
             MaybeSubmitCardUnmountJob(0);
         } else {
-            MaybeStopCardWorkerThread(0);
+            StopCardWorkerThread(0);
         }
 
         *(u8 *) ((u8 *) state + 2) = 1;
@@ -95,7 +95,7 @@ s32 fn_8009EF48(void *state, PadSlot *pad, f32 dt) {
             return -1;
         }
         *(u8 *) ((u8 *) state + 0x6C) = 0;
-        MaybeStopCardWorkerThread(0);
+        StopCardWorkerThread(0);
     }
 
     if (overlay->elapsed >= overlay->duration) {

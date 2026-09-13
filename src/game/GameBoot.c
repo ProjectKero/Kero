@@ -20,7 +20,7 @@
 #include "game/GetLanguage.h"
 #include "game/StartBootFinalLoadFade.h"
 #include "game/fn_80024C5C.h"
-#include "game/MaybeStopCardWorkerThread.h"
+#include "game/StopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
 #include "game/ResetResourceRecordManager.h"
 #include "game/ResetPadTriggerRecordManager.h"
@@ -107,7 +107,7 @@ extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sda
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
 extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetTextTarget body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootLoadProgressDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/g_screenFadeOverlay's progress tracker in stage 2, i.e. a 3-second progress-bar fill duration */
+extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay fn_80024C5C started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
@@ -342,14 +342,14 @@ void RunBootSequence(void) {
                 break;
             case BOOT_STAGE_CARD_LOAD:
                 fn_80005724(scratch);
-                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootLoadProgressDurationSeconds);
+                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (scratch[2] != 0) {
                         MaybeSubmitCardUnmountJob(0);
                         scratch[2] = 0;
                     }
                     if (scratch[0] != 0) {
-                        MaybeStopCardWorkerThread(0);
+                        StopCardWorkerThread(0);
                         scratch[0] = 0;
                     }
                     if (scratch[3] == 0) {
@@ -362,7 +362,8 @@ void RunBootSequence(void) {
                      * for the rest of the boot sequence's own loading work
                      * below (stages 3-9, including MaybeLoadSongBank());
                      * restored to the plain-sync default once stage 10's
-                     * own progress bar completes. */
+                     * own fade-out timer (see game/StartBootFinalLoadFade.c)
+                     * completes. */
                     SetDvdReadMode(1);
                     tableOffset++;
                 }

@@ -10,7 +10,7 @@
 typedef enum BootStage {
     BOOT_STAGE_SPLASH = 0,           /* boot splash screen, held for kBootSplashHoldSeconds */
     BOOT_STAGE_SPLASH_EXIT = 1,      /* single-frame transition out of the splash (calls fn_80024C5C once) */
-    BOOT_STAGE_CARD_LOAD = 2,        /* progress-bar-gated memory-card bring-up (fn_80005724): mounts the card, scans for a "RibbitKing" save, reads it if found - see game/fn_80005724.c. Switches DVD to async read mode on completion */
+    BOOT_STAGE_CARD_LOAD = 2,        /* memory-card bring-up (fn_80005724): mounts the card, scans for a "RibbitKing" save, reads it if found - see game/fn_80005724.c. Gated on the SAME fade-in timer fn_80024C5C started in stage 1 (revealing the language-select background as it completes), not an independent progress bar. Switches DVD to async read mode on completion */
     BOOT_STAGE_LANGUAGE_SELECT = 3,  /* CONFIRMED: the real interactive language-select menu, first-boot only - see UpdateLanguageSelectMenu */
     BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* MaybePlayAmbientTrack(0, 0x14) */
     BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* MaybePlayAmbientTrack(1, 0) */
@@ -18,7 +18,7 @@ typedef enum BootStage {
     BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* Thunk_800CCF74 -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
     BOOT_STAGE_PAD_RUMBLE_INIT = 8,  /* InitPadRumbleChannelTable() - allocates+seeds the 4-entry pad-rumble channel table (lbl_8029C068), stops all controller motors */
     BOOT_STAGE_FINAL_LOAD_FADE = 9,  /* StartBootFinalLoadFade() - starts the timer BOOT_STAGE_FINAL_LOAD polls below */
-    BOOT_STAGE_FINAL_LOAD = 10       /* 2nd progress-bar gate (MaybeAdvanceGrowState); completion ends the boot sequence */
+    BOOT_STAGE_FINAL_LOAD = 10       /* polls the fade-out timer BOOT_STAGE_FINAL_LOAD_FADE started (MaybeAdvanceGrowState); completion ends the boot sequence - see game/StartBootFinalLoadFade.c for why this isn't a "progress bar" */
 } BootStage;
 
 void RunBootSequence(void);

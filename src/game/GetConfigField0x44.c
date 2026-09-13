@@ -11,7 +11,7 @@
  * same struct (see this file's siblings GetConfigField0x30.c/
  * GetConfigFields0x38To0x64.c). Real struct/field layout confirmed by
  * game/CardWorkerThread.c/game/CardWorkerJobs.c/
- * game/MaybeStopCardWorkerThread.c - see include/game/CardWorkerState.h's
+ * game/StopCardWorkerThread.c - see include/game/CardWorkerState.h's
  * own doc comment for `jobSize`'s exact (still not fully pinned down)
  * meaning. No direct bl callers found - likely function-pointer-table
  * referenced.

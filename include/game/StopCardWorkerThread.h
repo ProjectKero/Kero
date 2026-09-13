@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeStopCardWorkerThread(s32 channel);
+s32 StopCardWorkerThread(s32 channel);
 
 #endif

@@ -5,11 +5,11 @@
 #include <dolphin/os/OSMutex.h>
 
 /* Real struct backing the whole previously-unclaimed 0x800AE764-0x800AF1C4
- * .text gap - see game/MaybeStopCardWorkerThread.c, game/CardWorkerThread.c
+ * .text gap - see game/StopCardWorkerThread.c, game/CardWorkerThread.c
  * and game/CardWorkerJobs.c. This is a tiny mutex/cond-guarded async job
  * queue: a bunch of small "submit a card job, or if one's already
  * outstanding just return the last cached result" wrapper functions
- * (game/CardWorkerJobs.c, game/MaybeStopCardWorkerThread.c) hand a
+ * (game/CardWorkerJobs.c, game/StopCardWorkerThread.c) hand a
  * (channel, opcode, arg1, arg2) tuple to a single background OSThread
  * (g_cardWorkerThread, started by MaybeStartCardWorkerThread) that
  * dispatches on `opcode` via jumptable_8024FD18 and does the actual
@@ -17,7 +17,7 @@
  * CARDFastDelete/CARDGetStatus+CARDFastOpen+CARDRead/CARDOpen+CARDRead,
  * see game/CardWorkerThread.c's own MaybeCardWorkerThreadMain). Opcode 9
  * is special-cased as "stop the thread" rather than a CARD call - see
- * MaybeStopCardWorkerThread.
+ * StopCardWorkerThread.
  *
  * `result`, `jobSize`, `freeBytes`, `freeBlockCount` and `sectorSize` are
  * the same 5 fields this project's existing game/GetConfigField0x30.c,

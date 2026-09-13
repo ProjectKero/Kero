@@ -40,10 +40,10 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  *
  * The card-job worker thread's own entry point (started by
  * MaybeStartCardWorkerThread above, running until opcode 9 -
- * MaybeStopCardWorkerThread.c - sets its exit flag). Loops forever:
+ * StopCardWorkerThread.c - sets its exit flag). Loops forever:
  * waits on g_cardWorkerState.cond until a job is submitted (`channel`
  * != -1, by any game/CardWorkerJobs.c wrapper or
- * MaybeStopCardWorkerThread), snapshots the job's own
+ * StopCardWorkerThread), snapshots the job's own
  * channel/opcode/arg1/arg2 fields, unlocks, then dispatches on `opcode`
  * via the real retail jumptable_8024FD18 (10 entries, opcodes 0-9) to do
  * the actual dolphin/card.h CARD call. Once the dispatched case
@@ -225,7 +225,7 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 result = MaybeWriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
                 break;
 
-            case 9: /* stop - see game/MaybeStopCardWorkerThread.c */
+            case 9: /* stop - see game/StopCardWorkerThread.c */
                 result = 0;
                 exit = TRUE;
                 break;

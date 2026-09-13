@@ -18,7 +18,7 @@
  * caches the current CARDControl.xferred byte count first, and returns
  * 0.
  */
-s32 MaybeStopCardWorkerThread(s32 channel) {
+s32 StopCardWorkerThread(s32 channel) {
     OSLockMutex(&g_cardWorkerState.mutex);
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;

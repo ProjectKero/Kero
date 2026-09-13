@@ -14,8 +14,9 @@ extern f32 lbl_8029CC04;
  * @note Size: 0xBC
  * @note Match: 90.21277%
  *
- * game/GameBoot.c's own BOOT_STAGE_UNKNOWN_9 handler - starts the boot
- * sequence's own 2nd (final) loading-bar fade, the exact same "kind=2"
+ * game/GameBoot.c's own BOOT_STAGE_UNKNOWN_9 handler - starts a
+ * black-screen fade-out ({0,0,0,0} transparent to {0,0,0,1.0} opaque
+ * black) with a fixed hold duration, the exact same "kind=2"
  * completion-gate call game/HubTransitionAwaitSaveSlotSelectLoad.c's own
  * top comment already documents (SetScreenFadeOverlayThresholds's
  * reduced 6-register call shape with `kind=2` and the same
@@ -24,7 +25,21 @@ extern f32 lbl_8029CC04;
  * (stage 10, right after this one) then polls
  * `g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration` every
  * frame via MaybeAdvanceGrowState to end the boot sequence - this
- * function is what starts that timer.
+ * function is what starts that timer. NOT a "loading bar": this project
+ * has no loading-progress-bar visual anywhere (see game/
+ * MaybeInitLoadingScreenState.c's own comment for the same correction on
+ * an unrelated screen). What's actually on screen underneath this fade is
+ * traceable directly from game/GameBoot.c's own per-frame draw block:
+ * every stage but BOOT_STAGE_SPLASH (including this one and
+ * BOOT_STAGE_FINAL_LOAD right after it) unconditionally calls
+ * MaybeDrawLanguageSelectMenu every frame - so this is a plain
+ * full-viewport fade-to-black over the still-visible (already-confirmed,
+ * now idle) language-select menu screen, hiding it before the boot
+ * sequence ends and control passes to whatever g_gameStates entry runs
+ * next (game/LogoState.c's own comment describes that next entry as a
+ * timed publisher-logo screen with no input handling, consistent with
+ * this being its lead-in fade - not independently confirmed from this
+ * function's own disasm alone).
  *
  * NonMatching (6/49 instructions differ): retail loads kHalf2/
  * lbl_8029CC04 earlier, interleaved with the color-word copy, while

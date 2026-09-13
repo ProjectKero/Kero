@@ -1798,7 +1798,7 @@ game/fn_800AE6E0.c:
 game/GetConfigField0x44.c:
 	.text       start:0x800AE754 end:0x800AE764
 
-game/MaybeStopCardWorkerThread.c:
+game/StopCardWorkerThread.c:
 	.text       start:0x800AE764 end:0x800AE804
 
 game/CardWorkerThread.c:
