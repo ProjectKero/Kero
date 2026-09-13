@@ -16,6 +16,7 @@
 #include "game/fn_80042794.h"
 #include "game/fn_8004281C.h"
 #include "game/fn_8004298C.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -67,7 +68,7 @@ extern void *fn_8002F588(void *ctx);
  * confirmed at this function's own case-6 call site. */
 extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern void *g_levelData;
 extern void *lbl_802639C0;
 extern f32 lbl_8029D500;
@@ -271,7 +272,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
+                fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
             MaybeInvokeMarkerCallbackB(0x10B, (u8 *) arg1 + 0x38, lbl_8029D514);
             return NULL; /* real: falls through to shared epilogue, exact return value unconfirmed */
@@ -298,7 +299,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 3U;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
+                fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
             return arg0;
         }
@@ -317,7 +318,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             result = (f32 *) fn_8002F588(M2C_FIELD(temp_r30, void **, 0x3C));
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                result = (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
+                result = (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
             }
             M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
             return result;
@@ -343,7 +344,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             result = arg0;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                result = (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
+                result = (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
             }
             return result;
         }
@@ -353,7 +354,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (flags40 | 0x100);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                return (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
+                return (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
             }
             return (f32 *) (s32) flags40;
         }
@@ -361,7 +362,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x80);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                return (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
+                return (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
             }
             return (f32 *) (s32) flags40;
         }
@@ -369,7 +370,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x40);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                return (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
+                return (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
             }
         }
         return (f32 *) (s32) M2C_FIELD(temp_r30, u16 *, 0x40);
@@ -463,7 +464,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
+                fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
             }
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) & 0xFFFE);
         }
@@ -475,7 +476,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             result = (f32 *) fn_80032C58(M2C_FIELD(temp_r30, void **, 0x50), 1);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                result = (f32 *) fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
+                result = (f32 *) fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
             }
             M2C_FIELD(temp_r30, u16 *, 0x20) = 7U;
         }
