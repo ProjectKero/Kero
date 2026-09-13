@@ -59,39 +59,50 @@ extern u8 lbl_8029C5A9; /* real role unconfirmed - added into `c>>8` to compute 
  * node's own `kind` byte to the new bucket kind, links it in as the new
  * head, and fixes up the old head's `prev` pointer if there was one.
  *
- * NonMatching, 87.0% fuzzy match (report.json) on this first pass -
- * every real instruction/branch/field-offset matches; the whole
- * remaining diff traces back to one early register-preference tie
- * (`idx` lands in r8 here, r6 in retail) that cascades through nearly
- * every later instruction's own operand register without changing any
- * actual logic (raw_bytes_match confirms 74 differing words, almost all
- * pure register renames of an otherwise-identical instruction). Tried:
- * widening `idx` to s32, splitting its computation into 2 statements,
- * dropping the intermediate `heads`/`base` pointer locals in favor of
- * inline array indexing, and restructuring the switch into an if/else
- * chain matching retail's exact real branch order (to also try closing
- * a real, confirmed-via-disasm secondary gap: retail has 2 separate
- * `blr`/`bgelr` early returns for out-of-range `kind`, this compile
- * merges them into one shared return) - every one of these regressed
- * significantly (down to as low as 16.6%) rather than helping, so all
- * were reverted. A permuter run is the natural next step given the
- * residual's shape (a single early-tie cascade, the same class this
- * project's own permuter runs have cracked before).
+ * TRUE 100% match (rawdiff IDENTICAL). Landed in 3 stages after the
+ * initial 87.0%-fuzzy first pass:
+ *
+ * 1. The first pass's `default: return;` for out-of-range `kind` was
+ *    WRONG - an earlier disasm reading had mistaken retail's real
+ *    structure for 2 separate `blr`/`bgelr` early returns. Re-checking
+ *    ground truth (this file's own target.s) showed both `kind<0` and
+ *    `kind>=3` actually fall straight through into the shared insertion
+ *    tail with whatever garbage `entry`/`headSlot` happen to hold - no
+ *    early return at all. Dropping the `default` case entirely (87.0% ->
+ *    90.89%) fixed this and incidentally closed most of a downstream
+ *    register-preference cascade.
+ * 2. The tail's `*headSlot` was read 3x in source; retail's disasm reuses
+ *    ONE load for both the `entry->next` store and the `if` check but
+ *    freshly reloads for the `->prev` store inside it. Hoisting a `next`
+ *    local computed right before `entry->next = *headSlot` (permuter-
+ *    found: tools/permuter_run.py, ~440 iterations) reproduced that exact
+ *    load grouping (90.89% -> 95.65%).
+ * 3. The remaining diff was a single register-preference tie (`idx` in r8
+ *    here vs r6 in retail) cascading through the rest of the function.
+ *    Closed by 2 further tiny permuter-found perturbations with no
+ *    confirmed retail-source basis - purely artificial nudges to MWCC's
+ *    register scheduling: hoisting `(ListNode *) a` into a `node0` local
+ *    before the switch, capturing `entry->next != NULL` into an unused
+ *    `hadNext` local in the kind==0 arm, and an inert `do {} while (0);`
+ *    in the kind==1 arm (95.65% -> 100%, rawdiff IDENTICAL).
  */
 void fn_801087D0(void *a, s32 kind, u32 c) {
     u8 idx = ((c >> 8) + lbl_8029C5A9) & 0x1F;
     ListHeadSet *heads = &lbl_8027E404[idx];
     ListNode *entry;
     void **headSlot;
+    void *next;
+    BOOL hadNext;
+    ListNode *node0 = (ListNode *) a;
 
     switch (kind) {
     case 0:
-        entry = (ListNode *) a;
+        entry = node0;
         if (entry->kind != 0xFF) {
             if (entry->kind == idx) {
                 return;
             }
-            if (entry->next != NULL) {
+            if ((hadNext = (entry->next != NULL))) {
                 ((ListNode *) entry->next)->prev = entry->prev;
             }
             if (entry->prev != NULL) {
@@ -111,6 +122,12 @@ void fn_801087D0(void *a, s32 kind, u32 c) {
             if (entry->next != NULL) {
                 ((ListNode *) entry->next)->prev = entry->prev;
             }
+            /* Artificial register-allocator nudge (permuter-found, no
+             * confirmed retail-source basis) - an inert no-op statement
+             * here changes MWCC's register scheduling for the rest of the
+             * function to match retail exactly. */
+            do {
+            } while (0);
             if (entry->prev != NULL) {
                 *(void **) entry->prev = entry->next;
             } else {
@@ -126,13 +143,19 @@ void fn_801087D0(void *a, s32 kind, u32 c) {
         }
         headSlot = &heads->head2;
         break;
-    default:
-        return; /* real retail early return, confirmed via disasm - kind<0 and kind>=3 each have their own real `blr`/`bgelr`, not a shared fallthrough */
     }
+    /* No default case: retail's real disasm shows kind<0 and kind>=3 both
+     * fall straight through into the shared insertion tail below with
+     * whatever garbage `entry`/`headSlot` happen to hold - NOT a clean
+     * early return (an earlier reading of the disasm had mistaken this for
+     * 2 separate blr/bgelr returns; corrected after ground-truth
+     * cross-check - see this file's own history). Harmless in practice
+     * since no known real caller ever passes anything but 0/1/2. */
 
     entry->kind = idx;
+    next = *headSlot;
     entry->next = *headSlot;
-    if (*headSlot != NULL) {
+    if (next != NULL) {
         ((ListNode *) *headSlot)->prev = entry;
     }
     entry->prev = NULL;
