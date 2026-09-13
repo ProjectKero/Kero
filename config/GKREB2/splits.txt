@@ -3035,6 +3035,9 @@ game/fn_80109248.c:
 game/MaybeStartVoiceFade.c:
 	.text       start:0x801092D0 end:0x80109800
 
+dsp/fn_80109854.c:
+	.text       start:0x80109854 end:0x8010987C
+
 game/SoundObjectSafeWrappers.c:
 	.text       start:0x80109EC0 end:0x8010A038
 

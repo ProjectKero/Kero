@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80109854(u8 arg0, s32 arg1, u8 arg2);
+void fn_80109854(u8 index, u8 value, s32 unused);
 
 #endif
