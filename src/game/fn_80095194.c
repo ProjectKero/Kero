@@ -91,6 +91,12 @@ extern f32 lbl_8029E9FC;
  * one computation across both - our compiler's own CSE is "smarter than
  * retail" here and merges them even though the source writes the same
  * pointer expression twice; not chased further given diminishing returns.
+ * Checked whether this is a wrong optimization LEVEL rather than a fine-
+ * grained -O4 tie: a direct A/B/C compile of this file at -O2/-O3/-O4,p
+ * shows -O4,p is unambiguously the best match already (26/107 mismatches
+ * vs 42/115 for both -O2 and -O3, confirmed via elfutil.py diff_symbol) -
+ * so this project's own -O4,p setting is correct, the CSE gap itself is
+ * a genuine fine-grained tie within it, not a mis-set optimization level.
  */
 s32 fn_80095194(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;

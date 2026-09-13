@@ -70,7 +70,9 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * `lbl_80169FF8`-address CSE class already documented in this cluster's
  * sibling game/fn_80095194.c - our compiler merges the repeated table-
  * address computation across both `fn_800BC53C` calls, retail keeps them
- * separate; not chased further.
+ * separate; not chased further. Also confirmed here (not just on the
+ * sibling) that this isn't a wrong optimization level: -O4,p scores
+ * 32/109 mismatches vs 56/120 for both -O2 and -O3 on this exact file.
  */
 s32 fn_80008C5C(void *ctx_) {
     u8 *ctx = (u8 *) ctx_;
