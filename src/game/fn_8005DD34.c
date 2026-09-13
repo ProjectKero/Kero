@@ -35,11 +35,10 @@ typedef struct {
 } TableEntry8;
 
 /* Opaque atlas-rect-ish tables - same identity as game/
- * MaybeDrawPicwickFrogsTab.c's own identical externs (that file already
- * surveys the real callers/shapes; no consistent single-record shape
- * recovered for either). */
-extern u8 lbl_8016A92C[0x660];
-extern u8 lbl_8016AF8C[0x2D0];
+ * MaybeDrawPicwickFrogsTab.c's own identical externs - both real
+ * TexturedRect arrays, see that file's own extern comment. */
+extern TexturedRect lbl_8016A92C[102];
+extern TexturedRect lbl_8016AF8C[45];
 
 /* Shared f32 constant - same "small pool of statics" idiom as game/
  * PicwickMenuGrid.c's/game/fn_8005B4A8.c's own top comments. Used here as
@@ -180,7 +179,7 @@ void fn_8005DD34(void *state) {
         if (count != 0) {
             u8 *rec = (u8 *) state + i * 0x10;
 
-            DrawQuadOffsetXY((TexturedRect *) (lbl_8016AF8C + (count + 0xA) * 0x10), 1,
+            DrawQuadOffsetXY(&lbl_8016AF8C[count + 0xA], 1,
                 (s32) M2C_FIELD(rec, f32 *, 0x22C), (s32) M2C_FIELD(rec, f32 *, 0x49C));
         }
     }
@@ -201,7 +200,7 @@ void fn_8005DD34(void *state) {
         if (count != 0) {
             u8 *rec = (u8 *) state + i * 0x10;
 
-            DrawQuadOffsetXY((TexturedRect *) (lbl_8016A92C + (count + 0x20) * 0x10), 1,
+            DrawQuadOffsetXY(&lbl_8016A92C[count + 0x20], 1,
                 (s32) M2C_FIELD(rec, f32 *, 0x34C), (s32) M2C_FIELD(rec, f32 *, 0x5BC));
         }
     }
@@ -219,13 +218,13 @@ void fn_8005DD34(void *state) {
     for (i = 0; i < 3; i++) {
         u32 color = ((u8) (s32) (lbl_8029DBC8 * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset((TexturedRect *) (lbl_8016AF8C + 0x290), 1, color, 0x17 + i * 0xC4, 0x18);
+        DrawColoredQuadOffset(&lbl_8016AF8C[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
 
     if (M2C_FIELD(state, u8 *, 0x50) != 0) {
         u32 color = ((u8) (s32) (lbl_8029DBC8 * M2C_FIELD(state, f32 *, 0x4C))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset((TexturedRect *) (lbl_8016AF8C + 0xA0), 1, color,
+        DrawColoredQuadOffset(&lbl_8016AF8C[10], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xCC), (s32) M2C_FIELD(state, f32 *, 0xDC));
     }
 
@@ -246,7 +245,7 @@ void fn_8005DD34(void *state) {
     if (M2C_FIELD(state, u8 *, 0x50) < 0xFF) {
         u32 color = ((u8) (s32) (lbl_8029DBC8 * (lbl_8029DBA8 - M2C_FIELD(state, f32 *, 0x4C)))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset((TexturedRect *) (lbl_8016AF8C + 0x2C0), 1, color,
+        DrawColoredQuadOffset(&lbl_8016AF8C[44], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
     }
 

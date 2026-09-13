@@ -35,11 +35,10 @@ typedef struct {
  * game/sweep_data/sweep_data_8016A5F8.c's own top comments (this
  * function is one of the real callers that survey found: BindTextTexture,
  * DrawColoredQuad(Offset)/DrawQuadOffsetXY, MaybeSetTevPresetA,
- * Thunk_800A52D8, fn_800A4CAC = DrawColoredQuadAtCorners). No consistent
- * single-record shape recovered for either - left opaque per that file's
- * own writeup. */
-extern u8 lbl_8016A92C[0x660];
-extern u8 lbl_8016AF8C[0x2D0];
+ * Thunk_800A52D8, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
+ * TexturedRect arrays - see that file's own current definitions. */
+extern TexturedRect lbl_8016A92C[102];
+extern TexturedRect lbl_8016AF8C[45];
 
 /* The real 15-frog name/bio table - see game/fn_8006B074.c's own extern
  * comment for the full identity writeup (8 bytes/entry: {char *name,
@@ -196,8 +195,8 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetA(1);
-        DrawColoredQuad((TexturedRect *) (lbl_8016AF8C + 0x40), 1, backdropColor);
-        DrawColoredQuad((TexturedRect *) (lbl_8016AF8C + 0x270), 1, backdropColor);
+        DrawColoredQuad(&lbl_8016AF8C[4], 1, backdropColor);
+        DrawColoredQuad(&lbl_8016AF8C[39], 1, backdropColor);
     }
 
     {
@@ -225,7 +224,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
             s32 hh = (s32) (kFrogGlowHalfHeight24 * rate);
             s32 rectIdx = i + (count - 1) * 0xF + 3;
 
-            DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016A92C + rectIdx * 0x10), 1, backdropColor,
+            DrawColoredQuadAtCorners(&lbl_8016A92C[rectIdx], 1, backdropColor,
                 cx - hw, cy - hh, cx + hw, cy + hh);
         }
     }
