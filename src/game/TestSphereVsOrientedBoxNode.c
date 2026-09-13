@@ -13,7 +13,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 /* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
 extern f32 lbl_8029ED60;
 extern f32 lbl_8029ED64;

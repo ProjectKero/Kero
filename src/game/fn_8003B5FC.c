@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a
  * given index actually lands on the NEXT slot's own first field - same

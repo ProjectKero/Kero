@@ -7,7 +7,6 @@
 #include "game/Message.h"
 #include "game/MaybeDrawPicwickFrogsTab.h"
 
-extern ActorManager *g_actorManager;
 
 /* Real named .sdata2 pooled constants (confirmed via m2c re-decompile
  * against a fresh disasm of this function) - this file previously used

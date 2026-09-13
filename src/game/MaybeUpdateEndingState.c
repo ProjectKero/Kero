@@ -8,7 +8,6 @@
 
 #include "game/FadeState.h"
 #include "game/ActorManager.h"
-extern ActorManager *g_actorManager;
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */

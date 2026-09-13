@@ -14,7 +14,6 @@
 #include "game/MaybeConditionalHeapFree.h"
 #include "game/fn_8006FA00.h"
 
-extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c */
 extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */

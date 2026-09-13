@@ -27,7 +27,6 @@ typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800295B8

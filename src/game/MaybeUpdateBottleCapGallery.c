@@ -23,7 +23,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect

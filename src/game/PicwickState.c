@@ -25,7 +25,6 @@ void MaybeExitPicwickState(void) {
 
     extern s32 lbl_8029C068;
 
-    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C0C0;
 
@@ -264,7 +263,6 @@ void MaybeExitPicwickState(void) {
  */
 void MaybeInitPicwickState(void) {
 
-    extern ActorManager *g_actorManager;
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
     extern s32 lbl_80149EE0[4];    /* .rodata, size 0x10 */
     extern s32 lbl_80149EF0[4];    /* .rodata, size 0x10 */

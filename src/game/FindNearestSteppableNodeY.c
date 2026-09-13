@@ -3,7 +3,6 @@
 #include "game/QueryCollisionTreeRange.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 
 extern f32 lbl_8029ED5C;
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */

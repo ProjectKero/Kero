@@ -4,7 +4,6 @@
 #include "game/TransformPoints.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED70; /* Y-band padding constant - see game/ResolveSweepVsCapsuleNode.c/game/ResolveSweepVsQuadFootprint.c */
 extern f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
 extern const f32 kSegmentIntersectZero;

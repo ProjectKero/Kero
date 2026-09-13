@@ -9,7 +9,6 @@
 #include "game/game.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 words game/OSInternalStateGap1a.c's own placeholder reservation (u8[0x8]) covers - only this first pointer word is used here */
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80072D08

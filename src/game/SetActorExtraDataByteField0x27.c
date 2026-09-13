@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataByteField0x27.h"
 
-extern void *g_actorManager;
 /* MaybeSpawnMarkerDecalSlot (formerly fn_800C6F68 - now landed, see
  * game/MaybeSpawnMarkerDecalSlot.c) only ever reads r3 (poolCtx), r4
  * (ctx) and f1 (value) - this call site's own `extraData` 3rd arg (r5)
@@ -52,5 +52,5 @@ void MaybeNotifyActorSoundEvent(void *ctx) {
     extraData = *(void **) ((u8 *) ctx + 0x74);
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;
-    MaybeSpawnMarkerDecalSlot(*(s32 *) ((u8 *) g_actorManager + 0x1C), ctx, extraData, *(f32 *) ((u8 *) ctx + 0x68));
+    MaybeSpawnMarkerDecalSlot((s32) g_actorManager->field0x1C, ctx, extraData, *(f32 *) ((u8 *) ctx + 0x68));
 }

@@ -10,7 +10,6 @@
 #include "game/CardWorkerJobs.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x8009F0EC

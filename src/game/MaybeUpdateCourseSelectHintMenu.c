@@ -11,7 +11,6 @@
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 
-extern ActorManager *g_actorManager;
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this same file's 2 siblings (game/MaybeUpdateCourseSelectHintSubmenu.c,

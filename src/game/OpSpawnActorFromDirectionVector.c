@@ -27,7 +27,6 @@
  * this call site's own use as `> lbl_8029CF9C` genuinely depends on. */
 extern f32 fn_80140E6C(void *dir);
 
-extern ActorManager *g_actorManager;
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029CF9C;

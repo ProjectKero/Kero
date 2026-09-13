@@ -22,7 +22,6 @@
 #include "game/WorkerThread.h"
 #include "game/fn_800CC804.h"
 
-extern ActorManager *g_actorManager;
 extern s32 g_frameTimeNeedsReset;
 extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */

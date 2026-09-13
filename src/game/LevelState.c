@@ -45,7 +45,6 @@
 extern s32 lbl_80167518[7];
 #include "game/ScreenFadeOverlay.h"
 extern s32 g_textClearColor;
-extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;

@@ -13,7 +13,6 @@
  * this call site's own `mag = fn_80140E6C(dir)` genuinely depends on. */
 extern f32 fn_80140E6C(void *dir);
 
-extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */

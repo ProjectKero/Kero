@@ -41,7 +41,6 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern PadSlot *g_padStatus;
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of fn_800AD144" gate byte, see this function's own comment */

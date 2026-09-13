@@ -17,7 +17,6 @@ typedef struct {
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
 extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80029198

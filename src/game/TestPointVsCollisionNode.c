@@ -13,7 +13,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 

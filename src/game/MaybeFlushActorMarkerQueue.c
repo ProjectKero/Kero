@@ -10,7 +10,6 @@
 #include "game/fn_800B9AEC.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
 extern f32 lbl_8029ED20;
 

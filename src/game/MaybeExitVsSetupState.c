@@ -8,7 +8,6 @@
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 #include "game/LevelTransitionParams.h"
 extern void *lbl_8029C100; /* the VS-Setup state's own private blob pointer, size 0x8 per symbols.txt (only the pointer word confirmed used here) - sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 */
-extern ActorManager *g_actorManager;
 #include "game/game.h"
 
 /**

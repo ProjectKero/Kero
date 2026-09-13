@@ -3,7 +3,6 @@
 
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
-extern ActorManager *g_actorManager;
 /* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
  * is (s32 unused, void *node) - only the 2nd param is ever read. THIS
  * call site's own compiled bytes (`mr r4, r3; lwz r3, g_actorManager+0x48;

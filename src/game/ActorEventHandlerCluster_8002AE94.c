@@ -16,7 +16,6 @@
 extern void fn_800CC56C(s32 a, s32 b);
 extern void Thunk_800CC5BC(s32 a, s32 b);
 
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029CFD8;
 extern Vec lbl_80144574;
 extern Vec lbl_80144568;

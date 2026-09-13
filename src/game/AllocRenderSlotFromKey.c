@@ -12,7 +12,6 @@
 #include "game/fn_8012C2B0.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
  /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
  /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
  /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */

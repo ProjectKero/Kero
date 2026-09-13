@@ -6,7 +6,6 @@
 #include "game/ActorManager.h"
 
 extern void *g_currentSaveSlot;
-extern ActorManager *g_actorManager;
 extern u8 lbl_8029A810[0x1420];
 
 /**

@@ -63,7 +63,6 @@ extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler tab
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 #include "game/FadeState.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */

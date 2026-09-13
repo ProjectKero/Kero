@@ -2,7 +2,6 @@
 #include "game/ActorManager.h"
 #include "game/fn_800ABDD4.h"
 
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800ABDD4

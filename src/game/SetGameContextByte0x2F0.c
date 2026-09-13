@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
 
 /**
  * @note Address: 0x800285BC
@@ -13,5 +13,5 @@ extern void *g_actorManager;
  * function-pointer-table referenced.
  */
 void MaybeSetGameContextByte0x2F0(s32 unused, u8 *end) {
-    *(u8 *) (*(u8 **) ((u8 *) g_actorManager + 0xC) + 0x2F0) = *(s32 *) (end - 4);
+    *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x2F0) = *(s32 *) (end - 4);
 }

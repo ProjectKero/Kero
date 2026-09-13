@@ -40,7 +40,6 @@
 #include "game/sweep_800BEC50.h"
 #include "game/game.h"
 
-extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;

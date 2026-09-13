@@ -5,7 +5,6 @@
 #include "game/fn_800B27CC.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectEpsilon;

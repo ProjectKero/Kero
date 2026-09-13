@@ -24,7 +24,6 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
-extern ActorManager *g_actorManager;
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
 extern f32 kRoundDataField0x3CZero;

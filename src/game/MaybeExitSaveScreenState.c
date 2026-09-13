@@ -10,7 +10,6 @@
 #include "game/fn_800BC7EC.h"
 
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
-extern ActorManager *g_actorManager;
 
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */

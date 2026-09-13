@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 /* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
  * is (s32 unused, void *node) - only the 2nd param is ever read. THIS call
  * site's own compiled bytes set up all 3 registers, with `arg0` landing in

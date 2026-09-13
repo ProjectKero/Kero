@@ -5,7 +5,6 @@
 #include "game/fn_8012C2B0.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern const f32 kRenderSlotDefaultScale;
 
 /**

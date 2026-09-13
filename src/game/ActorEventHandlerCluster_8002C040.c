@@ -81,7 +81,6 @@ typedef struct {
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
 extern f32 lbl_8029CFE0;
-extern ActorManager *g_actorManager;
 /* MaybeSpawnMarkerDecalSlot (formerly fn_800C6F68 - now landed, see
  * game/MaybeSpawnMarkerDecalSlot.c) only ever reads r3 (poolCtx), r4 (a
  * struct pointer) and f1 (a float) - a 4th int/pointer arg would land in

@@ -20,7 +20,6 @@
 #include "m2c_macros.h"
 #include "game/fn_80063B10.h"
 
-extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"

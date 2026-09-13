@@ -13,7 +13,6 @@
  * was found, see include/game/GameState.h's own GAME_STATE_SCORECARD
  * enum comment. */
 void MaybeExitScorecardState(void) {
-    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C0F0;
 

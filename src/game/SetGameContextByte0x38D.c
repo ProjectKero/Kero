@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
 
 /**
  * @note Address: 0x8002D474
@@ -11,5 +11,5 @@ extern void *g_actorManager;
  * (game/SetGameContextByte0x2F0.c), offset +0x38D instead.
  */
 void MaybeSetGameContextByte0x38D(s32 unused, u8 *end) {
-    *(u8 *) (*(u8 **) ((u8 *) g_actorManager + 0xC) + 0x38D) = *(s32 *) (end - 4);
+    *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x38D) = *(s32 *) (end - 4);
 }

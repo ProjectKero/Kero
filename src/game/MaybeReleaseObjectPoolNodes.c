@@ -6,7 +6,6 @@
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/fn_8006E440.h"
 
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800A145C

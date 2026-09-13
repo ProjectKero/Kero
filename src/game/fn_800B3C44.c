@@ -10,7 +10,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 /* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */

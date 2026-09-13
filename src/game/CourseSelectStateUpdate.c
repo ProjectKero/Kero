@@ -31,7 +31,6 @@
 #include "game/fn_800ACA70.h"
 
 extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
-extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 #include "game/FadeState.h"

@@ -29,7 +29,6 @@
 #endif
 
 extern void *g_levelData;
-extern ActorManager *g_actorManager;
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC/+0x14) - see game/fn_8003E8FC.c's own doc comment */
 extern f32 lbl_8029C068;

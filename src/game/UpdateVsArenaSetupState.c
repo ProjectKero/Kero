@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -15,7 +16,6 @@
 #include "game/fn_800C2F00.h"
 #include "game/fn_800C2F80.h"
 
-extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 
 
@@ -970,7 +970,7 @@ loop_316:
             fn_800C5A2C(&state->tabGlow[7].value, lbl_8029EEFC);
         }
         state->unk54 += 1;
-        fn_800AD144(g_actorManager, lbl_8029EEC4);
+        fn_800AD144((s32) g_actorManager, lbl_8029EEC4);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EEC4);
         catchUpIndex += 1;
         goto loop_316;

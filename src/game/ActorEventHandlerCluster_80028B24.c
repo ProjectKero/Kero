@@ -17,7 +17,6 @@
 #include "game/fn_80141890.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;
     u8 bit0 : 1;

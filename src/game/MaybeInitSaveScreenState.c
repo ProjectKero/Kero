@@ -20,7 +20,6 @@
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
 
-extern ActorManager *g_actorManager;
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
 extern s32 g_resetHandled; /* .sbss:0x8029C058, real name confirmed via symbols.txt - see game/GameBoot.c/game/MainLoop.c's own use */

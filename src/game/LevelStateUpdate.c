@@ -51,7 +51,6 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 
 extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
-extern ActorManager *g_actorManager;
 
 /* real body has no args (game/ForwardVoidCallToGetSoundModeByte.c) -
  * this call site's own local extern below (with its own comment) declares

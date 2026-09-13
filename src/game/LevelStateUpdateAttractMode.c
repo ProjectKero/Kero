@@ -41,7 +41,6 @@
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
-extern ActorManager *g_actorManager;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;

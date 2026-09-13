@@ -18,7 +18,6 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_8008AEE4.h"
 
-extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
 

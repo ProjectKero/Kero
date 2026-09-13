@@ -20,7 +20,6 @@
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
 
-extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c's own MaybeInitResultsState */
 

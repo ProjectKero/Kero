@@ -47,7 +47,6 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * Init*State functions) - not chased further.
  */
 void MaybeInitEndingState(void) {
-    extern ActorManager *g_actorManager;
     extern void *lbl_8029C170;
     void *blob = GameHeapAlloc(0x70);
     void *sub;
@@ -124,7 +123,6 @@ void MaybeInitEndingState(void) {
 /* Exit handler for game state 18 (ending). Real logic confirmed via disasm;
  * init/update not yet ported to real C. */
 void MaybeExitEndingState(void) {
-    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C170;
 

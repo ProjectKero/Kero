@@ -13,7 +13,6 @@
 #include "game/fn_800ABF8C.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
 extern f32 lbl_8029CFC0;
@@ -231,7 +230,6 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
  */
 void MaybeForwardAspectRatio(ActorEventRecord *dest) {
-    extern ActorManager *g_actorManager;
     extern const f32 kPi;
     extern f32 lbl_8029CFC0;
 

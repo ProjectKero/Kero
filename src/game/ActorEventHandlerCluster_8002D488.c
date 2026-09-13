@@ -43,7 +43,6 @@ extern s32 MaybeGetActorSubStateFlagByte(void *ctx);
 #include "game/fn_80083E58.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern f32 kOneThirtieth;
 
 /**

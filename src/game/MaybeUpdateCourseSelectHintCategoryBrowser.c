@@ -10,7 +10,6 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80045F50.h"
 
-extern ActorManager *g_actorManager;
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own/* still-unclaimed neighbor immediately following this file's own substep-4 sibling (game/MaybeUpdateCourseSelectTransitionOut.c) in .text - real 1-arg (CourseSelectState*) signature confirmed via this file's own call site; return value (if any) discarded here */
 
 /**

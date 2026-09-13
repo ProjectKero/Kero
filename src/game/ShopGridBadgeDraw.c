@@ -54,7 +54,6 @@
  * fn_80065680.c's own comment.
  */
 void MaybeDrawShopGridBadges(void *ctx) {
-    extern ActorManager *g_actorManager;
     extern s32 lbl_80262AD8[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern f32 lbl_8029DD64, lbl_8029DDB8;

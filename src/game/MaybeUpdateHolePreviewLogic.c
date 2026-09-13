@@ -15,7 +15,6 @@
 
 /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
 
-extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */

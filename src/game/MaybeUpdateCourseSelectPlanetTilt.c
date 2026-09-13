@@ -15,7 +15,6 @@
 #include "game/fn_80140B1C.h"
 #include "game/fn_80143168.h"
 
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* see game/MaybeUpdateCourseSelectSelection.c's own extern comment - only element [2] is used here */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - see game/CourseSelectStateInit.c's own extern comment; own +0x1168 field is a message-texture-cache base */
 extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */

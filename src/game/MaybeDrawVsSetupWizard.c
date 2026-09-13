@@ -9,7 +9,6 @@
 #include "game/fn_8013F0F0.h"
 #include "game/fn_8007E94C.h"
 
-extern ActorManager *g_actorManager;
 
 /* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
  * own comment ("the SAME 640-entry render-slot-handle array Champion's own

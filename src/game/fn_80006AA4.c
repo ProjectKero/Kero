@@ -8,7 +8,6 @@
 #include "game/ActorManager.h"
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern ActorManager *g_actorManager;
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 extern const f32 lbl_8029C8CC;
 extern const f32 lbl_8029C8D0;

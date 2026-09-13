@@ -9,7 +9,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 extern f32 lbl_8029ED5C;
 

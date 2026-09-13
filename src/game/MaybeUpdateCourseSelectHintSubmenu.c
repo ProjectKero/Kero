@@ -11,7 +11,6 @@
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 
-extern ActorManager *g_actorManager;
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d); /* see game/MaybeUpdateCourseSelectHintMenu.c's own extern comment */
 
 /**

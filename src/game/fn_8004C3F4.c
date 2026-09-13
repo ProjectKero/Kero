@@ -68,7 +68,6 @@ extern void *fn_8002F588(void *ctx);
  * confirmed at this function's own case-6 call site. */
 extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);
 
-extern ActorManager *g_actorManager;
 extern void *g_levelData;
 extern void *lbl_802639C0;
 extern f32 lbl_8029D500;

@@ -3,7 +3,6 @@
 #include "game/game.h"
 #include "game/fn_80022460.h"
 #include "game/fn_80134D70.h"
-extern ActorManager *g_actorManager;
 extern const f32 kHitReactionTimerZero;
 
 /**

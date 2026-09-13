@@ -17,7 +17,6 @@
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
 
-extern ActorManager *g_actorManager;
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup; same 8-byte-stride

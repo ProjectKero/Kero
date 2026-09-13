@@ -14,7 +14,6 @@
 #include "game/fn_8012D2B4.h"
 #include "game/Mtx33ToMtx44Alt.h"
 
-extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */

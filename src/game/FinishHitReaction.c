@@ -2,7 +2,6 @@
 #include "game/PoolNodeList.h"
 #include "game/fn_80134D70.h"
 #include "game/ActorManager.h"
-extern ActorManager *g_actorManager;
 extern const f32 kHitReactionField0x28Zero;
 
 /**

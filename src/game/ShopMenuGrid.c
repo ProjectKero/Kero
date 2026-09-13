@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -308,7 +309,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s16 g_nextGameStateIndex;
     extern s8 lbl_8029C0C4;
     extern void *g_currentSaveSlot;
-    extern void *g_actorManager;
     extern PadSlot *g_padStatus;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as

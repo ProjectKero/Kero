@@ -10,7 +10,6 @@
 #include "game/GameHeap.h"
 
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8, see that state's own comment */
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80046F3C

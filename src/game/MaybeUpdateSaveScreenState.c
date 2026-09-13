@@ -19,7 +19,6 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 
-extern ActorManager *g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */

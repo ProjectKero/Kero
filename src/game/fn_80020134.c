@@ -26,7 +26,6 @@
 #endif
 
 extern void *g_levelData;
-extern ActorManager *g_actorManager;
 extern const f32 kHalf; /* 0.5f */
 extern f32 lbl_8029C068;
 extern f32 lbl_8029CAD0;

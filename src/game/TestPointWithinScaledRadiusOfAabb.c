@@ -3,7 +3,6 @@
 #include "game/TransformPoint.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectZero;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given

@@ -40,7 +40,6 @@ extern void fn_80140DE4(void *heading, void *out);
 #endif
 
 extern void *g_levelData;
-extern ActorManager *g_actorManager;
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[];
 extern u8 lbl_80168EE0[];

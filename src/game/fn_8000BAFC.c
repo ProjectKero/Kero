@@ -50,7 +50,6 @@ extern void fn_8000B680(void *ctx, s32 index, void *arg2);
  * callee's other established 4-arg call shape. */
 extern void fn_80134C74(s32 a, s32 b, s32 c, s32 d);
 
-extern ActorManager *g_actorManager;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;

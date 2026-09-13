@@ -4,7 +4,6 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern const f32 kSegmentIntersectZero;
 

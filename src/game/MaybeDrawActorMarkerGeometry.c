@@ -7,7 +7,6 @@
 #include "game/Mtx44Identity.h"
 #include "game/DrawEngineFlush.h"
 
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029ED18;
 extern f32 lbl_8029ED1C;
 extern f32 lbl_8029ED20;

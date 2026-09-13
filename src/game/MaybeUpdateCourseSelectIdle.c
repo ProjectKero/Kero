@@ -14,7 +14,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s32 g_gameStateFlags;
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */

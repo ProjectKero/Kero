@@ -8,7 +8,6 @@
 
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x8002866C

@@ -9,7 +9,6 @@
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
-extern ActorManager *g_actorManager;
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 extern u16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-table indices. CORRECTED
                                      * 2026-09-10 (was s16): retail's own disasm reads this array via

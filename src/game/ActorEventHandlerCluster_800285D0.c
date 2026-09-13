@@ -15,7 +15,6 @@
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
 void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
-    extern ActorManager *g_actorManager;
 
     dest->result = fn_800A62EC((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
 }

@@ -211,4 +211,11 @@ typedef struct ActorManager {
     ActorManagerWidget widgets[4];
 } ActorManager;
 
+/* The global singleton itself - declared once here (same convention as
+ * include/game/GameState.h's own inline global declarations) so every
+ * .c file that includes this header gets it for free, rather than each
+ * repeating its own local `extern ActorManager *g_actorManager;`. Set
+ * once by game/MainLoop.c (`g_actorManager = InitActorManager();`). */
+extern ActorManager *g_actorManager;
+
 #endif

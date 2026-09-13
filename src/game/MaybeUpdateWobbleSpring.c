@@ -4,7 +4,6 @@
 #include "game/SinCosPoly.h"
 
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
-extern ActorManager *g_actorManager;
 extern void *g_levelData;
 extern const f32 kWobblePhaseRateA;
 extern const f32 kWobblePhaseRateB;

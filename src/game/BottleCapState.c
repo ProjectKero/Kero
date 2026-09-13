@@ -6,7 +6,6 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GameSystem.h"
 
-extern ActorManager *g_actorManager;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, same sibling-global convention as game/MaybeExitLoadingScreenState.c's own lbl_8029C098 - this function's only write site */
 
 /**

@@ -18,7 +18,6 @@ extern void fn_800BD990(void *dst, void *src, f32 a);
  * own established 4-arg fn_801397D0(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
-extern ActorManager *g_actorManager;
 extern void *g_levelData;
 extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/sweep_data/sweep_data_80164714.c's own declaration */

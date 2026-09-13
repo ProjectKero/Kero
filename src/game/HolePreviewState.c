@@ -48,7 +48,6 @@ extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeT
  * MaybeInitSoundTestState) - not chased further.
  */
 void MaybeInitHolePreviewState(void) {
-    extern ActorManager *g_actorManager;
     extern void *lbl_8029C1A0;
     extern void *g_currentSaveSlot;
     SaveSlotData *saveSlot;
@@ -87,7 +86,6 @@ void MaybeInitHolePreviewState(void) {
 /* Exit handler for game state 19 (hole preview). Real logic confirmed via
  * disasm; init/update not yet ported to real C. */
 void MaybeExitHolePreviewState(void) {
-    extern ActorManager *g_actorManager;
 
     extern void *lbl_8029C1A0;
 

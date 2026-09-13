@@ -7,7 +7,6 @@
 #include "game/StopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern ActorManager *g_actorManager;
 
 extern s32 kSaveScreenFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
 extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */

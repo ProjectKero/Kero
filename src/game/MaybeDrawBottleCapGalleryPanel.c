@@ -11,7 +11,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern void *g_currentSaveSlot;
 

@@ -67,7 +67,6 @@
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
 extern void *g_levelData;
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029BC4C;
 extern f32 lbl_8029CAC8;
 extern u16 lbl_8029CACC;

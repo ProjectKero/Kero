@@ -11,7 +11,6 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 #include "game/LevelTransitionParams.h"
-extern ActorManager *g_actorManager;
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
 #include "game/ScreenFadeOverlay.h"

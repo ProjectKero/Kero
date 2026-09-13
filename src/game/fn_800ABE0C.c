@@ -3,7 +3,6 @@
 #include "game/ActorManager.h"
 #include "game/fn_800ABE0C.h"
 
-extern ActorManager *g_actorManager;
 extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - real role unconfirmed */
 
 /**

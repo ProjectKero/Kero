@@ -12,7 +12,6 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/AmbientSoundChannel.h"
 
-extern ActorManager *g_actorManager;
 extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */

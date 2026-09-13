@@ -17,7 +17,6 @@
 #include "game/fn_8005517C.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern f32 kDegToRad;
 
 /**

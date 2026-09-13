@@ -13,7 +13,6 @@
 #define ASM
 #endif
 
-extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFootprint.c's own

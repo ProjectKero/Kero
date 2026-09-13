@@ -2,7 +2,6 @@
 #include <game/ActorEventRecord.h>
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x80025E44

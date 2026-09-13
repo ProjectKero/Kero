@@ -2,7 +2,6 @@
 #include "game/fn_8005A3B0.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 
 /* Same 8-byte-stride table at g_actorManager+0x4c documented in
  * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment -

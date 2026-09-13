@@ -17,7 +17,6 @@
 #include "game/fn_800CC804.h"
 #include "game/ScaleRecord.h"
 
-extern ActorManager *g_actorManager;
 extern s32 lbl_8029C068;
 
 /**

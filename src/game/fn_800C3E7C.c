@@ -11,7 +11,6 @@
 #include "game/fn_800C3E7C.h"
 #include "game/ActorManager.h"
 
-extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
 extern StockedItemEntry *g_activeStockedItemTable;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/fn_8006B074.c's own extern comment */
 
