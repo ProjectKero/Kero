@@ -158,10 +158,9 @@ BOOL DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
  * @note Size: 0xBC
  *
  * DVDStopStreamAtEndAsync is NOT static (unlike pikmin2's own copy) -
- * confirmed by the linker itself: a real caller (fn_800CDD30, still an
- * unclaimed auto blob) needs external linkage to it, matching ac-decomp/
- * tww's own non-static declaration instead. symbols.txt updated to
- * scope:global accordingly.
+ * confirmed by the linker itself: a real caller (game/fn_800CDD30.c)
+ * needs external linkage to it, matching ac-decomp/tww's own non-static
+ * declaration instead. symbols.txt updated to scope:global accordingly.
  */
 BOOL DVDStopStreamAtEndAsync(DVDCommandBlock *block, DVDCBCallback callback) {
     BOOL idle;

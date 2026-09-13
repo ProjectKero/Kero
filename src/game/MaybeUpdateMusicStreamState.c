@@ -3,14 +3,10 @@
 #include <dolphin/ai.h>
 #include "game/MaybeUpdateMusicStreamState.h"
 #include "game/fn_800CDD08.h"
+#include "game/fn_800CDD30.h"
 
 extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_musicStreamState[0x70]` - this music-stream state machine's own persistent state blob. Real per-field layout only partially confirmed: +0 dispatch case (0-6), +2 rate-select flag, +3/+4 request/cancel flags, +8 filename pointer, +0xc pending retry counter, +0xe/+0x10/+0x12 a ramped current/target/step value triplet (same "ramp toward target" idiom game/MaybeUpdateVsArenaState.c's own tab-highlight fields use, ticked once per call before the dispatch below), +0x14 a DVDFileInfo (the DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose calls below all address it there). */
 extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
-
-/* Still unclaimed - real body not independently decompiled yet, used
- * here only as a DVDCBCallback function pointer (address-contiguous
- * right after game/fn_800CDD08.c). */
-extern void fn_800CDD30(s32 result, DVDFileInfo *info);
 
 /**
  * @note Address: 0x800CDA74
