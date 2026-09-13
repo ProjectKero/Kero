@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
@@ -37,7 +38,6 @@ extern void fn_800111F4(s32 a, s32 b);
  * confirmed via this function's own tail call. */
 extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);
 
-extern void *g_actorManager;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 lbl_8016E850[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
@@ -157,7 +157,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70(M2C_FIELD(g_actorManager, s32 *, 0x44), g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
         }
 
@@ -207,7 +207,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
                 u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
                 if (M2C_FIELD(lbl_80262AD8, void **, 0x18) != NULL) {
                     void *entry = M2C_FIELD(lbl_80262AD8, void **, 0x18);
-                    void *base = M2C_FIELD((u8 *) M2C_FIELD(actorManager, u8 **, 0x4C) + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                    void *base = M2C_FIELD((u8 *) ((ActorManager *) actorManager)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                     s32 slot5 = slot8;
                     void *cursor = (u8 *) base + 0x20;
                     s32 j = 0;
@@ -253,7 +253,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
                 M2C_FIELD(arg0, f32 *, 0x354) = (f32) M2C_FIELD(cfg, f32 *, 0x14);
                 M2C_FIELD(arg0, f32 *, 0x35C) = M2C_FIELD(cfg, f32 *, 0x18);
                 M2C_FIELD(arg0, f32 *, 0x358) = (f32) kRoundDataField0x3CZero;
-                fn_800CB8D8(M2C_FIELD(g_actorManager, s32 *, 0x1C), (u8 *) arg0 + 0x354, &adjusted, M2C_FIELD(cfg, f32 *, 0x18));
+                fn_800CB8D8((s32) g_actorManager->field0x1C, (u8 *) arg0 + 0x354, &adjusted, M2C_FIELD(cfg, f32 *, 0x18));
                 M2C_FIELD(arg0, f32 *, 0x358) = adjusted;
                 M2C_FIELD(arg0, f32 *, 0x30C) = (f32) M2C_FIELD(cfg, f32 *, 0x20);
                 M2C_FIELD(arg0, f32 *, 0x38C) = (f32) M2C_FIELD(cfg, f32 *, 0x24);
@@ -437,7 +437,7 @@ s32 fn_80096EE4(void *arg0, void *arg1) {
                 magY = -magY;
             }
         }
-        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), s32 *, 0x18), magX, magY, M2C_FIELD(g_actorManager, s32 *, 0xC));
+        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), s32 *, 0x18), magX, magY, (s32) g_actorManager->primaryWidget);
     }
     return -1;
 }
