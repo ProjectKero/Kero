@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,7 +9,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 extern f32 lbl_8029ED5C;
 
@@ -83,7 +84,7 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
     f32 *c1 = (f32 *) c;
-    void *mgr = g_actorManager;
+    ActorManager *mgr = g_actorManager;
     u8 record[0x160] __attribute__((aligned(8)));
     s32 found = 0;
     s32 i;
@@ -101,7 +102,7 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     *(u32 *) (record + 0x3c) = *(u32 *) (c1 + 2);
     *(f32 *) (record + 0xc) = lbl_8029ED5C;
 
-    table = *(TableEntry8 **) ((u8 *) mgr + 0x4c);
+    table = (TableEntry8 *) mgr->shapeTable;
     idx = a1->shapeIndex;
     entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     arrBase = entry + 0x30;

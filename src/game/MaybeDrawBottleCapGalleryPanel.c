@@ -9,8 +9,9 @@
 #include "game/fn_80140A30.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
+#include "game/ActorManager.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern void *g_currentSaveSlot;
 
@@ -54,7 +55,7 @@ extern f32 lbl_8029E794; /* 255.0f */
 static void BindMessageChannelTexture(s32 slotIdx) {
     void *countHolder = (void *) lbl_80262AD8[slotIdx];
     u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-    void *item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+    void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     Thunk_800A52D8();
     BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
 }
