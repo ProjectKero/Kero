@@ -3631,10 +3631,10 @@ zlib/adler32.c:
 game/InflateBuffer.c:
 	.text       start:0x8013EF9C end:0x8013F06C
 
-game/MaybeFreeByteBuffer.c:
+zlib/zcfree.c:
 	.text       start:0x8013F06C end:0x8013F0A0
 
-game/MaybeAllocZeroedByteBuffer.c:
+zlib/zcalloc.c:
 	.text       start:0x8013F0A0 end:0x8013F0F0
 
 game/UpdateFadeState.c:
