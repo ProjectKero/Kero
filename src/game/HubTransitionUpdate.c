@@ -6,7 +6,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/RenderPipelineState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/MaybeInitTextRenderState.h"
@@ -37,7 +37,6 @@ extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whol
 
 extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
 extern void *g_padStatus;
@@ -57,7 +56,6 @@ extern u8 g_hubTransitionHandlers[0x1D0];
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/Message.h"
 #include "game/GameSystem.h"
 
@@ -453,7 +451,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * `fn_800BC618` once X is released (independently confirmed real: the
  * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
  * exact same field via the same `fn_800BC618` call on teardown). The
- * separate `fn_800BB594`/`fn_800BC998`/`MaybeAdvanceGrowState`/
+ * separate `fn_800BB594`/`fn_800BC998`/`AdvanceScreenFadeOverlay`/
  * `MaybeUpdateFadeState` calls right after it are a DIFFERENT,
  * still-unidentified generic growth/fade-widget update - structurally
  * confirmed via disasm but not independently understood beyond that.
@@ -738,7 +736,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         fn_800BC998(((PadSlot *) g_padStatus)->trg, delta);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, delta);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, delta);

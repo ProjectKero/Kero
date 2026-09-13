@@ -78,7 +78,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * Every tick unconditionally re-clamps the fadeA/fadeB crossfade pair
  * toward whichever panel `mode` currently selects, advances the ambient
  * ticker (timer/frameCounter/useRandomRetarget - a randomized re-arm
- * period feeding the SAME MaybeAdvanceGrowState "grow state" ticker
+ * period feeding the SAME AdvanceScreenFadeOverlay "grow state" ticker
  * Champion-mode gameplay uses on `g_screenFadeOverlay`, i.e. this screen keeps
  * background ambient animation running while the player decides), and
  * ticks the actor manager via fn_800AD144. */

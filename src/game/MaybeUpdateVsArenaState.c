@@ -6,14 +6,13 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawOffsetQuad.h"
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 extern void *g_actorManager;
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_800C3E7C.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */

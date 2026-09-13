@@ -19,7 +19,6 @@ extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, 
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/DrawScreenFadeOverlay.h"
 extern VsSetupStringTable *g_activeVsSetupStringTable;     /* real shape CONFIRMED 2026-09-11 - only its own `modeDescription[2]` field (the Sudden-Death ruleset blurb) is read here, forwarded as MaybeForwardSimpleEvent1's `data` argument, see include/game/LanguageStringTables.h */
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 

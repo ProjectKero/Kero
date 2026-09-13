@@ -5,7 +5,7 @@
 #include "game/CharacterSelectState.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_800AD144.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
@@ -17,7 +17,6 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80140A30.h"
 #include "game/fn_800AD458.h"
@@ -65,7 +64,6 @@ extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern s32 g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
@@ -565,7 +563,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         fn_800BB594(input, lbl_8029E564);
         fn_800BC998(input, lbl_8029E564);
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E564);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E564);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, lbl_8029E564);

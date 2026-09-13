@@ -7,7 +7,7 @@
 #include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800ACD78.h"
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
@@ -15,7 +15,6 @@
 #include "game/fn_800A4DDC.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
 /**

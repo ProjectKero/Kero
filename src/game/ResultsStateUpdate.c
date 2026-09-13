@@ -7,7 +7,7 @@
 #include "game/fn_800BC618.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC998.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_800ACD78.h"
@@ -36,9 +36,7 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx[0] */
 
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/DrawScreenFadeOverlay.h"
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
 
@@ -153,7 +151,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E010);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, lbl_8029E010);

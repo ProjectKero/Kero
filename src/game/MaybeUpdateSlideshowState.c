@@ -3,13 +3,11 @@
 #include "game/GameSystem.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
-#include "game/DrawScreenFadeOverlay.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
@@ -38,7 +36,7 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * on a real state change, updates +0/+1/+2 (new/old state + a reset
  * byte) and calls fn_800BB594/fn_800BC998 with a field forwarded from
  * g_padStatus's own struct. Advances the shared g_screenFadeOverlay/
- * g_fadeState fade timers (MaybeAdvanceGrowState/
+ * g_fadeState fade timers (AdvanceScreenFadeOverlay/
  * MaybeUpdateFadeState, both already-landed) once per iteration.
  *
  * After the loop, unless frame updates are globally suspended
@@ -87,7 +85,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         fn_800BC998((u8 *) g_padStatus + 8);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, 0.033333335f);

@@ -8,14 +8,13 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
 #include "game/MaybeDrawPicwickFrogsTab.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_8005DD34.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_8005E0DC.h"
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
-#include "game/DrawScreenFadeOverlay.h"
 
 extern void *g_actorManager;
 
@@ -55,7 +54,6 @@ extern f32 lbl_8029DBC8;
  * lis/addi constant, no load - and reads its first byte directly). Not
  * reconciled across files, out of this function's own scope - kept as
  * ground truth requires here. */
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
@@ -69,7 +67,7 @@ extern f32 lbl_8029DBC8;
 /* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
 /* the OPTIONS tab's own draw half - gated on state+0x30 */
 /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
-/* real signature: include/game/DrawScreenFadeOverlay.h - gated on g_screenFadeOverlay's own first byte, still unclaimed */
+/* real signature: include/game/ScreenFadeOverlay.h - gated on g_screenFadeOverlay's own first byte, still unclaimed */
 /* gated on g_fadeState, still unclaimed */
 
 /**

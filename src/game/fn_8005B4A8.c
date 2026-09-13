@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/PicwickMenuGrid.h"
 #include "game/fn_8005B4A8.h"
 #include "game/fn_800C5A74.h"
@@ -23,11 +23,14 @@ extern PadSlot *g_padStatus;
 /* Shared screen-fade overlay - see game/SetScreenFadeOverlayEasingType.c and
  * game/PicwickState.c's own comment (which declares this the same way).
  * Ground-truth disasm confirms this call site takes its ADDRESS (a
- * fixed lis/addi constant, no load) rather than dereferencing its own
- * stored value - PicwickState.c's own usage pattern is the reverse
- * (reads *g_screenFadeOverlay as a pointer) - not reconciled here, out of this
- * function's own scope; kept exactly as ground truth requires. */
-extern void *g_screenFadeOverlay;
+ * fixed lis/addi constant, no load) - the real g_screenFadeOverlay
+ * global (include/game/ScreenFadeOverlay.h, pulled in via
+ * game/ScreenFadeOverlay.h below), matching every other real
+ * caller project-wide except game/PicwickState.c - see that file's own
+ * comment for a confirmed, deliberate ground-truth exception (it
+ * genuinely reads g_screenFadeOverlay's own stored value and uses it AS
+ * a pointer, not its address - not reconciled there, kept as its own
+ * local void*-shaped declaration for that one file only). */
 
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
@@ -35,7 +38,7 @@ extern void *g_screenFadeOverlay;
 extern f32 lbl_8029DB88; /* crossfade/highlight fade-IN rate (paired with fn_800C5A74) */
 extern f32 lbl_8029DB8C; /* crossfade/highlight fade-OUT rate (paired with fn_800C5A2C) */
 extern f32 lbl_8029DB90; /* the state+0x4C "OPTIONS-hide" widget's own shared rate (both directions) */
-extern f32 lbl_8029DB94; /* per-catch-up-frame delta/timestep - also MaybeAdvanceGrowState's own tick rate */
+extern f32 lbl_8029DB94; /* per-catch-up-frame delta/timestep - also AdvanceScreenFadeOverlay's own tick rate */
 extern f32 lbl_8029DB98; /* row-change flash: state 1->2 threshold */
 extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own "highlight-move animation rate" - here reused as the row-change flash's state 2->0 threshold */
 
@@ -115,11 +118,11 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
  *     resets straight to 0.
  *  9. Unconditionally ticks the shared screen-fade overlay
  *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
- *     MaybeAdvanceGrowState, reusing the SAME `lbl_8029DB94` per-frame
+ *     AdvanceScreenFadeOverlay, reusing the SAME `lbl_8029DB94` per-frame
  *     delta as every widget above.
  *
  * Found via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s)
- * + m2c (`UpdatePadSystem`/`MaybeAdvanceGrowState` were both recognized
+ * + m2c (`UpdatePadSystem`/`AdvanceScreenFadeOverlay` were both recognized
  * automatically from already-landed sibling headers). NonMatching, honest
  * first cut for a function this size: every call target/field
  * offset/branch condition cross-checked directly against disasm; the
@@ -257,6 +260,6 @@ void fn_8005B4A8(void *state, s32 frames) {
             break;
         }
 
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029DB94);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029DB94);
     }
 }

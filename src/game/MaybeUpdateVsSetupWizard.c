@@ -3,7 +3,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
 #include "game/MaybeUpdateVsSetupWizard.h"
 #include "m2c_macros.h"
@@ -14,7 +14,6 @@
 #include "game/fn_80081D48.h"
 
 extern PadSlot *g_padStatus;
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
 extern s16 g_nextGameStateIndex;
@@ -1190,7 +1189,7 @@ loop_167:
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E4B0);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E4B0);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, lbl_8029E4B0);

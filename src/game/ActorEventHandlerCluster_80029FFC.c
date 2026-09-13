@@ -33,7 +33,7 @@ extern u8 lbl_8029C141;
  * Entry 214 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `stack` is unused. Same "GrowState" progress
- * struct shape as GameBoot.c's `MaybeAdvanceGrowState` users
+ * struct shape as GameBoot.c's `AdvanceScreenFadeOverlay` users
  * (`unk0` = active flag, `unk4`/`unk8` = progress/target floats):
  * if `g_screenFadeOverlay` is active, `record->result = (g_screenFadeOverlay+4 >=
  * g_screenFadeOverlay+8)`; else if `g_fadeState` is active, same compare on

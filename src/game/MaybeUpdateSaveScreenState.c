@@ -3,9 +3,8 @@
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
 #include "game/StoreDualSlotValue.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC998.h"
@@ -23,7 +22,6 @@ extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_8009DBB0.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
@@ -103,7 +101,7 @@ extern s32 MaybeGetLanguage(void);
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
- * via MaybeAdvanceGrowState/MaybeUpdateFadeState when each is active.
+ * via AdvanceScreenFadeOverlay/MaybeUpdateFadeState when each is active.
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (MaybeResetTextWindows/
@@ -192,7 +190,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, 1.0f / 30.0f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);

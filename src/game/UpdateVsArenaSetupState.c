@@ -4,7 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_800AD144.h"
 #include "game/fn_800C5A74.h"
 #include "game/fn_80141044.h"
@@ -18,7 +18,6 @@
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 
-#include "game/ScreenFadeOverlay.h"
 
 /* Real lookup tables for VS Mode's player-setup wizard: lbl_802502B0 (0x50
  * bytes) holds several small byte tables - a character->default-frog
@@ -972,7 +971,7 @@ loop_316:
         }
         state->unk54 += 1;
         fn_800AD144(g_actorManager, lbl_8029EEC4);
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029EEC4);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EEC4);
         catchUpIndex += 1;
         goto loop_316;
     }

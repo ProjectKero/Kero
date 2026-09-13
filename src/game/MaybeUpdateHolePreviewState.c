@@ -10,7 +10,7 @@
 #include "game/fn_800BEC88.h"
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
@@ -31,7 +31,6 @@ extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 

@@ -4,7 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
@@ -30,7 +30,6 @@
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006B074.h"
 #include "game/fn_800BB32C.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8000D988.h"
 #include "game/fn_8000DA6C.h"
 #include "game/fn_80066D40.h"
@@ -42,7 +41,6 @@
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
-#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of fn_800AD144" gate byte, see this function's own comment */
@@ -355,7 +353,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             fn_8000623C(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
         }
 
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029E9D4);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);

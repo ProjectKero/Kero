@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GetLanguage.h"
 #include "game/SaveSlotState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/GetEndingStateByte.h"
 #include "game/RenderEngine.h"
 #include "game/FloatSplitUtil.h"
@@ -65,10 +65,8 @@ extern s32 g_actorManager;
  * not a bug - kept local. */
 extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
  /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
-#include "game/DrawScreenFadeOverlay.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
-#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
 extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C068;
@@ -394,7 +392,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029C9A0);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029C9A0);
         MaybeAccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
         fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }

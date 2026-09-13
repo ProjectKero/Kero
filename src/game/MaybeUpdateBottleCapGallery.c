@@ -10,7 +10,7 @@
 #include "game/fn_800ACD78.h"
 #include "game/fn_800BDC50.h"
 #include "game/fn_80129A10.h"
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
@@ -34,7 +34,6 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
 extern BottleCapEntry *g_activeBottleCapTable;
 
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
 

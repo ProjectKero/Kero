@@ -2,7 +2,7 @@
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipelineState.h"
@@ -182,4 +182,29 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], overlay->z);
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
+}
+
+/**
+ * @note Address: 0x8014003C
+ * @note Size: 0x5C
+ * @note Match: 100%
+ *
+ * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
+ * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
+ * target, if `overlay->flags` bit 0 is set, resets `kind` back to 0.
+ * Every real call site project-wide (18 of them) passes
+ * `&g_screenFadeOverlay` - see include/game/ScreenFadeOverlay.h for the
+ * full struct.
+ */
+void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
+    if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
+        if (overlay->elapsed < overlay->duration) {
+            overlay->elapsed += delta;
+            if (overlay->elapsed > overlay->duration) {
+                overlay->elapsed = overlay->duration;
+            }
+        } else if (overlay->flags & 1) {
+            overlay->kind = 0;
+        }
+    }
 }

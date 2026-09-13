@@ -2,11 +2,10 @@
 #include "game/MaybeUpdateEndingState.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawScreenFadeOverlay.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/DrawQuadAtCorners.h"
 #include "game/DrawColoredQuadAtCorners.h"
 
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 extern void *g_actorManager;
 extern volatile BOOL g_frameUpdateSuspended;

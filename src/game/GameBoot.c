@@ -8,7 +8,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/LanguageMenu.h"
 #include "game/GameSystem.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/GameBoot.h"
 #include "game/AmbientSoundChannel_2.h"
 #include "game/DrawBootSplashBackground.h"
@@ -68,12 +68,10 @@ extern PadSlot* g_padStatus;
  * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
  * confirmed reachability claim. See game/LanguageMenu.h for
  * UpdateLanguageSelectMenu's real declaration. */
-#include "game/DrawScreenFadeOverlay.h"
  /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
 
 /* Real shared fade-overlay struct - see include/game/ScreenFadeOverlay.h
  * for the full confirmed field map (kind/easingType/elapsed/duration/etc). */
-#include "game/ScreenFadeOverlay.h"
 
 /* Real "suppress in-game text/pad rendering, per-state update, and normal
  * VI frame-swap" guard flag (named g_frameUpdateSuspended - see
@@ -104,14 +102,14 @@ extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sda
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
 extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetTextTarget's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetTextTarget body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding MaybeAdvanceGrowState/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay fn_80024C5C started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
+extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay fn_80024C5C started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
 /* Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
  * ~3MB scratch blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real
  * completion condition is met (a timer for stage 0, an elapsed-vs-target
- * progress compare via MaybeAdvanceGrowState/g_screenFadeOverlay for stages 2 and 10, the
+ * progress compare via AdvanceScreenFadeOverlay/g_screenFadeOverlay for stages 2 and 10, the
  * real interactive language-select menu - see UpdateLanguageSelectMenu's
  * own comment - for stage 3, which only runs on the very first boot: this
  * is the ONE-TIME, non-state-machine "language menu right after the boot
@@ -339,7 +337,7 @@ void RunBootSequence(void) {
                 break;
             case BOOT_STAGE_CARD_LOAD:
                 fn_80005724(scratch);
-                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
+                AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (scratch[2] != 0) {
                         SubmitCardUnmountJob(0);
@@ -401,7 +399,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD:
-                MaybeAdvanceGrowState(&g_screenFadeOverlay, elapsedSeconds);
+                AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     done = TRUE;
                     SetSyncDvdRead();

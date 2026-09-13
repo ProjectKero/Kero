@@ -5,9 +5,8 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawGradientQuad.h"
 #include "game/ForwardSimpleEvent1.h"
-#include "game/DrawScreenFadeOverlay.h"
-
 #include "game/ScreenFadeOverlay.h"
+
 #include "game/FadeState.h"
 #include "game/MaybeUpdateSoundTestSelection.h"
 extern volatile BOOL g_frameUpdateSuspended;

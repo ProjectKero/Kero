@@ -23,7 +23,6 @@ extern s32 lbl_80262AD8[640];
  * own comments). */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/DrawScreenFadeOverlay.h"
 
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right

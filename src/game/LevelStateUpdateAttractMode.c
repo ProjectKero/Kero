@@ -3,7 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
@@ -37,13 +37,11 @@
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/fn_8013F7B8.h"
 #include "game/fn_8013F894.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
 extern s32 g_actorManager;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-#include "game/ScreenFadeOverlay.h"
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
@@ -348,7 +346,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             fn_800BC998(trg0, lbl_8029EA78);
         }
 
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029EA78);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
         fn_8008A758(ctx, g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
@@ -361,7 +359,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
          * (game/fn_80140A30.h) is a confirmed 2-arg, f32-returning
          * function - this call site only computes a fresh value for the
          * 1st argument, leaving whatever value the preceding calls
-         * (MaybeAdvanceGrowState/MaybeAccumulateOptionalFloat/
+         * (AdvanceScreenFadeOverlay/MaybeAccumulateOptionalFloat/
          * fn_8008A758/fn_8013F894) happened to leave in the 2nd float
          * register - real retail behavior, not a bug introduced here, but
          * the exact intended 2nd value is unconfirmed (kept as `dt`, a

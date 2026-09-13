@@ -3844,11 +3844,8 @@ game/SetIndirectWord.c:
 game/InitPadRumbleChannelTable.c:
 	.text       start:0x8013FCA0 end:0x8013FD1C
 
-game/DrawScreenFadeOverlay.c:
-	.text       start:0x8013FD1C end:0x8014003C
-
-game/AdvanceGrowState.c:
-	.text       start:0x8014003C end:0x80140098
+game/ScreenFadeOverlay.c:
+	.text       start:0x8013FD1C end:0x80140098
 
 game/SetScreenFadeOverlayEasingType.c:
 	.text       start:0x80140098 end:0x801400A0

@@ -2,7 +2,7 @@
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/fn_800CC770.h"
 #include "game/sweep_800CC44C.h"
@@ -10,7 +10,6 @@
 extern PadSlot *g_padStatus;
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
-#include "game/ScreenFadeOverlay.h"
 #include "game/MaybeUpdateSoundTestSelection.h"
 extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry array, 8-byte stride
                             * {u16 field0, u16 field1, char *name} - see
@@ -18,7 +17,7 @@ extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry array, 8-byte stride
                             * this same extern (real field0/field1 roles
                             * unconfirmed beyond their use here as
                             * fn_800CC770/fn_800CC594 arguments). */
-extern f32 lbl_8029F10C; /* per-tick delta fed to MaybeAdvanceGrowState, same
+extern f32 lbl_8029F10C; /* per-tick delta fed to AdvanceScreenFadeOverlay, same
                            * role as every other landed *State's own copy of
                            * this constant (game/GameBoot.c etc) - real value
                            * unconfirmed. */
@@ -71,7 +70,7 @@ extern u32 fn_800CC594(u16 a);
  *    any open sound handle (checked against pad 0's real `held`, not the
  *    combined flag word).
  *
- * Every iteration ends with the same `MaybeAdvanceGrowState(&g_screenFadeOverlay,
+ * Every iteration ends with the same `AdvanceScreenFadeOverlay(&g_screenFadeOverlay,
  * lbl_8029F10C)` tick every other landed *State function in this project
  * performs.
  *
@@ -249,6 +248,6 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
             }
         }
 
-        MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029F10C);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029F10C);
     }
 }

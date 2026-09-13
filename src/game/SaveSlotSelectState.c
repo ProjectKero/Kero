@@ -10,7 +10,7 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/MaybeResetActorManager.h"
@@ -32,7 +32,6 @@
 #include "game/fn_800BC998.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -60,7 +59,6 @@ extern void Thunk_800CC608(s32 unused);
 extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/SaveSlotSelectDraw.h"
 
@@ -329,7 +327,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * own pending draw calls (DrawScreenFadeOverlay/fn_8013F0F0, gated
  * on the SAME dirty byte the earlier per-iteration advance calls check -
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
- * pattern already documented in include/game/DrawScreenFadeOverlay.h), restores GX
+ * pattern already documented in include/game/ScreenFadeOverlay.h), restores GX
  * render state and finishes the frame copy, and finally forwards
  * `frameCopyPendingPtr` to Thunk_800BEC64 when a copy is pending.
  *
@@ -478,7 +476,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, 1.0f / 30.0f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);

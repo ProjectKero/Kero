@@ -24,7 +24,7 @@ extern f32 lbl_8029CC04;
  * SetScreenFadeOverlayEasingType(overlay, 1). BOOT_STAGE_FINAL_LOAD
  * (stage 10, right after this one) then polls
  * `g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration` every
- * frame via MaybeAdvanceGrowState to end the boot sequence - this
+ * frame via AdvanceScreenFadeOverlay to end the boot sequence - this
  * function is what starts that timer. NOT a "loading bar": this project
  * has no loading-progress-bar visual anywhere (see game/
  * MaybeInitLoadingScreenState.c's own comment for the same correction on

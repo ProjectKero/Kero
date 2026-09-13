@@ -9,7 +9,7 @@
  * `u8 g_fadeState[0x40]` byte array). Sibling of `g_screenFadeOverlay`
  * (include/game/ScreenFadeOverlay.h) - both are driven by nearly
  * identical per-frame "advance elapsed toward duration, clear on
- * completion" helpers (`MaybeAdvanceGrowState` for g_screenFadeOverlay,
+ * completion" helpers (`AdvanceScreenFadeOverlay` for g_screenFadeOverlay,
  * `MaybeUpdateFadeState` for g_fadeState) and are drawn by sibling
  * functions (`DrawScreenFadeOverlay` / `fn_8013F0F0`, the latter still
  * undecompiled). `g_fadeState`'s own real 0x40-byte span ends EXACTLY
@@ -25,7 +25,7 @@
  * both globals' first 4 bytes/2 floats (phase-like byte, an unconfirmed
  * byte, a flags byte, elapsed/duration floats) look superficially like a
  * shared embedded "FadeTimer" sub-struct. A full audit turned up no
- * direct proof: `MaybeAdvanceGrowState` (void *ctx, f32 delta) is called
+ * direct proof: `AdvanceScreenFadeOverlay` (void *ctx, f32 delta) is called
  * at every one of its ~20 call sites with `&g_screenFadeOverlay` and
  * NEVER with `g_fadeState`; conversely `MaybeUpdateFadeState`,
  * `fn_8013F718`, and `fn_8013F710` (the 3 generic-pointer helpers that

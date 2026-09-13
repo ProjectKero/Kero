@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
-#include "game/AdvanceGrowState.h"
+#include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
@@ -12,7 +12,6 @@
 #include "game/MTRandom.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/DrawScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_8000DA6C.h"
 #include "game/fn_800ABF8C.h"
@@ -34,7 +33,6 @@ extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared
 extern s32 g_actorManager;
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
-#include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
 extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
@@ -194,7 +192,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
 
         if (g_screenFadeOverlay.kind != 0) {
-            MaybeAdvanceGrowState(&g_screenFadeOverlay, lbl_8029D3F0);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029D3F0);
         }
         if (g_fadeState.phase != 0) {
             MaybeUpdateFadeState(&g_fadeState, lbl_8029D3F0);
