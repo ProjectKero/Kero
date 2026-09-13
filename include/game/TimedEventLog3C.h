@@ -7,11 +7,12 @@
  * own disasm - 3 parallel arrays (u16/f32/s32) sharing one counter, reset
  * by game/fn_8006DE64.c (zeroes the counter, sets 2 still-unconfirmed
  * sentinel bytes to -1). 2 real instances exist project-wide (lbl_80263B28,
- * g_timedEventLog - see their own extern comments), but only g_timedEventLog's
- * own append path (game/fn_80060EC8.c -> game/fn_8006DE18.c) is confirmed;
- * lbl_80263B28's own append caller isn't found yet, only its reset
- * (game/fn_8005ADB8.c). Per-array element counts (6/5/6) are inferred from
- * the confirmed field offsets/total size, not independently confirmed. */
+ * g_timedEventLog - see their own extern comments), each with its own thin
+ * fn_8006DE18 forwarder (game/fn_80060EC8.c for g_timedEventLog,
+ * game/fn_8005ADF4.c for lbl_80263B28 - both TRUE 100%) plus its own reset
+ * call (game/fn_8005ADB8.c for lbl_80263B28). Per-array element counts
+ * (6/5/6) are inferred from the confirmed field offsets/total size, not
+ * independently confirmed. */
 typedef struct TimedEventLog3C {
     s8 counter;
     s8 sentinel1; /* set to -1 by fn_8006DE64; real purpose unconfirmed */

@@ -57,7 +57,7 @@ u8 lbl_80263500[0x300];
 u8 lbl_80263800[0x1C0];
 u8 lbl_802639C0[0x130];
 u8 lbl_80263AF0[0x38];
-TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed (unlike g_timedEventLog, this instance's own append caller isn't found yet, only its reset via game/fn_8005ADB8.c). */
+TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
 u8 lbl_80263B64[0xD4];
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 u8 lbl_80263C74[0xDC];
