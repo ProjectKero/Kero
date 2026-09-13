@@ -2224,6 +2224,9 @@ game/GetActorType13ExtraDataSize.c:
 game/AmbientSoundChannel_2.c:
 	.text       start:0x800CC690 end:0x800CC770
 
+game/fn_800CC804.c:
+	.text       start:0x800CC804 end:0x800CC850
+
 game/ForwardVoidCallToFn800CDE7C.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 

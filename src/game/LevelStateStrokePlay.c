@@ -19,6 +19,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
+#include "game/fn_800CC804.h"
 
 extern s32 g_actorManager;
 extern s32 g_frameTimeNeedsReset;
@@ -221,7 +222,6 @@ void InitLevelStateStrokePlay(void) {
 #include "game/fn_800B1B38.h"
 #include "game/fn_800CC770.h"
 #include "game/fn_80134AC8.h"
-    extern void fn_800CC804(s32 channel);
 /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
