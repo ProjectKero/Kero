@@ -2,7 +2,10 @@
 #define _GAME_SETSCREENFADEOVERLAYEASINGTYPE
 
 #include <dolphin/types.h>
+#include "game/ScreenFadeOverlay.h"
 
-void SetScreenFadeOverlayEasingType(u8 *overlay, s32 easingType);
+/* Always called with the shared g_screenFadeOverlay global - safe to type
+ * `overlay` as ScreenFadeOverlay*. */
+void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType);
 
 #endif

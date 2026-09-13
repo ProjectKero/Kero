@@ -6,6 +6,7 @@
 #include "game/Message.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/CardWorkerState.h"
+#include "game/ScreenFadeOverlay.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -37,7 +38,7 @@
  * array of 8 per-hardware-channel entries, not a single struct. */
 
 u8 g_fadeState[0x40];
-u8 g_screenFadeOverlay[0xA0];
+ScreenFadeOverlay g_screenFadeOverlay;
 u8 lbl_802625C0[0xC];
 u8 g_levelTransitionParams[0xAC];
 u8 lbl_80262678[0x40];

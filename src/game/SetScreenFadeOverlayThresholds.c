@@ -17,10 +17,12 @@ typedef struct {
  * own header (game/SetScreenFadeOverlayThresholds.h) - only 6 of its confirmed 10
  * parameters are actually read here: `kind` (stored as the overlay's own
  * mode byte at +0x0, alongside a hardcoded +0x2=2/+0x1=0/+0x3=0 reset),
- * `thresholdsA`/`thresholdsB` (each a 4-word/16-byte block, raw-copied
+ * `colorStart`/`colorEnd` (each a 4-word/16-byte block, raw-copied
  * into the overlay at +0x10../+0x1C and +0x20../+0x2C respectively -
- * matches the s32[4] `rectA`/`rectB` arrays MaybeInitPicwickState builds
- * for its own call, game/PicwickState.c), and `e`/`f` (2 floats: `e`
+ * REAL RGBA color endpoints, not thresholds/rects, see
+ * kero_lbl_80262520_grow_widget_mechanism memory; matches the s32[4]
+ * `colorStart`/`colorEnd` arrays MaybeInitPicwickState builds for its own
+ * call, game/PicwickState.c), and `e`/`f` (2 floats: `e`
  * stored as-is at +0x8 alongside the shared constant kScreenFadeOverlayZero at
  * +0x4, `f` clamped up to kScreenFadeOverlayPointZeroZeroOneEpsilon whenever it's <= kScreenFadeOverlayZero
  * before being stored at +0x90). `a`/`b`/`c`/`d` are genuinely unused by
@@ -52,7 +54,7 @@ typedef struct {
  * regressed further (confirmed via rawdiff each time, not guessed).
  * Every other store, the struct copies, and the clamp are byte-identical.
  */
-void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *thresholdsA, s32 *thresholdsB, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
+void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, s32 *colorStart, s32 *colorEnd, s32 a, s32 b, s32 c, void *d, f32 e, f32 f) {
     f32 minVal;
     f32 clamped;
 
@@ -66,8 +68,8 @@ void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *thresholdsA, s
     M2C_FIELD(overlay, f32 *, 8) = e;
     M2C_FIELD(overlay, f32 *, 4) = minVal;
 
-    M2C_FIELD(overlay, Quad *, 0x10) = *(Quad *) thresholdsA;
-    M2C_FIELD(overlay, Quad *, 0x20) = *(Quad *) thresholdsB;
+    M2C_FIELD(overlay, Quad *, 0x10) = *(Quad *) colorStart;
+    M2C_FIELD(overlay, Quad *, 0x20) = *(Quad *) colorEnd;
 
     if (clamped <= minVal) {
         clamped = kScreenFadeOverlayPointZeroZeroOneEpsilon;

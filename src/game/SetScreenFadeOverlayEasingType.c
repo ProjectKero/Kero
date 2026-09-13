@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetScreenFadeOverlayEasingType.h"
 
 /**
  * @note Address: 0x80140098
@@ -18,6 +19,6 @@
  * function picks the fade-in/fade-out easing curve, not a generic "mode"
  * byte. True 100%. Graduated out of the sweep pile.
  */
-void SetScreenFadeOverlayEasingType(u8 *overlay, s32 easingType) {
-    overlay[1] = easingType;
+void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) {
+    overlay->easingType = easingType;
 }

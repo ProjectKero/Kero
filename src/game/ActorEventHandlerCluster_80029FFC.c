@@ -8,6 +8,7 @@
 #include "game/fn_8013F718.h"
 #include "game/sweep_8013F710.h"
 #include "game/StateByte8029C142Cluster.h"
+#include "game/ScreenFadeOverlay.h"
 
 /* MaybeGetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/
@@ -17,7 +18,6 @@
  * real extra zero-extend this call site's own bytes don't have). */
 extern s32 MaybeGetEndingStateByte(void);
 
-extern u8 g_screenFadeOverlay[0xa0];
 extern u8 g_fadeState[0x40];
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
@@ -46,8 +46,8 @@ extern u8 lbl_8029C141;
  * return); not chased further.
  */
 void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
-    if (g_screenFadeOverlay[0] != 0) {
-        if (*(f32 *) (g_screenFadeOverlay + 4) >= *(f32 *) (g_screenFadeOverlay + 8)) {
+    if (g_screenFadeOverlay.kind != 0) {
+        if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             record->result = 1;
         } else {
             record->result = 0;
@@ -81,7 +81,7 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
 void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
     s32 *args = (s32 *) list;
 
-    g_screenFadeOverlay[0] = 0;
+    g_screenFadeOverlay.kind = 0;
     fn_8013F684(g_fadeState, fn_800B9B10(5));
     fn_8013F718(g_fadeState, args[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
     fn_8013F710((s8 *) g_fadeState, 1);
@@ -93,7 +93,7 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *list) {
 
 extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
 extern f32 lbl_8029CFA8;
-extern void SetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/SetScreenFadeOverlayThresholds.h's own note about other reduced-arg call sites */
+extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/SetScreenFadeOverlayThresholds.h's own note about other reduced-arg call sites */
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -174,10 +174,10 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
         }
     }
 
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, list[-4], scratch1, scratch2, *(f32 *) &list[-1], lbl_8029CFA8);
 
-    if (g_screenFadeOverlay[0] == 1) {
-        g_screenFadeOverlay[3] |= 1;
+    if (g_screenFadeOverlay.kind == 1) {
+        g_screenFadeOverlay.flags |= 1;
     }
 }
 

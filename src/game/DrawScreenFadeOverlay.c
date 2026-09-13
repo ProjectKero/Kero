@@ -98,10 +98,10 @@ extern f32 fn_80140A30(f32 x);
  * alongside - see configure.py's own comment for the same writeup in
  * brief.
  */
-void DrawScreenFadeOverlay(u8 *overlay) {
-    f32 elapsed = *(f32 *) (overlay + 4);
-    f32 duration = *(f32 *) (overlay + 8);
-    u8 easingType = overlay[1];
+void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
+    f32 elapsed = overlay->elapsed;
+    f32 duration = overlay->duration;
+    u8 easingType = overlay->easingType;
     f32 t = elapsed / duration;
     f32 lerpedColor[4];
     f32 viewportRect[6];
@@ -117,7 +117,7 @@ void DrawScreenFadeOverlay(u8 *overlay) {
         t = kScreenFadeOverlayEaseComplementOne - fn_801409B0(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase);
     }
 
-    LerpScreenFadeOverlay(lerpedColor, (f32 *) (overlay + 0x10), (f32 *) (overlay + 0x20), t);
+    LerpScreenFadeOverlay(lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
     MaybeGetViewportRect(viewportRect);
 
     BindTextTexture(-1);
@@ -171,15 +171,15 @@ void DrawScreenFadeOverlay(u8 *overlay) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-    GXPosition3f32(kScreenFadeOverlayZero, kScreenFadeOverlayZero, *(f32 *) (overlay + 0x90));
+    GXPosition3f32(kScreenFadeOverlayZero, kScreenFadeOverlayZero, overlay->z);
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(viewportRect[2], kScreenFadeOverlayZero, *(f32 *) (overlay + 0x90));
+    GXPosition3f32(viewportRect[2], kScreenFadeOverlayZero, overlay->z);
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(viewportRect[2], viewportRect[3], *(f32 *) (overlay + 0x90));
+    GXPosition3f32(viewportRect[2], viewportRect[3], overlay->z);
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], *(f32 *) (overlay + 0x90));
+    GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], overlay->z);
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 }
