@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -40,7 +41,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern PadSlot *g_padStatus;
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of fn_800AD144" gate byte, see this function's own comment */
@@ -338,8 +339,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
 
             if (lbl_8029C140 == 0) {
-                fn_800AD144(g_actorManager, lbl_8029E9D4);
-            } else if (*(s32 *) ((u8 *) g_actorManager + 0x44) != 0) {
+                fn_800AD144((s32) g_actorManager, lbl_8029E9D4);
+            } else if (g_actorManager->eventRecords != NULL) {
                 UpdateActorEventRecords();
             }
 
@@ -355,7 +356,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
-        fn_8008A758(ctx, g_actorManager);
+        fn_8008A758(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);
 
         if (lbl_8029C148 != 0) {
@@ -374,7 +375,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = *(f32 *) (u8 *) g_actorManager * *(f32 *) (ctx + 0x2F4);
+            f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
             *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
         }
     }
@@ -383,16 +384,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
+        g_actorManager->field0x28 = (s32) player->field0x24;
     } else {
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
+        g_actorManager->field0x28 = 0;
     }
 
     fn_80062460();
     MaybeResetTextWindows();
-    fn_800ACD78(g_actorManager);
-    fn_8008A620(ctx, g_actorManager);
-    fn_80007B88(ctx, g_actorManager);
+    fn_800ACD78((s32) g_actorManager);
+    fn_8008A620(ctx, (s32) g_actorManager);
+    fn_80007B88(ctx, (s32) g_actorManager);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);
@@ -474,7 +475,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, g_actorManager);
+    fn_8000759C(ctx, (s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8000E3A4(ctx);
     fn_80066AFC();
